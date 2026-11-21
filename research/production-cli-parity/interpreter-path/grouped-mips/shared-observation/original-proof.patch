@@ -1,0 +1,27 @@
+--- a/research/production-cli-parity/interpreter-path/foreign-load-tail/fitting-publication/Original.lean
++++ b/research/production-cli-parity/interpreter-path/foreign-load-tail/fitting-publication/Original.lean
+@@ -28,13 +28,9 @@
+        v.runtimeBytes (some w.2.1) src (entry i .address) ((InterpSection.visible path).size+1) =
+          .ok ((InterpSection.visible path).push 0))) :
+     v.setInterpreter src path = .ok src ∧ checkInterpreterNames src src path = .ok () := by
+-  have bound := congrArg ByteArray.size wire
+-  simp only [Span.bytes,ByteArray.size_extract] at bound
+-  have within : (path.push 0).size ≤ s.file.len := by omega
+   have prefixWire := congrArg (fun b : ByteArray => b.extract 0 (path.push 0).size) wire
+   dsimp only at prefixWire
+-  simp only [Span.bytes,ByteArray.extract_extract,Nat.add_zero,
+-    Nat.min_eq_left (Nat.add_le_add_left within _),ByteArray.extract_zero_size] at prefixWire
++  simp only [Span.bytes,ByteArray.extract_extract,Nat.add_zero,ByteArray.extract_zero_size] at prefixWire
+   constructor
+   · have active : (s.file.bytes src == path.push 0 &&
+         (v.kernelInterpreter src).toOption == some (InterpSection.visible path)) = true := by
+@@ -46,7 +42,8 @@
+       some (InterpSection.visible path)) then (pure src : Except String _) else _) = _
+     rw [if_pos active]; rfl
+   · unfold checkInterpreterNames interpreterWorldValues
+-    simp only [parsed,named,kernel,pages,Bind.bind,Except.bind,within,decide_true,prefixWire,
++    simp only [show ∀ a b : ByteSlice, (a == b) = (a.toByteArray == b.toByteArray) from fun _ _ => rfl, slice_extract, ByteArray.extract_zero_size]
++    simp only [parsed,named,kernel,pages,Bind.bind,Except.bind,prefixWire,
+       need,Pure.pure,Except.pure]
+     rw [mapOk (g := fun w : World => (w.1,()))]
+     · simp [bytesSelf]

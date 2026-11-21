@@ -1,0 +1,264 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -344,25 +344,23 @@
+     independent program memory payloads, including effective rounded aliases. -/
+ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray := do
+   let v ← view source
+-  let out ← v.retargetInterpreter source
+-  let f := v.format
+-  let i ← uniqueIndex v.segments (fun p => p.kind == 3) "interpreter segment"
+-  let fields := [Slot.address,.physicalAddress].map (f.program.locate · (v.phBase i))
+-  let row := fun j => f.field source f.program (v.phBase j)
+-  for (_, layers, origins) in ← phtWorlds v row .linuxMain do
+-    for origin in origins do
+-      let table := Span.mk origin v.pht.len
+-      need (table.within source.size && (table == v.pht || table.bytes source == table.bytes out))
+-        "retarget changes an independently mapped program table"
+-      let mut payloads := []
+-      for j in [:v.segments.size] do
+-        let p := f.field source f.program (origin+j*f.program.size)
+-        if ![0,1,3].contains (p .kind) && !(p .kind == 6 &&
+-            (Span.mk (p .offset) (p .fileSize)) == v.pht) then
+-          payloads := ⟨p .address,p .memorySize⟩ :: payloads
+-      let reads ← mappedObjectReads layers source.size payloads fields
+-      need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+-  return out
++  v.retargetInterpreter source fun i out => do
++    let f := v.format
++    let fields := [Slot.address,.physicalAddress].map (f.program.locate · (v.phBase i))
++    let row := fun j => f.field source f.program (v.phBase j)
++    for (_, layers, origins) in ← phtWorlds v row .linuxMain do
++      for origin in origins do
++        let table := Span.mk origin v.pht.len
++        need (table.within source.size && (table == v.pht || table.bytes source == table.bytes out))
++          "retarget changes an independently mapped program table"
++        let mut payloads := []
++        for j in [:v.segments.size] do
++          let p := f.field source f.program (origin+j*f.program.size)
++          if ![0,1,3].contains (p .kind) && !(p .kind == 6 &&
++              (Span.mk (p .offset) (p .fileSize)) == v.pht) then
++            payloads := ⟨p .address,p .memorySize⟩ :: payloads
++        let reads ← mappedObjectReads layers source.size payloads fields
++        need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+@@ -555,8 +553,7 @@
+   if a.has "--print-soname" && v.objType == 3 then
+     if let some s := (strings 14).getLast? then
+       unless s.isEmpty do flagLine s
+-  if let some text := a.bytesValue "--set-interpreter" then
+-    unless text.isEmpty do out ← IO.ofExcept (v.setInterpreter out text)
++  out ← IO.ofExcept (ClassView.stageInterpreter out (a.bytesValue "--set-interpreter") (fun _ => pure v))
+   if a.has "--print-rpath" then printPathBytes out
+   if a.has "--print-execstack" then
+     IO.println ("execstack: " ++ match v.stack with
+@@ -800,10 +797,7 @@
+     let named ← IO.ofExcept (ClassView.setClassSoname input
+       ((a.bytesValue "--set-soname").getD {}) (opts.pageSize.getD 4096)
+       (a.has "--no-clobber-old-sections") reserve)
+-    let named ← if let some ip := a.bytesValue "--set-interpreter" then
+-      if ip.isEmpty then pure named
+-      else IO.ofExcept ((← IO.ofExcept (ClassView.view named)).setInterpreter named ip)
+-      else pure named
++    let named ← IO.ofExcept (ClassView.stageInterpreter named (a.bytesValue "--set-interpreter"))
+     if a.has "--print-rpath" then printPathBytes named
+     let out ← if let some requested := if a.has "--remove-rpath" then none else a.pathValue "--set-rpath" then
+       let source := named
+@@ -888,11 +882,7 @@
+         "--allowed-rpath-prefixes"].contains key) then
+     let printedPath := foreign && a.has "--print-rpath" &&
+       ((a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome || a.has "--shrink-rpath")
+-    let pathInput ← if printedPath then
+-      if let some ip := a.bytesValue "--set-interpreter" then
+-        if ip.isEmpty then pure input
+-        else IO.ofExcept ((← IO.ofExcept (ClassView.view input)).setInterpreter input ip)
+-      else pure input
++    let pathInput ← if printedPath then IO.ofExcept (ClassView.stageInterpreter input (a.bytesValue "--set-interpreter"))
+       else pure input
+     if printedPath then printPathBytes pathInput
+     let stageInterpreter := if printedPath then none else a.bytesValue "--set-interpreter"
+@@ -907,9 +897,7 @@
+           let tag := if opts.forceRpath then 15 else 29
+           let expected := before.zipWith (fun rows goal => rows.map fun (k,val) =>
+             if ClassView.pathTag k then (tag,goal.getD val) else (k,val)) goals
+-          let source ← match stageInterpreter with
+-            | some ip => if ip.isEmpty then pure pathInput else IO.ofExcept (v.setInterpreter pathInput ip)
+-            | none => pure pathInput
++          let source ← IO.ofExcept (ClassView.stageInterpreter pathInput stageInterpreter (fun _ => pure v))
+           if goals.all Option.isNone && (v.section pathInput ".note.nixos.ldcache").isOk then
+             throw <| IO.userError "cache invalidation required"
+           let edited ← if expected == before then pure source else do
+@@ -938,8 +926,7 @@
+       else
+         if (v.section pathInput ".note.nixos.ldcache").isOk then
+           throw <| IO.userError "cache invalidation required"
+-        let ip := (stageInterpreter).getD ByteArray.empty
+-        let out ← if ip.isEmpty then pure pathInput else IO.ofExcept (v.setInterpreter pathInput ip)
++        let out ← IO.ofExcept (ClassView.stageInterpreter pathInput stageInterpreter (fun _ => pure v))
+         return ← publishPathOrNeeded a opts path input (← foreignPathFlags a out)
+     if let some requested := request then
+       if foreign || !a.has "--shrink-rpath" then
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -598,11 +598,7 @@
+     (← fresh.backing out m.addr m.file.len) == m.file && m.file.bytes out == path.push 0 &&
+     (← fresh.kernelInterpreter out) == InterpSection.visible path &&
+     (← fresh.interpreter out) == InterpSection.visible path) "inconsistent grown interpreter"
+-  for (other,i) in v.segments.zipIdx do
+-    if i != pi && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
+-      let some target := fresh.segments[i]? | throw "missing retained program"
+-      need (other.file.within source.size && target.file.within out.size &&
+-        other.file.bytes source == target.file.bytes out) "interpreter edit changes another program payload"
++  v.retainInterpreterPayloads source out none (some pi) (some fresh.segments)
+   return out
+ 
+ /-- Append a live row at the first terminator while retaining a second
+--- a/lean/Patchelf/Elf/ClassView.lean
++++ b/lean/Patchelf/Elf/ClassView.lean
+@@ -279,6 +279,21 @@
+   unless got.stack.map (fun s => s.flags % 2 == 1) == some enabled do throw "stack readback failed"
+   return out
+ 
++/-- Fixed placements retain independent sections and program payloads at their old offsets.
++    Growth retains independent program payloads at their relocated offsets. -/
++def View.retainInterpreterPayloads (v : View) (source out : ByteArray)
++    (changedSection changedProgram : Option Nat) (moved : Option (Array Segment) := none) : Except String Unit := do
++  if moved.isNone then
++    for (other, i) in v.sections.zipIdx do
++      if some i != changedSection && other.kind != 8 && other.file.bytes source != other.file.bytes out then
++        throw "interpreter edit changes another ELF section"
++  for (other, i) in v.segments.zipIdx do
++    if some i != changedProgram && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
++      let some target := moved.elim (some other) (fun segments => segments[i]?) | throw "missing retained program"
++      unless other.file.within source.size && (moved.isNone || target.file.within out.size) &&
++          other.file.bytes source == target.file.bytes out do
++        throw "interpreter edit changes another program payload"
++
+ /-- Reuse the interpreter extent only when both advertised consumers select
+     exactly this file window. Shorter text ends at its new NUL; program and
+     section table coordinates are retained. -/
+--- a/lean/Patchelf/Elf/ClassCacheNotes.lean
++++ b/lean/Patchelf/Elf/ClassCacheNotes.lean
+@@ -1,5 +1,7 @@
+ module
+ public import Patchelf.Elf.ClassPlacement
++public import Std.Data.ByteSlice
++import all Std.Data.ByteSlice
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -70,14 +72,21 @@
+     let i ← uniqueIndex (Array.range v.segments.size) (fun j => entry j .kind == 3) "mapped interpreter segment"
+     return (page,← get layers (entry i .address))
+ 
++theorem slice_extract (b : ByteArray) (i j : Nat) :
++    (b.toByteSlice i j).toByteArray = b.extract i j := by
++  unfold ByteArray.toByteSlice
++  split <;> split <;> ext1 <;>
++    simp_all [ByteSlice.toByteArray, ByteSlice.byteArray, ByteSlice.size, ByteSlice.start,
++      ByteSlice.stop, ByteArray.size_data] <;>
++    first | omega | apply Array.extract_eq_empty_of_le <;> omega
++
+ def checkInterpreterNames (source out path : ByteArray) : Except String Unit := do
+   let old ← view source
+   let target ← view out
+   let wanted := InterpSection.visible path
+   let named ← target.section out ".interp"
+   let operand := path.push 0
+-  need (operand.size ≤ named.file.len &&
+-    out.extract named.file.pos (named.file.pos+operand.size) == operand)
++  need (out.toByteSlice named.file.pos (min (named.file.pos+operand.size) (named.file.pos+named.file.len)) == operand.toByteSlice)
+     "named .interp does not contain the requested interpreter operand"
+   need ((← target.kernelInterpreter out) == wanted) "PT_INTERP does not designate the requested interpreter path"
+   let pages ← phtWorlds old (fun i => old.format.field source old.format.program (old.phBase i)) .linuxMain
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -493,6 +493,11 @@
+   let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
+   return (linked,values,residual) : Except String _)
+ 
++def stageInterpreter (input : ByteArray) (requested : Option ByteArray)
++    (selected : Unit → Except String View := fun _ => view input) : Except String ByteArray := do
++  let some path := requested.filter (!·.isEmpty) | return input
++  (← selected ()).setInterpreter input path
++
+ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
+     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
+   let v ← view input
+@@ -501,9 +506,7 @@
+     if StoredRunpath.samePath input text then return input
+   let refs ← v.dynamicStrings input
+   if refs.any (fun (t,_) => t == 15 || t == 29) then
+-    let source ← match interp with
+-      | some ip => if ip.isEmpty then pure input else v.setInterpreter input ip
+-      | none => pure input
++    let source ← stageInterpreter input interp (fun _ => pure v)
+     let tag := if force then 15 else 29
+     match replaceSlot source text force page (versionedMips := interp.isNone && !keepOld) with
+     | .ok out => return out
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -1,7 +1,6 @@
+ module
+ 
+ public import Patchelf.Elf.ClassCacheNotes
+-public import Std.Data.ByteSlice
+ public import Std.Data.Iterators.Lemmas.Producers.Range
+ import all Std.Data.ByteSlice
+ 
+@@ -27,17 +26,11 @@
+   split at h
+   · contradiction
+   · exact scanned_end _ _ _ _ (Nat.le_refl _) h
+-private theorem slice_eq (b : ByteArray) (i j : Nat) (h : i ≤ j) (k : j ≤ b.size) :
+-    (b.toByteSlice i j).toByteArray = b.extract i j := by
+-  simp [ByteArray.toByteSlice, h, k, ByteSlice.toByteArray, ByteSlice.size, ByteSlice.start,
+-    ByteSlice.stop, ByteSlice.byteArray, Nat.add_sub_of_le h]
+-
+ private theorem window {st : StringTable} (h : st.lookup off = some b) :
+     (st.bytes.toByteSlice off (off+b.size) == b.toByteSlice) = true := by
+-  obtain ⟨stop, same⟩ := lookup_window h
+-  obtain ⟨inRange, _⟩ := getElem?_eq_some_iff.mp stop
++  have same := (lookup_window h).2
+   change ((_ : ByteSlice).toByteArray == (_ : ByteSlice).toByteArray) = true
+-  rw [slice_eq _ _ _ (by omega) (by omega), slice_eq _ 0 _ (by omega) (Nat.le_refl _),
++  rw [ClassView.slice_extract, ClassView.slice_extract,
+     ByteArray.extract_zero_size, same]
+   cases b with | mk arr => exact beq_self_eq_true arr
+ end Patchelf.Elf.StringTable
+--- a/lean/Patchelf/Elf/ClassInterpRepair.lean
++++ b/lean/Patchelf/Elf/ClassInterpRepair.lean
+@@ -5,22 +5,10 @@
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+ 
+-/-- An address-only retarget must leave every existing named section and
+-    independent file-backed program payload unchanged. A fitting write may
+-    additionally change its elected interpreter payload. -/
+-def View.retainInterpreterPayloads (v : View) (source out : ByteArray)
+-    (changedSection changedProgram : Option Nat) : Except String Unit := do
+-  for (other, i) in v.sections.zipIdx do
+-    if some i != changedSection && other.kind != 8 && other.file.bytes source != other.file.bytes out then
+-      throw "interpreter edit changes another ELF section"
+-  for (other, i) in v.segments.zipIdx do
+-    if some i != changedProgram && other.kind != 1 && !(other.kind == 6 && other.file == v.pht) then
+-      unless other.file.within source.size && other.file.bytes source == other.file.bytes out do
+-        throw "interpreter edit changes another program payload"
+-
+ /-- Rebind the stale runtime name to the mapped nominal interpreter. The
+     original duplicate and any other standalone copy retain their bytes. -/
+-def View.retargetInterpreter (v : View) (source : ByteArray) : Except String ByteArray := do
++def View.retargetInterpreter (v : View) (source : ByteArray)
++    (check : Nat → ByteArray → Except String Unit := fun _ _ => pure ()) : Except String ByteArray := do
+   let s ← v.section source ".interp"
+   let #[(p,i)] := v.segments.zipIdx.filter (fun (q,_) => q.kind == 3) | throw "ambiguous interpreter segment"
+   let f := v.format
+@@ -33,6 +21,7 @@
+   let mut out ← f.put source f.program atPh .address s.addr
+   if row .physicalAddress != 0 then out ← f.put out f.program atPh .physicalAddress s.addr
+   v.retainInterpreterPayloads source out none none
++  check i out
+   return out
+ 
+ /-- Rebind a single interpreter segment which includes a prefix before its
