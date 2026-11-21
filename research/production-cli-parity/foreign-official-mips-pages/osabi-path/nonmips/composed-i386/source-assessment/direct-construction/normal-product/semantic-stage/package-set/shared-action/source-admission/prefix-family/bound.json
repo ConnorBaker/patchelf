@@ -1,0 +1,150 @@
+{
+  "allCost": [
+    32,
+    4749,
+    41
+  ],
+  "baseCost": [
+    23,
+    4252,
+    29
+  ],
+  "cases": [
+    "limit=2685 acquired; 27 assignments",
+    "limit=2686 acquired; 27 assignments",
+    "limit=4021 acquired; 27 assignments",
+    "limit=4022 declined: pool/shift",
+    "n=1 b=0 prefix=4096 tail=Except.ok ()",
+    "n=2685 b=97 prefix=4096 tail=Except.ok ()",
+    "n=2685 b=0 prefix=4096 tail=Except.ok ()",
+    "n=2686 b=98 prefix=4096 tail=Except.error \"rounded LOAD collision\"",
+    "n=4021 b=97 prefix=4096 tail=Except.error \"rounded LOAD collision\"",
+    "n=4022 b=97 prefix=8192 tail=Except.error \"rounded LOAD collision\""
+  ],
+  "extra": {
+    "Acquire": {
+      "artifact": "7f34b56483c488b654e986d463e4dfd112c50fbc7b8e4ef0c9abcbc59f6ac94c",
+      "direct": {
+        "PrefixInterval": "08ad1b1aa752523c34dac6f30606e0cebd2639fb3288d390350450ebcd0fff11"
+      },
+      "physical": 31,
+      "source": "642d342933de99e7d8e1fc39bc2a3a7e1678b487c07b111aa8b6f7c228a7dab2"
+    },
+    "Gap": {
+      "artifact": "83fab4ae8bd6a2118a6aab14768156ed86b2741e2363d3764425085fe3f30485",
+      "direct": {
+        "Patchelf.Elf.SourceInsertion.Preparation": "d575ec6eb103e09d3e721c19fd0adb8062145b380ab2030800a0419fb4be08ec"
+      },
+      "physical": 67,
+      "source": "f2a0bcbed8eb1b2403cddb5c080e726f7accf5a231f95807df7ad3bcd11c0333"
+    },
+    "Instance": {
+      "artifact": "420c94adae1f5605dd01a05053f856d4c702671b7ab17ba9a403901c02dfb43d",
+      "direct": {
+        "Acquire": "7f34b56483c488b654e986d463e4dfd112c50fbc7b8e4ef0c9abcbc59f6ac94c",
+        "PrepareInterval": "b71e4cbc1c579d58588bff4105642d891d3beb74e2b17d9bc0c50319838ae97a"
+      },
+      "physical": 42,
+      "source": "7b141bf9451c826f4ff3caf3d402ddf4cb5e96a4142c3200fc553240590446b3"
+    },
+    "OwnersEq": {
+      "artifact": "f6d66f1806c2d3c7d0bc18a906a8f85845b835ad5eadd79142f5fc4009063def",
+      "direct": {
+        "PrefixInterval": "08ad1b1aa752523c34dac6f30606e0cebd2639fb3288d390350450ebcd0fff11"
+      },
+      "physical": 25,
+      "source": "d67439a2dcab30d85393528809ba27b356376071eca8e5f7e06f9c316c060bfc"
+    },
+    "PrefixAcquired": {
+      "artifact": "59ab18f9fb4fecac9a42a9091681872c4685cbed389cb823af8d13ba1e565dcf",
+      "direct": {
+        "PrefixInterval": "08ad1b1aa752523c34dac6f30606e0cebd2639fb3288d390350450ebcd0fff11"
+      },
+      "physical": 32,
+      "source": "e14077c4c3510d327dce9fe4da8e8f8e8a0b339dfcd9378c9cc6de1f42bef958"
+    },
+    "PrefixFields": {
+      "artifact": "26c52be3b1f85048442ea67894b5118bc074984a8480e853f60bcf000f887a6c",
+      "direct": {
+        "Patchelf.Elf.SourceInsertion.Preparation": "d575ec6eb103e09d3e721c19fd0adb8062145b380ab2030800a0419fb4be08ec"
+      },
+      "physical": 68,
+      "source": "54f57370c39fadad84e8b3c4a2bf73fd984e57746e65a7b8d8f8ab69eb393ab9"
+    },
+    "PrefixInterval": {
+      "artifact": "08ad1b1aa752523c34dac6f30606e0cebd2639fb3288d390350450ebcd0fff11",
+      "direct": {
+        "PrefixFields": "26c52be3b1f85048442ea67894b5118bc074984a8480e853f60bcf000f887a6c"
+      },
+      "physical": 104,
+      "source": "4819de88c6878f270aea973e4a2d4d1292c6966fba6eadf4735c6b1c5a42af16"
+    },
+    "PrepareInterval": {
+      "artifact": "b71e4cbc1c579d58588bff4105642d891d3beb74e2b17d9bc0c50319838ae97a",
+      "direct": {
+        "Gap": "83fab4ae8bd6a2118a6aab14768156ed86b2741e2363d3764425085fe3f30485",
+        "StageInterval": "2dcd3b8ca9a6d275c65e9833ca1b5fe3e9652fefb8c92d04097881f0ebd28b03"
+      },
+      "physical": 85,
+      "source": "ac3cc138a83bac73d3616fb11fa6fa71ce0dff59b519de18960274f5df394425"
+    },
+    "StageInterval": {
+      "artifact": "2dcd3b8ca9a6d275c65e9833ca1b5fe3e9652fefb8c92d04097881f0ebd28b03",
+      "direct": {
+        "OwnersEq": "f6d66f1806c2d3c7d0bc18a906a8f85845b835ad5eadd79142f5fc4009063def",
+        "PrefixAcquired": "59ab18f9fb4fecac9a42a9091681872c4685cbed389cb823af8d13ba1e565dcf"
+      },
+      "physical": 43,
+      "source": "9a80a3eb04df6bea7dad32f723c430a1ba5d90ffd7d4c57ebc696c837c0006a7"
+    }
+  },
+  "inputs": {
+    "source.elf": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "symbol.elf": "1c4629a920016d4911d47af6a46a2c3f3feaa0d0d01b2e31c117fa94e4150dcb"
+  },
+  "roots": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassPages",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.PathBytes",
+    "Patchelf.Elf.SourceInsertion.AllocationPrefix",
+    "Patchelf.Elf.SourceInsertion.AssignedSlice",
+    "Patchelf.Elf.SourceInsertion.ComputedStage",
+    "Patchelf.Elf.SourceInsertion.Frame",
+    "Patchelf.Elf.SourceInsertion.GeometrySource",
+    "Patchelf.Elf.SourceInsertion.Headers",
+    "Patchelf.Elf.SourceInsertion.InstallReader",
+    "Patchelf.Elf.SourceInsertion.PlacedFields",
+    "Patchelf.Elf.SourceInsertion.Prefix",
+    "Patchelf.Elf.SourceInsertion.Preparation",
+    "Patchelf.Elf.SourceInsertion.ProjectedView",
+    "Patchelf.Elf.SourceInsertion.RoomSelection",
+    "Patchelf.Elf.SourceInsertion.SpliceWindow",
+    "Patchelf.Elf.SourceInsertion.WorldGeometry",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "test": [
+    "source.elf: all 1..2685 byte spellings, tags 15/29, prepare delta 4096",
+    "1 47 15: delta 4096, 32 fields",
+    "1 47 29: delta 4096, 32 fields",
+    "2685 97 15: delta 4096, 32 fields",
+    "2685 97 29: delta 4096, 32 fields",
+    "2685 0 15: delta 4096, 32 fields",
+    "2685 0 29: delta 4096, 32 fields",
+    "2686 97 15: rounded LOAD collision",
+    "2686 97 29: rounded LOAD collision",
+    "symbol.elf: unhandled symbolic reference to moved storage",
+    "1 47 15: unhandled symbolic reference to moved storage",
+    "1 47 29: unhandled symbolic reference to moved storage",
+    "2685 97 15: unhandled symbolic reference to moved storage",
+    "2685 97 29: unhandled symbolic reference to moved storage",
+    "2685 0 15: unhandled symbolic reference to moved storage",
+    "2685 0 29: unhandled symbolic reference to moved storage",
+    "2686 97 15: rounded LOAD collision",
+    "2686 97 29: rounded LOAD collision"
+  ]
+}
