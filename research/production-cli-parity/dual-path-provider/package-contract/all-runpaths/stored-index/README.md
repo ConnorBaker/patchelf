@@ -17,11 +17,11 @@ The optional spans belong to the caller. With a successful original size-indexed
 | Root | Project modules | Physical Lean lines | Project import edges |
 |---|---:|---:|---:|
 | Previous shared-roster tag-only Package | 24 | 4,720 | 29 |
-| First-index staged checks, 29ab65ee9 | 25 | 4,805 | 30 |
+| First-index staged checks, 29ab65ee9 | 25 | 4,808 | 30 |
 | Separate-roster tag-only Package | 24 | 4,733 | 29 |
 | Derived stored-index constructor | 25 | 4,890 | 30 |
 | Separate Package and Stored together | 26 | 4,950 | 31 |
 
-The two new leaves contain 99 and 118 lines. The 17-line file driver and 19-line benchmark are outside the constructor. The earlier 85-line stored-index leaf required both proposed name-array equations, pool coordinates and active selection as original-side checks. It tested the first common index before the write license, which loses the 328 case. The enlarged proof discharges all four semantic checks and establishes success from an independently admissible candidate. No normal patchelf flag invokes either package-only operation. [Verified source and interface graph](bindings.json) · [Portable replay](replay.py)
+The two new leaves contain 99 and 118 lines. The 17-line file driver and 19-line benchmark are outside the constructor. The earlier 88-line stored-index leaf required both proposed name-array equations, pool coordinates and active selection as original-side checks. It tested the first common index before the write license, which loses the 328 case. The enlarged proof discharges all four semantic checks and establishes success from an independently admissible candidate. No normal patchelf flag invokes either package-only operation. [Verified source and interface graph](bindings.json) · [Portable replay](replay.py)
 
 Run `python3 replay.py /path/to/lean-4.29.1/bin` on the recorded AArch64 Nix host. It reconstructs the exact 17-module product from Git, applies the pinned independent-reader change, checks both constructor kernels and the row law, builds the C inputs in a temporary directory, compares all saved observations, and removes the build and fixtures.
