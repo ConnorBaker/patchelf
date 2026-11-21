@@ -1,0 +1,33 @@
+import GroupOrder
+open Patchelf Patchelf.Elf Patchelf.CLI
+namespace GroupDispatch
+set_option maxHeartbeats 1200000 in
+set_option smartUnfolding false in
+theorem classEntry (order : Bool) (text : ByteArray) (abi dest : String) (force : Bool) (files : Array String)
+    (opts : Options) (path : System.FilePath) (src : ByteArray) (w₀ w₁ : Void IO.RealWorld)
+    (read : IO.FS.readBinFile path w₀ = .ok src w₁) (elf32 : src[4]? = some 1)
+    (little : src[5]? = some 1)
+    (machine : let f := ClassView.Format.mk false (src[5]? == some 2)
+               f.field src f.header 0 .machine = 3) :
+    flagFile (ordered order text abi dest force files) opts path w₀ =
+    classOsAbiPath true (ordered order text abi dest force files) (pathArgs text dest force files)
+      opts path src text abi w₁ := by
+  let a := ordered order text abi dest force files
+  let pa := pathArgs text dest force files
+  have print : a.has "--print-rpath" = false := by cases order <;> cases force <;> rfl
+  have abiV : a.value "--set-os-abi" = some abi := by cases order <;> cases force <;> rfl
+  have pathV : a.pathValue "--set-rpath" = some text := by cases order <;> cases force <;> rfl
+  have projection : a.groupedSetArgs = pa := by
+    cases order <;> cases force <;> rfl
+  have plain : pa.ordinaryPathSet = true := by cases order <;> cases force <;> rfl
+  change flagFile a opts path w₀ = classOsAbiPath true a pa opts path src text abi w₁
+  unfold flagFile
+  change EST.bind (IO.FS.readBinFile path) _ w₀ = _
+  simp only [EST.bind,read]
+  simp only [print,Bool.false_and,Bool.false_eq_true,if_false,elf32,beq_self_eq_true,
+    if_true,abiV,pathV,projection,plain,Bool.true_and,machine]
+  simp only [little, beq_self_eq_true, Bool.or_true, if_true]
+  change EST.bind (classOsAbiPath true a pa opts path src text abi) _ w₁ = _
+  cases h : classOsAbiPath true a pa opts path src text abi w₁ <;> simp only [EST.bind,h] <;> rfl
+
+end GroupDispatch
