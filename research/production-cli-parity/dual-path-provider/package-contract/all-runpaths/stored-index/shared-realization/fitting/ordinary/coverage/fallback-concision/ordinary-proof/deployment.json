@@ -1,0 +1,31 @@
+{
+  "candidate": "f2c1d1e991e14903a855d5166c4b39d5b67aa96d",
+  "flagsSource": "c005642fdb9bc3d197a99a32e30c47a03f481d1e8976ec460f3d34c41dcb6690",
+  "flagsFacets": {
+    ".ir": "67ac55bed387db1385f1cbedbb938d2e606da5bf7f635c2ce198a6cd1420f961",
+    ".olean": "f1d447a50a88310916dcb3cbf0ca84f67a2a669f61622779bbf04624e7e78a9a",
+    ".olean.private": "4e9e3229a0d1c014115ace930479dc01df31f52ae5581cd51b0649328cc18048",
+    ".olean.server": "46316c20b390b3cf4ccb8b2dab60108766f180941c79426eea377985f6d835f0"
+  },
+  "modules": {
+    "Compare": {
+      "physical": 80,
+      "source": "1b8403aae541461bf7522d918a12289091e5006e1649424e1efbfc7d1df182c8",
+      "olean": "c376429a616571f5944ea3175da4bb754a1e9d971909dcfbeeb6a695fc25b3be",
+      "audit": ""
+    },
+    "Proposed": {
+      "physical": 343,
+      "source": "1a4b57a6c30097c3c86611ff5622418a82fc2126fe91f4229379a5278305e935",
+      "olean": "c467d7d51f0ba14b528d9cce4bce4665109fa0a6f429e5f161633786761b4e5d",
+      "audit": ""
+    },
+    "Deployment": {
+      "physical": 11,
+      "source": "9697c35a6cf7068382bfefe2f2371e2a30e1f42cf183b088d4e9679bc0c5e422",
+      "olean": "9ad6c01d7d8c6c7f12a8b204ecc38df117f0ed8bf3be11ad47ce39a52a7930e9",
+      "audit": "'Patchelf.CLI.FallbackComparison.deployed' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    }
+  },
+  "kernel": "leanchecker --fresh Deployment succeeded"
+}
