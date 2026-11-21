@@ -1,0 +1,21 @@
+{
+  "case": "unknown-zero",
+  "output": "2fe5b951f6b5f44e0de97b3421e992571350597321bc46abbe14f478ac5a727c",
+  "layout": "moved/install/split/program; sibling directory libs",
+  "providers": {
+    "libfoo.so": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+    "libbar.so": "879d01568e8148473b0ef1207be12cff6289ff430db51d83f800fe9bb2ab0aa3"
+  },
+  "sysrootContainsOnly": [
+    "/lib/ld.so.1",
+    "/lib/libc.so.6"
+  ],
+  "withheld": {
+    "status": 127,
+    "stderr": "moved/install/split/program: error while loading shared libraries: libfoo.so: cannot open shared object file: No such file or directory\n"
+  },
+  "available": {
+    "status": 46,
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+  }
+}
