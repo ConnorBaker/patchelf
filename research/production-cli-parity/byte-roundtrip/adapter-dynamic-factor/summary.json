@@ -1,0 +1,102 @@
+{
+  "all_ir_equal": true,
+  "bindings": 203,
+  "changed": [
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr"
+  ],
+  "comparison_sha_matched_for_all_63_Lake_IR_records": true,
+  "explicit_named_argument_checks": 13,
+  "fixture_hashes": {
+    "amd64": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+    "amd64-out.needed": "37ce0430d789d4e44d048493c3120e36e9d4f1230656d03593786a628d8304bb",
+    "amd64-out.rpath": "6522f1e74bcebb6c6cf3df0419882049c6d7b6385cffc7df5771ec8de6426bf2",
+    "main": "a1b657122a48cb74319f64fe0acc2f45fba5cd6d5de39ac0e71fa8a168007668",
+    "main-out.needed": "3cd8429d5e7338d04d95bf3f0e4160b058755965c1edc011bd3d27ebbdedc191",
+    "main-out.rpath": "70cb0d4f824564b1ecff5c8f7e931d8501a2335f18e6ffa92dcfe36a6935ad1c"
+  },
+  "historical_type_checks": 61,
+  "kernel_modules": [
+    "Patchelf.Elf.OpAdapterPreservation",
+    "Patchelf.Elf.OpToElfFactor",
+    "Patchelf.Elf.OpToElfFactorGrow",
+    "Patchelf.Elf.OpToElfFactorGrowDynstr",
+    "Patchelf.Elf.GrowEOFDisjointOfBase",
+    "OldAPI",
+    "NamedAPI"
+  ],
+  "matched_sources_42bf": 64,
+  "normal_native_reference": "da9371eb6c5d0385f281b9db1b96b9513dd03b576bb307c425f01a24b89a5fdc",
+  "output_bytes_retired": 37493,
+  "scopes": {
+    "42bfde9a0": {
+      "allTrackedLean": [
+        160,
+        36435,
+        32676
+      ],
+      "library": [
+        64,
+        21961,
+        19548
+      ],
+      "main": [
+        144,
+        33523,
+        30032
+      ],
+      "union": [
+        157,
+        38058,
+        34144
+      ]
+    },
+    "5bc220bdda36a7aacce940cb341d34787d6d2394": {
+      "allTrackedLean": [
+        160,
+        36418,
+        32661
+      ],
+      "library": [
+        64,
+        21961,
+        19548
+      ],
+      "main": [
+        144,
+        33506,
+        30017
+      ],
+      "union": [
+        157,
+        38041,
+        34129
+      ]
+    },
+    "ecbf89d1": {
+      "allTrackedLean": [
+        160,
+        36701,
+        32949
+      ],
+      "library": [
+        64,
+        22244,
+        19836
+      ],
+      "main": [
+        144,
+        33506,
+        30017
+      ],
+      "union": [
+        157,
+        38324,
+        34417
+      ]
+    }
+  }
+}
