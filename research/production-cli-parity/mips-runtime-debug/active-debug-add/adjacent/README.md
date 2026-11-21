@@ -8,6 +8,8 @@ CapacityInclusion.included preserves every old successful debug edit. DefaultFit
 
 ## Replay
 
+The integrator attempted the complete cold reconstruction on November 21 with the pinned SDK and lean4-cli revision. The original `lower.py` stopped at the compiled artifact digest for `Patchelf.Elf.Layout`. The source digest passed. The captured-facet replay below succeeded on its original lower tier. A fresh-source proof closure and its import bindings are being verified separately.
+
 Use the repository containing the pinned research Git objects, its Lean 4.29.1 toolchain (sdk.txt), and lean4-cli at 7802da01beb530bf051ab657443f9cd9bc3e1a29. Extract this directory from the evidence revision. Set REPO, CLI_REPO, SDK, LIB and WORK appropriately. The 107-module product ledger records all 275 compiler-resolved project imports, source hashes, oleans and IR. A source-bound product library matching this ledger can be used directly. To reconstruct it under a new destination, run the following first command and set LIB to its lib subdirectory.
 
 ```sh
