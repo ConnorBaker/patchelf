@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "source": "87a36c08603b3eb9d66351c56a867c80dec9245e",
+  "native": {
+    "sha256": "ad0781fb1315bb899cef974e1f61c2e2c4db4eadb9b50993011198389d555a25",
+    "size": 161133848,
+    "archive": "/home/connorbaker/.cache/patchelf-research/verified-native/ad0781fb1315bb899cef974e1f61c2e2c4db4eadb9b50993011198389d555a25/patchelf.zst",
+    "compressed_sha256": "b37a60d8b4ea4d4f66c81895ea49fd2e4c771c3c9deb25f44608b4fe468fc164",
+    "compressed_size": 43286136,
+    "decompressed_verified": true
+  },
+  "build": {
+    "clean": true,
+    "lake_jobs": 308,
+    "normal_default": true,
+    "additional_builds": 0
+  },
+  "suites": {
+    "official": {
+      "pass": 65,
+      "skip": 9,
+      "fail": 0
+    },
+    "local": {
+      "pass": 80,
+      "skip": 1,
+      "fail": 0
+    },
+    "properties": {
+      "seed": 20261119,
+      "pass": 25,
+      "skip": 6,
+      "fail": 0,
+      "attempts": 31
+    }
+  },
+  "located": {
+    "status": "PASS",
+    "native_commands": 160,
+    "editors": {
+      "candidate": {
+        "0": 36,
+        "1": 4
+      },
+      "prior4f": {
+        "0": 16,
+        "1": 24
+      },
+      "selected31d92": {
+        "1": 40
+      },
+      "upstream": {
+        "0": 40
+      }
+    },
+    "candidate_successes": 36,
+    "source_relative_linked_and_mapped_needed": true,
+    "retained_symbol_names": true,
+    "version_auxiliaries": true,
+    "all_source_files_unchanged": true
+  },
+  "guests": {
+    "historical_relocated_calls": 36,
+    "new_native_calls": 60,
+    "expected": [
+      35,
+      88,
+      127
+    ]
+  },
+  "VM_source_profile": {
+    "qualified": 16,
+    "requests": 20,
+    "native_successes_single_order": 18,
+    "qualified_exclusions": [
+      "occupied-equal: unknown dynamic consumer",
+      "hold4: no compatible joint path and provider spelling"
+    ],
+    "dynbusy": "pre-existing unresolved ordinal; no guest-success claim"
+  },
+  "cost": {
+    "library": [
+      64,
+      22345,
+      19944
+    ],
+    "main": [
+      144,
+      33470,
+      30000
+    ],
+    "union": [
+      157,
+      38288,
+      34400
+    ]
+  },
+  "cost_delta_vs_4f": {
+    "main_physical": 23,
+    "union_physical": 23
+  },
+  "candidate_delta_on_c15": {
+    "physical_lines": 13,
+    "new_production_files": 1
+  },
+  "root_independent": {
+    "opposite_order_commands": 20,
+    "success": 18,
+    "refusal": 2,
+    "f43_comparison": {
+      "commands": 106,
+      "same": 104,
+      "old_refusal_now_success": 2
+    },
+    "nix_scanned_exact": 24
+  },
+  "scope": "Finite native checks and separate archived VM/source evidence; no universal native refinement claim."
+}
