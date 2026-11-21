@@ -23,3 +23,27 @@ An independent opaque program declares precisely byte 7 as its file payload. Bot
 The smallest candidate is one ordered composition. Interpret the header request on the original file and the path request on the resulting header state. Apply the existing linked and mapped path action separately to each staged ordered list. Carry the original-to-staged header write license and the path writer's frame on byte 7 into the final meaning, along with each retained original observation. Treat a named OS as a profile selector only where the corresponding reader uses it. This gives a substantive distinction between a supported spelling such as FreeBSD and a safe constructor for the path operation on that profile. Publish once with the original file for cache invalidation and unchanged-file/output behavior. Pass the residual path intent explicitly to the path-specific role checks, with the staged profile as their input. A second file write, a second metadata parser and a new MIPS placement algorithm are unnecessary. The component runs establish examples of this composition, not a general frame theorem or implementation. The independent next engineering test is a source-qualified OSABI/header step composed with the existing path result at the real flag caller, including both identity fields, both changed fields and one incompatible byte owner.
 
 Reproduce the native receipt with `python3 replay.py --reference PATH_TO_2B4_BINARY --product-zst PATH_TO_F400_ZST`. Both executables are hash-checked. Run `python3 compose.py PATH_TO_LEAN_4_29_1 VERIFIED_F400_FLAGS_LEAN_PATH` for the component receipt. Each run regenerates its inputs and removes its temporary executable and files. No product sources change in this comparison.
+
+## Argument order and repeat controls
+
+Six ordinary commands ran on one prepared System V MIPS executable using upstream `2b4b49d3`, the selected `67ebc86f` editor and candidate `39196b7d`. Each success was reopened with the same editor. Each refusal preserved an existing destination. The receipt includes stdout, stderr, output hash, header byte and reopened path. [Replay driver](flag-order.py) · [Native observations](flag-order.json)
+
+| Arguments of interest | Upstream | Selected 67eb | Candidate 3919 |
+| --- | --- | --- | --- |
+| Set OSABI twice, unknown ASCII then `gnu`; print OSABI | Prints original System V, writes byte 3 | Same | Same |
+| Replace the first ASCII operand with `@binary` containing FF | Same success | UTF-8 error before print | Same error |
+| Set path twice, print path twice, supply literal prefix `@missing` | Prints old path once, writes final `.` | Same observations | Same observations |
+| Print path, set path, set OSABI, print OSABI | Prints original ABI then original path, writes both requests | ELF64 parse error before either print | Both requests succeed |
+| Same group plus `--allowed-rpath-prefixes @missing` | Same successful result | Same refusal | ELF64 parse error before either print |
+| Invalid OSABI in group with both prints | Prints original ABI, then reports unknown ABI | ELF64 parse error before either print | Prints original ABI, then reports unknown ABI |
+
+In upstream `src/patchelf.cc` at `2b4b49d3`, lines 2979–3021 order the actions independently of argv order. Lines 3141–3145 and 3160–3190 replace the singular OSABI and path requests as options are parsed. Every OSABI file operand is read at that point, while allowed prefixes are literal colon-separated bytes. Prefixes filter SHRINK. The parser rejects an explicit SET/ADD conflict before dispatch.
+
+In `67ebc86f:lean/Patchelf/CLI/FlagArgs.lean`, lines 19–30 and 130–147 prepend each parsed value and select the newest matching key. SET file operands are counted bytes, prefixes are literal, and OSABI file operands pass through the text reader at lines 48–54. A discarded invalid UTF-8 file therefore still fails. In `Flags.lean`, the tests at 550–557 and 912–925 route standalone MIPS class and path edits separately. The grouped call reaches the ELF64 route at 1032–1043. Candidate `39196b7d` removes OSABI and the two prints from the grouped path arguments, then checks `FlagArgs.ordinaryPathSet`. Its whitelist accepts debug, force-RPATH, no-sort, no-clobber-old-sections, page size and output. It excludes the inert prefix modifier on this SET. [Candidate dispatcher patch](candidate/product.patch)
+
+To replay, supply the reference executable and the two compressed native binaries identified by SHA-256 in the receipt. The driver restores the source from Git object `471decca`, verifies its prepared digest, and compares all observations.
+
+```sh
+python3 flag-order.py --reference /path/to/reference-patchelf \
+  --product-zst /path/to/67eb/patchelf.zst --candidate-zst /path/to/3919/patchelf.zst
+```

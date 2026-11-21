@@ -1,0 +1,200 @@
+{
+  "source": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+  "editors": {
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "67eb": "08a46e0f7a43604c0512d64abea6147eb86c276bfc5144dc0acaca7da301df24",
+    "3919": "f4ac77d06915fd0a60fb9b618e94f57544a995559c51a6d99582b13e342fabdd"
+  },
+  "cases": {
+    "last ASCII ABI": {
+      "argv": [
+        "--set-os-abi",
+        "no-such",
+        "--set-os-abi",
+        "gnu",
+        "--print-os-abi"
+      ],
+      "upstream": {
+        "status": 0,
+        "stdout": "System V\n",
+        "stderr": "",
+        "output": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+        "abi": 3,
+        "printedPath": "/nonexistent\n"
+      },
+      "67eb": {
+        "status": 0,
+        "stdout": "System V\n",
+        "stderr": "",
+        "output": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+        "abi": 3,
+        "printedPath": "/nonexistent\n"
+      },
+      "3919": {
+        "status": 0,
+        "stdout": "System V\n",
+        "stderr": "",
+        "output": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+        "abi": 3,
+        "printedPath": "/nonexistent\n"
+      }
+    },
+    "superseded binary file ABI": {
+      "argv": [
+        "--set-os-abi",
+        "@binary",
+        "--set-os-abi",
+        "gnu",
+        "--print-os-abi"
+      ],
+      "upstream": {
+        "status": 0,
+        "stdout": "System V\n",
+        "stderr": "",
+        "output": "1c4336cf3413fcd4c95df6127f208046ed1b1f220929a0aa629381c7b839a370",
+        "abi": 3,
+        "printedPath": "/nonexistent\n"
+      },
+      "67eb": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: Tried to read file 'binary' containing non UTF-8 data.\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "3919": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: Tried to read file 'binary' containing non UTF-8 data.\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "last SET and repeated print": {
+      "argv": [
+        "--allowed-rpath-prefixes",
+        "@missing",
+        "--set-rpath",
+        "/early",
+        "--set-rpath",
+        ".",
+        "--print-rpath",
+        "--print-rpath"
+      ],
+      "upstream": {
+        "status": 0,
+        "stdout": "/nonexistent\n",
+        "stderr": "",
+        "output": "95e2fa121836f11398dd5671c927eb73aa61d935558df949c7c707f0a8b63fa2",
+        "abi": 0,
+        "printedPath": ".\n"
+      },
+      "67eb": {
+        "status": 0,
+        "stdout": "/nonexistent\n",
+        "stderr": "",
+        "output": "9553c2fadbde14186a430d37831533e131ad67ffcf1ccf760b00325baca21d7c",
+        "abi": 0,
+        "printedPath": ".\n"
+      },
+      "3919": {
+        "status": 0,
+        "stdout": "/nonexistent\n",
+        "stderr": "",
+        "output": "9553c2fadbde14186a430d37831533e131ad67ffcf1ccf760b00325baca21d7c",
+        "abi": 0,
+        "printedPath": ".\n"
+      }
+    },
+    "group with both prints": {
+      "argv": [
+        "--print-rpath",
+        "--set-rpath",
+        ".",
+        "--set-os-abi",
+        "gnu",
+        "--print-os-abi"
+      ],
+      "upstream": {
+        "status": 0,
+        "stdout": "System V\n/nonexistent\n",
+        "stderr": "",
+        "output": "c785dd1bd17f4254721f4d2b65b165014dfd20470f278cce9f1ccafa641dd9cb",
+        "abi": 3,
+        "printedPath": ".\n"
+      },
+      "67eb": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "3919": {
+        "status": 0,
+        "stdout": "System V\n/nonexistent\n",
+        "stderr": "",
+        "output": "6679180ebcb4a03b977a22fc41be88dcd64c7f44f3eb1d7d1bb93b9ed2f638ef",
+        "abi": 3,
+        "printedPath": ".\n"
+      }
+    },
+    "group with literal prefix modifier": {
+      "argv": [
+        "--allowed-rpath-prefixes",
+        "@missing",
+        "--print-rpath",
+        "--set-rpath",
+        ".",
+        "--set-os-abi",
+        "gnu",
+        "--print-os-abi"
+      ],
+      "upstream": {
+        "status": 0,
+        "stdout": "System V\n/nonexistent\n",
+        "stderr": "",
+        "output": "c785dd1bd17f4254721f4d2b65b165014dfd20470f278cce9f1ccafa641dd9cb",
+        "abi": 3,
+        "printedPath": ".\n"
+      },
+      "67eb": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "3919": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid ABI with both prints": {
+      "argv": [
+        "--print-rpath",
+        "--print-os-abi",
+        "--set-os-abi",
+        "unknown",
+        "--set-rpath",
+        "."
+      ],
+      "upstream": {
+        "status": 1,
+        "stdout": "System V\n",
+        "stderr": "patchelf: unrecognized OS ABI\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "67eb": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "3919": {
+        "status": 1,
+        "stdout": "System V\n",
+        "stderr": "patchelf: unrecognized OS ABI\n",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  }
+}
