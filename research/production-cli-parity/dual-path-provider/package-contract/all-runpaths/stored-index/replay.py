@@ -1,4 +1,4 @@
-"""Rebuild the stored path constructor, check both static readers and run the installed loader."""
+"""Verify the stored path constructor and apply it to an ELF or run the package tests."""
 import argparse
 import hashlib
 import json
@@ -13,12 +13,13 @@ sys.dont_write_bytecode = True
 sys.path[:0] = [str(here.parent), str(here.parent/'independent-readers')]
 from product import product
 from graph import graph
-from fixture import generate
 
 args = argparse.ArgumentParser(description=__doc__)
 args.add_argument('sdk',type=Path)
 args.add_argument('--lower',type=Path)
-args.add_argument('--record',action='store_true')
+mode = args.add_mutually_exclusive_group()
+mode.add_argument('--record',action='store_true')
+mode.add_argument('--apply',nargs=3,metavar=('SOURCE','RPATH','DESTINATION'),help='apply the certified stored path edit')
 options = args.parse_args()
 sdk = options.sdk.resolve()
 repo = Path(sp.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip())
@@ -39,9 +40,10 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
         sub='normalize/selector' if n=='Selected' else 'package-contract/retag' if parent else 'package-contract/all-runpaths'
         (work/(n+'.lean')).write_bytes(archive(old if parent else '83a98b768',f'{sub}/{n}.lean'))
     run('patch','-s','-p1',input=archive('c417e2003','package-contract/all-runpaths/independent-readers/two-indices.patch'))
-    for n in ['RowEdit','Stored','Apply','Bench']:
+    leaves=['RowEdit','Stored','Apply'] + ([] if options.apply else ['Bench'])
+    for n in leaves:
         (work/(n+'.lean')).write_bytes((here/(n+'.lean')).read_bytes())
-    for n in ['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package','RowEdit','Stored','Apply','Bench']:
+    for n in ['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package',*leaves]:
         run(sdk/'lean','-DwarningAsError=true','-o',n+'.olean',n+'.lean')
     run(sdk/'lean','-c','Stored.c','Stored.lean')
     generated=(work/'Stored.c').read_text()
@@ -51,6 +53,11 @@ with tempfile.TemporaryDirectory(prefix='stored-package-replay-') as tmp:
     ledger=graph(['Stored','Package'],sdk,work,lower)
     if options.record:(here/'bindings.json').write_text(json.dumps(ledger,indent=2)+'\n')
     assert ledger==json.loads((here/'bindings.json').read_text())
+    if options.apply:
+        src,wanted,dst=options.apply
+        command=[sdk/'lean','--run',work/'Apply.lean',Path(src).resolve(),wanted,Path(dst).absolute()]
+        raise SystemExit(sp.run(command,cwd=work,env=env).returncode)
+    from fixture import generate
     cases=json.loads(run(sys.executable,here/'cases.py',sdk,work/'Apply.lean').stdout)
     assert cases==json.loads((here/'results.json').read_bytes())
     fixture=d/'dso';fixture.mkdir()

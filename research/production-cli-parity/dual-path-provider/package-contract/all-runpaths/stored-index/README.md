@@ -8,6 +8,18 @@ The search tries the original index first. A tag-only solution therefore preserv
 
 The optional spans belong to the caller. With a successful original size-indexed Q query, including its trace makes the same value and trace follow on the newly emitted file with its own size. Empty enrollment promises the built-in roles and frame only. It does not cover unregistered applications, symbols, package scans or the complete loader search. On the ordinary disjoint source in the independent scalar trial, the default takes 73. Enrolling the original low byte at index 72 selects 328. Enrolling both bytes makes the changes incompatible. The synthetic section-overlap sibling forces 328 even with no extra watch. [Independent eight-way test](retained-index/README.md)
 
+## Apply to a file
+
+Run this from the directory containing `replay.py`. Supply the Lean 4.29.1 SDK bin directory. To retain executable permissions, start with a writable copy of the source at the destination.
+
+```sh
+cp -p ./bin/program ./bin/program.relocated
+chmod u+w ./bin/program.relocated
+python3 replay.py "$SDK_BIN" --apply ./bin/program '$ORIGIN/../lib' ./bin/program.relocated
+```
+
+Single quotes pass the literal loader token to the constructor. Pass `''` for an empty RPATH. On success the driver writes the emitted bytes and reopens both roles. A source or placement refusal exits 1, reports the constructor diagnostic on stderr, and leaves the destination alone. Direct application verifies the same bindings and kernels using Git and the SDK, then runs the constructor without invoking a C compiler, generating fixtures, or needing the recorded Nix Bash and loader.
+
 ## Executions
 
 * A real moved executable has a RUNPATH spelling with the requested suffix already stored. Before the edit clean startup fails (127) and an external competing provider returns 22. After the value-word assignment and retag, the package provider returns 11 in both environments. Duplicate RUNPATH and separately backed pools also pass, with a byte-identical repeat. Same spelling retains the source index. Empty string, no original row and missing stored spelling are separate controls. In the conflicting fixture the only matching numeric offsets are 105 versus 131. Either possible write makes exactly one of the two actual pool readings wrong, so the shared-word request refuses and preserves the destination sentinel. [Eight source cases, hashes and fresh observations](results.json)
