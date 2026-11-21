@@ -1,0 +1,89 @@
+{
+  "sources": {
+    "same": 253,
+    "changed": [
+      "lean/ARCHITECTURE.md",
+      "lean/Patchelf/CLI/Flags.lean",
+      "lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean",
+      "lean/Patchelf/Elf/MixedPathSpelling.lean",
+      "lean/Patchelf/Elf/OpAdapterPreservation.lean",
+      "lean/Patchelf/Elf/OpToElfFactor.lean",
+      "lean/Patchelf/Elf/OpToElfFactorGrow.lean",
+      "lean/Patchelf/Elf/OpToElfFactorGrowDynstr.lean",
+      "lean/STATUS.md",
+      "lean/tests/fixtures/runpath-needed-overlap.md",
+      "lean/tests/fixtures/runpath-needed-overlap.py"
+    ],
+    "added": [
+      "lean/tests/fixtures/runpath-needed-filter.elf.gz"
+    ],
+    "removed": []
+  },
+  "objects": {
+    "same": 143,
+    "changed": [
+      ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/MixedPathSpelling.c.o.export"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "artifacts": {
+    "same": 450,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/GrowEOFDisjointOfBase.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/GrowEOFDisjointOfBase.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/OpAdapterPreservation.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OpAdapterPreservation.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactor.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactor.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrow.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrow.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrowDynstr.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OpToElfFactorGrowDynstr.olean.server"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "roots": {
+    "same": 150,
+    "changed": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.GrowEOFDisjointOfBase",
+      "Patchelf.Elf.MixedPathSpelling",
+      "Patchelf.Elf.OpAdapterPreservation",
+      "Patchelf.Elf.OpToElfFactor",
+      "Patchelf.Elf.OpToElfFactorGrow",
+      "Patchelf.Elf.OpToElfFactorGrowDynstr"
+    ],
+    "added": [],
+    "removed": []
+  },
+  "artifact_changes_by_suffix": {
+    ".ir": 2,
+    ".olean": 7,
+    ".server": 7
+  },
+  "imported_IR": {
+    "recorded": 155,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/MixedPathSpelling.ir"
+    ],
+    "coverage": "155 imported IR facets; historic Main and Patchelf unimported root IR were not bound. All145 linked inputs including Main compared."
+  },
+  "setups": {
+    "total": 157,
+    "unchanged_import_maps": 157,
+    "same_setup_hashes": 8,
+    "typed_import_edges": 3101,
+    "typed_import_facet_occurrences": 9304
+  },
+  "native_same": false
+}
