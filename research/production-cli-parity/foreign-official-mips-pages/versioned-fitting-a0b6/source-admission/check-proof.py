@@ -18,6 +18,13 @@ cfg = args.parse_args()
 here = cfg.manifest.resolve().parent
 sdk, parent = cfg.sdk.resolve(), cfg.lib.resolve()
 record = json.loads(gzip.decompress(cfg.manifest.read_bytes()))
+retained = set()
+if "inherits" in record:
+    changes = record
+    record = json.loads(gzip.decompress((here / changes["inherits"]).read_bytes()))
+    retained = set(record["nodes"]) - set(changes["nodes"])
+    record["nodes"].update(changes["nodes"])
+    record.update({k: changes[k] for k in ["package"] if k in changes})
 nodes = record["nodes"]
 sha = lambda b: hashlib.sha256(b).hexdigest()
 with tempfile.TemporaryDirectory() as temp:
@@ -42,14 +49,20 @@ with tempfile.TemporaryDirectory() as temp:
         assert sha(data) == n["source"], mod
         fn.write_bytes(data)
         donor = parent / target.with_suffix(".olean")
-        if (route.get("commit", "").startswith(record.get("product", "7e6a0ef5")) and donor.exists() and
+        if ((mod in retained or route.get("commit", "").startswith(record.get("product", "7e6a0ef5"))) and donor.exists() and
                 sha(donor.read_bytes()) == n["olean"]):
             for ending in [".olean", ".olean.private", ".olean.server", ".ir"]:
                 old = parent / target.with_suffix(ending)
                 if old.exists():
                     (lib / target.with_suffix(ending)).symlink_to(old)
         else:
-            subprocess.run([sdk / "lean", "-DwarningAsError=true", "-R", src, "-o", obj, fn],
+            setup = []
+            if record.get("package") and route.get("commit") == record.get("product"):
+                header = stage / "module.setup.json"
+                header.write_text(json.dumps(dict(name=mod, package=record["package"], isModule=False,
+                    importArts={}, plugins=[], dynlibs=[], options={})))
+                setup = ["--setup=" + str(header)]
+            subprocess.run([sdk / "lean", "-DwarningAsError=true", *setup, "-R", src, "-o", obj, fn],
                            env=env, check=True)
         assert sha(obj.read_bytes()) == n["olean"], mod
         actual = subprocess.check_output([sdk / "lean", "--deps", fn], env=env, text=True)
