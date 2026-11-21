@@ -12,7 +12,6 @@ import tempfile
 p=argparse.ArgumentParser()
 for arg in ['repo','sdk','product']:
     p.add_argument('--'+arg,required=True,type=Path)
-p.add_argument('--header-src',type=Path,help='exact HeaderWords and HeaderView sources if absent from Git')
 a=p.parse_args()
 q=Path(__file__).resolve().parent
 graph=json.loads(gzip.decompress((q/'bindings.json.gz').read_bytes()))
@@ -42,11 +41,7 @@ with tempfile.TemporaryDirectory() as tmp:
         else:
             if (q/f.name).exists():f.write_bytes((q/f.name).read_bytes())
             else:
-                r=subprocess.run(['git','-C',a.repo,'cat-file','blob',node['blob']],capture_output=True)
-                if r.returncode:
-                    assert a.header_src and n in ['HeaderWords','HeaderView'],n
-                    f.write_bytes((a.header_src/f.name).read_bytes())
-                else:f.write_bytes(r.stdout)
+                f.write_bytes(subprocess.check_output(['git','-C',a.repo,'cat-file','blob',node['blob']]))
             subprocess.run([a.sdk/'lean','-DwarningAsError=true','-o',o,f.relative_to(src)],cwd=src,env=env,check=True)
         assert digest(f)==node['source'],n
         for ext,h in node['facets'].items():assert digest(o.with_suffix(ext))==h,(n,ext)
