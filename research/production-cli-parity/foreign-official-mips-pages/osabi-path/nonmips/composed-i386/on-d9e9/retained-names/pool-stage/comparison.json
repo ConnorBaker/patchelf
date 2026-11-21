@@ -1,0 +1,272 @@
+{
+  "weak/linux": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "64031cf20612142989090219213126da5fb4036bc88bbeb20c5470d7103989be",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    },
+    "pool": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: OS ABI changes an i386 mapped string pool\n",
+      "out": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, [8]), (623, 623, [8])]"
+  },
+  "weak/sysv": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "0b4662d46fe2cfecef7957374644508ce5f82ed8117c2ba8d6d887a3cf2e9939",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "pool": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "0b4662d46fe2cfecef7957374644508ce5f82ed8117c2ba8d6d887a3cf2e9939",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, []), (623, 623, [])]"
+  },
+  "indexed/linux": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "0613ca7b146e7bcb7fb9acbdd5dade97e4192231e7b19dd9eae745b8d6fef639",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    },
+    "pool": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: OS ABI changes an i386 mapped string pool\n",
+      "out": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, [8]), (623, 623, [8])]"
+  },
+  "indexed/sysv": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "44199ee1419119c1769a36b4b6ac6f35cb9fd1bab9f09a1e2bedb09ad4321478",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "pool": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "44199ee1419119c1769a36b4b6ac6f35cb9fd1bab9f09a1e2bedb09ad4321478",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, []), (623, 623, [])]"
+  },
+  "aux/linux": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "e9f3013cc3d673c18b105898f47199ff212247c2d0e074e1c7bded8657d21e7c",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    },
+    "pool": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: OS ABI changes an i386 mapped string pool\n",
+      "out": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, [8]), (623, 623, [8])]"
+  },
+  "aux/sysv": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "7b792f91e847ea3adbfd3782c7e43ff5389df903802a6e627a1ef66321f2281a",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "pool": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "7b792f91e847ea3adbfd3782c7e43ff5389df903802a6e627a1ef66321f2281a",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, []), (623, 623, [])]"
+  },
+  "file/linux": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "c8904ac240b00eeb24518838d398cd9756f37b99b533b5976fa486abc5003b82",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    },
+    "pool": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: OS ABI changes an i386 mapped string pool\n",
+      "out": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, [8]), (623, 623, [8])]"
+  },
+  "file/sysv": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "9e8b9b1c697534e1cfec62c58ccf4b0f530b8e02e4ba2c623fde70e8c137c2ef",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "pool": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "9e8b9b1c697534e1cfec62c58ccf4b0f530b8e02e4ba2c623fde70e8c137c2ef",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, []), (623, 623, [])]"
+  },
+  "unused/linux": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "cef8f54bae8f69d2ea4365a09692404907912cb37b6d17d42cbb8d26b44471e9",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 3
+      }
+    },
+    "pool": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: OS ABI changes an i386 mapped string pool\n",
+      "out": {
+        "sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8,
+        "sentinel": true,
+        "mode": "0o640",
+        "abi": null
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, [8]), (623, 623, [8])]"
+  },
+  "unused/sysv": {
+    "dba": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "6609de2c1d1cbe3d4a7f73fd0bb2ff8afa27980746379e5eb873aa8c4629080a",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "pool": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "sha256": "6609de2c1d1cbe3d4a7f73fd0bb2ff8afa27980746379e5eb873aa8c4629080a",
+        "bytes": 12911,
+        "sentinel": false,
+        "mode": "0o640",
+        "abi": 0
+      }
+    },
+    "mapped-pool-diff": "[(623, 623, []), (623, 623, [])]"
+  }
+}
