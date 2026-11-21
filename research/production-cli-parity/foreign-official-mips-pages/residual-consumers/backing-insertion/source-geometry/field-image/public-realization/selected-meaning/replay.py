@@ -19,7 +19,9 @@ cli.add_argument("--sdk", type=Path, required=True)
 base = cli.add_mutually_exclusive_group(required=True)
 base.add_argument("--selected", type=Path, help="existing source-bound selected-outer 9c1 src/lib")
 base.add_argument("--base", type=Path, help="original 678 compiler prefix to prepare selected 9c1")
-cli.add_argument("--adjacent",action="store_true",help="rebind the same endpoint to the cold 35d product")
+targets=cli.add_mutually_exclusive_group()
+targets.add_argument("--retag",action="store_true",help="rebind to the 799 mode setter using the cold 35d product")
+targets.add_argument("--adjacent",action="store_true",help="rebind the same endpoint to the cold 35d product")
 cli.add_argument("--record", action="store_true")
 args = cli.parse_args()
 sdk = args.sdk.resolve() / "bin"
@@ -30,13 +32,19 @@ product = read(public / "selected-outer/product-bindings.json.gz")["modules"]
 record_dir=here
 product_rev="9c1ae41a"
 source_dir="src"
-if args.adjacent:
+if args.adjacent or args.retag:
     if args.selected is None: cli.error("--adjacent requires the cold 35d --selected prefix")
     record_dir=here/"adjacent"
     product_rev="35d369e22877e6c61dda5a81c084cc1c35c75ad2"
     source_dir="lean"
     cold=read(repo/"research/production-cli-parity/mips-runtime-debug/active-debug-add/adjacent/fresh-product.json.gz")
     product={n:{"artifactSHA256":cold[n]["olean"]} for n in product}
+    if args.retag:
+        record_dir=here/"mode-retag"
+        import runpy
+        retag_product=runpy.run_path(record_dir/"product.py")
+        product_rev=retag_product["rev"]
+        changes=json.loads((record_dir/"changes.json").read_text())
 receipts = json.loads((public.parent / "version-forward/rel-demand/controls.json").read_text())
 def blob(rev, name):
     return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{name}"])
@@ -51,6 +59,10 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         driver = selected / "build-selected.py"
         shutil.copyfile(public / "selected-outer" / driver.name, driver)
         subprocess.run([sys.executable, driver, "--repo", repo, "--base", args.base.resolve(), "--sdk-bin", sdk], check=True)
+    if args.retag:
+        base_product=selected
+        selected=stage/"product799"
+        product=retag_product["prepare"](base_product,selected,sdk,cold,blob,product)
     lib = selected / "lib"
     env = dict(os.environ, PATH=str(sdk)+":"+os.environ["PATH"], LEAN_PATH=str(stage)+":"+str(lib))
     def run(*cmd, **options):
@@ -99,6 +111,11 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
                 assert sha(data)==info["original"],n
             (stage/(n+".lean")).write_bytes(data)
     run("patch","-s","-p1",input=gzip.decompress((here/"research.patch.gz").read_bytes()))
+    if args.retag:
+        run("patch","-s","-p1",input=(record_dir/"dispatch.patch").read_bytes())
+        shutil.copyfile(here/"row-index/IndexedRow.lean",stage/"IndexedRow.lean")
+        shutil.copyfile(record_dir/"FreshRefs.lean",stage/"FreshRefs.lean")
+        manifest.update(changes)
     ledger = {}
     def build(n):
         if n in ledger:return
@@ -164,4 +181,7 @@ with tempfile.TemporaryDirectory(prefix="mips-selected-meaning-") as temp:
         assert sha(alt.read_bytes())==digest and [i for i,(a,b) in enumerate(zip(target,alt.read_bytes(),strict=True)) if a!=b]==[index]
         readings["alternative-"+n]=[index,digest,log]
     receipt("outputs.json",readings)
+    if args.retag:
+        assert sha((record_dir/"ModeCases.lean").read_bytes())==json.loads((record_dir/"changes.json").read_text())["ModeCases"]["source"]
+        receipt("visible-controls.json",runpy.run_path(record_dir/"controls.py")["compare"](record_dir,stage,env,stage))
     print(f"PublicFile binds actual selected {product_rev[:8]}, all ten positive files, two identities, two comment alternatives and three kernels verified.",flush=True)

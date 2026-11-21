@@ -17,3 +17,5 @@ The matched class caller alone has 53 modules, 19,152 physical lines and 112 dir
 The replay records each resolved module, the cost at each public root and the original/output digests. [Compiler bindings](bindings.json.gz) · [Reachable costs](cost.json) · [Executed controls](outputs.json)
 
 The complete constructor also compiles against the 35d selected writer and its current readers. All reached product sources match 1c4cea1f9. [Same-graph rebind and cold replay](adjacent/README.md)
+
+The 799 setter's new early mode change also admits an original-source proof for growing forced requests. A counted operand with the same loader-visible spelling distinguishes this choice on four actual package files. [Mode-retag source proof and controls](mode-retag/README.md)
