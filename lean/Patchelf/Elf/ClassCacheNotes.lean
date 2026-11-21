@@ -70,9 +70,15 @@ def interpreterWorldValues (v : View) (bs : ByteArray)
     let i ← uniqueIndex (Array.range v.segments.size) (fun j => entry j .kind == 3) "mapped interpreter segment"
     return (page,← get layers (entry i .address))
 
-def checkInterpreterNames (source out wanted : ByteArray) : Except String Unit := do
+def checkInterpreterNames (source out path : ByteArray) : Except String Unit := do
   let old ← view source
   let target ← view out
+  let wanted := InterpSection.visible path
+  let named ← target.section out ".interp"
+  let operand := path.push 0
+  need (operand.size ≤ named.file.len &&
+    out.extract named.file.pos (named.file.pos+operand.size) == operand)
+    "named .interp does not contain the requested interpreter operand"
   need ((← target.kernelInterpreter out) == wanted) "PT_INTERP does not designate the requested interpreter path"
   let pages ← phtWorlds old (fun i => old.format.field source old.format.program (old.phBase i)) .linuxMain
   let names ← interpreterWorldValues target out fun layers addr => do

@@ -339,6 +339,31 @@ def FlagArgs.interpreterOnly (a : FlagArgs) : Bool :=
         a.values.all (fun (k, _) => ["--set-interpreter", "--output", "--page-size"].contains k) &&
         a.renames.isEmpty && a.replacements.isEmpty
 
+open ClassView in
+/-- License the two address fields changed by a fitting retarget against
+    independent program memory payloads, including effective rounded aliases. -/
+def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray := do
+  let v ← view source
+  let out ← v.retargetInterpreter source
+  let f := v.format
+  let i ← uniqueIndex v.segments (fun p => p.kind == 3) "interpreter segment"
+  let fields := [Slot.address,.physicalAddress].map (f.program.locate · (v.phBase i))
+  let row := fun j => f.field source f.program (v.phBase j)
+  for (_, layers, origins) in ← phtWorlds v row .linuxMain do
+    for origin in origins do
+      let table := Span.mk origin v.pht.len
+      need (table.within source.size && (table == v.pht || table.bytes source == table.bytes out))
+        "retarget changes an independently mapped program table"
+      let mut payloads := []
+      for j in [:v.segments.size] do
+        let p := f.field source f.program (origin+j*f.program.size)
+        if ![0,1,3].contains (p .kind) && !(p .kind == 6 &&
+            (Span.mk (p .offset) (p .fileSize)) == v.pht) then
+          payloads := ⟨p .address,p .memorySize⟩ :: payloads
+      let reads ← mappedObjectReads layers source.size payloads fields
+      need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+  return out
+
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
@@ -401,15 +426,14 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
   let out ← match a.bytesValue "--set-interpreter" with
     | some interp => do
       if interp.isEmpty then pure out else
-        let wanted := Patchelf.Elf.InterpSection.visible interp
-        match ClassView.checkInterpreterNames input out wanted with
+        match ClassView.checkInterpreterNames input out interp with
         | .ok () => pure out
         | .error why =>
           unless a.interpreterOnly do throw <| IO.userError why
           let repaired := do
-            let adjusted ← (← ClassView.view out).retargetInterpreter out
+            let adjusted ← checkedInterpreterRetarget out
             let published ← ClassView.retainStartupTable input adjusted opts.pageSize
-            ClassView.checkInterpreterNames input published wanted
+            ClassView.checkInterpreterNames input published interp
             return published
           IO.ofExcept (repaired.mapError fun _ => why)
     | none => pure out
