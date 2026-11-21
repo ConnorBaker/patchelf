@@ -1,0 +1,68 @@
+--- a/FilePrefix.lean
++++ b/FilePrefix.lean
+@@ -1,4 +1,54 @@
+ import Primary
++open Patchelf Elf ClassView StoredNeeded CLI
++namespace HistoricalCursor
++set_option linter.unusedSimpArgs false
++private theorem bind_ok {q : Except String α} {k : α → Except String β}
++    (h : (q >>= k) = .ok o) : ∃ x, q=.ok x ∧ k x=.ok o := by
++  cases q with
++  | error e => contradiction
++  | ok x => exact ⟨x,rfl,h⟩
++private theorem pass {cond : Prop} [Decidable cond] {k : PUnit → Except String α} {e : String}
++    (ok : (if cond then pure () >>= k else throw e >>= k)=.ok o) : k ()=.ok o := by
++  split at ok <;> first | exact ok | contradiction
++private theorem formatOfView (h : viewTables hdr size program sectionRow=.ok v) : identify hdr=.ok v.format := by
++  unfold viewTables at h
++  obtain ⟨f,id,h⟩ := bind_ok h
++  iterate 8 (replace h := pass h)
++  obtain ⟨_,_,h⟩ := bind_ok h
++  obtain ⟨_,_,h⟩ := bind_ok h
++  obtain ⟨_,_,h⟩ := bind_ok h
++  cases h
++  exact id
++private theorem format_mips (seen : view src=.ok v) (mips : linuxMips32 src=true) :
++ v.format = Format.mk false (src[5]? == some 2) := by
++ have id := formatOfView seen
++ have cls : src[4]?=some 1 := by
++  simp only [linuxMips32,Bool.and_eq_true,beq_iff_eq] at mips
++  exact mips.1.1
++ unfold identify at id
++ simp only [cls] at id
++ split at id <;> simp_all [bind,Except.bind,pure,Except.pure,throw]
++ split at id <;> simp_all [bind,Except.bind,pure,Except.pure,throw]
++ split at id <;> simp_all [bind,Except.bind,pure,Except.pure,throw]
++
++theorem not_i386 (seen : view src=.ok v) (mips : linuxMips32 src=true) : v.linuxI386 src=false := by
++ have fmt := format_mips seen mips
++ have machine : (Format.mk false (src[5]? == some 2)).field src (Format.mk false (src[5]? == some 2)).header 0 .machine = 8 := by
++  have h := mips
++  simp only [linuxMips32,Bool.and_eq_true,beq_iff_eq] at h
++  exact h.2
++ simp [View.linuxI386,fmt,machine]
++
++set_option smartUnfolding false
++theorem absent (mips : linuxMips32 src = true) : OrderedAdd.dependencyCursor src = none := by
++  unfold OrderedAdd.dependencyCursor
++  cases h : view src with
++  | error e => rfl
++  | ok v =>
++    change ((guard ((v.objType == 2 && v.linuxI386 src) = true) : Option Unit) >>= _) = none
++    rw [not_i386 h mips]
++    cases (v.objType == 2) <;> rfl
++end HistoricalCursor
+ namespace MipsRemoval
+ open Patchelf Patchelf.CLI Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded
+ def libs := ["libfoo.so".toUTF8]
+@@ -39,7 +89,9 @@
+   simp only [Bool.true_or,Bool.true_and,fast,↓reduceIte,left]
+   simp only [show args.has "--print-needed"=false from rfl,Bool.false_or,Bool.false_eq_true,ite_false]
+   have f : args.byteStrings "--remove-needed" = libs := rfl
+-  simp only [f,show args.replacements.isEmpty = true from rfl,show (args.bytesValue "--add-needed").isNone = true from rfl,
++  simp only [HistoricalCursor.absent mips,Option.isSome_none,Bool.or_false,Bool.false_and,
++    show (args.byteStrings "--add-needed").isEmpty=true from rfl,
++    f,show args.replacements.isEmpty = true from rfl,show (args.bytesValue "--add-needed").isNone = true from rfl,
+     show libs.isEmpty = false from rfl, mips, Bool.not_false,Bool.true_or,Bool.and_true,↓reduceIte,
+     removed,Bind.bind,IO.ofExcept]
+   simp only [Bool.true_and,add_no_fallback]

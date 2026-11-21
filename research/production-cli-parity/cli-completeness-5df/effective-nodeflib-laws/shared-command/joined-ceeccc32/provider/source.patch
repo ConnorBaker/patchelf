@@ -1,0 +1,34 @@
+--- a/BareCommand.lean
++++ b/BareCommand.lean
+@@ -48,14 +48,14 @@
+ 
+ theorem bareReached (opts : Options) (file : System.FilePath) {w w' : Void IO.RealWorld}
+     (old name : ByteArray) (srcRead : IO.FS.readBinFile file w = .ok src w')
+-    (header : src[4]? = some 1) (run : checkedProvider src [(old,name)] 4096 = .ok out) :
++    (header : src[4]? = some 1) (cursor : OrderedAdd.dependencyCursor src = none) (run : checkedProvider src [(old,name)] 4096 = .ok out) :
+     flagFile (bare old name) opts file w =
+       (publishPathOrNeeded (bare old name) opts file src out none (replacementAlternative (bare old name) src) false) w' := by
+   have c32 : (src[4]? == some 1) = true := by simp [header]
+   unfold flagFile
+   change EST.bind (IO.FS.readBinFile file) _ w = _
+   simp only [EST.bind,srcRead]
+-  simp only [bare,c32,ordinaryI386Set,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.value,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.byteStrings,FlagArgs.editsSearchPath,
++  simp only [cursor,bare,c32,ordinaryI386Set,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.value,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.byteStrings,FlagArgs.editsSearchPath,
+     List.contains_nil,List.contains_cons,List.lookup_cons,List.lookup_nil,List.isEmpty_cons,List.isEmpty_nil,List.any_cons,
+     List.all_nil,List.all_cons,List.any_nil,List.filterMap_nil,List.filterMap_cons,Option.bind_none,Option.map_none,
+     Option.isSome_none,Option.bind_some,Option.map_some,Option.getD_some,Option.isNone_none,Option.isSome_some,
+--- a/StandaloneProvider.lean
++++ b/StandaloneProvider.lean
+@@ -31,10 +31,11 @@
+   let ⟨_,prior⟩ ← declined src old name o.source o.elected 4096
+   let ⟨abi⟩ ← needProof (src[4]? = some 1 ∧ src[5]? = some 1 ∧ linuxMips32 src = false) "outside ELF32LE"
+   let ⟨cache,_,_⟩ ← Mixed.resources src e.ws
++  let ⟨cursor⟩ ← needProof (OrderedAdd.dependencyCursor src = none) "dependency cursor has its own replacement interpretation"
+   let win := selected o e ⟨abi.1,abi.2.1⟩ prior
+   return ⟨emit src e.ws, ⟨_,_,e.oldRead,e.newRead,e.good⟩,e.nominal,e.rel,e.ops,
+     ⟨o.source,e.target,o.elected,e.emitted,e.objs,e.versions⟩,by
+       intro file opts w w' original
+-      rw [bareReached opts file old name original abi.1 win,barePublication opts file abi.2.2 old name cache e.ops]⟩
++      rw [bareReached opts file old name original abi.1 cursor win,barePublication opts file abi.2.2 old name cache e.ops]⟩
+ end StandaloneProvider
+ #print axioms StandaloneProvider.fromOriginal

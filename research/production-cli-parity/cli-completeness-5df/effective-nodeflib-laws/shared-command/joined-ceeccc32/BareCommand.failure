@@ -1,0 +1,104 @@
+BareCommand.lean:65:2: error: 'change' tactic failed, pattern
+  (IO.ofExcept (checkedProvider src [(old, name)] 4096) >>= fun b => do
+        let d ← IO.ofExcept (addForeign src b [] (opts.pageSize.getD 4096) false false)
+        let u ← publishPathOrNeeded (bare old name) opts file src d none (replacementAlternative (bare old name) src)
+        pure u)
+      w' =
+    ?m.67
+is not definitionally equal to target
+  (match OrderedAdd.dependencyCursor src with
+      | some q =>
+        match
+          match do
+            let final ←
+              cacheRemovalPublication src src
+                  (replacementAlternative { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                    src)
+            pure PUnit.unit
+            checkDependencyRequest src final q
+                { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                (OrderedAdd.DependencyEdit.request [] [] [(old, name)])
+            pure final with
+          | Except.ok bytes => Except.ok bytes
+          | Except.error a => do
+            let out ← dependencySlots src q (OrderedAdd.DependencyEdit.request [] [] [(old, name)])
+            let final ←
+              cacheRemovalPublication src out
+                  (replacementAlternative { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                    src)
+            pure PUnit.unit
+            checkDependencyRequest src final q
+                { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                (OrderedAdd.DependencyEdit.request [] [] [(old, name)])
+            pure final with
+        | Except.ok out => do
+          let __do_lift ←
+            publishPathFile { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts file src
+                out none
+                ⟨ordinaryI386Imports { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src, ⋯⟩
+          pure __do_lift
+        | x => do
+          let replaced ←
+            replaceForeignNeeded { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src
+          let out ← IO.ofExcept (addForeign src replaced [] (opts.pageSize.getD 4096) false false)
+          match OrderedAdd.dependencyCursor src with
+            | some q => do
+              let out ←
+                IO.ofExcept do
+                    let final ←
+                      cacheRemovalPublication src out
+                          (replacementAlternative
+                            { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src)
+                    pure PUnit.unit
+                    checkDependencyRequest src final q
+                        { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                        (OrderedAdd.DependencyEdit.request [] [] [(old, name)])
+                    pure final
+              let __do_lift ←
+                publishPathFile { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts file
+                    src out none
+                    ⟨ordinaryI386Imports { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                        src,
+                      ⋯⟩
+              pure __do_lift
+            | x => do
+              let __do_lift ←
+                publishPathOrNeeded { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts
+                    file src out none
+                    (replacementAlternative { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                      src)
+              pure __do_lift
+      | x => do
+        let replaced ←
+          replaceForeignNeeded { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src
+        let out ← IO.ofExcept (addForeign src replaced [] (opts.pageSize.getD 4096) false false)
+        match OrderedAdd.dependencyCursor src with
+          | some q => do
+            let out ←
+              IO.ofExcept do
+                  let final ←
+                    cacheRemovalPublication src out
+                        (replacementAlternative
+                          { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src)
+                  pure PUnit.unit
+                  checkDependencyRequest src final q
+                      { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                      (OrderedAdd.DependencyEdit.request [] [] [(old, name)])
+                  pure final
+            let __do_lift ←
+              publishPathFile { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts file src
+                  out none
+                  ⟨ordinaryI386Imports { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src,
+                    ⋯⟩
+            pure __do_lift
+          | x => do
+            let __do_lift ←
+              publishPathOrNeeded { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts file
+                  src out none
+                  (replacementAlternative { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] }
+                    src)
+            pure __do_lift)
+      w' =
+    publishPathOrNeeded { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } opts file src out
+      none (replacementAlternative { values := [("--output", Sum.inl "dest")], replacements := [(old, name)] } src)
+      false w'

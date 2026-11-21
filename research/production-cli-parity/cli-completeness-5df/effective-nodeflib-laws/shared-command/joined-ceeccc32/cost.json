@@ -1,0 +1,67 @@
+{
+  "public": {
+    "modules": 317,
+    "edges": 664,
+    "physical": 43296,
+    "nonblank": 39148,
+    "changedSource": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.DirectRemoval",
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "causalReverseIncludingNew": 90,
+    "changedUpper": []
+  },
+  "cache": {
+    "modules": 185,
+    "edges": 404,
+    "physical": 36733,
+    "nonblank": 33093,
+    "changedSource": [
+      "FilePrefix",
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.DirectRemoval",
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "causalReverseIncludingNew": 17,
+    "changedUpper": [
+      "FilePrefix"
+    ]
+  },
+  "retry": {
+    "modules": 225,
+    "edges": 476,
+    "physical": 39068,
+    "nonblank": 35138,
+    "changedSource": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.DirectRemoval",
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "causalReverseIncludingNew": 8,
+    "changedUpper": []
+  },
+  "provider": {
+    "modules": 229,
+    "edges": 491,
+    "physical": 39157,
+    "nonblank": 35258,
+    "changedSource": [
+      "BareCommand",
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.DirectRemoval",
+      "Patchelf.Elf.OrderedAdd",
+      "StandaloneProvider"
+    ],
+    "causalReverseIncludingNew": 16,
+    "changedUpper": [
+      "BareCommand",
+      "StandaloneProvider"
+    ]
+  },
+  "interpretedSourceUnion": {
+    "modules": 469,
+    "physical": 52546,
+    "edges": 945
+  }
+}
