@@ -1,0 +1,294 @@
+--- a/ModePublishedRoles.lean
++++ b/ModePublishedRoles.lean
+@@ -21,7 +21,7 @@
+ 
+ /-- Only original linked/mapped spellings are checked; both future reads follow
+ from the elected table/role transport certificates. -/
+-def publishedRoles (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s)
++def publishedRoles (s : ModeWitness.Scene src text tag) (cap : ModeVirtual.Reading s)
+     (mode : tag=15 ∨ tag=29) :
+     Except String (PLift (CLI.mipsModePublication src (emit src s.ws) text tag=.ok () ∧
+       Observations src (emit src s.ws) text tag)) := do
+--- a/LinkedNames.lean
++++ b/LinkedNames.lean
+@@ -2,7 +2,7 @@
+ open Patchelf Elf ClassView StoredNeeded
+ namespace ModeVersions
+ /-- Reopen the actual linked getter from an originally elected table and pool. -/
+-def linkedNames (s : ModeWitness.Source src text tag) (mode : tag=15 ∨ tag=29) :
++def linkedNames (s : ModeWitness.Scene src text tag) (mode : tag=15 ∨ tag=29) :
+     Except String {refs // s.v.dynamicStrings src=.ok refs ∧
+       s.v.dynamicStrings (emit src s.ws)=.ok (setPathRefs tag none refs)} := do
+   let ⟨names,hn⟩ ← readOriginal ((s.v.sections[s.v.names]?).elim (.error "missing section names") Except.ok)
+--- a/ModeResidual.lean
++++ b/ModeResidual.lean
+@@ -5,7 +5,7 @@
+ def namedResidual (v : View) (bs : ByteArray) := do
+   mipsPathResidual v bs (← v.section bs ".dynamic") (← v.section bs ".dynstr")
+ 
+-def residual (s : ModeWitness.Source src text tag) :
++def residual (s : ModeWitness.Scene src text tag) :
+     Except String {z // namedResidual s.v src=.ok z ∧ namedResidual s.v (emit src s.ws)=.ok z} := do
+   let ⟨names,hn⟩ ← readOriginal ((s.v.sections[s.v.names]?).elim (.error "missing section names") Except.ok)
+   have namesAt : s.v.sections[s.v.names]?=some names := by cases h : s.v.sections[s.v.names]? <;> simp_all
+--- a/ModeColumns.lean
++++ b/ModeColumns.lean
+@@ -14,4 +14,20 @@
+   rw [←r.fits.sh]
+   exact table_fields r.f r.f.sectionTable _ _ _ r.sectionKeep r.fits.sht r.fits.sh i bound
+ 
++structure Reading (s : ModeWitness.Scene src text tag) where
++  programs : ∀ i, i<s.v.segments.size → s.v.format.field (emit src s.ws) s.v.format.program (s.v.phBase i) =
++    s.v.format.field src s.v.format.program (s.v.phBase i)
++  columns : ∀ i, i<s.v.sections.size → s.v.format.field (emit src s.ws) s.v.format.sectionTable (s.v.shBase i) =
++    s.v.format.field src s.v.format.sectionTable (s.v.shBase i)
++  worlds : List World
++  original : phtWorlds s.v (fun i => s.v.format.field src s.v.format.program (s.v.phBase i)) .both=.ok worlds
++  freshView : view (emit src s.ws)=.ok s.v
++  freshWorlds : phtWorlds s.v (fun i => s.v.format.field (emit src s.ws) s.v.format.program (s.v.phBase i)) .both=.ok worlds
++  each : ∀ w : Fin worlds.length, ∀ o : Fin worlds[w].2.2.length,
++    Role s worlds[w].2.1 worlds[w].2.2[o]
++
++
++def Capture.reading {s : ModeWitness.Source src text tag} (cap : Capture s) : Reading s.toScene :=
++  ⟨cap.headerSource.programs s.seen,cap.headerSource.sectionFields s.seen,cap.worlds,cap.original,cap.freshView,cap.freshWorlds,cap.each⟩
++instance {s : ModeWitness.Source src text tag} : Coe (Capture s) (Reading s.toScene) := ⟨Capture.reading⟩
+ end ModeVirtual
+--- a/ModeCapture.lean
++++ b/ModeCapture.lean
+@@ -13,13 +13,13 @@
+   freshView : view (emit src s.ws)=.ok s.v
+   freshWorlds : phtWorlds s.v (fun i => s.v.format.field (emit src s.ws) s.v.format.program (s.v.phBase i)) .both=.ok worlds
+   each : ∀ w : Fin worlds.length, ∀ o : Fin worlds[w].2.2.length,
+-    Role s worlds[w].2.1 worlds[w].2.2[o]
++    Role s.toScene worlds[w].2.1 worlds[w].2.2[o]
+ 
+ def capture (s : ModeWitness.Source src text tag) : Except String (Capture s) := do
+   let h ← header src s.ws
+   let ⟨worlds,original⟩ ← mark (phtWorlds s.v (fun i => s.v.format.field src s.v.format.program (s.v.phBase i)) .both)
+   let one := fun (w : Fin worlds.length) (o : Fin worlds[w].2.2.length) =>
+-    (role s worlds[w].2.1 worlds[w].2.2[o]).toOption
++    (role s.toScene worlds[w].2.1 worlds[w].2.2[o]).toOption
+   if good : ∀ (w : Fin worlds.length) (o : Fin worlds[w].2.2.length), (one w o).isSome then
+     return ⟨h,worlds,original,(view_same h).trans s.seen,
+       (worlds_same src s.ws s.v (h.programs s.seen) .both).trans original,
+--- a/RoleEnroll.lean
++++ b/RoleEnroll.lean
+@@ -10,7 +10,7 @@
+   | .ok x => .ok ⟨x,rfl⟩
+   | .error e => .error e
+ 
+-structure Role (s : ModeWitness.Source src text tag) (layers : List LoadPages) (phtOrigin : Nat) where
++structure Role (s : ModeWitness.Scene src text tag) (layers : List LoadPages) (phtOrigin : Nat) where
+   addr : Nat
+   rows : Array (Nat×Nat)
+   poolAddr : Nat
+@@ -24,7 +24,7 @@
+     refStrings (pool.bytes src) rows=.ok (ModeSource.retagText tag text old)
+   strings : s.v.mappedPool (emit src s.ws) layers rows=.ok (poolAddr,pool.bytes src)
+ 
+-def role (s : ModeWitness.Source src text tag) (layers : List LoadPages) (phtOrigin : Nat) :
++def role (s : ModeWitness.Scene src text tag) (layers : List LoadPages) (phtOrigin : Nat) :
+     Except String (Role s layers phtOrigin) := do
+   let some d := (s.v.dynamicExtents src phtOrigin)[0]? | throw "missing original DYNAMIC"
+   if decl : s.v.dynamicExtents src phtOrigin=#[d] then
+@@ -90,7 +90,7 @@
+   throw "ambiguous original DYNAMIC"
+ /-- The fresh virtual string component read by mipsRoles, derived from the
+ same physical witness and source page image used by the setter. -/
+-theorem Role.stringsRead {src text : ByteArray} {tag : Nat} {s : ModeWitness.Source src text tag}
++theorem Role.stringsRead {src text : ByteArray} {tag : Nat} {s : ModeWitness.Scene src text tag}
+     (r : Role s layers phtOrigin) :
+     ∃ old, refStrings (r.pool.bytes src) r.oldRows=.ok old ∧
+       (do let (_,rows) ← s.v.mappedDynamic (emit src s.ws) layers phtOrigin
+@@ -105,7 +105,7 @@
+ 
+ /-- Both endpoints use the actual mapped readers; source-only acquisition
+ supplies the old reading and the fresh reading follows from the write frame. -/
+-theorem Role.forward {src text : ByteArray} {tag : Nat} {s : ModeWitness.Source src text tag}
++theorem Role.forward {src text : ByteArray} {tag : Nat} {s : ModeWitness.Scene src text tag}
+     (r : Role s layers phtOrigin) :
+     ∃ old,
+       (do let (_,rows) ← s.v.mappedDynamic src layers phtOrigin
+--- a/OriginalTables.lean
++++ b/OriginalTables.lean
+@@ -15,21 +15,36 @@
+     return (extent,[got])
+   return roles
+ 
+-structure Source (src text : ByteArray) (tag : Nat) where
++structure Scene (src text : ByteArray) (tag : Nat) where
+   v : View
+   seen : view src = .ok v
+   roles : List DynamicStringRole
+   origins : tables v src = .ok roles
+   ws : Words
+-  reads : List Span
+-  plan : mipsModePlan v src text tag = .ok (ws,reads)
+-  emitted : DynamicRows.write src ws reads = .ok (emit src ws)
+   rows : ∀ i : Fin roles.length, let r := roles[i]
+     v.format.rows (emit src ws) r.table = .ok (r.rows.map (ModeSource.tagOnly tag))
+   decoded : ∀ i : Fin roles.length, let r := roles[i]
+     ∃ old, refStrings (r.pool.bytes src) r.rows = .ok old ∧
+       (v.format.rows (emit src ws) r.table >>= refStrings (r.pool.bytes (emit src ws))) =
+         .ok (ModeSource.retagText tag text old)
++
++structure Source (src text : ByteArray) (tag : Nat) extends Scene src text tag where
++  reads : List Span
++  plan : mipsModePlan v src text tag = .ok (ws,reads)
++  emitted : DynamicRows.write src ws reads = .ok (emit src ws)
++
++instance : Coe (Source src text tag) (Scene src text tag) := ⟨Source.toScene⟩
++
++def scene (src text : ByteArray) (tag : Nat) (ws : Words) : Except String {q : Scene src text tag // q.ws=ws} := do
++  let ⟨v,seen⟩ ← original (view src)
++  let ⟨roles,origins⟩ ← original (tables v src)
++  if lic : Licensed src ws [] then
++    let hit := fun (i : Fin roles.length) => ModeSource.textGoal src ws [] lic v.format roles[i] tag text
++    if good : ∀ i, (hit i).isSome then
++      return ⟨⟨v,seen,roles,origins,ws,fun i => ((hit i).get (good i)).down.1,
++        fun i => ((hit i).get (good i)).down.2⟩,rfl⟩
++    throw "original scalar or path interpretation differs"
++  throw "conflicting original write"
+ 
+ def acquire (src text : ByteArray) (tag : Nat) : Except String (Source src text tag) := do
+   let ⟨v,seen⟩ ← original (view src)
+@@ -38,8 +53,8 @@
+   if lic : Licensed src ws reads then
+     let hit := fun (i : Fin roles.length) => ModeSource.textGoal src ws reads lic v.format roles[i] tag text
+     if good : ∀ i, (hit i).isSome then
+-      return ⟨v,seen,roles,origins,ws,reads,plan,DynamicRows.write_useful lic,
+-        fun i => ((hit i).get (good i)).down.1, fun i => ((hit i).get (good i)).down.2⟩
++      return ⟨⟨v,seen,roles,origins,ws,
++        fun i => ((hit i).get (good i)).down.1, fun i => ((hit i).get (good i)).down.2⟩,reads,plan,DynamicRows.write_useful lic⟩
+     throw "original scalar or path interpretation differs"
+   throw "conflicting original write"
+ end ModeWitness
+--- a/RetainMode.lean
++++ b/RetainMode.lean
+@@ -18,7 +18,7 @@
+ def modeValues (tag : Nat) (values : List (Nat×List (Option (Nat×Nat)×Array (Nat×ByteArray)))) :=
+   values.map fun (page,roles) => (page,roles.map (transform tag))
+ 
+-theorem roles_forward (s : ModeWitness.Source src text tag) (c : Capture s)
++theorem roles_forward (s : ModeWitness.Scene src text tag) (c : Reading s)
+     (mode : tag=15 ∨ tag=29) :
+     s.v.mipsRoles (emit src s.ws) false=modeValues tag <$> s.v.mipsRoles src false := by
+   rw [mipsRoles_entry,mipsRoles_entry]
+@@ -49,7 +49,7 @@
+     (original : s.v.mipsRoles src false=.ok old)
+     (unique : ∀p r, (p,r)∈old → old.lookup p=some r) :
+     retainMipsRoles src (emit src s.ws) (some (setPathRefs tag none))=.ok () := by
+-  have next := roles_forward s c mode
++  have next := roles_forward s.toScene c.reading mode
+   rw [original] at next
+   have next' : s.v.mipsRoles (emit src s.ws) false=.ok (modeValues tag old) := next
+   have same : old.all (fun (page,roles) => ((modeValues tag old).lookup page).any
+--- a/RolesGuard.lean
++++ b/RolesGuard.lean
+@@ -1,4 +1,5 @@
+ import DebugRole
++import ModeColumns
+ open Patchelf Elf ClassView StoredNeeded
+ set_option smartUnfolding false
+ set_option linter.unusedSimpArgs false
+@@ -49,12 +50,12 @@
+ def transform (tag : Nat) (value : Option (Nat×Nat) × Array (Nat×ByteArray)) :=
+   (value.1,setPathRefs tag none value.2)
+ 
+-theorem entry_forward (s : ModeWitness.Source src text tag) (c : Capture s)
++theorem entry_forward (s : ModeWitness.Scene src text tag) (c : Reading s)
+     (mode : tag=15 ∨ tag=29) {origin : Nat} (r : Role s layers origin) (page : Nat) :
+     entry s.v (emit src s.ws) page layers origin = transform tag <$> entry s.v src page layers origin := by
+   have oldNon := nonempty r.originalDynamic
+   have newNon := nonempty r.dynamic
+-  have prog := List.map_congr_left fun i hi => c.headerSource.programs s.seen i (List.mem_range.mp hi)
++  have prog := List.map_congr_left fun i hi => c.programs i (List.mem_range.mp hi)
+   have sameWrites : writes s.v (emit src s.ws)=writes s.v src := by unfold writes; rw [prog]
+   obtain ⟨old,oldRefs,_⟩ := r.references
+   have freshRefs : refStrings (r.pool.bytes src) r.rows=.ok (setPathRefs tag none old) := by
+--- a/LinkedVersions.lean
++++ b/LinkedVersions.lean
+@@ -49,7 +49,7 @@
+   simpa only [List.unattach_attach] using (List.filterMapM_subtype (l:=xs.attach) (f:=fun x => f x.val) (g:=f) (fun _ _ => rfl) |>.symm) |>.trans
+     (List.filterMapM_subtype (l:=xs.attach) (f:=fun x => f x.val) (g:=g) h)
+ 
+-def linked (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s) :
++def linked (s : ModeWitness.Scene src text tag) (cap : ModeVirtual.Reading s) :
+     Except String {z // PathVersionNeeds.sections src s.v=.ok z ∧ PathVersionNeeds.sections (emit src s.ws) s.v=.ok z} := do
+   let ⟨z,old⟩ ← readOriginal (PathVersionNeeds.sections src s.v)
+   let ⟨rights⟩ ← allReads (P:= fun (si : ClassView.Section × Nat) => Permissions src s.ws s.v si.1 si.2)
+@@ -67,7 +67,7 @@
+       | some pool =>
+         obtain ⟨words,trace,first,second,frame,per⟩ := rights _ mem kind pool hp
+         simp only [kind,beq_self_eq_true,bne, Bool.not_true, Bool.false_eq_true,↓reduceIte,
+-          pure_bind,emit_size,cap.headerSource.sectionFields s.seen i (by simpa using bound),
++          pure_bind,emit_size,cap.columns i (by simpa using bound),
+           first,second,frame]
+         apply bind_congr; intro _
+         apply bind_congr; intro _
+--- a/ModeVersionRole.lean
++++ b/ModeVersionRole.lean
+@@ -42,7 +42,7 @@
+   simp only [keep,Bool.not_eq_true'] at h
+   simp [put,h]
+ 
+-def role (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s)
++def role (s : ModeWitness.Scene src text tag) (cap : ModeVirtual.Reading s)
+     (r : ModeVirtual.Role s layers root) (mode : tag=15 ∨ tag=29) :
+     Except String {pair : Role × Role // readRole s.v src layers root=.ok pair.1 ∧
+       readRole s.v (emit src s.ws) layers root=.ok pair.2 ∧ roleKey s.v.format pair.1=roleKey s.v.format pair.2} := do
+--- a/ModeSymbols.lean
++++ b/ModeSymbols.lean
+@@ -24,7 +24,7 @@
+ def versionUses (f : Format) (req : List VersionReference.Requirement) (allow : Bool) (sym : MappedVersym.Role) :=
+   sym.table?.map (VersionReference.bindings f req [] allow)
+ 
+-def symbolPair (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s)
++def symbolPair (s : ModeWitness.Scene src text tag) (cap : ModeVirtual.Reading s)
+     (r : ModeVirtual.Role s layers root) (mode : tag=15 ∨ tag=29)
+     (req : List VersionReference.Requirement) (allow : Bool) :
+     Except String {p : MappedVersym.Role × MappedVersym.Role //
+@@ -56,7 +56,7 @@
+       have sourceSites := readForward _ _ _ _ _ _ _ _ _ _ _ (fun a n => (transport a n).1)
+         (fun _ _ => rfl) _ h
+       have targetSites := readForward _ _ _ _ _ _ _ _ _ _ _ (fun a n => (transport a n).2)
+-        (fun i hi => (congrFun (cap.headerSource.sectionFields s.seen i hi) .entrySize).symm) _ h
++        (fun i hi => (congrFun (cap.columns i hi) .entrySize).symm) _ h
+       have orig : s.v.runtimeOrigin (some layers) (emit src s.ws)=oldOrigin := by
+         funext a n
+         simp only [oldOrigin,View.runtimeOrigin,emit_size]
+--- a/ModeVersionGuards.lean
++++ b/ModeVersionGuards.lean
+@@ -13,7 +13,7 @@
+     (worlds : phtWorlds s.v (fun i => s.v.format.field bs s.v.format.program (s.v.phBase i)) .both=.ok ws)
+     (read : ws.mapM (world s.v bs)=.ok values) (res : namedResidual s.v bs=.ok tail) :
+     mipsPathVersions bs=.ok (ds,values,tail) := by
+-  unfold mipsPathVersions
++  unfold mipsPathVersions mipsVersionRead
+   simp only [fresh,secs,View.worldValues,worlds,bind,Except.bind]
+   change (do let ys ← ws.mapM (world s.v bs)
+              let t ← mipsPathResidual s.v bs (← s.v.section bs ".dynamic") (← s.v.section bs ".dynstr")
+@@ -25,9 +25,9 @@
+ 
+ def versions (s : ModeWitness.Source src text tag) (cap : ModeVirtual.Capture s) (mode : tag=15 ∨ tag=29) :
+     Except String {vs // mipsPathVersions src=.ok vs ∧ mipsPathVersions (emit src s.ws)=.ok vs} := do
+-  let ⟨_,a,b⟩ ← linked s cap
++  let ⟨_,a,b⟩ ← linked s.toScene cap.reading
+   let ⟨_,c,d⟩ ← mapped s cap mode
+-  let ⟨_,e,f⟩ ← residual s
++  let ⟨_,e,f⟩ ← residual s.toScene
+   return ⟨_,interpret s src _ s.seen a cap.original c e,interpret s _ _ cap.freshView b cap.freshWorlds d f⟩
+ 
+ abbrev Retained (src out : ByteArray) :=
+--- a/ModeVersionWorlds.lean
++++ b/ModeVersionWorlds.lean
+@@ -27,7 +27,7 @@
+   let one (i : Fin cap.worlds.length) : Except String {p : _ × _ // f cap.worlds[i]=.ok p.1 ∧ g cap.worlds[i]=.ok p.2 ∧ id p.1=id p.2} := do
+     let w := cap.worlds[i]
+     let ⟨(old,new_),a,b,k⟩ ← pairs (readRole s.v src w.2.1) (readRole s.v (emit src s.ws) w.2.1)
+-      (roleKey s.v.format) w.2.2 (fun j => role s cap (cap.each i j) mode)
++      (roleKey s.v.format) w.2.2 (fun j => role s.toScene cap.reading (cap.each i j) mode)
+     let project := fun (rs : List Role) => (w.1,rs.map (fun r => r.strings.filter fun (t,_) => !pathTag t),rolesMeaning s.v.format rs [])
+     return ⟨(project old,project new_),by change world s.v src w=_; simp [world,a,bind,Except.bind];rfl,
+       by change world s.v (emit src s.ws) w=_; simp [world,b,bind,Except.bind];rfl,
