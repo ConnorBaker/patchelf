@@ -1,0 +1,5 @@
+((some split), (Except.ok (0, true), (Except.ok (2, true), (true, (Except.ok (), Except.ok ())))))
+((some at7), (Except.ok (0, true), (Except.ok (2, true), (true, (Except.ok (), Except.ok ())))))
+((some at8), (Except.ok (0, true), (Except.ok (2, true), (true, (Except.ok (), Except.ok ())))))
+((some mapped-cache), (Except.error "foreign dependency edit requires absence of a mapped NixOS resolution note", (Except.error "foreign dependency edit requires absence of a mapped NixOS resolution note", (false, (Except.error "foreign dependency edit requires absence of a mapped NixOS resolution note", Except.ok ())))))
+((some named-cache), (Except.error "cached foreign replacement requires cache policy", (Except.error "cached foreign replacement requires cache policy", (false, (Except.error "cached foreign replacement requires cache policy", Except.ok ())))))
