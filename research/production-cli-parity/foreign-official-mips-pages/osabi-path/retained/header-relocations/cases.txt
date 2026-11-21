@@ -1,0 +1,16 @@
+(some free.elf) 3 original=Except.ok [] actualHeader=Except.ok () joins=[Except.ok 71420, Except.ok 71420]
+(some free.elf) 9 original=Except.ok [] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some provider.elf.prepared) 3 original=Except.ok [(17, 32)] actualHeader=Except.ok () joins=[Except.ok 70512, Except.ok 70512]
+(some provider.elf.prepared) 9 original=Except.ok [(17, 32)] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some split) 3 original=Except.ok [] actualHeader=Except.ok () joins=[Except.ok 71696, Except.ok 71696]
+(some split) 9 original=Except.ok [] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some rel4) 3 original=Except.error "EI_OSABI intersects runtime relocation records" actualHeader=Except.error "path edit changes runtime relocations" joins=[Except.error "EI_OSABI intersects runtime relocation records",
+ Except.error "EI_OSABI intersects runtime relocation records"]
+(some rel4) 9 original=Except.ok [(17, 32)] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some rel8) 3 original=Except.ok [(17, 32)] actualHeader=Except.ok () joins=[Except.error "invalid versioned symbol count", Except.error "invalid versioned symbol count"]
+(some rel8) 9 original=Except.ok [(17, 32)] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some one7) 3 original=Except.error "EI_OSABI intersects runtime relocation records" actualHeader=Except.error "path edit changes runtime relocations" joins=[Except.error "EI_OSABI intersects runtime relocation records",
+ Except.error "EI_OSABI intersects runtime relocation records"]
+(some one7) 9 original=Except.ok [(17, 8)] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
+(some one8) 3 original=Except.ok [(17, 8)] actualHeader=Except.ok () joins=[Except.ok 70512, Except.ok 70512]
+(some one8) 9 original=Except.ok [(17, 8)] actualHeader=Except.ok () joins=[Except.error "original mode dispatch differs", Except.error "original mode dispatch differs"]
