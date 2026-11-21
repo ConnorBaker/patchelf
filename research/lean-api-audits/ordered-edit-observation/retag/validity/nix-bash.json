@@ -1,0 +1,86 @@
+{
+  "original": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+  "original_count": 1,
+  "cases": {
+    "duplicate": {
+      "source": "497d1a945af7b2c4642013a5bc78008c5db345f7696015362609dddddf216ce1",
+      "output": "162ec44cab4c5a10a044bd63863d02f425539802867b392999f2e9664fdcc963",
+      "source_paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ]
+      ],
+      "output_paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          15,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ]
+      ],
+      "source_validator": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()",
+      "ordinary": "sourceEligible=true verneedAbsent=false registeredRoles=true i=30 active=31 capacity=35",
+      "before_guest": {
+        "version": "5.3.20(1)-release",
+        "local_providers": {
+          "libdl.so.2": false,
+          "libc.so.6": false
+        }
+      },
+      "after_guest": {
+        "version": "5.3.20(1)-release",
+        "local_providers": {
+          "libdl.so.2": false,
+          "libc.so.6": false
+        }
+      }
+    },
+    "after-set": {
+      "source": "f03991fe39046b1fa6769773433ac103bcef0c71a25fe661fa99bd352f41041f",
+      "output": "9d16ba9a31bed0c754902463e6d339a7b6a5b407fc8393d73717360ced95fb01",
+      "source_paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "output_paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "source_validator": "support=true originalValidation=true sourceRows=true validateBytes=Except.ok ()",
+      "ordinary": "sourceEligible=true verneedAbsent=false registeredRoles=true i=30 active=31 capacity=35",
+      "before_guest": {
+        "version": "5.3.20(1)-release",
+        "local_providers": {
+          "libdl.so.2": true,
+          "libc.so.6": true
+        }
+      },
+      "after_guest": {
+        "version": "5.3.20(1)-release",
+        "local_providers": {
+          "libdl.so.2": false,
+          "libc.so.6": false
+        }
+      }
+    }
+  }
+}

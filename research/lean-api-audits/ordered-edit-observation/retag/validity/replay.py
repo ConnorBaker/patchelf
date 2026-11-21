@@ -4,7 +4,9 @@ from pathlib import Path
 
 here=Path(__file__).resolve().parent
 repo=Path(subprocess.check_output(['git','-C',here,'rev-parse','--show-toplevel'],text=True).strip())
-sdk,lower,fixtures=map(lambda q:Path(q).resolve(),sys.argv[1:])
+if len(sys.argv) not in (4,6):
+ raise SystemExit('usage: replay.py SDK_BIN PRODUCT_PREFIX FIXTURES [NIX_BASH UPSTREAM_EXECUTABLE]')
+sdk,lower,fixtures=map(lambda q:Path(q).resolve(),sys.argv[1:4])
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 def blob(rev,path): return subprocess.check_output(['git','-C',repo,'show',rev+':'+path],text=True)
 product='912e9c71f720acba80fd6ded84fa51b76ca7d18b'
@@ -43,6 +45,9 @@ with tempfile.TemporaryDirectory(prefix='retag-validator-') as d:
   record=json.loads(run([sys.executable,here/'controls.py',w,fixtures]))
   assert record == json.loads((here/'results.json').read_text())
   assert imports==json.loads((here/'bindings.json').read_text())
+  if len(sys.argv)==6:
+   observed=run([sys.executable,here/'nix_bash.py',*sys.argv[4:]])
+   assert json.loads(observed)==json.loads((here/'nix-bash.json').read_text())
  except subprocess.CalledProcessError as e:
   print(e.stdout,e.stderr,file=sys.stderr)
   raise
