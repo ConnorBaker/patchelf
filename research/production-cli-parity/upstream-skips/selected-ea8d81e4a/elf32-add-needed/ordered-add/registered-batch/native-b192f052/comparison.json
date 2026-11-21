@@ -1,0 +1,117 @@
+{
+  "sources": {
+    "same": 256,
+    "changed": [
+      "lean/ARCHITECTURE.md",
+      "lean/Patchelf/CLI/Flags.lean",
+      "lean/Patchelf/Elf/ClassNeeded.lean",
+      "lean/Patchelf/Elf/LayoutEngine.lean",
+      "lean/Patchelf/Elf/SourceInsertion/AppendNames.lean",
+      "lean/Patchelf/Elf/SourceInsertion/MappedPath.lean",
+      "lean/Patchelf/Elf/SourceInsertion/ProjectedDynamic.lean",
+      "lean/STATUS.md",
+      "lean/tests/fixtures/runpath-needed-overlap.py"
+    ],
+    "added": [
+      "lean/Patchelf/Elf/OrderedAdd.lean",
+      "lean/tests/cases/69-cli-pathless-replace-needed.sh",
+      "lean/tests/cases/70-cli-add-needed-anchor.sh",
+      "lean/tests/fixtures/add-needed-anchor-stripped.elf.gz",
+      "lean/tests/fixtures/add-needed-anchor.c",
+      "lean/tests/fixtures/add-needed-anchor.elf.gz",
+      "lean/tests/fixtures/add-needed-anchor.md",
+      "lean/tests/fixtures/add-needed-anchor.py",
+      "lean/tests/fixtures/elf32_roles.py",
+      "lean/tests/fixtures/pathless-replace-needed.md",
+      "lean/tests/fixtures/pathless-replace-needed.py"
+    ],
+    "removed": []
+  },
+  "objects": {
+    "same": 140,
+    "changed": [
+      ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/ClassNeeded.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/SourceInsertion/MappedPath.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/SourceInsertion/ProjectedDynamic.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/SourceInsertion/StageModel.c.o.export"
+    ],
+    "added": [
+      ".lake/build/ir/Patchelf/Elf/OrderedAdd.c.o.export"
+    ],
+    "removed": []
+  },
+  "artifacts": {
+    "same": 445,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean",
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/ClassNeeded.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/ClassNeeded.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/ClassNeeded.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/LayoutEngine.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/LayoutEngine.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/AppendNames.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/AppendNames.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/MappedPath.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/MappedPath.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/MappedPath.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ProjectedDynamic.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ProjectedDynamic.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ProjectedDynamic.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ReadPlan.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ReadPlan.olean.server",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/StageModel.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/StageModel.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/StageModel.olean.server"
+    ],
+    "added": [
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean",
+      ".lake/build/lib/lean/Patchelf/Elf/OrderedAdd.olean.server"
+    ],
+    "removed": []
+  },
+  "roots": {
+    "same": 149,
+    "changed": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.ClassNeeded",
+      "Patchelf.Elf.LayoutEngine",
+      "Patchelf.Elf.SourceInsertion.AppendNames",
+      "Patchelf.Elf.SourceInsertion.MappedPath",
+      "Patchelf.Elf.SourceInsertion.ProjectedDynamic",
+      "Patchelf.Elf.SourceInsertion.ReadPlan",
+      "Patchelf.Elf.SourceInsertion.StageModel"
+    ],
+    "added": [
+      "Patchelf.Elf.OrderedAdd"
+    ],
+    "removed": []
+  },
+  "artifact_changes_by_suffix": {
+    ".ir": 5,
+    ".olean": 8,
+    ".server": 8
+  },
+  "imported_IR": {
+    "recorded": 156,
+    "changed": [
+      ".lake/build/lib/lean/Patchelf/CLI/Flags.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/ClassNeeded.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/MappedPath.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/ProjectedDynamic.ir",
+      ".lake/build/lib/lean/Patchelf/Elf/SourceInsertion/StageModel.ir"
+    ],
+    "coverage": "Imported IR facets as counted; unimported Main/Patchelf root IR excluded; all recorded native link inputs included."
+  },
+  "setups": {
+    "total": 158,
+    "unchanged_import_maps": 155,
+    "same_setup_hashes": 8,
+    "typed_import_edges": 3154,
+    "typed_import_facet_occurrences": 9463
+  },
+  "native_same": false
+}

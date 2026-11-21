@@ -1,0 +1,13 @@
+[
+  {
+    "stage": "stock guest expectation",
+    "issue": "runner assumed withdrawing libbar would not matter for one libfoo request; actual guest returned127",
+    "sourceEvidence": "readelf on unchanged source libfoo independently shows DT_NEEDED libbar.so and libc.so.6",
+    "repair": "use requested-library dependency closure in expected status; all168 guest calls rerun and checked, no product source changed"
+  },
+  {
+    "stage": "NODEFLIB fixture setup",
+    "issue": "missing owned cases directory; generator and comparator raised FileNotFoundError",
+    "repair": "created directory; regenerated18originals and reran all20 records; exact historic and selected outcomes"
+  }
+]
