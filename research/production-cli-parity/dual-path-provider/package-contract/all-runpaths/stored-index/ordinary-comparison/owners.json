@@ -1,0 +1,626 @@
+[
+  {
+    "case": "independent-equal",
+    "sourceSHA": "20570efe617b28f88daa5d3e356720b6095e9a563697e5e63de13835bd6ac54b",
+    "before": {
+      "linked": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "oldPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "namedPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "earlierTagQuery": [
+        29
+      ],
+      "oldSpellingOccurrences": 4
+    },
+    "typedDynamic": 20,
+    "namedDynamic": 20,
+    "namedDynamicKind": 6,
+    "namedPool": 6,
+    "dynamicLink": 25,
+    "linkedOwnershipEqual": false,
+    "sourceValidate": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "editors": {
+      "upstream": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "patching ELF file '<stage>/independent-equal.src'\nwriting <stage>/independent-equal.upstream\n",
+        "outputSHA": "826e0b47747a22e51b58b0c032e541ff805daadd538240e12774449dd376981b",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 4
+        },
+        "validate": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "production": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "  -> processing <stage>/independent-equal.src\npatchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+        "outputSHA": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "destinationUnchanged": true
+      },
+      "stored": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "outputSHA": "826e0b47747a22e51b58b0c032e541ff805daadd538240e12774449dd376981b",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 4
+        },
+        "validate": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    }
+  },
+  {
+    "case": "overlapping-pool",
+    "sourceSHA": "98730db5c927a7fcbc14828c81d1d19a5b01a30f5df02f7393c5f1113796a08d",
+    "before": {
+      "linked": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "oldPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "namedPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "earlierTagQuery": [
+        29
+      ],
+      "oldSpellingOccurrences": 4
+    },
+    "typedDynamic": 20,
+    "namedDynamic": 20,
+    "namedDynamicKind": 6,
+    "namedPool": 6,
+    "dynamicLink": 25,
+    "linkedOwnershipEqual": false,
+    "sourceValidate": {
+      "exit": 5,
+      "stdout": "",
+      "stderr": "validate: <stage>/overlapping-pool.src: output sections overlap each other or the section header table\n"
+    },
+    "editors": {
+      "upstream": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "patching ELF file '<stage>/overlapping-pool.src'\nwriting <stage>/overlapping-pool.upstream\n",
+        "outputSHA": "e9a0e2f18ae7efd0316ae02f39dbf8c761b49a2b9b4b3cc5d71e361371a6c891",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 4
+        },
+        "validate": {
+          "exit": 5,
+          "stdout": "",
+          "stderr": "validate: <stage>/overlapping-pool.upstream: output sections overlap each other or the section header table\n"
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "production": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "  -> processing <stage>/overlapping-pool.src\npatchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+        "outputSHA": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "destinationUnchanged": true
+      },
+      "stored": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "outputSHA": "e9a0e2f18ae7efd0316ae02f39dbf8c761b49a2b9b4b3cc5d71e361371a6c891",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 4
+        },
+        "validate": {
+          "exit": 5,
+          "stdout": "",
+          "stderr": "validate: <stage>/overlapping-pool.stored: output sections overlap each other or the section header table\n"
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    }
+  },
+  {
+    "case": "shadow-named-dynamic",
+    "sourceSHA": "c6c674d9ba5841b1af0bc02b965427f5b738d2b35768437b322801c2b59331ce",
+    "before": {
+      "linked": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          "libc.so.6"
+        ],
+        [
+          29,
+          "Z"
+        ],
+        [
+          15,
+          "Z"
+        ]
+      ],
+      "oldPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "namedPoolQuery": [
+        113,
+        90,
+        0
+      ],
+      "earlierTagQuery": [
+        29
+      ],
+      "oldSpellingOccurrences": 2
+    },
+    "typedDynamic": 20,
+    "namedDynamic": 25,
+    "namedDynamicKind": 1,
+    "namedPool": 6,
+    "dynamicLink": 6,
+    "linkedOwnershipEqual": true,
+    "sourceValidate": {
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    "editors": {
+      "upstream": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "patching ELF file '<stage>/shadow-named-dynamic.src'\nwriting <stage>/shadow-named-dynamic.upstream\n",
+        "outputSHA": "cd6f32a4ee02781c4002343ea433a50d03390f3c6436a5c82875bbd5b393a873",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              29,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            29
+          ],
+          "oldSpellingOccurrences": 2
+        },
+        "validate": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "production": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "  -> processing <stage>/shadow-named-dynamic.src\n",
+        "outputSHA": "aef9121b12bfca5c68221ec6c2f64433c7256a8cb91776113c831a57926d4f61",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 2
+        },
+        "validate": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "stored": {
+        "exit": 0,
+        "stdout": "",
+        "stderr": "",
+        "outputSHA": "aef9121b12bfca5c68221ec6c2f64433c7256a8cb91776113c831a57926d4f61",
+        "destinationUnchanged": false,
+        "after": {
+          "linked": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "mapped": [
+            [
+              1,
+              "libc.so.6"
+            ],
+            [
+              15,
+              "Z"
+            ],
+            [
+              15,
+              "Z"
+            ]
+          ],
+          "oldPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "namedPoolQuery": [
+            113,
+            90,
+            0
+          ],
+          "earlierTagQuery": [
+            15
+          ],
+          "oldSpellingOccurrences": 2
+        },
+        "validate": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "repeatedProduction": {
+          "exit": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    }
+  }
+]

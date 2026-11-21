@@ -150,3 +150,5 @@ bounded project/intermediate-link/pointer/process guard. The separate ninth-run
 editor decompression was also retired after its own guarded scan, recovering
 161,603,584 allocated bytes. `cleanup-active.json` records that second retirement.
 No owned temporary stage or borrowed tier remains.
+
+The source/ordinary-caller followup and three additional owner/selector controls are in [production-caller.md](production-caller.md), replayed by `owners.py`. They make no production changes.
