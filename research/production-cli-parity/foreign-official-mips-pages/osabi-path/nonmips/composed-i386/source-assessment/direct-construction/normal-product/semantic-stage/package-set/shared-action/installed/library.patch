@@ -1,0 +1,97 @@
+diff --git a/lean/Patchelf.lean b/lean/Patchelf.lean
+index cf07753d0..920177c02 100644
+--- a/lean/Patchelf.lean
++++ b/lean/Patchelf.lean
+@@ -54,6 +54,7 @@ public import Patchelf.Elf.RelocRemap
+ 
+ -- Observable-correctness combinators
+ public import Patchelf.Elf.ObservableCombinators
++public import Patchelf.Elf.PathRoleRequest
+ 
+ -- Ops
+ public import Patchelf.Elf.Ops.OsAbi
+diff --git a/lean/Patchelf/Elf/PathRoleRequest.lean b/lean/Patchelf/Elf/PathRoleRequest.lean
+new file mode 100644
+index 000000000..406593c23
+--- /dev/null
++++ b/lean/Patchelf/Elf/PathRoleRequest.lean
+@@ -0,0 +1,79 @@
++module
++import all Init.Data.Array.Basic
++public import Patchelf.Elf.ClassPlacement
++
++@[expose] public section
++namespace Patchelf.Elf.ClassView
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++private theorem partitionFrom (p : α → Bool) (xs : List α) (a b : Array α) :
++    xs.foldl (fun (s : MProd (Array α) (Array α)) x =>
++      if p x then ⟨s.fst.push x,s.snd⟩ else ⟨s.fst,s.snd.push x⟩) ⟨a,b⟩ =
++      ⟨a ++ (xs.filter p).toArray, b ++ (xs.filter fun x => !p x).toArray⟩ := by
++  induction xs generalizing a b with
++  | nil => simp
++  | cons x xs ih =>
++    cases h : p x <;> simp [h,ih] <;> congr 1 <;> apply Array.toList_inj.mp <;> simp
++
++private theorem partition_filters (rows : Array α) (p : α → Bool) :
++    rows.partition p = (rows.filter p, rows.filter fun x => !(p x)) := by
++  obtain ⟨xs⟩ := rows
++  simp [Array.partition,←apply_ite]
++  rw [partitionFrom p xs #[] #[]]
++  simp
++
++@[simp] theorem observe_eq (rows : StringRefs) :
++    observePathRole rows = ⟨rows.filter (fun r => !pathTag r.1), rows.filter (fun r => pathTag r.1)⟩ := by
++  simp [observePathRole,partition_filters]
++
++theorem roleMapEq (old fresh : List StringRefs) (req names) :
++    old.isEqv fresh (fun a b => observePathRole b == (observePathRole a).request req names) =
++      decide (fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole)) := by
++  induction old generalizing fresh with
++  | nil => cases fresh <;> rfl
++  | cons a old ih => cases fresh with
++    | nil => rfl
++    | cons b fresh =>
++      rw [List.isEqv_cons₂, ih]
++      simp [Bool.beq_eq_decide_eq]
++
++theorem checker_iff (old fresh : List StringRefs) (req names) :
++    checkPathRoleRequest old fresh req names = .ok () ↔
++    fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole) := by
++  rw [checkPathRoleRequest,roleMapEq]
++  by_cases h : fresh.map observePathRole = old.map (PathRoleValue.request req names ∘ observePathRole)
++  · have len := congrArg List.length h
++    simp [h,show old.length=fresh.length by simpa using len.symm,need,pure,Except.pure]
++  · simp [h,need,throw]
++
++/-- Observe each original and emitted linked or runtime role independently, in election order. -/
++def RoleRequest (src dst : ByteArray) (requested : Option (Nat × ByteArray))
++    (names : List (ByteArray × ByteArray)) (enrolled : Nat → Bool) : Prop :=
++  ∃ old fresh, (do (← view src).stringRoles src enrolled) = Except.ok old ∧
++    (do (← view dst).stringRoles dst enrolled) = Except.ok fresh ∧
++    fresh.map observePathRole = old.map (PathRoleValue.request requested names ∘ observePathRole)
++
++/-- The publication guard enforces the full role law when the source elects the i386 page reader. -/
++theorem checkPathStringRoles_iff (elf32 : src[4]? = some 1) (little : src[5]? = some 1)
++    (seen : view src = .ok v) (active : (v.i386Pages src).isSome = true) :
++    checkPathStringRoles src dst req names enrolled = .ok () ↔ RoleRequest src dst req names enrolled := by
++  unfold RoleRequest checkPathStringRoles
++  simp only [elf32,little,bne,beq_self_eq_true,Bool.not_true,Bool.false_or,Bool.false_eq_true,
++    if_false,seen,active,bind,Except.bind,pure,Except.pure]
++  cases v.stringRoles src enrolled <;> cases view dst <;> simp
++  rename_i old u
++  cases u.stringRoles dst enrolled <;> simp [checker_iff]
++
++/-- A successful read establishing the role contract suffices even when this guard skips the ABI. -/
++theorem RoleRequest.checked (h : RoleRequest src dst req names enrolled) :
++    checkPathStringRoles src dst req names enrolled = .ok () := by
++  by_cases cls : src[4]? = some 1 <;> by_cases endian : src[5]? = some 1
++  all_goals try simp [checkPathStringRoles,cls,endian,bne,pure,Except.pure]; done
++  obtain ⟨old,new,read,after,law⟩ := h
++  cases hv : view src with
++  | error e => simp [hv,bind,Except.bind] at read
++  | ok v =>
++    by_cases active : (v.i386Pages src).isSome=true
++    · exact (checkPathStringRoles_iff cls endian hv active).2 ⟨old,new,read,after,law⟩
++    · simp [checkPathStringRoles,cls,endian,hv,active,bind,Except.bind,pure,Except.pure]
++
++end Patchelf.Elf.ClassView

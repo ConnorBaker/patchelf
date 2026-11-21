@@ -1,0 +1,65 @@
+--- a/OrderedMeaning.lean
++++ b/OrderedMeaning.lean
+@@ -1,4 +1,4 @@
+-import RoleEquations
++import Patchelf.Elf.PathRoleRequest
+ import Patchelf.Elf.SourceInsertion.ReadPlan
+ open Patchelf Elf ClassView StoredNeeded I386Insertion I386Image
+ namespace PoolAppend
+--- a/I386Process.lean
++++ b/I386Process.lean
+@@ -1,7 +1,7 @@
+ import I386Order
+ import I386Publish
+ import I386Class
+-import RoleEquations
++import Patchelf.Elf.PathRoleRequest
+ import OrderMain
+ import AbiCompact
+ import AbiLiteralChars
+@@ -39,12 +39,14 @@
+   roles : after.map observePathRole =
+     before.map (PathRoleValue.request (some (if force then 15 else 29,text)) [] ∘ observePathRole)
+ 
++theorem Realization.roleRequest (r : Realization src text out force code) :
++    RoleRequest src out (some (if force then 15 else 29,text)) [] pathStringTag :=
++  ⟨r.before,r.after,by simp [r.originalRead,r.readBefore,bind,Except.bind],
++    by simp [r.finalRead,r.readAfter,bind,Except.bind],r.roles⟩
++
+ theorem Realization.reader (r : Realization src text out force code) :
+-    checkPathStringRoles src out (some (if force then 15 else 29,text)) [] pathStringTag = .ok () := by
+-  unfold checkPathStringRoles
+-  simp only [r.elf32,r.little,beq_self_eq_true,bne,Bool.not_true,Bool.false_or,
+-    Bool.false_eq_true,if_false,r.originalRead,bind,Except.bind,pure,Except.pure]
+-  split <;> simp [r.readBefore,r.finalRead,r.readAfter,(checker_iff ..).2 r.roles]
++    checkPathStringRoles src out (some (if force then 15 else 29,text)) [] pathStringTag = .ok () :=
++  r.roleRequest.checked
+ 
+ /-- Literal normal command with the real handler retained for a different file read,
+     plus a real write and fresh-output chmod when the source matches. -/
+--- a/GroupedConstruction.lean
++++ b/GroupedConstruction.lean
+@@ -32,11 +32,7 @@
+     names. The raw request determines absence or presence before projecting its first NUL. -/
+ structure PackageSet (src out text : ByteArray) (force : Bool) (code : UInt8) : Prop where
+   abi : out[7]? = some code
+-  roles : ∃ old fresh : List StringRefs,
+-    (do (← view src).stringRoles src pathStringTag) = Except.ok old ∧
+-    (do (← view out).stringRoles out pathStringTag) = Except.ok fresh ∧
+-    fresh.map observePathRole = old.map
+-      (PathRoleValue.request (some (if force then 15 else 29,text)) [] ∘ observePathRole)
++  roles : RoleRequest src out (some (if force then 15 else 29,text)) [] pathStringTag
+ 
+ /-- Independently project only the retained observations a client consumes. -/
+ structure Observations (src out : ByteArray) : Prop where
+@@ -59,9 +55,7 @@
+ private theorem OriginalMeaning.published
+     {text : String} {linux force : Bool} (m : OriginalMeaning src text.toUTF8 force (if linux then 3 else 0) out) :
+     Published src out text linux force where
+-  package := ⟨m.meaning.abi, m.meaning.oldRoles,m.meaning.newRoles,
+-    by simp only [m.seen,bind,Except.bind,m.meaning.originalRows],
+-    by simp only [m.meaning.read,bind,Except.bind,m.meaning.finalRows],m.meaning.roles⟩
++  package := ⟨m.meaning.abi,m.realization.roleRequest⟩
+   retained := ⟨m.meaning.importValues,m.meaning.objects,m.meaning.os,m.meaning.cache,
+     m.meaning.relocations,m.before,m.meaning.final,m.seen,m.meaning.read,m.meaning.segments⟩
+   action := by
