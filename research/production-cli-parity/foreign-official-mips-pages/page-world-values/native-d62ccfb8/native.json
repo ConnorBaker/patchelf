@@ -1,0 +1,145 @@
+{
+  "free": {
+    "lower": {
+      "observed": [
+        "ok [65536, 32768, 16384, 8192, 4096]",
+        "ok [(65536, 5), (32768, 5), (16384, 5), (8192, 5), (4096, 5)]",
+        "ok [65536, 32768, 16384, 8192, 4096]",
+        "ok self",
+        "set ok 71420"
+      ],
+      "output": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5"
+    },
+    "previous": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 71420
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 71420
+    },
+    "reference": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "5ad029e6f7972715d520c0be9265240066f65c0564ddbdcd95aba4271da49d98",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 136956
+    }
+  },
+  "occupied": {
+    "lower": {
+      "observed": [
+        "ok [65536, 32768, 16384, 8192, 4096]",
+        "ok [(65536, 5), (32768, 5), (16384, 5), (8192, 5), (4096, 5)]",
+        "ok [65536, 32768, 16384, 8192, 4096]",
+        "ok self",
+        "set ok 136956"
+      ],
+      "output": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8"
+    },
+    "previous": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 136956
+    },
+    "candidate": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 136956
+    },
+    "reference": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "fdae7a745aabf735c2315447d83c842e5cfd53be7d910df73a87f7a3fb882f26",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 136956
+    }
+  },
+  "missing": {
+    "lower": {
+      "observed": [
+        "ok [65536, 32768, 16384, 8192, 4096]",
+        "ok [(65536, 5), (32768, 5), (16384, 5), (8192, 5), (4096, 5)]",
+        "error expected one runtime DYNAMIC",
+        "ok self",
+        "set error expected one runtime DYNAMIC"
+      ],
+      "output": null
+    },
+    "previous": {
+      "status": 1,
+      "stderr": "patchelf: expected one runtime DYNAMIC\n",
+      "stdout": "",
+      "digest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sourceUnchanged": true,
+      "sentinelMode": true
+    },
+    "candidate": {
+      "status": 1,
+      "stderr": "patchelf: expected one runtime DYNAMIC\n",
+      "stdout": "",
+      "digest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sourceUnchanged": true,
+      "sentinelMode": true
+    },
+    "reference": {
+      "status": 0,
+      "stderr": "",
+      "stdout": "",
+      "digest": "b276c9a6f201e45f050dce8a55a971a0867d6d53815bfeb37ff4e30007c8cd21",
+      "sourceUnchanged": true,
+      "print": [
+        0,
+        "/nonexistent:$ORIGIN/libs\n",
+        ""
+      ],
+      "size": 136956
+    }
+  }
+}

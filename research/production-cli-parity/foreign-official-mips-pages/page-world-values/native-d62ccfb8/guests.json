@@ -1,0 +1,117 @@
+{
+  "observations": {
+    "free": {
+      "previous": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ],
+      "candidate": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ],
+      "reference": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ]
+    },
+    "occupied": {
+      "previous": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ],
+      "candidate": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ],
+      "reference": [
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          46,
+          "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+          ""
+        ],
+        [
+          127,
+          "",
+          "/tmp/patchelf-c6-suite-yIs0vx3G/package-after-move/executable: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+        ]
+      ]
+    }
+  },
+  "tools": {
+    "guest/usr/bin/qemu-mipsel-static": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+    "guest/cross-mips/prefix/usr/mipsel-linux-gnu/lib/ld.so.1": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3",
+    "guest/cross-mips/prefix/usr/mipsel-linux-gnu/lib/libc.so.6": "12df122000c095939643d7207c28521501a77f28fcc75bba97a90059fb7c8206",
+    "pkg/libs/libfoo.so": "46390eb5071d3fa30b6968da447f5b606910629f09e8f34cd97500215803a3df",
+    "pkg/libs/libbar.so": "879d01568e8148473b0ef1207be12cff6289ff430db51d83f800fe9bb2ab0aa3"
+  }
+}
