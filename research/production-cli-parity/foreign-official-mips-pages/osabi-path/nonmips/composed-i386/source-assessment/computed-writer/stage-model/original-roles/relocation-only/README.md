@@ -1,0 +1,7 @@
+# Relocation-only source transport
+
+The nine-name caller already elects its own linked and mapped strings. It can call `q.originalRelocations src o sample` directly and obtain `retainRuntimeRelocations src (q.stage.model o).out = .ok ()`. The only executable reads in the changed-ABI case are the actual original and staged relocation views. Equal input and stage reuse the existing witness. The emitted-image conclusion follows from the previously computed sample and positive growth. [Constructor](OriginalRelocations.lean)
+
+On the frozen 8cc compiler graph both this module and the unchanged four-name interface refactored to call it pass strict compilation and independent kernel checks. The latter reproduced the complete historical 24-case output byte for byte, including the adjacent relocation aliases. The former needs 37 lines and imports StageModel directly. Keeping both interfaces takes 63 + 37 lines against 87 previously, an increase of 13 physical lines at these leaves. No FE full-cone or runtime savings are claimed here. [Adapter](legacy.patch) · [Historical case outputs](../results.log)
+
+To repeat on the bound historical tiers, put the present source and a copy of the parent OriginalRoles.lean in a fresh upper directory, apply `patch -p0 < legacy.patch` there, and compile OriginalRelocations before OriginalRoles. Use the parent replay's exact SDK, dependency search path and Cases.lean invocation. The new upper must precede the frozen historical upper. [Original compiler and control recipe](../replay.py)
