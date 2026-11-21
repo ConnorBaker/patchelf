@@ -1,0 +1,1066 @@
+{
+  "remote": {
+    "source": {
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "libfoo.so"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "8823816574d6f0c9ba4dc8db206fa1ea71ea42233657db828298ed75f074ae32"
+    },
+    "sourceGuest": [
+      46,
+      "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      ""
+    ],
+    "forced-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "3024fa4f880f1c056c642a9f75ef18f0787529689e1c2f645c2cefbcbe4c20d7",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "6c6962666f6f2e736f00"
+    },
+    "ordinary-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          29,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "6380f7dc979639122215df55062655703d69a15e4e3d1b53633aa579aeee3f87",
+      "guest": [
+        127,
+        "",
+        "/dev/shm/mips-name-index-mP4FqD34/remote-ordinary-old: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "6c6962666f6f2e736f00"
+    }
+  },
+  "overlap": {
+    "source": {
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "libfoo.so"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          205,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "0fc884134c3c8e0c7629f5981ad62691cd5ec95f1c7527ea7ad835c1a60db6da"
+    },
+    "sourceGuest": [
+      46,
+      "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      ""
+    ],
+    "forced-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          205,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "326188344a12d25809827714c6b64e4f1a1c25d9bd01f93ce4218a7ef74f712f",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "6c6962666f6f2e736f00"
+    },
+    "ordinary-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          29,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          205,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "libfoo.so",
+      "sha": "15313e994693c4f64177df6dd794bc5451caca78185f1f8dcfa8b71a3a304556",
+      "guest": [
+        127,
+        "",
+        "/dev/shm/mips-name-index-mP4FqD34/overlap-ordinary-old: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "6c6962666f6f2e736f00"
+    }
+  },
+  "symbol-remote": {
+    "source": {
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "foo"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "fd5bbcd1dfedbae30155f6884e3a3b510309ed33432039a2e3d8eb235561b4e9"
+    },
+    "sourceGuest": [
+      46,
+      "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      ""
+    ],
+    "forced-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "571f206b7ab5bbdc166c23489786749bd9bddf08463b5e9b046cba321757c979",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "666f6f00000000000000"
+    },
+    "ordinary-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          29,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          1,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "3fd015cb94db3fff02ed82765fbae73cac2534683bcfa109a294b5297a35583c",
+      "guest": [
+        127,
+        "",
+        "/dev/shm/mips-name-index-mP4FqD34/symbol-remote-ordinary-old: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "666f6f00000000000000"
+    }
+  },
+  "symbol-overlap": {
+    "source": {
+      "pool": [
+        1072,
+        4195376,
+        218
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          205,
+          "foo"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          205,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "8449272b35debec52b7488a7fe39ac645ff7d7b2dd368e75f408973ff43137ab"
+    },
+    "sourceGuest": [
+      46,
+      "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+      ""
+    ],
+    "forced-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          15,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          205,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "47ae8b5527c0d3f6c8524bfd315aa04d2aada29aa6eb6abdb1aa6978d9e5741b",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "666f6f00000000000000"
+    },
+    "ordinary-old": {
+      "pool": [
+        2008,
+        4196312,
+        231
+      ],
+      "active": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ],
+        [
+          1,
+          162,
+          "libc.so.6"
+        ],
+        [
+          29,
+          218,
+          "$ORIGIN/libs"
+        ]
+      ],
+      "dormant": [
+        [
+          1,
+          152,
+          "libfoo.so"
+        ]
+      ],
+      "symbols": [
+        [
+          5,
+          "_DYNAMIC_LINKING"
+        ],
+        [
+          137,
+          "_IO_stdin_used"
+        ],
+        [
+          22,
+          "__RLD_MAP"
+        ],
+        [
+          127,
+          "main"
+        ],
+        [
+          32,
+          "_ITM_registerTMCloneTable"
+        ],
+        [
+          101,
+          "__printf_chk"
+        ],
+        [
+          205,
+          "foo"
+        ],
+        [
+          58,
+          "__gmon_start__"
+        ],
+        [
+          132,
+          "puts"
+        ],
+        [
+          73,
+          "_ITM_deregisterTMCloneTable"
+        ],
+        [
+          114,
+          "__libc_start_main"
+        ]
+      ],
+      "oldCopy": "foo",
+      "sha": "f603470d2de17b9b59eeffbcdbd8dc36d024730b6fe8923254d1ee856427b402",
+      "guest": [
+        127,
+        "",
+        "/dev/shm/mips-name-index-mP4FqD34/symbol-overlap-ordinary-old: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      ],
+      "guestWithProvider": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "originalPhysicalSlot": "666f6f00000000000000"
+    }
+  }
+}
