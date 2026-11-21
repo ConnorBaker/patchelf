@@ -27,7 +27,25 @@ Each result ran the moved Bash. Fresh loader traces independently resolved both 
 
 ## Reproduction and cost
 
-Use the pinned Lean 4.29.1 SDK bin directory, the bound 912e9c71 populated source and olean directory, the research repository, the recorded Nix installation, and the decompressed 027b native (SHA-256 24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768). Run `python3 replay.py --sdk SDK_BIN --lower INPUT --repo RESEARCH --editor EDITOR`. The runner verifies product source and compiler interface hashes, builds research leaves in a new temporary directory, checks kernels and actual import edges, and compares fresh output against guest.json. The generic reader proofs are pinned at 2be342edb. No native build is needed.
+From a checkout containing this packet, set `SDK_BIN` to the bin directory of the recorded aarch64 Linux Lean 4.29.1 SDK. The default runner needs only Git and that SDK to rebuild the transformation. It materializes exactly 17 product modules from 912e9c71. If that commit is unavailable it uses the byte-identical sources at 229ce6249 on the integration branch, checking each hash before compiling. The eight certificate modules use pinned sources from this packet and 2be342edb on the research branch. The runner verifies all 25 source/interface pairs and all 30 direct project imports. An existing matching source and interface prefix can be supplied with `--lower DIR`.
+
+To request a particular RPATH on a copy, run the following from the packet directory. The copy retains the executable mode. Set `REQUEST` to the spelling of the final original path occurrence, including any literal dollar sign.
+
+```sh
+REQUEST='$ORIGIN/../lib'
+cp -p "$INPUT" ./program.retagged
+python3 replay.py --sdk "$SDK_BIN" --apply "$INPUT" "$REQUEST" ./program.retagged
+```
+
+The operation checks original resources and writes the destination only after construction succeeds. This command changes tags and cannot create the requested spelling. Scripts should check the exit status. Source, request and destination are separate arguments. Temporary compiler outputs are removed automatically.
+
+To reproduce the recorded Bash and provider experiment, the machine also needs the pinned Nix Bash installation, its providers, and the 027b editor. The replay accepts the executable or its zstd archive; compressed archives additionally require `zstd`. The decompressed editor must have SHA-256 `24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768`.
+
+```sh
+python3 replay.py --sdk "$SDK_BIN" --editor "$EDITOR_ARCHIVE"
+```
+
+Seven original product interfaces were compiled with the normal package identity `patchelf` and module mode enabled. The other ten were compiled by direct Lean invocation. For example, the same Layout.lean produces SHA-256 `1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0` directly and the recorded `1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0` with package setup. The runner supplies the recovered per-module setup and requires the historical digest for every interface in both fast and cold modes. No native build or Cli package is used.
 
 | Strict source closure | Modules | Physical lines | Direct project imports |
 |---|---:|---:|---:|
