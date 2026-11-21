@@ -1,15 +1,12 @@
 import HeaderRelocs
+import HeaderResource
 import PureMode
 open Patchelf Elf ClassView StoredNeeded OsAbiCheck
 namespace HeaderRelocationCases
 
 def original (src : ByteArray) (code : UInt8) : Except String (HeaderRelocations src (src.set! 7 code)) := do
-  let r ← ModeVirtual.header src []
-  let ⟨fit⟩ ← ModeVersions.needProof (7<src.size) "missing OS ABI"
-  let ⟨id⟩ ← ModeVersions.needProof (Licensed src (words code) [⟨0,7⟩]) "identity"
-  let ⟨ph⟩ ← ModeVersions.needProof (Licensed src (words code) [⟨r.h .phoff,r.h .phnum*r.h .phentsize⟩]) "ph"
-  let ⟨sh⟩ ← ModeVersions.needProof (Licensed src (words code) [⟨r.h .shoff,r.h .shnum*r.h .shentsize⟩]) "sh"
-  headerRelocations src code r.model fit r.source (header_view r code fit id ph sh)
+  let c ← resource src code
+  headerRelocations src code c.v c.fit c.seen (c.fresh.trans c.seen.symm)
 
 def proven (src : ByteArray) (code : UInt8) (force : Bool) :
     Except String {out // retainRuntimeRelocations src out=.ok ()} := do
