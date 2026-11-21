@@ -1,0 +1,84 @@
+{
+  "base": "9b4943402199cb78db1f6e82ed5103b248745843",
+  "graphs": {
+    "Production": [
+      67,
+      20778,
+      132
+    ],
+    "OldGeometry": [
+      14,
+      3332,
+      15
+    ],
+    "PreparedSource": [
+      19,
+      3601,
+      22
+    ],
+    "OriginalDomain": [
+      18,
+      3569,
+      19
+    ],
+    "Compare": [
+      70,
+      20880,
+      136
+    ],
+    "Patchelf.Elf.ClassPathSlot": [
+      53,
+      19556,
+      112
+    ]
+  },
+  "joined": [
+    92,
+    22243,
+    170
+  ],
+  "historicalUnion": [
+    100,
+    24008
+  ],
+  "admissibility": [
+    "(9, (6, (4, (2, (10, (12, (2008, (4196312, (244, 0)))))))))",
+    "(withdrawn static pool referent, (9, (67676, true)))",
+    "(9, (6, (4, (2, (10, (12, (2008, (4196312, (244, 65536)))))))))",
+    "(withdrawn static pool referent, (9, (67676, true)))"
+  ],
+  "outputs": {
+    "free": {
+      "source": "free.elf",
+      "sourceSha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+      "outputBytes": 71420,
+      "outputSha256": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+      "request": "/nonexistent:$ORIGIN/libs",
+      "control": "(9, (6, (4, (2, (10, (12, (2008, (0, (10, 71420)))))))))"
+    },
+    "occupied": {
+      "source": "occupied.elf",
+      "sourceSha256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+      "outputBytes": 136956,
+      "outputSha256": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+      "request": "/nonexistent:$ORIGIN/libs",
+      "control": "(9, (6, (4, (2, (10, (12, (2008, (65536, (35, 136956)))))))))"
+    },
+    "providerFree": {
+      "source": "provider.elf.prepared",
+      "sourceSha256": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+      "outputBytes": 70512,
+      "outputSha256": "9890efc4ddfad8bbc19911c80b051639211f86ba97b9f384bb4d67ed770b950a",
+      "request": "$ORIGIN/libss",
+      "control": "(7, (6, (4, (27, (9, (11, (1957, (0, (10, 70512)))))))))"
+    },
+    "providerOccupied": {
+      "source": "provider.elf.occupied",
+      "sourceSha256": "b957eb243a2a355c1eec52d7afeb4ac6e6d04f278b02808d715e0a4608499af4",
+      "outputBytes": 136048,
+      "outputSha256": "3d0df98386d9fc653c5cb4522fe924843ee896cf5b5d2ef68a208e9024f42c00",
+      "request": "$ORIGIN/libss",
+      "control": "(7, (6, (4, (27, (9, (11, (1957, (65536, (33, 136048)))))))))"
+    }
+  }
+}

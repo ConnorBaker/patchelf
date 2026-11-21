@@ -1,0 +1,154 @@
+{
+  "Capacity": {
+    "artifact": "fdf9f222c63df4b74ba247ea192f07e9a0866342fb3f86d89064b4450e74e7f4",
+    "artifactBytes": 204576,
+    "imports": [
+      "SourceLayout"
+    ],
+    "lines": 39,
+    "source": "99c1557a88def0ef3db3e410c8458231465fc53b3115ae74bf00cfa44c50a215"
+  },
+  "Collisions": {
+    "artifact": "4ff92843577679320bf9ad18310762f4005814b50d966d1eff45dd01556f8f25",
+    "artifactBytes": 74064,
+    "imports": [
+      "SourceLayout"
+    ],
+    "lines": 37,
+    "source": "1479b682fc78dd4cd0dbb74c4e4f228ba13a5b25c6a5de727e5fbc4b4a82aeb2"
+  },
+  "Compare": {
+    "artifact": null,
+    "artifactBytes": 0,
+    "imports": [
+      "OriginalDomain",
+      "Production"
+    ],
+    "lines": 30,
+    "source": "98a2d3eb26fce364ef88133c75f8f2475f94f00943b354c1e3b317a138da7cdc"
+  },
+  "CompletedCases": {
+    "artifact": null,
+    "artifactBytes": 0,
+    "imports": [
+      "OriginalDomain",
+      "PreparedSource"
+    ],
+    "lines": 33,
+    "source": "848b36985f521dc4f77271114c4efdd07a69fa4a5c85321cce879a044d89ed0b"
+  },
+  "Issued": {
+    "artifact": "ed0fad8e7ddc3443ecef6dcda8467e53aa10b82942be2d0aa8c24d38914e8582",
+    "artifactBytes": 70528,
+    "imports": [
+      "RoomSource",
+      "ImageLaw"
+    ],
+    "lines": 31,
+    "source": "f980ac38ee9276730828ee5db8d115621c4b9da73dc3fff1bfe1e4e01265912e"
+  },
+  "OldGeometry": {
+    "artifact": "1ba6b2578f6f7d4a9523a72366430e0495b688c5d480c0af5eef6d34693eaf94",
+    "artifactBytes": 31192,
+    "imports": [
+      "Issued"
+    ],
+    "lines": 13,
+    "source": "140190275044730e9ff5594d428ed7610f76e3739aa03c3ba246c5471b2ec6cb"
+  },
+  "OneLoad": {
+    "artifact": "62fa2d2d5663a5831b4678b1b29249e31cca03431237706442bbe8afdcaf59dc",
+    "artifactBytes": 6488,
+    "imports": [
+      "SourceLayout"
+    ],
+    "lines": 4,
+    "source": "1d69057404b72421fcb0efeb1adf2b9552285f729ae21017c11caba2f9c4d51e"
+  },
+  "OriginalDomain": {
+    "artifact": "a46560451c713030380392a3bd0bc87d4a7f5f018b36440a6250ae5d4a071ce9",
+    "artifactBytes": 1287552,
+    "imports": [
+      "SelectOrigins"
+    ],
+    "lines": 52,
+    "source": "36eb924f533bd95d025df163146735c259cbede28e702d2497166ab25548d07e"
+  },
+  "OwnerSource": {
+    "artifact": "f373eb13c9b4ddda252e5cc887a673bd907d76346a938704167bba27d2bf85d6",
+    "artifactBytes": 178952,
+    "imports": [
+      "Issued"
+    ],
+    "lines": 52,
+    "source": "5b07b6e38772f9317709473590ebff1788d579c6ea99944bd968cd454bf7419b"
+  },
+  "PreparedSource": {
+    "artifact": "07425cd21fef62f6848ecbdc84bc4fe02b8ba515e8a0817e9b71aa1c1f0b6180",
+    "artifactBytes": 17240816,
+    "imports": [
+      "SourceLayout",
+      "OneLoad",
+      "Collisions"
+    ],
+    "lines": 63,
+    "source": "083eee353576df2740f137531d11eb70d3dc93a17d1f94e87b61685781345b8c"
+  },
+  "Production": {
+    "artifact": "4a76b0a3dac5e01c6452ef497b7ff71ca2c12870e59f5df57744c4e6b4d935ff",
+    "artifactBytes": 229184,
+    "imports": [
+      "PreparedSource",
+      "Capacity",
+      "Patchelf.Elf.ClassPathSlot"
+    ],
+    "lines": 45,
+    "source": "b769d6728a8bbf19564881edab5a32c51ce42056d630844d413f346cc998d50a"
+  },
+  "Room": {
+    "artifact": "c80ddac8cc3b32f239e5eb803439bb4190e69eff7005511d76e06805a50d68f5",
+    "artifactBytes": 352520,
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "lines": 62,
+    "source": "b0383f58738c4adda40192cbe9907a417759e9d85c170e67508d7f2d342173a3"
+  },
+  "RoomSource": {
+    "artifact": "1ad7afb38de0b2774bc2e36fc0450b0ff8c2c92f1e7f4727b921b4068249664f",
+    "artifactBytes": 561232,
+    "imports": [
+      "Scalar",
+      "Room"
+    ],
+    "lines": 165,
+    "source": "68b2b8f3d79d53d79079565309abe8e98caadfdfce137131607a31e18140eea2"
+  },
+  "SelectOrigins": {
+    "artifact": "8aa10457e75755e56e8ce288f2f72480b60eb438c2f291e2f4a397d4381f529c",
+    "artifactBytes": 89784,
+    "imports": [
+      "SourceLayout"
+    ],
+    "lines": 20,
+    "source": "c486498043f4ddfc804dcc87adc383e4a3809e8c425b710e5567a0b34d7a4b35"
+  },
+  "SelectedWrites": {
+    "artifact": "57441e3ebf461c8cc39bcb03bf1ec31f43029ad9d2b7befc5f2eb87132b87922",
+    "artifactBytes": 147016,
+    "imports": [
+      "OwnerSource"
+    ],
+    "lines": 51,
+    "source": "d6d909dbd7ad46e98126c0bc774a49405a5a1ba9823875bdd6117a92cfb85181"
+  },
+  "SourceLayout": {
+    "artifact": "eef38cee0b615ddd85d061682bcaae538dfb6978831f0e8eae63858368c98697",
+    "artifactBytes": 314856,
+    "imports": [
+      "SelectedWrites"
+    ],
+    "lines": 75,
+    "source": "a569c818c1a15d84395afbf534db4e6121fe9e85dd9050a607f26e9abe797a07"
+  }
+}
