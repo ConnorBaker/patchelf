@@ -22,15 +22,7 @@ theorem extents_same (src : ByteArray) (ws : Words) (v : View) (origin : Nat)
     apply Array.map_congr_left
     intro i hi
     have bound : i<v.segments.size := by simpa using hi
-    have field := fields src ws ⟨origin,v.segments.size*v.format.program.size⟩ kept fit
-      v.format v.format.program (origin+i*v.format.program.size)
-      (by change origin≤origin+i*v.format.program.size; omega)
-      (by
-        change origin+i*v.format.program.size+v.format.program.size≤origin+v.segments.size*v.format.program.size
-        have z := Nat.mul_le_mul_right v.format.program.size (Nat.succ_le_of_lt bound)
-        simp only [Nat.succ_mul] at z
-        omega)
-    exact field
+    exact table_fields v.format v.format.program origin _ _ kept fit rfl i bound
   have eq := congrArg (fun (rs : Array (Slot → Nat)) => rs.filterMap fun row =>
     if row .kind == 2 then some (Span.mk (row .address) (row .fileSize)) else none) maps
   simpa only [View.dynamicExtents,Array.filterMap_map] using eq

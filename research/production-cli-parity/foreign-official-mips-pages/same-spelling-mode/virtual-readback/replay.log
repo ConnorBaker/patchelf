@@ -27,4 +27,5 @@
 (some shadow-equal.elf): Except.ok [(4096,
   [(4148, Except.ok 540, Except.ok 4636, [(1, 152), (1, 162), (15, 205), (12, 4195684)]),
    (4148, Except.ok 540, Except.ok 4636, [(1, 152), (1, 162), (15, 205), (12, 4195684)])])]
-{"strict": "PASS", "kernel": "PASS", "controls": "15success/5original-refusal", "wallSeconds": 9.982897449983284, "cost": {"modules": 64, "physical": 20090, "nonblank": 18014, "directEdges": 129, "newProofPhysical": 387, "reusedHeadersPhysical": 89}}
+{"strict": "PASS", "kernel": "PASS", "controls": "15success/5original-refusal", "wallSeconds": 12.616078023915179, "cost": {"modules": 64, "physical": 20071, "nonblank": 17994, "directEdges": 129, "newProofPhysical": 368, "reusedHeadersPhysical": 89, "harness": {"replay.py": {"physical": 34, "bytes": 4248}, "ProbeBody.lean": {"physical": 14, "bytes": 684}}}}
+(4096, (4148, (4160, (false, true))))

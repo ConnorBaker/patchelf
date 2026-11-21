@@ -32,3 +32,6 @@ with tempfile.TemporaryDirectory(prefix='mips-mode-virtual-')as tmp:
     let b ← IO.FS.readBinFile path
     IO.println s!"{System.FilePath.fileName path}: {repr (probe b)}"
 ''');shadow=subprocess.check_output([sdk/'lean','--root',src,driver],env=env,text=True);assert shadow==(here/'shadow.log').read_text();print(shadow,end='');print(json.dumps({'strict':'PASS','kernel':'PASS','controls':'15success/5original-refusal','wallSeconds':time.monotonic()-start,'cost':json.loads((here/'cost.json').read_text())}))
+ observed=subprocess.check_output([sdk/'lean','--root',here,here/'WindowCases.lean'],env=dict(env,MIPS_SHADOW=str(fixture/'shadow-equal.elf')),text=True)
+ assert observed==(here/'window.log').read_text()
+ print(observed,end='')

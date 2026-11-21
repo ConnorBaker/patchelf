@@ -13,6 +13,15 @@ theorem fields (src : ByteArray) (ws : Words) (area : Span)
   have bounds := schema.locate_bounds base slot
   exact area.read_congr (emit_read kept (by simp)) fit emit_size f _ _ (by omega) (by omega)
 
+theorem table_fields (f : Format) (schema : Schema) (base count stride : Nat)
+    (keep : Licensed src ws [⟨base,count*stride⟩]) (fit : base+count*stride≤src.size)
+    (size : stride=schema.size) (i : Nat) (index : i<count) :
+    f.field (emit src ws) schema (base+i*stride) = f.field src schema (base+i*stride) := by
+  apply fields src ws ⟨base,count*stride⟩ keep fit
+  · exact Nat.le_add_right _ _
+  · have room := Nat.mul_le_mul_right stride (Nat.succ_le_of_lt index)
+    simpa [← size,Nat.succ_mul,Nat.add_assoc] using Nat.add_le_add_left room base
+
 structure HeaderSource (src : ByteArray) (ws : Words) where
   f : Format
   encoding : identify src=.ok f
@@ -48,22 +57,8 @@ theorem view_same (r : HeaderSource src ws) : view (emit src ws)=view src := by
   have encoded : identify (emit src ws)=.ok r.f :=
     (identify_same src ws r.identity (by have := r.fits.sizeFit; omega)).trans r.encoding
   have header := fields src ws ⟨0,r.f.header.size⟩ r.headerKeep (by simpa using r.fits.sizeFit) r.f r.f.header 0 (by simp) (by simp)
-  have ph (i : Nat) (hi : i<r.h .phnum) :=
-    fields src ws ⟨r.h .phoff,r.h .phnum*r.h .phentsize⟩ r.programKeep r.fits.pht r.f r.f.program
-      (r.h .phoff+i*r.h .phentsize) (by change r.h .phoff ≤ r.h .phoff+i*r.h .phentsize; omega) (by
-        change r.h .phoff+i*r.h .phentsize+r.f.program.size ≤ r.h .phoff+r.h .phnum*r.h .phentsize
-        rw [←r.fits.ph]
-        have z := Nat.mul_le_mul_right (r.h .phentsize) (Nat.succ_le_of_lt hi)
-        simp only [Nat.succ_mul] at z
-        omega)
-  have sh (i : Nat) (hi : i<r.h .shnum) :=
-    fields src ws ⟨r.h .shoff,r.h .shnum*r.h .shentsize⟩ r.sectionKeep r.fits.sht r.f r.f.sectionTable
-      (r.h .shoff+i*r.h .shentsize) (by change r.h .shoff ≤ r.h .shoff+i*r.h .shentsize; omega) (by
-        change r.h .shoff+i*r.h .shentsize+r.f.sectionTable.size ≤ r.h .shoff+r.h .shnum*r.h .shentsize
-        rw [←r.fits.sh]
-        have z := Nat.mul_le_mul_right (r.h .shentsize) (Nat.succ_le_of_lt hi)
-        simp only [Nat.succ_mul] at z
-        omega)
+  have ph := table_fields r.f r.f.program _ _ _ r.programKeep r.fits.pht r.fits.ph
+  have sh := table_fields r.f r.f.sectionTable _ _ _ r.sectionKeep r.fits.sht r.fits.sh
   have target := Fields.Columns.view_columns (emit src ws) r.f r.h prog sec encoded
     (header.trans r.header) (by simpa only [emit_size] using r.fits) ph sh
     (by simpa only [emit_size] using r.inside) r.names
@@ -90,13 +85,7 @@ theorem HeaderSource.programs (r : HeaderSource src ws) (selected : view src=.ok
   change r.f.field (emit src ws) r.f.program (r.h .phoff+i*r.f.program.size)=
     r.f.field src r.f.program (r.h .phoff+i*r.f.program.size)
   rw [←r.fits.ph]
-  apply fields src ws ⟨r.h .phoff,r.h .phnum*r.h .phentsize⟩ r.programKeep r.fits.pht
-  · change r.h .phoff ≤ r.h .phoff+i*r.h .phentsize; omega
-  · change r.h .phoff+i*r.h .phentsize+r.f.program.size≤r.h .phoff+r.h .phnum*r.h .phentsize
-    rw [←r.fits.ph]
-    have z := Nat.mul_le_mul_right (r.h .phentsize) (Nat.succ_le_of_lt bound)
-    simp only [Nat.succ_mul] at z
-    omega
+  exact table_fields r.f r.f.program _ _ _ r.programKeep r.fits.pht r.fits.ph i bound
 
 end ModeVirtual
 #print axioms ModeVirtual.view_same
