@@ -49,10 +49,15 @@ with tempfile.TemporaryDirectory() as tmp:
         assert tuple(l.endswith('roles=true') for l in lines[:2])==roles, lines
         assert all('paths=true objects=true' in l for l in lines[:2])
         print(label,*lines,sep='\n')
+        tables=[]
         for output in ('in','direct','separate'):
             names=subprocess.check_output(['readelf','-Ws',d/output],text=True)
+            tables.append(names)
             static7=[l for l in names.splitlines() if l.split()[:1]==['7:']][-1]
             print(output,'symbol7',static7.strip())
+        expected = {'genuine':(False,True),'terminator':(True,True),'slot31':(True,False),
+                    'after-slot':(True,True),'dynamic':(False,False)}[label]
+        assert (tables[0]==tables[1],tables[0]==tables[2])==expected
     sep=t/'genuine/separate'
     assert digest(sep.read_bytes())=='75e7f7b64aa885331256e9206fa62b8f21dabd999bb9c5c048e871120db164bb'
     assert digest((t/'genuine/direct').read_bytes())=='6adf682c92db143f01fd842267934de4ffacf804ac0cbacf13a93cf4559d8e46'
