@@ -1,0 +1,54 @@
+--- a/lean/Patchelf/Elf/OrderedAdd.lean
++++ b/lean/Patchelf/Elf/OrderedAdd.lean
+@@ -178,6 +178,10 @@
+ 
+ def DependencyEdit.apply (edit : DependencyEdit) (names : List ByteArray) :=
+   edit.added ++ names.filterMap edit.change
++
++def DependencyEdit.tagged (e : DependencyEdit) (rs : Array (Nat × ByteArray)) :=
++  e.added.toArray.map (1,·) ++ rs.filterMap fun (t,n) =>
++    if t == 1 then (e.change n).map (1,·) else some (t,n)
+ 
+ def DependencyEdit.request (add drop : List ByteArray) (pairs : List Names) : DependencyEdit :=
+   ⟨(addedDynamicStrings add #[]).toList.map Prod.snd,
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -939,14 +939,15 @@
+ def directDependencyRewrite (src : ByteArray) (libs : List ByteArray) : Except String ByteArray := do
+   let p ← DirectRemoval.plan src libs
+   let out := p.out
++  let edit := OrderedAdd.DependencyEdit.request [] libs []
+   let before ← OrderedAdd.dependencyReadings src p.cursor
+   ClassView.need ((← OrderedAdd.dependencyReadings out p.cursor) ==
+-    before.map (OrderedAdd.DependencyEdit.request [] libs []).apply) "direct dependency readings differ"
++    before.map edit.apply) "direct dependency readings differ"
+   let _ ← (StoredNeeded.noRuntimeCache out.size).run out
+   keepDependencyPayloads src out
+   ClassView.need ((← (← ClassView.view out).stringRoles out ClassView.pathStringTag) ==
+     (← (← ClassView.view src).stringRoles src ClassView.pathStringTag).map
+-      (ClassView.keptDynamicStrings libs false)) "direct dependency changes retained names"
++      edit.tagged) "direct dependency changes retained names"
+   return out
+ 
+ open ClassView in
+@@ -956,10 +957,7 @@
+     "ordered dependency roles differ"
+   keepDependencyPayloads src out
+   let before ← (← view src).stringRoles src pathStringTag
+-  let wanted := before.map fun rs => addedDynamicStrings (a.byteStrings "--add-needed") <|
+-    (keptDynamicStrings (a.byteStrings "--remove-needed") false rs).map fun (tag,n) =>
+-      (tag,if tag == 1 then StoredNeeded.rename a.replacements n else n)
+-  need ((← (← view out).stringRoles out pathStringTag) == wanted) "interleaved dynamic strings differ"
++  need ((← (← view out).stringRoles out pathStringTag) == before.map e.tagged) "interleaved dynamic strings differ"
+   if !a.replacements.isEmpty then
+     let some s ← MappedRequirements.elect src | throw "missing original version roles"
+     let some t ← MappedRequirements.elect out | throw "missing resulting version roles"
+@@ -989,7 +987,7 @@
+   let out ← eraseDedicatedCacheAfter src staged true
+   let before ← (← view src).stringRoles src pathStringTag
+   need ((← (← view out).stringRoles out pathStringTag) ==
+-    before.map (fun refs => addedDynamicStrings [name] (keptDynamicStrings libs false refs)))
++    before.map (OrderedAdd.DependencyEdit.request [name] libs []).tagged)
+     "cached dependency request changes ordered string roles"
+   keepDependencyPayloads src out
+   let (old,aux) ← StoredNeeded.interpret src
