@@ -1,0 +1,16 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 72f100a06..fe637b308 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -909,8 +909,9 @@ def neededSlots (src : ByteArray) (f : ClassView.Format) (pos : Nat)
+     ClassView.DynamicRows.assignments data f ⟨⟨0,span.len⟩,rows⟩ (fun r => pure (keep r))
+     else pure []
+   let table := StoredNeeded.emit data compact
+-  let ws ← (chosen.zip goal).mapM fun ((_,i),name) => do
+-    let some (n,_) := old.find? (fun pair => pair.2 == name) | throw "dependency spelling unavailable"
++  let ws ← (chosen.zip goal).mapM fun ((r,i),name) => do
++    let found := if (old.lookup r.2).any (· == name) then some (r.2,name) else old.find? (fun pair => pair.2 == name)
++    let some (n,_) := found | throw "dependency spelling unavailable"
+     f.stringWord table (base+i*f.dynamic.size) 1 n
+   return if shrink then [(span,StoredNeeded.emit table ws)] else ws
+ 
