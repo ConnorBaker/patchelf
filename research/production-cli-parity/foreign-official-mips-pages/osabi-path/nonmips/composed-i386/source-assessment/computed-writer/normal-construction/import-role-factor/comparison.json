@@ -1,0 +1,59 @@
+{
+  "original": "535516a28b8c4756952e2ddfd344398b72658708",
+  "candidate": "3126c7213d3c6cbda2af227f6dff02a67c28a8dd",
+  "prior_graph": "54d3bfa480",
+  "module_count": 205,
+  "edges": 439,
+  "original_lines": 37511,
+  "candidate_lines": 37489,
+  "inputs": {
+    "ImportAcquisition": [
+      84,
+      100,
+      "506e2ea2c3aa855964edf3ad77e4f9749ec553b4ba6dbd99e445bfa0af0b2b66",
+      "f84440412fa6a1ac7cda08920c2465de015d86d11d038ed1c12aeba4bd69c0eb"
+    ],
+    "ImportReadings": [
+      65,
+      22,
+      "f2203dfdea6500495a76d351c0a897fb1ef5f87adde2e1ab3feffe777bea83ef",
+      "c389689733d13403640a5e7077f6289097f3a403d6b1808105c80d26eb4ed6ba"
+    ],
+    "Patchelf.CLI.Flags": [
+      1236,
+      1241,
+      "47ca9259b5467f73d3e4731947302ed5d74d294ad0aa665f3dd1e7a4c9162957",
+      "8c98d94b484ce4cbc33ae5a52bf6658c6da45f8195b60cdbef53957edf5b102f"
+    ]
+  },
+  "changed_oleans": [
+    "Constructed",
+    "ImportAcquisition",
+    "ImportChains",
+    "ImportCommand",
+    "ImportGuard",
+    "ImportReadings",
+    "Patchelf.CLI.Flags"
+  ],
+  "all_file_equation": "'Original.imports_eq' depends on axioms: [propext, Quot.sound]",
+  "compiler_graph_check": "205 sources+oleans 439 compiler edges",
+  "qualified_check": [
+    "(SYSV, (false, (11424, both orders)))",
+    "(SYSV, (true, (11424, both orders)))",
+    "(Linux, (false, (11424, both orders)))",
+    "(Linux, (true, (11424, both orders)))"
+  ],
+  "final_leanchecker": "",
+  "baseline_tactic_leaf_lines": 62,
+  "wire_only_caller_lines": 37506,
+  "main_including_cli": [
+    153,
+    34912,
+    34917
+  ],
+  "tracked_lean": [
+    168,
+    38543,
+    38548
+  ]
+}
