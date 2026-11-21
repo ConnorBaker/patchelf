@@ -1,0 +1,12 @@
+add-needed-anchor.2: libfoo.so -> libbar.so: certified 8184 bytes
+add-needed-anchor.2: libbar.so -> libbar.so: identity already realizes the request
+add-needed-anchor.2: missing.so -> libbar.so: identity already realizes the request
+add-needed-anchor.2: libc.so.6 -> libbar.so: original provider action conflicts with projected symbols or versions
+add-needed-anchor-stripped.2: libfoo.so -> libbar.so: certified 3436 bytes
+add-needed-anchor-stripped.2: libbar.so -> libbar.so: identity already realizes the request
+add-needed-anchor-stripped.2: missing.so -> libbar.so: identity already realizes the request
+add-needed-anchor-stripped.2: libc.so.6 -> libbar.so: original provider action conflicts with projected symbols or versions
+ordinary.2: libfoo.so -> libbar.so: certified 3972 bytes
+ordinary.2: libbar.so -> libbar.so: identity already realizes the request
+ordinary.2: missing.so -> libbar.so: identity already realizes the request
+ordinary.2: libc.so.6 -> libbar.so: original provider action conflicts with projected symbols or versions
