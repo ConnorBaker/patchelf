@@ -13,9 +13,11 @@ The source-reverse build compiled 13 modules through Patchelf.Main against 94 un
 Build c6c9 and 678 with their pinned Lean 4.29.1 and Cli revisions. In the 678 Lake environment create a reader wrapper executing `lake env lean --run /absolute/path/to/Observed.lean "$@"`. The wrapper checks effective path mode and text via the production MIPS roles and calls the existing version, object and relocation readers. The script reconstructs its fixtures from Git and uses a new output directory for each comparison.
 
 ```sh
+git -C "$REPO" cat-file blob e8bc4c7d761dedf19d5f3b7c509420f2c9062d40 > replay.py
+patch -p1 < "$PACKET/comparison.patch"
 python3 replay.py --repository "$REPO" --baseline "$C6C9" --editor "$EDITOR" \
   --reader "$READER" --qemu "$QEMU_MIPSEL" --sysroot "$MIPS_SYSROOT" \
   --output "$REPORT" --append
 ```
 
-The c6c9 baseline native is `7ef52a1713172ca365539b3843a16e7b5135441369f52bb14791913b28ee8d3c`. Its earlier standalone controls and the portable audit of individual source, generated C, object, olean and IR digests are preserved at `858b7c0726433fdf0f3dd315854a863ae78434bc:research/production-cli-parity/foreign-official-mips-pages/residual-consumers/combined-native`. Both native executables are retained by digest in the verified-native cache.
+The c6c9 baseline native is `7ef52a1713172ca365539b3843a16e7b5135441369f52bb14791913b28ee8d3c`. Its earlier standalone controls and the portable audit of individual source, generated C, object, olean and IR digests are preserved at `858b7c0726433fdf0f3dd315854a863ae78434bc:research/production-cli-parity/foreign-official-mips-pages/residual-consumers/combined-native`. The replay patch applies to the shared source-bound generator at the exact Git blob shown above. Applying the patch freshly reproduced the hash of the executed runner. Both native executables are retained by digest in the verified-native cache.

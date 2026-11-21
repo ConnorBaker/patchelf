@@ -1,0 +1,27 @@
+--- base/replay.py
++++ work/replay.py
+@@ -3,6 +3,8 @@
+ from pathlib import Path
+ P=argparse.ArgumentParser()
+ for name in ['repository','editor','qemu','sysroot','output']:P.add_argument('--'+name,type=Path,required=True)
++P.add_argument('--baseline',type=Path,required=True)
++P.add_argument('--reader',type=Path,required=True)
+ P.add_argument('--append',action='store_true',help='also require the composed-request successor')
+ a=P.parse_args();sha=lambda b:hashlib.sha256(b).hexdigest();prefix='research/production-cli-parity/foreign-official-mips-pages/'
+ def archived(name):return gzip.decompress(subprocess.check_output(['git','-C',a.repository,'show','471decca:'+prefix+'version-filename-origin/'+name+'.gz']))
+@@ -42,6 +44,15 @@
+    r.update(output=sha(new),fileSize=len(new),pool=[n['pool'][4],n['pool'][3],n['pool'][5]],selected=[n['tag'],n['text']],tailUnchanged=old['tail']==n['tail'],retained=old['refs']==n['refs'],originalIndex=new[n['pool'][4]+old['index']:n['pool'][4]+n['pool'][5]].split(b'\0',1)[0].decode('ascii'),guest=guest(out),guestWithProviders=guest(out,True))
+    assert n['tag']==(15 if force else 29) and n['text']==wanted and r['tailUnchanged'] and (not retained or r['retained'])
+    assert r['guestWithProviders']['status']==46 and r['guest']['status']==(46 if force else 127)
++  if name.endswith(('-set','-add')):
++   prior=w/(name+'.prior');sentinel=b'untouched';prior.write_bytes(sentinel);cmd[0]=a.baseline;cmd[-2]=prior
++   prev=subprocess.run(cmd,capture_output=True,text=True)
++   assert src.read_bytes()==b and (prev.returncode==0)==(not force)
++   matched=(prior.read_bytes()==new) if not prev.returncode else (prior.read_bytes()==sentinel)
++   assert matched
++   status=subprocess.run([a.reader,src,out,str(15 if force else 29),wanted],capture_output=True,text=True)
++   assert status.returncode==0,(name,status)
++   r.update(beforeStatus=prev.returncode,beforeStderr=prev.stderr,beforeOutput=sha(prior.read_bytes()) if not prev.returncode else None,beforeSentinel=bool(prev.returncode) and matched,reader=status.stdout)
+   results.append(r);return out
+  cases={}
+  for occupied in [False,True]:
