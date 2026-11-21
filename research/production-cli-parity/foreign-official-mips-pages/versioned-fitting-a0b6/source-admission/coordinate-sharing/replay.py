@@ -1,10 +1,18 @@
 """Pass SDK_BIN, a coherent 79b85a105 LIB_PATH and the nine parent packet fixture files' directory."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import gzip, hashlib, json, os, struct, subprocess, sys
+import argparse, gzip, hashlib, json, os, shlex, shutil, struct, subprocess, sys
 here = Path(__file__).resolve().parent
-sdk, fixtures = Path(sys.argv[1]).resolve(), Path(sys.argv[3]).resolve()
-libs = os.pathsep.join(str(Path(p).resolve()) for p in sys.argv[2].split(os.pathsep))
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("sdk", type=Path)
+parser.add_argument("libs")
+parser.add_argument("fixtures", type=Path)
+parser.add_argument("--recover-product", action="store_true",
+                    help="recompile pinned ClassPathSlot over the verified donor dependencies")
+args = parser.parse_args()
+sdk, fixtures = args.sdk.resolve(), args.fixtures.resolve()
+donors = [Path(p).resolve() for p in args.libs.split(os.pathsep)]
+pins = json.loads((here/"prefix.json").read_text())
 receipt = json.loads((here/"result.json").read_text())
 def git(ref):
     return subprocess.check_output(["git","show",ref],cwd=here)
@@ -15,8 +23,67 @@ def original(name):
     if "local" in route:
         return git("3e794d59c:"+(here.parent/route["local"]).relative_to(repo).as_posix())
     return git(route["commit"]+":"+route["path"])
+def run(*args, cwd, env):
+    result = subprocess.run(args, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if result.returncode:
+        print(f"{shlex.join(map(str, args))} (in {cwd})", file=sys.stderr, flush=True)
+        sys.stderr.buffer.write(result.stdout)
+        raise SystemExit(result.returncode)
+    return result.stdout
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+def bind(work):
+    lib = work/"lib"
+    slot = Path("Patchelf/Elf/ClassPathSlot")
+    facets = (".olean", ".olean.private", ".olean.server", ".ir")
+    names = routes.keys() - {"FittingRoles", "SonameProjection", "FittingStage"}
+    hashes = {}
+    def record(rel):
+        for ext in facets:
+            f = rel.with_suffix(ext)
+            if (lib/f).exists():
+                hashes[f.as_posix()] = digest((lib/f).read_bytes())
+    def verify(key):
+        actual = digest(json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode())
+        if actual != pins[key]:
+            raise SystemExit(f"incompatible proof or interpreter facets ({key}): {actual}, expected {pins[key]}")
+    for name in sorted(names, key=lambda n: (n == "Patchelf.Elf.ClassPathSlot", n)):
+        rel = Path(*name.split("."))
+        if rel == slot:
+            verify("donorFacets")
+            if args.recover_product:
+                source = git(receipt["product"] + ":lean/" + slot.as_posix() + ".lean")
+                assert digest(source) == pins["productSource"]
+                src = work/"src"
+                f = src/slot.with_suffix(".lean")
+                f.parent.mkdir(parents=True)
+                f.write_bytes(source)
+                run(sdk/"lean", "-DwarningAsError=true", "-R", src, "-o", lib/slot.with_suffix(".olean"), f,
+                    cwd=work, env=dict(os.environ, LEAN_PATH=str(lib)))
+                record(slot)
+                continue
+        donor = next((d for d in donors if (d/rel.with_suffix(".olean")).is_file()), None)
+        if donor is None:
+            raise SystemExit(f"missing donor module {name}")
+        expected = pins["productOlean"] if rel == slot else (
+            pins["mappedRequirementsOlean"] if name == "Patchelf.Elf.MappedRequirements" else routes[name]["olean"])
+        actual = digest((donor/rel.with_suffix(".olean")).read_bytes())
+        if actual != expected:
+            raise SystemExit(f"incompatible {name}: {actual}, expected {expected} for {receipt['product']}")
+        (lib/rel).parent.mkdir(parents=True, exist_ok=True)
+        for ext in facets:
+            f = rel.with_suffix(ext)
+            if (donor/f).is_file():
+                shutil.copyfile(donor/f, lib/f)
+        record(rel)
+    verify("allFacets")
+    return str(lib)
+
 with TemporaryDirectory() as td:
     work=Path(td)
+    libs = bind(work)
     original_elf=gzip.decompress(git("471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/source.gz"))
     assert (fixtures/"source").read_bytes()==original_elf
     split=bytearray(original_elf)
@@ -30,8 +97,8 @@ with TemporaryDirectory() as td:
         stage=work/mode
         stage.mkdir()
         env=dict(os.environ,PATH=str(sdk)+os.pathsep+os.environ["PATH"],LEAN_PATH=str(stage)+os.pathsep+libs)
-        def run(*args):
-            return subprocess.check_output(args,cwd=stage,env=env)
+        def check(*cmd):
+            return run(*cmd, cwd=stage, env=env)
         names=["SonameProjection","FittingRoles","FittingStage","FittingPublic","PublicCase"]
         for name in names:
             f=name+".lean"
@@ -41,13 +108,15 @@ with TemporaryDirectory() as td:
             assert hashlib.sha256(data).hexdigest()==receipt["sources"][f]
             (stage/f).write_bytes(data)
         if mode=="candidate":
-            run("patch","-p1","-i",here/"coordinate.patch")
+            check("patch","-p1","-i",here/"coordinate.patch")
         for mod in names:
-            run("lean","-DwarningAsError=true","-o",mod+".olean",mod+".lean")
-        run("leanchecker","FittingPublic")
-        assert run("lean","--run","PublicCase.lean",*fs).decode().splitlines()==receipt[evidence]
-        assert run("lean","--run",here/"Contrast.lean",fs[0],fs[-1]).decode().splitlines()==receipt["direct"][evidence]
+            check("lean","-DwarningAsError=true","-o",mod+".olean",mod+".lean")
+            assert digest((stage/(mod+".olean")).read_bytes()) == receipt[mode][mod], mod
+        check("leanchecker","FittingPublic")
+        assert check("lean","--run","PublicCase.lean",*fs).decode().splitlines()==receipt[evidence]
+        assert check("lean","--run",here/"Contrast.lean",fs[0],fs[-1]).decode().splitlines()==receipt["direct"][evidence]
         (stage/"Assoc.lean").write_bytes((here/"Assoc.lean").read_bytes())
-        run("lean","-DwarningAsError=true","-o","Assoc.olean","Assoc.lean")
-        run("leanchecker","Assoc")
-        assert run("lean","--run",here/"AssocCase.lean").decode().strip()==receipt["association"]
+        check("lean","-DwarningAsError=true","-o","Assoc.olean","Assoc.lean")
+        check("leanchecker","Assoc")
+        assert check("lean","--run",here/"AssocCase.lean").decode().strip()==receipt["association"]
+print(f"Verified {pins['moduleCount']} modules and {pins['facetCount']} facets. Both ten-case comparisons and kernel checks passed.")
