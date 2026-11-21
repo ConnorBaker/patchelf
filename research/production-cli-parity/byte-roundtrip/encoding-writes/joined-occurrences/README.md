@@ -1,0 +1,14 @@
+# Writer and path occurrence composition
+
+Product `357a6fc95b31b7819382a364663a8fa4ebc81108` has tree `859a15a658ad6e0ce1cd16f8eedbabdf09b41052`. The two parents are [the writer with its verified source API](../README.md) at `ebde669f86731d8f5665eefb6d25d63040383893` and [the occurrence action](../../../runtime-path-stop/path-occurrence-alias/shared-request/joined-ad5f/README.md) at `5c8f181f1cb9f2ce1e510d50feeadadd320170d7`. Compared with their common ancestor `ad5f4ea96`, the tree changes those same seven files and saves 292 tracked physical lines. The 155-module default graph is 38,476 physical lines over 412 direct imports. Main alone is 33,198 lines over 142 modules. The umbrella alone is 22,805 lines over 64 modules. Twelve modules required rebuilding on the writer parent. See [complete source, facet and edge bindings](bindings.json.gz).
+
+The command-equivalence proof loads the writer parent into a separate environment and transfers the occurrence laws to the actual joined `flagFile` and `main`. Both sides have the same encoder. The independent inventory includes 13,689 reachable constants and original recursor bodies, compared with 13,687 for the occurrence-only comparison. The list of 14 declarations with changed types or bodies remains identical. The selected equations and full buffer equality to the earlier encoder address separate changes. See [whole caller proof log](main-law.log), [kernel metadata](metadata.log) and [earlier whole-buffer equality](../equations.py).
+
+On eight originals, both normal flag handlers produced 160 outputs each across initial tag orders, shared and disjoint slots, both original modes, two passes, empty-visible or interior-NUL requests, and growing names. Every complete paired output and command outcome matched. On each tested provider input the guest returned 73 on the first edit. The second edit returned 73 with a shared slot and 88 with distinct slots. All four observer pairs agreed across the parent and joint. See [all 160 hashes and paired guest outcomes](cases.json).
+
+The verification script can check existing tiers against every saved artifact and actual direct import, or recover both normal products from Git and the manifest's pinned lean4-cli revision. For fresh source builds it checks the source and direct import names and runs the kernel checker against the freshly selected artifacts. The recorded run used both fingerprinted tiers; both Git source rosters were separately verified. The previous writer's [independent build from Git](../cold.log) covers its byte laws. Pass `--controls` to repeat all 320 file operations. Temporary work is retired at exit. See [script](replay.py) and [source reconstruction](sources.log).
+
+```sh
+python3 replay.py --repo "$PATCHELF_REPO" --sdk-bin "$LEAN_BIN" --before "$WRITER_LIB" --joined "$COMBINED_LIB" --controls
+python3 replay.py --repo "$PATCHELF_REPO" --sdk-bin "$LEAN_BIN" --cli-repo "$LEAN4_CLI" --sources-only
+```
