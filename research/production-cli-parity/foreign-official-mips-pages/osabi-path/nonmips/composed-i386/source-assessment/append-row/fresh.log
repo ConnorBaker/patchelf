@@ -1,0 +1,13 @@
+'I386Insertion.install_read' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ClassWrites.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I386Insertion.install_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I386Insertion.appendRow_source' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I386Insertion.appended_install' depends on axioms: [propext, Classical.choice, Quot.sound]
+'I386Insertion.qualify' depends on axioms: [propext, Classical.choice, Quot.sound]
+ordinary: resource=true branch=true setter=true freshRows=25 path=true identity=false roleCheck=true roles=3
+counted: resource=true branch=true setter=true freshRows=25 path=true identity=false roleCheck=true roles=3
+empty: resource=true branch=false setter=true freshRows=24 path=true identity=true roleCheck=true roles=3
+one-path: resource=true branch=false setter=false freshRows=0 path=false identity=false roleCheck=false roles=0
+two-paths: resource=true branch=false setter=false freshRows=0 path=false identity=false roleCheck=false roles=0
+spare-conflict: resource=false branch=false setter=false freshRows=0 path=false identity=false roleCheck=false roles=0
+PASS: six fresh source/artifact pairs; 13-module coherent closure; kernel; six controls; scratch retired
