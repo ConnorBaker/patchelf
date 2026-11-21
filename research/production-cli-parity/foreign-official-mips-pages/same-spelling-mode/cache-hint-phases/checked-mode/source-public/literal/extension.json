@@ -1,0 +1,63 @@
+{
+  "records": {
+    "LiteralArgs": {
+      "source": "ab9e681e2285bf0b30a349d58e24d3170eb89b5df8daf6aa49cb074a225b536b",
+      "physical": 47,
+      "direct": {
+        "ModeFile": "ecb1e9718f0ac9fc62c3115ac17d12726d37fa899522515dddcd3d1fd178f74d"
+      },
+      "facets": {
+        ".olean": "a1f5375846b17632b45918f351cc13ba7c702adbb846583f30ad19073aa984a5"
+      },
+      "blob": "5e44edd0f896ed30530c8ba6d799c33d9618a9a0"
+    },
+    "FileIngress": {
+      "source": "f9cf486931d30b9ee2f2e5f16b605dcea7462b30a1856095dc74f20c6078f112",
+      "physical": 24,
+      "direct": {
+        "LiteralArgs": "a1f5375846b17632b45918f351cc13ba7c702adbb846583f30ad19073aa984a5"
+      },
+      "facets": {
+        ".olean": "bccbe279165d0e5355b91cfc185700fbe27b879127660968d4d1ebfb3c7cbefc"
+      },
+      "blob": "55308ef434ac6c2f1f473b664bba19201316ed2a"
+    },
+    "LiteralRun": {
+      "source": "507badd5a5f602df8ae0e858b54644ac1b70f5f01c65c6de05d36a16fef235ec",
+      "physical": 74,
+      "direct": {
+        "FileIngress": "bccbe279165d0e5355b91cfc185700fbe27b879127660968d4d1ebfb3c7cbefc"
+      },
+      "facets": {
+        ".olean": "e5afcb049de667627cb44e05559e8550031a500b7267ecb5b49b227e72839d3c"
+      },
+      "blob": "f9efc7f758c32e7f562a23c01e8ce2e1ef249826"
+    },
+    "CertifiedReads": {
+      "source": "d562f69b182459c583ba0a2d7438f03d0566edcbe08cfe75b874c46427d47ae1",
+      "physical": 27,
+      "direct": {
+        "CacheWrite": "5d5d3dab85fe4234c182dc58e0c4e03ce7bc958688b3ddcf4f79ac49e64f1dfa"
+      },
+      "facets": {
+        ".olean": "35373e325c54425028ff7c465c87a59df0f958317c32868988af4200159bb06c"
+      }
+    },
+    "CacheLiteral": {
+      "source": "ccc4293dfbc6beb780537af7d89f5fc4d0cf576532ee0e68b864c507eef86f16",
+      "physical": 23,
+      "direct": {
+        "CertifiedReads": "35373e325c54425028ff7c465c87a59df0f958317c32868988af4200159bb06c",
+        "LiteralRun": "e5afcb049de667627cb44e05559e8550031a500b7267ecb5b49b227e72839d3c"
+      },
+      "facets": {
+        ".olean": "ceb3a49a936e10e88d8eaff0f39077d0512b65966d2462d28537947f293479c2"
+      }
+    }
+  },
+  "cost": {
+    "modules": 179,
+    "lines": 35796,
+    "edges": 398
+  }
+}

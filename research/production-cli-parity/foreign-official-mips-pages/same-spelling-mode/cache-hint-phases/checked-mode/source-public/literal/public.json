@@ -1,0 +1,58 @@
+[
+  {
+    "source": "prepared-cache",
+    "force": false,
+    "exit": 0,
+    "output": "08fa90a08964438d73c8de27ff47b413d39ad9b30a0aab02c37423856de52e42",
+    "diagnostic": ""
+  },
+  {
+    "source": "prepared-cache",
+    "force": true,
+    "exit": 0,
+    "output": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "diagnostic": ""
+  },
+  {
+    "source": "convert.new.result",
+    "force": false,
+    "exit": 0,
+    "output": "08fa90a08964438d73c8de27ff47b413d39ad9b30a0aab02c37423856de52e42",
+    "diagnostic": ""
+  },
+  {
+    "source": "convert.new.result",
+    "force": true,
+    "exit": 0,
+    "output": "6f67525449d385128c002688da9db27ea9861ab638125b36c1373eadc984cbcd",
+    "diagnostic": ""
+  },
+  {
+    "source": "stale",
+    "force": false,
+    "exit": 1,
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "diagnostic": "patchelf: cached foreign replacement requires cache policy"
+  },
+  {
+    "source": "stale",
+    "force": true,
+    "exit": 0,
+    "output": "eeb4b0058c02ae8f03d0a54ddb8fc20f49629ee271b991de5f71eb3f85116cec",
+    "diagnostic": ""
+  },
+  {
+    "source": "archived",
+    "force": false,
+    "exit": 1,
+    "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "diagnostic": "patchelf: object extends beyond its declared section"
+  },
+  {
+    "source": "archived",
+    "force": true,
+    "exit": 0,
+    "output": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "diagnostic": ""
+  }
+]

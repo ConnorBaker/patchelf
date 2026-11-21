@@ -14,6 +14,8 @@ for arg in ['repo','sdk','base']:
 p.add_argument('--common-src',type=Path,help='optional verified source directory of shared mode proof leaves')
 p.add_argument('--cases',type=Path,help='prepared checked-mode data including convert.new.result')
 p.add_argument('--once',action='store_true',help='also bind the source-sharing stage and join')
+p.add_argument('--literal',action='store_true',help='also rebind the literal argv and fresh observations')
+p.add_argument('--literal-src',type=Path,help='optional exact parser/ingress source directory')
 a=p.parse_args()
 q=Path(__file__).resolve().parent
 graph=json.loads(gzip.decompress((q/'ledger.json.gz').read_bytes()))
@@ -64,6 +66,25 @@ with tempfile.TemporaryDirectory() as tmp:
         assert result==(q/'certified.log').read_bytes()
         for f,expected in [('prepared-cache.offer29','convert.new.result'),('convert.new.result.offer15','prepared-cache')]:
             assert (a.cases/f).read_bytes()==(a.cases/expected).read_bytes(),f
+    if a.literal:
+        literal=q/'literal'
+        extra=json.loads((literal/'extension.json').read_text())['records']
+        for n,rec in extra.items():
+            f=src/(n+'.lean')
+            if 'blob' in rec:
+                z=subprocess.run(['git','-C',a.repo,'cat-file','blob',rec['blob']],capture_output=True)
+                if z.returncode:
+                    assert a.literal_src,(n,rec['blob'])
+                    f.write_bytes((a.literal_src/f.name).read_bytes())
+                else:f.write_bytes(z.stdout)
+            else:f.write_bytes((literal/f.name).read_bytes())
+            assert digest(f)==rec['source']
+            o=lib/(n+'.olean')
+            subprocess.run([a.sdk/'lean','-DwarningAsError=true','-o',o,f.name],cwd=src,env=env,check=True)
+            assert digest(o)==rec['facets']['.olean']
+            ds=[Path(v) for v in subprocess.check_output([a.sdk/'lean','--deps',f.name],cwd=src,env=env,text=True).splitlines()]
+            assert {'.'.join(v.relative_to(lib).with_suffix('').parts):digest(v) for v in ds if v.is_relative_to(lib)}==rec['direct']
+        subprocess.run([a.sdk/'leanchecker','CacheLiteral'],env=env,check=True)
     if a.once:
         shared=q/'once'
         summary=json.loads((shared/'costs.json').read_text())
