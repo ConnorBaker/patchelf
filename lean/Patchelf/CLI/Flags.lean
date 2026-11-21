@@ -366,7 +366,8 @@ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray :=
   return out
 
 def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none) : IO Unit := do
+    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+    (enrolled := ClassView.stringRefTag) : IO Unit := do
   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
     IO.ofExcept (ClassView.retainStartupTable input out opts.pageSize) else pure out
   if a.editsSearchPath && out != input then
@@ -448,7 +449,7 @@ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
       ["--add-needed","--remove-needed"].all (fun k => (a.bytesValue k).isNone) &&
       (a.bytesValue "--set-soname").isNone then
     let target := requested.map fun text => (if opts.forceRpath then 15 else 29, text)
-    IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements)
+    IO.ofExcept (ClassView.checkPathStringRoles input out target a.replacements enrolled)
   else if a.editsSearchPath then
     if out != input then
       let readsOld := a.has "--shrink-rpath" || (a.pathValue "--add-rpath").isSome
@@ -828,7 +829,7 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
       "OS ABI and path edit changes MIPS versions, names or objects"
     ClassView.retainRuntimeRelocations input out
     return out
-  publishFlagFile pathArgs opts path input out
+  publishFlagFile pathArgs opts path input out (enrolled := if isI386 then ClassView.pathStringTag else ClassView.stringRefTag)
 
 abbrev mipsOsAbiPath := classOsAbiPath false
 

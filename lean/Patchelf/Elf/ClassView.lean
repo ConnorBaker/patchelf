@@ -223,20 +223,20 @@ def readRef (pool : ByteArray) (row : Nat × Nat) : Except String (Nat × ByteAr
   let some name := (StringTable.mk pool).lookup row.2 | throw "invalid dynamic string"
   return (row.1,name)
 
-def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :=
-  rows.filterMapM fun row => if stringRefTag row.1 then some <$> readRef pool row else pure none
+def refStrings (pool : ByteArray) (rows : Array (Nat × Nat)) (enrolled := stringRefTag) :=
+  rows.filterMapM fun row => if enrolled row.1 then some <$> readRef pool row else pure none
 
 /-- The named section consumer uses its linked pool; the runtime consumer
     in ClassPlacement uses PT_DYNAMIC and virtual addresses with these same
     table and string interpretations. -/
-def View.dynamicStrings (v : View) (bs : ByteArray) :
+def View.dynamicStrings (v : View) (bs : ByteArray) (enrolled := stringRefTag) :
     Except String (Array (Nat × ByteArray)) := do
   let dyn ← v.section bs ".dynamic"
   if dyn.kind == 8 then return #[]
   let pool ← v.section bs ".dynstr"
   unless dyn.kind == 6 && pool.kind == 3 && v.sections[dyn.link]? == some pool do
     throw "inconsistent dynamic string-table link"
-  refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file)
+  refStrings (pool.file.bytes bs) (← v.format.rows bs dyn.file) enrolled
 
 /-- The public dependency listing reads physical records by section name.
     Section type and sh_link do not select the bytes for this command. -/

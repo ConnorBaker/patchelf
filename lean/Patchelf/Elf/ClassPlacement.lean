@@ -231,27 +231,27 @@ def View.directStringRole (v : View) (bs : ByteArray) (originError coordinate mi
   let select := fun tag => dynamicValue rows tag coordinate missing
   return ⟨table,rows,← v.backing bs (← select 5) (← select 10)⟩
 
-def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) := do
+def View.mappedRefs (v : View) (bs : ByteArray) (layers : List LoadPages) (origin : Nat) (enrolled := stringRefTag) := do
   let (rows,_,pool) ← v.mappedStringTable bs layers origin
-  refStrings pool rows
+  refStrings pool rows enrolled
 
-def runtimeStrings (v : View) (bs : ByteArray) : Except String (Array (Nat × ByteArray)) := do
+def runtimeStrings (v : View) (bs : ByteArray) (enrolled := stringRefTag) : Except String (Array (Nat × ByteArray)) := do
   if let some layers := v.i386Pages bs then
     let origins ← v.i386ProgramOrigins bs layers
-    let views ← origins.mapM (v.mappedRefs bs layers)
+    let views ← origins.mapM (fun o => v.mappedRefs bs layers o enrolled)
     let some refs := views.head? | throw "no runtime program table"
     need (views.all (· == refs)) "loader contexts disagree on dynamic strings"
     return refs
   let r ← v.directStringRole bs "DYNAMIC runtime mapping differs from its file origin" "runtime string-table coordinate" "missing tag"
-  refStrings (r.pool.bytes bs) r.rows
+  refStrings (r.pool.bytes bs) r.rows enrolled
 
 /-- One linked table, followed by the executable and opened-object tables in
 fixed role order. Coincident physical origins still denote two consumers. -/
-def View.stringRoles (v : View) (bs : ByteArray) : Except String (List (Array (Nat × ByteArray))) := do
-  let linked ← v.dynamicStrings bs
-  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs]
+def View.stringRoles (v : View) (bs : ByteArray) (enrolled := stringRefTag) : Except String (List (Array (Nat × ByteArray))) := do
+  let linked ← v.dynamicStrings bs enrolled
+  let some layers := v.i386Pages bs | return [linked, ← runtimeStrings v bs enrolled]
   let roles ← v.i386ProgramRoles bs layers
-  let mapped ← roles.mapM (v.mappedRefs bs layers)
+  let mapped ← roles.mapM (fun o => v.mappedRefs bs layers o enrolled)
   return linked :: mapped
 
 def pathTag (tag : Nat) := tag == 15 || tag == 29
@@ -275,12 +275,12 @@ def checkPathRoleRequest (before after : List (Array (Nat × ByteArray)))
 /-- Set or remove the path while retaining each role’s ordered nonpath names,
 including simultaneous dependency replacements. -/
 def checkPathStringRoles (src dst : ByteArray) (requested : Option (Nat × ByteArray))
-    (names : List (ByteArray × ByteArray)) : Except String Unit := do
+    (names : List (ByteArray × ByteArray)) (enrolled := stringRefTag) : Except String Unit := do
   if src[4]? != some 1 || src[5]? != some 1 then return
   let v ← view src
   unless (v.i386Pages src).isSome do return
-  let before ← v.stringRoles src
-  let after ← (← view dst).stringRoles dst
+  let before ← v.stringRoles src enrolled
+  let after ← (← view dst).stringRoles dst enrolled
   checkPathRoleRequest before after requested names
 
 def checkSetStringRoles (src dst text : ByteArray) (tag : Nat) (names : List (ByteArray × ByteArray)) :=
