@@ -1,0 +1,122 @@
+{
+  "product": "cf186a435416ab49a213ca78c4db4dac9cc227de",
+  "modules": {
+    "Patchelf.Elf.PathRoleRequest": {
+      "sourceSHA256": "f8de084ee1c8cd4178e930542e01ade50fc78550416ee30b911cf175e03f5abc",
+      "physical": 79,
+      "nonblank": 70,
+      "imports": [
+        "all",
+        "Init.Data.Array.Basic",
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "facets": {
+        ".olean": "84c5d141cc1e8152f6f088a5127c4e3dbefd3a33d71dc6d1241ce3b35d33c37a",
+        ".olean.private": "5ab71caf722d779c69547544c51bb6ac0f0bc0c16039ef2f273491770cfffaba",
+        ".olean.server": "b05dd336ea903cb203ac06ba77742f028e8aaada472766f411d9b0f7e88a48c0",
+        ".ir": "4121db0e1b305f997eadc0cf777009ed5f68259d5efa663741f4b774c850b6ff"
+      }
+    },
+    "Patchelf.Elf.ClassPlacement": {
+      "sourceSHA256": "8a8ad132a0bc5fd441822d492ca352671a2690f905ac2f6bafa9a1289c65ce23",
+      "physical": 856,
+      "nonblank": 779,
+      "imports": [
+        "Patchelf.Elf.ClassPages",
+        "Patchelf.Elf.PathBytes"
+      ],
+      "facets": {
+        ".olean": "e5b8af88afc4f28c55e1ce89ecb3ada68da8b75541a6e3a8dcf97e79adbae06f",
+        ".olean.private": "59cadb425e6392326888e8b92a0bf6a9b00ed782f3e2916b379584989c873d7b",
+        ".olean.server": "e786ef905126f71b4b3ca272ad81bcda35e7a7dfc10608b85e4823627ee12740",
+        ".ir": "b4fbc4fc8ae6b507f0706d3c453199275a5d8f9263a2e268e68581af90b0abb8"
+      }
+    },
+    "Patchelf.Elf.PathBytes": {
+      "sourceSHA256": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d",
+      "physical": 16,
+      "nonblank": 13,
+      "imports": [],
+      "facets": {
+        ".olean": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+        ".olean.private": "b39217298114668da0485f5487f0e4d63a09e20a7e9b43c648b6aaefd73d48c9",
+        ".olean.server": "3cc1f82bd196b673dbdd1a978df7d8cb135025254b3082fd3f2848b7002231c8",
+        ".ir": "ed7b86c90e902137a908ced2c8ab82eb4313e9ee3c5dc919f1fbea11a4ce4537"
+      }
+    },
+    "Patchelf.Elf.ClassPages": {
+      "sourceSHA256": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e",
+      "physical": 81,
+      "nonblank": 70,
+      "imports": [
+        "Patchelf.Elf.ClassView"
+      ],
+      "facets": {
+        ".olean": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b",
+        ".olean.private": "17c11a7581c58ffe20130ed97771e951a076fcaa28dfdf5f4ac74591c429bef8",
+        ".olean.server": "8504626e0ec4227f40479746d8f527fd806c5746a0ebe8650f71722ac26819d5",
+        ".ir": "a3728cb6363b866fbdefe805ead7b527afa3ab3bf91f5b1aaa474602c1ae2be4"
+      }
+    },
+    "Patchelf.Elf.ClassView": {
+      "sourceSHA256": "6ef0a26988c61f16ea8955610007451b58c0a4bcd292b7ae2914ba5c2c550e49",
+      "physical": 304,
+      "nonblank": 263,
+      "imports": [
+        "Patchelf.Elf.InterpSection"
+      ],
+      "facets": {
+        ".olean": "bf1d7f23f9dcad0b161effb182bba1d101f37eb7167541d58d3e9ccb44908d01",
+        ".olean.private": "8740ba4f26320ccf69cccb3d11cbe0fa4cb099173fa03b4c84c9f26710f81c5f",
+        ".olean.server": "798ec755d240c71f30ea25ccbbd1c6fb4cf7656be621ae02c33db3ee6c5147b5",
+        ".ir": "d4e55f4bda3af762977aeda099c8ff78fa1b5851105736e6b77812a5eba73a59"
+      }
+    },
+    "Patchelf.Elf.InterpSection": {
+      "sourceSHA256": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28",
+      "physical": 43,
+      "nonblank": 32,
+      "imports": [
+        "Patchelf.Elf.Basic"
+      ],
+      "facets": {
+        ".olean": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9",
+        ".olean.private": "9b2f8530bc6a9689218f4d16d25683fdf7f4f1b5fb4ef4e7f6e15c3742c5cbfb",
+        ".olean.server": "e4e552b7879b280954a4fc8cab04ee1caec9a7871937f92f257c2e619909b764",
+        ".ir": "b334b55b1be6f8a9fa4cffcdb343290817807c267e2a43d88a8e3b10cb739b4b"
+      }
+    },
+    "Patchelf.Elf.Basic": {
+      "sourceSHA256": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c",
+      "physical": 918,
+      "nonblank": 823,
+      "imports": [
+        "Patchelf.Elf.Layout",
+        "Std.Tactic.BVDecide"
+      ],
+      "facets": {
+        ".olean": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+        ".olean.private": "ec2c9d570a869173493dce3c6af7ceafbb0469c3dcb42433ff523dff78a5597b",
+        ".olean.server": "c85846d59b7f1fcece3130b6df7dbbf54570fd79712609e341c432ca884d58a8",
+        ".ir": "5cd009721ad296b91e37062fc3110a1632a361174cfd4a83fd2ec5af3faab373"
+      }
+    },
+    "Patchelf.Elf.Layout": {
+      "sourceSHA256": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb",
+      "physical": 290,
+      "nonblank": 240,
+      "imports": [],
+      "facets": {
+        ".olean": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+        ".olean.private": "c7e38f920e3680cdbcfedcbad47948a3293ee965cf86eaed8fea571cd8b7c7c5",
+        ".olean.server": "00461b00e15851377573aba04f1adecab9782d9707642159eb9f69c3f98b15a1",
+        ".ir": "60b7e7748b067801dd3d12941010d87dfbc298260878d792eb96cc59e8c12099"
+      }
+    }
+  },
+  "count": 8,
+  "physical": 2587,
+  "nonblank": 2290,
+  "projectEdges": 7,
+  "scope": "complete project source import closure of actual PathRoleRequest, sources match selected cf186a435, all available artifact facets hashed; SDK excluded; existing coherent borrowed product not recompiled"
+}
