@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse, gzip, hashlib, io, json, os, shutil, subprocess, tarfile, tempfile
 p=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser();parser.add_argument('--repo',required=True,type=Path);parser.add_argument('--lower',required=True,type=Path);parser.add_argument('--sdk',required=True,type=Path)
+parser.add_argument('--bound',type=Path,help='Use matching candidate interfaces after verifying recreated sources and every facet digest')
 args=parser.parse_args();g=args.repo.resolve()
 git=lambda *cmd: subprocess.check_output(['git',*cmd],cwd=g)
 original='1601a8dcc'; product='21a66caa3'
@@ -40,6 +41,10 @@ with tempfile.TemporaryDirectory(prefix='dependency-edit-library-') as temp:
         r=new[n]
         for d in r['direct']:build(d)
         f=(w/Path(n.replace('.','/'))).with_suffix('.lean');k=f.relative_to(w);assert digest(f)==r['source']
+        if args.bound and not f.with_suffix('.olean').exists():
+            for suffix,h in r['facets'].items():
+                donor=(args.bound.resolve()/k).with_suffix(suffix)
+                assert digest(donor)==h;shutil.copyfile(donor,f.with_suffix(suffix))
         if not f.with_suffix('.olean').exists():run(['lean','-DwarningAsError=true','-o',k.with_suffix('.olean'),k])
         for s,h in r['facets'].items():assert digest(f.with_suffix(s))==h,(n,s)
         done.add(n)
