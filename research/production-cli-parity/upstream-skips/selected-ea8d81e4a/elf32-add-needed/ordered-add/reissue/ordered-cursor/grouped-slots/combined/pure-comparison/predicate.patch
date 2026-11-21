@@ -1,0 +1,21 @@
+--- a/Patchelf/Elf/OrderedAdd.lean
++++ b/Patchelf/Elf/OrderedAdd.lean
+@@ -180,0 +181,3 @@
++
++def DependencyEdit.keepSlot (e : DependencyEdit) (old : List (Nat × ByteArray)) (row : Row) : Option Bool :=
++  if row.1 == 1 then (old.lookup row.2).map (fun name => (e.change name).isSome) else some true
+--- a/Patchelf/Elf/DirectRemoval.lean
++++ b/Patchelf/Elf/DirectRemoval.lean
+@@ -20,4 +20,3 @@
+-  let nameOf := fun n => (before.lookup n).elim (.error "invalid cursor dependency") Except.ok
+-  let extra ← DynamicRows.assignments src p.source.format ⟨area,rows⟩ fun (tag,n) => do
+-    if tag == 1 then return !libs.contains (← nameOf n)
+-    return true
++  let e := DependencyEdit.request [] libs []
++  let extra ← DynamicRows.assignments src p.source.format ⟨area,rows⟩ fun r =>
++    (e.keepSlot before r).elim (.error "invalid cursor dependency") Except.ok
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -899 +899 @@
+-  let keep := fun (r : OrderedAdd.Row) => r.1 != 1 || (old.lookup r.2).any (fun n => (e.change n).isSome)
++  let keep := fun r => (e.keepSlot old r).getD false

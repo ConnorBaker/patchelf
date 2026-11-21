@@ -1,0 +1,51 @@
+source	remove	pure	grouped raw output	outputs equal	singleton certificate (first operand)
+cases/bad-verdef	absent	ok	invalid mapped VERDEF address	-	ok
+cases/bad-verdef	libfoo.so	invalid mapped VERDEF address	invalid mapped VERDEF address	-	requires no local version definitions
+cases/bad-verdef	libbar.so	invalid mapped VERDEF address	invalid mapped VERDEF address	-	requires no local version definitions
+cases/bad-verdef	libfoo.so+libbar.so	invalid mapped VERDEF address	invalid mapped VERDEF address	-	requires no local version definitions
+cases/marked-cache	absent	ok	ok	true	ok
+cases/marked-cache	libfoo.so	cached foreign replacement requires cache policy	ok	-	cached foreign replacement requires cache policy
+cases/marked-cache	libbar.so	cached foreign replacement requires cache policy	ok	-	cached foreign replacement requires cache policy
+cases/marked-cache	libfoo.so+libbar.so	cached foreign replacement requires cache policy	ok	-	cached foreign replacement requires cache policy
+cases/add-needed-anchor.2	absent	ok	ok	true	ok
+cases/add-needed-anchor.2	libfoo.so	ok	ok	true	ok
+cases/add-needed-anchor.2	libbar.so	ok	ok	true	ok
+cases/add-needed-anchor.2	libfoo.so+libbar.so	ok	ok	true	ok
+cases/add-needed-anchor-stripped.2	absent	ok	ok	true	ok
+cases/add-needed-anchor-stripped.2	libfoo.so	ok	ok	true	ok
+cases/add-needed-anchor-stripped.2	libbar.so	ok	ok	true	ok
+cases/add-needed-anchor-stripped.2	libfoo.so+libbar.so	ok	ok	true	ok
+cases/ordinary.2	absent	ok	ok	true	ok
+cases/ordinary.2	libfoo.so	ok	ok	true	ok
+cases/ordinary.2	libbar.so	ok	ok	true	ok
+cases/ordinary.2	libfoo.so+libbar.so	ok	ok	true	ok
+cases/different	absent	ok	ok	true	ok
+cases/different	libfoo.so	ok	ok	true	ok
+cases/different	libbar.so	ok	ok	true	ok
+cases/different	libfoo.so+libbar.so	ok	ok	true	ok
+cases/equal	absent	ok	ok	true	ok
+cases/equal	libfoo.so	ok	ok	true	ok
+cases/equal	libbar.so	ok	ok	true	ok
+cases/equal	libfoo.so+libbar.so	ok	ok	true	ok
+cases/short	absent	ok	ok	true	ok
+cases/short	libfoo.so	ok	ok	true	ok
+cases/short	libbar.so	ok	ok	true	ok
+cases/short	libfoo.so+libbar.so	ok	ok	true	ok
+cases/blocked	absent	ok	ok	true	ok
+cases/blocked	libfoo.so	joint dependency ownership conflict	dynamic compaction conflicts with an elected source read	-	joint dependency ownership conflict
+cases/blocked	libbar.so	joint dependency ownership conflict	dynamic compaction conflicts with an elected source read	-	joint dependency ownership conflict
+cases/blocked	libfoo.so+libbar.so	joint dependency ownership conflict	dynamic compaction conflicts with an elected source read	-	joint dependency ownership conflict
+cases/duplicate-source	absent	ok	ok	true	ok
+cases/duplicate-source	libfoo.so	ok	ok	true	ok
+cases/duplicate-source	libbar.so	ok	ok	true	ok
+cases/duplicate-source	libfoo.so+libbar.so	ok	ok	true	ok
+cases/empty	absent	ok	ok	true	ok
+cases/empty	libfoo.so	ok	ok	true	ok
+cases/empty	libbar.so	ok	ok	true	ok
+cases/empty	libfoo.so+libbar.so	ok	ok	true	ok
+cases/invalid	absent	ok	ok	true	ok
+cases/invalid	libfoo.so	ok	ok	true	ok
+cases/invalid	libbar.so	ok	ok	true	ok
+cases/invalid	libfoo.so+libbar.so	ok	ok	true	ok
+cases/bad-hash	libfoo.so	ok	inaccessible i386 relocation memory	-	ok
+cases/aliased-empty	libc.so.6	ok	ok	false	ok

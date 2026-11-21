@@ -1,0 +1,14 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -5 +4,0 @@
+-public import Patchelf.Elf.DirectRemoval
+@@ -940,4 +939,5 @@
+-  let p ← DirectRemoval.plan src libs
+-  let out := p.out
+-  let before ← OrderedAdd.dependencyReadings src p.cursor
+-  ClassView.need ((← OrderedAdd.dependencyReadings out p.cursor) ==
++  let some q := OrderedAdd.dependencyCursor src | throw "no enrolled dependency cursor"
++  let _ ← (StoredNeeded.noRuntimeCache src.size).run src
++  let out ← dependencySlots src q (.request [] libs [])
++  let before ← OrderedAdd.dependencyReadings src q
++  ClassView.need ((← OrderedAdd.dependencyReadings out q) ==
