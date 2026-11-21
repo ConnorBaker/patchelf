@@ -1,0 +1,26 @@
+original/sysv/false code=0 same=false delta=[556] sentinel=false
+original/sysv/true code=0 same=true delta=[] sentinel=false
+original/linux/false code=0 same=false delta=[7, 556] sentinel=false
+original/linux/true code=0 same=false delta=[7] sentinel=false
+section/sysv/false code=0 same=false delta=[556] sentinel=false
+section/sysv/true code=0 same=true delta=[] sentinel=false
+patchelf: EI_OSABI overlaps another ELF record
+section/linux/false code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: EI_OSABI overlaps another ELF record
+section/linux/true code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: runtime program table has conflicting page backing
+pht/sysv/false code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: runtime program table has conflicting page backing
+pht/sysv/true code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: EI_OSABI overlaps another ELF record
+pht/linux/false code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: EI_OSABI overlaps another ELF record
+pht/linux/true code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: invalid section name table
+sht/sysv/false code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: invalid section name table
+sht/sysv/true code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: EI_OSABI overlaps another ELF record
+sht/linux/false code=1 same=false delta=[0, 1, 2] sentinel=true
+patchelf: EI_OSABI overlaps another ELF record
+sht/linux/true code=1 same=false delta=[0, 1, 2] sentinel=true

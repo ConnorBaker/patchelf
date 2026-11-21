@@ -1,0 +1,16 @@
+original/0/false old=Except.ok () new=Except.ok 71420
+original/0/true old=Except.ok () new=Except.ok 71420
+original/3/false old=Except.ok () new=Except.ok 71420
+original/3/true old=Except.ok () new=Except.ok 71420
+section/0/false old=Except.error "OSABI overlaps original physical metadata" new=Except.ok 71420
+section/0/true old=Except.error "OSABI overlaps original physical metadata" new=Except.ok 71420
+section/3/false old=Except.error "OSABI overlaps original physical metadata" new=Except.error "OSABI overlaps original physical metadata"
+section/3/true old=Except.error "OSABI overlaps original physical metadata" new=Except.error "OSABI overlaps original physical metadata"
+pht/0/false old=Except.error "OSABI overlaps original physical metadata" new=Except.error "runtime program table has conflicting page backing"
+pht/0/true old=Except.error "OSABI overlaps original physical metadata" new=Except.error "runtime program table has conflicting page backing"
+pht/3/false old=Except.error "OSABI conflicts with original table acquisition" new=Except.error "OSABI overlaps original physical metadata"
+pht/3/true old=Except.error "OSABI conflicts with original table acquisition" new=Except.error "OSABI overlaps original physical metadata"
+sht/0/false old=Except.error "OSABI overlaps original physical metadata" new=Except.error "invalid section name table"
+sht/0/true old=Except.error "OSABI overlaps original physical metadata" new=Except.error "invalid section name table"
+sht/3/false old=Except.error "OSABI conflicts with original table acquisition" new=Except.error "OSABI overlaps original physical metadata"
+sht/3/true old=Except.error "OSABI conflicts with original table acquisition" new=Except.error "OSABI overlaps original physical metadata"

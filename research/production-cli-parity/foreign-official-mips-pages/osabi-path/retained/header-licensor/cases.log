@@ -1,0 +1,8 @@
+original 0 first=Except.ok () oldPair=Except.ok () single=Except.ok () setter=Except.ok ()
+original 3 first=Except.ok () oldPair=Except.ok () single=Except.ok () setter=Except.ok ()
+section 0 first=Except.ok () oldPair=Except.error "OSABI overlaps original physical metadata" single=Except.ok () setter=Except.ok ()
+section 3 first=Except.ok () oldPair=Except.error "OSABI overlaps original physical metadata" single=Except.error "OSABI overlaps original physical metadata" setter=Except.error "EI_OSABI overlaps another ELF record"
+pht 0 first=Except.ok () oldPair=Except.error "OSABI overlaps original physical metadata" single=Except.ok () setter=Except.ok ()
+pht 3 first=Except.error "OSABI conflicts with original table acquisition" oldPair=Except.error "OSABI conflicts with original table acquisition" single=Except.error "OSABI overlaps original physical metadata" setter=Except.error "EI_OSABI overlaps another ELF record"
+sht 0 first=Except.ok () oldPair=Except.error "OSABI overlaps original physical metadata" single=Except.ok () setter=Except.ok ()
+sht 3 first=Except.error "OSABI conflicts with original table acquisition" oldPair=Except.error "OSABI conflicts with original table acquisition" single=Except.error "OSABI overlaps original physical metadata" setter=Except.error "EI_OSABI overlaps another ELF record"
