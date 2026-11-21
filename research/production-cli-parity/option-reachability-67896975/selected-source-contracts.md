@@ -1,8 +1,10 @@
-# Ordinary ELF transformations at ea8d81e4a
+# Ordinary ELF transformations at 8de1b83ae
 
-The pinned upstream inventory comes from the calls in [patchElf2, 2b4b49d3](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2982-L3046). The selected Lean tree is `ea8d81e4a5dfc0cb279260f1daeb7df4483b37f0`. Its executable sources match `c92c8d143`. The table follows the actual typed and class-selected branches in `git show c92c8d143:lean/Patchelf/CLI/Flags.lean`. It supplements the [option and interaction inventory](current-ff2-ad5f/README.md). Print operations, operand resolution, publication, and placement controls apply across these families.
+The pinned upstream inventory comes from the calls in [patchElf2, 2b4b49d3](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2982-L3046). The selected Lean tree is `8de1b83ae60a02dfbfb4bec21244350796f211ed`. Its executable sources match `ecbf89d1`. The table follows the actual typed and class-selected branches in `git show ecbf89d1:lean/Patchelf/CLI/Flags.lean`. It supplements the [option and interaction inventory](current-ff2-ad5f/README.md). Print operations, operand resolution, publication, and placement controls apply across these families.
 
 “Public” below identifies the entry reached. A file-action equation assumes a successful original read when reached and preserves later filesystem errors. A source qualifier can compute finite permissions for a proposed layout. Assuming that a destination validator or edited-file scan succeeds would leave the corresponding source obligation open. Historical theorems below retain their own product revisions.
+
+For ordinary grouped i386 SET and provider replacement, the current executable has a source-qualified dependent result on four packages. Mapped FILTER retention distinguishes two installed providers. Standalone pathless replacement and general cache-alternate closure are separately verified successors. For ADD on ELF32, two linkers at each of two page sizes distinguish genuine spare-row acceptance from the current sole-terminator refusal. [Grouped source result](../provider-name-retention/source-public/partial-joined/README.md) · [ADD package controls](../upstream-skips/selected-ea8d81e4a/elf32-add-needed/README.md).
 
 | Upstream transformation | Actual Lean interpretation and strongest located evidence |
 |---|---|
