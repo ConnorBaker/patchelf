@@ -1,0 +1,185 @@
+{
+  "cost": {
+    "Joint": {
+      "files": 77,
+      "physical": 18158,
+      "imports": 137
+    },
+    "JoinedObjects": {
+      "files": 81,
+      "physical": 18359,
+      "imports": 142
+    },
+    "RosterJoin": {
+      "files": 83,
+      "physical": 18439,
+      "imports": 145
+    },
+    "DeclaredRoster": {
+      "files": 84,
+      "physical": 18626,
+      "imports": 146
+    },
+    "FreshSource": {
+      "files": 86,
+      "physical": 18684,
+      "imports": 150
+    },
+    "CompleteObjects": {
+      "files": 83,
+      "physical": 18481,
+      "imports": 145
+    },
+    "ElectedObjects": {
+      "files": 87,
+      "physical": 18786,
+      "imports": 151
+    },
+    "FromOriginalObjects": {
+      "files": 92,
+      "physical": 19089,
+      "imports": 160
+    },
+    "Cases": {
+      "files": 93,
+      "physical": 19105,
+      "imports": 161
+    }
+  },
+  "compiled": {
+    "SourceRoleView": {
+      "sourceSHA": "74a6e6fcae636222441529453896c5b829a9660b4638a9d0ebcad5f5033a927e",
+      "direct": [
+        "JoinedObjects"
+      ],
+      "facets": {
+        ".olean": "15266404d367655cbddc474bbeb34b1c67a50c5d3a2ffcff60902e172774413f"
+      },
+      "physical": 30
+    },
+    "DeclaredGeometry": {
+      "sourceSHA": "c9aea9a3511cbf75ca129c8b23293aae4bf3f0da74351113854ecb6bed64951e",
+      "direct": [
+        "JoinedObjects"
+      ],
+      "facets": {
+        ".olean": "9e9380f908d0272ae7b122c8dadcd5098e6ca2d4e13e24df2cb7a4863f3da56a"
+      },
+      "physical": 128
+    },
+    "DeclaredRoster": {
+      "sourceSHA": "809792caa45fa94fb38187b191d31bcec4b321333def785648d50e95d4d74202",
+      "direct": [
+        "DeclaredGeometry",
+        "SourceRoleView"
+      ],
+      "facets": {
+        ".olean": "3ccf1ea9ac86281d7fc26b831aa951c293379d968be2f1e9ad656a13ae1a53b0"
+      },
+      "physical": 109
+    },
+    "NameCore": {
+      "sourceSHA": "cd45eabe34aad09b17738b92a1670ce8bbca5ebfe3d2b2b1e3f9e2b25a67ddbc",
+      "direct": [
+        "Patchelf.Elf.PathSymbolNames"
+      ],
+      "facets": {
+        ".olean": "a2c26f7d4129dffc45c9a9dcd4ea407a02e39727bbd75ee6667bb74bf1f1e138"
+      },
+      "physical": 80
+    },
+    "Acquire": {
+      "sourceSHA": "7f408dc718eb15d45f38c80eebb40d3359b33d78ae14af7b918fb2623c2e7fab",
+      "direct": [
+        "IndexInput",
+        "NameCore"
+      ],
+      "facets": {
+        ".olean": "ddebf846484dff57e1edfe3bfab2ce1ab2497f9de6dd012b2dad6f13cd5141d6"
+      },
+      "physical": 147
+    },
+    "SparseFile": {
+      "sourceSHA": "f96fdcc39afebf84fb56def2788c6d2ad82e81dd60c13669689a9370e6ef7cbf",
+      "direct": [
+        "Acquire",
+        "SingleSource"
+      ],
+      "facets": {
+        ".olean": "05998453777f8389962d82fe618b993bf9b204521cb0588de9889061f1ee5748"
+      },
+      "physical": 32
+    },
+    "FreshSource": {
+      "sourceSHA": "49a88af70206f60b6c60ec5a82444b0e7de737143374a2a8f81a8d455c28bd74",
+      "direct": [
+        "SourceRoleView",
+        "SparseFile"
+      ],
+      "facets": {
+        ".olean": "07a5b386eccb2ab4d2e978506e15eef64db8af92b923fd2d0f1c07770ec5a019"
+      },
+      "physical": 36
+    },
+    "CompleteObjects": {
+      "sourceSHA": "f4e6260b7c41585b338b10b7af79f6977509f912eaf0f22c7d93c08b7e9c256b",
+      "direct": [
+        "JoinedObjects",
+        "RuntimeRoster"
+      ],
+      "facets": {
+        ".olean": "ce71ce2b56d49e9001727d03c430a54089acd38caed57dd5f07eb22b51ad29c3"
+      },
+      "physical": 76
+    },
+    "ElectedObjects": {
+      "sourceSHA": "1410315482e03015bc0ca4d7a71d7575cf868918906918a13bdc46813ca03727",
+      "direct": [
+        "CompleteObjects",
+        "DeclaredRoster"
+      ],
+      "facets": {
+        ".olean": "0a7d06f45abf401a91995a25519ff6983a331d911e47e0aff56a518533b75598"
+      },
+      "physical": 38
+    },
+    "FromOriginalObjects": {
+      "sourceSHA": "09f696cb09591e0cde38de93158e510dc558d0f577938b046f59b1bed3477f67",
+      "direct": [
+        "ElectedObjects",
+        "FreshSource"
+      ],
+      "facets": {
+        ".olean": "2eafaefab26d286a42af622462457f6cb5f8f2b56cee7052a801aa993d9b391e"
+      },
+      "physical": 8
+    },
+    "Cases": {
+      "sourceSHA": "b3e4be69afc350faacf4cc68ca4e6ce5b9ffdbd18d98dbaf7e9753e722904750",
+      "direct": [
+        "FromOriginalObjects"
+      ],
+      "facets": {
+        ".olean": "889e9bcd95172c27513d973e4f338f6856f0f6c1b1b8c34a4f36b9cbd88fb527"
+      },
+      "physical": 16
+    }
+  },
+  "outcomes": {
+    "z": {
+      "source_sha256": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "result": "z: source qualifies, actual complete candidate and independently re-elected objects agree",
+      "time_on_shared_host": "19.03 real 17.54 user 0.28 kernel 1193408 max_rss_kib"
+    },
+    "zstd": {
+      "source_sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "result": "zstd: source qualifies, actual complete candidate and independently re-elected objects agree",
+      "time_on_shared_host": "27.21 real 26.10 user 0.30 kernel 1201620 max_rss_kib"
+    },
+    "ordered-equal": {
+      "source_sha256": "7053883544c669e3442bce14d47994611d9abb142b32999c5d24601c0e8851f8",
+      "result": "ordered-equal: assigned object bytes change",
+      "time_on_shared_host": "5.13 real 4.67 user 0.26 kernel 1195908 max_rss_kib"
+    }
+  }
+}
