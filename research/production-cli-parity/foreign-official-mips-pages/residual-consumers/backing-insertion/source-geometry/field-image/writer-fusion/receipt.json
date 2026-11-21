@@ -1,0 +1,53 @@
+{
+  "production": "67896975a823993303f750a1063d51f8bfccc455",
+  "selectedNotTransferred": "9c1 (separate pending helper transfer)",
+  "researchSourceLayout": "a85e1afb7c434e231925592a86b296729fd1d722",
+  "finishedAllocation": "7e5447b5d",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "sdkLeanSha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "roots": {
+    "AfterFields": "5d0ce4f2bc175dfce08a4bc9a61ece5fdcad2819beab76a431bf960995feaf1f",
+    "Controls": "a930c0b91e843d5aaa3dda0e1f3fd7a029cafc31ad3a9fa3367b01c6dddcc7ef",
+    "FinishedOriginal": "fa5908461c69598e81f6f94355dc91337febdae8ef24c305af7181dc7a147cf4",
+    "Projection": "72a776a299477878e342627f06a1551df2e1030d4969dad3c0d8559ee748ab7a",
+    "RoomFusion": "3f23e57ca393d24441d54bdb0056c4798a4ef0166e7a38051f55c95690a3e856",
+    "FieldsProjection": "63316765006b0dc324a48d4657c8e2f966d69756ee920f43de534bc5c408de4c",
+    "OriginalTransport": "deff28ad7f7d75a5dc59502f534a67b6e6558eaafcdc7f33e1e8828bcb218ac9",
+    "OldBinding": "b5fff8d94f73bf8edadd8e7515ebe6c96ee29fa537ee8c5b3858b082beee83cc",
+    "Fusion": "ac9363d4941977611cff65e2a914148ec4b39c0c991ee3c97bdfa5b7520280e4",
+    "OldEntryBinding": "cc4b174504f514d5ae3baba51e85889d8b7ff17e6a2c396768bde9d74fdb8b21",
+    "OriginalRoom": "170cd59ca570b055dffc4d60bd3de2243e0e8621384eeb9c98e698e1d8662394",
+    "OriginalEq": "ec802984ca33466b4e735ceaeb591cc009ef0a67da62f2a81766ce4dd0c69d1b",
+    "SourceFields": "34db6738f3f53fa21ed8804115fc1405ddb828bd858b16cf23ab2b0f50d8c87d",
+    "OriginalProducer": "d7a8315b05675b3d72adb9f54bc323ac9ae18a0b144a8855422baba724c5e837",
+    "Cases": "ddb31854e9e7c8562047e2cc95c5739639a084dd9185d0565cd8c162a055c14b",
+    "Stages": "749451562ed46b36576f9ca85dde95ab27374b50cf06447fdf2d9fbebb3ffd0e",
+    "RoomReplay": "bbc21db1bd1cf09a724c2f394a33299c5d809bc5f4e0843c5fd76e5710591a1f"
+  },
+  "strictPass": [
+    "OriginalEq",
+    "FinishedOriginal",
+    "Cases",
+    "OldEntryBinding"
+  ],
+  "kernelPass": [
+    "OriginalEq",
+    "FinishedOriginal",
+    "OldEntryBinding"
+  ],
+  "scope": "SourceLayout implies exact Except result equality; unchanged final continuation; no production change. Warm source-bound replay, not a cold build. Independent original graph body binding is separately compiled.",
+  "negative": [
+    "source-copy and current-target-copy differ",
+    "competing alias order changes output",
+    "broad selected helper normalization exceeded heartbeat bound; no selected full equality claimed"
+  ],
+  "oldBindingSource": "cc4b174504f514d5ae3baba51e85889d8b7ff17e6a2c396768bde9d74fdb8b21",
+  "oldBindingArtifact": "0695bc9c6e07836ceb095d992be7a1bade14855b4ca24a9c1865d574b4306e62",
+  "oldBindingGraph": "original678 D/base only",
+  "proofFacetBytes": 31435608,
+  "originalModulesRehashed": 53,
+  "originalLedger": "../bindings.json baseArtifact (regenerated source-equivalent historical facets, not source-geometry/bindings.json artifact)",
+  "portableReplay": "PASS: new private proof prefix, all external research edges SHA-bound, independent original53 facets, source/alias/four-byte-output controls",
+  "replaySha256": "e5a72f7672f2a2d603efae5ae1710fda00e99ef500631abde76461c66d728a16",
+  "sourceQualifiedFourOutputs": "cases.json"
+}

@@ -1,0 +1,427 @@
+{
+  "Patchelf.Elf.AuxSections": {
+    "artifact": "6ad3b6487cdb482179dc80ba2548464c45536e4886b903cbdd00c4461a18d81f",
+    "imports": [
+      "Patchelf.Elf.Basic"
+    ],
+    "source": "ef227f335d482b7b94aa1d3992e33c06dcdb1c670643d45f51a6eca880e78e0f"
+  },
+  "Patchelf.Elf.Basic": {
+    "artifact": "b206d03bceef311f2441b0b36643d4fc1ac4f6c81999bc5f7a5ff72cf12dc9a5",
+    "imports": [
+      "Patchelf.Elf.Layout"
+    ],
+    "source": "18fb6d422ee1d771986a20ca20aca2c2453d73b17bd874577eaf591ac8f6ff4c"
+  },
+  "Patchelf.Elf.ByteLevel": {
+    "artifact": "eba7b88129934a488d89f34bc8246abab5278feedfcb011b79592a01a9fe008b",
+    "imports": [
+      "Patchelf.Elf.Reader",
+      "Patchelf.Elf.Serialize",
+      "Patchelf.Elf.Writer"
+    ],
+    "source": "0350b12a3e3e54e6d44da76e8731d10b0167bbf62a34b3e8f240da817b5be2ac"
+  },
+  "Patchelf.Elf.ClassCacheNotes": {
+    "artifact": "d0de3226f65dd99b4be7d7ab2f643cc1193e066ddeecb3a6674385917b96fa4a",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "source": "60d0983a553bce1b816e11fe6ab4334549a7eb3a81f2690be6df139731e03c82"
+  },
+  "Patchelf.Elf.ClassDynamicRows": {
+    "artifact": "5189cbf9e7cf5cf357cae854066dfed94c805a500a9e7c7fff8edb485a93688d",
+    "imports": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "source": "ff0b3bb3e7aed0e411e11483780816b62220cd0d40bfe0d466b06e271fe35e27"
+  },
+  "Patchelf.Elf.ClassNeeded": {
+    "artifact": "cca9b25b90e0010cef280223f9c6d7fb555b0ec1dee7d5d556ae3e61ce381f1e",
+    "imports": [
+      "Patchelf.Elf.ClassDynamicRows",
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "source": "297cd361fddd489ebdcf2edab69f732ef30966fc23e2d4fbdfc19323bbe46863"
+  },
+  "Patchelf.Elf.ClassObjects": {
+    "artifact": "e9f15bbde61f1dfa4558f54f3d2c1d95c321f08f13ddc92bcef16f02275c9481",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "source": "51fe13c9198ef682401fa2c8a3c3be1ad3171c963e3235444d8917373dcff49c"
+  },
+  "Patchelf.Elf.ClassPages": {
+    "artifact": "083f339cd4d73c03c965f06a622cd1d2c356e62b6ea6f6b0865ff5e4f0f5864b",
+    "imports": [
+      "Patchelf.Elf.ClassView"
+    ],
+    "source": "61f3e51984577e0029bcac9563853905a5504d5efee86231446fc7497dd0225e"
+  },
+  "Patchelf.Elf.ClassPathSlot": {
+    "artifact": "e70f1d5ca657e504b8c2206ed468b2ad83e3645f82ab72661e8dd77ec6c67e2d",
+    "imports": [
+      "Patchelf.Elf.MipsRuntime",
+      "Patchelf.Elf.Ops.ReplacePath",
+      "Patchelf.Elf.PathIndexAssignments",
+      "Patchelf.Elf.StoredDynamicCapacity"
+    ],
+    "source": "2f620d8fbc638a87a0b4ca1cc255b0924b95be435ce5f3444b7424094370f82d"
+  },
+  "Patchelf.Elf.ClassPlacement": {
+    "artifact": "ddbf6a1608e334949b4f77325967563c74617c5299b0a5992deeadc11dfe4f8c",
+    "imports": [
+      "Patchelf.Elf.ClassPages",
+      "Patchelf.Elf.PathBytes"
+    ],
+    "source": "c2a52a7bb2cd6fa023c79709bbf1af853614b4b56742d9e9b3f13d8e282af3b3"
+  },
+  "Patchelf.Elf.ClassView": {
+    "artifact": "6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e",
+    "imports": [
+      "Patchelf.Elf.InterpSection"
+    ],
+    "source": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18"
+  },
+  "Patchelf.Elf.Decode": {
+    "artifact": "5e956e40b6e4c340c334dc9c074e892a4514e496ff7d532234642a8d6c812b60",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.Reader"
+    ],
+    "source": "a0180f681e8281913c2f798cd4d75382b6e237a492c7f011c46e38d2dbc63d1a"
+  },
+  "Patchelf.Elf.DynamicSection": {
+    "artifact": "64976521f89e700445f2f72ff4d7e82b99457db11ecdae1a8067d29abb9740bd",
+    "imports": [
+      "Patchelf.Elf.StringSection"
+    ],
+    "source": "a2ef9ae13151c9f2cf345ac0540a7ba03b69d2adbf8cc04929dc7f9ab6b8a742"
+  },
+  "Patchelf.Elf.ElfFile": {
+    "artifact": "1bfa80402ba1923c8b83926064172434b436ca2c5ab3a18d90cf07b89dbe48b5",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.Schemas"
+    ],
+    "source": "a545a8cfeb9c3606ea80d1adc18ee23962b112d93fbeed419cd5b4d25fb55220"
+  },
+  "Patchelf.Elf.GrowEOF": {
+    "artifact": "899ed5171d0b0f6791d9849b88eda522a793be345e93b9af6a22ab53f3b27ca0",
+    "imports": [
+      "Patchelf.Elf.ElfFile",
+      "Patchelf.Elf.LayoutEngine",
+      "Patchelf.Elf.SectionOps"
+    ],
+    "source": "5d607589ce81c57c58d2292e2b983bb76b688f67589393d0ec92a05f399dd045"
+  },
+  "Patchelf.Elf.InterpSection": {
+    "artifact": "6c0580bb5b0304a31c1cc1ccef0029e7d608f73601a6723a5efa052b2f7607e9",
+    "imports": [
+      "Patchelf.Elf.Basic"
+    ],
+    "source": "35e0b3a89f46d156c3d939618d42092da37cadb71029933465f991917e5f5b28"
+  },
+  "Patchelf.Elf.Layout": {
+    "artifact": "1bf8817f49b8eeeaa06213c19eb975859d9452b4f651aeaf5c39a2c9d301f9d0",
+    "imports": [],
+    "source": "65ef067974f0d11bc33fc328da245b5dba88208c8218d6b4ca146cbf652471eb"
+  },
+  "Patchelf.Elf.LayoutEngine": {
+    "artifact": "28c8ffaf6f1c6659efb416ec31799aeb611e8d08ed05d5df41902fcbab09f869",
+    "imports": [
+      "Patchelf.Elf.ElfFile",
+      "Patchelf.Elf.SectionOps"
+    ],
+    "source": "c7f54c25885e96de45375ccff4b4425a5f9948de0eb38abcf1335c9e92ae733b"
+  },
+  "Patchelf.Elf.MappedDefinitions": {
+    "artifact": "3c9e986564e3e09f0beb2ae94c3e0581d549ee99d4aedae4750328a25572dd7a",
+    "imports": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "source": "967ac14f98fc4d95be816fa549663deb1a82d7aa68487bb6f3926ef98a0ced17"
+  },
+  "Patchelf.Elf.MappedPathSet": {
+    "artifact": "544419cac9a43f5f77d28d5e9b65916817a10fdbba2f83978a248f97e72158e0",
+    "imports": [
+      "Patchelf.Elf.ClassDynamicRows",
+      "Patchelf.Elf.ClassObjects",
+      "Patchelf.Elf.PathDynamicAdvance",
+      "Patchelf.Elf.PathIndexAssignments",
+      "Patchelf.Elf.PathSymbolNames",
+      "Patchelf.Elf.PathVersionNeeds",
+      "Patchelf.Elf.ResolutionCache",
+      "Patchelf.Elf.SectionDisplacement"
+    ],
+    "source": "530a43d854621e5b5963bbe6837aecbaa85e71b0ffda410705c8cfbc9cb81ca8"
+  },
+  "Patchelf.Elf.MappedRequirements": {
+    "artifact": "173da9baa13486f4127149fc59b9e450979ce7fe97e922b530fa42e046580588",
+    "imports": [
+      "Patchelf.Elf.ClassObjects",
+      "Patchelf.Elf.MappedDefinitions",
+      "Patchelf.Elf.VersionReference"
+    ],
+    "source": "3144f8a770c31231b1bdb41e2973587a2b7d804eb301ce5e99c8d915d104ead1"
+  },
+  "Patchelf.Elf.MappedVersym": {
+    "artifact": "933ee05e1f783611e9a96b131bb84c752d64d6eecb206614278bbe52253ab07b",
+    "imports": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "source": "3b2fe0e1fcb6b2cbb0b492ff5cef1c90d2c164fa5a7f30a59449312730d28ca8"
+  },
+  "Patchelf.Elf.MipsRuntime": {
+    "artifact": "aa178af33b8990c875d39b4bfce373139be387e8f3b9cddddc13e9eb2e4f5413",
+    "imports": [
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.ClassNeeded"
+    ],
+    "source": "dfdfa263380a12ca1318f203e4592b3e5045446a67ae78fb49661c1bfdc310f3"
+  },
+  "Patchelf.Elf.ObservableCombinators": {
+    "artifact": "4c71726d04577d91240ff479af73d807b409277592e7ea0cc49bdd256f507ce3",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ValidElfFile"
+    ],
+    "source": "8fcf606d999abdedf7c7a36698810beeccc1d5d36e8f075f9aa56d5da0d5057d"
+  },
+  "Patchelf.Elf.Ops.ReplacePath": {
+    "artifact": "34243ec2928b15f157410e593ff2945ecd370231bf05f64859911cb8900b57d1",
+    "imports": [
+      "Patchelf.Elf.MappedPathSet",
+      "Patchelf.Elf.Ops.Rpath",
+      "Patchelf.Elf.PathBytes",
+      "Patchelf.Elf.ProgramReadRole",
+      "Patchelf.Elf.VersionDefinitions"
+    ],
+    "source": "80368a10aef079d7a7f84463465ee6b69845d3849b24a053dd720afd23d0ee72"
+  },
+  "Patchelf.Elf.Ops.Rpath": {
+    "artifact": "1bbb9e60eb0ed8414dda860df6b116f1515bac93405d572dd350f79f0f51302a",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ObservableCombinators"
+    ],
+    "source": "ace0eaee46b744a5f4ac70db6e75e76c7cc8f67ad71dd076ed133eaea0f79917"
+  },
+  "Patchelf.Elf.ParseHeader": {
+    "artifact": "badc2c483c2b59461ef114dbdcae1eaf959d75896242e0459146c4620b2fac6b",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.Decode",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.Reader",
+      "Patchelf.Elf.Schemas"
+    ],
+    "source": "f8623ccaef60815ed6f9ba60d9365e44bb2dc2236cbebda1be137d1044ab9b99"
+  },
+  "Patchelf.Elf.Parser": {
+    "artifact": "d01e372542dd0dd157260b12b3f095e35f81a2f4a062293be20debe4ba7da646",
+    "imports": [
+      "Patchelf.Elf.Decode",
+      "Patchelf.Elf.ElfFile",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.ParseHeader",
+      "Patchelf.Elf.Reader",
+      "Patchelf.Elf.Schemas"
+    ],
+    "source": "709727ec1fee89bef18efacc7a553c11f43e40d9f859a696461fc6f3df7545f8"
+  },
+  "Patchelf.Elf.PathBytes": {
+    "artifact": "3d73bc0d08fe44d73ec54ab5283d8d49b2ec846ea383dc81f362d62c6b980402",
+    "imports": [],
+    "source": "58b3ab0cf236d2e65251fdb5ca40cf83c0157f50531ef7669f59a8a316cbef4d"
+  },
+  "Patchelf.Elf.PathDynamicAdvance": {
+    "artifact": "4a842dd129db00aa322a20e81f42418b303be693821bdeb0051b667c3c6c0fe1",
+    "imports": [
+      "Patchelf.Elf.ClassDynamicRows",
+      "Patchelf.Elf.PathSymbolNames"
+    ],
+    "source": "7c5e7bdef2e8b99e3fde561d1a40e211c5167a7aee0f3c2212c04c85b21e26fe"
+  },
+  "Patchelf.Elf.PathIndexAssignments": {
+    "artifact": "8d0791529fd48c3857a47de85f09d4b82c03ec50742ec916848ceeb0d62816f5",
+    "imports": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "source": "996a60466354e7b0588d5e087c7ddb80cd3e49c04159ad6f577967b2258b910a"
+  },
+  "Patchelf.Elf.PathSymbolNames": {
+    "artifact": "3b07c591b822dbb70684417a7ef0ed22747b210ab8fa273c1427c85e71aafeef",
+    "imports": [
+      "Patchelf.Elf.RuntimeNameCounts",
+      "Patchelf.Elf.StoredRunpathReader"
+    ],
+    "source": "3c8e343b0853e1f8349d08aaf925ad725bf5420e8f4cbf0c19e4ea8a077a164b"
+  },
+  "Patchelf.Elf.PathVersionNeeds": {
+    "artifact": "893f0fb2ce57d77b397f308666d1cb52d621db211719fca6acab96d479fb1027",
+    "imports": [
+      "Patchelf.Elf.MappedRequirements",
+      "Patchelf.Elf.PathSymbolNames"
+    ],
+    "source": "38b6b6a417344d0dc3a0f9a069620076df7f175107ebe872e63332298dc67fbb"
+  },
+  "Patchelf.Elf.ProgramReadRole": {
+    "artifact": "4262e85b6b02e1ed73ca2992022a7817f6932e591448965fdb27004c2d646c83",
+    "imports": [
+      "Patchelf.Elf.Parser"
+    ],
+    "source": "dd2b39b1cff8e8f9a49b62112553aaa58c4ef3feaa857d29b82bfadbecb2b1a4"
+  },
+  "Patchelf.Elf.ProgramTablePlacement": {
+    "artifact": "5addc6d110513ecdde9d006b8ff29c01dbc1693c13a2c14b7072a0cfcd1939e1",
+    "imports": [
+      "Patchelf.Elf.GrowEOF"
+    ],
+    "source": "7395ab2c862a0500a066e1b5329af37999ebd850493ecf8bd0b20940ef9d8f5e"
+  },
+  "Patchelf.Elf.Reader": {
+    "artifact": "2e9ddf1a74a6e223b23c37baaed5fea3df8f5f380f8ea42664fc3e61f1c24b65",
+    "imports": [],
+    "source": "962c1b4df3fb35c807f5bf2e962648042c990f5129a86d209c78ab109e7391ec"
+  },
+  "Patchelf.Elf.ResolutionCache": {
+    "artifact": "2db0cc36af007c599763af52a6908c1cd243685a80270476865b6626c08b8282",
+    "imports": [
+      "Patchelf.Elf.ClassCacheNotes",
+      "Patchelf.Elf.Parser",
+      "Patchelf.Elf.ProgramReadRole",
+      "Patchelf.Elf.ProgramTablePlacement",
+      "Patchelf.Elf.Splice",
+      "Patchelf.Elf.StoredNeeded",
+      "Patchelf.Elf.Writer"
+    ],
+    "source": "453c332db1d4f41f0942603c46951d5ad537f6f41358a1e1f1c56e1a80a85d13"
+  },
+  "Patchelf.Elf.RuntimeNameCounts": {
+    "artifact": "ebf098f04cdc740fb2576dde36bcf33bda6c7278c309867a21cc92919c9a35aa",
+    "imports": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "source": "aaac4fe6e4222a9f367df1d9450181512e89a446aa6c23c5c32e0435e5380260"
+  },
+  "Patchelf.Elf.SchemaDSL": {
+    "artifact": "aa03bdd05b1ad47618e6637cc2a7a72a6c4a5d48fe57fc4f632cba0bb4272c5a",
+    "imports": [
+      "Patchelf.Elf.ByteLevel"
+    ],
+    "source": "532c659b72a883c32846fe556cb4d3816f70371d629bb994756fa274dbb1033b"
+  },
+  "Patchelf.Elf.Schemas": {
+    "artifact": "0d500cb933d8f9602153b07acffc7d71ec73dd59f7f73ee2d3b8190b39b94dcc",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.ByteLevel",
+      "Patchelf.Elf.Decode",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.Reader",
+      "Patchelf.Elf.SchemaDSL",
+      "Patchelf.Elf.Serialize",
+      "Patchelf.Elf.Writer"
+    ],
+    "source": "555f31ef5b8919acd0f9a8755d2b0e16cd900af9132c3bc15200236f9ad1f180"
+  },
+  "Patchelf.Elf.SectionDisplacement": {
+    "artifact": "3f7ea0fce06327a21d7620712c5560785fd3703033b365e1bd2e2800929ffdd9",
+    "imports": [],
+    "source": "8072d886680481392b61dfa1327ef9c0e0c7617e9c7234576f62a37704515884"
+  },
+  "Patchelf.Elf.SectionOps": {
+    "artifact": "3d30fc9649b5e32b11c51eadbe4bb04e2cd42838707cc761c72a66ab463b0d8f",
+    "imports": [
+      "Patchelf.Elf.ElfFile"
+    ],
+    "source": "838b55a55e1567557cf6bef0e629534f85c8e056d1eb2539b86230e82dbba443"
+  },
+  "Patchelf.Elf.Serialize": {
+    "artifact": "d18c71a831dd8ab749ec7e89eec34211a158e2962d1bc6c565ba9059c8978744",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.Layout",
+      "Patchelf.Elf.Writer"
+    ],
+    "source": "fcce08ca8d6e9c5a5d040876b530e717ec5b19e304b20fbec467149986b015ff"
+  },
+  "Patchelf.Elf.Splice": {
+    "artifact": "56ae7b73b68bbd8b71782488a944bcac7b409d3917fa9c840089bc15072f15ef",
+    "imports": [
+      "Patchelf.Elf.Reader"
+    ],
+    "source": "0cd765c2ad9b24710165e02b52277d0759e18a7aa39c1236e06e30389e0b55a3"
+  },
+  "Patchelf.Elf.StoredDynamicCapacity": {
+    "artifact": "d3513e0a5ce5e12c75584a2c6315f58c6a672a04e60c14a53cffc9e29ccce165",
+    "imports": [
+      "Patchelf.Elf.ClassDynamicRows",
+      "Patchelf.Elf.StoredRunpathReader"
+    ],
+    "source": "22394bf74d66aded2fee68e354883d0db41771ee3ad31d82d9e9041329b2db16"
+  },
+  "Patchelf.Elf.StoredNeeded": {
+    "artifact": "750dfb7a4e4ad94c2f191b9222239255afcd46ca5321d37e4e01990e79b42184",
+    "imports": [
+      "Patchelf.Elf.ClassCacheNotes"
+    ],
+    "source": "ebf4e8a6742a2f22f8cc4969f3430f4b5d14c03154b716e745437933336e1c46"
+  },
+  "Patchelf.Elf.StoredRunpathReader": {
+    "artifact": "a160e89dd984320015b4218e0b333b1464511553e5a5423586f427c1fea27ccb",
+    "imports": [
+      "Patchelf.Elf.StoredNeeded"
+    ],
+    "source": "f21bc94402717e50b66bd4def6554ecd5d17893f51dca05d221ecb728d1a4a56"
+  },
+  "Patchelf.Elf.StringSection": {
+    "artifact": "51e220f894d149be3a143ba599dde250a05b2521470053eb72564f32fecabfec",
+    "imports": [
+      "Patchelf.Elf.Basic"
+    ],
+    "source": "4f20377671c82d9ef14bc4aad4b76c79e9ad2fb97cc7af1051592fd6648fba5c"
+  },
+  "Patchelf.Elf.SymbolSection": {
+    "artifact": "ea3267198f1374a029c40dcaca7a33dbe12407ead46749d62939e6edb0395291",
+    "imports": [
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.StringSection"
+    ],
+    "source": "9ca02de572726b263ec6a824c31790c35557cfdc79bfc82673b67f1c3e982be8"
+  },
+  "Patchelf.Elf.ValidElfFile": {
+    "artifact": "6362448ffd4cf0157b6d1ca2d566a6f6defd3c4fa041f5a9b673535b62e17923",
+    "imports": [
+      "Patchelf.Elf.AuxSections",
+      "Patchelf.Elf.Basic",
+      "Patchelf.Elf.DynamicSection",
+      "Patchelf.Elf.InterpSection",
+      "Patchelf.Elf.StringSection",
+      "Patchelf.Elf.SymbolSection"
+    ],
+    "source": "320fada1650151fe610d26c9bc785a3bb593df1dcb3472c37a0e971f5435ab5a"
+  },
+  "Patchelf.Elf.VersionDefinitions": {
+    "artifact": "53b751b529ea22704666ab0c274e508ec8d4a69289d4a89e2689d7d6eddba580",
+    "imports": [
+      "Patchelf.Elf.ClassPlacement"
+    ],
+    "source": "be71ae3f98ac6dfa606f5a6ae6b8bf444276adf705cb83b3617825e5e3db9a9f"
+  },
+  "Patchelf.Elf.VersionReference": {
+    "artifact": "a94e2555eda5f2db4f1c050ca30ae1a45fcdb4e74cb4b5289dcfcb44dcaa799d",
+    "imports": [
+      "Patchelf.Elf.MappedVersym"
+    ],
+    "source": "fb2b87f72694562d36c0fdb4a05e4991ce10e5fd253ec8e60cca6ee3691dce4c"
+  },
+  "Patchelf.Elf.Writer": {
+    "artifact": "f2c258f792db961609bc8a529d7c43d72d74b522f1db7263eb8107b1f4ac818a",
+    "imports": [],
+    "source": "3d827980dc85d8f71b2b2769456984d8569f461817266a7e6e86bf596afe700b"
+  }
+}
