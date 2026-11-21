@@ -6,11 +6,16 @@ a=argparse.ArgumentParser(description=__doc__)
 a.add_argument('normal',type=Path,help='verified direct 8659 or 132155ba normal prefix')
 a.add_argument('sdk',type=Path,help='Lean 4.29.1 bin directory')
 a.add_argument('--guest',nargs=3,type=Path,metavar=('QEMU_I386','LD_LINUX','LIBC'))
+a.add_argument('--on-b192',action='store_true',help='use the layout proof successor + held case70')
 args=a.parse_args(); lower=args.normal.resolve();sdk=args.sdk.resolve()
 repo=Path(sp.check_output(['git','-C',here,'rev-parse','--show-toplevel'],text=True).strip())
 pin='132155bae9b1a7989ca2d49904f66ba645e25bed'
+records=here
+if args.on_b192:
+    pin='b192f052daf7fb4f48d6b426c7db8ba6e4670dbc'
+    records=here/'on-b192'
 product=lambda entry:sp.check_output(['git','-C',repo,'show',entry])
-roster=json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
+roster=json.loads(gzip.decompress((records/'bindings.json.gz').read_bytes()))
 sources=json.loads((here/'sources.json').read_text())
 sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
 with tempfile.TemporaryDirectory(prefix='batch-add-replay-') as temp:
@@ -56,7 +61,7 @@ with tempfile.TemporaryDirectory(prefix='batch-add-replay-') as temp:
     assert struct.unpack_from('<I',b,p)[0]==1 and struct.unpack_from('<I',b,p+14*8)[0]==12
     b[p+14*8:p+15*8]=b[p:p+8];(inputs/'duplicate').write_bytes(b)
     cases=w/'case70';cases.mkdir()
-    ref='5fe0a594a2e6322f00c12fc67972ce1f726b1345:lean/tests/fixtures/'
+    ref=(pin if args.on_b192 else '5fe0a594a2e6322f00c12fc67972ce1f726b1345')+':lean/tests/fixtures/'
     for file in ['elf32_roles.py','add-needed-anchor.py','add-needed-anchor.elf.gz','add-needed-anchor-stripped.elf.gz']:
         (cases/file).write_bytes(product(ref+file))
     for k,f in [('client','add-needed-anchor.elf.gz'),('stripped','add-needed-anchor-stripped.elf.gz')]:
@@ -73,9 +78,13 @@ with tempfile.TemporaryDirectory(prefix='batch-add-replay-') as temp:
     wrapper=w/'editor';wrapper.write_text('#!'+sys.executable+'\nimport os,sys\nassert not any("\\n" in a for a in sys.argv[1:])\nos.environ["NORMAL_ADD_ARGUMENTS"]="\\n".join(sys.argv[1:])\nos.execv('+repr(str(sdk/'lean'))+',['+repr(str(sdk/'lean'))+','+repr(str(here/'Invoke.lean'))+'])\n');wrapper.chmod(0o755)
     env['PATCHELF_BIN']=str(wrapper)
     match([sys.executable,cases/'add-needed-anchor.py'],'normal.log')
+    if args.on_b192:
+        env['JOINED_ADD_REISSUE']=str(results)
+        data=sp.check_output([sdk/'lean',records/'Reissue.lean'],cwd=w,env=env,stderr=sp.STDOUT)
+        assert data==(records/'reissue.log').read_bytes(),data
     if args.guest:
         qemu,ld,libc=[p.resolve() for p in args.guest];root=w/'runtime';root.mkdir()
-        for p,n in [(ld,'ld-linux.so.2'),(libc,'libc.so.6')]:shutil.copyfile(p,root/n)
+        for p,n in [(ld,'ld-linux.so.2'),(libc,'libc.so.6')]:shutil.copy2(p,root/n)
         old=json.loads((here.parent/'batch/controls.json').read_text())['tools']
         for p,k in [(qemu,'qemu'),(ld,'lib/ld-linux.so.2'),(libc,'lib/libc.so.6')]:assert sha(p)==old[k],k
         assert json.loads(sp.check_output([sys.executable,here/'guest.py',inputs,results,inputs,qemu,root]))==json.loads(gzip.decompress((here/'guest.json.gz').read_bytes()))
