@@ -1,5 +1,5 @@
 """Rebuild only the actual reverse of Flags on an independently bound 67eb Main."""
-import argparse, gzip, hashlib, json, os, shutil, subprocess
+import argparse, errno, gzip, hashlib, json, os, shutil, subprocess
 from pathlib import Path
 
 here=Path(__file__).resolve().parent
@@ -17,7 +17,7 @@ assert len(graph)==107 and 'Patchelf.Main' in graph
 work.mkdir(exist_ok=True)
 assert not any(work.iterdir())
 out=work/'lean';out.mkdir()
-(work/'version').write_bytes(subprocess.check_output(['git','-C',here,'show','67ebc86f3:version']))
+(work/'version').write_bytes(subprocess.check_output(['git','-C',here,'show',expected['parent']+':version']))
 env=dict(os.environ,LEAN_PATH=str(out),PATH=str(sdk/'bin')+':'+os.environ['PATH'])
 def lean(*args):return subprocess.check_output([sdk/'bin/lean',*args],cwd=out,env=env,text=True)
 assert 'f72c35b3f637c8c6571d353742168ab66cc22c00' in lean('--version')
@@ -43,7 +43,11 @@ while remaining:
         else:
             for ext in ['.olean','.ir','.olean.server','.olean.private']:
                 f=rel.with_suffix(ext)
-                if (product/f).is_file():os.link(product/f,out/f)
+                if (product/f).is_file():
+                    try:os.link(product/f,out/f)
+                    except OSError as e:
+                        if e.errno!=errno.EXDEV:raise
+                        shutil.copyfile(product/f,out/f)
         deps={}
         for line in lean('--deps',src).splitlines():
             f=Path(line)
