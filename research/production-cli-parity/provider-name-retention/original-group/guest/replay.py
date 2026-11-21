@@ -12,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 p = argparse.ArgumentParser(description=__doc__)
 for name in ("selected", "upstream", "qemu", "sysroot"):
     p.add_argument("--" + name, required=True, type=Path)
+p.add_argument("--candidate", type=Path, help="also verify the joined ecbf89d1 native editor")
 args = p.parse_args()
 
 
@@ -48,6 +49,13 @@ with tempfile.TemporaryDirectory() as tmp:
                         "libchoice.so", "VER_2", "--output", out, source], check=True)
         images[label] = checked(out.read_bytes(), output_sha)
         assert source.read_bytes() == original
+    if args.candidate is not None:
+        checked(args.candidate.read_bytes(), "da9371eb6c5d0385f281b9db1b96b9513dd03b576bb307c425f01a24b89a5fdc")
+        out = root / "joined"
+        subprocess.run([args.candidate.resolve(), "--set-rpath", "$ORIGIN/b", "--replace-needed",
+                        "libchoice.so", "VER_2", "--output", out, source], check=True)
+        images["repair"] = out.read_bytes()
+        assert images["repair"] == repair and source.read_bytes() == original
     for role in ("a", "b"):
         directory = root / role
         directory.mkdir()
