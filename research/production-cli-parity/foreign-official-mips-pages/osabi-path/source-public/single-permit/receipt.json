@@ -1,0 +1,33 @@
+{
+  "baseline": "b1780f256",
+  "licensor": "783b3d84d",
+  "exitCode": 0,
+  "elapsedSeconds": 13.16,
+  "newPredictions": 2,
+  "preservedPredictions": 12,
+  "preservedSourceObjectRefusals": 4,
+  "freshReverseModules": [
+    "SinglePermit",
+    "GroupSource",
+    "GroupPublish",
+    "ScheduleHeader",
+    "GroupFile",
+    "GroupFileCases"
+  ],
+  "kernel": "GroupFile exit0",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "wholeEndpoint": {
+    "modules": 181,
+    "physical": 36110,
+    "directImports": 411
+  },
+  "deltaPhysical": 21,
+  "deltaNonblank": 20,
+  "matchedReuse": "Every available baseline facet hash checked; product unchanged391",
+  "scriptSha256": "9769e0221bd0fef80ef67a2bf81e4ee9c98c415dc105b3dd43e53f8f1a6860d5",
+  "initialHarnessFailure": "Extended #eval do inferred BaseIO; fixed explicit private def run : IO Unit before final run."
+}

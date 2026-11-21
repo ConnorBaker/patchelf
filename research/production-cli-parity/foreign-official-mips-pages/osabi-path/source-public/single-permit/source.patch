@@ -1,0 +1,19 @@
+--- a/GroupSource.lean
++++ b/GroupSource.lean
+@@ -1,5 +1,5 @@
+ import HeaderObjects
+-import HeaderPermit
++import SinglePermit
+ import HeaderRelocs
+ import GroupCache
+ import GroupObserved
+@@ -29,8 +29,7 @@
+   roleCheck : checkPathStringRoles src (emit (src.set! 7 code) p.source.ws) (some (if force then 15 else 29,text)) []=.ok ()
+ 
+ def source (src text : ByteArray) (force : Bool) (code : UInt8) : Except String (Result src text force code) := do
+-  let h ← resource src code
+-  let ⟨head⟩ ← permitted h
++  let ⟨h,head⟩ ← SinglePermit.resource src code
+   let ⟨obj⟩ ← OsAbiCheck.objects h
+   let p ← ModeCommand.pureSource (src.set! 7 code) text force
+   have mode : (if force then 15 else 29)=15 ∨ (if force then 15 else 29)=29 := by cases force <;> simp
