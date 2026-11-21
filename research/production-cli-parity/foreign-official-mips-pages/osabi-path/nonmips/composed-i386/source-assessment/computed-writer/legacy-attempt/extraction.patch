@@ -1,0 +1,78 @@
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -638,6 +638,39 @@
+     extension of its source string pool's LOAD. Original pool indices and
+     contents survive, including suffix aliases. Rehomed section symbols
+     follow their owning section. An interpreter may share this allocation. -/
++def finishDynamicString (v : View) (input target text : ByteArray)
++    (refs : Array (Nat × ByteArray)) (tag pos pathIndex : Nat) (strings : ByteArray)
++    (fitted : Option Nat) (replaceSoname mipsPath replacePath prepend : Bool)
++    (interpreter : Option ByteArray) : Except String ByteArray := do
++  let f := v.format
++  let checked ← view target
++  let mut target ← repairMipsRldMap v input checked target
++  let fresh ← checked.dynamicStrings target
++  let value ← requestedCString target (pos + pathIndex) text
++  let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
++  let expected := if replaceSoname then
++                    (setLastString? refs 14 value).getD refs
++                  else if mipsPath then setPathRefs tag (some value) refs
++                  else if replacePath then replacedStrings refs tag old value
++                  else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
++  need (fresh == expected && (← runtimeStrings checked target) == fresh)
++    "dynamic readback differs"
++  for i in [:v.segments.size] do
++    let some old := v.segments[i]? | throw "source segment"
++    if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 &&
++        old.kind != 6 && old.kind != 0x6474e552 then
++      let some new := checked.segments[i]? | throw "target segment"
++      need (old.file.bytes input == new.file.bytes target) "retained segment bytes differ"
++  if let some path := interpreter then
++    if !path.isEmpty then
++      let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
++      let p := f.field target f.program (checked.phBase i)
++      let actual ← checked.backing target (p .address) (p .fileSize)
++      let wanted := InterpSection.visible path
++      need (actual.pos == p .offset && (← checked.kernelInterpreter target) == wanted &&
++        (← checked.interpreter target) == wanted) "interpreter readback differs"
++  return target
++
+ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
+     (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
+     (fitted : Option Nat := none) (extendPool : Bool := false) (replaceSoname : Bool := false) (mipsPath : Bool := false) : Except String ByteArray := do
+@@ -777,33 +810,8 @@
+   target ← f.put target f.dynamic (base insertionRow) .value pathIndex
+   target ← transportOwners v input target moves
+   target := installMoves target cut advance moves
+-  let checked ← view target
+-  target ← repairMipsRldMap v input checked target
+-  let fresh ← checked.dynamicStrings target
+-  let value ← requestedCString target (pos + pathIndex) text
+-  let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
+-  let expected := if replaceSoname then
+-                    (setLastString? refs 14 value).getD refs
+-                  else if mipsPath then setPathRefs tag (some value) refs
+-                  else if replacePath then replacedStrings refs tag old value
+-                  else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
+-  need (fresh == expected && (← runtimeStrings checked target) == fresh)
+-    "dynamic readback differs"
+-  for i in [:v.segments.size] do
+-    let some old := v.segments[i]? | throw "source segment"
+-    if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 &&
+-        old.kind != 6 && old.kind != 0x6474e552 then
+-      let some new := checked.segments[i]? | throw "target segment"
+-      need (old.file.bytes input == new.file.bytes target) "retained segment bytes differ"
+-  if let some path := interpreter then
+-    if !path.isEmpty then
+-      let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
+-      let p := f.field target f.program (checked.phBase i)
+-      let actual ← checked.backing target (p .address) (p .fileSize)
+-      let wanted := InterpSection.visible path
+-      need (actual.pos == p .offset && (← checked.kernelInterpreter target) == wanted &&
+-        (← checked.interpreter target) == wanted) "interpreter readback differs"
+-  return target
++  finishDynamicString v input target text refs tag pos pathIndex strings fitted
++    replaceSoname mipsPath replacePath prepend interpreter
+ 
+ /-- The existing path entrypoint specializes the shared string-row insertion. -/
+ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
