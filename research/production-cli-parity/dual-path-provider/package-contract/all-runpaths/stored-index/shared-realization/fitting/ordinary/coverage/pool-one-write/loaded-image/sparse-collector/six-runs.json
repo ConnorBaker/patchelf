@@ -1,0 +1,275 @@
+{
+  "runs": {
+    "byte-map": {
+      "choice": "byte-map",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 289383108 ns",
+        "alternating 6 165512629 ns",
+        "zero 6 40400854 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 300181502 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 279964110 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 373710 ns/call",
+        "split 100 355513 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero object extent exceeds address space",
+        "mapped-file object extent exceeds address space"
+      ],
+      "Controls": [
+        "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+      ],
+      "Probe": [
+        "/tmp/patchelf-object-replay-9oa511qy/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+        "/tmp/patchelf-object-replay-9oa511qy/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    },
+    "selected": {
+      "choice": "selected",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 100294 ns",
+        "alternating 6 58320 ns",
+        "zero 6 23732160 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 19997336 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 86694397 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 2819 ns/call",
+        "split 100 1278164 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero fabricated outside width admitted",
+        "mapped-file fabricated outside width admitted"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    },
+    "block-map-cover": {
+      "choice": "block-map-cover",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 388171 ns",
+        "alternating 6 304388 ns",
+        "zero 6 50271069 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 27338288 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 104612534 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 2364 ns/call",
+        "split 100 368436 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero object extent exceeds address space",
+        "mapped-file object extent exceeds address space"
+      ],
+      "Controls": [
+        "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+      ],
+      "Probe": [
+        "/tmp/patchelf-object-replay-x0ws9m2_/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+        "/tmp/patchelf-object-replay-x0ws9m2_/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+      ],
+      "file-prefix": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "upstream": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "changed": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    },
+    "ordered-block": {
+      "choice": "ordered-block",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 1853581 ns",
+        "alternating 6 203136 ns",
+        "zero 6 56906226 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 40621804 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 100827872 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 375107 ns/call",
+        "split 100 368711 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero object extent exceeds address space",
+        "mapped-file object extent exceeds address space"
+      ],
+      "Controls": [
+        "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+      ],
+      "Probe": [
+        "/tmp/patchelf-object-replay-u1hn5cgj/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+        "/tmp/patchelf-object-replay-u1hn5cgj/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    },
+    "block-map": {
+      "choice": "block-map",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 216413 ns",
+        "alternating 6 177149 ns",
+        "zero 6 30436293 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 23731141 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 93169326 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 832999 ns/call",
+        "split 100 393836 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero object extent exceeds address space",
+        "mapped-file object extent exceeds address space"
+      ],
+      "Controls": [
+        "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+      ],
+      "Probe": [
+        "/tmp/patchelf-object-replay-s880padm/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+        "/tmp/patchelf-object-replay-s880padm/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+      ],
+      "file-prefix": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "upstream": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "changed": [
+        "10976 actual-byte/outcome comparisons passed",
+        "translated VA and file origin, adjacent block and disjoint within-block updates passed",
+        "65536 2097152 1 registered nonzero blocks",
+        "32768 2097152 1 registered nonzero blocks",
+        "16384 2097152 1 registered nonzero blocks",
+        "8192 2097152 1 registered nonzero blocks",
+        "4096 2097152 1 registered nonzero blocks"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    },
+    "nonzero-runs": {
+      "choice": "nonzero-runs",
+      "sourceModules": 146,
+      "Bench": [
+        "dense 6 96204271 ns",
+        "alternating 6 72467690 ns",
+        "zero 6 47153747 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2 count=132 110543514 ns",
+        "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 181622495 ns"
+      ],
+      "ZeroBench": [
+        "whole 100 632026 ns/call",
+        "split 100 810333 ns/call"
+      ],
+      "Domain": [
+        "mapped-zero object extent exceeds address space",
+        "mapped-file object extent exceeds address space"
+      ],
+      "Controls": [
+        "six ordered/EOF/hole controls passed; changed public clearVersions succeeded"
+      ],
+      "Probe": [
+        "/tmp/patchelf-object-replay-8m_a5mrk/cases/upstream.so retained=Except.ok () direct=Except.ok () check=true",
+        "/tmp/patchelf-object-replay-8m_a5mrk/cases/changed.so retained=Except.error \"initial object data changed\" direct=Except.error \"initial object data changed\" check=false"
+      ],
+      "geometry": [
+        "'EffectiveCell.affine' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.adjacent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.covers' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'EffectiveCell.fileFailure' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "kernel": [
+        "replaying EffectiveCell"
+      ]
+    }
+  },
+  "actualPathVersionPlacementImportModuleCounts": {
+    "selected86": 2090,
+    "blockMapCover": 2090,
+    "additional": [],
+    "removed": []
+  },
+  "completeProductEstimate": {
+    "before": 34256,
+    "untestedAfter": 34273,
+    "checkedObserverReverseClosure": 6,
+    "newProductionSourceModules": 0
+  },
+  "candidateSourceSHA256": "b8aeb77a2f290986886ef07ae126f338f769bdc04e9ff54164ce94c41092d1e4",
+  "candidatePatchSHA256": "6e10e67aec862833b90b25c39110633b48e6dcac517127da51d82456a4af8c8c"
+}

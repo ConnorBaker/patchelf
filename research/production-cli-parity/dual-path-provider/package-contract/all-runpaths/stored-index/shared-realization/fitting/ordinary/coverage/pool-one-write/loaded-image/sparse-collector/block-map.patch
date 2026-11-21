@@ -1,0 +1,67 @@
+--- a/lean/Patchelf/Elf/ClassObjects.lean
++++ b/lean/Patchelf/Elf/ClassObjects.lean
+@@ -1,6 +1,7 @@
+ module
+ 
+ public import Patchelf.Elf.ClassPlacement
++public import Std.Data.ExtHashMap.Basic
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView
+@@ -68,26 +69,39 @@
+ def declaredObjectFiles (v : View) (src : ByteArray) : Except String (List Span) := do
+   return (← objectLocations v src).filterMap (·.file)
+ 
+-/-- LOAD byte classification changes only at starts and exclusive ends of its mappings. -/
+-def zeroFillCovers (layers : List LoadPages) (s : Span) : Bool :=
+-  let boundaries := s.pos :: layers.flatMap fun p =>
+-    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len]
+-  boundaries.all fun x =>
+-    !(s.pos ≤ x && x < s.pos+s.len) || (initialByte layers x matches .zero)
++/-- Total extent and nonzero blocks at offsets within the observed object. -/
++abbrev ObjectPayload := Nat × Std.ExtHashMap Nat ByteArray
+ 
+-/-- All-zero memory is represented by its extent. A final readable zero-fill
+-    covering the object eliminates work proportional to a large BSS symbol. -/
+ def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) :
+-    Except String (Nat × Option ByteArray) := do
+-  if let some page := layers.reverse.find? fun p => p.fileVA.overlaps s || p.zeroVA.overlaps s then
+-    if page.readable && page.zeroVA.pos ≤ s.pos && s.pos+s.len ≤ page.zeroVA.pos+page.zeroVA.len then
+-      return (s.len,none)
+-  if src.size < s.len && s.pos+s.len ≤ 256^v.format.word && zeroFillCovers layers s then
+-    return (s.len,none)
+-  let bytes ← v.runtimeBytes (some layers) src s.pos s.len
+-  return (s.len,if bytes.data.all (· == 0) then none else some bytes)
++    Except String ObjectPayload := do
++  let stop := s.pos+s.len
++  need (stop ≤ 256^v.format.word) "object extent exceeds address space"
++  let cuts := (s.pos :: stop :: layers.flatMap (fun p =>
++    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len])).filter
++    (fun x => s.pos ≤ x && x ≤ stop) |>.mergeSort
++  let mut data := {}
++  for (a,b) in cuts.zip (cuts.drop 1) do
++    if a == b then continue
++    match initialByte layers a with
++    | .missing => throw "inaccessible i386 relocation memory"
++    | .zero => pure ()
++    | .file off =>
++      need (off+(b-a) ≤ Layout.roundUp src.size 4096) "i386 mapping extends past its backing file"
++      let first := a-s.pos
++      let stop := first+min (b-a) (src.size-off)
++      for k in [first/4096:(stop+4095)/4096] do
++        let base := k*4096
++        let lo := max first base
++        let hi := min stop (base+4096)
++        let part := src.extract (off+(lo-first)) (off+(hi-first))
++        if part.data.all (· == 0) then continue
++        let n := min 4096 (s.len-base)
++        let block := if part.size == n then part else
++          part.copySlice 0 (data[k]?.getD (ByteArray.mk (Array.replicate n 0))) (lo-base) part.size
++        data := data.insert k block
++  return (s.len,data)
+ 
+-abbrev ObjectValue := Nat × Nat × Option ByteArray × Nat × Option ByteArray
++abbrev ObjectValue := Nat × Nat × Option ByteArray × ObjectPayload
+ 
+ def objectValues (v : View) (src : ByteArray) (layers : List LoadPages) (objects : List ObjectLocation) :
+     Except String (List ObjectValue) :=

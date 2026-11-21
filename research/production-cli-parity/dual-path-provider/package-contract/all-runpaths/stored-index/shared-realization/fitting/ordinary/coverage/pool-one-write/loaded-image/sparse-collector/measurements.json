@@ -1,0 +1,103 @@
+{
+  "base": "b1fdcd302",
+  "selected": "18a66998a",
+  "selectedNative": "86f63c64f",
+  "timings_ns": {
+    "lib": [
+      "dense 6 334929 ns",
+      "alternating 6 59049 ns",
+      "zero 6 23652937 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 19733456 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 87683953 ns"
+    ],
+    "upper": [
+      "dense 6 296879215 ns",
+      "alternating 6 165087505 ns",
+      "zero 6 40004053 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 299212960 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 278397259 ns"
+    ],
+    "block": [
+      "dense 6 427770 ns",
+      "alternating 6 290573 ns",
+      "zero 6 35177156 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 20822949 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 91579786 ns"
+    ],
+    "ordered": [
+      "dense 6 142120 ns",
+      "alternating 6 92495 ns",
+      "zero 6 28288876 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 20779641 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 92041193 ns"
+    ],
+    "run": [
+      "dense 6 88361289 ns",
+      "alternating 6 72582727 ns",
+      "zero 6 45652203 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 183234350 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 110796845 ns"
+    ],
+    "cover": [
+      "dense 6 202491 ns",
+      "alternating 6 140378 ns",
+      "zero 6 27983021 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7 count=512 93378181 ns",
+      "roster /home/connorbaker/.mamba/envs/handheld/lib/libz.so.1 count=132 20796225 ns"
+    ]
+  },
+  "zero_ns": {
+    "selected": [
+      "whole 100 2748 ns/call",
+      "split 100 1283554 ns/call"
+    ],
+    "block": [
+      "whole 100 680107 ns/call",
+      "split 100 656387 ns/call"
+    ],
+    "cover": [
+      "whole 100 4353 ns/call",
+      "split 100 600865 ns/call"
+    ]
+  },
+  "full_object_sha256": {
+    "dump-changed.16384": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+    "dump-changed.32768": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+    "dump-changed.4096": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+    "dump-changed.65536": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+    "dump-changed.8192": "c1a238ccf9b2bd70950dcbcba3b9144c6694fcef9cc120e0a1720869e6e11d95",
+    "dump-file-prefix.16384": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-file-prefix.32768": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-file-prefix.4096": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-file-prefix.65536": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-file-prefix.8192": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-upstream.16384": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-upstream.32768": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-upstream.4096": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-upstream.65536": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754",
+    "dump-upstream.8192": "cf68e24e6684895f90384486c23894bf66b1605566dc2637223f484391134754"
+  },
+  "source_lines": {
+    "base": 103,
+    "selected": 112,
+    "byte-map": 117,
+    "block-map": 126,
+    "ordered-block": 128,
+    "nonzero-runs": 125,
+    "block-map-cover": 129
+  },
+  "source_sha256": {
+    "linked.so": "77c1e9fc4eed4b786ba8e133ef89523c478a2dcade4a0f7999273e3a58fcb48f",
+    "split.so": "8aedfcc896274bbe6d1bcabbccdbfaf94aa4fa9e90fb05e01c4a9c4cfd719525",
+    "file-prefix.so": "ca4a1591ba7cf8915ba20d36bec3026b11aeedabe21c7302d4d66cd40acd90a5",
+    "upstream.so": "a328e78f6d624d36d51e41f817a7a40ae9ee78fb070229b0dfdf92663d17fd8a",
+    "changed.so": "64f0b22e687c93c998034dca5ee83deed2d31027cf2626c445fe3c79eedc1f39",
+    "spare.so": "a92847a1add41d79374408d65c2cef943dda79fea858657b5eaa77bd653d274a"
+  },
+  "kernelCell": 2,
+  "hostPage": 4096,
+  "frozenNativeSourceMatches": 146,
+  "frozenFacetMatches": 584,
+  "frozenCompilerBindings": 2834,
+  "lowerLedgerSHA": "7e393b7de39734d8e8975a118d2191346b7979db91488462bf762c6ad3d0d4f8"
+}

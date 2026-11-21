@@ -1,0 +1,71 @@
+{
+  "scope": "Private scratch elaboration attempts preceding the successful source. No failed artifact used in replay.",
+  "failed": {
+    "enrolled-6.log": {
+      "hash": "3d6bfd5070edcce52bebbe1f1768c751152f7a225796d292e76f5ff9dc795c9e",
+      "diagnostics": [
+        "Enrolled.lean:49:105: error: unsolved goals",
+        "Enrolled.lean:57:18: error: This simp argument is unused:"
+      ]
+    },
+    "enrolled-7.log": {
+      "hash": "be8516fb822f0e7af2d8576ab1e3cce4cadeb7da94d71a14947b8ffe9a6f7d16",
+      "diagnostics": [
+        "Enrolled.lean:49:105: error: unsolved goals",
+        "Enrolled.lean:57:18: error: This simp argument is unused:",
+        "Enrolled.lean:62:60: error: This simp argument is unused:"
+      ]
+    },
+    "enrolled-9.log": {
+      "hash": "66d00cef8bab15f20129f4c627f0e82123f64a36b6876c19eb35a9d7572e8e03",
+      "diagnostics": [
+        "Enrolled.lean:82:43: error: Application type mismatch: The argument"
+      ]
+    },
+    "enrolled-10.log": {
+      "hash": "bc6f1f58f75a5d34d575822520aef9f34a56cb63dbf3904c9037a0638704530c",
+      "diagnostics": [
+        "Enrolled.lean:91:30: error: Type mismatch: After simplification, term"
+      ]
+    },
+    "enrolled-12.log": {
+      "hash": "9e00b971ab556d171d0a5398fe64b1b9bc18ceaa70642298f7e5369447093f6a",
+      "diagnostics": [
+        "Enrolled.lean:124:45: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached"
+      ]
+    },
+    "enrolled-13.log": {
+      "hash": "d6f9efdf356a01d4da6588f4db0b259744ae25921adaf0d568ef47106385721b",
+      "diagnostics": [
+        "Enrolled.lean:16:32: error: Application type mismatch: The argument",
+        "Enrolled.lean:17:74: error: Application type mismatch: The argument",
+        "Enrolled.lean:15:44: error: stuck at solving universe constraint",
+        "Enrolled.lean:120:45: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached"
+      ]
+    },
+    "enrolled-14.log": {
+      "hash": "37671db7ace52af9d2ff709a372949e341253545bec9d2399d638e433dde004d",
+      "diagnostics": [
+        "Enrolled.lean:16:32: error: Application type mismatch: The argument",
+        "Enrolled.lean:17:74: error: Application type mismatch: The argument",
+        "Enrolled.lean:15:44: error: stuck at solving universe constraint",
+        "Enrolled.lean:120:2: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached"
+      ]
+    },
+    "enrolled-15.log": {
+      "hash": "5d6ba93f8c96f5219f74c5d35288f5425ebf1bafe9f255b035f9fd5ce582673f",
+      "diagnostics": [
+        "Enrolled.lean:15:40: error: Application type mismatch: The argument",
+        "Enrolled.lean:29:40: error: Application type mismatch: The argument",
+        "Enrolled.lean:50:8: error(lean.unknownIdentifier): Unknown identifier `keep_range`",
+        "Enrolled.lean:51:8: error: No goals to be solved"
+      ]
+    }
+  },
+  "repairs": [
+    "Simplify thrown Except bind before closing success impossibility",
+    "Peel genuine runtimeBytes bind and use of_decide_eq_true",
+    "Unfold both fixed-limit aliases before specializing",
+    "Give the standard loop rule concrete Type and explicit output binders"
+  ]
+}
