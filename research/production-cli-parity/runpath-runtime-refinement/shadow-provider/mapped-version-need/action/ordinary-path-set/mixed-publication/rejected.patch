@@ -1,0 +1,41 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index f1de5b0f1..d29e390a4 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -603,6 +603,27 @@ def ordinaryI386Set (a : FlagArgs) (src : ByteArray) : Bool :=
+ def ordinaryI386Imports (a : FlagArgs) (input : ByteArray) : Option (List (I386Startup × I386Uses)) :=
+   if ordinaryI386Set a input then (i386Imports input).toOption else none
+ 
++/-- A replacement acts once on provider filenames. Relocation uses, symbol
++    records, version names and uninterpreted version slots stay in the packet. -/
++def replaceImportProviders (pairs : List StoredNeeded.Names) (packets : List (I386Startup × I386Uses)) : List (I386Startup × I386Uses) :=
++  let name := StoredNeeded.rename pairs
++  let request := fun (r : VersionReference.Request) => {r with provider := name r.provider}
++  let binding : VersionReference.Binding → VersionReference.Binding := fun b => match b with
++    | .imported r => .imported (request r)
++    | .exact raw r => .exact raw (r.map request)
++  packets.map fun (x : I386Startup × I386Uses) =>
++    let (ds,uses) := x
++    (ds.map (fun (provider,requirements) => (name provider,requirements)),
++     match uses with
++     | .inl plain => .inl plain
++     | .inr selected => Sum.inr (selected.map fun (role,kind,ordinal,i) =>
++       (role,kind,ordinal,{i with binding := binding i.binding})))
++
++def mixedI386Imports (a : FlagArgs) (src : ByteArray) :=
++  if !a.replacements.isEmpty && ordinaryI386Set {a with replacements := []} src then
++    (i386Imports src).toOption.map (replaceImportProviders a.replacements)
++  else none
++
+ def warnKeptSymbol (input out : ByteArray) : IO Unit := do
+   if let some idx := keptUnnamedSymbol? input out then
+     IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+@@ -624,7 +645,7 @@ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (a.has "--remove-rpath")) else none
+   IO.ofExcept (publishedMipsRoles a opts input published action)
+   let mut enrolled := ClassView.stringRefTag
+-  if let some before := original.val then
++  if let some before := original.val.orElse (fun _ => mixedI386Imports a input) then
+     IO.ofExcept (checkI386Imports before published)
+     enrolled := ClassView.pathStringTag
+   publishFlagFile a opts path input published roleGoal (enrolled := enrolled)
