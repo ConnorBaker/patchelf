@@ -1,0 +1,121 @@
+{
+  "source": "1c61d7c91f15463618f53f147335d5ba248a5565a712dadd7459a4cad296b2a3",
+  "repaired": "292457d561d68df7fbe2f4c3c7c28869b9addc22c1879ec78ea5a522473996f9",
+  "changes": [
+    [
+      64896,
+      29,
+      15
+    ]
+  ],
+  "cases": {
+    "none,main,external=False,withdrawn=False": {
+      "rc": 127,
+      "missing": "libordchild.so"
+    },
+    "none,main,external=False,withdrawn=True": {
+      "rc": 127,
+      "missing": "libordchild.so"
+    },
+    "none,main,external=True,withdrawn=False": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "none,main,external=True,withdrawn=True": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "none,repaired,external=False,withdrawn=False": {
+      "rc": 0,
+      "value": 11,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "moved/lib/libordchild.so"
+      ]
+    },
+    "none,repaired,external=False,withdrawn=True": {
+      "rc": 127,
+      "missing": "libordchild.so"
+    },
+    "none,repaired,external=True,withdrawn=False": {
+      "rc": 0,
+      "value": 11,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "moved/lib/libordchild.so"
+      ]
+    },
+    "none,repaired,external=True,withdrawn=True": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "own,main,external=False,withdrawn=False": {
+      "rc": 0,
+      "value": 33,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "moved/private/libordchild.so"
+      ]
+    },
+    "own,main,external=False,withdrawn=True": {
+      "rc": 127,
+      "missing": "libordchild.so"
+    },
+    "own,main,external=True,withdrawn=False": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "own,main,external=True,withdrawn=True": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "own,repaired,external=False,withdrawn=False": {
+      "rc": 0,
+      "value": 33,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "moved/private/libordchild.so"
+      ]
+    },
+    "own,repaired,external=False,withdrawn=True": {
+      "rc": 127,
+      "missing": "libordchild.so"
+    },
+    "own,repaired,external=True,withdrawn=False": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    },
+    "own,repaired,external=True,withdrawn=True": {
+      "rc": 0,
+      "value": 22,
+      "mapped": [
+        "moved/lib/libordbridge.so",
+        "external/libordchild.so"
+      ]
+    }
+  }
+}
