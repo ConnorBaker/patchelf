@@ -33,11 +33,16 @@ def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse
     Except String (List (Nat × List LoadPages × List Nat)) := do
   let rows := (List.range v.segments.size).map program
   let loads := rows.filter (fun p => p .kind == 1)
+  -- Linux elf_load creates no mapping for a zero-file, zero-memory LOAD.
+  -- glibc's object mapper checks congruence even on that record.
+  let maps := match use with
+    | .linuxMain => loads.filter fun (p : Slot → Nat) => p .fileSize != 0 || p .memorySize != 0
+    | _ => loads
   let main := mainPhtAddress v.pht loads
   let mut worlds := []
   for page in [4096,8192,16384,32768,65536] do
-    if !(loads.all fun p => p .address%page == p .offset%page) then continue
-    let layers := loads.map (loadPages page)
+    if !(maps.all fun p => p .address%page == p .offset%page) then continue
+    let layers := maps.map (loadPages page)
     let dso := glibcPhtAddress v.pht rows layers
     let targets : List (Option Nat) := match use with
       | .linuxMain => [some main]

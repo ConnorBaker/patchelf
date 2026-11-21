@@ -49,12 +49,11 @@ def ValidateFailure.message : ValidateFailure → String
   | .isValidFailed             => "output bytes failed byte-level validity (IsValid)"
   | .sectionsOverlapping       => "output sections overlap each other or the section header table"
   | .segmentCongruenceFailed   =>
-      "PT_LOAD offset/vaddr congruence failed (kernel will reject this binary)"
+      "PT_LOAD offset/vaddr congruence failed"
   | .ptInterpAgreementFailed   => "PT_INTERP phdr offset doesn't match .interp section"
   | .ptDynamicAgreementFailed  => "PT_DYNAMIC phdr offset doesn't match .dynamic section"
   | .sectionFileOutsidePtLoad i =>
-      s!"section {i}'s file range is outside every PT_LOAD's file range " ++
-      "(this binary will SIGSEGV at exec)"
+      s!"section {i}'s file range is outside every PT_LOAD's file range"
 
 /-- Find the first section index whose file range is outside every
     PT_LOAD.  Returns `none` only when every section is covered. -/
@@ -100,8 +99,7 @@ def validateBytesAtPools (bs : ByteArray) (dynamicIndex symbolIndex : Nat) : Exc
   let some (.strtab symbolPool) := e.contentAt (some symbolIndex) | throw .isValidFailed
   validateElfFile e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
 
-/-- Decidable predicate: output bytes are loadable.  This is the
-    Prop-level statement of "this won't SIGSEGV at exec."
+/-- Decidable predicate for the checked output representation.
 
     Equivalent to `parseLoadable bs = .ok _`, but stated in terms of
     `parse` for backwards compatibility.  See `LoadableElfFile` for
