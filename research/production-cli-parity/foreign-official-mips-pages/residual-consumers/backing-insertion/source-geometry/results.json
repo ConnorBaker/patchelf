@@ -1,0 +1,314 @@
+{
+  "free-needed.elf": {
+    "size": 71420,
+    "sha": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+    "pht": 52,
+    "sht": 69820,
+    "pool": [
+      4195376,
+      1072,
+      218
+    ],
+    "dyn": [
+      4194844,
+      540,
+      272
+    ],
+    "refs": [
+      [
+        0,
+        1,
+        152,
+        "libfoo.so"
+      ],
+      [
+        1,
+        1,
+        162,
+        "libc.so.6"
+      ],
+      [
+        2,
+        15,
+        205,
+        "/nonexistent"
+      ],
+      [
+        29,
+        1,
+        205,
+        "/nonexistent"
+      ]
+    ],
+    "stop": 28,
+    "debug": [
+      15,
+      130428,
+      4325392
+    ],
+    "loads": [
+      [
+        0,
+        4194304,
+        2008,
+        2008,
+        65536
+      ],
+      [
+        65528,
+        4325368,
+        84,
+        16777320,
+        65536
+      ]
+    ]
+  },
+  "occupied-needed.elf": {
+    "size": 71420,
+    "sha": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+    "pht": 52,
+    "sht": 69820,
+    "pool": [
+      4195376,
+      1072,
+      218
+    ],
+    "dyn": [
+      4194844,
+      540,
+      272
+    ],
+    "refs": [
+      [
+        0,
+        1,
+        152,
+        "libfoo.so"
+      ],
+      [
+        1,
+        1,
+        162,
+        "libc.so.6"
+      ],
+      [
+        2,
+        15,
+        205,
+        "/nonexistent"
+      ],
+      [
+        29,
+        1,
+        205,
+        "/nonexistent"
+      ]
+    ],
+    "stop": 28,
+    "debug": [
+      15,
+      130428,
+      4325392
+    ],
+    "loads": [
+      [
+        0,
+        4194304,
+        2008,
+        2008,
+        65536
+      ],
+      [
+        65528,
+        4325368,
+        84,
+        16777320,
+        65536
+      ]
+    ]
+  },
+  "free-needed-True-set-after.out": {
+    "size": 71420,
+    "sha": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+    "pht": 52,
+    "sht": 69820,
+    "pool": [
+      4196312,
+      2008,
+      244
+    ],
+    "dyn": [
+      4194844,
+      540,
+      272
+    ],
+    "refs": [
+      [
+        0,
+        1,
+        152,
+        "libfoo.so"
+      ],
+      [
+        1,
+        1,
+        162,
+        "libc.so.6"
+      ],
+      [
+        2,
+        15,
+        218,
+        "/nonexistent:$ORIGIN/libs"
+      ],
+      [
+        29,
+        1,
+        205,
+        "/nonexistent"
+      ]
+    ],
+    "stop": 28,
+    "debug": [
+      15,
+      130428,
+      4325392
+    ],
+    "loads": [
+      [
+        0,
+        4194304,
+        2252,
+        2252,
+        65536
+      ],
+      [
+        65528,
+        4325368,
+        84,
+        16777320,
+        65536
+      ]
+    ]
+  },
+  "occupied-needed-True-set-after.out": {
+    "size": 136956,
+    "sha": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+    "pht": 52,
+    "sht": 135356,
+    "pool": [
+      4196312,
+      2008,
+      244
+    ],
+    "dyn": [
+      4194844,
+      540,
+      272
+    ],
+    "refs": [
+      [
+        0,
+        1,
+        152,
+        "libfoo.so"
+      ],
+      [
+        1,
+        1,
+        162,
+        "libc.so.6"
+      ],
+      [
+        2,
+        15,
+        218,
+        "/nonexistent:$ORIGIN/libs"
+      ],
+      [
+        29,
+        1,
+        205,
+        "/nonexistent"
+      ]
+    ],
+    "stop": 28,
+    "debug": [
+      15,
+      130428,
+      4325392
+    ],
+    "loads": [
+      [
+        0,
+        4194304,
+        2252,
+        2252,
+        65536
+      ],
+      [
+        131064,
+        4325368,
+        84,
+        16777320,
+        65536
+      ]
+    ]
+  },
+  "sourceCase": [
+    "(predicted, 71420)",
+    "(cleanup, (1277, (12, 962)))",
+    "(2008, (244, (65528, (true, (65536, (0, 71420))))))",
+    "(predicted, 136956)",
+    "(cleanup, (1277, (12, 962)))",
+    "(2008, (244, (65528, (false, (65536, (65536, 71420))))))"
+  ],
+  "debugCase": [
+    "(15, (664, (124, (125, 124))))",
+    "(15, (664, (124, (125, 124))))"
+  ],
+  "compiler": "Lean 4.29.1",
+  "revision": "67896975a823993303f750a1063d51f8bfccc455",
+  "native": "de69fd0d6db8d2c6da079b6148e3cd8cf9f0260c88e46dda50d69bba8ed40e01",
+  "graphs": {
+    "Patchelf.Elf.ClassPathSlot": [
+      53,
+      19471,
+      112
+    ],
+    "RoomEffect": [
+      10,
+      2695,
+      10
+    ],
+    "Forced": [
+      55,
+      19596,
+      114
+    ],
+    "Splice": [
+      11,
+      2739,
+      11
+    ],
+    "DebugWord": [
+      10,
+      2521,
+      10
+    ],
+    "Case": [
+      60,
+      19993,
+      122
+    ]
+  },
+  "independentReplay": {
+    "modules": 63,
+    "edges": 126,
+    "strictWarnings": true,
+    "kernelRoots": 10,
+    "fixtureOutputs": 2,
+    "debugControls": 4,
+    "sourceSelection": "all inherited Patchelf source hashes verified against Git 67896975; all artifacts and resolved direct imports checked"
+  }
+}
