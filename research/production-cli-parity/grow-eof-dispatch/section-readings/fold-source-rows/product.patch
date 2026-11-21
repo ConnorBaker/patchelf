@@ -1,0 +1,584 @@
+diff --git a/lean/Patchelf/Elf/LayoutEngine.lean b/lean/Patchelf/Elf/LayoutEngine.lean
+index 89523acea..2dd160da6 100644
+--- a/lean/Patchelf/Elf/LayoutEngine.lean
++++ b/lean/Patchelf/Elf/LayoutEngine.lean
+@@ -318,43 +318,88 @@ theorem step_getElem_lt (state : Array Section × Nat)
+   · simp [hAlt]; rw [Array.getElem_push_lt hjLt]
+   · simp [hAlt]; rw [Array.getElem_push_lt hjLt]
+ 
+-/-! Size + cursor floor invariants. -/
++/-- Induct on the original ordinal and section, without exposing the indexed
++    array used to implement the placement fold. -/
++private theorem induction (sections : Array Section) (cursor0 : Nat)
++    (P : Nat → Array Section × Nat → Prop)
++    (start : P 0 (#[], cursor0))
++    (next : ∀ i (hi : i < sections.size) state, P i state →
++      P (i + 1) (placeStep verbatim transform state (i, sections[i]'hi))) :
++    P sections.size (placeFold verbatim transform sections cursor0) := by
++  let indexed := sections.mapIdx (fun i s => (i, s))
++  have hs : indexed.size = sections.size := Array.size_mapIdx
++  unfold placeFold
++  rw [← hs]
++  apply @Array.foldl_induction _ _ indexed P _ start _
++  intro i state ih
++  have hi : i.val < sections.size := hs ▸ i.isLt
++  have hrow : indexed[i] = (i.val, sections[i.val]'hi) := Array.getElem_mapIdx ..
++  rw [hrow]
++  exact next _ hi state ih
+ 
+ theorem size_eq (sections : Array Section) (cursor0 : Nat) :
+-    (placeFold verbatim transform sections cursor0).1.size = sections.size := by
+-  unfold placeFold
+-  let indexed := sections.mapIdx (fun i s => (i, s))
+-  have hIndexedSize : indexed.size = sections.size := Array.size_mapIdx
+-  show (Array.foldl (placeStep verbatim transform)
+-        (Array.emptyWithCapacity sections.size, cursor0) indexed).1.size
+-        = sections.size
+-  rw [show sections.size = indexed.size from hIndexedSize.symm] at *
+-  have h := @Array.foldl_induction (Nat × Section) (Array Section × Nat) indexed
+-    (motive := fun k state => state.1.size = k)
+-    (init := (Array.emptyWithCapacity indexed.size, cursor0))
+-    (h0 := by simp)
+-    (f := placeStep verbatim transform)
+-    (hf := by
+-      intros i state ih
+-      rw [step_size_eq, ih])
+-  exact h
++    (placeFold verbatim transform sections cursor0).1.size = sections.size :=
++  induction sections cursor0 (fun k state => state.1.size = k) rfl fun _ _ _ ih => by
++    simp only at *; rw [step_size_eq, ih]
+ 
+ theorem cursor_floor (sections : Array Section) (cursor0 : Nat) :
+-    cursor0 ≤ (placeFold verbatim transform sections cursor0).2 := by
+-  unfold placeFold
+-  let indexed := sections.mapIdx (fun i s => (i, s))
+-  show cursor0 ≤
+-      (Array.foldl (placeStep verbatim transform)
+-        (Array.emptyWithCapacity sections.size, cursor0) indexed).2
+-  have h := @Array.foldl_induction (Nat × Section) (Array Section × Nat) indexed
+-    (motive := fun _ state => cursor0 ≤ state.2)
+-    (init := (Array.emptyWithCapacity sections.size, cursor0))
+-    (h0 := Nat.le_refl _)
+-    (f := placeStep verbatim transform)
+-    (hf := by
+-      intros i state ih
+-      exact Nat.le_trans ih (step_cursor_mono state _ _))
+-  exact h
++    cursor0 ≤ (placeFold verbatim transform sections cursor0).2 :=
++  induction sections cursor0 (fun _ state => cursor0 ≤ state.2) (Nat.le_refl _) fun _ _ _ ih =>
++    Nat.le_trans ih (step_cursor_mono ..)
++
++/-- The value appended at this cursor. This equation needs no condition on
++    aliasing, section type, or the transformation of an original section. -/
++private theorem step_last (state : Array Section × Nat) (i : Nat) (s : Section)
++    (h : i = state.1.size) (hi : i < (placeStep verbatim transform state (i,s)).1.size) :
++    (placeStep verbatim transform state (i,s)).1[i]'hi =
++      if verbatim i s then s else transform s (roundUp state.2 s.addralign.val) := by
++  subst i
++  unfold placeStep
++  cases hv : verbatim state.1.size s <;> simp [hv]
++
++/-- A row is either the verbatim source value or the transformation at its
++    actual aligned offset. The interval is relative to the fold's cursor;
++    it describes the source bytes consumed even for an arbitrary transform. -/
++private def Row (v : Bool) (f : Section → Nat → Section) (src dst : Section)
++    (start stop : Nat) : Prop :=
++  (v = true ∧ dst = src) ∨
++  (v = false ∧ ∃ cursor, start ≤ cursor ∧
++    let off := roundUp cursor src.addralign.val
++    dst = f src off ∧ off + src.encodedSize ≤ stop)
++
++private structure Rows (v : Nat → Section → Bool) (f : Section → Nat → Section)
++    (src : Array Section) (start k : Nat) (state : Array Section × Nat) : Prop where
++  count : state.1.size = k
++  floor : start ≤ state.2
++  entry : ∀ j (_hj : j < k) (ha : j < state.1.size) (hs : j < src.size),
++    Row (v j src[j]) f src[j] state.1[j] start state.2
++
++/-- Carry the actual row readings alongside an optional prefix invariant.
++    Value-only clients instantiate the latter with True. -/
++private theorem withRows (sections : Array Section) (start : Nat)
++    (P : Nat → Array Section × Nat → Prop) (empty : P 0 (#[], start))
++    (push : ∀ i (hi : i < sections.size) state,
++      Rows verbatim transform sections start i state → P i state →
++      P (i+1) (placeStep verbatim transform state (i, sections[i]))) :
++    Rows verbatim transform sections start sections.size (placeFold verbatim transform sections start) ∧
++    P sections.size (placeFold verbatim transform sections start) := by
++  apply induction sections start (fun k st => Rows verbatim transform sections start k st ∧ P k st)
++  · exact ⟨⟨rfl, Nat.le_refl _, by simp⟩, empty⟩
++  intro i hi st ⟨rows, ih⟩
++  have mono := step_cursor_mono (verbatim := verbatim) (transform := transform) st i sections[i]
++  refine ⟨⟨(step_size_eq ..).trans (congrArg (· + 1) rows.count),
++    Nat.le_trans rows.floor mono, ?_⟩, push i hi st rows ih⟩
++  intro j hj ha hs
++  rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with old | rfl
++  · have bound : j < st.1.size := rows.count ▸ old
++    rw [step_getElem_lt _ _ _ _ bound]
++    rcases rows.entry j old bound hs with same | ⟨v, cursor, low, val, high⟩
++    · exact .inl same
++    · exact .inr ⟨v, cursor, low, val, Nat.le_trans high mono⟩
++  · rw [step_last _ _ _ rows.count.symm]
++    cases v : verbatim j sections[j] with
++    | true => exact .inl ⟨rfl, rfl⟩
++    | false => exact .inr ⟨rfl, st.2, rows.floor, rfl, by unfold placeStep; simp [v]⟩
+ 
+ /-! ## Per-entry placement invariant
+ 
+@@ -387,6 +432,18 @@ structure Placement
+         (state.1[j]'hjA).offset.val + (state.1[j]'hjA).encodedSize
+           ≤ baseOffset + state.2)
+ 
++private theorem Rows.placement (hSpec : TransformSpec transform baseOffset)
++    {sections : Array Section} {cursor0 k : Nat} {st : Array Section × Nat}
++    (rows : Rows verbatim transform sections cursor0 k st)
++    (j : Nat) (hj : j < k) (hs : j < sections.size) :
++    Placement verbatim baseOffset sections cursor0 st j := by
++  have ha : j < st.1.size := rows.count ▸ hj
++  rcases rows.entry j hj ha hs with ⟨v, val⟩ | ⟨v, cursor, low, val, high⟩
++  · exact ⟨ha, hs, congrArg Section.type val, congrArg Section.encodedSize val, .inl ⟨v, congrArg Section.offset val⟩⟩
++  · have aligned := Nat.le_trans low (le_roundUp cursor (sections[j]).addralign.val)
++    refine ⟨ha, hs, ?_, ?_, .inr ⟨v, ?_, ?_⟩⟩ <;>
++      simp [val, hSpec.type_eq, hSpec.encodedSize_eq, hSpec.offset_eq, Nat.add_assoc, aligned, high]
++
+ /-- Stability of `Placement` under a placement step: existing entries
+     survive the push + cursor advance unchanged. -/
+ theorem placement_step_existing (sections : Array Section) (cursor0 : Nat)
+@@ -394,27 +451,14 @@ theorem placement_step_existing (sections : Array Section) (cursor0 : Nat)
+     (hPl : Placement verbatim baseOffset sections cursor0 state j) :
+     Placement verbatim baseOffset sections cursor0
+       (placeStep verbatim transform state (idx, s)) j := by
+-  have hCurLe : state.2 ≤ (placeStep verbatim transform state (idx, s)).2 :=
+-    step_cursor_mono state idx s
+-  have hjA' : j < (placeStep verbatim transform state (idx, s)).1.size := by
+-    rw [step_size_eq]; have := hPl.hjA; omega
+-  have hPushEq : (placeStep verbatim transform state (idx, s)).1[j]'hjA'
+-                  = state.1[j]'hPl.hjA :=
+-    step_getElem_lt state idx s j hPl.hjA
+-  refine
+-    { hjA := hjA'
+-      hjS := hPl.hjS
+-      type_eq := ?_
+-      size_eq := ?_
+-      offset_or := ?_ }
+-  · rw [hPushEq]; exact hPl.type_eq
+-  · rw [hPushEq]; exact hPl.size_eq
+-  · rcases hPl.offset_or with hVerb | hPlace
+-    · refine Or.inl ⟨hVerb.1, ?_⟩
+-      rw [hPushEq]; exact hVerb.2
+-    · refine Or.inr ⟨hPlace.1, ?_, ?_⟩
+-      · rw [hPushEq]; exact hPlace.2.1
+-      · rw [hPushEq]; exact Nat.le_trans hPlace.2.2 (Nat.add_le_add_left hCurLe _)
++  have hj := hPl.hjA
++  have bound : j < (placeStep verbatim transform state (idx, s)).1.size := by rw [step_size_eq]; omega
++  refine ⟨bound, hPl.hjS, ?_, ?_, ?_⟩ <;> rw [step_getElem_lt _ _ _ _ hj]
++  · exact hPl.type_eq
++  · exact hPl.size_eq
++  · rcases hPl.offset_or with same | ⟨v, lo, hi⟩
++    · exact .inl same
++    · exact .inr ⟨v, lo, Nat.le_trans hi (Nat.add_le_add_left (step_cursor_mono _ _ _) _)⟩
+ 
+ /-- The freshly-pushed entry has `Placement`. -/
+ theorem placement_step_new (hSpec : TransformSpec transform baseOffset)
+@@ -426,54 +470,18 @@ theorem placement_step_new (hSpec : TransformSpec transform baseOffset)
+     (hSeq : sections[i]'hiBound = s) :
+     Placement verbatim baseOffset sections cursor0
+       (placeStep verbatim transform state (i, s)) i := by
+-  subst hSize
+-  have hjA : state.1.size < (placeStep verbatim transform state (state.1.size, s)).1.size := by
+-    rw [step_size_eq]; omega
+-  by_cases hAlt : verbatim state.1.size s = true
+-  · -- Verbatim: pushed `s` unchanged.
+-    have hValEq : (placeStep verbatim transform state (state.1.size, s)).1[state.1.size]'hjA = s := by
+-      unfold placeStep
+-      simp only [hAlt]
+-      exact Array.getElem_push_eq
+-    refine
+-      { hjA := hjA, hjS := hiBound,
+-        type_eq := ?_, size_eq := ?_, offset_or := ?_ }
+-    · rw [hValEq, hSeq]
+-    · rw [hValEq, hSeq]
+-    · refine Or.inl ⟨?_, ?_⟩
+-      · rw [hSeq]; exact hAlt
+-      · rw [hValEq, hSeq]
+-  · -- Placed: pushed `transform s off`, where `off = roundUp state.2 ...`.
+-    have hAltFalse : verbatim state.1.size s = false := by
+-      cases h : verbatim state.1.size s
+-      · rfl
+-      · exact absurd h hAlt
+-    let off := roundUp state.2 s.addralign.val
+-    have hValEq : (placeStep verbatim transform state (state.1.size, s)).1[state.1.size]'hjA
+-                 = transform s off := by
+-      unfold placeStep
+-      simp only [hAlt]
+-      exact Array.getElem_push_eq
+-    have hCurEq : (placeStep verbatim transform state (state.1.size, s)).2
+-                 = off + s.encodedSize := by
++  subst s
++  have hj : i < (placeStep verbatim transform state (i, sections[i])).1.size := by
++    rw [step_size_eq, hSize]; omega
++  refine ⟨hj, hiBound, ?_, ?_, ?_⟩ <;> rw [step_last _ _ _ hSize.symm]
++  · cases verbatim i sections[i] <;> simp [hSpec.type_eq]
++  · cases verbatim i sections[i] <;> simp [hSpec.encodedSize_eq]
++  · cases hv : verbatim i sections[i] with
++    | true => exact Or.inl ⟨rfl, rfl⟩
++    | false =>
++      have floor := Nat.le_trans hCur (le_roundUp state.2 (sections[i]).addralign.val)
+       unfold placeStep
+-      simp only [hAlt]
+-      rfl
+-    refine
+-      { hjA := hjA, hjS := hiBound,
+-        type_eq := ?_, size_eq := ?_, offset_or := ?_ }
+-    · rw [hValEq, hSpec.type_eq, hSeq]
+-    · rw [hValEq, hSpec.encodedSize_eq, hSeq]
+-    · refine Or.inr ⟨?_, ?_, ?_⟩
+-      · rw [hSeq]; exact hAltFalse
+-      · rw [hValEq, hSpec.offset_eq]
+-        -- baseOffset + cursor0 ≤ baseOffset + off, since cursor0 ≤ state.2 ≤ off.
+-        have hRoundUpGe : state.2 ≤ roundUp state.2 s.addralign.val := le_roundUp _ _
+-        have hCurOff : cursor0 ≤ off := Nat.le_trans hCur hRoundUpGe
+-        exact Nat.add_le_add_left hCurOff _
+-      · rw [hValEq, hSpec.offset_eq, hSpec.encodedSize_eq, hCurEq]
+-        -- baseOffset + off + s.encodedSize ≤ baseOffset + (off + s.encodedSize).
+-        omega
++      simp [hv, hSpec.offset_eq, hSpec.encodedSize_eq, floor, Nat.add_assoc]
+ 
+ /-- Pairwise non-overlap claim for two output entries `j ≠ j'`:
+     either at least one is NOBITS / NULL, or their byte ranges
+@@ -591,95 +599,32 @@ theorem pairDisjoint_step_new_vs_old (hSpec : TransformSpec transform baseOffset
+     (hPlj : Placement verbatim baseOffset sections cursor0 state j)
+     (hVerb : VerbatimWitness verbatim baseOffset sections) :
+     PairDisjoint (placeStep verbatim transform state (i, s)) j i := by
+-  unfold PairDisjoint
+-  intros _ hjA'
+-  -- For the j (existing) entry: getElem is preserved by the push.
+-  have hPushEqJ : (placeStep verbatim transform state (i, s)).1[j]'_ = state.1[j]'hjLt :=
+-    step_getElem_lt state i s j hjLt
+-  by_cases hAlt : verbatim i s = true
+-  · -- New entry verbatim: pushed `s` unchanged.
+-    have hPushEqI : (placeStep verbatim transform state (i, s)).1[i]'hjA' = s := by
+-      subst hSize
+-      unfold placeStep
+-      simp only [hAlt]
+-      exact Array.getElem_push_eq
+-    rw [hPushEqI, hPushEqJ]
+-    have hVerbI : verbatim i (sections[i]'hiBound) = true := by rw [hSeq]; exact hAlt
+-    rcases hPlj.offset_or with hVerbJ | hPlacej
+-    · -- Both verbatim: apply hVerb.pair_disj directly, then rewrite to state.
+-      have hVerbJ' : verbatim j (sections[j]'hPlj.hjS) = true := hVerbJ.1
+-      have hPair := hVerb.pair_disj j i hPlj.hjS hiBound hjNe hVerbJ' hVerbI
+-      have hOffJ : (state.1[j]'hjLt).offset.val = (sections[j]'hPlj.hjS).offset.val := by
+-        rw [hVerbJ.2]
+-      have hSzJ : (state.1[j]'hjLt).encodedSize = (sections[j]'hPlj.hjS).encodedSize :=
+-        hPlj.size_eq
+-      have hTyJ : (state.1[j]'hjLt).type = (sections[j]'hPlj.hjS).type := hPlj.type_eq
+-      rcases hPair with hN | hN | hN | hN | hID
+-      · exact Or.inl (hTyJ.trans hN)
+-      · exact Or.inr (Or.inl (by rw [← hSeq]; exact hN))
+-      · exact Or.inr (Or.inr (Or.inl (hTyJ.trans hN)))
+-      · exact Or.inr (Or.inr (Or.inr (Or.inl (by rw [← hSeq]; exact hN))))
+-      · refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
+-        rw [hOffJ, hSzJ, ← hSeq]; exact hID
+-    · -- j placed, new entry verbatim: bound on new entry ⇒ disjoint left.
+-      rcases hVerb.bound i hiBound hVerbI with hN | hNB | hBnd
+-      · -- s = sections[i] is NULL.
+-        refine Or.inr (Or.inr (Or.inr (Or.inl ?_)))
+-        rw [← hSeq]; exact hN
+-      · -- s = sections[i] is NOBITS.
+-        refine Or.inr (Or.inl ?_)
+-        rw [← hSeq]; exact hNB
+-      · -- File-range bound: sections[i].range ≤ baseOffset ≤ baseOffset + cursor0 ≤ j.offset.
+-        refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
+-        right
+-        show s.offset.val + s.encodedSize ≤ (state.1[j]'hjLt).offset.val
+-        rw [← hSeq]
+-        have hLeBase : (sections[i]'hiBound).offset.val + (sections[i]'hiBound).encodedSize
+-                      ≤ baseOffset := hBnd
+-        have hBaseLeJ : baseOffset ≤ (state.1[j]'hjLt).offset.val := by
+-          have := hPlacej.2.1
+-          omega
+-        omega
+-  · -- New entry placed: pushed `transform s off`, where off ≥ state.2.
+-    have hAltFalse : verbatim i s = false := by
+-      cases h : verbatim i s
+-      · rfl
+-      · exact absurd h hAlt
+-    let off := roundUp state.2 s.addralign.val
+-    have hPushEqI : (placeStep verbatim transform state (i, s)).1[i]'hjA' = transform s off := by
+-      subst hSize
+-      unfold placeStep
+-      simp only [hAlt]
+-      exact Array.getElem_push_eq
+-    rw [hPushEqI, hPushEqJ]
+-    rcases hPlj.offset_or with hVerbJ | hPlacej
+-    · -- j verbatim, new entry placed.
+-      have hVerbJ' : verbatim j (sections[j]'hPlj.hjS) = true := hVerbJ.1
+-      rcases hVerb.bound j hPlj.hjS hVerbJ' with hN | hNB | hBndJ
+-      · refine Or.inr (Or.inr (Or.inl ?_)); exact hPlj.type_eq.trans hN
+-      · exact Or.inl (hPlj.type_eq.trans hNB)
+-      · refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
+-        left
+-        show (state.1[j]'hjLt).offset.val + (state.1[j]'hjLt).encodedSize
+-            ≤ (transform s off).offset.val
+-        rw [hSpec.offset_eq]
+-        have hOffJ : (state.1[j]'hjLt).offset.val = (sections[j]'hPlj.hjS).offset.val := by
+-          rw [hVerbJ.2]
+-        have hSzJ : (state.1[j]'hjLt).encodedSize = (sections[j]'hPlj.hjS).encodedSize :=
+-          hPlj.size_eq
+-        rw [hOffJ, hSzJ]
+-        -- state[j].range ≤ baseOffset; new entry at baseOffset + off ≥ baseOffset.
+-        omega
+-    · -- Both placed: cursor-monotone separator.
+-      refine Or.inr (Or.inr (Or.inr (Or.inr ?_)))
+-      left
+-      show (state.1[j]'hjLt).offset.val + (state.1[j]'hjLt).encodedSize
+-          ≤ (transform s off).offset.val
+-      rw [hSpec.offset_eq]
+-      have hRoundUpGe : state.2 ≤ off := le_roundUp _ _
+-      have hLe : (state.1[j]'hjLt).offset.val + (state.1[j]'hjLt).encodedSize
+-                ≤ baseOffset + state.2 := hPlacej.2.2
+-      omega
++  subst s
++  intro _ hi
++  dsimp only
++  rw [step_getElem_lt _ _ _ _ hjLt, step_last _ _ _ hSize.symm,
++      hPlj.type_eq, hPlj.size_eq]
++  cases vi : verbatim i sections[i] with
++  | true =>
++    simp only [↓reduceIte]
++    rcases hPlj.offset_or with ⟨vj, off⟩ | ⟨_, lower, _⟩
++    · rw [off]
++      exact hVerb.pair_disj j i hPlj.hjS hiBound hjNe vj vi
++    · rcases hVerb.bound i hiBound vi with null | nobits | before
++      · exact .inr (.inr (.inr (.inl null)))
++      · exact .inr (.inl nobits)
++      · exact .inr (.inr (.inr (.inr (.inr (by omega)))))
++  | false =>
++    simp only [Bool.false_eq_true, ↓reduceIte, hSpec.type_eq, hSpec.offset_eq, hSpec.encodedSize_eq]
++    have aligned := le_roundUp state.2 (sections[i]).addralign.val
++    rcases hPlj.offset_or with ⟨vj, off⟩ | ⟨_, _, upper⟩
++    · rw [off]
++      rcases hVerb.bound j hPlj.hjS vj with null | nobits | before
++      · exact .inr (.inr (.inl null))
++      · exact .inl nobits
++      · exact .inr (.inr (.inr (.inr (.inl (by omega)))))
++    · rw [hPlj.size_eq] at upper
++      exact .inr (.inr (.inr (.inr (.inl (by omega)))))
+ 
+ /-- Strengthened motive for the placement fold: size, cursor floor,
+     per-entry placement, and pairwise non-overlap. -/
+@@ -704,78 +649,21 @@ theorem placeFold_inv (hSpec : TransformSpec transform baseOffset)
+     (hVerb : VerbatimWitness verbatim baseOffset sections) :
+     FoldInv verbatim baseOffset sections cursor0 sections.size
+       (placeFold verbatim transform sections cursor0) := by
+-  unfold placeFold
+-  let indexed := sections.mapIdx (fun i s => (i, s))
+-  have hIndexedSize : indexed.size = sections.size := Array.size_mapIdx
+-  show FoldInv verbatim baseOffset sections cursor0 sections.size
+-    (Array.foldl (placeStep verbatim transform)
+-      (Array.emptyWithCapacity sections.size, cursor0) indexed)
+-  rw [show sections.size = indexed.size from hIndexedSize.symm]
+-  apply @Array.foldl_induction (Nat × Section) (Array Section × Nat) indexed
+-    (motive := FoldInv verbatim baseOffset sections cursor0)
+-    (init := (Array.emptyWithCapacity sections.size, cursor0))
+-    (h0 := by
+-      refine ⟨?_, Nat.le_refl _, ?_, ?_⟩
+-      · simp
+-      · intros j hj; exact absurd hj (Nat.not_lt_zero _)
+-      · intros j j' hj _ _; exact absurd hj (Nat.not_lt_zero _))
+-    (f := placeStep verbatim transform)
+-    (hf := by
+-      intros i state ih
+-      have hiBound : i.val < sections.size := hIndexedSize ▸ i.isLt
+-      have hSeq : indexed[i] = (i.val, sections[i.val]'hiBound) := by
+-        show indexed[i.val] = _; rw [Array.getElem_mapIdx]
+-      rw [hSeq]
+-      refine ⟨?_, ?_, ?_, ?_⟩
+-      · rw [step_size_eq]; rw [ih.size_eq]
+-      · exact Nat.le_trans ih.cursor_floor (step_cursor_mono _ _ _)
+-      · -- per_entry
+-        intros j hjLt
+-        by_cases hjOld : j < state.1.size
+-        · have hjOldK : j < i.val := by rw [ih.size_eq] at hjOld; exact hjOld
+-          exact placement_step_existing sections cursor0 state i.val
+-                  (sections[i.val]'hiBound) j (ih.per_entry j hjOldK)
+-        · have hjGe : state.1.size ≤ j := Nat.le_of_not_lt hjOld
+-          have hjEq : i.val = j := by
+-            rw [ih.size_eq] at hjGe; omega
+-          subst hjEq
+-          exact placement_step_new hSpec sections cursor0 state i.val
+-                  (sections[i.val]'hiBound) ih.size_eq ih.cursor_floor hiBound rfl
+-      · -- pair_disj
+-        intros j j' hjLt hjLt' hjNe
+-        by_cases hjOld : j < state.1.size
+-        all_goals by_cases hjOld' : j' < state.1.size
+-        · -- both old: stability.
+-          have hjOldK : j < i.val := by rw [ih.size_eq] at hjOld; exact hjOld
+-          have hjOldK' : j' < i.val := by rw [ih.size_eq] at hjOld'; exact hjOld'
+-          exact pairDisjoint_step_existing state i.val
+-                  (sections[i.val]'hiBound) j j' hjOld hjOld'
+-                  (ih.pair_disj j j' hjOldK hjOldK' hjNe)
+-        · -- j old, j' new: j' = state.1.size = i.val.
+-          have hjOldK : j < i.val := by rw [ih.size_eq] at hjOld; exact hjOld
+-          have hjGe' : state.1.size ≤ j' := Nat.le_of_not_lt hjOld'
+-          have hj'Eq : i.val = j' := by
+-            rw [ih.size_eq] at hjGe'; omega
+-          subst hj'Eq
+-          exact pairDisjoint_step_new_vs_old hSpec sections cursor0 state i.val
+-                  (sections[i.val]'hiBound) j ih.size_eq ih.cursor_floor
+-                  hiBound rfl hjOld hjNe (ih.per_entry j hjOldK) hVerb
+-        · -- j new, j' old: symmetric to above.
+-          have hjOldK' : j' < i.val := by rw [ih.size_eq] at hjOld'; exact hjOld'
+-          have hjGe : state.1.size ≤ j := Nat.le_of_not_lt hjOld
+-          have hjEq : i.val = j := by
+-            rw [ih.size_eq] at hjGe; omega
+-          subst hjEq
+-          exact pairDisjoint_symm _ _ _
+-            (pairDisjoint_step_new_vs_old hSpec sections cursor0 state i.val
+-              (sections[i.val]'hiBound) j' ih.size_eq ih.cursor_floor
+-              hiBound rfl hjOld' hjNe.symm (ih.per_entry j' hjOldK') hVerb)
+-        · -- both new: contradicts hjNe (both equal state.1.size = i.val).
+-          exfalso
+-          have hjGe : state.1.size ≤ j := Nat.le_of_not_lt hjOld
+-          have hjGe' : state.1.size ≤ j' := Nat.le_of_not_lt hjOld'
+-          rw [ih.size_eq] at hjGe hjGe'
+-          exact hjNe (by omega))
++  let pairs := fun k st => ∀ j l, j < k → l < k → j ≠ l → PairDisjoint st j l
++  obtain ⟨rows, disjoint⟩ := withRows (verbatim := verbatim) (transform := transform)
++    sections cursor0 pairs (by simp [pairs]) (by
++      intro i hi st rows ih j k hj hk ne
++      have oldNew (l : Nat) (hl : l < i) :=
++        pairDisjoint_step_new_vs_old hSpec sections cursor0 st i sections[i] l rows.count
++          rows.floor hi rfl (rows.count ▸ hl) (Nat.ne_of_lt hl)
++          (rows.placement hSpec l hl (Nat.lt_trans hl hi)) hVerb
++      rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hj) with oldJ | rfl <;>
++        rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hk) with oldK | rfl
++      · exact pairDisjoint_step_existing _ _ _ _ _ (rows.count ▸ oldJ) (rows.count ▸ oldK) (ih j k oldJ oldK ne)
++      · exact oldNew j oldJ
++      · exact pairDisjoint_symm _ _ _ (oldNew k oldK)
++      · exact (ne rfl).elim)
++  exact ⟨rows.count, rows.floor, fun j hj => rows.placement hSpec j hj hj, disjoint⟩
+ 
+ /-- Master per-entry invariant: every `j < sections.size` placed by
+     `placeFold` satisfies `Placement`. -/
+@@ -797,23 +685,9 @@ theorem placeFold_pairDisjoint (hSpec : TransformSpec transform baseOffset)
+     PairDisjoint (placeFold verbatim transform sections cursor0) j j' :=
+   (placeFold_inv hSpec sections cursor0 hVerb).pair_disj j j' hj hj' hNe
+ 
+-/-! ## Per-entry section-value witness
+-
+-    `Placement` exposes `type_eq`, `size_eq`, and `offset_or` — a partial
+-    view of how each output entry relates to the input.  For
+-    `_preserves_valid` proofs we need MORE: the actual section value at
+-    every output index, so that per-field projections (name, content,
+-    link, …) can be derived for the per-entry IsValid clauses that
+-    don't bottom out in the three exposed fields.
+-
+-    `ValueInv` records the foldl-induction motive carrying both
+-    `state.1.size = k` and the per-entry value witness.  Closed at
+-    `k = sections.size`, the resulting `placeFold_value_witness` is
+-    a structural fact about `placeStep`/`placeFold` independent of
+-    `TransformSpec` and `VerbatimWitness`. -/
+-
+-/-- Foldl-induction motive: at step k, `state.1.size = k` and every
+-    output index `j < k` has a verbatim/transform witness. -/
++/-- The original per-entry value contract, projected from the same rows as
++    geometric placement. This projection needs neither a transform contract
++    nor a disjointness witness for verbatim sections. -/
+ structure ValueInv
+     (verbatim : Nat → Section → Bool)
+     (transform : Section → Nat → Section)
+@@ -834,88 +708,11 @@ theorem placeFold_value_inv
+     (sections : Array Section) (cursor0 : Nat) :
+     ValueInv verbatim transform sections sections.size
+       (placeFold verbatim transform sections cursor0) := by
+-  unfold placeFold
+-  let indexed := sections.mapIdx (fun i s => (i, s))
+-  have hIndexedSize : indexed.size = sections.size := Array.size_mapIdx
+-  show ValueInv verbatim transform sections sections.size
+-    (Array.foldl (placeStep verbatim transform)
+-      (Array.emptyWithCapacity sections.size, cursor0) indexed)
+-  rw [show sections.size = indexed.size from hIndexedSize.symm]
+-  apply @Array.foldl_induction (Nat × Section) (Array Section × Nat) indexed
+-    (motive := ValueInv verbatim transform sections)
+-    (init := (Array.emptyWithCapacity sections.size, cursor0))
+-    (h0 := by
+-      refine ⟨?_, ?_⟩
+-      · simp
+-      · intros j hjLt _ _; exact absurd hjLt (Nat.not_lt_zero _))
+-    (f := placeStep verbatim transform)
+-    (hf := by
+-      intros i state ih
+-      obtain ⟨hSize, ihAll⟩ := ih
+-      have hiBound : i.val < sections.size := hIndexedSize ▸ i.isLt
+-      have hSeq : indexed[i] = (i.val, sections[i.val]'hiBound) := by
+-        show indexed[i.val] = _; rw [Array.getElem_mapIdx]
+-      rw [hSeq]
+-      refine ⟨?_, ?_⟩
+-      · -- size_eq for the next step.
+-        rw [step_size_eq, hSize]
+-      · -- per_entry
+-        intros j hjLt hjA hjS
+-        by_cases hjOld : j < state.1.size
+-        · -- Existing entry: step_getElem_lt + IH.
+-          rw [step_getElem_lt state i.val _ j hjOld]
+-          have hjLtOld : j < ↑i := hSize ▸ hjOld
+-          exact ihAll j hjLtOld hjOld hjS
+-        · -- New entry: j = state.1.size = i.val.
+-          -- Following `placement_step_new`'s pattern: prove a specialized
+-          -- value-equation as a `have`, then use it to discharge both
+-          -- disjunction cases.
+-          have hjGe : state.1.size ≤ j := Nat.le_of_not_lt hjOld
+-          have hjEq : j = state.1.size := by
+-            have : j < state.1.size + 1 := by
+-              rw [step_size_eq] at hjA; exact hjA
+-            omega
+-          -- The goal references `sections[j]'hjS`.  Once we know j = state.1.size = i.val,
+-          -- it equals `sections[i.val]'hiBound`.  Build that equality up front.
+-          have hSecEq : sections[j]'hjS = sections[i.val]'hiBound := by
+-            congr 1
+-            rw [hjEq, hSize]
+-          -- Verbatim/placed dispatch.
+-          by_cases hAlt : verbatim i.val (sections[i.val]'hiBound) = true
+-          · -- Verbatim: state.1[j] = sections[i.val].
+-            have hValEq : (placeStep verbatim transform state
+-                            (i.val, sections[i.val]'hiBound)).1[j]'hjA
+-                          = sections[i.val]'hiBound := by
+-              unfold placeStep
+-              simp only [hAlt, ↓reduceIte]
+-              -- Goal: (state.1.push sections[i.val]).getElem j _ = sections[i.val].
+-              -- j = state.1.size, so this is push_eq.
+-              have hJ : j = state.1.size := hjEq
+-              subst hJ
+-              exact Array.getElem_push_eq
+-            -- The goal's verbatim takes j; we need to rewrite j ↦ i.val.
+-            have hjVal : j = i.val := by rw [hjEq, hSize]
+-            refine Or.inl ⟨?_, ?_⟩
+-            · rw [hSecEq, hjVal]; exact hAlt
+-            · rw [hValEq, hSecEq]
+-          · -- Placed: state.1[j] = transform sections[i.val] off.
+-            have hAltF : verbatim i.val (sections[i.val]'hiBound) = false := by
+-              cases h : verbatim i.val (sections[i.val]'hiBound)
+-              · rfl
+-              · exact absurd h hAlt
+-            let off := roundUp state.2 (sections[i.val]'hiBound).addralign.val
+-            have hValEq : (placeStep verbatim transform state
+-                            (i.val, sections[i.val]'hiBound)).1[j]'hjA
+-                          = transform (sections[i.val]'hiBound) off := by
+-              unfold placeStep
+-              simp only [hAltF, Bool.false_eq_true, ↓reduceIte]
+-              have hJ : j = state.1.size := hjEq
+-              subst hJ
+-              exact Array.getElem_push_eq
+-            have hjVal : j = i.val := by rw [hjEq, hSize]
+-            refine Or.inr ⟨?_, off, ?_⟩
+-            · rw [hSecEq, hjVal]; exact hAltF
+-            · rw [hValEq, hSecEq])
++  have rows := (withRows (verbatim := verbatim) (transform := transform) sections cursor0 (fun _ _ => True) trivial (by simp)).1
++  refine ⟨rows.count, fun j hj ha hs => ?_⟩
++  rcases rows.entry j hj ha hs with same | ⟨v, cursor, _, val, _⟩
++  · exact .inl same
++  · exact .inr ⟨v, _, val⟩
+ 
+ /-- Per-entry value witness: every output index of `placeFold` is
+     either the input section unchanged (verbatim) or `transform input
