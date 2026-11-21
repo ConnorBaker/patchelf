@@ -1,0 +1,305 @@
+{
+  "suffix": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "source_sha": "7e5c40fa6973eca9cdf57247c0cb153dbc5fd00c621784d149cd33572b314194",
+    "status": 0,
+    "error": "",
+    "after": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "changed": [
+      64928,
+      64936
+    ],
+    "out_sha": "3519e0f3d6e16e3f283874ce5f21893a980638ae7d0ac49b52ebd491a4406084",
+    "guests_before": [
+      127,
+      22
+    ],
+    "guests_after": [
+      11,
+      11
+    ]
+  },
+  "same": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "source_sha": "7e5c40fa6973eca9cdf57247c0cb153dbc5fd00c621784d149cd33572b314194",
+    "status": 0,
+    "error": "",
+    "after": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        15,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "changed": [
+      64928
+    ],
+    "out_sha": "12fc725917691928171d6769a5d0815033666512865e4dfc810c88947e0dbb3e"
+  },
+  "duplicate": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "source_sha": "fe971396296852fa947e2a9bf0b0e119b2265ff519da682e0f57870d47812b1d",
+    "status": 0,
+    "error": "",
+    "after": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        15,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "changed": [
+      64928,
+      65344,
+      65352
+    ],
+    "out_sha": "16ce62fb1962d47ce3c7db264ab79109b723377b43c980e094183c9f7374533d",
+    "guests_before": [
+      127,
+      22
+    ],
+    "guests_after": [
+      11,
+      11
+    ]
+  },
+  "equal-index-split": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "old"
+      ]
+    ],
+    "source_sha": "823c697692d4db2e3a79b1edb4d8f280bcbb2b9f9705ae52b20977fada717a6d",
+    "status": 0,
+    "error": "",
+    "indices": [
+      [
+        105
+      ],
+      [
+        105
+      ]
+    ],
+    "after": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "changed": [
+      64928,
+      64936
+    ],
+    "out_sha": "28ca32378e188e0c455beff96b117ecb28998da6ced97046be8b65b4e7700303",
+    "guests_before": [
+      127,
+      22
+    ],
+    "guests_after": [
+      11,
+      11
+    ]
+  },
+  "different-index-split": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "old"
+      ]
+    ],
+    "source_sha": "9ce074ddd3b4ce03c7b86b12df3b463514df0f0bbf56e275a462cc7139d87dab",
+    "status": 1,
+    "error": "no common stored path index",
+    "indices": [
+      [
+        105
+      ],
+      [
+        131
+      ]
+    ],
+    "one_word_alternatives": [
+      [
+        105,
+        "$ORIGIN/../lib",
+        "xxxxxxxxxxxxxxxxxxxxxxxxxx$ORIGIN/../lib"
+      ],
+      [
+        131,
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx_ITM_deregisterTMCloneTable",
+        "$ORIGIN/../lib"
+      ]
+    ]
+  },
+  "absent-row": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ]
+    ],
+    "source_sha": "4929f4bb51f2262570d75bcd036b472f1356c2f9965b1ec2f02fcf81d25a0185",
+    "status": 1,
+    "error": "no original path row"
+  },
+  "empty": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "source_sha": "7e5c40fa6973eca9cdf57247c0cb153dbc5fd00c621784d149cd33572b314194",
+    "status": 0,
+    "error": "",
+    "after": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        15,
+        ""
+      ]
+    ],
+    "changed": [
+      64928,
+      64936
+    ],
+    "out_sha": "2063b4af5be87a879bbcf3947d7ef137deb424c6adbb44693fb1fab10acf1347"
+  },
+  "missing": {
+    "old": [
+      [
+        1,
+        "libstoredidx.so"
+      ],
+      [
+        1,
+        "libc.so.6"
+      ],
+      [
+        29,
+        "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq$ORIGIN/../lib"
+      ]
+    ],
+    "source_sha": "7e5c40fa6973eca9cdf57247c0cb153dbc5fd00c621784d149cd33572b314194",
+    "status": 1,
+    "error": "no common stored path index"
+  }
+}
