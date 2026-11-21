@@ -60,7 +60,7 @@ verified byte-identical at both revisions. The joined `debugRoom` now delegates
 to shared `rowRoom`. Our five controls use actual imported `Patchelf.Main`
 and preserve the same old DEBUG results. They build no shadow Main. The
 independent normal native build and its five DEBUG controls are separately
-recorded in [native-0b94](../../nonmips/composed-i386/source-assessment/pathless-dispatch/empty-set/adjacent-row/independent-extents/normal-qualified/joined/native-0b94/README.md)
+recorded in [native-0b94](../../../nonmips/composed-i386/source-assessment/pathless-dispatch/empty-set/adjacent-row/independent-extents/normal-qualified/joined/native-0b94/README.md)
 at `bb98dceb7`; no guest or all-input equivalence follows from these five cases.
 
 ## Replay
