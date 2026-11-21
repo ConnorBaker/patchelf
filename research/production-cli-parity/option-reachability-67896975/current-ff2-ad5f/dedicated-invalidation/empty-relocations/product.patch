@@ -1,0 +1,37 @@
+diff --git a/lean/Patchelf/Elf/ClassCacheInvalidation.lean b/lean/Patchelf/Elf/ClassCacheInvalidation.lean
+index d4b39aae5..11b73247f 100644
+--- a/lean/Patchelf/Elf/ClassCacheInvalidation.lean
++++ b/lean/Patchelf/Elf/ClassCacheInvalidation.lean
+@@ -39,10 +39,20 @@ def cacheErasure (src : ByteArray) : Except String {p : CacheErasure // Licensed
+   let mut reads := [v.ehdr]
+   for j in [:v.segments.size] do
+     if j != n.segment then reads := ⟨v.phBase j,f.program.size⟩ :: reads
+-  for j in [:v.sections.size] do
+-    if j != i then reads := ⟨v.shBase j,f.sectionTable.size⟩ :: reads
++  let mut cells : List Span := [f.program.locate .kind (v.phBase n.segment),
++    f.sectionTable.locate .name (v.shBase i),f.sectionTable.locate .kind (v.shBase i),n.record]
+   for (s,j) in v.sections.toList.zipIdx do
+-    need (j == i || (s.link != i && ((s.kind != 4 && s.kind != 9 && sh j .flags &&& 0x40 == 0) || sh j .info != i))) unsupported
++    if j != i then
++      need (s.link != i) unsupported
++      let base := v.shBase j
++      let reloc := s.kind == 4 || s.kind == 9
++      if sh j .info == i && (reloc || sh j .flags &&& 0x40 != 0) then
++        need (reloc && s.file.len == 0) unsupported
++        let info := f.sectionTable.locate .info base
++        cells := info :: cells
++        let stop := info.pos + info.len
++        reads := ⟨base,info.pos-base⟩ :: ⟨stop,base+f.sectionTable.size-stop⟩ :: reads
++      else reads := ⟨base,f.sectionTable.size⟩ :: reads
+     if s.kind == 2 || s.kind == 11 then
+       need (s.file.within src.size && s.file.len % f.symbol.size == 0) unsupported
+       for k in [:s.file.len/f.symbol.size] do
+@@ -57,8 +67,6 @@ def cacheErasure (src : ByteArray) : Except String {p : CacheErasure // Licensed
+       reads := p.file :: reads
+   for a in ← runtimeNoteAreas v src.size program do
+     if a.segment != n.segment then reads := a.area :: reads
+-  let cells := [f.program.locate .kind (v.phBase n.segment),
+-    f.sectionTable.locate .name (v.shBase i),f.sectionTable.locate .kind (v.shBase i),n.record]
+   let plan : CacheErasure := ⟨cells,reads⟩
+   if licensed : Licensed src plan.words plan.reads then return ⟨plan,licensed⟩
+   else throw unsupported
