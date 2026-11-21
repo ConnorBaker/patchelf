@@ -1,0 +1,190 @@
+{
+  "archived/15": {
+    "input": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "output": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "/tmp/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "/nix/store/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "noenv": {
+      "rc": 46,
+      "init": [
+        "$ROOT/libs/libbar.so",
+        "$ROOT/libs/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/libs/libfoo.so",
+        "$ROOT/libs/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    },
+    "env": {
+      "rc": 46,
+      "init": [
+        "$ROOT/libs/libbar.so",
+        "$ROOT/libs/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/libs/libfoo.so",
+        "$ROOT/libs/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    }
+  },
+  "archived/29": {
+    "input": "7977ca7480baa71e608a652673a4daa3f3a7814644ce015bfcd4bbb47919562c",
+    "output": "d09a9ee772304780530db022f65fdbee4f2d1868dfc12046d11356c4411a5884",
+    "/tmp/package/libs/": [
+      "gate=0",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "/nix/store/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "noenv": {
+      "rc": 127,
+      "init": [],
+      "tried": [
+        "$ROOT/libs/libfoo.so"
+      ],
+      "stdout": ""
+    },
+    "env": {
+      "rc": 46,
+      "init": [
+        "$ROOT/override/libbar.so",
+        "$ROOT/override/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/override/libfoo.so",
+        "$ROOT/override/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    }
+  },
+  "independent/15": {
+    "input": "a538a65f33e5a7cf6bfc5da69b3d27427a1831b323bc143a5b3893756b0ff6d0",
+    "output": "a538a65f33e5a7cf6bfc5da69b3d27427a1831b323bc143a5b3893756b0ff6d0",
+    "/tmp/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "/nix/store/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "noenv": {
+      "rc": 46,
+      "init": [
+        "$ROOT/libs/libbar.so",
+        "$ROOT/libs/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/libs/libfoo.so",
+        "$ROOT/libs/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    },
+    "env": {
+      "rc": 46,
+      "init": [
+        "$ROOT/libs/libbar.so",
+        "$ROOT/libs/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/libs/libfoo.so",
+        "$ROOT/libs/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    }
+  },
+  "independent/29": {
+    "input": "a538a65f33e5a7cf6bfc5da69b3d27427a1831b323bc143a5b3893756b0ff6d0",
+    "output": "12178c04008ae66d0021b3e34ae35929017eebb4b7b8875a8d89d9615596cbff",
+    "/tmp/package/libs/": [
+      "gate=0",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "/nix/store/package/libs/": [
+      "gate=1",
+      "libc.so.6 ?$ORIGIN/libs",
+      "libfoo.so ?$ORIGIN/libs",
+      "libbar.so MISS"
+    ],
+    "noenv": {
+      "rc": 127,
+      "init": [],
+      "tried": [
+        "$ROOT/libs/libfoo.so"
+      ],
+      "stdout": ""
+    },
+    "env": {
+      "rc": 46,
+      "init": [
+        "$ROOT/override/libbar.so",
+        "$ROOT/override/libfoo.so"
+      ],
+      "tried": [
+        "$ROOT/override/libfoo.so",
+        "$ROOT/override/libbar.so"
+      ],
+      "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n"
+    }
+  },
+  "changed-hint": {
+    "15": {
+      "actualLookup": [
+        "gate=1",
+        "libc.so.6 ?$ORIGIN/else",
+        "libfoo.so ?$ORIGIN/else",
+        "libbar.so MISS"
+      ],
+      "hintedLibfooExists": true,
+      "ownLibfooExists": false,
+      "stockGuest": 127
+    },
+    "29": {
+      "actualLookup": [
+        "gate=0",
+        "libc.so.6 ?$ORIGIN/else",
+        "libfoo.so ?$ORIGIN/else",
+        "libbar.so MISS"
+      ],
+      "hintedLibfooExists": true,
+      "ownLibfooExists": false,
+      "stockGuest": 127
+    }
+  },
+  "leanProfile": [
+    "((some archived-15), Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "((some archived-15), (Except.ok \"writes=[], source/table/note licence=true\", Except.ok \"writes=[(680, 4)], source/table/note licence=true\"))",
+    "((some archived-29), Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "((some archived-29), (Except.ok \"writes=[(680, 4)], source/table/note licence=true\", Except.ok \"writes=[], source/table/note licence=true\"))",
+    "((some independent-15), Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "((some independent-15), (Except.ok \"writes=[], source/table/note licence=true\", Except.ok \"writes=[(680, 4)], source/table/note licence=true\"))",
+    "((some independent-29), Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "((some independent-29), (Except.ok \"writes=[(680, 4)], source/table/note licence=true\", Except.ok \"writes=[], source/table/note licence=true\"))",
+    "((some different), Except.error \"elected mapped descriptor differs\")",
+    "((some different), (Except.ok \"writes=[], source/table/note licence=true\", Except.ok \"writes=[(680, 4)], source/table/note licence=true\"))"
+  ]
+}
