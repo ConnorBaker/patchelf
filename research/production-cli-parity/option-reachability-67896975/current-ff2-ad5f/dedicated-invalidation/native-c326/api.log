@@ -1,0 +1,18 @@
+Patchelf.Elf.ClassView.checkPathStringRoles_iff {src : ByteArray} {v : View} {dst : ByteArray}
+  {req : Option (Nat × ByteArray)} {names : List (ByteArray × ByteArray)} {enrolled : Nat → Bool}
+  (elf32 : src[4]? = some 1) (little : src[5]? = some 1) (seen : view src = Except.ok v)
+  (active : (v.i386Pages src).isSome = true) :
+  checkPathStringRoles src dst req names enrolled = Except.ok () ↔ RoleRequest src dst req names enrolled
+Patchelf.Elf.ClassView.RoleRequest.checked {src dst : ByteArray} {req : Option (Nat × ByteArray)}
+  {names : List (ByteArray × ByteArray)} {enrolled : Nat → Bool} (h : RoleRequest src dst req names enrolled) :
+  checkPathStringRoles src dst req names enrolled = Except.ok ()
+Patchelf.Elf.ClassView.checker_iff (old fresh : List StringRefs) (req : Option (Nat × ByteArray))
+  (names : List (ByteArray × ByteArray)) :
+  checkPathRoleRequest old fresh req names = Except.ok () ↔
+    List.map observePathRole fresh = List.map (PathRoleValue.request req names ∘ observePathRole) old
+Patchelf.Elf.ClassView.instLawfulBEqPathRoleValue : LawfulBEq PathRoleValue
+Patchelf.Elf.ClassView.instReflBEqPathRoleValue : ReflBEq PathRoleValue
+instLawfulBEqPathRoleValue
+instReflBEqPathRoleValue
+PathRoleValue.instLawfulBEq
+PathRoleValue.instReflBEq
