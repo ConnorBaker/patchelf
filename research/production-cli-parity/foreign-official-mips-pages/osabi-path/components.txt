@@ -1,0 +1,28 @@
+split 0/linux group-original ok=true abi=3
+split 0/linux path-original ok=true abi=3
+split 0/linux path-staged ok=true abi=3
+split 3/sysv group-original ok=true abi=0
+split 3/sysv path-original ok=true abi=0
+split 3/sysv path-staged ok=true abi=0
+split 9/sysv group-original ok=true abi=0
+split 9/sysv path-original ok=true abi=0
+split 9/sysv path-staged ok=true abi=0
+split 127/linux group-original ok=true abi=3
+split 127/linux path-original ok=true abi=3
+split 127/linux path-staged ok=true abi=3
+split 0/freebsd construction path-tag conversion requires the dynamic table writer
+split 0/unknown-abi construction unrecognized OS ABI
+reverse-needed 0/linux group-original MIPS mapped dynamic strings differ from linked strings, untouched=true
+reverse-needed 0/linux path-original ok=true abi=3
+reverse-needed 0/linux path-staged ok=true abi=3
+reverse-needed 3/sysv group-original MIPS mapped dynamic strings differ from linked strings, untouched=true
+reverse-needed 3/sysv path-original ok=true abi=0
+reverse-needed 3/sysv path-staged ok=true abi=0
+reverse-needed 9/sysv group-original ok=true abi=0
+reverse-needed 9/sysv path-original ok=true abi=0
+reverse-needed 9/sysv path-staged ok=true abi=0
+reverse-needed 127/linux group-original ok=true abi=3
+reverse-needed 127/linux path-original ok=true abi=3
+reverse-needed 127/linux path-staged ok=true abi=3
+reverse-needed 0/freebsd construction path-tag conversion requires the dynamic table writer
+reverse-needed 0/unknown-abi construction unrecognized OS ABI
