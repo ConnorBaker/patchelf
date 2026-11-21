@@ -1,6 +1,5 @@
 import PublicSource
 import ModePublication
-import PublicationSpec
 open Patchelf Elf ClassView StoredNeeded CLI
 namespace ModeCommand
 
@@ -36,6 +35,6 @@ def verifiedFile (src text : ByteArray) (force : Bool) :
  Except String {out // FileSpec src text force out} := do
  let c ← publicSource src text force
  return ⟨emit src c.pure.source.ws,c.pure.actual,
-  publication_observations c.published,c.pure.retained,source_file c⟩
+  c.observations,c.pure.retained,source_file c⟩
 end ModeCommand
 #print axioms ModeCommand.verifiedFile

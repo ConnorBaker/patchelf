@@ -10,6 +10,7 @@ attribute [local irreducible] noRuntimeCache
 structure CommonSource (src text : ByteArray) (force : Bool) where
  pure : PureResult src text force
  published : mipsModePublication src (emit src pure.source.ws) text (if force then 15 else 29)=.ok ()
+ observations : Observations src (emit src pure.source.ws) text (if force then 15 else 29)
  machine : src[18]?≠some 62
  noOS : osPathPayloads src=.ok #[]
  noOS' : osPathPayloads (emit src pure.source.ws)=.ok #[]
@@ -29,7 +30,7 @@ def commonSource (src text : ByteArray) (force : Bool) : Except String (CommonSo
  let ⟨narrow⟩ ← ModeVersions.needProof (f.wide=false) "not narrow"
  let ⟨keep⟩ ← ModeVersions.needProof (Licensed src s.ws [⟨0,16⟩]) "changed identification support"
  let ⟨no386⟩ ← ModeVersions.needProof (s.v.i386Pages src=none) "i386 role profile"
- return ⟨p,pub,machine,os_empty s.seen noOS,os_empty p.capture.freshView noOS,
+ return ⟨p,pub.1,pub.2,machine,os_empty s.seen noOS,os_empty p.capture.freshView noOS,
   (names_source src s.ws id narrow keep).1,role_check s.seen no386⟩
 
 structure PublicSource (src text : ByteArray) (force : Bool) extends CommonSource src text force where
