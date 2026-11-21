@@ -1,0 +1,109 @@
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ByteRoundtrip.lean:72:      IntervalDisjoint lo hi (e.sections[i]'h).offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ByteRoundtrip.lean:127:    unfold ElfFile.headerShdrDisjoint IntervalDisjoint at hI
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ByteRoundtrip.lean:132:    unfold ElfFile.headerPhdrDisjoint IntervalDisjoint at hI
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ByteRoundtrip.lean:389:    unfold ElfFile.phdrShdrDisjoint IntervalDisjoint at hI
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:501:def IntervalDisjoint (a₁ a₂ b₁ b₂ : Nat) : Prop :=
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:504:instance : Decidable (IntervalDisjoint a₁ a₂ b₁ b₂) := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:505:  unfold IntervalDisjoint; exact inferInstance
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:511:def sectionsNonOverlapping (e : ElfFile) : Prop :=
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:518:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:522:instance (e : ElfFile) : Decidable e.sectionsNonOverlapping := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:523:  unfold sectionsNonOverlapping; exact inferInstance
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:571:    `sectionsNonOverlapping` covers section-section pairs.  This
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:578:  IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:587:  IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:596:  IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:608:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:620:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:628:def shdrSectionDisjoint (e : ElfFile) : Prop :=
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:632:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:636:instance (e : ElfFile) : Decidable e.shdrSectionDisjoint := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:637:  unfold shdrSectionDisjoint; exact inferInstance
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:640:    `sectionsNonOverlapping` (covered by `IsLoadable`) with the six
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:648:  sections_disjoint   : e.sectionsNonOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:654:  shdr_sec_disjoint   : e.shdrSectionDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:658:    (e.sectionsNonOverlapping ∧ e.headerPhdrDisjoint ∧ e.headerShdrDisjoint ∧
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:660:     e.shdrSectionDisjoint)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:671:  sections_nonoverlapping : sectionsNonOverlapping e
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ElfFile.lean:678:    (e.IsValid ∧ sectionsNonOverlapping e ∧
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:336:theorem syncDtStrszInFile_shdrSectionDisjoint (e : ElfFile)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:337:    (h : e.shdrSectionDisjoint) : (syncDtStrszInFile e).shdrSectionDisjoint := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:338:  unfold ElfFile.shdrSectionDisjoint at h ⊢
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:541:    `sectionsNonOverlapping ∧ shdrSectionDisjoint` from
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:942:    The precondition uses `IntervalDisjoint`: each section is either
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:946:    `phdrSectionDisjoint` (lo=phoff), `shdrSectionDisjoint` (lo=shoff)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:953:      (IntervalDisjoint lo hi s.offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:966:    · change IntervalDisjoint lo hi sections[i].offset.val (sections[i].offset.val+sections[i].encodedSize) at apart
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:967:      unfold IntervalDisjoint at apart
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:977:      (IntervalDisjoint lo hi s.offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:995:      (IntervalDisjoint lo hi s.offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:1017:      (IntervalDisjoint lo hi s.offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:1050:      IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:1074:        · unfold IntervalDisjoint at apart
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Encoder.lean:1090:      IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:449:    IntervalDisjoint lo hi s.offset.val (s.offset.val + s.encodedSize) := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:454:      decide_eq_true_eq, IntervalDisjoint] using h
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:504:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:1578:theorem nonoverlap (old : src.sectionsNonOverlapping) : dst.sectionsNonOverlapping := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:1867:      · unfold IntervalDisjoint at h ⊢
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:1938:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:1946:  simpa only [Bool.or_eq_true, decide_eq_true_eq, IntervalDisjoint, or_assoc] using each
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:1994:    IntervalDisjoint lo hi s.offset.val (s.offset.val + s.encodedSize)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:2026:    change (p.1[j]'hj).type = .SHT_NOBITS ∨ (p.1[j]'hj).type = .SHT_NULL ∨ IntervalDisjoint lo hi (p.1[j]'hj).offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOF.lean:2039:  unfold ElfFile.sectionsNonOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:25:    facts.  The shrink path uses `IntervalDisjoint_shrink_right`
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:35:  (`shdrSectionDisjoint` and `sectionsNonOverlapping` genuinely break under
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:60:/-- `IntervalDisjoint` is GROW-stable in the second interval's upper bound
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:63:    (`IntervalDisjoint_shrink_right`), growth at a fixed offset cannot be derived
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:66:theorem IntervalDisjoint_grow_right_of_le (a₁ a₂ b₁ s' : Nat) (hle : a₂ ≤ b₁) :
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:67:    IntervalDisjoint a₁ a₂ b₁ (b₁ + s') := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:68:  unfold IntervalDisjoint; exact Or.inl hle
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:86:      IntervalDisjoint a₁ a₂ (e.sections[i]'hi).offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:91:      IntervalDisjoint a₁ a₂
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/GrowEOFDisjointOfBase.lean:104:    exact IntervalDisjoint_grow_right_of_le _ _ _ _ hOffGe
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:50:  decide (e.sectionsNonOverlapping ∧ e.shdrSectionDisjoint)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:54:      e.sectionsNonOverlapping ∧ e.shdrSectionDisjoint := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:490:    Disjunct order matches `ElfFile.sectionsNonOverlapping`'s
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:491:    NOBITS-NOBITS-NULL-NULL-IntervalDisjoint shape so the bridge to
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:499:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:568:    IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:810:      The clause `IntervalDisjoint 0 ehdrSize phoff (phoff + phnum * phdrSize)`,
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:899:    show IntervalDisjoint 0 Layout.ehdrSize
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:906:    show IntervalDisjoint 0 Layout.ehdrSize
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:911:    show IntervalDisjoint 0 Layout.ehdrSize shoff (shoff + newSections.size * Layout.shdrSize)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:914:    show IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:922:    show IntervalDisjoint e.header.phoff.val phEnd shoff
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:944:      IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:967:      IntervalDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:1368:    (separate : dst.sectionsNonOverlapping) (old : src.segmentCongruence)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/LayoutEngine.lean:1407:    `IsLoadable` adds 4 clauses to `IsValid`: `sectionsNonOverlapping`,
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:610:    (hShSec : (toElfFile template typed).shdrSectionDisjoint)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:617:    (toElfFile template (mapDynamicOp typed f)).shdrSectionDisjoint ∧
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:636:  · rw [hFactor]; exact ElfFile.updateSectionContent_shdrSectionDisjoint_shrink _ D.iDyn hLtBase _ _ hOld hSizeBound hShSec
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:652:    (hShSec : (toElfFile template typed).shdrSectionDisjoint)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:659:    (toElfFile template (removeRpath typed h)).shdrSectionDisjoint ∧
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/OpToElfFactor.lean:676:    (hShSec : before.shdrSectionDisjoint)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Ops/ReplacePath.lean:59:    decide (IntervalDisjoint (pool.offset.val + start) (pool.offset.val + endOff) off (off + size))
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/ParseHeader.lean:64:      extras in `IsLoadableBytes` (`shdrSectionDisjoint`,
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Parser.lean:182:    clauses (`shdrSectionDisjoint`, `sectionFileInSomePtLoad`) that
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Parser.lean:193:  shdrSecDisjoint : elf.shdrSectionDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Parser.lean:218:    if hShdrSec : elf.shdrSectionDisjoint then
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Parser.lean:231:    if ¬ elf.sectionsNonOverlapping then throw .sectionsOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/RelocateSymbolsProofs.lean:209:  · simpa [ElfFile.sectionsNonOverlapping] using h.sections_nonoverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/RelocateSymbolsProofs.lean:225:  · simpa [ElfFile.sectionsNonOverlapping] using h.sections_disjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/RelocateSymbolsProofs.lean:230:  · simpa [ElfFile.shdrSectionDisjoint] using h.shdr_sec_disjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:418:/-- `IntervalDisjoint` is monotone in shrinking the second interval's upper
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:420:theorem IntervalDisjoint_shrink_right (a₁ a₂ b₁ s s' : Nat) (hle : s' ≤ s)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:421:    (h : IntervalDisjoint a₁ a₂ b₁ (b₁ + s)) :
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:422:    IntervalDisjoint a₁ a₂ b₁ (b₁ + s') := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:423:  unfold IntervalDisjoint at h ⊢; omega
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:437:      IntervalDisjoint a₁ a₂ (e.sections[i]'hi).offset.val
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:442:      IntervalDisjoint a₁ a₂
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:465:      exact IntervalDisjoint_shrink_right _ _ _ _ _ (Nat.mul_le_mul_right _ hShrink) hInt
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:493:theorem ElfFile.updateSectionContent_shdrSectionDisjoint_shrink
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:498:    (h : e.shdrSectionDisjoint) :
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:499:    (e.updateSectionContent iDyn (.dynamic newDyn)).shdrSectionDisjoint := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/SectionOps.lean:502:  unfold ElfFile.shdrSectionDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Validate.lean:78:  else if !decide e.sectionsNonOverlapping then .error .sectionsOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Validate.lean:79:  else if !decide e.shdrSectionDisjoint then .error .sectionsOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:lean/Patchelf/Elf/Validate.lean:111:      pe.elf.IsLoadable ∧ pe.elf.shdrSectionDisjoint ∧

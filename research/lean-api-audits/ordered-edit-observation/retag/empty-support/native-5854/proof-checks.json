@@ -1,0 +1,62 @@
+[
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-o",
+      "Support.olean",
+      "Support.lean"
+    ],
+    "exit": 0,
+    "stdout": "'EmptySupport.support_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'EmptySupport.positive_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n'EmptySupport.sizes_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker",
+      "Support"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-o",
+      "Compatibility.olean",
+      "Compatibility.lean"
+    ],
+    "exit": 0,
+    "stdout": "'Audit.typed_unchanged' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker",
+      "Compatibility"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-o",
+      "Driver.olean",
+      "Driver.lean"
+    ],
+    "exit": 0,
+    "stdout": "'empty_splice' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker",
+      "Driver"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

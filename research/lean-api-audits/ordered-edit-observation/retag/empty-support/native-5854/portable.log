@@ -1,0 +1,30 @@
+previous 0-0.elf 0  []
+native 0-0.elf 0  []
+previous 1-0.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+native 1-0.elf 0  []
+previous 207-0.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+native 207-0.elf 0  []
+previous 208-0.elf 0  []
+native 208-0.elf 0  []
+previous 271-0.elf 0  []
+native 271-0.elf 0  []
+previous 272-0.elf 0  []
+native 272-0.elf 0  []
+previous 1-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+native 1-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+previous 207-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+native 207-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+previous 208-1.elf 0  [[10, 13]]
+native 208-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+previous 271-1.elf 0  [[10, 13]]
+native 271-1.elf 1 patchelf: validate: output sections overlap each other or the section header table None
+previous eof-fit.elf 0  []
+native eof-fit.elf 0  []
+previous eof-over.elf 1 patchelf: data region extends past file end None
+native eof-over.elf 1 patchelf: data region extends past file end None
+previous eof-zero.elf 1 patchelf: data offset extends past file end None
+native eof-zero.elf 1 patchelf: data offset extends past file end None
+previous eof-nonzero.elf 1 patchelf: data offset extends past file end None
+native eof-nonzero.elf 1 patchelf: data offset extends past file end None
+{"product": "5854b9385bb4af736aa706ef0b931d7f36fb23d9", "summary": {"direct": 37, "modules": 15, "newResearchPhysical": 149, "nonblank": 5095, "physical": 5771}, "freshSources": 15, "selfClean": true}
+PASS exact native boundary28 + fresh proof15; suites160+properties also passed if --suites. Caller owns stage and any created fixture roots.

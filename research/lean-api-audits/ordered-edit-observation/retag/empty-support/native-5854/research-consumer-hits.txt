@@ -1,0 +1,17 @@
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/grow-eof-interval-reflection/Overlap.lean:16:example : IntervalDisjoint 0 100 100 116 :=
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/FiniteValidation.lean:33:    validateElfFile e = .ok () ↔ e.IsLoadable ∧ e.shdrSectionDisjoint ∧ e.sectionFileInSomePtLoad := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/FiniteValidation.lean:59:    · by_cases sh : pe.elf.shdrSectionDisjoint <;> by_cases cov : pe.elf.sectionFileInSomePtLoad <;>
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/FiniteValidation.lean:64:      by_cases h : ¬pe.elf.sectionsNonOverlapping
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:10:  IntervalDisjoint a.off (a.off+a.len) b.off (b.off+b.len)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:14:  IntervalDisjoint off (off+count*shdrSize) a.off (a.off+a.len)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:17:  simp only [separate,IntervalDisjoint, or_comm,or_left_comm]
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:19:private theorem pairwise (e : ElfFile) : e.sectionsNonOverlapping ↔
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:27:private theorem outside (e : ElfFile) : e.shdrSectionDisjoint ↔ ∀ i : Fin e.sections.size,
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:29:  simp only [ElfFile.shdrSectionDisjoint,Fin.forall_iff,outsideTable,range]
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:41:    (old : src.sectionsNonOverlapping) : dst.sectionsNonOverlapping := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Intervals.lean:56:    (sho : dst.header.shoff = src.header.shoff) (old : src.shdrSectionDisjoint) : dst.shdrSectionDisjoint := by
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/ObserveGeometry.lean:34:      (by unfold Growth.outsideTable IntervalDisjoint; infer_instance)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/ObserveGeometry.lean:38:        free := free && @decide (Growth.separate x y) (by unfold Growth.separate IntervalDisjoint; infer_instance)
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/Publication.lean:10:  table : src.shdrSectionDisjoint
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/typed/TypedWitness.lean:33:  unfold Growth.separate IntervalDisjoint; infer_instance
+912e9c71f720acba80fd6ded84fa51b76ca7d18b:research/production-cli-parity/path-insertion/validation/typed/TypedWitness.lean:35:  unfold Growth.outsideTable IntervalDisjoint; infer_instance

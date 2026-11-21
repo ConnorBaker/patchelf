@@ -1,0 +1,1606 @@
+[
+  {
+    "case": {
+      "name": "0-0.elf",
+      "point": 0,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-0-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/0-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "7026a94c21871a478a0870f0a8f26967902f1307da8d857a86d776c80fd31a18",
+    "sourceUnchanged": true,
+    "outputSHA": "ef749cc84cf1debf64a6c5e1104350dca452bdfedf6f15bfd08b7f73cdeaa4dc",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "0-0.elf",
+      "point": 0,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-0-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/0-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "7026a94c21871a478a0870f0a8f26967902f1307da8d857a86d776c80fd31a18",
+    "sourceUnchanged": true,
+    "outputSHA": "ef749cc84cf1debf64a6c5e1104350dca452bdfedf6f15bfd08b7f73cdeaa4dc",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "1-0.elf",
+      "point": 1,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-1-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/1-0.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "93afda1df62ec121e78faa12e26656b8542b08d493705fa8aad85918d58f1e25",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "1-0.elf",
+      "point": 1,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-1-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/1-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "93afda1df62ec121e78faa12e26656b8542b08d493705fa8aad85918d58f1e25",
+    "sourceUnchanged": true,
+    "outputSHA": "f1ba1e199d128e7bde533e3c4150d5c84eaa2b5279463225742e2caadd7ffefa",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "207-0.elf",
+      "point": 207,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-207-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/207-0.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "70d533d3720d988203b73062165f48f1ffab484ec2cf1fe9ebc288313d553791",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "207-0.elf",
+      "point": 207,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-207-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/207-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "70d533d3720d988203b73062165f48f1ffab484ec2cf1fe9ebc288313d553791",
+    "sourceUnchanged": true,
+    "outputSHA": "64f352d29d3172dc346734225537338b9604ee10f09461cad8cdd52faf7f08fa",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "208-0.elf",
+      "point": 208,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-208-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/208-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "7e02c0f54b25966a1d4348f92b2c7eee2024995892c1cd5da70590305b588e45",
+    "sourceUnchanged": true,
+    "outputSHA": "4d1f749e2d3aecedf0fe1dfd5b1c6c7a17fdfb111399554630bd8c7787e72c9a",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "208-0.elf",
+      "point": 208,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-208-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/208-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "7e02c0f54b25966a1d4348f92b2c7eee2024995892c1cd5da70590305b588e45",
+    "sourceUnchanged": true,
+    "outputSHA": "4d1f749e2d3aecedf0fe1dfd5b1c6c7a17fdfb111399554630bd8c7787e72c9a",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "271-0.elf",
+      "point": 271,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-271-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/271-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "4592ab5c83a54fca5e602d5001e59383f054c694dc2fdcb8d9886ab9ace0c213",
+    "sourceUnchanged": true,
+    "outputSHA": "14058f26a6b09bc6edf129d6f591b08d97b102a41515e037daa4191179f47239",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "271-0.elf",
+      "point": 271,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-271-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/271-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "4592ab5c83a54fca5e602d5001e59383f054c694dc2fdcb8d9886ab9ace0c213",
+    "sourceUnchanged": true,
+    "outputSHA": "14058f26a6b09bc6edf129d6f591b08d97b102a41515e037daa4191179f47239",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "272-0.elf",
+      "point": 272,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-272-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/272-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "64f688d04c9c228756ca92187f4f4c4ae65b6fa4f410b569a539efecfd90fb23",
+    "sourceUnchanged": true,
+    "outputSHA": "4f97f3b7e1b9407730e65b0ce84326b672b7f1084807eb5d83d4bada1e9ddc8e",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "272-0.elf",
+      "point": 272,
+      "length": 0,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-272-0.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/272-0.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "64f688d04c9c228756ca92187f4f4c4ae65b6fa4f410b569a539efecfd90fb23",
+    "sourceUnchanged": true,
+    "outputSHA": "4f97f3b7e1b9407730e65b0ce84326b672b7f1084807eb5d83d4bada1e9ddc8e",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "1-1.elf",
+      "point": 1,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-1-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/1-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "8cc232f35e2ba3244d6cb03a6e99af273eea53bef8c33c2c55f186dfffecf0c4",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "1-1.elf",
+      "point": 1,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-1-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/1-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "8cc232f35e2ba3244d6cb03a6e99af273eea53bef8c33c2c55f186dfffecf0c4",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "207-1.elf",
+      "point": 207,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-207-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/207-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "15bae62b4f41a27e840db421f7d4644355fcb5931cb4ee6aeb097d6ded7eec1a",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "207-1.elf",
+      "point": 207,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-207-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/207-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "15bae62b4f41a27e840db421f7d4644355fcb5931cb4ee6aeb097d6ded7eec1a",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "208-1.elf",
+      "point": 208,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-208-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/208-1.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "f747fe2af3fd8ff65623b1b51348da2705dea036241a96ec0e3cb9113d4b1571",
+    "sourceUnchanged": true,
+    "outputSHA": "d1ce6aabf4b34a21c3bd9ca1dbbbf06e3cc605e359566604d21e0094564aa962",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "208-1.elf",
+      "point": 208,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-208-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/208-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "f747fe2af3fd8ff65623b1b51348da2705dea036241a96ec0e3cb9113d4b1571",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "271-1.elf",
+      "point": 271,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-271-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/271-1.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "078dfa6c1ad4ef0a50b275c728755a42442415e83ad866cc6e7c7ecfa93fb971",
+    "sourceUnchanged": true,
+    "outputSHA": "6942a04083ad0df5709467671c748de79d97474b85a06169efebbbed67231b1d",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67488
+  },
+  {
+    "case": {
+      "name": "271-1.elf",
+      "point": 271,
+      "length": 1,
+      "wire_size": 272,
+      "encoded_size": 208
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-271-1.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/271-1.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+    "sourceSHA": "078dfa6c1ad4ef0a50b275c728755a42442415e83ad866cc6e7c7ecfa93fb971",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [
+        [
+          10,
+          13
+        ]
+      ],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-fit.elf",
+      "point": 67488,
+      "length": 1,
+      "kind": "eof"
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-eof-fit.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-fit.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "db3ae3ea38a5f377fbff88d037454329168d9d6769dab548a48ed61fe264305b",
+    "sourceUnchanged": true,
+    "outputSHA": "342039005bdc01ee3b423f52d460308795c9aff06e5adbbc0aa0b31adf7aeb96",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67489
+  },
+  {
+    "case": {
+      "name": "eof-fit.elf",
+      "point": 67488,
+      "length": 1,
+      "kind": "eof"
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-eof-fit.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-fit.elf"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": "",
+    "sourceSHA": "db3ae3ea38a5f377fbff88d037454329168d9d6769dab548a48ed61fe264305b",
+    "sourceUnchanged": true,
+    "outputSHA": "342039005bdc01ee3b423f52d460308795c9aff06e5adbbc0aa0b31adf7aeb96",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "after": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          15,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestAfter": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "changedBytes": [
+      [
+        65264,
+        29,
+        15
+      ]
+    ],
+    "size": 67489
+  },
+  {
+    "case": {
+      "name": "eof-over.elf",
+      "point": 67488,
+      "length": 2,
+      "kind": "eof"
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-eof-over.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-over.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data region extends past file end\n",
+    "sourceSHA": "73296b66fb78ec4e1fd40d78cfb761f7ff714a470567b1df2f2e3e0c985d887d",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [
+        13
+      ],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-over.elf",
+      "point": 67488,
+      "length": 2,
+      "kind": "eof"
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-eof-over.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-over.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data region extends past file end\n",
+    "sourceSHA": "73296b66fb78ec4e1fd40d78cfb761f7ff714a470567b1df2f2e3e0c985d887d",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [
+        13
+      ],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-zero.elf",
+      "point": 67489,
+      "length": 0,
+      "kind": "eof"
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-eof-zero.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-zero.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data offset extends past file end\n",
+    "sourceSHA": "9a13e4e5deec90610221dcb49a1a960cbeb748ee24e6b8f522dcf2aeb3909006",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-zero.elf",
+      "point": 67489,
+      "length": 0,
+      "kind": "eof"
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-eof-zero.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-zero.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data offset extends past file end\n",
+    "sourceSHA": "9a13e4e5deec90610221dcb49a1a960cbeb748ee24e6b8f522dcf2aeb3909006",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-nonzero.elf",
+      "point": 67489,
+      "length": 1,
+      "kind": "eof"
+    },
+    "editor": "previous",
+    "editorSHA": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/previous",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/previous-eof-nonzero.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-nonzero.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data offset extends past file end\n",
+    "sourceSHA": "05728318722981593c96ef76e70d698f5f5f6e92a920328010d093da123384cd",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [
+        13
+      ],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  },
+  {
+    "case": {
+      "name": "eof-nonzero.elf",
+      "point": 67489,
+      "length": 1,
+      "kind": "eof"
+    },
+    "editor": "native",
+    "editorSHA": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
+    "argv": [
+      "/tmp/patchelf-native-section-support-ax9au4cp/native",
+      "--force-rpath",
+      "--set-rpath",
+      "libdemo.so",
+      "--output",
+      "/tmp/patchelf-native-section-support-ax9au4cp/boundary-out/native-eof-nonzero.elf",
+      "/tmp/patchelf-native-section-support-ax9au4cp/section-inputs/package/eof-nonzero.elf"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "stderr": "patchelf: data offset extends past file end\n",
+    "sourceSHA": "05728318722981593c96ef76e70d698f5f5f6e92a920328010d093da123384cd",
+    "sourceUnchanged": true,
+    "outputSHA": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": "0o640",
+    "before": {
+      "overlap": [],
+      "beyond": [
+        13
+      ],
+      "shOverlap": [],
+      "paths": [
+        [
+          29,
+          "6c696264656d6f2e736f"
+        ]
+      ]
+    },
+    "guestBefore": {
+      "exit": 22,
+      "stdout": "",
+      "stderr": ""
+    },
+    "sentinel": true
+  }
+]

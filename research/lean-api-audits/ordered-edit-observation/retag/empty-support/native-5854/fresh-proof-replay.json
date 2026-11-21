@@ -1,0 +1,116 @@
+{
+  "product": "5854b9385bb4af736aa706ef0b931d7f36fb23d9",
+  "summary": {
+    "direct": 37,
+    "modules": 15,
+    "newResearchPhysical": 149,
+    "nonblank": 5095,
+    "physical": 5771
+  },
+  "freshSources": 15,
+  "checks": [
+    {
+      "module": "Patchelf.Elf.Layout",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Basic",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Writer",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Reader",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Serialize",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Decode",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.ByteLevel",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.SchemaDSL",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Schemas",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.ElfFile",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.ParseHeader",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Parser",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "Patchelf.Elf.Validate",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "module": "FiniteTyped",
+      "exit": 0,
+      "stdout": "'Patchelf.Research.ProductionInsertion.coverage_lookup' depends on axioms: [propext, Quot.sound]\n'Patchelf.Research.ProductionInsertion.validate_iff' depends on axioms: [propext, Quot.sound]\n'Patchelf.Research.ProductionInsertion.parseLoadable_iff' depends on axioms: [propext, Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "module": "WireValidation",
+      "exit": 0,
+      "stdout": "'Patchelf.Research.ProductionInsertion.validateImageSections_iff' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Patchelf.Research.ProductionInsertion.validateBytes_iff_wire' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n",
+      "stderr": ""
+    },
+    {
+      "kernel": "FiniteTyped",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "kernel": "WireValidation",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "selfClean": true
+}

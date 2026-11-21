@@ -1,0 +1,21 @@
+--- a/lean/Patchelf/Elf/Validate.lean
++++ b/lean/Patchelf/Elf/Validate.lean
+@@ -109,7 +109,8 @@
+     | some i => .error (.sectionFileOutsidePtLoad i)
+     | none   => .ok ()
+
+-/-- Typed writer geometry retains its historical stronger ordered separation. -/
++/-- Historical typed writer geometry uses encodedSize. Ordered separation is stronger
++    than support disjointness only for the same endpoints, not raw sh_size extents. -/
+ def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
+     (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
+   validateElfFileWithSupport e (decide e.sectionsNonOverlapping, decide e.shdrSectionDisjoint)
+@@ -139,7 +140,7 @@
+   let some (.strtab symbolPool) := e.contentAt (some symbolIndex) | throw .isValidFailed
+   validateImageSections bs e (dynamicPool := some dynamicPool) (symbolPool := some symbolPool)
+
+-/-- Decidable predicate for the checked output representation.
++/-- Historical typed parser/writer profile; distinct from actual declared-byte validation.
+
+     Equivalent to `parseLoadable bs = .ok _`, but stated in terms of
+     `parse` for backwards compatibility.  See `LoadableElfFile` for

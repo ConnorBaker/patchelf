@@ -1,0 +1,21 @@
+'empty_splice' depends on axioms: [propext, Classical.choice, Quot.sound]
+data/positions/0-0.elf: Except.ok ()
+sections=true shdr=true
+data/positions/1-0.elf: Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+sections=false shdr=true
+data/positions/1-1.elf: Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+sections=false shdr=true
+data/positions/207-0.elf: Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+sections=false shdr=true
+data/positions/207-1.elf: Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)
+sections=false shdr=true
+data/positions/208-0.elf: Except.ok ()
+sections=true shdr=true
+data/positions/208-1.elf: Except.ok ()
+sections=true shdr=true
+data/positions/271-0.elf: Except.ok ()
+sections=true shdr=true
+data/positions/271-1.elf: Except.ok ()
+sections=true shdr=true
+data/positions/272-0.elf: Except.ok ()
+sections=true shdr=true

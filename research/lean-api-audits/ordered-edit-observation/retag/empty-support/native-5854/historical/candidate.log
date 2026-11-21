@@ -1,0 +1,65 @@
+FiniteValidation.lean:38:4: error: `simp` made no progress
+FiniteValidation.lean:42:2: error: unsolved goals
+case mpr
+e : ElfFile
+cover : firstOutOfLoadSection e = none ↔ e.sectionFileInSomePtLoad
+l : e.IsLoadable
+sh : e.shdrSectionDisjoint
+cov : e.sectionFileInSomePtLoad
+⊢ validateElfFileWithSupport e (true, true) = Except.ok ()
+FiniteValidation.lean:43:26: warning: This simp argument is unused:
+  l.toIsValid
+
+Hint: Omit it from the simp argument list.
+  simp [validateElfFile, ̲l.t̵o̵I̵sV̵a̵l̵i̵d̵,̵l̵.̵s̵ections_nonoverlapping, ̲sh, ̲l.pt_interp_agrees, ̲l.pt_dynamic_agrees,
+        l.segment_congruent, ̲cover.mpr cov]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FiniteValidation.lean:43:67: warning: This simp argument is unused:
+  l.pt_interp_agrees
+
+Hint: Omit it from the simp argument list.
+  simp [validateElfFile, ̲l.toIsValid, ̲l.sections_nonoverlapping, ̲sh, ̲l.pt_i̵n̵t̵e̵r̵p̵_̵a̵g̵r̵e̵e̵s̵,̵l̵.̵p̵t̵_̵dynamic_agrees,
+        l.segment_congruent, ̲cover.mpr cov]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FiniteValidation.lean:43:86: warning: This simp argument is unused:
+  l.pt_dynamic_agrees
+
+Hint: Omit it from the simp argument list.
+  simp [̵v̵a̵l̵i̵d̵a̵t̵e̵E̵l̵f̵F̵i̵l̵e̵,̵l̵.̵t̵o̵I̵s̵V̵a̵l̵i̵d̵,̵l̵.̵s̵e̵c̵t̵i̵o̵n̵s̵_̵n̵o̵n̵o̵v̵e̵r̵l̵a̵p̵p̵i̵n̵g̵,̵s̵h̵,̵l̵.̵p̵t̵_̵i̵n̵t̵e̵r̵p̵_̵a̵g̵r̵e̵e̵s̵,̵l̵.̵p̵t̵_̵d̵y̵n̵a̵m̵i̵c̵_̵a̵g̵r̵e̵e̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵l̵.̵s̵e̵g̵m̵e̵n̵t̵_̵c̵o̵n̵g̵r̵u̵e̵n̵t̵,̵c̵o̵v̵e̵r̵.̵m̵p̵r̵[̲v̲a̲l̲i̲d̲a̲t̲e̲E̲l̲f̲F̲i̲l̲e̲,̲ ̲l̲.̲t̲o̲I̲s̲V̲a̲l̲i̲d̲,̲ ̲l̲.̲s̲e̲c̲t̲i̲o̲n̲s̲_̲n̲o̲n̲o̲v̲e̲r̲l̲a̲p̲p̲i̲n̲g̲,̲ ̲s̲h̲,̲ ̲l̲.̲p̲t̲_̲i̲n̲t̲e̲r̲p̲_̲a̲g̲r̲e̲e̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲ ̲ ̲l̲.̲s̲e̲g̲m̲e̲n̲t̲_̲c̲o̲n̲g̲r̲u̲e̲n̲t̲,̲ ̲c̲o̲v̲e̲r̲.̲m̲p̲r̲ cov]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FiniteValidation.lean:44:6: warning: This simp argument is unused:
+  l.segment_congruent
+
+Hint: Omit it from the simp argument list.
+  simp [̵v̵a̵l̵i̵d̵a̵t̵e̵E̵l̵f̵F̵i̵l̵e̵,̵l̵.̵t̵o̵I̵s̵V̵a̵l̵i̵d̵,̵l̵.̵s̵e̵c̵t̵i̵o̵n̵s̵_̵n̵o̵n̵o̵v̵e̵r̵l̵a̵p̵p̵i̵n̵g̵,̵s̵h̵,̵l̵.̵p̵t̵_̵i̵n̵t̵e̵r̵p̵_̵a̵g̵r̵e̵e̵s̵,̵l̵.̵p̵t̵_̵d̵y̵n̵a̵m̵i̵c̵_̵a̵g̵r̵e̵e̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵l̵.̵s̵e̵g̵m̵e̵n̵t̵_̵c̵o̵n̵g̵r̵u̵e̵n̵t̵,̵c̵o̵v̵e̵r̵.̵m̵p̵r̵[̲v̲a̲l̲i̲d̲a̲t̲e̲E̲l̲f̲F̲i̲l̲e̲,̲ ̲l̲.̲t̲o̲I̲s̲V̲a̲l̲i̲d̲,̲ ̲l̲.̲s̲e̲c̲t̲i̲o̲n̲s̲_̲n̲o̲n̲o̲v̲e̲r̲l̲a̲p̲p̲i̲n̲g̲,̲ ̲s̲h̲,̲ ̲l̲.̲p̲t̲_̲i̲n̲t̲e̲r̲p̲_̲a̲g̲r̲e̲e̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲ ̲ ̲l̲.̲p̲t̲_̲d̲y̲n̲a̲m̲i̲c̲_̲a̲g̲r̲e̲e̲s̲,̲ ̲c̲o̲v̲e̲r̲.̲m̲p̲r̲ cov]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FiniteValidation.lean:44:26: warning: This simp argument is unused:
+  cover.mpr cov
+
+Hint: Omit it from the simp argument list.
+  simp [̵v̵a̵l̵i̵d̵a̵t̵e̵E̵l̵f̵F̵i̵l̵e̵,̵l̵.̵t̵o̵I̵s̵V̵a̵l̵i̵d̵,̵l̵.̵s̵e̵c̵t̵i̵o̵n̵s̵_̵n̵o̵n̵o̵v̵e̵r̵l̵a̵p̵p̵i̵n̵g̵,̵s̵h̵,̵l̵.̵p̵t̵_̵i̵n̵t̵e̵r̵p̵_̵a̵g̵r̵e̵e̵s̵,̵l̵.̵p̵t̵_̵d̵y̵n̵a̵m̵i̵c̵_̵a̵g̵r̵e̵e̵s̵,̵
+  ̵ ̵ ̵ ̵ ̵ ̵ ̵l̵.̵s̵e̵g̵m̵e̵n̵t̵_̵c̵o̵n̵g̵r̵u̵e̵n̵t̵,̵c̵o̵v̵e̵r̵.̵m̵p̵r̵ ̵c̵o̵v̵]̵[̲v̲a̲l̲i̲d̲a̲t̲e̲E̲l̲f̲F̲i̲l̲e̲,̲ ̲l̲.̲t̲o̲I̲s̲V̲a̲l̲i̲d̲,̲ ̲l̲.̲s̲e̲c̲t̲i̲o̲n̲s̲_̲n̲o̲n̲o̲v̲e̲r̲l̲a̲p̲p̲i̲n̲g̲,̲ ̲s̲h̲,̲ ̲l̲.̲p̲t̲_̲i̲n̲t̲e̲r̲p̲_̲a̲g̲r̲e̲e̲s̲,̲
+  ̲ ̲ ̲ ̲ ̲ ̲ ̲l̲.̲p̲t̲_̲d̲y̲n̲a̲m̲i̲c̲_̲a̲g̲r̲e̲e̲s̲,̲ ̲l̲.̲s̲e̲g̲m̲e̲n̲t̲_̲c̲o̲n̲g̲r̲u̲e̲n̲t̲]̲
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+FiniteValidation.lean:50:13: error: Type mismatch
+  validate_iff pe.elf
+has type
+  validateElfFile pe.elf = Except.ok () ↔
+    pe.elf.IsLoadable ∧ pe.elf.shdrSectionDisjoint ∧ pe.elf.sectionFileInSomePtLoad
+but is expected to have type
+  (match Except.ok pe with
+      | Except.error e => Except.error (ValidateFailure.parseFailed e)
+      | Except.ok pe => validateImageSections bs pe.elf) =
+      Except.ok () ↔
+    match Except.ok pe with
+    | Except.error a => False
+    | Except.ok pe => pe.elf.IsLoadable ∧ pe.elf.shdrSectionDisjoint ∧ pe.elf.sectionFileInSomePtLoad
