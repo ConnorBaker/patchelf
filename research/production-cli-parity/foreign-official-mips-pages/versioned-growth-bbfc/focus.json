@@ -1,0 +1,2476 @@
+{
+  "binaries": {
+    "baseline": "f5e0443535460a18e14b90dd3a6aa75ebe3b81a5f4309922da3ccad5b5b715b5",
+    "candidate": "67fcf2fa414a14a1b70f55967f4feb3189a7d43806bcced6ecbbad0bd626d59f",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "cases": [
+    {
+      "case": "ordinary-growth",
+      "editor": "baseline",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/baseline/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: path-tag conversion requires the dynamic table writer\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "ordinary-growth",
+      "editor": "candidate",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "5d74947bb57b90bfc46af96549e3228937693615bb45b020537dabb4069d5bab",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 232
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libss\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/program: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/moved/program: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/moved/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "ordinary-growth",
+      "editor": "upstream",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "185fa98d34a35adedea921d6202ae414d1223e69041bb730cb6aca989dfb9d0b",
+      "outputGeometry": {
+        "fileSize": 136956,
+        "poolFile": 1132,
+        "poolVA": 4129900,
+        "poolSize": 232
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libss\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/install/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/install/program: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/moved/program: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/moved/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/ordinary-growth/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "growth13",
+      "editor": "baseline",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/growth13/baseline/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: path replacement requires allocation\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "growth13",
+      "editor": "candidate",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "bf0d6883d1288d60dbd9ba28d77c4f66f10b4dbf315d7d46a090ff4752de52ae",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 232
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libss\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/moved/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "growth13",
+      "editor": "upstream",
+      "sourceSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "cb455bd8685eb68cba30a3c4c6b4234e1554c923327270aabbbd40a95a4b7dd8",
+      "outputGeometry": {
+        "fileSize": 136956,
+        "poolFile": 1132,
+        "poolVA": 4129900,
+        "poolSize": 232
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libss\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/moved/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/growth13/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-alias",
+      "editor": "baseline",
+      "sourceSHA": "739e9c3867f304eee65982dfeace557e0ad3822dd2a54834872b8f61c8e65a5a",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/baseline/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic compaction conflicts with an elected source read\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "provider-alias",
+      "editor": "candidate",
+      "sourceSHA": "739e9c3867f304eee65982dfeace557e0ad3822dd2a54834872b8f61c8e65a5a",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "359449ccbf3020093c6ff159214b7f9fccf660da9c9dd1d64ad4a5ed6c59ec21",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 231
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-alias",
+      "editor": "upstream",
+      "sourceSHA": "739e9c3867f304eee65982dfeace557e0ad3822dd2a54834872b8f61c8e65a5a",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "7046ea9124b2c8024007be6beb66c1304504fe145eb288dea0bfa93bc67551fe",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/install/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-alias/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-linked",
+      "editor": "baseline",
+      "sourceSHA": "75a4e9bb4be33d5788489848446a6140d3ea2446e54e0a2635c1c75b60571ba6",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/baseline/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic compaction conflicts with an elected source read\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "provider-linked",
+      "editor": "candidate",
+      "sourceSHA": "75a4e9bb4be33d5788489848446a6140d3ea2446e54e0a2635c1c75b60571ba6",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "39096b7833daa0a3646d059571da0b1cbdf8bbc30f46cd396d9121e3355df213",
+      "outputGeometry": {
+        "fileSize": 71484,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 231
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-linked",
+      "editor": "upstream",
+      "sourceSHA": "75a4e9bb4be33d5788489848446a6140d3ea2446e54e0a2635c1c75b60571ba6",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "22f062c941c75237381217441b8def35b07b5b950e6793c40c3494b3f609b6bf",
+      "outputGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-linked/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-loaded",
+      "editor": "baseline",
+      "sourceSHA": "a5c4e8ac1c5309c277de2653a91b52a80f0c6b7cb65afef0fcc0ab6fb0019de9",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/baseline/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic compaction conflicts with an elected source read\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "provider-loaded",
+      "editor": "candidate",
+      "sourceSHA": "a5c4e8ac1c5309c277de2653a91b52a80f0c6b7cb65afef0fcc0ab6fb0019de9",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "86fb93ffc64d4964a6a1786bb79a7be822f98f096c488d69417e1e5a3a36faae",
+      "outputGeometry": {
+        "fileSize": 71484,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 231
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "provider-loaded",
+      "editor": "upstream",
+      "sourceSHA": "a5c4e8ac1c5309c277de2653a91b52a80f0c6b7cb65afef0fcc0ab6fb0019de9",
+      "sourceGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "0e366bceb43d5f3feb546f63139fc8a66d73d83a254b480c74181c1361ee7155",
+      "outputGeometry": {
+        "fileSize": 71484,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/install/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/moved/program"
+        ],
+        "status": 127,
+        "stdout": "",
+        "stderr": "Inconsistency detected by ld.so: dl-version.c: 204: _dl_check_map_versions: Assertion `needed != NULL' failed!\n"
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/provider-loaded/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "aux-alias",
+      "editor": "baseline",
+      "sourceSHA": "c695b0b8217769ef4494c17ddfa8d676752416573c29ed29a04fe6f3374ce4c8",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/baseline/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic compaction conflicts with an elected source read\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "aux-alias",
+      "editor": "candidate",
+      "sourceSHA": "c695b0b8217769ef4494c17ddfa8d676752416573c29ed29a04fe6f3374ce4c8",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "4635ffc70d67b2c044e10d3bed99eb728d86df7f896505a4d77865b994e0bc1e",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 2008,
+        "poolVA": 4196312,
+        "poolSize": 231
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "actualReadings": {
+        "args": [
+          "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+          "--run",
+          "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/source",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/install/program"
+        ],
+        "status": 0,
+        "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [0, 0]), (32768, [0, 0]), (16384, [0, 0]), (8192, [0, 0]), (4096, [0, 0])]; versions=true; objects=true\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/candidate/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "aux-alias",
+      "editor": "upstream",
+      "sourceSHA": "c695b0b8217769ef4494c17ddfa8d676752416573c29ed29a04fe6f3374ce4c8",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libs",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "4c17dbace58f0078a91259ce874d0d3c37b5c1d05187851710b82d74dc72d422",
+      "outputGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libs\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/program"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/program: /lib/libc.so.6: version `RIGIN/libs' not found (required by /tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/install/program)\n"
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program: /lib/libc.so.6: version `RIGIN/libs' not found (required by /tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program)\n"
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/libs",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program: /lib/libc.so.6: version `RIGIN/libs' not found (required by /tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program)\n"
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/aux-alias/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    },
+    {
+      "case": "occupied-gap",
+      "editor": "baseline",
+      "sourceSHA": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/baseline/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/baseline/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/baseline",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/baseline/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/baseline/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: path replacement requires allocation\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "occupied-gap",
+      "editor": "candidate",
+      "sourceSHA": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/candidate/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/candidate/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/candidate/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/candidate/source"
+        ],
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: appended pool requires unowned backing\n"
+      },
+      "sourceUnchanged": true,
+      "absent": true,
+      "sentinel": true
+    },
+    {
+      "case": "occupied-gap",
+      "editor": "upstream",
+      "sourceSHA": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "sourceGeometry": {
+        "fileSize": 71420,
+        "poolFile": 1072,
+        "poolVA": 4195376,
+        "poolSize": 218
+      },
+      "request": "$ORIGIN/libss",
+      "originalGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/install/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/source"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "command": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/install/program",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/source"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "sourceUnchanged": true,
+      "outputSHA": "e0058f7ac1fb4ddef0429ab78f3d8bb57a17cf0cd3b2c4d20758465b3047b822",
+      "outputGeometry": {
+        "fileSize": 136956,
+        "poolFile": 1132,
+        "poolVA": 4129900,
+        "poolSize": 232
+      },
+      "print": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--print-rpath",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/install/program"
+        ],
+        "status": 0,
+        "stdout": "$ORIGIN/libss\n",
+        "stderr": ""
+      },
+      "guest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/install/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "relocatedGuest": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "withProviders": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+          "-L",
+          "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+          "-E",
+          "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/moved/libss",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/moved/program"
+        ],
+        "status": 46,
+        "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        "stderr": ""
+      },
+      "repeated": {
+        "args": [
+          "/dev/shm/mips-growth-6cng7ar_/reference",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libss",
+          "--output",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/repeat",
+          "/tmp/mips-growth-focus-cs44o3co/focus/occupied-gap/upstream/moved/program"
+        ],
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "repeatIdentity": true
+    }
+  ],
+  "matchedHistorical": [
+    {
+      "name": "fitting",
+      "request": "$ORIGIN/libs",
+      "extra": [],
+      "equal": true,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--force-rpath",
+              "--set-rpath",
+              "$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/out"
+            ],
+            "status": 0,
+            "stdout": "$ORIGIN/libs\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/libs",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/baseline/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--force-rpath",
+              "--set-rpath",
+              "$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/out"
+            ],
+            "status": 0,
+            "stdout": "$ORIGIN/libs\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/libs",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/candidate/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--force-rpath",
+              "--set-rpath",
+              "$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "99540f79139239c9180ec3d57852a97e9d8f2952e9edd4a8dd634b837a4d9230",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "$ORIGIN/libs\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/libs",
+              "/tmp/mips-growth-focus-cs44o3co/matched/fitting/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "append",
+      "request": "/nonexistent:$ORIGIN/libs",
+      "extra": [],
+      "equal": true,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--force-rpath",
+              "--set-rpath",
+              "/nonexistent:$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/baseline/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path growth requires only the null dynamic symbol\n"
+          },
+          "outputSHA": null
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--force-rpath",
+              "--set-rpath",
+              "/nonexistent:$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/candidate/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path growth requires only the null dynamic symbol\n"
+          },
+          "outputSHA": null
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--force-rpath",
+              "--set-rpath",
+              "/nonexistent:$ORIGIN/libs",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "dedb1b10fb410dff980882f61810d6a737dc044808ca0066b97c5ef53c837d58",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "/nonexistent:$ORIGIN/libs\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/libs",
+              "/tmp/mips-growth-focus-cs44o3co/matched/append/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "keep",
+      "request": "$ORIGIN/libss",
+      "extra": [
+        "--no-clobber-old-sections"
+      ],
+      "equal": true,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--force-rpath",
+              "--no-clobber-old-sections",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/baseline/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path replacement requires allocation\n"
+          },
+          "outputSHA": null
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--force-rpath",
+              "--no-clobber-old-sections",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/candidate/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path replacement requires allocation\n"
+          },
+          "outputSHA": null
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--force-rpath",
+              "--no-clobber-old-sections",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "d6cb6842b52cc546b125e9f415b134684414a4ffe68996647e69bc27e6130971",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "$ORIGIN/libss\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/libss",
+              "/tmp/mips-growth-focus-cs44o3co/matched/keep/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "interpreter",
+      "request": "$ORIGIN/libss",
+      "extra": [
+        "--set-interpreter",
+        "/lib/ld.so.1"
+      ],
+      "equal": true,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--force-rpath",
+              "--set-interpreter",
+              "/lib/ld.so.1",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/baseline/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path replacement requires allocation\n"
+          },
+          "outputSHA": null
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--force-rpath",
+              "--set-interpreter",
+              "/lib/ld.so.1",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/candidate/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path replacement requires allocation\n"
+          },
+          "outputSHA": null
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--force-rpath",
+              "--set-interpreter",
+              "/lib/ld.so.1",
+              "--set-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "cb455bd8685eb68cba30a3c4c6b4234e1554c923327270aabbbd40a95a4b7dd8",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "$ORIGIN/libss\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/libss",
+              "/tmp/mips-growth-focus-cs44o3co/matched/interpreter/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "add-force",
+      "request": "$ORIGIN/libss",
+      "extra": [],
+      "equal": true,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--force-rpath",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/baseline/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path growth requires only the null dynamic symbol\n"
+          },
+          "outputSHA": null
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--force-rpath",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/candidate/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path growth requires only the null dynamic symbol\n"
+          },
+          "outputSHA": null
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--force-rpath",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "dd415a198b4acab7787756640dd58e9785d75fc84fa7997ae936cc159d21f42b",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "/nonexistent:$ORIGIN/libss\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/libss",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-force/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    },
+    {
+      "name": "add-default",
+      "request": "$ORIGIN/libss",
+      "extra": [],
+      "equal": false,
+      "results": {
+        "baseline": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/baseline",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/baseline/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/baseline/source"
+            ],
+            "status": 1,
+            "stdout": "",
+            "stderr": "patchelf: path-tag conversion requires the dynamic table writer\n"
+          },
+          "outputSHA": null
+        },
+        "candidate": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "45a13d6acbb7d1da69c6a39cfc5eca1d6d45e18b1c643d788483a74194e8d1cc",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/out"
+            ],
+            "status": 0,
+            "stdout": "/nonexistent:$ORIGIN/libss\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/out"
+            ],
+            "status": 127,
+            "stdout": "",
+            "stderr": "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/libss",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/candidate/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        },
+        "upstream": {
+          "command": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--add-rpath",
+              "$ORIGIN/libss",
+              "--output",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/out",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/source"
+            ],
+            "status": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          "outputSHA": "8a486e64af848e28d82d56d25272bd3f4c9d8f253666939fc4705a499626af11",
+          "print": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/reference",
+              "--print-rpath",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/out"
+            ],
+            "status": 0,
+            "stdout": "/nonexistent:$ORIGIN/libss\n",
+            "stderr": ""
+          },
+          "guest": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/out"
+            ],
+            "status": 127,
+            "stdout": "",
+            "stderr": "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/out: error while loading shared libraries: libbar.so: cannot open shared object file: No such file or directory\n"
+          },
+          "withProviders": {
+            "args": [
+              "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+              "-L",
+              "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+              "-E",
+              "LD_LIBRARY_PATH=/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/libss",
+              "/tmp/mips-growth-focus-cs44o3co/matched/add-default/upstream/out"
+            ],
+            "status": 46,
+            "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+            "stderr": ""
+          }
+        }
+      }
+    }
+  ]
+}

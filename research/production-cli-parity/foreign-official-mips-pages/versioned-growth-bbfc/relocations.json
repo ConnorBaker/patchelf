@@ -1,0 +1,83 @@
+{
+  "prepare": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+      "--force-rpath",
+      "--set-rpath",
+      "/nonexistent",
+      "--output",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/source/libfoo.so",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/raw"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "sourceSHA": "3d649928250fb34127f8b565a0e1ba0b40f71f997aefeaf27baf52f44b4030a4",
+  "sourceGuest": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+      "-L",
+      "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+      "-E",
+      "LD_LIBRARY_PATH=/tmp/mips-nonempty-relocations-2ldixiuj/source",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/main"
+    ],
+    "status": 46,
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "stderr": ""
+  },
+  "edit": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/libss",
+      "--output",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/target/libfoo.so",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/source/libfoo.so"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "outputSHA": "9890efc4ddfad8bbc19911c80b051639211f86ba97b9f384bb4d67ed770b950a",
+  "readings": {
+    "args": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "--run",
+      "/dev/shm/mips-growth-6cng7ar_/Readings.lean",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/source/libfoo.so",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/target/libfoo.so"
+    ],
+    "status": 0,
+    "stdout": "relocationGuard=true; loadedTables=true; roles=[(65536, [1, 1]), (32768, [1, 1]), (16384, [1, 1]), (8192, [1, 1]), (4096, [1, 1])]; versions=true; objects=true\n",
+    "stderr": ""
+  },
+  "guest": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+      "-L",
+      "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+      "-E",
+      "LD_LIBRARY_PATH=/tmp/mips-nonempty-relocations-2ldixiuj/target",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/main"
+    ],
+    "status": 46,
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "stderr": ""
+  },
+  "relocatedGuest": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+      "-L",
+      "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+      "-E",
+      "LD_LIBRARY_PATH=/tmp/mips-nonempty-relocations-2ldixiuj/moved",
+      "/tmp/mips-nonempty-relocations-2ldixiuj/main"
+    ],
+    "status": 46,
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "stderr": ""
+  }
+}

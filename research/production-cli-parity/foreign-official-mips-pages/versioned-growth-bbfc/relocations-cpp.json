@@ -1,0 +1,44 @@
+{
+  "prepare": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/reference",
+      "--force-rpath",
+      "--set-rpath",
+      "/nonexistent",
+      "--output",
+      "/tmp/mips-nonempty-relocations-eb1_qtw3/source/libfoo.so",
+      "/tmp/mips-nonempty-relocations-eb1_qtw3/raw"
+    ],
+    "status": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "sourceSHA": "54eee46aa2d05550d41584eae86d90fe47aab27a5c42ee2e5d434a922ac6180b",
+  "sourceGuest": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/tools/usr/bin/qemu-mipsel-static",
+      "-L",
+      "/dev/shm/mips-growth-6cng7ar_/tools/cross-mips/prefix/usr/mipsel-linux-gnu",
+      "-E",
+      "LD_LIBRARY_PATH=/tmp/mips-nonempty-relocations-eb1_qtw3/source",
+      "/tmp/mips-nonempty-relocations-eb1_qtw3/main"
+    ],
+    "status": 46,
+    "stdout": "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+    "stderr": ""
+  },
+  "edit": {
+    "args": [
+      "/dev/shm/mips-growth-6cng7ar_/lean/.lake/build/bin/patchelf",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/libss",
+      "--output",
+      "/tmp/mips-nonempty-relocations-eb1_qtw3/target/libfoo.so",
+      "/tmp/mips-nonempty-relocations-eb1_qtw3/source/libfoo.so"
+    ],
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: string-pool LOAD has writable or zero-fill extent\n"
+  }
+}
