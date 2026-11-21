@@ -1,0 +1,25 @@
+force mips force.out $ORIGIN/libss
+old=Except.ok () new=Except.ok ()
+set mips default.out $ORIGIN/libss
+old=Except.ok () new=Except.ok ()
+compare mips changed-provider -
+old=Except.error "MIPS version or symbol meaning changed" new=Except.error "MIPS version or symbol meaning changed"
+compare mips changed-path -
+old=Except.ok () new=Except.ok ()
+compare mips bad -
+old=Except.error "truncated ELF header" new=Except.error "truncated ELF header"
+i386 operative - -
+roles=2 equal=true renamed=true originalCheck=Except.ok ()
+i386 zero - -
+roles=2 equal=true renamed=true originalCheck=Except.ok ()
+provider-linked
+old=Except.ok () new=Except.ok ()
+provider-loaded
+old=Except.ok () new=Except.ok ()
+provider-alias
+old=Except.ok () new=Except.ok ()
+aux-alias
+old=Except.ok () new=Except.ok ()
+occupied-gap
+writer refused appended pool requires unowned backing
+old=Except.ok () new=Except.ok ()

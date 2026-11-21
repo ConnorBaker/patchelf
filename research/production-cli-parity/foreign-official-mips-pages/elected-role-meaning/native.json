@@ -1,0 +1,115 @@
+{
+  "binaries": {
+    "baseline": "67fcf2fa414a14a1b70f55967f4feb3189a7d43806bcced6ecbbad0bd626d59f",
+    "candidate": "e3612b6fe7bfb6bfb5a0184458f18ed5eb081308cf9c780be644a4aa64616970"
+  },
+  "cases": {
+    "ordinary-growth": {
+      "flags": [
+        "--set-rpath",
+        "$ORIGIN/libss"
+      ],
+      "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "5d74947bb57b90bfc46af96549e3228937693615bb45b020537dabb4069d5bab"
+    },
+    "growth13": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libss"
+      ],
+      "source": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "bf0d6883d1288d60dbd9ba28d77c4f66f10b4dbf315d7d46a090ff4752de52ae"
+    },
+    "provider-alias": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "source": "739e9c3867f304eee65982dfeace557e0ad3822dd2a54834872b8f61c8e65a5a",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "359449ccbf3020093c6ff159214b7f9fccf660da9c9dd1d64ad4a5ed6c59ec21"
+    },
+    "provider-loaded": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "source": "a5c4e8ac1c5309c277de2653a91b52a80f0c6b7cb65afef0fcc0ab6fb0019de9",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "86fb93ffc64d4964a6a1786bb79a7be822f98f096c488d69417e1e5a3a36faae"
+    },
+    "provider-linked": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "source": "75a4e9bb4be33d5788489848446a6140d3ea2446e54e0a2635c1c75b60571ba6",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "39096b7833daa0a3646d059571da0b1cbdf8bbc30f46cd396d9121e3355df213"
+    },
+    "aux-alias": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libs"
+      ],
+      "source": "c695b0b8217769ef4494c17ddfa8d676752416573c29ed29a04fe6f3374ce4c8",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "4635ffc70d67b2c044e10d3bed99eb728d86df7f896505a4d77865b994e0bc1e"
+    },
+    "occupied-gap": {
+      "flags": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/libss"
+      ],
+      "source": "cfd30817a08bc721b8b9e6159f47af77bfd059e206d1d807f95ba0054c67f9d2",
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: appended pool requires unowned backing\n",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "operative": {
+      "flags": [
+        "--replace-needed",
+        "libchoice.so",
+        "other.so"
+      ],
+      "source": "7bf3b27d2a055e11924bfaa19464ce1e25d27a96c094db690d151e8463b2e38d",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "01b49465ec10891c7e5c1e7865032224b20085d24dc1db3bae150cc0eed02957"
+    },
+    "zero": {
+      "flags": [
+        "--replace-needed",
+        "libchoice.so",
+        "other.so"
+      ],
+      "source": "b00535babb504e0c455f247a291cd76b5ad88ec90cab62e3ec22dfaf1ffd2a89",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "19529ecf60f0a316d03989d18b522b56f7dd5cb99743ce081aa7be3d796a7695"
+    }
+  }
+}
