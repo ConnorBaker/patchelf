@@ -1,0 +1,124 @@
+--- a/Fit.lean
++++ b/Fit.lean
+@@ -9,7 +9,7 @@
+ 
+ def frame (r : Rights src [] old linked) (keep : List Span) := Action.fieldSupport r ++ keep
+ 
+-private theorem seen (rs : List Row) : (editRows id rs).2 = !(rs.filter path).isEmpty := by
++theorem seen (rs : List Row) : (editRows id rs).2 = !(rs.filter path).isEmpty := by
+   induction rs with
+   | nil => rfl
+   | cons r rs ih => cases h : path r <;> simp [editRows,h,ih]
+@@ -34,9 +34,9 @@
+     return ⟨by rw [ModeVersions.window_eq src ws s fit]; exact eq⟩
+   else throw "unbacked elected pool"
+ 
+-def use (r : Rights src [] old linked) (w : ByteArray) (keep : List Span) :
+-    Except String {out // Effect src w out keep} := do
+-  let ⟨ws,found⟩ ← prepare r w
++def useWords (r : Rights src [] old linked) (w : ByteArray) (keep : List Span)
++    (ws : Words) (found : (editRows id r.rows).2 = true) :
++    Except String (PLift (Effect src w (emit src ws) keep)) := do
+   let fields := frame r keep
+   if lic : Licensed src ws fields then
+     let some pref := prefix? src ws fields r.head (editRows id r.rows).1 | throw "unlicensed DYNAMIC prefix"
+@@ -45,11 +45,17 @@
+     have obs := r.observations lic (fun s mem => by simp [fields,frame,Action.fieldSupport,mem]) pref.down
+       (by simpa [RuntimePathStop.pool,coordsWith _ id 5 (by decide) (by decide),
+                 coordsWith _ id 10 (by decide) (by decide)] using r.mapped)
+-    return ⟨emit src ws,⟨⟨old,linked,r.fresh,r.linked,obs.1.trans m,obs.2.trans l,
++    return ⟨⟨⟨old,linked,r.fresh,r.linked,obs.1.trans m,obs.2.trans l,
+       active _ _ (flag ▸ found),active _ _ (flagL ▸ found)⟩,emit_size,
+       fun s mem => emit_read lic (List.mem_append_right _ mem)⟩⟩
+   else throw "conflicting original byte permission"
+ 
++def use (r : Rights src [] old linked) (w : ByteArray) (keep : List Span) :
++    Except String {out // Effect src w out keep} := do
++  let ⟨ws,found⟩ ← prepare r w
++  let h ← useWords r w keep ws found
++  return ⟨emit src ws,h.down⟩
++
+ def construct (src w : ByteArray) (keep : List Span := []) : Except String {out // Effect src w out keep} := do
+   let ⟨(),_,_,r⟩ ← original src
+   use r w keep
+@@ -67,6 +73,17 @@
+   simp only [role,dif_pos bound,found]
+   exact ⟨_,rfl⟩
+ 
++theorem preparedAt (r : Rights src [] old linked) (w : ByteArray)
++    (one : r.rows.filter path = [(tag,i)]) (spelling : (StringTable.mk (r.pool.bytes src)).lookup i = some oldText)
++    (fit : w.size ≤ oldText.size) :
++    prepare r w = .ok ⟨words r w i oldText.size,by rw [seen,one]; rfl⟩  := by
++    unfold prepare
++    split
++    · rename_i j ix eq
++      obtain ⟨rfl,rfl⟩ : j=tag ∧ ix=i := by simpa using eq.symm.trans one
++      simp [spelling,fit,Pure.pure,Except.pure,Bind.bind,Except.bind]
++    · simp_all
++
+ theorem fromOriginal (r : Rights src [] old linked) (acquired : original src = .ok ⟨(),old,linked,r⟩)
+     (one : r.rows.filter path = [(tag,i)]) (spelling : (StringTable.mk (r.pool.bytes src)).lookup i = some oldText)
+     (fit : w.size ≤ oldText.size)
+@@ -78,14 +95,8 @@
+   obtain ⟨pref,ready⟩ := Option.isSome_iff_exists.mp prefixOK
+   obtain ⟨⟨_,_⟩,m⟩ := role_ok mappedWindow r.names
+   obtain ⟨⟨_,_⟩,l⟩ := role_ok linkedWindow r.linkedNames
+-  have hp : prepare r w = .ok ⟨words r w i oldText.size,by rw [seen,one]; rfl⟩ := by
+-    unfold prepare
+-    split
+-    · rename_i j ix eq
+-      obtain ⟨rfl,rfl⟩ : j=tag ∧ ix=i := by simpa using eq.symm.trans one
+-      simp [spelling,fit,Pure.pure,Except.pure,Bind.bind,Except.bind]
+-    · simp_all
+-  simp [construct,acquired,use,hp,license,ready,m,l,Bind.bind,Except.bind,
++  have hp := preparedAt r w one spelling fit
++  simp [construct,acquired,use,useWords,hp,license,ready,m,l,Bind.bind,Except.bind,
+     Pure.pure,Except.pure]
+ 
+ end PackageRpath.Fitting
+--- a/Canonical.lean
++++ b/Canonical.lean
+@@ -32,9 +32,21 @@
+ private def someAt (label : String) (x : Option α) : Except String {a // x = some a} :=
+   match x with | none => .error label | some a => .ok ⟨a,rfl⟩
+ 
++structure Selection where
++  tag : DynTag
++  tagAt : Nat
++  poolAt : Nat
++  lo : Nat
++  hi : Nat
++
++def Selection.image (s : Selection) (opts : Options) (src data : ByteArray) : ByteArray :=
++  let wanted : DynTag := if opts.forceRpath then .rpath else .runpath
++  rewritePathRange (if s.tag == wanted then src else Encoder.splice src s.tagAt
++      (Writer.writeU64 wanted.encodeU64)) (s.poolAt+s.lo) (s.poolAt+s.hi) data
++
+ /-- Every acquisition/check consumes the original bytes, model or request. -/
+-def fromOriginal (opts : Options) (src data : ByteArray) (e : ElfFile) :
+-    Except String {out // replaceMultiplePathsBytes opts src e data = .ok (.bytes out)} := do
++def select (opts : Options) (src data : ByteArray) (e : ElfFile) :
++    Except String {s : Selection // replaceMultiplePathsBytes opts src e data = .ok (.bytes (s.image opts src data))} := do
+   let ⟨(),hp⟩ ← okAt "path pool" (requirePathPool src e)
+   if hd : e.sections.any (·.type == Layout.ShType.SHT_GNU_VERDEF) = false then
+     let ⟨rows,hr⟩ ← someAt "DYNAMIC" e.dynamic
+@@ -52,13 +64,18 @@
+         match hsel : exclusiveSlotAt? src e v row none (some data) with
+         | some ((lo,hi),none) =>
+           if fit : data.size ≤ hi-lo then
+-            return ⟨_,result opts src data e v rows pool i other row old dyn strings lo hi
++            return ⟨⟨row.tag,dyn.offset.val+i*Layout.dynEntrySize,strings.offset.val,lo,hi⟩,result opts src data e v rows pool i other row old dyn strings lo hi
+               hp hd hr hs hc he ho hf hdy hst hv hsel fit⟩
+           else throw "not fitting"
+         | _ => throw "not canonical exclusive slot"
+       else throw "unchanged spelling"
+   else throw "VERDEF outside source profile"
+ 
++def fromOriginal (opts : Options) (src data : ByteArray) (e : ElfFile) :
++    Except String {out // replaceMultiplePathsBytes opts src e data = .ok (.bytes out)} := do
++  let s ← select opts src data e
++  return ⟨_,s.property⟩
++
+ /-- Includes the actual original parser; no caller-supplied model is elected. -/
+ def fromBytes (opts : Options) (src data : ByteArray) :
+     Except String {p : ParsedElf × ByteArray // parse src = .ok p.1 ∧
