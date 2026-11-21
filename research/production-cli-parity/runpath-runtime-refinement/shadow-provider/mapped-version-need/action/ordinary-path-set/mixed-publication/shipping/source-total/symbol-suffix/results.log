@@ -1,0 +1,56 @@
+genuine
+direct paths=true objects=true roles=true
+separate paths=true objects=true roles=true
+linked reads=2 containsName=false licensed=true
+mapped reads=8 containsName=true licensed=false
+equal reads=8 containsName=true licensed=true
+new reads=8 containsName=true licensed=true
+in symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 b
+direct symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 a
+separate symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 b
+terminator
+direct paths=true objects=true roles=true
+separate paths=true objects=true roles=true
+linked reads=2 containsName=false licensed=true
+mapped reads=8 containsName=false licensed=true
+equal reads=8 containsName=false licensed=true
+new reads=8 containsName=false licensed=true
+in symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+direct symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+separate symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+slot31
+direct paths=true objects=true roles=true
+separate paths=true objects=true roles=true
+linked reads=2 containsName=false licensed=true
+mapped reads=8 containsName=false licensed=true
+equal reads=8 containsName=false licensed=true
+new reads=8 containsName=false licensed=false
+in symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 XXXXXXXXX
+direct symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 XXXXXXXXX
+separate symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 $ORIGIN/a
+after-slot
+direct paths=true objects=true roles=true
+separate paths=true objects=true roles=true
+linked reads=2 containsName=false licensed=true
+mapped reads=8 containsName=false licensed=true
+equal reads=8 containsName=false licensed=true
+new reads=8 containsName=false licensed=true
+in symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+direct symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+separate symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11
+dynamic
+direct paths=true objects=true roles=false
+separate paths=true objects=true roles=true
+linked reads=2 containsName=false licensed=false
+mapped reads=8 containsName=true licensed=false
+equal reads=8 containsName=true licensed=true
+new reads=8 containsName=true licensed=true
+in symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 b
+direct symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 a
+separate symbol7 7: 0000b004     0 NOTYPE  GLOBAL DEFAULT   11 b
+guest both lazy 88
+guest both eager 88
+guest new-only lazy 88
+guest new-only eager 88
+guest old-only lazy 127
+guest old-only eager 127
