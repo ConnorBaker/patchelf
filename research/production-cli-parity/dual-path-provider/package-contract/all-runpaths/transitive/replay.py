@@ -1,4 +1,5 @@
 """Apply the published constructor on fresh C code and run the moved dependency closure."""
+import argparse
 import hashlib
 import json
 import os
@@ -9,8 +10,15 @@ import tempfile
 from pathlib import Path
 
 here=Path(__file__).resolve().parent
-product=Path(sys.argv[1]).resolve()
-sdk=Path(sys.argv[2]).resolve()
+sys.dont_write_bytecode=True
+sys.path.insert(0,str(here.parent))
+from product import product
+
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("lower",nargs="?",type=Path,help="reuse a verified product prefix")
+parser.add_argument("sdk",type=Path,help="Lean 4.29.1 SDK bin directory")
+args=parser.parse_args()
+sdk=args.sdk.resolve()
 repo=Path(sp.check_output(['git','rev-parse','--show-toplevel'],cwd=here,text=True).strip())
 common='research/production-cli-parity/dual-path-provider'
 head='83a98b768'
@@ -25,12 +33,10 @@ def source(pin,part):return run('git','-C',repo,'show',pin+':'+common+'/'+part).
 
 def prepare(root):
     work=root/'upper';work.mkdir()
-    env=os.environ|{'LEAN_PATH':str(work)+':'+str(product),'PATH':str(sdk)+':'+os.environ['PATH']}
+    lower=args.lower.resolve() if args.lower is not None else root/'lower'
+    env=os.environ|{'LEAN_PATH':str(work)+':'+str(lower),'PATH':str(sdk)+':'+os.environ['PATH']}
     records=json.loads(source(head,'package-contract/all-runpaths/bindings.json'))
-    for name,r in records.items():
-        if name.startswith(('Cli.','Patchelf.')):
-            p=product.joinpath(*name.split('.'))
-            assert read(p.with_suffix('.lean'))==r['source'] and read(p.with_suffix('.olean'))==r['olean']
+    product(repo,sdk,lower,records,args.lower is None,env)
     for n in ['Selected','Runtime','Qualify','Election','Decode','SourceAction','Package','Apply']:
         old=n in ['Selected','Runtime','Qualify']
         sub='normalize/selector' if n=='Selected' else 'package-contract/retag' if old else 'package-contract/all-runpaths'
