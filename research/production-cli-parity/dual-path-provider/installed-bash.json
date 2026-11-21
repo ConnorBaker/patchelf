@@ -79,6 +79,20 @@
               "libc.so.6": "<package>/lib/libc.so.6"
             }
           }
+        },
+        {
+          "stage": "symlinked_local_provider",
+          "guest": {
+            "version": "5.3.20(1)-release",
+            "local_providers": {
+              "libdl.so.2": true,
+              "libc.so.6": true
+            },
+            "resolved": {
+              "libdl.so.2": "<package>/lib/objects/provider.so",
+              "libc.so.6": "<package>/lib/libc.so.6"
+            }
+          }
         }
       ]
     },
@@ -254,6 +268,20 @@
             },
             "resolved": {
               "libdl.so.2": "<package>/lib/libdl.so.2",
+              "libc.so.6": "<package>/lib/libc.so.6"
+            }
+          }
+        },
+        {
+          "stage": "symlinked_local_provider",
+          "guest": {
+            "version": "5.3.20(1)-release",
+            "local_providers": {
+              "libdl.so.2": true,
+              "libc.so.6": true
+            },
+            "resolved": {
+              "libdl.so.2": "<package>/lib/objects/provider.so",
               "libc.so.6": "<package>/lib/libc.so.6"
             }
           }

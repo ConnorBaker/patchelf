@@ -24,10 +24,11 @@ def guest(exe):
     trace = run_checked([exe], env={"LC_ALL":"C", "LD_TRACE_LOADED_OBJECTS":"1"}).decode()
     resolved = {r.split(" => ")[0].strip(): str(Path(r.split(" => ")[1].split(" (")[0]).resolve())
                 for r in trace.splitlines() if " => " in r}
-    lib = exe.parent.parent / "lib"
-    selected = {name: Path(resolved[name]).parent == lib for name in ("libdl.so.2","libc.so.6")}
-    identities = {name: ("<package>/lib/" + name if local else resolved[name])
-                  for name, local in selected.items()}
+    package = exe.parent.parent.resolve()
+    providers = {name: Path(resolved[name]) for name in ("libdl.so.2", "libc.so.6")}
+    selected = {name: path.is_relative_to(package) for name, path in providers.items()}
+    identities = {name: ("<package>/" + str(path.relative_to(package)) if selected[name] else str(path))
+                  for name, path in providers.items()}
     return {"version":version, "local_providers":selected, "resolved":identities}
 
 
@@ -71,6 +72,15 @@ def check(editor, source):
             assert all(value == (not duplicate) for value in forced["local_providers"].values())
             assert forced["version"] == observations[-1]["guest"]["version"]
             observations.append({"stage":"forced_after_move", "paths":paths(exe.read_bytes()), "guest":forced})
+            if not duplicate:
+                libdir = moved/"lib"
+                (libdir/"objects").mkdir()
+                local_name = libdir/"libdl.so.2"
+                local_name.rename(libdir/"objects/provider.so")
+                local_name.symlink_to("objects/provider.so")
+                indirect = guest(exe)
+                assert indirect["resolved"]["libdl.so.2"] == "<package>/lib/objects/provider.so"
+                observations.append({"stage":"symlinked_local_provider", "guest":indirect})
             records.append({"duplicate":duplicate,"source":hashlib.sha256(buf).hexdigest(),"runs":observations})
     return records
 
