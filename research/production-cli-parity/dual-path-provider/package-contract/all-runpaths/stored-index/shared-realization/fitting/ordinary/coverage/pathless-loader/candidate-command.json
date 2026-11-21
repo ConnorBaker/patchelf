@@ -1,0 +1,18 @@
+{
+  "argv": [
+    "/tmp/pathless-loader-v2ieeu1o/native",
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/../lib",
+    "--output",
+    "/tmp/pathless-loader-v2ieeu1o/bin/ld-candidate",
+    "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/ld-linux-aarch64.so.1"
+  ],
+  "status": 1,
+  "stdout": "",
+  "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+  "sha256": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+  "size": 8,
+  "mode": "0o640",
+  "mtime_ns": 1000000000000000000
+}

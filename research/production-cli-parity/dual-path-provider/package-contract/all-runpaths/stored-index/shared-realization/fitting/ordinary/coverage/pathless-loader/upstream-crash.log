@@ -1,0 +1,27 @@
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  <https://debuginfod.ubuntu.com>
+Enable debuginfod for this session? (y or [n]) [answered N; input not from terminal]
+Debuginfod has been disabled.
+To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0000fffff7fbc6b8 in _dl_start ()
+_dl_start + 1000 in section .text of /tmp/pathless-loader-v2ieeu1o/bin/ld-upstream
+   0xfffff7fbc6b0 <_dl_start+992>:	ldp	x0, x26, [x4]
+   0xfffff7fbc6b4 <_dl_start+996>:	add	x20, x20, x20, lsl #1
+=> 0xfffff7fbc6b8 <_dl_start+1000>:	ldr	x25, [x1, #8]
+   0xfffff7fbc6bc <_dl_start+1004>:	csel	x1, x23, xzr, ne	// ne = any
+   0xfffff7fbc6c0 <_dl_start+1008>:	add	x25, x25, x1
+   0xfffff7fbc6c4 <_dl_start+1012>:	add	x20, x0, x20, lsl #3
+x0             0x0                 0
+x1             0x0                 0
+x2             0xfffff7fe0db0      281474842365360
+x3             0x0                 0
+x4             0xffffffffe5b0      281474976703920
+x5             0x0                 0
+x6             0x0                 0
+x7             0x0                 0
+pc             0xfffff7fbc6b8      0xfffff7fbc6b8 <_dl_start+1000>
+#0  0x0000fffff7fbc6b8 in _dl_start ()
+#1  0x0000fffff7fc0994 in _start ()

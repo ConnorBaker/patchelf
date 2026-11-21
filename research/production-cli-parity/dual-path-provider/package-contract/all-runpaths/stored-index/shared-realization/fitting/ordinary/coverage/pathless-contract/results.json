@@ -1,0 +1,91 @@
+{
+  "cold_olean": {
+    "Patchelf.Elf.Layout": "1127121882941a99172576534fde1120b027f13255140b79971338eaa8947fe0",
+    "Patchelf.Elf.PathBytes": "c7365cce59f4e646f22c7c944b5cc03c4a5fa47d5995829be536f1ee34d4262d",
+    "Patchelf.Elf.Basic": "b3043861f5d4af396b57c75e196d3161fdd925292d9c93b2818d22516378dcee",
+    "Patchelf.Elf.InterpSection": "c76e486b070993f63020e96406cba1ca02054da7f130e1d953d53056e6c1cf0d",
+    "Patchelf.Elf.ClassView": "6ef26cfc80f2daaaf1df3a78535b31ab3d665e5e2644bb2261e7acf1074c1596",
+    "Patchelf.Elf.ClassPages": "c427f21c62fa1ccb6b501b0803dabbc8dc34822c24282e4c48e132e9d15c7d5f",
+    "Patchelf.Elf.ClassPlacement": "e9216c701a03d412bd3137988441d536c47c798b882c9c319a9fa720d30ec726",
+    "Patchelf.Elf.ClassCacheNotes": "de68b36b86693208ebca97aa6610044828b7e6391ced2712323ed799e8d66061",
+    "Patchelf.Elf.StoredNeeded": "40adf89a9245c1b98a03fa5c7c0095f1179393293f61d1404eb7c02767ab1eb8",
+    "Patchelf.Elf.StoredRunpathReader": "0762a114ad3528f4b0703a0dfd9ad870a8db5f229dd62bd3e30b6dc67dabb912",
+    "Patchelf.Elf.PrintedRunpath": "4fb943f38416473dc5d7d0e7d6d1feb7831b3dcec421ec8e48bb8af07ca48f44",
+    "BootstrapPath": "c5ecc75b0e78b24db7335c96598181e90634fdf6fd783dec15ee467e2a2de867",
+    "ObserveBootstrap": "9867e1bed9d940659e18f016afc057379b6f30e43bdcdb146f782e21b0120665"
+  },
+  "cases": [
+    {
+      "case": "original",
+      "bash_exit": 0,
+      "bash_stdout": "42",
+      "bash_stderr": "",
+      "sha256": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+      "observation": "196120:[]|196120:[]|(some )",
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_line": [
+        "ld.so (GNU libc) stable release version 2.44."
+      ]
+    },
+    {
+      "case": "after-null",
+      "bash_exit": 0,
+      "bash_stdout": "42",
+      "bash_stderr": "",
+      "sha256": "3d8dfa8f8270b97bb190b9f374f2f6b0b324bbebf6d9a14a89ed055944cf10fd",
+      "observation": "196120:[]|196120:[]|(some )",
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_line": [
+        "ld.so (GNU libc) stable release version 2.44."
+      ]
+    },
+    {
+      "case": "empty-active",
+      "bash_exit": 127,
+      "bash_stdout": "",
+      "bash_stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!",
+      "sha256": "cfceb8896abe0d97b2b604ce6e9f419217716ab54e0fd7b1ea2c38cf5b9600cb",
+      "observation": "196120:[(15, 0)]|196120:[(15, 0)]|(some )",
+      "exit": 127,
+      "stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!",
+      "stdout_first_line": []
+    },
+    {
+      "case": "duplicate-rpath",
+      "bash_exit": 127,
+      "bash_stdout": "",
+      "bash_stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!",
+      "sha256": "e9b282f664d08795ab19defa5f2050a23810625136b4244cede138c2585d5fd8",
+      "observation": "196120:[(15, 0), (15, 682)]|196120:[(15, 0), (15, 682)]|(some $ORIGIN/../lib)",
+      "exit": 127,
+      "stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!",
+      "stdout_first_line": []
+    },
+    {
+      "case": "both-modes",
+      "bash_exit": 127,
+      "bash_stdout": "",
+      "bash_stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 133: elf_get_dynamic_info: Assertion `info[DT_RUNPATH] == NULL' failed!",
+      "sha256": "0439e820386848fcb097391d5ef7da7949a6aac87aa0e89efdc8b62837b9fb8e",
+      "observation": "196120:[(15, 682), (29, 0)]|196120:[(15, 682), (29, 0)]|(some )",
+      "exit": 127,
+      "stderr": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 133: elf_get_dynamic_info: Assertion `info[DT_RUNPATH] == NULL' failed!",
+      "stdout_first_line": []
+    },
+    {
+      "case": "separate-owner",
+      "bash_exit": 0,
+      "bash_stdout": "42",
+      "bash_stderr": "",
+      "sha256": "f62fe6afcb561aa64542507428e2e5b36fdb4c2f12478ecdff1cdbdd2f6eeabe",
+      "observation": "188904:[(15, 682)]|196120:[]|(some $ORIGIN/../lib)",
+      "exit": 0,
+      "stderr": "",
+      "stdout_first_line": [
+        "ld.so (GNU libc) stable release version 2.44."
+      ]
+    }
+  ]
+}
