@@ -96,6 +96,11 @@ with tempfile.TemporaryDirectory(prefix='mips-mode-guards-') as tmp:
     out = subprocess.check_output([sdk/'lean','--root',src,driver],env=env,text=True)
     assert out == ((variant if args.profile=='resolved' else here)/'controls.log').read_text(),out
     if args.profile=='resolved':
+        inclusion = src/'Inclusion.lean'
+        inclusion.write_bytes((variant/'source/Inclusion.lean').read_bytes())
+        subprocess.run([sdk/'lean','--root',src,'-DwarningAsError=true','-o',lib/'Inclusion.olean',inclusion],env=env,check=True)
+        assert sha((lib/'Inclusion.olean').read_bytes()) == 'c342cbceade6429347c8d93e38ffe1a8168e47bc004775243048142cd5f866e4'
+        subprocess.run([sdk/'leanchecker','Inclusion'],env=env,check=True)
         other=fixtures/'versym-distinct-request'
         b=bytearray((fixtures/'versym-equal-bindings').read_bytes())
         b[1348] ^= 1
