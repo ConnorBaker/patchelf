@@ -1,0 +1,113 @@
+--- PublicSites.lean
++++ PublicSites.lean
+@@ -13,9 +13,10 @@
+   keys : pathStringTag tag=true ∧ (o.numeric[tab]?).all (fun r => !pathStringTag r.1)=true ∧
+     (o.numeric[sz]?).all (fun r => !pathStringTag r.1)=true
+ 
+-theorem nine_at (o : Source src raw) (q : Prepared o tag page) (s : Sample (q.stage.model o) (rows:=q.rows o))
+-    (n : Nine o q.tab q.sizeRow tag) (l : ∃ x, (q.stage.model o).linked s.frame s.geometry (q.rows o) s.active=.ok x) :
+-    ∃ x, q.orderedNames o s src o.v o.viewRead pathStringTag=.ok x := by
++theorem nineFrom (o : Source src raw) (q : Prepared o tag page) (s : Sample (q.stage.model o) (rows:=q.rows o))
++    (n : Nine o q.tab q.sizeRow tag) (l : ∃ x, (q.stage.model o).linked s.frame s.geometry (q.rows o) s.active=.ok x)
++    (seen : view input=.ok before) (roles : before.stringRoles input pathStringTag=.ok [n.refs,n.refs,n.refs]) :
++    ∃ x, q.orderedNames o s input before seen pathStringTag=.ok x := by
+   obtain ⟨⟨lx⟩,hl⟩ := l
+   obtain ⟨len,last⟩ := q.poolEnd o
+   have read : ∃ rp, q.readPlan o s pathStringTag=.ok rp ∧ rp.refs=n.refs := by
+@@ -24,11 +25,15 @@
+     split; exact ⟨_,rfl,rfl⟩
+   obtain ⟨rp,plan,hr⟩ := read
+   unfold Prepared.orderedNames
+-  simp only [read_ok n.observed,plan,bind,Except.bind]
++  simp only [read_ok roles,plan,bind,Except.bind]
+   have ok : [n.refs,n.refs,n.refs]=[rp.refs,rp.refs,rp.refs] ∧ rp.refs.filter (fun r => pathTag r.1)=#[] := by
+     rw [hr]; exact ⟨rfl,n.absent⟩
+   erw [granted ok]; exact ⟨_,rfl⟩
+ 
++theorem nine_at (o : Source src raw) (q : Prepared o tag page) (s : Sample (q.stage.model o) (rows:=q.rows o))
++    (n : Nine o q.tab q.sizeRow tag) (l : ∃ x, (q.stage.model o).linked s.frame s.geometry (q.rows o) s.active=.ok x) :
++    ∃ x, q.orderedNames o s src o.v o.viewRead pathStringTag=.ok x := nineFrom o q s n l o.viewRead n.observed
++
+ structure More (p : Model) (rows : Tags) (v : View) (src raw : ByteArray) (code : UInt8)
+     (r : ReadRights p rows v src) where
+   objects : ObjectWindows p (layers p.v p.ph) src
+@@ -48,35 +53,46 @@
+     (h : pg=pg') (k : ext=ext') (r : Records p pg' ext' rows) :
+     (h ▸ k ▸ r : Records p pg ext rows).pair=r.pair := by cases h; cases k; rfl
+ 
+-theorem constructed_at (o : Source src raw) (q : Prepared o tag page) (found : PoolAppend.original src raw=.ok o)
+-    (prepared : o.prepare tag page=.ok q) (r : ReadRights (q.stage.model o) (q.rows o) o.v src)
++theorem constructedFrom (o : Source src raw) (q : Prepared o tag page) (found : PoolAppend.original src raw=.ok o)
++    (prepared : o.prepare tag page=.ok q) (staged : ReadRights (q.stage.model o) (q.rows o) o.v src)
++    (before : View) (seen : view input=.ok before)
++    (held : ∀ i : Fin before.segments.size, finishKind before.segments[i]=true → ready (q.stage.model o) input before.segments[i] ((q.stage.model o).v.segments[i.val]?))
+     (names : refStrings (o.pool.file.bytes src) o.numeric stringRefTag=.ok q.refs)
+     (keys : stringRefTag tag=true ∧ (o.numeric[q.tab]?).all (fun row => !stringRefTag row.1)=true ∧
+       (o.numeric[q.sizeRow]?).all (fun row => !stringRefTag row.1)=true)
+-    (n : Nine o q.tab q.sizeRow tag) (m : More (q.stage.model o) (q.rows o) o.v src raw code r) :
+-    ∃ out, constructed src src raw o.v tag page code o.viewRead=.ok out := by
++    (n : Nine o q.tab q.sizeRow tag) (oldNames : before.stringRoles input pathStringTag=.ok [n.refs,n.refs,n.refs])
++    (retain : input=src ∨ ∃ pair,relocationViews input View.i386ProgramRoles sample=.ok pair ∧ relocationViews src View.i386ProgramRoles sample=.ok pair)
++    (m : More (q.stage.model o) (q.rows o) before input raw code (ReadRights.mk staged.toReadSites held)) :
++    ∃ out, constructed input src raw before tag page code seen=.ok out := by
+   let p := q.stage.model o
+-  obtain ⟨s,hs,pages,ext⟩ := sample_at o q r.toReadSites
+-  have links := linked_at p s.frame s.geometry (q.rows o) s.active (pages ▸ ext ▸ r.table) (ext ▸ r.linked)
++  obtain ⟨s,hs,pages,ext⟩ := sample_at o q staged.toReadSites
++  have links := linked_at p s.frame s.geometry (q.rows o) s.active (pages ▸ ext ▸ staged.table) (ext ▸ staged.linked)
+   obtain ⟨⟨done⟩,hd⟩ := finished_at o q s links names keys
+-  obtain ⟨⟨segs⟩,hg⟩ := segments_at p s.frame o.v src r.segs
+-  obtain ⟨_,hn⟩ := nine_at o q s n links
++  obtain ⟨⟨segs⟩,hg⟩ := segments_at p s.frame o.v src staged.segs
++  obtain ⟨⟨_⟩,sg⟩ := segments_at p s.frame before input held
++  obtain ⟨_,hn⟩ := nineFrom o q s n links seen oldNames
+   obtain ⟨_,obj⟩ := objects_at p s.frame s.geometry (pages ▸ m.objects)
+   obtain ⟨_,cache⟩ := cache_at p s.frame m.note
+-  obtain ⟨_,payload⟩ := os_at p s.frame o.viewRead m.payload
++  obtain ⟨_,payload⟩ := os_at p s.frame seen m.payload
+   have orient : s.geometry.origin=p.v.pht.pos := by
+-    obtain ⟨g,_,gpages,go,_⟩ := geometry_at p s.frame r.directory
++    obtain ⟨g,_,gpages,go,_⟩ := geometry_at p s.frame staged.directory
+     have a := s.geometry.selected
+     have b := g.selected
+     rw [pages] at a; rw [gpages] at b
+     exact (List.cons.inj (Except.ok.inj (a.symm.trans b))).1.trans go
+-  have samePair := transported pages ext r.records
+-  have imported := imports_after p s raw m.original m.capture m.grows r.strtab r.strsz (pages ▸ r.pool)
+-    (pages ▸ ext ▸ r.records) (by simpa only [samePair,pages,ext] using m.syms) (by simpa only [samePair,pages,ext,orient] using m.uses)
++  have samePair := transported pages ext staged.records
++  have imported := imports_after p s raw m.original m.capture m.grows staged.strtab staged.strsz (pages ▸ staged.pool)
++    (pages ▸ ext ▸ staged.records) (by simpa only [samePair,pages,ext] using m.syms) (by simpa only [samePair,pages,ext,orient] using m.uses)
+   obtain ⟨_,hi⟩ := imported
+-  have reloc : ∃ x,q.originalRelocations src o s=.ok x := by simp only [Prepared.originalRelocations]; exact ⟨_,rfl⟩
++  have reloc : ∃ x,q.originalRelocations input o s=.ok x := by
++    by_cases same : input=src
++    · subst input; simp only [Prepared.originalRelocations]; exact ⟨_,rfl⟩
++    · obtain ⟨vals,old,fresh⟩ := retain.resolve_left same
++      unfold Prepared.originalRelocations
++      simp only [dif_neg same,read_ok old,read_ok fresh,bind,Except.bind,granted (Eq.refl _)]
++      exact ⟨_,rfl⟩
+   obtain ⟨_,hr⟩ := reloc
+-  dsimp only [p] at hg obj cache payload hi
++  dsimp only [p] at hg sg obj cache payload hi
+   obtain ⟨l,u,_⟩ := done
+   let plan : Direct.Plan src raw tag page := ⟨o,q,s,l,u,segs⟩
+   have hit : Direct.prepare src raw tag page=.ok plan := by
+@@ -85,7 +101,16 @@
+   unfold constructed
+   simp only [read_ok hit,bind,Except.bind]
+   dsimp only [plan]
+-  simp only [hg,I386Object.enrolled,obj,hn,hr,hi,cache,payload,granted m.abi]
++  simp only [sg,I386Object.enrolled,obj,hn,hr,hi,cache,payload,granted m.abi]
+   exact ⟨_,rfl⟩
++
++theorem constructed_at (o : Source src raw) (q : Prepared o tag page) (found : PoolAppend.original src raw=.ok o)
++    (prepared : o.prepare tag page=.ok q) (r : ReadRights (q.stage.model o) (q.rows o) o.v src)
++    (names : refStrings (o.pool.file.bytes src) o.numeric stringRefTag=.ok q.refs)
++    (keys : stringRefTag tag=true ∧ (o.numeric[q.tab]?).all (fun row => !stringRefTag row.1)=true ∧
++      (o.numeric[q.sizeRow]?).all (fun row => !stringRefTag row.1)=true)
++    (n : Nine o q.tab q.sizeRow tag) (m : More (q.stage.model o) (q.rows o) o.v src raw code r) :
++    ∃ out, constructed src src raw o.v tag page code o.viewRead=.ok out := by
++  exact constructedFrom o q found prepared r o.v o.viewRead r.segs names keys n n.observed (Or.inl rfl) m
+ end PrefixFamily
+ #print axioms PrefixFamily.constructed_at

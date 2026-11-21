@@ -1,0 +1,6 @@
+original 0 linux=true force=false Except.ok ()
+original 3 linux=false force=true Except.ok ()
+libq 0 linux=true force=false Except.ok ()
+libq 3 linux=false force=true Except.ok ()
+bad-versym 0 linux=true force=false Except.error "inaccessible i386 relocation memory"
+bad-versym 3 linux=false force=true Except.error "inaccessible i386 relocation memory"
