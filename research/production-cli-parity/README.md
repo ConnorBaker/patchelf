@@ -1,5 +1,7 @@
 # Production CLI parity on ordinary package operations
 
+The [67896975 option and interaction matrix](option-reachability-67896975/README.md) traces all 34 upstream spellings through the actual normal caller. It records a longer interpreter request that succeeds with upstream on an executable MIPS package and isolates the existing allocator that already serves three other ELF32 inputs during compound edits.
+
 The [ce64dc3 final comparison](final-ce64dc3.md) records the strict repository results and the 73-script native-host suite against the pinned C++ executable.
 
 The upstream test command, the bytes read back from the emitted file, and execution with the original dependencies are separate observations. The command line accounted for many failures at production commit `1de6e3c74ca6efa4b5f4be9b1636557584d1569a`. After the flag parser was added, native execution, obsolete dependency strings and moved dynamic references exposed further differences. [Original Lean CLI](../../lean/Patchelf/CLI.lean) · [Pinned upstream tests](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/Makefile.am)

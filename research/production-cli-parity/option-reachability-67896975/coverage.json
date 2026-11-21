@@ -1,0 +1,298 @@
+{
+  "upstreamOptions": [
+    "--add-debug-tag",
+    "--add-needed",
+    "--add-rpath",
+    "--allowed-rpath-prefixes",
+    "--build-resolution-cache",
+    "--clear-execstack",
+    "--clear-symbol-version",
+    "--debug",
+    "--force-rpath",
+    "--help",
+    "--interpreter",
+    "--no-clobber-old-sections",
+    "--no-default-lib",
+    "--no-sort",
+    "--output",
+    "--page-size",
+    "--print-execstack",
+    "--print-interpreter",
+    "--print-needed",
+    "--print-os-abi",
+    "--print-rpath",
+    "--print-soname",
+    "--remove-needed",
+    "--remove-rpath",
+    "--rename-dynamic-symbols",
+    "--replace-needed",
+    "--set-execstack",
+    "--set-interpreter",
+    "--set-os-abi",
+    "--set-rpath",
+    "--set-soname",
+    "--shrink-rpath",
+    "--version",
+    "-h"
+  ],
+  "leanParserLiterals": [
+    "--add-debug-tag",
+    "--add-needed",
+    "--add-rpath",
+    "--allowed-rpath-prefixes",
+    "--build-resolution-cache",
+    "--clear-execstack",
+    "--clear-symbol-version",
+    "--debug",
+    "--force-rpath",
+    "--help",
+    "--interpreter",
+    "--no-clobber-old-sections",
+    "--no-default-lib",
+    "--no-sort",
+    "--output",
+    "--page-size",
+    "--print-execstack",
+    "--print-interpreter",
+    "--print-needed",
+    "--print-os-abi",
+    "--print-rpath",
+    "--print-soname",
+    "--remove-needed",
+    "--remove-rpath",
+    "--rename-dynamic-symbols",
+    "--replace-needed",
+    "--set-execstack",
+    "--set-interpreter",
+    "--set-os-abi",
+    "--set-rpath",
+    "--set-soname",
+    "--shrink-rpath",
+    "--version",
+    "-h"
+  ],
+  "rows": [
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "lean",
+      "flags": [
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "out": false
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "cpp",
+      "flags": [
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382",
+      "hasCacheSection": true
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "lean",
+      "flags": [
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "out": false
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "cpp",
+      "flags": [
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "57f6ad490817d8a2c8ff074ac7e14f33ae6a1091e2a2efba9176c90397a78edc",
+      "hasCacheSection": true
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "lean",
+      "flags": [
+        "--add-debug-tag"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: parse failed: Patchelf.Elf.ParseError.not64Bit\n",
+      "out": false
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "cpp",
+      "flags": [
+        "--add-debug-tag"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "hasCacheSection": false
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "lean",
+      "flags": [
+        "--force-rpath",
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: --build-resolution-cache cannot be combined with --force-rpath\n",
+      "out": false
+    },
+    {
+      "file": "package-mipsel",
+      "src": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "editor": "cpp",
+      "flags": [
+        "--force-rpath",
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: --build-resolution-cache cannot be combined with --force-rpath\n",
+      "out": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "lean",
+      "flags": [
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written\n",
+      "out": true,
+      "sha": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "hasCacheSection": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "cpp",
+      "flags": [
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written\n",
+      "out": true,
+      "sha": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "hasCacheSection": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "lean",
+      "flags": [
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "da22af76ac876f21a9160ed23dc60fe70b4a55b4863e548aa4c4d10547d6a6b4",
+      "hasCacheSection": true
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "cpp",
+      "flags": [
+        "--set-rpath",
+        "$ORIGIN/lib",
+        "--build-resolution-cache"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "5c66a7400a2c56c3b6516dd36d62926e1da2527533f98bc761c40c6cd430c074",
+      "hasCacheSection": true
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "lean",
+      "flags": [
+        "--add-debug-tag"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "hasCacheSection": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "cpp",
+      "flags": [
+        "--add-debug-tag"
+      ],
+      "exit": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": true,
+      "sha": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "hasCacheSection": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "lean",
+      "flags": [
+        "--force-rpath",
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: --build-resolution-cache cannot be combined with --force-rpath\n",
+      "out": false
+    },
+    {
+      "file": "amd64",
+      "src": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "editor": "cpp",
+      "flags": [
+        "--force-rpath",
+        "--build-resolution-cache"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "patchelf: --build-resolution-cache cannot be combined with --force-rpath\n",
+      "out": false
+    }
+  ]
+}

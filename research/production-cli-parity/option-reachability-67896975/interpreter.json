@@ -1,0 +1,646 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "hashes": {
+    "lean": "de69fd0d6db8d2c6da079b6148e3cd8cf9f0260c88e46dda50d69bba8ed40e01",
+    "cpp": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "qemu": "826517bca08f4debc6ff33f105ec3e3a087053b40bd49a0de2888531839b7460",
+    "loader": "48fd5c16742995e6bcfce125be7a65397825397192526c9488dea9c95bc5f0c3"
+  },
+  "rows": [
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "kernel": "/lib/ld.so.1",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "moved": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ]
+    },
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "kernel": "/lib/ld.so.1",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "moved": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ]
+    },
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        1,
+        "",
+        "patchelf: interpreter replacement requires placement\n"
+      ],
+      "unchangedInput": true,
+      "preservedExisting": true
+    },
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "50158f7f6c27049746caf1ece74710c90f13fb3987172dbc05a1f17c5e09d506",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "moved": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ]
+    },
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "lean",
+      "result": [
+        1,
+        "",
+        "patchelf: interpreter replacement requires placement\n"
+      ],
+      "unchangedInput": true,
+      "preservedExisting": true
+    },
+    {
+      "source": "package-mipsel",
+      "inputSHA": "bb7ea45aaaaead8a69531f520a0d2dec7ba3cb039af94a4405ed8de2a1b72e3e",
+      "before": "/lib/ld.so.1",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "1ecb50f277c1c1aea2dc27d0197627b90812b5f59f3b4b67683113936ee906ad",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1",
+      "guest": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ],
+      "moved": [
+        46,
+        "Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n",
+        ""
+      ]
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld-linux.so.2"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "kernel": "/lib/ld-linux.so.2"
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld-linux.so.2"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "kernel": "/lib/ld-linux.so.2"
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        1,
+        "",
+        "patchelf: interpreter replacement requires placement\n"
+      ],
+      "unchangedInput": true,
+      "preservedExisting": true
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "a07e70ddf7d9506b988f787906da233d1007761daf5eb9ef8e024f8f7c04f653",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "7c7d36154a170c96503beb2f5d9bcbf88313c435b9e59446f389f4c3f2762ee6",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "i386",
+      "inputSHA": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "before": "/lib/ld-linux.so.2",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "532fa18a32e42d80049f473e8d886b987319be0d4e65b282e31a6f931a8840d5",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld-linux-armhf.so.3"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "kernel": "/lib/ld-linux-armhf.so.3"
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld-linux-armhf.so.3"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "kernel": "/lib/ld-linux-armhf.so.3"
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        1,
+        "",
+        "patchelf: interpreter replacement requires placement\n"
+      ],
+      "unchangedInput": true,
+      "preservedExisting": true
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "129787ff77412e1bb151e5ffeafc7878010d979c5ada8a38a7ffa4fc43c14aa2",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "cf096f91c552dc14f6a0faa13c041fc58c8fa84565f288feeef8197b8c51984b",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "armhf",
+      "inputSHA": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "before": "/lib/ld-linux-armhf.so.3",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "6b05b5792a3dfb4b36a62e5103897a74d3d948554cf0b8a77d02b66741e50d39",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "kernel": "/lib/ld.so.1"
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "kernel": "/lib/ld.so.1"
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        1,
+        "",
+        "patchelf: interpreter replacement requires placement\n"
+      ],
+      "unchangedInput": true,
+      "preservedExisting": true
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "6742ddc39efd117704c486a4638f77502b0a788c895dad4ab7f11b50d7be0dd8",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "6dad4b2267bb2b31c85695c053b00bd421bc4c2108579de619791f77451cc0e1",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "s390",
+      "inputSHA": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "before": "/lib/ld.so.1",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "01b8bb14e361a1612fdc9e2a6ee8fb08236d1c9ad2e503ae11cc167727bf65bd",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "kernel": "/lib64/ld-linux-x86-64.so.2"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "identity",
+      "flags": [
+        "--set-interpreter",
+        "/lib64/ld-linux-x86-64.so.2"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "kernel": "/lib64/ld-linux-x86-64.so.2"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "3acc6480e7869af37a69eb0206d8ef316d78b3ddc9be9649527794e2f2f3c562",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "changed",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "f2c47d654ab25b41b1d27d05a498674599e1e9d588e020ec2cb73452c66f31c6",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "lean",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "22c4f42d4ed0f4b03cc3f205ca4c61bc862876b8972ce5441a1632928e57e411",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    },
+    {
+      "source": "amd64",
+      "inputSHA": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+      "before": "/lib64/ld-linux-x86-64.so.2",
+      "op": "grouped",
+      "flags": [
+        "--set-interpreter",
+        "/packages/relocated/toolchain/lib/ld.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/lib"
+      ],
+      "editor": "cpp",
+      "result": [
+        0,
+        "",
+        ""
+      ],
+      "unchangedInput": true,
+      "outputSHA": "e460969d1cd8afd6d429fdda495e5f0c6f52d5dfb99eaf6e2c1a889a454e18d1",
+      "kernel": "/packages/relocated/toolchain/lib/ld.so.1"
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "replay": "git show REV:PATH | nl -ba",
+  "claims": {
+    "lean/Patchelf/Main.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "3688083d88a7367e012cf6ad1550361b94c77304",
+      "sha256": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11",
+      "locations": {
+        "def main ": [
+          64
+        ]
+      }
+    },
+    "lean/Patchelf/CLI/FlagArgs.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "821ed3ed5a2c2b5c41ecb8f98e566cbc9cfb6c3d",
+      "sha256": "9e297e59aaa9e51f8efb8e9095a073ad29b65700a71743d73add3c9a6d04bfcf",
+      "locations": {
+        "def switches": [
+          39
+        ],
+        "def operands": [
+          44
+        ],
+        "def resolvePathValue": [
+          66
+        ],
+        "def parseFlagArgs": [
+          109
+        ]
+      }
+    },
+    "lean/Patchelf/CLI/Flags.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "1da66b6a086ce7efc5a0abe870c81b84e0d0b305",
+      "sha256": "c336fd38f8674d6ec69882417ef5c41f3de36806e4dc282ef8982b7e4f8cec85",
+      "locations": {
+        "def flagRunActions": [
+          170
+        ],
+        "def publishFlagFile": [
+          337
+        ],
+        "def classFlags": [
+          488
+        ],
+        "def classActions": [
+          499
+        ],
+        "def foreignPathFlags": [
+          541
+        ],
+        "def ordinaryPathOutput": [
+          693
+        ],
+        "def flagFile": [
+          709
+        ],
+        "let foreign :=": [
+          716
+        ],
+        "rebindInterpreter? input requested": [
+          829
+        ],
+        "if addAfterSet ||": [
+          840
+        ],
+        "if classFlags a": [
+          939
+        ],
+        "def runFlags": [
+          989
+        ]
+      }
+    },
+    "lean/Patchelf/CLI/OldSections.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "2f4c2f39e21e2c29dcd28e767021488150939792",
+      "sha256": "34676ba04f78589a887e7ea964e0411ed9178b09421e73765be4445c51ce9569",
+      "locations": {
+        "def retain ": [
+          68
+        ]
+      }
+    },
+    "lean/Patchelf/Elf/ClassView.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "4cd4d4d3012aedf8552751d0ba0bd09257ed8a40",
+      "sha256": "0032cf6cdb2cdd9fdfb2386a47da6984984a2214ac409088af787ed0259aef18",
+      "locations": {
+        "def View.setInterpreter": [
+          285
+        ]
+      }
+    },
+    "lean/Patchelf/Elf/ClassPlacement.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "10fe01842b6ac7caba2dc9bac264b095149db9fc",
+      "sha256": "ad0017239d8693c1042b3a3c5c70725a9ca2c50cc3d1828efc947c7fd398d07d",
+      "locations": {
+        "def insertDynamicString": [
+          532
+        ],
+        "let mut interpPh": [
+          585
+        ],
+        "interpPh := some": [
+          610
+        ],
+        "checked.kernelInterpreter target": [
+          723
+        ]
+      }
+    },
+    "lean/Patchelf/Elf/ClassPathSlot.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "9126e1e1451f10871879ddf749d4aa9ef9cf96b4",
+      "sha256": "8f68203a891a0098172b59619fc8fd0bc17a002433ab93886bcada85daaa7498",
+      "locations": {
+        "def mipsFitReads": [
+          183
+        ],
+        "def mipsPathResidual": [
+          434
+        ],
+        "def setClassPath": [
+          496
+        ]
+      }
+    },
+    "lean/Patchelf/Elf/MipsRuntime.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "f845bfd38a6f2a5bd19bb9d1b56a7e3ab910b05c",
+      "sha256": "dfdfa263380a12ca1318f203e4592b3e5045446a67ae78fb49661c1bfdc310f3",
+      "locations": {
+        "def mipsDebugWord": [
+          10
+        ],
+        "def retainMipsRoles": [
+          91
+        ]
+      }
+    },
+    "lean/Patchelf/Elf/ResolutionCacheIO.lean": {
+      "rev": "67896975a823993303f750a1063d51f8bfccc455",
+      "blob": "da57157624a0337a4cfe9ee90b7678aa14423461",
+      "sha256": "a1f0817d5c2f3605a83ecc97f5674bdc3f90d23a499473e1d85af8870e61e8f2",
+      "locations": {
+        "def needsSearchHint": [
+          19
+        ],
+        "def resolveDescriptor": [
+          26
+        ],
+        "def build ": [
+          47
+        ]
+      }
+    },
+    "src/patchelf.cc": {
+      "rev": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "blob": "1e55df093aa8b289fe3c44417b3ac141547105be",
+      "sha256": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+      "locations": {
+        "if (!noSort)": [
+          1070,
+          1355,
+          1368
+        ],
+        "d_tag == DT_MIPS_XHASH": [
+          1399
+        ],
+        "d_tag == DT_MIPS_RLD_MAP_REL": [
+          1451
+        ],
+        "setInterpreter(const std::string & newInterpreter)": [
+          1702
+        ],
+        "needsSearchHint(dir)": [
+          2439
+        ],
+        "static void patchElf2": [
+          2982
+        ],
+        "static void patchElf()": [
+          3049
+        ],
+        "static int mainWrapped": [
+          3113
+        ],
+        "arg == \"--set-interpreter\"": [
+          3126
+        ]
+      }
+    },
+    "priorAudit": {
+      "path": "research/11-upstream-feature-contracts.md",
+      "sha256": "3d1fec16eb78d517dd87e7b8e00418bd5df1abcd490cc99167f9b9221d372170",
+      "gitBlob": "3e7266c3f6f5bf9790f7299833a985465a838021"
+    }
+  }
+}
