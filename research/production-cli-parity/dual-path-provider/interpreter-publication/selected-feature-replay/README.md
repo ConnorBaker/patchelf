@@ -30,6 +30,8 @@ We then re-elaborated the original theorem sources against 027b and checked thei
 * **REPLACE** takes each original reader's admissible indices for the shared field and the registered retained reads. Five suffix/common-index cases gave exactly the certified ordinary files. Three other original cases matched their prior files. A source with disjoint possible indices gives the source error `no common dependency index`; the ordinary fallback gives `version-table observers require allocating writer` and retains the sentinel. The two suffix hashes and the shared-index hash also match the native case 72 outputs in this replay. [REPLACE bindings](replace-bindings.json.gz)
 * **ADD** covers the original source qualifications for singleton, batch and repeat calls, the destination write/chmod equations, and the independently supplied fixed-span variant. The 25 unchanged ordinary research leaves and the separate fixed variant were checked through the real command. [ADD bindings](add-bindings.json.gz)
 
+The complete historical ADD runtime replay also passed on 027b, including the 25 first publications, 24 subsequent ordinary files, nine qualified series checks, source refusal controls and the fixed-span and counted-byte chains. All three replay processes exited zero. Root independently checked seven kernels and verified every source, public interface and direct import in the 215-module REPLACE graph. [Completed replay logs](completed.json.gz)
+
 These feature results support promotion on the stated dependency contracts. Other inputs and changes to the interpreter's declared section geometry policy are covered separately. Exact normal source and facet identities are recorded in the [027b lower ledger](normal.json.gz).
 
 ## Reproduction
