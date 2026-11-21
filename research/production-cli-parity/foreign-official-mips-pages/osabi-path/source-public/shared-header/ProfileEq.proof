@@ -1,0 +1,3 @@
+theorem OsAbiCheck.same_single_permit (src : ByteArray) (code : UInt8) :
+    SinglePermit.resource src code = PriorSinglePermit.resource src code := rfl
+#print axioms OsAbiCheck.same_single_permit

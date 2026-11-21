@@ -1,0 +1,110 @@
+--- HeaderOnly.lean
++++ HeaderOnly.lean
+@@ -1,22 +1,10 @@
++import HeaderByte
+ import PairedRetention
+ open Patchelf Elf ClassView StoredNeeded I386Insertion
+ namespace I386Image
+ 
+ theorem singleton_set (src : ByteArray) (i : Nat) (c : UInt8) (fit : i<src.size) :
+-    emit src [(⟨i,1⟩,⟨#[c]⟩)] = src.set! i c := by
+-  have st : src.set! i c=src.set i c fit := by
+-    ext1
+-    change src.data.set! i c=src.data.set i c
+-    simp [Array.setIfInBounds,fit]
+-  rw [st,ByteArray.set_eq_push_extract_append_extract]
+-  have one : min 1 (src.size-i)=1 := Nat.min_eq_left (by omega)
+-  simp only [emit,List.foldr_cons,List.foldr_nil,oneCopy,ByteArray.copySlice_eq_append,
+-    show (ByteArray.mk #[c]).size=1 from rfl,one]
+-  have cut : (ByteArray.mk #[c]).extract 0 (0+1)=⟨#[c]⟩ :=
+-    ByteArray.extract_zero_size
+-  rw [cut]
+-  congr 1
+-  ext1; simp [ByteArray.data_append,ByteArray.push]
++    emit src [(⟨i,1⟩,⟨#[c]⟩)] = src.set! i c := StoredNeeded.emit_singleton_byte src i c fit
+ 
+ def header (src : ByteArray) (code : UInt8) (f : Format) : Model :=
+   ⟨src,[(⟨7,1⟩,⟨#[code]⟩)],src.size,0,⟨0,⟨0,0,⟨0,0⟩,0,0⟩,⟨src.size,0⟩,0,.empty⟩,f⟩
+--- HeaderWords.lean
++++ HeaderWords.lean
+@@ -1,3 +1,4 @@
++import HeaderByte
+ import Header
+ import ModeObjectValues
+ open Patchelf Elf ClassView StoredNeeded
+@@ -6,39 +7,8 @@
+ def words (code : UInt8) : Words := [(⟨7,1⟩,⟨#[code]⟩)]
+ 
+ theorem emit_header (src : ByteArray) (code : UInt8) (fit : 7 < src.size) :
+-    emit src (words code) = src.set! 7 code := by
+-  apply ByteArray.ext_getElem
+-  · simp only [emit_size,ByteArray.set!]
+-    change src.data.size = (src.data.set! 7 code).size
+-    simp
+-  · intro i hi hj
+-    have eq := OsAbiCheck.assigned src code fit i
+-    rw [getElem?_pos (src.set! 7 code) i hj] at eq
+-    apply Option.some.inj
+-    rw [eq]
+-    simp only [words,emit,List.foldr_cons,List.foldr_nil,oneCopy,
+-      ByteArray.copySlice_eq_append]
+-    simp only [ByteArray.getElem_eq_getElem_data,ByteArray.data_append,
+-      ByteArray.data_extract,Array.getElem_append,Array.getElem_extract,
+-      Array.size_append,Array.size_extract,ByteArray.size_data]
+-    have hh : i < src.size := by simpa only [emit_size] using hi
+-    have singleton : (#[code] : Array UInt8).size = 1 := rfl
+-    simp only [ByteArray.size,singleton,Nat.zero_add,
+-      Nat.sub_zero] at *
+-    have l : min 7 src.data.size = 7 := Nat.min_eq_left (by omega)
+-    have r : min 1 (src.data.size-7)=1 := Nat.min_eq_left (by omega)
+-    simp only [l,r,Nat.min_self]
+-    by_cases a : i < 7
+-    · simp only [dif_pos (show i<7+1 by omega),dif_pos a,if_neg (show i≠7 by omega)]
+-      exact (getElem?_pos src i hh).symm
+-    · by_cases b : i = 7
+-      · subst i; simp
+-      · have gt : 8 ≤ i := by omega
+-        simp only [dif_neg (show ¬i<7+1 by omega),if_neg b]
+-        have sub : 7+1+(i-(7+1))=i := by omega
+-        simp only [sub]
+-        exact (getElem?_pos src i hh).symm
+-
++    emit src (words code) = src.set! 7 code :=
++  StoredNeeded.emit_singleton_byte src 7 code fit
+ 
+ /-- The source-only payload resource applies to the real OSABI byte update. -/
+ def objectFrame (src : ByteArray) (code : UInt8) (v : View)
+--- SinglePermit.lean
++++ SinglePermit.lean
+@@ -34,10 +34,8 @@
+       by_cases eq : code=src[7]
+       · simp only [setClassOsAbi,getElem!_pos src 7 fit,eq,beq_self_eq_true,ite_true]
+         congr 1
+-        cases src with | mk a =>
+-          change 7<a.size at fit
+-          change ByteArray.mk a=ByteArray.mk (a.set! 7 a[7])
+-          simp [Array.set!,Array.setIfInBounds,fit]
++        apply ByteArray.ext
++        simp [ByteArray.set!,Array.setIfInBounds,ByteArray.getElem_eq_getElem_data]
+       · simp [c,Resource.v,setClassOsAbi,getElem!_pos src 7 fit,eq,good.resolve_left eq,need]
+         rfl⟩
+   throw "OSABI overlaps original physical metadata"
+--- GroupSource.lean
++++ GroupSource.lean
+@@ -1,5 +1,5 @@
+ import HeaderObjects
+-import HeaderPermit
++import SinglePermit
+ import HeaderRelocs
+ import GroupCache
+ import GroupObserved
+@@ -29,8 +29,7 @@
+   roleCheck : checkPathStringRoles src (emit (src.set! 7 code) p.source.ws) (some (if force then 15 else 29,text)) []=.ok ()
+ 
+ def source (src text : ByteArray) (force : Bool) (code : UInt8) : Except String (Result src text force code) := do
+-  let h ← resource src code
+-  let ⟨head⟩ ← permitted h
++  let ⟨h,head⟩ ← SinglePermit.resource src code
+   let ⟨obj⟩ ← OsAbiCheck.objects h
+   let p ← ModeCommand.pureSource (src.set! 7 code) text force
+   have mode : (if force then 15 else 29)=15 ∨ (if force then 15 else 29)=29 := by cases force <;> simp

@@ -1,0 +1,29 @@
+private theorem bind_ok (a : α) (k : α → Except String β) : (Except.ok a >>= k) = k a := rfl
+
+theorem source_included (seen : priorSource src text force code=.ok r) :
+    source src text force code=.ok r := by
+  unfold priorSource at seen
+  cases old : resource src code with
+  | error e => simp [old,bind,Except.bind] at seen
+  | ok hdr =>
+    cases ok : permitted hdr with
+    | error e => simp [old,ok,bind,Except.bind] at seen
+    | ok pr =>
+      obtain ⟨h⟩ := pr
+      have same := single_same old ok
+      rw [old] at seen
+      rw [bind_ok] at seen
+      rw [ok] at seen
+      unfold source
+      rw [same]
+      exact seen
+
+theorem public_included (seen : priorVerifiedFile src text force code=.ok out) :
+    verifiedFile src text force code=.ok out := by
+  cases old : priorSource src text force code with
+  | error e => simp [priorVerifiedFile,old,bind,Except.bind] at seen
+  | ok r =>
+    simp only [priorVerifiedFile,old,bind,Except.bind] at seen
+    simpa only [verifiedFile,source_included old,bind,Except.bind] using seen
+end OsAbiCheck
+#print axioms OsAbiCheck.public_included
