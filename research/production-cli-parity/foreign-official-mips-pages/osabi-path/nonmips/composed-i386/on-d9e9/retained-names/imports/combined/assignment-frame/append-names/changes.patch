@@ -1,0 +1,78 @@
+--- a/ImportAcquisition.lean
++++ b/ImportAcquisition.lean
+@@ -69,7 +69,9 @@
+   x : Inputs b
+   read : Reading x.v b x.role.layers
+ 
+-def Context.capture (c : Context b) : Except String (Captured b) := do
++def Context.captureWith (c : Context b) (P : Array (Option ByteArray) → Prop)
++    (nameRead : ∀ raw, Except String {ns // StoredRunpath.names c.v.format raw c.role.pool=.ok ns ∧ P ns}) :
++    Except String {v : Captured b // P v.x.names} := do
+   let r := c.role
+   let ⟨ts,ht⟩ ← tablesAt c.v b r.layers r.rows c.read
+   let uses := ts.flatten
+@@ -78,7 +80,7 @@
+   let ⟨n,hn⟩ ← getRead (dynamicValue r.rows 11 "ambiguous SYMENT" "missing SYMENT")
+   let ⟨sz⟩ ← demand (n=c.v.format.symbol.size ∧ useCount uses*n≤c.size) "invalid symbol extent"
+   let ⟨raw,read⟩ ← c.read sa (useCount uses*n)
+-  let ⟨names,h⟩ ← getRead (StoredRunpath.names c.v.format raw r.pool)
+-  return ⟨⟨c.v,{r with uses},ts,rfl,c.view,c.pages,c.origin,c.declared,c.active,ht,c.addr,c.pool,sa,hs,
+-    sz.1 ▸ hn,on.1,by simpa [c.length,←sz.1] using sz.2,on.2,raw,sz.1 ▸ read,names,h⟩,c.read⟩
++  let ⟨names,h,hp⟩ ← nameRead raw
++  return ⟨⟨⟨c.v,{r with uses},ts,rfl,c.view,c.pages,c.origin,c.declared,c.active,ht,c.addr,c.pool,sa,hs,
++    sz.1 ▸ hn,on.1,by simpa [c.length,←sz.1] using sz.2,on.2,raw,sz.1 ▸ read,names,h⟩,c.read⟩,hp⟩
+ end ImportPlacement
+--- a/ImportCommand.lean
++++ b/ImportCommand.lean
+@@ -1,16 +1,17 @@
+ import ImportChains
++import SymbolPrefixNames
+ open Patchelf Elf CLI ClassView PathVersionNeeds I386Image PoolAppend
+ namespace ImportPlacement
+ deriving instance DecidableEq for Format
+ 
+-def same (a : Captured old) (b : Captured new) (text : ByteArray) (larger : old.size≤new.size) :
++def same (a : Captured old) (b : Captured new) (names : a.x.names=b.x.names) (text : ByteArray) (larger : old.size≤new.size) :
+     Except String {r : Packet // i386Imports old=.ok r ∧ i386Imports new=.ok r} := do
+   let x := a.x
+   let y := b.x
+   let r := x.named
+   let t := y.named
+   let ⟨f⟩ ← demand (y.v.format=x.v.format) "file format changed"
+-  let ⟨e⟩ ← demand (r.symbols=t.symbols ∧ r.uses=t.uses ∧ roots r=roots t) "selected names, relocation uses or version pointers changed"
++  let ⟨e⟩ ← demand (r.uses=t.uses ∧ roots r=roots t) "selected names, relocation uses or version pointers changed"
+   let select := fun n => dynamicValue (roots r) n "ambiguous import coordinate" "missing import coordinate"
+   let ⟨sym,hs⟩ ← getRead (select 6)
+   let ⟨ver,hv⟩ ← getRead (select 0x6ffffff0)
+@@ -27,18 +28,27 @@
+   let ⟨d,hd⟩ ← getRead (PathVersionNeeds.role old x.v x.raw)
+   let ⟨u,hu⟩ ← getRead (roleImports old x.v r d)
+   let ⟨hd'⟩ ← chains a b text f larger
+-  have hi := role_frame old new x.v y.v r t d f e.1.symm e.2.1.symm e.2.2.symm sym ver hs hv
++  have hi := role_frame old new x.v y.v r t d f (congrArg (fun ns => #[ns]) names.symm) e.1.symm e.2.symm sym ver hs hv
+     (fun u h => (cells u (by simpa using h)).1) (fun u h => (cells u (by simpa using h)).2)
+     ((local_absent _ _ _ defs.2).trans (local_absent _ _ _ defs.1).symm)
+   return ⟨_,x.result _ _ hd hu,y.result _ _ (hd'.trans hd) (hi.trans hu)⟩
+ 
+ def atPrepared (src text : ByteArray) (p : Model) (rows : Tags) (s : Sample p (rows:=rows)) :
+     Except String {r : Packet // i386Imports src=.ok r ∧ i386Imports p.out=.ok r} := do
+-  let a ← (← original src).capture
+-  let b ← (← predicted p rows s).capture
++  let old ← original src
++  let ⟨a,_⟩ ← old.captureWith (fun _ => True) fun raw => do
++    let ⟨ns,h⟩ ← getRead (StoredRunpath.names old.v.format raw old.role.pool)
++    return ⟨ns,h,trivial⟩
++  let after ← predicted p rows s
++  let ⟨fmt⟩ ← demand (after.v.format=a.x.v.format) "file format changed"
++  let ⟨ext⟩ ← demand (after.role.pool=((StringTable.mk a.x.role.pool).appendPathBytes text).bytes)
++    "planned pool lacks original prefix"
++  let ⟨b,names⟩ ← after.captureWith (· = a.x.names) fun raw => do
++    let ⟨table⟩ ← demand (raw=a.x.table) "changed symbol prefix"
++    return ⟨a.x.names, by rw [fmt,table,ext]; exact names_append _ _ _ _ _ a.x.spelled,rfl⟩
+   let ⟨sz⟩ ← demand (src.size≤p.size) "projected image shrank"
+   have ok : src.size≤p.out.size := by rw [placed_size _ _ s.frame.install]; exact sz
+-  same a b text ok
++  same a b names.symm text ok
+ 
+ end ImportPlacement
+ #print axioms ImportPlacement.atPrepared
