@@ -1,0 +1,79 @@
+"""Rebind the selected emitter/proofs on the recorded 678 prefix and run the two original input controls."""
+import argparse, gzip, hashlib, json, os, subprocess, sys, tempfile
+from pathlib import Path
+
+packet = Path(__file__).resolve().parent
+repo = next(d for d in packet.parents if (d / ".git").exists())
+parser = argparse.ArgumentParser()
+parser.add_argument("--sdk", type=Path, required=True)
+parser.add_argument("--base", type=Path, required=True, help="compiler prefix containing the recorded original 53 project modules")
+args = parser.parse_args()
+sdk, base = args.sdk.resolve() / "bin", args.base.resolve()
+pins = json.loads((packet / "bindings.json").read_text())
+result = json.loads((packet / "results.json").read_text())
+sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+
+def blob(rev, path):
+    return subprocess.check_output(["git", "-C", repo, "show", f"{rev}:{path}"])
+
+with tempfile.TemporaryDirectory(prefix="mips-field-image-") as tmp:
+    d = Path(tmp)
+    src = d / "lean"
+    lib = d / "lib"
+    lib.mkdir()
+    env = dict(os.environ, PATH=str(sdk) + ":" + os.environ["PATH"],
+               LEAN_PATH=os.pathsep.join(map(str, [lib, base, d])))
+    def run(*cmd, **kwargs):
+        return subprocess.run(cmd, cwd=d, env=env, check=True, **kwargs)
+    for mod, rec in pins.items():
+        if not mod.startswith("Patchelf."):
+            continue
+        rel = Path(*mod.split("."))
+        f = src / rel.with_suffix(".lean")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(blob(result["source"], "lean/" + str(rel.with_suffix(".lean"))))
+        assert sha(base / rel.with_suffix(".olean")) == rec["baseArtifact"], mod
+    run("git", "apply", packet / "allocator.patch")
+    changed = {"Patchelf.Elf.ClassPlacement", "Patchelf.Elf.ClassPathSlot"}
+    done = set()
+    def compile_prod(mod):
+        if mod in done:
+            return
+        rec = pins[mod]
+        for dep in rec["imports"]:
+            compile_prod(dep)
+        rel = Path(*mod.split("."))
+        source = src / rel.with_suffix(".lean")
+        assert sha(source) == rec["source"], mod
+        dirty = mod in changed or any(k in changed for k in rec["imports"])
+        if dirty:
+            changed.add(mod)
+            out = lib / rel.with_suffix(".olean")
+            out.parent.mkdir(parents=True, exist_ok=True)
+            run(sdk / "lean", "-DwarningAsError=true", "--root", "lean", "-o", out, source)
+            assert sha(out) == rec["artifact"], mod
+        done.add(mod)
+    compile_prod("Patchelf.Elf.ClassPathSlot")
+    run(sys.executable, packet / "reuse.py")
+    leaves = ["Prior", "ImageLaw", "SourceRefs", "Reached", "Scrub", "Caller"]
+    for mod in [*leaves, "Check", "Ablate", "Route", "Prepared"]:
+        f = d / (mod + ".lean")
+        if mod != "Prior":
+            f.write_bytes(((packet.parent if mod == "Scrub" else packet) / f.name).read_bytes())
+        assert sha(f) == pins[mod]["source"], mod
+        if mod in leaves:
+            run(sdk / "lean", "-DwarningAsError=true", "-o", mod + ".olean", f.name)
+            assert sha(d / (mod + ".olean")) == pins[mod]["artifact"], mod
+            run(sdk / "leanchecker", mod)
+    occupied = gzip.decompress(blob("73ea49ca", "research/production-cli-parity/mips-runtime-debug/selected-name-rights/fixtures/occupied-needed.elf.gz"))
+    assert occupied[2008] == 1
+    for name, rec in result["sources"].items():
+        f, out = d / (name + ".elf"), d / (name + ".out")
+        f.write_bytes(occupied[:2008] + bytes([int(name == "occupied")]) + occupied[2009:])
+        assert sha(f) == rec["elf"]["sha256"]
+        for mod, claim in [("Check", "sourceWitness"), ("Route", "originalRoute"), ("Prepared", "sharedImage"), ("Ablate", "assignmentAblations")]:
+            extra = [str(out)] if mod == "Prepared" else []
+            lines = run(sdk / "lean", "-DwarningAsError=true", "--run", mod + ".lean", f, *extra, capture_output=True, text=True).stdout.splitlines()
+            assert lines == rec[claim], (mod, name, lines)
+        assert sha(out) == rec["shared"]["sha256"]
+print("Replayed 2 source witnesses, 2 public files and 45 single-assignment withdrawals")

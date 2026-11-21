@@ -1,0 +1,133 @@
+{
+  "source": "67896975a823993303f750a1063d51f8bfccc455",
+  "earlierRoomAndOriginalReads": "896066e740fccd0e269081dcfc62009a79a73e3d",
+  "reusedSourcesIn": "9dbaf43a22b7d72fe487ee289380644611dbc6e3",
+  "baselineCone": [
+    53,
+    19471,
+    112
+  ],
+  "graphs": {
+    "Patchelf.Elf.ClassPathSlot": [
+      53,
+      19556,
+      112
+    ],
+    "Reached": [
+      57,
+      20204,
+      117
+    ],
+    "Caller": [
+      59,
+      20325,
+      120
+    ],
+    "Check": [
+      60,
+      20398,
+      121
+    ]
+  },
+  "oldAndNewCompatibilityInventoryDistinctSourceHashesAndLines": [
+    70,
+    22227
+  ],
+  "sources": {
+    "free": {
+      "elf": {
+        "sha256": "763ef130b7408293dd96622479b4fac534c540668dc34c59627f027b0de9b2ea",
+        "bytes": 71420
+      },
+      "shared": {
+        "sha256": "7a4d58137c9d3c86aeba01970ae0173743529bc15418670d291f9f2a2cc318b5",
+        "bytes": 71420
+      },
+      "sourceWitness": [
+        "(0, (10, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+      ],
+      "assignmentAblations": [
+        "0 (70196, 4, 2008) equalPublic=false failed=[linked] staticOwner=true",
+        "1 (70192, 4, 4196312) equalPublic=false failed=[] staticOwner=false",
+        "2 (70200, 4, 244) equalPublic=false failed=[linked] staticOwner=true",
+        "3 (196, 4, 2252) equalPublic=false failed=[runtime, roles, versions] staticOwner=true",
+        "4 (200, 4, 2252) equalPublic=false failed=[runtime] staticOwner=true",
+        "5 (624, 4, 4196312) equalPublic=false failed=[runtime, roles] staticOwner=true",
+        "6 (640, 4, 244) equalPublic=false failed=[runtime, roles, versions] staticOwner=true",
+        "7 (556, 4, 15) equalPublic=true failed=[] staticOwner=true",
+        "8 (560, 4, 218) equalPublic=false failed=[linked, runtime, roles] staticOwner=true",
+        "9 (67680, 4, 4196312) equalPublic=false failed=[] staticOwner=false",
+        "10 complete equalPublic=true failed=[] staticOwner=true"
+      ],
+      "originalRoute": [
+        "(source, (true, (true, (25, (192, 16)))))",
+        "(fitting, path replacement requires allocation)",
+        "(older insertion, (success, (with retained-storage check, path growth requires only the null dynamic symbol)))",
+        "(reached growth, success)"
+      ],
+      "sharedImage": [
+        "(2008, (0, (10, 71420)))"
+      ]
+    },
+    "occupied": {
+      "elf": {
+        "sha256": "3198294b42d846bf7e7d06896ac9f39b917acfed656c6b0ec25ab65d11fdd29a",
+        "bytes": 71420
+      },
+      "shared": {
+        "sha256": "6f2434555f9b7a50d46a55d6e3deb8b21f8f63e24a9241a0ba53d10059db26e8",
+        "bytes": 136956
+      },
+      "sourceWitness": [
+        "(65536, (35, (28, (5, (#[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some /nonexistent:$ORIGIN/libs))], #[(1, (some /nonexistent))])))))"
+      ],
+      "assignmentAblations": [
+        "0 (32, 4, 135356) equalPublic=false failed=[linked, versions, residual, objects] staticOwner=false",
+        "1 (216, 4, 131064) equalPublic=false failed=[] staticOwner=true",
+        "2 (344, 4, 131064) equalPublic=false failed=[] staticOwner=true",
+        "3 (70556, 4, 131064) equalPublic=false failed=[] staticOwner=true",
+        "4 (70596, 4, 131068) equalPublic=false failed=[] staticOwner=true",
+        "5 (70636, 4, 131072) equalPublic=false failed=[] staticOwner=true",
+        "6 (70676, 4, 131088) equalPublic=false failed=[] staticOwner=true",
+        "7 (70716, 4, 131104) equalPublic=false failed=[] staticOwner=true",
+        "8 (70756, 4, 131144) equalPublic=false failed=[] staticOwner=true",
+        "9 (70796, 4, 131148) equalPublic=false failed=[] staticOwner=true",
+        "10 (70836, 4, 131148) equalPublic=false failed=[] staticOwner=true",
+        "11 (70876, 4, 131192) equalPublic=false failed=[] staticOwner=true",
+        "12 (70916, 4, 131224) equalPublic=false failed=[] staticOwner=true",
+        "13 (70956, 4, 131256) equalPublic=false failed=[] staticOwner=true",
+        "14 (70996, 4, 131721) equalPublic=false failed=[] staticOwner=true",
+        "15 (71036, 4, 132057) equalPublic=false failed=[] staticOwner=true",
+        "16 (71076, 4, 132440) equalPublic=false failed=[] staticOwner=true",
+        "17 (71116, 4, 132488) equalPublic=false failed=[] staticOwner=true",
+        "18 (71156, 4, 132879) equalPublic=false failed=[] staticOwner=true",
+        "19 (71196, 4, 132996) equalPublic=false failed=[] staticOwner=true",
+        "20 (71236, 4, 133051) equalPublic=false failed=[] staticOwner=true",
+        "21 (71276, 4, 133067) equalPublic=false failed=[] staticOwner=true",
+        "22 (71316, 4, 133068) equalPublic=false failed=[objects] staticOwner=false",
+        "23 (71356, 4, 134364) equalPublic=false failed=[] staticOwner=true",
+        "24 (71396, 4, 134947) equalPublic=false failed=[linked, versions, residual] staticOwner=false",
+        "25 (70196, 4, 2008) equalPublic=false failed=[linked] staticOwner=true",
+        "26 (70192, 4, 4196312) equalPublic=false failed=[] staticOwner=false",
+        "27 (70200, 4, 244) equalPublic=false failed=[linked] staticOwner=true",
+        "28 (196, 4, 2252) equalPublic=false failed=[runtime, roles, versions] staticOwner=true",
+        "29 (200, 4, 2252) equalPublic=false failed=[runtime] staticOwner=true",
+        "30 (624, 4, 4196312) equalPublic=false failed=[runtime, roles] staticOwner=true",
+        "31 (640, 4, 244) equalPublic=false failed=[runtime, roles, versions] staticOwner=true",
+        "32 (556, 4, 15) equalPublic=true failed=[] staticOwner=true",
+        "33 (560, 4, 218) equalPublic=false failed=[linked, runtime, roles] staticOwner=true",
+        "34 (67680, 4, 4196312) equalPublic=false failed=[] staticOwner=false",
+        "35 complete equalPublic=true failed=[] staticOwner=true"
+      ],
+      "originalRoute": [
+        "(source, (true, (true, (25, (192, 16)))))",
+        "(fitting, path replacement requires allocation)",
+        "(older insertion, (appended pool requires unowned backing, (with retained-storage check, appended pool requires unowned backing)))",
+        "(reached growth, success)"
+      ],
+      "sharedImage": [
+        "(2008, (65536, (35, 136956)))"
+      ]
+    }
+  }
+}

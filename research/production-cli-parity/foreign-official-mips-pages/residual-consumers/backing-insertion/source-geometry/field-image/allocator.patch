@@ -1,0 +1,330 @@
+--- a/lean/Patchelf/Elf/ClassPlacement.lean
++++ b/lean/Patchelf/Elf/ClassPlacement.lean
+@@ -439,8 +439,10 @@
+   if f.wide then [(.name,4),(.info,1),(.flags,1),(.link,2),(.value,w),(.fileSize,w)]
+   else [(.name,4),(.value,w),(.fileSize,w),(.info,1),(.flags,1),(.link,2)]
+ 
+-def transportOwners (v : View) (source out : ByteArray) (moves : Array Move) :
+-    Except String ByteArray := do
++abbrev PutField (α : Type) := α → Schema → Nat → Slot → Nat → Except String α
++
++def foldOwners (v : View) (source : ByteArray) (out : α) (moves : Array Move) (put : PutField α) :
++    Except String α := do
+   let mut target := out
+   let f := v.format
+   for s in v.sections do
+@@ -453,14 +455,32 @@
+         if let some m := moves.find? (fun m => m.index == sym .link) then
+           need (sym .value == m.old.addr && sym .fileSize == 0 &&
+             sym .info % 16 == 3) "unhandled symbolic reference to moved storage"
+-          target ← f.put target schema base .value m.addr
++          target ← put target schema base .value m.addr
+   return target
++
++abbrev transportOwners (v : View) (source out : ByteArray) (moves : Array Move) :=
++  foldOwners v source out moves v.format.put
+ 
+ /-- Compute the file-coordinate transport before copying any bytes. Retain
+     source LOAD and section congruences by shifting every later origin by a
+     multiple of its alignment, including the requested mapping page size. -/
+-def makeRoom (v : View) (source target : ByteArray) (area : Span) (page : Nat) :
+-    Except String (Nat × ByteArray) := do
++def foldOrigins (v : View) (source : ByteArray) (cut advance : Nat) (target : α) (put : PutField α) : Except String α := do
++  let f := v.format
++  let mut out := target
++  for (slot,origin) in [(Slot.phoff,v.pht.pos),(.shoff,v.sht.pos)] do
++    if origin ≥ cut then out ← put out f.header 0 slot (origin+advance)
++  for i in [:v.segments.size] do
++    let base := v.phBase i
++    let origin := f.field source f.program base .offset
++    if origin ≥ cut then out ← put out f.program base .offset (origin+advance)
++  for i in [:v.sections.size] do
++    let base := v.shBase i
++    let origin := f.field source f.sectionTable base .offset
++    if origin ≥ cut then out ← put out f.sectionTable base .offset (origin+advance)
++  return out
++
++def roomFields (v : View) (source : ByteArray) (target : α) (area : Span) (page : Nat) (put : PutField α) :
++    Except String (Nat × α) := do
+   let f := v.format
+   let sections := v.sections.filter (fun s => s.kind != 8 && s.file.len != 0)
+   let headers := #[v.ehdr,v.pht,v.sht]
+@@ -486,18 +506,10 @@
+     if sh .offset ≥ cut then alignment := Nat.lcm alignment (max 1 (sh .alignment))
+   let advance := Layout.roundUp area.len alignment
+   need (advance ≤ 16*1024*1024) "insertion exceeds supported backing budget"
+-  let mut out := target
+-  for (slot,origin) in [(Slot.phoff,v.pht.pos),(.shoff,v.sht.pos)] do
+-    if origin ≥ cut then out ← f.put out f.header 0 slot (origin+advance)
+-  for i in [:v.segments.size] do
+-    let base := v.phBase i
+-    let origin := f.field source f.program base .offset
+-    if origin ≥ cut then out ← f.put out f.program base .offset (origin+advance)
+-  for i in [:v.sections.size] do
+-    let base := v.shBase i
+-    let origin := f.field source f.sectionTable base .offset
+-    if origin ≥ cut then out ← f.put out f.sectionTable base .offset (origin+advance)
+-  return (advance,out)
++  return (advance,← foldOrigins v source cut advance target put)
++
++abbrev makeRoom (v : View) (source target : ByteArray) (area : Span) (page : Nat) :=
++  roomFields v source target area page v.format.put
+ 
+ /-- Append a live row at the first terminator while retaining a second
+     physical terminator with the same residual value. -/
+@@ -525,13 +537,89 @@
+ def setLastString? (rows : Array (Nat × ByteArray)) (tag : Nat) (value : ByteArray) :=
+   (lastTag? (Array.range rows.size) (fun i => rows[i]!.1) tag).map fun i => rows.setIfInBounds i (tag,value)
+ 
++def movedFields (v : View) (input : ByteArray) (out : α) (moves : Array Move) (ds : Nat)
++    (interpPh : Option Nat) (load loadSize : Nat) (put : PutField α) : Except String α := do
++  let f := v.format
++  let prog := fun i => f.field input f.program (v.phBase i)
++  let mut target := out
++  for m in moves do
++    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
++      target ← put target f.sectionTable (v.shBase m.index) slot value
++    if m.index != ds then
++      let some pi := interpPh | throw "missing interpreter owner"
++      for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
++                          (.fileSize,m.file.len),(.memorySize,m.file.len)] do
++        target ← put target f.program (v.phBase pi) slot value
++  for slot in [Slot.fileSize,.memorySize] do target ← put target f.program (v.phBase load) slot loadSize
++  return target
++
++def dynamicFields (v : View) (input : ByteArray) (out : α) (moves : Array Move)
++    (strtab strsz path addr size tag pathIndex : Nat) (put : PutField α) : Except String α := do
++  let f := v.format
++  let mut target := out
++  target ← put target f.dynamic strtab .value addr
++  target ← put target f.dynamic strsz .value size
++  target ← put target f.dynamic path .tag tag
++  target ← put target f.dynamic path .value pathIndex
++  return ← foldOwners v input target moves put
++
++/-- Writes selected by the original ELF, in their execution order. A copied
++    record always reads the same original bytes selected by the command. -/
++inductive PlacementWrite where
++  | word (schema : Schema) (base : Nat) (slot : Slot) (value : Nat)
++  | copy (srcOffset destOffset length : Nat)
++
++structure PlacementWrites where
++  size : Nat
++  writes : Array PlacementWrite := #[]
++
++def PlacementWrites.word (plan : PlacementWrites) (schema : Schema) (base : Nat) (slot : Slot)
++    (value : Nat) : Except String PlacementWrites := do
++  let s := schema.locate slot base
++  unless s.len > 0 && s.within plan.size && value < 256^s.len do
++    throw s!"value or location out of range for {repr slot}"
++  return {plan with writes := plan.writes.push (.word schema base slot value)}
++
++def PlacementWrites.copy (plan : PlacementWrites) (n start dest len : Nat) :=
++  let used := min len (n-start)
++  {size := min dest plan.size + used + (plan.size-(dest+used))
++   writes := plan.writes.push (.copy start dest len) : PlacementWrites}
++
++structure PlacementImage where
++  format : Format
++  source : ByteArray
++  staged : ByteArray
++  operations : PlacementWrites
++  cut : Nat
++  advance : Nat
++  moves : Array Move
++
++def PlacementWrites.apply (w : PlacementWrites) (f : Format) (source start : ByteArray) :=
++  w.writes.toList.foldlM (init := start) fun out step => match step with
++    | .word schema base slot value => f.put out schema base slot value
++    | .copy s d n => pure (source.copySlice s out d n)
++
++def PlacementImage.emit (p : PlacementImage) : Except String ByteArray := do
++  let out ← p.operations.apply p.format p.source p.staged
++  let shifted := if p.advance == 0 then out else
++    out.extract 0 p.cut ++ ByteArray.mk (Array.replicate p.advance 0) ++ out.extract p.cut out.size
++  return p.moves.foldl (init := shifted) fun b m => m.payload.copySlice 0 b m.file.pos m.file.len
++
++inductive Insertion where
++  | direct (out : ByteArray)
++  | placed (image : PlacementImage) (finish : ByteArray → Except String ByteArray)
++
++def Insertion.run : Insertion → Except String ByteArray
++  | .direct out => .ok out
++  | .placed image finish => image.emit >>= finish
++
+ /-- Insert a dynamic string reference using a spare DYNAMIC row and a mapped
+     extension of its source string pool's LOAD. Original pool indices and
+     contents survive, including suffix aliases. Rehomed section symbols
+     follow their owning section. An interpreter may share this allocation. -/
+-def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
++def prepareInsertion (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
+     (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
+-    (fitted : Option Nat := none) (extendPool : Bool := false) (replaceSoname : Bool := false) (mipsPath : Bool := false) : Except String ByteArray := do
++    (fitted : Option Nat := none) (extendPool : Bool := false) (replaceSoname : Bool := false) (mipsPath : Bool := false) : Except String Insertion := do
+   let v ← view input
+   let f := v.format
+   let dyn ← v.section input ".dynamic"
+@@ -554,8 +642,8 @@
+   need (!(v.section input ".note.nixos.ldcache").isOk) "cached input requires cache invalidation"
+   if text.isEmpty && tag != 1 && tag != 14 then
+     if let some ip := interpreter then
+-      if !ip.isEmpty then return ← v.setInterpreter input ip
+-    return input
++      if !ip.isEmpty then return .direct (← v.setInterpreter input ip)
++    return .direct input
+   need ((← runtimeStrings v input) == refs) "source runtime string meanings differ"
+   need (ds == dyn.link && pool.kind == 3 && dyn.kind == 6 &&
+     ds != v.names && pool.file.len > 0 && input[pool.file.pos+pool.file.len-1]? == some 0)
+@@ -636,11 +724,10 @@
+   let virtualArea : Span := if extendPool then ⟨addr+pool.file.len,text.size+1⟩ else ⟨virt,extra⟩
+   need (virt+extra ≤ 256^f.word) "extended LOAD exceeds ELF address space"
+   let page := max 1 pageSize
+-  let (advance,patched) ← makeRoom v input target area page
++  let (advance,origins) ← roomFields v input ⟨target.size,#[]⟩ area page PlacementWrites.word
+   if replacePath then
+     need ((advance == 0 || mipsPath) && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
+       "appended pool requires unowned backing"
+-  target := patched
+   for i in [:v.segments.size] do
+     let p := prog i
+     if i != load && p .kind == 1 then
+@@ -670,59 +757,51 @@
+   let strsz ← uniqueIndex ids (fun i => row i .tag == 10) "DT_STRSZ"
+   need (row strtab .value == pool.addr && row strsz .value == pool.file.len)
+     "dynamic string extent disagrees with section"
+-  -- All requests share the same class/endian field locations as their reads.
+-  for m in moves do
+-    for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)] do
+-      target ← f.put target f.sectionTable (v.shBase m.index) slot value
+-    if m.index != ds then
+-      let some pi := interpPh | throw "missing interpreter owner"
+-      for (slot,value) in [(Slot.offset,m.file.pos),(.address,m.addr),(.physicalAddress,if prog pi .physicalAddress == 0 then 0 else m.addr),
+-                          (.fileSize,m.file.len),(.memorySize,m.file.len)] do
+-        target ← f.put target f.program (v.phBase pi) slot value
+-  let loadSize := owner .fileSize + extra
+-  for slot in [Slot.fileSize,.memorySize] do target ← f.put target f.program (v.phBase load) slot loadSize
++  let mut fields ← movedFields v input origins moves ds interpPh load (owner .fileSize + extra) PlacementWrites.word
+   if prepend then
+     for i in [:stop] do
+-      target := input.copySlice (base i) target (base (i+1)) dynSize
++      fields := fields.copy input.size (base i) (base (i+1)) dynSize
+       if row i .tag == 0x70000035 then
+-        target ← f.put target f.dynamic (base (i+1)) .value
++        fields ← fields.word f.dynamic (base (i+1)) .value
+           ((row i .value + 256^f.word - dynSize) % 256^f.word)
+   let moved := fun i => base (i + if prepend then 1 else 0)
+-  target ← f.put target f.dynamic (moved strtab) .value addr
+-  target ← f.put target f.dynamic (moved strsz) .value payload.size
+-  target ← f.put target f.dynamic (base insertionRow) .tag tag
+-  target ← f.put target f.dynamic (base insertionRow) .value pathIndex
+-  target ← transportOwners v input target moves
+-  if advance != 0 then
+-    target := target.extract 0 cut ++ ByteArray.mk (Array.replicate advance 0) ++ target.extract cut target.size
+-  for m in moves do target := m.payload.copySlice 0 target m.file.pos m.file.len
+-  let checked ← view target
+-  target ← repairMipsRldMap v input checked target
+-  let fresh ← checked.dynamicStrings target
+-  let value ← requestedCString target (pos + pathIndex) text
+-  let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
+-  let expected := if replaceSoname then
+-                    (setLastString? refs 14 value).getD refs
+-                  else if mipsPath then refs.map fun (k,s) => if k == 15 || k == 29 then (tag,value) else (k,s)
+-                  else if replacePath then replacedStrings refs tag old value
+-                  else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
+-  need (fresh == expected && (← runtimeStrings checked target) == fresh)
+-    "dynamic readback differs"
+-  for i in [:v.segments.size] do
+-    let some old := v.segments[i]? | throw "source segment"
+-    if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 &&
+-        old.kind != 6 && old.kind != 0x6474e552 then
+-      let some new := checked.segments[i]? | throw "target segment"
+-      need (old.file.bytes input == new.file.bytes target) "retained segment bytes differ"
+-  if let some path := interpreter then
+-    if !path.isEmpty then
+-      let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
+-      let p := f.field target f.program (checked.phBase i)
+-      let actual ← checked.backing target (p .address) (p .fileSize)
+-      let wanted := InterpSection.visible path
+-      need (actual.pos == p .offset && (← checked.kernelInterpreter target) == wanted &&
+-        (← checked.interpreter target) == wanted) "interpreter readback differs"
+-  return target
++  fields ← dynamicFields v input fields moves (moved strtab) (moved strsz) (base insertionRow)
++    addr payload.size tag pathIndex PlacementWrites.word
++  let image : PlacementImage := ⟨f,input,target,fields,cut,advance,moves⟩
++  return .placed image fun target => do
++    let checked ← view target
++    let target ← repairMipsRldMap v input checked target
++    let fresh ← checked.dynamicStrings target
++    let value ← requestedCString target (pos + pathIndex) text
++    let old := if tag == 1 then fitted.bind (StringTable.mk strings).lookup else none
++    let expected := if replaceSoname then
++                      (setLastString? refs 14 value).getD refs
++                    else if mipsPath then refs.map fun (k,s) => if k == 15 || k == 29 then (tag,value) else (k,s)
++                    else if replacePath then replacedStrings refs tag old value
++                    else if prepend then #[(tag,value)] ++ refs else refs.push (tag,value)
++    need (fresh == expected && (← runtimeStrings checked target) == fresh)
++      "dynamic readback differs"
++    for i in [:v.segments.size] do
++      let some old := v.segments[i]? | throw "source segment"
++      if old.kind != 0 && old.kind != 1 && old.kind != 2 && old.kind != 3 &&
++          old.kind != 6 && old.kind != 0x6474e552 then
++        let some new := checked.segments[i]? | throw "target segment"
++        need (old.file.bytes input == new.file.bytes target) "retained segment bytes differ"
++    if let some path := interpreter then
++      if !path.isEmpty then
++        let i ← uniqueIndex checked.segments (·.kind == 3) "emitted interpreter"
++        let p := f.field target f.program (checked.phBase i)
++        let actual ← checked.backing target (p .address) (p .fileSize)
++        let wanted := InterpSection.visible path
++        need (actual.pos == p .offset && (← checked.kernelInterpreter target) == wanted &&
++          (← checked.interpreter target) == wanted) "interpreter readback differs"
++    return target
++
++def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prepend : Bool)
++    (interpreter : Option ByteArray) (pageSize : Nat) (keepOld : Bool) (replacePath : Bool := false)
++    (fitted : Option Nat := none) (extendPool : Bool := false) (replaceSoname : Bool := false) (mipsPath : Bool := false) : Except String ByteArray := do
++  let plan ← prepareInsertion input text tag prepend interpreter pageSize keepOld replacePath fitted extendPool replaceSoname mipsPath
++  plan.run
+ 
+ /-- The existing path entrypoint specializes the shared string-row insertion. -/
+ def insertPath (input : ByteArray) (text : ByteArray) (force : Bool)
+--- a/lean/Patchelf/Elf/ClassPathSlot.lean
++++ b/lean/Patchelf/Elf/ClassPathSlot.lean
+@@ -493,6 +493,19 @@
+   let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
+   return (linked,values,residual) : Except String _)
+ 
++/-- The path editor and all retained observations consume the same MIPS input
++    and the bytes produced by the selected insertion. -/
++def mipsGrowthWith (source text : ByteArray) (tag : Nat) (place : ByteArray → Except String ByteArray) : Except String ByteArray := do
++  let versions ← mipsPathVersions source
++  let cleaned ← mipsPathSource (← view source) source false
++  let out ← place cleaned
++  let visible := (StringTable.findNullFrom text 0 0).getD text
++  retainMipsRoles source out (some fun rs => rs.map fun (k,v) => if pathTag k then (tag,visible) else (k,v))
++  need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
++  need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
++  retainRuntimeRelocations source out
++  return out
++
+ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
+     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do
+   let v ← view input
+@@ -517,15 +530,8 @@
+       | .ok out => return out
+       | .error previousError =>
+         unless linuxMips32 source && interp.isNone && !keepOld && !text.isEmpty do throw previousError
+-        let versions ← mipsPathVersions source
+-        let cleaned ← mipsPathSource (← view source) source false
+-        let out ← insertDynamicString cleaned text tag false none page false true (mipsPath := true)
+-        let visible := (StringTable.findNullFrom text 0 0).getD text
+-        retainMipsRoles source out (some fun rs => rs.map fun (k,v) => if pathTag k then (tag,visible) else (k,v))
+-        need ((← mipsPathObjects source) == (← mipsPathObjects out)) "MIPS initial object value changed"
+-        need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
+-        retainRuntimeRelocations source out
+-        return out
++        return ← mipsGrowthWith source text tag fun cleaned =>
++          insertDynamicString cleaned text tag false none page false true (mipsPath := true)
+   else insertPath input text force interp page keepOld
+ 
+ /-- Source election and finite original byte equations suffice for the public dispatcher
