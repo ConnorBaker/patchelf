@@ -4,7 +4,9 @@ from pathlib import Path
 here=Path(__file__).resolve().parent
 parser=argparse.ArgumentParser(description=__doc__)
 for n in ['repo','lower','sdk','qemu','reference','libc','loader']:parser.add_argument('--'+n,required=True,type=Path)
-args={k:v.resolve() for k,v in vars(parser.parse_args()).items()}
+parser.add_argument('--prior',type=Path,help='also rerun 24 compound-option and sentinel controls with the frozen FE6e executable')
+args={k:v.resolve() for k,v in vars(parser.parse_args()).items() if v is not None}
+if 'prior' in args:assert hashlib.sha256(args['prior'].read_bytes()).hexdigest()=='0d86cfbaaaf65a5c5a159df3e4a45d5fbd324fa39da3290b3736befceab02646' 
 def git(route):return subprocess.check_output(['git','-C',args['repo'],'show',route])
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 for n,h in {'reference':'48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261','libc':'31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa','loader':'2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc'}.items():assert sha(args[n])==h,n
@@ -43,4 +45,7 @@ with tempfile.TemporaryDirectory(prefix='i386-extent-') as t:
  fixtures='research/production-cli-parity/mips-runtime-debug/active-debug-add/adjacent/fixtures.py'
  (d/'debug-fixtures.py').write_bytes(git('7f1fb4d32:'+fixtures));call(['python3',d/'debug-fixtures.py',args['repo'],d/'mips'])
  assert json.loads(call(['python3',here/'mipscases.py']))==json.loads((here/'mips.json').read_bytes())
+ if 'prior' in args:
+  assert json.loads(call(['python3',here/'broader.py']))==json.loads((here/'broader.json').read_bytes())
+  print('Verified 24 additional FE6e and candidate normal calls including paired interpreter and no-clobber.')
  print('Verified 107 product modules, one separate proof, 34 i386 commands, last-byte ownership, and five paired MIPS controls.')

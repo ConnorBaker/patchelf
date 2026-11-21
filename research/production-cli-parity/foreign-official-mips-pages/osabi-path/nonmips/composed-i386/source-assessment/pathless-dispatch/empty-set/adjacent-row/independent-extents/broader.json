@@ -1,0 +1,218 @@
+{
+  "(208, 200, 200)": {
+    "both": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "interp": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "keep": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "standalone": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    }
+  },
+  "(208, 240, 200)": {
+    "both": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: missing spare dynamic row"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "interp": {
+      "candidate": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: missing spare dynamic row"
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "keep": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-linux.so.2",
+        "reads": "Except.ok (200, 208, 3)",
+        "sha": "0f599611fe577e10b7e4683d5b1d175cd028e3056a77e18d4a0e91a330ac0bdf",
+        "sizes": [
+          208,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "standalone": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-linux.so.2",
+        "reads": "Except.ok (200, 208, 3)",
+        "sha": "0f599611fe577e10b7e4683d5b1d175cd028e3056a77e18d4a0e91a330ac0bdf",
+        "sizes": [
+          208,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    }
+  },
+  "(240, 240, 208)": {
+    "both": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-alt.so.2",
+        "reads": "Except.ok (208, 208, 3)",
+        "sha": "ce03b46302f49489777565b947be3909782dd7ec19080700f21be0a1aa4ca1e2",
+        "sizes": [
+          240,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "interp": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-alt.so.2",
+        "reads": "Except.ok (208, 208, 3)",
+        "sha": "ce03b46302f49489777565b947be3909782dd7ec19080700f21be0a1aa4ca1e2",
+        "sizes": [
+          240,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "keep": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-linux.so.2",
+        "reads": "Except.ok (208, 208, 3)",
+        "sha": "f670714e49f67dc48ef3277c42d3853a88590ed0d6d4a64a85b2d0894a55a37f",
+        "sizes": [
+          240,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    },
+    "standalone": {
+      "candidate": {
+        "guest": [
+          0,
+          "Hello world"
+        ],
+        "interp": "/lib/ld-linux.so.2",
+        "reads": "Except.ok (208, 208, 3)",
+        "sha": "f670714e49f67dc48ef3277c42d3853a88590ed0d6d4a64a85b2d0894a55a37f",
+        "sizes": [
+          240,
+          240,
+          208
+        ],
+        "status": 0,
+        "stderr": ""
+      },
+      "old": {
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "status": 1,
+        "stderr": "patchelf: runtime and section DYNAMIC differ"
+      }
+    }
+  }
+}
