@@ -23,8 +23,13 @@ and process holds. Broad initial scans of unrelated package/Nix chunk stores
 were stopped in favor of this explicit scoped scan. Compressed scan records
 state the precise roots and entry counts; the final scans had zero errors.
 
-The only remaining integration holds are the 4bc library for the assigned
-independent proof review, and the 4bc MIPS proof tier pending parent review.
-They are separate from the retired f664 paths. Temporary helper scripts were
+At this first retirement, the 4bc library and MIPS proof tier were held.
+After root and the remaining owner released, both were also retired in the
+separate `4bc-*-receipt.json` records. The final three-group total is
+**563,539,968 last-link allocated bytes** and **2,215 file entries**.
+The 4bc donor itself freed only 806,912 bytes: 820 of its inodes remain
+legitimately shared elsewhere and were not charged as reclaimed.
+All integrator-owned stages and registered pointer files are now absent;
+there are no remaining leases from this integration. Temporary helper scripts were
 also retired; their content hashes are recorded separately and their behavior
 is replaced by the tracked replay.
