@@ -1,0 +1,27 @@
+# Dedicated cached MIPS dependency removal — staged comparison
+
+Product `7acbec2e9142c57c96c7f147d6753c11dd4e7e99` is an isolated successor of ad5f; it is not selected production. It uses the actual normal parser/action/publication and existing class/endian schemas and licensed word writer. No native build was made. The actual complete source-reverse is the new ClassCacheInvalidation, Flags and Main; 139 inherited product sources and 309 unchanged compilation bindings were checked. The complete Main cone grows 142→143 modules and 33,434→33,551 physical lines (+117). Research proof cost, including projection equivalence, is in cost.json.
+
+The reached standalone foreign `--remove-needed` branch enables invalidation only for a changed Linux MIPS32 file with an actual original runtime cache. Default/cache-free publication keeps the exact old cachePublication body/API. Identity returns before source acquisition. A dedicated complete cache NOTE record, one corresponding SHT_NOTE/PT_NOTE, original table/section/program reads, source references and actual candidate overlap licensing qualify local erasure. The writer scrubs cache bytes and inactivates only the selected kind/name cells while retaining ordinals. A larger covering LOAD memory extent is permitted: cache ownership does not imply that the obsolete cache bytes are a separately retained LOAD payload. Named-only cache, shared NOTE area, unequal opaque overlap and declared references to the erased row refuse; equal byte overlap succeeds.
+
+`rolesMeaning` compares the existing mapped version requirements/definitions, symbol exports and VersionReference bindings (including the existing Role.objects scope); it does not claim generic static Source.objectData retention. RoleProjection proves equivalence to the prior dummy Source projection for arbitrary paired role lists. Actual fresh noRuntimeCache and non-cache NOTE interpretation are checked. Existing dependency action/compaction reads protect its other registered consumers. This is not a complete loader semantics theorem.
+
+## Source theorem and remaining gap
+
+CacheSourceLaw derives actual local emitted size, protected source byte windows and zero assigned cells from original cache acquisition and its returned licence. CachePublicationLaw proves default, cache-free and identity compatibility. Strict compilation and independent leanchecker replay pass, with only standard axioms. These are local source-useful/frame facts, not a proof of generic fresh NOTE/role acquisition or whole ordinary useful success. The executable final checks remain; their generic useful acceptance is open. The synthetic readable VERNEED alias countercontrol refuses at final mapped acquisition, demonstrating why the local byte theorem alone is insufficient. It is not a native-validity claim.
+
+## Controls and original failure
+
+All 26 controls run the actual runFlags with process=true. Changed removal succeeds for the original dedicated record, larger LOAD shell, equal opaque overlap and ignored unflagged PROGBITS.info. All absent-name requests preserve exact source bytes, including edge-bearing originals. Changed linked/info/STT_SECTION references, named-only cache, unequal overlap and packed NOTE refuse with unchanged mode-0640 SENTINEL destination. Removing libc or both dependencies retains the original VERNEED bytes, matching upstream removal semantics; startup after removing required dependencies is not promised. Mixed print+remove prints original dependencies then emits the same bytes as standalone.
+
+The initial 0a51 constructor incorrectly accepted empty REL and RELA sections with INFO_LINK clear and sh_info=cache ordinal. Its bad output left the declared target pointing at SHT_NULL; rejected-0a51-edge-controls.json preserves this failure. The successor treats REL/RELA.info as an edge regardless of flags ([gABI §3, table 3.4](https://gabi.xinuos.com/elf/03-sheader.html)). SYMTAB/DYNSYM.info is a symbol boundary, GROUP.info a symbol index, and GNU version section info a record count, so an unflagged ordinary scalar is not a section edge. GROUP member and SYMTAB_SHNDX payload indices are separately checked. Processor/OS-specific unknown info semantics are outside this explicit profile. Refusal is a conservative constructor policy, not intrinsic impossibility: upstream clears the empty REL/RELA target to zero and could be a distinct realization.
+
+## Replay
+
+Extract the existing original fixture from commit471decca at foreign-official-mips-pages/version-filename-origin/source.gz. Use pinned upstream binary SHA48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261 with `--build-resolution-cache --output CACHED ORIGINAL`. CACHED must hash e1cba0cb730904a9c39a7bdb79a4fff0b8d008de31a9b19efa5045a7465e5382. Build the isolated product's complete affected source-reverse against a coherent ad5f donor, then run:
+
+```
+python3 controls.py --cache CACHED --lean SDK/bin/lean --imports COHERENT_IMPORTS --out FRESH_DIRECTORY
+```
+
+The script supplies the actual normal runFlags entry. Product source is pinned by Git; sources.json.gz records every actual transitive source/artifact binding. No borrowed mutable or absolute-path artifacts are needed by the controls replay. The optional synthetic version-alias diagnostic retains a private absolute-path harness and is evidence, not the portable core runner. Native guest checks and broader publication proof remain separately scoped.
