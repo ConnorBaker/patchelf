@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory(prefix='i386-adjacent-') as tmp:
             rel=f.relative_to(low)
             if rel.as_posix().startswith(('Patchelf/CLI/Flags.','Patchelf/Main.')):continue
             t=run/rel; t.parent.mkdir(parents=True,exist_ok=True);t.symlink_to(f)
-    for n in ('Adjacent.lean','Trial.lean','Compare.lean','prepare.py','exercise.py','watched.py','StageCase.lean','build.sh','run-controls.sh'):
+    for n in ('Adjacent.lean','Trial.lean','Compare.lean','prepare.py','exercise.py','watched.py','nullvalue.py','StageCase.lean','build.sh','run-controls.sh'):
         shutil.copy(src/n,d/n)
     model=d/'model'
     for n in ('Patchelf/CLI/Flags','Patchelf/Main'):
@@ -43,6 +43,8 @@ with tempfile.TemporaryDirectory(prefix='i386-adjacent-') as tmp:
     env['PATH']=str(a['sdk']/'bin')+os.pathsep+env['PATH']
     watches=subprocess.check_output(['python3','watched.py'],cwd=d,env=env,text=True)
     assert json.loads(watches)==json.loads((src/'watched.json').read_text())
+    values=subprocess.check_output(['python3','nullvalue.py'],cwd=d,env=env,text=True)
+    assert json.loads(values)==json.loads((src/'nullvalue.json').read_text())
     stage=subprocess.check_output(['lean','-DwarningAsError=true','--run','StageCase.lean','original','after','nonzero','owner','watch','unbacked'],cwd=d,env=env,text=True)
     assert stage==(src/'stage.log').read_text()
     for name,r in ledger.items():
