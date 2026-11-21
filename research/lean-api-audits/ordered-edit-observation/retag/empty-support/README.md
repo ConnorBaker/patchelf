@@ -1,0 +1,9 @@
+Frozen validation experiment on product `5854b9385bb4af736aa706ef0b931d7f36fb23d9`, based on298e. No production ref changes.
+
+`Patchelf.Research.ProductionInsertion.validateBytes_iff_wire` proves actual `validateBytes bs = .ok ()` iff `IsWireLoadableBytes bs`. The latter is closed over this file: actual parse success, shared loader geometry, actual decoded section-header positive-width backing, pairwise half-open support, and section-table support. It does not use a future checker premise. `validateImageSections_iff` gives the corresponding parsed-image characterization; only the fixed bytes wrapper binds the parsed header to its input.
+
+`FiniteTyped` retains the exact prior `coverage_lookup`, `validate_iff` (typed default), and `parseLoadable_iff` statements, with two helper-unfold edits. It deliberately omits the old `validateBytes_iff`, which is now false: wire sh_size and typed encodedSize can differ. These domains are incomparable; ordered separation is stronger only for the SAME endpoints. `IsLoadableBytes` remains the historical typed parser/writer predicate, despite its old checked-output comment. This law characterizes the implemented checks, not full gABI validity or unverified callers.
+
+Both roots strictly compile and independently pass leanchecker. Typed axioms are propext/Quot.sound; the wire law adds Classical.choice only. All sources are free of sorry/admit. Bound project cone15 modules/5771 physical/5095 nonblank/37 actual direct edges, including149 research lines across these2 leaves. SDK modules excluded consistently with the normal product census. The whole Main union with both leaves is161 modules/38901 physical.
+
+Detailed native160/property, original boundary/EOF, exact source/facet and cleanup receipts follow in an additive evidence commit. The tested product stays5854.

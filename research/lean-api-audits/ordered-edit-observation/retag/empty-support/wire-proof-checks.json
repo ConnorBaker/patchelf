@@ -1,0 +1,46 @@
+[
+  {
+    "module": "FiniteTyped",
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-o",
+      "FiniteTyped.olean",
+      "FiniteTyped.lean"
+    ],
+    "exit": 0,
+    "stdout": "'Patchelf.Research.ProductionInsertion.coverage_lookup' depends on axioms: [propext, Quot.sound]\n'Patchelf.Research.ProductionInsertion.validate_iff' depends on axioms: [propext, Quot.sound]\n'Patchelf.Research.ProductionInsertion.parseLoadable_iff' depends on axioms: [propext, Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "module": "FiniteTyped",
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker",
+      "FiniteTyped"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "module": "WireValidation",
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean",
+      "-o",
+      "WireValidation.olean",
+      "WireValidation.lean"
+    ],
+    "exit": 0,
+    "stdout": "'Patchelf.Research.ProductionInsertion.validateImageSections_iff' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n'Patchelf.Research.ProductionInsertion.validateBytes_iff_wire' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n",
+    "stderr": ""
+  },
+  {
+    "module": "WireValidation",
+    "command": [
+      "/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/leanchecker",
+      "WireValidation"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]
