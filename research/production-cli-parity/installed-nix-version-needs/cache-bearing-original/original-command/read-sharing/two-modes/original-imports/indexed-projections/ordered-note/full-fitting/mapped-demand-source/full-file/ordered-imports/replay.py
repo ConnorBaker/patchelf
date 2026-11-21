@@ -19,6 +19,7 @@ methods.add_argument("--reused", action="store_true")
 methods.add_argument("--full", action="store_true", help="historical complete reader certificate on the joint")
 methods.add_argument("--publish", choices=["historical","cells","slim","literal","direct","repaired","elected"], help="original-source literal publication")
 parser.add_argument("--inclusion", action="store_true", help="verify equivalence on old successes and the exact removed condition")
+parser.add_argument("--diagnose-old-role", action="store_true", help="run the historical CLI role after corrected cleanup")
 parser.add_argument("--control", type=Path)
 parser.add_argument("--fixtures", type=Path)
 parser.add_argument("--all-edges", action="store_true", help="resolve every inherited import again with the compiler")
@@ -89,7 +90,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
         import re
         elected = packet / "publication/elected"
         for name in ("ElectedBuild","ElectedBuildRead","ElectedAdmission","ElectedPublication",
-                     "ElectedCase","ElectedLiteral","ElectedInclusion"):
+                     "ElectedCase","ElectedLiteral","ElectedInclusion","TracedBuild"):
             patch = elected/(name+".patch")
             ancestor = re.match(r"--- (\S+)", patch.read_text()).group(1)
             source = next(f for f in (out/ancestor, live/"source"/ancestor, live/"parents"/ancestor) if f.is_file())
@@ -191,6 +192,9 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
     if args.fixtures and not is_public:
         assert not args.reused
         targets.append("HistoricalCase")
+    if args.diagnose_old_role:
+        assert args.publish=="elected" and args.fixtures
+        targets.append("RoleDiagnostic")
     for n in targets:
         verify(n)
         run([sdk/"leanchecker",n])
@@ -235,4 +239,9 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
             for mode in ("plain","forced"):
                 read=run([sdk/"lean","--run",driver,empty,request,mode],capture_output=True,text=True)
                 assert read.stdout.strip()==results["reuseEmpty"][mode]
+    if args.diagnose_old_role:
+        src,request = fixtures/"cli-cached",fixtures/"cli"/"request"
+        read=run([sdk/"lean","--run","RoleDiagnostic.lean",src,request,"plain"],capture_output=True,text=True)
+        expected=json.loads((packet/"publication/elected/comparison.json").read_text())["diagnostic"]
+        assert read.stderr.splitlines()+read.stdout.splitlines()==expected
     print("Verified",len(built),"distinct project modules")
