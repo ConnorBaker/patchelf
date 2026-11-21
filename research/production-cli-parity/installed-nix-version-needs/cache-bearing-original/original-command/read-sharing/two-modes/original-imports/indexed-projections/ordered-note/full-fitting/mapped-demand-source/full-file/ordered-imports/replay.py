@@ -172,7 +172,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
     if args.publish:
         targets = (["VersionedLiteral","SlimCase"] if args.fixtures else ["VersionedLiteral"]) if args.publish=="literal" else ["SlimCase","SamePublication"] if args.publish=="slim" else ["SelectedCase" if args.publish=="cells" else "PublishCase"]
     if args.publish=="direct":
-        targets = ["DirectLiteral"]
+        targets = ["DirectLiteral","SlimCase"] if args.fixtures else ["DirectLiteral"]
     if args.publish=="repaired":
         targets = ["RepairedLiteral"]
         if args.inclusion:
@@ -182,7 +182,7 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
     if args.publish=="elected":
         targets = ["ElectedLiteral"]
         if args.inclusion:
-            targets.append("ElectedKeeps")
+            targets.extend(["ElectedKeeps","PresentRefusal","OriginalNeedRows"])
         if args.fixtures:
             targets.append("ElectedCase")
     if args.full:
@@ -215,7 +215,12 @@ with tempfile.TemporaryDirectory(prefix="versioned-imports-") as tmp:
                 if args.publish:
                     driver = "ElectedCase.lean" if args.publish=="elected" else "RepairedCase.lean" if args.publish=="repaired" else "SlimCase.lean" if args.publish in ("slim","literal","direct") else "SelectedCase.lean" if args.publish=="cells" else "PublishCase.lean"
                     actual = out/(k+"-"+mode+"-prediction")
-                    run([sdk/"lean","--run",driver,src,req,actual,mode])
+                    cmd = [sdk/"lean","--run",driver,src,req,actual,mode]
+                    if args.publish in ("historical","cells","slim","literal","direct"):
+                        result = subprocess.run(cmd, env=env, cwd=out, capture_output=True, text=True)
+                        assert result.returncode != 0 and not actual.exists(), (k,mode,result)
+                        continue
+                    run(cmd)
                     assert sha(actual)==results["publication"][k+"-"+mode]["expected"],(k,mode)
                     actual.unlink()
                     continue

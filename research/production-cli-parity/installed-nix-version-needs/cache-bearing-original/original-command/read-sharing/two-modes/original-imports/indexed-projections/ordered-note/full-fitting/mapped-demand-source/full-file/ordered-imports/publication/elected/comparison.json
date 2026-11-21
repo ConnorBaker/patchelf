@@ -263,23 +263,41 @@
       "modules": 400,
       "physical": 51571,
       "direct": 833
+    },
+    {
+      "name": "PresentRefusal",
+      "modules": 404,
+      "physical": 51720,
+      "direct": 841
+    },
+    {
+      "name": "OriginalNeedRows",
+      "modules": 376,
+      "physical": 50206,
+      "direct": 785
     }
   ],
   "cleanupGate": {
     "cli": {
       "supported": false,
       "bounded": false,
-      "pool": 196855
+      "pool": 196855,
+      "originalSha256": "3f5d7fd71ea1e6773abda8364c47a3d81629e0593310fb84d2e5596a8927ef25",
+      "measuredRows": "(false, (false, false))\n[(65536, [#[(1879048190, 71396)], #[(1879048190, 71396)]]),\n (32768, [#[(1879048190, 71396)], #[(1879048190, 71396)]]),\n (16384, [#[(1879048190, 71396)], #[(1879048190, 71396)]]),\n (8192, [#[(1879048190, 71396)], #[(1879048190, 71396)]]),\n (4096, [#[(1879048190, 71396)], #[(1879048190, 71396)]])]"
     },
     "lib": {
       "supported": false,
       "bounded": false,
-      "pool": 406684
+      "pool": 406684,
+      "originalSha256": "36a0ece641ac6dbead2adb0c67937d71c3778aa5bfc2dc74d51f310f6906b7ff",
+      "measuredRows": "(false, (false, false))\n[(65536, [#[(1879048190, 118924)], #[(1879048190, 118924)]]),\n (32768, [#[(1879048190, 118924)], #[(1879048190, 118924)]]),\n (16384, [#[(1879048190, 118924)], #[(1879048190, 118924)]]),\n (8192, [#[(1879048190, 118924)], #[(1879048190, 118924)]]),\n (4096, [#[(1879048190, 118924)], #[(1879048190, 118924)]])]"
     },
     "unversioned": {
       "supported": true,
       "bounded": true,
-      "pool": 60
+      "pool": 60,
+      "originalSha256": "427920e1e8715921838218634e6cc5ad72d67b2af5e9e6962211f3b3c21b29a7",
+      "measuredRows": "(true, (true, true))\n[(65536, [#[], #[]]), (32768, [#[], #[]]), (16384, [#[], #[]]), (8192, [#[], #[]]), (4096, [#[], #[]])]"
     }
   },
   "earlierRuns": [
@@ -367,5 +385,24 @@
       "user_seconds": 933.65,
       "decision": "interrupt duplicate"
     }
-  ]
+  ],
+  "longComparator": {
+    "module": "PublishCase.lean",
+    "case": "cli",
+    "mode": "plain",
+    "outcome": "interrupted after source-level nonacceptance theorem and direct measurement of its premises",
+    "userCPU": 1293.68,
+    "elapsed": 2275.8
+  },
+  "independentReplay": {
+    "modules": 411,
+    "compileFlags": [
+      "-DwarningAsError=true"
+    ],
+    "allEdgesResolved": true,
+    "endpoints": [
+      "ElectedLiteral",
+      "ElectedKeeps"
+    ]
+  }
 }
