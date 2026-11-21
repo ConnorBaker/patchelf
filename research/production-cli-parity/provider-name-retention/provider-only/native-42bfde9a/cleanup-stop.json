@@ -1,0 +1,9 @@
+{
+  "initialAttempt": "stopped before deletion by assert on incoming links",
+  "witnessRoots": [
+    "/dev/shm/compact-selected-28YkNSqH/lib",
+    "/tmp/patchelf-generic-role-42-l1QddCO8/overlay"
+  ],
+  "detail": "Both contained direct symlinks into the normal product facet directory. Owners were contacted. The second helper writes its complete preflight before any mutation; by its scan both overlays had removed their incoming edges. It found no process references and completed deletion. Public-cases owner explicitly released and verified zero symlinks; Compact owner confirmed retirement at14:23:19UTC, sources/evidence preserved at2e6ad71a, and no further dependencies.",
+  "scope": "Only direct incoming witnesses listed here; initial large assertion output was not saved as an exact complete link inventory."
+}
