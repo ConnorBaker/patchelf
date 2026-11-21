@@ -1,0 +1,224 @@
+{
+  "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261": {
+    "bare": {
+      "needed": [
+        "libordered_choice.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so"
+        ]
+      ],
+      "local_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "direct_withdrawn": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so"
+        ]
+      ]
+    },
+    "direct-only": {
+      "needed": [
+        "$ORIGIN/../vendor/explicit.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ]
+    },
+    "direct-first": {
+      "needed": [
+        "$ORIGIN/../vendor/explicit.so",
+        "libordered_choice.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "different_soname": [
+        0,
+        22,
+        [
+          "vendor/explicit.so",
+          "lib/libordered_choice.so"
+        ]
+      ]
+    },
+    "bare-first": {
+      "needed": [
+        "libordered_choice.so",
+        "$ORIGIN/../vendor/explicit.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so",
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ]
+    }
+  },
+  "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1": {
+    "bare": {
+      "needed": [
+        "libordered_choice.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so"
+        ]
+      ],
+      "local_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "direct_withdrawn": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so"
+        ]
+      ]
+    },
+    "direct-only": {
+      "needed": [
+        "$ORIGIN/../vendor/explicit.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ]
+    },
+    "direct-first": {
+      "needed": [
+        "$ORIGIN/../vendor/explicit.so",
+        "libordered_choice.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        0,
+        22,
+        [
+          "vendor/explicit.so"
+        ]
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "different_soname": [
+        0,
+        22,
+        [
+          "vendor/explicit.so",
+          "lib/libordered_choice.so"
+        ]
+      ]
+    },
+    "bare-first": {
+      "needed": [
+        "libordered_choice.so",
+        "$ORIGIN/../vendor/explicit.so",
+        "libc.so.6"
+      ],
+      "normal": [
+        0,
+        11,
+        [
+          "lib/libordered_choice.so",
+          "vendor/explicit.so"
+        ]
+      ],
+      "local_withdrawn": [
+        127,
+        null,
+        []
+      ],
+      "direct_withdrawn": [
+        127,
+        null,
+        []
+      ]
+    }
+  }
+}
