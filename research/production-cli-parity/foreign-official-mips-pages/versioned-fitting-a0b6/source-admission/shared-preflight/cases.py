@@ -32,6 +32,7 @@ with tempfile.TemporaryDirectory() as work:
     check('PublicCase', [d / s for s in layouts], 'unsplit-cases.log')
     check('CountedCases', [d / 'source', d], 'unsplit-counted.log')
     check('Ablation', [d / s for s in 'source provider-both provider-linked provider-loaded aux-both'.split()], 'ablation.log')
+    check('EqualOverlap', [d / s for s in 'provider-both provider-linked provider-loaded aux-both'.split()], 'equal-overlap.log')
     if cfg.native:
         native = cfg.native.resolve()
         assert sha(native.read_bytes()) == '7ef52a1713172ca365539b3843a16e7b5135441369f52bb14791913b28ee8d3c'
