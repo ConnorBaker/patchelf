@@ -1,0 +1,112 @@
+{
+  "order": [
+    "Old_insertDynamicString",
+    "Old_replaceSlot",
+    "Old_mipsPathMode",
+    "Old_setClassPath",
+    "Old_mipsModePublication",
+    "Old_flagFile",
+    "OriginalCommand",
+    "Action"
+  ],
+  "records": {
+    "Old_insertDynamicString": {
+      "source": "df95a24303487997aaa4590cdd5ef13f22b91f6058ccbe6a644a005f8dbf332f",
+      "olean": "07b609cac366a718da17fa48e072e5448c79493afcd545bec8d98f7a35f65c21",
+      "physical": 174,
+      "imports": {
+        "Patchelf.Elf.ClassPlacement": "9f9c5d8297f7c98a43cd22f7af3e8024bca3cbea9f54e9ff78a4bba81d3a8496"
+      }
+    },
+    "Old_replaceSlot": {
+      "source": "03be9b53037382fa051dcb40a888e18a5c6c41c31b4c88e67ea74e1781d64c24",
+      "olean": "40ccf5d25395a8fc101e0b93871122902f1b34d203de6726e26c32db6db23b84",
+      "physical": 159,
+      "imports": {
+        "Patchelf.Elf.ClassPathSlot": "552d28b5a552e6f3462ab6dff635bfdd0cc4146922d727e3c624a44a8c06441e"
+      }
+    },
+    "Old_mipsPathMode": {
+      "source": "0aee1f9b045ca32b66b8785189d186b377cd470fdea7d5d1fbdd87bbd3fec711",
+      "olean": "ea379c7cbd25094854c5df20c6d1c973cbaf90cb45dc798f83aadf5c987f28df",
+      "physical": 16,
+      "imports": {
+        "Patchelf.Elf.ClassPathSlot": "552d28b5a552e6f3462ab6dff635bfdd0cc4146922d727e3c624a44a8c06441e"
+      }
+    },
+    "Old_setClassPath": {
+      "source": "8e9e49ed60e676f383f26c542b5edb8f6fa27ad3fdb73bf3825e4a4ed589ca3a",
+      "olean": "f693ac248cebdfd1987639c54fe47cf3c9ccd86f5b7f41e8f0c9af6f065cc396",
+      "physical": 44,
+      "imports": {
+        "Patchelf.Elf.ClassPathSlot": "552d28b5a552e6f3462ab6dff635bfdd0cc4146922d727e3c624a44a8c06441e"
+      }
+    },
+    "Old_mipsModePublication": {
+      "source": "ec6ee69e6dc3771f0e9305b0e346ec22aab078ca804e72f26bad7a382e11bc74",
+      "olean": "5d001a6c9e9a4c6eb5049cbfc8b3fb4b346bfba6d75675f87ed8da57186da216",
+      "physical": 22,
+      "imports": {
+        "Patchelf.CLI.Flags": "e8841956c53400d1c7fb0f22d9443710efae84316ddb5567c5fe931ca6c14327"
+      }
+    },
+    "Old_flagFile": {
+      "source": "d12e8a399fdf668c7ed0233a4fe898eb8decb6ae3db2e8d36c010da685ad0456",
+      "olean": "90aa88d1a3aa4fb04077d4001918bbd015cf1d6d66a30ee914f663ad7d4036ca",
+      "physical": 279,
+      "imports": {
+        "Patchelf.CLI.Flags": "e8841956c53400d1c7fb0f22d9443710efae84316ddb5567c5fe931ca6c14327"
+      }
+    },
+    "OriginalCommand": {
+      "source": "8ba057c211ac68d0d9a47da7809dd406aa1f973a02343e5c6ab1cd8a2bf6cc37",
+      "olean": "9de64f1a0abdf5f296f645d8a031173626657070e19d2ff33ac8f11d5867a56d",
+      "physical": 32,
+      "imports": {
+        "Old_flagFile": "90aa88d1a3aa4fb04077d4001918bbd015cf1d6d66a30ee914f663ad7d4036ca"
+      }
+    },
+    "Action": {
+      "source": "7a7018e92b91e0bef7237f45cf125bd65bddf3809641a7e6c4157439c8e77d5d",
+      "olean": "afe556eb8156e0cdb4596eaca04c65ee15715274d26980b51abea347c690c7ed",
+      "physical": 13,
+      "imports": {
+        "Patchelf.Elf.ClassPlacement": "9f9c5d8297f7c98a43cd22f7af3e8024bca3cbea9f54e9ff78a4bba81d3a8496"
+      }
+    }
+  },
+  "cost": {
+    "Old_insertDynamicString": [
+      8,
+      2639
+    ],
+    "Old_replaceSlot": [
+      54,
+      19434
+    ],
+    "Old_mipsPathMode": [
+      54,
+      19291
+    ],
+    "Old_setClassPath": [
+      54,
+      19319
+    ],
+    "Old_mipsModePublication": [
+      107,
+      31504
+    ],
+    "Old_flagFile": [
+      107,
+      31761
+    ],
+    "OriginalCommand": [
+      108,
+      31793
+    ],
+    "Action": [
+      8,
+      2478
+    ]
+  }
+}
