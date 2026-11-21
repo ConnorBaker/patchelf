@@ -80,6 +80,7 @@ with tempfile.TemporaryDirectory() as temp:
     shutil.copyfile(here/"Exact.lean",lib/"Exact.lean")
     lean(Path("Baseline.lean")); lean(Path("Exact.lean"))
     checked(sdk/"leanchecker","Exact",env=env,cwd=lib)
+    checked(sdk/"lean","--run",here/"Cutoffs.lean",input_path,env=env,cwd=lib)
     assert lean(here/"Calls.lean",False)==(here/"sparse.log").read_text()
     checked("python3",here.parent/"alias-review/replay.py",env=env)
     print(len(bound),"modules in the resource/process union, plus exact comparator and actual IO controls")
