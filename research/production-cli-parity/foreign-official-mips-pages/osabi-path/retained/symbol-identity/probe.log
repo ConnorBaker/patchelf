@@ -1,0 +1,4 @@
+actual: matches=true, locations=true, pages=[65536, 32768, 16384, 8192, 4096], objects=7, abi=(some 3), mode=(some 29), exactFinalChecks=Except.ok ()
+swapped: matches=true, locations=false, pages=[65536, 32768, 16384, 8192, 4096], objects=7, abi=(some 3), mode=(some 29), exactFinalChecks=Except.ok ()
+different: matches=false, locations=false, pages=[65536, 32768, 16384, 8192, 4096], objects=7, abi=(some 3), mode=(some 29), exactFinalChecks=Except.error "OS ABI and path edit changes MIPS versions, names or objects"
+rename: matches=true, locations=true, pages=[65536, 32768, 16384, 8192, 4096], objects=7, abi=(some 3), mode=(some 29), exactFinalChecks=Except.ok ()
