@@ -28,3 +28,5 @@ python3 replay.py --repo "$REPO" --tier "$NORMAL_TIER" --sdk "$LEAN_BIN"
 ```
 
 The fixture byte generator takes `one` from `7cbfc816fe0e4441d53f39149a01c780f62cddaf` in the mapped-version-need independent `versym-inputs.tar.gz`. The same kit contains `old.so` and `both.so`. With emitted files next to their respective originals, `python3 guests.py QEMU LOADER KIT single duplicate single-equal occupied-equal held-equal` checks the relocations in fresh temporary packages. [Controlled original mutations](fixtures.py)
+
+GNU readelf's complete linked static and dynamic symbol vectors agree on all eighteen published files. The five original-derived cells recorded next to each result distinguish the directory indices, the dependency-name indices and the mapped VERNEED provider filename index. [Coordinates and readback](symbols.log) · [Reproducer](symbols.py)
