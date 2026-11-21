@@ -3,7 +3,7 @@ import argparse,hashlib,json,os,shutil,subprocess,sys
 from pathlib import Path
 p=argparse.ArgumentParser()
 for n in ['repo','stage','sdk','cli']:p.add_argument('--'+n,required=True,type=Path)
-p.add_argument('--build',action='store_true');a=p.parse_args();H=Path(__file__).resolve().parent;R=a.repo.resolve();D=a.stage.resolve();D.mkdir();rev='ecbf89d1ce11f91affeb7249590cf8fada1bda22';cache=Path.home()/'.cache/patchelf-research';kit=cache/'retired-experiments/suite-native-parents-20261120'
+p.add_argument('--expanded-filter',action='store_true');p.add_argument('--build',action='store_true');a=p.parse_args();H=Path(__file__).resolve().parent;R=a.repo.resolve();D=a.stage.resolve();D.mkdir();rev='ecbf89d1ce11f91affeb7249590cf8fada1bda22';cache=Path.home()/'.cache/patchelf-research';kit=cache/'retired-experiments/suite-native-parents-20261120'
 def run(args,**kw):subprocess.run(list(map(str,args)),check=True,**kw)
 def restore(digest,dest):
  with dest.open('wb')as f:run(['zstd','-qdc',cache/'verified-native'/digest/'patchelf.zst'],stdout=f)
@@ -20,7 +20,7 @@ else:
  restore('da9371eb6c5d0385f281b9db1b96b9513dd03b576bb307c425f01a24b89a5fdc',D/'native')
  dest=D/'product/lean/.lake/build/bin';dest.mkdir(parents=True);shutil.copyfile(D/'native',dest/'patchelf');(dest/'patchelf').chmod(0o555)
 for q in ['/tmp/patchelf-c6-suite-yIs0vx3G','/tmp/patchelf-production-suite-mo5suxcq']:assert not Path(q).exists(),q
-run(['sh',D/'fixtures.sh',D,R]);run(['git','-C',R,'archive',rev,'lean/tests','tests'],stdout=(D/'test-tree.tar').open('wb'));run(['tar','xf',D/'test-tree.tar','-C',D/'local'])
+run(['sh',D/'fixtures.sh',D,R]);run(['git','-C',R,'archive','cfe8b2015bfd04c9b6e42f3a50129be01bef21d3' if a.expanded_filter else rev,'lean/tests','tests'],stdout=(D/'test-tree.tar').open('wb'));run(['tar','xf',D/'test-tree.tar','-C',D/'local'])
 run([sys.executable,kit/'recover.py',D/'guestkit','usr/bin/qemu-i386-static','cross-i386/prefix/usr/i686-linux-gnu/lib/ld-linux.so.2'])
 run([sys.executable,D/'suite156.py',D,R,rev]);run([sys.executable,D/'located-inputs.py',R,D]);run([sys.executable,D/'retention-inputs.py',D]);run([sys.executable,D/'located-native-current.py']);run([sys.executable,D/'retention-native.py']);run([sys.executable,D/'retention-check.py',D]);run([sys.executable,D/'retention-guests.py'])
 ref=kit/'linked-inputs/direct/reference-patchelf';q=D/'guestkit/usr/bin/qemu-i386-static';ld=D/'guestkit/cross-i386/prefix/usr/i686-linux-gnu/lib/ld-linux.so.2'
