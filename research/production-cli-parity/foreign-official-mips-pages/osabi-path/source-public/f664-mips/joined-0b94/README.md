@@ -11,7 +11,7 @@ nonblank lines / 481 edges**. `GroupMain` passes leanchecker;
 
 `source_main` and `linux_sysv` preserve the earlier statement, source domain,
 computed output and actual normal Main/flagFile actions, including both argv
-orders and debug options. There is no extra applicability check, callback,
+orders and debug logging. There is no extra applicability check, callback,
 future-read premise or new proof wrapper. The old source qualifier retains its
 explicit original-to-requested-OSABI projection: path eligibility may read
 `src.set! 7 code`, whereas the retained observations relate original to final.
