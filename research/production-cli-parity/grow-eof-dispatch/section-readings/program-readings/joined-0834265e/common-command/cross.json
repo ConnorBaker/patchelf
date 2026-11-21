@@ -1,0 +1,66 @@
+{
+  "product": "0834265e405e6e8a8ccaab78c8fdb642c58a1a6c",
+  "native": "b1da182d50ac4535a5de7e14daafa8b85e245e85dc7bd758a94c09e69a4912a8",
+  "cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "i386AndLibrary": {
+    "modules": 210,
+    "edges": 510,
+    "physical": 41821,
+    "nonblank": 37756
+  },
+  "mips": {
+    "modules": 225,
+    "edges": 480,
+    "physical": 38042,
+    "nonblank": 34296
+  },
+  "sameCompiler": {
+    "modules": 153,
+    "edges": 341,
+    "physical": 34141,
+    "nonblank": 30655
+  },
+  "homonyms": {
+    "GroupOrder": [
+      "direct"
+    ],
+    "LiteralRun": [
+      "artifact",
+      "direct",
+      "nonblank",
+      "physical",
+      "source"
+    ],
+    "OrderMain": [
+      "artifact",
+      "direct",
+      "source"
+    ],
+    "ParsedGroup": [
+      "artifact",
+      "direct",
+      "source"
+    ],
+    "ParsedSecond": [
+      "artifact",
+      "direct",
+      "source"
+    ]
+  },
+  "versionedDAG": {
+    "modules": 282,
+    "edges": 649,
+    "physical": 45722,
+    "nonblank": 41397
+  },
+  "distinctSourceModules": 281,
+  "distinctSourcePhysical": 45716,
+  "nativeSetupMatches": 155,
+  "matchedProductSources": 153,
+  "matchedImportedIR": 153,
+  "missingIR": [
+    "Patchelf",
+    "Patchelf.Main"
+  ],
+  "matchedOleanAcrossCompilers": []
+}

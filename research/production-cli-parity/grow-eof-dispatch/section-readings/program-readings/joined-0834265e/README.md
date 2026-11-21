@@ -21,3 +21,5 @@ During integration 5150d18e and c930b954 were compared as provisional source rev
 The replay verifies every parent source it consumes, then reconstructs all 210 checked sources using the preceding 195-module proof tier, pinned 0b94 Git sources, and a compact source patch. The normal run checks artifact hashes and actual compiler imports before kernel checking and running the ordinary commands. Supplying the pinned upstream executable also reproduces the grouped command controls.
 
     python3 replay.py --repo /path/to/patchelf --parent /path/to/01a35855/public --sdk-bin /path/to/lean-4.29.1/bin --upstream /path/to/reference-patchelf
+
+The checked two-architecture client now consumes the MIPS and i386 command theorems together. It shares the argument grammar and IO action across both command proofs. [Shared client, conflicting original imports and full costs](common-command/README.md)
