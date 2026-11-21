@@ -41,6 +41,7 @@ p = argparse.ArgumentParser(description=__doc__)
 p.add_argument('sdk',type=Path)
 p.add_argument('product',type=Path,help='original source and authentic native interfaces, flat or Lake')
 p.add_argument('--physical-rows',type=Path,metavar='REPORT_DIR',help='also certify the singleton row fields and save their receipt')
+p.add_argument('--object-support',nargs='*',metavar='CASE',help='also check the original object-support certificate; defaults to all cases')
 p.add_argument('--cases',nargs='*',default=['z','zstd','dup','dup-last','watch0','watch7','absent0','absent1','ordered','ordered-equal','ordered-changed'])
 a=p.parse_args()
 sdk,product = a.sdk.resolve(),a.product.resolve()
@@ -111,3 +112,6 @@ with tempfile.TemporaryDirectory(prefix='onewrite-verified-') as temp:
     if a.physical_rows:
         sp.run([sys.executable,'-B',here.parent/'physical-rows/replay.py','--sdk',sdk,
                 '--upper',d,'--lower',lib,'--report',a.physical_rows.resolve()],check=True)
+    if a.object_support is not None:
+        sp.run([sys.executable,'-B',here.parent/'object-support/replay.py','--sdk',sdk,'--upper',d,
+                '--lower',lib,'--product-source',product,*(['--cases',*a.object_support] if a.object_support else [])],check=True)
