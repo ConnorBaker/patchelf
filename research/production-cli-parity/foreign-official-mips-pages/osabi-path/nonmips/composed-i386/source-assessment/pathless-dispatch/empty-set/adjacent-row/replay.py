@@ -54,4 +54,7 @@ with tempfile.TemporaryDirectory(prefix='i386-adjacent-') as tmp:
         deps=subprocess.check_output([a['sdk']/'bin/lean','--deps',srcfile],env=env,cwd=d,text=True).splitlines()
         actual={str(Path(p).relative_to(run).with_suffix('')):hashfile(Path(p)) for p in deps if Path(p).is_relative_to(run)}
         assert actual==r['direct'],name
+    import runpy
+    child=src/'shared-spare'
+    runpy.run_path(str(child/'replay.py'))['verify'](d,child,env,ledger)
     print('Verified complete Main import graph and all seven × two × three actual operations.')

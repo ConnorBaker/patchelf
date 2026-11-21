@@ -1,0 +1,13 @@
+--- Adjacent.lean
++++ Adjacent.lean
+@@ -38,8 +38,8 @@
+   need (s .alignment == 4 && tail.pos%4 == 0 && memory.pos%4 == 0 &&
+     v.pht.within src.size && v.sht.within src.size && !v.pht.overlaps v.sht &&
+     !v.ehdr.overlaps v.sht && !v.ehdr.overlaps v.pht &&
+-    ![v.ehdr,v.pht,v.sht].any (wide.overlaps ·) && wide.within src.size &&
+-    tail.bytes src == ⟨Array.replicate stride 0⟩) "unavailable adjacent zero row"
++    ![v.ehdr,v.pht,v.sht].any (wide.overlaps ·) && wide.within src.size) "unavailable adjacent row"
++  f.checkSpare src wide rows.size
+   need (!v.sections.any (fun sec =>
+     (sec.kind != 8 && tail.overlaps sec.file) ||
+     (sec.addr != 0 && memory.overlaps ⟨sec.addr,sec.file.len⟩)) &&
