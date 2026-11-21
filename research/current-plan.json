@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 19:23 UTC",
+  "updated_utc": "2026-11-21 19:38 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,50 +9,15 @@
   },
   "current_gate": {
     "status": "active",
-    "next_action": "Establish which original validity and retention conditions suffice for the derived multi-tag RPATH action on actual emitted bytes. Compare against 027b byte validation on installed Bash. Transfer the four older public command families independently before integration selection.",
+    "next_action": "Derive and test the effective-RPATH request when the original last path has different text. Keep the original positions and pools, permit one value assignment on the last path row, and solve its value from both independently elected string readers. Establish useful source-to-actual readback, an incompatible-index counterexample and the incremental complete cost. Retain the original-index solution when it already meets the request.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "decision": "Retain the existing occurrence interpretation and historical proof baseline. The independently replayed constructive comparator admits all 51 historical binders but costs 22 additional lines, or 145 including the source-inclusion proof. Preserve its executable certificate as a comparison. For publisher validation use declared file-backed intervals, with separate anchor rules where a reader requires them.",
-    "evidence": "denotational-design-review.md#dependency-and-search-path-design-decision",
-    "candidate_status": "Candidate 298e41ad includes the runtime of 912e9c71 and normal regression 72. Its single native build passed 312 jobs. Named suites recorded 150 passes, zero failures and ten skips. The separate property suite recorded 25 passes and six skips. Integration still selects 229ce6249. The candidate has 37,089 physical Lean lines against 37,020 selected and 25,081 in the starting inventory.",
-    "native_receipt_git_object": "925cd97d5e0362de1a9201ccf620cebde81f457e:research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-298e41ad/README.md",
-    "prior_public_transfer": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-912e9c71f/README.md",
-    "selection": "Keep integration 229ce6249 while transferring its older public proof families to 027b. Choose 027b for the changed native interpreter comparison, 5854 for the previous raw-validator comparison.",
-    "in_review": "The 17-module lower now rebuilds from Git for standalone use. Root independently replayed source success and the same-output frame for registered file observations. The cache-absence query retains its seven-span trace. Enrolling a transitive provider gives additional loader obligations. The structural validator review and transfer of the prior ordinary public contract roots remain active.",
-    "package_control": "production-cli-parity/dual-path-provider/alias-sequence.json",
-    "dependency_laws": "lean-api-audits/ordered-edit-observation/README.md",
-    "path_factorization": "lean-api-audits/ordered-path-set/README.md",
-    "retag_review": "Root independently rebuilt and kernel-checked fresh named-owner, validated-original, and constructor-inclusion proofs. At the stated original-only conditions validatedOriginal gives actual flagPathResult, output parse and 912 validateBytes; CLI permission checks, final IO and validation under a successor are separate. Independent Nix runs confirm that successful validation and an unchanged Bash version can accompany a switch back to store providers.",
-    "retag_evidence": "lean-api-audits/ordered-edit-observation/retag/README.md",
-    "validity_discriminator": "production-cli-parity/dual-path-provider/empty-section-positions.json",
-    "validity_review": "Two distinct gaps: positive file support is calculated from typed encodedSize rather than the emitted sh_size, and an empty interval strictly inside a positive one fails ordered separation. Singleton FORCE published one-byte overlaps at DYNAMIC offsets 208 and 271 within a declared 272-byte table. Proposed support must check wire headers and keep the active DT_NULL observation for names.",
-    "constructor_comparison": "lean-api-audits/ordered-edit-observation/retag/constructor/README.md",
-    "validated_retag": "lean-api-audits/ordered-edit-observation/retag/validity/README.md",
-    "nix_relocation": "production-cli-parity/dual-path-provider/installed-bash.json",
-    "declared_support_trial": {
-      "source": "5854b9385bb4af736aa706ef0b931d7f36fb23d9",
-      "parent_native_source": "298e41adf11d1b9c12b5920aa3b40b56875d18db",
-      "native_sha256": "238cbcf9fc9d904de1b2640bdc6ccc1c8ae8c16e8be48412a8b237b488f92d89",
-      "scope": "validateBytes and validateBytesAtPools check actual wire section disjointness and nonempty backing. Direct validateElfFile callers use typed geometry. All 160 test classifications, harness and fixtures compared by root against the frozen 298e receipt: 150 passed, ten skipped. Separate 25/0/6 properties. Root reran six empty accepts, four positive overlap refusals and both installed Nix Bash originals through the native command. Reached Main grows 40 physical lines.",
-      "selection": "5854 is the compared byte-validation baseline. Its retag source domain requires declared support of the original (necessary on this unchanged-header and unchanged-size operation). The same native executable still publishes overlapping output on the equal-width interpreter branch. Integration pending the checked successor."
-    },
-    "package_contract": "production-cli-parity/dual-path-provider/package-contract/README.md",
-    "package_challenge": "production-cli-parity/dual-path-provider/normalize/selector/README.md",
-    "interpreter_challenge": "production-cli-parity/dual-path-provider/interpreter-geometry.json",
-    "validated_retag_5854": "lean-api-audits/ordered-edit-observation/retag/validity/declared-support/README.md",
-    "byte_validator_iff": "lean-api-audits/ordered-edit-observation/retag/empty-support/README.md",
-    "resident_source": "production-cli-parity/dual-path-provider/normalize/selector/resident/README.md",
-    "candidate_027b": {
-      "source": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
-      "native_sha256": "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768",
-      "evidence": "production-cli-parity/dual-path-provider/interpreter-publication/README.md",
-      "results": "Root compared every named suite classification, script, fixture, skip log, harness, tool and property with 298e. Upstream 65 passes and 9 skips, local 85 passes and 1 skip, properties 25 passes and 6 skips. The changed equal-width interpreter now refuses the original one-byte overlap on changed output. The short edit repairs the overlap. Identity still copies an existing malformed input. The source-frame proof only discharges declared support on its stated subset.",
-      "cost": "162 tracked Lean sources, 37,102 physical and 33,278 nonblank (82 more physical than selected). Normal Main depends on 146 modules and 34,190 physical lines. Delta vs 5854 includes a net reduction in comments, with one executable line replaced."
-    },
-    "package_retag": "production-cli-parity/dual-path-provider/package-contract/retag/README.md",
+    "decision": "The tag-only action is characterized at fixed row positions and values. Actual changed package output and default structural validation now agree on an independently qualified original-source family. Requiring ordinary raw payload equality for unused SHT_NULL data overrestricts that family.",
     "package_construction": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/README.md",
-    "package_construction_scope": "For fixed positions/values and changing only RUNPATH tags to RPATH, all RUNPATHs must change and the final original path must have the wanted spelling. From useful original acquisition, a scalar/write license and that spelling, one emit returns bytes proving both actual PT-selected and section-linked name sequences. Root reproduced all nine research/test sources, both kernels and the real moved-package results. 24-module/4720-line construction depends on shared 20-module/4504-line readback. Whole-file validity and other consumers remain separate.",
-    "retained_package_query": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/retained-reads/README.md",
-    "transitive_package_control": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/transitive/README.md"
+    "retained_file_queries": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/retained-reads/README.md",
+    "dependency_closure": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/transitive/README.md",
+    "structural_validation": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/wire-validity/README.md",
+    "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
+    "selection": "Select the tested 027b executable on integration. The independent package transformation remains a runnable research operation."
   },
   "continuation": {
     "status": "active",
@@ -60,15 +25,15 @@
   },
   "production_current": {
     "branch": "integration/lean-elf",
-    "source": "229ce62493e2b4638b0670f1266f0995c06cb4e7",
+    "source": "e3cbb5228673a2d5162a6cc6eaed1367d0d01582",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 760 integration-only; identical src tree.",
-    "lean_tree": "e667524b09c641dd094be7dd6a0cc3e2d3aff8b0",
-    "native_build_source": "ceeccc32e09d31d8a2d84a4bc87a138b0ee14b94",
-    "binary": "4bfddbe6f620318f04052fc0426a69881fab98e1e172eae84e767f5148a421ab",
-    "normal_test_source": "ceeccc32e09d31d8a2d84a4bc87a138b0ee14b94",
-    "entry": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/ordered-cursor/grouped-slots/combined/README.md",
-    "suite": "production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/native-ceeccc32/README.md",
+    "upstream_ancestry": "0 upstream-only, 774 integration-only; identical src tree.",
+    "lean_tree": "2980a6f87d62acc8d9ddf67b85f57531b99177dc",
+    "native_build_source": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+    "binary": "24c5d45c323c4708c37ae4f0d29211352d25c00e5406c436d95a7b0a8ee3e768",
+    "normal_test_source": "027bebb8545be85dd5e7c0b4a9b3732ae0ca28e6",
+    "entry": "production-cli-parity/dual-path-provider/interpreter-publication/README.md",
+    "suite": "production-cli-parity/dual-path-provider/interpreter-publication/README.md",
     "tests": {
       "upstream": {
         "pass": 65,
@@ -76,35 +41,24 @@
         "skip": 9
       },
       "local": {
-        "pass": 84,
+        "pass": 85,
         "fail": 0,
         "skip": 1
       },
-      "scope": "All 159 on cee, including new case 71. All prior 158 classifications unchanged.",
-      "upstream_configured": {
-        "pass": 64,
+      "property": {
+        "pass": 25,
         "fail": 0,
-        "skip": 9
+        "skip": 6
       },
-      "upstream_additional": {
-        "invalid-elf": "pass"
-      },
-      "product_local": {
-        "pass": 84,
-        "fail": 0,
-        "skip": 1
-      },
-      "historical_local_on_1f7": {
-        "pass": 79,
-        "fail": 1,
-        "skip": 1
-      }
+      "scope": "160 named native tests. The property suite is separate."
     },
-    "cost": "162/37,020/33,207 tracked files/physical/nonblank. Normal Main 146/34,108; library 64/21,758.",
-    "whole_port_comparison": "Starting 60/25081/22716; preceding selection 161/36799/33004. +221 physical versus preceding selection; +11939 versus starting.",
-    "current_provider_proof": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-ceeccc32/README.md",
-    "current_prior_public_proofs": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-ceeccc32/README.md",
-    "ordinary_family_contracts": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md"
+    "cost": "162 tracked Lean files, 37,102 physical and 33,278 nonblank lines. Main reaches 146 modules and 34,190 physical lines.",
+    "whole_port_comparison": "Starting 25,081 physical, previous selection 37,020. Increase of 82 from previous and 12,021 from starting inventory.",
+    "current_provider_proof": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-027bebb8545b/README.md",
+    "current_prior_public_proofs": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-027bebb8545b/README.md",
+    "ordinary_family_contracts": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
+    "previous_selected": "229ce62493e2b4638b0670f1266f0995c06cb4e7",
+    "selected_dependency_proofs": "production-cli-parity/dual-path-provider/interpreter-publication/selected-feature-replay/README.md"
   },
   "open": [
     "Extend the independently qualified i386 versioned pathless profile to broader sources, alternate layouts/pages and compound dependency edits. Same-ABI width-uniform and changing-ABI per-spelling theorems have distinct domains. Public argv and actual package loading carry separate conditions.",
@@ -133,7 +87,8 @@
     "previous_complete_plan": "git show c85c6454e57094ed2136c8e648727f9cafdf045f:research/current-plan.json",
     "sha256": "eee80be866a8a60f35e84a606fa8a946e96b7211b55553c31b11e47e8df6867b",
     "contents": "All previous design decisions, accepted proofs, parity matrices, release audits, failure records and older archive pointers. This commit remains in the research branch ancestry.",
-    "implementation_checkpoint_1728_utc": "git show c590e98012f4f3ad436869173bf7a3b2b2d13d2b:research/current-plan.json"
+    "implementation_checkpoint_1728_utc": "git show c590e98012f4f3ad436869173bf7a3b2b2d13d2b:research/current-plan.json",
+    "before_027b_selection": "git show 998bab35f:research/current-plan.json"
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "evidence": {
@@ -142,7 +97,7 @@
     "upstream_families": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
     "pinned_release_and_wp": "lean-api-audits/release-branch-wp-20261119/README.md",
     "first_run_layout": "production-cli-parity/grow-eof-dispatch/section-readings/fold-source-rows/README.md",
-    "retained_source_proofs": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-ceeccc32/README.md",
+    "retained_source_proofs": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-027bebb8545b/README.md",
     "prior_design_and_package_experiments": "git show c85c6454e57094ed2136c8e648727f9cafdf045f:research/current-plan.json"
   }
 }
