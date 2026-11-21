@@ -1,0 +1,338 @@
+[
+  {
+    "editor": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "cases": [
+      {
+        "mode": "unobserved",
+        "status": 0,
+        "stderr": "",
+        "tag_only": true,
+        "unchanged": false,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": false,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ],
+        "guest": 22,
+        "binding": [
+          "libdemo.so/libdemo.so"
+        ]
+      },
+      {
+        "mode": "observed",
+        "status": 0,
+        "stderr": "",
+        "tag_only": true,
+        "unchanged": false,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": false,
+        "changed_names": [
+          [
+            13,
+            "1d",
+            "0f"
+          ]
+        ],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ],
+        "guest": 22,
+        "binding": [
+          "libdemo.so/libdemo.so"
+        ]
+      },
+      {
+        "mode": "empty",
+        "status": 0,
+        "stderr": "",
+        "tag_only": true,
+        "unchanged": false,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            15,
+            "old"
+          ]
+        ],
+        "guest": 22,
+        "binding": [
+          "libdemo.so/libdemo.so"
+        ]
+      }
+    ]
+  },
+  {
+    "editor": "4bfddbe6f620318f04052fc0426a69881fab98e1e172eae84e767f5148a421ab",
+    "cases": [
+      {
+        "mode": "unobserved",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      },
+      {
+        "mode": "observed",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      },
+      {
+        "mode": "empty",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      }
+    ]
+  },
+  {
+    "editor": "31a06eaba9c809edcdd3d1b6ccae825c9aaf3f2d1a565a1944451e56535dbcf1",
+    "cases": [
+      {
+        "mode": "unobserved",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      },
+      {
+        "mode": "observed",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      },
+      {
+        "mode": "empty",
+        "status": 1,
+        "stderr": "patchelf: validate: output sections overlap each other or the section header table\n",
+        "tag_only": false,
+        "unchanged": true,
+        "before": [
+          10,
+          4
+        ],
+        "after": [
+          10,
+          4
+        ],
+        "equal_name_pool": true,
+        "changed_names": [],
+        "paths": [
+          [
+            29,
+            "libdemo.so"
+          ],
+          [
+            15,
+            "old"
+          ],
+          [
+            29,
+            "old"
+          ]
+        ],
+        "guest": 11,
+        "binding": [
+          "old/libdemo.so"
+        ]
+      }
+    ]
+  }
+]
