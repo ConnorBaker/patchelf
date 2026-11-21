@@ -1,0 +1,16 @@
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/cache-hint-phases/checked-mode/source-public/CacheFile.lean:22:  rw [ModeCommand.flag_reached _ _ _ _ _ _ _ _ read class_ set]
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/cache-hint-phases/checked-mode/source-public/CacheWrite.lean:24:      path_output src _ text dest force path c.pure.class_ c.machine c.pure.mips c.published
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModeFile.lean:23:theorem flag_reached (text : ByteArray) (dest : String) (force : Bool) (path : System.FilePath)
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModeFile.lean:40:#print axioms flag_reached
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:25:theorem mips_published (mips : linuxMips32 src=true)
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:77:theorem path_output (src out text : ByteArray) (dest : String) (force : Bool)
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:87: have mp := mips_published (dest:=dest) (force:=force) mips ready
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:96:theorem path_or_needed (src out text : ByteArray) (dest : String) (force : Bool)
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:106:#print axioms ModeCommand.path_output
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/ModePublication.lean:107:#print axioms ModeCommand.path_or_needed
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/PublicFile.lean:18: rw [flag_reached text dest force path src _ w₀ w₁ read c.pure.class_ c.pure.actual]
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/PublicFile.lean:19: have phase := path_or_needed src (emit src c.pure.source.ws) text dest force path c.cache c.pure.retained.2.2
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/source/PublicFile.lean:20: have pub := path_output src (emit src c.pure.source.ws) text dest force path
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/literal-main/source/FileIngress.lean:13:    (flag_reached text dest force ⟨file⟩ src out w u read foreign set).symm
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/literal-main/source/ModeFile.lean:40:theorem flag_reached (text : ByteArray) (dest : String) (force : Bool) (path : System.FilePath)
+research/production-cli-parity/foreign-official-mips-pages/same-spelling-mode/normal-public/literal-main/source/ModeFile.lean:50:#print axioms flag_reached

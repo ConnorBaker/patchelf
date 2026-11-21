@@ -1,0 +1,42 @@
+{
+  "free.so": {
+    "actual": [
+      0,
+      "",
+      "543d8d16eab5aad31d875533ee0125c55eb65f0bee635591ec846d25f9967d2a"
+    ],
+    "input": "2c414b621a494f223a8665ced57b98675650679f77ccf7d86a2ff1e8cd5b6d82"
+  },
+  "full-relative.so": {
+    "actual": [
+      0,
+      "",
+      "a158f8b4484a936b524d385c91e237840f0c9af32f737dcfe166a356538c0e54"
+    ],
+    "input": "a734159034ac7af10f63614015941b12b46c338e4f458f3a10785297916b1124"
+  },
+  "neighbor.so": {
+    "actual": [
+      0,
+      "",
+      "647455e14035082c9ab5fad01217c866531117ba13b3b1a1e8881173826d1b20"
+    ],
+    "input": "5ab79f591c2e2d027a9e1289f4914e45fc48498191ae5da8d1a180d1986f28b8"
+  },
+  "owned-padding.so": {
+    "actual": [
+      1,
+      "patchelf: no owned adjacent NULL",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    ],
+    "input": "59ab2d0eab46e9d96a38b587239870b844ce9d574677247dcae74b9437b9ba1f"
+  },
+  "owned-size.so": {
+    "actual": [
+      1,
+      "patchelf: dynamic compaction conflicts with an elected source read",
+      "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3"
+    ],
+    "input": "0c4e4653704867d5040b850913a96d90030d92a5acb87f826963e8127ec8f32e"
+  }
+}
