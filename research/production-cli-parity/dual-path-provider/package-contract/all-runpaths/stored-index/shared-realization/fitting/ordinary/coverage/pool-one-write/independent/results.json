@@ -1,0 +1,333 @@
+{
+  "cases": {
+    "ordered": {
+      "checks": [
+        [
+          "literal",
+          "old",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "literal",
+          "one",
+          "ok",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "counted",
+          "old",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "counted",
+          "one",
+          "ok",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate"
+        ]
+      ],
+      "input_sha256": "aba41280b185513aff39ad65de50e1e2addb38c4c66002e9043a39c2031d57bb",
+      "mapped": {
+        "ordered": {
+          "LOAD_vaddrs": [
+            0,
+            98304,
+            102400,
+            195160
+          ],
+          "elected_tag": 1,
+          "file_offsets": [
+            129976
+          ]
+        },
+        "ordered.counted.one.raw": {
+          "LOAD_vaddrs": [
+            0,
+            98304,
+            102400,
+            195160
+          ],
+          "elected_tag": 0,
+          "file_offsets": [
+            129976,
+            117688
+          ]
+        },
+        "ordered.literal.one.raw": {
+          "LOAD_vaddrs": [
+            0,
+            98304,
+            102400,
+            195160
+          ],
+          "elected_tag": 0,
+          "file_offsets": [
+            129976,
+            117688
+          ]
+        }
+      },
+      "native": {
+        "counted": [
+          1,
+          "patchelf: expected one runtime string-table coordinate",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ],
+        "literal": [
+          1,
+          "patchelf: short spelling requires bounded supported consumers",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ]
+      },
+      "raw_sha256": {
+        "ordered.counted.one.raw": "aa3cf5d56cc1a7f980335fc01974cf2a874899fd4f0e55b3785a9bb41720fbdb",
+        "ordered.literal.one.raw": "f465821c5be2a1ec66ff0081a8cf3935a92641e6b0faed926be24f78dcde7f8d"
+      }
+    },
+    "shadow": {
+      "checks": [
+        [
+          "literal",
+          "old",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "literal",
+          "one",
+          "ok",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "counted",
+          "old",
+          "expected one runtime string-table coordinate"
+        ],
+        [
+          "counted",
+          "one",
+          "ok",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate",
+          "expected one runtime string-table coordinate"
+        ]
+      ],
+      "input_sha256": "ccd83ea715e74cb4488c77e67b6ee79555607ccd07f35f789866dec524b87ad1",
+      "mapped": {
+        "shadow": {
+          "LOAD_vaddrs": [
+            114688,
+            195160,
+            0
+          ],
+          "elected_tag": 1,
+          "file_offsets": [
+            129976
+          ]
+        },
+        "shadow.counted.one.raw": {
+          "LOAD_vaddrs": [
+            114688,
+            195160,
+            0
+          ],
+          "elected_tag": 0,
+          "file_offsets": [
+            129976,
+            117688
+          ]
+        },
+        "shadow.literal.one.raw": {
+          "LOAD_vaddrs": [
+            114688,
+            195160,
+            0
+          ],
+          "elected_tag": 0,
+          "file_offsets": [
+            129976,
+            117688
+          ]
+        }
+      },
+      "native": {
+        "counted": [
+          1,
+          "patchelf: expected one runtime string-table coordinate",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ],
+        "literal": [
+          1,
+          "patchelf: short spelling requires bounded supported consumers",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ]
+      },
+      "raw_sha256": {
+        "shadow.counted.one.raw": "4b27045721248072f5d53a826c6b01dc06443e14977a8041414cfb2fd8d1e9f0",
+        "shadow.literal.one.raw": "05837b11cb25b7a206e0d0a013777dee4cc3764533ff0b049f355f653151970b"
+      }
+    },
+    "watch0": {
+      "checks": [
+        [
+          "literal",
+          "old",
+          "ok",
+          "initial object data changed",
+          "initial object data changed",
+          "initial object data changed"
+        ],
+        [
+          "literal",
+          "one",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        [
+          "counted",
+          "old",
+          "ok",
+          "initial object data changed",
+          "initial object data changed",
+          "initial object data changed"
+        ],
+        [
+          "counted",
+          "one",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      ],
+      "input_sha256": "1cc4369315ff473a87c74d4578feefce2fb3727d307ca8351622cbb754ac7b92",
+      "native": {
+        "counted": [
+          1,
+          "patchelf: initial object data changed",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ],
+        "literal": [
+          1,
+          "patchelf: initial object data changed",
+          "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          true,
+          0
+        ]
+      },
+      "object": {
+        "watch0": 16,
+        "watch0.counted.old.raw": 28,
+        "watch0.counted.one.raw": 16,
+        "watch0.literal.old.raw": 28,
+        "watch0.literal.one.raw": 16
+      },
+      "raw_sha256": {
+        "watch0.counted.old.raw": "d7b03ab4cb87aaa9881eb4583e989aa53b12abcdf747c65ba84503eb7d71caae",
+        "watch0.counted.one.raw": "39dcee304c963b1ab848b5262eb501efdb8738e82bea9a5f277d3f42325f280e",
+        "watch0.literal.old.raw": "4aff67ef4a290a85794b1d5d82c0b6e93280bbfa77032861e4bfc3d948b3ddb2",
+        "watch0.literal.one.raw": "45c79cb6ebc00d25209dc65e5f6ecae83b09c32fe6388c1af9c0dc76109eb281"
+      }
+    },
+    "watch7": {
+      "checks": [
+        [
+          "literal",
+          "old",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        [
+          "literal",
+          "one",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        [
+          "counted",
+          "old",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ],
+        [
+          "counted",
+          "one",
+          "ok",
+          "ok",
+          "ok",
+          "ok"
+        ]
+      ],
+      "input_sha256": "e24549d7d29addc9dfcfd4871d0f0a7da66a5603ddbda6cdade39432f8771fbd",
+      "native": {
+        "counted": [
+          0,
+          "",
+          "71813cccb7ced55b7df7b21cdf623f206271967b5b50b268268f0a350a04e9be",
+          false,
+          1
+        ],
+        "literal": [
+          0,
+          "",
+          "2d9a97ab4ced89f88310a56cbbb745f8f4bec10b715b75774d61e24da2d79b02",
+          false,
+          0
+        ]
+      },
+      "object": {
+        "watch7": 0,
+        "watch7.counted.old.raw": 0,
+        "watch7.counted.one.raw": 0,
+        "watch7.literal.old.raw": 0,
+        "watch7.literal.one.raw": 0
+      },
+      "raw_sha256": {
+        "watch7.counted.old.raw": "6728392f8a3915e8b81e997183d0379319fd46ff480d283cbace3fc8f4c6ac24",
+        "watch7.counted.one.raw": "88ba18bb0176f20f10579f1c404f4941ea5e35d13957f595489c30019dfecb0a",
+        "watch7.literal.old.raw": "5593f7932bd40823cfc4daf37a7e82989597374184202d96b80fd6f64ccc0ce3",
+        "watch7.literal.one.raw": "dc86c76070379a972e500c7c4e3d5461db987e08fb462c6f2ceaf4237a853b81"
+      }
+    }
+  },
+  "f2c_validateBytes_ok": [
+    "watch0",
+    "watch0.counted.old.raw",
+    "watch0.counted.one.raw",
+    "watch0.literal.old.raw",
+    "watch0.literal.one.raw",
+    "watch7",
+    "watch7.counted.old.raw",
+    "watch7.counted.one.raw",
+    "watch7.literal.old.raw",
+    "watch7.literal.one.raw",
+    "shadow",
+    "shadow.counted.one.raw",
+    "shadow.literal.one.raw",
+    "ordered",
+    "ordered.counted.one.raw",
+    "ordered.literal.one.raw"
+  ]
+}
