@@ -19,3 +19,7 @@ Four research leaves add 202 physical lines including 31 executable-control line
 `cases.log` has four independent reader outcomes `[true,false,true,true]` and nine passing executable controls (duplicates, old=name, empty spelling, embedded NUL and tagged interleaving). Generic equivalences use only standard axioms, and `leanchecker Cases` passed. Finite controls are compiled evaluation, not a loader theorem.
 
 Replay: `python3 replay.py --lower /authenticated/912-prefix --sdk /Lean4.29.1/bin`. It verifies all 52 imported product module records, rebuilds only the four own leaves in a self-cleaning directory, checks exact artifacts and imports, then checks the kernel. No full product build.
+
+## Cleanup
+
+Both donor loans released and source handed off by immutable Git. The own 17-file proof tier was removed after scoped registered-root/intermediate-link and process checks, repeated immediately afterward, with no incoming references or live processes. `cleanup.json` records scope and exclusions; **548,864 last-link allocated bytes** reclaimed. No donor/native/input copies removed.
