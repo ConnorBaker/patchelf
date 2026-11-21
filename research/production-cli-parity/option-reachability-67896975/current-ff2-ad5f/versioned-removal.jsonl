@@ -1,0 +1,5 @@
+{"remove": ["libfoo.so"], "needed": ["libc.so.6"], "versionRequirements": ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"], "namedCache": false, "originalBytes": false}
+{"remove": ["libc.so.6"], "needed": ["libfoo.so"], "versionRequirements": ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"], "namedCache": false, "originalBytes": false}
+{"remove": ["libfoo.so", "libc.so.6"], "needed": [], "versionRequirements": ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"], "namedCache": false, "originalBytes": false}
+{"remove": ["absent", "libc.so.6"], "needed": ["libfoo.so"], "versionRequirements": ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"], "namedCache": false, "originalBytes": false}
+{"remove": ["absent"], "needed": ["libfoo.so", "libc.so.6"], "versionRequirements": ["libc.so.6", "GLIBC_2.3.4", "GLIBC_2.0", "GLIBC_2.34"], "namedCache": true, "originalBytes": true}
