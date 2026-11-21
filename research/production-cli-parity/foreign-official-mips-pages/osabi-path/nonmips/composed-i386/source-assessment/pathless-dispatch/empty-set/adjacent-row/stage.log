@@ -1,0 +1,8 @@
+'I386Adjacent.existing' depends on axioms: [propext, Quot.sound]
+'I386Adjacent.Claim.fields' depends on axioms: [propext, Classical.choice, Quot.sound]
+original: Except.ok (24, 2, 200, 208, [(196, 4), (200, 4), (4928, 4)])
+after: Except.ok (24, 2, 200, 208, [(196, 4), (200, 4), (4928, 4)])
+nonzero: Except.error "unavailable adjacent zero row"
+owner: Except.error "adjacent row has another owner"
+watch: Except.error "adjacent row has another owner"
+unbacked: Except.error "partial or zero-fill LOAD backing"

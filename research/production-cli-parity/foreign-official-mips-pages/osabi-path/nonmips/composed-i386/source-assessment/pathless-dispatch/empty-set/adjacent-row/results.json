@@ -1,0 +1,438 @@
+{
+  "after": {
+    "acquire": [
+      0,
+      "[{ pos := 196, len := 4 }, { pos := 200, len := 4 }, { pos := 4928, len := 4 }]",
+      ""
+    ],
+    "input": "0dc629d020f9c6d3e2fbbb1992b4bcaeef73d5f55cc6a2777b6ac8e78a871c3d",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "1f6e04a89ffa68bf801354cf527d4adb70548dff5afd09bfabdb122dc9d742b0",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "bac053625ec95a071e08bec8fe149ef553f70944bab42dc6999967132b228031",
+      "size": 11424
+    },
+    "trial-forced": {
+      "after_row": 90,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "50250ca828e67558af029419e0fd72d965e128d9f14df8b0630cf82f26eb6a6e",
+      "size": 11424
+    },
+    "trial-ordinary": {
+      "after_row": 90,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "b9e2c0f916ed4f8f979590acc6e86acc24ef3b5cdad987e6befe2143999b945c",
+      "size": 11424
+    }
+  },
+  "nonzero": {
+    "acquire": [
+      1,
+      "",
+      "uncaught exception: unavailable adjacent zero row"
+    ],
+    "input": "4caf1418ec1602c474de73557e65d77c632344f81e466830c3a93ac8f180c51a",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "err": "",
+      "exit": 0,
+      "sha": "d15ed8a73f563651970229cb45486f34ad5734ce1b81fe9bf95c5174da6e1e2e",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "err": "",
+      "exit": 0,
+      "sha": "593da44339436ed0d76b9a4194e0e3556725a02568b39362c972c388128f5cf2",
+      "size": 11424
+    },
+    "trial-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "trial-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    }
+  },
+  "original": {
+    "acquire": [
+      0,
+      "[{ pos := 196, len := 4 }, { pos := 200, len := 4 }, { pos := 4928, len := 4 }]",
+      ""
+    ],
+    "input": "47ff6c859d2e84bd02628123081f3fc750038f541f85290f6682461d7473f997",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "9e0f524e1f302e7658d69fab4bce7803e98b271840559f10aad3ef6be4c9aa17",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "f09703ec1c823fc0da92e999573d64d9466df70bfb09f1975924b41022f50f2e",
+      "size": 11424
+    },
+    "trial-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "5e5655f1315656c9bea35d9fa91ba63eea28d57410ddb84f109ddb612fc8de23",
+      "size": 11424
+    },
+    "trial-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "e796f3af4f12d4a96a1b10d62eb2a6f764472d3c90c33c957f4a6c076d3a916c",
+      "size": 11424
+    }
+  },
+  "owner": {
+    "acquire": [
+      1,
+      "",
+      "uncaught exception: adjacent row has another owner"
+    ],
+    "input": "1d792e0bc84e3ca7e5a9fbd4e42a1cab50ccdf0f31972d307da95f941b9c8d54",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "err": "",
+      "exit": 0,
+      "sha": "debc7694645668dd2b4e834269626f60cd37905e33c6d16535b398abe52df2e7",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "err": "",
+      "exit": 0,
+      "sha": "aae1d78d257642a64d9cc0fad4f20324f0cc0f6aba5851ec1044e53a5945b04d",
+      "size": 11424
+    },
+    "trial-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "trial-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    }
+  },
+  "unbacked": {
+    "acquire": [
+      1,
+      "",
+      "uncaught exception: partial or zero-fill LOAD backing"
+    ],
+    "input": "d8b280958293797837f1b75a92b4fbaec4683ab019968ea29b99976dd5782eb7",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "err": "",
+      "exit": 0,
+      "sha": "b5a3aafd0f2de2c0b878c081d9b5c10358afb95cdbc1e969864b40981a25743c",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "err": "",
+      "exit": 0,
+      "sha": "8f444523b4a872fe7dc50c1202ce29c405d06f857f2908d2d7bcd3311421e5ed",
+      "size": 11424
+    },
+    "trial-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "trial-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    }
+  },
+  "upstream-input": {
+    "acquire": [
+      1,
+      "",
+      "uncaught exception: expected one shared final null"
+    ],
+    "input": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "prior-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 240)",
+      "origin_lookup": true,
+      "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787",
+      "size": 11424
+    },
+    "prior-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 240)",
+      "origin_lookup": true,
+      "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+      "size": 11424
+    },
+    "reference-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 248)",
+      "origin_lookup": true,
+      "sha": "eb345cf8bcfb64ea76ffb6aa049bc15d590016c7f56e9823621ca02cc2263841",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 248)",
+      "origin_lookup": true,
+      "sha": "261779d0a60d5680174cc9182ed524f8d221a3f0c2c6de5cb1473704e27b9774",
+      "size": 11424
+    },
+    "trial-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 240)",
+      "origin_lookup": true,
+      "sha": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787",
+      "size": 11424
+    },
+    "trial-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, true, true, true, true, true, 240)",
+      "origin_lookup": true,
+      "sha": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+      "size": 11424
+    }
+  },
+  "watch": {
+    "acquire": [
+      1,
+      "",
+      "uncaught exception: adjacent row has another owner"
+    ],
+    "input": "ef4315467afc451e7dc3b8292b402caf85484b504c3ec71b147238a9da1c01d7",
+    "prior-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "prior-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "reference-forced": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "90ff4b20b1c3747badb5589b94c4fb8f811e39825ad02638c28588f0d77d2a94",
+      "size": 11424
+    },
+    "reference-ordinary": {
+      "after_row": 0,
+      "err": "",
+      "exit": 0,
+      "guest": [
+        0,
+        "Hello world",
+        ""
+      ],
+      "observed": "Except.ok (3, false, true, true, true, true, 208)",
+      "origin_lookup": true,
+      "sha": "4bee1a318fd5e4ef4cb0443be0fbca91c2c2dcb6d809b05c6580db9456a6bd6c",
+      "size": 11424
+    },
+    "trial-forced": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    },
+    "trial-ordinary": {
+      "err": "patchelf: missing spare dynamic row",
+      "exit": 1,
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8
+    }
+  }
+}

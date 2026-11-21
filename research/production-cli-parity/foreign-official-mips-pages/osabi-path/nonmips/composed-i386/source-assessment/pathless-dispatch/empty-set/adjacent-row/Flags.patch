@@ -1,0 +1,21 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1,5 +1,6 @@
+ module
+ 
++public import Adjacent
+ public import Patchelf.CLI.FlagArgs
+ public import Patchelf.CLI.Maps
+ public import Patchelf.CLI.RenameNames
+@@ -857,8 +858,9 @@
+   if a.has "--print-rpath" then printPathBytes staged
+   let tag := if opts.forceRpath then 15 else 29
+   let name := InterpSection.visible text
+-  let candidate ← IO.ofExcept (ClassView.setClassPath staged text opts.forceRpath none
+-    (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
++  let set := fun bytes => ClassView.setClassPath bytes text opts.forceRpath none
++    (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
++  let candidate ← IO.ofExcept (I386Adjacent.attempt staged (isI386 && !text.isEmpty) set)
+   let out ← IO.ofExcept do
+     let out ← cachePublication input candidate (fun _ => .error "")
+     ClassView.need (out[7]? == some code) "path changes the requested OS ABI"
