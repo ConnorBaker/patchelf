@@ -1,0 +1,95 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1,27 +1,27 @@
+-module
+-
+-public import Patchelf.CLI.FlagArgs
+-public import Patchelf.CLI.Maps
+-public import Patchelf.CLI.RenameNames
+-public import Patchelf.CLI.OldSections
+-public import Patchelf.Elf.ResolutionCacheIO
+-public import Patchelf.CLI.PathRows
+-public import Patchelf.Elf.ClassDynamicFlags
+-public import Patchelf.Elf.ClassInterpRepair
+-public import Patchelf.Elf.MipsRuntime
+-public import Patchelf.Elf.PrintedRunpath
+-public import Patchelf.Elf.ClassPathSlot
+-public import Patchelf.Elf.NeededSpelling
+-public import Patchelf.Elf.ClassSoname
+-public import Patchelf.Elf.ClassNeeded
+-public import Patchelf.Elf.StoredRunpathStop
+-public import Patchelf.Elf.RuntimePathStop
+-public import Patchelf.Elf.MappedPathStop
+-public import Patchelf.CLI.PathOccurrences
+-public import Patchelf.Elf.PathDynamicAdvance
+-public import Patchelf.Elf.PathlessMemory
+-
+-@[expose] public section
++
++import ConstructedPath
++import Patchelf.CLI.FlagArgs
++import Patchelf.CLI.Maps
++import Patchelf.CLI.RenameNames
++import Patchelf.CLI.OldSections
++import Patchelf.Elf.ResolutionCacheIO
++import Patchelf.CLI.PathRows
++import Patchelf.Elf.ClassDynamicFlags
++import Patchelf.Elf.ClassInterpRepair
++import Patchelf.Elf.MipsRuntime
++import Patchelf.Elf.PrintedRunpath
++import Patchelf.Elf.ClassPathSlot
++import Patchelf.Elf.NeededSpelling
++import Patchelf.Elf.ClassSoname
++import Patchelf.Elf.ClassNeeded
++import Patchelf.Elf.StoredRunpathStop
++import Patchelf.Elf.RuntimePathStop
++import Patchelf.Elf.MappedPathStop
++import Patchelf.CLI.PathOccurrences
++import Patchelf.Elf.PathDynamicAdvance
++import Patchelf.Elf.PathlessMemory
++
++
+ 
+ namespace Patchelf.CLI
+ 
+@@ -800,8 +800,13 @@
+   if a.has "--print-rpath" then printPathBytes staged
+   let tag := if opts.forceRpath then 15 else 29
+   let name := InterpSection.visible text
+-  let candidate ← IO.ofExcept (ClassView.setClassPath staged text opts.forceRpath none
+-    (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections"))
++  let candidate ← IO.ofExcept do
++    if isI386 && !a.has "--no-clobber-old-sections" then
++      match PoolAppend.Direct.construct staged text tag (opts.pageSize.getD 4096) with
++      | .ok constructed => return constructed.val
++      | .error _ => pure ()
++    ClassView.setClassPath staged text opts.forceRpath none
++      (opts.pageSize.getD 4096) (a.has "--no-clobber-old-sections")
+   let out ← IO.ofExcept do
+     let out ← cachePublication input candidate (fun _ => .error "")
+     ClassView.need (out[7]? == some code) "path changes the requested OS ABI"
+@@ -1144,7 +1149,7 @@
+   FILENAME...
+ "
+ 
+-def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
++def flagVersion := "patchelf " ++ (include_str "../../version").trimAscii.toString
+ 
+ def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
+   try
+--- a/lean/Patchelf/Main.lean
++++ b/lean/Patchelf/Main.lean
+@@ -3,11 +3,10 @@
+ Flag mode accumulates requests across argv and reports errors with status 1.
+ The legacy subcommand interface keeps its per-command validation and exit codes.
+ -/
+-module
+ 
+-public import Patchelf.CLI.Flags
++import Patchelf.CLI.Flags
+ 
+-@[expose] public section
++
+ 
+ open Patchelf.CLI
+ 
