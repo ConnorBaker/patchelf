@@ -4,11 +4,8 @@
   "directories": 19,
   "uniqueApparentBytes": 304881712,
   "lastLinkAllocatedBytes": 113655808,
-  "held": [
-    "/dev/shm/i386-prefix-integration/normal-upper",
-    "/dev/shm/i386-prefix-integration/source.elf"
-  ],
-  "heldReason": "version_binding_public source-only unversioned DSO test; no root/interp/production_suite borrow remains",
+  "held": [],
+  "heldReason": "All own scratch retired after all named borrowers released; normal product P remains separately owned by path_proof_recovery and ablation clients.",
   "durablePins": [
     "f8643a5fb",
     "fe585c446",
@@ -25,5 +22,21 @@
     "C/empty-set",
     "C/nine-upper",
     "superseded loose C sources and compiled files"
-  ]
+  ],
+  "finalRetirement": {
+    "path": "/dev/shm/i386-prefix-integration",
+    "regularFiles": 116,
+    "directories": 2,
+    "symlinks": 0,
+    "lastLinkAllocatedBytes": 5746688,
+    "uniqueApparentBytes": 11537651,
+    "releases": [
+      "root via interp_source",
+      "interp_source",
+      "ordered_imports",
+      "production_suite",
+      "version_binding_public"
+    ]
+  },
+  "totalLastLinkAllocatedBytes": 119402496
 }
