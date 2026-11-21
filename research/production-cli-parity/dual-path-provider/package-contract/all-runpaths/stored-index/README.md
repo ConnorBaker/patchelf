@@ -10,6 +10,8 @@ The optional spans belong to the caller. With a successful original size-indexed
 
 ## Apply to a file
 
+The current file runner uses the shared realization for `--apply-stored` (alias `--apply`) and `--apply-tag`. Historical receipt reproduction uses the checkout of the cited revision. [Both direct commands and their contracts](shared-realization/README.md#apply-to-a-file)
+
 Run this from the directory containing `replay.py`. Supply the Lean 4.29.1 SDK bin directory. To retain executable permissions, start with a writable copy of the source at the destination.
 
 ```sh
