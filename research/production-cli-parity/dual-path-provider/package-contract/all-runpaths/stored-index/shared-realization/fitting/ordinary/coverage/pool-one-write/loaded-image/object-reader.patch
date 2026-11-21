@@ -1,0 +1,40 @@
+--- a/ObjectBytes.lean
++++ b/ObjectBytes.lean
+@@ -1,3 +1,4 @@
++import ByteFrame
+ import Joint
+ import ZeroFill
+ open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
+@@ -53,25 +54,16 @@
+     have origin (b : ByteArray) : v.runtimeOrigin (some ls) b s.pos s.len = .error "no single runtime file origin" := by
+       simp only [View.runtimeOrigin,e]; rfl
+     have rd : v.runtimeBytes (some ls) (image q.p src) s.pos s.len = v.runtimeBytes (some ls) src s.pos s.len := by
+-      simp only [View.runtimeBytes,origin,image,emit_size,Std.Legacy.Range.forIn_eq_forIn_range',
+-        Std.Legacy.Range.size,Nat.sub_zero,Nat.div_one]
+-      congr 1
+-      funext x
+-      congr 1
+-      apply List.forIn'_congr rfl rfl
+-      intro i inside acc
+-      have hi : i<s.len := by simpa using inside
+-      dsimp only
+-      cases he : initialOffset ls src.size (s.pos+i) with
++      apply LoadedFrame.fallback (origin _) (origin _) (by rw [image,emit_size])
++      intro i hi
++      simp only [LoadedFrame.readByte,image,emit_size]
++      cases h : initialOffset ls src.size (s.pos+i) with
+       | error => rfl
+-      | ok val =>
+-        cases val with
++      | ok val => cases val with
+         | none => rfl
+         | some off =>
+           have same := held ⟨i,hi⟩
+-          rw [he] at same
++          rw [h] at same
+           change (PoolIndex.byte src q.p.words off == src[off]?) = true at same
+-          have same := eq_of_beq same
+-          rw [PoolIndex.byte_image] at same
+-          simp only [bind,Except.bind,Option.bind]; rw [same]
++          simp only [bind,Except.bind,pure,Except.pure,Option.bind,←PoolIndex.byte_image,eq_of_beq same]
+     return ⟨by unfold objectPayload; rw [rd]⟩
