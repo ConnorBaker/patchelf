@@ -18,6 +18,9 @@ print(out.decode(),end="")
 elections=sp.check_output([sdk/"lean","-DwarningAsError=true",here/"Election.lean"],cwd=work)
 assert elections==(here/"election.log").read_bytes(),elections
 print(elections.decode(),end="")
+sparse=sp.check_output([sdk/"lean","-DwarningAsError=true",here/"SparseRead.lean"],cwd=work)
+assert sparse==(here/"sparse-read.log").read_bytes(),sparse
+print(sparse.decode(),end="")
 if os.getenv("ADD_GUEST_RECOVER"):
     lib=Path("cross-i386/prefix/usr/i686-linux-gnu/lib")
     kit=work/"kit"
