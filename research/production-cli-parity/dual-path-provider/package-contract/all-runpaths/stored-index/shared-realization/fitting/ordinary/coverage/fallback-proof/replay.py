@@ -29,7 +29,7 @@ def frozen(p):
 def file(module):
     return Path(*module.split(".")).with_suffix(".lean")
 
-def run(work, args):
+def run(work, args, *, candidate=CANDIDATE, native_ledger=None):
     sdk, product = args.sdk.resolve(), args.product.resolve()
     cli = product / ".lake/packages/Cli"
     prefixes = [work, cli / ".lake/build/lib/lean", product / ".lake/build/lib/lean"]
@@ -39,13 +39,14 @@ def run(work, args):
         return subprocess.check_output(cmd,cwd=work,env=env,stderr=subprocess.STDOUT,text=True).strip()
     assert SDK_COMMIT in out(sdk/"lean","--version")
     rev=out("git","-C",product,"rev-parse","HEAD")
-    assert rev.startswith(CANDIDATE)
+    assert rev.startswith(candidate)
     assert out("git","-C",cli,"rev-parse","HEAD").startswith(CLI_REV)
     records=frozen(COMMAND/"sources.json.gz")
     nobits=ORDINARY/"validity/nobits"
     corrected=frozen(nobits/"rebuild.json.gz")["sources"]
     baseline=frozen(COMMAND/"final-replay.json.gz")["bindings"]
-    native=frozen(HERE.parent/"pool-move-candidate/main.json.gz")["modules"] | frozen(HERE/"additional-product.json.gz")
+    native_file=native_ledger or HERE.parent/"pool-move-candidate/counterexample-0739/main.json.gz"
+    native=frozen(native_file)["modules"] | frozen(HERE/"additional-product.json.gz")
     graph={n:r["direct"] for n,r in records.items()}
     paths={}
     for n,r in records.items():

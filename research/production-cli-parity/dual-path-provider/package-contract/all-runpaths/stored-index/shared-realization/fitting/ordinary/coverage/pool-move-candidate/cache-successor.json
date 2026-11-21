@@ -1,0 +1,78 @@
+{
+  "cache-section-only": {
+    "sourceSHA": "2e27b4e3b5df2c7fd9a0cdae1aeda6330c85849d2538c386d6accf4a26908001",
+    "runs": {
+      "baseline": {
+        "exit": 1,
+        "seconds": 0.21130768093280494,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "fixed": {
+        "exit": 1,
+        "seconds": 0.2439091029809788,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  },
+  "cache-mapped-owned": {
+    "sourceSHA": "fa2b7439a3a7482f913d18bba7b85b5f0dcb7f670f29f83026226bc78470d871",
+    "runs": {
+      "baseline": {
+        "exit": 1,
+        "seconds": 0.2086612869752571,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "fixed": {
+        "exit": 1,
+        "seconds": 0.2236257839249447,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  },
+  "cache-mapped-unnamed": {
+    "sourceSHA": "a282f7ed976c3fa2dbcfec201372b30b57fd07d2fb829db63eda485ac52a8260",
+    "runs": {
+      "baseline": {
+        "exit": 1,
+        "seconds": 0.21215496503282338,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "fixed": {
+        "exit": 1,
+        "seconds": 0.21478315209969878,
+        "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+        "sentinel": true,
+        "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    }
+  },
+  "cached-zstd.so": {
+    "sourceSHA": "7c6a3ef2800de4190018067057bad5368064430de18215641f1a69c881c7036e",
+    "runs": {
+      "baseline": {
+        "exit": 0,
+        "seconds": 0.15495352796278894,
+        "stderr": "",
+        "sentinel": false,
+        "sha": "74ee4a9c3dbe13fdc59cfa420e1dc17a349a974e561004a6ef21aeffd7b48465"
+      },
+      "fixed": {
+        "exit": 0,
+        "seconds": 0.153479787055403,
+        "stderr": "",
+        "sentinel": false,
+        "sha": "74ee4a9c3dbe13fdc59cfa420e1dc17a349a974e561004a6ef21aeffd7b48465"
+      }
+    }
+  }
+}
