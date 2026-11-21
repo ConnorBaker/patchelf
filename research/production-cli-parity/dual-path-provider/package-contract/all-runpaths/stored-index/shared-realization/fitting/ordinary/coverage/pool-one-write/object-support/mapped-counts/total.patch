@@ -1,0 +1,50 @@
+--- FreshSource.lean
++++ FreshSource.lean
+@@ -13,24 +13,29 @@
+   have h := (q.p.model src q.s.view.format).parsed q.frame
+   rw [model_out] at h; exact h
+ 
++
++def projectSource (b : File) (v : View) : Except String (Option PathNameSource) := do
++  let .ok f := identify (b.window ⟨0,16⟩) | return none
++  if excluded b f then return none
++  core v f b.size (adapter b v f)
++
++theorem projectSource_actual (h : view x = .ok v) : projectSource (actual x) v = pathNameSource x := by
++  unfold projectSource
++  rw [show (actual x).window ⟨0,16⟩ = x.extract 0 16 from rfl]
++  cases hi : identify (x.extract 0 16) with
++  | error e => simp only [pathNameSource,hi,pure,Except.pure]
++  | ok f =>
++    simp only [excluded_actual]
++    cases he : eligible f x with
++    | false => simpa only [Bool.false_eq_true,↓reduceIte,adapter_actual] using (actual_core hi he h).symm
++    | true => unfold eligible at he; simp only [pathNameSource,hi,pure,Except.pure,bind,Except.bind,he,↓reduceIte]
++
++def forecast (q : Project src raw force) := projectSource (sparse q) (q.p.model src q.s.view.format).v
++theorem forecast_exact (q : Project src raw force) : forecast q = pathNameSource (image q.p src) := by
++  unfold forecast; rw [sparse_eq]; exact projectSource_actual (parsedImage q)
+ def fresh (q : Project src raw force) : Except String {t : PathNameSource //
+     pathNameSource (image q.p src) = .ok (some t) ∧ t.view = (q.p.model src q.s.view.format).v} := do
+-  let m := q.p.model src q.s.view.format
+-  let b := sparse q
+-  let f := q.s.view.format
+-  let ⟨f',hid⟩ ← getRead (identify (b.window ⟨0,16⟩))
+-  let ⟨same⟩ ← demand (f'=f) "projected format"
+-  have id := hid.trans (congrArg Except.ok same)
+-  let ⟨ok⟩ ← demand (excluded b f = false) "projected ELF header"
+-  let ⟨some t,reads⟩ ← getRead (core m.v f b.size (adapter b m.v f)) | throw "no fresh name source"
+-  let eq : pathNameSource (image q.p src) = .ok (some t) := by
+-    dsimp only [b] at id ok reads
+-    rw [sparse_eq] at id ok reads
+-    rw [adapter_actual] at reads
+-    apply Eq.trans (actual_core (b:=image q.p src) (v:=m.v) (f:=f) id ?_ ?_) reads
+-    · exact (excluded_actual ..) ▸ ok
+-    · exact parsedImage q
+-  return ⟨t,eq,by
+-    have hv := SingleSource.electedView eq
+-    exact Except.ok.inj (hv.symm.trans (parsedImage q))⟩
++  let ⟨some t,seen⟩ ← getRead (forecast q) | throw "no fresh name source"
++  let eq := (forecast_exact q).symm.trans seen
++  return ⟨t,eq,Except.ok.inj ((SingleSource.electedView eq).symm.trans (parsedImage q))⟩
+ end SourceReads
