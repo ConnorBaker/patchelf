@@ -1,0 +1,29 @@
+# Actual ordinary MIPS dependency prefix and cache-removal continuation
+
+On exact `c326f2bad8e2cdefff446e7c8ed096d463d9a195`, `CacheRemoval.verifiedPrimary` qualifies the original file and removal names, then returns only the emitted file and erased proofs. It proves actual `removeMipsOrPrimary` succeeds with these bytes, both actual emitted named and direct-runtime string readers equal the requested filtering of the actual original `planNeededRemoval.before`, and `retainMipsRoles` succeeds. The actual original producer equation is retained in the erased meaning. It does not run either emitted reader or the role guard to qualify its result.
+
+`primary` acquires the actual `planNeededRemoval` on the original. Its schedule is that producer's `words`, rather than caller-supplied edits. Original names, original rows, source-assigned scalar cells, bounds, the residual terminator, the unchanged pool, program backing, and original section-name bytes establish the readbacks. The existing `CacheRemoval.publication` theorem is specialized to these dependency-only assignments; empty flag records expose the actual role guard without an ordinary-SET alternative. This shares the original mapped-role/debugger proof.
+
+The row description preserves original retained tags and reads their numeric values from the source assignment interpretation. A naive filter of unchanged numeric rows failed on the genuine file: compaction adjusts a MIPS relative debugger displacement. String-reference indices are independently required to be the retained original indices. The existing role theorem proves the debugger referent and writability. No separate byte emitter was added.
+
+`source_useful` turns successful original qualification into successful `verifiedPrimary` and actual ordinary remover success. `MipsRemoval.file_prefix` binds the normal literal `--remove-needed libfoo.so --output OUT INPUT` flag record, after the actual per-world input read, to the actual `publishPathOrNeeded` call with dedicated invalidation enabled. It derives the ELF32 dispatch condition from the existing original MIPS condition. It preserves ordinary IO exceptions and does not replace a read with a pure action.
+
+`ordinary_conditional` composes that prefix with the actual filesystem write/chmod continuation. Its cache-publication and final published-role certificates are **explicit outstanding continuation hypotheses**, not source usefulness or qualifying conditions. `cache_suffix` names the exact dedicated-erasure obligation. `compaction_frame` discharges the earlier independent-source-read guard from the original assignment license. Actual source-qualified `eraseDedicatedCacheAfter` success remains open here: its owner-cell agreement, edited-reader license, cache absence, retained NOTE values, and combined version/symbol/object guard must be established. The independently produced source-only cache-absence packet is not counted as erasure success.
+
+## Executed controls
+
+All four originals, each removing `libfoo.so` and `libc.so.6`, pass `verifiedPrimary` and yield complete 196,680-byte files equal to actual `removeMipsOrPrimary`. Subsequent actual cache publication succeeds on the genuine and neighboring alias-1 originals, and refuses on alias-0 and the version-record alias. Those refusals are not reclassified as whole-command success. Empty removal names and an absent name decline this bounded qualifier while the actual remover succeeds by identity. The supported profile is nonempty, meaning-changing removal.
+
+`Controls.log` contains all ten results; `fixtures.json` records exact original SHA256 and byte edits relative to the unchanged parent `cpp-cache.gz`. No native build or guest execution was performed in this packet. The historical joined-5df `Available.removed` assumes the primary route is an identity and its guard fails; those fallback-specific premises are not imposed on this genuine cached source.
+
+## Source and costs
+
+The exact compiler-resolved `VerifiedPrimary` cone is 163 modules / 34,422 physical lines / 370 direct edges. The conditional actual-write root is 168 / 34,587 / 376. The same c326 Flags baseline is 142 / 33,254 / 334. Ten dedicated new proof/qualifier sources total 391 physical lines; eleven historical role-proof sources and five earlier record-transport leaves are reused through exact source routes. Production is unchanged, with zero production overhead. Qualification currently re-enrolls the small fixed-size model for the two readbacks and reuses the separately callable mapped-role qualifier; no runtime concision advantage is claimed. `verifiedPrimary` retains only file bytes at runtime, whereas the internal `primary` witness retains its assignment list and before values until projection.
+
+The fresh replay authenticates all reached original sources and every available .olean/.private/.server/.ir facet, recompiles the complete research reverse against the exact selected lower, checks every actual `lean --deps` edge, runs two kernel roots, and repeats all ten controls. It does not read contributor scratch. The selected lower is reproducible through the parent role-transport receipt and its c326 source-total parent. With that lower and the pinned Lean 4.29.1 `bin` directory:
+
+```
+python3 replay.py --lower C326_LIB --sdk LEAN_SDK/bin --repo RESEARCH_REPO
+```
+
+The initial direct-reader proof attempted broad congruence across a generated matcher; it failed. The bound proof uses congruence at the actual backing-reader bind. Early file-prefix simplification hit its fixed heartbeat budget until the original ELF32 branch and exact argument-only gates were reduced locally; the final proof uses the same budget. Initial kernel invocation lacked `lean` on PATH and failed; the corrected invocation is recorded. These failed attempts supply no validation credit. Final proofs use only propext, Classical.choice, and Quot.sound.
