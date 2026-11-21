@@ -1,0 +1,77 @@
+{
+  "reference_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "rows": [
+    {
+      "source": "016de4feacf1c0d60ded1140ab099ba4ab5b480e1e8f73a0f2963f539e6315dc",
+      "names": [
+        "libfoo.so"
+      ],
+      "returncode": 0,
+      "observed": {
+        "header": [
+          "libfoo.so",
+          "libc.so.6"
+        ],
+        "compiled": {
+          "error": "IndexError"
+        }
+      },
+      "sha256": "ce5ea79ac6e2cbae38e33afa1c04f6655d5bc0a0b2d1875519bec68894dc1ff3"
+    },
+    {
+      "source": "016de4feacf1c0d60ded1140ab099ba4ab5b480e1e8f73a0f2963f539e6315dc",
+      "names": [
+        "libfoo.so",
+        "libbar.so"
+      ],
+      "returncode": 0,
+      "observed": {
+        "header": [
+          "libbar.so",
+          "libfoo.so",
+          "libc.so.6"
+        ],
+        "compiled": {
+          "error": "IndexError"
+        }
+      },
+      "sha256": "35ef596aa9619e1d9680280b8818d6872e45eaa306a32924b7d7aebe7b3f9999"
+    },
+    {
+      "source": "30b16d25f1b1dad852a184da098def8136f19fdc26eb0c5b11370d5533237995",
+      "names": [
+        "libfoo.so"
+      ],
+      "returncode": 0,
+      "observed": {
+        "header": [
+          "libfoo.so",
+          "libc.so.6"
+        ],
+        "compiled": {
+          "error": "IndexError"
+        }
+      },
+      "sha256": "60c8a0f848d7ba0b82484db32193eb27b7360a00f35e51c6a92b2722fa71d8ce"
+    },
+    {
+      "source": "30b16d25f1b1dad852a184da098def8136f19fdc26eb0c5b11370d5533237995",
+      "names": [
+        "libfoo.so",
+        "libbar.so"
+      ],
+      "returncode": 0,
+      "observed": {
+        "header": [
+          "libbar.so",
+          "libfoo.so",
+          "libc.so.6"
+        ],
+        "compiled": {
+          "error": "IndexError"
+        }
+      },
+      "sha256": "9a11c18bef113dcf30a3c2fd24c794f60e617987c1a325b088ad242183ba48ac"
+    }
+  ]
+}

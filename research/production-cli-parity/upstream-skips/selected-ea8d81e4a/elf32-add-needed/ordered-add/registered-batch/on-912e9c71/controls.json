@@ -1,0 +1,78 @@
+{
+  "product": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
+  "exit": 0,
+  "commands": [
+    {
+      "argv": [
+        "$SDK/lean",
+        "$RESEARCH/research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/DataGrid.lean"
+      ],
+      "stdout_sha256": "3617a27c0488dbe9a466441898b4619791f90b019c3e8715ae482ff0b5cfb898"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "--run",
+        "$RESEARCH/research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/SourceCases.lean",
+        "$WORK/one",
+        "$WORK/out"
+      ],
+      "stdout_sha256": "b68de868e7095e69290e1b9a9e392647dd589510a7945305df30524664273199"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "$WORK/More.lean"
+      ],
+      "stdout_sha256": "b0a1241d60381c82d930e31562ec94f8522c04cfdfa202ca8cf5bed0fc6826ec"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "$WORK/QualifiedSeries.lean"
+      ],
+      "stdout_sha256": "8a9f95a659fe8a04803dcf06dcd8b4825c07c99095af3bd4f75b179a9cd7a524"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "$WORK/Controls.lean"
+      ],
+      "stdout_sha256": "44c4d0d46fc3471292797c438d041164e094fec21763c8ec857eaa419cd305a7"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "--run",
+        "$RESEARCH/research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/batch/NonFits.lean",
+        "$WORK/one/ordinary"
+      ],
+      "stdout_sha256": "884bfc993b0bd7ce6ed1d3ee7df5e27ee88d6b86d445a8fe8af8b8a90b39990c"
+    },
+    {
+      "argv": [
+        "$SDK/lean",
+        "--run",
+        "$RESEARCH/research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/registered-batch/on-ceeccc32/RawAdd.lean",
+        "$WORK/one/client",
+        "$WORK/out"
+      ],
+      "stdout_sha256": "8d7fc1c4b7fa0f9c72fab1d6fa76494cdfd5af6a17e21f7493465f949e35db54"
+    }
+  ],
+  "fixed_control_results": {
+    "fixed-source-bounds": {
+      "stdout_sha256": "1df8dc565065e52ac0ead0303bfe56317010ebfd0bbff091c26da7d0e81e6179",
+      "asserted_exact_equality": true
+    },
+    "counted-fixed-chain": {
+      "stdout_sha256": "94db31b7bdb96d2832331ef92526b36df3622a7f26fc03c201d3fc0612458ddd",
+      "asserted_exact_equality": true
+    }
+  },
+  "ordinary_publications": 25,
+  "restarted_publications": 24,
+  "raw_publications": 3,
+  "source_pair_certificates": 15,
+  "native_receipt": "925cd97d5e0362de1a9201ccf620cebde81f457e"
+}

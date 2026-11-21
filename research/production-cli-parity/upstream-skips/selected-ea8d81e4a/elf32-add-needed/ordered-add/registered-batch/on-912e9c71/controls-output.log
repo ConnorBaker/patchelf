@@ -1,0 +1,106 @@
+== control-0.log ==
+ordinary one 0
+ordinary pair 0
+ordinary reverse 0
+ordinary repeated 0
+ordinary same 0
+large one 0
+large pair 0
+large reverse 0
+large repeated 0
+large same 0
+duplicate one 0
+duplicate pair 0
+duplicate reverse 0
+duplicate repeated 0
+duplicate same 0
+client one 0
+client pair 0
+client reverse 0
+client repeated 0
+client same 0
+stripped one 0
+stripped pair 0
+stripped reverse 0
+stripped repeated 0
+stripped same 0
+== control-1.log ==
+ordinary pair 3420 -> 3704, 3 roles
+ordinary reverse 3420 -> 3704, 3 roles
+ordinary same 3420 -> 3688, 3 roles
+large pair 3420 -> 3704, 3 roles
+large reverse 3420 -> 3704, 3 roles
+large same 3420 -> 3688, 3 roles
+duplicate pair 3420 -> 3704, 3 roles
+duplicate reverse 3420 -> 3704, 3 roles
+duplicate same 3420 -> 3688, 3 roles
+client pair 3784 -> 5724, 3 roles
+client reverse 3784 -> 5724, 3 roles
+client same 3784 -> 4088, 3 roles
+stripped pair 2812 -> 3132, 3 roles
+stripped reverse 2812 -> 3132, 3 roles
+stripped same 2812 -> 3116, 3 roles
+== control-2.log ==
+ordinary 1 rc=0 size=3688 fixed=Except.ok #["libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libc.so.6])
+ordinary 2 rc=0 size=3972 fixed=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libc.so.6])
+ordinary 3 rc=0 size=8068 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libc.so.6])
+ordinary 4 rc=0 size=8068 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+ordinary 5 rc=0 size=8068 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+ordinary 6 rc=0 size=8068 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+ordinary 7 rc=0 size=8068 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+ordinary 8 rc=0 size=8068 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so",
+  "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 1 rc=0 size=4088 fixed=Except.ok #["libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libc.so.6])
+add-needed-anchor 2 rc=0 size=8184 fixed=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 3 rc=0 size=8184 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 4 rc=0 size=8184 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 5 rc=0 size=8184 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 6 rc=0 size=8184 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 7 rc=0 size=8184 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor 8 rc=0 size=8184 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so",
+  "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 1 rc=0 size=3116 fixed=Except.ok #["libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libc.so.6])
+add-needed-anchor-stripped 2 rc=0 size=3436 fixed=Except.ok #["libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 3 rc=0 size=3776 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 4 rc=0 size=7872 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 5 rc=0 size=7872 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 6 rc=0 size=7872 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 7 rc=0 size=7872 fixed=Except.ok #["libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libc.so.6"] selected=(some #[libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+add-needed-anchor-stripped 8 rc=0 size=7872 fixed=Except.ok #["libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so", "libbar.so", "libfoo.so",
+  "libc.so.6"] selected=(some #[libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libbar.so, libfoo.so, libc.so.6])
+== control-3.log ==
+ordinary 2 fixed=(some (134227088, 160)) bytes=3972
+ordinary 3 fixed=(some (134227088, 160)) bytes=8068
+ordinary 8 fixed=(some (134227088, 160)) bytes=8068
+add-needed-anchor 2 fixed=(some (134227376, 168)) bytes=8184
+add-needed-anchor 3 fixed=(some (134227376, 168)) bytes=8184
+add-needed-anchor 8 fixed=(some (134227376, 168)) bytes=8184
+add-needed-anchor-stripped 2 fixed=(some (134227376, 168)) bytes=3436
+add-needed-anchor-stripped 3 fixed=(some (134227376, 168)) bytes=3776
+add-needed-anchor-stripped 8 fixed=(some (134227376, 168)) bytes=7872
+== control-4.log ==
+foreign-tag rc=0 size=3436 unchanged=false
+patchelf: inaccessible i386 relocation memory
+no-read rc=1 size=8 unchanged=true
+patchelf: insertion splits existing backing
+relro-less rc=1 size=8 unchanged=true
+patchelf: insertion splits existing backing
+relro-more rc=1 size=8 unchanged=true
+patchelf: insertion splits existing backing
+ordinary.unregistered rc=1 size=8 unchanged=true
+patchelf: insertion splits existing backing
+add-needed-anchor.unregistered rc=1 size=8 unchanged=true
+patchelf: insertion splits existing backing
+add-needed-anchor-stripped.unregistered rc=1 size=8 unchanged=true
+== control-5.log ==
+empty missing spare dynamic row
+leading-NUL missing spare dynamic row
+nul missing spare dynamic row
+large rounded LOAD collision
+non-UTF8 kept in all three roles
+== control-6.log ==
+one: 4080 bytes, 3 roles
+pair: 5724 bytes, 3 roles
+repeat: 8176 bytes, 3 roles
+
+ALL CONTROLS PASS
