@@ -57,6 +57,56 @@ def trace(src):
             'needed': [r[1] for r in rows if r[0] == 1],
             'lazy_needed': [b[1] for a,b in zip(rows,rows[1:]) if a == (0x6ffffdfd,1) and b[0] == 1]}
 
+def fixed_object_cuts(src):
+    """Predict cuts from the original file and fixed LOAD placement, emitting no candidate."""
+    _,_,_,_,sections,segments,dyn = tables(src)
+    dx = sections.index(dyn)
+    pool = sections[dyn[6]]
+    load, = [g for g in segments if g[0] == 1 and g[1] & 6 == 4]
+    assert load[5] == load[6]
+    end = load[3]+load[5]
+    address = end + (-end) % max(1,pool[8])
+    replacement = {5:address, 10:pool[5]+len(b'$ORIGIN/../lib')+1}
+    keep = [(k,replacement.get(k,v)) for k,v in active(src) if k not in (15,29)]
+    path = (15,pool[5])
+    syms, = [s for s in sections if s[1] == 2]
+    allowed = set(range(len(keep)+1))
+    observed = []
+    for symbol in struct.iter_unpack('<IBBHQQ', src[syms[4]:syms[4]+syms[5]]):
+        _,info,_,owner,addr,size = symbol
+        if (info & 15,owner,size) != (1,dx,1):
+            continue
+        j,delta = divmod(addr-dyn[3],16)
+        assert 0 <= j <= len(keep)
+        old = src[dyn[4]+16*j+delta]
+        rows = [keep[j-1] if j else None, path, keep[j] if j < len(keep) else None]
+        values = [None if row is None else struct.pack('<QQ',*row)[delta] for row in rows]
+        regions = [range(j), [j], range(j+1,len(keep)+1)]
+        allowed &= {k for value,region in zip(values,regions) if value == old for k in region}
+        observed.append({'ordinal':j,'byte':delta,'original':old,'below_equal_above':values})
+    return {'objects':observed,'feasible_cuts':sorted(allowed)}
+
+def predictions(sdk, fixture, work):
+    src = fixture.read_bytes()
+    sealed = json.loads((here/'results.json').read_bytes())['cases']
+    assert digest(src) == sealed['installed']['source']['sha256']
+    report = {}
+    watched = [('old_path_tag', object_at(src,3,0)), ('old_strtab_byte', object_at(src,12,10))]
+    for name, original in watched:
+        assert digest(original) == sealed[name]['source']['sha256']
+        report[name] = fixed_object_cuts(original)
+        assert report[name]['feasible_cuts'] == sealed[name]['cuts_passing_full_check']
+    both = fixed_object_cuts(object_at(watched[0][1],12,10))
+    assert len(both['objects']) == 2 and both['feasible_cuts'] == []
+    env = os.environ | {'PATH':str(sdk)+os.pathsep+os.environ['PATH'],'LEAN_PATH':str(work)}
+    shutil.copyfile(here/'ReadCut.lean',work/'ReadCut.lean')
+    assert 'version 4.29.1' in subprocess.check_output([sdk/'lean','--version'],text=True)
+    axioms = subprocess.check_output([sdk/'lean','-DwarningAsError=true','-o','ReadCut.olean','ReadCut.lean'],
+                                     cwd=work,env=env,text=True).strip()
+    subprocess.run([sdk/'leanchecker','ReadCut'],cwd=work,env=env,check=True)
+    assert axioms == "'PathPosition.readCut' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    return {'axioms':axioms,'matched_full_checks':report,'two_original_objects':both}
+
 def run(sdk, lower, fixture, work):
     env = os.environ | {'PATH': str(sdk)+os.pathsep+os.environ['PATH'],
                         'LEAN_PATH': str(work)}
@@ -161,8 +211,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sdk',type=Path)
     parser.add_argument('--lower',type=Path, help='replay with the recorded exact 40-module lower facets')
+    parser.add_argument('--predict-only',action='store_true', help='derive fixed-object cuts directly from original bytes and check the core law')
     parser.add_argument('--libz',type=Path,default=Path.home()/'.mamba/envs/handheld/lib/libz.so.1.3.2')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as td:
-        print(json.dumps(run(args.sdk.resolve(), args.lower.resolve() if args.lower else None,
-                             args.libz, Path(td)), indent=2))
+        output = (predictions(args.sdk.resolve(),args.libz,Path(td)) if args.predict_only else
+                  run(args.sdk.resolve(),args.lower.resolve() if args.lower else None,args.libz,Path(td)))
+        print(json.dumps(output,indent=2))
