@@ -1,0 +1,7 @@
+# Indexed DYNAMIC fields from a successful read
+
+`Format.row_at` proves that index `i` in the actual successful `Format.rows` result equals the tag and value observed at physical offset `d.pos + i*f.dynamic.size`. It works with either terminator policy, both ELF classes and both byte orders. The indexed row and successful source read are its only input evidence. `Format.row_value` projects the same fact for the ordinary required-terminator reader used by the selected MIPS caller.
+
+The existing DEBUG insertion lemma `originalFields` at revision 82e66c0a8 also requires an independently established terminator at the returned count, span fit and additional decode lemmas. This proof follows the actual reader's range using the invariant that every index of the accumulated array selects its original pair. A zero tag returns that accumulator. At the end of the window the optional-terminator reader returns it too. The required-terminator reader can report an error there. A failed extent check cannot yield an indexed result.
+
+The 48-line proof imports only Patchelf.Elf.ClassView. On the selected 799 product and Lean 4.29.1 its direct ClassView.olean digest was `6af010c7bd9dedc36fc8f28ae15414ba19fc81110c22eb71a54fab541b734a4e`; IndexedRow.olean was `182aed009086e9339227caf0859c10e199da27df1406873eeb309adc5ff87124`. Strict compilation and leanchecker passed. Both declarations use propext, Classical.choice and Quot.sound. The selected forced setter's string-name and raw-index association and ordinary publication require the additional evidence at its caller.
