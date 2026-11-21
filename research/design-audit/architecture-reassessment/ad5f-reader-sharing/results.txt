@@ -1,0 +1,17 @@
+"typed parse: ok"
+Except.ok (Except.ok #[(1, { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] })])
+#[(1, 1), (0, 0)]
+Except.ok #[(1, 1)]
+#[(1, 1)]
+Except.error "unterminated dynamic table"
+Except.ok #[(1, 1)]
+#[]
+Except.error "unterminated dynamic table"
+1
+1
+"typed parse terminal99: ok"
+#[(1, 1), (0, 99)]
+Except.ok #[(1, 1)]
+i386 bytes=7328
+typed parse: Patchelf.Elf.ParseError.not64Bit
+class view: ok wide=false msb=false; needed=Except.ok #[Except.ok { data := #[108, 105, 98, 99, 46, 115, 111, 46, 54] }]

@@ -1,0 +1,24 @@
+{
+  "utc": "2026-11-21T10:40:44Z",
+  "product": "ad5f4ea96c8679ba6a978bda009c366d1b708d87",
+  "sdk": "Lean4.29.1 Linux aarch64",
+  "execution": "actual lean --run Compare.lean upstream-i386 on borrowed immutable recent tier; no product or native build",
+  "leaseReleased": true,
+  "sourceRetirement": 0,
+  "productionSourceDelta": 0,
+  "control": {
+    "physical": 27,
+    "modulesWithTransitiveProjectDependencies": 15,
+    "physicalWithTransitiveProjectDependencies": 5830,
+    "projectEdges": 37
+  },
+  "testOutputSHA256": "25ed424cd5b7f04fb4df6f8f08f5605597fe74001bd87dc15764a70f22624d68",
+  "scope": "Executable counterexamples, no new all-input relation/proof or ABI/native equivalence",
+  "previousExperiments": {
+    "shared-program-schema": "b922e39f actual normal Main +30 physical; old writer retained",
+    "schema-focus": "two-client433 vs285, +148",
+    "schema-inverse": "broader531 vs155",
+    "schema-readback-ablation": "same-caller7-line saving/no imports retired"
+  },
+  "costScope": "Source import graph for exact pinned Git tree; SDK/meta Lean/external Cli excluded, not a fresh compiler binding audit"
+}
