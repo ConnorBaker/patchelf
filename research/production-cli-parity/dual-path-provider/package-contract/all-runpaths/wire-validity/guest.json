@@ -1,0 +1,162 @@
+{
+  "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+  "duplicate": "497d1a945af7b2c4642013a5bc78008c5db345f7696015362609dddddf216ce1",
+  "candidate": {
+    "set": {
+      "size": 1210528,
+      "sha256": "bbfaf625233dca651b9f5f640a59d4d156e7ac20f27bab5e77f5e9e431260e5d",
+      "paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/external/libdl.so.2",
+          "libc.so.6": "<root>/external/libc.so.6"
+        }
+      }
+    },
+    "once": {
+      "size": 1210528,
+      "sha256": "257688c618a2d43d1d94ad614d664bbac4cc1cf8e4505d030e354ac842c1782f",
+      "paths": [
+        [
+          29,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libdl.so.2",
+          "libc.so.6": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/external/libdl.so.2",
+          "libc.so.6": "<root>/external/libc.so.6"
+        }
+      }
+    },
+    "one-emit": {
+      "size": 1210528,
+      "sha256": "ef959fdcc13c4cf7cb220861d415140ff8702da63e84d42d78597d302eda55c6",
+      "paths": [
+        [
+          15,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        }
+      }
+    },
+    "twice": {
+      "size": 1210528,
+      "sha256": "0d0e8bf9487bb859eee423fb7676f7824957ed2f4a5b1233ef6e311f2718abfd",
+      "paths": [
+        [
+          15,
+          "$ORIGIN/../lib"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        }
+      }
+    },
+    "normalized": {
+      "size": 1210528,
+      "sha256": "dbc48469b4ea257637a31b7f8b4860af67c23baf191429d1ea5fd7f9b7542f78",
+      "paths": [
+        [
+          15,
+          "$ORIGIN/../lib"
+        ]
+      ],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/moved/lib/libdl.so.2",
+          "libc.so.6": "<root>/moved/lib/libc.so.6"
+        }
+      }
+    },
+    "removed": {
+      "size": 1210528,
+      "sha256": "f63b0d41119b8b8d7e75eb97fcc24b68cadc9e8147bcbea20c65eb8bec6b1483",
+      "paths": [],
+      "providers": {
+        "clean": {
+          "libdl.so.2": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libdl.so.2",
+          "libc.so.6": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libc.so.6"
+        },
+        "competing": {
+          "libdl.so.2": "<root>/external/libdl.so.2",
+          "libc.so.6": "<root>/external/libc.so.6"
+        }
+      }
+    }
+  },
+  "controls": {
+    "absent": {
+      "paths": [],
+      "reason": "original last path"
+    },
+    "last-other": {
+      "paths": [
+        [
+          29,
+          "$ORIGIN/../lib"
+        ],
+        [
+          15,
+          "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+        ]
+      ],
+      "reason": "original last path"
+    }
+  },
+  "changed_tag_words": [
+    1043128,
+    1043560
+  ],
+  "changed_bytes": 2,
+  "already_good_identity": true
+}

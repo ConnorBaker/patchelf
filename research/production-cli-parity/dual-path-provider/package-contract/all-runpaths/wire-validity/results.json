@@ -1,0 +1,90 @@
+{
+  "count0": {
+    "source": "7f02f9303f5513321e032a320424e00d94515ad1a91567a8aebf0ec8a290f7f8",
+    "package": "7f02f9303f5513321e032a320424e00d94515ad1a91567a8aebf0ec8a290f7f8",
+    "changed": 0,
+    "checked": [
+      "count0 Except.ok ()",
+      "count0.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "count1": {
+    "source": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+    "package": "7f02f9303f5513321e032a320424e00d94515ad1a91567a8aebf0ec8a290f7f8",
+    "changed": 1,
+    "checked": [
+      "count1 Except.ok ()",
+      "count1.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "count2": {
+    "source": "497d1a945af7b2c4642013a5bc78008c5db345f7696015362609dddddf216ce1",
+    "package": "7ba5998edb5bcdf5275bcd9e2b14754bb30f349e63bdb8d766c10ca822f72bff",
+    "changed": 2,
+    "checked": [
+      "count2 Except.ok ()",
+      "count2.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "count3": {
+    "source": "bf51c6005380575ebf9e9655387e2c2507044a44ba210446652a2a93c02b75e9",
+    "package": "e80cb522ea8e551b146b3a76c04f23d89acac655f39086f09c62c2d5dfd7fa86",
+    "changed": 3,
+    "checked": [
+      "count3 Except.ok ()",
+      "count3.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "count4": {
+    "source": "842ec444b5e0afe51f6b7155b6c1d120e0293730e0c2874b57c11d2942b05c92",
+    "package": "9d4a6e90bf13a4fc8c2445cd8b8161dec8647af6357783b50515bd3b83a51139",
+    "changed": 4,
+    "checked": [
+      "count4 Except.ok ()",
+      "count4.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "input-local": {
+    "source": "bbfaf625233dca651b9f5f640a59d4d156e7ac20f27bab5e77f5e9e431260e5d",
+    "package": "ef959fdcc13c4cf7cb220861d415140ff8702da63e84d42d78597d302eda55c6",
+    "changed": 2,
+    "checked": [
+      "input-local Except.ok ()",
+      "input-local.old Except.ok ()"
+    ],
+    "certificate": 0,
+    "diagnostic": ""
+  },
+  "alias-progbits": {
+    "source": "2dcd0eff6d75152851e2cedcd5beabd57e9fb57d0cbdd622fbf6c8348dcce5db",
+    "package": "3b3c9f051c0d31609e5ed2b38d2e01092756e957414a93a9c07e3ad4c10c789f",
+    "changed": 2,
+    "checked": [
+      "alias-progbits Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)",
+      "alias-progbits.old Except.error (Patchelf.Elf.ValidateFailure.sectionsOverlapping)"
+    ],
+    "certificate": 1,
+    "diagnostic": "original wire validation"
+  },
+  "alias-null": {
+    "source": "2973379e988c40d3c1e136d80d942dd0e8c530b92be85fa75f410b2fec2c2faa",
+    "package": "2c7f9daed7f12226ba2f6af5fb04e808997360497e69a797501a41baa513b082",
+    "changed": 2,
+    "checked": [
+      "alias-null Except.ok ()",
+      "alias-null.old Except.ok ()"
+    ],
+    "certificate": 1,
+    "diagnostic": "tag write changes metadata or unused NULL payload"
+  }
+}
