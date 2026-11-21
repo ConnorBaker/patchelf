@@ -1,0 +1,256 @@
+{
+  "set": {
+    "sha": "bbfaf625233dca651b9f5f640a59d4d156e7ac20f27bab5e77f5e9e431260e5d",
+    "paths": [
+      [
+        29,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ],
+      [
+        29,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      29,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "external",
+        "libdl.so.2": "external"
+      }
+    }
+  },
+  "force": {
+    "sha": "257688c618a2d43d1d94ad614d664bbac4cc1cf8e4505d030e354ac842c1782f",
+    "paths": [
+      [
+        29,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      29,
+      "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "store",
+        "libdl.so.2": "store"
+      },
+      "competing": {
+        "libc.so.6": "external",
+        "libdl.so.2": "external"
+      }
+    }
+  },
+  "twice": {
+    "sha": "0d0e8bf9487bb859eee423fb7676f7824957ed2f4a5b1233ef6e311f2718abfd",
+    "paths": [
+      [
+        15,
+        "$ORIGIN/../lib"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      15,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      }
+    }
+  },
+  "three": {
+    "sha": "0d0e8bf9487bb859eee423fb7676f7824957ed2f4a5b1233ef6e311f2718abfd",
+    "paths": [
+      [
+        15,
+        "$ORIGIN/../lib"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      15,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      }
+    }
+  },
+  "removed": {
+    "sha": "f63b0d41119b8b8d7e75eb97fcc24b68cadc9e8147bcbea20c65eb8bec6b1483",
+    "paths": [],
+    "selected": null,
+    "providers": {
+      "clean": {
+        "libc.so.6": "store",
+        "libdl.so.2": "store"
+      },
+      "competing": {
+        "libc.so.6": "external",
+        "libdl.so.2": "external"
+      }
+    }
+  },
+  "one": {
+    "sha": "dbc48469b4ea257637a31b7f8b4860af67c23baf191429d1ea5fd7f9b7542f78",
+    "paths": [
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      15,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      }
+    }
+  },
+  "double_R": {
+    "sha": "ef959fdcc13c4cf7cb220861d415140ff8702da63e84d42d78597d302eda55c6",
+    "paths": [
+      [
+        15,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ],
+      [
+        15,
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "selected": [
+      15,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      }
+    }
+  },
+  "reversed_R": {
+    "sha": "2a7e63f95d196ce02382ec92bc4fa576eb5a00f1ddfc507d3c7a9ed15771adb8",
+    "paths": [
+      [
+        15,
+        "$ORIGIN/../lib"
+      ],
+      [
+        15,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ]
+    ],
+    "selected": [
+      15,
+      "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "store",
+        "libdl.so.2": "store"
+      },
+      "competing": {
+        "libc.so.6": "store",
+        "libdl.so.2": "store"
+      }
+    }
+  },
+  "R_local_RUN_old": {
+    "sha": "57eca8da65c4b8ded08a342bbcc58bfe11215b1e9c698024b7a7592b8dfd836a",
+    "paths": [
+      [
+        15,
+        "$ORIGIN/../lib"
+      ],
+      [
+        29,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ]
+    ],
+    "selected": [
+      29,
+      "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "store",
+        "libdl.so.2": "store"
+      },
+      "competing": {
+        "libc.so.6": "external",
+        "libdl.so.2": "external"
+      }
+    }
+  },
+  "RUN_local_R_old": {
+    "sha": "f26af01effd311c4f4fc38d1bf5d87ab4c764d864d8c6996f711df61e8b945f4",
+    "paths": [
+      [
+        29,
+        "$ORIGIN/../lib"
+      ],
+      [
+        15,
+        "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      ]
+    ],
+    "selected": [
+      29,
+      "$ORIGIN/../lib"
+    ],
+    "providers": {
+      "clean": {
+        "libc.so.6": "package",
+        "libdl.so.2": "package"
+      },
+      "competing": {
+        "libc.so.6": "external",
+        "libdl.so.2": "external"
+      }
+    }
+  }
+}
