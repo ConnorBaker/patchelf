@@ -1,0 +1,232 @@
+--- a/Applicable.lean
++++ b/Applicable.lean
+@@ -33,7 +33,8 @@
+ request; their old path storage may differ. -/
+ def retainedAfterScrub (o : Origins) (src b raw : ByteArray) (refs : Array Ref)
+     (layout : SourceLayout o b raw refs page) (early : Outer.Source o.v src raw) :
+-    Except String (PLift (KeptRoots src b raw o early ∧ changed refs (visibleText raw)=changed early.refs (visibleText raw))) := do
++    Except String (PLift (refStrings (early.pool.file.bytes src) early.rows=.ok early.refs ∧
++      KeptRoots src b raw o early ∧ changed refs (visibleText raw)=changed early.refs (visibleText raw))) := do
+   let ⟨rows,rd⟩ ← observe (o.f.rows b o.dyn.file)
+   let ⟨shapes⟩ ← evidence "source DYNAMIC rows or kind changed" (early.rows=rows ∧ early.dyn.kind≠8 ∧ o.dyn.kind≠8)
+   let old := early.pool.file.bytes src
+@@ -46,7 +47,7 @@
+   have left := path_refs copied raw rows 15 m.addr m.file.len (Or.inl rfl) after
+   have right := path_refs_to old copied raw early.rows 15 m.addr m.file.len (Or.inl rfl) before
+     (fun row mem _ nonPath isRef eq => (kept row mem nonPath isRef).symm.trans eq)
+-  return ⟨⟨kept,by rw [shapes.1] at right; exact Except.ok.inj (left.symm.trans right)⟩⟩
++  return ⟨⟨before,kept,by rw [shapes.1] at right; exact Except.ok.inj (left.symm.trans right)⟩⟩
+ 
+ structure Ready (src raw : ByteArray) (page : Nat) where
+   b : ByteArray
+@@ -61,7 +62,10 @@
+   choice : Chosen o b raw refs page
+   roles : FinishRights o b raw refs choice.plan (extractWords choice.plan.operations.writes.toList)
+ 
+-def ready (src raw : ByteArray) (page : Nat) : Except String (Ready src raw page) := do
++abbrev WithRefs (src raw : ByteArray) (page : Nat) := {x : Ready src raw page //
++  refStrings (x.early.pool.file.bytes src) x.early.rows=.ok x.early.refs}
++
++def ready (src raw : ByteArray) (page : Nat) : Except String (WithRefs src raw page) := do
+   let ⟨v,header⟩ ← observe (view src)
+   let ⟨b,clean⟩ ← observe (mipsPathSource v src false)
+   let o ← elect b
+@@ -72,5 +76,5 @@
+   let r ← fromRows o b raw refs layout c.plan c.format (extractWords c.plan.operations.writes.toList)
+   let early ← sourceDispatch o.v src raw
+   let ⟨kept⟩ ← retainedAfterScrub o src b raw refs layout early
+-  return ⟨b,o,refs,same ▸ header,same ▸ clean,early,kept.1,kept.2,layout,c,r⟩
++  return ⟨⟨b,o,refs,same ▸ header,same ▸ clean,early,kept.2.1,kept.2.2,layout,c,r⟩,kept.1⟩
+ end Patchelf.Research.Growth
+--- a/Realize.lean
++++ b/Realize.lean
+@@ -1,8 +1,15 @@
+ import CheckedCaller
+ import MipsVersionPublication
+-open Patchelf Elf ClassView Fields Fields.VersionGrowth
++open Patchelf Elf ClassView Fields Fields.Columns Fields.VersionGrowth
+ namespace Patchelf.Research.Growth
++abbrev RowEdit (x : Ready src raw page) :=
++  x.roles.rows=x.early.rows.map (pathRow (x.o.pool.file.bytes x.b).size 15
++    (x.o.move x.b raw).addr (x.o.move x.b raw).file.len)
++
+ structure Qualified (src raw : ByteArray) (page : Nat) extends Ready src raw page where
++  rowEdit : RowEdit toReady
++  sourceObjects : ∃ values, mipsPathObjects src=.ok values
++  sourceVersions : ∃ values, mipsPathVersions src=.ok values
+   mappedRoles : ∀ out, choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ()
+   objects : ∀ out, choice.plan.emit=.ok out → objectCheck src out=.ok () ∧ mipsPathObjects out=mipsPathObjects src
+   versions : ∀ out, choice.plan.emit=.ok out →
+@@ -21,7 +28,7 @@
+ /-- An admitted source computes a file just by executing the elected writes.
+ The dependent result identifies it with the normal checked setter and the
+ original source's two requested string meanings. -/
+-def realize (x : Qualified src raw page) : {out // Realizes x.toReady out} := by
++def realize (x : Qualified src raw page) : {out // x.choice.plan.emit=.ok out ∧ Realizes x.toReady out} := by
+   have ok := finishPublic x.toReady x.mappedRoles
+     (fun b em => (x.objects b em).1)
+     (fun b em => (x.versions b em).1) x.relocs
+@@ -31,7 +38,7 @@
+     refine ⟨out,?_⟩
+     obtain ⟨b,pub,e,pool,linked,mapped⟩ := ok
+     cases e.symm.trans em
+-    exact ⟨pub,pool,linked,mapped,x.mappedRoles _ em,(x.objects _ em).2,
++    exact ⟨rfl,pub,pool,linked,mapped,x.mappedRoles _ em,(x.objects _ em).2,
+       (x.versions _ em).2,x.relocs _ em⟩
+ end Patchelf.Research.Growth
+ #print axioms Patchelf.Research.Growth.realize
+--- a/PublicVersion.lean
++++ b/PublicVersion.lean
+@@ -8,11 +8,11 @@
+     x.roles.rows x.roles.active x.roles.mapped
+ 
+ def qualifyOthers (x : Ready src raw page)
+-    (mapped : ∀ out, x.choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ()) :
++    (facts : RowEdit x ∧ ∀ out, x.choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ()) :
+     Except String (Qualified src raw page) := do
+   let ob ← Objects.original src x.o.v x.choice.plan (x.o.move x.b raw) _ x.choice.profile x.roles.geometry
+   let ver ← commonVersions x
+   let ⟨rel⟩ ← originalRel src x.b raw x.o x.refs page x.choice x.original x.scrub x.roles
+-  return ⟨x,mapped,fun b em => ⟨Objects.check ob.property.1 (ob.property.2 b em),(ob.property.2 b em).trans ob.property.1.symm⟩,
++  return ⟨x,facts.1,⟨_,ob.property.1⟩,⟨_,ver.property.1⟩,facts.2,fun b em => ⟨Objects.check ob.property.1 (ob.property.2 b em),(ob.property.2 b em).trans ob.property.1.symm⟩,
+     fun b em => ⟨admit src raw 15 x.choice.plan ver em,(ver.property.2 b em).trans ver.property.1.symm⟩,rel⟩
+ end Patchelf.Research.Growth
+--- a/PublicRole.lean
++++ b/PublicRole.lean
+@@ -4,8 +4,9 @@
+ namespace Patchelf.Research.Growth
+ private instance (f sz pg layers writes d) : Decidable (DebugAllowed f sz pg layers writes d) := by unfold DebugAllowed; split <;> infer_instance
+ private instance (p pg layers writes d) : Decidable (DebugWritable p pg layers writes d) := by unfold DebugWritable; infer_instance
+-def originalRoles (x : Ready src raw page) : Except String (PLift (∀ out, x.choice.plan.emit=.ok out →
++def originalRoles (source : WithRefs src raw page) : Except String (PLift (RowEdit source.val ∧ ∀ out, source.val.choice.plan.emit=.ok out →
+     retainMipsRoles src out (some (action raw))=.ok ())) := do
++  let x := source.val
+   let v := x.o.v
+   let p := x.choice.plan
+   let es := extractWords p.operations.writes.toList
+@@ -20,7 +21,7 @@
+   let va := progs v p es r.dyn .address
+   let ⟨ws,selected⟩ ← observe (phtWorlds w (progs v p es) .both)
+   let ⟨ows,was⟩ ← observe (phtWorlds v (fun i => v.format.field src v.format.program (v.phBase i)) .both)
+-  let ⟨refs,spelling⟩ ← observe (refStrings old rs)
++  let refs := x.early.refs
+   let ⟨original⟩ ← evidence "original MIPS page origins" (∀ world∈ows,
+     (∀ root∈world.2.2, v.mappedDynamic src world.2.1 root=Except.ok (base,rs) ∧ v.mappedPool src world.2.1 rs=Except.ok (x.early.pool.addr,old)) ∧
+     DebugAllowed v.format src.size world.1 world.2.1 (writesAt v src) (mipsDebugWord v.format base rs))
+@@ -31,9 +32,9 @@
+   let ⟨facts⟩ ← evidence "source profile of page counts, DYNAMIC extent, debug referent or retargeted rows" (
+     worldShape ows=roster ∧ worldShape ws=roster ∧ Patchelf.Research.MipsGrowth.plannedExtents v p es=#[⟨va,d.len⟩] ∧
+     mipsDebugWord v.format base rs=mipsDebugWord p.format va r.rows ∧ r.rows=rs.map (pathRow copied.size 15 m.addr m.file.len))
+-  have h : OriginalRoles src v ows base rs old refs := ⟨x.original,was,spelling,fun world mem =>
++  have h : OriginalRoles src v ows base rs old refs := ⟨x.original,was,source.property,fun world mem =>
+     ⟨fun root hr => ⟨((original world mem).1 root hr).1,x.early.pool.addr,((original world mem).1 root hr).2⟩,(original world mem).2⟩⟩
+-  return ⟨fun _ em => pathRetained src v p m es x.choice.profile r.geometry em d r.rows r.active r.mapped
++  return ⟨facts.2.2.2.2,fun _ em => pathRetained src v p m es x.choice.profile r.geometry em d r.rows r.active r.mapped
+     v ows ws base rs old copied raw refs 15 h (Or.inl rfl)
+     (fun row mem _ nonPath isRef eq => (x.roots row mem nonPath isRef).symm.trans eq)
+     rfl facts.2.2.2.2 selected facts.2.2.1 planned facts.1 facts.2.1 facts.2.2.2.1⟩
+@@ -48,6 +49,7 @@
+ def pathFromSource (src raw : ByteArray) (page : Nat) :
+     Except String ((x : Ready src raw page) × {out // Realizes x out}) := do
+   let admitted ← qualifyPublic src raw page
+-  return ⟨admitted.toReady,realize admitted⟩
++  let out := realize admitted
++  return ⟨admitted.toReady,⟨out.val,out.property.2⟩⟩
+ end Patchelf.Research.Growth
+ #print axioms Patchelf.Research.Growth.pathFromSource
+--- a/PublicFile.lean
++++ b/PublicFile.lean
+@@ -1,29 +1,6 @@
+ import PublicRole
+ open Patchelf Elf ClassView Fields Fields.Columns
+ namespace Patchelf.Research.Growth
+-private theorem success {k : α → Except String β} (h : r >>= k = .ok x) : ∃ a, r=.ok a ∧ k a=.ok x := by
+-  cases e : r <;> simp_all [bind,Except.bind]
+-
+-private theorem rowEdit (x : Ready src raw page) {proof : PLift (∀ out, x.choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ())} (ok : originalRoles x=.ok proof) :
+-    x.roles.rows=x.early.rows.map (pathRow (x.o.pool.file.bytes x.b).size 15
+-      (x.o.move x.b raw).addr (x.o.move x.b raw).file.len) := by
+-  unfold originalRoles at ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  obtain ⟨facts,_,_⟩ := success ok
+-  exact facts.down.2.2.2.2
+-
+-private theorem readsAndReady (x : Ready src raw page) {mapped : ∀ out, x.choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ()} (ok : qualifyOthers x mapped=.ok q) :
+-    q.toReady=x ∧ (∃ values, mipsPathObjects src=.ok values) ∧ ∃ values, mipsPathVersions src=.ok values := by
+-  unfold qualifyOthers at ok
+-  obtain ⟨objects,_,ok⟩ := success ok
+-  obtain ⟨versions,_,ok⟩ := success ok
+-  obtain ⟨_,_,ok⟩ := success ok
+-  cases ok; exact ⟨rfl,⟨_,objects.property.1⟩,⟨_,versions.property.1⟩⟩
+-
+ /-- Elect .dynamic and .dynstr by section name, check their SHT_DYNAMIC and
+ SHT_STRTAB types and the dynamic section’s sh_link, then read the counted bytes
+ at every active path row. PT_DYNAMIC and loader page choices have separate readers. -/
+@@ -81,8 +58,7 @@
+     contradiction
+ 
+ set_option maxHeartbeats 800000 in
+-private theorem counted (x : Ready src raw page) {guard : PLift (∀ out, x.choice.plan.emit=.ok out → retainMipsRoles src out (some (action raw))=.ok ())}
+-    (qualified : originalRoles x=.ok guard) (em : x.choice.plan.emit=.ok out) :
++private theorem counted (x : Ready src raw page) (edit : RowEdit x) (em : x.choice.plan.emit=.ok out) :
+     ∃ n, 0<n ∧ countedPaths out raw.size=.ok (Array.replicate n (raw.push 0)) := by
+   let p := x.choice.plan
+   let es := extractWords p.operations.writes.toList
+@@ -90,7 +66,7 @@
+   let w := projected x.o.v p es
+   let bytes := x.o.pool.file.bytes x.b
+   let row := pathRow bytes.size 15 m.addr m.file.len
+-  have shape : x.roles.rows=x.early.rows.map row := rowEdit x qualified
++  have shape : x.roles.rows=x.early.rows.map row := edit
+   have parsed := fresh x.o.v p m es x.choice.profile x.roles.geometry em
+   obtain ⟨i,old,ord⟩ := x.roles.dynamic.index
+   have dy := named_at _ _ _ _ x.choice.profile x.roles.geometry em _ x.roles.names ".dynamic" i old ord
+@@ -121,27 +97,18 @@
+     apply congrArg Except.ok
+     exact copies bytes raw _ x.early.rows m.addr m.file.len shape
+ 
+-private theorem emitted (q : Qualified src raw page) : q.choice.plan.emit=.ok (realize q).val := by
+-  unfold realize
+-  split
+-  · rename_i e refused
+-    obtain ⟨_,ok,_⟩ := image q.choice.plan _ _ q.choice.profile
+-    rw [refused] at ok; cases ok
+-  · assumption
+-
+ /-- All runtime data returned on success is the resulting file. The contract
+ reopens the original and final files through their own declared names and rows. -/
+ def verifiedFile (src raw : ByteArray) (page : Nat) : Except String {out // FileMeaning src raw page out} := do
+-  let x ← ready src raw page
+-  let ⟨mapped,original⟩ ← observe (originalRoles x)
+-  let ⟨q,joined⟩ ← observe (qualifyOthers x mapped.down)
++  let q ← qualifyPublic src raw page
+   let out := realize q
+   return ⟨out.val,by
+-    obtain ⟨same,⟨objects,ob⟩,⟨versions,ve⟩⟩ := readsAndReady x joined
+-    obtain ⟨published,_,named,direct,roles,obEq,veEq,rel⟩ := out.property
++    obtain ⟨em,published,_,named,direct,roles,obEq,veEq,rel⟩ := out.property
++    obtain ⟨objects,ob⟩ := q.sourceObjects
++    obtain ⟨versions,ve⟩ := q.sourceVersions
+     have old : (do (← view src).dynamicStrings src)=Except.ok q.early.refs := by
+       rw [q.original]; exact q.early.strings
+-    have em : x.choice.plan.emit=.ok out.val := by rw [←same]; exact emitted q
+-    exact ⟨published,⟨q.early.refs,old,named,direct⟩,counted x original em,roles,⟨objects,ob,obEq.trans ob⟩,⟨versions,ve,veEq.trans ve⟩,rel⟩⟩
++    exact ⟨published,⟨q.early.refs,old,named,direct⟩,counted q.toReady q.rowEdit em,roles,
++      ⟨objects,ob,obEq.trans ob⟩,⟨versions,ve,veEq.trans ve⟩,rel⟩⟩
+ end Patchelf.Research.Growth
+ #print axioms Patchelf.Research.Growth.verifiedFile
+--- a/PublicCases.lean
++++ b/PublicCases.lean
+@@ -21,7 +21,7 @@
+     let raw := "$ORIGIN/libss".toUTF8
+     let x ← IO.ofExcept (ready src raw 4096)
+     let _ ← IO.ofExcept (originalRoles x)
+-    let _ ← IO.ofExcept (objectAndRelocation x)
++    let _ ← IO.ofExcept (objectAndRelocation x.val)
+     let .error why := qualifyPublic src raw 4096 | throw (IO.userError "REL provider unexpectedly in version source profile")
+     unless why=="unsupported hash, version or relocation profile" do throw (IO.userError why)
+     let b ← IO.ofExcept (setClassPath src raw true none 4096 false)
