@@ -22,3 +22,9 @@ Reproduce using Lean 4.29.1, the source-bound f1764a1f library and ordinary edit
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 replay.py --sdk /path/to/sdk/bin --lib /path/to/lib/lean --editor /path/to/editor --qemu /path/to/qemu-mipsel-static --sysroot /path/to/mipsel-linux-gnu
 ```
+
+## Fitting retarget and a mapped program payload
+
+On successor ee667bc1 the ordinary setter successfully replaces the name with `/lib/ld.xx.1`. A one-byte OS-specific program has file offset 0x840, whose content remains zero. Its virtual address 0x40005c maps the low byte of PT_INTERP.p_vaddr. Retargeting changes the original 224 to 148 under each of the five actual mapped page interpretations. Two bytes later the otherwise identical watcher reads 64 before and after. All four guest executions returned 46. This distinguishes the physical preservation promised by `retainInterpreterPayloads` from an independently requested mapped observation. The private program type has no demonstrated native consumer.
+
+Run `python3 retarget.py /path/to/ee667-editor /path/to/lean /path/to/ee667/lib/lean`. The probe calls the successor's actual `ClassView.interpreterWorldValues` and `runtimeBytes`.
