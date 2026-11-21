@@ -1,0 +1,24 @@
+{
+  "source": "3fb3cf116a5865d6070b6d3d824402f5604a4b58",
+  "sdk": "Lean 4.29.1 Linux AArch64",
+  "command": "python3 ../replay.py --mapped --sdk SDK --prepared FIELD_IMAGE",
+  "axioms": "'Patchelf.Research.Growth.mappedAfterVerified' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "outputsAndShadowReads": [
+    "(normal, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "(X, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "(Y, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "(normal, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "(X, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "(Y, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])",
+    "([(4096, [4148, 4148])], (#[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 88, 0]], ([(4096, [#[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 88, 0]], #[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 88, 0]]])], #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))])))",
+    "([(4096, [4148, 4148])], (#[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 88, 0]], ([(4096, [#[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 89, 0]], #[[36, 79, 82, 73, 71, 73, 78, 47, 108, 105, 98, 115, 0, 89, 0]]])], #[(1, (some libfoo.so)), (1, (some libc.so.6)), (15, (some $ORIGIN/libs))])))"
+  ],
+  "fullReplay": "Verified 151 project sources and 274 direct imports. Six source-derived complete setters, two earlier identities and two provider domain refusals reproduced.",
+  "matchedProofRoot": {
+    "modules": 147,
+    "physicalLeanLines": 25853,
+    "directProjectImports": 270
+  },
+  "marginalProofSourceLines": 133,
+  "separateDriverLines": 27
+}
