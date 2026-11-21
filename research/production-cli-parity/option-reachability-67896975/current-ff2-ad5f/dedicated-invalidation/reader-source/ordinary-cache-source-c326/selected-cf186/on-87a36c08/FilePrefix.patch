@@ -1,0 +1,10 @@
+--- a/FilePrefix.lean
++++ b/FilePrefix.lean
+@@ -24,6 +24,7 @@
+     exact h.1.1
+   rw [flagFile,readBind]
+   dsimp only
++  simp only [foreign]
+   simp only [show args.has "--print-rpath" = false from rfl,show args.value "--set-os-abi" = none from rfl,
+     show args.pathValue "--set-rpath" = none from rfl,show args.ordinaryPathSet=false from rfl,
+     ordinaryI386Set,class_,show args.has "--print-interpreter" = false from rfl,Bool.false_and,Bool.false_eq_true,if_false,if_true,left]
