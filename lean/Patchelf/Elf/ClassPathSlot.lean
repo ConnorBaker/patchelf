@@ -291,7 +291,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
         let shared := hits (row j .value)
         sharedString := sharedString || (!alternatives && shared)
         writable := writable && !shared
-      else
+      else if !mips || j < active.size then
         need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
           (verdefTag code && defs.isSome && j < active.size) ||
           (mips && [0x70000001,0x70000005,0x70000006,0x7000000a,0x70000011,0x70000012,
