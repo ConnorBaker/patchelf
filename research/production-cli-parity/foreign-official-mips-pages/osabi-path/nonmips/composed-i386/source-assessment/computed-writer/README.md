@@ -1,0 +1,11 @@
+# Source-computed pathless i386 writer slice
+
+This research result binds original-file allocation and scalar permissions to the chronological allocator/move/LOAD/DYNAMIC/symbol-owner/splice slice of the actual 8cc2ddd89 proposal. `Source.computedStage` computes its assignments; it accepts no caller-supplied write schedule. `literal_stage` proves the singleton-loop and scalar-fold forms agree for every input, including errors and competing scalar assignments. `ValueRows.extent_source` derives the decoded DYNAMIC value changes while retaining all original tags, including stop and spare. Only the three standard axioms occur.
+
+`Source.prepare` performs original-only profile and selection checks, including the actual original `checkTailPages`. Its input is the original file and request. It never executes a candidate/final reader or target validator. The profile supports occupied positive-shift allocation, ELF32 little-endian machine3, absent paths, nonempty request, no interpreter change, and original linked/runtime agreement. These are bounded realization restrictions, not the general SET meaning.
+
+This is NOT yet a theorem of complete `insertDynamicString`, `setClassPath`, or ordinary file success. The remaining explicit seams are original selector/preparation-to-entry reduction and the fresh readback/publication continuation. A byte-equal finite control does not discharge either seam.
+
+On original upstream `2b4b49d3:tests/no-rpath-prebuild/no-rpath-i386` (SHA256 abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70), `$ORIGIN/libs` with either tag15 or29 and page4096 yields32 assignments and11424 bytes, exactly matching the real allocator result. Page8192 is rejected by the original rounded-LOAD guard although the independently proved allocation prefix accepts. The source qualifier checks the tail before allocation, so its32MiB first diagnostic differs from the production allocator budget diagnostic; no error-order equivalence is claimed. Empty request is excluded: the ordinary pathless writer returns identity rather than creating a present-empty path.
+
+Shared source authorities: room-assignments b50872e0e; append-row4c4ae8dee; scalar-schedule66358fe80; projected-relocations54454c784. No product/native change or build is part of this result.
