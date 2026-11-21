@@ -1,0 +1,73 @@
+{
+  "product": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
+  "normal_ledger_sha256": "d283378bc9f7b52be5fecc9c39d75995abea7f571bf1f86cad36de8ed3b3a553",
+  "sources": {
+    "Active": {
+      "source": "ecca98bab6f9794853c374f58db9477fbc88635d26089a16797888dc77329426",
+      "olean": "34c4f0fc42f1c701e106410fdb194c3f5b2e97dc53ac57ed9083ed279428436d",
+      "physical": 28,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Flags": "491b0ba0f507cdf9b007a77350eb005bbf495705c44400320373b5331f6144d0"
+      }
+    },
+    "RewriteRange": {
+      "source": "2060800f0627ab4bc3e00bef9088afa6d422a1be5b6180bd93f1cd9e93a89e32",
+      "olean": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030",
+      "physical": 135,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "ReplacePath": "34243ec2928b15f157410e593ff2945ecd370231bf05f64859911cb8900b57d1"
+      }
+    },
+    "NativeHeaderFrame": {
+      "source": "24cc3b8e9f9971271d5a01f8edf81e42c6ea84c4fa8a806823166ef371d7d47b",
+      "olean": "460fb5f27ededdeb1d3737f98c34adc58dd5ede3eaabda708c291fd39b445129",
+      "physical": 22,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "ParseHeader": "badc2c483c2b59461ef114dbdcae1eaf959d75896242e0459146c4620b2fac6b"
+      }
+    },
+    "SectionFrame": {
+      "source": "5e0aff8394d6b0808a10b9dc2504322cbc555eca94ba6a5d1706292cb8f6e7fc",
+      "olean": "51856651e5665f88c4b8a543b3076375966b60d9b1b4fc9cbd802fc74f1e716b",
+      "physical": 12,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Flags": "491b0ba0f507cdf9b007a77350eb005bbf495705c44400320373b5331f6144d0"
+      }
+    },
+    "Retag": {
+      "source": "31f600164e6ec2017c1276d2b57eb317a7a01fa35fb845b4cfce12c0057bd606",
+      "olean": "d043ac597a14dad14fc0b6cd7704ffbc37c4880d217c60f628119b70539d4c1b",
+      "physical": 138,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Active": "34c4f0fc42f1c701e106410fdb194c3f5b2e97dc53ac57ed9083ed279428436d",
+        "RewriteRange": "4ddb6e5657d7e02a74c9aebb9b61839c53bd47d5a56ed5fd5529b137a5f74030"
+      }
+    },
+    "Fresh": {
+      "source": "580c713227f4b625e30a2fa0bb10b382a15e9d2d7c466b9187a82abd092a23dd",
+      "olean": "96fa31fe3a47d35f58628e13f00694dce59f4e4a3efcbdd148afc86d975ebc68",
+      "physical": 103,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Retag": "d043ac597a14dad14fc0b6cd7704ffbc37c4880d217c60f628119b70539d4c1b",
+        "NativeHeaderFrame": "460fb5f27ededdeb1d3737f98c34adc58dd5ede3eaabda708c291fd39b445129",
+        "SectionFrame": "51856651e5665f88c4b8a543b3076375966b60d9b1b4fc9cbd802fc74f1e716b"
+      }
+    },
+    "FromFile": {
+      "source": "9411bb57232e3fa98ab76e545f636cebe824421efafc3c17025ba1ac4a13f107",
+      "olean": "39c2b44687742e83449c858c073393145dd7bfe47d09a99dce2818a359bbc670",
+      "physical": 65,
+      "direct": {
+        "Init": "7cddb7959937abc0ff2342a0b7406d7e9be264eee1fd21a596998bb3356e3a67",
+        "Fresh": "96fa31fe3a47d35f58628e13f00694dce59f4e4a3efcbdd148afc86d975ebc68"
+      }
+    }
+  },
+  "results": "ca994e84f3d46c72533fa3e3807e02fe2b9741303f9ed41b34776524fb679ce8"
+}

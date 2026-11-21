@@ -15,4 +15,13 @@ git -C "$repo" show "1cb912e81:$historical" | awk '/^theorem read_active /{on=1}
 git -C "$repo" show "1cb912e81:research/production-cli-parity/verdef-cleanup/RewriteRange.lean" > "$out/RewriteRange.lean"
 (cd "$out" && lean -DwarningAsError=true -o RewriteRange.olean RewriteRange.lean)
 lean -DwarningAsError=true -o "$out/Retag.olean" Retag.lean
-(cd "$out" && leanchecker Retag)
+frames=research/production-cli-parity/nix-occupied-version-slot/interior-application/table-placement/original-gap/source
+git -C "$repo" show "1cb912e81:$frames/NativeHeaderFrame.lean" > "$out/NativeHeaderFrame.lean"
+{ echo 'import Patchelf.CLI.Flags'; echo 'open Patchelf.Elf'
+  git -C "$repo" show "1cb912e81:$frames/FillProof.lean" | sed -n '/^private theorem sectionFrame /,/^private theorem sectionsFrame /p' | sed '$d;s/^private theorem sectionFrame/theorem sectionFrame/'
+} > "$out/SectionFrame.lean"
+(cd "$out" && lean -DwarningAsError=true -o NativeHeaderFrame.olean NativeHeaderFrame.lean &&
+  lean -DwarningAsError=true -o SectionFrame.olean SectionFrame.lean)
+lean -DwarningAsError=true -o "$out/Fresh.olean" Fresh.lean
+lean -DwarningAsError=true -o "$out/FromFile.olean" FromFile.lean
+(cd "$out" && leanchecker FromFile)

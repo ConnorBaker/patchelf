@@ -110,13 +110,13 @@ theorem forced (opts : Options) (st : FlagFileState) (text : ByteArray)
             Stored st.bytes text (dyn.offset.val+i*16) (strings.offset.val+lo)) :
     let predicted := ((List.range n).map (afterRow st.bytes dyn.offset.val i)).toArray.push
       (atRow st.bytes dyn.offset.val n)
-    ∃ out, flagPathResult opts st text = .ok (.bytes out) ∧ out.size = st.bytes.size ∧
+    ∃ out, flagPathResult opts st text = .ok (.bytes out) ∧ out = Encoder.splice st.bytes (dyn.offset.val+i*16) (Writer.writeU64 15) ∧ out.size = st.bytes.size ∧
       Decode.decodeDynamic out dyn.offset.val cap = predicted ∧
       ShrinkPath.occurrences (Decode.decodeDynamic out dyn.offset.val cap) (·.tag.encodeU64.toNat) (·.value) =
         ShrinkPath.occurrences predicted (·.tag.encodeU64.toNat) (·.value) := by
   let out := Encoder.splice st.bytes (dyn.offset.val+i*16) (Writer.writeU64 15)
   have fresh := reopen st.bytes dyn.offset.val i n cap hi room fit live stop
-  refine ⟨out, ?_, Encoder.splice_size .., fresh, congrArg (fun rs : Array DynEntry => ShrinkPath.occurrences rs (·.tag.encodeU64.toNat) (·.value)) fresh⟩
+  refine ⟨out, ?_, rfl, Encoder.splice_size .., fresh, congrArg (fun rs : Array DynEntry => ShrinkPath.occurrences rs (·.tag.encodeU64.toNat) (·.value)) fresh⟩
   dsimp only [out]
   simp only [flagPathResult, notes, table, Option.getD_some, decide_eq_true many,
     Bool.true_or, if_true]
