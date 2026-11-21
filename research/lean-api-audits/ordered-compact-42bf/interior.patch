@@ -1,0 +1,48 @@
+--- CompactPair.lean
++++ CompactPair.lean
+@@ -20,9 +20,8 @@
+     (remove : drop a = .ok true) (retain : drop b = .ok false) :
+     compactDynamicRows input e drop = .ok (.bytes (output input sec.offset.val b)) := by
+   by_cases relative : b.tag.encode = 0x70000035 <;>
+-    simp [relative,compactDynamicRows,rows,hsection,Std.Legacy.Range.forIn'_eq_forIn'_range',
+-    Std.Legacy.Range.size,List.range',List.forIn'_cons,aliveA,aliveB,remove,retain,
+-    moved,output,Bind.bind,Except.bind,Pure.pure,Except.pure]
++    simp [relative,compactDynamicRows,rows,hsection,compactActive,aliveA,aliveB,remove,retain,
++    moved,output,Bind.bind,Except.bind]
+ 
+ theorem path_three (input : ByteArray) (e : ElfFile) (sec : Section)
+     (a b : DynEntry) (rows : e.dynamic = some #[a,b,⟨.null,0⟩])
+@@ -54,9 +53,8 @@
+     (hsection : e.dynamicIdx.bind (e.sections[·]?) = some sec)
+     (aliveA : a.tag ≠ .null) (failure : drop a = .error err) :
+     compactDynamicRows input e drop = .error err := by
+-  simp [compactDynamicRows, rows, hsection, Std.Legacy.Range.forIn'_eq_forIn'_range',
+-    Std.Legacy.Range.size, List.range', List.forIn'_cons, aliveA, failure,
+-    Bind.bind, Except.bind, Pure.pure, Except.pure]
++  simp [compactDynamicRows, rows, hsection, compactActive, aliveA, failure,
++    Bind.bind, Except.bind]
+ 
+ theorem second_error (input : ByteArray) (e : ElfFile) (sec : Section)
+     (a b : DynEntry) (drop : DynEntry → Except CliError Bool) (err : CliError)
+@@ -65,9 +63,8 @@
+     (aliveA : a.tag ≠ .null) (aliveB : b.tag ≠ .null)
+     (remove : drop a = .ok true) (failure : drop b = .error err) :
+     compactDynamicRows input e drop = .error err := by
+-  simp [compactDynamicRows, rows, hsection, Std.Legacy.Range.forIn'_eq_forIn'_range',
+-    Std.Legacy.Range.size, List.range', List.forIn'_cons, aliveA, aliveB, remove, failure,
+-    Bind.bind, Except.bind, Pure.pure, Except.pure]
++  simp [compactDynamicRows, rows, hsection, compactActive, aliveA, aliveB, remove, failure,
++    Bind.bind, Except.bind]
+ 
+ theorem needed_invalid_first (input : ByteArray) (e : ElfFile) (sec : Section)
+     (a b : DynEntry) (libs : List ByteArray) (ds : StringTable)
+@@ -87,8 +84,6 @@
+     (rows : e.dynamic = some #[⟨.null,0⟩,b,⟨.null,0⟩])
+     (hsection : e.dynamicIdx.bind (e.sections[·]?) = some sec) :
+     compactDynamicRows input e drop = .ok .silent := by
+-  simp [compactDynamicRows, rows, hsection, Std.Legacy.Range.forIn'_eq_forIn'_range',
+-    Std.Legacy.Range.size, List.range', List.forIn'_cons,
+-    Bind.bind, Except.bind, Pure.pure, Except.pure]
++  simp [compactDynamicRows, rows, hsection, compactActive]
+ 
+ end Patchelf.Research.CompactPair

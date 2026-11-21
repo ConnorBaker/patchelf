@@ -1,0 +1,98 @@
+--- Compact.lean
++++ Compact.lean
+@@ -2,44 +2,6 @@
+ import Init.Data.Range.Lemmas
+ namespace Patchelf.Research.ProductionRemoval
+ open Elf CLI
+-
+-private theorem runIndices {β ε : Type} (start count : Nat) (st : Nat → β) (out : β)
+-    (f : (i : Nat) → i ∈ List.range' start (count+1) → β → Except ε (ForInStep β))
+-    (go : ∀ i h, i < start+count → f i h (st i) = .ok (.yield (st (i+1))))
+-    (stop : ∀ h, f (start+count) h (st (start+count)) = .ok (.done out)) :
+-    forIn' (List.range' start (count+1)) (st start) f = .ok out := by
+-  induction count generalizing start with
+-  | zero =>
+-    simp only [Nat.add_zero] at stop
+-    simp only [List.range'_succ] at *
+-    rw [List.forIn'_cons]
+-    rw [stop (by simp)]
+-    rfl
+-  | succ count ih =>
+-    simp only [List.range'_succ] at *
+-    rw [List.forIn'_cons]
+-    rw [go _ _ (by omega)]
+-    simp only [Bind.bind, Except.bind]
+-    apply ih
+-    · intro i h hi
+-      exact go i _ (by omega)
+-    · have eq : start + 1 + count = start + (count + 1) := by omega
+-      intro h
+-      have hh := List.mem_cons_of_mem start h
+-      simpa only [eq] using (stop (eq ▸ hh))
+-
+-
+-private theorem rangeRun {β ε : Type} {limit n : Nat} (len : limit = n+1) (st : Nat → β) (out : β)
+-    (f : (i : Nat) → i ∈ [:limit] → β → Except ε (ForInStep β))
+-    (go : ∀ i h, i<n → f i h (st i) = .ok (.yield (st (i+1))))
+-    (stop : ∀ h, f n h (st n) = .ok (.done out)) :
+-    forIn' [:limit] (st 0) f = .ok out := by
+-  subst limit
+-  rw [Std.Legacy.Range.forIn'_eq_forIn'_range']
+-  simp only [Std.Legacy.Range.size, Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
+-  apply runIndices 0 n st out
+-  · simpa using fun i h hi => go i _ hi
+-  · simpa using fun h => stop _
+ 
+ theorem trailing (input : ByteArray) (e : ElfFile) (sec : Section) (rs : Array DynEntry) (n : Nat)
+     (rows : e.dynamic = some rs) (hsection : e.dynamicIdx.bind (e.sections[·]?) = some sec)
+@@ -50,24 +12,24 @@
+     (term : (rs[n+1]'(by omega)).tag = .null) :
+     compactDynamicRows input e (pure ·.isRpathish) =
+       .ok (.bytes (Encoder.splice input (sec.offset.val+n*16) ⟨Array.replicate 16 0⟩)) := by
+-  simp only [compactDynamicRows, rows, hsection]
+-  let st := fun i : Nat => MProd.mk i (MProd.mk (min i n) input)
+-  have init : st 0 = ⟨0,0,input⟩ := by simp [st]
+-  rw [← init, rangeRun (n := n+1) (by omega) st ⟨n+1,n,input⟩]
+-  · simp [Bind.bind, Except.bind, Pure.pure, Except.pure]
+-  · intro i hi h
+-    by_cases lt : i<n
+-    · obtain ⟨tag, noPath⟩ := kept i lt
+-      simp [st, Nat.min_eq_left (by omega : i≤n), Nat.min_eq_left (by omega : i+1≤n),
+-        tag, noPath, Bind.bind, Except.bind, Pure.pure, Except.pure]
++  let rec advance (i : Nat) (hi : i ≤ n) :
++      compactActive input (pure ·.isRpathish) rs sec.offset.val i i input =
++        .ok (.bytes (Encoder.splice input (sec.offset.val+n*16) ⟨Array.replicate 16 0⟩)) := by
++    rw [compactActive]
++    by_cases lt : i < n
++    · obtain ⟨tag, stay⟩ := kept i lt
++      simpa [show i < rs.size by omega, tag, stay, Pure.pure, Except.pure, Bind.bind,
++        Except.bind] using advance (i+1) (by omega)
+     · have eq : i=n := by omega
+       subst i
+       have tag : (rs[n]'(by omega)).tag ≠ .null := by
+-        intro hn
+-        simp [DynEntry.isRpathish,hn] at path
+-      simp [st, tag, path, Bind.bind, Except.bind, Pure.pure, Except.pure]
+-  · intro h
+-    simp [st, term, Pure.pure, Except.pure]
++        intro hx
++        simp [DynEntry.isRpathish,hx] at path
++      simp [show n < rs.size by omega,tag,path,Pure.pure,Except.pure,Bind.bind,Except.bind]
++      rw [compactActive]
++      simp [show n+1 < rs.size by omega,term]
++  termination_by n-i
++  simpa [compactDynamicRows,rows,hsection] using advance 0 (by omega)
+ 
+ def zeroRow : ByteArray := ⟨Array.replicate 16 0⟩
+ 
+@@ -158,8 +120,8 @@
+     change r+1 ≤ _ ∨ _+16 ≤ r
+     omega
+ 
+-#print axioms runIndices
+-#print axioms rangeRun
++
++
+ #print axioms trailing
+ #print axioms zeroRow
+ #print axioms reads_before

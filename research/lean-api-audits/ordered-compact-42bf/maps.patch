@@ -1,0 +1,58 @@
+--- Patchelf/CLI/Maps.lean
++++ Patchelf/CLI/Maps.lean
+@@ -34,31 +34,35 @@
+ def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) : Except CliError RunResult :=
+   addNeededManyBytes opts e (libs.map String.toUTF8)
+ 
+-/-- Compact the source DYNAMIC in place up to the original first terminator.
+-    The remaining physical slots, including that terminator, retain their bytes. -/
++def compactActive (input : ByteArray) (drop : DynEntry → Except CliError Bool)
++    (rows : Array DynEntry) (off i keep : Nat) (out : ByteArray) : Except CliError RunResult := do
++  let finish (_ : Unit) : Except CliError RunResult :=
++    if keep == i then .ok .silent else
++      .ok (.bytes (Encoder.splice out (off+keep*16) ⟨Array.replicate ((i-keep)*16) 0⟩))
++  if h : i < rows.size then
++    let row := rows[i]
++    if row.tag == .null then finish ()
++    else if ← drop row then compactActive input drop rows off (i+1) keep out
++    else
++      let pos := off + keep*16
++      let out := if keep == i then out else
++        let copied := input.copySlice (off+i*16) out pos 16
++        if row.tag.encode == 0x70000035 then
++          Encoder.splice copied (pos+8) (Writer.writeU64 (row.value+((i-keep)*16).toUInt64))
++        else copied
++      compactActive input drop rows off (i+1) (keep+1) out
++  else finish ()
++termination_by rows.size-i
++decreasing_by all_goals omega
++
++
++/-- Walk the active prefix in source order, keeping slot-relative debugger referents. -/
+ def compactDynamicRows (input : ByteArray) (e : ElfFile) (drop : DynEntry → Except CliError Bool) :
+     Except CliError RunResult := do
+   let some rows := e.dynamic | throw (Run.badPrecondition "compact DYNAMIC" "missing table")
+   let some sec := e.dynamicIdx.bind (e.sections[·]?)
+     | throw (Run.badPrecondition "compact DYNAMIC" "missing section")
+-  let mut out := input
+-  let mut keep := 0
+-  let mut count := 0
+-  for h : i in [:rows.size] do
+-    let row := rows[i]
+-    if row.tag == .null then break
+-    count := i+1
+-    if ← drop row then continue
+-    if keep != i then
+-      let pos := sec.offset.val + keep * 16
+-      out := input.copySlice (sec.offset.val + i*16) out pos 16
+-      if row.tag.encode == 0x70000035 then
+-        let value := row.value + ((i - keep) * 16).toUInt64
+-        out := Encoder.splice out (pos+8) (Writer.writeU64 value)
+-    keep := keep + 1
+-  if keep == count then return .silent
+-  let zeros : ByteArray := ⟨Array.replicate ((count - keep) * 16) 0⟩
+-  return .bytes (Encoder.splice out (sec.offset.val + keep * 16) zeros)
++  compactActive input drop rows sec.offset.val 0 0 input
+ 
+ def removeNeededManyBytes (input : ByteArray) (e : ElfFile) (libs : List ByteArray) :
+     Except CliError RunResult := do
