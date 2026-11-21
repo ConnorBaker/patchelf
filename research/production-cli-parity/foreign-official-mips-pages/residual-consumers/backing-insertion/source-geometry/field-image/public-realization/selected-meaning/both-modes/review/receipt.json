@@ -1,0 +1,44 @@
+{
+  "canonical": "dc020613b6328110ef9969b752b2c9d94d180ed2",
+  "product": "f400bea0a4eff246562695bfc26b4ea419da0b17",
+  "sdk": "Lean 4.29.1 linux_aarch64",
+  "verification": {
+    "PublicFileKernel": {
+      "exit": 0,
+      "stdout": ""
+    },
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "publicComparisons": 24,
+    "runs": 12,
+    "allWholeFilesEqualActualSetClassPath": true,
+    "countedStorageChecked": true,
+    "sourceAndArtifactHashes": 167,
+    "cataloguedDirectBindings": 312
+  },
+  "cost": {
+    "currentPublicFile": {
+      "modules": 167,
+      "physical": 27003,
+      "directProjectEdges": 312
+    },
+    "previous799PublicFile": {
+      "modules": 163,
+      "physical": 26854,
+      "directProjectEdges": 304
+    },
+    "sameSharedEndpointOneModeAndBothModesHaveIdenticalImports": true,
+    "productionSourceEditsByThisTrial": 0,
+    "aliasesRemovedPhysical": 46,
+    "separateTwoSpecializedImplementation": "not built or measured"
+  },
+  "countCorrection": {
+    "omittedModule": "Patchelf.Elf.SchemaDSL",
+    "physical": 1218,
+    "method": "textual import scan omitted elaborator-required dependency; compiler ledger authoritative"
+  },
+  "resultsSHA256": "ee30bf4596d9f0c55f45aca3b689b2a4dde43112eb9c87b729fb99d529846672"
+}
