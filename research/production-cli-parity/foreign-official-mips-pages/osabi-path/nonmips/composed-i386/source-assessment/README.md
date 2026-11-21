@@ -1,5 +1,7 @@
 # Source-usefulness assessment of the i386 composition
 
+The original i386 geometry now determines a writer whose output can be reopened through both name readers. Each retains the ordered four-tag references and appends the requested path. Checking those readers through the ordinary command also requires its object, cache and OS-payload observations. The GNU_EH_FRAME example shows why slice equality must compare the visible bytes: the two backing files have different sizes. Connecting the insertion entry and all these results to the final file action remains the controlling obligation. [Name theorem and suffix controls](computed-writer/stage-model/linked-meaning/README.md) · [Object theorem](object-values/README.md) · [Publication resources and alias controls](literal-process/source-windows/README.md)
+
 On candidate `8cc2ddd89`, original geometry now determines the writer's room, pool move, LOAD fields and section-symbol owner update. Source row capacity determines how a fresh reader sees the inserted row. The remaining integration must derive the actual full insertion result and both original-to-final public role comparisons from original resources. At 8 KiB the prefix succeeds but the complete native command refuses. Upstream emits a working relocated package at that same size setting. [Room and full command](room-assignments/README.md) · [Dynamic rows](append-row/README.md) · [Symbol owners](scalar-schedule/README.md) · [Projected runtime observations](../projected-relocations/README.md)
 
 ## Initial source assessment
