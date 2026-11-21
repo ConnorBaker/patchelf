@@ -790,6 +790,13 @@ def i386PathObjects (src : ByteArray) : Except String (List ClassView.ObjectValu
   let some layers := v.i386Pages src | throw "missing i386 object mapping"
   ClassView.objectValues v src layers (← ClassView.objectLocations v src)
 
+/-- Pools elected by the executable and opened-object i386 mappings. -/
+def i386Pools (src : ByteArray) : Except String (List ByteArray) := do
+  let v ← ClassView.view src
+  let some layers := v.i386Pages src | throw "missing i386 string mapping"
+  (← v.i386ProgramRoles src layers).mapM fun origin => do
+    return (← v.mappedStringTable src layers origin).2.2
+
 /-- Apply the two requests in upstream order. Each original table keeps its own
     dependency order. Check the emitted cache-adjusted image before the sole write. -/
 def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (path : System.FilePath)
@@ -799,6 +806,10 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
   let code := (← flagAbi abiName).encode
   let staged ← IO.ofExcept (setClassOsAbi before input code)
   if a.has "--print-rpath" then printPathBytes staged
+  if isI386 && input[7]? != some code then
+    IO.ofExcept do
+      ClassView.need ((← i386Pools input) == (← i386Pools staged))
+        "OS ABI changes an i386 mapped string pool"
   let tag := if opts.forceRpath then 15 else 29
   let name := InterpSection.visible text
   let candidate ← IO.ofExcept (ClassView.setClassPath staged text opts.forceRpath none
