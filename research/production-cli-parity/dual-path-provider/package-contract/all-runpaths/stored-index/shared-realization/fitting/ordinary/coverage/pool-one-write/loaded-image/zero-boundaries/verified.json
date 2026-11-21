@@ -1,0 +1,84 @@
+{
+  "product": "b1fdcd3026753cf6f79779607988bca012a5817a",
+  "patched_source": "979d478c597327c677cab8ed61c820e13737452cafa7b50477ece7cb67a4c875",
+  "kernel": {
+    "Patchelf.Elf.Layout": [],
+    "Patchelf.Elf.Basic": [],
+    "Patchelf.Elf.InterpSection": [],
+    "Patchelf.Elf.ClassView": [],
+    "Patchelf.Elf.ClassPages": [],
+    "Patchelf.Elf.PathBytes": [],
+    "Patchelf.Elf.ClassPlacement": [],
+    "Patchelf.Elf.ClassObjects": [],
+    "Baseline": [],
+    "SplitBSS": [],
+    "ZeroCells": [
+      "'_private.ZeroCells.0.ZeroCells.classifies' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'_private.ZeroCells.0.ZeroCells.sameHit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'_private.ZeroCells.0.ZeroCells.sameCell' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'_private.ZeroCells.0.ZeroCells.tooLarge' depends on axioms: [propext, Quot.sound]",
+      "'ZeroCells.uniform_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'ZeroCells.ext' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'ZeroCells.offsetZero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'ZeroCells.changedOnly' depends on axioms: [propext, Quot.sound]",
+      "'ZeroCells.keepsSuccess' depends on axioms: [propext, Quot.sound]"
+    ],
+    "ZeroCases": [
+      "'ZeroCases.repairedSplit' depends on axioms: [propext, Quot.sound]",
+      "'ZeroCases.blockedInterior' depends on axioms: [propext]",
+      "'ZeroCases.mixedLimit' depends on axioms: [propext, Quot.sound]"
+    ],
+    "CompareZero": []
+  },
+  "audit": [
+    "'Patchelf.Elf.ClassView.zeroFillCovers' depends on axioms: [propext]",
+    "'Patchelf.Elf.ClassView.objectPayload' depends on axioms: [propext, Quot.sound]",
+    "'Baseline.objectPayload' depends on axioms: [propext, Quot.sound]",
+    "'ZeroCells.edges' does not depend on any axioms",
+    "'ZeroCells.zero' depends on axioms: [propext]",
+    "'ZeroCells.uniform_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ZeroCells.ext' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ZeroCells.offsetZero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ZeroCells.changedOnly' depends on axioms: [propext, Quot.sound]",
+    "'ZeroCells.keepsSuccess' depends on axioms: [propext, Quot.sound]",
+    "'ZeroCases.repairedSplit' depends on axioms: [propext, Quot.sound]",
+    "'ZeroCases.blockedInterior' depends on axioms: [propext]",
+    "'ZeroCases.mixedLimit' depends on axioms: [propext, Quot.sound]",
+    "'endpointOnly' depends on axioms: [propext, Quot.sound]"
+  ],
+  "interpreter_ns_per_call": [
+    [
+      "one-cover baseline 200/200 2950 ns/call",
+      "one-cover all-endpoints 200/200 2533510 ns/call",
+      "one-cover patch 200/200 1632 ns/call",
+      "split baseline 0/50 13725 ns/call",
+      "split all-endpoints 50/50 1881103 ns/call",
+      "split patch 50/50 1584937 ns/call",
+      "bounded-mixed baseline 500/500 7285 ns/call",
+      "bounded-mixed all-endpoints 500/500 10542 ns/call",
+      "bounded-mixed patch 500/500 7220 ns/call"
+    ],
+    [
+      "one-cover baseline 200/200 3081 ns/call",
+      "one-cover all-endpoints 200/200 1681883 ns/call",
+      "one-cover patch 200/200 1708 ns/call",
+      "split baseline 0/50 13855 ns/call",
+      "split all-endpoints 50/50 2079473 ns/call",
+      "split patch 50/50 1483083 ns/call",
+      "bounded-mixed baseline 500/500 7350 ns/call",
+      "bounded-mixed all-endpoints 500/500 13545 ns/call",
+      "bounded-mixed patch 500/500 7471 ns/call"
+    ],
+    [
+      "one-cover baseline 200/200 1772 ns/call",
+      "one-cover all-endpoints 200/200 1592557 ns/call",
+      "one-cover patch 200/200 1653 ns/call",
+      "split baseline 0/50 13679 ns/call",
+      "split all-endpoints 50/50 1494524 ns/call",
+      "split patch 50/50 1518487 ns/call",
+      "bounded-mixed baseline 500/500 10561 ns/call",
+      "bounded-mixed all-endpoints 500/500 14941 ns/call",
+      "bounded-mixed patch 500/500 7806 ns/call"
+    ]
+  ]
+}
