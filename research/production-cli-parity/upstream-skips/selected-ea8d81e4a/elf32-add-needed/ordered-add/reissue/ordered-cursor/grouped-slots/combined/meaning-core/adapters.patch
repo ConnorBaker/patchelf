@@ -1,0 +1,54 @@
+--- DirectSource.lean
++++ DirectSource.lean
+@@ -45,24 +45,22 @@
+       rcases after.objects with ⟨other,first,last⟩
+       have e := Except.ok.inj (iv.symm.trans first)
+       exact last.trans (congrArg Except.ok e.symm)
+-    unfold directDependencyRewrite keepDependencyPayloads
++    unfold directDependencyRewrite checkDependencyRoles keepDependencyRoles keepDependencyPayloads
+     rw [hp]
+     simp only [pure_bind,bind,Except.bind]
+-    rw [readBefore]
+-    simp only [pure_bind,bind,Except.bind]
+     dsimp only [Plan.out]
+-    rw [fresh.actual,meaning]
++    rw [hcache,fresh.actual,readBefore,meaning]
+     simp only [beq_self_eq_true,need,pure_bind,bind,Except.bind]
+-    rw [hcache,after.reloc,ip]
++    rw [after.reloc,ip]
+     simp only [pure_bind,bind,Except.bind]
+     unfold checkI386Imports
+     rw [op]
+     simp only [pure_bind,bind,Except.bind,self,need]
+     rw [iv,ov]
+     simp only [pure_bind,bind,Except.bind,objectSelf,need]
+-    rw [after.parse,viewBefore]
++    rw [viewBefore,after.parse]
+     simp only [pure_bind,bind,Except.bind]
+-    rw [after.namesRead,namesBefore,refs]
++    rw [namesBefore,after.namesRead,refs]
+     simp [need,bind,Except.bind,pure,Except.pure]
+   return ⟨p.out,actual,⟨p.cursor,old.readings,enrolled,readBefore,by simpa only [Plan.out,meaning] using fresh.actual⟩,⟨after,before.parsed,before.refs,viewBefore,namesBefore,refs⟩⟩
+ end DirectRemoval
+--- SlotEffect.lean
++++ SlotEffect.lean
+@@ -54,7 +54,7 @@
+     (names : after.refs=before.refs.map (tagged n)) :
+     ∀ dest, checkDependencyRequest src out q (args n dest) (action n)=.ok () := by
+   intro dest
+-  unfold checkDependencyRequest
++  unfold checkDependencyRequest checkDependencyRoles keepDependencyRoles
+   rw [outRead,initial]
+   simp only [pure_bind,bind,Except.bind,beq_self_eq_true,need]
+   rw [payloads src _ after]
+--- SlotPublic.lean
++++ SlotPublic.lean
+@@ -68,7 +68,7 @@
+   simp only [flagList,ite_true]
+   have pairs : (args n dest).replacements=[] := rfl
+   have bad : checkDependencyRequest src src q (args n dest) (action n)=.error "ordered dependency roles differ" := by
+-    unfold checkDependencyRequest
++    unfold checkDependencyRequest checkDependencyRoles
+     rw [g.original]; simp [g.changed,need,bind,Except.bind,pure,Except.pure,throw,MonadExceptOf.throw]
+   have good := g.checks dest
+   have words := g.selected

@@ -1,0 +1,72 @@
+[
+  {
+    "input": "add-needed-anchor.2",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "e496a2cd3c2e19a39a0e499398da3fc67b0ffb42dbe9154f546d88dbfc333541",
+    "mode": 416
+  },
+  {
+    "input": "add-needed-anchor-stripped.2",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "0c8d49b20acb553512d09451c3d08a8d1c0d98b6aba0197335969c1de836818d",
+    "mode": 416
+  },
+  {
+    "input": "ordinary.2",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "46c73aba752fdfc0173734100c3b064e588e4d36eca3ba7bb48481eb37f5c2b2",
+    "mode": 416
+  },
+  {
+    "input": "different",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "499f6bef0856713980b957be45b20eb1ef12363e66deeebe90f7013e5c37068d",
+    "mode": 416
+  },
+  {
+    "input": "short",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "a356550375acbc8d29a2e18a797c914c95d69220c16251339ccc011934e746d6",
+    "mode": 416
+  },
+  {
+    "input": "blocked",
+    "remove": "libfoo.so",
+    "rc": 1,
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": 416
+  },
+  {
+    "input": "empty",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "f2acb48279f6db6f4652526991148bbda1d6776bfd647efdfb9ccc9500ba698b",
+    "mode": 416
+  },
+  {
+    "input": "invalid",
+    "remove": "libfoo.so",
+    "rc": 0,
+    "sha": "9f04e64c52ccfd33c06b661d3dc4846b63f96567f7314f2cb3d5a1ff0fadd3f3",
+    "mode": 416
+  },
+  {
+    "input": "marked-cache",
+    "remove": "libfoo.so",
+    "rc": 1,
+    "sha": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+    "mode": 416
+  },
+  {
+    "input": "marked-cache",
+    "remove": "absent.so",
+    "rc": 0,
+    "sha": "a8198d3553cf826c1adb32683f974f8bfe63c9ce9484d3fba0f4565bbf93b43e",
+    "mode": 416
+  }
+]
