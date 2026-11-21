@@ -1,0 +1,243 @@
+{
+  "client": {
+    "size": 3784,
+    "sha": "016de4feacf1c0d60ded1140ab099ba4ab5b480e1e8f73a0f2963f539e6315dc",
+    "runs": [
+      [
+        false,
+        "present",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        false,
+        "probe",
+        0,
+        "RELENT active=8 anchor=8 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        false,
+        "libfoo.so",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        false,
+        "libbar.so",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        true,
+        "present",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        true,
+        "probe",
+        0,
+        "RELENT active=8 anchor=8 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        true,
+        "libfoo.so",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ],
+      [
+        true,
+        "libbar.so",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libc.so.6\n"
+      ]
+    ]
+  },
+  "sparse": {
+    "size": 5724,
+    "sha": "44cc9ca8c5f8551470c334f82dde9f98dd26645157a9025d4f0d5a2c82437c56",
+    "runs": [
+      [
+        false,
+        "present",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "probe",
+        0,
+        "RELENT active=8 anchor=8 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        false,
+        "libbar.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "present",
+        0,
+        "_DYNAMIC libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "probe",
+        0,
+        "RELENT active=8 anchor=8 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "libbar.so",
+        127,
+        ""
+      ]
+    ]
+  },
+  "stable": {
+    "size": 5724,
+    "sha": "17c3d434f2490833674748bc4435c293fadf43a9a6ae9efec3e644a190d8cc37",
+    "runs": [
+      [
+        false,
+        "present",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "probe",
+        0,
+        "RELENT active=8 anchor=0 DEBUG-VA=80025c4 live=1 same-slot=1 both-hashes=1\n_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        false,
+        "libbar.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "present",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "probe",
+        0,
+        "RELENT active=8 anchor=0 DEBUG-VA=80025c4 live=1 same-slot=1 both-hashes=1\n_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "libbar.so",
+        127,
+        ""
+      ]
+    ],
+    "changed_file_offsets_vs_sparse": [
+      5544,
+      5548,
+      5556,
+      5560,
+      5564,
+      5568,
+      5572,
+      5573,
+      5575,
+      5576,
+      5580,
+      5581,
+      5583,
+      5584
+    ],
+    "changed_byte_count": 14
+  },
+  "cycle": {
+    "size": 5724,
+    "sha": "2a9edf1a130d41df89ee7758c6fef5e1802208783e7fcfe6e49a85958391452a",
+    "runs": [
+      [
+        false,
+        "present",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "probe",
+        0,
+        "RELENT active=8 anchor=0 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        false,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        false,
+        "libbar.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "present",
+        0,
+        "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "probe",
+        0,
+        "RELENT active=8 anchor=0 DEBUG-VA=80025bc live=1 same-slot=1 both-hashes=1\n_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n"
+      ],
+      [
+        true,
+        "libfoo.so",
+        127,
+        ""
+      ],
+      [
+        true,
+        "libbar.so",
+        127,
+        ""
+      ]
+    ],
+    "changed_file_offsets_vs_sparse": [
+      5544,
+      5548,
+      5556,
+      5584,
+      5588
+    ],
+    "changed_byte_count": 5
+  }
+}
