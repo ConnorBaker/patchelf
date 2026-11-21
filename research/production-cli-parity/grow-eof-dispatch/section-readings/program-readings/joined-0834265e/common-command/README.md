@@ -23,3 +23,5 @@ For replay, supply the verified 210-module i386/library tier and the 83 MIPS pro
 
     python3 replay.py --repo /path/to/patchelf --i386 /path/to/i386-tier --mips /path/to/mips-tier --sdk-bin /path/to/lean-4.29.1/bin
     python3 counts.py
+
+[The shared caller on 12b5c9f2](on-12b5/README.md) checks the same two external source-to-command contracts on the optional-name product.
