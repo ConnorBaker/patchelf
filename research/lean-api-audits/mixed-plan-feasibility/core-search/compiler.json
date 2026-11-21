@@ -1,0 +1,20 @@
+{
+  "87a": {
+    "generated_c_sha256": "8beeef1fea06568f434d7ec5e9a0a916460b9ed40ca93411272c3e2b94aa71bf",
+    "physical_lines": 8530,
+    "bytes": 241078
+  },
+  "625": {
+    "generated_c_sha256": "d0b7595fb46cb40bc1b6164e494e60f75049ab4b35bec1abff2483eab4af9533",
+    "physical_lines": 8249,
+    "bytes": 233260
+  },
+  "740": {
+    "generated_c_sha256": "b914fa0f78ac6c36b00dd1608fdfd83b89d747a39b89eee59f9993ebc4e77bca",
+    "physical_lines": 8285,
+    "bytes": 235120
+  },
+  "invocation": "lean -DwarningAsError=true -c OUTPUT.c Patchelf/Elf/MixedPathSpelling.lean (Lean 4.29.1)",
+  "625_outer": "mixedPathPlan extracts left/right from input; lean_closure_set stores full input in environment of mixedPathPlan___lam__1, then passes left to l_List_findSome_x3f___redArg",
+  "740_outer": "mixedPathPlan obtains five fields, lean_dec destroys the record; closure captures fields 0/1/2, src and field4. Field3 (left) is passed to l_List_findSome_x3f___redArg"
+}

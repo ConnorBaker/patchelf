@@ -1,0 +1,12 @@
+theorem same : @historical = @mixedPathPlan := by
+  funext src text pairs s
+  rw [factor]
+  unfold mixedPathPlan
+  apply bindJoin
+  intro p
+  rw [scan_eq]
+  change (match p.left.findSome? (fun x => p.right.findSome? (hit p src x)) with | none => _ | some ws => Except.ok ws) =
+    (match p.left.findSome? (fun x => p.right.findSome? (hit p src x)) with | some ws => pure ws | _ => throw _)
+  cases p.left.findSome? (fun x => p.right.findSome? (hit p src x)) <;> rfl
+#print axioms same
+end Patchelf.Elf.NeededReplacement.SearchComparison
