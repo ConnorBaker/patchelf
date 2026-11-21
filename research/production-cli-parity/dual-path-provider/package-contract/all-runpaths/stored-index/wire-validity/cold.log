@@ -1,0 +1,27 @@
+'PackageRpath.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Action.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Patchelf.Research.ProductionInsertion.coverage_lookup' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.validate_iff' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.parseLoadable_iff' depends on axioms: [propext, Quot.sound]
+'Patchelf.Research.ProductionInsertion.validateImageSections_iff' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Patchelf.Research.ProductionInsertion.validateBytes_iff_wire' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'PackageRpath.Stored.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Wire.fromStored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Stored.belowOutput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PackageRpath.Wire.validatedStored' depends on axioms: [propext, Classical.choice, Quot.sound]
+27 29
+27 named=some 27 default=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds)) linked=Except.ok ()
+27.out named=some 27 default=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds)) linked=Except.ok ()
+28 named=some 28 default=Except.ok () linked=Except.ok ()
+28.out named=some 28 default=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds)) linked=Except.ok ()
+29 named=some 29 default=Except.ok () linked=Except.ok ()
+29.out named=some 29 default=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds)) linked=Except.ok ()
+30 named=some 30 default=Except.ok () linked=Except.ok ()
+30.out named=some 30 default=Except.ok () linked=Except.ok ()
+absent named=none default=Except.ok () linked=Except.ok ()
+absent.out named=none default=Except.ok () linked=Except.ok ()
+PASS 52 bindings, kernel, five actual constructed files, both validators and ten DSO loads

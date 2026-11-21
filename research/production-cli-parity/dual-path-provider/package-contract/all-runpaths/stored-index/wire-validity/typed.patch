@@ -1,0 +1,96 @@
+--- a/Core.lean
++++ b/Core.lean
+@@ -8,7 +8,7 @@
+     (next : Array DynEntry) (size : next.size = dyn.size)
+     (nulls : ∀ (i : Nat) (h : i < next.size), (next[i]'h).tag = .null ↔ (dyn[i]'(by omega)).tag = .null)
+     (refs : ∀ (i : Nat) (h : i < next.size), (next[i]'h).isStringRef = (dyn[i]'(by omega)).isStringRef)
+-    (values : ∀ (i : Nat) (h : i < next.size), (next[i]'h).isStringRef = true → (next[i]'h).value = (dyn[i]'(by omega)).value) :
++    (values : ∀ (i : Nat) (h : i < next.size), (next[i]'h).isStringRef = true → (next[i]'h).value = (dyn[i]'(by omega)).value ∨ (next[i]'h).value.toNat < ds.bytes.size) :
+     (e.updateSectionContent iDyn (.dynamic next)).IsValid := by
+   have hContent : (e.sections[iDyn]'hBound).content = .dynamic dyn := by
+     have hCa : e.contentAt e.dynamicIdx = some (.dynamic dyn) := by
+@@ -141,8 +141,9 @@
+       cases hds'
+       have hOrig := hVal.dynamic_wf.2 dyn ds hDyn hDs
+       intros i hi hSR
+-      rw [values i hi hSR]
+-      exact hOrig i (by omega) ((refs i hi) ▸ hSR)
++      rcases values i hi hSR with same | bounded
++      · rw [same]; exact hOrig i (by omega) ((refs i hi) ▸ hSR)
++      · exact bounded
+   · intros syms ds' hSyms hDs'
+     have hOrigSyms : e.dynsym = some syms := hDsymEq' ▸ hSyms
+     have hOrigDs   : e.dynstr = some ds'  := hDsEq'   ▸ hDs'
+--- a/MultiValid.lean
++++ b/MultiValid.lean
+@@ -5,25 +5,39 @@
+ open Patchelf Patchelf.Elf ClassView StoredNeeded Research.ProductionInsertion
+ namespace PackageRpath.Wire
+ 
+-def retag (x : DynEntry) := if x.tag = .runpath then {x with tag := .rpath} else x
++structure RowBounds (old next : Array DynEntry) (capacity : Nat) : Prop where
++  size : next.size = old.size
++  nulls : ∀ i (h : i < next.size), next[i].tag = .null ↔ (old[i]'(by have := size; omega)).tag = .null
++  refs : ∀ i (h : i < next.size), next[i].isStringRef = (old[i]'(by have := size; omega)).isStringRef
++  values : ∀ i (h : i < next.size), next[i].isStringRef = true →
++    next[i].value = (old[i]'(by have := size; omega)).value ∨ next[i].value.toNat < capacity
+ 
+-theorem typed (e : ElfFile) (dyn : Array DynEntry) (ds : StringTable) (di : Nat)
++instance (o n : Array DynEntry) (B : Nat) : Decidable (RowBounds o n B) :=
++  if size : n.size = o.size then
++    decidable_of_iff
++      ((∀ i : Fin n.size, n[i].tag = DynTag.null ↔ (o[i.val]'(by have := i.isLt; omega)).tag = DynTag.null) ∧
++       (∀ i : Fin n.size, n[i].isStringRef = (o[i.val]'(by have := i.isLt; omega)).isStringRef) ∧
++       (∀ i : Fin n.size, n[i].isStringRef = true →
++         n[i].value = (o[i.val]'(by have := i.isLt; omega)).value ∨ n[i].value.toNat < B))
++      ⟨fun ⟨z,r,v⟩ => ⟨size,fun j h => z ⟨j,h⟩,fun j h => r ⟨j,h⟩,fun j h => v ⟨j,h⟩⟩,
++       fun b => ⟨fun i => b.nulls _ i.isLt,fun i => b.refs _ i.isLt,fun i => b.values _ i.isLt⟩⟩
++  else isFalse (fun b => size b.size)
++
++theorem typed (e : ElfFile) (dyn next : Array DynEntry) (ds : StringTable) (di : Nat)
+     (v : e.IsValid) (g : LoaderGeometry e) (names : e.dynstr = some ds)
+-    (rows : e.dynamic = some dyn) (index : e.dynamicIdx = some di) (inside : di < e.sections.size) :
+-    let dst := e.updateSectionContent di (.dynamic (dyn.map retag))
++    (rows : e.dynamic = some dyn) (index : e.dynamicIdx = some di) (inside : di < e.sections.size)
++    (bounds : RowBounds dyn next ds.bytes.size) :
++    let dst := e.updateSectionContent di (.dynamic next)
+     dst.IsValid ∧ LoaderGeometry dst := by
+-  have good := e.valid_dynamicRows v ds dyn di names rows index inside (dyn.map retag) (by simp)
+-    (by intro j hj; have jv : j < dyn.size := (by simpa using hj); by_cases a : dyn[j].tag = .runpath <;> simp [retag,a]) 
+-    (by intro j hj; have jv : j < dyn.size := (by simpa using hj); by_cases a : dyn[j].tag = .runpath <;> simp [retag,a,DynEntry.isStringRef])
+-    (by intro j hj _; have jv : j < dyn.size := (by simpa using hj); by_cases a : dyn[j].tag = .runpath <;> simp [retag,a])
++  have good := e.valid_dynamicRows v ds dyn di names rows index inside next bounds.size bounds.nulls bounds.refs bounds.values
+   have cell : e.sections[di].content = .dynamic dyn := by
+     unfold ElfFile.dynamic at rows
+     rw [index] at rows
+     simp only [ElfFile.contentAt,Option.bind_some,dif_pos inside] at rows
+     split at rows <;> simp_all
+-  have shape : ShapeUpdate e di (.dynamic (dyn.map retag)) :=
++  have shape : ShapeUpdate e di (.dynamic next) :=
+     ⟨fun _ => by simp [Section.type,cell,SectionContent.type],
+-     fun _ => by simp [Section.encodedSize,cell],
++     fun _ => by simp [Section.encodedSize,cell,bounds.size],
+      ElfFile.shstrndx_ne_of_content_dynamic_of_dynstr e inside cell names⟩
+   obtain ⟨it,dy⟩ := shape.programs g.1 g.2.1
+   exact ⟨good,it,dy,by simpa only [ElfFile.segmentCongruence,ElfFile.updateSectionContent_phdrs] using g.2.2.1,
+@@ -51,15 +65,16 @@
+ theorem transport {src ws h di} (l : Licensed src ws (frozen src ws h di))
+     (hdr : Parse.parseHeader src = .ok h) (i : di < (raw src h).size)
+     (fit : (area (raw src h)[di]).pos+(area (raw src h)[di]).len ≤ src.size)
+-    (ds dyn) (pool : (image src h).dynstr = some ds) (rows : (image src h).dynamic = some dyn)
++    (ds dyn next) (pool : (image src h).dynstr = some ds) (rows : (image src h).dynamic = some dyn)
+     (idx : (image src h).dynamicIdx = some di) (old : validateBytes src = .ok ())
+-    (localRows : localContent src ws (raw src h)[di] fit = .dynamic (dyn.map retag)) :
++    (bounds : RowBounds dyn next ds.bytes.size)
++    (localRows : localContent src ws (raw src h)[di] fit = .dynamic next) :
+     validateBytes (emit src ws) = .ok () := by
+   let e := image src h
+-  let f := e.updateSectionContent di (.dynamic (dyn.map retag))
++  let f := e.updateSectionContent di (.dynamic next)
+   obtain ⟨isValid,geo,decl⟩ := originalFacts hdr old
+   have ix : di < e.sections.size := by simpa [e,image,sectionsFromShdrs] using i
+-  obtain ⟨v,geom⟩ := typed e dyn ds di isValid geo pool rows idx ix
++  obtain ⟨v,geom⟩ := typed e dyn next ds di isValid geo pool rows idx ix bounds
+   have fe : parseImage (emit src ws) = .ok f := by rw [image_eq l hdr i fit,localRows]
+   change f.IsValid at v
+   have fo : parse (emit src ws) = .ok ⟨f,v⟩ := by simp [parse,fe,v,Bind.bind,Except.bind,Pure.pure,Except.pure]
