@@ -1,0 +1,39 @@
+'Fields.Columns.view_columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.view_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.mapped_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.mapped_pool' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.capture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.debug_same' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.entry_forward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ModeVirtual.retainSource' depends on axioms: [propext, Classical.choice, Quot.sound]
+(some free.elf) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some free.elf) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some occupied.elf) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some occupied.elf) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some provider.elf.prepared) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some provider.elf.prepared) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some provider.elf.occupied) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some provider.elf.occupied) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some cache) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some cache) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some split-different) mode=15 Except.error "different original path spelling"
+(some split-different) mode=29 Except.error "different original path spelling"
+(some split-order) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some split-order) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some two-active) mode=15 Except.error "expected one active search path"
+(some two-active) mode=29 Except.error "expected one active search path"
+(some watch-high) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some watch-high) mode=29 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some watch-low) mode=15 Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)]
+(some watch-low) mode=29 Except.error "conflicting original write"
+(some shadow-different.elf): Except.ok [(4096, [(4148, Except.ok 540, Except.ok 4636, []), (4148, Except.ok 540, Except.ok 4636, [])])]
+(some shadow-equal.elf): Except.ok [(4096,
+  [(4148, Except.ok 540, Except.ok 4636, [(1, 152), (1, 162), (15, 205), (12, 4195684)]),
+   (4148, Except.ok 540, Except.ok 4636, [(1, 152), (1, 162), (15, 205), (12, 4195684)])])]
+{"strict": "PASS", "kernel": "PASS", "controls": "15success/5original-refusal", "wallSeconds": 15.548610639991239, "cost": {"modules": 68, "physical": 20306, "nonblank": 18214, "directEdges": 133}}
+Traceback (most recent call last):
+  File "/dev/shm/mips-mode-roles-f8kmekdg/selected/packet/replay.py", line 39, in <module>
+    result=subprocess.check_output([sdk/'lean','--root',src,driver],env=env,text=True);assert result==(here/'retain-portable.log').read_text();print(result,end='')
+                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

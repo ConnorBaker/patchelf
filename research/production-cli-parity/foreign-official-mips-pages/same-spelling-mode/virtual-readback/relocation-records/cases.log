@@ -1,0 +1,28 @@
+(some free.elf) 15 Except.ok #[]
+(some free.elf) 29 Except.ok #[]
+(some occupied.elf) 15 Except.ok #[]
+(some occupied.elf) 29 Except.ok #[]
+(some provider.elf.occupied) 15 Except.ok #[(17, some 8, 32, true)]
+(some provider.elf.occupied) 29 Except.ok #[(17, some 8, 32, true)]
+(some provider.elf.prepared) 15 Except.ok #[(17, some 8, 32, true)]
+(some provider.elf.prepared) 29 Except.ok #[(17, some 8, 32, true)]
+(some cache) 15 Except.ok #[]
+(some cache) 29 Except.ok #[]
+(some split-different) 15 Except.error "different original path spelling"
+(some split-different) 29 Except.error "different original path spelling"
+(some split-order) 15 Except.ok #[]
+(some split-order) 29 Except.ok #[]
+(some two-active) 15 Except.error "expected one active search path"
+(some two-active) 29 Except.error "expected one active search path"
+(some watch-high) 15 Except.ok #[]
+(some watch-high) 29 Except.ok #[]
+(some watch-low) 15 Except.ok #[]
+(some watch-low) 29 Except.error "conflicting original write"
+(some shadow-different.elf) 15 Except.error "expected one version-definition coordinate"
+(some shadow-different.elf) 29 Except.error "expected one version-definition coordinate"
+(some shadow-equal.elf) 15 Except.error "no single runtime file origin"
+(some shadow-equal.elf) 29 Except.error "no single runtime file origin"
+(some touch.elf) 15 Except.ok #[(17, some 8, 32, true)]
+(some touch.elf) 29 Except.error "missing original relocation format, backing or record permission"
+(some no-touch.elf) 15 Except.ok #[(17, some 8, 32, true)]
+(some no-touch.elf) 29 Except.ok #[(17, some 8, 32, true)]

@@ -1,0 +1,11 @@
+free.elf mode15=Except.ok 5 mode29=Except.ok 5
+occupied.elf mode15=Except.ok 5 mode29=Except.ok 5
+provider.elf.prepared mode15=Except.ok 5 mode29=Except.ok 5
+provider.elf.occupied mode15=Except.ok 5 mode29=Except.ok 5
+cache mode15=Except.ok 5 mode29=Except.ok 5
+split-different mode15=Except.error "different original path spelling" mode29=Except.error "different original path spelling"
+split-order mode15=Except.ok 5 mode29=Except.ok 5
+two-active mode15=Except.error "expected one active search path" mode29=Except.error "expected one active search path"
+watch-high mode15=Except.ok 5 mode29=Except.ok 5
+watch-low mode15=Except.ok 5 mode29=Except.error "conflicting original write"
+debug-unwritable.elf mode15=Except.error "MIPS mapped debugger word is not writable" mode29=Except.error "MIPS mapped debugger word is not writable"

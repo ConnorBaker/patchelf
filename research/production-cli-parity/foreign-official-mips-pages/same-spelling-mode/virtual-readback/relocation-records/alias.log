@@ -1,0 +1,8 @@
+(some touch.elf) 15 Except.ok (true, Except.ok (), Except.ok 70512)
+(some touch.elf) 29 Except.ok (false,
+ Except.error "path edit changes runtime relocations",
+ Except.error "path edit changes runtime relocations")
+(some equal-overlap.elf) 15 Except.ok (true, Except.ok (), Except.ok 70512)
+(some equal-overlap.elf) 29 Except.ok (true, Except.ok (), Except.ok 70512)
+(some no-touch.elf) 15 Except.ok (true, Except.ok (), Except.ok 70512)
+(some no-touch.elf) 29 Except.ok (true, Except.ok (), Except.ok 70512)
