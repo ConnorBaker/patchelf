@@ -18,8 +18,11 @@ with tempfile.TemporaryDirectory() as temp:
   n=k+'.lean';s=here/'source'/n;p=here/'parents'/n
   d=s.read_bytes() if s.exists() else p.read_bytes() if p.exists() else git('cat-file','blob',r['blob'])
   assert h(d)==r['source'],k
-  if k in own:(w/n).write_bytes(d)
-  else:
+  relative=P(*k.split('.')).with_suffix('.lean')
+  source=w/relative if k in own else w/'audit-sources'/relative
+  source.parent.mkdir(parents=True,exist_ok=True)
+  source.write_bytes(d)
+  if k not in own:
    rel=P(*k.split('.')).with_suffix('.olean')
    f=next(p/rel for p in libs if (p/rel).is_file());assert h(f.read_bytes())==r['olean'],k
  def run(args,**kw):return subprocess.run(args,cwd=w,env=env,check=True,**kw)
@@ -32,6 +35,24 @@ with tempfile.TemporaryDirectory() as temp:
   assert actual==g[k]['direct'],k
   if k=='PublicCases':continue
   run(['lean','-DwarningAsError=true','-o',k+'.olean',n]);assert h((w/(k+'.olean')).read_bytes())==g[k]['olean'],k
+ # Resolve all inherited project imports with the actual compiler and ordered library path.
+ def audit(item):
+  name, row = item
+  source = (w if name in own else w/'audit-sources') / P(*name.split('.')).with_suffix('.lean')
+  paths = run(['lean', '--deps', str(source)], capture_output=True, text=True).stdout.splitlines()
+  direct = {}
+  for filename in paths:
+   path = P(os.path.abspath(filename))
+   for root in libs:
+    if path.is_relative_to(root):
+     key = '.'.join(path.relative_to(root).with_suffix('').parts)
+     direct[key] = h(path.read_bytes())
+     break
+  assert direct == row['direct'], (name, direct.keys() ^ row['direct'].keys())
+  return len(direct)
+ with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+  edges = sum(ex.map(audit, g.items()))
+ print(f'{len(g)} project sources and {edges} compiler-selected imports verified', flush=True)
  run(['leanchecker','LivePublication'])
  src=w/'cached-consumer.so';src.write_bytes(gzip.decompress(git('show','3c3f3dab:'+prefix+'/cross-origin/cached-consumer.so.gz')))
  def case(m):
