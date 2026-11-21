@@ -1,0 +1,7 @@
+# Exact specialization of the stored NEEDED selector
+
+For every size and every byte array, the old and specialized queries return the same `Except`, including the diagnostic on failure and the complete ordered span list on success. The theorem actually equates the functions from size to `Q`. The size is independent of the input length. The proof concerns the existing query observation; failures in `Q.run` carry no span list.
+
+The old Git definition at 5073ab0a is imported into the comparison with only its declaration name changed. The replay checks the rest of its module and its eight transitive project imports against the selected versions. The new specialization at c15fe951 is identical at 87a36c08. Lean checks the two named forms by definitional equality at the actual `change` step. Each names only the local linked-pool query. Dropping its returned span is a pure projection on success and preserves its missing-owner, missing-pool and invalid-table failures. Associativity preserves span order by list append associativity. Left identity removes the pure projection bind. These equations rewrite both uses of the linked reader, including the optional version table, in the original query. A direct `rfl` trial exhausted 180,000 heartbeats.
+
+Run `python3 replay.py REPOSITORY LEAN_4_29_1_BIN` from this directory. The runner compiles nine selected production dependencies and the two comparison leaves in a temporary directory and invokes Lean's kernel checker. No suite or native product build is involved.
