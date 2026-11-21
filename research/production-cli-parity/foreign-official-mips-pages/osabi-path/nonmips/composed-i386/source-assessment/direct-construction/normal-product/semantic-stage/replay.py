@@ -65,7 +65,8 @@ with tempfile.TemporaryDirectory(prefix='source-stage-replay-') as tmp:
         for k in ledger[n]['direct']:rebuild(k)
         f=n+'.lean'; dest=upper_dir/f
         if not dest.exists():
-            if f in routes: b=git(routes[f]['rev'],routes[f]['path'])
+            if n=='GroupedConstruction': b=(here/'package-set'/f).read_bytes()
+            elif f in routes: b=git(routes[f]['rev'],routes[f]['path'])
             else:b=git('54d3bfa48',pub+'/source/'+f)
             dest.write_bytes(b)
         assert sha(dest.read_bytes())==ledger[n]['source'],n
