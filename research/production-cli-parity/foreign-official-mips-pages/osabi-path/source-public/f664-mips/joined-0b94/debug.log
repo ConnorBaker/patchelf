@@ -1,0 +1,12 @@
+CASE free.so BEGIN
+CASE free.so END 0
+CASE full-relative.so BEGIN
+CASE full-relative.so END 0
+CASE neighbor.so BEGIN
+CASE neighbor.so END 0
+CASE owned-padding.so BEGIN
+patchelf: no owned adjacent NULL
+CASE owned-padding.so END 1
+CASE owned-size.so BEGIN
+patchelf: dynamic compaction conflicts with an elected source read
+CASE owned-size.so END 1
