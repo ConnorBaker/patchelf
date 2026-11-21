@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -23,6 +24,17 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 catalog = json.loads(gzip.decompress(git('b8c3186fc:'+packet+'/bindings.json.gz')))
+
+def headers(rev):
+    source=git(rev+':lean/Patchelf/Elf/ByteRoundtrip.lean').decode()
+    names=re.findall(r'^theorem (\S+)',source,re.M)
+    matches=re.finditer(r'^theorem (\S+).*?(?= := by| := rfl| :=\n| where\n| := ⟨)',
+                        source,flags=re.S|re.M)
+    result={m[1]:m[0].split() for m in matches}
+    assert len(names)==len(result)==64 and set(names)==set(result)
+    return result
+
+assert headers(before)==headers(after)
 
 with tempfile.TemporaryDirectory(prefix='patchelf-roundtrip-') as tmp:
     work = Path(tmp)
