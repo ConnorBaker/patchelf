@@ -508,7 +508,15 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     match replaceSlot source text force page (versionedMips := interp.isNone && !keepOld) with
     | .ok out => return out
     | .error why =>
-      if linuxMips32 source && interp.isNone && !keepOld && !text.isEmpty && !appendedPath refs tag text then
+      let previous := do
+        unless appendedPath refs tag text do throw why
+        let out ← insertDynamicString source text tag false none page keepOld true
+        retainedPathStorage (← view source) (← view out) source out
+        return out
+      match previous with
+      | .ok out => return out
+      | .error previousError =>
+        unless linuxMips32 source && interp.isNone && !keepOld && !text.isEmpty do throw previousError
         let versions ← mipsPathVersions source
         let cleaned ← mipsPathSource (← view source) source false
         let out ← insertDynamicString cleaned text tag false none page false true (mipsPath := true)
@@ -518,10 +526,6 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
         need (versions == (← mipsPathVersions out)) "MIPS version or symbol meaning changed"
         retainRuntimeRelocations source out
         return out
-      unless appendedPath refs tag text do throw why
-    let out ← insertDynamicString source text tag false none page keepOld true
-    retainedPathStorage (← view source) (← view out) source out
-    return out
   else insertPath input text force interp page keepOld
 
 /-- Source election and finite original byte equations suffice for the public dispatcher
