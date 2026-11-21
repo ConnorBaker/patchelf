@@ -12,12 +12,16 @@ import tempfile
 parser = argparse.ArgumentParser()
 parser.add_argument('--product', required=True, type=Path, help='bound src (or lean) and lib subdirectories')
 parser.add_argument('--sdk-bin', required=True, type=Path)
+parser.add_argument('--profile', choices=['legacy','slim','resolved'],default='legacy')
 args = parser.parse_args()
 here = Path(__file__).resolve().parent
 repo = Path(subprocess.check_output(['git', '-C', here, 'rev-parse', '--show-toplevel'], text=True).strip())
 product = args.product.resolve()
 sdk = args.sdk_bin.resolve()
 ledger = json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
+variant=here/'resolved'
+modern=args.profile!='legacy'
+if modern: ledger=json.loads(gzip.decompress((variant/(args.profile+'-bindings.json.gz')).read_bytes()))
 refs = json.loads(gzip.decompress((here/'sources.json.gz').read_bytes()))
 sha = lambda b: hashlib.sha256(b).hexdigest()
 
@@ -55,11 +59,20 @@ with tempfile.TemporaryDirectory(prefix='mips-mode-guards-') as tmp:
         else: data = (here/r['file']).read_bytes()
         (src/(name+'.lean')).write_bytes(data)
     subprocess.run(['patch','-s','-p1'], cwd=src, input=gzip.decompress((here/'derived.patch.gz').read_bytes()),check=True)
+    overrides={}
+    extra={}
+    if modern:
+        overrides=json.loads((variant/'overrides.json').read_text())[args.profile]
+        extra=json.loads((variant/(args.profile+'-facets.json')).read_text())
+        for name,patch in overrides.items():
+            (src/(name+'.lean')).write_bytes((variant/'source'/(name+'.lean')).read_bytes())
+            if patch:
+                subprocess.run(['patch','-s','-p1'],cwd=src,input=gzip.decompress((variant/patch).read_bytes()),check=True)
     env = dict(os.environ,PATH=str(sdk)+':'+os.environ['PATH'],LEAN_PATH=str(lib)+':'+str(product/'lib'))
     samples(work,fixtures)
     sources = product/('src' if (product/'src').is_dir() else 'lean')
     for name,r in ledger.items():
-        supplemental = name in refs
+        supplemental = name in refs or name in overrides
         rel = Path(*name.split('.'))
         path = (src if supplemental else sources)/rel.with_suffix('.lean')
         obj = (lib if supplemental else product/'lib')/rel.with_suffix('.olean')
@@ -75,9 +88,21 @@ with tempfile.TemporaryDirectory(prefix='mips-mode-guards-') as tmp:
         if supplemental:
             subprocess.run([sdk/'lean','--root',src,'-DwarningAsError=true','-o',obj,path],env=env,check=True)
         assert sha(obj.read_bytes()) == r['artifact'], name
+        for suffix,digest in extra.get(name,{}).items():
+            assert sha(obj.with_suffix(suffix).read_bytes()) == digest,(name,suffix)
     subprocess.run([sdk/'leanchecker','ModeVersionGuards'],env=env,check=True)
     driver = src/'Driver.lean'
     driver.write_text('import GuardCases\n#eval ModeVersions.runCases '+json.dumps([str(i) for i in sorted(fixtures.iterdir())])+'\n')
     out = subprocess.check_output([sdk/'lean','--root',src,driver],env=env,text=True)
-    assert out == (here/'controls.log').read_text(),out
+    assert out == ((variant if args.profile=='resolved' else here)/'controls.log').read_text(),out
+    if args.profile=='resolved':
+        other=fixtures/'versym-distinct-request'
+        b=bytearray((fixtures/'versym-equal-bindings').read_bytes())
+        b[1348] ^= 1
+        other.write_bytes(b)
+        assert sha(b) == 'a192abb578d3c024bdad50ea6e1ad34caf4eb0074414b0aac8d614c7b2491db9'
+        driver.write_text('import GuardCases\n#eval ModeVersions.runCases '+json.dumps([str(other)])+'\n')
+        distinct=subprocess.check_output([sdk/'lean','--root',src,driver],env=env,text=True)
+        assert distinct==(variant/'distinct.log').read_text(), distinct
+        out+=distinct
     print(f'{len(ledger)} source and artifact hashes, {sum(len(x["direct"]) for x in ledger.values())} imports, kernel and {len(out.splitlines())} cases passed.')
