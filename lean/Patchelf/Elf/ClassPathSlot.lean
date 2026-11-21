@@ -177,11 +177,53 @@ def storedPathIndices (v : View) (src text : ByteArray) (tag : Nat) (dyn : Secti
   retainRuntimeRelocations src out
   return some (out,linkedIndex)
 
+/-- A stationary MIPS edit keeps the numeric owners of version names. Elect the
+    linked names and each loaded chain independently, including auxiliary names. -/
+def mipsFitReads (v : View) (src : ByteArray) (dyn pool : Section) (slot : Span) :
+    Except String (List Span) := do
+  let f := v.format
+  let rows ← f.rows src dyn.file
+  need (!rows.any (fun row => row.1 == 0x6ffffef5 || verdefTag row.1) &&
+    !v.sections.any (fun sec => sec.kind == 0x6ffffff6 || sec.kind == 0x6ffffffd))
+    "MIPS fitting requires SysV hash and version requirements only"
+  let sym ← v.section src ".dynsym"
+  let hash ← v.section src ".hash"
+  let count := sym.file.len / f.symbol.size
+  need (dyn.kind == 6 && pool.kind == 3 && sym.kind == 11 && sym.link == dyn.link && hash.kind == 5 && v.sections[hash.link]? == some sym &&
+    hash.file.len == 4*(2+f.read src hash.file.pos 4+count) &&
+    (← versionDefinitionTagValue rows 11) == f.symbol.size &&
+    f.read src (hash.file.pos+4) 4 == count && (← versionDefinitionTagValue rows 0x70000011) == count)
+    "MIPS symbol owners differ"
+  let objects ← objectLocations v src
+  let mut reads := objects.filterMap (·.file) ++
+    (← PathVersionNeeds.sectionsWith MappedPathSet.versionNameSpans src v).flatten.flatten
+  for (_,layers,origins) in ← phtWorlds v (fun i => f.field src f.program (v.phBase i)) .both do
+    reads := (← mappedObjectReads layers src.size (objects.map (·.memory)) [slot]) ++ reads
+    for origin in origins do
+      let (base,rr) ← v.mappedDynamic src layers origin
+      let (addr,strings) ← v.mappedPool src layers rr
+      need (rr == rows && (← v.runtimeOrigin (some layers) src base dyn.file.len) == dyn.file &&
+        (← v.runtimeOrigin (some layers) src addr strings.size) == pool.file &&
+        (← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 6) sym.file.len) == sym.file &&
+        (← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 4) hash.file.len) == hash.file)
+        "MIPS runtime owners differ"
+      let nLocal ← versionDefinitionTagValue rr 0x7000000a
+      let firstGlobal ← versionDefinitionTagValue rr 0x70000013
+      need (firstGlobal ≤ count) "invalid MIPS global GOT range"
+      let got ← v.runtimeOrigin (some layers) src (← versionDefinitionTagValue rr 3) ((nLocal+count-firstGlobal)*f.word)
+      reads := got :: ⟨origin,v.pht.len⟩ :: reads
+      for (addr,len,sites) in ← v.observeRelocationRows src (some layers) rr
+          (fun _ a t operands => (a,t.records.size,operands)) do
+        if len > 0 then reads := (← v.runtimeOrigin (some layers) src addr len) :: reads
+        reads := (sites.flatten.toList.filterMap id).map (fun off => ⟨off,1⟩) ++ reads
+      reads ← MappedPathSet.versionRoleReads v src layers rr strings count reads
+  return reads
+
 /-- The fitting replacement profile checks every physical DYNAMIC string owner
     and every linked symbol name. Unknown linked users
     require the allocating writer or another interpretation of their references. -/
 def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Nat := 4096)
-    (needed : Option ByteArray := none) : Except String ByteArray := do
+    (needed : Option ByteArray := none) (versionedMips : Bool := false) : Except String ByteArray := do
   let v ← view input
   let f := v.format
   let dyn ← v.section input ".dynamic"
@@ -218,6 +260,8 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   if (v.i386Pages input).isNone then
     need (roles.all (· == refs)) "source dynamic meanings differ"
   let machine := f.field input f.header 0 .machine
+  let mips := versionedMips && force && needed.isNone && oldTag == tag && !f.wide && machine == 8 &&
+    (input[7]? == some 0 || input[7]? == some 3) && active.any (·.1 == 0x6ffffffe)
   let alternatives := !f.wide && !f.msb && machine == 3
   let clearance := fun (previous valid : Bool) (reason : String) => do
     need (alternatives || valid) reason
@@ -237,7 +281,7 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
       let some syms := v.sections[ix]? | throw "symbol section index"
       need (syms.link == ds && syms.addr == value && (← v.backing input value syms.file.len) == syms.file)
         "runtime symbol owner differs"
-    need (code != 0x6ffffffe && (!verdefTag code || defs.isSome)) "version-table observers require allocating writer"
+    need ((code != 0x6ffffffe || mips) && (!verdefTag code || defs.isSome)) "version-table observers require allocating writer"
   let mut sharedString := false
   for j in [:count] do
     if j != i then
@@ -248,11 +292,13 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
         writable := writable && !shared
       else
         need (knownPathConsumerFor machine (DynTag.decodeU64 code.toUInt64) ||
-          (verdefTag code && defs.isSome && j < active.size)) "unknown dynamic consumer"
+          (verdefTag code && defs.isSome && j < active.size) ||
+          (mips && [0x70000001,0x70000005,0x70000006,0x7000000a,0x70000011,0x70000012,
+            0x70000013,0x70000016,0x70000035].contains code)) "unknown dynamic consumer"
   for j in [:v.sections.size] do
     let some s := v.sections[j]? | throw "section index"
     if s.link == ds && j != dy then
-      if defs.any (·.index == j) then continue
+      if defs.any (·.index == j) || (mips && s.kind == 0x6ffffffe) then continue
       need (s.kind == 2 || s.kind == 11) "uninterpreted linked string consumer"
       let schema := f.symbol
       need (s.file.len % schema.size == 0) "partial symbol table"
@@ -261,7 +307,12 @@ def replaceSlot (input : ByteArray) (text : ByteArray) (force : Bool) (page : Na
   let window : Span := ⟨pool.file.pos+start,old.size+1⟩
   writable ← clearance writable (!window.overlaps v.ehdr && !window.overlaps v.sht &&
     !window.overlaps v.pht && v.exclusive window (some pool)) "path overlaps retained data"
-  let ordinary := if writable then rewritePathRange input window.pos (window.pos+old.size) text else input
+  let ordinary ← if mips then do
+    need (writable && !sharedString) "shared MIPS path slot"
+    let reads ← mipsFitReads v input dyn pool window
+    let patch := rewritePathRange (window.bytes input) 0 old.size text
+    DynamicRows.write input [(window,patch)] (reads.filter (·.overlaps window))
+  else pure (if writable then rewritePathRange input window.pos (window.pos+old.size) text else input)
   let (out,pos) ← if sharedString then do
     -- A live physical row still names the old pool bytes. Keep its index and
     -- bytes while the search-path row names the new spelling at the pool end.
@@ -389,7 +440,7 @@ def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
       | some ip => if ip.isEmpty then pure input else v.setInterpreter input ip
       | none => pure input
     let tag := if force then 15 else 29
-    match replaceSlot source text force page with
+    match replaceSlot source text force page (versionedMips := interp.isNone && !keepOld) with
     | .ok out => return out
     | .error why => unless appendedPath refs tag text do throw why
     let out ← insertDynamicString source text tag false none page keepOld true

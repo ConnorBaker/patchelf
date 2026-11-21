@@ -348,6 +348,29 @@ def versionNameSpans (pool : Span) (index : Nat) (provider : ByteArray)
     (req : Nat × List (Nat × StoredNeeded.Auxiliary)) : List Span :=
   versionNameSpan pool index provider :: req.2.map fun (i,a) => versionNameSpan pool i a.2.2.2.1
 
+/-- Map the selected version record bytes individually, including records split
+    across LOAD origins. Pool indices select provider and auxiliary C strings. -/
+def versionRoleReads (v : View) (src : ByteArray) (layers : List LoadPages) (rows : Array (Nat × Nat))
+    (strings : ByteArray) (count : Nat) (previous : List Span) : Except String (List Span) := do
+  let entries ← MappedRequirements.demandRows v src layers rows strings
+  let mut reads := previous
+  let mut spans := []
+  if !entries.isEmpty then
+    let addr ← dynamicValue rows 5 "ambiguous pool" "missing pool"
+    let pool ← v.runtimeOrigin (some layers) src addr strings.size
+    for e in entries do
+      reads := versionNameSpans pool e.providerIndex e.provider e.occurrences ++ reads
+      spans := e.reads ++ spans
+  if rows.any (·.1 == 0x6ffffff0) then
+    let addr ← dynamicValue rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
+    let _ ← v.runtimeBytes (some layers) src addr (count*2)
+    spans := ⟨addr,count*2⟩::spans
+  for span in spans do
+    for j in [:span.len] do
+      if let some off ← initialOffset layers src.size (span.pos+j) then
+        reads := ⟨off,1⟩::reads
+  return reads
+
 /-- Original version records and their resolved names constrain fitted pool writes.
     Each runtime byte keeps its own elected page origin, including split records. -/
 def versionResources (src : ByteArray) (source : PathNameSource) :
@@ -355,23 +378,8 @@ def versionResources (src : ByteArray) (source : PathNameSource) :
   let mut reads := (← PathVersionNeeds.sectionsWith versionNameSpans src source.view).flatten.flatten
   for (_,roles) in source.worlds do
     for role in roles do
-      let entries ← MappedRequirements.demandRows source.view src role.layers role.rows role.pool
-      let mut spans := []
-      if !entries.isEmpty then
-        let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
-        let pool ← source.view.runtimeOrigin (some role.layers) src addr role.pool.size
-        for e in entries do
-          reads := versionNameSpans pool e.providerIndex e.provider e.occurrences ++ reads
-          spans := e.reads ++ spans
-      if role.rows.any (·.1 == 0x6ffffff0) then
-        let addr ← dynamicValue role.rows 0x6ffffff0 "ambiguous VERSYM" "missing VERSYM"
-        let count := role.symbols.foldl (fun n syms => max n syms.size) 0
-        let _ ← source.view.runtimeBytes (some role.layers) src addr (count*2)
-        spans := ⟨addr,count*2⟩::spans
-      for span in spans do
-        for j in [:span.len] do
-          if let some off ← initialOffset role.layers src.size (span.pos+j) then
-            reads := ⟨off,1⟩::reads
+      let count := role.symbols.foldl (fun n syms => max n syms.size) 0
+      reads ← versionRoleReads source.view src role.layers role.rows role.pool count reads
   return reads
 
 /-- Assign the mode of each independently elected path row and the chosen pool patch.
