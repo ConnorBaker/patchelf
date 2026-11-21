@@ -17,11 +17,11 @@ def predict(b,args):
  dynamic=[('linked',dyn[4],sh[dyn[6]][4]),('compiled',phy(anchor),None),('loaded',phy(active),None)]
  writes={};reads=set(); roles=[]
  for role,pos,pool in dynamic:
-  rows=[]; cursor=pos
+  row_reads=set();rows=[]; cursor=pos
   while True:
-   tag,idx=unpack_from('<II',b,cursor);reads.update(range(cursor,cursor+4))
+   tag,idx=unpack_from('<II',b,cursor);row_reads.update(range(cursor,cursor+4))
    if tag==0:break
-   if tag!=1:reads.update(range(cursor+4,cursor+8))
+   if tag!=1:row_reads.update(range(cursor+4,cursor+8))
    rows.append((cursor,tag,idx));cursor+=8
   if pool is None: pool=phy([i for _,t,i in rows if t==5][-1])
   old=[]
@@ -36,7 +36,6 @@ def predict(b,args):
    drops={args[i+1] for i,arg in enumerate(args[:-1]) if arg=="--remove-needed"}
    byloc={loc-4:s for loc,_,s in old}
    kept=[r for r in rows if r[1]!=1 or byloc[r[0]] not in drops]
-   erase=range(pos,cursor+8);reads.difference_update(erase)
    payload=bytearray(b"".join(b[a:a+8] for a,_,_ in kept)+b[cursor:cursor+8]+bytes(8*(len(rows)-len(kept))))
   slots=[(pos+8*i+4,idx) for i,(_,tag,idx) in enumerate(kept) if tag==1]
   assert len(slots)==len(wanted)
@@ -49,6 +48,7 @@ def predict(b,args):
    keys.append((loc,prior,idx))
   if shrink:
    for k,c in enumerate(payload,pos):assert writes.setdefault(k,c)==c
+  else:reads.update(row_reads)
   roles.append((role,keys))
  assert all(b[k]==v for k,v in writes.items() if k in reads)
  out=bytearray(b)

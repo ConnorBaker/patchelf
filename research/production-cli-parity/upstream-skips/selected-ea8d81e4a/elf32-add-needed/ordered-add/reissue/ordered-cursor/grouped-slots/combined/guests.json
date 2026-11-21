@@ -1,0 +1,267 @@
+{
+  "runtime": {
+    "libbar.so": "69b30fc6bf979c3375df2c1b69f18614b76ed3684e47257c4da96b146779f43f",
+    "ld-linux.so.2": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+    "libc.so.6": "31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa",
+    "qemu-i386-static": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483",
+    "libfoo.so": "3cf982ec86f9a9875c7a84c1088e7f63529ba89da479218d901946b095aa4135"
+  },
+  "guests": [
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-add-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-add-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-add-libc",
+      false,
+      0,
+      "_DYNAMIC libc.so.6 libbar.so libfoo.so\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-add-libc",
+      true,
+      0,
+      "_DYNAMIC libc.so.6 libbar.so libfoo.so\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-foo-replace-missing",
+      false,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-foo-replace-missing",
+      true,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-foo-replace-bar",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-foo-replace-bar",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-bar-replace-foo",
+      false,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-bar-replace-foo",
+      true,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-replace-absent",
+      false,
+      0,
+      "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-replace-absent",
+      true,
+      0,
+      "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-replace-add-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "remove-replace-add-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "add-replace-remove-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor-stripped.2",
+      "add-replace-remove-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-add-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-add-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-add-libc",
+      false,
+      0,
+      "_DYNAMIC libc.so.6 libbar.so libfoo.so\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-add-libc",
+      true,
+      0,
+      "_DYNAMIC libc.so.6 libbar.so libfoo.so\nPT_DYNAMIC libc.so.6 libbar.so libfoo.so\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-foo-replace-missing",
+      false,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-foo-replace-missing",
+      true,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-foo-replace-bar",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-foo-replace-bar",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libc.so.6\nPT_DYNAMIC libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-bar-replace-foo",
+      false,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-bar-replace-foo",
+      true,
+      0,
+      "_DYNAMIC libbar.so libc.so.6\nPT_DYNAMIC libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-replace-absent",
+      false,
+      0,
+      "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-replace-absent",
+      true,
+      0,
+      "_DYNAMIC libbar.so libfoo.so libc.so.6\nPT_DYNAMIC libbar.so libfoo.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-replace-add-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "remove-replace-add-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "add-replace-remove-foo",
+      false,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ],
+    [
+      "add-needed-anchor.2",
+      "add-replace-remove-foo",
+      true,
+      0,
+      "_DYNAMIC libfoo.so libbar.so libc.so.6\nPT_DYNAMIC libfoo.so libbar.so libc.so.6\n",
+      ""
+    ]
+  ]
+}
