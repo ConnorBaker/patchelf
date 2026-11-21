@@ -2136,6 +2136,59 @@ def growEOFWithFreshPtLoadReloc (pageSize? : Option Nat) (e : ElfFile) (sharedTa
                   , phnum := (e.phdrs.size + 1).toUInt16 }
   { header := newHeader, phdrs := newPhdrs, sections := newSections }
 
+private abbrev sectionsOutside (xs : Array Section) (lo hi : Nat) : Prop :=
+  ∀ (i : Nat) (h : i < xs.size), let s := xs[i]'h
+    s.type = ShType.SHT_NOBITS ∨ s.type = ShType.SHT_NULL ∨
+    IntervalDisjoint lo hi s.offset.val (s.offset.val + s.encodedSize)
+
+private theorem sectionsBefore (e : ElfFile) {lo hi : Nat} (h : currentFileEnd e ≤ lo) :
+    sectionsOutside e.sections lo hi := by
+  intro i hi'
+  exact (currentFileEnd_ge_section_end e i hi').imp_right fun rest =>
+    rest.imp_right fun ends => Or.inr (Nat.le_trans ends h)
+
+/-- A verbatim section keeps its range; a moved section lies in the append window.
+    Thus an interval clear of both the original sections and that window stays clear. -/
+private theorem appendedSplices (e out : ElfFile) (base addr : Nat)
+    (floor : currentFileEnd e ≤ base)
+    (stale : Array Bool) (flags : ∀ i hi, stale[i]?.getD false = sectionStale e i hi)
+    (placed : out.sections = (appendStaleSections e.sections stale base addr).1)
+    (endBound : base + (appendStaleSections e.sections stale base addr).2 ≤ out.header.shoff.val)
+    (headers : out.headerPhdrDisjoint) (headerSections : e.headerSectionDisjoint)
+    (phdrEnd : out.header.phoff.val + out.phdrs.size * Layout.phdrSize ≤ base)
+    (phdrSections : sectionsOutside e.sections out.header.phoff.val
+      (out.header.phoff.val + out.phdrs.size * Layout.phdrSize)) :
+    out.spliceRegionsDisjoint := by
+  let p := appendStaleSections e.sections stale base addr
+  have spec := appendTransform_transformSpec base addr
+  have verb := appendVerbatim_witness e base floor stale flags
+  have size : p.1.size = e.sections.size := PlaceFold.size_eq _ _
+  have clear (lo hi : Nat) (old : sectionsOutside e.sections lo hi)
+      (window : hi ≤ base ∨ base + p.2 ≤ lo) : sectionsOutside out.sections lo hi := by
+    rw [placed]
+    intro j hj
+    have hjOld : j < e.sections.size := size ▸ hj
+    have loc := PlaceFold.placeFold_placement spec e.sections
+      (relocationPlacementStart e.sections stale base addr) verb j hjOld
+    change PlaceFold.Placement _ base e.sections _ p j at loc
+    change (p.1[j]'hj).type = .SHT_NOBITS ∨ (p.1[j]'hj).type = .SHT_NULL ∨ IntervalDisjoint lo hi (p.1[j]'hj).offset.val
+      ((p.1[j]'hj).offset.val + (p.1[j]'hj).encodedSize)
+    rcases loc.offset_or with fixed | moved
+    · rw [loc.type_eq, fixed.2, loc.size_eq]
+      exact old j hjOld
+    · refine Or.inr (Or.inr ?_)
+      exact window.elim (fun h => Or.inl (Nat.le_trans h (Nat.le_trans (Nat.le_add_right base _) moved.2.1)))
+        (fun h => Or.inr (Nat.le_trans moved.2.2 h))
+  have eh := Nat.le_trans (currentFileEnd_ge_ehdr e) floor
+  have ends : base ≤ out.header.shoff.val := Nat.le_trans (Nat.le_add_right base _) endBound
+  refine ⟨?_, headers, Or.inl (Nat.le_trans eh ends), Or.inl (Nat.le_trans phdrEnd ends),
+    clear _ _ headerSections (Or.inl eh), clear _ _ phdrSections (Or.inl phdrEnd),
+    clear _ _ (sectionsBefore e (Nat.le_trans floor ends)) (Or.inr endBound)⟩
+  unfold ElfFile.sectionsNonOverlapping
+  rw [placed]
+  intro j hj k hk ne
+  exact PlaceFold.placeFold_pairDisjoint spec e.sections _ verb j k (size ▸ hj) (size ▸ hk) ne hj hk
+
 /-- The main-body construction satisfies `spliceRegionsDisjoint` provided
     the input file's header / phdr-table / per-section disjointness
     invariants hold.  Shdr-table preconditions aren't needed because the
@@ -2159,168 +2212,12 @@ theorem growEOFWithMainBody_produces_spliceRegionsDisjoint
   let startOffset := roundUp (currentFileEnd e) alignStartPage
   let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
     sectionStale e i.val i.isLt
-  let placed := appendStaleSections e.sections stale startOffset startPage
-  let newSections := placed.1
-  let appendedBytes := placed.2
-  let newShoff := roundUp (startOffset + appendedBytes) 8
-  -- Witnesses.
-  have hSpec : PlaceFold.TransformSpec (appendTransform startOffset startPage) startOffset :=
-    appendTransform_transformSpec _ _
-  have hCurrLeStart : currentFileEnd e ≤ startOffset := le_roundUp _ _
-  have hStaleEq : ∀ (i : Nat) (hi : i < e.sections.size),
-      stale[i]?.getD false = sectionStale e i hi :=
-    fun i hi => stale_ofFn_eq_sectionStale e i hi
-  have hVerb : PlaceFold.VerbatimWitness (appendVerbatim stale) startOffset e.sections :=
-    appendVerbatim_witness e startOffset hCurrLeStart stale hStaleEq
-  -- placeFold output facts.
-  have hSizeEq : newSections.size = e.sections.size :=
-    PlaceFold.size_eq _ _
-  have hCursorFloor : (0 : Nat) ≤ appendedBytes := Nat.zero_le _
-  -- newShoff bounds.
-  have hStartLeShoff : startOffset ≤ newShoff :=
-    Nat.le_trans (Nat.le_add_right _ _) (le_roundUp _ _)
-  have hEndLeShoff : startOffset + appendedBytes ≤ newShoff := le_roundUp _ _
-  -- currentFileEnd bounds.
-  have hEhdrLe : Layout.ehdrSize ≤ startOffset :=
-    Nat.le_trans (currentFileEnd_ge_ehdr e) hCurrLeStart
-  have hPhEndLe : e.header.phoff.val + e.phdrs.size * Layout.phdrSize ≤ startOffset :=
-    Nat.le_trans (currentFileEnd_ge_phdrEnd e) hCurrLeStart
-  -- per-entry placement.
-  have hPlacement : ∀ (j : Nat) (hj : j < newSections.size),
-      PlaceFold.Placement (appendVerbatim stale) startOffset e.sections (relocationPlacementStart e.sections stale startOffset startPage) placed j := by
-    intros j hj
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    exact PlaceFold.placeFold_placement hSpec e.sections _ hVerb j hjS
-  -- pairwise non-overlap.
-  have hPair : ∀ (j j' : Nat) (hj : j < newSections.size) (hj' : j' < newSections.size),
-      j ≠ j' → PlaceFold.PairDisjoint placed j j' := by
-    intros j j' hj hj' hNe
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    have hj'S : j' < e.sections.size := hSizeEq ▸ hj'
-    exact PlaceFold.placeFold_pairDisjoint hSpec e.sections _ hVerb j j' hjS hj'S hNe
-  -- The output's structural fields.
-  -- (Note: the main-body's `phdrs` field is the result of `updatePhdrsAfterMove`,
-  --  whose size equals `e.phdrs.size` via `Array.size_mapIdx`.)
-  have hOutPhdrsSize : (updatePhdrsAfterMove e.phdrs (some lastIdx)
-        ((if h : lastIdx < e.phdrs.size then
-            (startOffset + appendedBytes) - (e.phdrs[lastIdx]'h).offset.val else 0))
-        ((if h : lastIdx < e.phdrs.size then
-            (startPage + appendedBytes) - (e.phdrs[lastIdx]'h).vaddr.val else 0))
-        e.interpIdx e.dynamicIdx newSections).size = e.phdrs.size := by
-    unfold updatePhdrsAfterMove
-    exact Array.size_mapIdx
-  -- For each verbatim entry: derive type-preservation and offset-preservation
-  -- from the Placement; combined with input invariants, yields bounds.
-  -- For each placed entry: hPlacement gives baseOffset + 0 ≤ offset ≤ baseOffset + placed.2,
-  -- i.e. startOffset ≤ offset ≤ startOffset + appendedBytes.
-  -- Build all 7 clauses.
-  refine
-    { sections_disjoint := ?_
-      hdr_phdr_disjoint := ?_
-      hdr_shdr_disjoint := ?_
-      phdr_shdr_disjoint := ?_
-      hdr_sec_disjoint := ?_
-      phdr_sec_disjoint := ?_
-      shdr_sec_disjoint := ?_ }
-  · -- sections_disjoint: from hPair.
-    intros j hj j' hj' hNe
-    have hjN : j < newSections.size := hj
-    have hj'N : j' < newSections.size := hj'
-    exact hPair j j' hjN hj'N hNe hjN hj'N
-  · -- hdr_phdr_disjoint: phoff and phdrs.size unchanged from input.
-    show IntervalDisjoint 0 Layout.ehdrSize _ _
-    -- Output's phoff = e.header.phoff (we don't change it); output's phdrs.size = e.phdrs.size.
-    -- Reduce: (growEOFWithMainBody _).header.phoff = e.header.phoff (since we only set shoff).
-    -- and updatePhdrsAfterMove preserves size.
-    show IntervalDisjoint 0 Layout.ehdrSize e.header.phoff.val
-      (e.header.phoff.val + _ * Layout.phdrSize)
-    rw [hOutPhdrsSize]
-    exact hHeaderPhdr
-  · -- hdr_shdr_disjoint: newShoff ≥ Layout.ehdrSize (via currentFileEnd_ge_ehdr).
-    show IntervalDisjoint 0 Layout.ehdrSize _ _
-    refine Or.inl ?_
-    show Layout.ehdrSize ≤ newShoff
-    exact Nat.le_trans hEhdrLe hStartLeShoff
-  · -- phdr_shdr_disjoint: newShoff ≥ phEnd.
-    show IntervalDisjoint e.header.phoff.val _ _ _
-    rw [hOutPhdrsSize]
-    refine Or.inl ?_
-    show e.header.phoff.val + e.phdrs.size * Layout.phdrSize ≤ newShoff
-    exact Nat.le_trans hPhEndLe hStartLeShoff
-  · -- hdr_sec_disjoint
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · -- Verbatim: derive from input's hHeaderSec at e.sections[j].
-      have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases hHeaderSec j hjS with h | h | hID
-      · -- e.sections[j] is NOBITS: state[j].type = NOBITS via hPl.type_eq.
-        exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · -- IntervalDisjoint 0 ehdrSize sj.range; state[j] preserves offset/encodedSize.
-        refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        unfold IntervalDisjoint
-        unfold IntervalDisjoint at hID
-        rw [hOffJ, hSzJ]
-        exact hID
-    · -- Placed: state[j].offset ≥ baseOffset + 0 = startOffset ≥ ehdrSize.
-      refine Or.inr (Or.inr (Or.inl ?_))
-      show Layout.ehdrSize ≤ (newSections[j]'hjN).offset.val
-      have : startOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      omega
-  · -- phdr_sec_disjoint
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    show ((newSections[j]'hjN).type = _ ∨ _)
-    rw [hOutPhdrsSize]
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases hPhdrSec j hjS with h | h | hID
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        unfold IntervalDisjoint
-        unfold IntervalDisjoint at hID
-        rw [hOffJ, hSzJ]
-        exact hID
-    · refine Or.inr (Or.inr (Or.inl ?_))
-      show e.header.phoff.val + e.phdrs.size * Layout.phdrSize ≤ (newSections[j]'hjN).offset.val
-      have : startOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      omega
-  · -- shdr_sec_disjoint
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · -- Verbatim: section's range ≤ currentFileEnd ≤ startOffset ≤ newShoff.
-      have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases currentFileEnd_ge_section_end e j hjS with h | h | hLe
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr (Or.inr ?_))
-        show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        rw [hOffJ, hSzJ]
-        exact Nat.le_trans hLe (Nat.le_trans hCurrLeStart hStartLeShoff)
-    · -- Placed: state[j].range ≤ baseOffset + state.2 = startOffset + appendedBytes ≤ newShoff.
-      refine Or.inr (Or.inr (Or.inr ?_))
-      show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-      have : (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize
-            ≤ startOffset + appendedBytes := hPlace.2.2
-      omega
+  have floor : currentFileEnd e ≤ startOffset := le_roundUp _ _
+  apply appendedSplices e _ startOffset startPage floor stale (stale_ofFn_eq_sectionStale e) rfl (le_roundUp _ 8)
+  · simpa only [ElfFile.headerPhdrDisjoint,updatePhdrsAfterMove_size] using hHeaderPhdr
+  · exact hHeaderSec
+  · simpa only [updatePhdrsAfterMove_size] using Nat.le_trans (currentFileEnd_ge_phdrEnd e) floor
+  · simpa only [updatePhdrsAfterMove_size] using hPhdrSec
 
 /-! ## `growEOFWithMainBody` field projections
 
@@ -2784,163 +2681,13 @@ theorem growEOFWithFreshPtLoad_produces_spliceRegionsDisjoint
   let startOffset := roundUp (currentFileEnd e) alignStartPage
   let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
     sectionStale e i.val i.isLt
-  let placed := appendStaleSections e.sections stale startOffset startPage
-  let newSections := placed.1
-  let appendedBytes := placed.2
-  let newShoff := roundUp (startOffset + appendedBytes) 8
-  -- Witnesses (same as main-body proof).
-  have hSpec : PlaceFold.TransformSpec (appendTransform startOffset startPage) startOffset :=
-    appendTransform_transformSpec _ _
-  have hCurrLeStart : currentFileEnd e ≤ startOffset := le_roundUp _ _
-  have hStaleEq : ∀ (i : Nat) (hi : i < e.sections.size),
-      stale[i]?.getD false = sectionStale e i hi :=
-    fun i hi => stale_ofFn_eq_sectionStale e i hi
-  have hVerb : PlaceFold.VerbatimWitness (appendVerbatim stale) startOffset e.sections :=
-    appendVerbatim_witness e startOffset hCurrLeStart stale hStaleEq
-  have hSizeEq : newSections.size = e.sections.size :=
-    PlaceFold.size_eq _ _
-  have hCursorFloor : (0 : Nat) ≤ appendedBytes := Nat.zero_le _
-  have hStartLeShoff : startOffset ≤ newShoff :=
-    Nat.le_trans (Nat.le_add_right _ _) (le_roundUp _ _)
-  have hEndLeShoff : startOffset + appendedBytes ≤ newShoff := le_roundUp _ _
-  have hEhdrLe : Layout.ehdrSize ≤ startOffset :=
-    Nat.le_trans (currentFileEnd_ge_ehdr e) hCurrLeStart
-  -- canAddFreshPtLoad extractions.
-  have hEhdrLePh : Layout.ehdrSize ≤ e.header.phoff.val :=
-    canAddFreshPtLoad_ehdrSize_le_phoff e hCan
-  have hExtPhEndLe : e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ currentFileEnd e :=
-    canAddFreshPtLoad_newPhEnd_le_currentFileEnd e hCan
-  have hExtPhEndLeShoff :
-      e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ newShoff :=
-    Nat.le_trans hExtPhEndLe (Nat.le_trans hCurrLeStart hStartLeShoff)
-  -- per-entry placement.
-  have hPlacement : ∀ (j : Nat) (hj : j < newSections.size),
-      PlaceFold.Placement (appendVerbatim stale) startOffset e.sections (relocationPlacementStart e.sections stale startOffset startPage) placed j := by
-    intros j hj
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    exact PlaceFold.placeFold_placement hSpec e.sections _ hVerb j hjS
-  -- pairwise non-overlap.
-  have hPair : ∀ (j j' : Nat) (hj : j < newSections.size) (hj' : j' < newSections.size),
-      j ≠ j' → PlaceFold.PairDisjoint placed j j' := by
-    intros j j' hj hj' hNe
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    have hj'S : j' < e.sections.size := hSizeEq ▸ hj'
-    exact PlaceFold.placeFold_pairDisjoint hSpec e.sections _ hVerb j j' hjS hj'S hNe
-  -- The output's phdr count: retargetedPhdrs.size = e.phdrs.size, then push adds 1.
-  have hRetSize : (updatePhdrsAfterMove e.phdrs none 0 0
-                  e.interpIdx e.dynamicIdx newSections).size = e.phdrs.size := by
-    unfold updatePhdrsAfterMove
-    exact Array.size_mapIdx
-  have hOutPhdrsSize :
-      ((updatePhdrsAfterMove e.phdrs none 0 0
-        e.interpIdx e.dynamicIdx newSections).push
-        (freshPtLoad startOffset startPage appendedBytes alignStartPage)).size
-        = e.phdrs.size + 1 := by
-    rw [Array.size_push]; rw [hRetSize]
-  -- Build all 7 clauses.
-  refine
-    { sections_disjoint := ?_
-      hdr_phdr_disjoint := ?_
-      hdr_shdr_disjoint := ?_
-      phdr_shdr_disjoint := ?_
-      hdr_sec_disjoint := ?_
-      phdr_sec_disjoint := ?_
-      shdr_sec_disjoint := ?_ }
-  · -- sections_disjoint: from hPair.
-    intros j hj j' hj' hNe
-    have hjN : j < newSections.size := hj
-    have hj'N : j' < newSections.size := hj'
-    exact hPair j j' hjN hj'N hNe hjN hj'N
-  · -- hdr_phdr_disjoint: phoff unchanged; phdrs.size = e.phdrs.size + 1.
-    show IntervalDisjoint 0 Layout.ehdrSize e.header.phoff.val
-      (e.header.phoff.val + _ * Layout.phdrSize)
-    rw [hOutPhdrsSize]
-    -- phoff ≥ ehdrSize (from canAddFreshPtLoad).
-    exact Or.inl hEhdrLePh
-  · -- hdr_shdr_disjoint: newShoff ≥ ehdrSize.
-    show IntervalDisjoint 0 Layout.ehdrSize _ _
-    refine Or.inl ?_
-    show Layout.ehdrSize ≤ newShoff
-    exact Nat.le_trans hEhdrLe hStartLeShoff
-  · -- phdr_shdr_disjoint: extended phdr table ends ≤ newShoff.
-    show IntervalDisjoint e.header.phoff.val _ _ _
-    rw [hOutPhdrsSize]
-    refine Or.inl ?_
-    show e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ newShoff
-    exact hExtPhEndLeShoff
-  · -- hdr_sec_disjoint: same as main-body.
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases hHeaderSec j hjS with h | h | hID
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        unfold IntervalDisjoint
-        unfold IntervalDisjoint at hID
-        rw [hOffJ, hSzJ]
-        exact hID
-    · refine Or.inr (Or.inr (Or.inl ?_))
-      show Layout.ehdrSize ≤ (newSections[j]'hjN).offset.val
-      have : startOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      omega
-  · -- phdr_sec_disjoint: extended phdr region disjoint from each section.
-    -- Verbatim sections: combine canAddFreshPtLoad_pair_disjoint with placement.
-    -- Placed sections: section.offset ≥ startOffset ≥ phdrEnd' (via canAddFreshPtLoad's
-    --   extPhEnd ≤ currentFileEnd ≤ startOffset).
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    show ((newSections[j]'hjN).type = _ ∨ _)
-    rw [hOutPhdrsSize]
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases canAddFreshPtLoad_pair_disjoint e hCan j hjS with h | h | hID
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        unfold IntervalDisjoint
-        unfold IntervalDisjoint at hID
-        rw [hOffJ, hSzJ]
-        exact hID
-    · refine Or.inr (Or.inr (Or.inl ?_))
-      show e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ (newSections[j]'hjN).offset.val
-      have hOffGe : startOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      have hExtLeStart : e.header.phoff.val + (e.phdrs.size + 1) * Layout.phdrSize ≤ startOffset :=
-        Nat.le_trans hExtPhEndLe hCurrLeStart
-      omega
-  · -- shdr_sec_disjoint: same as main-body.
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases currentFileEnd_ge_section_end e j hjS with h | h | hLe
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr (Or.inr ?_))
-        show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        rw [hOffJ, hSzJ]
-        exact Nat.le_trans hLe (Nat.le_trans hCurrLeStart hStartLeShoff)
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-      have : (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize
-            ≤ startOffset + appendedBytes := hPlace.2.2
-      omega
+  have floor : currentFileEnd e ≤ startOffset := le_roundUp _ _
+  apply appendedSplices e _ startOffset startPage floor stale (stale_ofFn_eq_sectionStale e) rfl (le_roundUp _ 8)
+  · exact Or.inl (canAddFreshPtLoad_ehdrSize_le_phoff e hCan)
+  · exact hHeaderSec
+  · simpa only [Array.size_push,updatePhdrsAfterMove_size] using
+      Nat.le_trans (canAddFreshPtLoad_newPhEnd_le_currentFileEnd e hCan) floor
+  · simpa only [Array.size_push,updatePhdrsAfterMove_size] using canAddFreshPtLoad_pair_disjoint e hCan
 
 /-! ## `growEOFWithFreshPtLoad` preserves `IsLoadable`
 
@@ -3124,192 +2871,16 @@ theorem growEOFWithFreshPtLoadReloc_produces_spliceRegionsDisjoint
   let secStartPage := startPage + phtSize
   let stale : Array Bool := Array.ofFn (n := e.sections.size) fun i =>
     sectionStale e i.val i.isLt
-  let placed := appendStaleSections e.sections stale secStartOffset secStartPage
-  let newSections := placed.1
-  let appendedBytes := placed.2
-  let totalAppendBytes := phtSize + appendedBytes
-  let newShoff := roundUp (startOffset + totalAppendBytes) 8
-  -- Witnesses: same shape as in-place, but with shifted base offset.
-  have hSpec : PlaceFold.TransformSpec
-      (appendTransform secStartOffset secStartPage) secStartOffset :=
-    appendTransform_transformSpec _ _
-  have hCurrLeStart : currentFileEnd e ≤ startOffset := Nat.le_trans floors.property (le_roundUp _ _)
-  have hCurrLeSecStart : currentFileEnd e ≤ secStartOffset :=
-    Nat.le_trans hCurrLeStart (Nat.le_add_right _ _)
-  have hStaleEq : ∀ (i : Nat) (hi : i < e.sections.size),
-      stale[i]?.getD false = sectionStale e i hi :=
-    fun i hi => stale_ofFn_eq_sectionStale e i hi
-  have hVerb : PlaceFold.VerbatimWitness (appendVerbatim stale) secStartOffset e.sections :=
-    appendVerbatim_witness e secStartOffset hCurrLeSecStart stale hStaleEq
-  have hSizeEq : newSections.size = e.sections.size :=
-    PlaceFold.size_eq _ _
-  have hCursorFloor : (0 : Nat) ≤ appendedBytes := Nat.zero_le _
-  -- newShoff bounds.
-  have hStartLeShoff : startOffset ≤ newShoff :=
-    Nat.le_trans (Nat.le_add_right _ _) (le_roundUp _ _)
-  have hEhdrLeStart : Layout.ehdrSize ≤ startOffset :=
-    Nat.le_trans (currentFileEnd_ge_ehdr e) hCurrLeStart
-  -- per-entry placement.
-  have hPlacement : ∀ (j : Nat) (hj : j < newSections.size),
-      PlaceFold.Placement (appendVerbatim stale) secStartOffset e.sections (relocationPlacementStart e.sections stale secStartOffset secStartPage) placed j := by
-    intros j hj
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    exact PlaceFold.placeFold_placement hSpec e.sections _ hVerb j hjS
-  -- pairwise non-overlap.
-  have hPair : ∀ (j j' : Nat) (hj : j < newSections.size) (hj' : j' < newSections.size),
-      j ≠ j' → PlaceFold.PairDisjoint placed j j' := by
-    intros j j' hj hj' hNe
-    have hjS : j < e.sections.size := hSizeEq ▸ hj
-    have hj'S : j' < e.sections.size := hSizeEq ▸ hj'
-    exact PlaceFold.placeFold_pairDisjoint hSpec e.sections _ hVerb j j' hjS hj'S hNe
-  -- Output's phdrs.size: retargetPtPhdr is `Array.map`, preserves size.
-  have hRetSize : (updatePhdrsAfterMove e.phdrs none 0 0
-                  e.interpIdx e.dynamicIdx newSections).size = e.phdrs.size := by
-    unfold updatePhdrsAfterMove
-    exact Array.size_mapIdx
-  have hRetargetSize :
-      (retargetPtPhdr (updatePhdrsAfterMove e.phdrs none 0 0
-        e.interpIdx e.dynamicIdx newSections) startOffset startPage phtSize).size
-        = e.phdrs.size := by
-    unfold retargetPtPhdr
-    rw [Array.size_map, hRetSize]
-  have hOutPhdrsSize :
-      ((retargetPtPhdr (updatePhdrsAfterMove e.phdrs none 0 0
-        e.interpIdx e.dynamicIdx newSections) startOffset startPage phtSize).push
-        (freshPtLoad startOffset startPage totalAppendBytes alignStartPage)).size
-        = e.phdrs.size + 1 := by
-    rw [Array.size_push]; rw [hRetargetSize]
-  -- Build all 7 clauses.
-  refine
-    { sections_disjoint := ?_
-      hdr_phdr_disjoint := ?_
-      hdr_shdr_disjoint := ?_
-      phdr_shdr_disjoint := ?_
-      hdr_sec_disjoint := ?_
-      phdr_sec_disjoint := ?_
-      shdr_sec_disjoint := ?_ }
-  · -- sections_disjoint: from hPair.
-    intros j hj j' hj' hNe
-    have hjN : j < newSections.size := hj
-    have hj'N : j' < newSections.size := hj'
-    exact hPair j j' hjN hj'N hNe hjN hj'N
-  · -- hdr_phdr_disjoint: output's phoff = startOffset ≥ ehdrSize.
-    show IntervalDisjoint 0 Layout.ehdrSize startOffset
-      (startOffset + _ * Layout.phdrSize)
-    rw [hOutPhdrsSize]
-    -- ehdrSize ≤ startOffset (from currentFileEnd_ge_ehdr + currentFileEnd ≤ startOffset).
-    exact Or.inl hEhdrLeStart
-  · -- hdr_shdr_disjoint: newShoff ≥ ehdrSize.
-    show IntervalDisjoint 0 Layout.ehdrSize _ _
-    refine Or.inl ?_
-    show Layout.ehdrSize ≤ newShoff
-    exact Nat.le_trans hEhdrLeStart hStartLeShoff
-  · -- phdr_shdr_disjoint: phdr table at [startOffset, startOffset + phtSize),
-    -- shdr table at newShoff = roundUp(startOffset + phtSize + appendedBytes, 8).
-    -- phdr table end = startOffset + (phdrs.size+1)*phdrSize = startOffset + phtSize.
-    -- newShoff ≥ startOffset + phtSize + appendedBytes ≥ startOffset + phtSize.
-    show IntervalDisjoint startOffset _ _ _
-    rw [hOutPhdrsSize]
-    refine Or.inl ?_
-    show startOffset + (e.phdrs.size + 1) * Layout.phdrSize ≤ newShoff
-    -- newShoff = roundUp(startOffset + totalAppendBytes, 8); totalAppendBytes = phtSize + appendedBytes.
-    have hTotalLeShoff : startOffset + totalAppendBytes ≤ newShoff := le_roundUp _ _
-    -- phtSize unfolds to (phdrs.size + 1) * phdrSize; totalAppendBytes = phtSize + appendedBytes.
-    show startOffset + (e.phdrs.size + 1) * Layout.phdrSize ≤ newShoff
-    have hPhtLe : startOffset + phtSize ≤ startOffset + totalAppendBytes := by
-      show startOffset + phtSize ≤ startOffset + (phtSize + appendedBytes)
-      omega
-    exact Nat.le_trans hPhtLe hTotalLeShoff
-  · -- hdr_sec_disjoint: same shape as in-place; needs hHeaderSec for verbatim.
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases hHeaderSec j hjS with h | h | hID
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        unfold IntervalDisjoint
-        unfold IntervalDisjoint at hID
-        rw [hOffJ, hSzJ]
-        exact hID
-    · -- Placed: section.offset ≥ secStartOffset = startOffset + phtSize ≥ ehdrSize.
-      refine Or.inr (Or.inr (Or.inl ?_))
-      show Layout.ehdrSize ≤ (newSections[j]'hjN).offset.val
-      have h1 : secStartOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      omega
-  · -- phdr_sec_disjoint: extended phdr region is [startOffset, startOffset + phtSize).
-    -- Verbatim sections: their range ≤ currentFileEnd ≤ startOffset (NO need for
-    --   canAddFreshPtLoad — that's the whole point of relocate).
-    -- Placed sections: range starts at secStartOffset = startOffset + phtSize, past
-    --   the new phdr table.
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    show ((newSections[j]'hjN).type = _ ∨ _)
-    rw [hOutPhdrsSize]
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases currentFileEnd_ge_section_end e j hjS with h | h | hLe
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · -- file range ≤ currentFileEnd ≤ startOffset = phdr-region start.
-        refine Or.inr (Or.inr ?_)
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        rw [hOffJ, hSzJ]
-        -- IntervalDisjoint startOffset _ s.offset (s.offset + s.encodedSize).
-        -- Goal: s.offset + s.encodedSize ≤ startOffset (right disjunct).
-        refine Or.inr ?_
-        exact Nat.le_trans hLe hCurrLeStart
-    · -- Placed: section.offset ≥ secStartOffset = startOffset + phtSize, so
-      --   startOffset + phtSize ≤ section.offset → phdr region ends at-or-before
-      --   section start.
-      refine Or.inr (Or.inr (Or.inl ?_))
-      show startOffset + (e.phdrs.size + 1) * Layout.phdrSize ≤ (newSections[j]'hjN).offset.val
-      have h1 : secStartOffset + _ ≤ (newSections[j]'hjN).offset.val := hPlace.2.1
-      -- secStartOffset = startOffset + phtSize = startOffset + (phdrs.size + 1) * phdrSize.
-      omega
-  · -- shdr_sec_disjoint: section ranges ≤ either currentFileEnd (verbatim) or
-    --   secStartOffset + appendedBytes = startOffset + phtSize + appendedBytes
-    --   ≤ newShoff (placed).
-    intros j hj
-    have hjN : j < newSections.size := hj
-    have hPl := hPlacement j hjN
-    rcases hPl.offset_or with hVerbJ | hPlace
-    · have hjS : j < e.sections.size := hSizeEq ▸ hjN
-      rcases currentFileEnd_ge_section_end e j hjS with h | h | hLe
-      · exact Or.inl (hPl.type_eq.trans h)
-      · exact Or.inr (Or.inl (hPl.type_eq.trans h))
-      · refine Or.inr (Or.inr (Or.inr ?_))
-        show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-        have hOffJ : (newSections[j]'hjN).offset.val = (e.sections[j]'hjS).offset.val := by
-          rw [hVerbJ.2]
-        have hSzJ : (newSections[j]'hjN).encodedSize = (e.sections[j]'hjS).encodedSize :=
-          hPl.size_eq
-        rw [hOffJ, hSzJ]
-        exact Nat.le_trans hLe (Nat.le_trans hCurrLeStart hStartLeShoff)
-    · -- Placed: range ≤ secStartOffset + appendedBytes = startOffset + phtSize + appendedBytes ≤ newShoff.
-      refine Or.inr (Or.inr (Or.inr ?_))
-      show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-      have hRange : (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize
-            ≤ secStartOffset + appendedBytes := hPlace.2.2
-      -- newShoff = roundUp(startOffset + totalAppendBytes, 8) ≥ startOffset + totalAppendBytes
-      --         = startOffset + phtSize + appendedBytes = secStartOffset + appendedBytes.
-      have hTotalLeShoff : startOffset + totalAppendBytes ≤ newShoff := le_roundUp _ _
-      -- secStartOffset = startOffset + phtSize, totalAppendBytes = phtSize + appendedBytes.
-      show (newSections[j]'hjN).offset.val + (newSections[j]'hjN).encodedSize ≤ newShoff
-      have : secStartOffset + appendedBytes ≤ startOffset + totalAppendBytes := by
-        show startOffset + phtSize + appendedBytes ≤ startOffset + (phtSize + appendedBytes)
-        omega
-      exact Nat.le_trans hRange (Nat.le_trans this hTotalLeShoff)
+  have floor : currentFileEnd e ≤ startOffset := Nat.le_trans floors.property (le_roundUp _ _)
+  have endBound := le_roundUp (startOffset + (phtSize +
+    (appendStaleSections e.sections stale secStartOffset secStartPage).2)) 8
+  apply appendedSplices e _ secStartOffset secStartPage (Nat.le_trans floor (Nat.le_add_right _ _))
+    stale (stale_ofFn_eq_sectionStale e) rfl (by simpa only [secStartOffset,Nat.add_assoc] using endBound)
+  · exact Or.inl (Nat.le_trans (currentFileEnd_ge_ehdr e) floor)
+  · exact hHeaderSec
+  · simp only [Array.size_push,retargetPtPhdr,Array.size_map,updatePhdrsAfterMove_size]
+    exact Nat.le_refl secStartOffset
+  · exact sectionsBefore e floor
 
 /-! ## `growEOFWithFreshPtLoadReloc` field projections and preserves_valid -/
 
