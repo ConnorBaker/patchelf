@@ -13,7 +13,7 @@ def parse(b):
  si=names.index(b'.interp');s=sects[si];pi=next(i for i,p in enumerate(progs)if p[0]==3);p=progs[pi]
  loads=[(i,l)for i,l in enumerate(progs)if l[0]==1]
  [li]=[i for i,l in loads if l[1]<=s[4] and s[4]+s[5]<=l[1]+l[4] and l[2]+s[4]==s[3]+l[1]]
- l=progs[li]; cut=l[1]+l[4];v=l[2]+l[4]
+ owner=progs[li]; cut=owner[1]+owner[4];v=owner[2]+owner[4]
  pages={}
  for pg in [4096,8192,16384,32768,65536]:
   if any(l[1]%pg!=l[2]%pg for _,l in loads):continue
@@ -25,7 +25,7 @@ def parse(b):
    if l[5]>l[4] and max(addr,l[2]+l[4])<min(end,(l[2]+l[5]+pg-1)//pg*pg): origin=None
   pages[pg]=origin
  return dict(ph=ph,pbytes=psz,pi=pi,li=li,cut=cut,virt=v,ip=p,section=s,si=si,pages=pages,programs=progs,
-             readyOwner=(p[1:3]==(s[4],s[3]) and p[4]==p[5]==s[5] and p[3] in [0,p[2]] and l[4]==l[5] and l[6]&6==4),dyn=body(sects[names.index(b'.dynamic')]),pool=body(sects[names.index(b'.dynstr')]))
+             readyOwner=(p[1:3]==(s[4],s[3]) and p[4]==p[5]==s[5] and p[3] in [0,p[2]] and owner[4]==owner[5] and owner[6]&6==4),dyn=body(sects[names.index(b'.dynamic')]),pool=body(sects[names.index(b'.dynstr')]))
 root='471decca:research/production-cli-parity/foreign-official-mips-pages/version-filename-origin/'
 mips=gzip.decompress(read(root+'source.gz'));out=[]
 with tempfile.TemporaryDirectory() as t:
