@@ -54,4 +54,14 @@ with tempfile.TemporaryDirectory() as scratch:
             (stage/"WholeInputs.lean").write_text(cmd.replace("import SourceRights","import WholeRights").replace("CacheRights.admit ","CacheRights.admitWhole "))
             assert run("WholeInputs",stage,tiers,False)==(here/"whole.log").read_text()
             verify(stage,"candidate-bindings.json")
+        # Same direct resource declarations; check the narrower standalone import surface.
+        source=stage/"SourceRights.lean"
+        source.write_text(source.read_text().replace("import PublicationResources","import WindowCache"))
+        run("SourceRights",stage,tiers)
+        subprocess.run([sdk/"leanchecker","SourceRights"],cwd=stage,env=env(stage,tiers),check=True)
+        expected = (
+            "2d37598fbfddb7e7eed4ff321d6fe63178bac8a7092f3fc8c93b6e0abe44e08b" if legacy else
+            "1766a34a1e40a50d86667bb0fb73abd26d3b005303a03b13b5624a003445a935"
+        )
+        assert hashlib.sha256((stage/"SourceRights.olean").read_bytes()).hexdigest()==expected
 print("Both source producers, the whole-byte comparator, 32 sources/requests and literal outcomes matched")
