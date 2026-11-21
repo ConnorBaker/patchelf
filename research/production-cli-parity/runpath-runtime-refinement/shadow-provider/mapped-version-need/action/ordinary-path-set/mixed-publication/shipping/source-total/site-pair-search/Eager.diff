@@ -1,0 +1,37 @@
+--- a/MixedPathSpelling.lean
++++ b/MixedPathSpelling.lean
+@@ -34,20 +34,21 @@
+   return (selected,reads)
+ 
+ def pathChoices (src text : ByteArray) (v : View) (s : Source) (dyn : ClassView.Section) (nominal : Span)
+-    (site : MixedPathSite) (fixed : Words) (frame blocked : List Span) : List (Thunk (Option Words)) :=
++    (site : MixedPathSite) (fixed : Words) (frame blocked : List Span) : List Words :=
+   let starts := (List.range ((site.pool.bytes src).size-text.size)).drop 1
+   let (before, after) := starts.splitAt (site.old-1)
+   let allowed := v.dynamicFieldAllowed dyn (s.roles.map (·.origin)) (site.field == nominal) site.field
+-  (after ++ before).map fun i => Thunk.mk fun _ => do
++  (after ++ before).filterMap fun i => do
+     guard (i == site.old || allowed)
+     let area : Span := ⟨site.pool.pos+i,text.size+1⟩
+     let ws := [(area,text.push 0),(site.field,StoredNeeded.encode v.format site.field.len i)]
+     guard (!blocked.any (·.overlaps area) && decide (Licensed src (fixed ++ ws) frame))
+     return ws
+ 
+-def compatiblePair (src : ByteArray) (base : Words) (left right : List (Thunk (Option Words))) :
++/-- The first pair whose byte demands agree supplies the same writes and read permissions. -/
++def pathPair (src : ByteArray) (base : Words) (left right : List Words) :
+     Option {ws // Licensed src ws []} :=
+-  left.findSome? fun l => l.get.bind fun x => right.findSome? fun r => r.get.bind fun y =>
++  left.findSome? fun x => right.findSome? fun y =>
+     let ws := base ++ x ++ y
+     if h : Licensed src ws [] then some ⟨ws,h⟩ else none
+ 
+@@ -96,7 +97,7 @@
+   let origins := s.roles.map (·.origin)
+   reads := (← spellingWindow v src origins a.pool) ++ (← spellingWindow v src origins b.pool) ++ reads
+   let choices := fun site => pathChoices src text v s dyn first.field site base reads blocked
+-  (compatiblePair src base (choices a) (choices b)).getDM (throw "no compatible pair of stored path spellings")
++  (pathPair src base (choices a) (choices b)).elim (.error "no compatible pair of stored path spellings") .ok
+ 
+ def mixedPathSpelling (src text : ByteArray) (pairs : List Names) : Except String ByteArray := do
+   let some s ← elect src | throw "missing original mapped roles"
