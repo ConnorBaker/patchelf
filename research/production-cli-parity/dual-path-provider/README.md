@@ -1,0 +1,14 @@
+# Two path entries can select a different provider after forced SET
+
+The upstream editor, selected Lean editor and standalone candidate all implement the following behavior on a generated AArch64 shared library. The application loads a consumer from its own directory. Three directories each provide the same needed SONAME and export `answer`, returning 11, 22 or 42. Every editor receives the same `--set-rpath newpath` request. Each label below is the actual directory named in glibc’s binding of `answer`. [Fixture and replay](replay.py) · [Native digests, raw entry order, print and binding observations](results.json).
+
+| Original path order | Source lookup | Ordinary SET | Forced SET |
+| --- | --- | --- | --- |
+| RPATH firstPATH, RUNPATH secondPATH | secondPATH (22) | newpath (42) | newpath (42) |
+| RUNPATH firstPATH, RPATH secondPATH | firstPATH (11) | newpath (42) | secondPATH (22) |
+
+For the bottom-right case each editor changes the first row to RPATH with spelling `newpath` and retains the later RPATH with spelling `secondPATH`. Each editor prints `secondPATH`. The program returns 22. Removing that provider while leaving the `newpath` provider in place produces exit 127. All twelve edits retain two path entries. Upstream’s scan remembers a row for each tag and prefers RUNPATH as the active string. Its forced conversion changes the selected RUNPATH row in place. [Upstream scan and tag conversion](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1837-L1898).
+
+This distinguishes three possible contracts for the ordinary ELF64 caller. Reproducing upstream occurrence selection explains the twelve results. Requiring exactly one path row would exclude all twelve. Requiring the actual package search to reach the newly named directory would exclude the bottom-right case. The existing single-path i386 theorem has a narrower source domain. A formal API extending it to this ELF64 family needs to say which observation its caller requests. [i386 package equation](../foreign-official-mips-pages/osabi-path/nonmips/composed-i386/source-assessment/direct-construction/normal-product/semantic-stage/package-set/shared-action/README.md).
+
+The replay requires a little-endian ELF64 Linux host with GNU-style linker options, `cc`, Python 3.11+, glibc binding diagnostics, and paths to the three named editors. It builds the app and its three providers in a temporary directory. Searches run with only the C locale and glibc binding diagnostics in the environment. The recorded platform was AArch64 with glibc 2.39.
