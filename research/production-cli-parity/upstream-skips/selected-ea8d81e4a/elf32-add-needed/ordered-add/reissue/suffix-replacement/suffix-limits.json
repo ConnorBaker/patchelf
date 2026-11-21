@@ -1,0 +1,166 @@
+{
+  "product": "393ead18a08b7be5b57914ebd5a65194e80cd132",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "cases": [
+    {
+      "file": "add-needed-anchor.2",
+      "input_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "requested": "",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "f958ca2a1347020c62c85902e7b797dac0d98cd539968a884878d859fb8bc817",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "1c7b2368e013aa70b39c32edefb9a6e8e025289051a9d6d89f9672c271a948e1",
+      "upstream_size": 8184,
+      "lean_size": 8184,
+      "upstream_printed": [
+        "libbar.so",
+        "",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor.2",
+      "input_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "requested": "o",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "79a3ffbc3b7fdac6eec079423d50a1df490aa5f9f35f59a8952a5a0488fa3c2d",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "e390eb87224b3a994d408a90788186c9b3a21c128f52ba163718968949d25c63",
+      "upstream_size": 8184,
+      "lean_size": 8184,
+      "upstream_printed": [
+        "libbar.so",
+        "o",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor.2",
+      "input_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "requested": ".so",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "1336f254f90e133e1f53f131778a0d3854572b00c64e09901e8a260ef3312feb",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "fd3a142e88e6dc63a62b92e6154af5578d7b3292310afec4ba4056652c703e9f",
+      "upstream_size": 8184,
+      "lean_size": 8184,
+      "upstream_printed": [
+        "libbar.so",
+        ".so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor.2",
+      "input_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "requested": "bar.so",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "b0a5b95ce6f123bc633fbf733758496bfc744c348aefa17c5810e3e3edca0ab4",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "58e432b62ebdaaf1e99e1f45693b2233fbbbe010466f71feeaf1ebee26b14886",
+      "upstream_size": 12280,
+      "lean_size": 8184,
+      "upstream_printed": [
+        "libbar.so",
+        "bar.so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor.2",
+      "input_sha256": "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      "requested": "foo",
+      "lean_certified_and_published": false,
+      "lean_output_sha256": null,
+      "lean_destination_preserved": true,
+      "upstream_output_sha256": "5efb5590e1c4503b3cc8bccf9d0893ddd89a4a9338ab02a570778bdef053a32f",
+      "upstream_size": 12280,
+      "lean_size": null,
+      "upstream_printed": [
+        "libbar.so",
+        "foo",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor-stripped.2",
+      "input_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "requested": "",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "bfa14cabf33267d7c7b27b5592791522cb84d0942c539b5ffb3ee25f6d5f699d",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "a1daa07e1d6208a7ff0362d1d2f5093f3cc25d5453b9db5915a8e872dd42ae85",
+      "upstream_size": 3436,
+      "lean_size": 3436,
+      "upstream_printed": [
+        "libbar.so",
+        "",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor-stripped.2",
+      "input_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "requested": "o",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "74fc82689f9c7012e924d9c764128d3d817ceac3dee9934b7a0324e1a3f234d8",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "86dc6cdbec56060187b3524c2de13c1b7003b6fc719edf8744e55fd5f254039e",
+      "upstream_size": 3436,
+      "lean_size": 3436,
+      "upstream_printed": [
+        "libbar.so",
+        "o",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor-stripped.2",
+      "input_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "requested": ".so",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "c4d8d83f002f4ffb1df9085588e2665f36335fea358f0a68cd6a7430aa852493",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "9966d1dbeec15dced2a3a5048e69e8f191ae2072c0b9ec1a1b9b9f4096fe3d45",
+      "upstream_size": 3436,
+      "lean_size": 3436,
+      "upstream_printed": [
+        "libbar.so",
+        ".so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor-stripped.2",
+      "input_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "requested": "bar.so",
+      "lean_certified_and_published": true,
+      "lean_output_sha256": "19d8d0641f8f9371326b3d6c7baeec84cf44af7f84ac87d318b268d76e675341",
+      "lean_destination_preserved": false,
+      "upstream_output_sha256": "e6d20558aa7d5b0224c71e8d1513cae40c5b86ef961ac23f70b83ae7b2008af8",
+      "upstream_size": 7532,
+      "lean_size": 3436,
+      "upstream_printed": [
+        "libbar.so",
+        "bar.so",
+        "libc.so.6"
+      ]
+    },
+    {
+      "file": "add-needed-anchor-stripped.2",
+      "input_sha256": "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      "requested": "foo",
+      "lean_certified_and_published": false,
+      "lean_output_sha256": null,
+      "lean_destination_preserved": true,
+      "upstream_output_sha256": "03f0feb711c766ac9029ae1bc8e2958b9354a53846c35799d9460c76ea0c14b9",
+      "upstream_size": 7532,
+      "lean_size": null,
+      "upstream_printed": [
+        "libbar.so",
+        "foo",
+        "libc.so.6"
+      ]
+    }
+  ]
+}
