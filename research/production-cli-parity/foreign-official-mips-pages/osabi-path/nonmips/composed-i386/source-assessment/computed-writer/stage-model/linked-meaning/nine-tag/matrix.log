@@ -1,0 +1,25 @@
+header package four=Except.ok true nine=Except.ok true
+four package false Except.ok ()
+nine package false Except.ok (11424, [#[1, 29], #[1, 29], #[1, 29]], [#[1, 29], #[1, 29], #[1, 29]])
+four package true Except.ok ()
+nine package true Except.ok (11424, [#[1, 15], #[1, 15], #[1, 15]], [#[1, 15], #[1, 15], #[1, 15]])
+header optional four=Except.ok true nine=Except.ok true
+four optional false Except.ok ()
+nine optional false Except.ok (11424, [#[1, 29], #[1, 29], #[1, 29]], [#[1, 1879047931, 29], #[1, 1879047931, 29], #[1, 1879047931, 29]])
+four optional true Except.ok ()
+nine optional true Except.ok (11424, [#[1, 15], #[1, 15], #[1, 15]], [#[1, 1879047931, 15], #[1, 1879047931, 15], #[1, 1879047931, 15]])
+header bad-index four=Except.ok true nine=Except.error "invalid dynamic string"
+four bad-index false Except.ok ()
+nine bad-index false Except.error "invalid dynamic string"
+four bad-index true Except.ok ()
+nine bad-index true Except.error "invalid dynamic string"
+header alias7 four=Except.ok true nine=Except.ok false
+four alias7 false Except.error "ambiguous mapping of dynamic string pool"
+nine alias7 false Except.error "ambiguous mapping of dynamic string pool"
+four alias7 true Except.error "ambiguous mapping of dynamic string pool"
+nine alias7 true Except.error "ambiguous mapping of dynamic string pool"
+header alias8 four=Except.ok true nine=Except.ok true
+four alias8 false Except.error "ambiguous mapping of dynamic string pool"
+nine alias8 false Except.error "ambiguous mapping of dynamic string pool"
+four alias8 true Except.error "ambiguous mapping of dynamic string pool"
+nine alias8 true Except.error "ambiguous mapping of dynamic string pool"

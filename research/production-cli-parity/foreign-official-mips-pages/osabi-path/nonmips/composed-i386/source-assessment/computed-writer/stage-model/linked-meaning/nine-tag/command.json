@@ -1,0 +1,72 @@
+{
+  "('alias7', False)": {
+    "exit": 1,
+    "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "stderr": "patchelf: string pool ownership differs\n",
+    "stdout": ""
+  },
+  "('alias7', True)": {
+    "exit": 1,
+    "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "stderr": "patchelf: published dynamic strings differ from their role requests\n",
+    "stdout": ""
+  },
+  "('alias8', False)": {
+    "exit": 1,
+    "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "stderr": "patchelf: string pool ownership differs\n",
+    "stdout": ""
+  },
+  "('alias8', True)": {
+    "exit": 0,
+    "out": "87b1c8b321c40f869f5d79ffc0569bd7d569b4856cc96877ac999dbf8374cc94",
+    "size": 7942,
+    "stderr": "",
+    "stdout": ""
+  },
+  "('bad-index', False)": {
+    "exit": 1,
+    "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "stderr": "patchelf: invalid dynamic string\n",
+    "stdout": ""
+  },
+  "('bad-index', True)": {
+    "exit": 1,
+    "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "size": 8,
+    "stderr": "patchelf: invalid dynamic string\n",
+    "stdout": ""
+  },
+  "('optional', False)": {
+    "exit": 0,
+    "out": "400402af20b517499ad9c52470818fedc6024e343a05621f9ba2b3bb8927fe21",
+    "size": 11424,
+    "stderr": "",
+    "stdout": ""
+  },
+  "('optional', True)": {
+    "exit": 0,
+    "out": "7d559c8692f6ae4d95fc3d4405ed25cbcccd369e02ef858e782800abd808236e",
+    "size": 11424,
+    "stderr": "",
+    "stdout": ""
+  },
+  "('package', False)": {
+    "exit": 0,
+    "out": "729a1f08296ef9ae6f1f48b9b115dbc6641b622affc85848f27353cce131d466",
+    "size": 11424,
+    "stderr": "",
+    "stdout": ""
+  },
+  "('package', True)": {
+    "exit": 0,
+    "out": "c90d0bbb3d85c95c5e26328109872a954f3d65aaa289ea9a18d1e260559ff787",
+    "size": 11424,
+    "stderr": "",
+    "stdout": ""
+  }
+}
