@@ -1,0 +1,63 @@
+--- a/WPGuard.lean
++++ b/WPGuard.lean
+@@ -1,6 +1,7 @@
+ import Patchelf.CLI.Flags
++import WPFallback
+ open Patchelf.Elf Patchelf.CLI ClassView StoredNeeded NeededReplacement
+-namespace CacheTerminal
++namespace WPTerminal
+ private theorem pass {m : Except String α} {next : α → Except String β}
+     (h : (m >>= next) = .ok y) : ∃ x, m = .ok x ∧ next x = .ok y := by
+   cases m <;> simp_all [bind,Except.bind]
+@@ -10,26 +11,6 @@
+   repeat first | split at ran | (obtain ⟨_,_,ran⟩ := pass ran)
+   all_goals simp_all [bind,Except.bind,pure,Except.pure]
+ 
+-theorem pureProvider (ran : providerPathSpelling src none ps check = .ok out) :
+-    check out = .ok () := by
+-  unfold providerPathSpelling at ran
+-  obtain ⟨_,_,ran⟩ := pass ran
+-  split at ran <;> try contradiction
+-  obtain ⟨_,_,ran⟩ := pass ran
+-  obtain ⟨_,_,ran⟩ := pass ran
+-  split at ran <;> try contradiction
+-  dsimp only [Option.isSome,Bool.false_and] at ran
+-  split at ran
+-  · obtain ⟨_,run,eq⟩ := pass ran
+-    cases eq
+-    obtain ⟨_,_,ran⟩ := pass run
+-    obtain ⟨_,_,ran⟩ := pass ran
+-    obtain ⟨_,ok,ran⟩ := pass ran
+-    repeat obtain ⟨_,_,ran⟩ := pass ran
+-    cases ran
+-    exact ok
+-  · contradiction
+-
+ theorem preferred (enrolled : providerCheck? src ps = some check)
+     (ran : checkedProvider src ps page = .ok out) : check out = .ok () := by
+   unfold checkedProvider at ran
+@@ -37,16 +18,13 @@
+   split at ran
+   next r h =>
+     cases ran
+-    obtain ⟨_,_,h⟩ := pass h
+-    obtain ⟨_,ok,h⟩ := pass h
+-    cases h
+-    exact ok
++    exact ProviderWP.acceptedFirst _ check h
+   next msg _ =>
+     cases h : providerPathSpelling src none ps check true with
+     | error e => simp [h,Except.mapError] at ran
+     | ok x =>
+       have e : x = out := by simpa [h,Except.mapError] using ran
+-      exact e ▸ pureProvider h
++      exact e ▸ ProviderWP.fallback_ok h
+ 
+ private theorem winner (ran : cachePublication src first alt = .ok out) :
+     out = first ∨ alt () = .ok out := by
+@@ -75,4 +53,4 @@
+   · exact alternative enrolled alt
+ 
+ #print axioms published
+-end CacheTerminal
++end WPTerminal

@@ -1,0 +1,56 @@
+--- a/WPSuccess.lean
++++ b/WPSuccess.lean
+@@ -1,31 +1,11 @@
+-import Patchelf.Elf.MixedPathSpelling
++import WPFallback
+ open Patchelf.Elf ClassView StoredNeeded MappedRequirements NeededReplacement
+-namespace ProviderSuccess
++namespace ProviderWPSuccess
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+ private theorem bind_ok {x : Except String α} {f : α → Except String β} {y : β} :
+     (x >>= f) = .ok y ↔ ∃ a, x = .ok a ∧ f a = .ok y := by cases x <;> simp [bind, Except.bind]
+ 
+-theorem fallback {src out : ByteArray} {ps : List Names} {check : ByteArray → Except String Unit}
+-    (h : providerPathSpelling src none ps check = .ok out) : check out = .ok () := by
+-  unfold providerPathSpelling at h
+-  simp only [bind_ok] at h
+-  obtain ⟨os, _, h⟩ := h
+-  cases os with
+-  | none => contradiction
+-  | some s =>
+-    simp only [bind_ok] at h
+-    obtain ⟨ws, _, t, _, h⟩ := h
+-    cases t with
+-    | none => contradiction
+-    | some t =>
+-      dsimp only at h
+-      split at h
+-      · simp only [bind_ok, pure, Except.pure, Except.ok.injEq] at h
+-        obtain ⟨_, ⟨_, _, _, _, _, hc, _, _, _, _, _, _, rfl⟩, rfl⟩ := h
+-        exact hc
+-      · contradiction
+-
+ /-- Every accepted dependency edit on an enrolled source reopens the ordered
+     partial-name roles. The shortcut for unchanged bytes uses the original read. -/
+ theorem provider {src out : ByteArray} {ps : List Names} {page : Nat} {v : View} {before}
+@@ -44,17 +24,15 @@
+       .ok out at accepted
+     split at accepted
+     next x h =>
+-      simp only [bind_ok, pure, Except.pure, Except.ok.injEq] at h
+-      obtain ⟨_, _, _, hx, rfl⟩ := h
+       cases accepted
+-      exact hx
++      exact ProviderWP.acceptedFirst _ check h
+     next e _ =>
+       cases h : providerPathSpelling src none ps check true with
+       | error _ => simp [h, Except.mapError] at accepted
+       | ok x =>
+         simp [h, Except.mapError] at accepted
+         subst out
+-        exact fallback h
++        exact ProviderWP.fallback_ok h
+   unfold check at checked
+   by_cases same : out = src
+   · subst out
