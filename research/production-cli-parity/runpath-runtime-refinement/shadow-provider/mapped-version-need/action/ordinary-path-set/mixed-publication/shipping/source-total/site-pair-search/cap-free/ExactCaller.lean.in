@@ -1,0 +1,22 @@
+import ExactSlot
+open Patchelf.Elf ClassView StoredNeeded NeededReplacement MappedRequirements
+namespace CapacityComparison
+-- GENERATED_PREVIOUS_PLAN_AND_SPELLING
+private theorem function_eq : @chooseSlot = @previousSlot := by
+  funext α src text v s dyn nominal site fixed reads blocked accept
+  exact choose_exact src text v s dyn nominal site fixed reads blocked accept
+
+theorem plan_exact (src text : ByteArray) (names : List Names) (s : Source) :
+    mixedPathPlan src text names s = previousPlan src text names s := by
+  unfold mixedPathPlan previousPlan
+  rw [function_eq]
+  rfl
+
+theorem spelling_exact (src text : ByteArray) (names : List Names) :
+    mixedPathSpelling src text names = previousSpelling src text names := by
+  unfold mixedPathSpelling previousSpelling
+  rw [show mixedPathPlan = previousPlan from funext (fun src => funext (fun text => funext (fun names => funext (plan_exact src text names))))]
+  rfl
+
+end CapacityComparison
+#print axioms CapacityComparison.spelling_exact

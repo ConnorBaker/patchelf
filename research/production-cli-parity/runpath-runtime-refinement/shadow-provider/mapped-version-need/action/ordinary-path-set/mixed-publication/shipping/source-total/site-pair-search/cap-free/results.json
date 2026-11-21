@@ -1,0 +1,579 @@
+{
+  "old": {
+    "source": "654a6800286f303707c1319dacb1080dcd1a35090020a286aa6a270ed8a2dba3",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "6adf682c92db143f01fd842267934de4ffacf804ac0cbacf13a93cf4559d8e46",
+      "index": 21
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "6adf682c92db143f01fd842267934de4ffacf804ac0cbacf13a93cf4559d8e46",
+      "index": 21
+    },
+    "original": [
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/old: error while loading shared libraries: libchoice.so: cannot open shared object file: No such file or directory\n"
+      ],
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/old: error while loading shared libraries: libchoice.so: cannot open shared object file: No such file or directory\n"
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "both-b": {
+    "source": "c9a834d5edea054edaf273129ac5adecee31fbf0062ea3f48cbc79620759c445",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "75e7f7b64aa885331256e9206fa62b8f21dabd999bb9c5c048e871120db164bb",
+      "index": 31
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "75e7f7b64aa885331256e9206fa62b8f21dabd999bb9c5c048e871120db164bb",
+      "index": 31
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "busy": {
+    "source": "b3116acf1f6b8242b6319b31e8d597e6629729c7b2086869820c7cfe87262104",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "84cee8be01cadf32cfcdf1379549e7d8c24c12f78c139896d6578a01e22356ee",
+      "index": 41
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "84cee8be01cadf32cfcdf1379549e7d8c24c12f78c139896d6578a01e22356ee",
+      "index": 41
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "allbusy": {
+    "source": "0d6f36f6572d75f2b31adc3aced59494290bc0d65f9f0cf4ba8a5b71b91d055d",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "0c50249e5680b6ead0de9638bc9c3e333ba1de4879ede0fddf42d14c2465a4e6",
+      "index": 41
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "0c50249e5680b6ead0de9638bc9c3e333ba1de4879ede0fddf42d14c2465a4e6",
+      "index": 41
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "dynbusy": {
+    "source": "26dcb0b43524c3d143ff1e4fa6c48f9ac97257e6acddcfe5b7c841dabfd8f808",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "5db760453f772e11a8eb452d216c8cbc6f5a3981c337debd4b340cbcc749bbdf",
+      "index": 31
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "5db760453f772e11a8eb452d216c8cbc6f5a3981c337debd4b340cbcc749bbdf",
+      "index": 31
+    },
+    "original": [
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy: symbol lookup error: /dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy: undefined symbol: b, version VER_1\n"
+      ],
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy: symbol lookup error: /dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy: undefined symbol: b, version VER_1\n"
+      ]
+    ],
+    "output": [
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy.actual: symbol lookup error: /dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy.actual: undefined symbol: b, version VER_1\n"
+      ],
+      [
+        127,
+        "/dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy.actual: symbol lookup error: /dev/shm/mixed-capacity-kIrdm2Uu/cases/dynbusy.actual: undefined symbol: b, version VER_1\n"
+      ]
+    ]
+  },
+  "hold1": {
+    "source": "a633de74f1fc3442e41b57cb18cb8dd88de7ff294f6d89762595245ad4297487",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "hold2": {
+    "source": "90a5962f8c6c388dd01816e58a91d545dabd1e5955816e89d384bf8e6c08832a",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "hold3": {
+    "source": "046dd038a36ef8aec420269adad8d0d7204bfd2f1d56c88ba81504985521eb74",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "hold4": {
+    "source": "c563181ec6075e2244b3ebd8508b6b3e89fcc6c4001243814817255fe273266b",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "63": {
+    "source": "60eb27b9337a8e3b5c681097c5cf5c8236d1c1ece4c6d7926af4228b5ca4af2e",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "256": {
+    "source": "d22bf1ea3b76af6b3b3dc50b87f8de982a89111c7163d16c89f0de9074ef231e",
+    "base": {
+      "reply": [
+        "0"
+      ],
+      "sha": "2034b7b9d9fae990e3f3cec8da45c1a931be0435f64d4e8c1ac7c9e873a0bedd",
+      "index": 31
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "2034b7b9d9fae990e3f3cec8da45c1a931be0435f64d4e8c1ac7c9e873a0bedd",
+      "index": 31
+    }
+  },
+  "257": {
+    "source": "1cae26fa0db2a5ec6e0863e2467c1f84d12b3b2b998e13005aa51212943b0835",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "422e04b74b1685177b1ef82ba7811796fff1c0f2cc9c9d8cc8445a24f5017851",
+      "index": 31
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "320": {
+    "source": "85b9638a584a2d735b16b1e95d2fd59f0053d28bf4753032ed746e647a3b97ed",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "290a10a381f2070af37fb9fb38cbfb5152501bd1ab58e4fa79fc9284efbf31c3",
+      "index": 31
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "extended-512": {
+    "source": "ad9ec38fd34fc392e2163b8618ffadb67dcf83bc612018b5bee380d9b44b8a0a",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "80fedabf5087e7278210f99226c1e0f7f6619801358065498b41507fa03e914d",
+      "index": 31
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "extended-1024": {
+    "source": "2172527cfece64c56c23233c51c71d2784d982c84353ef2ab4b55d00d76b1615",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "0"
+      ],
+      "sha": "15db9426615d32d75208b230563a23a9bc5e02db4ff698c5f9a78775dd361abd",
+      "index": 31
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ],
+    "output": [
+      [
+        88,
+        ""
+      ],
+      [
+        88,
+        ""
+      ]
+    ]
+  },
+  "extended-2048": {
+    "source": "9a4d68ce49f1a4d979b93ecd278b7148912e2c983c267144290a25b1a9759d63",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ]
+  },
+  "extended-4096": {
+    "source": "67693ff91a762ccfa4866792f7644b2d12ed125002a2422d7cf6810f8a2fe553",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ]
+  },
+  "4097": {
+    "source": "e7655df9ccb4e4ecde8a280a65ef14429fbfd334837e29793550a684907c18a4",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "locked-256": {
+    "source": "581d6b567b71e2d3aa1ffdcd7f7054adbce9387f5b099b758bbe748ccd00a1b0",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    }
+  },
+  "locked-257": {
+    "source": "bf888bf6243bfb68d69e800f3e02a497ee1ad0d212f0f959bda107527ccc631d",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ]
+  },
+  "locked-1024": {
+    "source": "14966ed7a60046acd229adc420e36b5205ba5c5eae57a511f442e53ca97491f0",
+    "base": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "new": {
+      "reply": [
+        "patchelf: distinct runtime DYNAMIC rows require another placement",
+        "1"
+      ],
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": [
+      [
+        35,
+        ""
+      ],
+      [
+        35,
+        ""
+      ]
+    ]
+  }
+}

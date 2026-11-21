@@ -1,0 +1,35 @@
+import Terminator
+open Patchelf.Elf ClassView StoredNeeded NeededReplacement MappedRequirements
+namespace CapacityComparison
+
+-- GENERATED_PREVIOUS_SLOT
+private theorem required (src text : ByteArray) (site : MixedPathSite) (fixed : Words) (reads blocked : List Span)
+    (v : View) (i : Nat) (accept : Words → Option α) :
+    let area : Span := ⟨site.pool.pos+i,text.size+1⟩
+    let ws := [(area,text.push 0),(site.field,StoredNeeded.encode v.format site.field.len i)]
+    let held := !blocked.any (·.overlaps area) && decide (Licensed src (fixed ++ ws) reads)
+    let last := area.pos+text.size
+    (do guard (src[last]? == some 0 || !reads.any (·.overlaps ⟨last,1⟩))
+        guard held
+        accept ws) =
+      (do guard held
+          accept ws) := by
+  dsimp only
+  by_cases valid : Licensed src (fixed ++ [(⟨site.pool.pos+i,text.size+1⟩,text.push 0),
+      (site.field,StoredNeeded.encode v.format site.field.len i)]) reads
+  · have hz := terminator_available src text ⟨site.pool.pos+i,text.size+1⟩ _ reads valid (by simp)
+    simp [hz,guard,bind,pure]
+  · simp [valid,guard,bind,pure]
+    split <;> rfl
+
+theorem choose_exact (src text : ByteArray) (v : View) (s : Source) (dyn : ClassView.Section) (nominal : Span)
+    (site : MixedPathSite) (fixed : Words) (reads blocked : List Span) (accept : Words → Option α) :
+    chooseSlot src text v s dyn nominal site fixed reads blocked accept =
+      previousSlot src text v s dyn nominal site fixed reads blocked accept := by
+  have h := funext (fun i => required src text site fixed reads blocked v i accept)
+  dsimp only at h
+  dsimp only [chooseSlot,previousSlot]
+  rw [h]
+
+end CapacityComparison
+#print axioms CapacityComparison.choose_exact
