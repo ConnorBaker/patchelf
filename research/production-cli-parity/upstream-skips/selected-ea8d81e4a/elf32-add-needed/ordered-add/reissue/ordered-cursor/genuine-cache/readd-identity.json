@@ -1,0 +1,29 @@
+{
+  "upstream_commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "executable_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "input_sha256": "f48fc746a718e132fadbd5f7ae61e1a52f065a9c4957d7bec825cf44aef7a6c8",
+  "argv": [
+    "--remove-needed",
+    "libbar.so",
+    "--add-needed",
+    "libbar.so",
+    "--output",
+    "output",
+    "input"
+  ],
+  "output_sha256": "d307d2afe65c524f8625e9f843d6383a2a2527ab95c3cac6be93e06f2e753a60",
+  "needed_before": [
+    "libbar.so",
+    "libfoo.so",
+    "libc.so.6"
+  ],
+  "needed_after": [
+    "libbar.so",
+    "libfoo.so",
+    "libc.so.6"
+  ],
+  "original_cache_offset": 12288,
+  "original_cache_size": 80,
+  "old_cache_span_zero_after": true,
+  "named_cache_in_output": false
+}
