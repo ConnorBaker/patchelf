@@ -429,6 +429,16 @@ def setWithCapacity (v : View) (src text : ByteArray) : Except String ByteArray 
 
 end StoredRunpath
 
+/-- Physical rows after the active terminator retain their words and known
+string references, independently of active loader path selection. -/
+def mipsPathResidual (v : View) (src : ByteArray) (dyn pool : Section) := (do
+  let f := v.format
+  let active ← f.rows src dyn.file
+  let tail := ((Array.range (dyn.file.len/f.dynamic.size)).drop (active.size+1)).map fun i =>
+    let row := f.field src f.dynamic (dyn.file.pos+i*f.dynamic.size)
+    (row .tag,row .value)
+  return (tail,← refStrings (pool.file.bytes src) tail) : Except String _)
+
 /-- Erase only the obsolete part of the original path before copying the source
     pool to its LOAD tail. A linked or mapped version name can select its suffix. -/
 def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String ByteArray := do
@@ -448,6 +458,7 @@ def mipsPathSource (v : View) (src : ByteArray) (keep : Bool) : Except String By
     "uninterpreted MIPS path consumer"
   let mut names := (← refStrings (pool.file.bytes src) rows).toList.filterMap fun (k,n) =>
     if pathTag k then none else some n
+  names := ((← mipsPathResidual v src dyn pool).2.map Prod.snd).toList ++ names
   for s in v.sections.filter (fun s => s.link == poolIndex && (s.kind == 2 || s.kind == 11)) do
     names := (← StoredRunpath.names f (s.file.bytes src) (pool.file.bytes src)).toList.filterMap id ++ names
   let mut reads ← mipsFitReads v src dyn pool ⟨pool.file.pos+index,old.size⟩
@@ -479,7 +490,8 @@ def mipsPathVersions (src : ByteArray) := (do
     let roles ← origins.mapM (MappedRequirements.readRole v src layers)
     return (page,roles.map (fun r => r.strings.filter fun (tag,_) => !pathTag tag),
       MappedRequirements.rolesMeaning v.format roles [])
-  return (linked,values) : Except String _)
+  let residual ← mipsPathResidual v src (← v.section src ".dynamic") (← v.section src ".dynstr")
+  return (linked,values,residual) : Except String _)
 
 def setClassPath (input : ByteArray) (text : ByteArray) (force : Bool)
     (interp : Option ByteArray) (page : Nat) (keepOld : Bool) : Except String ByteArray := do

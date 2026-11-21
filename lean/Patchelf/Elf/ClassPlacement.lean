@@ -638,7 +638,7 @@ def insertDynamicString (input : ByteArray) (text : ByteArray) (tag : Nat) (prep
   let page := max 1 pageSize
   let (advance,patched) ← makeRoom v input target area page
   if replacePath then
-    need (advance == 0 && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
+    need ((advance == 0 || mipsPath) && !v.sections.any (fun s => s.kind == 8 && virtualArea.overlaps ⟨s.addr,s.file.len⟩))
       "appended pool requires unowned backing"
   target := patched
   for i in [:v.segments.size] do
