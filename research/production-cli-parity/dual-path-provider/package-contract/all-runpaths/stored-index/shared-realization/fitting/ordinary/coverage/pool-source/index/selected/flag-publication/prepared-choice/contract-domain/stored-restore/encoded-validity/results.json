@@ -1,0 +1,188 @@
+{
+  "product": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "parent": "561633de4fa15fcea673f81e3dfb5a87583b5fdc",
+  "movedParseBlob": "1cdb90be1ec26eafd4b198c5a61077da71381faf",
+  "cost": {
+    "LayoutCommit": {
+      "modules": 169,
+      "lines": 35545,
+      "edges": 381
+    },
+    "EncodedValidity": {
+      "modules": 28,
+      "lines": 14698,
+      "edges": 70
+    },
+    "ValidatedFirst": {
+      "modules": 175,
+      "lines": 37823,
+      "edges": 393
+    },
+    "ValidityCases": {
+      "modules": 176,
+      "lines": 37850,
+      "edges": 394
+    },
+    "ProfileCases": {
+      "modules": 176,
+      "lines": 37845,
+      "edges": 394
+    }
+  },
+  "audit": "checked 78 declarations and 38 theorems",
+  "profileAudit": "checked 11 declarations and 0 theorems",
+  "rebuiltParent": {
+    "PublicationProjection": {
+      "sourceSHA": "a901bb8fa538d9cca98ab6746c2aa6df3c54f1e14773f18f63293a18328950d6",
+      "physical": 69,
+      "direct": [
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.Elf.Basic"
+      ],
+      "facets": {
+        ".olean": "b5b6687b66ffa4771c93dcb7e54d760aaadfdeced8c47934328839c3ff5f1ef3",
+        ".olean.private": "9a23d5a2b1c709f9075395020434d561a47f03084dc2086af75a574902a592dc",
+        ".olean.server": "91b8b054204f8aaf0d56ae3e9a5ca6eeddd10b6e6108b82dd9defa5a5f001fea",
+        ".ir": "f39f6d7fbf5cedfba8e30657350010735539805f42346eb6ea2a43060de2bdcd"
+      }
+    },
+    "SharedCheck": {
+      "sourceSHA": "1e09eb061c94b53ba081adc79fc5a38cdeffaf2401ab00a1fce5d4c43b65ef17",
+      "physical": 59,
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "facets": {
+        ".olean": "39e585c957bc925b448e60eb3bfce580e7d377d9b22afa6d0b6d59231f97df02",
+        ".olean.private": "20a0e8f9ad3f0e284a1c6e19b40a01c4fec4c54bdf42c653cc83030241303422",
+        ".olean.server": "60f7c66a31f16a3e2b7bc59c2a0279d1c56af1c2774f3c1dedf6ccd15d09a0f3",
+        ".ir": "be77f6d215d511c08c499efe87c6ba3d2ac47d076d63ab06ed77b00d257bc03a"
+      }
+    }
+  },
+  "newBindings": {
+    "EncodedValidity": {
+      "sourceSHA": "57caf23bf988bbd354f6439f9c1915481f220fadb774f7a0024d819caa751cc3",
+      "physical": 70,
+      "direct": [
+        "Patchelf.Elf.Validate",
+        "MovedParse"
+      ],
+      "facets": {
+        ".olean": "b6485de607c828b0faec890c4c4ec8e4b189dfabb610c33b05f7c5939c294a03"
+      }
+    },
+    "MovedParse": {
+      "sourceSHA": "6fa1ba1c9790fba2148ed24ed7e5476c82ac7fe2e3b44a94f91ee3cb5c803d79",
+      "physical": 46,
+      "direct": [
+        "Patchelf.Elf.ByteRoundtrip"
+      ],
+      "facets": {
+        ".olean": "900ed4444a1d360732ec519363b46a15c3525b5de938d0dbe1b024bd0afa0ea9"
+      }
+    },
+    "Patchelf.Elf.ByteRoundtrip": {
+      "sourceSHA": "8bd3b5e530a5309ede5324da0140687b473c1f45f1b544ee4b6bc6833c298237",
+      "physical": 1988,
+      "direct": [
+        "Patchelf.Elf.ElfFile",
+        "Patchelf.Elf.Parser",
+        "Patchelf.Elf.Encoder",
+        "Patchelf.Elf.Tactic.SpliceSimproc"
+      ],
+      "facets": {
+        ".olean": "91182e77e5563a8b7fdb12cf1570e8a57e191eb9aa3b351df3759c578e0a4128",
+        ".olean.private": "d93dda2833754133968c55ef14c71d5ede501d4ab8d39fa0facefa7a782a24c6",
+        ".olean.server": "787bc91c93b9d118a32447f156896aaf02c2b1056e0b684bc325c9357d8c8aa4",
+        ".ir": "6463000a1cce759a20768c0a49e451c16a4211015f9482f53ba317438e779f56"
+      }
+    },
+    "Patchelf.Elf.Tactic.SpliceSimproc": {
+      "sourceSHA": "6d02f49585a8a4fbb8608a7101dc80fa6041250c79e63a59794095f7cdc5073c",
+      "physical": 100,
+      "direct": [
+        "Patchelf.Elf.Splice",
+        "Patchelf.Elf.Encoder",
+        "Patchelf.Elf.Tactic.SpliceSimprocAttr"
+      ],
+      "facets": {
+        ".olean": "87d2f72f39b5d14dae4de078905707d362f128c04847ab0a01e2ae9f366e630d",
+        ".olean.private": "74c872035ce775fa5e2992ca5112a443cf7c28764b4496cecf1f587b059b4e7d",
+        ".olean.server": "909fea8a8fa2b255c683727f00871ae8064ec67aaa3e57b687a144696957ffaf",
+        ".ir": "890333b7a2c232c9fa80455785b7f63fb72cea2dce2f6f32a88004c142c13395"
+      }
+    },
+    "Patchelf.Elf.Tactic.SpliceSimprocAttr": {
+      "sourceSHA": "281e059f4b01d685f3e18e99a117152e4cd9c68ae88070ca1c2e87315d317a87",
+      "physical": 19,
+      "direct": [],
+      "facets": {
+        ".olean": "cc8df9cf05dcea205102cad0a793616d37e29fdd9f917abb5f0f268d7f4c571a",
+        ".olean.private": "7dd14174f0092440abffe1f08044e017a1236d7c8e134507d86005bec1a62a09",
+        ".olean.server": "e6e43fdcf8fa412d8505c6ad764f4c0b2ec70abaef0ccc98b88596e81070026c",
+        ".ir": "8488e1b7dac134860cfb79094154c994ff0cd439e6e92d5a05da772f900f6a46"
+      }
+    },
+    "ProfileCases": {
+      "sourceSHA": "5072af827e91687e88765e4b5c46ba585dac15ca5f932620754231b4f6698310",
+      "physical": 22,
+      "direct": [
+        "ValidatedFirst"
+      ],
+      "facets": {
+        ".olean": "f3b088e7950c0e4ea458da269c883c3ce10d96a38cc573f05a08cd929e39365c"
+      }
+    },
+    "ValidatedFirst": {
+      "sourceSHA": "f4823bfe475899dfa1c6a139b9edb3edcda87cf5f3f340b3b3735ed7489577ca",
+      "physical": 55,
+      "direct": [
+        "LayoutCommit",
+        "EncodedValidity"
+      ],
+      "facets": {
+        ".olean": "d8c162b3f47e69c18eabb424df37d14524d6f4942dcb748c7b942c544a583e97"
+      }
+    },
+    "ValidityCases": {
+      "sourceSHA": "8e9ff748067e3a2879a3116cae53babbcd57be3b8fd9bcde929ade6e443d5eff",
+      "physical": 27,
+      "direct": [
+        "ValidatedFirst"
+      ],
+      "facets": {
+        ".olean": "55155e5a78e1f937832123d5a4b1ab8bbd4240c27dc827c4dea77a49a564b7f3"
+      }
+    }
+  },
+  "cases": {
+    "43": {
+      "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "ordinary": "wire=ok; os=ok; joint=ok; actual validate=true; actual OS=(some true); same ordinary bytes=true; n=1130984",
+      "output": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    },
+    "40": {
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "ordinary": "wire=ok; os=OS program payload changed; joint=OS program payload changed; actual validate=true; actual OS=(some false); same ordinary bytes=true; n=1130984",
+      "output": "536029cb9d242950b125f2a910e655b0bdcb1db39d227651e947611756f5fcc8"
+    },
+    "head32": {
+      "original": "86454f5566f859f2f8c35919d5e5cf5688a94a19c288301dbf5684785dc124ed",
+      "ordinary": "wire=planned write separation; os=ok; joint=planned write separation; actual validate=true; actual OS=(some true); same ordinary bytes=true; n=1130984",
+      "output": "ec19741e8c048daad3021f6db44c6b55308b4ed18f2625006569dbb920055b4c",
+      "file": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 14\nordinary bytes 1130984 equal stored true; preferred equals stored true\nrestored policies equal true\npartial agrees with preferred true\nprepared actual true, warning true\nnormal file equals preferred true",
+      "published": "ec19741e8c048daad3021f6db44c6b55308b4ed18f2625006569dbb920055b4c"
+    },
+    "equal": {
+      "original": "1e6964e52eb83940b8f251221ac6c97bb467eeb60b634b8ea7ab6e5c84cf8536",
+      "profile": "holes=0 body=size 1130984/1130984 qualification ok\noriginalCheck=false freshCheck=true\nsizes 1130984/1130984; changed true; valid true; wire true; OS (some true); nonempty true",
+      "file": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 14\nordinary bytes 1130984 equal stored true; preferred equals stored true\nrestored policies equal true\npartial agrees with preferred true\nprepared actual true, warning true\nnormal file equals preferred true",
+      "published": "511ce2d42eefdf5cc463817842d448407e54bf34893d032c4523d8ef102e19c4"
+    },
+    "marked": {
+      "original": "daa66f477707faf597a72b21e08ed00bfb7d0ef746e4afa46fc71ab4ff4a849c",
+      "profile": "holes=1 body=size 1103584/1103584 qualification expected growing unconstrained ordinary layout"
+    }
+  }
+}

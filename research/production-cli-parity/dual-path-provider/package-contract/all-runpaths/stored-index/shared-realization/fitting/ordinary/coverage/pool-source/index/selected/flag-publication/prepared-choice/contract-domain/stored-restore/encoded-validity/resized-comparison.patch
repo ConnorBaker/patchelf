@@ -1,0 +1,19 @@
+--- a/ValidatedFirst.lean
++++ b/ValidatedFirst.lean
+@@ -33 +33 @@
+-  {q : LayoutOS.Qualified src raw e // validateBytes (encodeBody q.table)=.ok ()}
++  {q : LayoutOS.Qualified src raw e // validateBytes (encodeBody q.table)=.ok () ∧ encodedFileSize q.table≠src.size}
+@@ -39,6 +39,2 @@
+-  return ⟨q,wire⟩
+-
+-private theorem different {f : α → Except ε α} (old : (f a).isOk=false) (fresh : f b=.ok b) : b≠a := by
+-  rintro rfl
+-  rw [fresh] at old
+-  contradiction
++  let ⟨resized⟩ ← I386Image.demand (encodedFileSize q.table ≠ src.size) "equal planned file size"
++  return ⟨q,wire,resized⟩
+@@ -51,2 +47,2 @@
+-      skip registered force (different (f := MappedPathSet.check src s raw opts.forceRpath) unchanged checked)
+-      (Or.inl (holeSource q.val.election)) checked (by rw [q.property]; rfl)
++      skip registered force (fun h => q.property.2 (by simpa only [encodeBody_size_eq] using congrArg ByteArray.size h))
++      (Or.inl (holeSource q.val.election)) checked (by rw [q.property.1]; rfl)
