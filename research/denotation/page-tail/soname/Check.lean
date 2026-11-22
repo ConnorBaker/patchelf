@@ -12,12 +12,13 @@ def sample (src : ByteArray) (mode : ProgramTableUse) : Except String UInt8 := d
 def main (args : List String) : IO Unit := do
   let [original,name,issued] := args | throw (IO.userError "need original, name, issued")
   let a : FlagArgs := {values := [("--set-soname",.inl name),("--output",.inl issued)],files := #[original]}
+  let opts : Options := {outputPath := some ⟨issued⟩}
   let src ← IO.FS.readBinFile original
   let dst ← IO.FS.readBinFile issued
   let parsed ← ordinaryPathInput a src
-  let out ← ordinaryPathBody a {} src false parsed
-  let (ready,_) ← IO.ofExcept (pathBytes a {} src out)
-  let (candidate,_) ← IO.ofExcept (pathBytes a {} src dst)
+  let out ← ordinaryPathBody a opts src false parsed
+  let (ready,_) ← IO.ofExcept (pathBytes a opts src out)
+  let (candidate,_) ← IO.ofExcept (pathBytes a opts src dst)
   let old ← IO.ofExcept (initialObjects src)
   let fresh ← IO.ofExcept (initialObjects dst)
   IO.println s!"class={classFlags a} ordinary={out == dst} publication={ready == dst} proposed={candidate == dst}"
