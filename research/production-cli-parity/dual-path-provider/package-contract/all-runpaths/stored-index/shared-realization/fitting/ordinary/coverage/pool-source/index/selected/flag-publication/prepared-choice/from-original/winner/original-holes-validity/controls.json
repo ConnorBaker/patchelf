@@ -1,0 +1,108 @@
+{
+  "cases": {
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "request": "$ORIGIN/../lib",
+      "rows": [
+        "original holes=3 populated=0 source-witness=true stored=true storedRestored=true",
+        "selected size=1103584 changed=true valid=true equals-pool=true"
+      ],
+      "selected": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "request": "$ORIGIN/../lib",
+      "rows": [
+        "original holes=3 populated=0 source-witness=true stored=true storedRestored=true",
+        "selected size=1130984 changed=true valid=true equals-pool=false"
+      ],
+      "selected": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    },
+    "43-mark": {
+      "source": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+      "request": "$ORIGIN/../lib",
+      "rows": [
+        "original holes=3 populated=1 source-witness=false stored=true storedRestored=false"
+      ],
+      "selected": null
+    },
+    "added": {
+      "source": "b3864439976fa885f4506a7613b1da6fe24b934fdc580b3d812eb54fa3f55162",
+      "request": "Z",
+      "rows": [
+        "original holes=3 populated=0 source-witness=true stored=false storedRestored=true",
+        "selected size=5992 changed=true valid=true equals-pool=false"
+      ],
+      "selected": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+    },
+    "small-mark": {
+      "source": "eb14545ab81b6b2865dfec4f9d8f639d19893f5208f96e6c1f3dcf1b3a7312c0",
+      "request": "Z",
+      "rows": [
+        "original holes=3 populated=1 source-witness=true stored=false storedRestored=true",
+        "selected size=5992 changed=true valid=true equals-pool=false"
+      ],
+      "selected": "2f2de267891eefcd3c9898bb441ecf1e7319e49f8250f0eaca40fa9ea1e2a414"
+    },
+    "small-mark-tail": {
+      "source": "9b5bd90e07537bcd89043519ed64e0f6d36e2cad06b15b37a26b9d1d52956fec",
+      "request": "Z",
+      "rows": [
+        "original holes=3 populated=1 source-witness=true stored=false storedRestored=true",
+        "selected size=6015 changed=true valid=true equals-pool=false"
+      ],
+      "selected": "cb1dd78d9d429dbd797fe1d4343ea5fcd4cab06b39464c846e4c2cb57b700d91"
+    }
+  },
+  "issued": {
+    "40/1048719": {
+      "source": "83926cde1e12615c3ab4c0eb403d59ae2e676fe06a655c4abd714b3b24fa2539",
+      "message": "raw-valid=true restore-changed=true issued-restored=false issued-valid=true issued-size=1103584",
+      "issued": "c63a0a9ceac3272a7221cd47f17d21b42a6596522323f1de721f0a835c8b5e61"
+    },
+    "43/1101855": {
+      "source": "1c9666807769206e5c78755fe27278fb5023c43b4aff77bd0c30806a863a9ddd",
+      "message": "raw-valid=true restore-changed=true issued-restored=true issued-valid=true issued-size=1131376",
+      "issued": "c8b7c90df70a7f94d82bad2bc1e068edfcf27487494647b21a9a0cd0352491b5"
+    },
+    "43/1048719": {
+      "source": "1d7f47465bd63d213bb85b7eb96827944a06fed5340a8296ae1a3b0f9105b4dd",
+      "message": "raw-valid=true restore-changed=true issued-restored=true issued-valid=true issued-size=1131376",
+      "issued": "fc93f1782c9f04d9fe92718b61aa365c56c23e84ce8e8af765ec6ba0765b78fd"
+    }
+  },
+  "smallEndpoints": [
+    "740:3672 mark=740: size=5992 whole=true populated=1 stored=false qualifier=fresh counted pool needs vacant source-zero gap",
+    "740:3672 mark=740+trailer: size=6015 whole=false populated=1 stored=false qualifier=fresh counted pool needs vacant source-zero gap",
+    "740:3672 mark=3671: size=5992 whole=true populated=1 stored=false qualifier=success",
+    "740:3672 mark=3671+trailer: size=6015 whole=false populated=1 stored=false qualifier=success",
+    "4141:4144 mark=4141: size=5992 whole=true populated=1 stored=false qualifier=success",
+    "4141:4144 mark=4141+trailer: size=6015 whole=false populated=1 stored=false qualifier=success",
+    "4141:4144 mark=4143: size=5992 whole=true populated=1 stored=false qualifier=success",
+    "4141:4144 mark=4143+trailer: size=6015 whole=false populated=1 stored=false qualifier=success",
+    "4897:4904 mark=4897: size=5992 whole=true populated=1 stored=false qualifier=success",
+    "4897:4904 mark=4897+trailer: size=6015 whole=false populated=1 stored=false qualifier=success",
+    "4897:4904 mark=4903: size=5992 whole=true populated=1 stored=false qualifier=success",
+    "4897:4904 mark=4903+trailer: size=6015 whole=false populated=1 stored=false qualifier=success"
+  ],
+  "marked43Trailer": [
+    "marked: size=1103584 whole=true populated=1 stored=true qualifier=fresh counted pool needs vacant source-zero gap",
+    "trailer: size=1103607 whole=false populated=1 stored=false qualifier=fresh counted pool needs vacant source-zero gap"
+  ],
+  "last43Trailer": [
+    "marked: size=1103584 whole=true populated=1 stored=true qualifier=success",
+    "trailer: size=1103607 whole=false populated=1 stored=false qualifier=success"
+  ],
+  "largeEndpoints": {
+    "43/1048719": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=true restored-winner=true winner-valid=true",
+    "40/1048719": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=false restored-winner=false winner-valid=true",
+    "43/1101855": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=true restored-winner=true winner-valid=true",
+    "40/1101855": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=false restored-winner=false winner-valid=true",
+    "43/1101853": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=true restored-winner=true winner-valid=true",
+    "40/1101853": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=false restored-winner=false winner-valid=true",
+    "43/1044527": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=true restored-winner=true winner-valid=true",
+    "40/1044527": "whole=true populated=1 qualifier=success stored=true restored-changed=true prepared=false restored-winner=false winner-valid=true",
+    "43/983144": "whole=true populated=1 qualifier=fresh counted pool needs vacant source-zero gap stored=true restored-changed=true prepared=true restored-winner=false winner-valid=false",
+    "40/983144": "whole=true populated=1 qualifier=fresh counted pool needs vacant source-zero gap stored=true restored-changed=true prepared=false restored-winner=false winner-valid=false"
+  }
+}

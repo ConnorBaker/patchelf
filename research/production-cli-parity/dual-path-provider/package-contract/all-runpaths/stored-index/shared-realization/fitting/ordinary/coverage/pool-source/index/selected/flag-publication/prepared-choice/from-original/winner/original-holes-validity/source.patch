@@ -1,0 +1,107 @@
+--- ReadWinner.lean
++++ ReadWinner.lean
+@@ -50 +50 @@
+-theorem readWinner (p : Source src text s opts.forceRpath)
++theorem readWinnerAt (p : Source src text s opts.forceRpath)
+@@ -52 +52 @@
+-    Observed src text s opts.forceRpath pair := by
++    (pair.1 = out ∧ out ≠ src) ∧ Observed src text s opts.forceRpath pair := by
+@@ -104 +104 @@
+-          exact ⟨t,target,eq_of_beq names,ver,⟨old,new,oldRead,newRead,objects⟩,⟨a,b,osOld,osNew,os⟩,rfl⟩
++          exact ⟨⟨rfl,same⟩,t,target,eq_of_beq names,ver,⟨old,new,oldRead,newRead,objects⟩,⟨a,b,osOld,osNew,os⟩,rfl⟩
+@@ -108 +108 @@
+-theorem readFull (p : Source src text s opts.forceRpath)
++theorem readFullAt (p : Source src text s opts.forceRpath)
+@@ -110 +110 @@
+-    Observed src text s opts.forceRpath pair := by
++    (pair.1 = out ∧ out ≠ src) ∧ Observed src text s opts.forceRpath pair := by
+@@ -114 +114,7 @@
+-  exact readWinner p narrow
++  exact readWinnerAt p narrow
++theorem readFull (p : Source src text s opts.forceRpath)
++    (ready : pathOrNeededBytes (forceArgs text dest files) opts src out = .ok pair) :
++    Observed src text s opts.forceRpath pair := (readFullAt p ready).2
++theorem readWinner (p : Source src text s opts.forceRpath)
++    (ready : pathBytes (forceArgs text dest files) opts src out = .ok pair) :
++    Observed src text s opts.forceRpath pair := (readWinnerAt p ready).2
+--- ClassDecision.lean
++++ ClassDecision.lean
+@@ -21 +21,2 @@
+-    (guarded : ∀ x y, (if prior then pathOrNeededBytes a o s x else pathBytes a o s x) = .ok y → P y) :
++    (qual : ByteArray → Prop) (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
++    (guarded : ∀ x y, qual x → (if prior then pathOrNeededBytes a o s x else pathBytes a o s x) = .ok y → P y) :
+@@ -26 +27 @@
+-  cases (outcome (ordinaryPathBody a o s false p w)).1 with
++  cases run : ordinaryPathBody a o s false p w with
+@@ -29 +30 @@
+-    dsimp only
++    simp only [outcome]
+@@ -32 +33 @@
+-    | ok pair => exact ⟨pair,_,rfl,guarded x pair h,rfl⟩
++    | ok pair => exact ⟨pair,_,rfl,guarded x pair (ordinary w _ x run) h,rfl⟩
+@@ -42,2 +43,5 @@
+-    (fallback : P last) (full : ∀ x y, pathOrNeededBytes a o s x = .ok y → P y)
+-    (narrow : ∀ x y, pathBytes a o s x=.ok y → P y) :
++    (fallback : P last) (qual : ByteArray → Prop)
++    (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
++    (offered : ∀ x, classOffer s raw = some x → qual x)
++    (full : ∀ x y, qual x → pathOrNeededBytes a o s x = .ok y → P y)
++    (narrow : ∀ x y, qual x → pathBytes a o s x=.ok y → P y) :
+@@ -47 +51 @@
+-  have rest (b : Bool) (u : Void IO.RealWorld) := terminal a o path s p b last u P fallback
++  have rest (b : Bool) (u : Void IO.RealWorld) := terminal a o path s p b last u P fallback qual ordinary
+@@ -53 +57 @@
+-    dsimp only
++    try dsimp only
+@@ -65 +69 @@
+-      | ok pair => exact ⟨pair,_,rfl,full x pair h,rfl⟩
++      | ok pair => exact ⟨pair,_,rfl,full x pair (offered x offer) h,rfl⟩
+@@ -66,0 +71,20 @@
++theorem qualifiedChooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
++    (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop) (fallback : P last)
++    (qual : ByteArray → Prop)
++    (preferred : ∀ z u x, preferredPathOutput a o s z = .ok x u → qual x)
++    (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
++    (offered : ∀ x, classOffer s raw = some x → qual x)
++    (full : ∀ x y, qual x → pathOrNeededBytes a o s x = .ok y → P y)
++    (narrow : ∀ x y, qual x → pathBytes a o s x = .ok y → P y) :
++    ResultAt (selected a o s raw p last) (earlierActions a o path s raw p (commitPrepared a o path s last))
++      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) := by
++  have rest := fun b u => fromClass a o path s raw p b last u P fallback qual ordinary offered full narrow
++  unfold ResultAt Commits selected earlierActions chooseWith
++  simp only [trying]
++  cases run : preferredPathOutput a o s w with
++  | error => exact rest false _
++  | ok x =>
++    simp only [outcome,Except.toOption]
++    cases h : pathOrNeededBytes a o s x with
++    | error => exact rest true _
++    | ok pair => exact .inl ⟨pair,_,rfl,full x pair (preferred w _ x run) h,rfl⟩
+@@ -72,11 +96,3 @@
+-      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) := by
+-  have rest := fun b u => fromClass a o path s raw p b last u P fallback full narrow
+-  unfold ResultAt Commits selected earlierActions chooseWith
+-  simp only [trying]
+-  cases (outcome (preferredPathOutput a o s w)).1.toOption with
+-  | none => exact rest false _
+-  | some x =>
+-    dsimp only
+-    cases h : pathOrNeededBytes a o s x with
+-    | error => exact rest true _
+-    | ok pair => exact .inl ⟨pair,_,rfl,full x pair h,rfl⟩
++      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) :=
++  qualifiedChooser a o path s raw p last w P fallback (fun _ => True)
++    (by simp) (by simp) (by simp) (fun x y _ => full x y) (fun x y _ => narrow x y)
+--- ClassNormal.lean
++++ ClassNormal.lean
+@@ -15 +15 @@
+-      Preparation src raw r.move.before r.move.clean ∧ Normal src raw r.move.clean pe} := do
++      Preparation src raw r.move.before r.move.clean ∧ commandSectionNames pe.elf = .ok () ∧ pe.elf.header.objType = 3 ∧ Normal src raw r.move.clean pe} := do
+@@ -27 +27 @@
+-    refine ⟨pe,parsed,valid,basis,?_⟩
++    refine ⟨pe,parsed,valid,basis,names,et,?_⟩
+--- ClassPublic.lean
++++ ClassPublic.lean
+@@ -23 +23 @@
+-    obtain ⟨pe,parsed,_,prep,dispatch⟩ := law
++    obtain ⟨pe,parsed,_,prep,_,_,dispatch⟩ := law

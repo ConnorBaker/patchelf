@@ -1,0 +1,27 @@
+[
+  {
+    "file": "native-order-failure.log",
+    "sha256": "c0acf0fb2b21e3bf1429c9995634ec07c4ec5be6c89b8c62ff5feabb33f824fb",
+    "observation": "First audit compared native sorted direct names to ordered compiler imports. The corrected audit verifies both the native set and compiler order."
+  },
+  {
+    "file": "early-deps.log",
+    "sha256": "de936c29ed8b1a3f109d9704d3552e4aa105f1ffd8148b73c05588e75ff40e76",
+    "observation": "First fresh source walk invoked --deps before constructing prerequisite interfaces. The corrected walk orders from actual imports then independently verifies all resulting compiler resolutions."
+  },
+  {
+    "file": "broader/checker.log",
+    "sha256": "ff52793c1359da73e2f47adc053207d541537af68801bd372345a867a5c7651a",
+    "observation": "First separate trailer kernel invocation lacked Lean on PATH. The product-bound rerun with the SDK on PATH succeeded."
+  },
+  {
+    "file": "count-OriginalCase.log",
+    "sha256": "92849eebdc1fddde7e6436a5e7fd2d55bf61c82a1874f825b66abdad952df776",
+    "observation": "Optional attempt to shorten subsequent declaration audits by checking only independent control declarations. Not used for the sealed comparisons."
+  },
+  {
+    "file": "count-ClassWitness.log",
+    "sha256": "112499bd16b349915e51cf0c4a79e15265d0e010a1a5680cf25a2d13d5e5f836",
+    "observation": "Optional audit optimization outlived its self-removing scratch. The original full-four-root standard-axiom audits were already complete and are the sealed result."
+  }
+]

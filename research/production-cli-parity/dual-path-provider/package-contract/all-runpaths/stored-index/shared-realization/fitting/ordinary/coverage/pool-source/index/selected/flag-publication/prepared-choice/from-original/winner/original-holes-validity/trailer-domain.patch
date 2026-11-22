@@ -1,0 +1,13 @@
+--- PreferredValid.lean
++++ PreferredValid.lean
+@@ -53 +53 @@
+-    (holes : ((FileTrailer.split src pe.elf).holes.filter (FileTrailer.hasData src)).isEmpty=true) :
++    (holes : (FileTrailer.split src pe.elf).body=src → ((FileTrailer.split src pe.elf).holes.filter (FileTrailer.hasData src)).isEmpty=true) :
+@@ -57 +57 @@
+-    obtain ⟨runs,valid,_⟩ := StoredPolicy.preferred (opts:=cfg) input mode chosen original (fun _ => Or.inl holes)
++    obtain ⟨runs,valid,_⟩ := StoredPolicy.preferred (opts:=cfg) input mode chosen original (fun changed => Or.inl (holes (((StoredPolicy.equations original chosen).1.resolve_left changed).1)))
+--- ChoiceValidity.lean
++++ ChoiceValidity.lean
+@@ -36 +36 @@
+-  ((FileTrailer.split src pe.elf).holes.filter (FileTrailer.hasData src)).isEmpty=true →
++  ((FileTrailer.split src pe.elf).body=src → ((FileTrailer.split src pe.elf).holes.filter (FileTrailer.hasData src)).isEmpty=true) →

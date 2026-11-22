@@ -1,0 +1,49 @@
+{
+  "roots": [
+    "ChoiceValidity",
+    "NoClassEffect",
+    "ClassWitness",
+    "LogCase",
+    "OriginalCase"
+  ],
+  "kernels": [
+    "ChoiceValidity",
+    "ReadWinner",
+    "ClassDecision",
+    "Repair",
+    "PreferredValid",
+    "NoClassEffect"
+  ],
+  "audits": {
+    "ChoiceValidity NoClassEffect": "owned 2390, theorems 1283, standard axioms",
+    "ClassWitness": "owned 2148, theorems 1125, standard axioms",
+    "LogCase": "owned 120, theorems 95, standard axioms",
+    "OriginalCase": "owned 2144, theorems 1124, standard axioms"
+  },
+  "closure": {
+    "added law": {
+      "modules": 241,
+      "physical": 41937,
+      "researchLines": 5441,
+      "edges": 501
+    },
+    "preserve class public": {
+      "modules": 242,
+      "physical": 41972,
+      "researchLines": 5476,
+      "edges": 504
+    },
+    "matched pre-existing file clients": {
+      "modules": 247,
+      "physical": 42137,
+      "researchLines": 5641,
+      "edges": 511
+    },
+    "with independent control": {
+      "modules": 248,
+      "physical": 42158,
+      "researchLines": 5662,
+      "edges": 513
+    }
+  }
+}
