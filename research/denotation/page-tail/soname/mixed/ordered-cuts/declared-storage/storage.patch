@@ -1,0 +1,62 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -198,6 +198,46 @@
+     "pool move requires emitted cache absence"
+   return out
+ 
++/-- Ordinary DYNAMIC rows and independent object ends share one physical extent. -/
++def dynamicStorageEnd (active : Nat) (ends : List Nat) : Nat :=
++  (active :: ends).max (by simp)
++
++open ClassView MappedPathSet Encoder in
++/-- Encode the live DYNAMIC rows together with original storage reached by declared objects. -/
++def encodePathStorage (src : ByteArray) (s : PathNameSource) (layout : ElfFile)
++    (index : Nat) (protectedReads : List Span) : Except String ByteArray := do
++  let some old := s.view.sections[index]? | return encodeBody layout
++  let some placed := layout.sections[index]? | return encodeBody layout
++  let active := placed.encodedSize
++  let oldTail : Span := ⟨old.file.pos+active,old.file.len-active⟩
++  if old.kind != 6 || oldTail.len == 0 || !protectedReads.any oldTail.overlaps then return encodeBody layout
++  let objects ← pathObjects src s
++  let f := s.view.format
++  let ends := objects.filterMap fun obj => do
++    let tab ← s.view.sections[obj.table]?
++    guard (f.field src f.symbol (tab.file.pos+obj.symbol*f.symbol.size) .link == index)
++    return obj.memory.pos+obj.memory.len-old.addr
++  let endAt := dynamicStorageEnd active ends
++  if endAt == active then return encodeBody layout
++  let extent := Layout.roundUp endAt Layout.dynEntrySize
++  let extra : Span := ⟨placed.offset.val+active,extent-active⟩
++  let original : Span := ⟨old.file.pos+active,extra.len⟩
++  need (extent≤old.file.len && original.within src.size && extra.within (encodedFileSize layout))
++    "declared dynamic backing is outside the original or planned file"
++  let padding := original.bytes src
++  let hdr := layout.header
++  let fixed := [⟨0,Layout.ehdrSize⟩, ⟨hdr.phoff.val,layout.phdrs.size*Layout.phdrSize⟩,
++    ⟨hdr.shoff.val,layout.sections.size*Layout.shdrSize⟩]
++  need (!fixed.any extra.overlaps && !layout.sections.any (fun t =>
++    t.type != Layout.ShType.SHT_NULL && t.type != Layout.ShType.SHT_NOBITS && extra.overlaps ⟨t.offset.val,t.encodedSize⟩))
++    "declared dynamic backing overlaps planned structure"
++  need (extra.pos == original.pos || padding == extra.bytes src)
++    "moved dynamic storage would replace other source bytes"
++  let descriptor := {toShdr placed with size := ⟨extent⟩}
++  let start := headerWrites layout splice (zeroBytes (encodedFileSize layout))
++  let directory := splice start (hdr.shoff.val+index*Layout.shdrSize) descriptor.write
++  return layout.sections.foldl sectionFoldStep (splice directory extra.pos padding)
++
+ open ClassView MappedPathSet in
+ def placedStringPool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s : PathNameSource)
+     (pathIndex : Option Nat := none) : Except String ByteArray := do
+@@ -235,7 +275,11 @@
+     if !accepts i then
+       let some cut := (List.range keep.size).find? accepts | throw "no cut retains initialized table bytes"
+       layout := layout.updateSectionContent d (.dynamic (keep.insertIdxIfInBounds cut row))
+-  let out ← FileTrailer.restore src e input (encodeBody {layout with phdrs := ps})
++  let placed := {layout with phdrs := ps}
++  let body ← match table with
++    | none => pure (encodeBody placed)
++    | some (d,_) => encodePathStorage src s placed d protectedReads
++  let out ← FileTrailer.restore src e input body
+   need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+   return out
+ 
