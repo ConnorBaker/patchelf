@@ -1,0 +1,64 @@
+{
+  "proofPacket": "7e43437b7a588ff0a0f0d487a05bfb494644a2f0",
+  "product": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
+  "normalLedgerSha256": "f3f357c32d63f691ad8f8ed0b624212448495f36bae6d366d8512f7fbd1cb985",
+  "portableReconstruction": {
+    "view": "actual",
+    "exit": 0,
+    "summary": "actual, 258 source/facet-verified modules and 6 kernel roots",
+    "normalSourcesReused": 146,
+    "ownedTemporaryDirectoryRemoved": "/tmp/patchelf-source-winner-9sdkzci0"
+  },
+  "independentRootReview": {
+    "actualModules": 258,
+    "actualFacets": 729,
+    "coveredModules": 257,
+    "coveredFacets": 725,
+    "checkedBothKernels": true,
+    "nativeModuleSourceAndFacetSetsChecked": [
+      146,
+      145
+    ]
+  },
+  "interfaceSizesBytes": {
+    "AllClassRoute.olean": 96633792,
+    "ProgramFrame.olean": 751520,
+    "ChoiceValidity.olean": 293056,
+    "scope": "Compiled public interfaces of the final actual stage. AllClassRoute is inherited from the previous design."
+  },
+  "borrowersReleased": [
+    "root",
+    "needed_argv",
+    "publication_projection",
+    "finish_semantics",
+    "reuse_challenge"
+  ],
+  "sourceOwner": "No native compilation in this proof stage. The normal product owner released its separately owned builder. All final compiling/borrowing clients of this stage finished or made independent resolved regular copies.",
+  "privateTmpfsDirectoryRemoved": "/dev/shm/successor-force.8381Ex4b",
+  "ownerPointerRemoved": "/tmp/patchelf-successor-force-owner",
+  "worktreesOrBranchesCreated": 0,
+  "worktreesOrBranchesRemoved": 0,
+  "allocationBeforeRemoval": {
+    "blocksEachInodeBytes": 364457984,
+    "exclusiveAllocatedBytes": 235593728,
+    "sharedAllocatedBytes": 128864256
+  },
+  "scanBefore": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "symlinksChecked": 991,
+    "incoming": [],
+    "pointers": [],
+    "active": [],
+    "inaccessibleProcessFDDirectories": 421,
+    "numberOfScanRoots": 22
+  },
+  "scanAfter": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "symlinksChecked": 991,
+    "incoming": [],
+    "pointers": [],
+    "active": [],
+    "inaccessibleProcessFDDirectories": 494,
+    "numberOfScanRoots": 22
+  }
+}
