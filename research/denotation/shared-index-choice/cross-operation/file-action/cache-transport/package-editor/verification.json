@@ -1,0 +1,71 @@
+{
+  "commit": "72e1b44db9fe7845f3d7c37fd6c53e75268bafef",
+  "parent": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "tree": "39d2b93666841dc87ce6e3ae80ae510a202e5324",
+  "bundle_sha256": "1d56df96deefe9f8f7ed4eebe78ea0d70aa21b3eebf47f4ba8595a9eb539843f",
+  "cpp_src_tree": "812c9a3c7303185676320f9ffe3e3de65e6736cb",
+  "runtime": [
+    "Lean 4.29.1",
+    "linux-aarch64"
+  ],
+  "normal_and_registered_native": {
+    "patchelf": "778a21bbf758ddc1184938ab9a9e5f55e391c0d5db686e52757ea20c1bc17f69",
+    "enrolled": "480ce2a4291b4dc2ce0a7b5ed3313fe9a3c211f0ca2b9037f57eb724530ae22a"
+  },
+  "native_from_shallow_upstream_and_bundle": "778a21bbf758ddc1184938ab9a9e5f55e391c0d5db686e52757ea20c1bc17f69",
+  "suite": {
+    "test_source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "official": {
+      "0": 65,
+      "77": 9
+    },
+    "local": {
+      "PASS": 90,
+      "SKIP": 1
+    },
+    "seeded": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)"
+  },
+  "strengthened_case_61": "passed on both the combined native build and the checkout rebuilt from the Git bundle",
+  "normal_source_graph": [
+    147,
+    34912,
+    345
+  ],
+  "main_plus_both_file_theorems": [
+    201,
+    38269,
+    442
+  ],
+  "all_tracked_lean_source_including_tests_and_lakefile": {
+    "files": 165,
+    "physical": 38052,
+    "nonblank": 34146
+  },
+  "source_hashes": {
+    "Patchelf/CLI/Flags.lean": "5f3b51ab6c6f91e5a3ea84a82fcecd34ac9273aabcfda45ca5337b7596be0eb2",
+    "Patchelf/Elf/FileTrailer.lean": "b954faac634e46e156d6cf9b55bec37980ec138ef2eabd250d065dad6c66fa08"
+  },
+  "installed": {
+    "packages": 42,
+    "add_success": 42,
+    "set_success": 41,
+    "previous_native": "fcecbbb90c6d4bfa78cd845ff32135946fcaf1134fa868054aee15e349e42fd8",
+    "evidence": "installed.json.gz",
+    "loaded_functions": {
+      "sqlite3_libversion_number": "3053003",
+      "zlibVersion": "1.3.2"
+    }
+  },
+  "independent_publication_replay": "../selected-publication.log",
+  "root_final_kernels": {
+    "SourceFile": "fresh pass",
+    "CachePublication": "fresh pass"
+  },
+  "root_cleanup": {
+    "private_build_and_proof_tree_removed": true,
+    "allocated_bytes_at_final_cleanup": 666193920,
+    "temporary_bundle_ref_removed": true,
+    "source_delivery": "candidate.bundle"
+  }
+}

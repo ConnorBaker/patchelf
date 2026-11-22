@@ -23,7 +23,7 @@ BOUNDARY = runpy.run_path(str(HERE/"roster-boundary.py"))
 from native import fixtures, digest, loader
 
 
-def build(work, sdk, product, shared):
+def build(work, sdk, product, shared, combined):
     base = work/"original"
     data = subprocess.check_output(["git","-C",REPO,"archive",BASE,"lean","version"])
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
@@ -44,6 +44,12 @@ def build(work, sdk, product, shared):
                 f = SELECT["G"]["path"](name)
                 expected = delta.get(name,SELECT["GRAPH"][name])["source"]
                 assert digest((source/f).read_bytes()) == expected, name
+    if combined:
+        for patch in (HERE/"shared-object-reader/print-set/product.patch",HERE/"shared-object-reader/print-set/owned-tail/product.patch"):
+            subprocess.run(["patch","-s","-p1","-i",patch],cwd=base,check=True)
+        expected = {"Patchelf/CLI/Flags.lean":"5f3b51ab6c6f91e5a3ea84a82fcecd34ac9273aabcfda45ca5337b7596be0eb2",
+                    "Patchelf/Elf/FileTrailer.lean":"b954faac634e46e156d6cf9b55bec37980ec138ef2eabd250d065dad6c66fa08"}
+        assert all(digest((source/f).read_bytes())==h for f,h in expected.items())
     cli = source/".lake/packages/Cli"
     cli.parent.mkdir(parents=True)
     subprocess.run(["git","clone","-q","--no-hardlinks",REPO/"lean/.lake/packages/Cli",cli],check=True)
@@ -115,13 +121,20 @@ if __name__=="__main__":
     p.add_argument("flat_product",type=Path)
     p.add_argument("--suite-receipt",type=Path)
     p.add_argument("--shared",action="store_true",help="use the shared scalar and package object readers")
+    p.add_argument("--combined",action="store_true",help="include the shared reader and the two package CLI corrections")
     args=p.parse_args()
     with TemporaryDirectory(prefix="patchelf-native-package-review-") as tmp:
         work=Path(tmp)
-        shell,enrolled=build(work,args.sdk.resolve(),args.flat_product.resolve(),args.shared)
+        shell,enrolled=build(work,args.sdk.resolve(),args.flat_product.resolve(),args.shared or args.combined,args.combined)
         for f in (shell,enrolled):
             with f.open("rb") as stream:
                 print(f.name,hashlib.file_digest(stream,"sha256").hexdigest(),flush=True)
         cases(work,shell,enrolled)
         if args.suite_receipt:
             named(work,shell,args.suite_receipt)
+        if args.combined:
+            checkout=work/"original"
+            subprocess.run(["patch","-s","-p1","-i",HERE/"shared-object-reader/print-set/test.patch"],cwd=checkout,check=True)
+            env=dict(os.environ,PATCHELF_BIN=str(shell))
+            subprocess.run(["sh",checkout/"lean/tests/cases/61-cli-program-roles.sh"],cwd=checkout,env=env,check=True)
+            print("complete-file print and SET comparison passed",flush=True)
