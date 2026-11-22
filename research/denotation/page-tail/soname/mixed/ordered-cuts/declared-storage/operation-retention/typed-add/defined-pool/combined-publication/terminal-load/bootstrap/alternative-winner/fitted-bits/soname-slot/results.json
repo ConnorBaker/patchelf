@@ -1,0 +1,471 @@
+{
+  "watched": {
+    "sha256": "703cc3dd0acf00fd3662a127580412ae73ff7ef0540a82399ee39c37a62cfafc",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "libsample.so"
+      ],
+      [
+        "RPATH",
+        "/original/long"
+      ]
+    ],
+    "kernel": 0,
+    "resident": false
+  },
+  "watched/ordinary/x": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "watched/upstream/x": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "2cc289afb4633a926a593e13e2c20c18e64e3629abb745381bc2b451b5cff671",
+      "size": 66353,
+      "names": [
+        [
+          "SONAME",
+          "x"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 1,
+      "resident": true
+    }
+  },
+  "watched/ordinary/sampled": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "5c50d9269226e9799747d5c2343d9d5ff82152b1a099baf17dc2a30ed1a8a665",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "watched/upstream/sampled": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "8d93c426d1df2dd2d0d57876fe9cfcf791ebb8423b4f878ab701b62f1958cfe9",
+      "size": 66361,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 1,
+      "resident": true
+    }
+  },
+  "watched/fixed": {
+    "sha256": "5ed37179f1f1fc2fc65156b189805b6951dd4f2d49962497b0e82286d48cfb59",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "x"
+      ],
+      [
+        "RPATH",
+        "/original/long"
+      ]
+    ],
+    "kernel": 0,
+    "resident": true
+  },
+  "watched/checked_fixed": [
+    0,
+    "11 roles: [some 16]\n",
+    ""
+  ],
+  "watched/choice": {
+    "status": 0,
+    "stdout": "libsample.so\n",
+    "stderr": "",
+    "image": {
+      "sha256": "5ed37179f1f1fc2fc65156b189805b6951dd4f2d49962497b0e82286d48cfb59",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "x"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "watched/choice/stored": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "5c50d9269226e9799747d5c2343d9d5ff82152b1a099baf17dc2a30ed1a8a665",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "soname-src": {
+    "sha256": "8172cdbd92df00b0524f128b1e09091e8999e13d209cfc68f36129dc6313cab3",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "riginal/long"
+      ],
+      [
+        "RPATH",
+        "/original/long"
+      ]
+    ],
+    "kernel": 0,
+    "resident": false
+  },
+  "soname-src/ordinary/x": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "soname-src/upstream/x": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "2cc289afb4633a926a593e13e2c20c18e64e3629abb745381bc2b451b5cff671",
+      "size": 66353,
+      "names": [
+        [
+          "SONAME",
+          "x"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 1,
+      "resident": true
+    }
+  },
+  "soname-src/ordinary/sampled": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "5c50d9269226e9799747d5c2343d9d5ff82152b1a099baf17dc2a30ed1a8a665",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "soname-src/upstream/sampled": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "8d93c426d1df2dd2d0d57876fe9cfcf791ebb8423b4f878ab701b62f1958cfe9",
+      "size": 66361,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 1,
+      "resident": true
+    }
+  },
+  "soname-src/fixed": {
+    "sha256": "dbacba5dbe35d1c2bd76aacd6dba37577b0d50a1fdc702a2f115c302d32ceee5",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "x"
+      ],
+      [
+        "RPATH",
+        "/ox"
+      ]
+    ],
+    "kernel": 1,
+    "resident": true
+  },
+  "soname-src/checked_fixed": [
+    1,
+    "11 roles: [some 16]\nSONAME edit changes a retained row\n",
+    ""
+  ],
+  "soname-src/choice": {
+    "status": 0,
+    "stdout": "riginal/long\n",
+    "stderr": "",
+    "image": {
+      "sha256": "5ed37179f1f1fc2fc65156b189805b6951dd4f2d49962497b0e82286d48cfb59",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "x"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "soname-src/choice/stored": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "5c50d9269226e9799747d5c2343d9d5ff82152b1a099baf17dc2a30ed1a8a665",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "sampled"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    }
+  },
+  "duplicate-8": {
+    "sha256": "ea096e5af1a452516df6f5106a3c8899347f92b4e0b810175ecfac664523a615",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "sampled"
+      ],
+      [
+        "RPATH",
+        "/original/long"
+      ]
+    ],
+    "kernel": 0,
+    "resident": true
+  },
+  "duplicate-8/slot-16": {
+    "image": {
+      "sha256": "a03925e16e5ee1e23690a4be227d53ae01c2f6fcf5f32c11548328227019f745",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "1234567"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    },
+    "status": 0,
+    "stdout": "11 roles: [none]\n"
+  },
+  "duplicate-8/normal": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "duplicate-8/candidate": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "duplicate-16": {
+    "sha256": "f59413f340a52e17330ff0354e652fe31f6fba7a681212ba3958c878963ec2c2",
+    "size": 2049,
+    "names": [
+      [
+        "SONAME",
+        "sampled"
+      ],
+      [
+        "RPATH",
+        "/original/long"
+      ]
+    ],
+    "kernel": 0,
+    "resident": true
+  },
+  "duplicate-16/slot-8": {
+    "image": {
+      "sha256": "6d2480460f36177124c361128a51b67a657783ec4bc4c7047bbb77bcd35209e2",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "1234567"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": true
+    },
+    "status": 0,
+    "stdout": "11 roles: [none]\n"
+  },
+  "duplicate-16/slot-16": {
+    "image": {
+      "sha256": "42bf87b2dedead97f3c4df8dc8339a05ee219e6dae85a7f2ffd98daa689aa460",
+      "size": 2049,
+      "names": [
+        [
+          "SONAME",
+          "1234567"
+        ],
+        [
+          "RPATH",
+          "/original/long"
+        ]
+      ],
+      "kernel": 0,
+      "resident": false
+    },
+    "status": 1,
+    "stdout": "11 roles: [none]\nSONAME edit changes a retained row\n"
+  },
+  "duplicate-16/normal": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "duplicate-16/candidate": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "absent/ordinary/--set-soname": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "absent/upstream/--set-soname": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "b0a7dc014e8088546eb8e6b11b7c5eb2565ee16baab04ec8a7a8db57fcd09834",
+      "size": 66609,
+      "names": [
+        [
+          "SONAME",
+          ""
+        ]
+      ],
+      "kernel": 1,
+      "resident": false
+    }
+  },
+  "absent/ordinary/--set-rpath": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "b2542a069bcb17c830be9def04614a0bd0456fda8a0961d4a5e90af9ff47d3c1",
+      "size": 2049,
+      "names": [],
+      "kernel": 0,
+      "resident": false
+    }
+  },
+  "absent/upstream/--set-rpath": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "b2542a069bcb17c830be9def04614a0bd0456fda8a0961d4a5e90af9ff47d3c1",
+      "size": 2049,
+      "names": [],
+      "kernel": 0,
+      "resident": false
+    }
+  },
+  "absent/candidate/--set-soname": {
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: initial object data changed\n"
+  },
+  "absent/candidate/--set-rpath": {
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "image": {
+      "sha256": "b2542a069bcb17c830be9def04614a0bd0456fda8a0961d4a5e90af9ff47d3c1",
+      "size": 2049,
+      "names": [],
+      "kernel": 0,
+      "resident": false
+    }
+  }
+}

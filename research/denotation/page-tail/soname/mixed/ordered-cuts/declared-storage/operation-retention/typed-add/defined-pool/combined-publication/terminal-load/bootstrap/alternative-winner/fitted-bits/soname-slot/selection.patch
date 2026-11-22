@@ -1,0 +1,35 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -507,6 +507,21 @@
+       (NoteFrame.byUse (← roleNotes src)).check out
+   return out
+ 
++open ClassView MappedPathSet in
++/-- Bounded, present last SONAME. Register its replacement at an original fully
++stored NUL-terminated spelling, after populating that spelling when necessary. -/
++def fittingSoname (src raw : ByteArray) (s : PathNameSource) : Except String ByteArray := do
++  need (supported s true && bounded s) "unsupported or unbounded SONAME roles"
++  let reads := (← objectProtection src s) ++ (← versionResources src s)
++  let mut words := []
++  for (r,pool) in ← pools src s do
++    let some refs := setLastString? r.strings 14 none | throw "missing SONAME"
++    let some i := spellingIndex r.pool raw (roleNames s {r with strings := refs} true)
++      (relativeReads pool reads) | throw "no fitting SONAME"
++    words := (⟨pool.pos+i,raw.size+1⟩,raw.push 0)::words
++  let mid ← DynamicRows.write src words reads
++  storedStringRow (← view mid) mid raw 14
++
+ open ClassView in
+ def setWholeSoname (opts : Options) (st : FlagFileState) (raw : ByteArray) (identity : Bool) (args : FlagArgs := {}) : FlagRun Unit := do
+   let src := st.bytes
+@@ -527,7 +542,9 @@
+   let first := if !identity && 0 < inserts && (1 < inserts || !spare) then
+     (placedStringPool opts src e edited s none true >>= check) <|> (ordinary >>= check) else ordinary >>= check
+   let out ← IO.ofExcept <| first <|> (storedStringRow s.view src raw 14 >>= check) <|>
+-    (placedStringPool opts src e edited s >>= check)
++    (match placedStringPool opts src e edited s >>= check with
++     | .ok b => .ok b
++     | .error err => (fittingSoname src raw s >>= check).mapError (fun _ => err))
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
