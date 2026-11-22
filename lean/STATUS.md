@@ -1,3 +1,5 @@
+> The executable ELF project keeps its current design, selected implementation, measured costs and open obligations in the [architecture review](../research/denotational-design-review.md) and [tracked plan](../research/current-plan.json). The dated notes below describe earlier implementations.
+
 # patchelf (Lean 4 port) — status and known gaps
 
 ## Production entry points — 2026-11-19
