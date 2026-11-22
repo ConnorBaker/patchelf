@@ -32,5 +32,51 @@
     "publication13": "status,bytes,modes,stdout and normalized diagnostic exact e3ba; one open on each late failure, one chmod, EFBIG retained",
     "scope": "These finite controls do not cover the new installed Nix loader failure; do not transfer green counts to acceptance/parity."
   },
-  "custody": "immutable single native builder held for root audit until explicit release"
+  "custody": "retired; no remaining native/source/facet tree, marker or own recovery ref",
+  "suiteReceipt": "947da232d4876b0e62c33ca699e7dfb3e2221e1a",
+  "archive": {
+    "owner": "production_suite",
+    "nativeSHA": "b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1",
+    "nativeBytes": 162104520,
+    "compressedSHA": "10fbffe28350e7e248f99deb7674c9330a8021047ed5138504d7c4fab0fd5548",
+    "compressedBytes": 38697103,
+    "path": "~/.cache/patchelf-research/verified-native/b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1/patchelf.zst",
+    "verified": "independent full streaming decompression hash plus compressed bytes/hash; no duplicate expanded archive"
+  },
+  "suiteStatus": "complete; includes fresh actual kernel PT_INTERP failure of newly accepted Nix loader; all loans released through suite",
+  "suiteSummary": {
+    "upstream": "65 pass/9 skip",
+    "repository": "90 pass/1 skip (e3ba86pass/4fail/1skip)",
+    "properties": "25 pass/6 skip",
+    "installedADD": "42/42 exact e3ba bytes",
+    "installedFORCE": "42 successes including newly broken Nix loader; selected41 and e3ba37; four formerly refused shared-library outputs pass relocated linked clients",
+    "SONAME14": "12 successes and remaining refusal sentinels exact e3ba",
+    "inheritedDuplicateLimits": "two selected/upstream successful duplicate/counting requests still refuse on e3ba and7a42"
+  },
+  "loaderFailure": {
+    "sourceSHA": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "outputSHA": "085bd2eea88f625560414e0d992d224367db000e96d0bb5b438d0a123588ed28",
+    "argv": "--force-rpath --set-rpath '$ORIGIN/../lib' --output OUT SRC",
+    "result": "structural/path checks pass; direct loader and kernel PT_INTERP fail127 with DT_RPATH assertion; original Bash starts/exits43; upstream corresponding output SIGSEGV"
+  },
+  "linkAccounting": {
+    "measuredAOTFiles": 150,
+    "actualLinkInputs": 149,
+    "qualification": "cost.objects and objects map count all measured .o/archive files; libposix archive and its exact posix.o member both measured, member is not a separate linker argument",
+    "authority": "root independently reconstructed real link inputs and exact archive member; original main.json.gz remains unchanged at bb936046\u2026"
+  },
+  "cleanup": {
+    "root": "/tmp/patchelf-joined-reback-native-ooaa1yu8",
+    "entries": 3098,
+    "uniqueFileOrSymlinkInodes": 3031,
+    "distinctAllocatedBytes": 367476736,
+    "lastLinkAllocatedBytes": 367476736,
+    "sharedAllocatedBytesRetainedElsewhere": 0,
+    "logicalDistinctBytes": 358994528,
+    "accounting": "Unique device/inode st_blocks; only files with every hardlink inside the removed root count as freed. Borrower hardlinks excluded.",
+    "markerRemoved": "/tmp/patchelf-joined-reback-native-owner",
+    "worktree": "none; private git-archive source root only",
+    "sourceRef": "temporary recovery-only ref already removed after verified candidate.bundle creation; no integration or other owner ref touched",
+    "removedUTC": "2026-11-22T08:07:02.308345+00:00"
+  }
 }

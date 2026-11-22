@@ -39,6 +39,7 @@ for n,ds in concurrent.futures.ThreadPoolExecutor(8).map(deps,names):
  assert set(ds)<=set(names),(n,ds)
  assert set(ds)<=set(records[n]['compilerBindings']),(n,ds)
  records[n]['direct']=ds
+# Count measured .o/archive files; an inspected archive member is not an extra linker argument.
 objects={}
 for root in [P/'.lake/build',C/'.lake/build']:
  for p in root.rglob('*'):
