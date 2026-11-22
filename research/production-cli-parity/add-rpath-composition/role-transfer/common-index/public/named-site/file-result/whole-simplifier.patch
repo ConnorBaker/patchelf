@@ -1,0 +1,36 @@
+--- a/Compact.lean
++++ b/Compact.lean
+@@ -4,0 +5,4 @@
++private theorem ioRight (x : IO α) : (x >>= pure) = x := by
++  funext w
++  change EST.bind x _ w = x w
++  cases h : x w <;> simp only [EST.bind,h] <;> rfl
+@@ -23,0 +28,3 @@
++  have noClass : ∀ m, classFlags a m=false := by intro m; cases m <;> rfl
++  have noMove : movablePath? a opts src=none := by
++    simp [movablePath?,a,args,FlagArgs.ordinaryPathSet,FlagArgs.pathValue,List.lookup,guard]
+@@ -29,17 +36,7 @@
+-  conv => lhs; whnf; arg 2; rw [read]
+-  have off (b : Bool) (no : ¬b=true) : instDecidableEqBool b true = .isFalse no := Subsingleton.elim _ _
+-  have on (b : Bool) (yes : b=true) : instDecidableEqBool b true = .isTrue yes := Subsingleton.elim _ _
+-  repeat' (conv =>
+-    lhs; whnf; arg 3
+-    tactic =>
+-      first
+-      | apply off; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
+-      | apply on; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
+-  conv => lhs; whnf; arg 2; rw [original,catchPure]; whnf
+-  conv => lhs; whnf; arg 2; rw [prior]; whnf
+-  conv => lhs; whnf; arg 3; tactic => apply on; simp [wide,little]
+-  conv => lhs; whnf; arg 2; rw [chosen]
+-  conv => lhs; whnf; arg 2; rw [ready]
+-  rw [prior]
+-  change EST.bind (commitPrepared a opts ⟨file⟩ src (out,none)) _ w' = _
+-  cases h : commitPrepared a opts ⟨file⟩ src (out,none) w' <;> simp only [EST.bind,h] <;> rfl
++  unfold flagFile
++  change EST.bind (IO.FS.readBinFile ⟨file⟩) _ w=_
++  simp only [EST.bind,read]
++  simp only [a,args,opts,options] at noClass noMove original prior chosen ready
++  simp [wide,little,ordinaryI386Set,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,
++    FlagArgs.bytesValue,List.lookup,original,noClass,noMove,notMips,chosen,ready,prior,args,a,options,opts,ioLeft,ioRight,catchPure]
++  rfl
