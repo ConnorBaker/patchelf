@@ -97,6 +97,9 @@ def experiment(sdk, lib):
         (pkg/'second').write_bytes(result)
         (w/'Check.lean').write_text(CHECK)
         assert command([sdk/'lean','-DwarningAsError=true','Check.lean']).splitlines() == ['first','second']
+        moved = w / 'relocated-package'
+        pkg.rename(moved)
+        pkg = moved
         readings = {}
         for name in ['source','first','second']:
             f = pkg/name

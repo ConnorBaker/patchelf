@@ -27,7 +27,7 @@ Run `python3 -B replay.py SDK_BIN F64A_FLAT_PREFIX SELECTED_NATIVE UPSTREAM_NATI
 
 ## Choosing between two common indices
 
-The original RUNPATH field contains 65. Give the loaded pool another copy of its requested spelling at 54. The linked reader now permits 44 or 54, and the runtime reader permits 27, 44 or 54. The ordinary finite solver prefers 44. Both 44 and 54 pass the same fresh Lean path, name, policy, object, relocation and version checks. A fresh glibc process loads each file and its provider returns 37.
+The original RUNPATH field contains 65. Give the loaded pool another copy of its requested spelling at 54. The linked reader now permits 44 or 54, and the runtime reader permits 27, 44 or 54. The ordinary finite solver prefers 44. Both 44 and 54 pass the same fresh Lean path, name, policy, object, relocation and version checks. After the entire package directory moves, a fresh glibc process loads each file and its sibling provider returns 37.
 
 A separate experimental package client uses glibc’s `dlinfo(RTLD_DI_LINKMAP)` to read bit 3 of the live `DT_RUNPATH` index. The original and 54 have that bit clear. The file with 44 has it set. This extra reader explicitly observes representation. It supplies a counterexample to picking the first path-compatible index and claiming that every satisfiable additional package requirement has been met. For this particular observer, intersecting the permitted indices with `{i | i &&& 8 = 0}` before choosing yields 54. The second output is a separately constructed witness checked on the same original. The tested production index selector still chooses 44. [Three glibc calls and exact file hashes](observed-index.json) · [Reproduction and fresh Lean checks](observed-index.py).
 
