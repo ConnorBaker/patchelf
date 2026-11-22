@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T08:15:00Z",
+  "updated_utc": "2026-11-22T08:25:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -63,6 +63,16 @@
         "stored_spelling": "GLIBC_PRIVATE is accepted in both modes by selected, e3ba and 7a42 on the original Nix loader. Each actual Bash guest then exits 127.",
         "distribution": "The 7a42 short /x edit also breaks both Nix and Ubuntu loaders in both modes.",
         "verification": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/independent-bootstrap/README.md"
+      },
+      "enrolled_api": {
+        "product": "15113183d0e1407909d782276815249138fb1c73",
+        "status": "Unselected opt-in Lean runFlags package interface; default CLI enrolls no file consumers. A compatible OS-ABI edit and four rejected path requests were independently executed using the ordinary flags path.",
+        "proof": "The commit checks the same executable observers at both endpoints before writing. The print command has a source-qualified success theorem using the reached IO world and Std.Do.WPMonad. A fresh directed check alone does not guarantee construction of a satisfactory layout.",
+        "limits": "On the actual Nix loader, changing PT_LOAD[0] flags from 5 to 4 preserves every enrolled observation yet the guest faults. The relation protects its declared reader.",
+        "physical_delta_7a42": 61,
+        "cost_modules": 148,
+        "cost_physical": 35111,
+        "reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/README.md"
       }
     },
     "cross_operation": {
