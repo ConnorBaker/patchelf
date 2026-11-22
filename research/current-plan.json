@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T13:51:56Z",
+  "updated_utc": "2026-11-22T14:04:11Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -10,17 +10,36 @@
   "current_gate": {
     "status": "active",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "next_action": "Verify original-to-file role correspondence when the table or the first DT_NULL spans disjoint file origins. Independently rebuild the cut 96 and cut 200 proofs, keep cut 32, cut 184 and inaccessible-record controls, and compare a single stopped-sequence reader and proof for dense and fragmented inputs at matched CLI coverage. Adopt a formulation only on the verified source, observations and measured whole-graph cost.",
-    "decision": "Use the 8d616f014 research ADD and RoleAppend.publication as the bounded executable/proof comparison. Main+public-proof is 216 modules/38,603 physical lines/455 imports; Main alone is 146/34,687/343. The source qualifier took 1,692.1 ms vs 61.25 ms for ordinary file action plus output reread in a three-trial VM measurement. Keep it out of the runtime path. The full design still needs a more economical interpretation and evidence on package consumers beyond this profile. Shipping remains 03b09da90/92d3438f4. Keep direct acquisition 859bb1fe1 as a comparison. It removes repeated work at seven additional maintained lines. Its full traversal equivalence and whole-design concision remain open.",
+    "next_action": "Find an original-file-derived realization of path addition on the installed Nix glibc interpreter that retains its bootstrap state and still starts Bash. Test both explicit loader and kernel PT_INTERP invocations, header-selected path, relocated search and one conflicting original observation. Compare retaining the compiled old DYNAMIC root and zero-fill with a placement elected from real LOAD/section resources. Carry a successful realization to the ordinary command. Source qualification, proof and full scope require distinct evidence.",
+    "decision": "Use the shared first-DT_NULL scan for the research executable and its publication proof. Equality to both actual prior readers holds on arbitrary arguments, including error text and permissive exhaustion. At equal source coverage the full cone shrinks from 38,762 to 38,741 lines, one executable line and 20 proof lines. This is 138 lines above the older 38,603-line proof with a narrower domain. Keep the expensive qualifier on the proof side. The shared native fails the real Nix interpreter invocation, so the broader package requirement remains open.",
     "selected_product": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "research_caller": {
-      "source": "15113183d0e1407909d782276815249138fb1c73",
-      "integration": "4ccd833ed",
+      "source": "fabc9946909fcef9f580669727a660fcfb23b0ac",
       "sdk": "Lean 4.29.1",
-      "operation": "Ordinary registered unforced --set-rpath on an ELF64 AArch64 DSO. The file writer checks the same candidate the package observes.",
-      "scope": "Production retirement is zero. Current shipping selection and suite appear in production_current."
+      "operation": "Ordinary unforced --add-rpath. The same bounded first-DT_NULL scan serves dense and mapped readers. Original role observations determine the requested strings and their shared field edits.",
+      "proof": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/README.md",
+      "native": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/normal-native-fabc99469/README.md",
+      "scope": "Restricted ELF64LE AArch64 DSO source-to-file theorem. Production migration is open."
     },
     "verified": [
+      {
+        "revision": "836e3b1cb30cd88fb774e45c041809363456b6ea",
+        "runtime": "fabc9946909fcef9f580669727a660fcfb23b0ac",
+        "source_proof": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/README.md",
+        "matched_comparison": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/README.md",
+        "native": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/normal-native-fabc99469/README.md",
+        "meaning_controls": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/direct-field-meaning/terminator/README.md",
+        "wp": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/direct-field-meaning/wp-range/README.md",
+        "result": "Two original-to-file witnesses place the table across pages (cut 96) or split the DT_NULL itself (cut 200, RW). Actual named, linked and mapped readings are re-elected. Across 23 inputs there are 12 ordinary writes and eight source certificates. Root independently reproduced both certified files, four moved/withdrawn DSO loads, the 11 permissive dependency queries, both all-input old-reader equalities and a fresh joint kernel. The isolated small WP proof costs 11 more declaration lines. The full file-action proof already imports its 15 extra SDK modules.",
+        "cost": {
+          "shared_main_physical": 34685,
+          "shared_main_plus_proof_physical": 38741,
+          "matched_parent_physical": 38762,
+          "modules": 220,
+          "direct_import_edges": 463
+        },
+        "native_result": "65 upstream passes/9 skips, 90 local passes/1 skip, 25 seeded passes/6 skips. Same installed ADD results on 42 originals and ten relocated API calls. A single new success across 27 STOP cases fixes the split terminal with RW permission. Nix glibc edited interpreter SIGSEGV persists. Shipping remains integration 03b09da90."
+      },
       {
         "revision": "11b7c52dd",
         "runtime": "8d616f014b1e0b209657e70499a433afed94cf9a",
@@ -168,12 +187,11 @@
       }
     ],
     "open_in_this_caller": [
-      "The selected shared reader still costs 2,313 more physical lines across the joint research graph than the baseline before the broadened proof. The original qualifier still repeats some original acquisition. Do not run that costly qualifier on the shipping path without measuring the complete caller.",
-      "The stored-source public proof covers a restricted ELF64 AArch64 family. Supply original resources for nonempty mapped version/import readings before attributing whole-source success on installed libz.",
-      "The opted-in file result covers the bounded original-stored, cache-free AArch64 family and singleton observer. Additional registered windows and hashes have a separate result conditional on admission plus actual command controls. The virtual-machine benchmark compares the same chooser under different rosters; a matched-coverage simplification still has to carry the additional observer and its original-source witness.",
-      "Program, loader and package-store observations depend on their enrolled context. File preparation and commit selection leave real filesystem failures possible."
+      "Determine sufficient original resources for a working edit on the installed Nix loader. Existing selected, shared and upstream editors can set its header-visible path and destroy startup.",
+      "The ADD theorem still requires a single physical path index and restricted version/object resources. Ordinary ADD succeeds at cut 32 using two distinct words. At cut 184 a live record spans two file origins. The shared reader and projected-byte proof can read it, while the planner still refuses.",
+      "Full equivalence of prior and direct acquisition on all eligible sources is open. The two all-input equalities apply to decoding. Full-source acceptance, package safety across other ABIs and whole-design concision remain open."
     ],
-    "source_readings": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-reader.md#which-original-observations-ordinary-preparation-needs",
+    "source_readings": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/README.md",
     "held_native": {
       "revision": "7a42dc63f01d38cd2071615a70e5900da80a5789",
       "status": "Hold after actual native suite. 42 installed FORCE writes include one broken Nix glibc interpreter; four new library successes pass relocated clients. Two earlier duplicate/counting refusals remain. Selected runtime remains 92d.",
@@ -279,6 +297,16 @@
       "sha256": "cef5b6ff9c5ab9a7bb203a459d449ae38d4fd7f35370d39ca8d4d020157aa385",
       "retrieval": "git show edae195ec15b56fc7dde12b7b226dbea7e795b28:research/current-plan.json",
       "contents": "Complete gate, linked experiments, all matched module counts, candidates, verification incidents and earlier active checkpoints through the installed libz replay. The live gate keeps one source-to-public action."
+    },
+    "superseded_set_caller": {
+      "revision": "62ce153e5",
+      "path": "research/current-plan.json",
+      "keys": [
+        "current_gate.research_caller",
+        "current_gate.source_readings",
+        "current_gate.open_in_this_caller"
+      ],
+      "scope": "Earlier registered SET research caller, including its version and object-observation limits."
     }
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
