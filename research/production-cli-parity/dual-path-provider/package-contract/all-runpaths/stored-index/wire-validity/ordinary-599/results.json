@@ -1,0 +1,296 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "native": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "nativeLedger": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "costs": {
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "physical": 34310,
+      "direct": 344
+    },
+    "ForceAdmission": {
+      "modules": 146,
+      "physical": 34340,
+      "direct": 345
+    },
+    "Probe": {
+      "modules": 146,
+      "physical": 34331,
+      "direct": 345
+    },
+    "all": {
+      "modules": 147,
+      "physical": 34361,
+      "direct": 346
+    }
+  },
+  "audit": "checked 15 declarations and 8 theorems",
+  "classAcceptanceSource": "ec5b4268889d5466099f6e644ac9b08b65b0b175a19d882b9c086d60d5465baa",
+  "newModules": {
+    "ForceAdmission": {
+      "sourceSHA": "ecb8e16145d792d650c728cf3b383a153b87c97cbd6d9ede4bb72112515d56b2",
+      "physical": 30,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "9c5cea32134eaab54b731b17b68faee531d1d88f6fe12a37a6601878a1dd21a8"
+      }
+    },
+    "Probe": {
+      "sourceSHA": "7f0228fc1eb017ae371de960b8701e17c4ee7e56574af73fe6c01cc6fbe97d3b",
+      "physical": 21,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "3b5f45e29cf60ca6ec1ee54b1934a93395068c14543eae49d9a86c3e877a8b7f"
+      }
+    }
+  },
+  "cases": {
+    "27": {
+      "source": "07bf86cc5a1b3a47248e46b4bf4f57a7d85c76a5bf73d3c971a8c0a3c2b8f02e",
+      "validSource": 5,
+      "force": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "run": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      }
+    },
+    "28": {
+      "source": "59f6a0c473dc0013e05bd9f3b75c13cb1bb7598fb36ddd725377be40e8ff38dc",
+      "validSource": 0,
+      "force": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "run": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      }
+    },
+    "29": {
+      "source": "7daaacd40ec386de73cad96032baf1541c5082b645d1e02b575c391f60cac39c",
+      "validSource": 0,
+      "force": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "run": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "researchCandidate": "movable=true actualOutput=67512 default=Except.ok ()/Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds))\nsectionLinks=Except.ok (13, 3, true)/Except.ok (13, 3, true)\nelected=Except.error \"inconsistent linked STRTAB\"/Except.error \"inconsistent linked STRTAB\" alt=Except.error \"inconsistent linked STRTAB\"/Except.error \"inconsistent linked STRTAB\" storedSelf=false licensed=false recomputes=false"
+    },
+    "30": {
+      "source": "0b8fb6bca1d807d8f8a282b91d7b62ec739f475a83ca820dd8005bd0d5c76e32",
+      "validSource": 0,
+      "force": {
+        "status": 0,
+        "error": "",
+        "output": "2ba9f3adc4935859bf7d541263e72792e0f29d98eabe55ede95d999c00d91976",
+        "validOutput": 0,
+        "reader": "movable=true actualOutput=67512 default=Except.ok ()/Except.ok ()\nsectionLinks=Except.ok (13, 3, true)/Except.ok (13, 3, true)\nelected=Except.error \"inconsistent linked STRTAB\"/Except.error \"inconsistent linked STRTAB\" alt=Except.error \"inconsistent linked STRTAB\"/Except.error \"inconsistent linked STRTAB\" storedSelf=false licensed=false recomputes=false",
+        "changedBytes": [
+          [
+            65248,
+            29,
+            15
+          ],
+          [
+            65256,
+            27,
+            29
+          ],
+          [
+            65616,
+            36,
+            88
+          ],
+          [
+            65617,
+            79,
+            88
+          ]
+        ]
+      },
+      "run": {
+        "status": 0,
+        "error": "",
+        "output": "4b55231eef764a31e5f3565f2f3a5b6f4241a5ddc906863df4c3fd6350b3b64f",
+        "validOutput": 0,
+        "changedBytes": [
+          [
+            65256,
+            27,
+            29
+          ],
+          [
+            65616,
+            36,
+            88
+          ],
+          [
+            65617,
+            79,
+            88
+          ]
+        ]
+      }
+    },
+    "absent": {
+      "source": "3a6d255334c293d0fe6c10592f67760844762284b231cbfa5cfc3ffe1bf311c6",
+      "validSource": 0,
+      "force": {
+        "status": 0,
+        "error": "",
+        "output": "2a66e321f5c10debf50e6f32df5ff76f130de939c40b062c6e4550958db82c6f",
+        "validOutput": 0,
+        "changedBytes": [
+          [
+            65248,
+            29,
+            15
+          ],
+          [
+            65256,
+            27,
+            29
+          ],
+          [
+            65616,
+            36,
+            88
+          ],
+          [
+            65617,
+            79,
+            88
+          ]
+        ]
+      },
+      "run": {
+        "status": 0,
+        "error": "",
+        "output": "ff8887b4c17c2fe28c49276191b6c089dc28dbc265f4dda60a0c2fa24122691a",
+        "validOutput": 0,
+        "changedBytes": [
+          [
+            65256,
+            27,
+            29
+          ],
+          [
+            65616,
+            36,
+            88
+          ],
+          [
+            65617,
+            79,
+            88
+          ]
+        ]
+      }
+    },
+    "same29": {
+      "source": "571847b24149552717ceb25c5cbc95b23652a19285ee63b350c94da8d5faa821",
+      "validSource": 0,
+      "force": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "run": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      }
+    },
+    "new29": {
+      "source": "4fba3212bffd4164c7307fd753ee10e1d8d7eaacb665a1bd6ffeffc7ff3de775",
+      "validSource": 0,
+      "force": {
+        "status": 1,
+        "error": "patchelf: dynamic string table index out of bounds",
+        "sentinel": true
+      },
+      "run": {
+        "status": 0,
+        "error": "",
+        "output": "5935d4f62f5cc4520bf0dfb53ea52cbbf23ef3c20fbda32e302c9303a5e1ae87",
+        "validOutput": 5,
+        "reader": "movable=false actualOutput=67512 default=Except.ok ()/Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds))\nsectionLinks=Except.ok (3, 3, true)/Except.ok (3, 3, true)\nelected=Except.ok (3, 3)/Except.ok (3, 3) alt=Except.ok true/Except.ok true storedSelf=true licensed=true recomputes=true",
+        "changedBytes": [
+          [
+            65392,
+            0,
+            29
+          ],
+          [
+            65400,
+            0,
+            29
+          ]
+        ]
+      },
+      "forceComparedToUnforcedOutput": "movable=true actualOutput=67512 default=Except.ok ()/Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds))\nsectionLinks=Except.ok (3, 3, true)/Except.ok (3, 3, true)\nelected=Except.ok (3, 3)/Except.ok (3, 3) alt=Except.ok true/Except.ok true storedSelf=true licensed=true recomputes=true",
+      "loadedWithEnrolledDependency": [
+        "37",
+        "37"
+      ]
+    },
+    "new30": {
+      "source": "9e36057443dbfee103ce997f447f8f713a362b367608409538559292aaceeb3f",
+      "validSource": 0,
+      "force": {
+        "status": 0,
+        "error": "",
+        "output": "254d67478faf90a63e70e87c0dfb5dde5c0346b9c48219a4df04b0e7e80360e0",
+        "validOutput": 0,
+        "reader": "movable=true actualOutput=67512 default=Except.ok ()/Except.ok ()\nsectionLinks=Except.ok (3, 3, true)/Except.ok (3, 3, true)\nelected=Except.ok (3, 3)/Except.ok (3, 3) alt=Except.ok true/Except.ok true storedSelf=true licensed=false recomputes=false",
+        "changedBytes": [
+          [
+            65392,
+            0,
+            15
+          ],
+          [
+            65400,
+            0,
+            29
+          ]
+        ]
+      },
+      "run": {
+        "status": 0,
+        "error": "",
+        "output": "ef5326e9e4c71fe1cfd892eda79c714bdbe0bb9c373ee54f1f1cdd134a4f2d3d",
+        "validOutput": 0,
+        "reader": "movable=false actualOutput=67512 default=Except.ok ()/Except.ok ()\nsectionLinks=Except.ok (3, 3, true)/Except.ok (3, 3, true)\nelected=Except.ok (3, 3)/Except.ok (3, 3) alt=Except.ok true/Except.ok true storedSelf=true licensed=true recomputes=true",
+        "changedBytes": [
+          [
+            65392,
+            0,
+            29
+          ],
+          [
+            65400,
+            0,
+            29
+          ]
+        ]
+      }
+    }
+  }
+}
