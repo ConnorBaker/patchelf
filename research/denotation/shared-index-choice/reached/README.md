@@ -20,3 +20,5 @@ For a fixed value width W, W-aligned spans of length W are equal or disjoint. Wi
 ## Reproduction
 
 On the pinned AArch64 GNU toolchain, run `python3 replay.py` for the archived normal native and glibc cases. Add `--lib /path/to/authenticated/a2d8-flat` for the two supplied-index checks. Use `--native` with the exact uncompressed archive and `--sdk` for an alternate location of SDK 4.29.1. The script verifies the native hash and the supplied product sources and facets, runs both commands with distinct original/destination paths, and removes its temporary directory. It builds two small GNU DSOs and elaborates one Lean test driver. No native Lean product build or shipping change was made.
+
+The root reviewer independently reran the eight ADD commands, both offered indices, both NEEDED commands and the pinned upstream controls. Both borrowers released the private product tier. The owner removed the one temporary directory (299,999,232 allocated bytes including regular hardlinks shared with other owners) and its pointer. No worktree or branch was created. [Independent upstream commands](upstream.py) · [Upstream results](upstream.json)
