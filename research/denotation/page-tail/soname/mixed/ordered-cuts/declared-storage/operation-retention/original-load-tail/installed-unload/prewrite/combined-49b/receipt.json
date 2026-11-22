@@ -1,0 +1,44 @@
+{
+  "source": "e3ba641fd944f9e48de95ee4594f7dac63df1f21",
+  "researchParent": "49b548847a4e26e530aa267ce747f198f7e65b00",
+  "selectedComparator": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+  "nativeSHA": "0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a",
+  "nativeBytes": 162003216,
+  "nativeDeltaVsSelected92d": 195872,
+  "mainLedgerSHA": "06064f162625b6bafadb852bf13729f04842e87ae530748f11601e78e57dc851",
+  "cost": {
+    "compilerBindings": 2856,
+    "directEdges": 347,
+    "modules": 147,
+    "nonblank": 31232,
+    "objects": 149,
+    "physical": 34837
+  },
+  "status": "unselected comparison; HOLD after installed FORCE declines",
+  "nativeBuild": "one normal lake build patchelf, after baseline then candidate VM-only Main preflight; no baseline AOT",
+  "preflight": {
+    "matchedCommands": 30,
+    "previousSuccessesExact": 22,
+    "newVsResearchParent": 4,
+    "mixed29": {
+      "baselineVM": 29,
+      "candidateVM": 29,
+      "native": 29,
+      "completeResultsEqual": true
+    },
+    "gnuETEXEC": "ADD emits exact d93f0af24086b7f48fb5d317bb56058722ab2168d2be799523b72d7d2646624a; exit53/917; ET_EXEC SONAME remains prior identity"
+  },
+  "qualification": "No all-input equivalence, full upstream parity or useful source-success theorem is claimed; complete ordinary execution comparisons and authenticated build only.",
+  "suiteReceipt": "91a546d438288947354f28591b905baeb24bcf1f",
+  "archive": {
+    "path": "~/.cache/patchelf-research/verified-native/0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a/patchelf.zst",
+    "compressedSHA": "71fa4aaf7061eb90f7f7f4120d02f55aa9f27846e8599b9e929b599ceea89b81",
+    "compressedBytes": 38667653,
+    "nativeSHA": "0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a",
+    "nativeBytes": 162003216,
+    "owner": "production_suite",
+    "suiteReceipt": "91a546d438288947354f28591b905baeb24bcf1f",
+    "verification": "independent compressed hash and streaming full decompression hash; no duplicate expanded archive"
+  },
+  "suiteStatus": "comparison complete; four old local and four installed FORCE RPATH refusals; no promotion"
+}

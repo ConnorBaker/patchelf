@@ -1,0 +1,15 @@
+old 40 0 a2623160b4866425 
+final 40 0 a2623160b4866425 
+old 43 0 a4c11e9a1e32a5ab 
+final 43 0 355965073155e0e9 
+Traceback (most recent call last):
+  File "/tmp/patchelf-49b-soname-native-1zmis35f/publication/run-controls.py", line 13, in <module>
+    assert v[key]==want[key],(case,engine,key,v[key],want[key])
+           ^^^^^^^^^^^^^^^^^
+AssertionError: ('43', 'final', 'out', '355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd', 'a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf')
+Traceback (most recent call last):
+  File "/tmp/patchelf-49b-soname-native-1zmis35f/prepare-controls.py", line 9, in <module>
+    sp.run([sys.executable,w/'run-controls.py',s/'product/lean/.lake/build/bin/patchelf',h/'expected-3785.json'],check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', PosixPath('/tmp/patchelf-49b-soname-native-1zmis35f/publication/run-controls.py'), PosixPath('/tmp/patchelf-49b-soname-native-1zmis35f/product/lean/.lake/build/bin/patchelf'), PosixPath('/home/connorbaker/Packages/patchelf-lean-rebased/research/denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/normal-native-d11194a45/expected-3785.json')]' returned non-zero exit status 1.

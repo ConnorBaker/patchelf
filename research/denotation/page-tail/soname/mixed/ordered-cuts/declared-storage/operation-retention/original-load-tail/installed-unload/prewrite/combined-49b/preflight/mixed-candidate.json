@@ -1,0 +1,1465 @@
+{
+  "original": {
+    "base": {
+      "file": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+      "size": 2049,
+      "linked": [
+        [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          15,
+          "/original/long"
+        ]
+      ],
+      "cache": [],
+      "main": 53,
+      "opened": 0
+    },
+    "duplicate": {
+      "file": "0675f2c228fe1f99f6d90a1c71a299c040839a7801c5756e0eda3842388c816d",
+      "size": 2049,
+      "linked": [
+        [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          14,
+          "sampled"
+        ],
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          15,
+          "/original/long"
+        ]
+      ],
+      "cache": [],
+      "main": 53,
+      "opened": 0
+    },
+    "named-dead": {
+      "file": "1daa7370b2f5083f0ef24be40e0ac6902f6f427a2e6ad0097326b524fe09652d",
+      "size": 3016,
+      "linked": [
+        [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          15,
+          "/original/long"
+        ]
+      ],
+      "cache": [
+        "b0ce077ac86af0965a7acf55134671e7f25a76155ef073ac3f5948a214b8df97"
+      ],
+      "main": 53,
+      "opened": 0
+    },
+    "needed-alias": {
+      "file": "c4d3f509b82c330dddc491c10d84363d36c7bfc682b382878ae325dde29679bf",
+      "size": 67360,
+      "linked": [
+        [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            15,
+            "firstalias"
+          ],
+          [
+            14,
+            "lastalias"
+          ]
+        ]
+      ],
+      "rows": [
+        [
+          1,
+          "libzzroledep.so"
+        ],
+        [
+          14,
+          "libzzroledep.so"
+        ],
+        [
+          15,
+          "firstalias"
+        ],
+        [
+          14,
+          "lastalias"
+        ]
+      ],
+      "cache": [],
+      "opened": {
+        "call": 42,
+        "firstalias": "missing",
+        "lastalias": "same",
+        "freshalias": "missing",
+        "libzzroledep.so": "different"
+      }
+    }
+  },
+  "cases": [
+    {
+      "src": "base",
+      "label": "rpath0",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "8ec84e39c04ceefb084cf14e72c658b59c276a5dcde716860d7b65b38808be05",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpath1",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "1a1041fe0c208fb5f5b0bfc56ddad2adad54f9359e2e68bd9de73b791ff384ec",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpath2",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "5ee4b9c49be3a75abb57c694cf8239d58d06efccc826941399b8256a65efeece",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpath3",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "size": 2049,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpathrev",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "5ee4b9c49be3a75abb57c694cf8239d58d06efccc826941399b8256a65efeece",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpathdbg",
+      "argv": [
+        "--debug",
+        "--force-rpath",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "  -> processing $WORK/base\n",
+      "out": {
+        "file": "5ee4b9c49be3a75abb57c694cf8239d58d06efccc826941399b8256a65efeece",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "rpathbare",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "8ec84e39c04ceefb084cf14e72c658b59c276a5dcde716860d7b65b38808be05",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpath0",
+      "argv": [
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "68a53b9f8a49d54c21c0ab91f8cb2a33e06ae9229c8ab50675a1f669ec4a8ce9",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpath1",
+      "argv": [
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "d6f4a95cd24c964529330a67f4d4436a071bfb229ad7282030505733a51e9eab",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              29,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            29,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpath2",
+      "argv": [
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "5e4768e706eff5b9f3c1ed958a8c4ca05e67e2aa91575e60b2cb7d4c7dd6b264",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpath3",
+      "argv": [
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "597112745544e6d5ec2b272787f7448e927bde2338b9382b8f6136c77b357533",
+        "size": 2049,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              29,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            29,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpathrev",
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "5e4768e706eff5b9f3c1ed958a8c4ca05e67e2aa91575e60b2cb7d4c7dd6b264",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpathdbg",
+      "argv": [
+        "--debug",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "  -> processing $WORK/base\n",
+      "out": {
+        "file": "5e4768e706eff5b9f3c1ed958a8c4ca05e67e2aa91575e60b2cb7d4c7dd6b264",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "runpathbare",
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "68a53b9f8a49d54c21c0ab91f8cb2a33e06ae9229c8ab50675a1f669ec4a8ce9",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "so",
+      "argv": [
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "1a1041fe0c208fb5f5b0bfc56ddad2adad54f9359e2e68bd9de73b791ff384ec",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "sodbg",
+      "argv": [
+        "--debug",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "  -> processing $WORK/base\n",
+      "out": {
+        "file": "1a1041fe0c208fb5f5b0bfc56ddad2adad54f9359e2e68bd9de73b791ff384ec",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "base",
+      "label": "print-needed",
+      "argv": [
+        "--print-needed",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "1a1041fe0c208fb5f5b0bfc56ddad2adad54f9359e2e68bd9de73b791ff384ec",
+        "size": 67113,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "so",
+      "argv": [
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "2af4a21886b6baf0bf709f02c93e4aaea908eae6147d3705c60bcb5ff65746be",
+        "size": 66552,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [
+          "b0ce077ac86af0965a7acf55134671e7f25a76155ef073ac3f5948a214b8df97"
+        ],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "sodbg",
+      "argv": [
+        "--debug",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "  -> processing $WORK/named-dead\n",
+      "out": {
+        "file": "2af4a21886b6baf0bf709f02c93e4aaea908eae6147d3705c60bcb5ff65746be",
+        "size": 66552,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [
+          "b0ce077ac86af0965a7acf55134671e7f25a76155ef073ac3f5948a214b8df97"
+        ],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "print-needed",
+      "argv": [
+        "--print-needed",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "2af4a21886b6baf0bf709f02c93e4aaea908eae6147d3705c60bcb5ff65746be",
+        "size": 66552,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [
+          "b0ce077ac86af0965a7acf55134671e7f25a76155ef073ac3f5948a214b8df97"
+        ],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "path-only",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "4449c1c9cdf8cb0ead1f499610ff3bba2fe5a05c0342ea03e0fb81bce319285b",
+        "size": 66552,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "mixed",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "aace684b3a01d09caa13438d9fef47472a38c5df82ad4e40263273af26ebd976",
+        "size": 131896,
+        "linked": [
+          [
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "named-dead",
+      "label": "mixed-same",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "9f7eb7339a35c419a40ba8d77cca17052302eb6a40ed84ef86be40ab07ba216f",
+        "size": 66488,
+        "linked": [
+          [
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "duplicate",
+      "label": "identity",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "0675f2c228fe1f99f6d90a1c71a299c040839a7801c5756e0eda3842388c816d",
+        "size": 2049,
+        "linked": [
+          [
+            [
+              14,
+              "sampled"
+            ],
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              15,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "duplicate",
+      "label": "retag",
+      "argv": [
+        "--set-soname",
+        "libsample.so",
+        "--set-rpath",
+        "/original/long"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "7a477ad82f814f4eecd773634622702f30ba6563245e5282bc89a11be4a46656",
+        "size": 2049,
+        "linked": [
+          [
+            [
+              14,
+              "sampled"
+            ],
+            [
+              14,
+              "libsample.so"
+            ],
+            [
+              29,
+              "/original/long"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libsample.so"
+          ],
+          [
+            29,
+            "/original/long"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "duplicate",
+      "label": "both",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "48840beef0afc24bade287e0ee4465bd9a571b77844ddedc8fc417989fc0c1d7",
+        "size": 132521,
+        "linked": [
+          [
+            [
+              14,
+              "sampled"
+            ],
+            [
+              14,
+              "libwith-a-long-new-provider-name.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ],
+        "cache": [],
+        "main": 53,
+        "opened": 0
+      }
+    },
+    {
+      "src": "needed-alias",
+      "label": "mixed",
+      "argv": [
+        "--set-soname",
+        "freshalias",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "906abf81ec590481d6042e818d8280f0a0f4f21ef8ed22672941208ef98b4163",
+        "size": 132528,
+        "linked": [
+          [
+            [
+              1,
+              "libzzroledep.so"
+            ],
+            [
+              14,
+              "libzzroledep.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ],
+            [
+              14,
+              "freshalias"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ],
+        "cache": [],
+        "opened": {
+          "call": 42,
+          "firstalias": "missing",
+          "lastalias": "missing",
+          "freshalias": "same",
+          "libzzroledep.so": "different"
+        }
+      }
+    },
+    {
+      "src": "needed-alias",
+      "label": "rev",
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name",
+        "--set-soname",
+        "freshalias"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "906abf81ec590481d6042e818d8280f0a0f4f21ef8ed22672941208ef98b4163",
+        "size": 132528,
+        "linked": [
+          [
+            [
+              1,
+              "libzzroledep.so"
+            ],
+            [
+              14,
+              "libzzroledep.so"
+            ],
+            [
+              29,
+              "$ORIGIN/../lib/long-directory-name"
+            ],
+            [
+              14,
+              "freshalias"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            29,
+            "$ORIGIN/../lib/long-directory-name"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ],
+        "cache": [],
+        "opened": {
+          "call": 42,
+          "firstalias": "missing",
+          "lastalias": "missing",
+          "freshalias": "same",
+          "libzzroledep.so": "different"
+        }
+      }
+    },
+    {
+      "src": "needed-alias",
+      "label": "force",
+      "argv": [
+        "--force-rpath",
+        "--set-soname",
+        "freshalias",
+        "--set-rpath",
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      "code": 0,
+      "stdout": "",
+      "stderr": "",
+      "out": {
+        "file": "6c10ac607fc70664cd8e00f44e1738e57d11d9167443faa6d4d1277e15eedfda",
+        "size": 132528,
+        "linked": [
+          [
+            [
+              1,
+              "libzzroledep.so"
+            ],
+            [
+              14,
+              "libzzroledep.so"
+            ],
+            [
+              15,
+              "$ORIGIN/../lib/long-directory-name"
+            ],
+            [
+              14,
+              "freshalias"
+            ]
+          ]
+        ],
+        "rows": [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ],
+        "cache": [],
+        "opened": {
+          "call": 42,
+          "firstalias": "missing",
+          "lastalias": "missing",
+          "freshalias": "same",
+          "libzzroledep.so": "different"
+        }
+      }
+    }
+  ]
+}

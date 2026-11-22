@@ -1,0 +1,102 @@
+{
+  "cases": 30,
+  "diff": [
+    {
+      "before": {
+        "source": "cap128",
+        "action": "set-soname",
+        "input": "360c5e67ce34cbf451120375cbaa488d752fb09a2091cb599d815bbcba2654ac",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: initial LOAD tail overlaps an owned output",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8
+      },
+      "after": {
+        "source": "cap128",
+        "action": "set-soname",
+        "input": "360c5e67ce34cbf451120375cbaa488d752fb09a2091cb599d815bbcba2654ac",
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "9736dc9189a7a2e23f55a35bbe9fe570f5da9df83f573c5245c3f4b17ae9dfa8",
+        "bytes": 200320
+      }
+    },
+    {
+      "before": {
+        "source": "cap256",
+        "action": "set-soname",
+        "input": "5232df0ac649547f973e411f35a6a341af5af44d04817be1b8ca458b2a797f10",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: initial LOAD tail overlaps an owned output",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8
+      },
+      "after": {
+        "source": "cap256",
+        "action": "set-soname",
+        "input": "5232df0ac649547f973e411f35a6a341af5af44d04817be1b8ca458b2a797f10",
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "13cbe73f8da483e01d43a9b098e8aa2532dfc1f7b708540d5e88042b0c5f9be9",
+        "bytes": 200320
+      }
+    },
+    {
+      "before": {
+        "source": "cap257",
+        "action": "set-soname",
+        "input": "ff1c46d91a9141aefe92999d43fec87a4f980679482bef253a24d3ca0ed246dc",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: initial LOAD tail overlaps an owned output",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8
+      },
+      "after": {
+        "source": "cap257",
+        "action": "set-soname",
+        "input": "ff1c46d91a9141aefe92999d43fec87a4f980679482bef253a24d3ca0ed246dc",
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "6b05940fe439c6dd6d0f3d39f6f55549c36409386dc7af5d1484a2498d3dea21",
+        "bytes": 200320
+      }
+    },
+    {
+      "before": {
+        "source": "libz.so.1.3.src",
+        "action": "set-soname",
+        "input": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: initial LOAD tail overlaps an owned output",
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8
+      },
+      "after": {
+        "source": "libz.so.1.3.src",
+        "action": "set-soname",
+        "input": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+        "rc": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "7a50b51055662d99b5cdf9b55a7fd4ec211108bb5a75a52baa55bc3743ac27e6",
+        "bytes": 200320,
+        "unload": "1.3 cbf43926 0000000000000000 1",
+        "byName": "same linked object = 1"
+      }
+    }
+  ],
+  "gains": [
+    "cap128",
+    "cap256",
+    "cap257",
+    "libz.so.1.3.src"
+  ],
+  "previousSuccessesExact": 22
+}
