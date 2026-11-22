@@ -1,0 +1,190 @@
+{
+  "object7": {
+    "original": "0d16f3ced345d43a8a0002159cc5dec657a895db6262c5db82faaca582cc7887",
+    "offset": 7,
+    "newValue": 3,
+    "lower": "(4, (4, false))",
+    "commands": {
+      "ordinary": {
+        "args": [
+          "--set-os-abi",
+          "linux",
+          "--set-rpath",
+          "$ORIGIN/libs"
+        ],
+        "selected": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: OS ABI and path edit changes an i386 object value\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        },
+        "candidate": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: OS ABI and path edit changes an i386 object value\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        }
+      },
+      "forced": {
+        "args": [
+          "--set-os-abi",
+          "linux",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs"
+        ],
+        "selected": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: OS ABI and path edit changes an i386 object value\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        },
+        "candidate": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: OS ABI and path edit changes an i386 object value\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        }
+      }
+    }
+  },
+  "object8": {
+    "original": "519c80649f89c7bf69080da0eb1bdef733c9b1440dba0d771ca152b0491ffc78",
+    "offset": 7,
+    "newValue": 3,
+    "lower": "(4, (4, true))",
+    "commands": {
+      "ordinary": {
+        "args": [
+          "--set-os-abi",
+          "linux",
+          "--set-rpath",
+          "$ORIGIN/libs"
+        ],
+        "selected": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "1feeabc8c70d3876c957f4c707b737df6582d9027eb38805ea2020bada499541"
+        },
+        "candidate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "1feeabc8c70d3876c957f4c707b737df6582d9027eb38805ea2020bada499541"
+        }
+      },
+      "forced": {
+        "args": [
+          "--set-os-abi",
+          "linux",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/libs"
+        ],
+        "selected": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "19268e465e42ee3a5921985a9e16b8897a776dcf8b041a82c65fe6e30bd138eb"
+        },
+        "candidate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "19268e465e42ee3a5921985a9e16b8897a776dcf8b041a82c65fe6e30bd138eb"
+        }
+      }
+    }
+  },
+  "object-low.elf": {
+    "original": "c13fac921cd85c508b6b834390dd6fb4453b6fc54bcea95e2a7495051b87770d",
+    "offset": 556,
+    "newValue": 29,
+    "lower": "([(65536, 6), (32768, 6), (16384, 6), (8192, 6), (4096, 6)], false)",
+    "commands": {
+      "ordinary": {
+        "args": [
+          "--set-rpath",
+          "/nonexistent"
+        ],
+        "selected": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: MIPS initial object value changed\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        },
+        "candidate": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: MIPS initial object value changed\n",
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+        }
+      },
+      "forced": {
+        "args": [
+          "--force-rpath",
+          "--set-rpath",
+          "/nonexistent"
+        ],
+        "selected": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "c13fac921cd85c508b6b834390dd6fb4453b6fc54bcea95e2a7495051b87770d"
+        },
+        "candidate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "c13fac921cd85c508b6b834390dd6fb4453b6fc54bcea95e2a7495051b87770d"
+        }
+      }
+    }
+  },
+  "object-high.elf": {
+    "original": "f92d8068ed28a85b9b2097ef6f4ad85b3076809e0a2702deda971177ed33f4ec",
+    "offset": 556,
+    "newValue": 29,
+    "lower": "([(65536, 6), (32768, 6), (16384, 6), (8192, 6), (4096, 6)], true)",
+    "commands": {
+      "ordinary": {
+        "args": [
+          "--set-rpath",
+          "/nonexistent"
+        ],
+        "selected": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "ae5fff4b82de1482a499725bb46f5162c6f6d4c7061560d85bf9f6d58bbc2837"
+        },
+        "candidate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "ae5fff4b82de1482a499725bb46f5162c6f6d4c7061560d85bf9f6d58bbc2837"
+        }
+      },
+      "forced": {
+        "args": [
+          "--force-rpath",
+          "--set-rpath",
+          "/nonexistent"
+        ],
+        "selected": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "f92d8068ed28a85b9b2097ef6f4ad85b3076809e0a2702deda971177ed33f4ec"
+        },
+        "candidate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": "",
+          "sha": "f92d8068ed28a85b9b2097ef6f4ad85b3076809e0a2702deda971177ed33f4ec"
+        }
+      }
+    }
+  }
+}

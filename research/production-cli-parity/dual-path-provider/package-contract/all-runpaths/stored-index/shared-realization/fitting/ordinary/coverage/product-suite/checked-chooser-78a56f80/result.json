@@ -1,0 +1,44 @@
+{
+  "product": "78a56f80301d39715282834baaebac57cf3c99fb",
+  "selectedSource": "173b2401a472c8348f351bbf3f6d46cf34c3db67",
+  "baselineExecutableSource": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "testTree": "1b60d20b78a6cdf3d235a50bc3ec4b314b4ce074",
+  "native": "11e7dc080443b3e363b898a710c58d9652cc1a5e30ca5f3ca790bc0c4557e7d7",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 88,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "matches": {
+    "suite": true,
+    "installed": 42,
+    "watch": 16,
+    "cache": 4,
+    "foreign": true,
+    "case75": true,
+    "relocated": true,
+    "mixed": true
+  },
+  "officialSkipNames": [
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "large-page-dynamic",
+    "remove-rld-map-rel",
+    "set-rpath-rel-map",
+    "short-first-segment",
+    "strip-gap-rewrite",
+    "verdef-relocate"
+  ],
+  "localSkip": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "corpusDifferences": [
+    "native"
+  ]
+}
