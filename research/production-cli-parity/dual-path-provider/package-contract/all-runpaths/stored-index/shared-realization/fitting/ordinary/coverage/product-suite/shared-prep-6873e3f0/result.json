@@ -1,0 +1,42 @@
+{
+  "tests": "ad010534d8984b7a0ae42feadc1ec34f84ccaecd",
+  "product": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "previous": "5590f961fc7df9b15231fef3d6002f5d1c09f028",
+  "native": "f359b786abbd4dc6e65a0736dc4db3130d62f6952660248f4549579b22499543",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "namedUpstream": {
+    "0": 65,
+    "77": 9
+  },
+  "namedLocal": {
+    "PASS": 88,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "newCases": [
+    "75-cli-rpath-os-payload.sh"
+  ],
+  "skips": {
+    "upstream": [
+      "executable-header-rewrite",
+      "executable-page-growth",
+      "header-load-pht-growth",
+      "large-page-dynamic",
+      "remove-rld-map-rel",
+      "set-rpath-rel-map",
+      "short-first-segment",
+      "strip-gap-rewrite",
+      "verdef-relocate"
+    ],
+    "local": {
+      "version-section-references": "linker layout did not relocate the version definitions\n"
+    }
+  },
+  "priorCaseOutcomesAllEqual": true,
+  "installerCases": 42,
+  "installedChanged": [],
+  "storedPathsUnchanged": 16,
+  "cacheUnchanged": 4,
+  "foreignAllEqual": true,
+  "mixedEqual": true
+}

@@ -1,0 +1,82 @@
+{
+  "selected": {
+    "caseStatus": 1,
+    "editorDiagnostic": "patchelf: search-path edit changes an OS-specific program payload",
+    "observations": {
+      "40": {
+        "inputSHA": "25130c62c38277743e11889a3ead4a9b050fd26b7a105df2a824ea9d924a4bc0",
+        "exit": 1,
+        "stderr": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "sourceByte": 40,
+        "sourceVersion": 2,
+        "outputSHA": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "bytes": 8
+      },
+      "43": {
+        "inputSHA": "9128459dd98218edaa039e36040fd814f9b9548abbe98efaf095aa573f0194e7",
+        "exit": 0,
+        "stderr": "",
+        "sourceByte": 0,
+        "sourceVersion": 2,
+        "outputSHA": "fe3f08d06c7edd8c3ce99790e9e4e2ceb2fbd6f453bd2a273eac206838f52703",
+        "bytes": 17880,
+        "outputByte": 0,
+        "outputVersion": 2
+      }
+    }
+  },
+  "candidate": {
+    "caseStatus": 0,
+    "editorDiagnostic": "",
+    "observations": {
+      "40": {
+        "inputSHA": "25130c62c38277743e11889a3ead4a9b050fd26b7a105df2a824ea9d924a4bc0",
+        "exit": 0,
+        "stderr": "",
+        "sourceByte": 40,
+        "sourceVersion": 2,
+        "outputSHA": "671373ff79bc4444bd1f4f18fd3cf47184fa997013166d8c263ac094460e26e0",
+        "bytes": 10088,
+        "outputByte": 40,
+        "outputVersion": 2
+      },
+      "43": {
+        "inputSHA": "9128459dd98218edaa039e36040fd814f9b9548abbe98efaf095aa573f0194e7",
+        "exit": 0,
+        "stderr": "",
+        "sourceByte": 0,
+        "sourceVersion": 2,
+        "outputSHA": "fe3f08d06c7edd8c3ce99790e9e4e2ceb2fbd6f453bd2a273eac206838f52703",
+        "bytes": 17880,
+        "outputByte": 0,
+        "outputVersion": 2
+      }
+    }
+  },
+  "upstream": {
+    "observations": {
+      "40": {
+        "inputSHA": "25130c62c38277743e11889a3ead4a9b050fd26b7a105df2a824ea9d924a4bc0",
+        "exit": 0,
+        "stderr": "",
+        "sourceByte": 40,
+        "sourceVersion": 2,
+        "outputSHA": "84b29c28f51f585011ed763023ef5efceb2443bf776004cb579f32f22b227fd6",
+        "bytes": 66761,
+        "outputByte": 0,
+        "outputVersion": 2
+      },
+      "43": {
+        "inputSHA": "9128459dd98218edaa039e36040fd814f9b9548abbe98efaf095aa573f0194e7",
+        "exit": 0,
+        "stderr": "",
+        "sourceByte": 0,
+        "sourceVersion": 2,
+        "outputSHA": "bd367799a4b442f6cbd629b7dfdf30eea1f2072052ac0076b63202c60ba7f6c5",
+        "bytes": 66761,
+        "outputByte": 0,
+        "outputVersion": 2
+      }
+    }
+  }
+}
