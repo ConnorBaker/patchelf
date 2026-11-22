@@ -1,0 +1,56 @@
+--- a/Inclusion.lean
++++ b/Inclusion.lean
+@@ -7,7 +7,7 @@
+ namespace SharedFirstNul
+ 
+ local macro "oldNames" : term => return mkIdent (mkPrivateNameCore `Former `Patchelf.Elf.NeededReplacement.FormerSourceRequest.localNames)
+-local macro "oldName" : term => return mkIdent (mkPrivateNameCore `Former `Patchelf.Elf.NeededReplacement.FormerSourceRequest.nameAt)
++local macro "oldWord" : term => return mkIdent (mkPrivateNameCore `Former `Patchelf.Elf.NeededReplacement.FormerSourceRequest.wordAt)
+ local macro "newNames" : term => return mkIdent (mkPrivateNameCore `SourceRequest `Patchelf.Elf.NeededReplacement.SourceRequest.localNames)
+ 
+ local macro "unfoldNames" : tactic => do
+@@ -27,13 +27,9 @@
+ 
+ theorem same (a : Except String α) : Extends a a := fun _ h => h
+ 
+-private theorem name (src : ByteArray) (ws : Words) (lic : Licensed src ws []) pool i wanted :
+-    Extends (oldName src ws lic pool i wanted) (SpellingRoles.readAt src ws pool i wanted) :=
+-  fun ⟨proof⟩ _ => complete proof
+-
+ private theorem names (src : ByteArray) (ws : Words) (lic : Licensed src ws []) (p : Selection)
+     (es : List SourceRequest.Ref) (wanted : List Value) :
+-    Extends (oldNames src ws lic p es wanted) (newNames src ws lic p es wanted) := by
++    Extends (oldNames src ws lic p es wanted) (newNames src ws p es wanted) := by
+   induction es generalizing wanted with
+   | nil => cases wanted <;> exact same _
+   | cons e es ih =>
+@@ -44,15 +40,20 @@
+       unfoldNames
+       apply bind_more (same _)
+       intro ⟨tag⟩
+-      apply bind_more (same _)
+-      intro ⟨b,encoded⟩
+-      apply bind_more (name src ws lic _ _ _)
+-      intro ⟨rname⟩
+-      apply bind_more (name src ws lic _ _ _)
+-      intro ⟨sname⟩
+-      apply bind_more (ih _)
+-      intro ⟨_⟩
+-      exact same _
++      cases w : oldWord src ws lic e.2.1 with
++      | error msg => intro out h; simp [bind,Except.bind] at h
++      | ok a =>
++        have sameWord : a = ⟨PoolIndex.window src ws e.2.1,(PoolIndex.window_image ..).symm⟩ :=
++          Subtype.ext (a.property.symm.trans (PoolIndex.window_image ..).symm)
++        subst a
++        rw [show ∀ {α β : Type} (x : α) (f : α → Except String β), (.ok x >>= f) = f x by intros; rfl]
++        apply bind_more (same _)
++        intro ⟨rname⟩
++        apply bind_more (same _)
++        intro ⟨sname⟩
++        apply bind_more (ih _)
++        intro ⟨_⟩
++        exact same _
+ 
+ /-- The earlier original-file qualification implies the new one for every input,
+     assignment list and request. The proof returned concerns the same file effect. -/

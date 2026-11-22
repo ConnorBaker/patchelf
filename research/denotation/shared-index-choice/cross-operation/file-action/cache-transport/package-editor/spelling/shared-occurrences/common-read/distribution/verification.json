@@ -1,0 +1,58 @@
+{
+  "commit": "6fff451b0376ee9be4c33b5ba6a6ed4fc632bb61",
+  "language": "Lean 4.29.1, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Linux AArch64",
+  "clean_checkout": true,
+  "native_sha256": "635a6d0ec6b530538cc751d51e43420d9d679fc6ec4c4958edf75e725e210561",
+  "cli_commit": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "product_native_build": "Build completed successfully (302 jobs).",
+  "distribution_sha256": {
+    "proofs.tar.gz": "bb682297c7ca3bb5b3223e77bf1ea85f5bf8f1df41b1665b71a8499501b951d3",
+    "bindings.json.gz": "1c40a376bbe26a658c9485e2870e02b6ac1f59291ba048bca9d25136b5cdc77c",
+    "check.py": "5d74a13190792d9162b89be149c2fd1c1a11d8f4a0df24114d846994c39ef4a7",
+    "Audit.lean": "d06fe209b1856faf184de16c290ca35d42311f786facfb452aac914a50b38901"
+  },
+  "checked": {
+    "modules": 237,
+    "imports": 513,
+    "facets": 696,
+    "owned_sources": 89,
+    "source_lines": 40567,
+    "audit": {
+      "CacheEntry": 21,
+      "CacheWords": 45,
+      "CacheFileSource": 68,
+      "SourceFile": 54,
+      "OriginalSelection": 10,
+      "StoredPriority": 23,
+      "Original": 48,
+      "UsefulImage": 22,
+      "SourceRequest": 61,
+      "SpellingRows": 40,
+      "SpellingMapped": 48,
+      "SpellingSections": 41,
+      "SpellingRoleEffect": 60,
+      "SpellingFile": 31,
+      "SpellingFileSource": 43,
+      "LiteralSpelling": 67
+    },
+    "fresh_kernel_exit": 0
+  },
+  "rejected_controls": [
+    "ValueError: proof source archive differs",
+    "ValueError: Patchelf.Elf.PrivateNeededSpelling source differs",
+    "ValueError: Patchelf.Main.olean.server differs"
+  ],
+  "ownership_control": {
+    "names_lost_if_command_imported_first": [
+      "OriginalSelection Patchelf.Elf.StoredNeeded.Q.mk.congr_simp",
+      "OriginalSelection Patchelf.Elf.StoredNeeded.thenQ.eq_1",
+      "StoredPriority Patchelf.Elf.StoredNeeded.give.eq_1"
+    ],
+    "same_if_command_imported_last": true,
+    "command_first_and_command_only_ownership": [
+      "Patchelf.Elf.StoredNeeded.Q.mk.congr_simp belongs to Patchelf.Elf.SourceInsertion.QueryTrace",
+      "Patchelf.Elf.StoredNeeded.thenQ.eq_1 belongs to Patchelf.Elf.SourceInsertion.QueryTrace",
+      "Patchelf.Elf.StoredNeeded.give.eq_1 belongs to Patchelf.Elf.SourceInsertion.QueryTrace"
+    ]
+  }
+}

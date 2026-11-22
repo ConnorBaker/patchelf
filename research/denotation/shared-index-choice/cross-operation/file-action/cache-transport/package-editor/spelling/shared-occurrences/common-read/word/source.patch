@@ -1,0 +1,53 @@
+--- a/SourceRequest.lean
++++ b/SourceRequest.lean
+@@ -53,8 +53,6 @@
+ local instance : DecidableEq Auxiliary := inferInstanceAs (DecidableEq (Nat × Nat × Nat × Names))
+ local instance : DecidableEq VersionRequirements := inferInstanceAs (DecidableEq (List (Nat × List Auxiliary)))
+ 
+-local instance : DecidableEq Span := fun ⟨p,n⟩ ⟨q,m⟩ => decidable_of_iff (p = q ∧ n = m) (by simp)
+-
+ abbrev Ref := Bool × Span × Span
+ 
+ def refs (p : Selection) : List Ref := p.sites (fun s _ pool => (s.version,s.word,pool)) {} {} {}
+@@ -73,27 +71,18 @@
+       rcases x with ⟨body,vs,versionWords⟩
+       simp [Selection.sites,refs,openRef,List.map_map,Function.comp_def]
+ 
+-/-- A numeric operand is an assigned word or its licensed original bytes. -/
+-private def wordAt (src : ByteArray) (ws : Words) (lic : Licensed src ws []) (s : Span) :
+-    Except String {b // s.bytes (emit src ws) = b} := do
+-  if let some a := (ws.find? (fun (w : Span × ByteArray) => decide (w.1 = s))).attach then
+-    have member := List.mem_of_find?_eq_some a.property
+-    have same : a.val.1 = s := of_decide_eq_true (List.find?_some (p := fun (w : Span × ByteArray) => decide (w.1 = s)) a.property)
+-    return ⟨a.val.2, (congrArg (fun q : Span => q.bytes (emit src ws)) same.symm).trans (emit_word lic member)⟩
+-  let ⟨keep⟩ ← require (Licensed src ws [s]) "retained index changes"
+-  return ⟨s.bytes src,emit_read keep (by simp)⟩
+-
+-private def localNames (src : ByteArray) (ws : Words) (lic : Licensed src ws []) (p : Selection) :
++private def localNames (src : ByteArray) (ws : Words) (p : Selection) :
+     (es : List Ref) → (want : List Value) → Except String (PLift
+       ((es.map (openRef p (emit src ws))).mapM (fun s => decode p.format s (s.word.bytes (emit src ws))) =
+         .ok want))
+   | [],[] => return ⟨rfl⟩
+   | e::es,(isVer,rt,sh)::names => do
+     let ⟨tag⟩ ← require (e.1 = isVer) "different dependency or provider occurrence"
+-    let ⟨b,encoded⟩ ← wordAt src ws lic e.2.1
++    let b := PoolIndex.window src ws e.2.1
++    have encoded : e.2.1.bytes (emit src ws) = b := (PoolIndex.window_image ..).symm
+     let ⟨rname⟩ ← SpellingRoles.readAt src ws p.runtime (index p.format b) rt
+     let ⟨sname⟩ ← SpellingRoles.readAt src ws e.2.2 (index p.format b) sh
+-    let ⟨rest⟩ ← localNames src ws lic p es names
++    let ⟨rest⟩ ← localNames src ws p es names
+     have read : decode p.format (openRef p (emit src ws) e) (e.2.1.bytes (emit src ws)) =
+         .ok (isVer,rt,sh) := by
+       simp only [openRef,decode,Site.names,encoded,rname,sname,tag,bind,Option.bind,pure]
+@@ -120,8 +109,7 @@
+   let ⟨hasRuntime⟩ ← require (r.hasRuntime = true) "requires a mapped DYNAMIC"
+   let ⟨(p,selectors),elected⟩ ← marked ((selection src.size).run src)
+   let ⟨stable⟩ ← require (Licensed src ws selectors) "a selector changes"
+-  let lic : Licensed src ws [] := ⟨stable.1,by simp⟩
+-  let ⟨names⟩ ← localNames src ws lic p (refs p) r.wanted.1
++  let ⟨names⟩ ← localNames src ws p (refs p) r.wanted.1
+   let ⟨rt⟩ ← require (Licensed src ws [p.runtime]) "runtime version pool changes"
+   let ⟨ver⟩ ← require (Licensed src ws (p.version.toList.map (fun (_,s,_) => s))) "version pool changes"
+   let ⟨(aux,reads),original⟩ ← marked ((versionsAt p (originalSites p src)).run src)

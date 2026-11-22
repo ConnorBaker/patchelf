@@ -1,0 +1,49 @@
+Inclusion.lean:50:8: error: Tactic `apply` failed: could not unify the conclusion of `bind_more (same ?m.225)`
+  Extends (?m.225 >>= ?m.222) (?m.225 >>= ?m.223)
+with the goal
+  Extends
+    (do
+      let __discr ← Except.ok ⟨PoolIndex.window src ws e.snd.fst, ⋯⟩
+      let __discr_1 ← SpellingRoles.readAt src ws p.runtime (index p.format __discr.val) rt
+      let __discr_2 ← SpellingRoles.readAt src ws e.snd.snd (index p.format __discr.val) sh
+      let __discr_3 ← Patchelf.Elf.NeededReplacement.FormerSourceRequest.localNames✝ src ws lic p es wanted
+      pure { down := ⋯ })
+    do
+    let __discr ← SpellingRoles.readAt src ws p.runtime (index p.format (PoolIndex.window src ws e.snd.fst)) rt
+    let __discr_1 ← SpellingRoles.readAt src ws e.snd.snd (index p.format (PoolIndex.window src ws e.snd.fst)) sh
+    let __discr_2 ← Patchelf.Elf.NeededReplacement.SourceRequest.localNames✝ src ws p es wanted
+    pure { down := ⋯ }
+
+Note: The full type of `bind_more (same ?m.225)` is
+  (∀ (v : ?m.224), Extends (?m.222 v) (?m.223 v)) → Extends (?m.225 >>= ?m.222) (?m.225 >>= ?m.223)
+
+case cons.cons.ok
+src : ByteArray
+ws : Words
+lic : Licensed src ws []
+p : Selection
+e : SourceRequest.Ref
+es : List SourceRequest.Ref
+ih :
+  ∀ (wanted : List Value),
+    Extends (Patchelf.Elf.NeededReplacement.FormerSourceRequest.localNames✝ src ws lic p es wanted)
+      (Patchelf.Elf.NeededReplacement.SourceRequest.localNames✝ src ws p es wanted)
+wanted : List Value
+v : Bool
+rt sh : ByteArray
+tag : e.fst = v
+w :
+  Patchelf.Elf.NeededReplacement.FormerSourceRequest.wordAt✝ src ws lic e.snd.fst =
+    Except.ok ⟨PoolIndex.window src ws e.snd.fst, ⋯⟩
+⊢ Extends
+    (do
+      let __discr ← Except.ok ⟨PoolIndex.window src ws e.snd.fst, ⋯⟩
+      let __discr_1 ← SpellingRoles.readAt src ws p.runtime (index p.format __discr.val) rt
+      let __discr_2 ← SpellingRoles.readAt src ws e.snd.snd (index p.format __discr.val) sh
+      let __discr_3 ← Patchelf.Elf.NeededReplacement.FormerSourceRequest.localNames✝ src ws lic p es wanted
+      pure { down := ⋯ })
+    do
+    let __discr ← SpellingRoles.readAt src ws p.runtime (index p.format (PoolIndex.window src ws e.snd.fst)) rt
+    let __discr_1 ← SpellingRoles.readAt src ws e.snd.snd (index p.format (PoolIndex.window src ws e.snd.fst)) sh
+    let __discr_2 ← Patchelf.Elf.NeededReplacement.SourceRequest.localNames✝ src ws p es wanted
+    pure { down := ⋯ }

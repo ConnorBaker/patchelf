@@ -1,0 +1,53 @@
+--- a/SourceRequest.lean
++++ b/SourceRequest.lean
+@@ -1,4 +1,4 @@
+-import PoolWords
++import SpellingRows
+ import Patchelf.Elf.NeededReplacement
+ 
+ namespace Patchelf.Elf.NeededReplacement.SourceRequest
+@@ -55,8 +55,6 @@
+ 
+ local instance : DecidableEq Span := fun ⟨p,n⟩ ⟨q,m⟩ => decidable_of_iff (p = q ∧ n = m) (by simp)
+ 
+-local instance : DecidableEq ByteArray := fun ⟨a⟩ ⟨b⟩ => decidable_of_iff (a = b) (by simp)
+-
+ abbrev Ref := Bool × Span × Span
+ 
+ def refs (p : Selection) : List Ref := p.sites (fun s _ pool => (s.version,s.word,pool)) {} {} {}
+@@ -85,24 +83,6 @@
+   let ⟨keep⟩ ← require (Licensed src ws [s]) "retained index changes"
+   return ⟨s.bytes src,emit_read keep (by simp)⟩
+ 
+-/-- Realize a wanted name by its original, terminated read or its exact assigned spelling. -/
+-private def nameAt (src : ByteArray) (ws : Words) (lic : Licensed src ws [])
+-    (s : Span) (i : Nat) (name : ByteArray) :
+-    Except String (PLift ((StringTable.mk (s.bytes (emit src ws))).lookup i = some name)) := do
+-  let region := NeededSpellingProof.window s i name
+-  if old : (StringTable.mk (s.bytes src)).lookup i = some name then
+-    if h : Licensed src ws [region] then
+-      return ⟨NeededSpellingProof.retained h s i old (by simp [region])⟩
+-  let ⟨room⟩ ← require (i+name.size+1 ≤ s.len) "spelling exceeds selected pool"
+-  let ⟨hit⟩ ← require ((ws.any fun (x : Span × ByteArray) => decide (x.1 = region ∧ x.2 = name.push 0)) = true)
+-    "no matching source reading or assigned spelling"
+-  have placed : (region,name.push 0) ∈ ws := by
+-    obtain ⟨⟨_,_⟩,hm,h⟩ := List.any_eq_true.mp hit
+-    obtain ⟨rfl,rfl⟩ := of_decide_eq_true h
+-    exact hm
+-  let ⟨complete⟩ ← require ((StringTable.findNullFrom name 0 0).getD name = name) "embedded NUL"
+-  return ⟨(NeededSpellingProof.written lic s i name room placed).trans (congrArg some complete)⟩
+-
+ private def localNames (src : ByteArray) (ws : Words) (lic : Licensed src ws []) (p : Selection) :
+     (es : List Ref) → (want : List Value) → Except String (PLift
+       ((es.map (openRef p (emit src ws))).mapM (fun s => decode p.format s (s.word.bytes (emit src ws))) =
+@@ -111,8 +91,8 @@
+   | e::es,(isVer,rt,sh)::names => do
+     let ⟨tag⟩ ← require (e.1 = isVer) "different dependency or provider occurrence"
+     let ⟨b,encoded⟩ ← wordAt src ws lic e.2.1
+-    let ⟨rname⟩ ← nameAt src ws lic p.runtime (index p.format b) rt
+-    let ⟨sname⟩ ← nameAt src ws lic e.2.2 (index p.format b) sh
++    let ⟨rname⟩ ← SpellingRoles.readAt src ws p.runtime (index p.format b) rt
++    let ⟨sname⟩ ← SpellingRoles.readAt src ws e.2.2 (index p.format b) sh
+     let ⟨rest⟩ ← localNames src ws lic p es names
+     have read : decode p.format (openRef p (emit src ws) e) (e.2.1.bytes (emit src ws)) =
+         .ok (isVer,rt,sh) := by

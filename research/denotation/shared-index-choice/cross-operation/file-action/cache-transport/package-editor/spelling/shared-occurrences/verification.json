@@ -58,5 +58,79 @@
     }
   },
   "root_independent_fresh_kernel": "pass",
-  "root_checked_declarations_in_seventeen_changed_proof_modules": 718
+  "root_checked_declarations_in_seventeen_changed_proof_modules": 718,
+  "selected_public_proof": {
+    "product": "6fff451b0376ee9be4c33b5ba6a6ed4fc632bb61",
+    "baseline": "proof_closure above precedes the shared string and index readers",
+    "reader_source": "common-read/word/README.md",
+    "public_roots": [
+      "Patchelf.Main",
+      "SourceFile",
+      "CachePublication",
+      "SpellingFileSource"
+    ],
+    "before": [
+      237,
+      40551,
+      513
+    ],
+    "after": [
+      236,
+      40436,
+      512
+    ],
+    "including_LiteralSpelling": [
+      237,
+      40567,
+      513
+    ],
+    "including_final_optional_comparison": [
+      243,
+      40909,
+      527
+    ],
+    "cost_units": [
+      "distinct project modules",
+      "physical Lean lines",
+      "distinct direct project imports"
+    ],
+    "root_verified": {
+      "first_nul_inclusion_replay": true,
+      "numeric_inclusion_replay": true,
+      "all_former_effects_preserved_on_success": true,
+      "previous_certificates_replayed": {
+        "stored": 8,
+        "cache_erasing": 4
+      },
+      "fresh_joint_kernel": "WordAudit including literal source proof",
+      "owned_declarations_audited": {
+        "CacheEntry": 21,
+        "CacheWords": 45,
+        "CacheFileSource": 68,
+        "SourceFile": 54,
+        "OriginalSelection": 10,
+        "StoredPriority": 23,
+        "Original": 48,
+        "UsefulImage": 22,
+        "SourceRequest": 61,
+        "SpellingRows": 40,
+        "SpellingMapped": 48,
+        "SpellingSections": 41,
+        "SpellingRoleEffect": 60,
+        "SpellingFile": 31,
+        "SpellingFileSource": 43,
+        "LiteralSpelling": 67
+      },
+      "total_owned": 682,
+      "distribution_compared_to_sources": {
+        "project": 146,
+        "Cli": 2,
+        "proof": 89
+      },
+      "archive_bytes": 81841,
+      "archive_sha256": "bb682297c7ca3bb5b3223e77bf1ea85f5bf8f1df41b1665b71a8499501b951d3"
+    },
+    "scope": "Broader source applicability for explicit partial assignments. Actual registered construction chooses its own writes. The shell and registered code are byte-identical to the previously tested grouped product.",
+    "distribution_verification": "common-read/distribution/verification.json"
+  }
 }
