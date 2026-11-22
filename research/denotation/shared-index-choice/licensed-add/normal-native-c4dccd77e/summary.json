@@ -1,0 +1,339 @@
+{
+ "grid": {
+  "4096-False-norelro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "3efd33d9aac71a8db95314239466103595c4f2b476d9621354812d0367440677",
+    "size": 2004,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "640600"
+   },
+   "equalsA2d8": true
+  },
+  "4096-False-relro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "0114db63cdad48a05e2d91db9e2c9a57adc5a1d48b7abf0aa5c9485f66488015",
+    "size": 5360,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "780100"
+   },
+   "equalsA2d8": true
+  },
+  "4096-True-norelro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "324f237112f3386e032eb22df1aa7ed649b9208fe8f101d012e038f11a9d3075",
+    "size": 2038,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "7e0600"
+   },
+   "equalsA2d8": true
+  },
+  "4096-True-relro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "a677bfa80c8176cd11c21e3bcb6fd773e7db8f36d273e120de00deae7e9ea967",
+    "size": 5360,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "900100"
+   },
+   "equalsA2d8": true
+  },
+  "65536-False-norelro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "58462b9bb816a55e7d42608c49693083290c0c9ee8e5aa61a7e142421fba3179",
+    "size": 2004,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "640600"
+   },
+   "equalsA2d8": true
+  },
+  "65536-False-relro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "8008a99e6bb4e6df8b5379faa6bacc540a514366379b0370541f0abc2bc3e356",
+    "size": 66800,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "780100"
+   },
+   "equalsA2d8": true
+  },
+  "65536-True-norelro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "57293c2e0c0e970117f270457eacdf1c9284906de790f5bad4be69fa2a2dafd1",
+    "size": 2038,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "7e0600"
+   },
+   "equalsA2d8": true
+  },
+  "65536-True-relro": {
+   "candidate": {
+    "exit": 43,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "e4773277cef04e10f3d06574a1c0bcd70b37f250e1cffb54a0094070e09aba93",
+    "size": 66800,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "900100"
+   },
+   "equalsA2d8": true
+  },
+  "bss": {
+   "candidate": {
+    "preserved": true,
+    "rc": 1,
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "stderr": "patchelf: no vacant final writable LOAD tail\n",
+    "stdout": ""
+   },
+   "equalsA2d8": true
+  },
+  "check152": {
+   "candidate": {
+    "exit": 132,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "f4b634ccb9d51e2c9759a787f35a56faa299e55c68d97acc91c09699efca692c",
+    "size": 2044,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "840600"
+   },
+   "equalsA2d8": true
+  },
+  "check154": {
+   "candidate": {
+    "exit": 0,
+    "oldRoots": [
+     true,
+     true
+    ],
+    "path": [
+     "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "sha": "88670fc2b90534e460491ededa028a354d28e9d35057d9e007ecf7e821a68841",
+    "size": 2044,
+    "stderr": "",
+    "stdout": "",
+    "word152to154": "840600"
+   },
+   "equalsA2d8": true
+  }
+ },
+ "installed": {
+  "add": {
+   "preservedDifferences": [],
+   "rcDifferences": [],
+   "requestedDifferences": [],
+   "retainedDifferences": [],
+   "rolesDifferences": [],
+   "shaDifferences": [],
+   "stderrDifferences": [],
+   "stdoutDifferences": [],
+   "success": 42
+  },
+  "set": {
+   "preservedDifferences": [],
+   "rcDifferences": [],
+   "requestedDifferences": [],
+   "retainedDifferences": [],
+   "rolesDifferences": [],
+   "shaDifferences": [],
+   "stderrDifferences": [],
+   "stdoutDifferences": [],
+   "success": 41
+  }
+ },
+ "installedDSO": {
+  "count": 10,
+  "differences": []
+ },
+ "nix": {
+  "count": 7,
+  "equalsA2d8": true
+ },
+ "normal": {
+  "a2d8": {
+   "compilerBindings": 2836,
+   "directEdges": 342,
+   "modules": 146,
+   "nonblank": 31110,
+   "objects": 148,
+   "physical": 34686
+  },
+  "candidate": {
+   "compilerBindings": 2836,
+   "directEdges": 342,
+   "modules": 146,
+   "nonblank": 31166,
+   "objects": 148,
+   "physical": 34745
+  },
+  "changedObjects": [
+   ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+   ".lake/build/ir/Patchelf/Elf/ClassPathSlot.c.o.export",
+   ".lake/build/ir/Patchelf/Elf/MappedPathSet.c.o.export",
+   ".lake/build/ir/Patchelf/Elf/MixedPathSpelling.c.o.export",
+   ".lake/build/ir/Patchelf/Elf/NeededSpelling.c.o.export",
+   ".lake/build/ir/Patchelf/Elf/PathIndexAssignments.c.o.export"
+  ],
+  "changedSources": [
+   "Patchelf.CLI.Flags",
+   "Patchelf.Elf.MappedPathSet",
+   "Patchelf.Elf.PathIndexAssignments"
+  ]
+ },
+ "suite": {
+  "differentFieldsBesidesNative": [],
+  "local": {
+   "PASS": 90,
+   "SKIP": 1
+  },
+  "native": "dfc209b75da7cf6c5ef59be61130863b12926efaa863f662d53b3a6920c972f4",
+  "official": {
+   "0": 65,
+   "77": 9
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4"
+ },
+ "watch": {
+  "a2d8": {
+   "changedWatchedBytes": [
+    "client.so-False-False",
+    "client.so-False-False-watch-0-2",
+    "client.so-False-True"
+   ],
+   "count": 20,
+   "refusals": [
+    "absent",
+    "at672",
+    "bothbytes",
+    "client.so-True-False",
+    "client.so-True-False-watch-0-2",
+    "client.so-True-False-watch-1-1",
+    "client.so-True-False-watch-2-1",
+    "client.so-True-True",
+    "highbyte",
+    "path-False-False",
+    "path-True-False"
+   ],
+   "success": 9
+  },
+  "candidate": {
+   "changedWatchedBytes": [],
+   "count": 20,
+   "refusals": [
+    "absent",
+    "bothbytes",
+    "client.so-False-False-watch-0-2",
+    "client.so-True-False-watch-0-2",
+    "client.so-True-False-watch-1-1",
+    "highbyte"
+   ],
+   "success": 14
+  },
+  "upstream": {
+   "changedWatchedBytes": [
+    "absent",
+    "at672",
+    "at672hidden",
+    "bothbytes",
+    "client.so-False-False",
+    "client.so-False-False-watch-0-2",
+    "client.so-False-True",
+    "client.so-True-False",
+    "client.so-True-False-watch-0-2",
+    "client.so-True-True",
+    "path-False-False",
+    "path-False-True",
+    "path-True-False",
+    "path-True-True"
+   ],
+   "count": 20,
+   "refusals": [],
+   "success": 20
+  }
+ }
+}
