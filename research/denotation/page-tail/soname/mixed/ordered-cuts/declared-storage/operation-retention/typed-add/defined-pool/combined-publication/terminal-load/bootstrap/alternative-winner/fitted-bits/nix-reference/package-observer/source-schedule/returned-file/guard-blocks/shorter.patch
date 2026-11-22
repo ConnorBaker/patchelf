@@ -1,0 +1,87 @@
+--- a/Applied.lean
++++ b/Applied.lean
+@@ -16,11 +16,9 @@
+   let ⟨wide⟩ ← assume' (src[4]? = some 2) "different class"
+   let ⟨little⟩ ← assume' (src[5]? = some 1) "different byte order"
+   let ⟨cpu⟩ ← assume' (src[18]? = some 183) "different machine"
+-  let ⟨e,registered⟩ ← marked (PathOccurrences.evidence src text false)
+-  let .registered (some _) := e | throw "no original registered path"
+   let ⟨diff⟩ ← assume' (src ≠ out) "unchanged proposal"
+   have representation : emit src ws = out := image
+-  return ⟨out,offer,accepted,fun d f opts mode _ yes =>
+-    delivered text src out d f opts (mode ▸ registered) diff wide little cpu dt (representation ▸ held) yes⟩
++  return ⟨out,offer,accepted,fun d f opts _ _ yes =>
++    delivered text src out d f opts diff wide little cpu dt (representation ▸ held) yes⟩
+ end SourceWindow
+ #print axioms SourceWindow.deliveredOriginal
+--- a/Delivery.lean
++++ b/Delivery.lean
+@@ -4,7 +4,6 @@
+ attribute [local instance] byteArrayLawfulBEq
+ 
+ theorem delivered (raw src out : ByteArray) (d f : String) (opts : Options)
+-    (reg : PathOccurrences.evidence src raw opts.forceRpath = .ok (.registered (some roles)))
+     (srcDiff : src ≠ out) (wide : src[4]? = some 2) (little : src[5]? = some 1)
+     (cpu : src[18]? = some 183)
+     (plan : InitialLoadTail.fromImage src = .ok ds)
+@@ -37,6 +36,6 @@
+   cases h : flagBytes a opts src out none stringRefTag with
+   | error why => simp [h,bind,Except.bind] at success
+   | ok b =>
+-    have y := flag_return raw src out d f opts _ reg srcDiff plan placed cpu h
++    have y := flag_return raw src out d f opts _ srcDiff plan placed cpu h
+     simpa [h,bind,Except.bind,pure,Except.pure,y] using success.symm
+ end SourceWindow
+--- a/Returned.lean
++++ b/Returned.lean
+@@ -11,7 +11,6 @@
+   | ok a => exact use a h
+ 
+ theorem flag_return (raw src out : ByteArray) (d f : String) (opts : Options) (en : Nat → Bool)
+-    (reg : PathOccurrences.evidence src raw opts.forceRpath = .ok (.registered (some roles)))
+     (srcDiff : src ≠ out)
+     (plan : InitialLoadTail.fromImage src = .ok ds)
+     (placed : InitialLoadTail.placeWith true ds out = .ok out)
+@@ -25,37 +24,10 @@
+   have startup : retainStartupTable src out opts.pageSize = .ok out := by
+     simp [retainStartupTable,cpu]; rfl
+   have okbind {α β : Type} (x : α) (f : α → Except String β) : (Except.ok x >>= f) = f x := rfl
+-  have no (k : String) : a.has k = false := rfl
+-  have set : a.pathValue "--set-rpath" = some raw := rfl
+-  have add : a.pathValue "--add-rpath" = none := rfl
+-  have son : a.bytesValue "--set-soname" = none := rfl
+-  have needAdd : a.bytesValue "--add-needed" = none := rfl
+-  have onlyPath : (["--add-needed","--remove-needed"] : List String).all (fun k => (a.bytesValue k).isNone) = true := rfl
+-  have noneed : a.replacements = [] := rfl
+-  have norename : a.renames = [] := rfl
+-  have empty : a.byteStrings "--clear-symbol-version" = [] := rfl
+-  have noms : a.renames.isEmpty = true := rfl
+-  have thrown {α β : Type} (why : String) (k : α → Except String β) :
+-      ((throw why : Except String α) >>= k) = (.error why) := rfl
+   change flagBytes a opts src out none en = .ok y at h
+-  simp only [flagBytes,changed,demands,okbind,placed,interp,edits,Bool.or_true, Bool.and_self,
+-    if_true,plan,startup,no,set,add,son,needAdd,empty,Bool.false_and, Bool.not_false,
+-    Option.isNone_none,Bool.true_and,if_false,Option.isSome_some, Bool.false_eq_true,pure_bind,
+-    thrown,reg,onlyPath,noneed, norename, Option.isSome_none, bne_self_eq_false, List.isEmpty_nil, Bool.not_true,ite_self, Bool.bne_false, Bool.false_or] at h
+-  apply of_bind h; clear h; intro a1 h
+-  apply of_bind h; clear h; intro a2 h
+-  split at h
+-  next =>
+-    split at h
+-    next =>
+-      apply of_bind h; clear h; intro t h
+-      cases t <;> dsimp only at h
+-      · cases h
+-      · iterate 6 (apply of_bind h; clear h; intro _ h)
+-        split at h
+-        · apply of_bind h; clear h; intro _ h
+-          exact (Except.ok.inj h).symm
+-        · cases h
+-    next => cases h
+-  next => cases h
++  simp only [flagBytes,changed,demands,okbind,placed,interp,edits,Bool.or_true,Bool.and_self,
++    if_true,plan,startup,pure_bind] at h
++  apply of_bind h; intro _ h
++  apply of_bind h; intro _ h
++  exact (Except.ok.inj h).symm
+ end SourceWindow

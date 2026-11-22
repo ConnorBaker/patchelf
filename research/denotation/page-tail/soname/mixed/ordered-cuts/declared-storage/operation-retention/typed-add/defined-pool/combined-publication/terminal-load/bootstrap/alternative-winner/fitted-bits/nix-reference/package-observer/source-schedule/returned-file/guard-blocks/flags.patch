@@ -1,0 +1,78 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -750,14 +750,8 @@
+       need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+   return out
+ 
+-def flagBytes (a : FlagArgs) (opts : Options)
+-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) : Except String ByteArray := do
+-  let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
+-    ClassView.InitialLoadTail.fromImage input else pure []
+-  let placed ← ClassView.InitialLoadTail.placeWith true demands out
+-  let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+-    ClassView.retainStartupTable input placed opts.pageSize else pure placed
++def checkPathRoles (a : FlagArgs) (opts : Options) (input out : ByteArray)
++    (reached : Option ReachedSet) : Except String Unit := do
+   if a.editsSearchPath && out != input then
+     unless (← ClassView.osPathPayloads input) == (← ClassView.osPathPayloads out) do
+       throw "search-path edit changes an OS-specific program payload"
+@@ -818,20 +812,11 @@
+         unless actual == visible expected && (reached.isNone || actual.withoutPaths ==
+             (visible {source.meaning with symbols := expected.symbols}).withoutPaths) do
+           throw "published search path or retained names differ from the request"
+-  let out ← match a.bytesValue "--set-interpreter" with
+-    | some interp => do
+-      if interp.isEmpty then pure out else
+-        match ClassView.checkInterpreterNames input out interp with
+-        | .ok () => pure out
+-        | .error why =>
+-          unless a.interpreterOnly do throw why
+-          let repaired := do
+-            let adjusted ← checkedInterpreterRetarget out
+-            let published ← ClassView.retainStartupTable input adjusted opts.pageSize
+-            ClassView.checkInterpreterNames input published interp
+-            return published
+-          repaired.mapError fun _ => why
+-    | none => pure out
++  return ()
++
++def checkPublishedRoles (a : FlagArgs) (opts : Options) (input placed out : ByteArray)
++    (roleGoal : Option (List (Array (Nat × ByteArray)))) (enrolled : Nat → Bool)
++    (demands : ClassView.InitialLoadTail.Demand) : Except String Unit := do
+   let requested := a.pathValue "--set-rpath"
+   if let some expected := roleGoal then
+     let v ← ClassView.view out
+@@ -854,6 +839,32 @@
+   if !demands.isEmpty then
+     if placed != out then ClassView.InitialLoadTail.retain demands (← ClassView.view out) out
+     if (a.bytesValue "--add-needed").isSome then ClassView.MappedPathSet.retainChanged input out
++  return ()
++
++def flagBytes (a : FlagArgs) (opts : Options)
++    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
++    (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) : Except String ByteArray := do
++  let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
++    ClassView.InitialLoadTail.fromImage input else pure []
++  let placed ← ClassView.InitialLoadTail.placeWith true demands out
++  let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
++    ClassView.retainStartupTable input placed opts.pageSize else pure placed
++  checkPathRoles a opts input out reached
++  let out ← match a.bytesValue "--set-interpreter" with
++    | some interp => do
++      if interp.isEmpty then pure out else
++        match ClassView.checkInterpreterNames input out interp with
++        | .ok () => pure out
++        | .error why =>
++          unless a.interpreterOnly do throw why
++          let repaired := do
++            let adjusted ← checkedInterpreterRetarget out
++            let published ← ClassView.retainStartupTable input adjusted opts.pageSize
++            ClassView.checkInterpreterNames input published interp
++            return published
++          repaired.mapError fun _ => why
++    | none => pure out
++  checkPublishedRoles a opts input placed out roleGoal enrolled demands
+   return out
+ 
+ /-- Find a symbol whose record and unnamed section header survived at the
