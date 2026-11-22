@@ -68,6 +68,41 @@ def compare(work, editor, fixture):
     return records
 
 
+def equal_neighbor(work, editor, fixture):
+    data, _ = fixture.build(work, "p", "nameX")
+    rows, index, dynamic, symbol = table(data)
+    old_row = rows.index((10, 24))
+    src, out = work/"source", work/"result"
+    image = bytearray(data)
+    image[symbol + 4] = 17
+    struct.pack_into("<HQQ", image, symbol + 6, index, dynamic[3] + 16 * old_row + 8, 8)
+    src.write_bytes(image)
+    src.chmod(0o751)
+    assert objects(src) == (24, 0)
+    request = "/root/longer/relocated/path"
+    subprocess.run([editor, "--set-rpath", request, "--output", out, src], check=True)
+    selected = out.read_bytes()
+    rows, _, dynamic, _ = table(selected)
+    path_index = rows.index((29, 24))
+    keep = rows[:path_index] + rows[path_index+1:]
+    words = []
+    for i in range(len(rows)):
+        candidate = bytearray(selected)
+        reordered = keep[:i] + [rows[path_index]] + keep[i:]
+        encoded = b"".join(struct.pack("<QQ", *row) for row in reordered)
+        offset = dynamic[4]
+        candidate[offset:offset+len(encoded)] = encoded
+        out.write_bytes(candidate)
+        subprocess.run([editor, "validate", out], check=True, capture_output=True)
+        assert subprocess.run([out], timeout=10).returncode == 53
+        word, bss = objects(out)
+        assert bss == 0
+        words.append(word)
+    assert path_index == 7 and words == [52]*7 + [24, 24]
+    return dict(input=hashlib.sha256(image).hexdigest(), selected=hashlib.sha256(selected).hexdigest(),
+                selectedCut=path_index, wordsByCut=words)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("editor", type=Path)
@@ -81,4 +116,6 @@ if __name__ == "__main__":
         spec = importlib.util.spec_from_file_location("fixture", work/"grow.py")
         fixture = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(fixture)
-        print(json.dumps(compare(work, args.editor.resolve(), fixture), indent=2))
+        editor = args.editor.resolve()
+        print(json.dumps({"widthPairs": compare(work, editor, fixture),
+                          "equalNeighbor": equal_neighbor(work, editor, fixture)}, indent=2))
