@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 04:16 UTC",
+  "updated_utc": "2026-11-22 04:17 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -411,7 +411,10 @@
           "runtime": "286e0e4b104e1d907f48a2eb19d58149e486ec98",
           "tests": "95085f2e20ab1f38b99edcb28f2423081831e099",
           "reason": "The corrected self-reader and 25 of 29 mixed command cases pass on the normal native. The unchanged 59-program-path-bytes case fails. A declared physical PT_NOTE loses its OBS header and payload even though the mapped callback remains zero and the requested path prints correctly. The selected 3e refuses that changed ambiguous file and admits identity. Keep the current executable and repair every reached publication route.",
-          "framing_evidence": "denotation/page-tail/soname/grouped-actions/README.md"
+          "framing_evidence": "denotation/page-tail/soname/grouped-actions/README.md",
+          "suite": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/product-286e0e4b1/suite/README.md",
+          "note_readback": "Both the 35-byte declared file NOTE and the complete actual memory interval at the shifted VA change. The application callback still returns zero. An alternative touching only 13 bytes preserves both intervals and prints the new path, so refusal is a supported profile choice.",
+          "outcomes": "Native 65/0/9 upstream, 89/1/1 repository, 25/0/6 properties and 41/42 successful installed outcomes, 40 byte-identical. The libzstd output grows by 27,792 bytes while passing tested package observations. Four mixed SONAME requests still refuse on otherwise feasible multiple-earlier-name inputs."
         }
       }
     },
