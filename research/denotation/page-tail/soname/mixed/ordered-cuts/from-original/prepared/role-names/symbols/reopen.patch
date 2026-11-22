@@ -1,0 +1,18 @@
+--- ActualRoles.lean
++++ ActualRoles.lean
+@@ -1,4 +1,4 @@
+-import RoleSites
++import SymbolRoles
+ import ImageVersion
+ import ImageRelocations
+ import ImageRoster
+@@ -37,8 +37,7 @@
+   let ⟨plain⟩ ← demand (raw.data.contains 0=false) "counted raw operand"
+   let ⟨single⟩ ← demand (PathOccurrences.multiple s=false) "multiple original occurrences"
+   let ⟨oldRole⟩ ← demand (hasRequestRole s raw=true) "no original role"
+-  let ⟨t,seen⟩ ← r.reopen
+-  let ⟨syms⟩ ← demand (t.meaning.symbols=s.meaning.symbols) "projected symbol meanings"
++  let ⟨t,seen,syms⟩ ← OrdinaryNames.reopen r
+   let ⟨names⟩ ← OrdinaryNames.fromOriginal r raw t seen
+   let requested := meaning s t raw syms names
+   let ⟨scalars⟩ ← demand (policies t=policies s) "projected dynamic policy"

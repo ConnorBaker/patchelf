@@ -1,0 +1,281 @@
+--- DecodeCore.lean
++++ DecodeCore.lean
+@@ -2,7 +2,8 @@
+ import NameCore
+ open Patchelf.Elf ClassView
+ namespace FixedOrigin.GrowingNames
+-def coreWith (decode : Format → ByteArray → ByteArray → E (Array (Option ByteArray))) (v : View) (f : Format) (size : Nat) (read : Reads) : E (Option PathNameSource) := do
++abbrev Site := Option (Nat × Nat)
++def coreWith (decode : Site → Nat → Format → ByteArray → ByteArray → E (Array (Option ByteArray))) (v : View) (f : Format) (size : Nat) (read : Reads) : E (Option PathNameSource) := do
+   let mut symbols := #[]
+   let mut linked := #[]
+   for sec in v.sections do
+@@ -11,7 +12,7 @@
+       need (sec.file.within size && pool.file.within size) "name source outside file"
+       let bytes ← read.slice pool.file
+       if sec.kind == 11 then
+-        symbols := symbols.push (← decode f (← read.slice sec.file) bytes)
++        symbols := symbols.push (← decode none symbols.size f (← read.slice sec.file) bytes)
+       else
+         let rows ← read.rows ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+         linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+@@ -35,15 +36,15 @@
+             need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+               "runtime symbol stride differs"
+           for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
+-            declared := declared.push (← decode f
++            declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
+               (← read.bytes layers symAddr sym.file.len) pool)
+           for count in bounds do
+             if let some n := count then
+-              declared := declared.push (← decode f
++              declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
+                 (← read.bytes layers symAddr (n*f.symbol.size)) pool)
+         roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
+       worlds := worlds ++ [(page,roles)]
+   return some ⟨v,symbols,linked,worlds⟩
+ 
+-theorem core_with (v f size read) : coreWith StoredRunpath.names v f size read=core v f size read := rfl
++theorem core_with (v f size read) : coreWith (fun _ _ => StoredRunpath.names) v f size read=core v f size read := rfl
+ end FixedOrigin.GrowingNames
+--- Refinement.lean
++++ Refinement.lean
+@@ -18,8 +18,8 @@
+     intro s; cases s with | yield v => exact ih v | done v => exact reflR _
+ attribute [local irreducible] Refines
+ set_option maxHeartbeats 500000 in
+-theorem refine_core (u v : Format → ByteArray → ByteArray → E (Array (Option ByteArray)))
+-    (hf : ∀ f p q, Refines (u f p q) (v f p q)) (view f size read) :
++theorem refine_core (u v : Site → Nat → Format → ByteArray → ByteArray → E (Array (Option ByteArray)))
++    (hf : ∀ k i f p q, Refines (u k i f p q) (v k i f p q)) (view f size read) :
+     Refines (coreWith u view f size read) (coreWith v view f size read) := by
+   unfold coreWith
+   simp only [←Array.forIn_toList]
+@@ -34,7 +34,7 @@
+         apply bindR _ _ _ _ (reflR _); intro bytes
+         by_cases sym : (sec.kind==11)=true
+         · simp only [sym,if_true]; apply bindR _ _ _ _ (reflR _); intro tab
+-          apply bindR _ _ _ _ (hf _ _ _); intro _; exact reflR _
++          apply bindR _ _ _ _ (hf _ _ _ _ _); intro _; exact reflR _
+         · simp only [sym]; exact reflR _
+     · simp only [live]; exact reflR _
+   · intro linked
+@@ -61,14 +61,14 @@
+                 apply bindR
+                 · apply loopR; intro s d
+                   apply bindR _ _ _ _ (reflR _); intro table
+-                  apply bindR _ _ _ _ (hf _ _ _); intro _; exact reflR _
++                  apply bindR _ _ _ _ (hf _ _ _ _ _); intro _; exact reflR _
+                 · intro first
+                   apply bindR
+                   · apply loopR; intro count d; cases count with
+                     | none => exact reflR _
+                     | some n =>
+                       apply bindR _ _ _ _ (reflR _); intro table
+-                      apply bindR _ _ _ _ (hf _ _ _); intro _; exact reflR _
++                      apply bindR _ _ _ _ (hf _ _ _ _ _); intro _; exact reflR _
+                   · intro _; exact reflR _
+             · simp only [sym]; exact reflR _
+         · intro _; exact reflR _
+--- SymbolIndices.lean
++++ SymbolIndices.lean
+@@ -28,13 +28,13 @@
+     let ⟨h⟩ ← yes x
+     let ⟨t⟩ ← maps rs f g yes
+     return ⟨by simp [List.mapM_cons,h,t,bind,Except.bind];rfl⟩
+-def checked (anchor : Vector) (f : Format) (table pool : ByteArray) :
+-    E {ns // StoredRunpath.names f table pool=.ok ns ∧ ns=byCount anchor ns.size} := do
++def tableNames (anchor : Vector) (f : Format) (table pool : ByteArray) :
++    E (PLift (StoredRunpath.names f table pool=.ok (byCount anchor (table.size/f.symbol.size)))) := do
+   let n := table.size/f.symbol.size
+   let ⟨ok⟩ ← maps (List.range n) (one f table pool) (fun i => anchor[i]?.join) (columns anchor f table pool)
+-  return ⟨byCount anchor n,by
++  return ⟨by
+     unfold StoredRunpath.names
+     change (Array.range n).mapM (one f table pool)=_
+-    simp only [Array.mapM_eq_mapM_toList,Array.toList_range,ok,byCount]; apply congrArg Except.ok; apply Array.toList_inj.mp; simp,by simp [byCount]⟩
++    simp only [Array.mapM_eq_mapM_toList,Array.toList_range,ok,byCount]; apply congrArg Except.ok; apply Array.toList_inj.mp; simp [n]⟩
+ end OrdinaryNames
+-#print axioms OrdinaryNames.checked
++#print axioms OrdinaryNames.tableNames
+--- SymbolShape.lean
++++ SymbolShape.lean
+@@ -1,75 +1,67 @@
+ import Refinement
+-import SymbolIndices
++import Roster
+ open Patchelf Elf ClassView FixedOrigin.GrowingNames
+ namespace OrdinaryNames
+-abbrev Group (P : Vector → Prop) (xs : DeclaredSymbolNames) := ∀ x ∈ xs, P x
+-def Groups (P : Vector → Prop) (s : PathNameSource) := Group P s.symbols ∧
+-  ∀ w ∈ s.worlds, ∀ r ∈ w.2, Group P r.symbols
+-private theorem push (p : Group P xs) (z : P x) : Group P (xs.push x) := by
+-  intro y h;rcases Array.mem_push.mp h with old | rfl
+-  · exact p _ old
+-  · exact z
++abbrev Group (P : Nat → Vector → Prop) (xs : DeclaredSymbolNames) := On xs.toList P
++def Groups (P : Site → Nat → Vector → Prop) (s : PathNameSource) := Group (P none) s.symbols ∧
++  On s.worlds (fun w ctx => On ctx.2 (fun i r => Group (P (some (w,i))) r.symbols))
+ private theorem arr (xs : List α) (f : α → DeclaredSymbolNames → E (ForInStep DeclaredSymbolNames))
+     (h : ∀ x st, Group P st → Holds (f x st) (fun y => Group P (match y with | .done a | .yield a => a)))
+     (initial : Group P a) : Holds (forIn xs a f) (Group P) := by
+   apply invLoop xs f _ _ initial; intro x s old y eq; have a := h x s old y eq; cases y <;> exact a
+ set_option maxHeartbeats 800000 in
+-theorem shape_core (decode : Format → ByteArray → ByteArray → E Vector) (P : Vector → Prop)
+-    (good : ∀ f t p, Holds (decode f t p) P) (v f size read) :
++theorem shape_core (decode : Site → Nat → Format → ByteArray → ByteArray → E Vector) (P : Site → Nat → Vector → Prop)
++    (good : ∀ k i f t p, Holds (decode k i f t p) (P k i)) (v f size read) :
+     Holds (coreWith decode v f size read) (fun x => ∀ s, x=some s → Groups P s) := by
+   unfold coreWith
+   simp only [←Array.forIn_toList,pure_bind]
+   apply bindGot; intro pair hp
+-  have linked : Group P pair.snd := by
+-    apply invLoop _ _ (fun a => Group P a.snd) _ (by simp [Group]) _ hp
++  have linked : Group (P none) pair.snd := by
++    apply invLoop _ _ (fun a => Group (P none) a.snd) _ (nilOn _) _ hp
+     intro sec acc old; split
+     · split
+       · apply bindRight; intro _; apply bindRight; intro pool
+         split
+         · apply bindRight; intro table; apply bindGot; intro ys hy
+-          exact pureH (push old (good _ _ _ ys hy))
++          exact pureH (pushed old (good _ _ _ _ _ ys hy))
+         · apply bindRight; intro rows;apply bindRight; intro _; exact pureH old
+       · exact fun _ h => nomatch h
+     · exact pureH old
+   split
+   · apply bindRight; intro ws; apply bindGot; intro worlds hw; apply pureH
+     intro s hs;cases hs;refine ⟨linked,?_⟩
+-    apply invLoop _ _ (fun a => ∀ w ∈ a, ∀ r ∈ w.2, Group P r.symbols) _ (by simp) _ hw
+-    rintro ⟨pg,os⟩ acc prev; apply bindGot; intro roles hr; apply pureH; intro w hw
+-    rcases List.mem_append.mp hw with earlier | last
+-    · exact prev _ earlier
+-    · obtain rfl := List.mem_singleton.mp last
+-      apply invLoop _ _ (fun rs => ∀ r ∈ rs, Group P r.symbols) _ (by simp) _ hr
+-      rintro ⟨ls,o⟩ a prior
+-      apply bindRight; rintro ⟨va,rows⟩; dsimp only
+-      apply bindRight; intro ext; cases ext with
+-      | none => exact fun _ h => nomatch h
+-      | some extent =>
+-        apply bindRight; rintro ⟨_,pool⟩; dsimp only
+-        have finish (decl : DeclaredSymbolNames) (uses : Array (Nat × Nat × Nat)) (keep : Group P decl) :
+-            ∀ refs, ∀ r ∈ a ++ [⟨⟨va,extent.len⟩,o,ls,rows,pool,decl,refs,uses⟩], Group P r.symbols := by
+-          intro refs r h; rcases List.mem_append.mp h with old | last
+-          · exact prior _ old
+-          · obtain rfl := List.mem_singleton.mp last; exact keep
++    apply invLoop _ _ (fun zs => On zs (fun w ctx => On ctx.2 (fun i r => Group (P (some (w,i))) r.symbols))) _ (nilOn _) _ hw
++    rintro ⟨pg,os⟩ acc prev; apply bindGot; intro roles hr; apply pureH; apply snocOn prev
++    apply invLoop _ _ (fun rs => On rs (fun i r => Group (P (some (acc.length,i))) r.symbols)) _ (nilOn _) _ hr
++    rintro ⟨ls,o⟩ a prior
++    apply bindRight; rintro ⟨va,rows⟩; dsimp only
++    apply bindRight; intro ext; cases ext with
++    | none => exact fun _ h => nomatch h
++    | some extent =>
++      apply bindRight; rintro ⟨_,pool⟩; dsimp only
++      let key : Site := some (acc.length,a.length)
++      have finish (decl : DeclaredSymbolNames) (uses : Array (Nat × Nat × Nat)) (keep : Group (P key) decl) :
++          ∀ refs, On (a ++ [⟨⟨va,extent.len⟩,o,ls,rows,pool,decl,refs,uses⟩]) (fun i r => Group (P (some (acc.length,i))) r.symbols) := by
++        intro refs; exact snocOn prior keep
++      apply ifH
++      · apply bindRight; intro addr; apply bindRight; intro counts
+         apply ifH
+-        · apply bindRight; intro addr; apply bindRight; intro counts
+-          apply ifH
+-          first | (apply bindRight; intro stride;apply bindRight; intro ok) | skip
+-          all_goals
+-            apply bindGot; intro syms hs
+-            have first : Group P syms := by
+-              apply arr (P:=P) _ _ _ (by simp [Group]) syms hs
+-              intro sec st prev;apply bindRight;intro table;apply bindGot;intro ys hy
+-              exact pureH (push prev (good _ _ _ ys hy))
+-            apply bindGot; intro ds hd
+-            have second : Group P ds := by
+-              apply arr (P:=P) _ _ _ first ds hd
+-              intro count st prev;cases count with
+-              | none => exact pureH prev
+-              | some n =>
+-                apply bindRight; intro table;apply bindGot;intro ys hy
+-                exact pureH (push prev (good _ _ _ ys hy))
+-            apply bindRight; intro refs; exact pureH (finish _ _ second refs)
+-        · apply bindRight; intro refs; exact pureH (finish #[] _ (by simp [Group]) refs)
+-  · exact pureH (by intro s hs; cases hs; exact ⟨linked,by simp⟩)
++        first | (apply bindRight; intro stride;apply bindRight; intro ok) | skip
++        all_goals
++          apply bindGot; intro syms hs
++          have first : Group (P key) syms := by
++            apply arr (P:=P key) _ _ _ (nilOn _) syms hs
++            intro sec st prev;apply bindRight;intro table;apply bindGot;intro ys hy
++            exact pureH (pushed prev (good _ _ _ _ _ ys hy))
++          apply bindGot; intro ds hd
++          have second : Group (P key) ds := by
++            apply arr (P:=P key) _ _ _ first ds hd
++            intro count st prev;cases count with
++            | none => exact pureH prev
++            | some n =>
++              apply bindRight; intro table;apply bindGot;intro ys hy
++              exact pureH (pushed prev (good _ _ _ _ _ ys hy))
++          apply bindRight; intro refs; exact pureH (finish _ _ second refs)
++      · apply bindRight; intro refs; exact pureH (finish #[] _ (nilOn _) refs)
++  · exact pureH (by intro s hs; cases hs; exact ⟨linked,nilOn _⟩)
+ end OrdinaryNames
+--- SymbolRoles.lean
++++ SymbolRoles.lean
+@@ -1,30 +1,17 @@
+-import SymbolShape
++import Referents
+ open Patchelf Elf ClassView MappedPathSet PoolSource I386Image SourceReads FixedOrigin.GrowingNames
+ namespace OrdinaryNames
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-private def decoder (a : Vector) (f : Format) (b p : ByteArray) : PoolSource.E Vector :=
+-  Subtype.val <$> checked a f b p
+-private theorem decoded {a f b p ys} (h : decoder a f b p=.ok ys) :
+-    StoredRunpath.names f b p=.ok ys ∧ ys=byCount a ys.size := by
+-  unfold decoder at h;cases e : checked a f b p with
++private def decoder (s : PathNameSource) (k : Site) (i : Nat) (f : Format) (b p : ByteArray) : PoolSource.E Vector :=
++  Subtype.val <$> checkEntry s k i f b p
++private theorem decoded {s k i f b p ys} (h : decoder s k i f b p=.ok ys) :
++    StoredRunpath.names f b p=.ok ys ∧ entry s k i=some ys := by
++  unfold decoder at h;cases e : checkEntry s k i f b p with
+   | error err => rw [e] at h; contradiction
+   | ok witness => rw [e] at h; cases h; exact witness.property
+ 
+-private def originalNames (anchor : Vector) (s : PathNameSource) : PathSymbolNames :=
+-  let fromCounts := fun (g : DeclaredSymbolNames) => g.map (fun xs => byCount anchor xs.size)
+-  (fromCounts s.symbols,s.worlds.map fun (p,rs) => (p,rs.map (fun r => fromCounts r.symbols)))
+-private theorem sizes (a : Vector) (s : PathNameSource) (g : Groups (fun ys => ys=byCount a ys.size) s) :
+-    s.meaning.symbols=originalNames a s := by
+-  have each (xs : DeclaredSymbolNames) (p : Group (fun ys => ys=byCount a ys.size) xs) :
+-      xs=xs.map (fun ys => byCount a ys.size) := by
+-    conv => lhs; rw [←Array.map_id (xs:=xs)]
+-    apply Array.map_congr_left; exact p
+-  apply Prod.ext (each _ g.1); apply List.map_congr_left; rintro ⟨page,rs⟩ hw
+-  apply congrArg (Prod.mk page);apply List.map_congr_left; intro r hr; exact each _ (g.2 _ hw _ hr)
+-
+ def reopen (r : Moved.Image src) :
+     PoolSource.E {t // pathNameSource r.clean=.ok (some t) ∧ t.meaning.symbols=r.before.meaning.symbols} := do
+-  let anchor := r.before.symbols[0]?.getD #[]
+   let f := r.before.view.format
+   let m := r.model f
+   let ⟨frame⟩ ← m.enroll
+@@ -34,15 +21,15 @@
+   let ⟨same⟩ ← demand (g=f) "projected format"
+   let ⟨ok⟩ ← demand (Staged.excluded b f=false) "projected machine or class"
+   let rd := adapter b m.v f
+-  let ⟨some t,h⟩ ← getRead (coreWith (decoder anchor) m.v f b.size rd) | throw "missing name roles"
+-  have traced := shape_core _ _ (fun _ _ _ ys seen => (decoded seen).2) m.v f b.size rd _ h t rfl
+-  let ⟨shape⟩ ← demand (originalNames anchor t=r.before.meaning.symbols) "ordered original symbol prefixes or counts differ"
+-  have read := refine_core (decoder anchor) StoredRunpath.names
+-    (fun _ _ _ ys got => (decoded got).1) m.v f b.size rd _ h
++  let ⟨some t,h⟩ ← getRead (coreWith (decoder r.before) m.v f b.size rd) | throw "missing name roles"
++  have traced := shape_core (decoder r.before) (fun k i v => entry r.before k i=some v) (fun _ _ _ _ _ ys seen => (decoded seen).2) m.v f b.size rd _ h t rfl
++  let ⟨shape⟩ ← demand (shape t=shape r.before) "projected symbol table group roster differs"
++  have read := refine_core (decoder r.before) (fun _ _ => StoredRunpath.names)
++    (fun _ _ _ _ _ ys got => (decoded got).1) m.v f b.size rd _ h
+   have id := hid.trans (congrArg Except.ok same)
+   have source : pathNameSource r.clean=.ok (some t) := by
+     simp only [core_with,rd,b,r.fileActual,adapter_actual] at read id ok
+     exact (actual_core id (show eligible f r.clean=false from ok) parsed).trans read
+-  return ⟨t,source,(sizes _ t traced).trans shape⟩
++  return ⟨t,source,shapes _ t traced shape⟩
+ end OrdinaryNames
+ #print axioms OrdinaryNames.reopen
