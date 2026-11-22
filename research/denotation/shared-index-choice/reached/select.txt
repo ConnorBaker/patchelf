@@ -1,0 +1,7 @@
+  let p := {p with sites := p.sites.push site}
+  let goals := (roles.map (fun r => append r.strings)).toArray.push named
+  need (p.sites.all fun site => PathIndex.fits p.sites arg site.field i goals) "no offered common index"
+  let ws := PathIndex.words p.format (p.sites.toList.map fun site => (site,i)) ++ p.fixed
+  need (decide (Licensed src ws p.reads)) "unlicensed"
+  let out := emit src ws
+  retainRuntimeRelocations src out

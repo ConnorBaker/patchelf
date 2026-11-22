@@ -1,0 +1,13 @@
+def main (args : List String) : IO UInt32 := do
+  let [src,number,dest] := args | return 2
+  let some i := number.toNat? | return 2
+  let input ← IO.FS.readBinFile src
+  let a : FlagArgs := {values := [("--add-rpath",.inr "x".toUTF8),("--output",.inl dest)]}
+  let opts : Options := {outputPath := some dest}
+  let e := (← IO.ofExcept ((parse input).mapError parseErrorMessage)).elf
+  let some (.perRole roles arg named) := addPathRequest? a input e | return 3
+  match offeredRoleAppend i a opts input e roles arg named with
+  | .error msg => IO.eprintln msg; return 1
+  | .ok out =>
+    commitPrepared a opts src input (out,none)
+    return 0

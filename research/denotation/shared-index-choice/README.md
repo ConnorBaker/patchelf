@@ -31,6 +31,8 @@ The shared lower permission is `StoredNeeded.Licensed` on all encoded words and 
 
 Those are executable tests of the actual two lower assignments on source byte arrays. The historical AArch64 73/328 ELF demonstrates the separate package-construction case. The new partial-row controls establish the boundary of the algebra, without asserting the ELF frontend enrolls these particular overlapping records. The product's full-word/byte licensing remains necessary. A stronger source search could intersect with encoded permissions before selection for a single cell on a fixed schedule. Distinct overlapping assignments also require agreement on common bytes, so existential independent-field solutions do not imply usable joint words. Enlarging original source acceptance would require proving these constraints on the complete reached schedule and retaining the old source-order/error policy where relevant. [Actual original fixture and late licensed result](../../production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/retained-index/README.md) · [Global assignment and public proof](../../production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/README.md)
 
+The later ordinary a2d8 ADD reaches a real, aligned one-byte exported object at the RUNPATH value. Its first common spelling changes the object. Another code on the identical source passes every registered publication check and preserves the native object value. [Ordinary caller, NEEDED control and package observations](reached/README.md)
+
 ## Caller and cost
 
 | Scope | Baseline | Direct core expression |

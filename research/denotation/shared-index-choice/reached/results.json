@@ -1,0 +1,116 @@
+{
+  "native": "c7a0a5d73ac190f12695a0a6082ff3190e15137585a273f7be56251881c83013",
+  "needed": {
+    "witnessed": {
+      "object_cell_8020": 116,
+      "output": "72439411828e8eca060652cba13a1a463e0a51d027eaa4aa5a23b4344c9f123e",
+      "source": "6bdd56a7a451d9e94858903f2bcaae3076ba89cf6860a4959f7e07427bb0c036"
+    },
+    "witnessed-plain": {
+      "object_cell_8020": 116,
+      "output": "303b8b3536946a09ba0e44613b4d5893df800f150ed3929e37c4f561477a09e0",
+      "source": "3e490c5176ec50955a08c43e9cc37e6277d6b5ebf87bc56f37b633f1997abb6a"
+    }
+  },
+  "offered": {
+    "42": {
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8,
+      "status": 1,
+      "stderr": "initial object data changed"
+    },
+    "100": {
+      "guest": "37 100",
+      "needed": "libpkgdep.so",
+      "path": "$ORIGIN:x",
+      "sha": "ece116dacff61c70c715620f0254f359df453eea1871c7139ba2f44ac8225016",
+      "size": 67992,
+      "status": 0,
+      "stderr": "",
+      "valid": ""
+    }
+  },
+  "ordinary": {
+    "client.so-0-0": {
+      "guest": "37 108",
+      "needed": "libpkgdep.so",
+      "path": "$ORIGIN:x",
+      "sha": "fad553dd3d940c495f551c95c9af1c9ee4db6ee6ad928b3c9cc8495d38932e20",
+      "size": 67520,
+      "source": "c659b52048c681a5a15575ed11ca31ea8f7e7903b92c06df6f548659486c208b",
+      "source_guest": "37 100",
+      "status": 0,
+      "stderr": "",
+      "valid": ""
+    },
+    "client.so-0-1": {
+      "guest": "37 108",
+      "needed": "libpkgdep.so",
+      "path": "$ORIGIN:x",
+      "sha": "e2eead79d0d84c3e11cfb87cc85edc22e044a23ff452364ab537a53db7194000",
+      "size": 67520,
+      "source": "b5b6420182cebd85b012c73e07cca0dce3f9ced66ee9246d395aa3800a822126",
+      "source_guest": "37 100",
+      "status": 0,
+      "stderr": "",
+      "valid": ""
+    },
+    "client.so-976-0": {
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8,
+      "source": "13eaaf3f9b3887f51c88a13a32eb6f1fe6e67249cf2d80f42f97d7067d75a51c",
+      "source_guest": "37 100",
+      "status": 1,
+      "stderr": "patchelf: unhandled symbolic reference to moved storage"
+    },
+    "client.so-976-1": {
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8,
+      "source": "b6fdc7c84d946ea0e123629c56a71d19c2a8c80b408133b268499668b42ce870",
+      "source_guest": "37 100",
+      "status": 1,
+      "stderr": "patchelf: unhandled symbolic reference to moved storage"
+    },
+    "path-0-0": {
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8,
+      "source": "d064e9b965db59abb128fd6b53e25870949caa44096c9e341e805a1aa51f694f",
+      "source_guest": "37 100",
+      "status": 1,
+      "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+    },
+    "path-0-1": {
+      "guest": "37 100",
+      "needed": "libpkgdep.so",
+      "path": "$ORIGIN:x",
+      "sha": "c23541e784639efa345a65c0417849c36141b812b03d9ee0a608192000869939",
+      "size": 67992,
+      "source": "220b09fc1d60b253527aeb5d1ed6cba385ce45f433cdc2f170d7393204731742",
+      "source_guest": "37 100",
+      "status": 0,
+      "stderr": "",
+      "valid": ""
+    },
+    "path-976-0": {
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "size": 8,
+      "source": "e0845b32e87d75cfd83db4e82c727cc467bd088bf8e46dfbd594da9d786a333d",
+      "source_guest": "37 100",
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "path-976-1": {
+      "guest": "37 100",
+      "needed": "libpkgdep.so",
+      "path": "$ORIGIN:x",
+      "sha": "2bc21463640b71096d988bb470ee7447c12946a46ee87e5a3e022806e5123e5a",
+      "size": 67992,
+      "source": "a56f0f396ed490eeeecdea09dfbd81adc77f038118786a5350d0d023b48d3040",
+      "source_guest": "37 100",
+      "status": 0,
+      "stderr": "",
+      "valid": ""
+    }
+  },
+  "product": "a2d8c35487b3163a407f4df9709fab2518af3aed"
+}
