@@ -1,0 +1,77 @@
+{
+  "afterFacet": "15a2be77c34ed39861ace8104e3b5c6d68e959c6901b1280d8c47855cb818cec",
+  "afterSource": "1a2e6d9f55dbc1d29cd38da9050573705ce09fda794202f36de19fd266cbfc66",
+  "beforeFacet": "78fd1949a917758f4ccfe90591e7d51c9331defa0e58ff457648219b8ae2327e",
+  "beforeSource": "3daee18574da1d468e73e4468834f7d3c7ead4977e7c1621754c2cbd801782c7",
+  "cases": [
+    [
+      "before",
+      "inner-clear",
+      "4673480be47853720bb88bcf1152ca49a8ccf27326631918f488b07f94e86426",
+      1,
+      "",
+      "uncaught exception: versioned path coordinates differ"
+    ],
+    [
+      "before",
+      "inner-symbol",
+      "6898cad802169f1ad6d4b3bb5ec7c655dfb0f2aa11756939ed60a174acb03e26",
+      1,
+      "",
+      "uncaught exception: versioned path coordinates differ"
+    ],
+    [
+      "before",
+      "nested-clear",
+      "00ce686b7535782b061d68ead5fd4e83180fc07bf9ca537dea697755b321eb64",
+      1,
+      "",
+      "uncaught exception: versioned path coordinates differ"
+    ],
+    [
+      "before",
+      "nested-symbol",
+      "0ce00c89e5db25ce0958efab024bd5a9507dc1ec0108917195799c2d3e98da2c",
+      1,
+      "",
+      "uncaught exception: versioned path coordinates differ"
+    ],
+    [
+      "after",
+      "inner-clear",
+      "4673480be47853720bb88bcf1152ca49a8ccf27326631918f488b07f94e86426",
+      0,
+      "inplace 196977 checked=true stop=85",
+      ""
+    ],
+    [
+      "after",
+      "inner-symbol",
+      "6898cad802169f1ad6d4b3bb5ec7c655dfb0f2aa11756939ed60a174acb03e26",
+      1,
+      "",
+      "uncaught exception: versioned spelling shares changed bytes"
+    ],
+    [
+      "after",
+      "nested-clear",
+      "00ce686b7535782b061d68ead5fd4e83180fc07bf9ca537dea697755b321eb64",
+      0,
+      "inplace 196977 checked=true stop=86",
+      ""
+    ],
+    [
+      "after",
+      "nested-symbol",
+      "0ce00c89e5db25ce0958efab024bd5a9507dc1ec0108917195799c2d3e98da2c",
+      1,
+      "",
+      "uncaught exception: versioned spelling shares changed bytes"
+    ]
+  ],
+  "lines": [
+    854,
+    854
+  ],
+  "product": "6b72ff131c5eb30d41467fc4dd14aa7f77708664"
+}
