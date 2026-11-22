@@ -1,6 +1,6 @@
 # Original offers imply an enrolled file action
 
-The original 70,912-byte GNU DSO offers NEEDED codes 224 and 456 to both string readers. Its registered object at the changed field still reads 200 when the field contains 456. The original-source qualifier proves that the actual enrolled file action reaches publication with that encoding. Running it changed byte 64977 and produced SHA-256 `45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e`. The returned proof covers the ordered linked and mapped dependency observations, version requirements, ordered package object values and ordinary ELF validation. [Theorem](SourceFile.lean) · [Executable witness](ProveCase.lean) · [Hashed results](cases.json)
+The original 70,912-byte GNU-linked AArch64 position-independent executable offers NEEDED codes 224 and 456 to both string readers. Its registered object at the changed field still reads 200 when the field contains 456. The original-source qualifier proves that the actual enrolled file action reaches publication with that encoding. Running it changed byte 64977 and produced SHA-256 `45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e`. The returned proof covers the ordered linked and mapped dependency observations, version requirements, ordered package object values and ordinary ELF validation. [Theorem](SourceFile.lean) · [Executable witness](ProveCase.lean) · [Hashed results](cases.json)
 
 ## Domain and boundary
 
