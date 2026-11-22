@@ -30,7 +30,7 @@ def main(base,repo,w):
         for ext,sha in exts.items():
             assert hashlib.sha256((base/"lib"/(n.replace(".","/")+ext)).read_bytes()).hexdigest()==sha
     osrc,old=tier(base,w/"prior",repo,ORIG,OLD,base/"src",base/"lib")
-    _,new=tier(base,w/"next",repo,OLD,NEW,osrc,old)
+    nsrc,new=tier(base,w/"next",repo,OLD,NEW,osrc,old)
     shutil.copyfile(P/"Laws.lean",w/"Laws.lean")
     env=os.environ|{"LEAN_PATH":str(w)+":"+str(new)}
     subprocess.run(["lean","-DwarningAsError=true","-o","Laws.olean","Laws.lean"],cwd=w,env=env,check=True)
@@ -38,6 +38,13 @@ def main(base,repo,w):
     data=w/"fixtures";data.mkdir()
     got=test(data,{"151":base/"lib","old":old,"new":new})
     assert json.loads(json.dumps(got))==json.loads(gzip.decompress((P/"observed.json.gz").read_bytes()))
+    if "--cleanup" in sys.argv:
+        import runpy
+        cs="9bb86b93a57cb3179bc84ab0610821fc613afc47"
+        _,trial=tier(base,w/"cleanup-tier",repo,NEW,cs,nsrc,new)
+        scratch=w/"cleanup-fixtures";scratch.mkdir()
+        results=runpy.run_path(str(P/"cleanup/control.py"))["run"](scratch,new,trial)
+        assert results==json.loads(gzip.decompress((P/"cleanup/consumers.json.gz").read_bytes()))
     print("Verified both reader laws and",len(got),"observations.")
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="acquire-pools-") as d:
