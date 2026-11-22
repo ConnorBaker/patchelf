@@ -1,0 +1,118 @@
+diff --git a/lean/Patchelf/CLI.lean b/lean/Patchelf/CLI.lean
+index 943a68e7ae20797d04e26c627ab4260d408492df..ae6d98f1a6525ff016e15a3c50f35e0ca09df060 100644
+--- a/lean/Patchelf/CLI.lean
++++ b/lean/Patchelf/CLI.lean
+@@ -51 +51 @@ structure FileConsumer where
+-  check : ByteArray → ByteArray → Except String Unit
++  prepare : ByteArray → (ByteArray → List Elf.ClassView.Span) × (ByteArray → Except String Unit)
+@@ -57 +57 @@ def FileConsumer.retain [BEq α] (name : String) (observe : ByteArray → Except
+-  ⟨name, fun src out => do
++  ⟨name, fun src => (fun _ => [], fun out => do
+@@ -60 +60,14 @@ def FileConsumer.retain [BEq α] (name : String) (observe : ByteArray → Except
+-      unless (← observe out) == before do throw s!"changed enrolled {name}"⟩
++      unless (← observe out) == before do throw s!"changed enrolled {name}")⟩
++
++/-- The source interpreter supplies its physical reads alongside its observed value. -/
++def FileConsumer.withReads [BEq α] (name : String)
++    (observe : ByteArray → Except String (α × List Elf.ClassView.Span)) : FileConsumer :=
++  ⟨name, fun src =>
++    let original := observe src
++    let atFile := fun out => if out == src then original else observe out
++    (fun out => ((atFile out).toOption.map Prod.snd).getD [], fun out => do
++      let (before,_) ← original
++      unless out == src do
++        unless (← atFile out).1 == before do throw s!"changed enrolled {name}")⟩
++
++def FileConsumer.check (c : FileConsumer) (src out : ByteArray) := (c.prepare src).2 out
+@@ -82,0 +96,3 @@ structure Options where
++def Options.cleanupReads (opts : Options) (src out : ByteArray) :=
++  opts.consumers.flatMap fun (c : FileConsumer) => (c.prepare src).1 out
++
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 2c1f0f3e911a05fd1d3ccbcba7cf1e589793db1c..ff2d0c9ea0275bace1c4845b220e6dce0ae2bed4 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -209 +209,2 @@ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+-    (place : ClassView.PathNameSource → Except String ByteArray) (growing := false) (force := true) : Except String ByteArray := do
++    (place : ClassView.PathNameSource → Except String ByteArray) (growing := false) (force := true)
++    (external : ByteArray → List ClassView.Span := fun _ => []) : Except String ByteArray := do
+@@ -222 +223 @@ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+-  let out ← ClassView.MappedPathSet.cleanup input source out reads true qualified
++  let out ← ClassView.MappedPathSet.cleanup input source out (external out ++ reads) true qualified
+@@ -466 +467 @@ def separateOrdinaryPool (opts : Options) (input : ByteArray) (e : ElfFile) (raw
+-    moveOrdinaryPoolUsing src elf raw (fun s => placedStringPool opts src elf edited s cut) true force
++    moveOrdinaryPoolUsing src elf raw (fun s => placedStringPool opts src elf edited s cut) true force (opts.cleanupReads input)
+@@ -649,0 +651 @@ def flagActionStage (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings :
++          (opts.cleanupReads original)
+@@ -1280 +1282,2 @@ def framedPathFile? (input body : ByteArray) (bodySize : Nat) (e : ElfFile)
+-def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option ByteArray := do
++def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool)
++    (external : ByteArray → List ClassView.Span := fun _ => []) : Option ByteArray := do
+@@ -1292 +1295 @@ def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option Byt
+-  let out ← (ClassView.MappedPathSet.chooseChanged src roles path force fitted).toOption
++  let out ← (ClassView.MappedPathSet.chooseChanged src roles path force fitted (external := external)).toOption
+@@ -1347 +1350 @@ def ordinaryPathStage (a : FlagArgs) (opts : Options) (input : ByteArray)
+-          (ClassView.MappedPathSet.cleanup input roles out).toOption.getD out
++          (ClassView.MappedPathSet.cleanup input roles out (opts.cleanupReads input out)).toOption.getD out
+@@ -1371 +1374 @@ def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO
+-    if let some out := storedMode? input path pe.elf opts.forceRpath then
++    if let some out := storedMode? input path pe.elf opts.forceRpath (opts.cleanupReads input) then
+@@ -1626,2 +1629,3 @@ abbrev mipsOsAbiPath := classOsAbiPath false
+-def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preserveVersions := false) :=
+-  moveOrdinaryPoolUsing input e raw (fun s => ClassView.MappedPathSet.moveRawPool input s raw true preserveVersions)
++def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preserveVersions := false)
++    (external : ByteArray → List ClassView.Span := fun _ => []) :=
++  moveOrdinaryPoolUsing input e raw (fun s => ClassView.MappedPathSet.moveRawPool input s raw true preserveVersions) (external := external)
+@@ -1653 +1657 @@ def movedPublication? (a : FlagArgs) (opts : Options)
+-  let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive).toOption.map prepare
++  let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive (opts.cleanupReads input)).toOption.map prepare
+@@ -1691,0 +1696,3 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
++  let opts := {opts with consumers := opts.consumers.map fun c =>
++    let ready := c.prepare input
++    {c with prepare := fun _ => ready}}
+@@ -1974,0 +1982 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
++              (opts.cleanupReads input)
+diff --git a/lean/Patchelf/CLI/PathOccurrences.lean b/lean/Patchelf/CLI/PathOccurrences.lean
+index f3929875f6bd203b54bf5f9eae435702a2343a3f..68f57fbad68cc88981e4e6b37c4d354c1b0cfcb5 100644
+--- a/lean/Patchelf/CLI/PathOccurrences.lean
++++ b/lean/Patchelf/CLI/PathOccurrences.lean
+@@ -127 +127 @@ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray)
+-    (ordinary : Except String ByteArray) : Except String ByteArray := do
++    (ordinary : Except String ByteArray) (external : ByteArray → List Span := fun _ => []) : Except String ByteArray := do
+@@ -131 +131 @@ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray)
+-      return ← MappedPathSet.chooseSet src source raw force ordinary (some (repairVersion src s raw force))
++      return ← MappedPathSet.chooseSet src source raw force ordinary (some (repairVersion src s raw force)) external
+@@ -153 +153 @@ def Evidence.choose (resource : Evidence) (src raw : ByteArray) (force : Bool)
+-    (ordinary : Except String ByteArray) : Except String ByteArray :=
++    (ordinary : Except String ByteArray) (external : ByteArray → List Span := fun _ => []) : Except String ByteArray :=
+@@ -156 +156 @@ def Evidence.choose (resource : Evidence) (src raw : ByteArray) (force : Bool)
+-  | .registered roles => PathOccurrences.choose src roles raw force ordinary
++  | .registered roles => PathOccurrences.choose src roles raw force ordinary external
+@@ -161 +161 @@ def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
+-    (explicit : Option Nat) (writer : Option Nat → Except String ByteArray) :
++    (explicit : Option Nat) (writer : Option Nat → Except String ByteArray) (external : ByteArray → List Span := fun _ => []) :
+@@ -164 +164 @@ def Evidence.place (resource : Evidence) (src raw : ByteArray) (force : Bool)
+-  match resource.choose src raw force ordinary with
++  match resource.choose src raw force ordinary external with
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index 4766814315ea08390902ba4e586b4214b7ab9b4d..2e55a42c1afa4ea80288bd3ba790fcbd85a49ac9 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -607,3 +607,3 @@ def finishChecked (src : ByteArray) (s : PathNameSource) (text : ByteArray) (for
+-    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) :
+-    Except String (Checked src s text force) := do
+-  let out := (cleanup src s candidate).toOption.getD candidate
++    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none)
++    (external : ByteArray → List Span := fun _ => []) : Except String (Checked src s text force) := do
++  let out := (cleanup src s candidate (external candidate)).toOption.getD candidate
+@@ -623,2 +623,2 @@ def chooseChanged (src : ByteArray) (s : PathNameSource) (text : ByteArray) (for
+-    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) :=
+-  let complete := fun out => finishChecked src s text force out recover
++    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) (external : ByteArray → List Span := fun _ => []) :=
++  let complete := fun out => finishChecked src s text force out recover external
+@@ -630 +630 @@ def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArr
+-    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) := do
++    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) (external : ByteArray → List Span := fun _ => []) := do
+@@ -632 +632 @@ def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArr
+-  ((checkedCandidate src s text force src).orElseLazy fun _ => chooseChanged src s text force ordinary recover).map Subtype.val
++  ((checkedCandidate src s text force src).orElseLazy fun _ => chooseChanged src s text force ordinary recover external).map Subtype.val
