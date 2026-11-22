@@ -1,41 +1,20 @@
 --- a/Bare.lean
 +++ b/Bare.lean
-@@ -10,6 +10,9 @@
- 
- /-- In the bare command the request, versions/imports and object values are the remaining
-     semantic reads once placement and the original class/profile have been established. -/
+@@ -12,0 +13,3 @@
 +def packageArgs (text : ByteArray) (dest file : String) : FlagArgs :=
 +  {flags := ["--no-clobber-old-sections"],values := [("--output",.inl dest),("--set-rpath",.inr text)],files := #[file]}
 +
- theorem publishPair (text src out : ByteArray) (s t : PathNameSource) (dest file : String) (opts : Options)
-     (wide : src[4]? = some 2) (little : src[5]? = some 1) (cpu : src[18]? = some 183)
-     (changed : out ≠ src) (plain : text.data.contains 0 = false) (mode : opts.forceRpath = false)
-@@ -21,8 +24,8 @@
-     (reloc : retainRuntimeRelocations src out = .ok ())
-     (os : ∃ a b, osPathPayloads src = .ok a ∧ osPathPayloads out = .ok b ∧ (a == b) = true)
-     (version : PathVersionNeeds.check src s out t = .ok ())
+@@ -24,2 +27,2 @@
 -    (objects : ∃ old, initialObjectsAt src s = .ok old ∧ initialObjectsAt out t = .ok old) :
 -    pathOrNeededBytes (args text dest file) opts src out = .ok (out,some out) := by
 +    (objects : ∃ old, initialObjectsAt src s = .ok old ∧ initialObjectsAt out t = .ok old) (noClobber := false) :
 +    pathOrNeededBytes (if noClobber then packageArgs text dest file else args text dest file) opts src out = .ok (out,some out) := by
-   obtain ⟨a,b,before,after,same⟩ := os
-   obtain ⟨old,h₁,h₂⟩ := objects
-   have low : lowerExecHeaders src out (opts.pageSize.getD 4096) = none := by
-@@ -34,7 +37,7 @@
-   have checkedVersion : PathVersionNeeds.checkAfter src s out t [] ⟨[],[]⟩ = .ok () := by
-     simp [PathVersionNeeds.checkAfter,version,Bind.bind,Except.bind,Pure.pure,Except.pure]
-   have noNul : (0 : UInt8) ∉ text.data := by simpa using plain
+@@ -37 +40 @@
 -  simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,
 +  cases noClobber <;> simp [packageArgs,pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,
-     ordinaryI386Imports,ordinaryI386Set,publishedMipsRoles,retainMipsRoles,linuxMips32,checkPathStringRoles,
-     args,FlagArgs.ordinaryPathSet,FlagArgs.editsSearchPath,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,
-     FlagArgs.byteStrings,List.lookup,keep,low,plan,placed,before,after,same,reloc,checkedVersion,
 --- a/RowPair.lean
 +++ b/RowPair.lean
-@@ -4,7 +4,15 @@
- namespace StoredSections
- abbrev demand (p : Prop) [Decidable p] (why : String) : Except String (PLift p) :=
-   if h : p then .ok ⟨h⟩ else .error why
+@@ -7 +7,9 @@
 -abbrev requested (raw : ByteArray) (xs : PathStrings) := (observePathRole xs).setPath 29 (some raw) raw.isEmpty
 +class RowRequest where
 +  requested : ByteArray → PathStrings → PathRoleValue (Option ByteArray)
@@ -46,105 +25,49 @@
 +
 +variable [RowRequest]
 +abbrev requested := RowRequest.requested
- def values (old : Array (Nat × Nat)) (i : Nat) := old.map fun (tag,k) => if tag=29 then (29,i) else (tag,k)
- 
- structure RowPair (src : ByteArray) (ws : Words) (f : Format) (area pool : Span)
 --- a/SectionPair.lean
 +++ b/SectionPair.lean
-@@ -2,6 +2,8 @@
- open Patchelf Elf ClassView StoredNeeded MappedPathSet StoredMeaning
- open PathNameRead (sectionStep sectionArea State)
- namespace StoredSections
+@@ -4,0 +5,2 @@
 +variable [StoredSections.RowRequest]
 +
- structure Related (raw : ByteArray) (l r : State) : Prop where
-   symbols : r.2=l.2
-   extents : r.1.map (·.extent)=l.1.map (·.extent)
 --- a/StoredSections.lean
 +++ b/StoredSections.lean
-@@ -2,6 +2,8 @@
- open Patchelf Elf ClassView StoredNeeded
- open PathNameRead (State sectionStep linked E)
- namespace StoredSections
+@@ -4,0 +5,2 @@
 +
 +variable [StoredSections.RowRequest]
- 
- private def traverse (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (f : Format)
-     (ss : List ClassView.Section) (l r : State) (agree : Related raw l r) : E {last : State × State //
 --- a/MappedPair.lean
 +++ b/MappedPair.lean
-@@ -35,6 +35,8 @@
-     (len : dynamicValue rs 10 "runtime string-table coordinate" "missing tag"=.ok n)
-     (o : v.runtimeOrigin (some ls) b a n=.ok p) : v.mappedPool b ls rs=.ok (a,p.bytes b) := by
-   simp [View.mappedPool,View.runtimeBytes,addr,len,o,bind,Except.bind,pure,Except.pure]
+@@ -37,0 +38,2 @@
 +
 +variable [StoredSections.RowRequest]
- 
- abbrev Pair (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (ls : List LoadPages) (o : Nat) :=
-   {p : PathNameRole × PathNameRole //
 --- a/ActualMapped.lean
 +++ b/ActualMapped.lean
-@@ -2,6 +2,8 @@
- import CountPair
- open Patchelf Elf ClassView StoredNeeded
- namespace StoredMapped
+@@ -4,0 +5,2 @@
 +variable [StoredSections.RowRequest]
 +
- def actual (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (ls : List LoadPages) (o : Nat) :
-     Except String (Pair src ws raw v ls o) :=
-   fromOriginal src ws raw v ls o (StoredMeaning.counts src ws v ls)
 --- a/WorldPairs.lean
 +++ b/WorldPairs.lean
-@@ -8,6 +8,8 @@
-   (StoredPreflight.roleKey r,r.symbols,observe r.strings)
- def worldValue (observe : PathStrings → PathRoleValue (Option ByteArray)) (w : Nat × List PathNameRole) :=
-   (w.1,w.2.map (roleValue observe))
+@@ -10,0 +11,2 @@
 +
 +variable [StoredSections.RowRequest]
- 
- def oneWorld (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View)
-     (w : Nat × List (List LoadPages × Nat)) :
 --- a/Requested.lean
 +++ b/Requested.lean
-@@ -3,6 +3,10 @@
- namespace StoredDispatch
- 
- private def join (r : PathRoleValue (Option ByteArray)) := r.retained ++ r.paths
+@@ -5,0 +6,4 @@
 +
 +variable [StoredSections.RowRequest]
 +
 +def storedResult (raw : ByteArray) := mapStrings (join ∘ StoredSections.requested raw)
- 
- theorem requested (s t : PathNameSource) (raw : ByteArray)
-     (symbols : t.meaning.symbols=s.meaning.symbols)
-@@ -10,10 +14,10 @@
-       s.linked.map (fun r => StoredSections.requested raw r.strings))
-     (worlds : t.worlds.map (fun (p,rs) => (p,rs.map fun (r : PathNameRole) => observePathRole r.strings)) =
-       s.worlds.map (fun (p,rs) => (p,rs.map fun (r : PathNameRole) => StoredSections.requested raw r.strings))) :
+@@ -13 +17 @@
 -    normalize t.meaning=setMeaning s.meaning raw false := by
 +    normalize t.meaning=storedResult raw s.meaning := by
-   have ls := congrArg (Array.map join) linked
-   have ws := congrArg (List.map fun (p,rs) => (p,rs.map join)) worlds
+@@ -16 +20 @@
 -  unfold normalize setMeaning requestMeaning mapStrings
 +  unfold normalize storedResult mapStrings
-   congr 1
-   · simpa [PathNameSource.meaning,Array.map_map,Function.comp_def,join,StoredSections.requested] using ls
-   · simpa [PathNameSource.meaning,List.map_map,Function.comp_def,join,StoredSections.requested] using ws
 --- a/Elected.lean
 +++ b/Elected.lean
-@@ -8,12 +8,14 @@
- 
- abbrev Value := (VersionSupport.ObjectKey × Bool) × DeclaredSymbolNames × PathRoleValue (Option ByteArray)
- 
+@@ -10,0 +11,2 @@
 +variable [StoredSections.RowRequest]
 +
- structure Pair (src : ByteArray) (ws : Words) (raw : ByteArray) where
-   original : PathNameSource
-   fresh : PathNameSource
-   before : pathNameSource src = .ok (some original)
-   after : pathNameSource (emit src ws) = .ok (some fresh)
+@@ -16 +18 @@
 -  effect : normalize fresh.meaning=setMeaning original.meaning raw false
 +  effect : normalize fresh.meaning=storedResult raw original.meaning
-   selectors : StoredPreflight.SameSelectors original fresh
- 
- def resolve (src : ByteArray) (ws : Words) (raw : ByteArray) : E (Pair src ws raw) := do
