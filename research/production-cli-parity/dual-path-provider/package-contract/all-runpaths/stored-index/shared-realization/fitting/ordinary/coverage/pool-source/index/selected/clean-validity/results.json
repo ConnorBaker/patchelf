@@ -1,0 +1,192 @@
+{
+  "installed": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "product": "74a206848bb27d4897bb98225b56bb5916509916",
+  "base": "0762af0f552decb5321c30a8f25210e9033029eb",
+  "sdk": "4.29.1",
+  "request": "$ORIGIN/../lib",
+  "examples": [
+    {
+      "case": "zstd",
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "ordinary_and_selected": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "size": 1103584,
+      "callback": "accepted"
+    },
+    {
+      "case": "suffix",
+      "source": "8c1f702a95c5dd0d494d6b92a274baa55cd3a267321eec585390320ed211f95e",
+      "ordinary_and_selected": "b5f0928c2aadef77904ccd3e2503a52653cb90e86827b8b91496e684b25ef3d7",
+      "size": 1103584,
+      "callback": "accepted"
+    },
+    {
+      "case": "note-source",
+      "source": "ce854b68fdf2601f3c1bbe686951b3903cad47f84609baea15c329259a4ef4b0",
+      "ordinary_and_selected": "3ba4b12b4760e8783c9313228ae199b5094e34e39e41ab8ebb2d116fea56c905",
+      "size": 1103584,
+      "callback": "accepted"
+    },
+    {
+      "case": "aliased-note",
+      "source": "25d968b104b69384c113171bb468dd6e46ea068fe28f680010582c152ddd6e1a",
+      "ordinary_and_selected": "5eec2b39062c1f3d9afbda8fb7644ae8ac6ddd37e4da0bf3ea0ad35b7fae76b3",
+      "size": 1103584,
+      "callback": "mapped NOTE bytes changed"
+    }
+  ],
+  "changed_header_cells": [
+    {
+      "kind": "PHT",
+      "index": 0,
+      "relative_changed_bytes": [
+        32,
+        33,
+        40,
+        41
+      ]
+    },
+    {
+      "kind": "SHT",
+      "index": 4,
+      "relative_changed_bytes": [
+        16,
+        17,
+        18,
+        24,
+        25,
+        26,
+        32
+      ]
+    }
+  ],
+  "changed_section_contents": [
+    {
+      "ordinal": 4,
+      "kind": 3,
+      "old_file_extent": [
+        29240,
+        15125
+      ],
+      "new_file_extent": [
+        983144,
+        15140
+      ]
+    },
+    {
+      "ordinal": 19,
+      "kind": 6,
+      "old_file_extent": [
+        1045184,
+        560
+      ],
+      "new_file_extent": [
+        1045184,
+        560
+      ]
+    },
+    {
+      "ordinal": 24,
+      "kind": 2,
+      "old_file_extent": [
+        1048720,
+        29232
+      ],
+      "new_file_extent": [
+        1048720,
+        29232
+      ]
+    }
+  ],
+  "LOAD0": {
+    "old_file_and_memory_lengths": [
+      983144,
+      983144
+    ],
+    "new_file_and_memory_lengths": [
+      998284,
+      998284
+    ]
+  },
+  "source_tests": [
+    "zstd native=Except.ok 1103584, matches selected cleanup",
+    "validation=Except.ok true",
+    "suffix native=Except.ok 1103584, matches selected cleanup",
+    "validation=Except.ok true",
+    "note-source native=Except.ok 1103584, matches selected cleanup",
+    "validation=Except.ok true",
+    "aliased-note native=Except.ok 1103584, matches selected cleanup",
+    "validation=Except.error \"mapped NOTE bytes changed\""
+  ],
+  "backing": {
+    "altered_output": "ddf29377f5d850a966f9d437bae4821acbcfb7ac99b8abbf2029559ac585b844",
+    "changed_byte": 96,
+    "control": [
+      "moved, size-low=140, backing=Except.ok true, wire=Except.ok ()",
+      "one byte short, size-low=139, backing=Except.error \"new pool needs a covering LOAD\", wire=Except.error (Patchelf.Elf.ValidateFailure.sectionFileOutsidePtLoad 4)"
+    ]
+  },
+  "audit": "audited 1122 declarations",
+  "union_costs": {
+    "CheckedMove": {
+      "modules": 184,
+      "physical": 36325,
+      "direct": 399
+    },
+    "CleanInput": {
+      "modules": 179,
+      "physical": 36072,
+      "direct": 393
+    },
+    "CleanTyped": {
+      "modules": 185,
+      "physical": 38332,
+      "direct": 405
+    },
+    "CleanBacking": {
+      "modules": 186,
+      "physical": 38372,
+      "direct": 406
+    },
+    "CleanValidity": {
+      "modules": 192,
+      "physical": 38716,
+      "direct": 414
+    },
+    "WireCases": {
+      "modules": 194,
+      "physical": 38749,
+      "direct": 417
+    },
+    "BackingControl": {
+      "modules": 187,
+      "physical": 38386,
+      "direct": 407
+    },
+    "union incl. probes": {
+      "modules": 194,
+      "physical": 38749,
+      "direct": 417
+    }
+  },
+  "checked_roots": [
+    "CleanValidity",
+    "WireCases",
+    "BackingControl"
+  ],
+  "standard_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "measured_VM_run_four_controls": "228.55 seconds, 1392356 KiB",
+  "measured_isolated_rebuild": "71.02 seconds, 1384624 KiB",
+  "scoped": "Typed planned IsValid, declared row geometry, segment agreements and runtime area election are forecasts.",
+  "teardown": {
+    "removed_private_tmpfs_roots": 1,
+    "allocated_bytes_before_removal": 161984512,
+    "removed_worktrees": 0,
+    "removed_branches": 0,
+    "both_input_loans_released": true,
+    "final_overlay_borrower_released": true
+  }
+}
