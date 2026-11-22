@@ -29,22 +29,31 @@ def split_counts(sdk, proof, product, output):
         source = bytearray(archive.extractfile('base').read())
     source[0xf0+24+4] = 17
     struct.pack_into('<HQQ', source, 0xf0+24+6, 8, 0x400210, 8)
-    struct.pack_into('<Q', source, 720+3*64+32, 48)
-    struct.pack_into('<QQQ', source, 720+6*64+16, 0x400120, 288, 24)
-    original = output / 'two-symbol-counts.elf'
-    original.write_bytes(source)
-    assert sha(original) == '1633a9b2cd00e38ec81626c0b8a65309ba9f6dbae172b0cdfdeefe14ab5fb95e'
-    for driver, roots, expected in [(proof, [proof, product], 0), (output, [output, proof, product], 1)]:
-        dest = output / ('two-counts-' + str(expected))
-        dest.unlink(missing_ok=True)
-        env = os.environ | {'PATH': str(sdk) + ':' + os.environ['PATH'], 'LEAN_PATH': ':'.join(map(str, roots))}
-        proc = subprocess.run([sdk / 'lean', '--run', 'PreparedCase.lean', original, '$ORIGIN/../lib/long-directory-name', dest],
-                              cwd=driver, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        assert proc.returncode == expected, proc.stdout
-        if expected:
-            assert not dest.exists() and 'projected symbol ordinal outside original name table' in proc.stdout
-        else:
-            assert sha(dest) == '4e9cab29366c50c978faa6ca10fb85cfd960695f23af45f9562f668d5a57e9d0'
+    count = bytearray(source)
+    struct.pack_into('<Q', count, 720+3*64+32, 48)
+    struct.pack_into('<QQQ', count, 720+6*64+16, 0x400120, 288, 24)
+    link = bytearray(source)
+    struct.pack_into('<I', link, 720+3*64+40, 10)
+    controls = [
+        (count, '1633a9b2cd00e38ec81626c0b8a65309ba9f6dbae172b0cdfdeefe14ab5fb95e',
+         '4e9cab29366c50c978faa6ca10fb85cfd960695f23af45f9562f668d5a57e9d0', 'projected symbol ordinal outside original name table'),
+        (link, '517dae85d9e67f4c50cd0ad881a58b7aa2b24a23a52b8c8cd10d515f95f1816d',
+         'b4eaea308bca0dbced68aeb7ec68a5c6a09a72cb7fd02088cc2b733448fc6ea7', 'elected name bytes through NUL')]
+    original = output / 'symbol-source.elf'
+    for image, digest, answer, why in controls:
+        original.write_bytes(image)
+        assert sha(original) == digest
+        for driver, roots, expected in [(proof, [proof, product], 0), (output, [output, proof, product], 1)]:
+            dest = output / ('symbol-result-' + str(expected))
+            dest.unlink(missing_ok=True)
+            env = os.environ | {'PATH': str(sdk) + ':' + os.environ['PATH'], 'LEAN_PATH': ':'.join(map(str, roots))}
+            proc = subprocess.run([sdk / 'lean', '--run', 'PreparedCase.lean', original, '$ORIGIN/../lib/long-directory-name', dest],
+                                  cwd=driver, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            assert proc.returncode == expected, proc.stdout
+            if expected:
+                assert not dest.exists() and why in proc.stdout
+            else:
+                assert sha(dest) == answer
 
 def compare(sdk, symbols, proof, product, output):
     parent = ledger(WINNER / 'bindings.json.gz')
