@@ -1,0 +1,67 @@
+{
+  "addedModules": [
+    "ObjectAcquisition",
+    "ObjectFrames",
+    "ObjectOriginal"
+  ],
+  "basis": "selected b047 shared-reader seven-root parent, before typed-dispatch code and its new clients",
+  "before": [
+    212,
+    38556,
+    453
+  ],
+  "includingObjectLaw": [
+    215,
+    38796,
+    457
+  ],
+  "new": {
+    "ObjectAcquisition": {
+      "direct": [
+        "ObjectOriginal"
+      ],
+      "olean": "f1720c14de27c524b0d1873c33b472fa05f21af2c6e468829bc7414758027374",
+      "physical": 66,
+      "source": "880faf507794e9f7d1f98f032409d690cd2b69ccb786953692c6c73f7b5510e5"
+    },
+    "ObjectCase": {
+      "direct": [
+        "ObjectAcquisition",
+        "Patchelf.CLI.Flags"
+      ],
+      "physical": 35,
+      "source": "7ac034269ff565e28e3a65275696585b8ea33255cbe240003686b1bc70f6acf0"
+    },
+    "ObjectFrames": {
+      "direct": [
+        "NoteMemoryView",
+        "ObjectSupport"
+      ],
+      "olean": "f70e19fd0d4808f34a62d469b3045d7669af55086ede4f3065a9ef62dd892ad4",
+      "physical": 107,
+      "source": "3d3631d3afe2e37754505c4b33b9c5089f91baa805011f5bad76b4b574f227ed"
+    },
+    "ObjectOriginal": {
+      "direct": [
+        "ObjectFrames"
+      ],
+      "olean": "fcb723a3041d9928db2118d4109d07242bd6507fc40478b49e4394d9751727a1",
+      "physical": 67,
+      "source": "d9e13c6f94bf0bffc0b03283dd6cc0dc67e36f3d914306a683d933074c720172"
+    }
+  },
+  "objectLawAlone": [
+    47,
+    16852,
+    91
+  ],
+  "roots": [
+    "Patchelf.Main",
+    "Run",
+    "Transaction",
+    "Original",
+    "AcquireWindow",
+    "Try",
+    "Publication"
+  ]
+}
