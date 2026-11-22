@@ -1,0 +1,13 @@
+diff --git a/lean/Patchelf/Elf/FileTrailer.lean b/lean/Patchelf/Elf/FileTrailer.lean
+index 24bec6486..4728eee7e 100644
+--- a/lean/Patchelf/Elf/FileTrailer.lean
++++ b/lean/Patchelf/Elf/FileTrailer.lean
+@@ -92,7 +92,7 @@ def restore (source : ByteArray) (old : ElfFile) (input : Input) (newBody : Byte
+     Except String ByteArray := do
+   if newBody == input.body then return source
+   let holes := input.holes.filter (hasData source)
+-  if holes.isEmpty && input.body.size == source.size then return newBody
++  if holes.isEmpty && input.body.size == source.size && source.size ≤ newBody.size then return newBody
+   let after ← (parse newBody).mapError fun e => s!"parse failed: {repr e}"
+   let own := ownership newBody after.elf
+   let mut out := newBody
