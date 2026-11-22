@@ -1,0 +1,321 @@
+{
+  "product": "c4dccd77ef33ed6b79d9dfc98024917fda5959e0",
+  "compiler": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "refusal": "first-rejection",
+  "refusalSource": "2daa43bb4",
+  "objectSource": "b43f59dee",
+  "upper": {
+    "Accepted": {
+      "from": "public",
+      "source": "90cad78e5c8fe73fd12e739180e0123a636efc237a65e594728066cc96747d10",
+      "olean": "5496c2d367c54b6b5f53cc7766663269aa1aa7ab30521ccf8f524d50a044ec53",
+      "imports": [
+        "PublicBytes",
+        "ObjectAcquisition"
+      ],
+      "lines": 60
+    },
+    "Compact": {
+      "from": "public",
+      "source": "dba64a0c1c56b2e6c8da2941bba1339a70141669137036856fb6a898effc229a",
+      "olean": "6d896fb49d368e32454d018e18c9fc529a8602437db5728da6e0cff60a35958f",
+      "imports": [
+        "Prepare"
+      ],
+      "lines": 68
+    },
+    "Earlier": {
+      "from": "public",
+      "source": "1a13c2f3dd7cbaf09eaa52ce1c5da173845e84433089845c1f5f97f2eefac953",
+      "olean": "93c117d8fab49c779be469ff6de125e989183039dbbecf43d8dfabb64bd729c2",
+      "imports": [
+        "PublicBytes"
+      ],
+      "lines": 39
+    },
+    "Election": {
+      "from": "refusal",
+      "source": "ebb3b5ca66a6c5e5ff36e24f55868b53d494bd7245d46e53a069f6a5f5bca293",
+      "olean": "8194c6e5d31b436ecf22abaf4e99f78baafb572b5bbbe0761c02be3f20eb1185",
+      "imports": [
+        "Accepted"
+      ],
+      "lines": 56
+    },
+    "FileResult": {
+      "from": "public",
+      "source": "87891c3d116fcedcfafd799fcc1029df5893373494ba9f9e20b5558a637b60fd",
+      "olean": "db50485aea144fa46c804c4523e569701a40dfe9846dee59ba105cd039468a62",
+      "imports": [
+        "Compact",
+        "Ordinary"
+      ],
+      "lines": 36
+    },
+    "FirstOffer": {
+      "from": "refusal",
+      "source": "79a709c571b6fe8b96891712a1b5667d9491568d8506d8026a2b34d3a1236412",
+      "olean": "372afd0f97a9f9d5e8342c7ee4c33c8e09cecc26c2df10461e9a39120e6aeffc",
+      "imports": [
+        "Election",
+        "RejectSource"
+      ],
+      "lines": 64
+    },
+    "FreshAdd": {
+      "from": "public",
+      "source": "6da53efd3341c06765bf482494874ed0cdbaa41d047512f545407417e1747a72",
+      "olean": "92bb2bc825ac05ff31b856d69c01210525712af5b0ed6e13b392eb3719361771",
+      "imports": [
+        "StoredSource",
+        "Elected"
+      ],
+      "lines": 24
+    },
+    "IndexWindows": {
+      "from": "public",
+      "source": "8025acd2ed986a974a1277b7800c33b1fff06a4ae6146d43b6272052b300738f",
+      "olean": "deb9371a8002b2225ea00de27c9012de320ae981513993abb3b5668219fb071a",
+      "imports": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "lines": 33
+    },
+    "NamedValidation": {
+      "from": "public",
+      "source": "a5f67c6285e5be5a26dae3d41c61982c84c92a38e87ffa7daac29526c09c908d",
+      "olean": "2f5049c0e3762d953535559649c341132e91e116e900ceddc0d34fd30f57c8e2",
+      "imports": [
+        "StoredSource",
+        "StoredWire"
+      ],
+      "lines": 41
+    },
+    "ObjectAcquisition": {
+      "from": "objects",
+      "source": "6530526db8090d5b27ea06d17fe79c8052b0af3a4d972d364f0f5325d0628cf0",
+      "olean": "61d04935bc978358b1481817bf72afdcda0b8cef309ea5d2a077d5b4340f2047",
+      "imports": [
+        "ObjectOriginal"
+      ],
+      "lines": 66
+    },
+    "ObjectFrames": {
+      "from": "objects",
+      "source": "d705552da28481fb028111159d500f20efc5fb455bdc833e90b523901341b6c5",
+      "olean": "59515598c9f3ad5658668cc0a866760721ea96bf3e82d14bcb97aa1bbb8893d0",
+      "imports": [
+        "ObjectSupport",
+        "NoteMemoryView"
+      ],
+      "lines": 123
+    },
+    "ObjectOriginal": {
+      "from": "objects",
+      "source": "d9e13c6f94bf0bffc0b03283dd6cc0dc67e36f3d914306a683d933074c720172",
+      "olean": "a7441e2c366ae4af1e3f5c6fbc05db797795843bf280632fcf9a22556e027be3",
+      "imports": [
+        "ObjectFrames"
+      ],
+      "lines": 67
+    },
+    "ObjectSupport": {
+      "from": "public",
+      "source": "4639b37e0779fa9dc2f8625bca9e5a34ff2458414aecc8d8265e28c1237ad685",
+      "olean": "75db7d10be271b3dd324ef98bd910461c3795ca0a40c3e3a06f8260b79c69d62",
+      "imports": [
+        "VirtualRecord",
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "lines": 134
+    },
+    "Objects": {
+      "from": "public",
+      "source": "b4ee45829bf2f94f11be5c492a8f076a7f978f5d63cab0bfa150eb693de95ab3",
+      "olean": "1229c492f5874fca454e5b81ef82de6f756f6c4037ffa35b7488505bf4e01d29",
+      "imports": [
+        "Versions",
+        "ObjectSupport"
+      ],
+      "lines": 98
+    },
+    "Ordinary": {
+      "from": "public",
+      "source": "f294ffabd704144780b8e71f9912ca8e7d09c1c491e77a3d69342a4d1fd1c8a8",
+      "olean": "4bd5f1f2ff0eeb21e879480bd00dbb85345a42169fee3d3a55ebe4374e0e9a0c",
+      "imports": [
+        "Earlier"
+      ],
+      "lines": 56
+    },
+    "Original": {
+      "from": "public",
+      "source": "fb64b65657c58636d625379448a3d78eaf960236ce7dabb3f36a612654c9076e",
+      "olean": "3b776b57dabe76bacb7a7607e4b96245aec8733e67e90bcab487ae44ac964bd6",
+      "imports": [
+        "IndexWindows",
+        "Selected"
+      ],
+      "lines": 81
+    },
+    "OriginalResources": {
+      "from": "public",
+      "source": "fe3fc592ba2fcf076b6effac982b6cc8398fd0309d77f079ff684e2ca818b423",
+      "olean": "c6a784e1c91db1c0c110101a87678fd58ba67c43b74ea7ba38548510067ea250",
+      "imports": [
+        "Objects"
+      ],
+      "lines": 65
+    },
+    "Prepare": {
+      "from": "public",
+      "source": "9fce57402bb63c31c51a833bc9d19560ca27098af45bc49cef42af9a6cd71602",
+      "olean": "da2f904686879cc1ddde5d3b7693369ee219455af0ac8cd272a4a021a2c68e0d",
+      "imports": [
+        "Selection",
+        "NamedValidation"
+      ],
+      "lines": 85
+    },
+    "PublicBytes": {
+      "from": "public",
+      "source": "4425c77f4e2c3c11e2ef6bcb654cf0c4be7eb9ec7cb8870127464347a5b7af1a",
+      "olean": "b9a5c18c75679a42c98fc50b7db3c6caa5a123368454c55fc89d7e2925062a8a",
+      "imports": [
+        "SelectorKeys"
+      ],
+      "lines": 40
+    },
+    "Refused": {
+      "from": "refusal",
+      "source": "786f7ea5b2af5b817c7cd256f105d229dab8f91e78a66f9a71ea19f915463d4a",
+      "olean": "465ab4b16cbdbbd3cb0ad2f4fe327b0a440f7b515c8e3dc1772eed344e02ed7d",
+      "imports": [
+        "Patchelf.CLI.Flags"
+      ],
+      "lines": 70
+    },
+    "RejectSource": {
+      "from": "refusal",
+      "source": "3c0302ece94674c965b897744557966c4eec008e4e77dd827bc3b8ae4feac307",
+      "olean": "c373fe25c62c247e5683c69b220f786acfad4a3ceaa441e1abbaf53335bfe139",
+      "imports": [
+        "Refused",
+        "SelectorKeys",
+        "ObjectAcquisition",
+        "Elected",
+        "FixedFile"
+      ],
+      "lines": 31
+    },
+    "Selected": {
+      "from": "lower",
+      "source": "90625c98d88cc1de2c5a2eda4b2b237a3ebbfd90873f349a93c8dc2daf92dcc6",
+      "olean": "a02a7dd5bdb558f903df0b30d25c4fd6cea290bc79e2990ebcef9c08eb0a5b3e",
+      "imports": [
+        "Patchelf.CLI.Flags"
+      ],
+      "lines": 42
+    },
+    "Selection": {
+      "from": "here",
+      "source": "042bbbe010c92a33c2afd5b4ec1e0214d534864b2a15700e1cd9ef15da3e50e6",
+      "olean": "a676d351057d18a32ab0208a739ac45e39c09dbad326ecfd3a300cb94a9e1e40",
+      "imports": [
+        "FirstOffer"
+      ],
+      "lines": 22
+    },
+    "SelectorKeys": {
+      "from": "public",
+      "source": "5ea6d868fc4d85b3011929de3f5c76a5c580b276ea18d94a09e225821c14be28",
+      "olean": "d34517ac09da7824e42f1977d01b4d2c82ecd1e93c67188085b27d575dcaf825",
+      "imports": [
+        "OriginalResources"
+      ],
+      "lines": 18
+    },
+    "Source": {
+      "from": "public",
+      "source": "e73ae4e1c8314c8d8ca53fb8bc25132e972b8f11cd577f12d8febd1ad4b1fb65",
+      "olean": "8db1b53fe3c86e815b4877a767060b0f56e0ef300ae2587da310dc21c89e0006",
+      "imports": [
+        "Original",
+        "Patchelf.CLI.Flags"
+      ],
+      "lines": 47
+    },
+    "StoredSource": {
+      "from": "public",
+      "source": "e52719385ecc04bf03a5219c0d9d5b8c1801a36c4f515075a1877615bc81168c",
+      "olean": "ce5c0d2263a5f79f93f7b8e2ac49c012c66ae7e95132061d41637db6f33a523b",
+      "imports": [
+        "Source",
+        "DirectRetention"
+      ],
+      "lines": 115
+    },
+    "Versions": {
+      "from": "public",
+      "source": "ed3280a13153d2d0a1c3b4ee913d3d888891ebe8c3f18bf7d047ffaa4ec90253",
+      "olean": "8ceb70d7de58b28ba5850cf8e4bfa4fee5aaa92c4cc17fe5fb7b9dda5af477fd",
+      "imports": [
+        "FreshAdd"
+      ],
+      "lines": 102
+    },
+    "VirtualRecord": {
+      "from": "public",
+      "source": "adfbdf08c74e7dc15149d4cd0484c797100c6bfbb5e0928b39ef85c2f451f3ce",
+      "olean": "cf4770d419f90a111c903068b172055932278ea441506715da51161d5ecacdff",
+      "imports": [
+        "FreshAdd"
+      ],
+      "lines": 13
+    }
+  },
+  "inputs": {
+    "path-True-False": "e0845b32e87d75cfd83db4e82c727cc467bd088bf8e46dfbd594da9d786a333d",
+    "path-True-True": "a56f0f396ed490eeeecdea09dfbd81adc77f038118786a5350d0d023b48d3040",
+    "at672": "8d9a4969a8ee2f19adfd97f411e8a377af92c79b91d44fc33776677197183979",
+    "at672hidden": "f04b50b8b30143ebd4f0c9bb54f6e3c488a026db8a1c0a5b2c23f206fb420e24",
+    "equalneighbor": "032df7aa804ebbfec777985d3f9bf235dec6089c963fa20cf709330c9bca6ca8",
+    "highbyte": "10299990ac2401bb694ce6e7997f60e73fa9a0e43a150a9c0eac331a2c005903",
+    "bothbytes": "1bf5d8aef6e7fae1f5eb5ac4a5f67a4f3442039f7fd9aa6465239a472edb2ee4"
+  },
+  "cases": [
+    "path-True-False",
+    "path-True-True",
+    "at672",
+    "at672hidden",
+    "equalneighbor",
+    "highbyte",
+    "bothbytes"
+  ],
+  "matched": {
+    "FileResult": {
+      "before": [
+        219,
+        38759,
+        461
+      ],
+      "after": [
+        228,
+        39339,
+        478
+      ]
+    },
+    "Main+FileResult": {
+      "before": [
+        220,
+        38828,
+        462
+      ],
+      "after": [
+        229,
+        39408,
+        479
+      ]
+    }
+  }
+}

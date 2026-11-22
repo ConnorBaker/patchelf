@@ -1,0 +1,190 @@
+--- a/FirstOffer.lean
++++ b/FirstOffer.lean
+@@ -2 +1,0 @@
+-import ReadyWords
+--- a/IndexWindows.lean
++++ b/IndexWindows.lean
+@@ -6 +6 @@
+-theorem nameAt {k : Nat} {sites : Array PathIndex} {site owner : PathIndex} (selection : PathIndex.choose sites text owner goals = some i)
++theorem nameAt {k : Nat} {sites : Array PathIndex} {site owner : PathIndex} (fits : PathIndex.fits sites text owner.field i goals = true)
+@@ -19 +18,0 @@
+-  have fits := PathIndex.choose_sound selection
+@@ -32 +31 @@
+-  have old := nameAt (PathIndex.choose_of_candidate (res.1.2 owner i pickedOwner).1) number wanted shared plain
++  have old := nameAt (PathIndex.choose_sound (PathIndex.choose_of_candidate (res.1.2 owner i pickedOwner).1)) number wanted shared plain
+--- a/Original.lean
++++ b/Original.lean
+@@ -1,0 +2 @@
++import Selected
+@@ -10,2 +11,12 @@
+-private instance {sites text site i goals} : Decidable (PathIndex.Candidate sites text site i goals) := by
+-  unfold PathIndex.Candidate; infer_instance
++def fieldsOf (p : Plan) := (p.sites.toList.map PathIndex.field).eraseDups
++def intersecting (p : Plan) (objects : List Span) := objects.filter fun r => (fieldsOf p).any (·.overlaps r)
++
++inductive PlanPermit (src : ByteArray) (p : Plan) (s : PathNameSource) where
++  | first
++  | retry (objects : List Span) (original : objectProtectionAt src s (.ok (fieldsOf p))=.ok objects)
++      (live : (intersecting p objects).isEmpty=false)
++
++def PlanPermit.apply {src p s} (mode : PlanPermit src p s) : Span → Nat → Bool :=
++  match mode with
++  | .first => fun _ _ => true
++  | .retry objects _ _ => fun field i => decide (Licensed src [(field,encode p.format field.len i)] (intersecting p objects))
+@@ -16,0 +28 @@
++  mode : PlanPermit src p sources
+@@ -20 +32 @@
+-  selection : PathIndex.choose p.sites text first goals = some code
++  fits : PathIndex.fits p.sites text first.field code goals = true
+@@ -24 +36 @@
+-    p.fixed p.reads goals = .ok (some (emit src words,code))
++    p.fixed p.reads goals mode.apply = .ok (some (emit src words,code))
+@@ -34,13 +46,3 @@
+-private theorem common {sites : Array PathIndex} {text : ByteArray} {goals : Array ByteArray}
+-    (rights : Licensed src (PathIndex.words f (sites.toList.map (fun r => (r,i))) ++ fixed) frame)
+-    (codes : ∀ r ∈ sites.toList, PathIndex.Candidate sites text r i goals) :
+-    PathIndex.Resources f src text sites (fun _ => true) (sites.toList.map (fun r => (r,i))) fixed frame goals := by
+-  refine ⟨⟨by simp [List.map_map,Function.comp_def],?_⟩,rights⟩
+-  intro site j member
+-  obtain ⟨r,hm,h⟩ := List.mem_map.mp member
+-  obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
+-  exact ⟨codes _ hm,fun _ => rfl⟩
+-
+-/-- Check a first common index in original role pools. No target reader runs here. -/
+-def qualify (src text : ByteArray) (p : Plan) (goals : Array ByteArray)
+-    (s : PathNameSource) :
++/-- The same original-role construction for the ordinary and object-permitted elections. -/
++def qualify (src text : ByteArray) (p : Plan) (goals : Array ByteArray) (s : PathNameSource)
++    (mode : PlanPermit src p s := .first) :
+@@ -49 +51 @@
+-  let some ⟨i,hchoice⟩ := (PathIndex.choose p.sites text first goals).attach | throw "no shared stored index"
++  let some i := PathIndex.choose p.sites text first goals (mode.apply first.field) | throw "no shared stored index"
+@@ -51,2 +53,3 @@
+-  let ⟨hg⟩ ← require (∀ r ∈ p.sites.toList, r.field = first.field ∧ i < 256^r.field.len ∧ PathIndex.Candidate p.sites text r i goals)
+-    "different physical field or selected index"
++  let ⟨hg⟩ ← require (∀ r ∈ p.sites.toList, r.field = first.field ∧ i < 256^r.field.len ∧
++      PathIndex.choose p.sites text r goals (mode.apply r.field) = some i) "different physical field or selected index"
++  let ⟨fits⟩ ← require (PathIndex.fits p.sites text first.field i goals = true) "wrong original spelling"
+@@ -57,3 +59,0 @@
+-  have resources := common hw (fun r mem => (hg r mem).2.2)
+-  have firstIn : first ∈ p.sites.toList := by simpa using (Array.mem_of_getElem? hp)
+-  have owner : (first,i) ∈ picked := List.mem_map.mpr ⟨first,firstIn,rfl⟩
+@@ -61,4 +61,8 @@
+-  have emits : assignPathIndices p.format src text p.sites first.field first.old (fun _ => true) p.fixed p.reads goals =
+-      .ok (some (emit src ws,PathIndex.linkedIndex first.field first.old picked)) := assignPathIndices_useful resources
+-  return ⟨here,first,hp,i,hchoice,ws,origins,by simpa only [chosen] using emits,fun site mem => (hg site mem).2.1,fun site mem =>
+-      assignPathIndices_word resources (List.mem_map.mpr ⟨site,mem,rfl⟩),fun _ h => emit_read hw h,fun _ h => emit_read hr h,by
++  have plan := StoredReadIndex.planned _ _ _ _ _ _ _ _ _ (fun r mem => (hg r mem).2.2) hw
++  have assigns (site) (mem : site ∈ p.sites.toList) :
++      site.field.bytes (emit src ws) = encode p.format site.field.len i := by
++    apply emit_word hw
++    apply List.mem_append_left
++    exact List.mem_reverse.mpr (List.mem_map.mpr ⟨(site,i),List.mem_map.mpr ⟨site,mem,rfl⟩,rfl⟩)
++  return ⟨here,mode,first,hp,i,fits,ws,origins,by simp [assignPathIndices,plan,chosen,picked,ws,bind,Except.bind,pure,Except.pure],
++    fun site mem => (hg site mem).2.1,assigns,fun _ h => emit_read hw h,fun _ h => emit_read hr h,by
+@@ -67 +71,10 @@
+-      exact (originalAndFramed resources owner hs hn (hg site mem).1 plain frame pool).2⟩
++      rw [emit_read hw frame,pool]
++      exact nameAt fits hs hn (hg site mem).1 plain⟩
++
++def chooseAssignment (src arg : ByteArray) (p : Plan) (goals : Array ByteArray) (s : PathNameSource) := do
++  match qualify src arg p goals s with
++  | .ok result => return result
++  | .error first =>
++    let ⟨objects,found⟩ ← marked (objectProtectionAt src s (.ok (fieldsOf p)))
++    let ⟨live⟩ ← require ((intersecting p objects).isEmpty=false) first
++    qualify src arg p goals s (.retry objects found live)
+--- a/Prepare.lean
++++ b/Prepare.lean
+@@ -1 +1 @@
+-import Accepted
++import Selection
+@@ -36,4 +35,0 @@
+-private theorem keepFirst {x : Except String ByteArray} (fallback : String → Except String ByteArray)
+-    (h : x = .ok out) : (match x with | .ok ready => Except.ok ready | .error why => fallback why) = .ok out := by
+-  rw [h]
+-
+@@ -46 +42,4 @@
+-      (ShrinkPath.occurrences r.strings Prod.fst Prod.snd).1.join.isSome)=true) :
++      (ShrinkPath.occurrences r.strings Prod.fst Prod.snd).1.join.isSome)=true)
++    (choice : StoredReadIndex.post (args arg dest file) (options dest) src q.elf q.source arg q.named out=.ok out →
++      StoredReadIndex.election src arg q.source q.plan ((goalsFor q.source arg).push q.named)
++        (StoredReadIndex.post (args arg dest file) (options dest) src q.elf q.source arg q.named)=.ok out) :
+@@ -53,10 +52,3 @@
+-  simp only [noDefs,←rolesOf.eq_def] at nod nt
+-  unfold storedRoleAppend
+-  rw [first]
+-  simp only [nod,←rolesOf.eq_def,role,q.electedNamed,q.prepared,q.sharedField,need,
+-    if_true,bind,Except.bind,pure,Except.pure]
+-  apply keepFirst
+-  rw [← q.extended]
+-  change (storedFromPlan src arg q.plan ((goalsFor q.source arg).push q.named) >>= _) = _
+-  rw [q.stored]
+-  change (pathOrNeededBytes (args arg dest file) (options dest) src out >>= _) = _
++  rw [StoredReadIndex.afterPlan _ _ _ _ _ _ _ q.originalPlan q.site first nod role q.electedNamed q.prepared q.sharedField,←q.extended]
++  apply choice
++  unfold StoredReadIndex.post
+@@ -64,2 +56,2 @@
+-  simp only [bind,Except.bind,model.validated,Except.mapError,after,nt,if_true,
+-    ← expected.eq_def,acc,model.exactParse,model.runpath,model.rpath]
++  simp only [need,bind,Except.bind,model.validated,Except.mapError,after,nt,if_true,
++    acc,model.exactParse,model.runpath,model.rpath]
+@@ -87 +79,2 @@
+-  have done' := returns q dest file t model nod nt after acc prepared plain role
++  let ⟨selection⟩ ← choosePublic q dest file (options dest)
++  have done' := returns q dest file t model nod nt after acc prepared plain role selection
+--- a/PublicBytes.lean
++++ b/PublicBytes.lean
+@@ -8,2 +8 @@
+-/-- On AArch64 a standalone ADD keeps the checked proposal unchanged through public preparation. -/
+-theorem ready (q : Receipt src arg out) (dest file : String) (opts : Options)
++theorem readyWords {src arg : ByteArray} (ws : Words) (kept : RetainedDirect.Kept src (emit src ws)) (dest file : String) (opts : Options)
+@@ -11,3 +10,6 @@
+-    (ident : Licensed src q.words [⟨4,1⟩]) :
+-    pathOrNeededBytes (args arg dest file) opts src out = .ok (out,none) := by
+-  obtain ⟨a,b,old,new,same,_⟩ := q.kept.2
++    (ident : Licensed src ws [⟨4,1⟩]) :
++    pathOrNeededBytes (args arg dest file) opts src (emit src ws) = .ok (emit src ws,none) := by
++  let out := emit src ws
++  change pathOrNeededBytes (args arg dest file) opts src out = .ok (out,none)
++  change RetainedDirect.Kept src out at kept
++  obtain ⟨a,b,old,new,same,_⟩ := kept.2
+@@ -18,2 +20,3 @@
+-  change ((⟨4,1⟩ : Span).bytes (emit src q.words))[0]? = ((⟨4,1⟩ : Span).bytes src)[0]? at yes
+-  rw [←q.emitted,asByte,asByte,wide] at yes
++  change ((⟨4,1⟩ : Span).bytes (emit src ws))[0]? = ((⟨4,1⟩ : Span).bytes src)[0]? at yes
++  change ((⟨4,1⟩ : Span).bytes out)[0]? = _ at yes
++  rw [asByte,asByte,wide] at yes
+@@ -26 +29,11 @@
+-    List.lookup,wide,little,starts,q.kept.1,old,new,same,initial,final,changed,bind,Except.bind,pure,Except.pure,Id.run]
++    List.lookup,wide,little,starts,kept.1,old,new,same,initial,final,changed,bind,Except.bind,pure,Except.pure,Id.run]
++
++/-- On AArch64 a standalone ADD keeps the checked proposal unchanged through public preparation. -/
++theorem ready (q : Receipt src arg out) (dest file : String) (opts : Options)
++    (wide : src[4]?=some 2) (little : src[5]?=some 1) (cpu : src[18]?=some 183)
++    (ident : Licensed src q.words [⟨4,1⟩]) :
++    pathOrNeededBytes (args arg dest file) opts src out = .ok (out,none) := by
++  have kept := Eq.mp (congrArg (RetainedDirect.Kept src) q.emitted) q.kept
++  exact (congrArg (fun b => pathOrNeededBytes (args arg dest file) opts src b) q.emitted).trans
++    ((readyWords q.words kept dest file opts wide little cpu ident).trans
++      (congrArg (fun b => Except.ok (b,none)) q.emitted.symm))
+--- a/Source.lean
++++ b/Source.lean
+@@ -43 +43 @@
+-    storedFromPlan src arg p goals =
++    storedFromPlan src arg p goals q.mode.apply =
+--- a/StoredSource.lean
++++ b/StoredSource.lean
+@@ -37 +37,2 @@
+-  stored : storedFromPlan src arg plan ((goalsFor source arg).push named) = .ok out
++  mode : PlanPermit src plan source
++  stored : storedFromPlan src arg plan ((goalsFor source arg).push named) mode.apply = .ok out
+@@ -80 +81 @@
+-  let result ← qualify src arg p goals s
++  let result ← chooseAssignment src arg p goals s
+@@ -99 +100 @@
+-      have before := nameAt q.selection ix goal hnread.1 hnread.2.1
++      have before := nameAt q.fits ix goal hnread.1 hnread.2.1
+@@ -106 +107 @@
+-        return ⟨out,s,he,p,orig,hp,e,hparse,site,hs,rfl,same,named,hn,q.code,q.words,rfl,
++        return ⟨out,s,he,p,orig,hp,e,hparse,site,hs,rfl,same,named,hn,q.code,q.words,rfl,q.mode,

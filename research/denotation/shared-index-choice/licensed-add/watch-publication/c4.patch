@@ -1,0 +1,58 @@
+--- a/Compact.lean
++++ b/Compact.lean
+@@ -7,0 +8,11 @@
++
++private theorem perRoleOnly (a : FlagArgs) (input : ByteArray) (pe : ParsedElf) (s : ClassView.PathNameSource) (arg named : ByteArray)
++    (parsed : parse input = .ok pe) (chosen : addPathRequest? a input pe.elf = some (.perRole s arg named)) :
++    coupledAdd? a input = none := by
++  unfold coupledAdd?
++  cases h : a.pathValue "--add-rpath" with
++  | none => rfl
++  | some text =>
++    simp only [Option.bind_eq_bind,Option.bind_some]
++    simp only [parsed,Except.toOption,Option.bind_some,chosen,guard]
++    split <;> rfl
+@@ -27,0 +39 @@
++  have uncoupled := perRoleOnly a src pe _ _ _ parsed chosen
+@@ -40 +52,2 @@
+-  ·   repeat' (conv =>
++  ·   conv => lhs; whnf; arg 3; tactic => apply off; simp only [uncoupled,Option.isSome_none,Bool.or_false]; simp [boot]
++      repeat' (conv =>
+@@ -44,2 +57,2 @@
+-          | apply off; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
+-          | apply on; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
++          | apply off; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
++          | apply on; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
+--- a/Election.lean
++++ b/Election.lean
+@@ -8,8 +8 @@
+-  (validateBytes ready).mapError (fun err => err.message)
+-  let some t ← pathNameSource ready | throw "missing published ADD roles"
+-  need (noDefs t) "unexpected published version definitions"
+-  acceptMeaning src ready s t (expected arg s)
+-  let final := (← (parse ready).mapError parseErrorMessage).elf
+-  need ((← Run.dynStrings final .runpath) == [named] && (← Run.dynStrings final .rpath).isEmpty) "named ADD request differs"
+-  for tag in [DynTag.needed,.soname] do
+-    need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
++  checkAppendReady src ready e s (fun refs => appendPathComponent ((ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join.getD {}) arg) named
+@@ -42,2 +35,2 @@
+-  unfold storedRoleAppend election post noDefs expected goalsFor request
+-  simp only [noDefs,←rolesOf.eq_def] at defs
++  unfold storedRoleAppend election post goalsFor request
++  change appendNoDefs s=true at defs
+--- a/FirstOffer.lean
++++ b/FirstOffer.lean
+@@ -25,0 +26,5 @@
++  change ∀ y, (checkAppendReady src raw e s _ named >>= _) ≠ .ok y
++  intro y hit
++  obtain ⟨_,passed,_⟩ := opened hit
++  suffices ∀ u, checkAppendReady src raw e s (fun refs => appendPathComponent ((ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join.getD {}) arg) named ≠ .ok u from this _ passed
++  unfold checkAppendReady
+--- a/Prepare.lean
++++ b/Prepare.lean
+@@ -55,0 +56,2 @@
++  unfold checkAppendReady
++  change appendNoDefs t=true at nt
+@@ -57 +59 @@
+-    acc,model.exactParse,model.runpath,model.rpath]
++    ← expected.eq_def,acc,model.exactParse,model.runpath,model.rpath]
