@@ -1,0 +1,72 @@
+--- a/WireValidation.lean
++++ b/WireValidation.lean
+@@ -31,44 +31,35 @@
+       s.size.val != 0 && size < s.offset.val + s.size.val)) = false ↔ DeclaredBacking size rows := by
+   simp [DeclaredBacking]
+ 
+-private theorem core_iff (e : ElfFile) (p q : Bool) :
+-    validateElfFileWithSupport e (p,q) = .ok () ↔
+-      e.IsValid ∧ p = true ∧ q = true ∧ LoaderGeometry e := by
++private theorem layout_iff (e : ElfFile) (valid : e.IsValid) (p q : Bool) :
++    validateLayoutWithSupport e valid (p,q) false = .ok () ↔
++      p = true ∧ q = true ∧ LoaderGeometry e := by
+   have cover := coverage_lookup e
+-  unfold validateElfFileWithSupport LoaderGeometry
+-  simp only [Bool.false_eq_true, if_false]
+-  by_cases v : e.IsValid <;> by_cases i : e.ptInterpAgreement <;>
+-    by_cases d : e.ptDynamicAgreement <;> by_cases c : e.segmentCongruence <;>
+-    cases p <;> cases q <;> simp [v,i,d,c,cover.symm]
+-  cases h : firstOutOfLoadSection e <;> simp
+-
+-theorem validateImageSections_iff (bs : ByteArray) (e : ElfFile) :
+-    validateImageSections bs e = .ok () ↔ e.IsValid ∧ LoaderGeometry e ∧ DeclaredSupport bs e := by
+-  let rows := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
+-  change (if rows.any _ then _ else _) = (Except.ok () : Except ValidateFailure Unit) ↔
+-    e.IsValid ∧ LoaderGeometry e ∧
+-      (DeclaredBacking bs.size rows ∧ declaredSectionsDisjoint rows ∧ declaredTableDisjoint e.header rows)
+-  by_cases back : DeclaredBacking bs.size rows
+-  · have absent := (backing_iff bs.size rows).mpr back
+-    rw [absent]
+-    simp [core_iff, back, and_assoc, and_left_comm, and_comm]
+-    rfl
+-  · have present : (rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
+-        s.size.val != 0 && bs.size < s.offset.val + s.size.val)) = true := by
+-      cases h : rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
+-        s.size.val != 0 && bs.size < s.offset.val + s.size.val)
+-      · exact False.elim (back ((backing_iff bs.size rows).mp h))
+-      · rfl
+-    rw [present]
+-    simp [back]
++  unfold validateLayoutWithSupport LoaderGeometry
++  by_cases i : e.ptInterpAgreement <;> by_cases d : e.ptDynamicAgreement <;>
++    by_cases c : e.segmentCongruence <;> cases p <;> cases q <;>
++    simp [i,d,c,cover.symm]
++  cases firstOutOfLoadSection e <;> simp
+ 
+ theorem validateBytes_iff_wire (bs : ByteArray) :
+     validateBytes bs = .ok () ↔ IsWireLoadableBytes bs := by
+   unfold validateBytes IsWireLoadableBytes
+   cases h : parse bs with
+-  | error e => simp
+-  | ok pe => simp [validateImageSections_iff, pe.isValid]
+-
+-#print axioms validateImageSections_iff
+-#print axioms validateBytes_iff_wire
++  | error => simp
++  | ok pe =>
++    simp only
++    unfold declaredSectionSupport DeclaredSupport
++    let rows := Decode.decodeShdrs bs pe.elf.header.shoff.val pe.elf.header.shnum.toNat
++    change (do validateLayoutWithSupport pe.elf pe.isValid (← if rows.any _ then _ else _) false) = .ok () ↔
++      LoaderGeometry pe.elf ∧ DeclaredBacking bs.size rows ∧ declaredSectionsDisjoint rows ∧ declaredTableDisjoint pe.elf.header rows
++    by_cases back : DeclaredBacking bs.size rows
++    · rw [(backing_iff _ _).mpr back]
++      simp only [Bool.false_eq_true,if_false,Bind.bind,Except.bind,layout_iff,decide_eq_true_eq,back,true_and]
++      exact ⟨fun ⟨a,b,c⟩ => ⟨c,a,b⟩,fun ⟨c,a,b⟩ => ⟨a,b,c⟩⟩
++    · have bad : rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS && s.size.val != 0 && bs.size < s.offset.val+s.size.val) = true := by
++        apply Classical.byContradiction
++        intro hn
++        exact back ((backing_iff _ _).mp (Bool.eq_false_iff.mpr hn))
++      rw [bad]
++      simp [Bind.bind,Except.bind,back]
+ end Patchelf.Research.ProductionInsertion
