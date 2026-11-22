@@ -1,0 +1,416 @@
+{
+  "product": "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8",
+  "sdk": {
+    "lake": "4c391bb878ede19c51e809c167d0536efff1f7f72ac41cbae441d6248d509505",
+    "lean": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)"
+  },
+  "bindings": {
+    "Geometry": {
+      "physical": 99,
+      "direct": [
+        "Patchelf.Elf.RebackPath"
+      ],
+      "source": "9055883924c12ace676f0e23ad5f6472204011b73354e3dd632f814f833f8e69",
+      "olean": "0661604afbf0011483de615c0037453fed99508a1c9bde3c955ef650d50d5f25"
+    },
+    "Seed": {
+      "physical": 75,
+      "direct": [
+        "Geometry"
+      ],
+      "source": "e15e06cfe8765e8acdd88ece8e074c3c038becd5fff26a0c200ca8b1c9738301",
+      "olean": "5d6622ea462a7ca255d0b1ff8f6d39b6d578bf62b77725e31674c7ea3c6ecbe3"
+    },
+    "SeedBytes": {
+      "physical": 45,
+      "direct": [
+        "Seed"
+      ],
+      "source": "eae19550558555fc8437b2869851b71ac9d5e570ed9e16a50f0962ac20b7b69b",
+      "olean": "4c9ea4c2377eeea7bf549170c1d51245d3f9c3127ba3a5ff45293308f1a406f9"
+    },
+    "Sim": {
+      "physical": 38,
+      "direct": [
+        "Patchelf.Elf.RebackPath"
+      ],
+      "source": "ddb2dcc98c106e7ed4816d159cfe46e8493c4688a84a825a7bb25eb88d5e5ef6",
+      "olean": "cf031bde99423bfcd8f5e64affb44bc2878973d9a7a7c00dfd99140cf6d6f65a"
+    },
+    "Uniform": {
+      "physical": 26,
+      "direct": [
+        "Geometry",
+        "Sim"
+      ],
+      "source": "f31d8fef5dac3ab3e5d3d70edec5b04f496bb5024e33647c385004550ec6d217",
+      "olean": "5b39a3feb0d437c805ff81c151b37ecd8892bfcf5cab28105181b653ac29210c"
+    },
+    "ScalarOnly": {
+      "physical": 187,
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "source": "343b982e31f3d29cdc201a229b1aa2b072dc9ee8252c53f12826956721876e20",
+      "olean": "89d7166cd1fa18a667f507a5878cfeb4392142e118ee7ab124c5050fb53c6d4a"
+    },
+    "License": {
+      "physical": 53,
+      "direct": [
+        "ScalarOnly",
+        "Uniform"
+      ],
+      "source": "bb3936e9d65911b38b5f34451754f0ddd8bcc38d122f44c342d3b9cf2ee50cf7",
+      "olean": "519171f62c87c576e95b233da8d9725b91941e6fe418db110eed32e0c38f98b0"
+    },
+    "Intervals": {
+      "physical": 67,
+      "direct": [
+        "License",
+        "Seed"
+      ],
+      "source": "82aa608467aab53f213cc534accf544fc93f0ff2369db5a90124a39c4dc1076a",
+      "olean": "a1549c507c901b3e329328d67d3da6bc03d48aebde26ad380a2001f9e25b18c1"
+    },
+    "Original": {
+      "physical": 26,
+      "direct": [
+        "Geometry"
+      ],
+      "source": "5ee810c1e37f16bd60c4d43515d34e7a49e411cc13a4afffa834c2d0570c20f5",
+      "olean": "94444cd8635ced76b8410723ac834a0137dab4fa3f8af88992b9b35f497b7a1f"
+    },
+    "Shadow": {
+      "physical": 51,
+      "direct": [
+        "License",
+        "SeedBytes"
+      ],
+      "source": "95b8d02572807660ce3c7fb48f3b2f5ad8d89aa491980ca988e90e4a3b4c3860",
+      "olean": "e201ed1aa1e26a5ea4d93e67555f903b5cdda4eef9f082646f387eab8b258572"
+    },
+    "NoteMemoryView": {
+      "physical": 19,
+      "direct": [
+        "Patchelf.Elf.ClassView"
+      ],
+      "source": "f9059d715bbd90456fd3ac52581c9d6c2c341252251043ecb08a01026bf30c35",
+      "olean": "37d576ad8de74f62d9d85f886a66592f1167c67f1c345f42bac538a77cc75e39"
+    },
+    "ReadWindow": {
+      "physical": 27,
+      "direct": [
+        "NoteMemoryView"
+      ],
+      "source": "79fbe760cbd06edfaa1c2f13220410863f6e8276f4d534d6670d618f80aa7277",
+      "olean": "250b46c24c8ddbd7c357f28a3ebfbf5e0477ff0294aab6ade000d008b3d91105"
+    },
+    "Fields": {
+      "physical": 33,
+      "direct": [
+        "ReadWindow"
+      ],
+      "source": "8d1d926cf39267cd2c2bdc6352a71e7b78b4c0701f80f7e008cfd5072479bb00",
+      "olean": "2e36f403591892f7e912522844f071dce3411f6b6367fc76fbb15d6b74b2eade"
+    },
+    "HeaderProjection": {
+      "physical": 23,
+      "direct": [
+        "Fields"
+      ],
+      "source": "346f355153e8840a38af7df0de3f2a792615f2f93f3de108f69004100d5682bf",
+      "olean": "0c1d1d92364fb251bc40f864f9a1b479b8e46056bddda3060e28681b314ca775"
+    },
+    "Fresh": {
+      "physical": 73,
+      "direct": [
+        "HeaderProjection",
+        "Shadow"
+      ],
+      "source": "8aacc251f81be7039f32b98ca946633fbef805d73af8dd26c1f412a9d3698394",
+      "olean": "215cf61a8891a8b66a0ca6177374b301dcf3aafc025d2f390e24a48db1db9bd7"
+    },
+    "Alternative": {
+      "physical": 91,
+      "direct": [
+        "Fresh",
+        "Intervals",
+        "Original"
+      ],
+      "source": "d6865dee1e19f40909ce73294479c71ae26c96178fb2a8ab77ce1d6e56763e02",
+      "olean": "d964938006e1c569f7f9b1c27054b5a99201df5478dd441ca210949935d8b883"
+    },
+    "OnePass": {
+      "physical": 55,
+      "direct": [
+        "Alternative"
+      ],
+      "source": "d41c90c0e944a285c125f27972ff3ee7ef4e516b46285f98491d0dfd2a62e078",
+      "olean": "c0744a6019d6a69b4309589d9eb3511c6a23e0454ab7b492239de546bae81618"
+    },
+    "Resource": {
+      "physical": 116,
+      "direct": [
+        "OnePass"
+      ],
+      "source": "9c9255ff6ffd040a47bc5ef9deafdd61ef32be037a1f620147bedf0a2920c703",
+      "olean": "3a05e531ae790b0c9b0718631239b6a89cdba307f5f359128cdd4d76981960d6"
+    },
+    "Actual": {
+      "physical": 16,
+      "direct": [
+        "Intervals",
+        "Original"
+      ],
+      "source": "df1ba6b72481148f0aa2792d9cd807f72f8f125a196e8d66cacd646b7662bfbf",
+      "olean": "d3b635e042edbc5f76866c2cdcee514a651629498fbe0a4bcf24b2a61bcb4da7"
+    },
+    "Backing": {
+      "physical": 53,
+      "direct": [
+        "Actual",
+        "Fresh"
+      ],
+      "source": "e307e6fb70e39993c7274a1cd72e898d856a8ac9940aa8e9ea7ecc4a99cfbd8a",
+      "olean": "ec0ac7447e7c0ae7895c91a9d2580a73743a5124aab794e6406621f36877cc90"
+    },
+    "Case": {
+      "physical": 41,
+      "direct": [
+        "Backing"
+      ],
+      "source": "d139b8431dc10a7b998c411ef17a0a70482b1ee5625960c49db5eac44812f154",
+      "olean": "49969e15ccec62b577afda7a7c4ac06a25cd723f06473b856dcf4e6fa5fe6b1e"
+    }
+  },
+  "audit": "audited 412 declarations",
+  "modulesLinesEdges": {
+    "Patchelf.Elf.RebackPath": [
+      23,
+      7556,
+      48
+    ],
+    "Resource": [
+      41,
+      8660,
+      73
+    ],
+    "Backing": [
+      40,
+      8467,
+      72
+    ]
+  },
+  "unionWithBench": [
+    44,
+    8770,
+    78
+  ],
+  "inputsProposals": {
+    "none": [
+      "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+      "1af4f469d19ccb2bf792fe0202a58669677a6bb026fca09efd7f57f54697b6d9"
+    ],
+    "moved": [
+      "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+      "236e0021b36e8bcc500f08a8389a25425cb55a411fa8b654c26632cf6b949740"
+    ],
+    "pageAlias": [
+      "1b86ddc1c7864545063d4a1250f1462585a0d7a5b9a6a27bbcc94718259f9641",
+      "e1bc12b074cd4645c9613b616e421f7c3ff1165aa1701df6e8c5783817d5429d"
+    ],
+    "equalAlias": [
+      "b9fcd9bbe8b1974ae4d0afbbc03c42dff3ecdfa437b10ea751f1d822472a42be",
+      "d2003dac56254b8b2be0c46c204f2b61f439965aac0fe1e2b5124ede173795dd"
+    ],
+    "duplicate-spelling": [
+      "66d53e6180794eacbb7d73ca1a829f75d04c760d7a76f5dbcf4e3d10845902d0",
+      "4ce0258f473305cddb7287b569c8608421c7b8070771276465b7cbcdd3516ec8"
+    ]
+  },
+  "qualified": [
+    "none /x certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "none /new-and-long certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "moved /x certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "moved /new-and-long certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "pageAlias /x certified false partition [12, 12] oldErased true freshLinkedPool true originalOccurrences 1",
+    "pageAlias /new-and-long certified false partition [13, 13] oldErased true freshLinkedPool true originalOccurrences 1",
+    "equalAlias /x certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "equalAlias /new-and-long certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 1",
+    "duplicate-spelling /x certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 2",
+    "duplicate-spelling /new-and-long certified true partition [0, 0] oldErased true freshLinkedPool true originalOccurrences 2"
+  ],
+  "physical": [
+    "original 65424..67245: Except.ok ()",
+    "including active dynamic 65312..67245: Except.error \"conflicting reback byte\"",
+    "original 65424..67245: Except.ok ()",
+    "including active dynamic 65312..67245: Except.error \"conflicting reback byte\"",
+    "original 65424..67245: Except.ok ()",
+    "including active dynamic 65312..67245: Except.error \"conflicting reback byte\"",
+    "original 65424..67245: Except.ok ()",
+    "including active dynamic 65312..67245: Except.error \"conflicting reback byte\""
+  ],
+  "processes": {
+    "none": {
+      "linux": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      },
+      "glibc": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      }
+    },
+    "moved": {
+      "linux": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      },
+      "glibc": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      }
+    },
+    "pageAlias": {
+      "linux": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "6e2aabb981c74ba6b0b5c99f9465473bea9960a0ef8d1b1511b983d0a81c30ea",
+          []
+        ],
+        "changed": 12
+      },
+      "glibc": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "6e2aabb981c74ba6b0b5c99f9465473bea9960a0ef8d1b1511b983d0a81c30ea",
+          []
+        ],
+        "changed": 12
+      }
+    },
+    "equalAlias": {
+      "linux": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      },
+      "glibc": {
+        "original": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+          []
+        ],
+        "changed": 0
+      }
+    },
+    "duplicate-spelling": {
+      "linux": {
+        "original": [
+          0,
+          1821,
+          "0162d974ada473f0f8937ad656a8e81722d1f53f811243396017fc6b12b04fc3",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "0162d974ada473f0f8937ad656a8e81722d1f53f811243396017fc6b12b04fc3",
+          []
+        ],
+        "changed": 0
+      },
+      "glibc": {
+        "original": [
+          0,
+          1821,
+          "0162d974ada473f0f8937ad656a8e81722d1f53f811243396017fc6b12b04fc3",
+          []
+        ],
+        "output": [
+          0,
+          1821,
+          "0162d974ada473f0f8937ad656a8e81722d1f53f811243396017fc6b12b04fc3",
+          []
+        ],
+        "changed": 0
+      }
+    }
+  }
+}
