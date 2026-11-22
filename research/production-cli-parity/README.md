@@ -1,6 +1,6 @@
 # Production CLI parity on ordinary package operations
 
-The selected executable, ordinary test totals, installed corpus and remaining feasible SONAME refusals are recorded together. [Selected source and results](../README.md#current-state).
+The selected executable, ordinary test totals, installed corpus and outcomes of compound SONAME requests are recorded together. [Selected source and results](../README.md#current-state).
 
 Earlier executable `7a3a11569` preceded the forced-path and SONAME changes. Its parser returns a validity proof for the image it just read. The ordinary validator now uses that proof directly. Selecting different string tables requires checking the references against those tables. Both interfaces return exactly the predecessor’s answers, including errors. Five existing proofs needed repairs because they unfolded the old implementation. [Executable and all-input equality](dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/README.md) · [Public proofs and costs](dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/proof-transport/README.md).
 
