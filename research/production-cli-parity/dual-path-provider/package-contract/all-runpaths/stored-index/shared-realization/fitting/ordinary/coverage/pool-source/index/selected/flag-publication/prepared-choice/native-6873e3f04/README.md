@@ -50,3 +50,5 @@ Requires Python 3, Linux strace and ordinary shell tools; it does not compile Le
 ## Build custody
 
 The by-value temporary build `/tmp/patchelf-publisher-native-20261122` is retained under an explicit root lease for one forthcoming Flags/Main incremental successor. It is the sole authenticated AOT prefix; no duplicate store was created. All native consumers released their copies; the independent publication reviewer holds a temporary import-only loan until its explicit release. The frozen ledger and executable archive preserve the 6873 baseline before any successor mutation. Final reclamation requires last-borrower release and the project-scoped incoming-link/process guard; retention is not reported as recovered disk space.
+
+Later lifecycle: the specifically leased prefix was reused once for 3785, then all borrowers released and the entire owned build was retired. See [final cleanup](../native-3785b44c4/cleanup.json); the original frozen receipt above and permanent executable archive remain intact.
