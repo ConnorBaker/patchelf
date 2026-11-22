@@ -1,0 +1,70 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "cost": {
+    "Patchelf.Main": [
+      146,
+      34770,
+      344
+    ],
+    "PrefixPublication": [
+      185,
+      36873,
+      408
+    ],
+    "CoupledFile": [
+      188,
+      36997,
+      412
+    ],
+    "ObjectAcceptance": [
+      190,
+      37679,
+      415
+    ],
+    "OriginalMismatch": [
+      191,
+      37743,
+      416
+    ],
+    "ReadyVerdict": [
+      208,
+      38673,
+      444
+    ],
+    "Patchelf.Main+PrefixPublication+CoupledFile": [
+      190,
+      37108,
+      416
+    ],
+    "Patchelf.Main+PrefixPublication+CoupledFile+ReadyVerdict": [
+      222,
+      39338,
+      467
+    ],
+    "Patchelf.Main+PrefixPublication+CoupledFile+ReadyVerdict+PackageObjectCase+ReadyCase": [
+      224,
+      39380,
+      471
+    ]
+  },
+  "audit": "owned 1589, theorems 922, standard axioms",
+  "kernel": "",
+  "input": {
+    "terminal-pht-file": "d02c7044b0f4dcce785c322bbae68bb648d704803225d3cb67ab9b951d99c976",
+    "object-135-2": "c98097f4e7efd22c9cb2850cda6d00e4a15b3f359b1ba86f19813928d95ec3b7",
+    "object-135-3": "2dc69bcbbb7a76a258e09377cdf4b90544595f7deb46d339177733e342afc27e",
+    "object-136-1": "eb983a1f4e63064ce9c40170be270ef0b74c81eba2949089803cd3eaeddea7fc",
+    "object-144-1": "1f5b1665009cabddcd32efb257d74925dce78e05c6826c2a1d4bd151c5fd3730"
+  },
+  "objects": [
+    "(0, Except.error \"changed declared object file, marker, or identity\", Except.error \"initial object data changed\")",
+    "(11, Except.ok \"1 declared; 5 page groups; old/target DYNAMIC differ: true\", Except.ok ())"
+  ],
+  "checked": [
+    "(some \"terminal-pht-file\", Except.ok (true, true))",
+    "(some \"object-135-2\", Except.ok (true, true))",
+    "(some \"object-135-3\", Except.error \"no vacant final writable LOAD tail\")",
+    "(some \"object-136-1\", Except.ok (true, true))",
+    "(some \"object-144-1\", Except.ok (true, true))"
+  ]
+}

@@ -1,0 +1,212 @@
+--- Acquire.lean
++++ Acquire.lean
+@@ -1,6 +1,6 @@
+-import IndexInput
++import CoupledSupport
+ import NameCore
+-open Patchelf Elf ClassView I386Image StoredNeeded MappedPathSet PoolSource
++open Patchelf Elf ClassView StoredNeeded
+ namespace SourceReads
+ structure File where
+   size : Nat
+@@ -12,16 +12,10 @@
+   ⟨bs.size,(·.bytes bs),(bs[·]?), (fun f => f.field bs),fun v ls => v.runtimeOrigin (some ls) bs⟩
+ 
+ def rows (b : File) (f : Format) (span : Span) : Except String (Array (Nat × Nat)) := do
+-  let schema := f.dynamic
+-  let stride := schema.size
+-  let mut rows := #[]
++  let stride := f.dynamic.size
+   unless span.within b.size && (!true || span.len % stride == 0) do throw "invalid dynamic extent"
+-  for i in [:span.len / stride] do
+-    let row := b.field f schema (span.pos + i*stride)
+-    let tag := row .tag
+-    if tag == 0 then return rows
+-    rows := rows.push (tag,row .value)
+-  if true then throw "unterminated dynamic table" else return rows
++  stoppedRows (fun i => pure (b.field f f.dynamic (span.pos+i*stride)))
++    (fun _ => throw "unterminated dynamic table") (span.len/stride) 0 #[]
+ 
+ def bytes (b : File) (v : View) (layers : List LoadPages) (addr size : Nat) : Except String ByteArray := do
+   match b.origin v layers addr size with
+@@ -40,14 +34,10 @@
+   let count := length / stride
+   -- The usual single mapping permits the existing dense record interpreter.
+   if let .ok area := b.origin v ls addr (count*stride) then return ← rows b f area
+-  let mut rows := #[]
+-  for i in [:count] do
++  stoppedRows (fun i => do
+     let cell ← bytes b v ls (addr+i*stride) stride
+-    let row := f.field cell f.dynamic 0
+-    let tag := row .tag
+-    if tag == 0 then return rows
+-    rows := rows.push (tag,row .value)
+-  throw "unterminated runtime DYNAMIC"
++    return f.field cell f.dynamic 0)
++    (fun _ => throw "unterminated runtime DYNAMIC") count 0 #[]
+ 
+ def relocs (cell : InitialWord → Nat) (f : Format) (read : Nat → Nat → Except String ByteArray) (rows : Array (Nat × Nat)) (observe : Format → Nat → RelocationTable → Array InitialWord → α) : Except String (Array α) := do
+   let mut result := #[]
+@@ -110,7 +100,10 @@
+   need (max main plt ≤ limit) "invalid relocation symbol ordinal"
+   return ⟨declared,sysv,gnu,main,plt,tables.foldl (fun acc t => acc ++ t.2.2) #[]⟩
+ 
+-def extents (b : File) (v : View) (o : Nat) := dynamic v (fun i => b.field v.format v.format.program (o+i*v.format.program.size))
++def extents (b : File) (v : View) (o : Nat) : Array Span := (Array.range v.segments.size).filterMap fun i =>
++    let r := b.field v.format v.format.program (o+i*v.format.program.size)
++    if r .kind == 2 then some ⟨r .address,r .fileSize⟩ else none
++
+ def dyn (b : File) (v : View) (ls : List LoadPages) (o : Nat) : Except String (Nat × Array (Nat × Nat)) := do
+   let #[d] := extents b v o | throw "expected one runtime DYNAMIC"
+   return (d.pos,← active b v ls d.pos d.len)
+--- Image.lean
++++ Image.lean
+@@ -1,5 +1,5 @@
+ import StageFresh
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
++open Patchelf Elf ClassView MappedPathSet StoredNeeded CoupledSupport
+ namespace Moved
+ /-- The resources needed to interpret a finite rewrite. Its origin does not prescribe a placement. -/
+ structure Image (src : ByteArray) where
+@@ -10,15 +10,6 @@
+   original : pathNameSource src = .ok (some before)
+   clean_eq : clean = emit base combinedWords
+ 
+-def Image.model (r : Image src) (f : Format) : Model :=
+-  ⟨r.base,r.combinedWords,r.base.size,0,⟨0,⟨0,0,⟨0,0⟩,0,0⟩,⟨0,0⟩,0,{}⟩,f⟩
+-
+-theorem Image.modelOut (r : Image src) (f : Format) : (r.model f).out=r.clean := by
+-  rw [r.clean_eq]
+-  simp [model,Model.out,placed,installMoves,ByteArray.copySlice_eq_append,Id.run]
+-  change (emit r.base r.combinedWords).extract 0 r.base.size = _
+-  simpa only [emit_size] using (ByteArray.extract_zero_size (b := emit r.base r.combinedWords))
+-
+ def Image.file (r : Image src) := Staged.file r.base r.combinedWords ⟨0,0⟩ {}
+ 
+ theorem Image.fileActual (r : Image src) : r.file=SourceReads.actual r.clean := by
+@@ -26,10 +17,8 @@
+   apply Staged.file_eq
+   simp [Span.bytes]
+ 
+-def Image.reopen (r : Image src) :
+-    E {t // pathNameSource r.clean=.ok (some t)} := do
+-  let m := r.model r.before.view.format
+-  let ⟨g⟩ ← m.enroll
+-  have parsed := m.parsed g
+-  return ← Staged.readNames r.file m.v m.format r.fileActual (r.modelOut _ ▸ parsed)
+ end Moved
++namespace Original2038
++def reopen (q : EarlierRoot.Offer src text) (r : Moved.Image src) (eq : r.clean=emit src q.ws) :=
++  Staged.readNames r.file q.vf q.vf.format r.fileActual (eq ▸ q.interpreted)
++end Original2038
+--- ImageObject.lean
++++ ImageObject.lean
+@@ -1,7 +1,7 @@
+ import Image
+ import RawDomain
+ import Actual
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
++open Patchelf Elf ClassView MappedPathSet StoredNeeded CoupledSupport
+ namespace Moved.ImageObjects
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+--- ImageRoster.lean
++++ ImageRoster.lean
+@@ -1,7 +1,7 @@
+ import PayloadPage
+ import ImageObject
+ import MovedObjects
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
++open Patchelf Elf ClassView MappedPathSet StoredNeeded CoupledSupport
+ namespace Moved.ImageObjects
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+@@ -58,7 +58,7 @@
+     need (obj.file.all (·.within size)) "object outside source file"
+     return .yield PUnit.unit
+ 
+-private def linked (b : SourceReads.File) (s : PathNameSource) (xs : List ObjectLocation) :=
++def linked (b : SourceReads.File) (s : PathNameSource) (xs : List ObjectLocation) :=
+   xs.map (fun x => (x.table,x.symbol,x.file.map b.window)) ++
+     (FixedOrigin.Objects.markers (b.field s.view.format) s).map (fun (table,row) => (table,row,none))
+ 
+--- MovedObjects.lean
++++ MovedObjects.lean
+@@ -1,6 +1,6 @@
+ import ObjectInterpreter
+-import TargetSupport
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image PoolIndex
++import Acquire
++open Patchelf Elf ClassView MappedPathSet StoredNeeded CoupledSupport
+ namespace Moved
+ 
+ def runtime (b : SourceReads.File) (source : PathNameSource) (role : PathNameRole) :
+@@ -22,29 +22,4 @@
+     objects := ⟨0,j,none,⟨addr,len⟩⟩::objects
+   return objects
+ 
+-def protection (b : SourceReads.File) (source : PathNameSource) (areas : Except String (List Span)) : Except String (List Span) := do
+-  let objects ← FixedOrigin.Objects.acquire b.size (b.field source.view.format) source
+-  let mut reads := objects.filterMap (·.file)
+-  let areas ← areas
+-  for (_,roles) in source.worlds do
+-    for role in roles do
+-      let actual ← runtime b source role
+-      reads := actual.filterMap (·.file) ++
+-        (← mappedObjectReads role.layers b.size ((objects ++ actual).map (·.memory)) areas) ++ reads
+-  return reads
+-
+-theorem protection_actual : protection (SourceReads.actual src) t areas = objectProtectionAt src t areas := rfl
+-
+-/-- Exactly the reached cleanup’s declared and mapped physical supports, in traversal order. -/
+-def objects {s : Start src raw force} (q : Second s) (target : PathNameSource)
+-    (wire : s.plan.area.bytes (image (Staged.combined q) src) = copied s.plan raw)
+-    (areas : List Span) : E {reads // objectProtectionAt q.result target (pure areas)=.ok reads} := do
+-  let p := Staged.combined q
+-  let b := Staged.file src p.words s.plan.area (copied s.plan raw)
+-  let ⟨reads,ok⟩ ← getRead (protection b target (pure areas))
+-  return ⟨reads,by
+-    rw [Staged.result_combined q]
+-    have stream : b = SourceReads.actual (image (Staged.combined q) src) := Staged.file_eq wire
+-    simpa only [stream,protection_actual] using ok⟩
+-
+ end Moved
+--- StageFresh.lean
++++ StageFresh.lean
+@@ -1,7 +1,8 @@
+ import StageWindow
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image SourceReads
++open Patchelf Elf ClassView StoredNeeded CoupledSupport SourceReads
+ open FixedOrigin.GrowingNames (core eligible actual_core)
+ namespace Staged
++deriving instance DecidableEq for Format
+ 
+ def excluded (b : File) (f : Format) :=
+   !(f.wide && !f.msb) || b.size < f.header.size ||
+@@ -20,15 +21,4 @@
+     rw [adapter_actual] at reads
+     exact (actual_core id (show eligible f out=false from ok) parsed).trans reads⟩
+ 
+-theorem stageView (p : PoolSource.Plan) {src : ByteArray} {f : Format} (g : (p.model src f).Frame) :
+-    view (image p src)=.ok (p.model src f).v := by
+-  have h := (p.model src f).parsed g
+-  rw [show (p.model src f).out=image p src from model_out] at h
+-  exact h
+-
+-def firstNames (s : Start src raw force) :
+-    E {role // pathNameSource (image s.plan src)=.ok (some role)} :=
+-  let m := s.plan.model src s.source.view.format
+-  readNames (file src s.plan.words s.plan.area (copied s.plan raw)) m.v m.format
+-    (file_eq s.first.wire) (stageView s.plan s.frame)
+ end Staged
+--- StageWindow.lean
++++ StageWindow.lean
+@@ -1,6 +1,7 @@
+ import Acquire
+-open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
++open Patchelf Elf ClassView StoredNeeded CoupledSupport
+ namespace Staged
++deriving instance DecidableEq for Span
+ 
+ theorem unchanged (src : ByteArray) (ws : Words) (s : Span) (fit : s.pos+s.len≤src.size)
+     (dis : ∀ w ∈ ws, w.1.pos+w.2.size ≤ s.pos ∨ s.pos+s.len ≤ w.1.pos) :
