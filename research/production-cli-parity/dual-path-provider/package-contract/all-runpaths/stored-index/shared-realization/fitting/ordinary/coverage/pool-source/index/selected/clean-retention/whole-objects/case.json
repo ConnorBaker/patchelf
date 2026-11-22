@@ -1,0 +1,19 @@
+{
+  "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "observed": "source qualification Except.ok (); actual retainChanged Except.ok ()",
+  "audit": "standard axioms [(Blocks, 22),\n (Fragment, 29),\n (Traverse, 8),\n (EffectiveCell, 52),\n (Algebra, 60),\n (RawBridge, 35),\n (ReadPiece, 15),\n (Attains, 7),\n (ByteFrame, 2),\n (Cursor, 13),\n (PageOrigin, 24),\n (Dense, 12),\n (FastOrigin, 28),\n (Refines, 18),\n (Actual, 3),\n (DomainLaw, 51),\n (RawDomain, 1),\n (NominalTransport, 9),\n (CleanInput, 8),\n (CleanObject, 9),\n (CleanRelocations, 48),\n (ExactObjects, 53),\n (CheckJoined, 2)]",
+  "elapsed": {
+    "installed": [
+      "reached cleanup ms 40880",
+      "reopened fresh target ms 72067",
+      "total ms 99840"
+    ],
+    "altered": [
+      "reached cleanup ms 39600",
+      "reopened fresh target ms 64229",
+      "total ms 86402"
+    ]
+  },
+  "alteredSource": "6ec561902e507bb8f78a5c47cf29e703235e4f2d7a09aa976a3c17478ae8d0e9",
+  "alteredObserved": "source qualification Except.error \"changed declared object file, marker, or identity\"; actual retainChanged Except.error \"initial object data changed\""
+}

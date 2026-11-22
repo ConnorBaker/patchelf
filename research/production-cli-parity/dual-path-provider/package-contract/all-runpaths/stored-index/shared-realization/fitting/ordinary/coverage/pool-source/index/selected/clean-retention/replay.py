@@ -16,9 +16,13 @@ repo = Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=he
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def replay(sdk, uppers, lower, source, report):
+def replay(sdk, uppers, lower, source, report, whole=False):
+    packet = here/'whole-objects' if whole else here
+    control = 'CheckJoined' if whole else 'CheckClean'
     manifest = json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
-    expected = json.loads((here/'case.json').read_text())
+    if whole:
+        manifest.update(json.loads((packet/'leaves.json').read_text()))
+    expected = json.loads((packet/'case.json').read_text())
     assert digest(source) == expected['source']
     with tempfile.TemporaryDirectory(prefix='retention-74-') as tmp:
         work = Path(tmp)
@@ -32,8 +36,9 @@ def replay(sdk, uppers, lower, source, report):
             if n in order:return
             for d in manifest[n]['direct']:visit(d)
             order.append(n)
-        visit('CheckClean')
-        assert len(order) == len(manifest)
+        visit(control)
+        skipped = set(manifest)-set(order)
+        assert skipped==({'CheckClean','CounterProbe'} if whole else set()),skipped
         resolutions = {}
         for n in order:
             entry = manifest[n]
@@ -52,19 +57,19 @@ def replay(sdk, uppers, lower, source, report):
             for ext,checksum in entry['facets'].items():
                 assert digest(src.with_suffix(ext))==checksum,(n,ext)
             resolutions[src.with_suffix('.olean')]=n
-        for n in ['CleanInput','CleanRelocations','CleanObject']:
+        for n in ['CleanInput','CleanRelocations','CleanObject']+(['ExactObjects'] if whole else []):
             run(sdk/'leanchecker',n)
-        shutil.copyfile(here/'Audit.lean',work/'Audit.lean')
+        shutil.copyfile(packet/'Audit.lean',work/'Audit.lean')
         assert run(sdk/'lean','-DwarningAsError=true','Audit.lean').strip()==expected['audit']
-        observation = run(sdk/'lean','-DwarningAsError=true','--run','CheckClean.lean',source).strip()
+        observation = run(sdk/'lean','-DwarningAsError=true','--run',control+'.lean',source).strip()
         assert observation == expected['observed']
         altered = work/'field-object'
         run(sys.executable,here/'field-object.py',source,altered)
         assert digest(altered)==expected['alteredSource']
-        counter = run(sdk/'lean','-DwarningAsError=true','--run','CheckClean.lean',altered,'--field-object').strip()
+        counter = run(sdk/'lean','-DwarningAsError=true','--run',control+'.lean',altered,'--field-object').strip()
         assert counter==expected['alteredObserved']
         report.mkdir(parents=True,exist_ok=True)
-        (report/'clean-retention.json').write_text(json.dumps({'source':digest(source),'observed':observation,'altered':counter},indent=2)+'\n')
+        (report/('whole-retention.json' if whole else 'clean-retention.json')).write_text(json.dumps({'source':digest(source),'observed':observation,'altered':counter},indent=2)+'\n')
         print(observation,counter,sep='\n')
 
 if __name__=='__main__':
@@ -72,6 +77,7 @@ if __name__=='__main__':
     a.add_argument('sdk',type=Path)
     a.add_argument('upper',help='source-bound research directories in search order, separated by the platform path separator')
     for n in ('lower','source','report'): a.add_argument(n,type=Path)
+    a.add_argument('--whole',action='store_true',help='check all initial objects and the actual retainChanged')
     args=a.parse_args()
     replay(args.sdk.resolve(), [Path(x).resolve() for x in args.upper.split(os.pathsep)],
-           args.lower.resolve(),args.source.resolve(),args.report.resolve())
+           args.lower.resolve(),args.source.resolve(),args.report.resolve(),args.whole)
