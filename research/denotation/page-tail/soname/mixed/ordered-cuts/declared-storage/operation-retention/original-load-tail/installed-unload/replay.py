@@ -81,6 +81,10 @@ def collect(tmp, args):
         shutil.copyfile(args.candidate, path)
         cases[path.name] = path
 
+    if args.debuginfo:
+        assert sha(args.debuginfo) == "f89b86f192fdd48f5d7fc7c852599aa1715f6b79bf78250168b005b163ba59f8"
+        shutil.copyfile(args.debuginfo, package/"9160556995b447230c1130e64ae287b1eec3b6.debug")
+        (tmp/"empty").mkdir()
     rows = {}
     original = source.read_bytes()
     fini = original[physical(original,0x2190,76):][:76]
@@ -100,11 +104,39 @@ def collect(tmp, args):
         version, crc, guard, called = run([tmp/"read",path]).split()
         assert version == "1.3" and crc == "cbf43926"
         assert int(called) == 1-(bytes.fromhex(guard)[0]&1)
+        # objcopy needs a distinct output path to keep the observed input immutable.
+        snapshot = sha(path)
+        section = tmp/"debug-link"
+        run(["objcopy","--dump-section",".gnu_debuglink="+str(section),path,tmp/"inspection-copy"])
+        assert sha(path) == snapshot
+        debug = section.read_bytes()
+        end = debug.index(0)
+        crc_at = (end+4) // 4 * 4
+        debuglink = dict(name=debug[:end].decode("ascii"),crc32=debug[crc_at:crc_at+4][::-1].hex(),
+                         extra=len(debug)-crc_at-4,sha=hashlib.sha256(debug).hexdigest())
         rows[label] = dict(sha=sha(path),needed=needed,zlibVersion=version,crc32=crc,guard=guard,
-                           callbacksBeforeProcessExit=int(called))
+                           callbacksBeforeProcessExit=int(called),debuglink=debuglink)
+        if args.debuginfo:
+            listing = run(["gdb","-q","-batch","-nx","-nh","-iex","set auto-load off",
+                           "-iex","set debuginfod enabled off","-iex","set debug-file-directory "+str(tmp/"empty"),
+                           "-ex","file "+str(path),"-ex","info line zlibVersion",
+                           "-ex","python print('owned-debug', [o.filename for o in gdb.objfiles() if o.owner])"],
+                          env=dict(os.environ,DEBUGINFOD_URLS="",DEBUGINFOD_CACHE_PATH=str(tmp/"empty")))
+            resolved = 'Line 28 of' in listing and 'zutil.c"' in listing and '0xfc80' in listing
+            attached = "9160556995b447230c1130e64ae287b1eec3b6.debug" in listing.split("owned-debug ")[-1]
+            assert resolved == attached == (debuglink["name"]=="9160556995b447230c1130e64ae287b1eec3b6.debug"), (label,listing)
+            rows[label]["zlibVersionSourceLine"] = "zutil.c:28" if resolved else None
     assert rows["original"]["callbacksBeforeProcessExit"] == rows["upstream-package"]["callbacksBeforeProcessExit"] == 1
     assert [rows[key]["callbacksBeforeProcessExit"] for key in
             ["d111-package","guard-low-bit","guard-other-bit","neighbor-low-bit","eight-zero"]] == [0,1,0,0,1]
+    ref = rows["original"]["debuglink"]
+    assert ref["crc32"] == "230bff6a" and ref["extra"] == 0
+    assert all(rows[k]["debuglink"] == ref for k in
+               ["upstream-package","selected-package","d111-package"] + (["candidate"] if args.candidate else []))
+    for label, first in [("guard-low-bit","816"),("guard-other-bit",";16"),("neighbor-low-bit","906")]:
+        item = rows[label]["debuglink"]
+        assert item["name"] == first+ref["name"][3:] and item["crc32"] == ref["crc32"]
+    assert rows["eight-zero"]["debuglink"]["name"] == "" and rows["eight-zero"]["debuglink"]["extra"] == 44
     assert sha(args.libz) == sha(source) == SRC
     return dict(editorDigests=dict(upstream=UPSTREAM,**NATIVE),guardVA=0x300a0,
                 changedBacking=at,finalizerCodeSha256=hashlib.sha256(fini).hexdigest(),cases=rows)
@@ -115,5 +147,6 @@ if __name__ == "__main__":
     for name in ["archives","upstream","libz"]:
         p.add_argument(name,type=Path)
     p.add_argument("--candidate",type=Path)
+    p.add_argument("--debuginfo",type=Path,help="official Ubuntu debug object for build ID 299160556995b447230c1130e64ae287b1eec3b6")
     with tempfile.TemporaryDirectory(prefix="libz-unload-") as tmp:
         print(json.dumps(collect(Path(tmp),p.parse_args()),indent=2))
