@@ -1,0 +1,270 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 5003fd01e..61671670f 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1,4 +1,5 @@
+ module
++public import Patchelf.Elf.InitialLoadTail
+ public import Patchelf.Elf.ClassCacheInvalidation
+ 
+ public import Patchelf.Elf.OrderedAdd
+@@ -276,13 +277,99 @@ def placedStringPool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s
+       let some cut := (List.range keep.size).find? accepts | throw "no cut retains initialized table bytes"
+       layout := layout.updateSectionContent d (.dynamic (keep.insertIdxIfInBounds cut row))
+   let placed := {layout with phdrs := ps}
+-  let body ← match table with
++  let body ← match placed.dynamicIdx with
+     | none => pure (encodeBody placed)
+-    | some (d,_) => encodePathStorage src s placed d protectedReads
++    | some d => encodePathStorage src s placed d protectedReads
+   let out ← FileTrailer.restore src e input body
+   need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+   return out
+ 
++open ClassView MappedPathSet in
++/-- Retain each reader's own objects and symbol lookup tables while prepending the ordered NEEDED names. -/
++def checkTypedAddition (src : ByteArray) (source : PathNameSource) (names : List ByteArray)
++    (out : ByteArray) : Except String Unit := do
++  let some target ← pathNameSource out | throw "missing output dependency roles"
++  let added := (addedDynamicStrings names #[]).map fun (t,n) => (t,some n)
++  need (target.meaning == mapStrings (added ++ ·) source.meaning) "published dependency roles differ"
++  let lookup := fun (view : View) (data : ByteArray) => view.sections.filterMap fun t =>
++    if [5,11,0x6ffffff6].contains t.kind then some (t.kind,t.link,t.file.bytes data) else none
++  let positions := fun (r : PathNameRole) =>
++    (r.rows.toList.zip (r.rows.toList.drop 1 ++ [(0,0)])).filterMap fun ((t,flags),(next,value)) =>
++      if t != 0x6ffffdfd then none else some (flags,next,if pathStringTag next then
++        (0,(StringTable.mk r.pool).lookup value) else (value,none))
++  let flags := fun (s : PathNameSource) =>
++    (s.linked.map positions,s.worlds.map fun (p,rs) => (p,rs.map positions))
++  need (flags source == flags target) "ADD changes a positional DYNAMIC flag"
++  need (lookup source.view src == lookup target.view out) "published symbol lookup tables differ"
++  retainChanged src out
++
++open ClassView MappedPathSet in
++/-- Move DYNAMIC forward by one word within its own backing. Its final non-null row gives
++    the ignored DT_SYMBOLIC value. Read that word from the original backing. -/
++def advanceNeededPool (opts : Options) (src : ByteArray) (e edited : ElfFile)
++    (source : PathNameSource) : Except String ByteArray := do
++  let old := source.view
++  let f := old.format
++  let di ← uniqueIndex old.sections (·.kind == 6) "source DYNAMIC"
++  let some dyn := old.sections[di]? | throw "missing source DYNAMIC"
++  let some rows := edited.dynamic | throw "missing added DYNAMIC"
++  let some last := rows.back? | throw "missing added terminator"
++  let active := rows.size*f.dynamic.size
++  let next : Span := ⟨dyn.file.pos+f.word,active⟩
++  let symbolic := DynTag.decode 16
++  need (rows.all (fun r => [0,1,4,5,6,10,11,14,15,16,29,0x6ffffef5].contains r.tag.encodeU64) &&
++    source.worlds.all (fun (_,roles) => roles.all (·.extent.pos == dyn.addr)))
++    "DYNAMIC advance needs independent tag meanings and a single root"
++  need (rows.size ≥ 2 && last.tag == .null && (rows.filter (·.tag == symbolic)).size == 1 &&
++    f.word+active ≤ dyn.file.len && next.within src.size) "no ignored DYNAMIC word in backing"
++  let cell := f.dynamic.locate .value (next.pos+active-2*f.dynamic.size)
++  let kept := rows.filter (fun row => row.tag != symbolic && row.tag != .null)
++  let image := dynamicTableImage edited (kept ++ #[⟨symbolic,(f.read src cell.pos cell.len).toUInt64⟩,last]) edited.dynstr
++  let placed ← placedStringPool opts src e image source
++  let v ← view placed
++  let some tab := v.sections[di]? | throw "missing placed DYNAMIC"
++  let pi ← uniqueIndex v.segments (·.kind == 2) "placed DYNAMIC"
++  let ph := f.field placed f.program (v.phBase pi)
++  let sh := f.field placed f.sectionTable (v.shBase di)
++  let va := dyn.addr+f.word
++  let got ← v.section placed ".got"
++  need (tab.file == ⟨dyn.file.pos,active⟩ && tab.addr == dyn.addr &&
++    ph .offset == tab.file.pos && ph .address == tab.addr && ph .physicalAddress == tab.addr &&
++    ph .fileSize == active && ph .memorySize == active && got.file.len == f.word &&
++    f.read placed got.file.pos f.word == dyn.addr && next.pos % max 1 (sh .alignment) == 0 &&
++    va % max 1 (sh .alignment) == 0 && next.within placed.size &&
++    ![v.ehdr,v.pht,v.sht].any next.overlaps && !v.sections.zipIdx.any fun (t,i) =>
++      i != di && t.kind != 8 && next.overlaps t.file) "incompatible DYNAMIC advance"
++  let fields := [(f.sectionTable.locate .offset (v.shBase di),next.pos),
++    (f.sectionTable.locate .address (v.shBase di),va),(f.program.locate .offset (v.phBase pi),next.pos),
++    (f.program.locate .address (v.phBase pi),va),(f.program.locate .physicalAddress (v.phBase pi),va),(got.file,va)]
++  need (fields.all fun (area,n) => n < 256^area.len) "unrepresentable DYNAMIC advance"
++  return StoredNeeded.emit placed ((next,tab.file.bytes placed)::fields.map fun (area,n) => (area,StoredNeeded.encode f area.len n))
++
++open ClassView MappedPathSet in
++def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray) : FlagRun Unit := do
++  let src := st.bytes
++  let e := st.parsed.elf
++  let some source ← IO.ofExcept (pathNameSource src) | throw (IO.userError "missing native dependency roles")
++  let edited ← IO.ofExcept ((neededAddition e names).mapError CliError.message)
++  let tails ← IO.ofExcept (InitialLoadTail.acquire source.view src)
++  let check := fun raw => do
++    let out ← InitialLoadTail.place tails raw
++    let final ← (parse out).mapError parseErrorMessage
++    let _ ← (validateImageSections out final.elf).mapError (·.message)
++    let (cacheFree,_,_) ← ResolutionCache.prepareEdit out final.elf
++    need (cacheFree == out) "dependency placement restores resolution cache"
++    if let some kept := st.notes then kept.check out
++    checkTypedAddition src source names out
++    need (keepsPathSuffix src e out) "dependency placement changes file trailer"
++    return out
++  let ordinary := FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
++  let out ← IO.ofExcept <| (ordinary >>= check) <|>
++    (placedStringPool opts src e edited source (some 0) >>= check) <|>
++    (advanceNeededPool opts src e edited source >>= check)
++  flagStep (.ok (.bytes out))
++  IO.ofExcept (checkTypedAddition src source names (← get).bytes)
++
+ /-- A named cache is erased with its typed section-index transport before placing
+ the grown string table. Recheck the completed edit against the original observations. -/
+ def separateOrdinaryPool (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray) (force := true) : Except String ByteArray := do
+@@ -494,9 +581,12 @@ def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false
+       flagStep (.ok (.bytes out)) .replaceNeeded
+       let retained := (← get).bytes
+       if retained != out then IO.ofExcept (request.check retained)
+-  if !(a.byteStrings "--add-needed").isEmpty then
++  let adds := a.byteStrings "--add-needed"
++  if !adds.isEmpty then
+     flagDropResolutionCache
+-    flagStep (addNeededManyBytes opts (← get).parsed.elf (a.byteStrings "--add-needed"))
++    let st ← get
++    if wholeStrings then addWholeNeeded opts st adds
++    else flagStep (addNeededManyBytes opts st.parsed.elf adds)
+   let st ← get
+   flagStep (clearVersionsManyBytes st.bytes st.parsed.elf (a.byteStrings "--clear-symbol-version")) .clearVersion
+   if a.has "--no-default-lib" then
+@@ -571,6 +661,11 @@ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray :=
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
++  let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then do
++    let some source ← ClassView.pathNameSource input | pure []
++    ClassView.InitialLoadTail.acquire source.view input
++    else pure []
++  let out ← ClassView.InitialLoadTail.place demands out
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+     ClassView.retainStartupTable input out opts.pageSize else pure out
+   if a.editsSearchPath && out != input then
+@@ -659,6 +754,9 @@ def flagBytes (a : FlagArgs) (opts : Options)
+   if let some raw := a.bytesValue "--set-soname" then
+     if let some source ← ClassView.pathNameSource input then
+       discard <| checkSoname input source raw out false
++  if !demands.isEmpty then
++    ClassView.InitialLoadTail.retain demands (← ClassView.view out) out
++    if (a.bytesValue "--add-needed").isSome then ClassView.MappedPathSet.retainChanged input out
+   return out
+ 
+ /-- Find a symbol whose record and unnamed section header survived at the
+@@ -1067,7 +1165,7 @@ def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+   let retained := if a.has "--no-clobber-old-sections" then some [] else none
+   let parts := FileTrailer.split input pe.elf
+   let wholeStrings := pe.elf.header.machine == 183 && pe.elf.header.objType == 3 &&
+-    ((a.bytesValue "--set-soname").isSome ||
++    ((a.bytesValue "--set-soname").isSome || (a.bytesValue "--add-needed").isSome ||
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+diff --git a/lean/Patchelf/CLI/Maps.lean b/lean/Patchelf/CLI/Maps.lean
+index f6c349623..ac5d22ed4 100644
+--- a/lean/Patchelf/CLI/Maps.lean
++++ b/lean/Patchelf/CLI/Maps.lean
+@@ -13,9 +13,7 @@ open Patchelf.Elf
+ 
+ /-- Prepend the sorted set of new NEEDED occurrences together. A single layout
+     preserves the old DYNAMIC at the moment the edit retires it. -/
+-def addNeededManyBytes (opts : Options) (e : ElfFile) (libs : List ByteArray) :
+-    Except CliError RunResult := do
+-  if libs.isEmpty then return .silent
++def neededAddition (e : ElfFile) (libs : List ByteArray) : Except CliError ElfFile := do
+   let some ds := e.dynstr | throw (Run.badPrecondition "add-needed" "missing .dynstr")
+   let some rows := e.dynamic | throw (Run.badPrecondition "add-needed" "missing DYNAMIC")
+   let mut pool := ds
+@@ -25,10 +23,13 @@ def addNeededManyBytes (opts : Options) (e : ElfFile) (libs : List ByteArray) :
+     pool := (pool.appendPathBytes lib).toTable
+     added := added.push ({tag := .needed, value := dest.toUInt64} : DynEntry)
+   -- addNeeded reserves one further NUL after the last added library.
+-  let before := e
+   let e := Adapter.applyOpt e e.dynstrIdx (some {bytes := pool.bytes.push 0}) .strtab
+-  let e := Adapter.applyOpt e e.dynamicIdx (some (added ++ rows)) .dynamic
+-  return .bytes (encodeEditWith opts.pageSize before e)
++  return Adapter.applyOpt e e.dynamicIdx (some (added ++ rows)) .dynamic
++
++def addNeededManyBytes (opts : Options) (e : ElfFile) (libs : List ByteArray) :
++    Except CliError RunResult := do
++  if libs.isEmpty then return .silent
++  return .bytes (encodeEditWith opts.pageSize e (← neededAddition e libs))
+ 
+ /-- Compatibility for textual internal callers; the public argv path uses bytes. -/
+ def addNeededMany (opts : Options) (e : ElfFile) (libs : List String) : Except CliError RunResult :=
+diff --git a/lean/Patchelf/Elf/InitialLoadTail.lean b/lean/Patchelf/Elf/InitialLoadTail.lean
+new file mode 100644
+index 000000000..11e951777
+--- /dev/null
++++ b/lean/Patchelf/Elf/InitialLoadTail.lean
+@@ -0,0 +1,74 @@
++module
++public import Patchelf.Elf.ClassCacheNotes
++public import Patchelf.Elf.ClassObjects
++public import Patchelf.Elf.FileTrailer
++@[expose] public section
++namespace Patchelf.Elf.ClassView.InitialLoadTail
++
++abbrev Demand := List (ProgramTableUse × List (Span × ObjectPayload))
++
++def activation (v : View) (b : ByteArray) (mode : ProgramTableUse) := do
++  let row := fun i => v.format.field b v.format.program (v.phBase i)
++  let some [(ls,pht)] := (← activeWorlds v row mode).lookup 4096 | throw "ambiguous 4 KiB LOAD activation"
++  need (pht+v.pht.len ≤ b.size) "active program table outside file"
++  return (ls,pht)
++
++/-- Elect the original nominal LOAD memory following its file extent in each
++recognized 4 KiB activation. Store that loader's actual bytes, including zeros. -/
++def acquire (v : View) (src : ByteArray) : Except String Demand := do
++  let spans := (List.range v.segments.size).filterMap fun i =>
++    let row := v.format.field src v.format.program (v.phBase i)
++    let file := row .fileSize
++    let mem := row .memorySize
++    if row .kind == 1 && file < mem then some (Span.mk (row .address+file) (mem-file)) else none
++  let suffix := fun (s : Span) (rows : Nat) =>
++    let live := (rows+1)*v.format.dynamic.size
++    Span.mk (s.pos+live) (s.len-live)
++  let mut common := spans
++  for (t,i) in v.sections.zipIdx do
++    if t.kind == 6 && v.format.field src v.format.sectionTable (v.shBase i) .flags &&& 2 != 0 then
++      let rows ← v.format.rows src ⟨t.file.pos,t.file.len/v.format.dynamic.size*v.format.dynamic.size⟩
++      common := suffix ⟨t.addr,t.file.len⟩ rows.size :: common
++  let mut demand := []
++  for mode in [ProgramTableUse.linuxMain,.glibcOpened] do
++    let (ls,pht) ← activation v src mode
++    let mut areas := common
++    if let some dyn := (v.dynamicExtents src pht)[0]? then
++      let (_,rows) ← v.mappedDynamic src ls pht
++      areas := suffix dyn rows.size :: areas
++    let reads ← (areas.filter (·.len != 0) |>.eraseDups).mapM fun s => do return (s,← objectPayload v src ls s)
++    demand := (mode,reads)::demand
++  return demand
++
++def retain (demand : Demand) (v : View) (out : ByteArray) : Except String Unit := do
++  for (mode,reads) in demand do
++    let (ls,_) ← activation v out mode
++    for (s,wanted) in reads do
++      need ((← objectPayload v out ls s) == wanted) "ADD changes initial LOAD tail"
++
++def place (demand : Demand) (raw : ByteArray) : Except String ByteArray := do
++  if demand.isEmpty then return raw
++  let v ← view raw
++  if (retain demand v raw).isOk then return raw
++  let pe ← (parse raw).mapError (fun e => s!"parse failed: {repr e}")
++  let own := (FileTrailer.ownership raw pe.elf).ranges
++  let mut out := raw
++  for (mode,reads) in demand do
++    let (ls,_) ← activation v raw mode
++    for (s,wanted) in reads do
++      if (← objectPayload v out ls s) == wanted then continue
++      for p in ls do
++        if !p.hasFile then continue
++        let lo := max s.pos p.fileVA.pos
++        let hi := min (s.pos+s.len) (p.fileVA.pos+min p.fileVA.len (raw.size-p.fileBase))
++        for a in [lo:hi] do
++          let some i ← initialOffset ls raw.size a | continue
++          let j := a-s.pos
++          let byte := ((wanted.2.get? (j/4096)).bind (·[j%4096]?)).getD 0
++          if out[i]? == some byte then continue
++          need (!own.any fun r => r.start ≤ i && i < r.stop) "initial LOAD tail overlaps an owned output"
++          out := out.set! i byte
++  retain demand (← view out) out
++  return out
++
++end Patchelf.Elf.ClassView.InitialLoadTail

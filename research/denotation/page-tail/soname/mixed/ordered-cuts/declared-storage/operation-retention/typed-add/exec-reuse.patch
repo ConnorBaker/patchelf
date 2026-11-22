@@ -1,0 +1,59 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 61671670f..3addd3103 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -661,13 +661,11 @@ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray :=
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
+-  let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then do
+-    let some source ← ClassView.pathNameSource input | pure []
+-    ClassView.InitialLoadTail.acquire source.view input
+-    else pure []
+-  let out ← ClassView.InitialLoadTail.place demands out
++  let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
++    ClassView.InitialLoadTail.fromImage input else pure []
++  let placed ← ClassView.InitialLoadTail.place demands out
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+-    ClassView.retainStartupTable input out opts.pageSize else pure out
++    ClassView.retainStartupTable input placed opts.pageSize else pure placed
+   if a.editsSearchPath && out != input then
+     unless (← ClassView.osPathPayloads input) == (← ClassView.osPathPayloads out) do
+       throw "search-path edit changes an OS-specific program payload"
+@@ -755,7 +753,7 @@ def flagBytes (a : FlagArgs) (opts : Options)
+     if let some source ← ClassView.pathNameSource input then
+       discard <| checkSoname input source raw out false
+   if !demands.isEmpty then
+-    ClassView.InitialLoadTail.retain demands (← ClassView.view out) out
++    if placed != out then ClassView.InitialLoadTail.retain demands (← ClassView.view out) out
+     if (a.bytesValue "--add-needed").isSome then ClassView.MappedPathSet.retainChanged input out
+   return out
+ 
+diff --git a/lean/Patchelf/Elf/InitialLoadTail.lean b/lean/Patchelf/Elf/InitialLoadTail.lean
+index 11e951777..d5872da08 100644
+--- a/lean/Patchelf/Elf/InitialLoadTail.lean
++++ b/lean/Patchelf/Elf/InitialLoadTail.lean
+@@ -30,7 +30,7 @@ def acquire (v : View) (src : ByteArray) : Except String Demand := do
+       let rows ← v.format.rows src ⟨t.file.pos,t.file.len/v.format.dynamic.size*v.format.dynamic.size⟩
+       common := suffix ⟨t.addr,t.file.len⟩ rows.size :: common
+   let mut demand := []
+-  for mode in [ProgramTableUse.linuxMain,.glibcOpened] do
++  for mode in (if v.objType == 2 then [ProgramTableUse.linuxMain] else [.linuxMain,.glibcOpened]) do
+     let (ls,pht) ← activation v src mode
+     let mut areas := common
+     if let some dyn := (v.dynamicExtents src pht)[0]? then
+@@ -40,6 +40,14 @@ def acquire (v : View) (src : ByteArray) : Except String Demand := do
+     demand := (mode,reads)::demand
+   return demand
+ 
++/-- Linux main applies to native executables even when the DSO name reader does not. -/
++def fromImage (src : ByteArray) : Except String Demand := do
++  let .ok f := identify (src.extract 0 16) | return []
++  let hdr := f.field src f.header 0
++  unless f.wide && !f.msb && src.size ≥ f.header.size && hdr .machine == 183 &&
++    [2,3].contains (hdr .kind) do return []
++  acquire (← view src) src
++
+ def retain (demand : Demand) (v : View) (out : ByteArray) : Except String Unit := do
+   for (mode,reads) in demand do
+     let (ls,_) ← activation v out mode
