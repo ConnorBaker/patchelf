@@ -19,6 +19,49 @@
       "wall_seconds": "132.11",
       "user_seconds": "76.68",
       "maxRSS_KiB": "1099156"
+    },
+    "guest": {
+      "machine": "aarch64",
+      "libc": "glibc 2.39",
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "loaderFiles": {
+        "/usr/lib/aarch64-linux-gnu/ld-linux-aarch64.so.1": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+        "/usr/lib/aarch64-linux-gnu/libc.so.6": "0f1905dc27dbc6715875c70527bc8da846a10084c9c483e9d8ff76dce8d69d0e"
+      },
+      "cases": {
+        "original": {
+          "sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+          "change": null,
+          "status": 0,
+          "version": "10507"
+        },
+        "clean": {
+          "sha256": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+          "change": null,
+          "status": 0,
+          "version": "10507"
+        },
+        "FLAGS_1": {
+          "sha256": "2bf8ca3ad6c9ca71f7f84d4684d47de50c244df5af4c3e1906d6cfb255945964",
+          "change": {
+            "offset": 1045592,
+            "old": 1,
+            "new": 0
+          },
+          "status": 0,
+          "version": "10507"
+        },
+        "INIT": {
+          "sha256": "aad0cc03af086033c19b689797046b88b9422e9b05a763fe5e9824013b471166",
+          "change": {
+            "offset": 1045272,
+            "old": 56008,
+            "new": 56009
+          },
+          "status": -7,
+          "version": ""
+        }
+      }
     }
   },
   "fieldObject": {
