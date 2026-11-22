@@ -1,5 +1,11 @@
 # Reviewing an ELF transformation
 
+## Selecting a string-pool address from what ELF consumers read
+
+For each declared loader role, take the version halfword read for every relocation-selected symbol on the original ELF. A placement which writes into one of those bytes must agree with that role’s original value there to preserve the raw word. Keep the role when acquiring the demands so different page mappings cannot silently replace one another’s values. On uniformly zero backing this equation allows overlap with every zero of the payload. On tightened Conda libzstd that admits the only working aligned placement. A second library, with one imported function, picks a different address under the same equation. Upholding the raw word is a sufficient realization rule for this consumer. The requested path and the meaning of the imported function have independent executable readers. [Source equation and distinguishing workloads](production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/moved-versions/after-clean/README.md).
+
+The selected `70ce8a2c5` runtime tries the previous checked mover first and uses the derived address on refusal. The smallest admissible address is proved within this allocation family. Proving the public command also requires the selected address to support all other readers, and earlier successful writers to satisfy the publication checks. A least-address theorem alone cannot establish either. Charge the extra 36 product lines and the complete theorem import before accepting a concision claim. [Native placement, commands and inventory](production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/moved-versions/after-clean/placement/native-70ce8a2c5/README.md).
+
 ## Dependency and search-path design decision
 
 ### Deriving a package edit from the active search path
