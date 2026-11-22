@@ -1,0 +1,48 @@
+{
+  "product": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "selected": "a6c55683a533f7ff5dd33c7b0c09e8af0bfcc6bc",
+  "selectedRuntime": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "native": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+  "testTree": "bb03ec00b32281712de9dad18c0655fb5acca879",
+  "sources": [
+    "M\tlean/Patchelf/Elf/Validate.lean"
+  ],
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 89,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "skipUpstream": {
+    "executable-header-rewrite": "",
+    "executable-page-growth": "",
+    "header-load-pht-growth": "",
+    "large-page-dynamic": "SKIP: not a 32-bit binary\n",
+    "remove-rld-map-rel": "No MIPS_RLD_MAP_REL dynamic section entry, skipping\n",
+    "set-rpath-rel-map": "No MIPS_RLD_MAP_REL dynamic section entry, skipping\n",
+    "short-first-segment": "skipping test: amd64 Linux required\n",
+    "strip-gap-rewrite": "",
+    "verdef-relocate": "  -> processing scratch/verdef-relocate/vexe-default\nlinker 'default': .gnu.version_d not relocated, nothing to check\n  -> processing scratch/verdef-relocate/vexe-bfd\nlinker 'bfd': .gnu.version_d not relocated, nothing to check\n  -> processing scratch/verdef-relocate/vexe-gold\nlinker 'gold': .gnu.version_d not relocated, nothing to check\nno available linker relocates .gnu.version_d here; skipping\n"
+  },
+  "skipLocal": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "other": {
+    "duplicate": 3,
+    "alternate": 6,
+    "foreignCommands": 8,
+    "foreignReaders": 4,
+    "watch": 16,
+    "cache": 4,
+    "mixed": 1,
+    "package": 4
+  }
+}
