@@ -1,0 +1,124 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 0f7be7a0d..703a7a412 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1355,9 +1355,13 @@ def movedPublication? (a : FlagArgs) (opts : Options)
+     let next := (separateOrdinaryPool opts input e raw opts.forceRpath).toOption.map prepare
+     Option.merge (fun p q => MonadExcept.orelse' p q) prior next
+ 
+-/-- A failed standalone ADD can reuse the ordinary SET preparation when all
+-    source readers elect the same visible prefix as the typed command. -/
+-def addPathSet? (a : FlagArgs) (input : ByteArray) (e : ElfFile) : Option FlagArgs := do
++inductive AddPathRequest where
++  | uniform (set : FlagArgs)
++  | perRole (source : ClassView.PathNameSource) (component named : ByteArray)
++
++/-- Derive the ADD operand separately for the named, linked and mapped readers. -/
++def addPathRequest? (a : FlagArgs) (input : ByteArray) (e : ElfFile) :
++    Option AddPathRequest := do
+   let [(_, .inr component)] := a.values.filter (fun kv => kv.1 == "--add-rpath") | none
+   guard ((a.pathValue "--set-rpath").isNone)
+   let rest := a.values.filter (fun kv => kv.1 != "--add-rpath")
+@@ -1367,11 +1371,37 @@ def addPathSet? (a : FlagArgs) (input : ByteArray) (e : ElfFile) : Option FlagAr
+   let rpath ← (Run.dynStrings e .rpath).toOption
+   let old := runpath.getLast? <|> rpath.getLast?
+   let some source ← (ClassView.pathNameSource input).toOption | none
++  guard (!source.linked.isEmpty && !source.worlds.isEmpty && source.worlds.all (fun (_,rs) => !rs.isEmpty))
+   let agrees := fun (r : ClassView.PathNameRole) =>
+     (ShrinkPath.occurrences r.strings Prod.fst Prod.snd).1 == old.map some
+-  guard (!source.linked.isEmpty && !source.worlds.isEmpty && source.linked.all agrees &&
+-    source.worlds.all (fun (_,rs) => !rs.isEmpty && rs.all agrees))
+-  return set (appendPathComponent (old.getD {}) component)
++  let named := appendPathComponent (old.getD {}) component
++  if source.linked.all agrees && source.worlds.all (fun (_,rs) => rs.all agrees) then
++    return .uniform (set named)
++  return .perRole source component named
++
++open ClassView MappedPathSet in
++def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfFile)
++    (s : PathNameSource) (arg named : ByteArray) : Except String ByteArray := do
++  need (!opts.forceRpath && a.flags.isEmpty && a.values.all (fun (k,_) => k == "--add-rpath" || k == "--output") &&
++    !arg.isEmpty && !arg.data.contains 0) "expected standalone unforced plain ADD"
++  let roles := s.linked.toList ++ s.worlds.flatMap Prod.snd
++  let noDefs := fun (q : PathNameSource) => !q.view.sections.any (·.kind == 0x6ffffffd) &&
++    !(q.linked.toList ++ q.worlds.flatMap Prod.snd).any (fun r => r.rows.any (fun row => verdefTag row.1))
++  need (noDefs s) "local version definitions require a retained spelling reader"
++  let old := fun refs : PathStrings => (ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join
++  need (roles.all (fun r => (paths r.strings).size == 1 && (old r.strings).isSome)) "requires one readable path per role"
++  let append := fun refs => appendPathComponent ((old refs).getD {}) arg
++  let out ← stored src s 29 arg (goals := (roles.map (fun r => append r.strings)).toArray)
++  let (ready,_) ← pathOrNeededBytes a opts src out
++  (validateBytes ready).mapError (fun err => err.message)
++  let some t ← pathNameSource ready | throw "missing published ADD roles"
++  need (noDefs t) "unexpected published version definitions"
++  acceptMeaning src ready s t (mapStrings (fun refs => (observePathRole refs).retained ++ #[(29,some (append refs))]) s.meaning)
++  let final := (← (parse ready).mapError parseErrorMessage).elf
++  need ((← Run.dynStrings final .runpath) == [named] && (← Run.dynStrings final .rpath).isEmpty) "named ADD request differs"
++  for tag in [DynTag.needed,.soname] do
++    need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
++  return ready
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
+   let input ← IO.FS.readBinFile path
+@@ -1717,13 +1747,18 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+         | .error later =>
+           if rejected.isNone && !publicationFailed then throw (IO.userError later)
+     if !foreign && (why matches .userError _) then
+-      if let some set := addPathSet? a input pe.elf then
++      match addPathRequest? a input pe.elf with
++      | some (.uniform set) =>
+         match ← (preferredPathOutput set opts input).toBaseIO with
+         | .error (.userError _) => pure ()
+         | .error err => throw err
+         | .ok out =>
+           if let .ok (bytes,_) := pathOrNeededBytes set opts input out then
+             return ← commitPrepared a opts path input (bytes,none)
++      | some (.perRole roles arg named) =>
++        if let .ok bytes := storedRoleAppend a opts input pe.elf roles arg named then
++          return ← commitPrepared a opts path input (bytes,none)
++      | none => pure ()
+     throw (rejected.map IO.userError |>.getD why)
+   match ordinary with
+   | .ok out =>
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index e6500f0e8..7f983514f 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -106,11 +106,12 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
+   return ⟨v.format,sites,fixed,reads⟩
+ 
+ def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray)
+-    (presentEmpty : Bool := false) (counted : Option ByteArray := none) : Except String ByteArray := do
++    (presentEmpty : Bool := false) (counted : Option ByteArray := none) (goals : Array ByteArray := #[]) : Except String ByteArray := do
+   let p ← prepare src source tag true (text.isEmpty && !presentEmpty) (counted := counted)
++  need (goals.isEmpty || goals.size == p.sites.size) "missing path request for elected role"
+   let some first := p.sites[0]? | throw "missing path index"
+   let some (out,_) ← assignPathIndices p.format src text p.sites first.field first.old
+-    (fun _ => true) p.fixed p.reads | throw "requested path absent from an elected pool"
++    (fun _ => true) p.fixed p.reads goals | throw "requested path absent from an elected pool"
+   retainRuntimeRelocations src out
+   return out
+ 
+@@ -261,15 +262,17 @@ def retainChanged (src out : ByteArray) : Except String Unit :=
+ def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
+   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
+ 
+-def acceptElected (src : ByteArray) (s t : PathNameSource) (text : ByteArray) (force : Bool)
+-    (out : ByteArray) (presentEmpty : Bool := false) : Except String Unit := do
+-  need (hasRequestRole s text) "no acquired DYNAMIC for requested path"
+-  need (normalize t.meaning == (if presentEmpty then someMeaning s.meaning text force
+-    else setMeaning s.meaning text force)) "requested path or retained symbol/string meaning changed"
++def acceptMeaning (src out : ByteArray) (s t : PathNameSource) (wanted : PathNameMeaning) : Except String Unit := do
++  need (normalize t.meaning == wanted) "requested path or retained symbol/string meaning changed"
+   need (policies t == policies s) "retained dynamic policy changed"
+   retainChanged src out
+   PathVersionNeeds.check src s out t
+ 
++def acceptElected (src : ByteArray) (s t : PathNameSource) (text : ByteArray) (force : Bool)
++    (out : ByteArray) (presentEmpty : Bool := false) : Except String Unit := do
++  need (hasRequestRole s text) "no acquired DYNAMIC for requested path"
++  acceptMeaning src out s t (if presentEmpty then someMeaning s.meaning text force else setMeaning s.meaning text force)
++
+ def checkElected (src : ByteArray) (source target : PathNameSource) (text : ByteArray) (force : Bool)
+     (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
+   acceptElected src source target text force out presentEmpty
