@@ -1,0 +1,295 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -409,8 +409,8 @@
+ 
+ /-- Assign the mode of each independently elected path row and the chosen pool patch.
+ Each table keeps its own other fields, even where they alias another role's tag. -/
+-def writeVersionMode (src : ByteArray) (s : PathNameSource) (area span : Span) (patch : ByteArray)
+-    (tables : List (PathNameRole × Span)) (frames : List Span) (tag : Nat) : Except String ByteArray := do
++def versionModePlan (src : ByteArray) (s : PathNameSource) (area span : Span) (patch : ByteArray)
++    (tables : List (PathNameRole × Span)) (frames : List Span) (tag : Nat) : Except String (StoredNeeded.Words × List Span) := do
+   need (tag == 15 || tag == 29) "expected search-path mode"
+   let v := s.view
+   let mut cells := []
+@@ -431,7 +431,12 @@
+         if len != 0 then reads := (← v.runtimeOrigin (some role.layers) src addr len)::reads
+         reads := (sites.flatten.toList.filterMap id).map (fun pos => ⟨pos,1⟩) ++ reads
+   let words := (span,patch)::fields.map fun cell => (cell,StoredNeeded.encode v.format cell.len tag)
+-  DynamicRows.write src words (reads.filter (fun r => support.any (·.overlaps r)) |>.eraseDups)
++  return (words,reads.filter (fun r => support.any (·.overlaps r)) |>.eraseDups)
++
++def writeVersionMode (src : ByteArray) (s : PathNameSource) (area span : Span) (patch : ByteArray)
++    (tables : List (PathNameRole × Span)) (frames : List Span) (tag : Nat) : Except String ByteArray := do
++  let (ws,rs) ← versionModePlan src s area span patch tables frames tag
++  DynamicRows.write src ws rs
+ 
+ /-- Original path support, realized bytes and observations used to authorize that write. -/
+ structure VersionSlot (src : ByteArray) where
+@@ -441,7 +446,11 @@
+   reads : List Span
+   tags : List Nat
+   licensed : StoredNeeded.Licensed src [(span,bytes)] reads
+-  convert : Nat → Except String ByteArray
++  plan : Nat → Except String (StoredNeeded.Words × List Span)
++
++def VersionSlot.convert (slot : VersionSlot src) (tag : Nat) : Except String ByteArray := do
++  let (ws,rs) ← slot.plan tag
++  DynamicRows.write src ws rs
+ 
+ /-- The returned patch and the supports of its actual source version readings. -/
+ structure SlotFrom (area : Span) (index : Nat) (old text : ByteArray) (slot : VersionSlot src) : Prop where
+@@ -453,7 +462,7 @@
+ 
+ /-- Authority to overwrite one original spelling in noncanonical versioned files.
+     Each source role supplies its pool, references, table reads and object payloads. -/
+-def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String { slot : VersionSlot src // SlotFrom area index old text slot } := do
++def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) (extra : List Span := []) : Except String { slot : VersionSlot src // SlotFrom area index old text slot } := do
+   let ⟨root, rooted⟩ ← StoredNeeded.marked (pathNameSource src)
+   let some s := root | throw "unsupported versioned path source"
+   need (supported s true && index > 0) "uninterpreted versioned path consumer"
+@@ -469,7 +478,7 @@
+   for (_,rs) in s.worlds do
+     for r in rs do
+       tables := (r,← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len)::tables
+-  let base := tables.map Prod.snd ++ frames ++ objects
++  let base := extra ++ tables.map Prod.snd ++ frames ++ objects
+   let add (r : Span) (xs : {xs : List Span // ∀ q ∈ resources, q ∈ xs}) :
+       {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
+     ⟨r :: xs.val, fun q h => List.mem_cons_of_mem _ (xs.property q h)⟩
+@@ -495,7 +504,7 @@
+   let tags := roles.flatMap fun (r,_) => (r.rows.filter (fun row => pathTag row.1)).toList.map Prod.fst
+   if h : StoredNeeded.Licensed src [(span,patch)] required then
+     return ⟨⟨stop.val,span,patch,required,tags.eraseDups,h,
+-      writeVersionMode src s area span patch tables (required ++ frames)⟩,rfl,rfl,stop.property, s, resources,
++      versionModePlan src s area span patch tables (required ++ frames)⟩,rfl,rfl,stop.property, s, resources,
+       rooted, elected, by
+         intro q hq
+         by_cases overlap : q.overlaps span
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1042,10 +1042,17 @@
+ def checkFileContext (opts : Options) (src out : ByteArray) : Except String Unit :=
+   opts.consumers.forM (fun c => c.check src out)
+ 
+-def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+-    (result : ByteArray × Option ByteArray) : IO Unit := do
+-  let (out,warning) := result
+-  IO.ofExcept (checkFileContext opts input out)
++abbrev AcceptedFile (opts : Options) (input : ByteArray) :=
++  {pair : ByteArray × Option ByteArray // checkFileContext opts input pair.1 = .ok ()}
++
++def acceptFile (opts : Options) (input : ByteArray) (pair : ByteArray × Option ByteArray) : Except String (AcceptedFile opts input) :=
++  match h : checkFileContext opts input pair.1 with
++  | .error e => .error e
++  | .ok () => .ok ⟨pair,h⟩
++
++def writeAccepted (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (result : AcceptedFile opts input) : IO Unit := do
++  let (out,warning) := result.val
+   if out != input || (a.value "--output").isSome then
+     let dest := opts.outputPath.getD path
+     let newFile := !(← dest.pathExists)
+@@ -1054,6 +1061,10 @@
+       let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
+       if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+   if let some subject := warning then warnKeptSymbol input subject
++
++def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (result : ByteArray × Option ByteArray) : IO Unit := do
++  writeAccepted a opts path input (← IO.ofExcept (acceptFile opts input result))
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+@@ -1622,20 +1633,22 @@
+   return raw
+ 
+ 
++def preparePoolPublication (a : FlagArgs) (opts : Options) (input : ByteArray) (e : ElfFile) (out : ByteArray) := do
++  let (bytes,warning) ← pathOrNeededBytes a opts input out
++  if bytes != input then
++    let reads := pathProgramReads input e
++    if !reads.isEmpty then
++      let target ← (parse bytes).mapError parseErrorMessage
++      let kept ← restorePathProgramReadsIn reads target.elf bytes
++      ClassView.need (kept == bytes) "pool placement changes a retained program payload"
++    checkMappedNotes e input bytes
++  return (bytes,warning)
++
+ /-- Each existing move must pass all publication checks. Keep the first
+ publication failure if neither placement permits publication. -/
+-def movedPublication? (a : FlagArgs) (opts : Options)
+-    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (ByteArray × Option ByteArray)) :=
+-  let prepare := fun out => do
+-    let (bytes,warning) ← pathOrNeededBytes a opts input out
+-    if bytes != input then
+-      let reads := pathProgramReads input e
+-      if !reads.isEmpty then
+-        let target ← (parse bytes).mapError parseErrorMessage
+-        let kept ← restorePathProgramReadsIn reads target.elf bytes
+-        ClassView.need (kept == bytes) "pool placement changes a retained program payload"
+-      checkMappedNotes e input bytes
+-    return (bytes,warning)
++def chooseMoved (a : FlagArgs) (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray)
++    (accept : ByteArray × Option ByteArray → Except String α) : Option (Except String α) :=
++  let prepare := fun out => preparePoolPublication a opts input e out >>= accept
+   let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive).toOption.map prepare
+   let prior := if !opts.forceRpath then none else Id.run do
+     let first := attempt false
+@@ -1645,10 +1658,13 @@
+     let next := (separateOrdinaryPool opts input e raw opts.forceRpath).toOption.map prepare
+     Option.merge (fun p q => MonadExcept.orelse' p q) prior next
+ 
++def movedPublication? (a : FlagArgs) (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray) :=
++  chooseMoved a opts input e raw pure
++
+ /-- After an ordinary placement has exhausted its existing choices, let the
+     retained virtual addresses acquire another congruent physical backing. -/
+ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (src : ByteArray) (prior : IO.Error) : IO Unit := do
++    (src : ByteArray) (prior : IO.Error) (keepPrior := false) : IO Unit := do
+   if a.ordinaryPathSet then
+     if let some raw := a.pathValue "--set-rpath" then
+       let result := do
+@@ -1670,11 +1686,40 @@
+           | role => ClassView.need (programReadRole out parsed.elf h == role) "changed program role"
+         checkMappedNotes pe.elf src out
+         return ready
+-      if let .ok bytes := result then return ← commitPrepared a opts path src bytes
++      if let .ok bytes := result then
++        match acceptFile opts src bytes with
++        | .ok agreed => return ← writeAccepted a opts path src agreed
++        | .error why => unless keepPrior do throw (IO.userError why)
+   throw prior
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
++open ClassView MappedPathSet in
++def fittedSlot (src raw : ByteArray) (extra : List Span) : Except String (PathNameSource × VersionSlot src) := do
++  let some s ← pathNameSource src | throw "missing path source"
++  let (r,area) :: _ ← pools src s | throw "missing pool"
++  let [(_,index)] := (r.rows.filter (fun (row : Nat × Nat) => pathTag row.1)).toList | throw "expected single path"
++  let some old := (StringTable.mk r.pool).lookup index | throw "unreadable old path"
++  need (raw.size ≤ old.size) "spelling exceeds slot"
++  return (s,(← versionSlotFrom src area index old raw extra).val)
++open ClassView MappedPathSet in
++/-- A suggested source read can shorten the scrubbed part of an occupied slot.
++    All ordinary publication and registered consumer checks still run. -/
++def fittedWithReads (a : FlagArgs) (opts : Options) (src raw : ByteArray) (extra : List Span) : Except String (AcceptedFile opts src) := do
++  let (s,slot) ← fittedSlot src raw extra
++  let out ← slot.convert (if opts.forceRpath then 15 else 29)
++  let pe ← (parse src).mapError parseErrorMessage
++  let pair ← preparePoolPublication a opts src pe.elf out
++  need (pair.1 == out) "different published layout"
++  let _ ← (validateBytes out).mapError (·.message)
++  let _ ← PathOccurrences.check src s raw opts.forceRpath out
++  acceptFile opts src pair
++
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (hint : Option (ByteArray → List ClassView.Span) := none) : IO Unit := do
+   let input ← IO.FS.readBinFile path
++  if let some reads := hint then
++    if let some raw := movablePath? a opts input then
++      if let .ok agreed := fittedWithReads a opts input raw (reads input) then
++        return ← writeAccepted a opts path input agreed
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+@@ -1703,15 +1748,18 @@
+     pure {a with flags := a.flags.filter (· != "--print-interpreter")}
+   else pure a
+   let mut rejected : Option String := none
++  let mut denied := false
+   if !foreign && a.ordinaryPathSet then
+     let preferred ← try
+       pure (some (← preferredPathOutput a opts input))
+     catch _ => pure none
+     if let some out := preferred then
+-      match pathOrNeededBytes a opts input out with
+-      | .ok bytes => return ← commitPrepared a opts path input bytes
++      let prepared := pathOrNeededBytes a opts input out
++      match prepared >>= acceptFile opts input with
++      | .ok bytes => return ← writeAccepted a opts path input bytes
+       | .error why =>
+-        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++        denied := prepared.isOk
++        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) denied
+         rejected := some why
+   -- Numeric AArch64 roots remain usable when the linked string table is
+   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
+@@ -1965,7 +2013,7 @@
+               (!opts.forceRpath && (stageInterpreter).isNone && storedPathValid pathInput out requested)) &&
+               (out == pathInput || (ClassView.view pathInput >>= (·.runtimeCacheNotes pathInput)).toOption.any List.isEmpty))
+           if accepted then
+-            Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
++            if !denied then Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+             if addAfterSet then
+               let v ← IO.ofExcept (ClassView.view out)
+               let mid ← IO.ofExcept (v.stringRoles out)
+@@ -1984,11 +2032,14 @@
+                 !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
+               IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
+               else pure proposed
+-            match pathOrNeededBytes a opts input chosen with
+-            | .ok bytes => return ← commitPrepared a opts path input bytes
++            let prepared := pathOrNeededBytes a opts input chosen
++            match prepared >>= acceptFile opts input with
++            | .ok bytes => return ← writeAccepted a opts path input bytes
+             | .error why =>
+-              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++              if !denied && prepared.isOk then rejected := some why
++              denied := denied || prepared.isOk
+               rejected := rejected <|> some why
++              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) denied
+         | .error why =>
+           if foreign then
+             if joint then
+@@ -2009,22 +2060,23 @@
+   let pe ← try ordinaryPathInput a input
+     catch why => throw ((rejected.map IO.userError).getD why)
+   let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
+-  let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
++  let recover := fun (why : IO.Error) (publicationFailed contextDenied : Bool) => do
+     if let some raw := movablePath? a opts input then
+-      if let some result := movedPublication? a opts input pe.elf raw then
++      if let some result := chooseMoved a opts input pe.elf raw (acceptFile opts input) then
+         match result with
+-        | .ok bytes => return ← commitPrepared a opts path input bytes
++        | .ok bytes => return ← writeAccepted a opts path input bytes
+         | .error later =>
+           if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
+-    rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
++    let earliest := if !denied && contextDenied then why else (rejected.map IO.userError).getD why
++    rebackOnFailure a opts path input earliest (denied || contextDenied)
+   match ordinary with
+   | .ok (out,reached) =>
+     let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
+       else pathBytes a opts input out (reached := reached)
+-    match ready with
+-    | .ok bytes => commitPrepared a opts path input bytes
+-    | .error why => recover (IO.userError why) true
+-  | .error why => recover why false
++    match ready >>= acceptFile opts input with
++    | .ok bytes => writeAccepted a opts path input bytes
++    | .error why => recover (IO.userError why) true ready.isOk
++  | .error why => recover why false false
+ 
+ def flagHelp := "syntax: patchelf
+   [--set-interpreter FILENAME]
+@@ -2064,7 +2116,8 @@
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+ def runFlags (args : List String) (process : Bool := false)
+-    (consumers : System.FilePath → List FileConsumer := fun _ => []) : IO UInt32 := do
++    (consumers : System.FilePath → List FileConsumer := fun _ => [])
++    (hint : System.FilePath → Option (ByteArray → List ClassView.Span) := fun _ => none) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -2080,7 +2133,7 @@
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a { opts with consumers := consumers path } path
++        flagFile a { opts with consumers := consumers path } path (hint path)
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"
