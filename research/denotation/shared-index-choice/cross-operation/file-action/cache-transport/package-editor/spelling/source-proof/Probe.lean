@@ -10,4 +10,6 @@ def main (args : List String) : IO Unit := do
     let src ← IO.FS.readBinFile file
     match fromOriginal src pairs ids with
     | .error why => IO.println s!"{System.FilePath.fileName file}: refused: {why}"
-    | .ok p => IO.println s!"{System.FilePath.fileName file}: index {p.index}, sections {p.wire.before.elf.sections.size} -> {p.wire.after.elf.sections.size}, validated, paired decoded, objects reopened, cache absent"
+    | .ok p =>
+      have _ := p.changedRead
+      IO.println s!"{System.FilePath.fileName file}: index {p.index}, sections {p.wire.before.elf.sections.size} -> {p.wire.after.elf.sections.size}, validated, paired decoded, objects reopened, cache absent"

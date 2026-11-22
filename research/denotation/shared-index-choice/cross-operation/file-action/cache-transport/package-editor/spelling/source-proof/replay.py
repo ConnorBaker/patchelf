@@ -16,12 +16,12 @@ MODULES = ("PoolWords", "Construction", "UsefulImage", "Original")
 ROOTS = ("Original", "Patchelf.Main")
 
 
-def capture(sdk, build, proof, product, env):
+def capture(sdk, build, proof, product, env, roots=ROOTS):
     areas = (build, proof, product / ".lake/build/lib/lean")
     sdkroot = Path(subprocess.check_output([sdk / "lean", "--print-prefix"], text=True).strip())
     def record(name):
         rel = GRAPH["path"](name)
-        candidates = (build / rel, proof / rel, product / rel, product / ".lake/packages/Cli" / rel)
+        candidates = (product / rel, product / ".lake/packages/Cli" / rel, build / rel, proof / rel)
         source = next(p for p in candidates if p.is_file())
         compiled = next(p / rel.with_suffix(".olean") for p in areas if (p / rel.with_suffix(".olean")).is_file())
         raw = subprocess.check_output([sdk / "lean", "--deps", source], env=env, text=True)
@@ -34,7 +34,7 @@ def capture(sdk, build, proof, product, env):
                     lines=len(source.read_bytes().splitlines()),
                     facets={ext: GRAPH["digest"](compiled.with_suffix(ext)) for ext in GRAPH["FACETS"]
                             if compiled.with_suffix(ext).is_file()})
-    todo, seen = set(ROOTS), {}
+    todo, seen = set(roots), {}
     with ThreadPoolExecutor(4) as pool:
         while todo:
             names = sorted(todo)
