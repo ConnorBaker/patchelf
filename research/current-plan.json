@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T10:23:00Z",
+  "updated_utc": "2026-11-22T10:24:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -222,7 +222,8 @@
             "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/linked-occurrence/README.md",
             "proved": "Fresh ordinal and sh_link read of the file-backed named symbol implies every infix of its name occurs in the ELF at some location. The product table reader agrees at this ordinal whenever the full table succeeds. Original source licenses suffice for the actual offered file to retain the registered symbol, mask and hash absence on the stored family.",
             "observed": "Ordinary command succeeds on the last31 and separated sources and refuses the all32 and overlap sources. No section-linked enrollment can be inferred for the sectionless native positives.",
-            "cost": "175 modules / 36653 physical lines / 389 direct project imports versus 168 / 36243 / 378, +410 including comparison. Shipping unchanged."
+            "cost": "175 modules / 36653 physical lines / 389 direct project imports versus 168 / 36243 / 378, +410 including comparison. Shipping unchanged.",
+            "verified": "dc18c5f24 corrects the corroborating read of the unnamed ordinal. Both cold and authenticated warm replays yielded SHA256 23dc5f22498e15eab5e3ce2e12d007ade6a1be2af71f2f17cd68e72d9ae72028. The earlier verifier displayed row 1 for the row 0 refusal; the original command used the enrolled row in both versions."
           },
           "joint_licensed_choice": {
             "revision": "2380c48c0",
@@ -235,6 +236,13 @@
             "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-reader.md",
             "observations": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-observations.json",
             "decision": "Use exact referent and ordinal readback, including zero vs a nonzero index pointing to empty, on the same-size schedule for both candidates. Verify reaching publish before invoking the registered alternative. A source eligibility premise on pathOrNeededBytes success would be circular."
+          },
+          "ordinary_guard_factoring": {
+            "revision": "0df4c65b6",
+            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/returned-file/guard-blocks/README.md",
+            "theorem": "All inputs agree for flagBytes, pathBytes, pathOrNeededBytes and publishFlagFile (IO computation). The ordinary preparation result and first diagnostic agree. Successful preparation still conditions the identity proof; no new acceptance or filesystem guarantee follows.",
+            "cost": "Maintained research cone 168/36223/378 vs 168/36243/378 (-20). Including 325 comparator lines gives 172/36548/382 (+305 vs old). No shipping promotion.",
+            "verification": "Root ran separate fresh Applied/Complete/Public kernels and paired original/refactored normal, veto and impossible controls. Prior definition also checked by reflexivity against the original authenticated library."
           }
         },
         "stored_cleanup": {
