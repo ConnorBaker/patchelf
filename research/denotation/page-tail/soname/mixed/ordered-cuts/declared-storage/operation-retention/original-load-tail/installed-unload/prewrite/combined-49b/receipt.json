@@ -40,5 +40,22 @@
     "suiteReceipt": "91a546d438288947354f28591b905baeb24bcf1f",
     "verification": "independent compressed hash and streaming full decompression hash; no duplicate expanded archive"
   },
-  "suiteStatus": "comparison complete; four old local and four installed FORCE RPATH refusals; no promotion"
+  "suiteStatus": "comparison complete; four old local and four installed FORCE RPATH refusals; no promotion",
+  "testsAndCompileConfigVsSelected": "lean/tests, tests, lakefile, lake-manifest and version Git bytes all unchanged against03b09; only the three named runtime Lean files differ",
+  "cleanup": {
+    "entries": 4015,
+    "uniqueFileOrSymlinkInodes": 3209,
+    "allocatedDistinctBytes": 566517760,
+    "lastLinkAllocatedBytes": 273510400,
+    "sharedAllocatedBytesRetainedElsewhere": 293007360,
+    "logicalDistinctBytes": 557720373,
+    "removedUTC": "2026-11-22T07:20:21.529270+00:00",
+    "root": "/tmp/patchelf-49b-soname-native-1zmis35f",
+    "markerRemoved": "/tmp/patchelf-49b-soname-native-owner",
+    "worktree": "none; private source archive directory",
+    "temporaryRefRemoved": "refs/research/typed-needed-20261122/native-activation-soname",
+    "sourceRecovery": "candidate.bundle verified, requires only permanent selected03b09 ancestor",
+    "accounting": "last-link allocated bytes use unique device/inode st_blocks and count only files whose every hardlink was inside the removed owned root; shared borrower inodes are excluded from recovered bytes"
+  },
+  "custody": "retired; no remaining own native/source/facet or marker"
 }

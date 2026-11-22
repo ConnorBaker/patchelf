@@ -1,0 +1,123 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -241,11 +241,11 @@
+ 
+ open ClassView MappedPathSet in
+ def placedStringPool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s : PathNameSource)
+-    (pathIndex : Option Nat := none) : Except String ByteArray := do
++    (pathIndex : Option Nat := none) (both := false) : Except String ByteArray := do
+   let parts := FileTrailer.split src e
+   let tail : Span := ⟨parts.body.size,src.size-parts.body.size⟩
+   let page := s.worlds.foldl (fun p world => max p world.1) (opts.pageSize.getD 0)
+-  let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx
++  let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx || (both && some i == e.dynamicIdx)
+   let layout := prepLayoutForEncodeWith (some page) (syncDtStrszInFile edited) (some mask)
+     (fun t => syncDtAddrTagsInFile t (placedAddress e t)) true
+   let ps := layout.phdrs
+@@ -346,6 +346,30 @@
+   need (fields.all fun (area,n) => n < 256^area.len) "unrepresentable DYNAMIC advance"
+   return StoredNeeded.emit placed ((next,tab.file.bytes placed)::fields.map fun (area,n) => (area,StoredNeeded.encode f area.len n))
+ 
++open ClassView Encoder in
++def moveSectionDirectory (src raw : ByteArray) : Except String ByteArray := do
++  let old ← view src
++  let v ← view raw
++  let pe ← (parse raw).mapError parseErrorMessage
++  let h := pe.elf.header
++  let t := v.sht
++  need (old.sht == t && t.within src.size && t.within raw.size &&
++    ![v.ehdr,v.pht].any t.overlaps && !v.sections.any (fun a => a.kind != 8 && a.kind != 0 && a.file.overlaps t))
++    "section directory occupies independent storage"
++  let pos := Layout.roundUp (max src.size raw.size) 8
++  need (pos < 2^64) "section directory offset outside word"
++  let hs := Decode.decodeShdrs raw h.shoff.val h.shnum.toNat
++  let body := writeArray SectionHeader.write hs
++  need (body == t.bytes raw) "unrepresented section directory bytes"
++  let fresh := {h with shoff := ⟨pos⟩}
++  let out := splice (splice raw t.pos (t.bytes src)) 0 fresh.write
++  let result := out ++ zeroBytes (pos-out.size) ++ body
++  for ph in pe.elf.phdrs do
++    if hasProgramPayload ph && programReadRole raw pe.elf ph == .opaque then
++      let payload : Span := ⟨ph.offset.val,ph.filesz.val⟩
++      need (payload.within raw.size && payload.bytes raw == payload.bytes result) "opaque payload observes directory move"
++  return result
++
+ open ClassView MappedPathSet in
+ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray) : FlagRun Unit := do
+   let src := st.bytes
+@@ -366,6 +390,8 @@
+   let ordinary := FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+   let out ← IO.ofExcept <| (ordinary >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) >>= check) <|>
++    (placedStringPool opts src e edited source (some 0) true >>= check) <|>
++    (ordinary >>= moveSectionDirectory src >>= check) <|>
+     (advanceNeededPool opts src e edited source >>= check)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+@@ -447,7 +473,7 @@
+   let ordinary := if identity then .ok src else
+     FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+   let out ← IO.ofExcept <| (ordinary >>= check) <|> (storedStringRow s.view src raw 14 >>= check) <|>
+-    (placedStringPool opts src e edited s >>= check)
++    (placedStringPool opts src e edited s >>= check) <|> (placedStringPool opts src e edited s none true >>= check)
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+@@ -659,12 +685,56 @@
+       need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+   return out
+ 
++open ClassView in
++def restoreLoadExtents (src raw : ByteArray) : Except String ByteArray := do
++  let old ← view src
++  let v ← view raw
++  let f := v.format
++  let mut ws := []
++  for i in [:v.segments.size] do
++    let r := f.field raw f.program (v.phBase i)
++    if r .kind != 1 then continue
++    let hits := (List.range old.segments.size).filter fun j =>
++      let o := old.format.field src old.format.program (old.phBase j)
++      o .kind == 1 && o .fileSize < o .memorySize && o .fileSize < r .fileSize &&
++        [Slot.offset,.address,.physicalAddress,.flags,.alignment].all (fun k => o k == r k)
++    if let [j] := hits then
++      let o := old.format.field src old.format.program (old.phBase j)
++      for k in [Slot.fileSize,.memorySize] do
++        let area := f.program.locate k (v.phBase i)
++        ws := (area,StoredNeeded.encode f area.len (o k)) :: ws
++  need (!ws.isEmpty) "no extended surplus mapping"
++  return StoredNeeded.emit raw ws
++
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
+   let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
+     ClassView.InitialLoadTail.fromImage input else pure []
+-  let placed ← ClassView.InitialLoadTail.place demands out
++  let placed ← ClassView.InitialLoadTail.place demands out <|> (do
++    let b ← restoreLoadExtents input out
++    ClassView.MappedPathSet.retainChanged out b
++    (ClassView.NoteFrame.byUse (← ClassView.roleNotes out)).check b
++    ClassView.InitialLoadTail.place demands b) <|> (do
++    let srcElf := (← (parse input).mapError parseErrorMessage).elf
++    let after := (← (parse out).mapError parseErrorMessage).elf
++    let some s ← ClassView.pathNameSource input | throw "missing input roles"
++    let some wanted ← ClassView.pathNameSource out | throw "missing staged roles"
++    let some rows := after.dynamic | throw "missing staged DYNAMIC"
++    let some str := after.dynstr | throw "missing staged strings"
++    let e := dynamicTableImage srcElf rows (some str)
++    let attempt := fun together => do
++      let alt ← placedStringPool opts input srcElf e s none together
++      let result ← ClassView.InitialLoadTail.place demands alt
++      let some target ← ClassView.pathNameSource result | throw "missing target roles"
++      ClassView.need (target.meaning == wanted.meaning) "changed staged strings"
++      ClassView.MappedPathSet.retainChanged out result
++      let pass := (← (parse result).mapError parseErrorMessage).elf
++      ClassView.need ((← pathProgramPayloads out after) == (← pathProgramPayloads result pass) &&
++        (← ClassView.osPathPayloads out) == (← ClassView.osPathPayloads result)) "changed independent program payload"
++      (ClassView.NoteFrame.byUse (← ClassView.roleNotes out)).check result
++      return result
++    attempt false <|> attempt true)
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+     ClassView.retainStartupTable input placed opts.pageSize else pure placed
+   if a.editsSearchPath && out != input then
