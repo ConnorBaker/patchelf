@@ -1,0 +1,173 @@
+{
+  "structural": {
+    "modules": 186,
+    "lines": 36866,
+    "imports": 404
+  },
+  "geometry": {
+    "CoverLookup": {
+      "src": "a25d931a6b2113c66293b065f8e278c8298cb995b27c5b392ba01e96d02ee1b5",
+      "facets": {
+        ".olean": "5786ad6cbcf4fa90abefc1ea5f279a591bfec1548a7eb3c9a03750e47618f151"
+      },
+      "imports": [
+        "Patchelf.Elf.Validate"
+      ],
+      "lines": 32
+    },
+    "PrefixSupport": {
+      "src": "1e15af20e33114bdf3b946e0d3501691d30d2b9d2de121524f665dc051a56c29",
+      "facets": {
+        ".olean": "b1b4fa084c006157ab75bae3cab1cf433c80572d8b2c18f57665b9ef6aa03263"
+      },
+      "imports": [
+        "Patchelf.Elf.Validate"
+      ],
+      "lines": 81
+    },
+    "DeclaredPrefix": {
+      "src": "41cc19f17a6f7a06efb7fd5886407f51739ce62fb512ba15674db334fc8eecfb",
+      "facets": {
+        ".olean": "1a5a3aba91bcc48ccad36fc03144801ea9257210d62c4d7e5b26340340c9c724"
+      },
+      "imports": [
+        "PrefixSupport",
+        "TypedFields"
+      ],
+      "lines": 35
+    },
+    "PrefixLayout": {
+      "src": "b53926f428f9425c1b699be57a1e01e92d6442808b5220d5311e64f509d79272",
+      "facets": {
+        ".olean": "38b35b81dd836e248b06bc1b8e5cb11e50ebb663315c18b82850aade08b0ea31"
+      },
+      "imports": [
+        "CoverLookup",
+        "DeclaredPrefix"
+      ],
+      "lines": 86
+    },
+    "PrefixValidity": {
+      "src": "e0c6224cf0717ba5d18bebcafa8f2fa8584d5c768ad8aa7b385b1494b168fa54",
+      "facets": {
+        ".olean": "7d028c24f846a78f4f063923990c51a1867dfd5a9046e0c024fe34ed40562519"
+      },
+      "imports": [
+        "PrefixLayout"
+      ],
+      "lines": 22
+    },
+    "ProjectionOnce": {
+      "src": "7a9d91ad56849d709e1cb7712e2c0b64dc8b4d1bc18807bf44e957bbd9f8e71d",
+      "facets": {
+        ".olean": "7faeea68f0352528a599ac604ab3e28686aa7a434f11c6a6ee2d3eb816ae5d97"
+      },
+      "imports": [
+        "TypedFields"
+      ],
+      "lines": 24
+    },
+    "Inclusion": {
+      "src": "125caf65adba9301e79df903b64c48bf33d0ec5d14d039b0922c1fd265127307",
+      "facets": {
+        ".olean": "26c46a88cc888cce62c850021e21e732ee189a9d79f4a6819b204ffa9e1e35f9"
+      },
+      "imports": [
+        "PrefixValidity",
+        "ProjectionOnce"
+      ],
+      "lines": 13
+    }
+  },
+  "axiom_audit": "standard 115",
+  "projected_caller": {
+    "src": "10baa056281449d6cd4679bd2fcd32698b4d41fe4f0589a70c5f851435e77248",
+    "facets": {
+      ".olean": "8b59a5c241b23775bce3a6d0df19ab10d58f38135e54444a9de61305bd96e954"
+    },
+    "imports": [
+      "PrefixRelocations",
+      "ProjectionOnce",
+      "TypedFile"
+    ],
+    "lines": 40
+  },
+  "projected": {
+    "modules": 182,
+    "lines": 36634,
+    "imports": 398
+  },
+  "projected_with_source_inclusion": {
+    "modules": 188,
+    "lines": 36903,
+    "imports": 407
+  },
+  "cases": {
+    "original": {
+      "source": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+      "destination": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+      "raw": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.ok true",
+        "source/target parse=(true, true), wire=Except.ok () / Except.ok (), original geometry=Except.ok true"
+      ],
+      "source_publication": "($ORIGIN/../lib, (2, (20, 10)))",
+      "projected_publication": "($ORIGIN/../lib, (2, (20, 10)))"
+    },
+    "elected1": {
+      "source": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+      "destination": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+      "raw": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.ok true",
+        "source/target parse=(true, true), wire=Except.ok () / Except.ok (), original geometry=Except.ok true"
+      ],
+      "source_publication": "($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, 20)))",
+      "projected_publication": "($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, 20)))"
+    },
+    "adjacent": {
+      "source": "303216b610fe10162f0825c61d609462d6f7aa524e5ae8711c991b996b5c5c4b",
+      "destination": "013179a37829e09e02263c742d25e6ca2f9f9d340e03b259ef47a6e212f37840",
+      "raw": "013179a37829e09e02263c742d25e6ca2f9f9d340e03b259ef47a6e212f37840",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.ok true",
+        "source/target parse=(true, true), wire=Except.ok () / Except.ok (), original geometry=Except.ok true"
+      ],
+      "source_publication": "($ORIGIN/../lib, (2, (20, 10)))",
+      "projected_publication": "($ORIGIN/../lib, (2, (20, 10)))"
+    },
+    "section-cross": {
+      "source": "37622aa39196cf2f91e1f365e95a5ae141da9c89812581937b1b5246dca5f90b",
+      "destination": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+      "raw": "ccce935972f15042978ea479fe9359dcb6c12a05188546e7f6a7136feaa31f01",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.error \"output sections overlap each other or the section header table\"",
+        "source/target parse=(true, true), wire=Except.error \"output sections overlap each other or the section header table\" / Except.error \"output sections overlap each other or the section header table\", original geometry=Except.error \"surviving original section or directory overlap\""
+      ],
+      "source_publication": "surviving original section or directory overlap",
+      "projected_publication": "output sections overlap each other or the section header table"
+    },
+    "repaired": {
+      "source": "dfdec17f9662b7bfe94247e443c10ab6b3694fac6d7a6037feadc2aebbc2f4b7",
+      "destination": "b09ceb9d274f528b6d3f26d9aa18f5e81aae2f0f96fcde07e7e3d22af491121a",
+      "raw": "b09ceb9d274f528b6d3f26d9aa18f5e81aae2f0f96fcde07e7e3d22af491121a",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.ok true",
+        "source/target parse=(true, true), wire=Except.error \"output sections overlap each other or the section header table\" / Except.ok (), original geometry=Except.ok true"
+      ],
+      "source_publication": "($ORIGIN/../lib, (2, (20, 10)))",
+      "projected_publication": "($ORIGIN/../lib, (2, (20, 10)))"
+    },
+    "anchor": {
+      "source": "ecefe5afa307d4186a184cff84357d7ba1cb4b403ec5ccee19dee7afacade14b",
+      "destination": "6882888aa38cede20c76b8a35c718861ce5920d2fca2041e36d39d868f002d17",
+      "raw": "6882888aa38cede20c76b8a35c718861ce5920d2fca2041e36d39d868f002d17",
+      "geometry_observer": [
+        "source-derived typed validity and names=true, projected geometry=Except.ok true",
+        "source/target parse=(true, true), wire=Except.error \"section 20's file range is outside every PT_LOAD's file range\" / Except.ok (), original geometry=Except.error \"original LOAD coverage\""
+      ],
+      "source_publication": "original LOAD coverage",
+      "projected_publication": "($ORIGIN/../lib, (2, (20, 10)))"
+    }
+  }
+}
