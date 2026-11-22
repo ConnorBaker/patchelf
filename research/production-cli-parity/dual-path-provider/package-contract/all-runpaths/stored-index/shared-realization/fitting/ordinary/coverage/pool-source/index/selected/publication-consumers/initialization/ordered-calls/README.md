@@ -1,0 +1,32 @@
+# Per-object calls after AArch64 relative relocation
+
+The 29-case replay includes eight normal edits and 22 actual dlopen attempts. [Recorded observations](results.json.gz)
+
+The executable observation predicts the ordered DSO-relative call targets for the GNU ld package in the parent experiment. On the selected 3785 editor's published files, every registered page and program-table interpretation yields the target sequence that the loaded package executes. On upstream's two moved-array outputs it diagnoses a missing relocation at the newly selected array before attempting to interpret that cell. The stripped output also passes the parent's ordinary path, version, object, relocation and validation checks. [Executable and laws](InitCalls.lean) · [Independent ordinary edits and loader results](../README.md)
+
+## What is read
+
+Each call to `observe` re-elects the input's program-table origins, load layers and active DYNAMIC rows via the actual `pathNameSource`. Each role determines a plan from DT_INIT, DT_INIT_ARRAY and its size, DT_FINI_ARRAY and its size, and DT_FINI. The per-object glibc order is the direct initializer followed by increasing array slots, then at finalization decreasing array slots followed by the direct finalizer. An absent direct entry contributes no call. Empty arrays contribute no slots. A present entry whose addend is zero still contributes a call. This is the shared-library case on the measured glibc 2.39 AArch64 system. [glibc initialization](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-init.c) · [glibc finalization](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-call_fini.c) · [Relative relocation](https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/aarch64/dl-machine.h)
+
+The original `View.observeRelocationRows` reads the active RELA records through that role. A direct target is its DSO-relative dynamic value. Each array address must have eight readable mapped bytes and exactly one aligned AArch64 R_RELATIVE record with symbol zero targeting it. Its explicit 64-bit addend gives the target relative to load bias, with machine addition modulo 2⁶⁴. The pre-relocation word's contents do not enter the result. A relocation intersecting the elected DYNAMIC extent or the RELA table itself is excluded. The finite tag profile is in `assignments`. Other encodings, conflicting destination records at a selected slot, duplicate direct tags, unpaired array tags and nonintegral counts decline. The bound on array byte length by input file size is sufficient for this family.
+
+`fromRows` obtains success from the source DYNAMIC plan, decoded source RELA records, backing of the selected slots, and exact single assignments for the selected targets. Its premises mention no eventual call-list result. Each side of a comparison can use different array addresses. `Calls.run_map` composes target interpretation with the caller's state transitions in each phase. Here the two known functions append 1 and 2 to independently seeded integers, preserving order and multiplicity in the measured short sequences. Function addresses are relative to each image's load bias. Equal targets alone do not prove equal code, helper behavior, mapping permissions, untouched slot values during earlier callbacks, or process-wide initialization order. The executable assumes successful relocation and invocation in that environment. The source law binds the reader. The ordinary file operations are witnessed by actual editor executions, with no source-to-flagFile theorem for this observation.
+
+## Distinguishing cases
+
+- Redirecting the initializer array to another already-relocated array can yield the same ordered calls. Redirecting it to the reversed array yields 121 at open. The selected normal path edit preserves each result.
+- Swapping two RELA addends, with all six dynamic fields and every selected slot address held fixed, also yields 121. Replacing the pre-relocation word by all ones leaves the result at 112. A RELATIVE addend of zero attempts a transfer to load bias and produces SIGILL at the ELF header on this host.
+- A synthetic DSO retains the section-declared DYNAMIC contents and switches PT_DYNAMIC to a detached table inside an additional aligned LOAD. The new table uses the existing reverse array. The fresh observation and glibc both follow the reversed order.
+- Changing a single AArch64 MOV immediate from 1 to 2 keeps every call address and relocation. The calibrated original action model still gives (112, 212) while glibc gives (222, 222). This control delimits what the caller must know about executable code.
+- Dropping PF_W on just the first LOAD of the stripped original keeps its slot contents readable and all ten target observations unchanged. The source returns (112, 212). The read-only variant receives SIGSEGV during loading. The original RELATIVE slot must be writable during relocation for the predicted actions to be invoked.
+- Both empty arrays leave just the direct calls, yielding (1, 2). On the two failing upstream outputs, redirecting the original RELATIVE destinations to the moved slots restores the (112, 212) sequence in the fresh observer and loader.
+
+For the usual fixture each role inspects six call-field values, 192 mapped bytes of RELA records and four eight-byte slot backing reads. Each new role acquisition also pays the existing `pathNameSource` reads of headers, tables, names and symbols. No fixed byte-total or runtime speedup is claimed for that upstream acquisition. The public reader and both its interpretation and source laws occupy one 111-line leaf over 13 unchanged product modules, for a 14-module, 4,171-physical-line closure with 14 direct project imports. The 21-line finite runner adds one import, for 15 modules, 4,192 physical lines and 15 project edges. It exercises all registered roles and the executable action fold. No ordinary product sources changed.
+
+## Replay
+
+On AArch64 Linux with GNU gcc/ld and the pinned Lean 4.29.1 SDK, pass the two authenticated native editors used in the parent packet. The runner compiles only the 13-module original ELF dependency cone when no flat authenticated library is supplied. Supplying `--lib PATH` verifies and reuses all original source and native interface facets. Both modes rebuild the two small reader leaves, check the public kernel and run the GNU-ld fixtures and real dlopen/dlclose observations in temporary directories.
+
+```sh
+python3 -B replay.py --sdk /path/to/sdk/bin --selected /path/to/3785/patchelf --upstream /path/to/upstream/patchelf
+```
