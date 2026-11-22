@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 03:27 UTC",
+  "updated_utc": "2026-11-22 03:33 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -345,7 +345,14 @@
         "affected": "7a3a11569, actual selected native",
         "result": "Growing FORCE reaches publication. Original main/dlopen reads 53/0, published ELF 0/0. The ordinary checker, path reader and byte validator accept the changed file. Both native readings stay 0 on the writable sibling. Pinned upstream preserves 53/0 by adding a LOAD. Root reproduced actual native output 39a29cc9c3e1d112035588e47c6a945c3fe74083ffaf5701320565d47ff407aa.",
         "scope": "The same ET_DYN bytes can be a main image or a shared object. Existing ProgramTableUse distinguishes PHT origins but phtWorlds shares a single loadPages value. Equality of that modeled object does not establish equality for both loading contexts. Earlier finite suites remain source-specific.",
-        "feasibility": "A separate 2,049-byte construction leaves the source LOAD and file length intact and reuses the unused DYNAMIC tail for a 79-byte pool. Root reproduced 53/0, successful validation and fresh requested path on output 809d968b53bec365e444d45f2dba87f2d5926e709b52d6132cfbcb4926b2823e. Ordinary command selection and a source-qualified proof for this construction remain open."
+        "feasibility": "A separate 2,049-byte construction leaves the source LOAD and file length intact and reuses the unused DYNAMIC tail for a 79-byte pool. Root reproduced 53/0, successful validation and fresh requested path on output 809d968b53bec365e444d45f2dba87f2d5926e709b52d6132cfbcb4926b2823e. Ordinary command selection and a source-qualified proof for this construction remain open.",
+        "first_context_candidate": {
+          "source": "bafa3821644df1c6cd1da07ff66d306f6f7f9740",
+          "decision": "Rejected. Root issued the candidate’s real flagFile, confirmed 53/0 on its marked 34-byte input, but observed the complete obsolete path at both 341 and 597. The prior native removed it. A larger operand refused rather than publishing a wrong file. The result establishes a feasible placement only for the path and activation observations.",
+          "stronger_test": "denotation/page-tail/typed/product-case77/obsolete-name/README.md",
+          "test_source": "b7cefc02889b667b55459756d845a821f7391ad1",
+          "package_observation": "On independently generated store-path controls, Nix scanForReferences distinguishes an obsolete reference from one still selected as SONAME; both the selected native and upstream agree on these two reference outcomes. Preserve both that package behavior and the corrected initial object readings on the same output."
+        }
       },
       "restored_structural_prefix": {
         "proof": "structural validity is upward closed under the byte-prefix order, with arbitrary suffix, on both selected validators",
