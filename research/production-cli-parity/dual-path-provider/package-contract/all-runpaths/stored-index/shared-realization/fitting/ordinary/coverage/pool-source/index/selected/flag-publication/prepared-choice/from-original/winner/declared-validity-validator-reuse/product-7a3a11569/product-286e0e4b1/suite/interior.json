@@ -1,0 +1,388 @@
+{
+  "offset": 70480,
+  "payloadSHA": "3b73106950326705177fa214524c1379f767d85b6a320b37b31ecb212c1bf364",
+  "sources": {
+    "c-first": {
+      "source": {
+        "sha": "9571e36f6f0e9b97a780435fec6b0677c517a512a5906aaa49791689b796afdc",
+        "size": 133737,
+        "occurrences": 1,
+        "payloadAtOffset": true,
+        "programExit": 0,
+        "programStdout": "retained package record\n",
+        "programStderr": "",
+        "validate": 0,
+        "soname": "libtrace.so",
+        "needed": [
+          "libc.so.6"
+        ]
+      },
+      "eofSuffixHex": "00",
+      "commands": {
+        "libtrace.so-add": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "f0f2ad3480765933743619613ae77fc4663bc633dd5aeb5d25859185c302bf31",
+              "size": 198809,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "f0f2ad3480765933743619613ae77fc4663bc633dd5aeb5d25859185c302bf31",
+              "size": 198809,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        },
+        "libtrace.so-path": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "99c581b33ab68ef18d0fba4ae3396fe5a2b8a6cf09784eb18a6458afc88528bb",
+              "size": 133737,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "99c581b33ab68ef18d0fba4ae3396fe5a2b8a6cf09784eb18a6458afc88528bb",
+              "size": 133737,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          }
+        },
+        "changed.so-add": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "e7f930b01bfecc505cd0fbc0b9da2ad50064ebbb74a5ba89b696501b6cc55aaf",
+              "size": 264353,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "e7f930b01bfecc505cd0fbc0b9da2ad50064ebbb74a5ba89b696501b6cc55aaf",
+              "size": 264353,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        },
+        "changed.so-path": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "7ae6c7309f4f873b0e6043cf5db20e14ba393e22c1bdc064476278cc1dede740",
+              "size": 198809,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "7ae6c7309f4f873b0e6043cf5db20e14ba393e22c1bdc064476278cc1dede740",
+              "size": 198809,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          }
+        }
+      }
+    },
+    "no-tail": {
+      "source": {
+        "sha": "d402425098bc27554594c771d92724aee81a0d9f7c6187fc84762d825e6e6fb0",
+        "size": 133736,
+        "occurrences": 1,
+        "payloadAtOffset": true,
+        "programExit": 0,
+        "programStdout": "retained package record\n",
+        "programStderr": "",
+        "validate": 0,
+        "soname": "libtrace.so",
+        "needed": [
+          "libc.so.6"
+        ]
+      },
+      "eofSuffixHex": "",
+      "commands": {
+        "libtrace.so-add": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "671d6a660a5bb2e351c783382ab395d2079a736f4e333273c209a610fbe1fd22",
+              "size": 198808,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "671d6a660a5bb2e351c783382ab395d2079a736f4e333273c209a610fbe1fd22",
+              "size": 198808,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        },
+        "libtrace.so-path": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "35872191678714e8345d68e89a762acb4a9c405e0eadcace74c0986b408e6c0e",
+              "size": 133736,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "35872191678714e8345d68e89a762acb4a9c405e0eadcace74c0986b408e6c0e",
+              "size": 133736,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "libtrace.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          }
+        },
+        "changed.so-add": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "31f86a26f2cc0ba2f745d2f2a7a9f1866d5b13b8fc725b0ad39dcb5bc2ac9f9c",
+              "size": 264352,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "31f86a26f2cc0ba2f745d2f2a7a9f1866d5b13b8fc725b0ad39dcb5bc2ac9f9c",
+              "size": 264352,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libm.so.6",
+                "libc.so.6"
+              ],
+              "rpath": "/lib/00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+            }
+          }
+        },
+        "changed.so-path": {
+          "selected": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "3d47ed728c4a44897899355c199eef68faf741defbdb5f71fa3442948625a65e",
+              "size": 198808,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          },
+          "candidate": {
+            "status": 0,
+            "stdout": "",
+            "stderr": "",
+            "issued": {
+              "sha": "3d47ed728c4a44897899355c199eef68faf741defbdb5f71fa3442948625a65e",
+              "size": 198808,
+              "occurrences": 1,
+              "payloadAtOffset": true,
+              "programExit": 0,
+              "programStdout": "retained package record\n",
+              "programStderr": "",
+              "validate": 0,
+              "soname": "changed.so",
+              "needed": [
+                "libc.so.6"
+              ],
+              "rpath": "/another/path"
+            }
+          }
+        }
+      }
+    }
+  }
+}

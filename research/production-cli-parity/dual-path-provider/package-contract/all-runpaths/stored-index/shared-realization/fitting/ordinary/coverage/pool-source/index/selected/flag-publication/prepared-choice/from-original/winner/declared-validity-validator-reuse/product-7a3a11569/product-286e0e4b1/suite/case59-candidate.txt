@@ -1,0 +1,4 @@
+False ['--add-needed', 'lib-extra-required.so'] 1 b'patchelf: op precondition failed: ambiguous LOAD mapping of program payload overlapping .dynstr\n' False True
+False ['--set-rpath', '/different'] 0 b'' True True
+True ['--add-needed', 'lib-extra-required.so'] 1 b'patchelf: op precondition failed: ambiguous LOAD mapping of program payload overlapping .dynstr\n' False True
+True ['--set-rpath', '/different'] 0 b'' True True
