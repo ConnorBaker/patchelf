@@ -1,0 +1,4 @@
+Earlier proof with lean 4.29.1 and "import Std.Tactic.BVDecide":
+  theorem solution ... := by unfold choose; bv_decide
+Audit.lean:5:0: error: unexpected declaration FittedBits.solution._native.bv_decide.ax_1_5 [FittedBits.solution._native.bv_decide.ax_1_5, propext, Quot.sound, Classical.choice]
+Rejected. Final Bits.lean replaces the SAT invocation with extensional equality at UInt8/BitVec bit indices. See final audit in results.json.gz.
