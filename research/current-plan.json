@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 06:49 UTC",
+  "updated_utc": "2026-11-22 06:54 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -131,14 +131,14 @@
       "stable": "v4.36.0 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
       "rc": "v4.37.0-rc1 0b77e12952ad39077d80d8bd6b66d601f225c321",
       "manual": "70d2b86e0a962c0765dc9bf5d33879b8a9ca9218",
-      "tag_check": "All 49 stable and 89 release-candidate refs matched the earlier pinned commits on November 21. Provisional RC notes changed in the manual.",
+      "tag_check": "November 22: all 138 official announcement bodies and commit pins matched the saved hashes (38 empty bodies). Every pinned commit is present in the local Lean clone. The manual review covered 46 chapters through provisional 4.37.0-rc1. The direct and WP proof comparisons at the real class diagnostic are recorded in prior-art-and-library-reuse.md.",
       "evidence": "prior-art-and-library-reuse.md",
       "actual_comparison": "lean-api-audits/sdk-436-stable-437-rc1/README.md",
       "fitting_wp": "lean-api-audits/vcgen-foreign-fitting-437rc1/README.md",
       "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-    "upstream_ref_check": "2026-11-22 04:28 UTC. git ls-remote --heads upstream returned 14 branches, including master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. There is no unstable head. staging is 250 commits behind master, zero ahead. The selected integration and master share src tree 812c9a3c7303185676320f9ffe3e3de65e6736cb."
+    "upstream_ref_check": "November 22: upstream master 2b4b49d36b62690860414dd127f567be4f1f3208, staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c, and no unstable head. The full 04:28 UTC query returned 14 heads. Staging is an ancestor of master. The selected integration has the same C++ src tree as upstream master. The local master checkout d0f70eea5 is 106 commits behind upstream."
   },
   "history": {
     "last_complete_plan": "plan-20261122-0442.json",
