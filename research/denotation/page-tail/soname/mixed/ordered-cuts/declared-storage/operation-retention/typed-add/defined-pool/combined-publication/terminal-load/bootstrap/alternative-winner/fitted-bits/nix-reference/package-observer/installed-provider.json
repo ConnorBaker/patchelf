@@ -1,0 +1,156 @@
+{
+  "derivedAssignment": {
+    "allowed": [
+      51,
+      115
+    ],
+    "changed": [
+      265389,
+      265520,
+      265521
+    ],
+    "hashCell": 265389,
+    "indexField": 265520,
+    "newIndex": 1575,
+    "oldIndex": 1494
+  },
+  "diagnostics": {
+    "default": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "fallback": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    "observe": {
+      "exit": 1,
+      "stderr": "patchelf: changed enrolled package window",
+      "stdout": ""
+    }
+  },
+  "missingNewProviderFails": true,
+  "originalHashAddress": 330925,
+  "results": {
+    "default": {
+      "changedBytes": null,
+      "length": 331041,
+      "native": {
+        "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+        "provider": 42,
+        "runpath": "$ORIGIN/new",
+        "version": "1.3",
+        "window": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "preservesMaskedWindow": false,
+      "readings": {
+        "import_bindings": 240,
+        "linked_object_values": 0,
+        "linked_path_roles": 1,
+        "linked_symbol_tables": 1,
+        "linked_version_demands": 2,
+        "mapped_declared_object_values": 0,
+        "mapped_path_roles": 10,
+        "mapped_runtime_object_values": 0,
+        "mapped_symbol_tables": 40,
+        "mapped_version_demands": 20,
+        "os_payloads": 1,
+        "relocation_tables": 2
+      },
+      "registered": "/nix/store/bhfd9by9lr89n58ihmrzpxyg6l645697-patchelf-stored-libz-package",
+      "sha256": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+      "targetReference": true
+    },
+    "fallback": {
+      "changedBytes": 3,
+      "length": 266041,
+      "native": {
+        "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+        "provider": 42,
+        "runpath": "$ORIGIN/new",
+        "version": "1.3",
+        "window": "42435f322e313700244f524947494e2f6f6c643a2f6e69782f73746f72652f3364666a6a7361346d356d35706464626737717164377a796d737a66706e6d33"
+      },
+      "preservesMaskedWindow": true,
+      "readings": {
+        "import_bindings": 240,
+        "linked_object_values": 0,
+        "linked_path_roles": 1,
+        "linked_symbol_tables": 1,
+        "linked_version_demands": 2,
+        "mapped_declared_object_values": 0,
+        "mapped_path_roles": 10,
+        "mapped_runtime_object_values": 0,
+        "mapped_symbol_tables": 40,
+        "mapped_version_demands": 20,
+        "os_payloads": 1,
+        "relocation_tables": 2
+      },
+      "registered": "/nix/store/4xqbp717bn2dgd3jw10h7fwj0ghh5dgp-patchelf-stored-libz-package",
+      "sha256": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151",
+      "targetReference": false
+    },
+    "original": {
+      "changedBytes": 0,
+      "length": 266041,
+      "native": {
+        "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+        "provider": 23,
+        "runpath": "$ORIGIN/old:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib:$ORIGIN/new",
+        "version": "1.3",
+        "window": "42435f322e313700244f524947494e2f6f6c643a2f6e69782f73746f72652f7364666a6a7361346d356d35706464626737717164377a796d737a66706e6d33"
+      },
+      "preservesMaskedWindow": true,
+      "readings": {
+        "import_bindings": 240,
+        "linked_object_values": 0,
+        "linked_path_roles": 1,
+        "linked_symbol_tables": 1,
+        "linked_version_demands": 2,
+        "mapped_declared_object_values": 0,
+        "mapped_path_roles": 10,
+        "mapped_runtime_object_values": 0,
+        "mapped_symbol_tables": 40,
+        "mapped_version_demands": 20,
+        "os_payloads": 1,
+        "relocation_tables": 2
+      },
+      "registered": "/nix/store/902qbyjwb8saym3b589njx7nsqifaajc-patchelf-stored-libz-package",
+      "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+      "targetReference": true
+    },
+    "upstream": {
+      "changedBytes": 84,
+      "length": 266041,
+      "native": {
+        "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+        "provider": 42,
+        "runpath": "$ORIGIN/new",
+        "version": "1.3",
+        "window": "42435f322e313700244f524947494e2f6e65770058585858585858585858585858585858585858585858585858585858585858585858585858585858585858"
+      },
+      "preservesMaskedWindow": false,
+      "readings": {
+        "import_bindings": 240,
+        "linked_object_values": 0,
+        "linked_path_roles": 1,
+        "linked_symbol_tables": 1,
+        "linked_version_demands": 2,
+        "mapped_declared_object_values": 0,
+        "mapped_path_roles": 10,
+        "mapped_runtime_object_values": 0,
+        "mapped_symbol_tables": 40,
+        "mapped_version_demands": 20,
+        "os_payloads": 1,
+        "relocation_tables": 2
+      },
+      "registered": "/nix/store/8ql9sgyrxfwiys31hjm8rpi35jcq0awf-patchelf-stored-libz-package",
+      "sha256": "3ac7712f0ddce2f53816978e15c0104e8043a834e386b64f9d9f61168aa1efad",
+      "targetReference": false
+    }
+  },
+  "systemSha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}
