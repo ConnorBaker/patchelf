@@ -1,0 +1,88 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "normal": "0307a3266ef9e94ac516ce69ab67bb6525721728634605e07ed44b860d3078e8",
+  "ledger": "ed7a3d0a43625a117352c2f88915c79beeeae89eecc9a1e97807e006d67b536e",
+  "recompiled": 137,
+  "nativeChecked": 146,
+  "totals": {
+    "Prepared": [
+      272,
+      43751,
+      560
+    ],
+    "PreparedCase": [
+      273,
+      43759,
+      561
+    ],
+    "PublicMain": [
+      282,
+      44084,
+      573
+    ],
+    "RecoveredFile": [
+      208,
+      39819,
+      444
+    ],
+    "Registered": [
+      156,
+      35149,
+      355
+    ],
+    "StagedStorage": [
+      168,
+      35956,
+      375
+    ]
+  },
+  "kernel": [
+    "Prepared",
+    "PublicMain"
+  ],
+  "cases": {
+    "width40-": {
+      "input": "589a709c0080b43bbe7646fcdca8e15ebf09695e25ebb09732ca2ab760ec7bca",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "e14d829233385f6b6b4e528ca58ad4b3c31287c9a89089405ac0ea26a1829a46"
+    },
+    "width41-": {
+      "input": "b9f5c19f6047683384ce2ef05ad23d0a963f4d69a46517478b37285d920288c2",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "e5e11a4ce42eddc415de3df4d568782b134b33be083571ee41e28411aaa46bc6"
+    },
+    "width96-": {
+      "input": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e"
+    },
+    "width96-160-200": {
+      "input": "badf7cacfb9fe8253d87f9e1f7f469b409a5569609fa9afead434445dc8b39c1",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "68721a9f3a3ae704eb7022bb645369d9e063ed65f033e71b088ec790f9337d49"
+    },
+    "width96-zero-hole": {
+      "input": "2fbb83caef9899a590f319f8128d4030bfae39ded1e75c467b989aff57b69acc",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914"
+    },
+    "tail-160-1": {
+      "input": "dab19b83b36701c4605921f87c690b83a5f156a7732c39f99f3d8b58046b8a1f",
+      "result": "prepared 67113 bytes (cut 2)",
+      "output": "1371b41819c3d6c4a25510d8fc53807b0194dee272e1feb69eda1beea541aff0"
+    },
+    "tail-239-2": {
+      "input": "af03a2e99124c9e77a790619399b0f2aee2fb7af0c91c8bca0746ae1176c00ec",
+      "result": "uncaught exception: object extends beyond its declared section"
+    },
+    "peer-null": {
+      "input": "26c1952777a5b7fecd9c48013fe38bdee9954eac9b5c49c693147011b94737f7",
+      "result": "prepared 67113 bytes (cut 7)",
+      "output": "c26bee7bd022a63c35b9f82b6cb16bbf226467a632a633aee12696b1bcf1dbcb"
+    },
+    "peer-null-mark": {
+      "input": "b6e65487b6c0d1f86fcc862a96fbb4a524ff2eed99a6f1156b292c9a8cc4f4d0",
+      "result": "uncaught exception: changed declared object file, marker, or identity"
+    }
+  }
+}
