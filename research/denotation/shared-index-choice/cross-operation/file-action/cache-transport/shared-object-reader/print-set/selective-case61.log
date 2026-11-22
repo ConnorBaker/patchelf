@@ -1,0 +1,6 @@
+patchelf: validate: declared program file range is outside the file
+Traceback (most recent call last):
+  File "<stdin>", line 126, in <module>
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/dev/shm/original-print.Y6J7tWXQ/editor', '--add-needed', b'libc.so.6', '--output', PosixPath('/tmp/tmp9w3zziu8/output'), PosixPath('/tmp/tmp9w3zziu8/input')]' returned non-zero exit status 1.
