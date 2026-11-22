@@ -1,0 +1,70 @@
+{
+  "product": "92d3438f49baacc790ba956b413263961a70aa20",
+  "selected": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+  "source_commit": "696b32a85e2b688546fff92aa0654afb6cc802bc",
+  "normal_sha256": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "selected_ledger_sha256": "16ee16c0d82f24a336c6a73f73036af2f936299919a7424182eee5796266ecd4",
+  "sdk_sha256": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "roots": {
+    "Prepared": [
+      262,
+      43225,
+      542
+    ],
+    "PreparedCase": [
+      263,
+      43233,
+      543
+    ],
+    "PublicMain": [
+      272,
+      43558,
+      555
+    ],
+    "ReachedCommit": [
+      263,
+      43247,
+      543
+    ],
+    "Registered": [
+      156,
+      35089,
+      355
+    ]
+  },
+  "union_including_separate_probe": [
+    273,
+    43566,
+    556
+  ],
+  "production_line_delta": 0,
+  "selected_checks": {
+    "strict_research_rebuild": "fresh canonical whole preceding cone then its affected reverse closure plus new imports; authenticated native reused",
+    "kernels": [
+      "PublicMain",
+      "Prepared",
+      "ReachedCommit"
+    ],
+    "audits": [
+      "owned 2856, theorems 1590, standard axioms",
+      "owned 2734, theorems 1492, standard axioms"
+    ],
+    "cases": 17,
+    "successes": 15,
+    "outside_domain": 2,
+    "case_replay_seconds_on_this_machine": 22.265,
+    "controls_sha256": "590fa259bcad9f31642f0f4e3045e020187329532e9b02eb6b7bde48a88c94ed"
+  },
+  "baseline": {
+    "command": "prepared/replay.py SDK FLAT_NORMAL --case WORD /root/longer/relocated/path OUTPUT",
+    "cold_exit": 0,
+    "checks": [
+      "owned 2512, theorems 1362, standard axioms",
+      "prepared 67105 bytes (cut 7)"
+    ],
+    "ledger_sha256": "46ce42f967e34f341e4842f5b1bfa072484bde3489c0b841bbeb1732db18eb38",
+    "output_sha256": "e182e2a14d111ea7904fb0034c446864f247b156335887fd9c774a421658bd7a"
+  },
+  "dual_driver_import_attempt": "AuditAll.lean:1:0: error: import Patchelf.Main failed, environment already contains 'main' from PreparedCase",
+  "resolution": "Audit the shipping command and executable standalone probe in their actual import environments. PublicMain contains the complete command but never imports the probe."
+}
