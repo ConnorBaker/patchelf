@@ -1,0 +1,47 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -614,20 +614,21 @@
+       if let .ok result := alternative out >>= inspect then return result
+     throw first
+ 
++def chooseChanged (src : ByteArray) (source : PathNameSource) (text : ByteArray)
++    (force : Bool) (ordinary : Except String ByteArray)
++    (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray :=
++  let complete := fun out => finish src source text force out recover
++  (ordinary >>= complete).orElseLazy fun _ =>
++    (stored src source (if force then 15 else 29) text >>= complete).orElseLazy fun _ =>
++      shortened src source text force >>= complete
++
+ /-- The old ordinary implementation remains a candidate; it cannot discharge its
+ own retained-observation obligation merely by producing bytes. -/
+ def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArray)
+     (force : Bool) (ordinary : Except String ByteArray)
+     (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray := do
+-  let some source := source | ordinary
+-  if let .ok same := check src source text force src then return same
+-  let finishCandidate := fun out => finish src source text force out recover
+-  match ordinary >>= finishCandidate with
+-  | .ok out => return out
+-  | .error _ =>
+-    match stored src source (if force then 15 else 29) text >>= finishCandidate with
+-    | .ok out => return out
+-    | .error _ => shortened src source text force >>= finishCandidate
++  let some s := source | ordinary
++  (check src s text force src).orElseLazy fun _ => chooseChanged src s text force ordinary recover
+ 
+ /-- A bounded storage realization; full raw windows in loaded pools are a
+ realization resource, while their requested observation stops at the first NUL. -/
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -829,9 +829,9 @@
+     let .bytes b ← (replaceMultiplePathsBytes {forceRpath := force} src e path).mapError reprStr
+       | throw "missing ordinary byte candidate"
+     return b
+-  let out ← (ClassView.MappedPathSet.chooseSet src (some roles) path force fitted).toOption
++  let out ← (ClassView.MappedPathSet.chooseChanged src roles path force fitted).toOption
+   guard ((validateBytes out).isOk)
+-  (PathOccurrences.check src roles path force out).toOption
++  if PathOccurrences.multiple roles then (PathOccurrences.check src roles path force out).toOption else some out
+ 
+ def ordinaryPathInput (a : FlagArgs) (input : ByteArray) : IO ParsedElf := do
+   let pe ← IO.ofExcept <| (parse input).mapError fun err =>

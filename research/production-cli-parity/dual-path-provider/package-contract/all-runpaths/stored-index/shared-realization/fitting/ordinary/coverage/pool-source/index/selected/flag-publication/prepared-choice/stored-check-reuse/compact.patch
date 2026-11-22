@@ -1,0 +1,20 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -821,7 +821,7 @@
+ def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option ByteArray := do
+   guard (!path.isEmpty && !path.data.contains 0)
+   let some roles ← (ClassView.pathNameSource src).toOption | none
+-  if let .ok fixed := ClassView.MappedPathSet.check src roles path force src then return fixed
++  if let .ok fixed := ClassView.MappedPathSet.checkElected src roles roles path force src then return fixed
+   guard ((FileTrailer.split src e).body == src)
+   guard ((ResolutionCache.cacheOwner src e).toOption == some none &&
+     (roles.view.runtimeCacheNotes src).toOption.any List.isEmpty && (pathProgramReads src e).isEmpty)
+@@ -831,7 +831,7 @@
+     return b
+   let out ← (ClassView.MappedPathSet.chooseSet src (some roles) path force fitted).toOption
+   guard ((validateBytes out).isOk)
+-  (PathOccurrences.check src roles path force out).toOption
++  if PathOccurrences.multiple roles then (PathOccurrences.check src roles path force out).toOption else some out
+ 
+ def ordinaryPathInput (a : FlagArgs) (input : ByteArray) : IO ParsedElf := do
+   let pe ← IO.ofExcept <| (parse input).mapError fun err =>
