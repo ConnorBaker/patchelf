@@ -1,0 +1,166 @@
+--- a/lib/Patchelf/CLI/Flags.lean
++++ b/lib/Patchelf/CLI/Flags.lean
+@@ -620 +620,29 @@
+-def pathBytes (a : FlagArgs) (opts : Options)
++/-- The selected pool mover reads native AArch64 ET_DYN and a nonempty plain operand. -/
++def movablePath? (a : FlagArgs) (opts : Options) (src : ByteArray) : Option ByteArray := do
++  guard (a.ordinaryPathSet && opts.forceRpath && !a.has "--no-clobber-old-sections" &&
++    src[4]? == some 2 && src[5]? == some 1 && src[16]? == some 3 && src[17]? == some 0 &&
++    src[18]? == some 183 && src[19]? == some 0)
++  let raw ← a.pathValue "--set-rpath"
++  guard (!raw.isEmpty && !raw.data.contains 0)
++  return raw
++
++/-- Membership of the actual published bytes in the validator's domain. The warning
++    subject remains the one chosen by the existing preparation. -/
++def acceptPathPair (required : Bool) (result : Except String (ByteArray × Option ByteArray)) :
++    Except String {pair // result = .ok pair ∧ (required = true → validateBytes pair.1 = .ok ())} := do
++  match result with
++  | .error why => throw why
++  | .ok pair =>
++    if needed : required = true then
++      match validated : validateBytes pair.1 with
++      | .error err => throw ("validate: " ++ err.message)
++      | .ok () => return ⟨pair,rfl,fun _ => validated⟩
++    else return ⟨pair,rfl,fun yes => False.elim (needed yes)⟩
++
++def preparedPath (required : Bool) (result : Except String (ByteArray × Option ByteArray)) :=
++  (acceptPathPair required result).map Subtype.val
++
++def pathRequiresValid (a : FlagArgs) (opts : Options) (src : ByteArray) :=
++  (movablePath? a opts src).isSome && (validateBytes src).isOk
++
++def pathCandidate (a : FlagArgs) (opts : Options)
+@@ -641,0 +670,5 @@
++
++def pathBytes (a : FlagArgs) (opts : Options)
++    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
++    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (ByteArray × Option ByteArray) :=
++  preparedPath (pathRequiresValid a opts input) (pathCandidate a opts input out roleGoal original)
+@@ -1167,9 +1199,0 @@
+-
+-/-- The selected pool mover reads native AArch64 ET_DYN and a nonempty plain operand. -/
+-def movablePath? (a : FlagArgs) (opts : Options) (src : ByteArray) : Option ByteArray := do
+-  guard (a.ordinaryPathSet && opts.forceRpath && !a.has "--no-clobber-old-sections" &&
+-    src[4]? == some 2 && src[5]? == some 1 && src[16]? == some 3 && src[17]? == some 0 &&
+-    src[18]? == some 183 && src[19]? == some 0)
+-  let raw ← a.pathValue "--set-rpath"
+-  guard (!raw.isEmpty && !raw.data.contains 0)
+-  return raw
+--- a/proof/DataRoles.lean
++++ b/proof/DataRoles.lean
+@@ -0,0 +1 @@
++import ValidPairLaw
+@@ -38,0 +40 @@
++    (valid : validateBytes out=.ok ())
+@@ -54 +56 @@
+-  simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,cls,little,pathBytes,flagBytes,
++  simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,cls,little,pathBytes,pathCandidate,flagBytes,
+@@ -59,0 +62 @@
++  exact Declared.onValid _ (out,some out) valid
+--- a/proof/ReadWinner.lean
++++ b/proof/ReadWinner.lean
+@@ -1,0 +2 @@
++import ValidPairLaw
+@@ -52,0 +54 @@
++  replace ready := (Declared.accepted ready).1
+@@ -65 +67 @@
+-  simp [pathBytes,flagBytes,cls,little,
++  simp [pathCandidate,flagBytes,cls,little,
+@@ -115,0 +118,10 @@
++
++namespace Winner
++theorem validFull (p : Source src text s opts.forceRpath)
++    (ready : pathOrNeededBytes (forceArgs text dest files) opts src out=.ok pair)
++    (active : pathRequiresValid (forceArgs text dest files) opts src=true) : validateBytes pair.1=.ok () := by
++  simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,p.cls,p.little,forceArgs,
++    FlagArgs.editsSearchPath,FlagArgs.has,FlagArgs.pathValue,List.lookup,ex,eb] at ready
++  obtain ⟨_,_,narrow⟩ := pieces ready
++  exact (Declared.accepted narrow).2 active
++end Winner
+--- a/proof/QualifiedData.lean
++++ b/proof/QualifiedData.lean
+@@ -15 +15 @@
+-def datum (r : Requested.Result src raw) :
++def datum (r : Requested.Result src raw) (valid : validateBytes r.move.clean=.ok ()) :
+@@ -38 +38 @@
+-      r.move.original (force ▸ enrolled) changed (force ▸ r.check) p⟩
++      r.move.original (force ▸ enrolled) changed (force ▸ r.check) valid p⟩
+--- a/proof/QualifiedMover.lean
++++ b/proof/QualifiedMover.lean
+@@ -9 +9 @@
+-  ∃ pe, parse src = .ok pe ∧ Requested.validation r.move.clean = .ok r.move.clean ∧
++  ∃ pe, parse src = .ok pe ∧ validateBytes src=.ok () ∧ Requested.validation r.move.clean = .ok r.move.clean ∧
+@@ -21,0 +22,25 @@
++private theorem declared (h : Requested.validation out=.ok out) : validateBytes out=.ok () := by
++  unfold Requested.validation at h
++  unfold validateBytes
++  cases hp : parse out with
++  | error e => simp [hp,Except.mapError,bind,Except.bind] at h
++  | ok pe =>
++    cases hc : validateImageSections out pe.elf with
++    | error e => simp [hp,hc,Except.mapError,bind,Except.bind] at h
++    | ok u => cases u; exact hc
++
++private theorem originalValid (parsed : parse src=.ok pe)
++    (moved : moveOrdinaryPool src pe.elf raw policy=.ok out) : validateBytes src=.ok () := by
++  rw [validateBytes,parsed]
++  unfold moveOrdinaryPool at moved
++  cases a : ClassView.need ((ResolutionCache.cacheOwner src pe.elf).toOption == some none)
++    "pool move requires source cache absence" with
++  | error why => simp [a,bind,Except.bind] at moved
++  | ok _ =>
++    cases b : ClassView.need (pe.elf.header.machine == 183) "unsupported pool-move source" with
++    | error why => simp [a,b,bind,Except.bind] at moved
++    | ok _ =>
++      cases v : validateImageSections src pe.elf with
++      | ok u => cases u;exact v
++      | error _ => simp [a,b,v,Except.mapError,bind,Except.bind] at moved
++
+@@ -26 +51 @@
+-    let ⟨ready⟩ ← datum r
++    let ⟨ready⟩ ← datum r (declared (valid r done))
+@@ -29 +54 @@
+-      refine ⟨pe,h,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
++      refine ⟨pe,h,originalValid h run,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
+@@ -35 +60 @@
+-    let ⟨ready⟩ ← datum r
++    let ⟨ready⟩ ← datum r (declared (valid r done))
+@@ -40 +65 @@
+-      refine ⟨pe,h,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
++      refine ⟨pe,h,originalValid h run,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
+--- a/proof/Normal.lean
++++ b/proof/Normal.lean
+@@ -11 +11 @@
+-    flagFile a opts ⟨file⟩ w = earlierActions a opts ⟨file⟩ src pe
++    pathRequiresValid a opts src=true ∧ flagFile a opts ⟨file⟩ w = earlierActions a opts ⟨file⟩ src pe
+@@ -25 +25 @@
+-    obtain ⟨q,parsed,valid,basis,ready⟩ := selected
++    obtain ⟨q,parsed,originalValid,valid,basis,ready⟩ := selected
+@@ -35,0 +36,3 @@
++    refine ⟨?_,?_⟩
++    · change ((movablePath? (forceArgs raw d #[f]) opts src).isSome && (validateBytes src).isOk)=true
++      rw [movable,originalValid];rfl
+--- a/proof/PublicWinner.lean
++++ b/proof/PublicWinner.lean
+@@ -13 +13 @@
+-      Observed src raw s true pair ∧ flagFile a o ⟨file⟩ before = commitPrepared a o ⟨file⟩ src pair commitState
++      (Observed src raw s true pair ∧ validateBytes pair.1=.ok ()) ∧ flagFile a o ⟨file⟩ before = commitPrepared a o ⟨file⟩ src pair commitState
+@@ -19 +19 @@
+-    obtain ⟨pe,parsed,_,prep,dispatch⟩ := law
++    obtain ⟨pe,parsed,valid,prep,dispatch⟩ := law
+@@ -23 +23,4 @@
+-    have last := readFull srcLaw (prep.accepted dest #[file] o force)
++    obtain ⟨active,fileRun⟩ := dispatch dest file o before after force page read
++    let P := fun pair => Observed src raw r.move.before o.forceRpath pair ∧ validateBytes pair.1=.ok ()
++    have last : P (r.move.clean,some r.move.clean) :=
++      ⟨readFull srcLaw (prep.accepted dest #[file] o force), validFull srcLaw (prep.accepted dest #[file] o force) active⟩
+@@ -25,2 +28,3 @@
+-      (fun _ _ h => readFull srcLaw h) (fun _ _ h => readWinner srcLaw h)
+-    refine ⟨pair,u,runs,force ▸ seen,?_⟩
++      (fun _ _ h => ⟨readFull srcLaw h,validFull srcLaw h active⟩)
++      (fun _ _ h => ⟨readWinner srcLaw h,(Declared.accepted h).2 active⟩)
++    refine ⟨pair,u,runs,⟨force ▸ seen.1,seen.2⟩,?_⟩
+@@ -28 +32 @@
+-    exact (dispatch dest file o before after force page read).trans commit⟩
++    exact fileRun.trans commit⟩

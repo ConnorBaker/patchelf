@@ -1,0 +1,284 @@
+{
+  "baseline": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "nativeLedger": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "parentBindings": "9fbd196013aeafc3ffb7a810e4f227ef31c212ff85effd4a139984ab75bc13db",
+  "candidateBindings": "e7962df233fd635546c17163e421bb40d8cbf85d5003acb7c8727e9286d4bed7",
+  "rebuilt": [
+    "BaseOutput",
+    "CapacityMiss",
+    "CheckedMove",
+    "Choice",
+    "CleanBacking",
+    "CleanInput",
+    "CleanObject",
+    "CleanRelocations",
+    "CleanTrailer",
+    "CleanTyped",
+    "CleanValidity",
+    "DataClass",
+    "DataMiss",
+    "DataRoles",
+    "Decision",
+    "ExactObjects",
+    "FinalEarlier",
+    "FinalRoute",
+    "FinalVersions74",
+    "FirstError",
+    "Implication",
+    "ImportObservation",
+    "MovedCaller",
+    "MovedCleanup",
+    "MovingPayload",
+    "Normal",
+    "OptionCase",
+    "OriginalChecked",
+    "Patchelf.CLI.Flags",
+    "PublicWinner",
+    "QualifiedData",
+    "QualifiedMover",
+    "QualifiedRoles",
+    "ReadWinner",
+    "RequestedClean",
+    "Restored",
+    "RestoredCommand",
+    "ShortTimes",
+    "SuccessfulMove",
+    "Timings",
+    "ValidCase",
+    "ValidPairLaw"
+  ],
+  "matched": {
+    "original": {
+      "modules": 234,
+      "physical": 41422,
+      "edges": 483,
+      "importOccurrences": 488
+    },
+    "strict": {
+      "modules": 235,
+      "physical": 41526,
+      "edges": 486,
+      "importOccurrences": 491
+    },
+    "normalOriginal": {
+      "modules": 146,
+      "physical": 34379,
+      "edges": 343
+    },
+    "normalStrict": {
+      "modules": 146,
+      "physical": 34403,
+      "edges": 343
+    },
+    "implementation": "source and inherited import-edge census; no trial AOT"
+  },
+  "strictRoots": {
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "physical": 34334,
+      "edges": 342,
+      "importOccurrences": 344
+    },
+    "ReadWinner": {
+      "modules": 149,
+      "physical": 34653,
+      "edges": 350,
+      "importOccurrences": 352
+    },
+    "Choice": {
+      "modules": 151,
+      "physical": 34623,
+      "edges": 351,
+      "importOccurrences": 353
+    },
+    "PublicWinner": {
+      "modules": 235,
+      "physical": 41526,
+      "edges": 486,
+      "importOccurrences": 491
+    },
+    "ValidCase": {
+      "modules": 236,
+      "physical": 41542,
+      "edges": 487,
+      "importOccurrences": 492
+    },
+    "ValidPairLaw": {
+      "modules": 146,
+      "physical": 34367,
+      "edges": 343,
+      "importOccurrences": 345
+    },
+    "Implication": {
+      "modules": 147,
+      "physical": 34417,
+      "edges": 344,
+      "importOccurrences": 346
+    }
+  },
+  "audit": [
+    "Patchelf.CLI.Flags 258",
+    "ValidPairLaw 17",
+    "DataRoles 81",
+    "ReadWinner 46",
+    "QualifiedData 13",
+    "QualifiedMover 14",
+    "Normal 11",
+    "PublicWinner 4",
+    "Implication 12"
+  ],
+  "issued": {
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "output": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "message": "source-certified, size 1103584, moved true, declared valid, exact destination and warning subject"
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "output": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "message": "source-certified, size 1130984, moved false, declared valid, exact destination and warning subject"
+    },
+    "init": {
+      "source": "3bdcfbc862a540e9d7befebd6f723970c9ea5a4c55a85a66e0e380401f024bce",
+      "output": "292898b871f47fe68ec41d93b58245aed504653f0b89bd99be5855f02876c945",
+      "message": ""
+    }
+  },
+  "overlap": "8f2821aa575cc01082433b1dc3745a08f0bfd559c384e8e2ff2e3dff52efd2fc",
+  "controls": [
+    "scope true; original validation Except.ok ()",
+    "issued: old Except.ok (), emitted=input true, declared Except.ok (), ready Except.ok ()",
+    "supplied-overlap: old Except.ok (), emitted=input true, declared Except.error \"output sections overlap each other or the section header table\", ready Except.error \"validate: output sections overlap each other or the section header table\"",
+    "valid emitted/invalid warning: Except.ok ()",
+    "invalid emitted/valid warning: Except.error \"validate: output sections overlap each other or the section header table\"",
+    "previous error Except.error \"earlier rejection\""
+  ],
+  "earlierError": "validation Except.error \"output sections overlap each other or the section header table\"; former Except.error \"published search path or retained names differ from the request\"; new Except.error \"published search path or retained names differ from the request\"",
+  "alternate": [
+    {
+      "case": "new29",
+      "mode": "force",
+      "source": "4fba3212bffd4164c7307fd753ee10e1d8d7eaacb665a1bd6ffeffc7ff3de775",
+      "status": 1,
+      "message": "uncaught exception: dynamic string table index out of bounds",
+      "sentinel": true,
+      "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db"
+    },
+    {
+      "case": "new29",
+      "mode": "run",
+      "source": "4fba3212bffd4164c7307fd753ee10e1d8d7eaacb665a1bd6ffeffc7ff3de775",
+      "status": 0,
+      "message": "",
+      "sentinel": false,
+      "output": "5935d4f62f5cc4520bf0dfb53ea52cbbf23ef3c20fbda32e302c9303a5e1ae87"
+    },
+    {
+      "case": "new30",
+      "mode": "force",
+      "source": "9e36057443dbfee103ce997f447f8f713a362b367608409538559292aaceeb3f",
+      "status": 0,
+      "message": "",
+      "sentinel": false,
+      "output": "254d67478faf90a63e70e87c0dfb5dde5c0346b9c48219a4df04b0e7e80360e0"
+    },
+    {
+      "case": "new30",
+      "mode": "run",
+      "source": "9e36057443dbfee103ce997f447f8f713a362b367608409538559292aaceeb3f",
+      "status": 0,
+      "message": "",
+      "sentinel": false,
+      "output": "ef5326e9e4c71fe1cfd892eda79c714bdbe0bb9c373ee54f1f1cdd134a4f2d3d"
+    },
+    {
+      "case": "same29",
+      "mode": "force",
+      "source": "571847b24149552717ceb25c5cbc95b23652a19285ee63b350c94da8d5faa821",
+      "status": 1,
+      "message": "uncaught exception: dynamic string table index out of bounds",
+      "sentinel": true,
+      "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db"
+    },
+    {
+      "case": "same29",
+      "mode": "run",
+      "source": "571847b24149552717ceb25c5cbc95b23652a19285ee63b350c94da8d5faa821",
+      "status": 1,
+      "message": "uncaught exception: dynamic string table index out of bounds",
+      "sentinel": true,
+      "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db"
+    }
+  ],
+  "restorations": {
+    "40": [
+      "original source-valid true populated 0 stored-changed true stored-valid true restored-changed false restored-valid true",
+      "first-hole@983144 source-valid true populated 1 stored-changed true stored-valid true restored-changed true restored-valid true",
+      "last-hole@1101855 source-valid true populated 1 stored-changed true stored-valid true restored-changed true restored-valid true"
+    ],
+    "43": [
+      "original source-valid true populated 0 stored-changed true stored-valid true restored-changed false restored-valid true",
+      "first-hole@983144 source-valid true populated 1 stored-changed true stored-valid true restored-changed true restored-valid true",
+      "last-hole@1101855 source-valid true populated 1 stored-changed true stored-valid true restored-changed true restored-valid true"
+    ],
+    "init": [
+      "original source-valid true populated 0 stored-changed true stored-valid true restored-changed false restored-valid true",
+      "first-hole@1200 source-valid true populated 1 stored-changed true stored-valid true restored-changed false restored-valid true",
+      "last-hole@65583 source-valid true populated 1 stored-changed true stored-valid true restored-changed false restored-valid true"
+    ]
+  },
+  "populated": {
+    "40": {
+      "source": "d44f885f5fa7d865d3fd49d1cfad3f659cd59fbf91408a4b1797b61dd634bc63",
+      "output": null,
+      "observation": "restored changed true, preparation Except.error \"search-path edit changes an OS-specific program payload\", command refusal search-path edit changes an OS-specific program payload"
+    },
+    "43": {
+      "source": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+      "output": "6fe181067e646315a33051435a50d1d632c845dd674735321446972a7f7fb061",
+      "observation": "restored changed true, preparation Except.ok (), chose restored true, final valid true, saved original byte true"
+    }
+  },
+  "missingDestination": {
+    "syscall": "openat",
+    "attemptedCreates": 1,
+    "errno": "ENOENT",
+    "selected": "43"
+  },
+  "rejectedMeasurements": [
+    "The first alternate fixture runner compared two elaboration errors. The final run compiles both drivers and checks each independently specified acceptance status, status text and output digest.",
+    "Repeated construction was shared by the compiler in the initial full emitted-first microbenchmark. Remeasured behind separate noinline functions; discarded the original full-call table."
+  ],
+  "foreign": {
+    "i386": {
+      "path": "tests/no-rpath-prebuild/no-rpath-i386",
+      "source": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "f22128336feb9ecaf9222504d015c627cf203dea02fb61924947f042965be21d"
+    },
+    "s390": {
+      "path": "tests/no-rpath-prebuild/no-rpath-s390",
+      "source": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "f5caa611760fabd82753085bc95738497dc638742f220a6efb4c1849c8adb94f"
+    },
+    "mips": {
+      "path": "tests/no-rpath-prebuild/no-rpath-mips",
+      "source": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+      "status": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": "00ab0f696675d7cf34382234fb42386ba9a3526190b5539e8ed144759a84a195"
+    }
+  },
+  "source96": {
+    "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+    "declined": "uncaught exception: conflicting original assignments",
+    "output": null,
+    "verifiedOn": "599"
+  }
+}
