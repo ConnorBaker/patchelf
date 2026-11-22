@@ -1,0 +1,369 @@
+{
+  "product": "74a206848bb27d4897bb98225b56bb5916509916",
+  "parent": "acc2b5028a43b27c680911b994385a09b4764782",
+  "sdk": "Lean 4.29.1, aarch64-unknown-linux-gnu",
+  "native": "5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342",
+  "request": "$ORIGIN/../lib",
+  "ordinaryArgs": [
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/../lib",
+    "--output",
+    "DEST",
+    "SOURCE"
+  ],
+  "audit": "owned 417, theorems 241, standard axioms",
+  "cost": {
+    "CheckPublished": {
+      "modules": 232,
+      "physical": 41165,
+      "edges": 483,
+      "imports": 488
+    },
+    "PublishedMove": {
+      "modules": 229,
+      "physical": 41035,
+      "edges": 477,
+      "imports": 482
+    },
+    "SuccessfulMove": {
+      "modules": 219,
+      "physical": 40515,
+      "edges": 458,
+      "imports": 462
+    },
+    "ClassMiss": {
+      "modules": 184,
+      "physical": 36369,
+      "edges": 398,
+      "imports": 401
+    },
+    "CapacityMiss": {
+      "modules": 180,
+      "physical": 36118,
+      "edges": 391,
+      "imports": 394
+    },
+    "MovedPublish": {
+      "modules": 216,
+      "physical": 38432,
+      "edges": 453,
+      "imports": 458
+    },
+    "DispatchMove": {
+      "modules": 148,
+      "physical": 34408,
+      "edges": 347,
+      "imports": 349
+    },
+    "AnyPreferred": {
+      "modules": 148,
+      "physical": 34380,
+      "edges": 347,
+      "imports": 349
+    },
+    "SourceRepair": {
+      "modules": 92,
+      "physical": 27971,
+      "edges": 227,
+      "imports": 227
+    },
+    "CertifiedChoice": {
+      "modules": 226,
+      "physical": 40895,
+      "edges": 472,
+      "imports": 477
+    },
+    "union": {
+      "modules": 233,
+      "physical": 41208,
+      "edges": 484,
+      "imports": 489
+    }
+  },
+  "previousAndNew": {
+    "missingIOTransitions": [
+      "preferredPathOutput",
+      "ordinaryPathBody false"
+    ],
+    "sourceDerived": "complete middle class placement failure and available version rescue eliminated",
+    "retiredProductionLines": 0
+  },
+  "interpreted": {
+    "installed": {
+      "elapsedSeconds": 116.46,
+      "maxResidentKiB": 1357752,
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "out": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "standaloneSource": {
+        "elapsedSeconds": 198.58,
+        "maxResidentKiB": 1183604,
+        "stdoutOrStderr": "selected qualified fallback 1103584 bytes"
+      }
+    },
+    "zeroComment": {
+      "elapsedSeconds": 136.59,
+      "maxResidentKiB": 1353272,
+      "source": "cde29325ccb229c8e4e0d69cfde70913d46fc343bcdd7ef43dc6c813c7f698ed",
+      "qualified": "8cb3d750ea312c67af29192790e960763d899c05a099efb98df9aeb47c9f81c4",
+      "actual": "ee14b794cdb29b3ec25b41ad611f3f27bf194f2189c29de22c0d5b93949a00f5"
+    },
+    "commonObserver": [
+      "accepted 1130984 bytes with original path cut true, OS payloads true, symbols true",
+      "accepted 1103584 bytes with original path cut true, OS payloads true, symbols true"
+    ],
+    "classAndRepair": [
+      "$ORIGIN/../lib class refusal and no version repair proved",
+      "$ORIGIN/ expected changed singleton with unbounded spelling resources"
+    ],
+    "comparison": [
+      "certified and selected 1130984 bytes",
+      "certified and selected 1103584 bytes"
+    ],
+    "crossTag": {
+      "source": "cde29325ccb229c8e4e0d69cfde70913d46fc343bcdd7ef43dc6c813c7f698ed",
+      "base": "ee14b794cdb29b3ec25b41ad611f3f27bf194f2189c29de22c0d5b93949a00f5",
+      "rpathSoname": {
+        "sha256": "6d2457e05163344c195805b839b6444046ef97945300cc7ea201ac7727d0eb35",
+        "certified": true,
+        "samePrintedNeeded": true
+      },
+      "firstTwoNeeded": {
+        "sha256": "36ccd630cfc066a6cb928bf1ee54a70f312f719e26ca41033dc48d7b4605a1fa",
+        "error": "requested path or retained symbol/string meaning changed",
+        "printedNeeded": [
+          "libc.so.6",
+          "libpthread.so.0",
+          "ld-linux-aarch64.so.1"
+        ]
+      },
+      "basePrintedNeeded": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "printedPathAll": "$ORIGIN/../lib"
+    },
+    "osPriority": {
+      "40": {
+        "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "standaloneSource": {
+          "elapsedSeconds": 204.68,
+          "maxResidentKiB": 1156320,
+          "stdoutOrStderr": "selected qualified fallback 1103584 bytes"
+        },
+        "sourceMoveOut": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "priorityBeforeCutReview": {
+          "elapsedSeconds": 251.86,
+          "maxResidentKiB": 1196212,
+          "stdoutOrStderr": "earlier candidate declined",
+          "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+        },
+        "normalizedPriority": {
+          "stdout": [
+            "earlier candidate declined",
+            "published 1103584 bytes"
+          ],
+          "elapsedSeconds": 463.32,
+          "maxResidentKiB": 1195560,
+          "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+        }
+      },
+      "43": {
+        "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "standaloneSource": {
+          "elapsedSeconds": 228.08,
+          "maxResidentKiB": 1159396,
+          "stdoutOrStderr": "selected qualified fallback 1103584 bytes"
+        },
+        "sourceMoveOut": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+        "priorityBeforeCutReview": {
+          "elapsedSeconds": 28.53,
+          "maxResidentKiB": 1195704,
+          "stdoutOrStderr": "earlier candidate certified",
+          "out": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+        },
+        "normalizedPriority": {
+          "stdout": [
+            "earlier candidate certified",
+            "published 1130984 bytes"
+          ],
+          "elapsedSeconds": 32.84,
+          "maxResidentKiB": 1188460,
+          "out": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+        }
+      },
+      "96": {
+        "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+        "standaloneSource": {
+          "elapsedSeconds": 5.52,
+          "maxResidentKiB": 1150420,
+          "stdoutOrStderr": "uncaught exception: conflicting original assignments"
+        },
+        "priorityBeforeCutReview": {
+          "elapsedSeconds": 21.63,
+          "maxResidentKiB": 1196868,
+          "stdoutOrStderr": "earlier candidate certified",
+          "out": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33"
+        },
+        "normalizedPriority": {
+          "stdout": [
+            "earlier candidate certified",
+            "published 1130984 bytes"
+          ],
+          "elapsedSeconds": 27.33,
+          "maxResidentKiB": 1188336,
+          "out": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33"
+        }
+      }
+    }
+  },
+  "nativeCases": {
+    "installed": {
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "exit": 0,
+      "stderr": "",
+      "events": 90,
+      "untouchedExisting": null
+    },
+    "original-spelling": {
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "exit": 0,
+      "stderr": "",
+      "events": 16,
+      "untouchedExisting": null
+    },
+    "zero-comment": {
+      "source": "cde29325ccb229c8e4e0d69cfde70913d46fc343bcdd7ef43dc6c813c7f698ed",
+      "output": "ee14b794cdb29b3ec25b41ad611f3f27bf194f2189c29de22c0d5b93949a00f5",
+      "exit": 0,
+      "stderr": "",
+      "events": 34,
+      "untouchedExisting": null
+    },
+    "load-size-byte": {
+      "source": "56af8902aa43d9a1317f8d1705d4f357e4417e34e7bfd5248df492da6a911fab",
+      "output": null,
+      "exit": 1,
+      "stderr": "patchelf: short spelling requires bounded supported consumers",
+      "events": 78,
+      "untouchedExisting": true
+    },
+    "unchanged-byte": {
+      "source": "e7745656c27cdb234f6e30475710717611c2825237c46cb120905c569e21844c",
+      "output": "0c0c81f1c994579b6d77ee9605098c874d79ac29c9516b5a04025fd9ce5cbbc9",
+      "exit": 0,
+      "stderr": "",
+      "events": 58,
+      "untouchedExisting": null
+    },
+    "cleanup-byte": {
+      "source": "943d02abad9af0988612f92fefc76513739e8db2fab050def7dfcf0e00aaec6c",
+      "output": "a0514dcd82ae7556063a61bd70925c3ddc60b7c4fb08a5f4ee1a970e338461e6",
+      "exit": 0,
+      "stderr": "",
+      "events": 58,
+      "untouchedExisting": null
+    },
+    "empty-eof": {
+      "source": "b3671ce285726c79e5e2ccc925fbf70c0359f583c0b665c9076e505851a20eb1",
+      "output": "0434add849ddc064c9a2e58d2939b96bc6b05495368de55d88f5721989996867",
+      "exit": 0,
+      "stderr": "",
+      "events": 90,
+      "untouchedExisting": null
+    },
+    "empty-past": {
+      "source": "68d813dd1a8bfb22ad0c1702b7cbe86a41a04558b81f1e9877fb1bcdad1c89b8",
+      "output": null,
+      "exit": 1,
+      "stderr": "patchelf: short spelling requires bounded supported consumers",
+      "events": 78,
+      "untouchedExisting": true
+    },
+    "zero-os-40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "output": null,
+      "exit": 1,
+      "stderr": "patchelf: search-path edit changes an OS-specific program payload",
+      "events": 34,
+      "untouchedExisting": true
+    },
+    "zero-os-43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "output": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "exit": 0,
+      "stderr": "",
+      "events": 34,
+      "untouchedExisting": null
+    },
+    "zero-os-96": {
+      "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "output": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+      "exit": 0,
+      "stderr": "",
+      "events": 34,
+      "untouchedExisting": null
+    },
+    "retag-plain": {
+      "source": "7c06fbb9f38040c91018b9f3bcb812727c306518200c6935f6dccafec41e1d96",
+      "output": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "exit": 0,
+      "stderr": "",
+      "events": 34,
+      "untouchedExisting": null
+    },
+    "retag-os": {
+      "source": "4bf8c27f0ad42e773c0c085a18fe08b66d7dd14b0e8141962b7979ed7d96591a",
+      "output": null,
+      "exit": 1,
+      "stderr": "patchelf: search-path edit changes an OS-specific program payload",
+      "events": 34,
+      "untouchedExisting": true
+    }
+  },
+  "limitations": [
+    "source-only earlier typed layout, object enrollment and effect transitions remain open",
+    "OS resource requires equal ordered OS kinds and file spans",
+    "ordinary typed-success publication is a separate branch",
+    "file action equality preserves external IO errors",
+    "product 70ce not rebound"
+  ],
+  "projectFacetBytes": {
+    "SuccessfulMove": 152522400,
+    "PublishedMove": 223202128,
+    "CertifiedChoice": 155036480,
+    "AnyPreferred": 187765856,
+    "CheckPublished": 223958784,
+    "union": 286020960
+  },
+  "largestNewFacets": {
+    "DispatchMove.olean": 62080384,
+    "AnyPreferred.olean": 62062176
+  },
+  "incidents": [
+    "An initial declaration-audit recipe matched the imported parent module list, then an attempted joint import of three separate main drivers failed. The final single driver and explicit owned-module audit replace these incomplete checks.",
+    "The initial trace attempted to place a breakpoint on an inlined wrapper. The final breakpoint observes its actual version-placement callee. A fresh-destination debug run also encountered a debugger/chmod child-exit race; final traces use a known existing destination, and separate direct processes assert actual fresh-destination status and bytes.",
+    "A preliminary OS scope compared flags and flags-byte coordinates; the final theorem compares selected kind and file span only.",
+    "A preliminary route equated both failed IO actions to pure throw. The final theorem carries the actual world through each failure.",
+    "The initial public chooser copied the mover\u2019s original cross-tag cut requirement. The normalized public contract and two real row-exchange controls supersede it."
+  ],
+  "proposed": {
+    "scheme": "pure certified selected bytes before a single actual publication",
+    "good": "normalize fresh emitted meaning = setMeaning fresh original meaning raw true, complete registered check, final typed validation and normal publication write equation",
+    "root": "CertifiedChoice",
+    "fallbackOriginal": "successful source move and publication resources; original cut is a sufficient realization inside that source constructor",
+    "retiredProductionLines": 0,
+    "profiles": "native changed nonempty bare FORCE/SET; the executable comparison tries preferred and pool move"
+  },
+  "verification": {
+    "base": "Fresh portable compilation and kernels of the base public proof with 396 owned declarations, prior to the chooser.",
+    "normalized": "CertifiedChoice and CheckPublished each compiled twice in distinct upper stages with warnings fatal, matching facets and separate kernel checks on both. Audit.lean checked every owned module jointly against the final imports.",
+    "incidentalCrossCutEvidence": "The observed old cut on the ordinary two-winner fixture and standalone original source-only mover tests were verified using an earlier strictly stronger cross-tag check. Final checked choice relaxes that condition.",
+    "defaultLimits": true,
+    "frozenGraph": "233 source digests, import lists and project facets; source and all facet digests independently reread following the final normalized rebuild.",
+    "finalControls": "Normalized priority on 40/43/96 wrote the recorded bytes using the real normal publication. The two cross-tag controls used the final normalized certificate."
+  }
+}

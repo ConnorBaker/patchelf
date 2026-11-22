@@ -1,0 +1,29 @@
+{
+  "product": "74a206848bb27d4897bb98225b56bb5916509916",
+  "scratch": "/tmp/patchelf-growing-public.u4VT9k2R",
+  "pointer": "/tmp/patchelf-growing-public-current",
+  "measuredAllocatedBytes": 450289664,
+  "worktreesCreated": 0,
+  "branchesCreated": 0,
+  "reproduction": [
+    "README.md",
+    "check.py",
+    "replay.py",
+    "results.json"
+  ],
+  "bindingsSHA256": "1188b81ef95b8285fbac814c16890240476916036f417c47044d09af03414705",
+  "resultsSHA256": "27d332e49fef0029bd6e18fb873b20d9ede0af5698292891bb46886f01a316fb",
+  "nativeEventsSHA256": "894ce6fee5cf8aeac49a5d874034687051a1fc8f759c4a147e624f71b33339aa",
+  "checks": {
+    "incomingLinksFromDiskAndTmpfs": [],
+    "incomingScanScope": "All three registered project checkouts, all of /dev/shm, top-level temporary symlinks and project-named disk experiments including patchelf, check-path-contract and patheffect. Private fixtures were loaned explicitly by value.",
+    "registeredProjectWorktreesChecked": [
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/Packages/patchelf-lean-rebased"
+    ],
+    "externalOpenFilesOrCwd": [],
+    "loans": "Root and product review copied inputs by value and explicitly released all files. Shared lower proof tree released to its owner after final normalized publication."
+  },
+  "removed": true
+}
