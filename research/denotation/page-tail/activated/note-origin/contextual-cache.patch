@@ -1,9 +1,6 @@
 --- a/lean/Patchelf/Elf/ClassCacheNotes.lean
 +++ b/lean/Patchelf/Elf/ClassCacheNotes.lean
-@@ -285,7 +285,40 @@
-   let areas ← runtimeNoteAreas v src.size program use
-   RuntimeNoteArea.readAll v.format src areas
- 
+@@ -288 +288,34 @@
 -def View.runtimeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse := .both) : Except String (List RuntimeCacheNote) :=
 +/-- Query the record decoder in each elected initial image. Only a matched
 +    cache needs an on-disk region in which it can be changed. -/
@@ -39,6 +36,3 @@
 +def View.runtimeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse := .both) : Except String (List RuntimeCacheNote) := do
 +  if v.format.wide && !v.format.msb && v.objType == 3 && v.format.field src v.format.header 0 .machine == 183 then
 +    return ← v.activeCacheNotes src use
-   v.notesWith src (fun i => v.format.field src v.format.program (v.phBase i)) use
- 
- end Patchelf.Elf.ClassView
