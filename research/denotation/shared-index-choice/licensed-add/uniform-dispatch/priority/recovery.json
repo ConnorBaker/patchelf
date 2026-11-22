@@ -1,0 +1,63 @@
+{
+  "shallow_parent": "a2d8c35487b3163a407f4df9709fab2518af3aed",
+  "alternates": false,
+  "git_fsck": "pass",
+  "revisions": {
+    "parent": {
+      "git": "6031c6225c18a498384b95c9496b8d250aa21244",
+      "tree": "fc36e5190009552fc6409ac53a23a96d416fce3d",
+      "Flags": "a88e678e2e671780faecab00ec25c79ee6520e0ea3de4943dff4b44b7f18a874",
+      "BootstrapPrefix": "73809e7a46c40f89fc075060a6fe8043b52dd7855a8994b8ddf15756e86c5f77"
+    },
+    "c4": {
+      "git": "c4dccd77ef33ed6b79d9dfc98024917fda5959e0",
+      "tree": "fc686005f3bd9629797331d85d627fc4b692c6ea",
+      "Flags": "eef6359ebdd4b51dd3c9cda798c54085deb5f876964cc71faccb5e435add6ca2",
+      "BootstrapPrefix": "73809e7a46c40f89fc075060a6fe8043b52dd7855a8994b8ddf15756e86c5f77"
+    },
+    "priority": {
+      "git": "806543b778f2d73d9ef27a1844d456dbbf975ffe",
+      "tree": "2748adf9b960dc4a48321e11c1865ca49e12e891",
+      "Flags": "f506c6c84e055a1f8175d06e16df8abbf5ecf0fe10bb109182cc2d8d146f3e0d",
+      "BootstrapPrefix": "73809e7a46c40f89fc075060a6fe8043b52dd7855a8994b8ddf15756e86c5f77"
+    },
+    "stops": {
+      "git": "6ea77debd08e3bb03e06211d71ec5c366022748e",
+      "tree": "926c54a329f12c58f1e061fca359e3ba67199782",
+      "Flags": "d371ded2b7de9b8fc250f4b5af0b5152e870e572d38e329fa5f81d432a2573c3",
+      "BootstrapPrefix": "faebd0c92d69b05f797f6afa03b7b01cb5614602aac4175e097e9fed46977c39"
+    }
+  },
+  "input_bundles": {
+    "candidate.bundle": "a03f76b5df9a6d0148d27730b00b5f94236ffd37b75ee4f071cba9d679d69856",
+    "products.bundle": "0f0d672714a98d2d857c619c02c37af1df9aa75e3036602fc16f79a392befb08"
+  },
+  "portableReplay": {
+    "source": "e3ba5c1c4",
+    "parent": "6031c6225",
+    "exit": 0,
+    "result": "Two fresh proof roots per revision, two 17-command matrices, ten old roots, five live guest readings.",
+    "sdk": "Lean 4.29.1 linux_aarch64",
+    "parentRoots": [
+      "FileResult",
+      "PrefixPublication"
+    ],
+    "successors": [
+      [
+        "806543b77",
+        "FileResult",
+        "PrefixPublication"
+      ],
+      [
+        "6ea77debd",
+        "FileResult",
+        "PrefixPublication"
+      ]
+    ]
+  },
+  "retiredTemporaryRefs": [
+    "research/uniform-stored-object-add",
+    "research/uniform-add-observer-priority",
+    "research/uniform-prefix-index-byte"
+  ]
+}
