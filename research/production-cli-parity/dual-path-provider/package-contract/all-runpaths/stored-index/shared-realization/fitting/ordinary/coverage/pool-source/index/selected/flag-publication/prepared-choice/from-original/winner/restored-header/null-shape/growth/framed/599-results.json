@@ -1,0 +1,46 @@
+{
+  "product": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "nativeLedgerSHA": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "audit": "checked 15 declarations and 4 theorems",
+  "wholeProjectClosures": {
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "physical": 34310,
+      "directEdges": 342
+    },
+    "RestoreGrow": {
+      "modules": 31,
+      "physical": 15047,
+      "directEdges": 73
+    },
+    "FramedGrowth": {
+      "modules": 154,
+      "physical": 36930,
+      "directEdges": 357
+    },
+    "ProbeFrame": {
+      "modules": 146,
+      "physical": 34341,
+      "directEdges": 343
+    }
+  },
+  "source": "b4276d8d5ea7fac9049c562ce14a1c707810f588b3be5f2ebc7a37c24f09f242",
+  "fixtureArchive": "4281d6ee3e45f7c0795b83957228e6ba247da66795f2f4e1c0b16d8b9c59e3c9",
+  "fixtureGenerator": "b184abd746e0857735c63d754fce58efbe02edf576923a6acdafc4d9b5a559b0",
+  "pageGenerator": "2fc9480c18d32cbc7347c09f12eec3fd9863de196e40cebe01db677cfccd5754",
+  "result": [
+    "stored=false ordinaryBody=true preferred=true published=true",
+    "restore=196979 reachesFrame=false sameReturn=true",
+    "force=false n=196977 source=196979 selected=true changed=true bodyValid=true valid=true tail=#[19, 55] wrong=false wrongValid=true",
+    "stored=false ordinaryBody=true preferred=true published=true",
+    "restore=262547 reachesFrame=true sameReturn=true",
+    "force=true n=196977 source=196979 selected=true changed=true bodyValid=true valid=true tail=#[19, 55] wrong=false wrongValid=true"
+  ],
+  "out": {
+    "out-false": "ddefbac1f9a0cfe20d5ec361549488ef6fb0ee30f90cfa840ea9e1207cffa585",
+    "out-true": "7188833e7f8856608f4f8378cf67b2e3824bbf35842e1f244662f4f62a3d2657",
+    "public-false": "ddefbac1f9a0cfe20d5ec361549488ef6fb0ee30f90cfa840ea9e1207cffa585",
+    "public-true": "7188833e7f8856608f4f8378cf67b2e3824bbf35842e1f244662f4f62a3d2657"
+  }
+}

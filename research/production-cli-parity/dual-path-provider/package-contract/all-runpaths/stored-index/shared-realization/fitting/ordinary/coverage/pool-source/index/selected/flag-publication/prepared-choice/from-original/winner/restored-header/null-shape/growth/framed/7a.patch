@@ -1,0 +1,11 @@
+--- RestoreGrow.lean
++++ RestoreGrow.lean
+@@ -47,7 +47,7 @@
+     validateBytes b=.ok () ↔ e.IsValid ∧ LoaderGeometry e ∧ DeclaredSupport b e := by
+   by_cases v : e.IsValid
+   · have parsed : parse b=.ok ⟨e,v⟩ := by simp only [parse,im,bind,Except.bind,dif_pos v,pure,Except.pure]
+-    simpa only [validateBytes,parsed] using validateImageSections_iff b e
++    simpa only [validateBytes_of_parse parsed] using validateImageSections_iff b e
+   · cases p : parse b with
+     | error _ => simp [validateBytes,p,v]
+     | ok pe =>

@@ -15,3 +15,5 @@ Reproduce with Lean 4.29.1, the authenticated 599 product prefix including its t
 ```sh
 python3 replay.py --sdk "$SDK_BIN" --product "$PRODUCT_LIB" --body "$IMAGES/body-null"
 ```
+
+The ordinary file command also returns the result of a fitting converter when its produced prefix equals the validated body. The same append result proves validity of that override and its fallback on the 599 and 7a products. [Framed command proof and a public FORCE execution](framed/README.md)
