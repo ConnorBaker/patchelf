@@ -1,0 +1,25 @@
+# Original-file certificate for a missing linked spelling
+
+The strict AArch64 GNU package qualifies from its original bytes at index 456. The certificate identifies the actual constructor result, proves fresh parsing and validation and unchanged trailer ownership, and derives the requested pair of names through the original pool coordinates. The final symbol reader selects its own tables and mappings and recovers both enrolled objects. The final cache reader reopens the bytes and confirms absence. The qualifier checks the original ELF and typed section projections. It never invokes the writer or a final-file checker to obtain its premises. The whole command separately needs its freshly elected dependency and path readings and its public file effect. [Certificate](Original.lean) · [18 original-file cases](cases.jsonl) · [Public action](../publication/)
+
+After a successful first-NUL lookup, another pool returns the same value at that index exactly when the two counted slices through its terminating NUL agree. This covers nonzero empty names and suffix aliases. The same executable lookup supplies the positive spelling after a licensed write. Lean’s list search laws relate a feasible source offer to the actual first index, so the proof can use the elected bytes when several encodings exist. Four of 18 alias cases qualify. The original, identical suffix, terminal NUL and following byte retain the requested observations. Thirteen previously empty positions become nonempty and one live suffix differs. [Lookup equivalence](PoolWords.lean) · [Ordered construction](Construction.lean) · [Source-controlled cases](check.py)
+
+The earlier typed qualifier demanded that every section except DYNAMIC remain byte-identical. It rejected the new linked-pool write. Its underlying parser theorem already handles several changed sections. It applies the finite assignments to each affected original section's bytes, feeds the projection to the ordinary ELF section decoder, and uses the original decoding for other sections. The new qualifier checks loadability and coverage on that projected typed value. The parser theorem then identifies the real emitted file's typed value. The profile requires original header licenses and both original declared-support flags. [Earlier qualifier](../../../../validation/WordSource.lean) · [Reused compact proof sources](../publication/inherited.py) · [New qualifier](UsefulImage.lean)
+
+## Does the changed occurrence retain its old terminator?
+
+The first candidate protected the original terminated spelling even for the NEEDED occurrence being renamed. On strict, change only RUNPATH to index zero, then request `libother.so` to `libother.so:x`. Two original padding zeros become `:x`. Index 200 continues to give the same runtime `libboth.so`. The proposal meets the actual final pathBytes, request, complete path names, validation, enrolled-object and cache checks. Both original and proposed packages run. The first candidate refuses and leaves the destination untouched. Removing exactly the requested occurrence's old interval admits this two-byte update. [Fresh observations](RequestedWindow.lean) · [Exact sources and outputs](requested-window.jsonl)
+
+Moving RUNPATH back to 200 gives a second, independently retained occurrence. Erasing one requested interval then leaves another interval protecting the same bytes. Both processes still pass while the fresh path reader detects the changed RUNPATH. Changing the optional RELACOUNT row to another NEEDED 200 tests a different distinction. This original still loads, keeps libc and has *two* requested operands. The same two-byte proposal satisfies all final observations and loads. The singleton source offer declines it. [Paired reproducer](requested-window.py) · [All three outcomes](requested-window.jsonl)
+
+## Verification
+
+For the initial candidate, run `python3 replay.py SDK_BIN COMPILED_INHERITED_ROOT PRODUCT_LEAN_DIR STRICT_FILE` using Lean 4.29.1. The replay recompiles the four proof modules with warnings as errors and 200,000 heartbeats, verifies every transitive project source, compiler import and facet hash, runs a fresh kernel, audits all 92 owned declarations, and repeats the 18 cases. The recorded product’s Flags source SHA-256 is `99a64bcfcd07f6c171392a6d6806d78f3e1e87d6ab9ecbcc7b3eda1311f7c87f`. The first exploratory stage picked a larger DecodedFrame with ByteRoundtrip. The selected proof includes compact DecodedFrame `66adfc4a3fcbafc936d0515bea905239d74377bef58136b689327d6e3f7538da` and rebuilt affected proof clients. [Replay](replay.py) · [Bindings](bindings.json.gz) · [Audit](audit.log)
+
+| Initial candidate closure | Modules | Physical Lean lines | Distinct direct project imports |
+| --- | ---: | ---: | ---: |
+| Ordinary command | 148 | 35,011 | 349 |
+| Original-file qualifier | 84 | 22,492 | 178 |
+| Union | 167 | 36,310 | 381 |
+
+The 1,299-line difference from the ordinary command counts all additional inherited source for the exhibited obligations. A comparison including complete command publication and all other retained readers requires their additional proof roots. [Full measured graph](bindings.json.gz)
