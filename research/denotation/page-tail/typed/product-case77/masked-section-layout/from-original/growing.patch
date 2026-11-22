@@ -1,0 +1,248 @@
+--- Image.lean
++++ Image.lean
+@@ -4,21 +4,22 @@
+ /-- The resources needed to interpret a finite rewrite. Its origin does not prescribe a placement. -/
+ structure Image (src : ByteArray) where
+   before : PathNameSource
++  base : ByteArray
+   clean : ByteArray
+   combinedWords : Words
+   original : pathNameSource src = .ok (some before)
+-  clean_eq : clean = emit src combinedWords
++  clean_eq : clean = emit base combinedWords
+ 
+ def Image.model (r : Image src) (f : Format) : Model :=
+-  ⟨src,r.combinedWords,src.size,0,⟨0,⟨0,0,⟨0,0⟩,0,0⟩,⟨0,0⟩,0,{}⟩,f⟩
++  ⟨r.base,r.combinedWords,r.base.size,0,⟨0,⟨0,0,⟨0,0⟩,0,0⟩,⟨0,0⟩,0,{}⟩,f⟩
+ 
+ theorem Image.modelOut (r : Image src) (f : Format) : (r.model f).out=r.clean := by
+   rw [r.clean_eq]
+   simp [model,Model.out,placed,installMoves,ByteArray.copySlice_eq_append,Id.run]
+-  change (emit src r.combinedWords).extract 0 src.size = _
+-  simpa only [emit_size] using (ByteArray.extract_zero_size (b := emit src r.combinedWords))
++  change (emit r.base r.combinedWords).extract 0 r.base.size = _
++  simpa only [emit_size] using (ByteArray.extract_zero_size (b := emit r.base r.combinedWords))
+ 
+-def Image.file (r : Image src) := Staged.file src r.combinedWords ⟨0,0⟩ {}
++def Image.file (r : Image src) := Staged.file r.base r.combinedWords ⟨0,0⟩ {}
+ 
+ theorem Image.fileActual (r : Image src) : r.file=SourceReads.actual r.clean := by
+   rw [r.clean_eq]
+--- ImageTyped.lean
++++ ImageTyped.lean
+@@ -3,13 +3,13 @@
+ open Patchelf Elf ClassView StoredNeeded CleanTyped
+ namespace ImageTyped
+ theorem interpreted (r : Moved.Image src) (h : ElfHeader)
+-    (head : Parse.parseHeader src = .ok h) (fits : Fits src.size h)
+-    (keep : r.file.window ⟨0,64⟩ = src.extract 0 64) :
++    {hdrBytes : ByteArray} (head : Parse.parseHeader hdrBytes = .ok h) (fits : Fits r.file.size h)
++    (size : r.clean.size=hdrBytes.size)
++    (keep : r.file.window ⟨0,64⟩ = hdrBytes.extract 0 64) :
+     parseImage r.clean = .ok (image r.file h) ∧
+       Decode.decodeShdrs r.clean h.shoff.val h.shnum.toNat = rows r.file h := by
+-  have size : r.clean.size=src.size := by rw [r.clean_eq,emit_size]
+-  rw [r.fileActual] at keep ⊢
+-  obtain ⟨program,sh⟩ := tables r.clean h (size ▸ fits)
++  rw [r.fileActual] at keep fits ⊢
++  obtain ⟨program,sh⟩ := tables r.clean h fits
+   have head' := (Parse.header_frame size keep).trans head
+   refine ⟨?_,sh⟩
+   unfold parseImage
+@@ -26,4 +26,23 @@
+   intro kind
+   simp only [kind,if_false,Reader.readBytes,SourceReads.actual,Span.bytes,Nat.zero_add]
+   simp [ByteArray.extract_extract]
++open I386Image MappedPathSet.PoolSource
++def acquire (r : Moved.Image src) : E {pe : ParsedElf // ∃ h, pe.elf = CleanTyped.image r.file h ∧
++    Decode.decodeShdrs r.clean h.shoff.val h.shnum.toNat = CleanTyped.rows r.file h ∧ parse r.clean=.ok pe} := do
++  let n := r.file.size
++  let header := r.file.window ⟨0,64⟩
++  let hdrBytes := header ++ zeroBytes (n-header.size)
++  let ⟨width⟩ ← demand (header.size=64 ∧ 64≤n) "short ELF header"
++  have length : hdrBytes.size=n := by simp only [hdrBytes,ByteArray.size_append,zeroBytes_size];omega
++  have keep : r.file.window ⟨0,64⟩=hdrBytes.extract 0 64 := by
++    exact (ByteArray.extract_append_eq_left width.1.symm).symm
++  match head : Parse.parseHeader hdrBytes with
++  | .error _ => throw "source header"
++  | .ok h =>
++    let ⟨fit⟩ ← demand (CleanTyped.Fits r.file.size h) "source program or section table extent"
++    let ⟨valid⟩ ← demand ((CleanTyped.image r.file h).IsValid) "projected typed header or section"
++    have size : r.clean.size=r.file.size := by rw [r.fileActual];rfl
++    let pe : ParsedElf := ⟨CleanTyped.image r.file h,valid⟩
++    have ⟨im,rows⟩ := interpreted r h head fit (size.trans length.symm) keep
++    return ⟨pe,h,rfl,rows,by simp only [parse,im,bind,Except.bind,valid,dif_pos,pure,Except.pure,pe]⟩
+ end ImageTyped
+--- MovedCaller.lean
++++ MovedCaller.lean
+@@ -1,3 +1,4 @@
++import RetainedSuffix
+ import MovedSchedule
+ import Patchelf.CLI.Flags
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet PoolSource PoolIndex I386Image Staged
+@@ -66,6 +67,6 @@
+           refine ⟨pe,parsed,?_⟩
+           unfold CLI.moveOrdinaryPool CLI.moveOrdinaryPoolUsing
+           simp only [cache,arch,ClassView.need,valid,s.original,ok,chosen,c.seen,c.allowed,a.done,
+-            ite_true,bind,Except.bind,pure,Except.pure]
++            ite_true,bind,Except.bind,pure,Except.pure,fixedSuffix]
+           rfl⟩,rfl⟩
+ end Moved
+--- CleanupWords.lean
++++ CleanupWords.lean
+@@ -8,14 +8,14 @@
+     (sb : supported r.before true=true) (st : supported target true=true) :
+     E {ws // cleanup src r.before r.clean (moved:=true)=.ok (emit r.clean ws)} := do
+   let b := r.file
+-  let ⟨p,pr⟩ ← getRead (prepareAt (sparseInput src r.combinedWords) target 29 false false [] [] none)
++  let ⟨p,pr⟩ ← getRead (prepareAt (sparseInput r.base r.combinedWords) target 29 false false [] [] none)
+   let ⟨old,op⟩ ← getRead (pools src r.before)
+   let ⟨new,np⟩ ← getRead (poolsAt b target)
+   let ⟨vs,ver⟩ ← getRead (MovedVersions.spans b target)
+   let ⟨(occ,rs),fr⟩ ← getRead (front b target (vs++p.reads) old new)
+   let ⟨os,objs⟩ ← getRead (Moved.protection b target (pure (occ.map Prod.snd)))
+   let ⟨(ws,reads),ru⟩ ← getRead (runs b target new occ (os++rs))
+-  let ⟨ok⟩ ← demand (LicensedAfter src r.combinedWords ws reads) "cleanup assignments overlap a retained read"
++  let ⟨ok⟩ ← demand (LicensedAfter r.base r.combinedWords ws reads) "cleanup assignments overlap a retained read"
+   return ⟨ws,by
+     dsimp only [b] at np ver fr objs ru
+     rw [r.fileActual,pools_actual] at np
+--- FramePublic.lean
++++ FramePublic.lean
+@@ -10,7 +10,7 @@
+ 
+ def Checked (src raw out : ByteArray) (s : PathNameSource) := ∃ t,
+   pathNameSource out=.ok (some t) ∧ normalize t.meaning = setMeaning s.meaning raw true ∧
+-  policies t=policies s ∧ check src s raw true out=.ok out ∧
++  policies t=policies s ∧ check src s raw true out=.ok out ∧ Winner.Source src raw s true ∧
+   ∀ (dest : String) (files : Array String) (opts : Options), opts.forceRpath=true →
+     pathOrNeededBytes (forceArgs raw dest files) opts src out=.ok (out,some out) ∧
+     Winner.Observed src raw s true (out,some out)
+@@ -50,6 +50,7 @@
+       simp only [PathOccurrences.evidence,old,Option.any_some,readable,Bool.false_and,Bool.false_eq_true,if_false]
+       rfl
+     have source : Winner.Source src raw s true := ⟨cls,little,machine,plain,single,old,enrolled,diff⟩
++    refine ⟨source,?_⟩
+     intro dest files opts force
+     have actual := dataPair raw src r.clean s dest files opts cls little machine plain single old
+       (force ▸ enrolled) changed (force ▸ checked) p
+@@ -58,7 +59,7 @@
+     DynamicRows.write src ws []=.ok out ∧ ∃ s, pathNameSource src=.ok (some s) ∧ Checked src raw out s} := do
+   let ⟨license⟩ ← demand (Licensed src ws []) "incompatible source assignment"
+   let ⟨some s,old⟩ ← getRead (pathNameSource src) | throw "missing original roles"
+-  let r : Moved.Image src := ⟨s,emit src ws,ws,old,rfl⟩
++  let r : Moved.Image src := ⟨s,src,emit src ws,ws,old,rfl⟩
+   let ⟨h⟩ ← ready r raw
+   return ⟨r.clean,DynamicRows.write_useful license,s,old,h⟩
+ end ImagePublic
+--- FrameResult.lean
++++ FrameResult.lean
+@@ -7,7 +7,7 @@
+     ∃ observed, initialObjects src=.ok observed ∧ initialObjects out=.ok observed} := do
+   let ⟨license⟩ ← demand (Licensed src ws []) "incompatible source assignment"
+   let ⟨some before,old⟩ ← getRead (pathNameSource src) | throw "missing source roles"
+-  let image : Image src := ⟨before,emit src ws,ws,old,rfl⟩
++  let image : Image src := ⟨before,src,emit src ws,ws,old,rfl⟩
+   let ⟨fresh,h⟩ ← image.reopen
+   let ⟨seen,source,target⟩ ← Moved.ImageObjects.allAt image fresh h
+   return ⟨image.clean,DynamicRows.write_useful license,seen,source,target⟩
+--- ImageRelocations.lean
++++ ImageRelocations.lean
+@@ -25,22 +25,16 @@
+     let w := (q.model v.format).v
+     let ⟨s,old⟩ ← getRead (v.backing src a n)
+     let ⟨t,next⟩ ← getRead (origin q.file w a n)
+-    let ⟨same⟩ ← demand (t=s) "relocation origin moved"
+-    let ⟨fit⟩ ← demand (s.pos+s.len≤src.size) "relocation file extent"
+-    let ⟨bytes⟩ ← if clear : ∀ x ∈ q.combinedWords, x.1.pos+x.2.size≤s.pos ∨ s.pos+s.len≤x.1.pos
+-      then pure ⟨q.clean_eq ▸ Staged.unchanged src q.combinedWords s fit clear⟩
+-      else do
+-        let ⟨equal⟩ ← demand (PoolIndex.window src q.combinedWords s=s.bytes src) "relocation bytes conflict"
+-        pure (⟨q.clean_eq ▸ (PoolIndex.window_image src q.combinedWords s).symm.trans equal⟩ :
+-          PLift (s.bytes q.clean=s.bytes src))
+-    have dst : w.backing q.clean a n = .ok s := by
+-      rw [q.fileActual] at next; exact next.trans (congrArg Except.ok same)
++    let ⟨bytes⟩ ← demand (q.file.window t = s.bytes src) "relocation bytes conflict"
++    have kept : t.bytes q.clean = s.bytes src := by simpa only [q.fileActual] using bytes
++    have dst : w.backing q.clean a n = .ok t := by
++      rw [q.fileActual] at next; exact next
+     return ⟨by
+       intro a' n' ha hn _
+       obtain rfl := Option.some.inj (Except.ok.inj (addr.symm.trans ha))
+       obtain rfl := Except.ok.inj (size.symm.trans hn)
+       change v.runtimeBytes none src a n = w.runtimeBytes none q.clean a n
+-      simp only [View.runtimeBytes,View.runtimeOrigin,pure_bind,old,dst,bytes]⟩
++      simp only [View.runtimeBytes,View.runtimeOrigin,pure_bind,old,dst,kept]⟩
+ 
+ /-- Source coordinates elect every observed record. Only the nominal program table and DYNAMIC
+     selector are interpreted on projected fields. Each payload transports its original bytes. -/
+--- ImageOS.lean
++++ ImageOS.lean
+@@ -1,5 +1,5 @@
+ import Image
+-import OrderedPayload
++import OSEmpty
+ open Patchelf Elf ClassView StoredRunpath StoredNeeded MappedPathSet PoolSource I386Image
+ namespace ImagePublic
+ open Moved.Publication
+@@ -11,11 +11,7 @@
+   let ⟨v,h⟩ ← getRead (view src)
+   let m := r.model r.before.view.format
+   let ⟨g⟩ ← m.enroll
+-  let ps := v.segments.toList.filter osPayload
+-  let ⟨same⟩ ← demand (selectors v.segments.toList=selectors m.v.segments.toList) "changed ordered OS program records"
+-  let ⟨kept⟩ ← demand (∀ p ∈ ps, p.file.within src.size=true ∧ p.file.bytes src=r.file.window p.file)
+-    "OS-specific program payload outside file or changed by assignments"
+-  have dst : view r.clean=.ok m.v := (r.modelOut _ ▸ m.parsed g)
+-  have size : src.size=r.clean.size := by rw [r.clean_eq,emit_size]
+-  return ⟨aligned h dst same size (by simpa only [r.fileActual] using kept)⟩
++  let ⟨empty⟩ ← demand (selectors v.segments.toList=[] ∧ selectors m.v.segments.toList=[]) "nonempty OS enrollment"
++  have dst : view r.clean=.ok m.v := r.modelOut _ ▸ m.parsed g
++  return ⟨#[],#[],noPayloads h empty.1,noPayloads dst empty.2,by decide⟩
+ end ImagePublic
+--- ImageValidation.lean
++++ ImageValidation.lean
+@@ -36,11 +36,17 @@
+ 
+ def closed (r : Moved.Image src) : E (PLift (Moved.Requested.validation r.clean = .ok r.clean)) := do
+   let ⟨old,_⟩ ← getRead ((parse src).mapError reprStr)
+-  match head : Parse.parseHeader src with
++  let n := r.file.size
++  let header := r.file.window ⟨0,64⟩
++  let hdrBytes := header ++ zeroBytes (n-header.size)
++  let ⟨width⟩ ← demand (header.size=64 ∧ 64≤n) "short ELF header"
++  have length : hdrBytes.size=n := by simp only [hdrBytes,ByteArray.size_append,zeroBytes_size];omega
++  have keep : r.file.window ⟨0,64⟩=hdrBytes.extract 0 64 := by
++    exact (ByteArray.extract_append_eq_left width.1.symm).symm
++  match head : Parse.parseHeader hdrBytes with
+   | .error _ => throw "source header"
+   | .ok h =>
+-    let ⟨fit⟩ ← demand (CleanTyped.Fits src.size h) "source program or section table extent"
+-    let ⟨keep⟩ ← demand (r.file.window ⟨0,64⟩ = src.extract 0 64) "ELF header changed"
++    let ⟨fit⟩ ← demand (CleanTyped.Fits r.file.size h) "source program or section table extent"
+     let e := CleanTyped.image r.file h
+     let sh := CleanTyped.rows r.file h
+     let ⟨n⟩ ← demand (e.sections.size=old.elf.sections.size) "section count changed"
+@@ -55,7 +61,7 @@
+     let ⟨empty⟩ ← demand (notes.isEmpty=true) "mapped Nix cache record"
+     have noNotes := read.trans (congrArg Except.ok (List.isEmpty_iff.mp empty))
+     let ⟨valid⟩ ← demand (e.IsValid) "typed planned section validity"
+-    let ⟨backed⟩ ← demand (sh.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS && s.size.val != 0 && src.size < s.offset.val+s.size.val) = false) "planned file-backed section extent"
++    let ⟨backed⟩ ← demand (sh.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS && s.size.val != 0 && r.file.size < s.offset.val+s.size.val) = false) "planned file-backed section extent"
+     let ⟨dis⟩ ← demand (declaredSectionsDisjoint sh) "planned section overlap"
+     let ⟨tab⟩ ← demand (declaredTableDisjoint h sh) "planned section/table overlap"
+     let ⟨cover⟩ ← demand e.sectionFileInSomePtLoad "projected allocated section outside LOAD"
+@@ -65,11 +71,11 @@
+     have geom : validateElfFileWithSupport e (true,true) = Except.ok () := by
+       simp [validateElfFileWithSupport,validateLayoutWithSupport,valid,ip,dyn,cong,covered e cover]
+     return ⟨by
+-      obtain ⟨im,rows⟩ := ImageTyped.interpreted r h head fit keep
++      have size : r.clean.size=r.file.size := by rw [r.fileActual];rfl
++      obtain ⟨im,rows⟩ := ImageTyped.interpreted r h head fit (size.trans length.symm) keep
+       change Decode.decodeShdrs r.clean h.shoff.val h.shnum.toNat = sh at rows
+       change parseImage r.clean = .ok e at im
+       have hd : e.header=h := by simp [e,CleanTyped.image]
+-      have size : r.clean.size=src.size := by rw [r.clean_eq,StoredNeeded.emit_size]
+       have parsed : parse r.clean=.ok ⟨e,valid⟩ := by
+         unfold parse
+         rw [im]

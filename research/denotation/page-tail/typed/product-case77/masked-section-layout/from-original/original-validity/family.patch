@@ -1,0 +1,102 @@
+--- TypedQualification.lean
++++ TypedQualification.lean
+@@ -1,3 +1,4 @@
++import TypedReadback
+ import SourceSuffix
+ import PolicySupport
+ import RestoredMove
+@@ -30,7 +31,11 @@
+   let ⟨arch⟩ ← demand (e.header.machine==183) "original machine"
+   let ⟨(),valid⟩ ← getRead ((validateImageSections src e).mapError (·.message))
+   let ⟨sb⟩ ← demand (supported s true=true) "unsupported original roles"
+-  let ⟨mid,same,suffix,place⟩ ← restored src raw o e s old
++  let ⟨v,_⟩ ← getRead ((Adapter.ofElfFile e).mapError reprStr)
++  let some fam := family? e v | throw "unsupported original typed rows"
++  let some ⟨treeOk⟩ := fam.checked o s raw | throw "original typed rows cannot realize this fresh spelling"
++  let certify := readback (layout o e s v raw) treeOk
++  let ⟨mid,same,suffix,place⟩ ← restored certify src raw o e s old
+   let ⟨t,seen⟩ ← mid.reopen
+   let ⟨policy⟩ ← demand ((policies t == policies s)=true) "original numeric policies changed by typed allocation"
+   have st : supported t true=true := (support_of_policy s t (eq_of_beq policy) true).trans sb
+@@ -38,7 +43,7 @@
+   let final : Moved.Image src := ⟨s,mid.base,emit mid.clean zs,zs++mid.combinedWords,old,by
+     rw [mid.clean_eq];simp only [emit,List.foldr_append]⟩
+   let ⟨law⟩ ← ImagePublic.ready final raw
+-  let ⟨geometry⟩ ← ImageValidation.closed final
++  let ⟨geometry⟩ ← ImageValidation.closed certify final
+   let body := (FileTrailer.split src e).body.size
+   let tail := src.size-body
+   let ⟨ends⟩ ← demand (∀ w ∈ zs, w.1.pos+w.2.size≤mid.file.size-tail) "cleanup reaches original suffix"
+--- RestoredMove.lean
++++ RestoredMove.lean
+@@ -24,7 +24,7 @@
+   cases ok
+   rfl
+ 
+-def restored (src raw : ByteArray) (o : Options) (e : ElfFile) (s : PathNameSource)
++def restored (certify : (e : ElfFile) → PoolSource.E (PLift e.IsValid)) (src raw : ByteArray) (o : Options) (e : ElfFile) (s : PathNameSource)
+     (old : pathNameSource src=.ok (some s)) : PoolSource.E {m : Moved.Image src //
+       m.before=s ∧ (∃ front, m.clean=front++src.extract (FileTrailer.split src e).body.size src.size) ∧
+       placedPathPool o src e s raw=.ok m.clean} := do
+@@ -35,7 +35,7 @@
+   let holes := parts.holes.filter (hasData src)
+   match one : holes with
+   | #[r] =>
+-    let ⟨own,owner⟩ ← projectedOwner m
++    let ⟨own,owner⟩ ← projectedOwner certify m
+     let ⟨shape⟩ ← demand (parts.body.size≤src.size ∧
+       m.file.size≠parts.body.size ∧ own.stop≤m.file.size ∧
+       own.ranges.any (fun z => r.start<z.stop && z.start<r.stop)=false ∧
+--- RestoreForecast.lean
++++ RestoreForecast.lean
+@@ -19,8 +19,8 @@
+     if p.type != Layout.PhType.PT_NULL then rs := addRange rs p.offset.val p.filesz.val
+   return ⟨rs,endAt,rs.foldl (fun x r => max x r.stop) endAt⟩
+ 
+-def projectedOwner (m : Moved.Image src) : PoolSource.E {o // ∃ pe, parse m.clean=.ok pe ∧ ownership m.clean pe.elf=o} := do
+-  let ⟨pe,h⟩ ← ImageTyped.acquire m
++def projectedOwner (certify : (e : ElfFile) → PoolSource.E (PLift e.IsValid)) (m : Moved.Image src) : PoolSource.E {o // ∃ pe, parse m.clean=.ok pe ∧ ownership m.clean pe.elf=o} := do
++  let ⟨pe,h⟩ ← ImageTyped.acquire certify m
+   let hdr := pe.elf.header
+   let o := owned pe.elf (CleanTyped.rows m.file hdr)
+   return ⟨o,by
+--- ImageTyped.lean
++++ ImageTyped.lean
+@@ -27,7 +27,7 @@
+   simp only [kind,if_false,Reader.readBytes,SourceReads.actual,Span.bytes,Nat.zero_add]
+   simp [ByteArray.extract_extract]
+ open I386Image MappedPathSet.PoolSource
+-def acquire (r : Moved.Image src) : E {pe : ParsedElf // ∃ h, pe.elf = CleanTyped.image r.file h ∧
++def acquire (certify : (e : ElfFile) → E (PLift e.IsValid)) (r : Moved.Image src) : E {pe : ParsedElf // ∃ h, pe.elf = CleanTyped.image r.file h ∧
+     Decode.decodeShdrs r.clean h.shoff.val h.shnum.toNat = CleanTyped.rows r.file h ∧ parse r.clean=.ok pe} := do
+   let n := r.file.size
+   let header := r.file.window ⟨0,64⟩
+@@ -40,7 +40,7 @@
+   | .error _ => throw "source header"
+   | .ok h =>
+     let ⟨fit⟩ ← demand (CleanTyped.Fits r.file.size h) "source program or section table extent"
+-    let ⟨valid⟩ ← demand ((CleanTyped.image r.file h).IsValid) "projected typed header or section"
++    let ⟨valid⟩ ← certify (CleanTyped.image r.file h)
+     have size : r.clean.size=r.file.size := by rw [r.fileActual];rfl
+     let pe : ParsedElf := ⟨CleanTyped.image r.file h,valid⟩
+     have ⟨im,rows⟩ := interpreted r h head fit (size.trans length.symm) keep
+--- ImageValidation.lean
++++ ImageValidation.lean
+@@ -34,7 +34,7 @@
+   rw [mapSame xs (fun x => cacheNotesIn f x (x.area.bytes a))
+     (fun x => cacheNotesIn f x (x.area.bytes b)) (fun x hx => congrArg (cacheNotesIn f x) (keep x hx))]
+ 
+-def closed (r : Moved.Image src) : E (PLift (Moved.Requested.validation r.clean = .ok r.clean)) := do
++def closed (certify : (e : ElfFile) → E (PLift e.IsValid)) (r : Moved.Image src) : E (PLift (Moved.Requested.validation r.clean = .ok r.clean)) := do
+   let ⟨old,_⟩ ← getRead ((parse src).mapError reprStr)
+   let n := r.file.size
+   let header := r.file.window ⟨0,64⟩
+@@ -60,7 +60,7 @@
+     let ⟨notes,read⟩ ← getRead (RuntimeNoteArea.readAll m.v.format src areas)
+     let ⟨empty⟩ ← demand (notes.isEmpty=true) "mapped Nix cache record"
+     have noNotes := read.trans (congrArg Except.ok (List.isEmpty_iff.mp empty))
+-    let ⟨valid⟩ ← demand (e.IsValid) "typed planned section validity"
++    let ⟨valid⟩ ← certify e
+     let ⟨backed⟩ ← demand (sh.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS && s.size.val != 0 && r.file.size < s.offset.val+s.size.val) = false) "planned file-backed section extent"
+     let ⟨dis⟩ ← demand (declaredSectionsDisjoint sh) "planned section overlap"
+     let ⟨tab⟩ ← demand (declaredTableDisjoint h sh) "planned section/table overlap"
