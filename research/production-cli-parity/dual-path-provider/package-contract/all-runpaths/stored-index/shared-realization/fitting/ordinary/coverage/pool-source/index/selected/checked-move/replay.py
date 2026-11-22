@@ -22,13 +22,40 @@ def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def git(r,ref,path):
     return subprocess.check_output(['git','show',f'{ref}:{path}'],cwd=r)
 
+def materialize(upper,lower,graph):
+    sources=json.loads(gzip.decompress((selected/'clean-retention/bindings.json.gz').read_bytes()))
+    base['sources'](upper,lower)
+    runpy.run_path(str(selected/'moved-objects/check.py'))['materialize'](repo,selected/'moved-objects',upper)
+    for p in [*map(lambda n:selected/'moved-versions'/(n+'.lean'),('VCore','VersionForecast')),
+              *(selected/'moved-cleanup').glob('*.lean')]:
+        shutil.copyfile(p,upper/p.name)
+    for n,r in sources.items():
+        if n in graph and r.get('source'):shutil.copyfile(repo/r['source'],upper/(n+'.lean'))
+    rv=selected/'moved-versions/after-clean/retained'
+    old='research/production-cli-parity/runtime-path-stop/version-symbol-association/relocation-bindings/ImportFrame.lean'
+    (upper/'ImportFrame.lean').write_bytes(git(repo,'ad46347ea33c29b6b272838cc70b63b11110876a',old))
+    subprocess.run(['patch','--quiet','ImportFrame.lean',rv/'ImportFrame.patch'],cwd=upper,check=True)
+    # Select the recorded content if an adjacent experiment uses the same short module name.
+    archive=json.loads(gzip.decompress((selected.parents[3]/'command/sources.json.gz').read_bytes()))
+    for n in ('NativeHeaderFrame','DecodedFrame'):
+        (upper/(n+'.lean')).write_text(archive[n]['text'])
+    for n in graph:
+        if n.startswith(('Cli.','Patchelf.')):continue
+        dest=upper/(n+'.lean')
+        if dest.exists() and sha(dest)==graph[n]['sourceSHA']:continue
+        paths=[here/dest.name,rv/dest.name,selected/'clean-retention'/dest.name,
+               selected.parents[2]/'pool-one-write/row-order'/dest.name]
+        paths.extend(selected.glob('*/**/'+dest.name))
+        src=next((p for p in paths if p.is_file() and sha(p)==graph[n]['sourceSHA']),None)
+        assert src is not None,n
+        shutil.copyfile(src,dest)
+
 def verify(args):
     sdk=args.sdk.resolve()
     product=args.product.resolve() if args.product else None
     fixture=args.original.resolve()
     graph=json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
     expected=json.loads((here/'results.json').read_text())
-    sources=json.loads(gzip.decompress((selected/'clean-retention/bindings.json.gz').read_bytes()))
     assert sha(fixture)==expected['installed']['source']
     with tempfile.TemporaryDirectory(prefix='checked-move-74-') as tmp:
         d=Path(tmp); upper=d/'upper'; lower=d/'lower'; upper.mkdir();lower.mkdir()
@@ -59,31 +86,7 @@ def verify(args):
                     (lower/rel.with_suffix(ext)).symlink_to(f)
                 built.add(n)
         (d/'version').write_bytes(git(repo,pin,'version'))
-        base['sources'](upper,lower)
-        runpy.run_path(str(selected/'moved-objects/check.py'))['materialize'](repo,selected/'moved-objects',upper)
-        for p in [*map(lambda n:selected/'moved-versions'/(n+'.lean'),('VCore','VersionForecast')),
-                  *(selected/'moved-cleanup').glob('*.lean')]:
-            shutil.copyfile(p,upper/p.name)
-        for n,r in sources.items():
-            if n in graph and r.get('source'):shutil.copyfile(repo/r['source'],upper/(n+'.lean'))
-        rv=selected/'moved-versions/after-clean/retained'
-        old='research/production-cli-parity/runtime-path-stop/version-symbol-association/relocation-bindings/ImportFrame.lean'
-        (upper/'ImportFrame.lean').write_bytes(git(repo,'ad46347ea33c29b6b272838cc70b63b11110876a',old))
-        run('patch','--quiet','ImportFrame.lean',rv/'ImportFrame.patch')
-        # Select the recorded content if an adjacent experiment uses the same short module name.
-        archive=json.loads(gzip.decompress((selected.parents[3]/'command/sources.json.gz').read_bytes()))
-        for n in ('NativeHeaderFrame','DecodedFrame'):
-            (upper/(n+'.lean')).write_text(archive[n]['text'])
-        for n in graph:
-            if productName(n):continue
-            dest=upper/(n+'.lean')
-            if dest.exists() and sha(dest)==graph[n]['sourceSHA']:continue
-            paths=[here/dest.name,rv/dest.name,selected/'clean-retention'/dest.name,
-                   selected.parents[2]/'pool-one-write/row-order'/dest.name]
-            paths.extend(selected.glob('*/**/'+dest.name))
-            src=next((p for p in paths if p.is_file() and sha(p)==graph[n]['sourceSHA']),None)
-            assert src is not None,n
-            shutil.copyfile(src,dest)
+        materialize(upper,lower,graph)
         def check(n):
             if n in actual:return
             rec=graph[n]

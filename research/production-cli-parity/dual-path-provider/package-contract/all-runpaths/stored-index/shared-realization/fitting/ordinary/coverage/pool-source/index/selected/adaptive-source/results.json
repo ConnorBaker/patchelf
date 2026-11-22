@@ -1,0 +1,125 @@
+{
+  "source": "70ce8a2c53d26226b56fe4e19aad40a88c8ff392",
+  "normalLedgerSHA": "ef271407ec2efda826b9c75b54359c0590f6111dc89767ffe6c584420872d2e6",
+  "importManifestSHA": "52ce5915d2bf4fde3f1aa7a7407007460d496fb84e1792db1d5740c177a77a8c",
+  "sources": "Pinned 74 checked-move construction, generalized actual 70 selector and sparse import observer",
+  "orderedCaller": "Patchelf.CLI.Flags, flagFile line 1480, ordinary alternative after the earlier body has failed",
+  "roots": [
+    "SuccessfulMove",
+    "BothPolicies",
+    "BothCases"
+  ],
+  "cost": {
+    "prior74": {
+      "modules": 219,
+      "physical": 40515,
+      "pairs": 458,
+      "imports": 462
+    },
+    "policy70CellFrame": {
+      "modules": 219,
+      "physical": 40561,
+      "pairs": 458,
+      "imports": 462
+    },
+    "policy70Semantic": {
+      "modules": 218,
+      "physical": 40535,
+      "pairs": 456,
+      "imports": 460
+    },
+    "ordered70Semantic": {
+      "modules": 219,
+      "physical": 40559,
+      "pairs": 457,
+      "imports": 461
+    },
+    "case70": {
+      "modules": 220,
+      "physical": 40577,
+      "pairs": 458,
+      "imports": 462
+    }
+  },
+  "audit": "owned 615, theorems 271, standard axioms",
+  "cellCounterexample": {
+    "sourceSHA": "0cb4a2d66f8b75c399162b819970ef894965e4f9f6e256bb0c4d7a9e6cdbc3c0",
+    "report": [
+      "'compareCell' depends on axioms: [propext, Quot.sound]",
+      "'main' depends on axioms: [propext, Quot.sound]",
+      "ordinal 1, distinct 24-byte records, same imported meaning"
+    ],
+    "input": "plain",
+    "control": "Flip bit zero of the last byte of the actual 24-byte used ELF64 symbol record. No ordinary placement is claimed to make that change."
+  },
+  "caseScope": "Actual preferred-then-adaptive pair and complete bytes, no native rebuild. Compare prior independent normal-native command on exact original and request.",
+  "earlierPriority": {
+    "sourceSHA": "556e180f389f475363ffd574363fc2965b40fb3df4cc73346e93dafe9ddbd155",
+    "input": "plain",
+    "report": [
+      "preferred returned 5992 bytes",
+      "typed returned 5992 bytes",
+      "class refused no reusable runtime spelling"
+    ],
+    "preferredSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+    "typedSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005"
+  },
+  "cases": {
+    "installed": {
+      "inputSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "inputBytes": 1103584,
+      "message": "source and ordinary agree, adaptive=false, bytes=1103584",
+      "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "nativePublishedSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "concurrentWallSeconds": 172.58,
+      "maxResidentKiB": 1048924
+    },
+    "plain": {
+      "inputSHA": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+      "inputBytes": 5992,
+      "message": "source and ordinary agree, adaptive=false, bytes=5992",
+      "outputSHA": "f71330e7b86a02e6c666f96123eca37fd027b76604f200ffa076a2624c01fd43",
+      "nativePublishedSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+      "concurrentWallSeconds": 18.6,
+      "maxResidentKiB": 1191876
+    },
+    "moved4096.so": {
+      "inputSHA": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+      "inputBytes": 5992,
+      "message": "source and ordinary agree, adaptive=true, bytes=5992",
+      "outputSHA": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+      "nativePublishedSHA": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+      "concurrentWallSeconds": 38.96,
+      "maxResidentKiB": 1039508
+    },
+    "blocked": {
+      "inputSHA": "1a694ba94c50f07e7ee675aa888a6353b7b8d5cba6ef8b2c9d075ea53e88362c",
+      "inputBytes": 1103584,
+      "message": "source refused no compatible versioned pool placement; ordinary refused no compatible versioned pool placement",
+      "outputSHA": null,
+      "nativePublishedSHA": null,
+      "concurrentWallSeconds": 161.93,
+      "maxResidentKiB": 1050852
+    },
+    "slack-original": {
+      "inputSHA": "ce48efa3ba0fea75d5a40a651626046edcc99cc20b8f23d0daddbad103ee6885",
+      "inputBytes": 1103584,
+      "message": "source and ordinary agree, adaptive=true, bytes=1103584",
+      "outputSHA": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b",
+      "nativePublishedSHA": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b",
+      "concurrentWallSeconds": 371.1,
+      "maxResidentKiB": 1069620
+    },
+    "tight-original": {
+      "inputSHA": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+      "inputBytes": 1103584,
+      "message": "source and ordinary agree, adaptive=true, bytes=1103584",
+      "outputSHA": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+      "nativePublishedSHA": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+      "concurrentWallSeconds": 356.98,
+      "maxResidentKiB": 1064924
+    }
+  },
+  "requestBytes": "$ORIGIN/../lib",
+  "clock": "Shared host with concurrent independent checks. Wall times include Lean startup, source qualification, product replay and byte comparison."
+}

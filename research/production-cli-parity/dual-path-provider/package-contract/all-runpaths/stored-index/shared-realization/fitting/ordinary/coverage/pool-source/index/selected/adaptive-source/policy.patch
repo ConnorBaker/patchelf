@@ -1,0 +1,441 @@
+--- a/Schedule.lean
++++ b/Schedule.lean
+@@ -109,5 +109,5 @@
+
+ abbrev select := @withPlan Plan pure
+
+-theorem actual : withPlan (finish src raw force) src source raw force = moveRawPool src source raw force := rfl
++theorem actual : withPlan (finish src raw force) src source raw force policy = moveRawPool src source raw force policy := rfl
+ end Patchelf.Elf.ClassView.MappedPathSet.PoolSource
+--- a/Source.lean
++++ b/Source.lean
+@@ -27,18 +27,19 @@
+   | .runtime i j => mappedRead out i j
+
+ structure Start (src raw : ByteArray) (force : Bool) where
++  policy : Bool
+   source : PathNameSource
+   plan : Plan
+   original : pathNameSource src = .ok (some source)
+-  selected : select src source raw force = .ok plan
++  selected : select src source raw force policy = .ok plan
+   first : First src raw plan
+   frame : (plan.model src source.view.format).Frame
+
+   sameRoster : roster src=roster (image plan src)
+
+-def start (src raw : ByteArray) (force : Bool) : E (Start src raw force) := do
++def start (src raw : ByteArray) (force : Bool) (policy := false) : E {s : Start src raw force // s.policy=policy} := do
+   let ⟨some s,original⟩ ← getRead (pathNameSource src) | throw "missing acquired roles"
+-  let ⟨p,selected⟩ ← getRead (select src s raw force)
++  let ⟨p,selected⟩ ← getRead (select src s raw force policy)
+   let ⟨license⟩ ← demand (Licensed src p.words p.reads) "conflicting original assignments"
+   let ⟨payload⟩ ← demand (p.words.any (fun w => decide (w=(p.area,copied p raw)))=true) "missing copy assignment"
+   let ⟨frame⟩ ← (p.model src s.view.format).enroll
+@@ -50,7 +51,7 @@
+     rw [orig,layout,←show m.out=image p src from model_out,roster,m.parsed frame]
+     dsimp only [bind,Except.bind]
+     rw [(worlds frame).trans hw]; rfl
+-  return ⟨s,p,original,selected,⟨license,by obtain ⟨w,hw,he⟩ := List.any_eq_true.mp payload; exact of_decide_eq_true he ▸ hw⟩,frame,sameRoster⟩
++  return ⟨⟨policy,s,p,original,selected,⟨license,by obtain ⟨w,hw,he⟩ := List.any_eq_true.mp payload; exact of_decide_eq_true he ▸ hw⟩,frame,sameRoster⟩,rfl⟩
+
+ def Start.observe (s : Start src raw force) (k : Origin) :
+     E { xs : PathStrings // ∃ role, k.initial s.source=some role ∧
+--- a/Link.lean
++++ b/Link.lean
+@@ -6,8 +6,8 @@
+     (k : γ → Except String α) (same : ∀ v, a v = (b v >>= k)) :
+     (x >>= a) = ((x >>= b) >>= k) := by rw [bind_assoc]; exact congrArg (x >>= ·) (funext same)
+
+-theorem reach (k : Plan → Except String α) : withPlan k src source raw force =
+-    (select src source raw force >>= k) := by
++theorem reach (k : Plan → Except String α) : withPlan k src source raw force policy =
++    (select src source raw force policy >>= k) := by
+   delta select withPlan
+   simp (config := {iota := false}) only
+   cases h : source.linked[0]? with
+@@ -19,4 +19,5 @@
+     rcases xs with _ | ⟨load, _ | ⟨_, _⟩⟩
+     all_goals
+       repeat' first | rfl | apply step; intro v
++    all_goals cases policy <;> repeat' first | rfl | apply step; intro v
+ end Patchelf.Elf.ClassView.MappedPathSet.PoolSource
+--- a/Observer.lean
++++ b/Observer.lean
+@@ -25,8 +25,8 @@
+     fun i v seen => ⟨seen,Research.ProductionInsertion.retained_pool_read _ _ i v seen⟩⟩
+
+ theorem first_reached {source : PathNameSource} {force : Bool}
+-    (selected : select src source raw force = .ok p) (h : First src raw p) :
+-    moveRawPool src source raw force = finish src raw force p ∧
++    (selected : select src source raw force policy = .ok p) (h : First src raw p) :
++    moveRawPool src source raw force policy = finish src raw force p ∧
+     DynamicRows.write src p.words p.reads = .ok (image p src) ∧
+     p.area.bytes (image p src) = copied p raw :=
+   ⟨by rw [←actual,reach,selected]; rfl, DynamicRows.write_useful h.license,h.wire⟩
+--- a/IndexSource.lean
++++ b/IndexSource.lean
+@@ -95,7 +95,7 @@
+ theorem Second.atCaller {actual : PathNameSource} (owners : ownedSectionSymbols (image s.plan src)=.ok s.plan.owners)
+     (acquired : pathNameSource (image s.plan src)=.ok (some actual))
+     (used : footprint actual = footprint q.fresh) :
+-    moveRawPool src s.source raw force = finalOwners s.plan q.result := by
++    moveRawPool src s.source raw force s.policy = finalOwners s.plan q.result := by
+   rw [(first_reached s.selected s.first).1]
+   cases hp : s.plan with | mk base ar addr ws reads os =>
+     have write := (first_reached s.selected s.first).2.1
+--- a/RawSuccess.lean
++++ b/RawSuccess.lean
+@@ -4,7 +4,7 @@
+ namespace Staged
+ deriving instance DecidableEq for ClassView.Section, Segment, LoadPages, View, PathNameRole, PathNameSource
+
+-def complete {s : Start src raw force} (q : Second s) : E (PLift (moveRawPool src s.source raw force=.ok q.result)) := do
++def complete {s : Start src raw force} (q : Second s) : E (PLift (moveRawPool src s.source raw force s.policy=.ok q.result)) := do
+   let ⟨middle,observed⟩ ← firstNames s
+   let ⟨used⟩ ← demand (footprint middle=footprint q.fresh) "projected second planner reads differ"
+   let ⟨first,last⟩ ← ownerAgreement q
+@@ -12,10 +12,10 @@
+     rw [q.atCaller first observed used]
+     simp [finalOwners,last,need,pure,Except.pure,bind,Except.bind]⟩
+
+-def construct (src raw : ByteArray) (force : Bool) :
+-    E {out : ByteArray // ∃ source, pathNameSource src=.ok (some source) ∧ moveRawPool src source raw force=.ok out} := do
+-  let s ← start src raw force
++def construct (src raw : ByteArray) (force : Bool) (policy := false) :
++    E {out : ByteArray // ∃ source, pathNameSource src=.ok (some source) ∧ moveRawPool src source raw force policy=.ok out} := do
++  let ⟨s,which⟩ ← start src raw force policy
+   let q ← PoolIndex.enroll s
+   let ⟨done⟩ ← complete q
+-  return ⟨q.result,s.source,s.original,done⟩
++  return ⟨q.result,s.source,s.original,by simpa only [which] using done⟩
+ end Staged
+--- a/TargetSupport.lean
++++ b/TargetSupport.lean
+@@ -22,13 +22,13 @@
+
+ /-- The normal forced-path fallback checks both acquisitions and supports around
+ the real raw move, then enters moved-pool cleanup. -/
+-def toCleanup (src raw : ByteArray) : E {out : ByteArray // ∃ before after,
++def toCleanup (src raw : ByteArray) (policy := false) : E {out : ByteArray // ∃ before after,
+     pathNameSource src=.ok (some before) ∧ supported before true=true ∧
+-    moveRawPool src before raw true=.ok out ∧ pathNameSource out=.ok (some after) ∧ supported after true=true} := do
+-  let s ← start src raw true
++    moveRawPool src before raw true policy=.ok out ∧ pathNameSource out=.ok (some after) ∧ supported after true=true} := do
++  let ⟨s,which⟩ ← start src raw true policy
+   let ⟨allowed⟩ ← demand (supported s.source true=true) "cleanup source uses unsupported DYNAMIC tag"
+   let q ← PoolIndex.enroll s
+   let ⟨moved⟩ ← complete q
+   let ⟨target,saw,ok⟩ ← acceptedNames q
+-  return ⟨q.result,s.source,target,s.original,allowed,moved,saw,ok⟩
++  return ⟨q.result,s.source,target,s.original,allowed,by simpa only [which] using moved,saw,ok⟩
+ end Staged
+--- a/MovedCaller.lean
++++ b/MovedCaller.lean
+@@ -16,6 +16,7 @@
+   return out
+
+ structure Result (src raw : ByteArray) where
++  policy : Bool
+   middle : ByteArray
+   clean : ByteArray
+   before : PathNameSource
+@@ -28,11 +29,11 @@
+   raw_eq : middle=emit src priorWords
+   cleanStage : clean=emit middle words
+   original : pathNameSource src = .ok (some before)
+-  moved : moveRawPool src before raw true = .ok middle
++  moved : moveRawPool src before raw true policy = .ok middle
+   cleanup : MappedPathSet.cleanup src before middle (moved := true) = .ok clean
+   writes : ∀ w ∈ words, w.1.bytes clean = w.2
+   keeps : ∀ r ∈ protectedRanges, r.bytes clean = r.bytes middle
+-  reached : ∃ pe, parse src=.ok pe ∧ CLI.moveOrdinaryPool src pe.elf raw=afterCleanup src pe.elf raw before clean
++  reached : ∃ pe, parse src=.ok pe ∧ CLI.moveOrdinaryPool src pe.elf raw policy=afterCleanup src pe.elf raw before clean
+
+ def Result.combinedWords (r : Result src raw) := r.words ++ r.priorWords
+
+@@ -40,9 +41,9 @@
+   rw [r.cleanStage,r.raw_eq]
+   simp only [Result.combinedWords,emit,List.foldr_append]
+
+-def fromSource (src raw : ByteArray)
++def fromSource (src raw : ByteArray) (policy : Bool)
+     (forecast : {s : Start src raw true} → (q : Second s) → (c : Context q) →
+-      E {spans // versionResources q.result c.target=.ok spans}) : E (Result src raw) := do
++      E {spans // versionResources q.result c.target=.ok spans}) : E {r : Result src raw // r.policy=policy} := do
+   match parsed : parse src with
+   | .error err => throw (ValidateFailure.parseFailed err).message
+   | .ok pe =>
+@@ -51,19 +52,20 @@
+     match valid : (validateImageSections src pe.elf).mapError (·.message) with
+     | .error msg => throw msg
+     | .ok _ =>
+-      let s ← start src raw true
++      let ⟨s,which⟩ ← start src raw true policy
+       let ⟨ok⟩ ← demand (supported s.source true=true) "original tags"
+       let q ← PoolIndex.enroll s
+       let ⟨mv⟩ ← complete q
++      have chosen : moveRawPool src s.source raw true policy=.ok q.result := by simpa only [which] using mv
+       let c ← context q
+       let a ← schedule q c ok (forecast q c)
+       have lic : Licensed q.result a.words a.reads := by
+         rw [result_combined q]; exact license_eq.mp a.license
+-      return ⟨q.result, emit q.result a.words,s.source,a.occurrences,a.words,a.reads,
+-        c.target,c.seen,(combined q).words,result_combined q,rfl,s.original,mv,a.done,fun w hw=>emit_word lic hw,fun r hr=>emit_read lic hr,by
++      return ⟨⟨policy,q.result, emit q.result a.words,s.source,a.occurrences,a.words,a.reads,
++        c.target,c.seen,(combined q).words,result_combined q,rfl,s.original,chosen,a.done,fun w hw=>emit_word lic hw,fun r hr=>emit_read lic hr,by
+           refine ⟨pe,parsed,?_⟩
+           unfold CLI.moveOrdinaryPool
+-          simp only [cache,arch,ClassView.need,valid,s.original,ok,mv,c.seen,c.allowed,a.done,
++          simp only [cache,arch,ClassView.need,valid,s.original,ok,chosen,c.seen,c.allowed,a.done,
+             ite_true,bind,Except.bind,pure,Except.pure]
+-          rfl⟩
++          rfl⟩,rfl⟩
+ end Moved
+--- a/MovedCleanup.lean
++++ b/MovedCleanup.lean
+@@ -3,6 +3,6 @@
+ open Patchelf Elf ClassView MappedPathSet PoolSource
+ namespace Moved
+ /-- Original-only qualification through the actual reached moved-pool cleanup. -/
+-def qualify (src raw : ByteArray) : E (Result src raw) :=
+-  fromSource src raw fun q c => MovedVersions.forecast q c.target c.wire
++def qualify (src raw : ByteArray) (policy := false) : E {r : Result src raw // r.policy=policy} :=
++  fromSource src raw policy fun q c => MovedVersions.forecast q c.target c.wire
+ end Moved
+--- a/CheckedMove.lean
++++ b/CheckedMove.lean
+@@ -4,22 +4,27 @@
+ attribute [local instance] byteArrayLawfulBEq
+ deriving instance ReflBEq for PathNameMeaning
+
++theorem checking (r : Moved.Result src raw) (seen : pathNameSource r.clean=.ok (some t))
++    (n : Equations r.before t raw) (retained : retainChanged src r.clean=.ok ())
++    :
++    checkElected src r.before t raw true r.clean = (PathVersionNeeds.check src r.before r.clean t >>= fun _ => pure r.clean) ∧
++      check src r.before raw true r.clean = (PathVersionNeeds.check src r.before r.clean t >>= fun _ => pure r.clean) := by
++  have elected : checkElected src r.before t raw true r.clean = (PathVersionNeeds.check src r.before r.clean t >>= fun _ => pure r.clean) := by
++    unfold checkElected
++    simp only [Bool.false_eq_true,ite_false,present r,n.requested,n.scalars,beq_self_eq_true,need,ite_true,pure_bind]
++    rw [retained]
++    rfl
++  refine ⟨elected,?_⟩
++  unfold check
++  simp only [present r,need,ite_true,pure_bind,seen]
++  exact elected
++
+ theorem checked (r : Moved.Result src raw) (seen : pathNameSource r.clean=.ok (some t))
+     (n : Equations r.before t raw) (retained : retainChanged src r.clean=.ok ())
+     (ver : PathVersionNeeds.check src r.before r.clean t=.ok ()) :
+     checkElected src r.before t raw true r.clean = .ok r.clean ∧
+       check src r.before raw true r.clean = .ok r.clean := by
+-  have elected : checkElected src r.before t raw true r.clean = .ok r.clean := by
+-    unfold checkElected
+-    simp only [Bool.false_eq_true,ite_false,present r,n.requested,n.scalars,beq_self_eq_true,need,ite_true,pure_bind]
+-    rw [retained]
+-    change (PathVersionNeeds.check src r.before r.clean t >>= fun _ => pure r.clean) = .ok r.clean
+-    rw [ver]
+-    rfl
+-  refine ⟨elected,?_⟩
+-  unfold check
+-  simp only [present r,need,ite_true,pure_bind,seen]
+-  exact elected
++  simpa only [ver,bind,Except.bind,pure,Except.pure] using checking r seen n retained
+
+ def validation (out : ByteArray) : E ByteArray := do
+   let pe ← (parse out).mapError (fun err => (ValidateFailure.parseFailed err).message)
+@@ -32,7 +37,7 @@
+     (passed : check src r.before raw true r.clean = .ok r.clean)
+     (tail : (r.clean.size == src.size && r.clean.extract (FileTrailer.split src pe.elf).body.size r.clean.size ==
+       src.extract (FileTrailer.split src pe.elf).body.size src.size) = true) :
+-    CLI.moveOrdinaryPool src pe.elf raw = validation r.clean := by
++    CLI.moveOrdinaryPool src pe.elf raw r.policy = validation r.clean := by
+   obtain ⟨p,read,entry⟩ := r.reached
+   rw [orig] at read
+   cases read
+--- a/VCore.lean
++++ b/VCore.lean
+@@ -1,6 +1,5 @@
+ import TargetSupport
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet I386Image PoolIndex PoolSource
+-set_option linter.unusedSimpArgs false
+ namespace MovedVersions
+ open MappedRequirements
+ abbrev File := SourceReads.File
+@@ -47,11 +46,11 @@
+ theorem vers_actual (b f v p n) : vers (slice (SourceReads.actual b)) f v p n = fixed b (versions f v p n) := by
+   induction n generalizing p with
+   | zero => rfl
+-  | succ n ih => simp only [vers,versions,fixed_bind,ih,fguard,flift,fpure,ff,fw]
++  | succ n ih => simp only [vers,versions,fixed_bind,ih,fguard,fpure,fw]
+ theorem aux_actual (b f v s p n) : aux (slice (SourceReads.actual b)) f v s p n = fixed b (chainAt f v s p n) := by
+   induction n generalizing p with
+   | zero => rfl
+-  | succ n ih => simp only [aux,chainAt,fixed_bind,ih,fguard,flift,fpure,ff,fw]
++  | succ n ih => simp only [aux,chainAt,fixed_bind,ih,fguard,flift,fpure,ff]
+ theorem req_actual (b f v s) : req (slice (SourceReads.actual b)) f v s = fixed b (requirementAt f v s) := by
+   simp only [req,requirementAt,aux_actual,fixed_bind,fw,ff,flift,fpure]
+ end MovedVersions
+--- a/FinalVersions74.lean
++++ b/FinalVersions74.lean
+@@ -1,5 +1,4 @@
+-import CleanInput
+-import LiftImports
++import ImportObservation
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet PathVersionNeeds PoolSource
+ namespace FinalVersion
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+@@ -19,54 +18,34 @@
+     MovedVersions.req_actual,MovedVersions.trueWord]
+   rfl
+
+-def roleList (f : SourceReads.File) (src : ByteArray) (v w : View) (fid : f=SourceReads.actual out)
+-    (as bs : List PathNameRole) :
+-    E (PLift (∀ ds : List (List Demand),
+-      (bs.zip ds).mapM (fun (r,d) => roleImports out w r d) =
+-      (as.zip ds).mapM (fun (r,d) => roleImports src v r d))) := do
+-  match as,bs with
+-  | [],[] => return ⟨by simp⟩
+-  | x::xs,y::ys =>
+-    let ⟨h⟩ ← perRole f src v w x y fid
+-    let ⟨t⟩ ← roleList f src v w fid xs ys
+-    return ⟨fun ds => by cases ds <;> simp [List.mapM_cons,h,t]⟩
+-  | _,_ => throw "different number of mapped version roles"
+-
+-abbrev Worlds := List (Nat × List PathNameRole)
+-
+-def worldImports (f : SourceReads.File) (src : ByteArray) (v w : View) (fid : f=SourceReads.actual out)
+-    (as bs : Worlds) : E (PLift (∀ ds : Meaning,
+-      importsAt out (⟨w,#[],#[],bs⟩ : PathNameSource) ds =
+-      importsAt src (⟨v,#[],#[],as⟩ : PathNameSource) ds)) := do
+-  match as,bs with
+-  | [],[] => return ⟨by simp [importsAt]⟩
+-  | (p,x)::xs,(q,y)::ys =>
+-    let ⟨eq⟩ ← I386Image.demand (p=q) "version page differs"
+-    let ⟨h⟩ ← roleList f src v w fid x y
+-    let ⟨t⟩ ← worldImports f src v w fid xs ys
+-    return ⟨fun (linked,ds) => by
+-      cases ds with
+-      | nil => simp [importsAt]
+-      | cons hd tl =>
+-        have tail := t (linked,tl)
+-        simp only [importsAt,List.zip_cons_cons,List.mapM_cons] at tail ⊢
+-        rw [h hd.2,tail,eq]⟩
+-  | _,_ => throw "different mapped version worlds"
+-
+-def retained (r : Moved.Result src raw) (t : PathNameSource) :
+-    E (PLift (PathVersionNeeds.check src r.before r.clean t=.ok ())) := do
++/-- Compute the product's version verdict from its original and sparse projected
++readers. Distinct physical encodings may denote the same relocated import. -/
++def verdict (r : Moved.Result src raw) (t : PathNameSource) (seen : pathNameSource r.clean=.ok (some t)) :
++    E {result : E Unit // PathVersionNeeds.check src r.before r.clean t=result} := do
+   let ⟨d,old⟩ ← I386Image.getRead (atSource src r.before)
+-  let ⟨fresh,next⟩ ← I386Image.getRead (demands r.file t)
+-  let ⟨same⟩ ← I386Image.demand ((d==fresh)=true) "projected version demands differ"
+-  have same := eq_of_beq same
+-  let ⟨imports,seen⟩ ← I386Image.getRead (importsAt src r.before d)
+-  let ⟨frame⟩ ← worldImports r.file src r.before.view t.view r.fileActual r.before.worlds t.worlds
+-  have req : atSource r.clean t=.ok d := by simpa only [r.fileActual,demands_actual,←same] using next
+-  have agreed : importsAt r.clean t d=importsAt src r.before d := frame d
+-  return ⟨by
++  let ⟨e,projected⟩ ← I386Image.getRead (demands r.file t)
++  let ⟨a,originalImports⟩ ← I386Image.getRead (importsAt src r.before d)
++  let ⟨b,imports⟩ ← I386Image.getRead (SourceImport.observed r.file t e)
++  have fresh : atSource r.clean t=.ok e := by simpa only [r.fileActual,demands_actual] using projected
++  have targetImports : importsAt r.clean t e=.ok b := by simpa only [r.fileActual,SourceImport.observed_actual] using imports
++  return ⟨(do
++    need (d==e) "retained version requirements changed"
++    need (a==b) "retained relocated import binding changed"),by
+     unfold PathVersionNeeds.check
+     split
+-    · rfl
+-    · simp [old,req,compareReadings,agreed,seen,need,bind,Except.bind,pure,Except.pure]⟩
++    · rename_i same
++      have bytes : r.clean=src := eq_of_beq same
++      rw [bytes,r.original] at seen
++      have eq : r.before=t := Option.some.inj (Except.ok.inj seen)
++      rw [bytes,←eq,old] at fresh
++      rw [bytes,←eq,←Except.ok.inj fresh,originalImports] at targetImports
++      rw [←Except.ok.inj fresh,←Except.ok.inj targetImports]
++      simp [need]
++    · simp [compareReadings,old,fresh,originalImports,targetImports,bind,Except.bind,pure,Except.pure]⟩
++
++def retained (r : Moved.Result src raw) (t : PathNameSource) (seen : pathNameSource r.clean=.ok (some t)) :
++    E (PLift (PathVersionNeeds.check src r.before r.clean t=.ok ())) := do
++  let ⟨result,agrees⟩ ← verdict r t seen
++  let ⟨(),done⟩ ← I386Image.getRead result
++  return ⟨agrees.trans done⟩
+ end FinalVersion
+-#print axioms FinalVersion.retained
+--- a/OriginalChecked.lean
++++ b/OriginalChecked.lean
+@@ -11,18 +11,38 @@
+   seen : pathNameSource move.clean=.ok (some target)
+   names : Equations move.before target raw
+   check : MappedPathSet.check src move.before raw true move.clean = .ok move.clean
+-  command : ∃ pe, parse src=.ok pe ∧ CLI.moveOrdinaryPool src pe.elf raw=validation move.clean
++  command : ∃ pe, parse src=.ok pe ∧ CLI.moveOrdinaryPool src pe.elf raw move.policy=validation move.clean
+
+-def fromOriginal (src raw : ByteArray) : E (Result src raw) := do
+-  let r ← Moved.qualify src raw
++inductive Outcome (src raw : ByteArray) (policy : Bool) where
++  | accepted (r : Result src raw) (which : r.move.policy=policy)
++  | rejected (why : String) (prior : ∃ pe, parse src=.ok pe ∧
++      CLI.moveOrdinaryPool src pe.elf raw policy=.error why)
++
++def classify (src raw : ByteArray) (policy : Bool) : E (Outcome src raw policy) := do
++  let ⟨r,which⟩ ← Moved.qualify src raw policy
+   let ⟨t,seen⟩ ← r.reopen
+   let ⟨n⟩ ← forecast r t
+   let ⟨objects⟩ ← Moved.Objects.retainedAt r t seen
+-  let ⟨ver⟩ ← FinalVersion.retained r t
+-  let passed := (checked r seen n objects ver).2
+-  match old : parse src with
+-  | .error err => throw (ValidateFailure.parseFailed err).message
+-  | .ok pe =>
+-    let ⟨tail⟩ ← trailer r pe.elf
+-    return ⟨r,t,seen,n,passed,⟨pe,old,caller r old passed tail⟩⟩
++  let ⟨result,agrees⟩ ← FinalVersion.verdict r t seen
++  match result with
++  | .error why =>
++    return .rejected why (by
++      obtain ⟨pe,parsed,entry⟩ := r.reached
++      rw [which] at entry
++      refine ⟨pe,parsed,entry.trans ?_⟩
++      unfold afterCleanup
++      rw [(checking r seen n objects).2,agrees]
++      rfl)
++  | .ok () =>
++    let passed := (checked r seen n objects agrees).2
++    match old : parse src with
++    | .error err => throw (ValidateFailure.parseFailed err).message
++    | .ok pe =>
++      let ⟨tail⟩ ← trailer r pe.elf
++      return .accepted ⟨r,t,seen,n,passed,⟨pe,old,caller r old passed tail⟩⟩ which
++
++def fromOriginal (src raw : ByteArray) (policy := false) : E {r : Result src raw // r.move.policy=policy} := do
++  match ← classify src raw policy with
++  | .accepted r h => return ⟨r,h⟩
++  | .rejected why _ => throw why
+ end Moved.Requested
+--- a/SuccessfulMove.lean
++++ b/SuccessfulMove.lean
+@@ -3,9 +3,14 @@
+ open Patchelf Elf ClassView MappedPathSet PoolSource
+ namespace Moved.Requested
+
+-def succeed (src raw : ByteArray) : E {r : Result src raw // ∃ pe, parse src=.ok pe ∧
+-    CLI.moveOrdinaryPool src pe.elf raw=.ok r.move.clean} := do
+-  let r ← fromOriginal src raw
++def Result.finish (r : Result src raw) : E (PLift (∃ pe, parse src=.ok pe ∧
++    CLI.moveOrdinaryPool src pe.elf raw r.move.policy=.ok r.move.clean)) := do
+   let ⟨cert⟩ ← CleanValidity.closed r.move
+-  return ⟨r,by obtain ⟨pe,old,entry⟩ := r.command; exact ⟨pe,old,entry.trans cert⟩⟩
++  return ⟨by obtain ⟨pe,old,entry⟩ := r.command; exact ⟨pe,old,entry.trans cert⟩⟩
++
++def succeed (src raw : ByteArray) (policy := false) : E {r : Result src raw // ∃ pe, parse src=.ok pe ∧
++    CLI.moveOrdinaryPool src pe.elf raw policy=.ok r.move.clean} := do
++  let ⟨r,which⟩ ← fromOriginal src raw policy
++  let ⟨done⟩ ← r.finish
++  return ⟨r,by simpa only [which] using done⟩
+ end Moved.Requested
