@@ -1,0 +1,94 @@
+{
+  "product": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "editors": {
+    "old": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+    "candidate": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "source": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+  "kernel": "7.0.0-1025-nvidia",
+  "glibc": "2.39",
+  "pagesize": 4096,
+  "cases": {
+    "libsample.so": {
+      "old": {
+        "file": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "bytes": 2049,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      },
+      "candidate": {
+        "file": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "bytes": 2049,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      },
+      "upstream": {
+        "file": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "bytes": 2049,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      }
+    },
+    "x": {
+      "old": {
+        "file": "0f6fb5ce80c003351e97fce3ae71a09b78d4f1d8888820288539a4d78e235fe4",
+        "bytes": 5473,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "candidate": {
+        "file": "0f6fb5ce80c003351e97fce3ae71a09b78d4f1d8888820288539a4d78e235fe4",
+        "bytes": 5473,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "upstream": {
+        "file": "432c4e50a515921263af84546bdf6352b8b1f22cb93c2073be92abe6d8225faf",
+        "bytes": 66353,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      }
+    },
+    "sampled": {
+      "old": {
+        "file": "0b394f55cc84be78f3ca14793519b6b6c52d1d384bb2a1b183af397388231427",
+        "bytes": 5481,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "candidate": {
+        "file": "0b394f55cc84be78f3ca14793519b6b6c52d1d384bb2a1b183af397388231427",
+        "bytes": 5481,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "upstream": {
+        "file": "577ac2c649a8d5e2958543d63f522b159d297ecd9a68e7417eb8c79742e817a7",
+        "bytes": 66361,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      }
+    },
+    "libwith-a-long-new-provider-name.so": {
+      "old": {
+        "file": "d0457626a9b1dbd4a133cb2a60f2bc6a7b935986911dee04bb1ec4259927bc3f",
+        "bytes": 5505,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "candidate": {
+        "file": "d0457626a9b1dbd4a133cb2a60f2bc6a7b935986911dee04bb1ec4259927bc3f",
+        "bytes": 5505,
+        "linuxMain": 0,
+        "glibcOpened": 0
+      },
+      "upstream": {
+        "file": "cc6bada5301aaf775d354c7bed8e2d2977e89de8e691c2dcc6f653dc42fef481",
+        "bytes": 66385,
+        "linuxMain": 53,
+        "glibcOpened": 0
+      }
+    }
+  }
+}
