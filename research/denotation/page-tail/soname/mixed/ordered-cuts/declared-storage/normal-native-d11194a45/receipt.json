@@ -1,0 +1,43 @@
+{
+  "source": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "runtimeSource": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "selectedBase": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+  "nativeSHA": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8",
+  "selectedNativeSHA": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "nativeBytes": 161832960,
+  "nativeBytesDelta": 25616,
+  "mainSHA": "0307a3266ef9e94ac516ce69ab67bb6525721728634605e07ed44b860d3078e8",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 31063,
+    "objects": 148,
+    "physical": 34657
+  },
+  "diffFromSelected": {
+    "additions": 45,
+    "deletions": 1,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 44,
+    "newProductModules": 0,
+    "priorMainPhysical": 34613
+  },
+  "build": "one cold full-source consistent normal lake build patchelf,298 jobs;no baseline/secondary AOT",
+  "sdk": "4.29.1",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "sharedNormalControls": 26,
+  "APIAndEarliest": 10,
+  "warnings": 20,
+  "mixed29": "all29 success;all29 complete case records and bytes equalselected92d,independently compared by suite",
+  "archive": {
+    "path": "/home/connorbaker/.cache/patchelf-research/verified-native/301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8/patchelf.zst",
+    "bytes": 38624813,
+    "compressedSHA": "24d4c5bb08a710d610b78cc5d6f6f0e0b18a9726a9db46298564f92f2a9b62bf",
+    "decompressedSHA": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8"
+  },
+  "cleanup": "all named borrowers released;bounded guard and teardown pending",
+  "status": "comparison only,no promotion or integration ref mutation",
+  "rootIndependentAudit": "all146sources/584facets/146setups+generatedC,2834bindings,436inputhashes,148objects/native checked;allrootloansreleased",
+  "suite": "43c4a7b873ddf403637ce659968daec89cf7fccb"
+}

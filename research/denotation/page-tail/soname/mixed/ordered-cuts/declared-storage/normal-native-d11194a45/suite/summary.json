@@ -1,0 +1,240 @@
+{
+  "controls": {
+    "cache.json.gz": true,
+    "duplicate.json": true,
+    "earlier-cache.json.gz": true,
+    "extra17": true,
+    "flags": true,
+    "foreign.json": true,
+    "grid": true,
+    "interior.json": true,
+    "objects16": true,
+    "relocated.json": true,
+    "stock-zstd-package.json": true
+  },
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "installedDiff": [
+    "native"
+  ],
+  "named": [
+    [
+      0,
+      0,
+      0
+    ],
+    {
+      "fixtures": true,
+      "invalid": true,
+      "literalInvalid": true,
+      "local": true,
+      "localHello": true,
+      "localScripts": true,
+      "localSkipLogs": true,
+      "official": true,
+      "officialScripts": true,
+      "officialSkipLogs": true,
+      "property": true,
+      "tools": true
+    }
+  ],
+  "native": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "previous": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "product": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "repository": {
+    "PASS": 90,
+    "SKIP": 1
+  },
+  "seconds": {
+    "archive": 2.265,
+    "cache": 2.684,
+    "foreign": 4.375,
+    "hole": 1.023,
+    "installed": 18.211,
+    "named": 46.435,
+    "occupied": 9.379,
+    "package": 0.205,
+    "prep": 7.088,
+    "scanner": 1.892
+  },
+  "skips": [
+    {
+      "executable-header-rewrite": "",
+      "executable-page-growth": "",
+      "header-load-pht-growth": "",
+      "large-page-dynamic": "SKIP: not a 32-bit binary\n",
+      "remove-rld-map-rel": "No MIPS_RLD_MAP_REL dynamic section entry, skipping\n",
+      "set-rpath-rel-map": "No MIPS_RLD_MAP_REL dynamic section entry, skipping\n",
+      "short-first-segment": "skipping test: amd64 Linux required\n",
+      "strip-gap-rewrite": "",
+      "verdef-relocate": "  -> processing scratch/verdef-relocate/vexe-default\nlinker 'default': .gnu.version_d not relocated, nothing to check\n  -> processing scratch/verdef-relocate/vexe-bfd\nlinker 'bfd': .gnu.version_d not relocated, nothing to check\n  -> processing scratch/verdef-relocate/vexe-gold\nlinker 'gold': .gnu.version_d not relocated, nothing to check\nno available linker relocates .gnu.version_d here; skipping\n"
+    },
+    {
+      "version-section-references": "linker layout did not relocate the version definitions\n"
+    }
+  ],
+  "test": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "widths": [
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        160
+      ],
+      "marks": [],
+      "priorIdentical": true,
+      "profile": "plain",
+      "selected": 0,
+      "width": 1
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        160
+      ],
+      "marks": [],
+      "priorIdentical": true,
+      "profile": "plain",
+      "selected": 0,
+      "width": 8
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        160
+      ],
+      "marks": [],
+      "priorIdentical": true,
+      "profile": "plain",
+      "selected": 0,
+      "width": 39
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        160
+      ],
+      "marks": [],
+      "priorIdentical": true,
+      "profile": "plain",
+      "selected": 0,
+      "width": 40
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        176
+      ],
+      "marks": [],
+      "priorIdentical": false,
+      "profile": "plain",
+      "selected": 1,
+      "width": 41
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        224
+      ],
+      "marks": [],
+      "priorIdentical": false,
+      "profile": "plain",
+      "selected": 1,
+      "width": 96
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        240
+      ],
+      "marks": [],
+      "priorIdentical": false,
+      "profile": "plain",
+      "selected": 1,
+      "width": 120
+    },
+    {
+      "candidate": 1,
+      "extent": null,
+      "marks": [],
+      "priorIdentical": null,
+      "profile": "plain",
+      "selected": 1,
+      "width": 121
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        176
+      ],
+      "marks": [
+        160
+      ],
+      "priorIdentical": false,
+      "profile": "payload",
+      "selected": 1,
+      "width": 41
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        224
+      ],
+      "marks": [
+        160,
+        200
+      ],
+      "priorIdentical": false,
+      "profile": "payload",
+      "selected": 1,
+      "width": 96
+    },
+    {
+      "candidate": 0,
+      "extent": [
+        408,
+        176
+      ],
+      "marks": [
+        167
+      ],
+      "priorIdentical": false,
+      "profile": "padding",
+      "selected": 1,
+      "width": 41
+    },
+    {
+      "candidate": 1,
+      "extent": null,
+      "marks": [],
+      "priorIdentical": null,
+      "profile": "got-alias",
+      "selected": 1,
+      "width": 41
+    },
+    {
+      "candidate": 1,
+      "extent": null,
+      "marks": [],
+      "priorIdentical": null,
+      "profile": "shstr-alias",
+      "selected": 1,
+      "width": 41
+    }
+  ]
+}

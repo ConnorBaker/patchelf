@@ -1,0 +1,32 @@
+837221 execve("/tmp/patchelf-declared-storage-native-d7dxqaed/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-declared-storage-n"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-declared-storage-n"..., "/tmp/patchelf-declared-storage-n"...], 0xffffcbc18c00 /* 49 vars */) = 0
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+837221 write(7<pipe:[819048800]>, "*", 1) = 1
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-declared-storage-native-d7dxqaed/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/choice-40.so>
+837221 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.out>
+837221 write(11</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+837221 write(11</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+837558 write(7<pipe:[819052742]>, "*", 1) = 1
+837558 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/null", O_RDONLY) = 15</dev/null>
+837558 execve("/tmp/patchelf-declared-storage-native-d7dxqaed/badchmod-final/chmod", ["chmod", "+x", "--", "/tmp/patchelf-declared-storage-n"...], 0xfffff6018c78 /* 49 vars */) = 0
+837558 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+837558 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+837558 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-declared-storage-native-d7dxqaed/badchmod-final/chmod", O_RDONLY) = 3</tmp/patchelf-declared-storage-native-d7dxqaed/badchmod-final/chmod>
+837558 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.attempts>
+837558 write(1</tmp/patchelf-declared-storage-native-d7dxqaed/inputs/final-chmod.attempts>, "attempt\n", 8) = 8
+837558 write(1<pipe:[819055739]>, "denied-test-chmod\n", 18) = 18
+837558 +++ exited with 19 +++
+837221 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=837558, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+837560 +++ exited with 0 +++
+837221 write(2<pipe:[819038067]>, "patchelf: denied-test-chmod\n\n", 29) = 29
+837224 +++ exited with 1 +++
+837221 +++ exited with 1 +++
