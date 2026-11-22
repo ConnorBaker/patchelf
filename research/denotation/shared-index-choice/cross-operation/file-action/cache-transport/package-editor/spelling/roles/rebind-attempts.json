@@ -1,0 +1,48 @@
+[
+  {
+    "attempt": "role-lower.log",
+    "sha256": "1410dbecdb1c38e47b0af3d073e37a848eedfdac3f376ca7e739c9b1eb26ea28",
+    "errors": [
+      "Apply.lean:9:19: error(lean.unknownIdentifier): Unknown identifier `InitialLoadTail.activation`",
+      "Apply.lean:13:19: error(lean.unknownIdentifier): Unknown identifier `mapped`",
+      "Apply.lean:14:15: error(lean.invalidField): Invalid field notation: Type of",
+      "Apply.lean:16:10: error(lean.invalidField): Invalid field notation: Type of",
+      "Apply.lean:16:44: error(lean.invalidField): Invalid field notation: Type of",
+      "Apply.lean:15:2: error: stuck at solving universe constraint",
+      "Apply.lean:12:54: error: stuck at solving universe constraint",
+      "Apply.lean:12:54: error: stuck at solving universe constraint",
+      "Apply.lean:20:19: error(lean.unknownIdentifier): Unknown identifier `mapped`",
+      "Apply.lean:21:15: error(lean.invalidField): Invalid field notation: Type of",
+      "Apply.lean:22:13: error(lean.invalidField): Invalid field notation: Type of",
+      "Apply.lean:27:3: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression",
+      "Apply.lean:28:3: error: Invalid `\u27e8...\u27e9` notation: The expected type `FileConsumer` is not an inductive type",
+      "Apply.lean:35:47: error: `consumers` is not a field of structure `Options`"
+    ]
+  },
+  {
+    "attempt": "role-lower2.log",
+    "sha256": "a6bdb2fff3936304c8be9c098b905943956c6d32bc7805ebb23e421da6a021f0",
+    "errors": [
+      "RowPair.lean:1:0: error: object file '/tmp/patchelf-spelling-jkFsuC/publication/Patchelf/Elf/PathRoleRequest.olean' of module Patchelf.Elf.PathRoleRequest does not exist"
+    ]
+  },
+  {
+    "attempt": "role-lower3.log",
+    "sha256": "3b168cea9d224f44394f427d549d989030db62087d9fe5cae825e121800b9ad0",
+    "errors": [
+      "AssertionError: CountSupports"
+    ]
+  },
+  {
+    "attempt": "role-lower4.log",
+    "sha256": "76193b2d16fa0dd340e024633a672d595f36308d78679eabd90f293c7f80a1e4",
+    "errors": [
+      "Elections.lean:27:15: error(lean.synthInstanceFailed): failed to synthesize instance of type class"
+    ]
+  },
+  {
+    "attempt": "role-lower5.log",
+    "sha256": "171690dab599e356515e1f16d147c95ee5f2183bf42445603480d8697548121a",
+    "errors": []
+  }
+]

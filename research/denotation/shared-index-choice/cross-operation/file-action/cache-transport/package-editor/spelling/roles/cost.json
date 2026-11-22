@@ -1,0 +1,78 @@
+{
+  "comparison_roots": [
+    "Patchelf.Main",
+    "SourceFile",
+    "CachePublication",
+    "SourceRequest",
+    "Original",
+    "SpellingFile"
+  ],
+  "comparison": {
+    "modules": 209,
+    "physical": 38977,
+    "distinct_edges": 459
+  },
+  "with_role_proof": {
+    "modules": 236,
+    "physical": 40509,
+    "distinct_edges": 510
+  },
+  "additional_modules": {
+    "CountSupports": 37,
+    "CountsForRows": 50,
+    "Dispatch": 58,
+    "Elections": 47,
+    "FixedFile": 53,
+    "GroupPair": 75,
+    "HashFrame": 137,
+    "HashReplay": 53,
+    "HashSource": 55,
+    "IndexByte": 14,
+    "MappedBody": 40,
+    "MappedNameCells": 9,
+    "NameCore": 80,
+    "NameFootprint": 103,
+    "Paired": 39,
+    "Read": 8,
+    "RoleFootprint": 51,
+    "RolePlan": 13,
+    "RolesLight": 81,
+    "RowPair": 8,
+    "ScalarRole": 69,
+    "SectionRun": 22,
+    "SpellingMapped": 108,
+    "SpellingRoleEffect": 85,
+    "SpellingRows": 78,
+    "SpellingSections": 64,
+    "StringReads": 95
+  },
+  "added_research_lines": 1532,
+  "new_role_modules": {
+    "SpellingMapped": {
+      "lines": 108,
+      "source_sha256": "c952a78773fd274746aa990b38dab15ea8fbafb1c9227d7137b4f3d898109ed4",
+      "olean_sha256": "4ec36ce1687bef4e0942ce0c878c7305790caaa872b106b1621eda4e97406d50"
+    },
+    "SpellingRoleEffect": {
+      "lines": 85,
+      "source_sha256": "e4f6110ae231e1c8d577a752194e47d18d6c3d78631e35c85fd339383275cc03",
+      "olean_sha256": "c46da271ce5b77d20a8072c0148d30a1161f8b754031d06403dc66978047cbca"
+    },
+    "SpellingRows": {
+      "lines": 78,
+      "source_sha256": "b44ab0665f43898c3abc52ee487d38bca8fd80c0f07d2caa207e28c49746a302",
+      "olean_sha256": "1c7793ca5404e5c758f20a512f9161bbdc1645a7121eef1076408f8b53f75486"
+    },
+    "SpellingSections": {
+      "lines": 64,
+      "source_sha256": "89b0c7535ebab844c9b34a0b566a42209cc55d2f9488f505177d758e9414f7da",
+      "olean_sha256": "25e8921a2908460a673d61d92dcda82e96670a1e45f3eb7d68cec7f1ea07f5dd"
+    }
+  },
+  "product_sha256": {
+    "Patchelf.Elf.PrivateNeededSpelling": "f48c3bc11259339bd337a03e34532f38b816b636058058815515aaf8d1201310",
+    "Patchelf.Elf.PathSymbolNames": "0509ba937d64e6f6c48de8fb01526bdc73dec4945e173b4c1b48f7ce65d3a566",
+    "Patchelf.Elf.StoredNeeded": "7bef61be44db267b5fa78a9e2bb2ff4c5713a84f12c25996a6cc5755399a8ba9",
+    "Patchelf.CLI.Flags": "99a64bcfcd07f6c171392a6d6806d78f3e1e87d6ab9ecbcc7b3eda1311f7c87f"
+  }
+}

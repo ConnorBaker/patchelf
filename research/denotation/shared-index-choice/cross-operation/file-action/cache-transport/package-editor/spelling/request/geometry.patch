@@ -1,0 +1,65 @@
+--- a/lean/Patchelf/Elf/StoredNeeded.lean
++++ b/lean/Patchelf/Elf/StoredNeeded.lean
+@@ -282,7 +282,15 @@
+     let notes ← liftE (cacheNotesIn v.format a (← fetch a.area))
+     guardQ notes.isEmpty "foreign dependency edit requires absence of a mapped NixOS resolution note"
+ 
+-def selectWith (make : Site → Span → Span → α) (size : Nat) : Q ((Format × List α) × Option Span) := do
++structure Selection where
++  format : Format
++  runtime : Span
++  linked : Span
++  dependencies : List Span
++  version : Option (Span × Span × List Span)
++
++/-- Acquire only the declarations and indices that elect each string table. -/
++def selection (size : Nat) : Q Selection := do
+   let (v,program,sectionRow) ← tables size
+   let f := v.format
+   let di ← liftE (uniqueIndex v.segments (·.kind == 2) "PT_DYNAMIC")
+@@ -304,14 +312,13 @@
+     let some sec := v.sections[i]? | fail "missing owner"
+     let some pool := v.sections[sec.link]? | fail "missing linked pool"
+     guardQ (pool.kind == 3 && pool.file.within size) "invalid linked string table"
+-    return (pool.file, (⟨← fetch pool.file⟩ : StringTable))
++    return pool.file
+   let ds ← linked si
+   let coord : Nat → Q Nat := fun tag => do
+     let [(_,s)] := rows.filter (fun r => r.1 == tag) | fail "missing or duplicate DYNAMIC coordinate"
+     scalar f s
+   let area ← backing (← coord 5) (← coord 10)
+-  let rt : StringTable := ⟨← fetch area⟩
+-  let needed := rows.filterMap fun (t,s) => if t == 1 then some (make ⟨false,s,rt,ds.2⟩ area ds.1) else none
++  let needed := rows.filterMap fun (t,s) => if t == 1 then some s else none
+   if rows.any (fun r => r.1 == 0x6fffffff || r.1 == 0x6ffffffe) then
+     let va ← coord 0x6ffffffe
+     let count ← coord 0x6fffffff
+@@ -321,8 +328,26 @@
+       count == sectionRow vi .info) "inconsistent version need extent"
+     let vs ← linked vi
+     let files ← versions f ver.file ver.file.pos count
+-    return ((f,needed ++ files.map (fun s => make ⟨true,s,rt,vs.2⟩ area vs.1)),some ver.file)
+-  return ((f,needed),none)
++    return ⟨f,area,ds,needed,some (ver.file,vs,files)⟩
++  return ⟨f,area,ds,needed,none⟩
++
++def Selection.sites (p : Selection) (make : Site → Span → Span → α)
++    (rt ds vs : ByteArray) : List α :=
++  p.dependencies.map (fun w => make ⟨false,w,⟨rt⟩,⟨ds⟩⟩ p.runtime p.linked) ++
++    p.version.toList.flatMap fun (_,pool,fields) =>
++      fields.map (fun w => make ⟨true,w,⟨rt⟩,⟨vs⟩⟩ p.runtime pool)
++
++def Selection.load (p : Selection) (make : Site → Span → Span → α) :
++    Q ((Format × List α) × Option Span) := do
++  let ds ← fetch p.linked
++  let rt ← fetch p.runtime
++  let vs ← match p.version with
++    | none => pure {}
++    | some (_,pool,_) => fetch pool
++  return ((p.format,p.sites make rt ds vs),p.version.map Prod.fst)
++
++def selectWith (make : Site → Span → Span → α) (size : Nat) : Q ((Format × List α) × Option Span) := do
++  (← selection size).load make
+ 
+ def select := selectWith (fun site _ _ => site)
+ 

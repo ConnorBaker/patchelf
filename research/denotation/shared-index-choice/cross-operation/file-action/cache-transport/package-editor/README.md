@@ -16,6 +16,8 @@ lake build patchelf
 .lake/build/bin/patchelf --version
 ```
 
+The subsequent [new-spelling experiment](spelling/README.md) measures where the registered editor can realize previously missing linked spellings and records its source-proof obligations separately.
+
 ## What the implementation computes
 
 A dependency replacement specifies what the runtime DYNAMIC and the section-linked DYNAMIC must read. A package using `CLI.runFlags` can also subscribe to values of particular original symbol-table rows. The file action derives candidate integer encodings from both string tables. Choosing an encoding is constrained by the bytes each subscribed object will actually read. In the GNU example, 224 and 456 both spell the requested names. The dependency-byte subscriber needs 200. Encoding 456 has low byte 200, so that subscriber selects 456. The ordinary shell request on the same file selects 224. [Choice and actual native outputs](../shared-native.json) · [Two elections of the dependency spellings](../observations.md)

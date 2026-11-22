@@ -1,0 +1,23 @@
+{
+  "compiler": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "product_reader_sha256": "7bef61be44db267b5fa78a9e2bb2ff4c5713a84f12c25996a6cc5755399a8ba9",
+  "source_sha256": "1b9289337bd960facd68491691d9e550cd44a4198de6be40496684f6d2c41089",
+  "independent_and_joint_olean_sha256": "20e63313e74b9be5e649f301585a150d0793a2eaff9974b0026b4311ff0e01c5",
+  "dependency_check_argv_results": {
+    "strict": "index=456, version headers=1, dependency and provider readings=[(false, some \"libboth.so:x\", some \"libother.so:x\"),\n (false, some \"libc.so.6\", some \"libc.so.6\"),\n (true, some \"libc.so.6\", some \"libc.so.6\")]",
+    "one_sided": "index=200, version headers=1, dependency and provider readings=[(false, some \"libboth.so\", some \"libother.so:x\"),\n (false, some \"libc.so.6\", some \"libc.so.6\"),\n (true, some \"libc.so.6\", some \"libc.so.6\")]",
+    "dependency_only": "../fixtures/requested-independent dependency-only request proven and reopened\n../fixtures/requested-retained dependency-only request proven and reopened\n../fixtures/requested-duplicate dependency-only request proven and reopened"
+  },
+  "source_sha256_by_case": {
+    "strict": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+    "requested-independent": "34744c459f6307535b6fc1235598c42df8c2f420f888cce58e82b911172c6d63",
+    "requested-retained": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+    "requested-duplicate": "8a5c73a17153f12bae648d2754e6c0d736cc5676123a12fe200ab15abe299ae6"
+  },
+  "targeted_leanchecker_exit": 0,
+  "axiom_report": [
+    "'Patchelf.Elf.NeededReplacement.SourceRequest.qualify' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Patchelf.Elf.NeededReplacement.SourceRequest.licensed_perm' depends on axioms: [propext, Quot.sound]"
+  ],
+  "ordered_trace_comparison_sha256": "d8489b33eab5948e41cf0a363ee47f215e822ed122d618b5506302821785bc0b"
+}
