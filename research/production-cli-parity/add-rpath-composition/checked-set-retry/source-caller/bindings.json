@@ -1,0 +1,171 @@
+{
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "product": "f64a5ad6781a5122084a318633b1fcadc381ebc5",
+  "lower": "1ec57f00c",
+  "upper": {
+    "AddRequest": {
+      "source": "8ed5daf53637b6161daad1aaa50ec29c48d404f4e1e0d48bb9482d97b24bd291",
+      "physical": 44,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "b9dcb9b6257a5b46212ba60c051c0a7da51ca54dc3c2d405c959a56a9ea888c9"
+      }
+    },
+    "NoteMemoryView": {
+      "source": "6ffade99444893fce66153855053a0808c5937965820a5fdda559079609833c7",
+      "physical": 185,
+      "direct": [
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "a09ec391996de5468dd744aeaf43ba4ef91de41243c21aaf7c0cbe58f689acde"
+      }
+    },
+    "ProgramBacking": {
+      "source": "03382b60f3601fa8401b952d8ed63dcb35ae5d13a9e5472cac49e13941eda78d",
+      "physical": 19,
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "facets": {
+        ".olean": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90"
+      }
+    },
+    "AllocationBacking": {
+      "source": "e3c0933d1b4ea424e0645a6463324cf1d1ffd36581d9378b982cfbfd8ec8d4b8",
+      "physical": 24,
+      "direct": [
+        "ProgramBacking"
+      ],
+      "facets": {
+        ".olean": "481e90a9dc2f294dc076f13d9b401040e5fd3fde31f854e88b04ad16bcb56996"
+      }
+    },
+    "OSPathFrame": {
+      "source": "7d1ba874096c59cd42bbb955b2b8409763e37887d62979846bcb05d1516cf893",
+      "physical": 93,
+      "direct": [
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "d877e9007e6bfd89e2b39772ec4012784c9b033dbea8f5d0aa9e2a1e1221a8eb",
+        ".olean.private": "7b03aba41cc00fdfd8538f295334a71e7b2dc8c7aeff0d4dc379d8ad12eb2516",
+        ".olean.server": "4274af3481aa5ceebee753b75d72c962449a21519f84f75ba3673a46d6f15806",
+        ".ir": "31a35719e1aeb18ec87b710a29e80f864572d0aacc1fac4b9c594b1015856abc"
+      }
+    },
+    "RelocationFields": {
+      "source": "3d1af40ddabeec5da89e6ed249b5bcd846967c095239887f40c927aea181c2c5",
+      "physical": 81,
+      "direct": [
+        "AllocationBacking",
+        "NoteMemoryView",
+        "Patchelf.Elf.SourceInsertion.Relocations",
+        "Patchelf.Elf.SourceInsertion.RowDecoder"
+      ],
+      "facets": {
+        ".olean": "5427f7ca42d986319c339b6d03670e08320d3470e98383acd87891f053685ecb"
+      }
+    },
+    "DirectRetention": {
+      "source": "21463405398577d8b6da69819ea01fd658e2be0f5b20373e0424652edb3f05ad",
+      "physical": 56,
+      "direct": [
+        "OSPathFrame",
+        "RelocationFields"
+      ],
+      "facets": {
+        ".olean": "3be7cea441438cd6e0479075918f940e20bad8fdec78a02641ebc62b7abca0ba"
+      }
+    },
+    "Common": {
+      "source": "0a00da6c9ce2019a3ef646562461fae89e50940af363e7bce2d44c13490c3825",
+      "physical": 24,
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "facets": {
+        ".olean": "8c31a2c93fe5d9bd170093850a21d2041d00fc17d85a6aa7104a45c29a0e2b3f"
+      }
+    },
+    "Caller": {
+      "source": "32310fc201c688b66e193ecad04ff68d327267f3d2275c74fb372208744c3397",
+      "physical": 63,
+      "direct": [
+        "AddRequest"
+      ],
+      "facets": {
+        ".olean": "c3ee6ed6e5cc52c302f29a5dff672debe51c05790f517a1f2073da29c94cf0b9"
+      }
+    },
+    "Index": {
+      "source": "109ed61909709da88d1937cb77c24e385c13c6f34ef345cdc97080fda581b3fd",
+      "physical": 29,
+      "direct": [
+        "Common",
+        "DirectRetention"
+      ],
+      "facets": {
+        ".olean": "63b94dab01ffb2ec0ba30f9f7345e3febd4f0c8b33c71ff5b010ab7aab87f4bc"
+      }
+    },
+    "Selection": {
+      "source": "26e4fcbb3c4884a61f15e955bb0e4f2b445a3e0c67d2ec398a6e0322514a5f6c",
+      "physical": 78,
+      "direct": [
+        "Caller",
+        "Index"
+      ],
+      "facets": {
+        ".olean": "5e9295b04ece53662cb968f0c87ea9188827e759dfd9a92ea3471cb9968aa64c"
+      }
+    },
+    "OriginalCaller": {
+      "source": "17534d687ae32230c85485864548c0bedf9ca55961abe5ae088c06ed3f5ec93f",
+      "physical": 56,
+      "direct": [
+        "Selection"
+      ],
+      "facets": {
+        ".olean": "b7479cc2e3a56a18f66fcbd6fee132d9e9f227fee8d660ba3195a985a1e1737a"
+      }
+    },
+    "SourceCase": {
+      "source": "f9ec9cb7b85f503a776b666f58d04d89d0ca57475ec961901a8cc3e71be2eb6a",
+      "physical": 37,
+      "direct": [
+        "OriginalCaller"
+      ],
+      "facets": {
+        ".olean": "7173aa312499772f0f01ebad7f77a0591d9998318e298c71a7df56a8e4dd405d"
+      }
+    }
+  },
+  "counts": {
+    "Patchelf.Main": [
+      146,
+      34639,
+      343
+    ],
+    "AddRequest": [
+      147,
+      34683,
+      344
+    ],
+    "OriginalCaller": [
+      158,
+      35391,
+      362
+    ],
+    "SourceCase": [
+      159,
+      35428,
+      363
+    ]
+  },
+  "axioms": "audited 362 declarations",
+  "callerOleanBytes": 122202456
+}
