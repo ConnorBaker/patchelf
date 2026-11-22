@@ -1,0 +1,40 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -469,18 +469,17 @@
+   for (_,rs) in s.worlds do
+     for r in rs do
+       tables := (r,← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len)::tables
+-  let base := tables.map Prod.snd ++ frames ++ objects
+-  let add (r : Span) (xs : {xs : List Span // ∀ q ∈ resources, q ∈ xs}) :
+-      {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
+-    ⟨r :: xs.val, fun q h => List.mem_cons_of_mem _ (xs.property q h)⟩
+-  let mut reads : {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
+-    ⟨base, fun q h => by simp [base,frames,h]⟩
+-  for (r,_) in roles do
+-    for name in roleNames s r false do
++  let names := roles.flatMap fun (r,pool) =>
++    let symbols := (roleNames s {r with strings := #[]} false).filterMap fun name =>
+       if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
+-        reads := add ⟨span.pos+old.size-name.size,name.size+1⟩ reads
+-  need (reads.val.all (fun r => r.within src.size)) "versioned read exceeds source"
+-  let required := reads.val.filter (·.overlaps span)
++        some (Span.mk (span.pos+old.size-name.size) (name.size+1)) else none
++    let dynamic := r.rows.toList.filterMap fun (tag,i) =>
++      if pathStringTag tag && !pathTag tag && index ≤ i && i ≤ index+old.size then
++        some (Span.mk (pool.pos+i) (index+old.size+1-i)) else none
++    symbols ++ dynamic
++  let reads := tables.map Prod.snd ++ frames ++ objects ++ names
++  need (reads.all (fun r => r.within src.size)) "versioned read exceeds source"
++  let required := reads.filter (·.overlaps span)
+   let before := span.bytes src
+   -- Preserve the tail from the first observable byte that clearing would change.
+   -- Bytes inside the requested spelling and terminator must still satisfy every read.
+@@ -500,7 +499,7 @@
+         intro q hq
+         by_cases overlap : q.overlaps span
+         · left
+-          exact List.mem_filter.mpr ⟨reads.property q hq, overlap⟩
++          exact List.mem_filter.mpr ⟨by simp [reads,frames,hq], overlap⟩
+         · exact Or.inr (Bool.eq_false_iff.mpr overlap)⟩
+   throw "versioned spelling shares changed bytes"
+ 
