@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T10:10:00Z",
+  "updated_utc": "2026-11-22T10:17:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -206,6 +206,16 @@
               "delta": 321,
               "edges": 378
             }
+          },
+          "package_reference_context": {
+            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/README.md",
+            "revisions": [
+              "ca7cd30a6",
+              "2dd1ad452",
+              "271b0bf77"
+            ],
+            "native": "Four equal whole NARs with the identical retained-name DSO. Three register libseccomp: both directly enrolled builds and the build inheriting the already registered edge from its DSO input. Raw source without target eligibility registers no edge. All four call the original export and return 42.",
+            "scope": "After dropping e_shoff, e_shentsize, e_shnum and e_shstrndx on the original all32 and last31 DSOs, the section-linked reader at section 2 row 1 yields none. Both original glibc lookups, mapped windows and live search paths still agree."
           }
         },
         "stored_cleanup": {
