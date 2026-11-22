@@ -1,0 +1,108 @@
+--- QualifiedData.lean
++++ QualifiedData.lean
+@@ -3 +3 @@
+-import DataRoles
++import ReadWinner
+@@ -10,4 +10,7 @@
+-def datum (r : Requested.Result src raw) : E (PLift (∀ (dest : String) (files : Array String)
+-    (opts : Options), opts.forceRpath=true →
+-    pathOrNeededBytes (forceArgs raw dest files) opts src r.move.clean =
+-      .ok (r.move.clean,some r.move.clean))) := do
++structure Preparation (src raw : ByteArray) (s : PathNameSource) (out : ByteArray) : Prop where
++  source : Winner.Source src raw s true
++  accepted : ∀ (dest : String) (files : Array String) (opts : Options), opts.forceRpath=true →
++    pathOrNeededBytes (forceArgs raw dest files) opts src out = .ok (out,some out)
++
++def datum (r : Requested.Result src raw) :
++    E (PLift (Preparation src raw r.move.before r.move.clean)) := do
+@@ -29,0 +33,4 @@
++    have enrolled : PathOccurrences.evidence src raw true = .ok (.registered (some s)) := by
++      simp only [PathOccurrences.evidence,r.move.original,Option.any_some,readable,Bool.false_and,Bool.false_eq_true,if_false]
++      rfl
++    refine ⟨⟨cls,little,machine,plain,single,r.move.original,enrolled,diff⟩,?_⟩
+@@ -31,2 +38 @@
+-      r.move.original (by simp only [force,PathOccurrences.evidence,r.move.original,Option.any_some,readable,
+-        Bool.false_and,Bool.false_eq_true,if_false];rfl) changed (force ▸ r.check) p⟩
++      r.move.original (force ▸ enrolled) changed (force ▸ r.check) p⟩
+--- QualifiedMover.lean
++++ QualifiedMover.lean
+@@ -2 +2 @@
+-import SourceData
++import QualifiedData
+@@ -10 +10 @@
+-    ∀ (dest : String) (files : Array String) (opts : Options),
++    Preparation src raw r.move.before r.move.clean ∧ ∀ (dest : String) (files : Array String) (opts : Options),
+@@ -29 +29 @@
+-      refine ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o f => ?_⟩
++      refine ⟨pe,h,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
+@@ -31 +31 @@
+-      simp [movedPublication?,run,ready d fs o f,Except.toOption,Except.isOk,Except.toBool]⟩
++      simp [movedPublication?,run,ready.accepted d fs o f,Except.toOption,Except.isOk,Except.toBool]⟩
+@@ -40 +40 @@
+-      refine ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o f => ?_⟩
++      refine ⟨pe,h,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
+@@ -42 +42 @@
+-      simp [movedPublication?,prior,run,ready d fs o f,Except.toOption,Option.merge]⟩
++      simp [movedPublication?,prior,run,ready.accepted d fs o f,Except.toOption,Option.merge]⟩
+--- FinalEarlier.lean
++++ FinalEarlier.lean
+@@ -10 +10 @@
+-theorem trying (x : IO ByteArray) (w : Void IO.RealWorld) (k : Option ByteArray → IO Unit) :
++theorem trying (x : IO ByteArray) (w : Void IO.RealWorld) (k : Option ByteArray → IO β) :
+@@ -16,3 +16,3 @@
+-/-- The exposed earlier candidates run only if reached. The continuation is the already prepared pool write. -/
+-def ordinaryAfter (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src : ByteArray) (pe : ParsedElf)
+-    (prior : Bool) (done : IO Unit) : IO Unit := do
++/-- Eliminate a prepared response with the caller's publication operation. -/
++def ordinaryWith (a : FlagArgs) (cfg : Options) (src : ByteArray) (pe : ParsedElf) (prior : Bool)
++    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) : IO α := do
+@@ -22,3 +22,3 @@
+-    | .ok bytes => commitPrepared a cfg path src bytes
+-    | .error _ => done
+-  | .error _ => done
++    | .ok pair => commit pair
++    | .error _ => last
++  | .error _ => last
+@@ -26,2 +26,2 @@
+-def earlierActions (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src : ByteArray) (pe : ParsedElf)
+-    (done : IO Unit) : IO Unit := do
++def chooseWith (a : FlagArgs) (cfg : Options) (src : ByteArray) (pe : ParsedElf)
++    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) : IO α := do
+@@ -31,3 +31,7 @@
+-    | .ok bytes => commitPrepared a cfg path src bytes
+-    | .error _ => ordinaryAfter a cfg path src pe true done
+-  | _ => ordinaryAfter a cfg path src pe false done
++    | .ok pair => commit pair
++    | .error _ => ordinaryWith a cfg src pe true commit last
++  | _ => ordinaryWith a cfg src pe false commit last
++
++abbrev earlierActions (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src : ByteArray)
++    (pe : ParsedElf) (done : IO Unit) := chooseWith a cfg src pe (commitPrepared a cfg path src) done
++
+--- FinalRoute.lean
++++ FinalRoute.lean
+@@ -1 +1 @@
+-import DataEarlier
++import FinalEarlier
+@@ -29 +29 @@
+-  have first := trying (preferredPathOutput a cfg src) w'
++  have first := trying (β := Unit) (preferredPathOutput a cfg src) w'
+@@ -38 +38 @@
+-    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,earlierActions,ordinaryAfter]
++    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,earlierActions,chooseWith,ordinaryWith]
+--- Normal.lean
++++ Normal.lean
+@@ -1,2 +1,2 @@
+-import DataMove
+-import DataRoute
++import QualifiedMover
++import FinalRoute
+@@ -16 +16 @@
+-      (src[4]?=some 2 ∧ src[5]?=some 1 ∧ src[18]?=some 183) ∧ Normal src raw r.move.clean pe} := do
++      Preparation src raw r.move.before r.move.clean ∧ Normal src raw r.move.clean pe} := do
+@@ -25 +25 @@
+-    obtain ⟨q,parsed,valid,ready⟩ := selected
++    obtain ⟨q,parsed,valid,basis,ready⟩ := selected
+@@ -29 +29 @@
+-    refine ⟨pe,parsed,valid,⟨cls,little,arch⟩,?_⟩
++    refine ⟨pe,parsed,valid,basis,?_⟩

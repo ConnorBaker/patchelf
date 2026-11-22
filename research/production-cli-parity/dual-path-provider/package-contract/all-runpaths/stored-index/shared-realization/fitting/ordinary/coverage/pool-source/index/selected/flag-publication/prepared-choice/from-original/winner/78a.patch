@@ -1,0 +1,62 @@
+--- PublicationProjection.lean
++++ PublicationProjection.lean
+@@ -25,0 +26,4 @@
++private theorem mapBindOK {m : Except ε α} {f : α → Except ε β} {g : β → γ}
++    (h : (m >>= f).map g = .ok c) : ∃ a, m = .ok a ∧ (f a).map g = .ok c := by
++  cases m with | error => contradiction | ok a => exact ⟨a,rfl,h⟩
++
+@@ -28,2 +32,8 @@
+-  obtain ⟨_,h⟩ := unitBind.mp success
+-  rcases eqn : pathNameSource out with e | _ | t <;> simp_all [bind, Except.bind, throw]
++  unfold check checkedCandidate at success
++  obtain ⟨_,_,h⟩ := mapBindOK success
++  obtain ⟨⟨_ | t,seen⟩,_,h⟩ := mapBindOK h
++  · contradiction
++  · obtain ⟨⟨u,yes⟩,_,h⟩ := mapBindOK h
++    cases u
++    cases Except.ok.inj h
++    exact ⟨t,seen,by simp [checkElected,yes,bind,Except.bind,pure,Except.pure]⟩
+@@ -54 +64 @@
+-  unfold checkElected at h
++  simp only [checkElected,acceptElected,bind_assoc] at h
+--- DataMiss.lean
++++ DataMiss.lean
+@@ -9,0 +10,3 @@
++private theorem markedYes {q : Except String α} (h : q = .ok x) : marked q = .ok ⟨x,h⟩ := by cases h; rfl
++private theorem markedNo {q : Except String α} (h : q = .error e) : marked q = .error e := by cases h; rfl
++
+@@ -40,2 +43,4 @@
+-    have identity : check src s raw true src = .error "requested path or retained symbol/string meaning changed" := by
+-      simp [check,checkElected,need,original,has,changed,bind,Except.bind,pure,Except.pure]
++    have refuse : acceptElected src s s raw true src = .error "requested path or retained symbol/string meaning changed" := by
++      simp [acceptElected,has,changed,need,bind,Except.bind,pure,Except.pure]
++    have identity : checkedCandidate src s raw true src = .error "requested path or retained symbol/string meaning changed" := by
++      simp [checkedCandidate,need,markedYes original,has,markedNo refuse,bind,Except.bind,pure,Except.pure]
+@@ -46 +51 @@
+-      PathOccurrences.choose,single,zero,chooseSet,identity,slot,missing,short,bind,Except.bind,pure,Except.pure];rfl⟩
++      PathOccurrences.choose,single,zero,chooseSet,chooseChanged,identity,slot,missing,short,bind,Except.bind,pure,Except.pure];rfl⟩
+--- CheckedMove.lean
++++ CheckedMove.lean
+@@ -6,0 +7,2 @@
++private theorem mark {x : Except String α} (h : x = .ok y) : marked x = .ok ⟨y,h⟩ := by cases h; rfl
++private theorem denied {x : Except String α} (h : x = .error e) : marked x = .error e := by cases h; rfl
+@@ -12,9 +14,10 @@
+-  have elected : checkElected src r.before t raw true r.clean = (PathVersionNeeds.check src r.before r.clean t >>= fun _ => pure r.clean) := by
+-    unfold checkElected
+-    simp only [Bool.false_eq_true,ite_false,present r,n.requested,n.scalars,beq_self_eq_true,need,ite_true,pure_bind]
+-    rw [retained]
+-    rfl
+-  refine ⟨elected,?_⟩
+-  unfold check
+-  simp only [present r,need,ite_true,pure_bind,seen]
+-  exact elected
++  have accepted : acceptElected src r.before t raw true r.clean = PathVersionNeeds.check src r.before r.clean t := by
++    simp [acceptElected,present r,n.requested,n.scalars,need,retained];rfl
++  constructor
++  · simp [checkElected,accepted]
++  · cases later : PathVersionNeeds.check src r.before r.clean t with
++    | error why =>
++      simp [check,checkedCandidate,present r,need,mark seen,denied (accepted.trans later),bind,Except.bind,pure,Except.pure,Except.map]
++    | ok u =>
++      cases u
++      simp [check,checkedCandidate,present r,need,mark seen,mark (accepted.trans later),bind,Except.bind,pure,Except.pure,Except.map]

@@ -1,0 +1,218 @@
+{
+  "kernels": [
+    "PublicWinner",
+    "ReadWinner",
+    "Choice",
+    "WinnerCase",
+    "RelocationControl"
+  ],
+  "cases": {
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "message": "winner 1103584, pool=true, requested roles, versions, objects, OS and warning checked",
+      "mutation": {
+        "hash": "3598fd62528cb9d94b9c1b270514ae6db053f74c6c099356a35d07fd84f75c3f",
+        "offset": 45752,
+        "observations": [
+          "path Except.ok true",
+          "path/needed Except.error \"path edit changes runtime relocations\"",
+          "relocations Except.error \"path edit changes runtime relocations\""
+        ]
+      }
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "out": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "message": "winner 1130984, pool=false, requested roles, versions, objects, OS and warning checked"
+    },
+    "96": {
+      "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "declined": "uncaught exception: conflicting original assignments",
+      "output": null,
+      "verifiedOn": "599"
+    }
+  },
+  "3785": {
+    "product": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+    "nativeLedger": "research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/native-3785b44c4/main.json.gz",
+    "nativeLedgerSHA": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+    "cost": {
+      "PublicWinner": {
+        "modules": 234,
+        "physical": 41389,
+        "edges": 483,
+        "researchModules": 85,
+        "researchLines": 4908
+      },
+      "ReadWinner": {
+        "modules": 148,
+        "physical": 34556,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 261
+      },
+      "Choice": {
+        "modules": 150,
+        "physical": 34538,
+        "edges": 349,
+        "researchModules": 5,
+        "researchLines": 243
+      },
+      "WinnerCase": {
+        "modules": 235,
+        "physical": 41413,
+        "edges": 484,
+        "researchModules": 86,
+        "researchLines": 4932
+      },
+      "RelocationControl": {
+        "modules": 148,
+        "physical": 34454,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 159
+      }
+    },
+    "audit": "owned 2206, theorems 1149, standard axioms",
+    "ranCases": {
+      "40": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "43": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    }
+  },
+  "78a": {
+    "product": "78a56f80301d39715282834baaebac57cf3c99fb",
+    "nativeLedger": "research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/normal-native-78a56f803/main.json.gz",
+    "nativeLedgerSHA": "50ec72b7c34eb063bc841e2c02244d76fb6e7e2176e7ec77dbfa3d106857f6e0",
+    "cost": {
+      "PublicWinner": {
+        "modules": 234,
+        "physical": 41422,
+        "edges": 483,
+        "researchModules": 85,
+        "researchLines": 4926
+      },
+      "ReadWinner": {
+        "modules": 148,
+        "physical": 34581,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 271
+      },
+      "Choice": {
+        "modules": 150,
+        "physical": 34563,
+        "edges": 349,
+        "researchModules": 5,
+        "researchLines": 253
+      },
+      "WinnerCase": {
+        "modules": 235,
+        "physical": 41446,
+        "edges": 484,
+        "researchModules": 86,
+        "researchLines": 4950
+      },
+      "RelocationControl": {
+        "modules": 148,
+        "physical": 34479,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 169
+      }
+    },
+    "audit": "owned 2216, theorems 1159, standard axioms",
+    "ranCases": {
+      "40": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "43": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    }
+  },
+  "599": {
+    "product": "599b3eb9f277862141b622ebf01ae853291d749c",
+    "nativeLedger": "research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/occurrence-dispatch/normal-native-599b3eb9/main.json.gz",
+    "nativeLedgerSHA": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+    "cost": {
+      "PublicWinner": {
+        "modules": 234,
+        "physical": 41422,
+        "edges": 483,
+        "researchModules": 85,
+        "researchLines": 4926
+      },
+      "ReadWinner": {
+        "modules": 148,
+        "physical": 34581,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 271
+      },
+      "Choice": {
+        "modules": 150,
+        "physical": 34563,
+        "edges": 349,
+        "researchModules": 5,
+        "researchLines": 253
+      },
+      "WinnerCase": {
+        "modules": 235,
+        "physical": 41446,
+        "edges": 484,
+        "researchModules": 86,
+        "researchLines": 4950
+      },
+      "RelocationControl": {
+        "modules": 148,
+        "physical": 34479,
+        "edges": 347,
+        "researchModules": 3,
+        "researchLines": 169
+      }
+    },
+    "audit": "owned 2216, theorems 1159, standard axioms",
+    "affectedResearchReelaborated": [
+      "MovedCaller",
+      "MovedCleanup",
+      "CleanInput",
+      "CapacityMiss",
+      "RequestedClean",
+      "QualifiedRoles",
+      "CheckedMove",
+      "DataRoles",
+      "DataClass",
+      "FinalEarlier",
+      "Choice",
+      "CleanTyped",
+      "CleanBacking",
+      "CleanObject",
+      "CleanRelocations",
+      "CleanTrailer",
+      "CleanValidity",
+      "DataMiss",
+      "ExactObjects",
+      "FinalRoute",
+      "ImportObservation",
+      "FinalVersions74",
+      "MovingPayload",
+      "OriginalChecked",
+      "SuccessfulMove",
+      "ReadWinner",
+      "QualifiedData",
+      "QualifiedMover",
+      "Normal",
+      "PublicWinner",
+      "RelocationControl",
+      "WinnerCase"
+    ],
+    "ranCases": {
+      "40": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "43": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    }
+  },
+  "originalDuplicatedEarlierChoice": {
+    "modules": 234,
+    "physical": 41436,
+    "edges": 483,
+    "researchModules": 85,
+    "researchLines": 4940
+  }
+}
