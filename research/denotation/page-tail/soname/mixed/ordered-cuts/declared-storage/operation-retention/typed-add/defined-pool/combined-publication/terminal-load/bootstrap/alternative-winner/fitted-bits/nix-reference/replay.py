@@ -29,7 +29,12 @@ def replay(sdk, flat, upstream, scanner, register):
     pin = packed(SDK_PIN)
     assert sha(sdk / 'lean') == pin['sdk']
     assert sha(upstream) == '48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261'
-    rebuilt = packed(HERE / 'vm.json.gz')
+    evidence = HERE.parent/'ordinary-source/parent-vm.json.gz'
+    if evidence.is_file():
+        rebuilt = packed(evidence)
+    else:
+        blob = 'ad3fa3ba271d3a031c79af2a8cbc2b42a98b7879:'+str(evidence.relative_to(REPO))
+        rebuilt = json.loads(gzip.decompress(subprocess.check_output(['git','-C',REPO,'show',blob])))
     assert rebuilt['source'] == pin['source']
     assert set(rebuilt['facets']) == set(pin['modules'])
     facets = {n: {ext: sha(flat / (n.replace('.', '/') + ext)) for ext in m['facets']}
