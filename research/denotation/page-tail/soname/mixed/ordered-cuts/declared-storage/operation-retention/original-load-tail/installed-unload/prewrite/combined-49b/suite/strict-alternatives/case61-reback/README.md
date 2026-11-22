@@ -41,7 +41,7 @@ A generalized placement could replace the overlapping terminal-LOAD, one-pool ca
 
 ## Replay
 
-With e3 present in a reference clone, import the small thin bundle with `git fetch /absolute/path/to/candidate.bundle refs/patchelf-comparison/case61-dc100e970`. It contains d632 and its intervening parents. Run:
+With e3 present in a reference clone, import the small thin bundle with `git fetch /absolute/path/to/candidate.bundle refs/patchelf-comparison/case61-dc100e970`. It contains d632 and its intervening parents. The replay takes the reference clone, SDK and verified flat prefix as arguments.
 
 ```sh
 python3 -B replay.py "$PRODUCT_REPO" "$LEAN_SDK/bin" "$VERIFIED_FLAT"
