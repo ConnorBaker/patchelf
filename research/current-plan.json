@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T14:04:11Z",
+  "updated_utc": "2026-11-22T14:10:26Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -10,7 +10,7 @@
   "current_gate": {
     "status": "active",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "next_action": "Find an original-file-derived realization of path addition on the installed Nix glibc interpreter that retains its bootstrap state and still starts Bash. Test both explicit loader and kernel PT_INTERP invocations, header-selected path, relocated search and one conflicting original observation. Compare retaining the compiled old DYNAMIC root and zero-fill with a placement elected from real LOAD/section resources. Carry a successful realization to the ordinary command. Source qualification, proof and full scope require distinct evidence.",
+    "next_action": "Carry the file-visible path plus retained bootstrap observation to the actual default ADD file entry using original ELF/package roles. Compare automatic symbol and instruction election with explicitly registered observation. Test a missing or disagreeing role and an overlapping retained byte, with protected destinations and both explicit and kernel interpreter invocations. Keep the stronger live RUNPATH request separate from glibc’s pathless bootstrap requirement. Only count whole-source guarantees and matching cost when verified.",
     "decision": "Use the shared first-DT_NULL scan for the research executable and its publication proof. Equality to both actual prior readers holds on arbitrary arguments, including error text and permissive exhaustion. At equal source coverage the full cone shrinks from 38,762 to 38,741 lines, one executable line and 20 proof lines. This is 138 lines above the older 38,603-line proof with a narrower domain. Keep the expensive qualifier on the proof side. The shared native fails the real Nix interpreter invocation, so the broader package requirement remains open.",
     "selected_product": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "research_caller": {
@@ -38,7 +38,9 @@
           "modules": 220,
           "direct_import_edges": 463
         },
-        "native_result": "65 upstream passes/9 skips, 90 local passes/1 skip, 25 seeded passes/6 skips. Same installed ADD results on 42 originals and ten relocated API calls. A single new success across 27 STOP cases fixes the split terminal with RW permission. Nix glibc edited interpreter SIGSEGV persists. Shipping remains integration 03b09da90."
+        "native_result": "65 upstream passes/9 skips, 90 local passes/1 skip, 25 seeded passes/6 skips. Same installed ADD results on 42 originals and ten relocated API calls. A single new success across 27 STOP cases fixes the split terminal with RW permission. Nix glibc edited interpreter SIGSEGV persists. Shipping remains integration 03b09da90.",
+        "interpreter_projection": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/normal-native-fabc99469/retained-bootstrap/root-review/README.md",
+        "interpreter_result": "Research prefix construction b280fccf keeps the original 232792-byte length and the original writable LOAD zero-fill onset, memory end and first mapped page at all five registered page sizes. The independently read live link_map still uses the old pathless table and the program header reports the requested RUNPATH. Both select read-only pages on the tested 4 KiB system, and Bash exits 43 in both invocation modes. Copying the new DYNAMIC into the unchanged compiled bootstrap root makes all tested invocations exit 127 at glibc’s explicit RUNPATH assertion. A separate nominal RELRO extension gives the same live results. This proves no general loader refinement or live RUNPATH search."
       },
       {
         "revision": "11b7c52dd",
