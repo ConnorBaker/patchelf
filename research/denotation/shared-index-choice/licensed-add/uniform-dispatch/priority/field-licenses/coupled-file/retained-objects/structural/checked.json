@@ -1,0 +1,44 @@
+{
+  "baseline": {
+    "modules": 224,
+    "lines": 39437,
+    "edges": 466
+  },
+  "structural": {
+    "modules": 247,
+    "lines": 40818,
+    "edges": 502
+  },
+  "audit": "owned 2405, theorems 1337, standard axioms",
+  "cases": {
+    "terminal-pht-file": {
+      "original": "d02c7044b0f4dcce785c322bbae68bb648d704803225d3cb67ab9b951d99c976",
+      "result": "published 11 20 3 (some $ORIGIN:x)",
+      "output": "aaa68d50b991b996e13ae2ba7fc0db53fd51bb02bb1301b473f19567b3d135c0"
+    },
+    "object-135-2": {
+      "original": "c98097f4e7efd22c9cb2850cda6d00e4a15b3f359b1ba86f19813928d95ec3b7",
+      "result": "published 21 20 3 (some $ORIGIN:x)",
+      "output": "8142c31125f1780c4eefa0064a43c7ce017316398629eda16cf6e86e5bbe4728"
+    },
+    "object-135-3": {
+      "original": "2dc69bcbbb7a76a258e09377cdf4b90544595f7deb46d339177733e342afc27e",
+      "result": "refused no vacant final writable LOAD tail",
+      "output": null
+    },
+    "object-136-1": {
+      "original": "eb983a1f4e63064ce9c40170be270ef0b74c81eba2949089803cd3eaeddea7fc",
+      "result": "published 11 20 3 (some $ORIGIN:x)",
+      "output": "7592964d78c6c4a9b97fce8d8fef58567d74ab7b92b9ed149faf0ac9aee63e51"
+    },
+    "object-144-1": {
+      "original": "1f5b1665009cabddcd32efb257d74925dce78e05c6826c2a1d4bd151c5fd3730",
+      "result": "published 11 20 3 (some $ORIGIN:x)",
+      "output": "c98f1e81b50f1159d11319bcc86f1d5dcfd58a194236714501527c46273386b1"
+    }
+  },
+  "changedSymbol": {
+    "aaa68d50b991b996e13ae2ba7fc0db53fd51bb02bb1301b473f19567b3d135c0": "Except.ok (true, true, true, true, true, Except.ok ())",
+    "cd78977549357de32e5ddae40e84a1e1300cd64b31a11c58f144ab599909b373": "Except.ok (false, true, false, true, true, Except.error \"requested path or retained symbol/string meaning changed\")"
+  }
+}
