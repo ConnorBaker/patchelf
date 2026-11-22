@@ -1,0 +1,1145 @@
+{
+  "bindings": {
+    "addedLeaves": {
+      "Run": {
+        "direct": [
+          "WindowPolicy"
+        ],
+        "facets": {
+          ".olean": "1e367d97fb23e1b7461c4710a104a9fd93908123d6e3be87b687d05ca1d160b0"
+        },
+        "physical": 13,
+        "source": "169e2dd508c7fec25233243571a10c00e888d8d733bc9dcaec4e8362e2323dcb"
+      },
+      "Transaction": {
+        "direct": [
+          "Apply"
+        ],
+        "facets": {
+          ".olean": "f813cfaca48e53cd1b99446a8b54d7d0a702290afe3a296bffa0632df277b249"
+        },
+        "physical": 5,
+        "source": "fa24e4c7e61f73b34fdad240952ad49e3ac96cfe1af15c9b21c75ba82b244752"
+      },
+      "Try": {
+        "direct": [
+          "Applied"
+        ],
+        "facets": {
+          ".olean": "d50f6749661882943033d7eab2f6dbc24f69327f4ed511b6c5858c838cc56466"
+        },
+        "physical": 18,
+        "source": "4dc20b543405f3945d993c2b7aa2dfc7d807a3c48406850592d26c2f20a107f4"
+      },
+      "WindowPolicy": {
+        "direct": [
+          "Apply"
+        ],
+        "facets": {
+          ".olean": "79a43a2c920127ffdf056d5e4cb024d4017756f14db857aa28e443e523fe2923"
+        },
+        "physical": 13,
+        "source": "1cd00f0d458fc2dee8e7b8b042d7fd9c3ab26c2415933436a8812e352e2d069b"
+      }
+    },
+    "oldInventoryParent": "82f5ee6d6b0419153944af5ae23ad644813a33feabf8d80740e5e7c68f76a635",
+    "roots": {
+      "AcquireWindow": [
+        [
+          158,
+          35876,
+          364
+        ],
+        [
+          158,
+          35943,
+          364
+        ]
+      ],
+      "Original": [
+        [
+          44,
+          16423,
+          85
+        ],
+        [
+          44,
+          16423,
+          85
+        ]
+      ],
+      "Patchelf.Main": [
+        [
+          148,
+          35164,
+          350
+        ],
+        [
+          148,
+          35231,
+          350
+        ]
+      ],
+      "Publication": [
+        [
+          208,
+          38451,
+          449
+        ],
+        [
+          208,
+          38545,
+          449
+        ]
+      ],
+      "Run": [
+        [
+          152,
+          35325,
+          355
+        ],
+        [
+          153,
+          35405,
+          356
+        ]
+      ],
+      "Transaction": [
+        [
+          152,
+          35317,
+          355
+        ],
+        [
+          152,
+          35384,
+          355
+        ]
+      ],
+      "Try": [
+        [
+          165,
+          36190,
+          375
+        ],
+        [
+          165,
+          36257,
+          375
+        ]
+      ]
+    },
+    "selectedInventoryParent": "1770d54a3d1582c4e27164cbb5ae578bbb6a8fe3cb537c9b92393ed24536f8f7",
+    "seven": [
+      [
+        212,
+        38556,
+        453
+      ],
+      [
+        213,
+        38663,
+        454
+      ]
+    ],
+    "sevenAndSelectionAuditRoots": [
+      233,
+      39895,
+      486
+    ]
+  },
+  "outcomes": {
+    "old": {
+      "extra": {
+        "installed-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 331041,
+          "native": {
+            "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+            "provider": 42,
+            "runpath": "$ORIGIN/new",
+            "version": "1.3",
+            "window": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "output": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "installed-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 266041,
+          "native": {
+            "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+            "provider": 42,
+            "runpath": "$ORIGIN/new",
+            "version": "1.3",
+            "window": "42435f322e313700244f524947494e2f6f6c643a2f6e69782f73746f72652f3364666a6a7361346d356d35706464626737717164377a796d737a66706e6d33"
+          },
+          "output": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "installed-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 1,
+          "stderr": "patchelf: unexpected alternative\n",
+          "stdout": ""
+        },
+        "installed-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 1,
+          "stderr": "patchelf: package veto\n",
+          "stdout": ""
+        },
+        "prefix-default": {
+          "admission": "(true, false, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              631,
+              47,
+              0
+            ],
+            [
+              632,
+              111,
+              88
+            ],
+            [
+              633,
+              108,
+              88
+            ],
+            [
+              634,
+              100,
+              88
+            ]
+          ],
+          "output": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-fallback": {
+          "admission": "(true, false, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              631,
+              47,
+              0
+            ],
+            [
+              632,
+              111,
+              88
+            ],
+            [
+              633,
+              108,
+              88
+            ],
+            [
+              634,
+              100,
+              88
+            ]
+          ],
+          "output": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-unused": {
+          "admission": "(true, false, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              631,
+              47,
+              0
+            ],
+            [
+              632,
+              111,
+              88
+            ],
+            [
+              633,
+              108,
+              88
+            ],
+            [
+              634,
+              100,
+              88
+            ]
+          ],
+          "output": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 1,
+          "stderr": "patchelf: package veto\n",
+          "stdout": ""
+        },
+        "satisfied-default": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-unused": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 1,
+          "stderr": "patchelf: initial object data changed\n",
+          "stdout": ""
+        },
+        "separated-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 66256,
+          "output": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 66256,
+          "output": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 1,
+          "stderr": "patchelf: unexpected alternative\n",
+          "stdout": ""
+        },
+        "separated-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 1,
+          "stderr": "patchelf: package veto\n",
+          "stdout": ""
+        },
+        "two-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 67081,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53",
+            "size": 67081
+          },
+          "output": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "two-fallback": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 1,
+          "stderr": "patchelf: initial object data changed\n",
+          "stdout": ""
+        },
+        "two-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 1,
+          "stderr": "patchelf: unexpected alternative\n",
+          "stdout": ""
+        },
+        "two-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 1,
+          "stderr": "patchelf: initial object data changed\n",
+          "stdout": ""
+        }
+      },
+      "originalNine": {
+        "all32-0-default": {
+          "bytes": 66256,
+          "contains": true,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "1d850be7dbdb1f507e9b38d462d7734053d81e5e2617464bda6eb16f7210b031",
+          "source": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "all32-0-fallback": {
+          "bytes": 8,
+          "contains": false,
+          "published_symbol": null,
+          "rc": 1,
+          "runpath": false,
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+          "source_symbol": 42,
+          "stderr": "patchelf: published search path or retained names differ from the request\n",
+          "stdout": ""
+        },
+        "last31-191-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "d0792efcffc43b34eeb013f802750d0e60026252ccaa832efeeae77011a5975f",
+          "source": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "last31-191-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "2e7aa57ee13527e278f56122852696621e1424aed0693cf00a7b8df53a1f4e6a",
+          "source": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-0-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-0-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "7e6194f903053dae4ff21b2a145314ac5193cfbb51c2fafe13bddf4c33083642",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-191-fallback": {
+          "bytes": 8,
+          "contains": false,
+          "published_symbol": null,
+          "rc": 1,
+          "runpath": false,
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "separated-191-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-191-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        }
+      }
+    },
+    "typed": {
+      "extra": {
+        "installed-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 331041,
+          "native": {
+            "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+            "provider": 42,
+            "runpath": "$ORIGIN/new",
+            "version": "1.3",
+            "window": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "output": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "installed-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 266041,
+          "native": {
+            "compressed": "f150e087ed86615a061ca25ed2413694c1e8a45ae40349d17883a7690720c054",
+            "provider": 42,
+            "runpath": "$ORIGIN/new",
+            "version": "1.3",
+            "window": "42435f322e313700244f524947494e2f6f6c643a2f6e69782f73746f72652f3364666a6a7361346d356d35706464626737717164377a796d737a66706e6d33"
+          },
+          "output": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "installed-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "installed-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "prefix-default": {
+          "admission": "(true, false, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              631,
+              47,
+              0
+            ],
+            [
+              632,
+              111,
+              88
+            ],
+            [
+              633,
+              108,
+              88
+            ],
+            [
+              634,
+              100,
+              88
+            ]
+          ],
+          "output": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              65320,
+              103,
+              6
+            ]
+          ],
+          "output": "b7b5b9a5db7192f4bc3eabd1c9bfbd24c689b5135248f18d575907e5638a186a",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-unused": {
+          "admission": "(true, false, Except.ok ())",
+          "bytes": 66256,
+          "differences": [
+            [
+              631,
+              47,
+              0
+            ],
+            [
+              632,
+              111,
+              88
+            ],
+            [
+              633,
+              108,
+              88
+            ],
+            [
+              634,
+              100,
+              88
+            ]
+          ],
+          "output": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 0,
+          "stderr": "",
+          "stdout": "",
+          "stub": 42
+        },
+        "prefix-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+          "status": 1,
+          "stderr": "patchelf: package veto\n",
+          "stdout": ""
+        },
+        "satisfied-default": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-unused": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "satisfied-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "status": 1,
+          "stderr": "patchelf: package veto\n",
+          "stdout": ""
+        },
+        "separated-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 66256,
+          "output": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 66256,
+          "output": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "separated-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "two-default": {
+          "admission": "(true, false, Except.error \"changed enrolled package window\")",
+          "bytes": 67081,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53",
+            "size": 67081
+          },
+          "output": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "two-fallback": {
+          "admission": "(true, true, Except.ok ())",
+          "bytes": 2049,
+          "native": {
+            "dladdr": "sampled/_start",
+            "linux": 0,
+            "object": "83d91e03c1159890b8c725de30c8597cd62b34ee2b66d65981a2e7dd9da93665",
+            "provider": 99,
+            "rows": [
+              [
+                14,
+                16,
+                "libsample.so!/original/long"
+              ],
+              [
+                29,
+                8,
+                "sampled"
+              ],
+              [
+                15,
+                8,
+                "sampled"
+              ],
+              [
+                1,
+                1,
+                "_start"
+              ]
+            ],
+            "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+            "size": 2049
+          },
+          "output": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 0,
+          "stderr": "",
+          "stdout": ""
+        },
+        "two-unused": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "two-veto": {
+          "bytes": 8,
+          "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+          "status": 1,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        }
+      },
+      "originalNine": {
+        "all32-0-default": {
+          "bytes": 66256,
+          "contains": true,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "1d850be7dbdb1f507e9b38d462d7734053d81e5e2617464bda6eb16f7210b031",
+          "source": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "all32-0-fallback": {
+          "bytes": 8,
+          "contains": false,
+          "published_symbol": null,
+          "rc": 1,
+          "runpath": false,
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+          "source_symbol": 42,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "last31-191-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "d0792efcffc43b34eeb013f802750d0e60026252ccaa832efeeae77011a5975f",
+          "source": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "last31-191-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "2e7aa57ee13527e278f56122852696621e1424aed0693cf00a7b8df53a1f4e6a",
+          "source": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-0-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-0-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "7e6194f903053dae4ff21b2a145314ac5193cfbb51c2fafe13bddf4c33083642",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "overlap-191-fallback": {
+          "bytes": 8,
+          "contains": false,
+          "published_symbol": null,
+          "rc": 1,
+          "runpath": false,
+          "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+          "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+          "source_symbol": 42,
+          "stderr": "patchelf: changed enrolled package window\n",
+          "stdout": ""
+        },
+        "separated-191-default": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "4aa246633c596db659e8c490abd6faec026da376c38c4e379ad8ca6348cb4e5a",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        },
+        "separated-191-fallback": {
+          "bytes": 66256,
+          "contains": false,
+          "published_symbol": 42,
+          "rc": 0,
+          "runpath": true,
+          "sha": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+          "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+          "source_symbol": 42,
+          "stderr": "",
+          "stdout": ""
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+Run.lean:12:64: error: Application type mismatch: The argument
+  goal
+has type
+  ByteArray → ByteArray → Except String (Option ByteArray)
+but is expected to have type
+  StoredAlternative
+in the application
+  some goal
+Run.lean:13:53: error(lean.unknownIdentifier): Unknown constant `Option.error`
+
+Note: Inferred this name from the expected resulting type of `.error`:
+  (template : ByteArray) →
+    (spans : List Patchelf.Elf.ClassView.Span) →
+      Option (Option ({ i // (spans.any fun s => decide (s.pos ≤ ↑i) && decide (↑i < s.pos + s.len)) = true } × UInt8))
