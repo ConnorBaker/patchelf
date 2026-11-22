@@ -43,6 +43,33 @@ def describe(file):
             "entry_operand": int(value), "runpath": path, "validator": result.returncode,
             "kernel_exit": subprocess.run([file], timeout=5).returncode}
 
+def retained_exit_bits(work, images):
+    # Change the same UBFX immediate on the original and each already built
+    # layout. Record native behavior for the eight one-bit projections.
+    exits = []
+    for name, source, operand in images:
+        data = source.read_bytes()
+        entry, phoff = struct.unpack_from("<QQ", data, 24)
+        stride, count = struct.unpack_from("<HH", data, 54)
+        rows = [struct.unpack_from("<II6Q", data, phoff + stride*i) for i in range(count)]
+        row, = [h for h in rows if h[0] == 1 and h[3] <= entry and entry + 20 <= h[3] + h[5]]
+        ubfx = row[2] + entry - row[3] + 8
+        assert struct.unpack_from("<I", data, ubfx)[0] == 0x53030c00
+        observed = []
+        variant = work / ("extract-bit-" + name)
+        for bit in range(8):
+            code = bytearray(data)
+            struct.pack_into("<I", code, ubfx, 0x53000000 | (bit << 16) | (bit << 10))
+            variant.write_bytes(code)
+            variant.chmod(0o755)
+            status = subprocess.run([variant], timeout=5).returncode
+            assert status == (operand >> bit) & 1
+            observed.append(status)
+        exits.append(observed)
+    source, first, later = exits
+    return [[name for name, values in [("fitted", first), ("moved", later)]
+             if values[i] == source[i]] for i in range(8)]
+
 def replay(work):
     source = generate(work)
     original = describe(source)
@@ -65,7 +92,11 @@ def replay(work):
     assert [(records[key]["output"]["entry_operand"], records[key]["output"]["kernel_exit"])
             for key in ["ordinary.plain", "later.plain", "later.exit"]] == [(88,1), (0,0), (0,0)]
     assert all(records[key]["rc"] == 1 for key in ["ordinary.exit", "ordinary.byte", "later.byte"])
-    return {"product": "15113183", "request": ["--set-rpath", "x", "--output", "dest", "watched"],
+    bits = retained_exit_bits(work, [("source", source, original["entry_operand"]),
+        ("fitted", work / "ordinary.plain", records["ordinary.plain"]["output"]["entry_operand"]),
+        ("moved", work / "later.exit", records["later.exit"]["output"]["entry_operand"])])
+    assert bits == [["fitted","moved"], [], ["fitted","moved"], ["moved"], ["fitted"], [], ["fitted"], ["fitted","moved"]]
+    return {"native_single_bit_projections": bits, "product": "15113183", "request": ["--set-rpath", "x", "--output", "dest", "watched"],
             "source": original, "results": records}
 
 if __name__ == "__main__":
