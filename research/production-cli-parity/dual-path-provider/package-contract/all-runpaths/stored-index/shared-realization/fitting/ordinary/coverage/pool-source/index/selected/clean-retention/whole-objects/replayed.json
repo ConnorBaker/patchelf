@@ -1,0 +1,21 @@
+{
+  "revision": "eeb6e20439c0c9d6090a1339975d5100e76a82e8",
+  "mode": "--whole",
+  "result": {
+    "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "observed": "source qualification Except.ok (); actual retainChanged Except.ok ()",
+    "altered": "source qualification Except.error \"changed declared object file, marker, or identity\"; actual retainChanged Except.error \"initial object data changed\""
+  },
+  "driverResultSHA256": "c33ac1a43ef97c2feabdc868d63047e2c54feed8ac82a4d927904ac7ba5157e1",
+  "stdoutAndElapsed": [
+    "reached cleanup ms 23892",
+    "reopened fresh target ms 41175",
+    "total ms 72113",
+    "reached cleanup ms 45173",
+    "reopened fresh target ms 65391",
+    "total ms 93779",
+    "source qualification Except.ok (); actual retainChanged Except.ok ()",
+    "source qualification Except.error \"changed declared object file, marker, or identity\"; actual retainChanged Except.error \"initial object data changed\""
+  ],
+  "earlierDriverResultSHA256": "16bdb54cb46d6976cc5366f29e6601f482d7218c5d95cfcb0b52cd3e67a6fd70"
+}
