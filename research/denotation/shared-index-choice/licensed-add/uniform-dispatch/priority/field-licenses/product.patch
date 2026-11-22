@@ -1,0 +1,57 @@
+diff --git a/lean/Patchelf/Elf/BootstrapPrefix.lean b/lean/Patchelf/Elf/BootstrapPrefix.lean
+index 0b0c42ead5635825b985fb5fffeef6efdaf39e1f..e390fc1caf27378600d2d63150204802f3e0bb23 100644
+--- a/lean/Patchelf/Elf/BootstrapPrefix.lean
++++ b/lean/Patchelf/Elf/BootstrapPrefix.lean
+@@ -60,6 +60,10 @@ def assignScalar (f : Format) (size : Nat) (schema : Schema) (base : Nat) (k : S
+     throw s!"value or location out of range for {repr k}"
+   return (cell,encode f cell.len value)::ws
+ 
++def loadWords (f : Format) (size base : Nat) (r : Slot → Nat) (start va delta : Nat) : Except String Words :=
++  [Slot.offset, .address, .physicalAddress, .fileSize, .memorySize].foldlM (fun w k =>
++    assignScalar f size f.program base k (prefixField r start va delta k) w) []
++
+ /-- Retain old storage. Move the *declared* table and pool into the prefix of their writable
+     LOAD's existing first mapped page. Both ends of that LOAD remain fixed. -/
+ def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assignment := do
+@@ -106,6 +110,7 @@ def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assi
+   -- Examine aligned starts from nearest to farthest within the first mapped page.
+   let stops := List.range ((top-o/4096*4096)/align+1)
+   let mut winner := none
++  let mut load := none
+   for i in stops do
+     let start := top-i*align
+     let delta := o-start
+@@ -118,11 +123,12 @@ def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assi
+       !v.segments.any (fun seg => seg.file.overlaps space) &&
+       !(Array.range v.segments.size).any (fun j => j != rw && (ph j) .kind == 1 &&
+         (Span.mk va delta).overlaps ⟨(ph j) .address,(ph j) .memorySize⟩)) then continue
+-    let field := f.program.locate .offset (v.phBase rw)
+-    if !(List.range field.len).all (fun j => !keep.any (·.overlaps ⟨field.pos+j,1⟩) ||
+-      src[field.pos+j]? == some ((start >>> (8*j)).toUInt8)) then continue
+     let t ← putRow table 5 (va+table.size)
+     if !(src.extract start (start+n)).data.all (· == 0) then continue
++    if !keep.isEmpty then
++      let .ok ws := loadWords f src.size (v.phBase rw) r start va delta | continue
++      if !decide (Licensed src ws keep) then continue
++      load := some ws
+     winner := some (start,va,t)
+     break
+   let tail := winner.isNone
+@@ -144,13 +150,14 @@ def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assi
+   let put := fun (s : Schema) b (ks : List (Slot × Nat)) (ws : Words) =>
+     ks.foldlM (fun w k => assignScalar f base.size s b k.1 k.2 w) ws
+   let sectionFields := fun (m : Move) => [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)]
+-  let keys := [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize]
+   let fields ← put f.sectionTable (v.shBase d) (sectionFields dm) []
+   let fields ← put f.program (v.phBase p) [(Slot.offset,start),(.address,va),
+     (.physicalAddress,if (ph p) .physicalAddress == 0 then 0 else va),(.fileSize,table.size),(.memorySize,table.size)] fields
+   let fields ← put f.sectionTable (v.shBase s) (sectionFields sm) fields
+-  let mut words ← put f.program (v.phBase rw) (keys.map (fun k => (k,prefixField r
+-    (if tail then o else start) (if tail then r .address else va) delta k))) fields
++  let selected ← match load with
++    | some ws => pure ws
++    | none => loadWords f base.size (v.phBase rw) r (if tail then o else start) (if tail then r .address else va) delta
++  let mut words := selected ++ fields
+   let expected ← if tail then some <$> routing (emit base words) else pure none
+   let mut error : Option String := none
+   let retained := [v.ehdr,dyn.file,pool.file] ++ (List.range v.segments.size).flatMap (fun i =>
