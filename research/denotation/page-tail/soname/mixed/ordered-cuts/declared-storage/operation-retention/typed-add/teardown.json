@@ -1,0 +1,60 @@
+{
+  "borrowerReleases": [
+    "root",
+    "retained_laws",
+    "os_source_law",
+    "finish_semantics",
+    "package_execution",
+    "production_suite",
+    "interp_source",
+    "reuse_challenge",
+    "proof_concision"
+  ],
+  "earlierGeneratedDirectoryRetirement": {
+    "allocatedAfter": 326115328,
+    "allocatedBefore": 394637312,
+    "knownInboundLinks": [],
+    "liveUsers": [],
+    "removed": [
+      "upper",
+      "next/upper",
+      "context/upper",
+      "symbolic/upper",
+      "frame/upper",
+      "ranges/upper",
+      "strict/upper",
+      "shared/upper"
+    ]
+  },
+  "finalAllocatedTreeBytes": 326184960,
+  "finalBlocksOnInodesWithNoExternalLinkBytes": 24821760,
+  "inboundAudit": {
+    "candidateWorkspaceCount": 28,
+    "inbound": [],
+    "scope": "all tmpfs, three Git checkout trees, each named active workspace, all experiment-related temporary directories and top-level tmp symlinks; unrelated private Nix shell caches excluded"
+  },
+  "liveFDOrCwdConsumers": [],
+  "measurement": "Allocated blocks under the final directory count each inode once. The last-link total excludes externally linked data; filesystem-level reclamation was not measured across concurrent writers. The initial ambient recursive scan of unrelated Nix shell caches was stopped; the final audit covers 28 actual workspaces, all tmpfs and top-level temporary symlinks.",
+  "packet": "9233372391a5ec6d59f735ec89471e0d202c82d7",
+  "postconditions": {
+    "ownerDirectoryMissing": true,
+    "ownerPointerMissing": true
+  },
+  "registeredWorktreesCreated": 0,
+  "removedPointer": "patchelf-add-context.owner",
+  "removedWholeExperiment": "patchelf-add-context.kYjHJ0q7",
+  "retainedSourceRefs": [
+    "refs/research/typed-needed-20261122/elected-spans:c4477979b929957cd99181285e514441f3cfa1a8",
+    "refs/research/typed-needed-20261122/entry-meaning:9fc4d09d7051c221567162aa58653b11651aadb2",
+    "refs/research/typed-needed-20261122/ignored-forward:c623bb2f50e5ba82911df922b152750afa3a4fb1",
+    "refs/research/typed-needed-20261122/load-tail:d483f8e10565379b8ff282fc82d3107f8b703358",
+    "refs/research/typed-needed-20261122/load-tail-checked:ef2009e6fe72b9e9afbdb12f1dce6ce04683e70b",
+    "refs/research/typed-needed-20261122/native-activation:49b548847a4e26e530aa267ce747f198f7e65b00",
+    "refs/research/typed-needed-20261122/note-and-positions:7558cd19ac1d9c07e70bc164912b93579b90c236",
+    "refs/research/typed-needed-20261122/reached-action:b9d718f6444715430859d0f1e4d1c5a578db294a",
+    "refs/research/typed-needed-20261122/shared-publication:106c9c7a41230be4d1008bf230ca64e298ee2887",
+    "refs/research/typed-needed-20261122/source-spans:0fe81f3107bf91c2db4db12db8254c7f6d534c5f",
+    "refs/research/typed-needed-20261122/symbol-start:0f380223e3b49abe63aa7079a08627b8e3140a50"
+  ],
+  "scratchBranchesCreated": 0
+}
