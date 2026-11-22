@@ -40,7 +40,14 @@
     "decompressedSHA": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981"
   },
   "rootIndependentAudit": "146sources/584facets/146setups+generatedC/2834bindings/436inputs/148linkobjects/native all independently checked",
-  "cleanup": "all named borrowers released;bounded guard and removal pending",
+  "cleanup": {
+    "status": "complete",
+    "rootAbsent": true,
+    "markerAbsent": true,
+    "lastLinkAllocatedBytesRecovered": 549502976,
+    "sharedAllocatedBytesNotClaimed": 0,
+    "scope": "bounded project-related incoming-hop/process pre/post scans,996 symlinks,zero incoming/pointer/active matches;453/454 inaccessible process FD directories disclosed"
+  },
   "status": "comparison only,no integration mutation/promotion authority",
   "suite": "8d7a927933ab0c6156aab863af806bb65ae0c3e0",
   "nativeBytesDeltaFromSelected": 9288
