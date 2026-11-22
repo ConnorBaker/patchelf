@@ -1,0 +1,45 @@
+{
+  "original": {
+    "input": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "output": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "mode": "emit"
+  },
+  "again": {
+    "input": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "output": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+    "mode": "emit"
+  },
+  "nonterminal": {
+    "input": "5ea71409888e6feb164842b694cd398381798ef52d1a8d2d78df121047037573",
+    "output": "8c20deea73d2de02e88fd34891b4408ed92d36c841681b7d19350985f953d3bf",
+    "mode": "refuse",
+    "except": "requires common original append requests and a literal operand",
+    "source_error": "requires common original append requests and a literal operand"
+  },
+  "rela-overlap": {
+    "input": "9b6bc5953e13b7cb785babd31cf3d5530ac3c4c6d2db252e96299c9a2744d751",
+    "output": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+    "mode": "rel",
+    "except": "path edit changes runtime relocations",
+    "source_error": "changed original relocation record bytes"
+  },
+  "rela-first": {
+    "input": "12678d350fa9bf0b6b19de9da3e7575afb1c01a3219b701d7b4120af4114290a",
+    "output": "c180cfa3e386a591be632bbf7a6d673c839be2638e34b81215c9435f2ed2b9ee",
+    "mode": "emit"
+  },
+  "section-cross": {
+    "input": "37622aa39196cf2f91e1f365e95a5ae141da9c89812581937b1b5246dca5f90b",
+    "output": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+    "mode": "invalid",
+    "except": "output sections overlap each other or the section header table",
+    "source_error": "original section or directory overlap",
+    "improved_error": "surviving original section or directory overlap"
+  },
+  "repaired": {
+    "input": "dfdec17f9662b7bfe94247e443c10ab6b3694fac6d7a6037feadc2aebbc2f4b7",
+    "output": "b09ceb9d274f528b6d3f26d9aa18f5e81aae2f0f96fcde07e7e3d22af491121a",
+    "mode": "repaired",
+    "baseline_error": "original section or directory overlap"
+  }
+}

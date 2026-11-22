@@ -1,0 +1,7 @@
+standard 209
+original ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+again ($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+nonterminal requires common original append requests and a literal operand
+rela-overlap ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], error: path edit changes runtime relocations)))))
+rela-first ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+section-cross output sections overlap each other or the section header table
