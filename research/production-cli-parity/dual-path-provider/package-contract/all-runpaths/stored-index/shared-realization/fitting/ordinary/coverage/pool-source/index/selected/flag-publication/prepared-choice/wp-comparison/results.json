@@ -1,0 +1,59 @@
+{
+  "product": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "sdk_sources": {
+    "Std/Do/WP/Monad.lean": "cb2ecb7c45f81353d9e0849a0cf1355212f50c62219015e3b4e825015b229d7a",
+    "Std/Do/Triple/Basic.lean": "9217bb6c9fc74bb8e96dd40d5a22626eb211bdc66bc39118482b2f3dd794e301",
+    "Init/Control/Except.lean": "d5e2bb488051dc550a395a07e6b1372b4bf04c6fa0f8ee49dad4dd38c619bfc5",
+    "Init/Data/Option/Basic.lean": "e07362529a34c64e3aced23bf1114c805e66243379aacccfb92d355dcbd7edee"
+  },
+  "sdk_git": "f72c35b3f637c8c6571d353742168ab66cc22c00",
+  "local_sources": {
+    "Conditions": {
+      "source": "2d644386940a212e054056bdff72fcf40d3731136447d5c7ecd9c23534e15a98",
+      "public_facet": "eb2a5c773505ccf1eb402b84f322bd8e4743b352ada2dabd8699346ef1267cdf",
+      "lines": 12
+    },
+    "Direct": {
+      "source": "7a7c7e152fb1d3c877d1a170e9d9f6639ae233720ee8e41eba5b83e067bbf191",
+      "public_facet": "4d5efd35d48e2d59ff6bf4ef8f51adc0ef755620625ec0fa7a506d94acb0587c",
+      "lines": 31
+    },
+    "Logical": {
+      "source": "3e761cfcde6d552aa99488d3763b55cd4d17ca1d63a6c216ec7ad6f5c0d78e28",
+      "public_facet": "35b32a6c9d33f068e9aec92c086382d1aab1993748799dfdfb90633dc3a7127c",
+      "lines": 37
+    },
+    "Generic": {
+      "source": "b2d50b469a4ce810cafe8bd9095abf02dbfe6bab00c6e70a6a26f54650d9a5a8",
+      "public_facet": "fb27dfde8a4bf12e1de9c63a2f2c909c15699c9d479443f245f631bfba6afcc2",
+      "lines": 39
+    },
+    "Channels": {
+      "source": "f4f48fb2f172434a592a7baa43562ed0c3f2047fa676d4cb04ab68fce8b3d7fb",
+      "public_facet": "1474f8b6f4a1a24da205b86549dca708b628352033babc4eff2ec77f34359b15",
+      "lines": 8
+    }
+  },
+  "all_imports": {
+    "Patchelf.CLI.Flags": 2193,
+    "Direct": 2194,
+    "Logical": 2195,
+    "Conditions": 571
+  },
+  "trace": {
+    "first": [
+      "try ordinary",
+      "some (Except.ok 3)"
+    ],
+    "refuse": [
+      "try ordinary",
+      "try adaptive",
+      "some (Except.ok 7)"
+    ],
+    "eager": [
+      "try ordinary",
+      "try adaptive",
+      "some (Except.ok 3)"
+    ]
+  }
+}

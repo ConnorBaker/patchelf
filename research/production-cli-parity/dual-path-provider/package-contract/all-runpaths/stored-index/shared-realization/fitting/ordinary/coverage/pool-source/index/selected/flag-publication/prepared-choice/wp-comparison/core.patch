@@ -1,0 +1,23 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1173,14 +1173,12 @@
+ /-- Each existing move must pass all publication checks. Keep the first
+ publication failure if neither placement permits publication. -/
+ def movedPublication? (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (IO Unit)) := Id.run do
+-  let mut first := none
+-  for adaptive in [false,true] do
+-    if let .ok out := moveOrdinaryPool input e raw adaptive then
+-      match preparePathOrNeeded a opts path input out with
+-      | .ok write => return some (.ok write)
+-      | .error why => first := first <|> some why
+-  return first.map Except.error
++    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (IO Unit)) :=
++  let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive).toOption.map
++    (fun out => preparePathOrNeeded a opts path input out)
++  let first := attempt false
++  if first.any Except.isOk then first else
++    Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
+   let input ← IO.FS.readBinFile path
