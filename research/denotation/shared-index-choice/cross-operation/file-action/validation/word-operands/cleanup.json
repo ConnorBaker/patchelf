@@ -1,0 +1,29 @@
+{
+  "packets": [
+    "d399ad50162dd4a161965675d32c7b74f2813e16",
+    "d4cdd573605b66fd4e962d9c8c1a7cf8f1370dc1"
+  ],
+  "removed": [
+    "/dev/shm/need-wire.iPjt70",
+    "/tmp/patchelf-need-wire.owner"
+  ],
+  "allocated_bytes_in_final_tree": 162598912,
+  "native_builds": 0,
+  "worktrees_created": 0,
+  "retained_active_borrowers": [],
+  "released": [
+    "root",
+    "finish_semantics (ef10e5aa1 donor release)",
+    "reuse_challenge"
+  ],
+  "donor_releases": [
+    "public_join",
+    "finish_semantics"
+  ],
+  "pre_removal_checks": [
+    "no foreign tmpfs or patchelf source tree symbolic link targeted the stage",
+    "no top-level /tmp symbolic link targeted the stage",
+    "no process had a working directory inside the stage"
+  ],
+  "generated_copies": "The replay's private copies were removed by TemporaryDirectory before measurement."
+}
