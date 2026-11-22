@@ -1,0 +1,27 @@
+{
+  "revision": "2e420149f0cd3b22fda651b43552c7e8823ddc69",
+  "evidence": "574c13959670354a9f9fe751fe6ee97fa9555773",
+  "removedExperimentDirectories": 1,
+  "removedPointerFiles": 1,
+  "createdWorktrees": 0,
+  "createdBranches": 0,
+  "allocatedBytesInTree": 209645568,
+  "exclusiveAllocatedBytesAtRemoval": 79769600,
+  "preRemovalLiveFdOrCwdReferences": 0,
+  "broadFind": "Interrupted. The guard checked stderr without checking exit status; no incoming-link conclusion is credited from that invocation.",
+  "postRemovalAudit": {
+    "scanScope": "Registered project worktrees, existing owner/current project-prefix pointers, recent project-named temporary directories, tmpfs and the live Lean process import paths. All top-level /tmp and tmpfs symbolic links were also checked.",
+    "searchExitCode": 0,
+    "nonoverlappingScanRoots": 8,
+    "livePrefixPointers": 4,
+    "activeLeanPathEntries": 0,
+    "inspectedLinks": 1289,
+    "incomingLinks": 0
+  },
+  "borrowers": {
+    "root": "Independently completed and released",
+    "ordered_imports": "Copy-only use released; owns no remaining prefix",
+    "proof_concision": "Standalone regular-file copy and complete source/command import binding confirmed after retirement",
+    "goal_docs_review": "Independent fresh portable 176ea5923 proof verified; all source/facets were regular by-value copies and this last borrower has retired them."
+  }
+}
