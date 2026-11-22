@@ -1,0 +1,25 @@
+{
+  "method": "Compiled role-client.c with GCC defined and RPATH $ORIGIN/../lib, renamed the enclosing package, removed LD_LIBRARY_PATH, copied each hash-checked candidate into the relocated lib directory, invoked the fresh linked process, and checked dladdr of __divti3. Every run used the same executable. Negative status is the subprocess signal number.",
+  "files": {
+    "original": {
+      "sha256": "ea9acdf0f008e9c4c609c9ffc0611e3c2f8b2839fed91ad3c28a912ff8655d63",
+      "status": 0,
+      "stdout": "143\n$relocated/bin/../lib/libgcc_s.so.1\n"
+    },
+    "selected": {
+      "sha256": "66cd52cafce35b65eac2391899256e5dc1d42073aaeb78b4e502d646b198b13d",
+      "status": -7,
+      "stdout": ""
+    },
+    "upstream": {
+      "sha256": "ad91e821a68d7396663eee79b59fddbd3b811819a866c0216234e9e037700615",
+      "status": 0,
+      "stdout": "143\n$relocated/bin/../lib/libgcc_s.so.1\n"
+    },
+    "trial": {
+      "sha256": "cba6f2c6f6513adbc2c21853f6e879f58872a96f0630877e9ba2ba76b899b043",
+      "status": 0,
+      "stdout": "143\n$relocated/bin/../lib/libgcc_s.so.1\n"
+    }
+  }
+}

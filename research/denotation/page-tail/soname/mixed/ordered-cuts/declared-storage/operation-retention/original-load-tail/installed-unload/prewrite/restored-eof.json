@@ -1,0 +1,500 @@
+{
+  "nonzero": {
+    "originalSpan": 1,
+    "trailer": "35",
+    "gap": 1,
+    "lean": [
+      "3265 3264 2176 2177",
+      "qualifies true",
+      "gap 1",
+      "same views/layers/origins true",
+      "0 0 0 53 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3265,
+        "sha256": "1ef54be758ff4425ab7f38d92bb59ba9770bd0cd91c566047c3a71982a5d371f",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2177,
+        "sha256": "7705c55a0e876ac92d5ed4b8f8982e9d83151d988b795ef6561dbe15d243dab4",
+        "linux": "35",
+        "exit": 53,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2178,
+        "sha256": "c904cc3f43789b060a2d7409811a8d1c71e3acf8d9653ae0f8d0d55a5c7c5644",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2177,
+        "sha256": "7705c55a0e876ac92d5ed4b8f8982e9d83151d988b795ef6561dbe15d243dab4",
+        "linux": "35",
+        "exit": 53,
+        "glibc": "00",
+        "soname": "libedited.so"
+      }
+    },
+    "suppliedChecks": [
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section",
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section",
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section"
+    ],
+    "actualPreparedFiles": {},
+    "ordinaryCommand": {
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "sha256": "d29aa02b6207b1493a17ebcf722b4bcbe55047cab0d450e3dbb6db076a207fb1",
+        "size": 66369,
+        "originalTailPreserved": false,
+        "exit": 0,
+        "linux": "00",
+        "glibc": "00"
+      },
+      "candidate": {
+        "status": 1,
+        "error": "patchelf: initial object data changed"
+      }
+    }
+  },
+  "zero": {
+    "originalSpan": 1,
+    "trailer": "00",
+    "gap": 0,
+    "lean": [
+      "3265 3264 2176 2177",
+      "qualifies true",
+      "gap 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3265,
+        "sha256": "9ec280af7825cbdb96de8f48a3a9000a2fdd3e16fb9d2405538cee36ce82ec6a",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2177,
+        "sha256": "c9c1541b56a8826b1a5a318fea1d279fd7c0655ef49f844958fd52ce40a2ac8f",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2177,
+        "sha256": "c9c1541b56a8826b1a5a318fea1d279fd7c0655ef49f844958fd52ce40a2ac8f",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2177,
+        "sha256": "c9c1541b56a8826b1a5a318fea1d279fd7c0655ef49f844958fd52ce40a2ac8f",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      }
+    }
+  },
+  "absent": {
+    "originalSpan": 1,
+    "trailer": "",
+    "gap": 0,
+    "lean": [
+      "3264 3264 2176 2176",
+      "qualifies true",
+      "gap 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3264,
+        "sha256": "27dddff2959dd828858a6e63f82d72d068afc8964fea5506ba730edc8ab933cb",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2176,
+        "sha256": "c01c7687e8ce4d0ce5c868ec6c2ae3c3eb668dd5ae7e549a231639c0c1b5314e",
+        "linux": "00",
+        "exit": 0,
+        "glibc": "00",
+        "soname": "libedited.so"
+      }
+    }
+  },
+  "zero-prefix": {
+    "originalSpan": 3,
+    "trailer": "003553",
+    "gap": 2,
+    "lean": [
+      "3267 3264 2176 2179",
+      "qualifies true",
+      "gap 2",
+      "same views/layers/origins true",
+      "0 0 0 83 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3267,
+        "sha256": "29daf46cdfa7d9c5c644ce1431558544ed635635d36a691ddb1635466f08a7f8",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "369e85d1f0ba51feb73f430b252e09ee2bb66a0241b56888ee30fb1c3f118c69",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2179,
+        "sha256": "129478cfdb5813bc67de164e5e58ee4dea3048bc4ab3ba26ca273d17e7b6958e",
+        "linux": "003553",
+        "exit": 83,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2181,
+        "sha256": "f84a498f3ccc42119d0c0c7c8e7750e56c188fc8882afd158d5b510c55e78072",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2180,
+        "sha256": "9abdcd821885f636b5968f03271c376f9a51194ac5ac5dd4c6f519845dbf030f",
+        "linux": "000035",
+        "exit": 53,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      }
+    },
+    "suppliedChecks": [
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section",
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section",
+      "SONAME error object extends beyond its declared section",
+      "prepare error object extends beyond its declared section"
+    ],
+    "actualPreparedFiles": {},
+    "ordinaryCommand": {
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "sha256": "b673bfd579a10868214009fc0a7befe7c993c09bcac9ad6b9a2fdad3206040f0",
+        "size": 66369,
+        "originalTailPreserved": false,
+        "exit": 0,
+        "linux": "000000",
+        "glibc": "000000"
+      },
+      "candidate": {
+        "status": 1,
+        "error": "patchelf: initial object data changed"
+      }
+    }
+  },
+  "late-nonzero": {
+    "originalSpan": 8,
+    "trailer": "000000000000000035",
+    "gap": 0,
+    "lean": [
+      "3273 3264 2176 2185",
+      "qualifies true",
+      "gap 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3273,
+        "sha256": "fbf301f9f94b41f1395116704cfd34dce01ead7c0105b08b377320f275188c6a",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "a19a99a52db29c51346109d2468f86b3f8379884893446e97f0aa9a68631eadf",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2185,
+        "sha256": "1d11c7edf282cf0826f33977e44f694553883e3c120ca98d7248092c4cbce303",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2185,
+        "sha256": "1d11c7edf282cf0826f33977e44f694553883e3c120ca98d7248092c4cbce303",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2185,
+        "sha256": "1d11c7edf282cf0826f33977e44f694553883e3c120ca98d7248092c4cbce303",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      }
+    }
+  },
+  "short-zero-trailer": {
+    "originalSpan": 8,
+    "trailer": "000000",
+    "gap": 0,
+    "lean": [
+      "3267 3264 2176 2179",
+      "qualifies true",
+      "gap 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3267,
+        "sha256": "019e563692eb01cb46798833c53dfbba9b5f0bef30bc2a025113c0321dfb6293",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "a19a99a52db29c51346109d2468f86b3f8379884893446e97f0aa9a68631eadf",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2179,
+        "sha256": "39a3c52c637134a7f1cca7d248320086a9f21d76830ea6949b51af00623849e2",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2179,
+        "sha256": "39a3c52c637134a7f1cca7d248320086a9f21d76830ea6949b51af00623849e2",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2179,
+        "sha256": "39a3c52c637134a7f1cca7d248320086a9f21d76830ea6949b51af00623849e2",
+        "linux": "0000000000000000",
+        "exit": 0,
+        "glibc": "0000000000000000",
+        "soname": "libedited.so"
+      }
+    }
+  },
+  "active-export": {
+    "originalSpan": 3,
+    "trailer": "003553",
+    "gap": 2,
+    "lean": [
+      "3267 3264 2176 2179",
+      "qualifies true",
+      "gap 2",
+      "same views/layers/origins true",
+      "0 0 0 83 0",
+      "same views/layers/origins true",
+      "0 0 0 0 0"
+    ],
+    "files": {
+      "source": {
+        "size": 3267,
+        "sha256": "4f4d07222300478181b8d027ad8781ba1ec0c0f88c0431d944eabca3b4c82324",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libsample.so"
+      },
+      "body": {
+        "size": 2176,
+        "sha256": "eb7b37db93b6325041717e1f89487926480826657feb9b80c5be471770cd0bea",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "restored": {
+        "size": 2179,
+        "sha256": "0c5e5629e8ff2b277fdfc56949dfe71db282acacbc3c9cb2e09a54099ae429da",
+        "linux": "003553",
+        "exit": 83,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "chosen": {
+        "size": 2181,
+        "sha256": "d5200c27f55db10a03a28266d6ebd55a301cfc57c177242b850d373d0eefda4f",
+        "linux": "000000",
+        "exit": 0,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      },
+      "shorter": {
+        "size": 2180,
+        "sha256": "8015669fadaadf35ff3acd8fc82305b75582d945be0f90414121e567ba6af498",
+        "linux": "000035",
+        "exit": 53,
+        "glibc": "000000",
+        "soname": "libedited.so"
+      }
+    },
+    "suppliedChecks": [
+      "SONAME true",
+      "prepared same=true",
+      "SONAME true",
+      "prepared same=false",
+      "SONAME true",
+      "prepared same=true"
+    ],
+    "actualPreparedFiles": {
+      "body": {
+        "sha": "eb7b37db93b6325041717e1f89487926480826657feb9b80c5be471770cd0bea",
+        "size": 2176,
+        "originalTailPreserved": false,
+        "linux": "000000",
+        "glibc": "000000",
+        "exit": 0
+      },
+      "restored": {
+        "sha": "c2d30dde10a8f14c86ba4ef7f2719f9a762e9c50a104f50f0d12e4e53f6eae28",
+        "size": 2179,
+        "originalTailPreserved": false,
+        "linux": "000000",
+        "glibc": "000000",
+        "exit": 0
+      },
+      "chosen": {
+        "sha": "d5200c27f55db10a03a28266d6ebd55a301cfc57c177242b850d373d0eefda4f",
+        "size": 2181,
+        "originalTailPreserved": true,
+        "linux": "000000",
+        "glibc": "000000",
+        "exit": 0
+      }
+    },
+    "ordinaryCommand": {
+      "upstream": {
+        "status": 0,
+        "error": "",
+        "sha256": "bd111c16b5a67fd4d54657546505999d962de8962d1b0012a8f10a439dd4e38b",
+        "size": 66369,
+        "originalTailPreserved": false,
+        "exit": 0,
+        "linux": "000000",
+        "glibc": "000000"
+      },
+      "candidate": {
+        "status": 0,
+        "error": "",
+        "sha256": "f68c31f6d84f880f1e4f57ea54fce3567a03e53767381e670df8a8406a2198a9",
+        "size": 4867,
+        "originalTailPreserved": true,
+        "exit": 0,
+        "linux": "000000",
+        "glibc": "000000"
+      }
+    }
+  }
+}

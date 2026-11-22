@@ -38,6 +38,18 @@ def physical(data, address, size):
     return found[0]
 
 
+def source_line(path, empty):
+    listing = run(["gdb","-q","-batch","-nx","-nh","-iex","set auto-load off",
+                   "-iex","set debuginfod enabled off","-iex","set debug-file-directory "+str(empty),
+                   "-ex","file "+str(path),"-ex","info line zlibVersion",
+                   "-ex","python print('owned-debug', [o.filename for o in gdb.objfiles() if o.owner])"],
+                  env=dict(os.environ,DEBUGINFOD_URLS="",DEBUGINFOD_CACHE_PATH=str(empty)))
+    resolved = 'Line 28 of' in listing and 'zutil.c"' in listing and '0xfc80' in listing
+    attached = "9160556995b447230c1130e64ae287b1eec3b6.debug" in listing.split("owned-debug ")[-1]
+    assert resolved == attached, listing
+    return "zutil.c:28" if resolved else None
+
+
 def collect(tmp, args):
     assert os.uname().machine == "aarch64" and os.sysconf("SC_PAGE_SIZE") == 4096
     assert sha(args.libz) == SRC and sha(args.upstream) == UPSTREAM
@@ -117,15 +129,9 @@ def collect(tmp, args):
         rows[label] = dict(sha=sha(path),needed=needed,zlibVersion=version,crc32=crc,guard=guard,
                            callbacksBeforeProcessExit=int(called),debuglink=debuglink)
         if args.debuginfo:
-            listing = run(["gdb","-q","-batch","-nx","-nh","-iex","set auto-load off",
-                           "-iex","set debuginfod enabled off","-iex","set debug-file-directory "+str(tmp/"empty"),
-                           "-ex","file "+str(path),"-ex","info line zlibVersion",
-                           "-ex","python print('owned-debug', [o.filename for o in gdb.objfiles() if o.owner])"],
-                          env=dict(os.environ,DEBUGINFOD_URLS="",DEBUGINFOD_CACHE_PATH=str(tmp/"empty")))
-            resolved = 'Line 28 of' in listing and 'zutil.c"' in listing and '0xfc80' in listing
-            attached = "9160556995b447230c1130e64ae287b1eec3b6.debug" in listing.split("owned-debug ")[-1]
-            assert resolved == attached == (debuglink["name"]=="9160556995b447230c1130e64ae287b1eec3b6.debug"), (label,listing)
-            rows[label]["zlibVersionSourceLine"] = "zutil.c:28" if resolved else None
+            resolved = source_line(path,tmp/"empty")
+            assert bool(resolved) == (debuglink["name"]=="9160556995b447230c1130e64ae287b1eec3b6.debug")
+            rows[label]["zlibVersionSourceLine"] = resolved
     assert rows["original"]["callbacksBeforeProcessExit"] == rows["upstream-package"]["callbacksBeforeProcessExit"] == 1
     assert [rows[key]["callbacksBeforeProcessExit"] for key in
             ["d111-package","guard-low-bit","guard-other-bit","neighbor-low-bit","eight-zero"]] == [0,1,0,0,1]
