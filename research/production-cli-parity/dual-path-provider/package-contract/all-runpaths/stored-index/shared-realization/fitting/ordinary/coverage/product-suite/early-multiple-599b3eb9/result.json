@@ -1,0 +1,45 @@
+{
+  "product": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "selectedSource": "60c8a6d244947d3c7204350c68361c9b57187eab",
+  "baselineExecutableSource": "78a56f80301d39715282834baaebac57cf3c99fb",
+  "testTree": "1b60d20b78a6cdf3d235a50bc3ec4b314b4ce074",
+  "native": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 88,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "matches": {
+    "suite": true,
+    "installed": 42,
+    "watch": 16,
+    "cache": 4,
+    "foreign": true,
+    "case75": true,
+    "relocated": true,
+    "mixed": true,
+    "duplicate": 3
+  },
+  "officialSkipNames": [
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "large-page-dynamic",
+    "remove-rld-map-rel",
+    "set-rpath-rel-map",
+    "short-first-segment",
+    "strip-gap-rewrite",
+    "verdef-relocate"
+  ],
+  "localSkip": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "corpusDifferences": [
+    "native"
+  ]
+}
