@@ -1,0 +1,53 @@
+{
+  "FamilyInput": {
+    "direct": [
+      "OriginalFamily"
+    ],
+    "facets": {
+      ".olean": "fd876129a9072edb1be0c6579d47c51d06f7772f35ce14c959c2853993aa4a64"
+    },
+    "physical": 39,
+    "sourceSHA": "4cd2f4669b6a39907eb865446d6e4f268b14d7bb453776d5b2ae6e779fd28f4f"
+  },
+  "LayoutValidity": {
+    "direct": [
+      "LayoutInputs"
+    ],
+    "facets": {
+      ".olean": "c2aaae8d848d346f3a54ca1212283d0d301e3066c82aa3af2a077897506ab5cb"
+    },
+    "physical": 119,
+    "sourceSHA": "72a6a01e8623f809cf901d6e2bd8a99ed3d428e8f6252e6fba038f00e8c4cab3"
+  },
+  "OriginalFamily": {
+    "direct": [
+      "LayoutValidity",
+      "PoolValidity"
+    ],
+    "facets": {
+      ".olean": "6e2bd35e91939828b37dc06240bc0ec8f14fbe4c1bebe156c9e1423dc3483b27"
+    },
+    "physical": 79,
+    "sourceSHA": "367ce3f5a22afeda95117797019e9b0eab9e000f15c3ea085c08a66cf97c941d"
+  },
+  "PoolValidity": {
+    "direct": [
+      "Patchelf.Elf.LayoutEngine"
+    ],
+    "facets": {
+      ".olean": "a35c724a884d7fdf2136614f112360aac8092347edc6094b871b4b9b8a40d551"
+    },
+    "physical": 82,
+    "sourceSHA": "4021a5d4d0cd71fa1ee946a15b7cec4b39371bf302d8ee877fae6845a469d4c0"
+  },
+  "Scope": {
+    "direct": [
+      "FamilyInput"
+    ],
+    "facets": {
+      ".olean": "a6174f826ee33db50a1e523012d06954fda5fcc71707e73949a213077cb73623"
+    },
+    "physical": 36,
+    "sourceSHA": "5b34fdddf1d607063bfb2999998b05aaeda389de2129f6b7efc8ddc303cd2043"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "audit": "owned 164, theorems 112, standard axioms",
+  "controls": {
+    "alias": {
+      "inputSHA256": "df3af7bfbfb371ede6fc86883f6a909820a4c47be3d9805c4fbeb63525e987c6",
+      "rows": [
+        "34 [4, 8] [] [] true true true true 2 3 67113 some 68 some 103 some 103",
+        "68 [4, 8] [] [] true true true true 2 3 67153 some 68 some 137 some 137",
+        "255 [4, 8] [] [] true true true true 2 3 67337 some 68 some 324 some 324",
+        "256 [4, 8] [] [] true true true true 2 3 67337 some 68 some 325 some 325",
+        "257 [4, 8] [] [] true true true true 2 3 67337 some 68 some 326 some 326",
+        "adversaries existing=false embeddedNUL=true",
+        "normal embeddedNUL=false; shared-name-table original=true, pool=(some 4), equalSize=true, abi=true, namedUnique=false, changed=false"
+      ]
+    },
+    "basic": {
+      "inputSHA256": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+      "rows": [
+        "34 [4, 8] [] [4] true true true true 2 3 67113 some 44 some 79 some 79",
+        "68 [4, 8] [] [4] true true true true 2 3 67153 some 44 some 113 some 113",
+        "255 [4, 8] [] [4] true true true true 2 3 67337 some 44 some 300 some 300",
+        "256 [4, 8] [] [4] true true true true 2 3 67337 some 44 some 301 some 301",
+        "257 [4, 8] [] [4] true true true true 2 3 67337 some 44 some 302 some 302",
+        "adversaries existing=false embeddedNUL=true",
+        "normal embeddedNUL=false; shared-name-table original=true, pool=(some 4), equalSize=true, abi=true, namedUnique=false, changed=false"
+      ]
+    },
+    "nix": {
+      "inputSHA256": "4f062a61e0b41b9ce6107dfc772e910274d0778aecd776e6f9508404ae293dd0",
+      "rows": [
+        "34 [4, 8] [] [4] true true true true 2 3 67113 some 81 some 116 some 116",
+        "68 [4, 8] [] [4] true true true true 2 3 67145 some 81 some 150 some 150",
+        "255 [4, 8] [] [4] true true true true 2 3 67337 some 81 some 337 some 337",
+        "256 [4, 8] [] [4] true true true true 2 3 67337 some 81 some 338 some 338",
+        "257 [4, 8] [] [4] true true true true 2 3 67337 some 81 some 339 some 339",
+        "adversaries existing=false embeddedNUL=true",
+        "normal embeddedNUL=false; shared-name-table original=true, pool=(some 4), equalSize=true, abi=true, namedUnique=false, changed=false"
+      ]
+    }
+  },
+  "cost": {
+    "caller and optional family": {
+      "bindingOccurrences": 528,
+      "edges": 522,
+      "lines": 42465,
+      "modules": 251
+    },
+    "controls": {
+      "bindingOccurrences": 379,
+      "edges": 376,
+      "lines": 35895,
+      "modules": 169
+    },
+    "placed family": {
+      "bindingOccurrences": 378,
+      "edges": 375,
+      "lines": 35859,
+      "modules": 168
+    },
+    "placed tree premise": {
+      "bindingOccurrences": 373,
+      "edges": 370,
+      "lines": 35540,
+      "modules": 164
+    },
+    "pool replacement": {
+      "bindingOccurrences": 26,
+      "edges": 26,
+      "lines": 7158,
+      "modules": 13
+    },
+    "unchanged caller": {
+      "bindingOccurrences": 523,
+      "edges": 517,
+      "lines": 42146,
+      "modules": 247
+    }
+  },
+  "fromOriginalBindingsSHA256": "3a261b6103477c34a83e042a0fe04694de2942e65561d0587cc849842134e225"
+}
