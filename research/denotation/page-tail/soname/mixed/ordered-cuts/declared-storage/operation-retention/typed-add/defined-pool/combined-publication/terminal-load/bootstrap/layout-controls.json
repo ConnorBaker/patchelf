@@ -1,0 +1,36 @@
+{
+  "source": "7a42dc63f01d38cd2071615a70e5900da80a5789",
+  "argv": [
+    "--set-rpath",
+    "/x",
+    "--output",
+    "DEST",
+    "SOURCE"
+  ],
+  "cases": {
+    "page-alias": {
+      "input": "1b86ddc1c7864545063d4a1250f1462585a0d7a5b9a6a27bbcc94718259f9641",
+      "output": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+      "stdout": "",
+      "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "sentinel": true,
+      "exit": 1
+    },
+    "equalAlias": {
+      "input": "b9fcd9bbe8b1974ae4d0afbbc03c42dff3ecdfa437b10ea751f1d822472a42be",
+      "output": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+      "stdout": "",
+      "stderr": "patchelf: incomplete path table\n",
+      "sentinel": true,
+      "exit": 1
+    },
+    "duplicate-spelling": {
+      "input": "66d53e6180794eacbb7d73ca1a829f75d04c760d7a76f5dbcf4e3d10845902d0",
+      "output": "4ce0258f473305cddb7287b569c8608421c7b8070771276465b7cbcdd3516ec8",
+      "stdout": "",
+      "stderr": "",
+      "sentinel": false,
+      "exit": 0
+    }
+  }
+}
