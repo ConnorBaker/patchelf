@@ -37,5 +37,22 @@
     "(some { data := #[108, 105, 98, 120, 46, 115, 111] }, true)",
     "(some { data := #[] }, true)",
     "(none, false)"
-  ]
+  ],
+  "publishedSourceReplay": {
+    "revision": "bd879505c2480fb7187eac8410d7bccbc0e15f52",
+    "graph": "15aea63c86f3445e4ac8455a1e92b1ef771538ff13b1de1a985fedfb00688297",
+    "output": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01",
+    "observations": [
+      "Except.ok ()",
+      "Except.error \"elected name bytes through NUL\"",
+      "Except.error \"elected name bytes through NUL\"",
+      "Except.error \"elected name bytes through NUL\"",
+      "Except.error \"wrong retained row order\"",
+      "Except.ok ()",
+      "Except.ok ()",
+      "Except.error \"elected name bytes through NUL\"",
+      "clean 67113 row 7, original state belongs to all actual roles"
+    ],
+    "checked": "Six published replacement modules freshly compiled over their recorded imports. The preceding independent byte-window checks used the earlier compiled client recorded in source."
+  }
 }
