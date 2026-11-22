@@ -1,0 +1,104 @@
+{
+  "source": "48ff8f7ab167f30afcb41399fbd9420c33257c37e067d24005e27263ea42a8e8",
+  "virtualStart": 4194952,
+  "fileStart": 648,
+  "size": 1401,
+  "sourceTailSHA": [
+    "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+  ],
+  "outputs": {
+    "set-rpath-targeted": {
+      "output": "1ff37725330b31ebdaae1273bf05fcaa6f5a9931aaa705d9e7f3b54bf57ef23e",
+      "size": 67113,
+      "different": [
+        102,
+        0
+      ],
+      "firstVA": [
+        4195088,
+        null
+      ],
+      "tailSHA": [
+        "b9367093e11a12ae9a051b97f4495b28e2abb2ae8d494d5b5c620b549d33aaab",
+        "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+      ],
+      "startup": 53,
+      "provider": null,
+      "oldPathLiterals": 0
+    },
+    "set-rpath-entire": {
+      "output": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+      "size": 67113,
+      "different": [
+        0,
+        0
+      ],
+      "firstVA": [
+        null,
+        null
+      ],
+      "tailSHA": [
+        "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+        "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+      ],
+      "startup": 53,
+      "provider": null,
+      "oldPathLiterals": 0
+    },
+    "add-needed-targeted": {
+      "output": "cf1f93377f6b5d1207910e0042990c9c27a571d49dbf8e08d9a62f8a1d0ce770",
+      "size": 67207,
+      "different": [
+        102,
+        0
+      ],
+      "firstVA": [
+        4195088,
+        null
+      ],
+      "tailSHA": [
+        "b9367093e11a12ae9a051b97f4495b28e2abb2ae8d494d5b5c620b549d33aaab",
+        "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+      ],
+      "startup": 53,
+      "provider": [
+        917,
+        "long-directory-name"
+      ],
+      "oldPathLiterals": 2
+    },
+    "add-needed-entire": {
+      "output": "98535c1dbb76cc7e11296d1b8f74c2b88084c31289b239e271f73aab8a0889a7",
+      "size": 67207,
+      "different": [
+        0,
+        0
+      ],
+      "firstVA": [
+        null,
+        null
+      ],
+      "tailSHA": [
+        "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+        "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+      ],
+      "startup": 53,
+      "provider": [
+        917,
+        "long-directory-name"
+      ],
+      "oldPathLiterals": 2
+    }
+  },
+  "liveDirectoryControl": {
+    "directory": 720,
+    "size": 704,
+    "differingBytes": 8,
+    "validBefore": "ecc15dbda649418dd320ef06bbde7efe66ace20a815199784cc1ef855cab4fc2",
+    "after": "414a162954d6e4c5ec802e56135edde7ace3833e99e1951cfe544b83d876fdea",
+    "initialTailAgreesAfter": true,
+    "validator": "validate: $WORK/bin/live-directory: output bytes failed to parse: Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds",
+    "agreeingDirectorySoname": "cf16df666a6adc85a91af4cb2135a8f5220a3308006d63d6e790d2c8bf1d9aad"
+  }
+}
