@@ -1,0 +1,149 @@
+{
+  "same29": {
+    "source": "571847b24149552717ceb25c5cbc95b23652a19285ee63b350c94da8d5faa821",
+    "force": {
+      "selected": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      },
+      "candidate": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      }
+    },
+    "run": {
+      "selected": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      },
+      "candidate": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      }
+    }
+  },
+  "new29": {
+    "source": "4fba3212bffd4164c7307fd753ee10e1d8d7eaacb665a1bd6ffeffc7ff3de775",
+    "force": {
+      "selected": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      },
+      "candidate": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: dynamic string table index out of bounds\n",
+        "output": "17f5ea6cd8d0a2dc08a8c28902d29a3379367c3e8a313cb34310f5fce50933db",
+        "sentinel": true,
+        "mode": 416
+      }
+    },
+    "run": {
+      "selected": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "5935d4f62f5cc4520bf0dfb53ea52cbbf23ef3c20fbda32e302c9303a5e1ae87",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 5,
+          "stdout": "",
+          "stderr": "validate: issued: output bytes failed to parse: Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds\n"
+        }
+      },
+      "candidate": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "5935d4f62f5cc4520bf0dfb53ea52cbbf23ef3c20fbda32e302c9303a5e1ae87",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 5,
+          "stdout": "",
+          "stderr": "validate: issued: output bytes failed to parse: Patchelf.Elf.ParseError.dynamicOffsetOutOfBounds\n"
+        }
+      }
+    }
+  },
+  "new30": {
+    "source": "9e36057443dbfee103ce997f447f8f713a362b367608409538559292aaceeb3f",
+    "force": {
+      "selected": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "254d67478faf90a63e70e87c0dfb5dde5c0346b9c48219a4df04b0e7e80360e0",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "candidate": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "254d67478faf90a63e70e87c0dfb5dde5c0346b9c48219a4df04b0e7e80360e0",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    },
+    "run": {
+      "selected": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "ef5326e9e4c71fe1cfd892eda79c714bdbe0bb9c373ee54f1f1cdd134a4f2d3d",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      },
+      "candidate": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "output": "ef5326e9e4c71fe1cfd892eda79c714bdbe0bb9c373ee54f1f1cdd134a4f2d3d",
+        "sentinel": false,
+        "mode": 416,
+        "validate": {
+          "status": 0,
+          "stdout": "",
+          "stderr": ""
+        }
+      }
+    }
+  }
+}

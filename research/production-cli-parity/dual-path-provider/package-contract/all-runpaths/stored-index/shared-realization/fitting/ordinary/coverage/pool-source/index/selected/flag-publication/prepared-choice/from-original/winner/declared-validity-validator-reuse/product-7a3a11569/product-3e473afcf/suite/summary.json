@@ -1,0 +1,63 @@
+{
+  "runtime": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "testRevision": "ee383e1dd4b74455efc7a8c8c8b52cec8aecf31a",
+  "testTree": "0e369abb7d6e2f753249d17a81f76d845aa16edd",
+  "native": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+  "selectedNative": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53",
+  "previousNativeSource": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "previousEvidence": "a0ce2f1f0b25dda254e719e37d4f28417570e5cd",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 90,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "skipLocal": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "skipUpstream": [
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "large-page-dynamic",
+    "remove-rld-map-rel",
+    "set-rpath-rel-map",
+    "short-first-segment",
+    "strip-gap-rewrite",
+    "verdef-relocate"
+  ],
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "forcedGrid": {
+    "0": 19,
+    "1": 1
+  },
+  "unforced": {
+    "1": 5,
+    "0": 1
+  },
+  "cache": {
+    "0": 8,
+    "1": 1
+  },
+  "scanner": "059d1ed350b1cbd9ac494d9528ad6c9be05c223a1f1b1f73fdf6a3430f6a338e",
+  "options": 18,
+  "timingsSeconds": {
+    "cache": 2.122,
+    "installed": 26.127,
+    "older": 10.675,
+    "named": 53.968,
+    "grid": 3.238,
+    "options": 3.11,
+    "package": 0.212,
+    "prep": 12.092,
+    "archive": 2.351,
+    "foreign": 4.918
+  }
+}
