@@ -1,0 +1,323 @@
+{
+  "cacheChanges": 6,
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "native": "fea04896d279a0faaa431858bf277fd90b9fa7d1ee500c9ed41d34d88c946386",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "optionChanges": 0,
+  "previousNative": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+  "primaryCases": 20,
+  "primaryChanges": 6,
+  "product": "286e0e4b104e1d907f48a2eb19d58149e486ec98",
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "repository": {
+    "FAIL": 1,
+    "PASS": 89,
+    "SKIP": 1
+  },
+  "selectedSource": "0a8c386cb55a08bee5c2920613035b913669d476",
+  "skips": {
+    "official": [
+      "executable-header-rewrite",
+      "executable-page-growth",
+      "header-load-pht-growth",
+      "large-page-dynamic",
+      "remove-rld-map-rel",
+      "set-rpath-rel-map",
+      "short-first-segment",
+      "strip-gap-rewrite",
+      "verdef-relocate"
+    ],
+    "repository": {
+      "version-section-references": "linker layout did not relocate the version definitions\n"
+    }
+  },
+  "soname": {
+    "candidate": {
+      "0": 25,
+      "1": 4
+    },
+    "changes": [
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "rpath0",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "rpath1",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "rpath2",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "rpathrev",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "rpathdbg",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpath0",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpath1",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpath2",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpathrev",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpathdbg",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "runpathbare",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "so",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "sodbg",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "print-needed",
+        "src": "base"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "so",
+        "src": "named-dead"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "sodbg",
+        "src": "named-dead"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "print-needed",
+        "src": "named-dead"
+      },
+      {
+        "after": 0,
+        "before": 0,
+        "changedFields": [
+          "out"
+        ],
+        "label": "path-only",
+        "src": "named-dead"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "mixed",
+        "src": "named-dead"
+      },
+      {
+        "after": 0,
+        "before": 1,
+        "changedFields": [
+          "stderr",
+          "out",
+          "code"
+        ],
+        "label": "mixed-same",
+        "src": "named-dead"
+      },
+      {
+        "after": 1,
+        "before": 1,
+        "changedFields": [
+          "stderr"
+        ],
+        "label": "both",
+        "src": "duplicate"
+      },
+      {
+        "after": 1,
+        "before": 1,
+        "changedFields": [
+          "stderr"
+        ],
+        "label": "mixed",
+        "src": "needed-alias"
+      },
+      {
+        "after": 1,
+        "before": 1,
+        "changedFields": [
+          "stderr"
+        ],
+        "label": "rev",
+        "src": "needed-alias"
+      },
+      {
+        "after": 1,
+        "before": 1,
+        "changedFields": [
+          "stderr"
+        ],
+        "label": "force",
+        "src": "needed-alias"
+      }
+    ],
+    "differentFromFrozen24VM": [
+      [
+        "named-dead",
+        "path-only"
+      ],
+      [
+        "named-dead",
+        "mixed"
+      ],
+      [
+        "named-dead",
+        "mixed-same"
+      ]
+    ],
+    "selected": {
+      "0": 12,
+      "1": 17
+    }
+  },
+  "test": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "timingsSeconds": {
+    "archive": 3.728,
+    "cache": 4.156,
+    "foreign": 7.248,
+    "grid": 8.112,
+    "historical": 4.488,
+    "installed": 36.626,
+    "named": 66.709,
+    "package": 0.229,
+    "prepare": 12.495,
+    "soname": 5.41
+  },
+  "tree": "24aa4c116baa89a26282b42b9d70100678c6ccc5",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}

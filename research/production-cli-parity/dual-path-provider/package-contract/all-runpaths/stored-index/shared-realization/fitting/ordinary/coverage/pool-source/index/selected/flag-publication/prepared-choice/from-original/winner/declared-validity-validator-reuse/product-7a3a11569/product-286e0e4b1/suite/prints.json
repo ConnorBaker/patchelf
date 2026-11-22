@@ -1,0 +1,194 @@
+{
+  "source": {
+    "sha": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+    "activations": [
+      53,
+      0
+    ],
+    "valid": 0,
+    "soname": "libsample.so\n",
+    "rpath": "/original/long\n"
+  },
+  "cases": {
+    "identity": {
+      "argv": [
+        "--print-os-abi",
+        "--print-soname",
+        "--print-rpath",
+        "--print-needed",
+        "--set-soname",
+        "libsample.so"
+      ],
+      "selected": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+          "activations": [
+            53,
+            0
+          ],
+          "valid": 0,
+          "soname": "libsample.so\n",
+          "rpath": "/original/long\n"
+        }
+      },
+      "candidate": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+          "activations": [
+            53,
+            0
+          ],
+          "valid": 0,
+          "soname": "libsample.so\n",
+          "rpath": "/original/long\n"
+        }
+      }
+    },
+    "short": {
+      "argv": [
+        "--print-os-abi",
+        "--print-soname",
+        "--print-rpath",
+        "--print-needed",
+        "--set-soname",
+        "x"
+      ],
+      "selected": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "0f6fb5ce80c003351e97fce3ae71a09b78d4f1d8888820288539a4d78e235fe4",
+          "activations": [
+            0,
+            0
+          ],
+          "valid": 0,
+          "soname": "x\n",
+          "rpath": "/original/long\n"
+        }
+      },
+      "candidate": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "973d9bf1623c7caefb08412bb135f1f8ad8898867206f7cf1a49e4cb8960b726",
+          "activations": [
+            53,
+            0
+          ],
+          "valid": 0,
+          "soname": "x\n",
+          "rpath": "/original/long\n"
+        }
+      }
+    },
+    "suffix": {
+      "argv": [
+        "--print-os-abi",
+        "--print-soname",
+        "--print-rpath",
+        "--print-needed",
+        "--set-soname",
+        "sampled"
+      ],
+      "selected": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "0b394f55cc84be78f3ca14793519b6b6c52d1d384bb2a1b183af397388231427",
+          "activations": [
+            0,
+            0
+          ],
+          "valid": 0,
+          "soname": "sampled\n",
+          "rpath": "/original/long\n"
+        }
+      },
+      "candidate": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "12555b3b75e830fc4effef6f64c0c748dec9a43b8d5ecc27de8473bb115f28a2",
+          "activations": [
+            53,
+            0
+          ],
+          "valid": 0,
+          "soname": "sampled\n",
+          "rpath": "/original/long\n"
+        }
+      }
+    },
+    "grown": {
+      "argv": [
+        "--print-os-abi",
+        "--print-soname",
+        "--print-rpath",
+        "--print-needed",
+        "--set-soname",
+        "libwith-a-long-new-provider-name.so"
+      ],
+      "selected": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "d0457626a9b1dbd4a133cb2a60f2bc6a7b935986911dee04bb1ec4259927bc3f",
+          "activations": [
+            0,
+            0
+          ],
+          "valid": 0,
+          "soname": "libwith-a-long-new-provider-name.so\n",
+          "rpath": "/original/long\n"
+        }
+      },
+      "candidate": {
+        "code": 0,
+        "stdout": "System V\nlibsample.so\n/original/long\n",
+        "stderr": "",
+        "out": {
+          "sha": "c4d642847668c3c28c7c3d5e608aa2c2f4497a93851fd5e96fb27ddaed84916a",
+          "activations": [
+            53,
+            0
+          ],
+          "valid": 0,
+          "soname": "libwith-a-long-new-provider-name.so\n",
+          "rpath": "/original/long\n"
+        }
+      }
+    },
+    "failed-early": {
+      "argv": [
+        "--print-interpreter",
+        "--print-needed",
+        "--set-soname",
+        "x"
+      ],
+      "selected": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: cannot find section '.interp'. The input file is most likely statically linked\n",
+        "sentinelPreserved": true
+      },
+      "candidate": {
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: cannot find section '.interp'. The input file is most likely statically linked\n",
+        "sentinelPreserved": true
+      }
+    }
+  }
+}

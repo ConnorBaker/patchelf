@@ -1,0 +1,14 @@
+  File "<suite>/controls.py", line 33, in <module>
+    sha=(d/'sha').read_text().strip();fn=sys.argv[1];t=time.monotonic();globals()[fn]();(d/(fn+'.seconds')).write_text(str(round(time.monotonic()-t,3)))
+                                                                        ^^^^^^^^^^^^^^^
+  File "<suite>/controls.py", line 24, in historical
+    sys.argv=[str(cf),str(ed),str(old),'--record',str(w/'cache.json')];exec(compile(src,str(cf),'exec'),{'__name__':'__main__','__file__':str(cf)})
+                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-move-candidate/cache-replay.py", line 44, in <module>
+    assert result['candidate']==result['baseline']
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+Original local59: Traceback (most recent call last):
+  File "<stdin>", line 235, in <module>
+AssertionError
