@@ -2,6 +2,9 @@
 import argparse
 import hashlib
 import json
+import runpy
+import stat
+import struct
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,6 +26,46 @@ def zero_comment(src):
     assert data[0x10006c:0x100074] == b' (conda-'
     data[0x10006c:0x100074] = bytes(8)
     return data
+
+
+def enroll_header_byte(data, offset):
+    image = bytearray(data)
+    table, = struct.unpack_from('<Q', image, 32)
+    stride, count = struct.unpack_from('<HH', image, 54)
+    [entry] = [table+i*stride for i in range(count)
+               if struct.unpack_from('<I', image, table+i*stride)[0] == 0x6474e551]
+    struct.pack_into('<IIQQQQQQ', image, entry, 0x60000001, 4, offset, offset, offset, 1, 1, 1)
+    return image
+
+
+def os_cases(work, native, source, preferred, moved, provider):
+    reference = json.loads((HERE/'os-witness.json').read_text())
+    source_bytes, preferred_bytes, moved_bytes = [p.read_bytes() for p in (source, preferred, moved)]
+    for offset in [40,43,96]:
+        watched = work/f'os-{offset}'
+        output = work/'destination'
+        watched.write_bytes(enroll_header_byte(source_bytes,offset))
+        original_hash = sha(watched.read_bytes())
+        output.write_bytes(b'previous destination')
+        output.chmod(0o640)
+        before = output.stat()
+        cp = subprocess.run([native,'--force-rpath','--set-rpath','$ORIGIN/../lib',
+                             '--output',output,watched],capture_output=True,text=True)
+        assert sha(watched.read_bytes()) == original_hash
+        if offset == 40:
+            assert cp.returncode == 1 and 'search-path edit changes an OS-specific program payload' in cp.stderr
+            assert output.read_bytes()==b'previous destination'
+            after = output.stat()
+            assert (stat.S_IMODE(after.st_mode),after.st_mtime_ns)==(0o640,before.st_mtime_ns)
+            alternate = work/'qualified'
+            alternate.write_bytes(enroll_header_byte(moved_bytes,offset))
+            assert source_bytes[offset]==alternate.read_bytes()[offset]!=preferred_bytes[offset]
+            assert sha(alternate.read_bytes())==reference['files']['qualified-move']['sha256']
+            compare = runpy.run_path(str(HERE/'package.py'))['compare']
+            assert compare({'original':watched,'qualified-move':alternate},provider)==reference
+        else:
+            assert cp.returncode==0 and output.read_bytes()[offset]==source_bytes[offset]
+            assert (source_bytes[offset]==moved_bytes[offset]) == (offset==43)
 
 
 def main():
@@ -64,7 +107,8 @@ def main():
         replay = subprocess.check_output([sys.executable,'-IS',HERE/'package.py',source,
                                           preferred,moved,upstream,args.provider])
         assert json.loads(replay) == expected
-        print('Four file hashes, both orders of the eight-byte change and 16 fresh package loads verified.')
+        os_cases(work,native,source,preferred,moved,args.provider)
+        print('Verified four layouts, three OS payload controls and all 24 fresh package loads.')
 
 
 if __name__ == '__main__':

@@ -80,9 +80,9 @@ def child(path, private, competing):
                 slot_owner=libc.name, slot_symbol=info.symbol.decode())
 
 
-def compare(paths, provider):
-    names = ['original', 'preferred', 'moved', 'upstream']
-    meta = {n: dict(sha256=sha(p), bytes=p.stat().st_size, **coordinates(p)) for n,p in zip(names,paths)}
+def compare(files, provider):
+    names = list(files)
+    meta = {n: dict(sha256=sha(p), bytes=p.stat().st_size, **coordinates(p)) for n,p in files.items()}
     out = []
     with tempfile.TemporaryDirectory(prefix='patchelf-two-layouts-') as tmp:
         directory = Path(tmp)
@@ -92,7 +92,7 @@ def compare(paths, provider):
         shutil.copyfile(provider, competing)
         (root/'lib').mkdir(parents=True)
         shutil.copyfile(provider, root/'lib'/SONAME)
-        for name,p in zip(names,paths):
+        for name,p in files.items():
             (root/name).mkdir()
             shutil.copyfile(p,root/name/'libzstd.so.1')
         for stage in ['before-move', 'after-move']:
@@ -126,4 +126,6 @@ if __name__ == '__main__':
     if sys.argv[1] == 'child':
         print(json.dumps(child(Path(sys.argv[2]),Path(sys.argv[4]),Path(sys.argv[5]))))
     else:
-        print(json.dumps(compare([Path(a) for a in sys.argv[1:5]],Path(sys.argv[5])),indent=2))
+        names = ['original', 'preferred', 'moved', 'upstream']
+        files = {name: Path(path) for name, path in zip(names, sys.argv[1:5], strict=True)}
+        print(json.dumps(compare(files, Path(sys.argv[5])), indent=2))

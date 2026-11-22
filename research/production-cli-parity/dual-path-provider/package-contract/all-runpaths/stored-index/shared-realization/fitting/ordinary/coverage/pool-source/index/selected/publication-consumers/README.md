@@ -20,9 +20,21 @@ The selected dependency file and the definition supplying a symbol are separate 
 
 For a publication proof, quantify over the bytes returned by the winning realization. At the ELF level, read the requested RPATH and retained meaning on that file. To ask which dependency a package actually loads, supply its location, available providers and previously loaded objects. To ask where a particular import binds, also identify the relocation and read the resulting slot. A proof requiring the smaller file's size or pool coordinate excludes a working public result. A check limited to successful compression misses the change from the competing to the private dependency. [Source-qualified moved-pool proof](../checked-move/README.md) · [Publication and file observations on the same source](../flag-publication/README.md).
 
+## A publication refusal hides a working result
+
+On the same modified original, replace the GNU_STACK program row with an OS-specific segment covering one byte of the ELF header. At file offset 40 the original byte is 32. The preferred extension changes it to 40 when the section-header table moves. The smaller mover preserves 32. The selected CLI returns an OS-payload error and leaves the existing destination’s contents, permissions and modification time intact. The alternative is the actual mover output accepted by the separate publication certificate. We loaded that exact file, SHA-256 `a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8`. Eight further fresh processes reproduced the requested search behavior and the retained version bytes and relocation binding. [Witness and workload](os-witness.json) · [Selected command replay](replay.py).
+
+| One enrolled byte in the original | Preferred extension | Moved pool | Selected command |
+| --- | --- | --- | --- |
+| 40, low byte of e_shoff | Changes the observed byte | Preserves the byte and qualifies | Refuses before publishing |
+| 43, another byte of e_shoff | Preserves the byte | Preserves the byte and qualifies | Publishes the preferred result |
+| 96, the first LOAD’s p_filesz | Preserves the byte | Changes the byte; the move qualifier declines | Publishes the preferred result |
+
+These are synthetic one-byte OS payloads on a runnable package library. The 40 case demonstrates a missed solution when a chooser commits to a layout before checking the consumer common to every successful publication. The 96 case gives the converse. Always choosing the smaller file also loses an admitted solution. The proposed decision is to run each applicable realization through its actual semantic checks, choose a certified result, then perform its filesystem effects once. The current selected executable still refuses the 40 case. [Actual header reads and admitted results](../flag-publication/README.md).
+
 ## Replay
 
-Use the pinned AArch64 package input and system compatibility library recorded in the results. The script compiles the three upstream source files from the pinned Git tree, checks the selected Lean executable digest, reproduces all four file hashes and all process observations, and removes its temporary trees. The reference record used GCC 13 on glibc 2.39. The script accepts either the native Lean executable or its archived zstd file. [Replay driver](replay.py).
+Use the pinned AArch64 package input and system compatibility library recorded in the results. The script compiles the three upstream source files from the pinned Git tree, checks the selected Lean executable digest, reproduces the four initial file hashes, the three OS payload controls and all 24 process observations, and removes its temporary trees. The reference record used GCC 13 on glibc 2.39. The script accepts either the native Lean executable or its archived zstd file. [Replay driver](replay.py).
 
 ```sh
 python3 -IS replay.py --repo "$PATCHELF_REPO" --native "$SELECTED_NATIVE" \
