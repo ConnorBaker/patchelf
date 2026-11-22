@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 03:33 UTC",
+  "updated_utc": "2026-11-22 03:38 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -17,7 +17,7 @@
     "dependency_closure": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/transitive/README.md",
     "structural_validation": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/wire-validity/README.md",
     "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
-    "selection": "Integration cd612d0a3 selects executable 7a3a11569. Ordinary validation uses the validity proof of its parsed image. Independently elected pools retain their own check. Both interfaces agree with the preceding executable on all inputs. The prior occurrence eligibility and fixture case 76 remain exercised.",
+    "selection": "Integration 5003744b5 selects executable 7a3a11569. Ordinary validation uses the validity proof of its parsed image. Independently elected pools retain their own check. Both interfaces agree with the preceding executable on all inputs. The prior occurrence eligibility and fixture case 76 remain exercised.",
     "stored_index_control": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/retained-index/README.md",
     "stored_package": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/README.md",
     "different_source_readings": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/independent-readers/README.md",
@@ -388,10 +388,10 @@
   },
   "production_current": {
     "branch": "integration/lean-elf",
-    "source": "cd612d0a3b151184e41a2d0fc1369b9d48d44d43",
+    "source": "5003744b5575207d5b2e586fd14df679e724f0a1",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 803 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
-    "lean_tree": "1b5f81b5f211222474b21642fae22b0984999c73",
+    "upstream_ancestry": "0 upstream-only, 804 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
+    "lean_tree": "19d4f78a1733ffcb24de29f76210c9510b4f2dec",
     "native_build_source": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
     "binary": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
     "normal_test_source": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
@@ -450,7 +450,8 @@
     "new_source_bound_proof_revision": "74a206848bb27d4897bb98225b56bb5916509916",
     "adaptive_placement_proof": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/moved-versions/after-clean/placement/README.md",
     "prepared_choice": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/prepared-data/README.md",
-    "selected_upper_proof_transport": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/proof-transport/README.md"
+    "selected_upper_proof_transport": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/proof-transport/README.md",
+    "known_growing_rpath_regression": "denotation/page-tail/typed/product-case77/obsolete-name/README.md"
   },
   "open": [
     "Extend the independently qualified i386 versioned pathless profile to broader sources, alternate layouts/pages and compound dependency edits. Same-ABI width-uniform and changing-ABI per-spelling theorems have distinct domains. Public argv and actual package loading carry separate conditions.",
