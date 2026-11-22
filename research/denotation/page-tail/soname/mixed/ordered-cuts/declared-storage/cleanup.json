@@ -1,0 +1,58 @@
+{
+  "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+  "roots": [
+    "/dev/shm",
+    "/tmp/patchelf-preserved-architecture-60pyqz0r",
+    "/tmp/patchelf-external-cursor-TKd9o1sc",
+    "/tmp/patchelf-root-join-vxxxgkkq",
+    "/tmp/patchelf-preserved-doc-274c1cv4",
+    "/tmp/patchelf-doc-advance-8p0dobp0",
+    "/tmp/patchelf-document-merge-dk08j7lo",
+    "/tmp/patchelf-current-docs-iv63LoAT",
+    "/tmp/patchelf-finite-environment-quarantine-jnk2bvvl",
+    "/tmp/patchelf-lean-toolchains",
+    "/tmp/patchelf-doc-stack-wej23txc",
+    "/tmp/patchelf-generic-role-42-l1QddCO8",
+    "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+    "/tmp/patchelf-prior-art-qKoYMCcy",
+    "/tmp/patchelf-format-research",
+    "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+    "/tmp/patchelf-shrink-private-sdk",
+    "/tmp/patchelf-tail-object-4qmnf_gr",
+    "/tmp/patchelf-platform-qemu-mips-rootfs",
+    "/home/connorbaker/Packages/patchelf",
+    "/home/connorbaker/Packages/patchelf-lean-rebased",
+    "/home/connorbaker/Packages/patchelf-lean-audit",
+    "/home/connorbaker/.cache/patchelf-research"
+  ],
+  "symlinksChecked": 973,
+  "incoming": [],
+  "pointers": [
+    "/tmp/patchelf-extent-plan-owner"
+  ],
+  "active": [],
+  "inaccessibleProcessFDDirectories": 400,
+  "removedTree": "/dev/shm/extent-plan.a3WUL6hP",
+  "removedPointer": "/tmp/patchelf-extent-plan-owner",
+  "worktreesRemoved": 0,
+  "branchesRemovedByThisCleanup": 0,
+  "product": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "productCustody": "root, archive successors present at deletion",
+  "archiveRefs": [
+    "archive/patchelf/20261122/declared-dynamic-object-test",
+    "archive/patchelf/20261122/declared-object-print-test"
+  ],
+  "durableEvidence": [
+    "eccc0cab9",
+    "9c918736e"
+  ],
+  "filesAndSymlinks": 3486,
+  "uniqueAllocatedFileBytes": 346734592,
+  "exclusiveLastLinkFileBytes": 19808256,
+  "measure": "st_blocks * 512 for each unique inode, exclusive count where all directory entries were inside tree. Directory entries and concurrent filesystem activity excluded.",
+  "guards": [
+    "Only the exact owner pointer remains before removal. No registered caller holds this directory.",
+    "Reproducible parent VM and alternative replay succeeded; separate native-backed sparse replay matched all pinned bindings.",
+    "Peer reviewers copied by value and released the final emitter. Product source is reachable from root-custodied archive history."
+  ]
+}
