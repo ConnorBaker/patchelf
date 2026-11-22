@@ -1,0 +1,422 @@
+{
+  "4096-False-relro": {
+    "old_table_pool": [
+      [
+        7968,
+        112
+      ],
+      [
+        400,
+        8
+      ]
+    ],
+    "original": "03d22e9f92f93361bc4f2726881dbf9b3b01d40fc7923f4bda11404f2d4d1aa4",
+    "source_path": [],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "1c085fbe9d2bf43c70d81bc9b953872692e9cd60be2c46083fc49107c60d7771",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        true,
+        true
+      ],
+      "sha256": "0114db63cdad48a05e2d91db9e2c9a57adc5a1d48b7abf0aa5c9485f66488015",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "1c085fbe9d2bf43c70d81bc9b953872692e9cd60be2c46083fc49107c60d7771",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    }
+  },
+  "4096-False-norelro": {
+    "old_table_pool": [
+      [
+        4464,
+        112
+      ],
+      [
+        344,
+        8
+      ]
+    ],
+    "original": "cd5def73042bc74d48abe83a71af257583a8ac6d7417b1b9cfa0dd565fd26da4",
+    "source_path": [],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "f39bff9f3e5ce88ddfa2e3cf145b993cac3356a301ff2a2354f2760e9558b3f9",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 1,
+      "diagnostic": "patchelf: no compatible mapped LOAD prefix",
+      "published": false
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "f39bff9f3e5ce88ddfa2e3cf145b993cac3356a301ff2a2354f2760e9558b3f9",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    }
+  },
+  "4096-True-relro": {
+    "old_table_pool": [
+      [
+        7952,
+        128
+      ],
+      [
+        400,
+        13
+      ]
+    ],
+    "original": "fd6a78a17dc10dc73a2597ccd437b14ef3014bc9af066dee3c530bd61581faad",
+    "source_path": [
+      "/old"
+    ],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "17a2ac58a3694300913f74bd427b1d23a642f1ed878b54a3a23da31086d10471",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        true,
+        true
+      ],
+      "sha256": "a677bfa80c8176cd11c21e3bcb6fd773e7db8f36d273e120de00deae7e9ea967",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "17a2ac58a3694300913f74bd427b1d23a642f1ed878b54a3a23da31086d10471",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    }
+  },
+  "4096-True-norelro": {
+    "old_table_pool": [
+      [
+        4472,
+        128
+      ],
+      [
+        344,
+        13
+      ]
+    ],
+    "original": "fd2e7d4b638ac3c82e96604914e6179b3aacede1580f618f42cd4a604043ea7f",
+    "source_path": [
+      "/old"
+    ],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "b313a391cb1d313db03a0c6af8f22f02f397e96a28ca4f2662f291080acbe95f",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 1,
+      "diagnostic": "patchelf: no compatible mapped LOAD prefix",
+      "published": false
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "b313a391cb1d313db03a0c6af8f22f02f397e96a28ca4f2662f291080acbe95f",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    }
+  },
+  "65536-False-relro": {
+    "old_table_pool": [
+      [
+        130848,
+        112
+      ],
+      [
+        400,
+        8
+      ]
+    ],
+    "original": "9acb4888932c38b7e403f3494bd51d55a488905f1bb7113a27c4846046028859",
+    "source_path": [],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "fead9f3ca9044700eab85120958be902c08b8cdcdfac6c2b1e142a822385e4ed",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        true,
+        true
+      ],
+      "sha256": "8008a99e6bb4e6df8b5379faa6bacc540a514366379b0370541f0abc2bc3e356",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "fead9f3ca9044700eab85120958be902c08b8cdcdfac6c2b1e142a822385e4ed",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    }
+  },
+  "65536-False-norelro": {
+    "old_table_pool": [
+      [
+        65904,
+        112
+      ],
+      [
+        344,
+        8
+      ]
+    ],
+    "original": "554b5de21db91b41565ef3a01d967993e997e4dbcef701a0ccf228fb1f886271",
+    "source_path": [],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "05eb4d159e51dd3b6fb157b6f63d59b5ea5ead59d5d7b9b487e30230289d6e38",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 1,
+      "diagnostic": "patchelf: no compatible mapped LOAD prefix",
+      "published": false
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "05eb4d159e51dd3b6fb157b6f63d59b5ea5ead59d5d7b9b487e30230289d6e38",
+      "exit": 43,
+      "path": [
+        "$ORIGIN/lib"
+      ]
+    }
+  },
+  "65536-True-relro": {
+    "old_table_pool": [
+      [
+        130832,
+        128
+      ],
+      [
+        400,
+        13
+      ]
+    ],
+    "original": "3a8f90febfab297470e32fb1c5596e1be4a91b76e315ef9c23a14aa2ea8f6f99",
+    "source_path": [
+      "/old"
+    ],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "21ca155a8d5945751881282e9f7be0ad4debbf61a137275cdb0da21742c26700",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        true,
+        true
+      ],
+      "sha256": "e4773277cef04e10f3d06574a1c0bcd70b37f250e1cffb54a0094070e09aba93",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "21ca155a8d5945751881282e9f7be0ad4debbf61a137275cdb0da21742c26700",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    }
+  },
+  "65536-True-norelro": {
+    "old_table_pool": [
+      [
+        65912,
+        128
+      ],
+      [
+        344,
+        13
+      ]
+    ],
+    "original": "b535e6e83f5148a3a01d123bf8f6dd5e0bfeef3fdbdc35c72244cf82d6190e61",
+    "source_path": [
+      "/old"
+    ],
+    "baseline": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "a71d83de8147e67267e31b2757e2a769d778f59c0ddf113cdb430c77babef4e8",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    },
+    "candidate": {
+      "command": 1,
+      "diagnostic": "patchelf: no compatible mapped LOAD prefix",
+      "published": false
+    },
+    "native": {
+      "command": 0,
+      "diagnostic": "",
+      "published": true,
+      "old_table_pool_identical": [
+        false,
+        false
+      ],
+      "sha256": "a71d83de8147e67267e31b2757e2a769d778f59c0ddf113cdb430c77babef4e8",
+      "exit": 43,
+      "path": [
+        "/old:$ORIGIN/lib"
+      ]
+    }
+  }
+}
