@@ -1,0 +1,496 @@
+{
+  "source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4:lean/tests/cases/61-cli-program-roles.sh",
+  "inputs": {
+    "wide": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+    "tail-1": "610234943b501c492eabd7e35e39d348a276fdcf5d29ac82688129aa9851d16c",
+    "tail0": "8d660fb98c0d87054cc3721d1d5f2b4958ebbfa489e04b66c98237de3455b2f9",
+    "tail1": "4fa5acddf03d07aee8add0b48cc980a2183475cc0771211a27ef34a6d500bee9",
+    "tail15": "b50aacde8c06130cfcb06b6f5761465cb8e6829e3fcf8f29cae91164fc03535e",
+    "tail16": "fb9b89003b93524c04e1539830e79436bd7807a43a739758caa466ec8f4b5928"
+  },
+  "setter": {
+    "-1": {
+      "plain": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: unterminated dynamic table\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "oldPair": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: unterminated DYNAMIC\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "paired": {
+        "prefix": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: unterminated DYNAMIC\n",
+          "bytes": 21,
+          "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+          "preserved": true
+        },
+        "postfix": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: unterminated DYNAMIC\n",
+          "bytes": 21,
+          "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+          "preserved": true
+        },
+        "twice": {
+          "status": 1,
+          "stdout": "",
+          "stderr": "patchelf: unterminated DYNAMIC\n",
+          "bytes": 21,
+          "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+          "preserved": true
+        }
+      }
+    },
+    "0": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 67757,
+        "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+        "preserved": false,
+        "glibc": [
+          47,
+          [
+            [
+              29,
+              "/x"
+            ]
+          ]
+        ]
+      },
+      "oldPair": {
+        "status": 1,
+        "stdout": "/old\n",
+        "stderr": "patchelf: validate: declared program file range is outside the file\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "paired": {
+        "prefix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "postfix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "twice": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "1": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 67757,
+        "sha256": "fe1bc2bb4d2d011c0758e4ae65b57b1fe76c44fb23a1e70dba122a49f1d47a3c",
+        "preserved": false,
+        "glibc": [
+          47,
+          [
+            [
+              29,
+              "/x"
+            ]
+          ]
+        ]
+      },
+      "oldPair": {
+        "status": 1,
+        "stdout": "/old\n",
+        "stderr": "patchelf: validate: declared program file range is outside the file\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "paired": {
+        "prefix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe1bc2bb4d2d011c0758e4ae65b57b1fe76c44fb23a1e70dba122a49f1d47a3c",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "postfix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe1bc2bb4d2d011c0758e4ae65b57b1fe76c44fb23a1e70dba122a49f1d47a3c",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "twice": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe1bc2bb4d2d011c0758e4ae65b57b1fe76c44fb23a1e70dba122a49f1d47a3c",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "15": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 67757,
+        "sha256": "fe6505b345d3b11a262c885f9e7ea771be45c69feba579c9d3985718ed8434c1",
+        "preserved": false,
+        "glibc": [
+          47,
+          [
+            [
+              29,
+              "/x"
+            ]
+          ]
+        ]
+      },
+      "oldPair": {
+        "status": 1,
+        "stdout": "/old\n",
+        "stderr": "patchelf: validate: declared program file range is outside the file\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "paired": {
+        "prefix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe6505b345d3b11a262c885f9e7ea771be45c69feba579c9d3985718ed8434c1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "postfix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe6505b345d3b11a262c885f9e7ea771be45c69feba579c9d3985718ed8434c1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "twice": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "fe6505b345d3b11a262c885f9e7ea771be45c69feba579c9d3985718ed8434c1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        }
+      }
+    },
+    "16": {
+      "plain": {
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "bytes": 67757,
+        "sha256": "ffb54e535343212ed035d05948efdff39ece0dba91dc6f2133a5f5857df329f1",
+        "preserved": false,
+        "glibc": [
+          47,
+          [
+            [
+              29,
+              "/x"
+            ]
+          ]
+        ]
+      },
+      "oldPair": {
+        "status": 1,
+        "stdout": "/old\n",
+        "stderr": "patchelf: validate: declared program file range is outside the file\n",
+        "bytes": 21,
+        "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+        "preserved": true
+      },
+      "paired": {
+        "prefix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "ffb54e535343212ed035d05948efdff39ece0dba91dc6f2133a5f5857df329f1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "postfix": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "ffb54e535343212ed035d05948efdff39ece0dba91dc6f2133a5f5857df329f1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        },
+        "twice": {
+          "status": 0,
+          "stdout": "/old\n",
+          "stderr": "",
+          "bytes": 67757,
+          "sha256": "ffb54e535343212ed035d05948efdff39ece0dba91dc6f2133a5f5857df329f1",
+          "preserved": false,
+          "glibc": [
+            47,
+            [
+              [
+                29,
+                "/x"
+              ]
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "families": {
+    "add": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: validate: declared program file range is outside the file\n",
+      "bytes": 21,
+      "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+      "preserved": true
+    },
+    "positionalAdd": {
+      "status": 5,
+      "stdout": "",
+      "stderr": "validate: <scratch>/out: declared program file range is outside the file\n(use --no-validate to bypass; output may not load at runtime)\n",
+      "bytes": 21,
+      "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+      "preserved": true
+    },
+    "soname": {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: validate: declared program file range is outside the file\n",
+      "bytes": 21,
+      "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+      "preserved": true
+    },
+    "shrinkSet": {
+      "status": 1,
+      "stdout": "/old\n",
+      "stderr": "patchelf: validate: declared program file range is outside the file\n",
+      "bytes": 21,
+      "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+      "preserved": true
+    },
+    "twoQueries": {
+      "status": 1,
+      "stdout": "/old\n",
+      "stderr": "patchelf: validate: declared program file range is outside the file\n",
+      "bytes": 21,
+      "sha256": "4d4c9c91fcf2a32f8594abf845b5fecd647e3bd95b2a1419a9ac7755cd872642",
+      "preserved": true
+    }
+  },
+  "force": {
+    "status": 0,
+    "stdout": "/old\n",
+    "stderr": "",
+    "bytes": 67757,
+    "sha256": "7ecebef14a6a6401e07c8af3ec325911a7569c738527ff878b7831cd68215138",
+    "preserved": false,
+    "glibc": [
+      47,
+      [
+        [
+          15,
+          "/x"
+        ]
+      ]
+    ]
+  },
+  "noClobber": {
+    "status": 0,
+    "stdout": "/old\n",
+    "stderr": "",
+    "bytes": 67757,
+    "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+    "preserved": false,
+    "glibc": [
+      47,
+      [
+        [
+          29,
+          "/x"
+        ]
+      ]
+    ]
+  },
+  "writeError": {
+    "status": 1,
+    "stdout": "/old\n",
+    "stderr": "patchelf: no such file or directory (error code: 2)\n  file: <scratch>/missing-parent/dest\n"
+  },
+  "warning": {
+    "source": "cb65b898736cd8546f23ba5a582562168cf2df03b2c5a01453e7fdb1dfac9e22",
+    "query": "\n",
+    "plain": {
+      "status": 0,
+      "stdout": "",
+      "stderr": "warning: symbol table entry refers to an unnamed section (index 1); section reference preserved\n",
+      "bytes": 2099648,
+      "sha256": "13509b6a57751c51f6508a2997afe9177ea9a7ef50bd8547c466f277437ad83f",
+      "preserved": false
+    },
+    "paired": {
+      "status": 0,
+      "stdout": "\n",
+      "stderr": "warning: symbol table entry refers to an unnamed section (index 1); section reference preserved\n",
+      "bytes": 2099648,
+      "sha256": "13509b6a57751c51f6508a2997afe9177ea9a7ef50bd8547c466f277437ad83f",
+      "preserved": false
+    },
+    "writeError": "patchelf: inappropriate type (error code: 21, is a directory)\n  file: <scratch>\n"
+  },
+  "reference": {
+    "status": 0,
+    "stdout": "/old\n",
+    "stderr": "",
+    "bytes": 67757,
+    "sha256": "4333b79631a8050fc54c90e6bd2ea322fff0ecdb165a66afad4638bcc3631a0a",
+    "preserved": false,
+    "glibc": [
+      47,
+      [
+        [
+          29,
+          "/x"
+        ]
+      ]
+    ]
+  }
+}

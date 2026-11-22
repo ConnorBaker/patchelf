@@ -1,0 +1,19 @@
+--- a/lean/tests/cases/61-cli-program-roles.sh
++++ b/lean/tests/cases/61-cli-program-roles.sh
+@@ -110,13 +110,15 @@
+         changed=bytearray(b)
+         struct.pack_into('<QQ',changed,e.po+56*dynph+32,stop+tail,stop+tail)
+         src.write_bytes(changed)
+-        for query,stdout in (([],b''),(['--print-rpath'],b'/old\n')):
++        for query,stdout in (([],b''),(['--print-rpath'],b'/old\n'),(['--print-rpath','--print-rpath'],b'/old\n')):
+             out.write_bytes(b'sentinel')
+             result=subprocess.run([tool,*query,'--set-rpath','/x','--output',out,src],capture_output=True)
+             if tail<0:
+                 assert result.returncode!=0 and result.stdout==b'' and b'unterminated' in result.stderr and out.read_bytes()==b'sentinel'
+             else:
+                 assert result.returncode==0 and result.stdout==stdout and live(out)==[47,[[29,'/x']]]
++                if query: assert out.read_bytes()==plain
++                else: plain=out.read_bytes()
+         assert src.read_bytes()==changed
+     src.write_bytes(b)
+     for args,expected in [

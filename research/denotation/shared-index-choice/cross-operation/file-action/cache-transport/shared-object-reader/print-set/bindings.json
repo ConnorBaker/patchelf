@@ -1,0 +1,43 @@
+{
+  "parent": "a78f40622706adf615ba20b72845fb633c50bc4a",
+  "patch": "214f6b367bfe92f25ec328e2ed79e246d61dcfc328cda706d07b324712156dc3",
+  "testBase": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+  "testBaseSha256": "d0bb2b99ddab6776d7ca919dc5b12b94e83360fe99c759e0db7d99dfaebc2481",
+  "testPatch": "be0a40e3825a17019f1d1e8cb931663615faa23199fa55052ad2929e8c8e3b66",
+  "compiler": "Lean 4.29.1 aarch64; -j1 -DwarningAsError=true -o MODULE.olean MODULE.lean, flat project root",
+  "freshKernel": "leanchecker --fresh Patchelf.Main exit 0",
+  "baselineAndProposal": {
+    "Patchelf/CLI/Flags.ir": [
+      "b079debc0c47c16afb0c0879be3b0cdb500f94996c96b8356d16a52c4ac74d9c",
+      "8e564a5eb026b80525ff06ac3308a1e24f5c28cd349b5b5fee9155d53487fccb"
+    ],
+    "Patchelf/CLI/Flags.lean": [
+      "30c26b6c576e9cfb568ea5d69e9ed7291dee3cdacd6d1f437d8ea693c031bb53",
+      "5f3b51ab6c6f91e5a3ea84a82fcecd34ac9273aabcfda45ca5337b7596be0eb2"
+    ],
+    "Patchelf/CLI/Flags.olean": [
+      "f593d1fbff12812833831efdb1d6ec8f0c0dc5100e57cf47114c2cb094efae2a",
+      "118b14b49b3003837491ff7f177dc9a99297e5c6c8f5d04843022a6a73e49cd4"
+    ],
+    "Patchelf/CLI/Flags.olean.private": [
+      "46c4e8ef8f737bd86c47fc4ca7966be072849881df0c8dd2aedb680c90803d43",
+      "3d9e455aa65367eec6c8754edec421d7617f003d146481fb3dad1511100bfdff"
+    ],
+    "Patchelf/CLI/Flags.olean.server": [
+      "d2cc626bdcdde76a90811ec6ed1cefde42ade7f7f9d8ced2995eb039199dc0e0",
+      "69f1c5e5fb77669c3064ce6f5ab07d7c51c65b798a888ec37b9b899cd75f856c"
+    ]
+  },
+  "unchanged": {
+    "ir": 148,
+    "lean": 148,
+    "olean": 148,
+    "olean.private": 148,
+    "olean.server": 148
+  },
+  "whole": [
+    147,
+    34912,
+    345
+  ]
+}
