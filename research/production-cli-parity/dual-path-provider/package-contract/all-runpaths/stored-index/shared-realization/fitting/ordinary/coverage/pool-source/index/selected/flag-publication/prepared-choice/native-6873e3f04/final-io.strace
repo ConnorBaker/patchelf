@@ -1,0 +1,18 @@
+3513366 execve("/tmp/patchelf-publisher-native-20261122/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-publisher-native-2"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-publisher-native-2"..., "/tmp/patchelf-publisher-native-2"...], 0xffffe62af9b0 /* 49 vars */) = 0
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+3513366 write(7<pipe:[773226178]>, "*", 1) = 1
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-publisher-native-20261122/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-publisher-native-20261122/inputs/choice-40.so>
+3513366 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-publisher-native-20261122/inputs/final-io.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)
+3513366 write(2<pipe:[773205812]>, "patchelf: inappropriate type (er"..., 130) = 130
+3513372 +++ exited with 1 +++
+3513366 +++ exited with 1 +++
