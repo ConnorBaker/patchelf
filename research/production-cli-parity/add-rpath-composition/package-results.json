@@ -1,0 +1,141 @@
+{
+  "editors": {
+    "lean": {
+      "colon_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent::$ORIGIN/tail"
+        ],
+        "sha256": "91922b399d7dc830d02aef285f0a90be48ec6d04d1d15694e51ba22687adb00b",
+        "with_provider_in_cwd": 917
+      },
+      "empty": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:"
+        ],
+        "sha256": "9f61c050b65d0a38d5e41c903d60921832c2f9b720482b7e6eeabacecd32ac46",
+        "with_provider_in_cwd": 917
+      },
+      "one_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:$ORIGIN/tail"
+        ],
+        "sha256": "3131601addd9e21199ff4d6166a279b7ec68fea4083d9e96a12e5b75f4a4b12a",
+        "with_provider_in_cwd": "provider missing"
+      },
+      "repeated_flag": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:$ORIGIN/tail"
+        ],
+        "sha256": "3131601addd9e21199ff4d6166a279b7ec68fea4083d9e96a12e5b75f4a4b12a",
+        "with_provider_in_cwd": "provider missing"
+      },
+      "then_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent::$ORIGIN/tail"
+        ],
+        "sha256": "785aa8eaf7b0731fd53bb93f742f39c4d0efaed547b8bf4157e5ef7ad7438e52",
+        "with_provider_in_cwd": 917
+      }
+    },
+    "upstream": {
+      "colon_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent::$ORIGIN/tail"
+        ],
+        "sha256": "b3f31f3a4ae7c89522aa306ddd4cfa9b1a11d5155e10a06ed2452be4789fb7b8",
+        "with_provider_in_cwd": 917
+      },
+      "empty": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:"
+        ],
+        "sha256": "cc55c6c61b356aac4861f60b28cdbc6f63dac85d99f4b1de2edf47e1f8750a84",
+        "with_provider_in_cwd": 917
+      },
+      "one_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:$ORIGIN/tail"
+        ],
+        "sha256": "9b7c327d69874de4bbc22d88d8740e4c4fe6b8838839de2a73c8bbeb810c4009",
+        "with_provider_in_cwd": "provider missing"
+      },
+      "repeated_flag": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent:$ORIGIN/tail"
+        ],
+        "sha256": "9b7c327d69874de4bbc22d88d8740e4c4fe6b8838839de2a73c8bbeb810c4009",
+        "with_provider_in_cwd": "provider missing"
+      },
+      "then_tail": {
+        "empty_cwd": "provider missing",
+        "needed": [
+          "libpatchelf_component_probe.so"
+        ],
+        "search": [
+          "RUNPATH",
+          "$ORIGIN/absent::$ORIGIN/tail"
+        ],
+        "sha256": "251c79c48464e18339e7e08f4bbc29d9f675e607a7d5e749ce8c77712c8a3859",
+        "with_provider_in_cwd": 917
+      }
+    }
+  },
+  "provider": "cffaf2869c685a7b1fb3af96119eb1642dec884ef3a8794ce17bef6e7141036b",
+  "source": {
+    "empty_cwd": "provider missing",
+    "needed": [
+      "libpatchelf_component_probe.so"
+    ],
+    "search": [
+      "RUNPATH",
+      "$ORIGIN/absent"
+    ],
+    "sha256": "d91c4f7fa677e9ead347d17a27efb692dec87a865026c876dc3a022b7802dbbd",
+    "with_provider_in_cwd": "provider missing"
+  }
+}
