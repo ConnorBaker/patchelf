@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 04:45 UTC",
+  "updated_utc": "2026-11-22 04:53 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,21 +9,16 @@
   },
   "current_gate": {
     "status": "active",
-    "next_action": "Test a source-derived choice of the path row position on the ordinary caller. In one fixed layout the public object reads 44 at 0x210 and only position 7 of 9 survives the existing placement and publication readers. Compare a direct scan of the source constraints with an interval calculation at matched actual outputs, runtime and full proof cost. Recheck incumbent public proofs and installed package/loader cases before selecting a successor.",
+    "next_action": "Derive independently useful source success for the ordinary unforced path operation on the family distinguished by an exported byte in DYNAMIC. Use the original pool, LOAD/role elections and one typed layout to derive the chosen row and its serialized observations. Account for earlier chooser results and the public file action. Compare the whole client cost against existing source proofs before adding a parallel proof implementation.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "selection": "Integration 75042a33b selects native 75e2eee56 and tests 28926fe2c. SONAME and path operations share typed placement, retain the registered loaded and physical observations, preserve intermediate prints, and re-elect final-body ownership before restoring the original package frame. On the installed corpus all 42 outcomes match the prior selection.",
+    "selection": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "decision": "Use the actual selected bytes as the shared observation boundary. The command retains its first qualifying proposal, including original occurrence multiplicity and independently elected string pools. Its file interpretation observes the emitted bytes. The warning or class diagnostic has its own operand and IO position.",
     "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
     "occurrence_law": "denotation/page-tail/soname/last-role/path-occurrence-law/README.md",
     "position_comparison": "denotation/page-tail/soname/mixed/ordered-cuts/interior.log",
     "occurrence_retry": "denotation/page-tail/soname/mixed/occurrence-image/README.md",
-    "comparison_in_verification": {
-      "runtime": "92d3438f49baacc790ba956b413263961a70aa20",
-      "test_tree": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
-      "question": "Does choosing a position from original initialized-byte demands admit useful cases while preserving the complete package and CLI observations? The two-position comparison misses a file with exactly one successful interior position.",
-      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/Interior.lean",
-      "status": "Ordinary Lean interpreter reproduces the unique interior-cut output. Independent native and whole-caller proof comparison underway."
-    }
+    "proof_scope": "denotation/page-tail/soname/mixed/ordered-cuts/README.md#remaining-source-implication-for-the-interior-cut-family",
+    "unresolved_positional_domain": "denotation/page-tail/soname/positional/README.md"
   },
   "continuation": {
     "status": "active",
@@ -31,15 +26,15 @@
   },
   "production_current": {
     "branch": "integration/lean-elf",
-    "source": "75042a33be65cd29a1a80974422e50c2a2e49f8a",
+    "source": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 820 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
-    "lean_tree": "c82d436f9c8e3daacffc260faa3db2a3e1c485d6",
-    "native_build_source": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
-    "binary": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405",
-    "normal_test_source": "28926fe2c8d856c855db45739565c06aff1fa5db",
-    "entry": "denotation/page-tail/soname/full-effects/original-program-reader/README.md",
-    "suite": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/product-75e2eee56/suite/README.md",
+    "upstream_ancestry": "0 upstream-only, 823 integration-only at verified master 2b4b49d36. The C++ src tree is identical. The upstream staging branch is an ancestor of master.",
+    "lean_tree": "31e689efd25c7f4eff81b3d8804a89b45fc1f32c",
+    "native_build_source": "92d3438f49baacc790ba956b413263961a70aa20",
+    "binary": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+    "normal_test_source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+    "entry": "denotation/page-tail/soname/mixed/ordered-cuts/README.md",
+    "suite": "denotation/page-tail/soname/mixed/ordered-cuts/normal-native-92d3438f4/suite/README.md",
     "tests": {
       "upstream": {
         "pass": 65,
@@ -56,7 +51,7 @@
         "fail": 0,
         "skip": 6
       },
-      "scope": "On 75e2eee56 and tests 28926fe2c, official 65/0/9, local 90/0/1, seeded properties 25/0/6. All 42 installed outcomes matched selected 3e (41 identical outputs and the same glibc self-loader refusal). Twenty-five of 29 mixed requests succeed and four feasible earlier-SONAME requests refuse. Twelve ordinary combinations restore a 700-byte record at the original offset and the executable reads it. Two diagnostic outcomes differ in additional controls.",
+      "scope": "Native 92d on test child 7a53 passes all 29 registered compound commands. Of the previous 25 successes, 20 files are identical and five RUNPATH layouts change with the same enrolled observations. Additional grid 14/17, previously 8/17. Installed 42/42 outcomes match 75e, including 41 identical files and the same loader refusal. Twelve package self-reads, mapped/physical NOTE and nine Nix scanner controls retain their observations.",
       "additional_local": {
         "name": "75-cli-rpath-os-payload.sh",
         "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
@@ -77,11 +72,10 @@
         "source": "86f63c64f74427288d17b556f959b726cea8ddbc"
       }
     },
-    "cost": "162 tracked Lean sources / 37,482 physical / 33,624 nonblank. Main has 146 modules / 34,570 physical / 30,980 nonblank, 343 direct project imports, 2,834 transitive compiler bindings and 148 native link objects.",
-    "whole_port_comparison": "Full tracked physical Lean lines: starting 25,081, 027b 37,102, f2c 37,159, 86f 37,168, 74a 37,185, 70ce 37,221, 3785 37,276 78a 37,291, and 599b 37,291. Previous 7a3 has 37,294 physical lines, three more than 599b and 12,213 above the starting inventory. Coverage differs across the historical revisions. Previous 3e473afcf has 37,395 physical lines (101 above 7a3; 34 below ce630, 12,314 above the original 25,081). Selected 75e2eee56 has 37,482 physical lines, 87 more than 3e473afcf and 12,401 above the starting inventory. The mixed-operation coverage changed.",
-    "previous_selected": "05f6f402dc74b0398029c796f217f98880c61b5b",
-    "selected_upper_proof_transport": "denotation/page-tail/typed/product-case77/masked-section-layout/public-contracts/whole-string-successor/product-75e/README.md",
-    "open_mixed_soname": "denotation/page-tail/soname/mixed/README.md"
+    "cost": "162 tracked Lean sources, 37,525 physical lines and 33,665 nonblank. Main has 146 modules, 34,613 physical lines and 31,021 nonblank, 343 direct project imports, 2,834 transitive compiler bindings and 148 native link inputs.",
+    "whole_port_comparison": "The 43-line increase over 75e admits additional original files. The complete inventory is 12,444 physical lines above the starting 25,081. Coverage differs and whole-design concision remains open.",
+    "previous_selected": "75042a33be65cd29a1a80974422e50c2a2e49f8a",
+    "selected_upper_proof_transport": "denotation/page-tail/soname/mixed/ordered-cuts/public-force/cost.json"
   },
   "open": [
     "Extend the independently qualified i386 versioned pathless profile to broader sources, alternate layouts/pages and compound dependency edits. Same-ABI width-uniform and changing-ABI per-spelling theorems have distinct domains. Public argv and actual package loading carry separate conditions.",
