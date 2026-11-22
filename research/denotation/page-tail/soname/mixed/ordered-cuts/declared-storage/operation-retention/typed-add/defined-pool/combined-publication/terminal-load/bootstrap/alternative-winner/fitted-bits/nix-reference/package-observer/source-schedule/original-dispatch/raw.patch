@@ -1,0 +1,121 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1680,9 +1680,49 @@
+ 
+ abbrev StoredAlternative := ByteArray → ByteArray → Except String (Option ByteArray)
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (alternative : Option StoredAlternative := none) : IO Unit := do
+-  let input ← IO.FS.readBinFile path
++open ClassView MappedPathSet in
++/-- Try a supplied assignment only within the original active path rows and
++their old C strings. Every other physical byte, including any trailer, stays fixed. -/
++def admittedStored? (a : FlagArgs) (opts : Options) (src : ByteArray) (construct : StoredAlternative) :
++    Option {r : ByteArray × Option ByteArray // checkFileContext opts src r.1 = .ok ()} := do
++  guard (a.ordinaryPathSet && !opts.forceRpath)
++  let text ← a.pathValue "--set-rpath"
++  guard (!text.isEmpty && !text.data.contains 0)
++  let e := (← (parse src).toOption).elf
++  guard ((commandSectionNames e).isOk && (validateBytes src).isOk &&
++    (ResolutionCache.cacheOwner src e).toOption == some none)
++  let some s ← (pathNameSource src).toOption | none
++  guard (supported s true && !s.view.sections.any (·.kind == 0x6ffffffd) &&
++    (s.view.runtimeCacheNotes src).toOption.any List.isEmpty)
++  let some raw ← (construct src text).toOption | none
++  let ready ← (pathOrNeededBytes a opts src raw).toOption
++  let out := ready.1
++  guard (out.size == src.size && (validateBytes out).isOk && (PathOccurrences.check src s text false out).isOk)
++  let parts := FileTrailer.split src e
++  guard (src.extract parts.body.size src.size == out.extract parts.body.size out.size && parts.holes.all (fun h =>
++    src.extract h.start h.stop == out.extract h.start h.stop))
++  let f := s.view.format
++  let mut cells := []
++  let mut frame := (← (prepare src s 29 false).toOption).reads
++  for (role,area) in ← (pools src s).toOption do
++    let table ← if role.layers.isEmpty then pure role.extent else
++      (s.view.runtimeOrigin (some role.layers) src role.extent.pos role.extent.len).toOption
++    let mut rows := []
++    for ((tag,index),i) in role.rows.zipIdx do
++      if !pathTag tag then continue
++      let old ← (StringTable.mk role.pool).lookup index
++      rows := ⟨table.pos+i*f.dynamic.size,f.dynamic.size⟩ :: rows
++      cells := ⟨area.pos+index,old.size⟩ :: cells
++    frame := outsideFields table rows ++ frame
++    cells := rows ++ cells
++  guard ((frame ++ outsideFields ⟨0,src.size⟩ cells.eraseDups).all (fun r => r.bytes src == r.bytes out))
++  guard ((restorePoolReaders src e out).toOption == some out)
++  guard ((checkMappedNotes e src out).isOk)
++  match h : checkFileContext opts src out with
++  | .ok () => return ⟨ready,h⟩
++  | .error _ => none
++
++def ordinaryFlagInput (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) : IO Unit := do
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+@@ -1710,16 +1750,6 @@
+     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)
+     pure {a with flags := a.flags.filter (· != "--print-interpreter")}
+   else pure a
+-  let publish (ready : ByteArray × Option ByteArray) : IO Unit := do
+-    if let some construct := alternative then
+-      if a.ordinaryPathSet && !opts.forceRpath then
+-        if let some text := a.pathValue "--set-rpath" then
+-          match h : checkFileContext opts input ready.1 with
+-          | .ok () => return ← commitChecked a opts path input ready h
+-          | .error why =>
+-            let some alt ← IO.ofExcept (construct input text) | throw (IO.userError why)
+-            return ← publishPathOrNeeded a opts path input alt
+-    commitPrepared a opts path input ready
+   let mut rejected : Option String := none
+   if !foreign && a.ordinaryPathSet then
+     let preferred ← try
+@@ -1727,7 +1757,7 @@
+     catch _ => pure none
+     if let some out := preferred then
+       match pathOrNeededBytes a opts input out with
+-      | .ok bytes => return ← publish bytes
++      | .ok bytes => return ← commitPrepared a opts path input bytes
+       | .error why =>
+         if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+         rejected := some why
+@@ -2003,7 +2033,7 @@
+               IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
+               else pure proposed
+             match pathOrNeededBytes a opts input chosen with
+-            | .ok bytes => return ← publish bytes
++            | .ok bytes => return ← commitPrepared a opts path input bytes
+             | .error why =>
+               if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+               rejected := rejected <|> some why
+@@ -2031,7 +2061,7 @@
+     if let some raw := movablePath? a opts input then
+       if let some result := movedPublication? a opts input pe.elf raw then
+         match result with
+-        | .ok bytes => return ← publish bytes
++        | .ok bytes => return ← commitPrepared a opts path input bytes
+         | .error later =>
+           if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
+     rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
+@@ -2040,9 +2070,20 @@
+     let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
+       else pathBytes a opts input out (reached := reached)
+     match ready with
+-    | .ok bytes => publish bytes
++    | .ok bytes => commitPrepared a opts path input bytes
+     | .error why => recover (IO.userError why) true
+   | .error why => recover why false
++
++/-- Choose an action before executing it. A publication error cannot select another action. -/
++def selectStored (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (alternative : Option StoredAlternative) : IO Unit :=
++  match alternative.bind (admittedStored? a opts input) with
++  | some ready => commitChecked a opts path input ready.val ready.property
++  | none => ordinaryFlagInput a opts path input
++
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (alternative : Option StoredAlternative := none) : IO Unit := do
++  selectStored a opts path (← IO.FS.readBinFile path) alternative
+ 
+ def flagHelp := "syntax: patchelf
+   [--set-interpreter FILENAME]
