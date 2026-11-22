@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 04:09 UTC",
+  "updated_utc": "2026-11-22 04:16 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -17,7 +17,7 @@
     "dependency_closure": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/transitive/README.md",
     "structural_validation": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/wire-validity/README.md",
     "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
-    "selection": "Integration 0a8c386cb selects native 3e473afcf and tests ee383e1dd. Ordinary forced-path growth reuses the typed ELF encoder and retains the separately elected Linux and glibc object values on the new original/operand families. Ordinary SONAME changes still damage that same object; unforced SET safely refuses five previously damaging cases.",
+    "selection": "Integration 05f6f402d selects native 3e473afcf and tests ee383e1dd. Ordinary forced-path growth reuses the typed ELF encoder and retains the separately elected Linux and glibc object values on the new original/operand families. Ordinary SONAME changes still damage that same object; unforced SET safely refuses five previously damaging cases.",
     "stored_index_control": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/retained-index/README.md",
     "stored_package": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/README.md",
     "different_source_readings": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/independent-readers/README.md",
@@ -382,11 +382,11 @@
       "activation_placement": {
         "candidate": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
         "tests": "ee383e1dd4b74455efc7a8c8c8b52cec8aecf31a",
-        "decision": "Select the existing typed encoder with source-derived placement, retained object support and checked named-cache erasure. Its complete shipping source is 34 lines shorter than ce630 and 101 above 7a. Case 77 and installed regression suite pass. Generic suffix multiplicity, performance on long trailers and original-source sufficiency for the new constructor remain separate obligations.",
+        "decision": "Select the existing typed encoder with source-derived placement, retained object support and checked named-cache erasure. Its complete shipping source is 34 lines shorter than ce630 and 101 above 7a. Case 77 and installed regression suite pass. Generic suffix multiplicity, performance on long trailers and broader independently useful source conditions remain separate obligations.",
         "comparison": "denotation/page-tail/activated/README.md",
         "named_cache": "denotation/page-tail/typed/product-case77/named-cache/README.md",
         "smaller_file": "denotation/page-tail/typed/shared-pool/README.md",
-        "selection": "0a8c386cb55a08bee5c2920613035b913669d476",
+        "selection": "05f6f402dc74b0398029c796f217f98880c61b5b",
         "native": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
         "evidence": "denotation/page-tail/typed/product-case77/masked-section-layout/README.md",
         "suite": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/product-7a3a11569/product-3e473afcf/suite/README.md",
@@ -404,7 +404,15 @@
           "mixed_commands": "denotation/page-tail/soname/mixed/README.md"
         },
         "suffix_scan": "denotation/page-tail/typed/product-case77/mapped-suffix-work/README.md",
-        "suffix_scan_decision": "Retain the existing native scan. Bounding the search by the hull of declared objects preserves the complete ordered Except result and reduces the long-tail VM cost, but the global version penalizes a one-byte read among 8,192 objects. Narrow deployment adds 18 shipping lines; incumbent whole native FORCE completes the 1 MiB case in 88 ms. Optimized whole native remains unmeasured."
+        "suffix_scan_decision": "Retain the existing native scan. Bounding the search by the hull of declared objects preserves the complete ordered Except result and reduces the long-tail VM cost, but the global version penalizes a one-byte read among 8,192 objects. Narrow deployment adds 18 shipping lines; incumbent whole native FORCE completes the 1 MiB case in 88 ms. Optimized whole native remains unmeasured.",
+        "bounded_public_source": "denotation/page-tail/typed/product-case77/masked-section-layout/from-original/README.md",
+        "source_proof_scope": "On no-named-cache AArch64 ET_DYN with automatic geometry, the qualified typed placement and actual winning forced-path command are proved. Source prediction on the earlier family and transported typed validity from an original representative on the fresh-spelling family have different domains. A qualifying Nix source admits the 67,113-byte construction but the ordinary chooser actually selects an earlier 2,049-byte output. For the fresh-spelling comparison the same public proof grows from 42,146 to 42,502 physical lines.",
+        "rejected_suite": {
+          "runtime": "286e0e4b104e1d907f48a2eb19d58149e486ec98",
+          "tests": "95085f2e20ab1f38b99edcb28f2423081831e099",
+          "reason": "The corrected self-reader and 25 of 29 mixed command cases pass on the normal native. The unchanged 59-program-path-bytes case fails. A declared physical PT_NOTE loses its OBS header and payload even though the mapped callback remains zero and the requested path prints correctly. The selected 3e refuses that changed ambiguous file and admits identity. Keep the current executable and repair every reached publication route.",
+          "framing_evidence": "denotation/page-tail/soname/grouped-actions/README.md"
+        }
       }
     },
     "earlier_version_import_decision": "Keep a single executable consumer interpretation of relocation-selected version imports. A moved pool may overlap a demanded original byte when the requested value agrees there. Source zero capacity and a least-address policy determine this realization. Native tests with zero, one or several admissible placements, two package shapes and a failing one-byte neighbor distinguish the equation from blanket exclusion or a fixed displacement."
@@ -415,10 +423,10 @@
   },
   "production_current": {
     "branch": "integration/lean-elf",
-    "source": "0a8c386cb55a08bee5c2920613035b913669d476",
+    "source": "05f6f402dc74b0398029c796f217f98880c61b5b",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 814 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
-    "lean_tree": "82beb20ec4066af226982b109195ca8e60b45eae",
+    "upstream_ancestry": "0 upstream-only, 815 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
+    "lean_tree": "d575b814494ec318b4ce1c6fb24b067c2212c04c",
     "native_build_source": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
     "binary": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
     "normal_test_source": "ee383e1dd4b74455efc7a8c8c8b52cec8aecf31a",
