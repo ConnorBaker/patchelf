@@ -1,0 +1,34 @@
+GNU/Linux AArch64, pinned Lean 4.29.1 interpreter, after module compilation.
+Reproduction in the verified Flat + research tier, with generated control and os-dirty in the cwd:
+/usr/bin/time -f "both_cli_vm %e sec %M KiB" lean -DwarningAsError=true --run Measure.lean control os-dirty
+
+control 67528 qualify_ns 248985516 ordinary_ns 130541236
+control 67528 qualify_ns 219469087 ordinary_ns 115243607
+control 67528 qualify_ns 219231741 ordinary_ns 114849939
+control 67528 qualify_ns 219111211 ordinary_ns 115047078
+control 67528 qualify_ns 218955865 ordinary_ns 114710115
+os-dirty 67528 qualify_ns 219042619 ordinary_ns 131029945
+os-dirty 67528 qualify_ns 219655841 ordinary_ns 115499818
+os-dirty 67528 qualify_ns 219173580 ordinary_ns 114860307
+os-dirty 67528 qualify_ns 219197084 ordinary_ns 114871156
+os-dirty 67528 qualify_ns 219178268 ordinary_ns 115067974
+both_cli_vm 4.03 sec 1544648 KiB
+
+Measure.lean
+
+import Cleaned
+open Patchelf CLI AddPublication
+
+def main (args : List String) : IO Unit := do
+  for f in args do
+    let src ← IO.FS.readBinFile f
+    let d := f++".speed"
+    let x := "x".toUTF8
+    let a := addArgs x d f
+    for _ in [0:5] do
+      let start ← IO.monoNanosNow
+      let ok ← IO.ofExcept (cleanedOriginal src x f d)
+      let middle ← IO.monoNanosNow
+      flagFile a {outputPath:=some d} ⟨f⟩
+      let stop ← IO.monoNanosNow
+      IO.println s!"{f} {ok.bytes.size} qualify_ns {middle-start} ordinary_ns {stop-middle}"

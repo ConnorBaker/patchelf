@@ -1,0 +1,70 @@
+{
+  "bounds": {
+    "CleanPlan": {
+      "source": "5e6e79269b80b61b34bd8bc306b2c1d29a68104faf5591f69856a190e3a662a5",
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "physical": 87,
+      "olean": "3429a634598da03a872cf0304c05e8ce62c0c89921765d307ba206c1e4c4655a"
+    },
+    "Cleaned": {
+      "source": "ace8bb57587022a79df4a7e29da4aa52be00c9129d5bb7343e691b23f1fc6006",
+      "direct": [
+        "CleanPlan",
+        "OriginalCaller"
+      ],
+      "physical": 71,
+      "olean": "883eacfe8b3f3671aae3db1c39ffd1c07b8490621ad0d5d28d38b334a275c48c"
+    },
+    "RefusalCase": {
+      "source": "785bd60cbe5822c63dbfa3c5c4d502310acf3351ec56e884e58f9d38cb4187c0",
+      "direct": [
+        "Cleaned"
+      ],
+      "physical": 13,
+      "olean": "806daafcd299e6c1dedbda6f69b577fa46a3f693d02a047d39b50c3ea00db865"
+    },
+    "CleanupCase": {
+      "source": "ca88e36fe42eabadea3d6a88b545f2af544d07b396417ef9fdf883366bd5f06b",
+      "direct": [
+        "RefusalCase"
+      ],
+      "physical": 25,
+      "olean": "e270a5a52e18f15b510d57d25ead30e90addfd542f7058f6fbd046aa7c192968"
+    }
+  },
+  "std": "audited 95 declarations",
+  "pin": "f64a5ad6781a5122084a318633b1fcadc381ebc5",
+  "source": {
+    "control": "2e4343b2e345d598f2c40408e6e48c372437ad73482b8bd53cf5bdbed20c2aad",
+    "split": "3b395a7944238c0bd896316c7911da3cc78b6078fa491cad5459f9a80e72703a",
+    "os-dirty": "5ea250b6fecb4a6e8381ad210c7b8d20e9aaff951cc90d697eb900c16cdaba17",
+    "os-adjacent": "48a12a75590692c69d570b8f8447ecfc3cf6871603428d4080b96ded71a742a4",
+    "overlap": "7702259ac9f0f1fbe8ac072cf8b6f0a58666f4dd92fd791aeb19991c5eb56013"
+  },
+  "public": {
+    "control": "c1980bef86673768425c89a13e8e9ad8bb5f143fe9d898a3bc4a36fd3ee38ac2",
+    "split": "9b4860b6152fd8570b91cdc5a5fb88da6aaffa3fa3db3abffe0bb531e0c27ca0",
+    "os-dirty": "d8c7a260ee05670dccd8b17dedfb983077803ebdb08f241427513c3d1f51e872",
+    "os-adjacent": "35687aa9fccf6a89ae4276d39e96d92e5e736e00cdf2f446f5f05fc6b923a037",
+    "overlap": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+  },
+  "trace": [
+    "control bytes=67528 cleanup=[65626, 65627, 65628, 65629, 65630, 65631, 65632] os42=[] forgedObserved=true forgedReady=accepted",
+    "split bytes=67528 cleanup=[65626, 65627, 65628, 65629, 65630, 65631, 65632] os42=[] forgedObserved=true forgedReady=accepted",
+    "os-dirty bytes=67528 cleanup=[65627, 65628, 65629, 65630, 65631, 65632] os42=[#[36]] forgedObserved=false forgedReady=search-path edit changes an OS-specific program payload",
+    "os-adjacent bytes=67528 cleanup=[65626, 65627, 65628, 65629, 65630, 65631, 65632] os42=[#[0]] forgedObserved=true forgedReady=accepted",
+    "qualified src=output sections overlap each other or the section header table cleaned=output sections overlap each other or the section header table checked=true store=false actual=op precondition failed: replace path: bad precondition (linked string-pool ownership differs) untouched=true"
+  ],
+  "maintainedMainAndCleaned": [
+    160,
+    35549,
+    365
+  ],
+  "withCase": [
+    162,
+    35587,
+    367
+  ]
+}

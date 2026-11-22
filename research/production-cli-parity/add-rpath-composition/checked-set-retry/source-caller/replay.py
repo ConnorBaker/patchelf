@@ -70,7 +70,7 @@ def lower():
     return sources
 
 
-def main(sdk, warm, archive):
+def main(sdk, warm, archive, extension=None):
     normal = json.load(gzip.open(HERE.parent / "bindings.json.gz"))
     roster = normal["roster"]
     vendor = ELF / "foreign-official-mips-pages/same-spelling-mode/normal-public/vendor"
@@ -151,6 +151,8 @@ run_elab do
         elif (HERE/"bindings.json").exists():
             assert receipt==json.loads((HERE/"bindings.json").read_text())
         print(json.dumps({k:v for k,v in receipt.items() if k!="upper"},indent=2))
+        if extension:
+            extension(w, lib, env, receipt)
 
 
 if __name__=="__main__":
