@@ -1,0 +1,19 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1391,12 +1391,14 @@
+   let old := fun refs : PathStrings => (ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join
+   need (roles.all (fun r => (paths r.strings).size == 1 && (old r.strings).isSome)) "requires one readable path per role"
+   let append := fun refs => appendPathComponent ((old refs).getD {}) arg
+-  let out ← stored src s 29 arg (goals := (roles.map (fun r => append r.strings)).toArray)
++  let wanted := mapStrings (fun refs => (observePathRole refs).retained ++ #[(29,some (append refs))]) s.meaning
++  let outputs := wanted.linked.toList ++ wanted.worlds.flatMap Prod.snd
++  let out ← stored src s 29 arg (goals := (outputs.map fun refs => (refs.back?.bind Prod.snd).getD {}).toArray)
+   let (ready,_) ← pathOrNeededBytes a opts src out
+   (validateBytes ready).mapError (fun err => err.message)
+   let some t ← pathNameSource ready | throw "missing published ADD roles"
+   need (noDefs t) "unexpected published version definitions"
+-  acceptMeaning src ready s t (mapStrings (fun refs => (observePathRole refs).retained ++ #[(29,some (append refs))]) s.meaning)
++  acceptMeaning src ready s t wanted
+   let final := (← (parse ready).mapError parseErrorMessage).elf
+   need ((← Run.dynStrings final .runpath) == [named] && (← Run.dynStrings final .rpath).isEmpty) "named ADD request differs"
+   for tag in [DynTag.needed,.soname] do

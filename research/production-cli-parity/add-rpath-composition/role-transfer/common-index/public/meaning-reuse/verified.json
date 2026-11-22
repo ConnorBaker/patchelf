@@ -1,0 +1,75 @@
+{
+  "product": "b606a959db75f4c44739d6dd11e731a17c3d1bbc",
+  "sourceCostDelta": {
+    "NoteMemoryView": 0,
+    "ProgramBacking": 0,
+    "AllocationBacking": 0,
+    "OSPathFrame": 0,
+    "RelocationFields": 0,
+    "DirectRetention": 0,
+    "IndexWindows": 0,
+    "Original": 8,
+    "Source": 1,
+    "StoredSource": 0,
+    "SourceCases": 0,
+    "Actual": 0,
+    "Inspect": 0,
+    "Run": 0
+  },
+  "productLineDelta": 2,
+  "physical": {
+    "Main": 34679,
+    "receipt": 35297,
+    "MainProofAndControls": 35427
+  },
+  "cases": {
+    "alias0": {
+      "source": "0ed4a3ee958c5a91620abf18ff7efcd6cc00fe08ff6980cc0a450da675855744",
+      "outputOrSentinel": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "observations": [
+        "goals=[\"$XRIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\",",
+        " \"$ORIGIN:x\", \"$ORIGIN:x\"]",
+        "original: initial object data changed"
+      ]
+    },
+    "alias1": {
+      "source": "1776114a8f4d7d106302c6b7ff0a2b14ac9464fd0f43704f7be2451aa4919fd2",
+      "outputOrSentinel": "6bc10ffd8fe5d20dc80137fc3740936eefb812bca098ce404aa6aa58eefd73f4",
+      "observations": [
+        "goals=[\"$XRIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\",",
+        " \"$ORIGIN:x\", \"$ORIGIN:x\"]",
+        "original: ok 67552"
+      ]
+    },
+    "aligned": {
+      "source": "17c9845d5d8e2e0938a00443fcf2ee261141e2d82e013aa76ffda08081c2d53b",
+      "outputOrSentinel": "ebc47eeb670bf6e6fa0d5ad269f3aff4bfce1a278bb9021bbbb68db194f6e250",
+      "observations": [
+        "goals=[\"$XRIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\",",
+        " \"$ORIGIN:x\", \"$ORIGIN:x\"]",
+        "original: ok 67552",
+        "empty-operand: expected standalone unforced plain ADD",
+        "missing-path: requires one readable path per role",
+        "unreadable-path: requires one readable path per role",
+        "ordered-goals=[\"run:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\",",
+        " \"$ORIGIN:x\", \"$ORIGIN:x\"]",
+        "multiple-paths: requires one readable path per role"
+      ]
+    },
+    "missing": {
+      "source": "37b753f490de03e646a0cf09aebc1e6df6748f8ada1ad486198dbca2f69159bf",
+      "outputOrSentinel": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "observations": [
+        "goals=[\"$XRIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\", \"$ORIGIN:x\",",
+        " \"$ORIGIN:x\", \"$ORIGIN:x\"]",
+        "original: requested path absent from an elected pool"
+      ]
+    }
+  },
+  "compiled": {
+    "Flags": "0b4dcfe2a39d041619ad7261040fce3675acf3e025ad81a87c4114387c510b2f",
+    "Main": "3bf7c5c742b45d454e29859be7b96e1b335dccabe1aa0c2c063efbda1a061df7",
+    "Law": "9b86918410bc752831d54d4e3029767eb5d13a263451443a2bbc1c4a79949d94",
+    "StoredSource": "e6628120f17755b205f9be753e32885885a01ed4b395f66bb8990f00d472499f"
+  }
+}

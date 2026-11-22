@@ -1,0 +1,122 @@
+--- a/Original.lean
++++ b/Original.lean
+@@ -2,9 +2,9 @@
+ open Patchelf Elf ClassView MappedPathSet StoredNeeded
+ namespace RoleAppend
+ 
+-deriving instance DecidableEq for Span
++deriving instance DecidableEq, ReflBEq, LawfulBEq for Span
+ 
+-private def require (P : Prop) [Decidable P] (why : String) : Except String (PLift P) :=
++def require (P : Prop) [Decidable P] (why : String) : Except String (PLift P) :=
+   if h : P then .ok ⟨h⟩ else .error why
+ 
+ private instance {sites text site i goals} : Decidable (PathIndex.Candidate sites text site i goals) := by
+@@ -40,6 +40,12 @@
+   obtain ⟨rfl,rfl⟩ := Prod.mk.inj h
+   exact ⟨codes _ hm,fun _ => rfl⟩
+ 
++private theorem sameIndex (field : Span) (i : Nat) (sites : List PathIndex) :
++    PathIndex.linkedIndex field i (sites.map (·,i)) = i := by
++  induction sites with
++  | nil => rfl
++  | cons site tail ih => simpa [PathIndex.linkedIndex] using ih
++
+ /-- Check a first common index in original role pools. No target reader runs here. -/
+ def qualify (src text : ByteArray) (p : Plan) (goals : Array ByteArray)
+     (s : PathNameSource) :
+@@ -56,7 +62,9 @@
+   have resources := common hw (fun r mem => (hg r mem).2.2)
+   have firstIn : first ∈ p.sites.toList := by simpa using (Array.mem_of_getElem? hp)
+   have owner : (first,i) ∈ picked := List.mem_map.mpr ⟨first,firstIn,rfl⟩
+-  let ⟨chosen⟩ ← require (PathIndex.linkedIndex first.field first.old picked = i) "inconsistent linked index"
++  have chosen : PathIndex.linkedIndex first.field first.old picked = i := by
++    obtain ⟨tail, ht⟩ := List.head?_eq_some_iff.mp (by simpa [List.head?_eq_getElem?] using hp : p.sites.toList.head? = some first)
++    simpa [picked,ht,PathIndex.linkedIndex] using sameIndex first.field i tail
+   have emits : assignPathIndices p.format src text p.sites first.field first.old (fun _ => true) p.fixed p.reads goals =
+       .ok (some (emit src ws,PathIndex.linkedIndex first.field first.old picked)) := assignPathIndices_useful resources
+   return ⟨here,first,hp,i,ws,origins,by simpa only [chosen] using emits,fun site mem => (hg site mem).2.1,fun site mem =>
+--- a/Source.lean
++++ b/Source.lean
+@@ -2,9 +2,6 @@
+ import Patchelf.CLI.Flags
+ open Patchelf Elf ClassView MappedPathSet StoredNeeded CLI
+ namespace RoleAppend
+-deriving instance ReflBEq, LawfulBEq for Span
+-private def require (P : Prop) [Decidable P] (why : String) : Except String (PLift P) :=
+-  if h : P then .ok ⟨h⟩ else .error why
+ 
+ /-- Physical word and pool of the original elected occurrence. Linked occurrences use
+ their numerical section link; runtime occurrences use their own active mapping. -/
+@@ -25,18 +22,22 @@
+ def request (arg : ByteArray) (r : PathNameRole) :=
+   appendPathComponent ((ShrinkPath.occurrences r.strings Prod.fst Prod.snd).1.join.getD {}) arg
+ 
++theorem goalAt (f : α → β) {roles : List α} {r : α} {k : Nat} (mem : (r,k) ∈ roles.zipIdx) :
++    (roles.map f).toArray[k]? = some (f r) := by
++  simp [List.getElem?_toArray, List.getElem?_map, List.mem_zipIdx_iff_getElem?.mp mem]
++
+ /-- Each original occurrence, including coincident rows, gets its own physical pool
+ and desired first-NUL text. Check only original coordinates and the finite license. -/
+-def atRole {src arg p goals s reads} (q : Assignment src arg p goals s reads) (k : Nat) (r : PathNameRole) :
+-    Except String {area : Span // ∃ field site, coordinates src s k r = .ok (field,area) ∧
++def atRole {src arg p goals s reads} (q : Assignment src arg p goals s reads) (k : Nat) (r : PathNameRole)
++    (goal : goals[k]? = some (request arg r)) : Except String {area : Span // ∃ field site, coordinates src s k r = .ok (field,area) ∧
+       p.sites[k]? = some site ∧ site.field = field ∧ area ∈ p.reads ∧ area.bytes src = r.pool ∧
+       (StringTable.mk (area.bytes (emit src q.words))).lookup q.code = some (request arg r)} := do
+   let ⟨(field,area),loc⟩ ← marked (coordinates src s k r)
+   let some ⟨site,num⟩ := p.sites[k]?.attach | throw "missing planned occurrence"
+   let ⟨frame⟩ ← require (area ∈ p.reads) "pool absent from original frame"
+-  let ⟨h⟩ ← require (goals[k]? = some (request arg r) ∧ site.counted = none ∧
++  let ⟨h⟩ ← require (site.counted = none ∧
+     site.field = field ∧ area.bytes src = site.pool.bytes ∧ site.pool.bytes = r.pool) "wrong original role or assignment"
+-  return ⟨area,field,site,loc,num,h.2.2.1,frame,h.2.2.2.1.trans h.2.2.2.2,q.names k _ _ _ num h.1 h.2.1 frame h.2.2.2.1⟩
++  return ⟨area,field,site,loc,num,h.2.1,frame,h.2.2.1.trans h.2.2.2,q.names k _ _ _ num goal h.1 frame h.2.2.1⟩
+ /-- The exact lower writer used by ordinary rolewise ADD; only relocation retention remains. -/
+ theorem stored_fromOriginal {src arg p goals s reads} (q : Assignment src arg p goals s reads)
+     (prepared : prepare src s 29 true arg.isEmpty = .ok p)
+--- a/StoredSource.lean
++++ b/StoredSource.lean
+@@ -29,14 +29,14 @@
+     ∀ area ∈ areas, area.bytes out = area.bytes src
+ 
+ -- Same dependent traversal as NonemptyObjects.allOf, specializing the predicate here.
+-private def readings (xs : List α) (P : α → Prop) (get : (x : α) → Except String (PLift (P x))) :
++private def readings (xs : List α) (P : α → Prop) (get : (x : α) → x ∈ xs → Except String (PLift (P x))) :
+     Except String (PLift (∀ x ∈ xs, P x)) := do
+   match xs with
+   | [] => return ⟨by simp⟩
+   | x::rest =>
+-    let ⟨h⟩ ← get x
+-    let ⟨t⟩ ← readings rest P get
+-    return ⟨by intro a mem; rcases List.mem_cons.mp mem with rfl | m; exact h; exact t a m⟩
++    let ⟨h⟩ ← get x (by simp)
++    let ⟨t⟩ ← readings rest P (fun y hy => get y (.tail _ hy))
++    return ⟨List.forall_mem_cons.mpr ⟨h,t⟩⟩
+ 
+ /-- Only original reads and the finite proposed assignments enter this qualification. -/
+ def fromOriginal (src arg : ByteArray) : Except String ((out : ByteArray) × Receipt src arg out) := do
+@@ -50,8 +50,8 @@
+   let result ← qualify src arg p goals s
+   let q := result.2
+   let out := emit src q.words
+-  let ⟨allReads⟩ ← readings roles.zipIdx (Reading src out arg s p.format q.code) fun (r,k) => do
+-    let ⟨area,siteAt⟩ ← atRole q k r
++  let ⟨allReads⟩ ← readings roles.zipIdx (Reading src out arg s p.format q.code) fun (r,k) mem => do
++    let ⟨area,siteAt⟩ ← atRole q k r (goalAt _ mem)
+     return ⟨by
+       obtain ⟨field,site,h,num,whereAt,fr,before,named⟩ := siteAt
+       have mem : site ∈ p.sites.toList := by simpa using (Array.mem_of_getElem? num)
+--- a/SourceCases.lean
++++ b/SourceCases.lean
+@@ -12,8 +12,8 @@
+     let result ← qualify src arg p goals s
+     let q := result.2
+     let mut origins := #[]
+-    for (r,k) in roles.zipIdx do
+-      let area ← atRole q k r
++    for h : (r,k) in roles.zipIdx do
++      let area ← atRole q k r (goalAt _ h)
+       origins := origins.push (area.val.pos,String.fromUTF8! (request arg r))
+     return (emit src q.words,q.code,origins)
+   match checked with
