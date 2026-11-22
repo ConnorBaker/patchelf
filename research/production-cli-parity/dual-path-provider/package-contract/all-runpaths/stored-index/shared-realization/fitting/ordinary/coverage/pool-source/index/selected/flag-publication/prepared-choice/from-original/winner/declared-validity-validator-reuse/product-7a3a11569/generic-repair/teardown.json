@@ -1,0 +1,36 @@
+{
+  "sealedEvidence": "48c19e59403aa9fa219b522926a1fcb51c928e5b",
+  "productCandidate": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "removed": [
+    "/dev/shm/opaque-repair.8ofs3J1C",
+    "/tmp/patchelf-generic-repair-owner"
+  ],
+  "projectWorktreesRemoved": 0,
+  "branchesRemoved": 0,
+  "sourceBuildsOutsideStage": 0,
+  "borrowersReleased": [
+    "root",
+    "public_join (donor released earlier)",
+    "two_section_validity",
+    "package_execution",
+    "path_proof_recovery",
+    "publication_projection"
+  ],
+  "uniqueInodes": 2272,
+  "allocatedBytesIncludingHardlinks": 867729408,
+  "exclusivelyOwnedAllocatedBytesRemoved": 498851840,
+  "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+  "pre": {
+    "incoming": [],
+    "active": [],
+    "pointers": [],
+    "symlinksChecked": 934
+  },
+  "post": {
+    "incoming": [],
+    "active": [],
+    "pointers": [],
+    "symlinksChecked": 934
+  },
+  "note": "Independent by-value borrower hardlinks excluded from exclusively owned count. No AOT objects or native executable were built by this experiment."
+}
