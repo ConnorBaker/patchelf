@@ -1,0 +1,47 @@
+{
+  "source_sha256": "b3864439976fa885f4506a7613b1da6fe24b934fdc580b3d812eb54fa3f55162",
+  "native_sha256": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "cases": [
+    {
+      "mode": "native",
+      "debug": true,
+      "preexisting": false,
+      "status": 0,
+      "stderr": [
+        "  -> processing SOURCE",
+        "  -> using class-indexed DYNAMIC path realization"
+      ],
+      "destination_sha256": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+    },
+    {
+      "mode": "selective",
+      "debug": false,
+      "preexisting": false,
+      "status": 0,
+      "stderr": [],
+      "destination_sha256": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+    },
+    {
+      "mode": "selective",
+      "debug": true,
+      "preexisting": false,
+      "status": 1,
+      "stderr": [
+        "  -> processing SOURCE",
+        "patchelf: resource exhausted (error code: 28, no space left on device)"
+      ],
+      "destination_sha256": null
+    },
+    {
+      "mode": "selective",
+      "debug": true,
+      "preexisting": true,
+      "status": 1,
+      "stderr": [
+        "  -> processing SOURCE",
+        "patchelf: resource exhausted (error code: 28, no space left on device)"
+      ],
+      "destination_sha256": "284a9884f9f33011f699b0b612476319e5248bdb8227b42c8d87f6c16687a418"
+    }
+  ]
+}
