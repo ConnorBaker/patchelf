@@ -78,4 +78,18 @@ def main():
             assert hashlib.sha256(path.read_bytes()).hexdigest()==h
             loader(path); print(path.name,observe(path),h)
 
+        if len(sys.argv) == 2:
+            for source in [cached, swapped]:
+                dst = d / 'registered'
+                sentinel = b'before cache transport'
+                dst.write_bytes(sentinel)
+                before = source.read_bytes()
+                result = subprocess.run(
+                    [sys.argv[1], '--run', here/'FileRun.lean', '25:47', '--', *args,
+                     '--output', dst, source], capture_output=True, text=True)
+                assert result.returncode == 1 and not result.stdout, result
+                assert 'cache removal needs transport of enrolled symbol occurrences' in result.stderr, result
+                assert before == source.read_bytes() and dst.read_bytes() == sentinel
+                print(source.name, 'registered', result.returncode, result.stderr.strip())
+
 if __name__=='__main__':main()
