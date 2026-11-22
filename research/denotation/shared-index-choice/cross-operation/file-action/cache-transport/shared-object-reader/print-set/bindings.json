@@ -1,5 +1,4 @@
 {
-  "parent": "a78f40622706adf615ba20b72845fb633c50bc4a",
   "patch": "214f6b367bfe92f25ec328e2ed79e246d61dcfc328cda706d07b324712156dc3",
   "testBase": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
   "testBaseSha256": "d0bb2b99ddab6776d7ca919dc5b12b94e83360fe99c759e0db7d99dfaebc2481",
@@ -29,15 +28,109 @@
     ]
   },
   "unchanged": {
-    "ir": 148,
-    "lean": 148,
-    "olean": 148,
-    "olean.private": 148,
-    "olean.server": 148
+    "lean": 146,
+    "ir": 146,
+    "olean": 146,
+    "olean.private": 146,
+    "olean.server": 146
   },
-  "whole": [
+  "parentTierDifferencesFromSharedReaderVM": {
+    "Patchelf.CLI.Flags.olean": [
+      "b488a3bdb77ee606d8b4d990ef39807ed1069b37db2092bbb0227a42c0d75a0f",
+      "f593d1fbff12812833831efdb1d6ec8f0c0dc5100e57cf47114c2cb094efae2a"
+    ],
+    "Patchelf.CLI.Flags.olean.private": [
+      "391cd1accc9b52756bf50d4dd280989d88b91bb921af7255da269efa621389e0",
+      "46c4e8ef8f737bd86c47fc4ca7966be072849881df0c8dd2aedb680c90803d43"
+    ],
+    "Patchelf.CLI.Flags.olean.server": [
+      "d445906a749cae58341e84e63fc998c53ee5264d7b4b957fa0535e9df0b18780",
+      "d2cc626bdcdde76a90811ec6ed1cefde42ade7f7f9d8ced2995eb039199dc0e0"
+    ],
+    "Patchelf.Elf.ClassObjects.lean": [
+      "60e1d8f6f1c076a809335841a5e3ba944024281979201640a53ae52292c0a74a",
+      "577471807a2e77023c5b5632e8bd0196e4fe4ecde02235afdf73d39e739c4423"
+    ],
+    "Patchelf.Elf.ClassObjects.ir": [
+      "4ea64828ba64133bf649dfbb5d14461cf98c6d3f68c8d41346dc66711e493651",
+      "488db00ff743961f7597ec910be7d5fd0ddb0beb453174202ab531c36b58ab10"
+    ],
+    "Patchelf.Elf.ClassObjects.olean": [
+      "0ca414815fb1922a0243ef172ac466f08a3f5931c70c09c2f8e38acd54a21bd9",
+      "52cc33e9b06f5b318fc3d5f53ef3e44a574eca722800f3214e4bf5932ffe349c"
+    ],
+    "Patchelf.Elf.ClassObjects.olean.private": [
+      "5f690c66a7f214f88c37d00876377831b6f189e8aee356d4e7667c0c09aacf77",
+      "14a5e7b4e8efe1de140f96a2aeaca9badd6a6058eb51d5f719d79ef3518c9f6d"
+    ],
+    "Patchelf.Elf.ClassObjects.olean.server": [
+      "a2ed2797a44e04ed34d3ded0abbc150368e1a4a8d68ac1787ab20a481695e987",
+      "2e9c91dcda4c46f6039f30707c06d26454c7a8c4496f0153238e7b232c49729c"
+    ],
+    "Patchelf.Elf.ClassPathSlot.olean": [
+      "ddd0b69f7b9e5ee5c426087b890f601f664b715d072438ef14be433d011153c5",
+      "413559d080ae3dd916fe47987cd2af51549ef76ded1b0bfe1b26225099a65b64"
+    ],
+    "Patchelf.Elf.ClassPathSlot.olean.private": [
+      "f0454476328c99e6b22460b5751717c2918a3ca2defe68b55cd4c4ad1b7e2f00",
+      "967a5d49029f899b2df835c179121b64a7a5d2d56b22641b8045804ba4df7b4a"
+    ],
+    "Patchelf.Elf.ClassPathSlot.olean.server": [
+      "a7fff23b450769d7ef4e21eb541815ca21987df7a6f4039ee95157ff6ac4f7ac",
+      "1ea56205b318379f0bceb29d20b60f2f1d8e3d8f18070c8b626ecf78e7c2185f"
+    ],
+    "Patchelf.Elf.ClassSymbolVersions.olean": [
+      "270e7bc2e4267ebfe14f901e915abc33fb94ca622470a1ae33eb0a093f775499",
+      "7962d61b22e99d04073e722fa86c8c31d6642dfcf400093b3afa28dd4567ef18"
+    ],
+    "Patchelf.Elf.ClassSymbolVersions.olean.private": [
+      "1f14b5c1708146553389b3b42b64d50bb7fd2362a08b343a0fc71c811385239f",
+      "d2004ca2c8c6c30f5e42ad05d0e0df462676965ae45c7b9df8e56d3711b84c6b"
+    ],
+    "Patchelf.Elf.ClassSymbolVersions.olean.server": [
+      "a1e7cb99ba7f1910a44cba4c7f5d0c2ed33d6aeb445bbc7088c6ccd6d164cfe2",
+      "3b867c6e115b92dd25bfffcd66cd8a828aee9bcda95173bb91a9f3fe62dd3af2"
+    ],
+    "Patchelf.Elf.MappedPathSet.olean": [
+      "632e26d99b0381da145ecb0f0b3b03a05a4c23e29e97640cdedea9c86d745982",
+      "a782b98bb16fe0895368fb41f8aacdcaff087863d628f7e8d15f0a319a225816"
+    ],
+    "Patchelf.Elf.PackageObjectReads.lean": [
+      "ad8f364a895f73011e5da2eda1b4077826921c2affd075577dfe273b510c9205",
+      "131d2907bc9be186e8f1c5674514889cefc61b74957a6e2131f03fa15ebe58f4"
+    ],
+    "Patchelf.Elf.PackageObjectReads.ir": [
+      "6b578f71264fc60fc720f113ccf597f05390832b09f69f0570e593df17f515d9",
+      "5d57d03546399cddaaa31da32f5ab0e0ab7819b278cbce32f7576e642c5fc9e3"
+    ],
+    "Patchelf.Elf.PackageObjectReads.olean": [
+      "9863e2f83f5a77ce5dfcaf0c071ade222f55a0b078f6edfd216011c743d4d9bc",
+      "0ee9b7aff881ad320a4e9a80b5b24f721db6289b0956b81cdcc9518020017331"
+    ],
+    "Patchelf.Elf.PackageObjectReads.olean.private": [
+      "68da357e75ccc13f9d409e7fea92577d6cc0037c653f7fe562115d2bf5c8ff09",
+      "3387c16c64940eb00e0bebe04c8d27fa202300db69d238b4105c57de60135837"
+    ],
+    "Patchelf.Elf.PackageObjectReads.olean.server": [
+      "7b37f4992c1913d0d6322d73a962260e3d3ea7803c186cf6ffe09e138c8268e4",
+      "c880d0afa5ed5ae13eb657af255bbc4699a866b37789ca9b9867b92be382aaeb"
+    ]
+  },
+  "intendedParent": "a78f40622706adf615ba20b72845fb633c50bc4a",
+  "parent": "1e711cf8d",
+  "verifiedVMWhole": [
+    147,
+    34898,
+    345
+  ],
+  "intendedSourceWhole": [
     147,
     34912,
     345
-  ]
+  ],
+  "selectedComparisonScope": {
+    "modules": 147,
+    "facets": 588,
+    "imports": 345
+  }
 }
