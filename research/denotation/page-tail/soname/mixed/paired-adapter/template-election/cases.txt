@@ -1,0 +1,12 @@
+absent none existing=[] revised=[]
+empty some 8 existing=[[]] revised=[[(Patchelf.Elf.DynTag.null, 0)]]
+distinct payload some 8 existing=[[(Patchelf.Elf.DynTag.raw 1627389953 _, 72),
+  (Patchelf.Elf.DynTag.rela, 4160),
+  (Patchelf.Elf.DynTag.raw 1627389953 _, 71),
+  (Patchelf.Elf.DynTag.null, 99)]] revised=[[(Patchelf.Elf.DynTag.raw 1627389953 _, 72),
+  (Patchelf.Elf.DynTag.rela, 4160),
+  (Patchelf.Elf.DynTag.raw 1627389953 _, 71),
+  (Patchelf.Elf.DynTag.null, 99)]]
+duplicate some 8 existing=[[(Patchelf.Elf.DynTag.rela, 4160)], [(Patchelf.Elf.DynTag.null, 77)]] revised=[[(Patchelf.Elf.DynTag.rela, 4160), (Patchelf.Elf.DynTag.null, 0)], [(Patchelf.Elf.DynTag.null, 77)]]
+unterminated some 8 existing=[[(Patchelf.Elf.DynTag.rela, 4160)]] revised=[[(Patchelf.Elf.DynTag.rela, 4160), (Patchelf.Elf.DynTag.null, 0)]]
+synthetic=[(Patchelf.Elf.DynTag.strtab, 0), (Patchelf.Elf.DynTag.strsz, 44), (Patchelf.Elf.DynTag.null, 0)]

@@ -1,0 +1,280 @@
+{
+  "base": {
+    "original": {
+      "sha": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+      "exec": 53,
+      "glibc": [
+        0,
+        "0"
+      ],
+      "soname": [
+        "libsample.so"
+      ]
+    },
+    "cases": [
+      [
+        [
+          "set-soname",
+          "new"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "dc8527d8510d9751cbe049ec7b3f02f03a7d8e11054957a55712563e89f8b5d4",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "new"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-soname",
+          "libsample.so"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "810434bfe00768cc02c4d324782128a5dc0d218751339bcb834d332440fe87f4",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "libsample.so"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-soname",
+          ""
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "ae21b7deb28fc43b0dc1c577c08e42bf785bfafbc920d4eab2f194e901e6e2cd",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            ""
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-os-abi",
+          "42"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "99d3cd313bc754e1b6c3c3ef10eb5992630751bc32657a52f39d80091c4bbfc0",
+          "exec": 53,
+          "glibc": [
+            1,
+            ""
+          ],
+          "soname": [
+            "libsample.so"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "--set-soname",
+          "new"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "959e42c62ee5d7d859fe5b9f73cc0fb5b42ef5b8a4279e36bc0993d744619a13",
+          "exec": 53,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "new"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "--print-soname"
+        ],
+        {
+          "status": 0,
+          "out": "libsample.so\n",
+          "err": "",
+          "sentinel": "existing"
+        }
+      ]
+    ]
+  },
+  "duplicate": {
+    "original": {
+      "sha": "0675f2c228fe1f99f6d90a1c71a299c040839a7801c5756e0eda3842388c816d",
+      "exec": 53,
+      "glibc": [
+        0,
+        "0"
+      ],
+      "soname": [
+        "sampled",
+        "libsample.so"
+      ]
+    },
+    "cases": [
+      [
+        [
+          "set-soname",
+          "new"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "225fe46abe699f1a815df2288b50ead065e170c988fa0467368c45a055b9c835",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "new",
+            "new"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-soname",
+          "libsample.so"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "534b5c66fbdd9db64920642811d00c9240dad1817c6aebb7d6d42acc014667d1",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "libsample.so",
+            "libsample.so"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-soname",
+          ""
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "068027282f85f8bc94937e703dd5fb0dc2cd2a55ad077ab171ed28e276a9edef",
+          "exec": 0,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "",
+            ""
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "set-os-abi",
+          "42"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "66c62846fc7d480a944fce120e4297b36cb47ab0bcf3e4b061bbfef687d391db",
+          "exec": 53,
+          "glibc": [
+            1,
+            ""
+          ],
+          "soname": [
+            "libsample.so",
+            "libsample.so"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "--set-soname",
+          "new"
+        ],
+        {
+          "status": 0,
+          "out": "",
+          "err": "",
+          "sha": "e54bc8d5c6dd4885ad1b071e5b776a3aa51f3098ef7bc8cf9b78249c3b5b7e4e",
+          "exec": 53,
+          "glibc": [
+            0,
+            "0"
+          ],
+          "soname": [
+            "sampled",
+            "new"
+          ],
+          "mode": "0o755",
+          "validate": 0
+        }
+      ],
+      [
+        [
+          "--print-soname"
+        ],
+        {
+          "status": 0,
+          "out": "libsample.so\n",
+          "err": "",
+          "sentinel": "existing"
+        }
+      ]
+    ]
+  }
+}
