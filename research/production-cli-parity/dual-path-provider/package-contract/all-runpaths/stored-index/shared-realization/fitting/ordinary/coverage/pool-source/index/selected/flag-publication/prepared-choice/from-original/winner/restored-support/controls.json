@@ -1,0 +1,76 @@
+{
+  "artifact": "libzstd.so.1.5.7",
+  "artifactSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "requestHex": "244f524947494e2f2e2e2f6c6962",
+  "originals": {
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "report": "original qualified holes=0, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1130984",
+      "destination": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    },
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "report": "original qualified holes=0, preferred prepared=false, matched preferred=false, matched pool=true, bytes=1103584",
+      "destination": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+    },
+    "43-mid": {
+      "source": "1d7f47465bd63d213bb85b7eb96827944a06fed5340a8296ae1a3b0f9105b4dd",
+      "report": "original qualified holes=1, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1131376",
+      "destination": "fc93f1782c9f04d9fe92718b61aa365c56c23e84ce8e8af765ec6ba0765b78fd"
+    },
+    "43-end": {
+      "source": "559022885ed7e65d395860c1ae0843dd2b24b5d7c9efa5001bae1e91e4c6b9bb",
+      "report": "original qualified holes=1, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1131376",
+      "destination": "05ab36a01252892f738adbf47d6f9bb455dd706068a5834e5d23840e342e4122"
+    },
+    "43-null-end": {
+      "source": "294e22e41730c8362b93e736d778b19623e8a0ed1250831405c6d59bb8851b5f",
+      "report": "original qualified holes=1, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1131376",
+      "destination": "441befb65fada66cfea98fdfed2603b694185d2738376e0bd2ecb57f3afb7cc0"
+    },
+    "40-mid": {
+      "source": "83926cde1e12615c3ab4c0eb403d59ae2e676fe06a655c4abd714b3b24fa2539",
+      "report": "original qualified holes=1, preferred prepared=false, matched preferred=false, matched pool=true, bytes=1103584",
+      "destination": "c63a0a9ceac3272a7221cd47f17d21b42a6596522323f1de721f0a835c8b5e61"
+    },
+    "43-mark": {
+      "source": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+      "report": "source refusal holes=1 fresh counted pool needs vacant source-zero gap",
+      "destination": null
+    },
+    "43-double": {
+      "source": "fb4c03615f7c59e989d2cbe3805701a337cab76b267fd74239573170ff5db4cc",
+      "report": "source refusal holes=2 outside original single-hole coverage",
+      "destination": null
+    }
+  },
+  "raw": {
+    "43-mark": {
+      "source": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+      "body": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "restored": "6fe181067e646315a33051435a50d1d632c845dd674735321446972a7f7fb061",
+      "issued": "6fe181067e646315a33051435a50d1d632c845dd674735321446972a7f7fb061",
+      "report": "owned 1130984, whole true, populated #[(983144, 1044528)]\nsizes 1103584/1130984/1130984, changed true, null some (0, none)->some (0, none)\nvalid [Except.ok (), Except.ok (), Except.ok ()], preferred restored true, staged Except.ok ()\npublished restored true",
+      "sourceGlibc": 10507,
+      "issuedGlibc": 10507
+    },
+    "43-null": {
+      "source": "d704ca4e232b881a67c1ac198b533ab066978427272a700cd24eb72b174c12be",
+      "body": "067397ac64f634c111bb8406a81b438d140ac23c2c06d68263bb1aa6d27e5909",
+      "restored": "0ba20d8401b1c9a69009569d877a689235c158a871715ec98c7dbf22ce9df54d",
+      "issued": "0ba20d8401b1c9a69009569d877a689235c158a871715ec98c7dbf22ce9df54d",
+      "report": "owned 1130984, whole true, populated #[(983144, 1044528)]\nsizes 1103584/1130984/1130984, changed true, null some (1, some 0)->some (1, some 171)\nvalid [Except.ok (), Except.ok (), Except.ok ()], preferred restored true, staged Except.ok ()\npublished restored true",
+      "sourceGlibc": 10507,
+      "issuedGlibc": 10507
+    },
+    "43-null-end": {
+      "source": "294e22e41730c8362b93e736d778b19623e8a0ed1250831405c6d59bb8851b5f",
+      "body": "04619560a57178871eb9aad15d848460da2add53366272cefccd11fa32089908",
+      "restored": "441befb65fada66cfea98fdfed2603b694185d2738376e0bd2ecb57f3afb7cc0",
+      "issued": "441befb65fada66cfea98fdfed2603b694185d2738376e0bd2ecb57f3afb7cc0",
+      "report": "owned 1131376, whole true, populated #[(1101853, 1101856)]\nsizes 1103584/1131376/1131376, changed true, null some (1, some 0)->some (1, some 193)\nvalid [Except.ok (), Except.ok (), Except.ok ()], preferred restored true, staged Except.ok ()\npublished restored true",
+      "sourceGlibc": 10507,
+      "issuedGlibc": 10507
+    }
+  }
+}

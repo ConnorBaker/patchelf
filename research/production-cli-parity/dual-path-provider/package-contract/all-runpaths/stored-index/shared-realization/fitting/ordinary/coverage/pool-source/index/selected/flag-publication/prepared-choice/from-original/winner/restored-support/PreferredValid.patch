@@ -1,0 +1,55 @@
+--- PreferredValid.lean
++++ PreferredValid.lean
+@@ -39,7 +39,7 @@
+ 
+ abbrev ValidOrSame (src o : ByteArray) := o=src ∨ validateBytes o=.ok ()
+ 
+-private theorem bindEnsures {m : IO α} {f : α → IO β} {P Q}
++theorem bindEnsures {m : IO α} {f : α → IO β} {P Q}
+     (first : Ensures m P) (next : ∀ x, P x → Ensures (f x) Q) : Ensures (m >>= f) Q := by
+   intro w u y h
+   change EST.bind m f w = _ at h
+@@ -47,6 +47,24 @@
+   · exact next _ (first _ _ _ e) _ _ _ h
+   · contradiction
+ 
++theorem notStored (input : ordinaryPathInput a src=pure pe)
++    (mode : a.has "--no-clobber-old-sections"=false) (keep : a.has "--remove-rpath"=false)
++    (original : pathNameSource src=.ok (some s))
++    (chosen : storedMode? src ((a.pathValue "--set-rpath").getD {}) pe.elf cfg.forceRpath=none) :
++    Ensures (preferredPathOutput a cfg src) (ValidOrSame src) := by
++  unfold preferredPathOutput
++  have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
++  simp only [input,left,mode,chosen,Bool.not_false,if_true,original,IO.ofExcept]
++  refine bindEnsures (f := fun body => IO.ofExcept (PathOccurrences.checkOrRepair src s ((a.pathValue "--set-rpath").getD {}) cfg.forceRpath body)) (Q := ValidOrSame src) (ordinary a keep cfg src true pe) ?_
++  intro body valid w u y h
++  change IO.ofExcept (PathOccurrences.checkOrRepair _ _ _ _ _) w = _ at h
++  cases g : PathOccurrences.checkOrRepair src s ((a.pathValue "--set-rpath").getD {}) cfg.forceRpath body with
++  | error => rw [g] at h; cases h
++  | ok x =>
++    rw [g] at h
++    cases h
++    exact (repaired g).elim (fun e => e ▸ valid) Or.inr
++
+ theorem preferred (input : ordinaryPathInput a src=pure pe)
+     (mode : a.has "--no-clobber-old-sections"=false) (keep : a.has "--remove-rpath"=false)
+     (original : pathNameSource src=.ok (some s))
+@@ -58,17 +76,5 @@
+     rw [runs]
+     apply pureP
+     exact valid.imp_right (by cases validateBytes body <;> simp [Except.isOk,Except.toBool])
+-  | none =>
+-    unfold preferredPathOutput
+-    have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+-    simp only [input,left,mode,chosen,Bool.not_false,if_true,original,IO.ofExcept]
+-    refine bindEnsures (f := fun body => IO.ofExcept (PathOccurrences.checkOrRepair src s ((a.pathValue "--set-rpath").getD {}) cfg.forceRpath body)) (Q := ValidOrSame src) (ordinary a keep cfg src true pe) ?_
+-    intro body valid w u y h
+-    change IO.ofExcept (PathOccurrences.checkOrRepair _ _ _ _ _) w = _ at h
+-    cases g : PathOccurrences.checkOrRepair src s ((a.pathValue "--set-rpath").getD {}) cfg.forceRpath body with
+-    | error => rw [g] at h; cases h
+-    | ok x =>
+-      rw [g] at h
+-      cases h
+-      exact (repaired g).elim (fun e => e ▸ valid) Or.inr
++  | none => exact notStored input mode keep original chosen
+ end WinningValidity
