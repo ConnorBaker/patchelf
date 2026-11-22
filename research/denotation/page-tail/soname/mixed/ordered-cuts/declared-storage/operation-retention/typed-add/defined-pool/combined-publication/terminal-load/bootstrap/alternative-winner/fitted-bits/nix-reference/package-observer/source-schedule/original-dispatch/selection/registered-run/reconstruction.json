@@ -1,0 +1,17 @@
+{
+  "comparison": "c15da6fc0df04a2b790f193e198c969115780162",
+  "cumulativeRebuild": "Verified both seven-root inventories, the three rebound kernels and all 58 actual command executions.",
+  "verifiedSHA256": "05312c42375b56e08d941cc03f40f3a9b8f12f1dda6ec0c8f66d2b6d9c4979b0",
+  "runnerSHA256": "ead847c14400e3f18db9d5804b31a2be3f01e5b9a1811fed4dcaf17dd0813f19",
+  "allThreeFreshKernels": true,
+  "independentTagValidation": "Recomputed all 58 command outputs, fresh RUNPATH/SONAME tags and native results.",
+  "rootNameCollisions": {
+    "PatchelfMain-Run": "PatchelfMain-Run.lean:1:0: error: import Run failed, environment already contains 'main' from Patchelf.Main",
+    "Run-Transaction": "Run-Transaction.lean:1:0: error: import Transaction failed, environment already contains 'main' from Run",
+    "Run-Publication": "Run-Publication.lean:1:0: error: import Original failed, environment already contains 'main' from Run"
+  },
+  "rootNameCompatible": [
+    "Try",
+    "Publication"
+  ]
+}
