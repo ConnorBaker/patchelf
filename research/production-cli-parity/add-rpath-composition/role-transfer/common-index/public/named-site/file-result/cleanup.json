@@ -1,0 +1,53 @@
+{
+  "sealed": "3e008cff3361bd436b2e11c092d82495c0300ec2",
+  "regular_by_value": true,
+  "borrowers_released": [
+    "root",
+    "finish_semantics",
+    "root-field-io Published checker found by lsof after first root release"
+  ],
+  "removed_worktrees": 0,
+  "removed_branches": 0,
+  "removed_directory": "/dev/shm/add-publish.tMgyHk3x",
+  "removed_pointer": "/dev/shm/add-publish.owner",
+  "du_bytes_before": 308629504,
+  "checked_incoming_links": "/dev/shm, both project checkouts, all top-level /tmp symlinks and matching package/reviewer dirs. Two-day-old unrelated Nix cache chunks excluded after broad scan started reading their complete directory.",
+  "tmp_directory_prefixes": [
+    "patchelf",
+    "add-",
+    "elf-",
+    "lean-",
+    "package-",
+    "ordinary-",
+    "role-",
+    "prepared-",
+    "resolution-",
+    "source-"
+  ],
+  "external_links_in_scanned_roots": [],
+  "lsof_open_files": [],
+  "experimental_comparisons": {
+    "earlier_full_simplification": {
+      "outcome": "default recursion bound reached",
+      "diagnostic": [
+        "Ordinary.lean:34:4: error: Tactic `simp` failed with a nested error:",
+        "maximum recursion depth has been reached",
+        "use `set_option maxRecDepth <num>` to increase limit",
+        "use `set_option diagnostics true` to get diagnostic information"
+      ]
+    },
+    "first_stage_timing": {
+      "invalid_observation": "A stage using the same original as the separately precomputed receipt gave an apparent two to six microsecond fresh election. Repeating with real file reads in that measurement restored the documented 1197ms result.",
+      "rejected_timing_ns": [
+        5328,
+        2720,
+        2320
+      ]
+    }
+  },
+  "outside_hardlinked_inodes": 925,
+  "blocks_kept_by_external_hardlinks": 160784384,
+  "exclusive_allocation_bytes_before": 147845120,
+  "final_active_mapping_check": "Root confirmed its field proof accessed a separate directory with hardlinked regular facets. lsof reported the identical inode against this directory. Waited for its completion and rechecked.",
+  "removal_verified": true
+}
