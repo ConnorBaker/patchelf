@@ -1,0 +1,77 @@
+{
+  "audited": "std3 109",
+  "cost": {
+    "ObservedRun": [
+      156,
+      35641,
+      361
+    ],
+    "Run": [
+      153,
+      35411,
+      356
+    ],
+    "RunProgress": [
+      149,
+      35341,
+      351
+    ],
+    "prior union": [
+      156,
+      35532,
+      359
+    ],
+    "prior union + new": [
+      160,
+      35750,
+      365
+    ]
+  },
+  "modules": {
+    "ContextLaws": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "166654d349b9a0687864930902e365030253b1348b4da28fa68bbee0a2a08a57"
+      },
+      "physical": 29,
+      "source": "5906e8697806b7f5345beb6047aaae453a9fb6690c5b23abf3b0b41a55969322"
+    },
+    "ObservedRun": {
+      "direct": [
+        "RunProgress",
+        "WindowResult"
+      ],
+      "facets": {
+        ".olean": "e84bb9f77b7e205cb5469f29cccb4b5fab253d965275bfca174fc81e97adcc36"
+      },
+      "physical": 34,
+      "source": "a586242d616af83dadc936e60c8399e721a86574a0de6e8e2c0cc1850d064989"
+    },
+    "RunProgress": {
+      "direct": [
+        "OrdinaryChoice"
+      ],
+      "facets": {
+        ".olean": "0568a77d56469365a6d0ec48eab9702952784c25161c813aeef122f9a3ff911a"
+      },
+      "physical": 135,
+      "source": "55d94d7bf17da877eacc0fc061770bb4f556f6e4e8bb553520424c6c04480b3f"
+    },
+    "WindowResult": {
+      "direct": [
+        "Apply",
+        "ContextLaws"
+      ],
+      "facets": {
+        ".olean": "b5a27c76cd71b6194c2f528e1f668a3881b14b5e259bb2b06a9401d844ad6643"
+      },
+      "physical": 20,
+      "source": "e4f66efe421dec8b80807fda5718f9adb332ead7de955dc9315549002a9ef62c"
+    }
+  },
+  "parentModules": 152,
+  "product": "bc8945df04228c9634a485d347ff8ab7c5059228",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b"
+}
