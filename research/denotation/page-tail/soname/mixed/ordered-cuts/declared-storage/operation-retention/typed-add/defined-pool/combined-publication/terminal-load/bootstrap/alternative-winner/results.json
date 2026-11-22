@@ -1,0 +1,77 @@
+{
+  "product": "15113183",
+  "request": [
+    "--set-rpath",
+    "x",
+    "--output",
+    "dest",
+    "watched"
+  ],
+  "source": {
+    "size": 2049,
+    "sha256": "703cc3dd0acf00fd3662a127580412ae73ff7ef0540a82399ee39c37a62cfafc",
+    "entry_operand": 114,
+    "runpath": "/original/long",
+    "validator": 0,
+    "kernel_exit": 0
+  },
+  "results": {
+    "ordinary.plain": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": {
+        "size": 2049,
+        "sha256": "41e97b9cceb0f733656a3a814cbcd6cffcd7a6e8d9d8f4e2a0f5b8952bf7b44c",
+        "entry_operand": 88,
+        "runpath": "x",
+        "validator": 0,
+        "kernel_exit": 1
+      }
+    },
+    "ordinary.exit": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: changed enrolled entry exit\n",
+      "sentinel_retained": true
+    },
+    "ordinary.byte": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: changed enrolled entry operand\n",
+      "sentinel_retained": true
+    },
+    "later.plain": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": {
+        "size": 67081,
+        "sha256": "03673e7d88a9310514b29d5d17d20467cd16ee1e18e28dbf7a43ac9be6693ebf",
+        "entry_operand": 0,
+        "runpath": "x",
+        "validator": 0,
+        "kernel_exit": 0
+      }
+    },
+    "later.exit": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "output": {
+        "size": 67081,
+        "sha256": "03673e7d88a9310514b29d5d17d20467cd16ee1e18e28dbf7a43ac9be6693ebf",
+        "entry_operand": 0,
+        "runpath": "x",
+        "validator": 0,
+        "kernel_exit": 0
+      }
+    },
+    "later.byte": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "uncaught exception: changed enrolled entry operand\n",
+      "sentinel_retained": true
+    }
+  }
+}
