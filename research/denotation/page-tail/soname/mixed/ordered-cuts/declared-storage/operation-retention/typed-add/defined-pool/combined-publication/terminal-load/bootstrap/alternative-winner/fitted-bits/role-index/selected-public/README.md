@@ -9,6 +9,8 @@ The comparison executes the selected product's exported `main` by importing `Pat
 | 31 / 31 | 262,545 → 196,977 bytes | 243,797 → 196,977 bytes | Changed layout on four edits |
 | 31 / 144, 144 / 31, 144 / 144 | 262,545 → 262,545 | 243,797 → 243,797 | All twelve files byte-identical |
 
+On all four disjoint edits the original-qualified `versionSlotFrom` converter independently produced the **entire** exact ordinary destination, followed by a fresh `MappedPathSet.check` and `validateBytes`. On all twelve other edits this converter refused with `versioned spelling shares changed bytes` while the ordinary command published. These are source-to-construction comparisons on the actual selected computation for the eight recorded originals. [Converter and full-output comparisons](converter.py).
+
 All 16 edit commands succeeded. All relocated outputs returned package results 35 and 99 with no override. Adding the alternate provider yielded 71 and 113 in RUNPATH mode. FORCE kept 35 and 99. In all 32 process runs glibc reported the required tag and that original's mapped NEEDED index. Thus the source distinction changes realization size while preserving these requested and retained observations. Upstream behaves differently on the overlapping inputs and on FORCE when only the section tag changes. [All per-process results and source/output SHA-256](commands.json.gz) · [Upstream comparison](../../string-origins/README.md).
 
 **Executable countercontrol.** The package also has a separate tiny AArch64 main that loads and tests a bit from reused string storage. All four observed edits match unmodified selected in full file bytes, exit, diagnostics and SONAME lookup. For disjoint SONAME backing, `x` publishes and the native exit changes from zero to one, while `abCdef` keeps zero. For shared backing, `x` keeps zero and `abCdef` refuses with `no reusable runtime spelling`. The latter admission on the later `15113183` research product does not transfer. The selected command has no package-specified bit consumer. The experiment does not prove preservation of arbitrary application reads or establish that an enrolled-bit edit has succeeded. [Native controls](commands.json.gz) · [Program entry and SONAME re-open](../../string-origins/upstream.py).
@@ -25,4 +27,5 @@ With the paths to the donor produced by `base.py`, the pinned Lean SDK's bin dir
 python3 rebind.py "$NEW_DIR" "$DONOR" "$SDK_BIN"
 cmp "$NEW_DIR/bound.json.gz" bindings.json.gz
 python3 commands.py "$NEW_DIR" "$SDK_BIN" "$SELECTED_NATIVE"
+python3 converter.py "$NEW_DIR" "$SDK_BIN"
 ```
