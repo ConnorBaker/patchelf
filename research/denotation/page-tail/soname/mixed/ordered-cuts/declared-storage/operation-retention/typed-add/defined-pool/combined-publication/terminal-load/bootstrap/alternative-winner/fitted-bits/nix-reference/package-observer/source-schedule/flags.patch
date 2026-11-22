@@ -1,0 +1,112 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1042,10 +1042,9 @@
+ def checkFileContext (opts : Options) (src out : ByteArray) : Except String Unit :=
+   opts.consumers.forM (fun c => c.check src out)
+ 
+-def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+-    (result : ByteArray × Option ByteArray) : IO Unit := do
++def commitChecked (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (result : ByteArray × Option ByteArray) (_approved : checkFileContext opts input result.1 = .ok ()) : IO Unit := do
+   let (out,warning) := result
+-  IO.ofExcept (checkFileContext opts input out)
+   if out != input || (a.value "--output").isSome then
+     let dest := opts.outputPath.getD path
+     let newFile := !(← dest.pathExists)
+@@ -1054,6 +1053,12 @@
+       let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
+       if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+   if let some subject := warning then warnKeptSymbol input subject
++
++def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (result : ByteArray × Option ByteArray) : IO Unit := do
++  match h : checkFileContext opts input result.1 with
++  | .ok () => commitChecked a opts path input result h
++  | .error why => throw (IO.userError why)
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+@@ -1673,7 +1678,10 @@
+       if let .ok bytes := result then return ← commitPrepared a opts path src bytes
+   throw prior
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
++abbrev StoredAlternative := ByteArray → ByteArray → Except String (Option ByteArray)
++
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (alternative : Option StoredAlternative := none) : IO Unit := do
+   let input ← IO.FS.readBinFile path
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+@@ -1702,6 +1710,16 @@
+     printInterpreterSection ((← IO.ofExcept (v.section input ".interp")).file.bytes input)
+     pure {a with flags := a.flags.filter (· != "--print-interpreter")}
+   else pure a
++  let publish (ready : ByteArray × Option ByteArray) : IO Unit := do
++    if let some construct := alternative then
++      if a.ordinaryPathSet && !opts.forceRpath then
++        if let some text := a.pathValue "--set-rpath" then
++          match h : checkFileContext opts input ready.1 with
++          | .ok () => return ← commitChecked a opts path input ready h
++          | .error why =>
++            let some alt ← IO.ofExcept (construct input text) | throw (IO.userError why)
++            return ← publishPathOrNeeded a opts path input alt
++    commitPrepared a opts path input ready
+   let mut rejected : Option String := none
+   if !foreign && a.ordinaryPathSet then
+     let preferred ← try
+@@ -1709,7 +1727,7 @@
+     catch _ => pure none
+     if let some out := preferred then
+       match pathOrNeededBytes a opts input out with
+-      | .ok bytes => return ← commitPrepared a opts path input bytes
++      | .ok bytes => return ← publish bytes
+       | .error why =>
+         if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+         rejected := some why
+@@ -1985,7 +2003,7 @@
+               IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
+               else pure proposed
+             match pathOrNeededBytes a opts input chosen with
+-            | .ok bytes => return ← commitPrepared a opts path input bytes
++            | .ok bytes => return ← publish bytes
+             | .error why =>
+               if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+               rejected := rejected <|> some why
+@@ -2013,7 +2031,7 @@
+     if let some raw := movablePath? a opts input then
+       if let some result := movedPublication? a opts input pe.elf raw then
+         match result with
+-        | .ok bytes => return ← commitPrepared a opts path input bytes
++        | .ok bytes => return ← publish bytes
+         | .error later =>
+           if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
+     rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
+@@ -2022,7 +2040,7 @@
+     let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
+       else pathBytes a opts input out (reached := reached)
+     match ready with
+-    | .ok bytes => commitPrepared a opts path input bytes
++    | .ok bytes => publish bytes
+     | .error why => recover (IO.userError why) true
+   | .error why => recover why false
+ 
+@@ -2064,7 +2082,8 @@
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+ def runFlags (args : List String) (process : Bool := false)
+-    (consumers : System.FilePath → List FileConsumer := fun _ => []) : IO UInt32 := do
++    (consumers : System.FilePath → List FileConsumer := fun _ => [])
++    (alternative : System.FilePath → Option StoredAlternative := fun _ => none) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -2080,7 +2099,7 @@
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a { opts with consumers := consumers path } path
++        flagFile a { opts with consumers := consumers path } path (alternative path)
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"
