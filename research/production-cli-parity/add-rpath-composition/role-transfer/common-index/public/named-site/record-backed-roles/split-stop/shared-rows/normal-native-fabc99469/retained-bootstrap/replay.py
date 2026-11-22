@@ -119,7 +119,8 @@ def main():
             kernel_guest(guest,file,d/"live-kernel")
             item["live"]={}
             for mode,exe in [("explicit",[file,d/"guest-live"]),("kernel",[d/"live-kernel"])]:
-                r=sp.run([*exe,"0x3ea30"],capture_output=True,text=True,env=old.ENV,timeout=15)
+                address = "0x3ea31" if label == "zero-neighbor" else "0x3ea30"
+                r=sp.run([*exe,address],capture_output=True,text=True,env=old.ENV,timeout=15)
                 item["live"][mode]=[r.returncode,r.stdout.splitlines(),r.stderr.replace(str(d),"TMP")]
         observe("source",d/"rename")
         for label, method, source in [
