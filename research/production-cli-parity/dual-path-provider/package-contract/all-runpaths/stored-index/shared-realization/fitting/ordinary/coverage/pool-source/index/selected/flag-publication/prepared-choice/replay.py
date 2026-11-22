@@ -14,7 +14,6 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 REPO = next(p for p in HERE.parents if (p / ".git").exists())
 PLACEMENT = HERE.parent.parent / "moved-versions" / "after-clean" / "placement"
-PIN = "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc"
 BASE = "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c"
 SENTINEL = b"existing destination"
 
@@ -23,9 +22,11 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def run(working, prefix, sdk, baseline, installed, cases):
+def run(working, prefix, sdk, baseline, installed, cases, first_error=False):
+    packet = HERE/"first-error" if first_error else HERE
+    root = "LocalError" if first_error else "Chosen"
     ledger = PLACEMENT / "native-70ce8a2c5" / "main.json.gz"
-    frozen = json.loads(gzip.decompress((HERE / "bindings.json.gz").read_bytes()))
+    frozen = json.loads(gzip.decompress((packet / "bindings.json.gz").read_bytes()))
     assert sha(ledger) == frozen["parentLedgerSHA"] and sha(baseline) == BASE
     modules = json.loads(gzip.decompress(ledger.read_bytes()))["modules"]
     trial = working / "lean"
@@ -39,9 +40,9 @@ def run(working, prefix, sdk, baseline, installed, cases):
             if name not in frozen["changed"]:
                 target.symlink_to(source)
             elif ext == ".lean":
-                data = subprocess.check_output(["git", "-C", REPO, "show", f"{PIN}:lean/{rel}.lean"])
+                data = subprocess.check_output(["git", "-C", REPO, "show", f"{frozen['candidate']}:lean/{rel}.lean"])
                 target.write_bytes(data)
-    (working / "version").write_bytes(subprocess.check_output(["git", "-C", REPO, "show", f"{PIN}:version"]))
+    (working / "version").write_bytes(subprocess.check_output(["git", "-C", REPO, "show", f"{frozen['candidate']}:version"]))
     env = os.environ | {"LEAN_PATH": str(trial), "LC_ALL": "C", "PATH": f"{sdk}:{os.environ['PATH']}"}
     for name in ["Patchelf.CLI.Flags", "Patchelf.Main"]:
         setup = modules[name]["setup"].copy()
@@ -55,10 +56,10 @@ def run(working, prefix, sdk, baseline, installed, cases):
                         path.with_suffix(".lean")], cwd=trial,env=env,check=True)
         for ext, expected in frozen["changed"][name]["facets"].items():
             assert sha((trial/path).with_suffix(ext)) == expected, (name,ext)
-    shutil.copyfile(HERE/"Chosen.lean", trial/"Chosen.lean")
-    subprocess.run([sdk/"lean","-DwarningAsError=true","-o","Chosen.olean","Chosen.lean"],cwd=trial,env=env,check=True)
-    assert sha(trial/"Chosen.olean")==frozen["kernel"]["Chosen"]
-    subprocess.run([sdk/"leanchecker","Chosen"], cwd=trial,env=env,check=True)
+    shutil.copyfile(packet/(root+".lean"), trial/(root+".lean"))
+    subprocess.run([sdk/"lean","-DwarningAsError=true","-o",root+".olean",root+".lean"],cwd=trial,env=env,check=True)
+    assert sha(trial/(root+".olean"))==frozen["kernel"][root]
+    subprocess.run([sdk/"leanchecker",root], cwd=trial,env=env,check=True)
     (trial/"Process.lean").write_text("import Patchelf.Main\n")
     selected = json.loads((HERE/"cases.json").read_text())
     # Reuse the selected suite's machine-checked source mutation definitions.
@@ -73,6 +74,24 @@ def run(working, prefix, sdk, baseline, installed, cases):
     images = {"40": controls["with_os"](clean,40,1),"43": controls["with_os"](clean,43,1),
               "96": controls["with_os"](clean,96,1),"both": controls["with_os"](clean,40,57),
               "original": original,"adaptive": moved,"plain": plain,"tight": tight}
+    if first_error:
+        gap = bytearray(plain)
+        sh = struct.unpack_from("<Q",gap,40)[0]
+        struct.pack_into("<H",gap,62,11)
+        struct.pack_into("<I",gap,sh+64*14,383)
+        original_gap=working/"gap.so"; original_gap.write_bytes(gap)
+        subprocess.run([sdk/"lean","--run",packet/"NameGap.lean",original_gap],env=env,check=True)
+        for command in [[baseline], [sdk/"lean","--run",trial/"Process.lean"]]:
+            for spell, expected in [("$ORIGIN/",0),("$ORIGIN/../lib",1)]:
+                file=working/"name-gap-dest"; file.write_bytes(SENTINEL)
+                result=subprocess.run(command+["--force-rpath","--set-rpath",spell,"--output",file,original_gap],
+                                      env=env,capture_output=True,text=True)
+                assert result.returncode==expected
+                if expected:
+                    assert result.stderr=="patchelf: section name offset out of bounds\n" and file.read_bytes()==SENTINEL
+                else:
+                    assert file.read_bytes()==gap
+                assert original_gap.read_bytes()==gap
     images.update({k: images["40"] for k in ("keep","default","io","chmod")})
     images["full"] = images["43"]
     for case in cases or images:
@@ -126,7 +145,8 @@ if __name__ == "__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for key in ["prefix","sdk-bin","selected-native","installed"]:
         p.add_argument("--"+key,type=lambda s: Path(s).resolve(),required=True)
+    p.add_argument("--first-error",action="store_true",help="check the one-line first-rejection successor and source-name discriminator")
     p.add_argument("cases",nargs="*")
     a=p.parse_args()
     with tempfile.TemporaryDirectory(prefix="verified-path-prepare-") as d:
-        run(Path(d),a.prefix,a.sdk_bin,a.selected_native,a.installed,a.cases)
+        run(Path(d),a.prefix,a.sdk_bin,a.selected_native,a.installed,a.cases,a.first_error)
