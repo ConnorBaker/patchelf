@@ -1,0 +1,235 @@
+{
+  "originalLibz": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+  "originalRunpath": "$ORIGIN/old:/nix/store/sdfjjsa4m5m5pddbg7qqd7zymszfpnm3-libseccomp-2.6.1-lib/lib:$ORIGIN/new",
+  "glibcRead": {
+    "0": 127,
+    "1": 69,
+    "30": 0,
+    "31": 0,
+    "32": 64
+  },
+  "cases": {
+    "prior": {
+      "libz-repeat-0": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-1": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-30": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-31": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-32": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 64, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "default-low": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "unmapped-window": {
+        "readContextStoredOnlyChoice": "(Except.error \"inaccessible i386 relocation memory\", Except.error \"inaccessible i386 relocation memory\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: inaccessible i386 relocation memory",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "new-path": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.error \"published file contains the registered hash\", false, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "8947ce576e71c123ed994168e966ae66519c4b1082685d0211a3774b8a3d6735",
+        "size": 66256,
+        "identity": false,
+        "sentinel": false
+      }
+    },
+    "checked": {
+      "libz-repeat-0": {
+        "readContextStoredOnlyChoice": "(Except.error \"source window extends below zero\", Except.error \"source window extends below zero\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-1": {
+        "readContextStoredOnlyChoice": "(Except.error \"source window extends below zero\", Except.error \"source window extends below zero\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-30": {
+        "readContextStoredOnlyChoice": "(Except.error \"source window extends below zero\", Except.error \"source window extends below zero\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-31": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-32": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 64, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "default-low": {
+        "readContextStoredOnlyChoice": "(Except.error \"source window extends below zero\", Except.error \"source window extends below zero\", false, false)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "unmapped-window": {
+        "readContextStoredOnlyChoice": "(Except.error \"inaccessible i386 relocation memory\", Except.error \"inaccessible i386 relocation memory\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: inaccessible i386 relocation memory",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "new-path": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.error \"published file contains the registered hash\", false, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "8947ce576e71c123ed994168e966ae66519c4b1082685d0211a3774b8a3d6735",
+        "size": 66256,
+        "identity": false,
+        "sentinel": false
+      }
+    },
+    "boundary": {
+      "libz-repeat-0": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-1": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-30": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 1,
+        "stderr": "patchelf: source window extends below zero",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "libz-repeat-31": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "libz-repeat-32": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 64, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "default-low": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.ok (), true, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+        "size": 266041,
+        "identity": true,
+        "sentinel": false
+      },
+      "unmapped-window": {
+        "readContextStoredOnlyChoice": "(Except.error \"inaccessible i386 relocation memory\", Except.error \"inaccessible i386 relocation memory\", false, false)",
+        "status": 1,
+        "stderr": "patchelf: inaccessible i386 relocation memory",
+        "sha256": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+        "size": 4,
+        "identity": false,
+        "sentinel": true
+      },
+      "new-path": {
+        "readContextStoredOnlyChoice": "(Except.ok (31, 0, 31), Except.error \"published file contains the registered hash\", false, true)",
+        "status": 0,
+        "stderr": "",
+        "sha256": "8947ce576e71c123ed994168e966ae66519c4b1082685d0211a3774b8a3d6735",
+        "size": 66256,
+        "identity": false,
+        "sentinel": false
+      }
+    }
+  }
+}

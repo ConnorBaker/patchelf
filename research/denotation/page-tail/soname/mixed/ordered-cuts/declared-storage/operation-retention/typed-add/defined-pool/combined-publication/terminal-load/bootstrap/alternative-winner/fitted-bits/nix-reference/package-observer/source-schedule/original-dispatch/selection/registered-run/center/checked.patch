@@ -1,0 +1,118 @@
+--- Apply.lean
++++ Apply.lean
+@@ -10,14 +10,18 @@
+   return (v,layers)
+ 
++def windowStart (va : Nat) : Except String Nat :=
++  if va ≥ 31 then .ok (va-31) else .error "source window extends below zero"
++
+ def reading (va : Nat) (mask : UInt8) (b : ByteArray) := do
++  let start ← windowStart va
+   let (v,layers) ← mapped b
+-  let window ← v.runtimeBytes (some layers) b (va-31) 63
++  let window ← v.runtimeBytes (some layers) b start 63
+   let some byte := window[31]? | throw "short package window"
+   return (window.extract 0 31,byte &&& mask,window.extract 32 63)
+ 
+ def proposal (src text key : ByteArray) (va : Nat) (mask : UInt8) : Except String (Option ByteArray) := do
+-  need (va ≥ 31) "source window extends below zero"
++  let start ← windowStart va
+   let (v,layers) ← mapped src
+-  let origin ← v.runtimeOrigin (some layers) src (va-31) 63
++  let origin ← v.runtimeOrigin (some layers) src start 63
+   let pos := origin.pos+31
+   if h : pos < src.size then choose src text key ⟨pos,h⟩ mask
+--- WindowPolicy.lean
++++ WindowPolicy.lean
+@@ -3,6 +3,7 @@
+ /-- Use the registered VA to choose a byte of this very path template. -/
+ def windowChoice (va : Nat) (mask : UInt8) (key : ByteArray) : StoredAlternative := fun src _ template spans => do
++  let start ← (SourceWindow.windowStart va).toOption
+   let (v,layers) ← (SourceWindow.mapped src).toOption
+-  let origin ← (v.runtimeOrigin (some layers) src (va-31) 63).toOption
++  let origin ← (v.runtimeOrigin (some layers) src start 63).toOption
+   let i := origin.pos+31
+   if h : i < template.size ∧ spans.any (fun s => s.pos ≤ i && i < s.pos+s.len) then
+--- Read.lean
++++ Read.lean
+@@ -28,8 +28,9 @@
+   origin : v.runtimeOrigin (some layers) src (va-31) 63 = .ok ⟨p,63⟩
+   bounds : p+63 ≤ src.size
++  above : 31 ≤ va
+ 
+ theorem parts (src : ByteArray) (va mask p) (v : View) (layers : List LoadPages) (pht)
+     (hv : view src = .ok v) (ha : InitialLoadTail.activation v src .glibcOpened = .ok (layers,pht))
+-    (hs : v.runtimeOrigin (some layers) src (va-31) 63 = .ok ⟨p,63⟩) (h : p+63 ≤ src.size) :
++    (hs : v.runtimeOrigin (some layers) src (va-31) 63 = .ok ⟨p,63⟩) (h : p+63 ≤ src.size) (above : 31 ≤ va) :
+     reading va mask src = .ok ((Span.mk p 31).bytes src, (src[p+31]'(by omega)) &&& mask,
+       (Span.mk (p+32) 31).bytes src) := by
+@@ -37,5 +38,5 @@
+     rw [Span.bytes,DormantFrame.extract_at _ _ _ _ (by dsimp; omega),getElem?_pos _ _ (by dsimp; omega)]
+   change (src.extract p (p+63))[31]? = _ at center
+-  simp only [reading,mapped,hv,ha,Bind.bind,Except.bind,Pure.pure,Except.pure,View.runtimeBytes,hs,center,
++  simp only [reading,windowStart,if_pos above,mapped,hv,ha,Bind.bind,Except.bind,Pure.pure,Except.pure,View.runtimeBytes,hs,center,
+     Span.bytes,ByteArray.extract_extract,Nat.add_zero,Nat.min_self,Nat.min_eq_left (show p+31≤p+63 by omega)]
+ 
+@@ -81,6 +82,6 @@
+     exact (congrArg (fun f : ByteArray => f[p+31]?) eq).trans atSet
+   rw [parts _ _ _ _ _ _ _ ((DormantFrame.view_emit_footprint src all _ r.identified metadata).trans r.parsed)
+-    ((activation_emit progs).trans r.activation) ((origin_emit _ _ _ all _ _).trans r.origin) (by simpa using bound),
+-    parts _ _ _ _ _ _ _ r.parsed r.activation r.origin bound,left,right,mid,bit]
++    ((activation_emit progs).trans r.activation) ((origin_emit _ _ _ all _ _).trans r.origin) (by simpa using bound) r.above,
++    parts _ _ _ _ _ _ _ r.parsed r.activation r.origin bound r.above,left,right,mid,bit]
+ 
+ end SourceWindow
+--- Joined.lean
++++ Joined.lean
+@@ -6,10 +6,10 @@
+     (keep : reading va mask out = reading va mask src) (clean : FileByte.contains out.data key.data = false) :
+     checkFileContext {consumers := observers va mask key} src out = .ok () := by
+-  have read := parts src va mask base r.v r.layers r.pht r.parsed r.activation r.origin r.bounds
++  have read := parts src va mask base r.v r.layers r.pht r.parsed r.activation r.origin r.bounds r.above
+   by_cases equal : (src == out) = true <;>
+     simp [checkFileContext,observers,FileConsumer.retain,keep,read,clean,equal,need,Bind.bind,Except.bind,Pure.pure,Except.pure]
+ 
+ theorem original_observers {src text key : ByteArray} {va base : Nat} {mask byte : UInt8}
+-    (r : Backed src va base) (above : va ≥ 31)
++    (r : Backed src va base)
+     (rolesRead : pathNameSource src = .ok (some roles))
+     (plan : MappedPathSet.prepare src roles 29 true text.isEmpty = .ok p)
+@@ -26,5 +26,5 @@
+   constructor
+   · have bound := r.bounds
+-    simp only [proposal,mapped,r.parsed,r.activation,r.origin,above,need,
++    simp only [proposal,windowStart,if_pos r.above,mapped,r.parsed,r.activation,r.origin,
+       Bind.bind,Except.bind,Pure.pure,Except.pure,dif_pos (show base+31 < src.size by omega)]
+     rw [fromResources rolesRead plan resources]
+--- FreeCell.lean
++++ FreeCell.lean
+@@ -107,5 +107,5 @@
+ 
+ theorem feasible_observers {src text key : ByteArray} {va base : Nat} {mask : UInt8}
+-    (r : Backed src va base) (above : va ≥ 31)
++    (r : Backed src va base)
+     (rolesRead : pathNameSource src = .ok (some roles))
+     (plan : MappedPathSet.prepare src roles 29 true text.isEmpty = .ok p)
+@@ -125,5 +125,5 @@
+   obtain ⟨b,found,licensed⟩ := preferred_licensed src key ws uses pos mask baseRights ⟨witness,bits,clear,ok⟩
+   refine ⟨file.set i.1 b i.2,?_⟩
+-  exact original_observers (key:=key) (mask:=mask) (byte:=b) r above rolesRead plan resources found licensed
++  exact original_observers (key:=key) (mask:=mask) (byte:=b) r rolesRead plan resources found licensed
+ 
+ end SourceWindow
+--- AcquireWindow.lean
++++ AcquireWindow.lean
+@@ -36,5 +36,5 @@
+   let ⟨size⟩ ← satisfy (area.len = 63) "different source window size"
+   let ⟨room⟩ ← satisfy (area.pos+63 ≤ src.size) "source window not backed"
+-  let r : Backed src va area.pos := ⟨v,ls,ph,fmt ▸ hf,hv,ha,by simpa only [←size] using ho,room⟩
++  let r : Backed src va area.pos := ⟨v,ls,ph,fmt ▸ hf,hv,ha,by simpa only [←size] using ho,room,above⟩
+   let ⟨some roles,hr⟩ ← marked (pathNameSource src) | throw "no source roles"
+   let some row := roles.linked[0]?.bind (fun owner => owner.rows.find? (·.1 == 14))
+@@ -55,5 +55,5 @@
+       | some value => witnessLicense (frame:=p.reads) src key ws _ ⟨area.pos+31,by omega⟩ mask byte value sourceRows selected
+     have predicted := original_observers (key:=key) (mask:=mask) (byte:=byte)
+-      (roles:=roles) (p:=p) (picked:=p.sites.toList.map (fun site => (site,row.2))) r above hr hp resources
++      (roles:=roles) (p:=p) (picked:=p.sites.toList.map (fun site => (site,row.2))) r hr hp resources
+     return ⟨(file.set i byte,(⟨i,1⟩,⟨#[byte]⟩)::ws),set_emit _ _ _ _ i.isLt,by
+       change preferred file key i old mask = some byte → rights r ((⟨i,1⟩,⟨#[byte]⟩)::ws) →

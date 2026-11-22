@@ -1,0 +1,10 @@
+--- Run.lean
++++ Run.lean
+@@ -4,4 +4,7 @@
+ def main (argv : List String) : IO UInt32 := do
+   let mode::src::dest::text::key::va::mask::[] := argv | return 2
++  if mode != "default" && va.toNat! < 31 then
++    IO.eprintln "patchelf: source window extends below zero"
++    return 1
+   let bytes := key.toUTF8
+   let context := SourceWindow.observers va.toNat! mask.toNat!.toUInt8 bytes
