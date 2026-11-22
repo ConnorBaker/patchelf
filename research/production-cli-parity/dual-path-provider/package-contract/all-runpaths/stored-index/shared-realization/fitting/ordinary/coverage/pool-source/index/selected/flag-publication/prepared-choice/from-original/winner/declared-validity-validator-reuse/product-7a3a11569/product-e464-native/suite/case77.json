@@ -1,0 +1,97 @@
+{
+  "testOnly": "1392e3b13cc1d05fcb41642f1e17659d2953ad84",
+  "expectedFailure": true,
+  "ordinarySuiteEnrolled": false,
+  "results": {
+    "selected": {
+      "status": 1,
+      "stdout": "",
+      "diagnostic": "AssertionError: LOAD flags 5: exec/dlopen changed from (53, 0) to (0, 0)"
+    },
+    "candidate": {
+      "status": 1,
+      "stdout": "",
+      "diagnostic": "AssertionError: LOAD flags 5: exec/dlopen changed from (53, 0) to (0, 0)"
+    }
+  },
+  "observations": {
+    "7": {
+      "source": "8b202cbc28ca55ecb2680b346ba73c047b0ac55f90dbd117228e8a88cbba8523",
+      "before": [
+        0,
+        0
+      ],
+      "selected": {
+        "sha": "cf4de6c611f341ace9ad002cf94d71612712b316ec58fea6d567c24fd6911a84",
+        "status": 0,
+        "stderr": "",
+        "after": [
+          0,
+          0
+        ],
+        "validate": 0,
+        "paths": [
+          [
+            "RPATH",
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      },
+      "candidate": {
+        "sha": "cf4de6c611f341ace9ad002cf94d71612712b316ec58fea6d567c24fd6911a84",
+        "status": 0,
+        "stderr": "",
+        "after": [
+          0,
+          0
+        ],
+        "validate": 0,
+        "paths": [
+          [
+            "RPATH",
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      }
+    },
+    "5": {
+      "source": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+      "before": [
+        53,
+        0
+      ],
+      "selected": {
+        "sha": "39a29cc9c3e1d112035588e47c6a945c3fe74083ffaf5701320565d47ff407aa",
+        "status": 0,
+        "stderr": "",
+        "after": [
+          0,
+          0
+        ],
+        "validate": 0,
+        "paths": [
+          [
+            "RPATH",
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      },
+      "candidate": {
+        "sha": "39a29cc9c3e1d112035588e47c6a945c3fe74083ffaf5701320565d47ff407aa",
+        "status": 0,
+        "stderr": "",
+        "after": [
+          0,
+          0
+        ],
+        "validate": 0,
+        "paths": [
+          [
+            "RPATH",
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      }
+    }
+  }
+}

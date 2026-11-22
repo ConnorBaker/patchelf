@@ -1,0 +1,52 @@
+{
+  "source": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "previousRuntime": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "native": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53",
+  "selectedNative": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+  "testTree": "bb03ec00b32281712de9dad18c0655fb5acca879",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "local": {
+    "PASS": 89,
+    "SKIP": 1
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "skipLocal": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  },
+  "skipUpstream": [
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "large-page-dynamic",
+    "remove-rld-map-rel",
+    "set-rpath-rel-map",
+    "short-first-segment",
+    "strip-gap-rewrite",
+    "verdef-relocate"
+  ],
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "differences": [
+    "native"
+  ],
+  "case77": {
+    "selected": {
+      "status": 1,
+      "stdout": "",
+      "diagnostic": "AssertionError: LOAD flags 5: exec/dlopen changed from (53, 0) to (0, 0)"
+    },
+    "candidate": {
+      "status": 1,
+      "stdout": "",
+      "diagnostic": "AssertionError: LOAD flags 5: exec/dlopen changed from (53, 0) to (0, 0)"
+    }
+  },
+  "case77Test": "1392e3b13cc1d05fcb41642f1e17659d2953ad84",
+  "previousSuiteCommit": "9e534c4986335a84ce3c574c1bf1a493a1a137a9"
+}
