@@ -1,0 +1,39 @@
+--- a/DefinedRoles.lean
++++ b/DefinedRoles.lean
+@@ -10,14 +10,12 @@
+     s.view.runtimeOrigin (some r.layers) b table a.table.len=.ok a.table ∧
+     s.view.runtimeOrigin (some r.layers) b pool r.pool.size=.ok a.strings
+ 
+-private theorem forallYield (xs : List α) (step : α → PUnit → Except String (ForInStep PUnit))
+-    (ok : ∀ x ∈ xs, step x .unit=.ok (.yield .unit)) :
+-    forIn xs .unit step=.ok .unit := by
++private theorem visit (xs : List α) (step : α → Except String PUnit)
++    (ok : ∀ x ∈ xs, step x=.ok ⟨⟩) : xs.forM step=.ok ⟨⟩ := by
+   induction xs with
+   | nil => rfl
+   | cons x xs ih =>
+-    rw [List.forIn_cons,ok x (by simp)]
+-    exact ih (fun y hy => ok y (by simp [hy]))
++    simpa [List.forM_cons,ok x (by simp),bind,Except.bind] using ih (fun y hy => ok y (by simp [hy]))
+ 
+ private theorem after {x : Except String PUnit} {k : PUnit → Except String α}
+     (hx : x=.ok ()) (hk : k ()=.ok y) : (x >>= k)=.ok y := by rw [hx];exact hk
+@@ -31,14 +29,11 @@
+   apply after
+   rotate_left
+   · rfl
+-  apply forallYield
+-  rintro ⟨page,rs⟩ hw
+-  apply after
+-  rotate_left
+-  · rfl
+-  apply forallYield
++  apply visit
++  rintro ⟨page,roles⟩ hw
++  apply visit
+   intro r hr
+   obtain ⟨t,p,ht,hp,hc,h₁,h₂⟩ := (roots _ hw r hr).coords
+   have refl (z : Span) : (z == z) = true := by change (z.pos == z.pos && z.len == z.len) = true; simp
+-  simp [refl,ht,hp,hc,h₁,h₂,need,bind,Except.bind,pure,Except.pure]
++  simp [DefinitionArea.checkRole,refl,ht,hp,hc,h₁,h₂,need,bind,Except.bind,pure,Except.pure]
+ end DefinedPool

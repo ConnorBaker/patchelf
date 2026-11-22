@@ -1,0 +1,11 @@
+--- a/Proposal.lean
++++ b/Proposal.lean
+@@ -61,7 +61,7 @@
+     simp [FileTrailer.restore,changeBody,holes,size,pure,Except.pure,bind,Except.bind]
+   unfold placedStringPool
+   dsimp only [layout] at shape
+-  simp only [Option.getD_none,shape,Option.bind_some]
++  simp only [Bool.false_and,Bool.or_false,Option.getD_none,shape,Option.bind_some]
+   dsimp only [table] at election
+   rw [election]
+   change objectProtectionAt src s (.ok [tail src e,area])=.ok reads at owners

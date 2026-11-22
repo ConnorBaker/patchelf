@@ -1,0 +1,63 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -189,15 +189,11 @@
+     Except String (VersionDefinitions × List Span) := do
+   let area ← s.view.definitionArea b
+   let value ← area.denote s.view.format b
+-  for (_,roles) in s.worlds do
+-    for r in roles do
+-      let table ← versionDefinitionTagValue r.rows 0x6ffffffc
+-      let pool ← versionDefinitionTagValue r.rows 5
+-      need ((← versionDefinitionTagValue r.rows 0x6ffffffd) == area.count &&
+-        (← s.view.runtimeOrigin (some r.layers) b table area.table.len) == area.table &&
+-        (← s.view.runtimeOrigin (some r.layers) b pool r.pool.size) == area.strings)
+-        "different active version-definition storage"
+-  return (value,area.table :: value.names.toList.map fun (i,n) => versionNameSpan area.strings i n)
++  s.worlds.forM fun (_,roles) => roles.forM fun r => do
++    let table ← versionDefinitionTagValue r.rows 0x6ffffffc
++    let pool ← versionDefinitionTagValue r.rows 5
++    area.checkRole s.view b r.layers r.rows table pool r.pool.size "different active version-definition storage"
++  return (value,area.table :: value.names.toList.map (fun (i,n) => versionNameSpan area.strings i n))
+ 
+ def restorePoolReaders (input : ByteArray) (e : ElfFile) (out : ByteArray) := do
+   let reads := pathProgramReads input e
+--- a/lean/Patchelf/Elf/NeededSpelling.lean
++++ b/lean/Patchelf/Elf/NeededSpelling.lean
+@@ -76,8 +76,7 @@
+   if let some area := definitions then
+     let observed ← area.denote v.format src
+     reads := area.table :: reads
+-    for (off, name) in observed.names do
+-      reads := ⟨area.strings.pos+off, name.size+1⟩ :: reads
++    for (off,name) in observed.names do reads := MappedPathSet.versionNameSpan area.strings off name :: reads
+   for role in source.roles do
+     let active := role.dynamic.2
+     let (addr,pool) := role.pool
+@@ -96,10 +95,7 @@
+     if active.any (fun (t,_) => verdefTag t) then
+       let some area := definitions | throw "missing linked version definitions"
+       let ptr ← versionDefinitionTagValue active 0x6ffffffc
+-      need ((← versionDefinitionTagValue active 0x6ffffffd) == area.count &&
+-        (← v.runtimeOrigin (some layers) src ptr area.table.len) == area.table &&
+-        (← v.runtimeOrigin (some layers) src addr pool.size) == area.strings)
+-        "version-definition spelling origins differ"
++      area.checkRole v src layers active ptr addr pool.size "version-definition spelling origins differ"
+     let providers := role.requirements.filterMap fun e => if e.provider == old then some (v.format.read src e.site.word.pos 4) else none
+     for i in locations active pool ++ providers do
+       let va := addr+i
+--- a/lean/Patchelf/Elf/VersionDefinitions.lean
++++ b/lean/Patchelf/Elf/VersionDefinitions.lean
+@@ -102,6 +102,13 @@
+   let rows := a.table.bytes bs
+   return ⟨a.index,rows,← definitionNames f rows a.count ⟨a.strings.bytes bs⟩⟩
+ 
++/-- An active DYNAMIC must lead to the elected record and spelling storage. -/
++def DefinitionArea.checkRole (a : DefinitionArea) (v : View) (src : ByteArray)
++    (layers : List LoadPages) (rows : Array (Nat × Nat)) (table pool size : Nat) (why : String) := do
++  need ((← versionDefinitionTagValue rows 0x6ffffffd) == a.count &&
++    (← v.runtimeOrigin (some layers) src table a.table.len) == a.table &&
++    (← v.runtimeOrigin (some layers) src pool size) == a.strings) why
++
+ def View.versionDefinitions (v : View) (bs : ByteArray) : Except String VersionDefinitions := do
+   (← v.definitionArea bs).denote v.format bs
+ 
