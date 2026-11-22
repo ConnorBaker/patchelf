@@ -108,6 +108,11 @@ def main():
             lines=sp.check_output([sdk/"lean","-DwarningAsError=true","--run",HERE/(filename+".lean"),
                                  *(data/name for name in inputs)],cwd=tier,env=env,text=True)
             assert lines==(HERE/("readback-"+("objects" if filename=="Objects" else tier.name)+".log")).read_text()
+        emitted=[name+"."+op for name,row in result.items() for op in ("add","replace") if row[op]["exit"]==0]
+        emitted.append("watch.registered")
+        reads=sp.check_output([sdk/"lean","-DwarningAsError=true","--run",HERE/"Case.lean",
+                               *(data/name for name in emitted)],cwd=old,env=first,text=True)
+        assert reads==(HERE/"readback-emitted.log").read_text()
         print("All bound choices, kernels, ordinary outputs, refusal sentinels and provider checks passed.")
 
 if __name__=="__main__":
