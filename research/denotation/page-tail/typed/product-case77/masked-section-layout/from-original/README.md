@@ -23,3 +23,5 @@ Run `python3 replay.py SDK_BIN MATCHING_3E_PRODUCT_PREFIX` with Lean 4.29.1. The
 The later, narrower original family and the remaining projection assumptions are measured at the same public entry. [Transporting typed validity](original-validity/README.md)
 
 The recorded baseline replay re-elaborated all 100 flat research modules on the digest-verified SDK and product cone. The later audit implementation checks each research module once across the three roots. The original replay reported each root independently, so its declaration counts overlap. The original-family stage re-elaborated its changed callers and then verified the 254-module bound graph, module kernels and all three registered commands. [Fresh baseline replay](fresh-replay.log) · [Family replay](original-validity/verified-replay.log)
+
+A further source law removes the operand-specific typed edit comparison and the projected raw parse from restoration. The complete caller, the earlier named-interpreter false negative and the final-clean obligations are measured together. [Universal typed family and raw encoder inverse](encoder-inverse/README.md)

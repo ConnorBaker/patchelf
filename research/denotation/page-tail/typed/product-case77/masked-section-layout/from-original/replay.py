@@ -44,9 +44,10 @@ def old_sources(t):
     subprocess.run(['patch','--quiet','-p0','-i',BASE/'ordinary.patch'], cwd=patchroot, check=True)
     return archive,patchroot,stage['WINNER']/'Audit.lean'
 
-def replay(sdk, donor, verified, family):
+def replay(sdk, donor, verified, family, inverse):
     assert digest(sdk/'lean')==json.loads(gzip.decompress((HERE.parent/'bindings.json.gz').read_bytes()))['sdk']
-    packet = HERE/'original-validity' if family else HERE
+    family_packet=HERE/'original-validity'
+    packet = HERE/'encoder-inverse' if inverse else family_packet if family else HERE
     mods = json.loads(gzip.decompress((packet/'bindings.json.gz').read_bytes()))
     with tempfile.TemporaryDirectory(prefix='typed-original-') as temp:
         t = Path(temp)
@@ -75,12 +76,18 @@ def replay(sdk, donor, verified, family):
                 if 'basis' in o: assert digest(src)==o['basis'],n
                 shutil.copyfile(src,dst)
         run('patch','--quiet','-p0','-i',HERE/'growing.patch')
-        if family:
-            for n in set(mods)-set(ORIGINS):
+        if family or inverse:
+            for n in ('TypedReadback','FamilyInput','OriginalFamily','LayoutValidity','PoolValidity'):
                 f=n+'.lean'
-                src=packet/f if n=='TypedReadback' else HERE.parent/'encoded-validity'/f
+                src=family_packet/f if n=='TypedReadback' else HERE.parent/'encoded-validity'/f
                 shutil.copyfile(src,upper/f)
-            run('patch','--quiet','-p0','-i',packet/'family.patch')
+            run('patch','--quiet','-p0','-i',family_packet/'family.patch')
+        if inverse:
+            shutil.copyfile(archive/'stored/MovedParse.lean',upper/'MovedParse.lean')
+            for n in ('UniformFamily','PatchReads','Commute'):
+                f=n+'.lean'
+                shutil.copyfile(HERE.parent/'encoded-validity/uniform'/f,upper/f)
+            run('patch','--quiet','-p0','-i',packet/'roundtrip.patch')
         checked=set()
         def visit(n):
             if n in checked:return
@@ -142,5 +149,6 @@ if __name__=='__main__':
     cli.add_argument('product',type=Path)
     cli.add_argument('--verified',type=Path,help='reuse research artifacts only after source and complete compiler-import verification')
     cli.add_argument('--family',action='store_true',help='derive typed validity from an original representative and the actual section observations')
+    cli.add_argument('--encoder-inverse',action='store_true',help='derive raw ownership by the encoder roundtrip and prove the fresh-spelling family universally')
     opts=cli.parse_args()
-    replay(opts.sdk.resolve(),opts.product.resolve(),opts.verified.resolve() if opts.verified else None,opts.family)
+    replay(opts.sdk.resolve(),opts.product.resolve(),opts.verified.resolve() if opts.verified else None,opts.family,opts.encoder_inverse)

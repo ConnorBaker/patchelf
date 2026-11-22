@@ -1,0 +1,116 @@
+--- TypedQualification.lean
++++ TypedQualification.lean
+@@ -1,4 +1,5 @@
+ import TypedReadback
++import UniformFamily
+ import SourceSuffix
+ import PolicySupport
+ import RestoredMove
+@@ -31,11 +32,13 @@
+   let ⟨arch⟩ ← demand (e.header.machine==183) "original machine"
+   let ⟨(),valid⟩ ← getRead ((validateImageSections src e).mapError (·.message))
+   let ⟨sb⟩ ← demand (supported s true=true) "unsupported original roles"
+-  let ⟨v,_⟩ ← getRead ((Adapter.ofElfFile e).mapError reprStr)
++  let ⟨v,ad⟩ ← getRead ((Adapter.ofElfFile e).mapError reprStr)
+   let some fam := family? e v | throw "unsupported original typed rows"
+-  let some ⟨treeOk⟩ := fam.checked o s raw | throw "original typed rows cannot realize this fresh spelling"
++  let some ⟨uniform⟩ := fam.uniform? | throw "original typed layout family"
++  let ⟨missing⟩ ← demand (v.dynstr.findOffsetOf raw=none) "spelling already in original pool"
++  have treeOk := uniform o s raw missing
+   let certify := readback (layout o e s v raw) treeOk
+-  let ⟨mid,same,suffix,place⟩ ← restored certify src raw o e s old
++  let ⟨mid,same,suffix,place⟩ ← restored src raw o e s v ad treeOk old
+   let ⟨t,seen⟩ ← mid.reopen
+   let ⟨policy⟩ ← demand ((policies t == policies s)=true) "original numeric policies changed by typed allocation"
+   have st : supported t true=true := (support_of_policy s t (eq_of_beq policy) true).trans sb
+--- RestoredMove.lean
++++ RestoredMove.lean
+@@ -24,18 +24,19 @@
+   cases ok
+   rfl
+ 
+-def restored (certify : (e : ElfFile) → PoolSource.E (PLift e.IsValid)) (src raw : ByteArray) (o : Options) (e : ElfFile) (s : PathNameSource)
++def restored (src raw : ByteArray) (o : Options) (e : ElfFile) (s : PathNameSource)
++    (v : ValidElfFile) (ad : (Adapter.ofElfFile e).mapError reprStr=.ok v)
++    (treeOk : (layout o e s v raw).IsValid)
+     (old : pathNameSource src=.ok (some s)) : PoolSource.E {m : Moved.Image src //
+       m.before=s ∧ (∃ front, m.clean=front++src.extract (FileTrailer.split src e).body.size src.size) ∧
+       placedPathPool o src e s raw=.ok m.clean} := do
+-  let ⟨v,ad⟩ ← getRead ((Adapter.ofElfFile e).mapError reprStr)
+   let tree := layout o e s v raw
+   let m := body src raw o e s old v
+   let ⟨parts,input⟩ ← getRead (inputs src e s)
+   let holes := parts.holes.filter (hasData src)
+   match one : holes with
+   | #[r] =>
+-    let ⟨own,owner⟩ ← projectedOwner certify m
++    let ⟨own,owner⟩ ← encodedOwner tree treeOk
+     let ⟨shape⟩ ← demand (parts.body.size≤src.size ∧
+       m.file.size≠parts.body.size ∧ own.stop≤m.file.size ∧
+       own.ranges.any (fun z => r.start<z.stop && z.start<r.stop)=false ∧
+--- RestoreForecast.lean
++++ RestoreForecast.lean
+@@ -1,6 +1,6 @@
+ import LayoutInputs
+ import GrowingWords
+-import ImageTyped
++import MovedParse
+ import CaseRestore
+ open Patchelf Elf Encoder ClassView MappedPathSet StoredNeeded I386Image CLI FileTrailer
+ namespace TypedPlaced
+@@ -19,18 +19,17 @@
+     if p.type != Layout.PhType.PT_NULL then rs := addRange rs p.offset.val p.filesz.val
+   return ⟨rs,endAt,rs.foldl (fun x r => max x r.stop) endAt⟩
+ 
+-def projectedOwner (certify : (e : ElfFile) → PoolSource.E (PLift e.IsValid)) (m : Moved.Image src) : PoolSource.E {o // ∃ pe, parse m.clean=.ok pe ∧ ownership m.clean pe.elf=o} := do
+-  let ⟨pe,h⟩ ← ImageTyped.acquire certify m
+-  let hdr := pe.elf.header
+-  let o := owned pe.elf (CleanTyped.rows m.file hdr)
+-  return ⟨o,by
+-    obtain ⟨h,eq,rows,parse⟩ := h
+-    refine ⟨pe,parse,?_⟩
+-    have header : hdr=h := by rw [show hdr=pe.elf.header by rfl,eq]; rfl
+-    unfold ownership
+-    change owned pe.elf (Decode.decodeShdrs m.clean hdr.shoff.val hdr.shnum.toNat) = o
+-    rw [header,rows]
+-    exact congrArg (owned pe.elf ∘ CleanTyped.rows m.file) header.symm⟩
++/-- Raw ownership comes from the typed layout alone via the existing encoder inverse. -/
++def encodedOwner (t : ElfFile) (valid : t.IsValid) : PoolSource.E {o //
++    ∃ pe, parse (encodeBody t)=.ok pe ∧ ownership (encodeBody t) pe.elf=o} := do
++  let ⟨shape⟩ ← demand (t.dynStrszCoherent ∧ t.spliceRegionsDisjoint) "incoherent or overlapping original typed placement"
++  let ⟨pre⟩ ← VersionSupport.MovedParse.encoding? t (syncDtStrszInFile_eq_id t shape.1) shape.2
++  have encoded : encode t=encodeBody t := by
++    simp only [encode_eq,pre.syncOk,prepLayoutForEncode_of_layoutAlreadyValid pre.layoutOk]
++  have table := (decodeRoundtripWitness_of_preconditions t valid pre).shdrs_decode
++  return ⟨owned t (t.sections.map toShdr),⟨t,valid⟩,VersionSupport.MovedParse.reopen t valid pre,by
++    change owned t (Decode.decodeShdrs (encodeBody t) t.header.shoff.val t.header.shnum.toNat)=_
++    rw [←encoded,table]⟩
+ 
+ /-- Enlarge the observation model with its original suffix without writing it into the staged body. -/
+ def extended (m : Moved.Image src) (r : Interval) (tail : ByteArray)
+--- ImageTyped.lean
++++ ImageTyped.lean
+@@ -26,23 +26,4 @@
+   intro kind
+   simp only [kind,if_false,Reader.readBytes,SourceReads.actual,Span.bytes,Nat.zero_add]
+   simp [ByteArray.extract_extract]
+-open I386Image MappedPathSet.PoolSource
+-def acquire (certify : (e : ElfFile) → E (PLift e.IsValid)) (r : Moved.Image src) : E {pe : ParsedElf // ∃ h, pe.elf = CleanTyped.image r.file h ∧
+-    Decode.decodeShdrs r.clean h.shoff.val h.shnum.toNat = CleanTyped.rows r.file h ∧ parse r.clean=.ok pe} := do
+-  let n := r.file.size
+-  let header := r.file.window ⟨0,64⟩
+-  let hdrBytes := header ++ zeroBytes (n-header.size)
+-  let ⟨width⟩ ← demand (header.size=64 ∧ 64≤n) "short ELF header"
+-  have length : hdrBytes.size=n := by simp only [hdrBytes,ByteArray.size_append,zeroBytes_size];omega
+-  have keep : r.file.window ⟨0,64⟩=hdrBytes.extract 0 64 := by
+-    exact (ByteArray.extract_append_eq_left width.1.symm).symm
+-  match head : Parse.parseHeader hdrBytes with
+-  | .error _ => throw "source header"
+-  | .ok h =>
+-    let ⟨fit⟩ ← demand (CleanTyped.Fits r.file.size h) "source program or section table extent"
+-    let ⟨valid⟩ ← certify (CleanTyped.image r.file h)
+-    have size : r.clean.size=r.file.size := by rw [r.fileActual];rfl
+-    let pe : ParsedElf := ⟨CleanTyped.image r.file h,valid⟩
+-    have ⟨im,rows⟩ := interpreted r h head fit (size.trans length.symm) keep
+-    return ⟨pe,h,rfl,rows,by simp only [parse,im,bind,Except.bind,valid,dif_pos,pure,Except.pure,pe]⟩
+ end ImageTyped
