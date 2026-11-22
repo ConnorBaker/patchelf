@@ -1,0 +1,328 @@
+{
+  "selected": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "native": "1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85",
+  "scope": "canonical bare native AArch64 FORCE with nonempty path",
+  "inputs": {
+    "40": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+    "43": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "96": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+    "43.written": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "43.qualified": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+    "43.runpath": "76fbacdba570dd5c3bcf3d888320707503c1e23f5d075077f11d457aced7d62a"
+  },
+  "normalIdentity": {
+    "43": {
+      "unchangedBytes": true,
+      "unchangedMtime": true,
+      "unchangedMode": true,
+      "stderr": "",
+      "copyStderr": "",
+      "copyEqualsSource": true,
+      "freshExecutable": true
+    },
+    "43.written": {
+      "unchangedBytes": true,
+      "unchangedMtime": true,
+      "unchangedMode": true,
+      "stderr": "",
+      "copyStderr": "",
+      "copyEqualsSource": true,
+      "freshExecutable": true
+    },
+    "43.qualified": {
+      "unchangedBytes": true,
+      "unchangedMtime": true,
+      "unchangedMode": true,
+      "stderr": "",
+      "copyStderr": "",
+      "copyEqualsSource": true,
+      "freshExecutable": true
+    }
+  },
+  "originalPredicate": [
+    [
+      "43",
+      "$ORIGIN/",
+      "normalized identity=true actual unchanged check=true multiple=false"
+    ],
+    [
+      "43",
+      "$ORIGIN/../lib",
+      "normalized identity=false actual unchanged check=false multiple=false"
+    ],
+    [
+      "43.runpath",
+      "$ORIGIN/",
+      "normalized identity=false actual unchanged check=false multiple=false"
+    ],
+    [
+      "43.qualified",
+      "$ORIGIN/../lib",
+      "normalized identity=true actual unchanged check=true multiple=false"
+    ],
+    [
+      "43.written",
+      "$ORIGIN/../lib",
+      "normalized identity=true actual unchanged check=true multiple=false"
+    ]
+  ],
+  "oneCall": {
+    "43.qualified.reapply": {
+      "message": "move emits 1103584, equal input=false, warning source equals output=true",
+      "outputSHA256": "a3cea78424c74952246fd5c6f00cf04244af7daa62eedda7bc0d59e5e0d18702"
+    },
+    "43.written.reapply": {
+      "message": "move emits 1130984, equal input=false, warning source equals output=true",
+      "outputSHA256": "4682e92455c08dafba0c12606f9b40ec723237f82f3ffb9d59314564b9ed7bf2"
+    },
+    "43.identity": {
+      "message": "move emits 1103584, equal input=false, warning source equals output=true",
+      "outputSHA256": "280c31850d3015c8c60bcd968ea983924283561aed6f6761aab440a82c76edb6"
+    },
+    "96.changed": {
+      "message": "move declined",
+      "outputSHA256": null
+    },
+    "43.changed": {
+      "message": "move emits 1103584, equal input=false, warning source equals output=true",
+      "outputSHA256": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd"
+    },
+    "40.changed": {
+      "message": "move emits 1103584, equal input=false, warning source equals output=true",
+      "outputSHA256": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+    }
+  },
+  "runtimePool": {
+    "original": {
+      "strtab_rva": 29240,
+      "permissions": "r-xp",
+      "rpath": "$ORIGIN/",
+      "needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "earlier": {
+      "strtab_rva": 1179648,
+      "permissions": "rw-p",
+      "rpath": "$ORIGIN/../lib",
+      "needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "moved": {
+      "strtab_rva": 983144,
+      "permissions": "r-xp",
+      "rpath": "$ORIGIN/../lib",
+      "needed": [
+        "libpthread.so.0",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    }
+  },
+  "packages": {
+    "files": {
+      "original": {
+        "sha256": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "bytes": 1103584,
+        "path": "$ORIGIN/",
+        "pool": 29240,
+        "versym": 44366,
+        "slot": 1112728
+      },
+      "earlier": {
+        "sha256": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+        "bytes": 1130984,
+        "path": "$ORIGIN/../lib",
+        "pool": 1179648,
+        "versym": 44366,
+        "slot": 1112728
+      },
+      "moved": {
+        "sha256": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+        "bytes": 1103584,
+        "path": "$ORIGIN/../lib",
+        "pool": 983144,
+        "versym": 44366,
+        "slot": 1112728
+      }
+    },
+    "glibc": "glibc 2.39",
+    "machine": "aarch64",
+    "provider_sha256": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353",
+    "runs": [
+      {
+        "stage": "before-move",
+        "file": "original",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "before-move",
+        "file": "original",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "before-move",
+        "file": "earlier",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "private",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "before-move",
+        "file": "earlier",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "before-move",
+        "file": "moved",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "private",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "before-move",
+        "file": "moved",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "original",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "original",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "earlier",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "private",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "earlier",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "moved",
+        "preloaded": false,
+        "already_loaded": false,
+        "needed": "private",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      },
+      {
+        "stage": "after-move",
+        "file": "moved",
+        "preloaded": true,
+        "already_loaded": true,
+        "needed": "competing",
+        "slot_owner": "libc.so.6",
+        "slot_symbol": "pthread_create",
+        "workload": [
+          "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+          "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+        ]
+      }
+    ]
+  },
+  "weight": {
+    "currentMainModules": 146,
+    "currentMainPhysical": 34364,
+    "DataMoveModules": 225,
+    "DataMovePhysical": 40965,
+    "unionModules": 226,
+    "unionPhysical": 41034,
+    "addedOnMain": 6670,
+    "additionalModules": 80,
+    "productionRetired": 0,
+    "probePhysical": 29
+  }
+}
