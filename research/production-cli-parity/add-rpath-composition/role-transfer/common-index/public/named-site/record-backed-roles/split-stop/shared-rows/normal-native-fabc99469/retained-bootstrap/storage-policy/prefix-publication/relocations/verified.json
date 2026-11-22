@@ -1,0 +1,244 @@
+{
+  "audit": "standard 48",
+  "cases": {
+    "again": "(#[(256560, 352)],\n #[(255480, 352)],\n [(3056, 24), (3080, 40)],\n #[(7, 24), (36, 40)],\n #[(7, 24), (36, 40)],\n #[(7, []), (36, [])],\n Except.ok (),\n Except.ok ())",
+    "flip-3072": "(#[(7, [(16, 0, 1)]), (36, [])], Except.error \"path edit changes runtime relocations\")",
+    "flip-3089": "(#[(7, []), (36, [(9, 0, 1)])], Except.error \"path edit changes runtime relocations\")",
+    "original": "(#[(261656, 416)],\n #[(256560, 352)],\n [(3056, 24), (3080, 40)],\n #[(7, 24), (36, 40)],\n #[(7, 24), (36, 40)],\n #[(7, []), (36, [])],\n Except.ok (),\n Except.ok ())",
+    "rela-first": "(#[(261656, 416)],\n #[(256560, 352)],\n [(64, 24), (3080, 40)],\n #[(7, 24), (36, 40)],\n #[(7, 24), (36, 40)],\n #[(7, []), (36, [])],\n Except.ok (),\n Except.ok ())",
+    "rela-overlap": "(#[(261656, 416)],\n #[(256560, 352)],\n [(128, 24), (3080, 40)],\n #[(7, 24), (36, 40)],\n #[(7, 24), (36, 40)],\n #[(7, [(0, 80, 48), (1, 238, 234), (8, 80, 48), (9, 238, 234), (16, 80, 48), (17, 238, 234)]), (36, [])],\n Except.error \"changed original relocation record bytes\",\n Except.error \"path edit changes runtime relocations\")"
+  },
+  "costs": {
+    "Patchelf.Main+PrefixOriginal": [
+      170,
+      36067,
+      380
+    ],
+    "Patchelf.Main+ShiftedRelocations+CoordFrame+PrefixRelocations+WithRelocations+RelocCase+Damage+Raw": [
+      177,
+      36254,
+      389
+    ],
+    "Patchelf.Main+WithRelocations": [
+      174,
+      36207,
+      386
+    ],
+    "PrefixOriginal": [
+      169,
+      35998,
+      379
+    ],
+    "PrefixRelocations": [
+      84,
+      20667,
+      158
+    ],
+    "WithRelocations": [
+      173,
+      36138,
+      385
+    ]
+  },
+  "graph": {
+    "CoordFrame": {
+      "facets": {
+        ".olean": "cf1836471c98fbf20b1a3b578d61493cac1ee01762ea4b7493bf9ca6050c6fa8"
+      },
+      "imports": [
+        "ShiftedRelocations",
+        "Spell"
+      ],
+      "lines": 63,
+      "src": "83ada4efb6b34be9104b02fe97b63dbefbe7c15c868ad0e60a0e074f8ed7b99b"
+    },
+    "Damage": {
+      "facets": {
+        ".olean": "40de87df9018250eda7ac7351d2d63c62bafe0c65b7a07b8be9dd673d3677377"
+      },
+      "imports": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "lines": 12,
+      "src": "cfb270c19ecec9860e40c5f3fc575a1ee1272b7711c6d671bb3abe420b4ad4db"
+    },
+    "PrefixRelocations": {
+      "facets": {
+        ".olean": "daceef6420d95dc96a19494efcfb3db241f59f600fa56aff56d776db91a18500"
+      },
+      "imports": [
+        "CoordFrame"
+      ],
+      "lines": 41,
+      "src": "144839076773add4c63a961e5d54fc843b0611d44960d42085c580c7bbaf3654"
+    },
+    "Raw": {
+      "facets": {
+        ".olean": "55a1b705a22f6f6bf13aad9c62cd07f02978a6e6f50816c4d6e8df6e632d9bd2"
+      },
+      "imports": [
+        "PrefixOriginal"
+      ],
+      "lines": 7,
+      "src": "a466d1cd1f7b23da63daa873f14d3c94594fe36706dcbfca38bb74e7189b752a"
+    },
+    "RelocCase": {
+      "facets": {
+        ".olean": "1103811c2f28374732d2522cd5c4f5c5223f058518117416267721124e14aa1b"
+      },
+      "imports": [
+        "WithRelocations"
+      ],
+      "lines": 28,
+      "src": "4619c0faafef357bbe3f69d0b8f4d8fcab5d267e7d00350d5c834dba2b122816"
+    },
+    "ShiftedRelocations": {
+      "facets": {
+        ".ir": "952c6c213b151f8ebbcfb6cbb801dafe8c509a14adb70c920b32c5518a578dde",
+        ".olean": "636a7c2ed0ef24227004f04bd1cfe8461b29c1f2121ff31d126363d44e2c5b06",
+        ".olean.private": "c7530dee888db7f46179db60f49a63b10c0b39b8f1a0a4502dfcd81485edbfca",
+        ".olean.server": "9d21fcd58586bbd3499a5f3b04dee0412d999302d76e993a5fe1f55295c811d8"
+      },
+      "imports": [
+        "Patchelf.Elf.SourceInsertion.Relocations"
+      ],
+      "lines": 28,
+      "src": "d1565c5690f314ffbb60f77338a28a2605a97f466e0ebebb9d22bdfacee371f6"
+    },
+    "WithRelocations": {
+      "facets": {
+        ".olean": "bfdfb10cd8ea3647cb4212fe7ff50e76a76f744d9959215d4a06f3d8a008ec55"
+      },
+      "imports": [
+        "PrefixOriginal",
+        "PrefixRelocations"
+      ],
+      "lines": 8,
+      "src": "0f575d219a9a907a7d266f47859552ed2eb761c4dc72d953d85c1788f281ec7e"
+    }
+  },
+  "guest": {
+    "bash": "/nix/store/czx7cscpnqqmc9nwmbpnv2zcvck64mmf-bash-5.3p20/bin/bash",
+    "bashSha256": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+    "results": {
+      "elected1": {
+        "explicit": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ],
+        "file": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+        "kernelPTInterp": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ]
+      },
+      "elected2": {
+        "explicit": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ],
+        "file": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+        "kernelPTInterp": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ]
+      },
+      "flip-3072": {
+        "explicit": [
+          37,
+          "5.3.20(1)-release\n",
+          "not enrolled"
+        ],
+        "file": "b2109d8fb380ff48425fb699c2cf06c177c88393b8fe7405b42ec4c9cefadb10",
+        "kernelPTInterp": [
+          37,
+          "5.3.20(1)-release\n",
+          "not enrolled"
+        ]
+      },
+      "flip-3089": {
+        "explicit": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ],
+        "file": "cbb6fea5cfd76b3ccd83f870461952c20077f3614ee811ebbf7df5eaf6b819ee",
+        "kernelPTInterp": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ]
+      },
+      "original": {
+        "explicit": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ],
+        "file": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+        "kernelPTInterp": [
+          37,
+          "5.3.20(1)-release\n",
+          ""
+        ]
+      },
+      "refused": {
+        "explicit": [
+          -11,
+          "",
+          ""
+        ],
+        "file": "883076cbfadf499a03181bfdbc81d8b90adc6e888412dc660b060cc0c477a8ab",
+        "kernelPTInterp": [
+          -11,
+          "",
+          ""
+        ]
+      },
+      "rela-first": {
+        "explicit": [
+          -11,
+          "",
+          ""
+        ],
+        "file": "12678d350fa9bf0b6b19de9da3e7575afb1c01a3219b701d7b4120af4114290a",
+        "kernelPTInterp": [
+          -11,
+          "",
+          ""
+        ]
+      },
+      "rela-first.out": {
+        "explicit": [
+          -11,
+          "",
+          ""
+        ],
+        "file": "c180cfa3e386a591be632bbf7a6d673c839be2638e34b81215c9435f2ed2b9ee",
+        "kernelPTInterp": [
+          -11,
+          "",
+          ""
+        ]
+      },
+      "rela-overlap": {
+        "explicit": [
+          -11,
+          "",
+          ""
+        ],
+        "file": "9b6bc5953e13b7cb785babd31cf3d5530ac3c4c6d2db252e96299c9a2744d751",
+        "kernelPTInterp": [
+          -11,
+          "",
+          ""
+        ]
+      }
+    }
+  },
+  "parent": "14d3edfe51260b8d0e96c4aae3226a8b0582f0251cc1a6aedc2fbadfc4c05b43"
+}
