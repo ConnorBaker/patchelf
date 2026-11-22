@@ -1,0 +1,233 @@
+{
+  "native": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "request": "$ORIGIN/../lib/long-directory-name",
+  "originalTemplate": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+  "editedTemplate": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01",
+  "location": "_start declared object begins at DYNAMIC+120. Alternatives retain the selected eight-byte output and change only exported st_size and DYNAMIC section sh_size.",
+  "cases": [
+    {
+      "width": 39,
+      "source": "31f0826e73b9d311229e3369d7bc5dcd401dfe65338ddbf85bb96a07236c23ea",
+      "sourceObservation": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000",
+        "path": "/original/long"
+      },
+      "status": 0,
+      "message": "",
+      "actualObserved": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name"
+      },
+      "refusalPreservesDestination": null,
+      "fixed": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "c1c462ecf9b1aa445d926332e0dacda70c986c21af818a10dab99c10a725ca41"
+      },
+      "minimum": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "c1c462ecf9b1aa445d926332e0dacda70c986c21af818a10dab99c10a725ca41"
+      },
+      "original": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "7ee025b18fadde4c197b88829b06679d8cbced3e12353e6efa646d636daaa737"
+      },
+      "occurrenceAndFullPreparation": {
+        "160": "accepted",
+        "240": "accepted"
+      }
+    },
+    {
+      "width": 40,
+      "source": "589a709c0080b43bbe7646fcdca8e15ebf09695e25ebb09732ca2ab760ec7bca",
+      "sourceObservation": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b00000000000000180000000000000000000000000000000000000000000000",
+        "path": "/original/long"
+      },
+      "status": 0,
+      "message": "",
+      "actualObserved": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b00000000000000180000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name"
+      },
+      "refusalPreservesDestination": null,
+      "fixed": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b00000000000000180000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "e14d829233385f6b6b4e528ca58ad4b3c31287c9a89089405ac0ea26a1829a46"
+      },
+      "minimum": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b00000000000000180000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "e14d829233385f6b6b4e528ca58ad4b3c31287c9a89089405ac0ea26a1829a46"
+      },
+      "original": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b00000000000000180000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "d167b8e07eb909403bdaa6e17a1cb498bb73b4d999b4416b986bbc8d5ec4bd47"
+      },
+      "occurrenceAndFullPreparation": {
+        "160": "accepted",
+        "240": "accepted"
+      }
+    },
+    {
+      "width": 41,
+      "source": "b9f5c19f6047683384ce2ef05ad23d0a963f4d69a46517478b37285d920288c2",
+      "sourceObservation": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b0000000000000018000000000000000000000000000000000000000000000000",
+        "path": "/original/long"
+      },
+      "status": 1,
+      "message": "patchelf: no reusable runtime spelling",
+      "actualObserved": null,
+      "refusalPreservesDestination": true,
+      "fixed": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b0000000000000018000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "a0e3254c9e97fa59ba85b712befd020740e419f602a3c19c6da1a8e965e99510"
+      },
+      "minimum": {
+        "size": 161,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b0000000000000018000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "be3c2861e4edd63bf7cf85c34e4af2ec4a1bfed1091e3e46c54670eb11d7373c"
+      },
+      "original": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b0000000000000018000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "6801b46f60204444663114a3dca07784e3724500e6a206fb29f27c1d62e525eb"
+      },
+      "occurrenceAndFullPreparation": {
+        "160": "object extends beyond its declared section",
+        "176": "accepted",
+        "240": "accepted"
+      }
+    },
+    {
+      "width": 96,
+      "source": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+      "sourceObservation": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "path": "/original/long"
+      },
+      "status": 1,
+      "message": "patchelf: no reusable runtime spelling",
+      "actualObserved": null,
+      "refusalPreservesDestination": true,
+      "fixed": {
+        "size": 160,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "f0dbbf4c968a0b85c96ca857e9738120e9cbccd7d6841dba0fdcc6ed741f5c05"
+      },
+      "minimum": {
+        "size": 216,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "8a379fa89df020a27c751be737e4f59bcfe49db9a8876506f2e2eb31d5b2b072"
+      },
+      "original": {
+        "size": 240,
+        "structural": 0,
+        "error": "",
+        "startup": 53,
+        "object": "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "path": "$ORIGIN/../lib/long-directory-name",
+        "sha": "4b5842200660932fe42443737a661e33d76ae8e7371b563230574db179a4ab0b"
+      },
+      "occurrenceAndFullPreparation": {
+        "160": "object extends beyond its declared section",
+        "224": "accepted",
+        "240": "accepted"
+      }
+    }
+  ],
+  "preparedProbe": [
+    "import Recovery",
+    "open Patchelf Elf CLI ClassView BareRunpath",
+    "def main (args : List String) : IO Unit := do",
+    "  let file :: rest := args | throw (IO.userError \"original ELF required\")",
+    "  let orig \u2190 IO.FS.readBinFile file",
+    "  let raw := \"$ORIGIN/../lib/long-directory-name\".toUTF8",
+    "  let .ok pe := parse orig | throw (IO.userError \"original parse\")",
+    "  let .ok (some roles) := pathNameSource orig | throw (IO.userError \"original roles\")",
+    "  for path in rest do",
+    "    let out \u2190 IO.FS.readBinFile path",
+    "    let a := BareRunpath.args raw \"output.elf\" file",
+    "    let answer := do",
+    "      let _ \u2190 PathOccurrences.check orig roles raw false out",
+    "      let (bytes,_) \u2190 BareRunpath.prepare a {outputPath:=some \"output.elf\"} orig pe.elf out",
+    "      need (bytes==out) \"prepared a different image\"",
+    "    match answer with",
+    "    | .ok _ => IO.println \"accepted\"",
+    "    | .error e => IO.println e"
+  ]
+}

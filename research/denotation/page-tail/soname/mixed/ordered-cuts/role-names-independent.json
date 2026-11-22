@@ -1,0 +1,41 @@
+{
+  "source": {
+    "RoleElection": "ce81909ce7bc0fc67a22e34590fba7705fbff047d3d713e54ae53bd859f5e64c",
+    "SourceNames": "1a3a496cb7eeba5ffd3dc0ba06718ce035744612fa797cf21a4cd2c8fce70b89",
+    "RoleSites": "1837e406f334353ca1852e38fe30ce70e62e143d74f1f733edc99705822c428c",
+    "AtCaller": "331ca702a84a8057dc58dfcec45252ee1bdf53d80bf076dac7ea718b19d30d00",
+    "CheckCaller": "787fb3686c9f62a4759c12e84202bf342621fa016900286b27f4d11ec07d0a7e",
+    "Run": "e93b78170e6b7d247a559d53b943888e9d69eb13651a84609e369a051b8b9323"
+  },
+  "sourceCase": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+  "output": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01",
+  "result": "clean 67113 row 7, original state belongs to all actual roles",
+  "probe": [
+    "import SourceNames",
+    "open Patchelf Elf OrdinaryNames",
+    "def checkName (pool name : ByteArray) (i : Nat) : IO Unit :=",
+    "  IO.println (repr ((StringTable.mk pool).lookup i, (atIndex pool name i).isOk))",
+    "def main : IO Unit := do",
+    "  let file := \"libx.so\".toUTF8",
+    "  let path := \"pkg/libx.so\".toUTF8",
+    "  let pool := (path.push 0) ++ \"tail\".toUTF8",
+    "  checkName pool path 0",
+    "  checkName pool file 4",
+    "  checkName pool file 3",
+    "  checkName ((\"xxx/\".toUTF8 ++ file).push 0) file 4",
+    "  checkName (path ++ \"Y\".toUTF8) file 4",
+    "  checkName (path.push 0) file 4",
+    "  checkName pool ByteArray.empty path.size",
+    "  checkName pool ByteArray.empty pool.size"
+  ],
+  "checks": [
+    "(some { data := #[112, 107, 103, 47, 108, 105, 98, 120, 46, 115, 111] }, true)",
+    "(some { data := #[108, 105, 98, 120, 46, 115, 111] }, true)",
+    "(some { data := #[47, 108, 105, 98, 120, 46, 115, 111] }, false)",
+    "(some { data := #[108, 105, 98, 120, 46, 115, 111] }, true)",
+    "(none, false)",
+    "(some { data := #[108, 105, 98, 120, 46, 115, 111] }, true)",
+    "(some { data := #[] }, true)",
+    "(none, false)"
+  ]
+}
