@@ -1,0 +1,213 @@
+--- a/ObjectReads.lean
++++ b/ObjectReads.lean
+@@ -1,47 +1,9 @@
+ import Patchelf.Elf.ClassObjects
+ open Patchelf Elf ClassView
+ namespace Fields.Objects
+-/-- The actual nominal object interpreter, with scalar byte acquisition supplied
+-by the caller. Geometry and malformed-row branches are unchanged. -/
+-def rows (wholeNoteRole : Bool) (v : View) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+-    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
+-    (skip : Nat → Bool := fun _ => false) :
+-    Except String (List ObjectLocation) := do
+-  let f := v.format
+-  let mut reads := initial
+-  for j in [:count] do
+-    if skip j then continue
+-    let sym := symbol j
+-    let len := sym .fileSize
+-    let index := sym .link
+-    if sym .info % 16 != 1 || len == 0 || index == 0 then continue
+-    need (index != 0xffff) "extended symbol index requires an additional section binding"
+-    if index ≥ 0xff00 then continue
+-    let some owner := v.sections[index]? | throw "invalid object section index"
+-    if read f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
+-    if readOnly && read f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
+-    let addr := sym .value
+-    let contained := owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len
+-    let wholeNote := wholeNoteRole && owner.kind == 7 && owner.file.len == len && sym .info / 16 == 0
+-    need ((contained || wholeNote) && addr+len ≤ limit) "object extends beyond its declared section"
+-    let file := if owner.kind == 8 then none else some ⟨owner.file.pos+(if contained then addr-owner.addr else 0),len⟩
+-    reads := ⟨table,j,file,⟨addr,len⟩⟩ :: reads
+-  return reads
+-
+-def locations (wholeNoteRole : Bool) (v : View) (size : Nat) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+-    (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) := do
+-  let f := v.format
+-  let mut reads := []
+-  for (tab,i) in v.sections.zipIdx do
+-    if tab.kind != 2 && tab.kind != 11 then continue
+-    need (tab.file.within size && tab.file.len%f.symbol.size == 0 &&
+-      read f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
+-      "invalid symbol table in dependency spelling"
+-    reads ← rows (wholeNoteRole && tab.kind == 2) v read limit readOnly i (tab.file.len/f.symbol.size)
+-      (fun j => read f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
+-  return reads
+-
+-abbrev nominal (v : View) (n : Nat) (read : Schema → Nat → Slot → Nat) := locations false v n read (2^32) false
++abbrev rows := @objectRowsReading
++abbrev locations := @objectLocationsReading
++abbrev nominal (v : View) (n : Nat) (read : Schema → Nat → Slot → Nat) := objectLocationsReading false v n read (2^32) false
+ 
+ theorem actual (v : View) (b : ByteArray) : nominal v b.size (v.format.field b) = objectLocations v b := rfl
+ 
+@@ -53,9 +15,9 @@
+     (fields : ∀ i, v.sections[i]?.isSome = true →
+       readA v.format.sectionTable (v.shBase i) .flags =
+       readB v.format.sectionTable (v.shBase i) .flags) :
+-    rows wholeNoteRole v readA limit ro table count a initial skipA =
+-      rows wholeNoteRole v readB limit ro table count b initial skipB := by
+-  simp only [rows,Std.Legacy.Range.forIn_eq_forIn_range']
++    objectRowsReading wholeNoteRole v readA limit ro table count a initial skipA =
++      objectRowsReading wholeNoteRole v readB limit ro table count b initial skipB := by
++  simp only [objectRowsReading,Std.Legacy.Range.forIn_eq_forIn_range']
+   congr 1
+   apply List.forIn'_congr rfl rfl
+   intro j hj acc
+@@ -88,8 +50,8 @@
+         readB v.format.symbol (tab.file.pos+j*v.format.symbol.size))
+     (skip : ∀ tab i, (tab,i) ∈ v.sections.zipIdx → tab.kind = 2 ∨ tab.kind = 11 →
+       ∀ j < tab.file.len/v.format.symbol.size, skipA i j = skipB i j) :
+-    locations wholeNoteRole v size readA limit ro skipA = locations wholeNoteRole v size readB limit ro skipB := by
+-  simp only [locations]
++    objectLocationsReading wholeNoteRole v size readA limit ro skipA = objectLocationsReading wholeNoteRole v size readB limit ro skipB := by
++  simp only [objectLocationsReading]
+   congr 1
+   apply Array.forIn'_congr rfl rfl
+   intro p hp acc
+--- a/ErasedObjects.lean
++++ b/ErasedObjects.lean
+@@ -102,20 +102,6 @@
+ 
+ deriving instance DecidableEq for Segment, View, PackageObjectReads
+ 
+-private def describe (src : ByteArray) (v : View) (roster : List ObjectLocation) (ids : List ObjectId)
+-    (program : Nat → Slot → Nat) : Except String PackageObjectReads := do
+-  let objects ← ids.mapM fun id => do
+-    let some obj := roster.find? (fun o => (o.table,o.symbol) == id) | throw "missing enrolled symbol occurrence"
+-    need (obj.file.all (·.within src.size)) "enrolled object outside file"
+-    return obj
+-  let worlds ← activeWorlds v program .both
+-  let mapped ← worlds.mapM fun (w : Nat × List (List LoadPages × Nat)) => do
+-    let (page,roles) := w
+-    return (page,← roles.mapM fun (q : List LoadPages × Nat) => do
+-      objects.mapM fun o => v.runtimeOrigin (some q.1) src o.memory.pos o.memory.len)
+-  return ⟨objects.map (·.file),mapped⟩
+-
+-
+ def fromOriginal (a : Ready src e) (ids : List ObjectId) (old : PackageObjectReads) :
+     Except String {post : PackageObjectReads // packageObjectReads (emit src a.x.val) ids = .ok post ∧
+       post.meaning (emit src a.x.val) = old.meaning src} := do
+@@ -127,7 +113,7 @@
+   let ⟨ph⟩ ← require (∀ i ∈ List.range v.segments.size, inside src a.x.val f.program (v.phBase i) (programRow a.g i))
+     "surviving program record changed"
+   let ⟨objects,found⟩ ← marked (objectsFor v src.size (scalar src a.old a.n) ids)
+-  let ⟨predicted,expected⟩ ← marked (describe src v objects ids program)
++  let ⟨predicted,expected⟩ ← marked (describePackageObjects src v objects ids program)
+   let ⟨locations⟩ ← require (predicted=old) "erasure changes an enrolled object location"
+   let ⟨held⟩ ← require (Licensed src a.x.val old.frame) "erasure changes enrolled bytes"
+   return ⟨old,by
+@@ -143,7 +129,7 @@
+     have origin (ls a' n) : v.runtimeOrigin (some ls) (emit src a.x.val) a' n = v.runtimeOrigin (some ls) src a' n := by
+       simp only [View.runtimeOrigin,emit_size]
+       split <;> rfl
+-    simpa only [packageObjectReads,describe,viewRead,rows,emit_size,worlds,origin,bind,Except.bind] using
++    simpa only [packageObjectReads,describePackageObjects,viewRead,rows,emit_size,worlds,origin,bind,Except.bind] using
+       expected.trans (congrArg Except.ok locations),PackageWatch.meaning_eq old held⟩
+ end ErasedObjects
+ #print axioms ErasedObjects.fromOriginal
+--- a/ObjectReadFrame.lean
++++ b/ObjectReadFrame.lean
+@@ -1,6 +1,6 @@
+ import Patchelf.Elf.PackageObjectReads
+ import Patchelf.Elf.SourceInsertion.Frame
+-import ObjectRoster
++import ObjectReads
+ import NoteMemoryView
+ open Patchelf.Elf ClassView StoredNeeded
+ namespace PackageWatch
+@@ -15,7 +15,7 @@
+   funext slot
+   rw [← f.field_bytes _ _ _ (by simpa using fit), ← f.field_bytes _ _ _ fit, bytes]
+ 
+-attribute [local irreducible] Format.field objectLocationsAt viewTables
++attribute [local irreducible] Format.field viewTables
+ 
+ def retained (src : ByteArray) (ws : Words) (ids : List ObjectId) (r : PackageObjectReads)
+     (old : packageObjectReads src ids = .ok r) :
+@@ -32,9 +32,10 @@
+     have same := (DormantFrame.view_emit_footprint _ _ _ ident metadata).trans read
+     have rows : objectLocationsWith v (emit src ws) (2^32) false (fun t j => !ids.contains (t,j)) =
+         objectLocationsWith v src (2^32) false (fun t j => !ids.contains (t,j)) := by
+-      unfold objectLocationsWith
+-      apply VersionSupport.objectLocations_eq false v src (emit src ws) (emit_size ..) (2^32) false _ _
+-      · intro i hi; exact field _ (sh i (List.mem_range.mpr (by simpa using hi)))
++      unfold objectLocationsWith objectLocationsAt
++      rw [emit_size]
++      apply Fields.Objects.objectLocations_eq false v _ _ _ _ _ _ _
++      · intro i hi k _; exact congrFun (field _ (sh i (List.mem_range.mpr (by simpa using hi)))) k
+       · intro tab i h kind j lt
+         exact field _ (sym tab (Array.mem_toList_iff.mpr ((Array.mem_zipIdx' h).2 ▸ Array.getElem_mem (Array.mem_zipIdx' h).1)) kind j (List.mem_range.mpr lt))
+       · intros; rfl
+@@ -47,7 +48,7 @@
+     have origin (ls a n) : v.runtimeOrigin (some ls) (emit src ws) a n = v.runtimeOrigin (some ls) src a n := by
+       simp only [View.runtimeOrigin,emit_size]
+       split <;> rfl
+-    simpa only [packageObjectReads,same,read,rows,emit_size,worlds,origin,bind,Except.bind] using old⟩
++    simpa only [packageObjectReads,describePackageObjects,same,read,rows,emit_size,worlds,origin,bind,Except.bind] using old⟩
+ 
+ deriving instance ReflBEq, LawfulBEq for Span
+ 
+--- a/Select.lean
++++ b/Select.lean
+@@ -32,9 +32,9 @@
+ 
+ private theorem rows (ids : List ObjectId) (whole v src limit ro t n sym acc) :
+     maps (List.filter (selected ids))
+-      (objectRowsAt whole v src limit ro t n sym acc)
+-      (objectRowsAt whole v src limit ro t n sym (acc.filter (selected ids)) (fun j => !ids.contains (t,j))) := by
+-  unfold objectRowsAt
++      (objectRowsReading whole v (v.format.field src) limit ro t n sym acc)
++      (objectRowsReading whole v (v.format.field src) limit ro t n sym (acc.filter (selected ids)) (fun j => !ids.contains (t,j))) := by
++  unfold objectRowsReading
+   simp only [bind_pure,Std.Legacy.Range.forIn_eq_forIn_range']
+   apply loop
+   intro j s x h
+@@ -63,8 +63,8 @@
+       all_goals subst x; simp_all [selected,liftStep]
+ theorem roster (ids : List ObjectId) (v src old) (h : objectLocations v src = .ok old) :
+     objectLocationsWith v src (2^32) false (fun t j => !ids.contains (t,j)) = .ok (old.filter (selected ids)) := by
+-  unfold objectLocations objectLocationsWith objectLocationsAt at h
+-  unfold objectLocationsWith objectLocationsAt
++  unfold objectLocations objectLocationsWith objectLocationsAt objectLocationsReading at h
++  unfold objectLocationsWith objectLocationsAt objectLocationsReading
+   simp only [bind_pure,← Array.forIn_toList] at h ⊢
+   apply loop _ (List.filter (selected ids)) _ _ _ [] old h
+   intro ⟨tab,i⟩ s x ok
+--- a/Acquisition.lean
++++ b/Acquisition.lean
+@@ -13,7 +13,7 @@
+ theorem acquisition (src : ByteArray) (ids : List ObjectId) (old : PackageObjectReads)
+     (accepted : prior src ids = .ok old) : packageObjectReads src ids = .ok old := by
+   unfold prior at accepted
+-  unfold packageObjectReads
++  unfold packageObjectReads describePackageObjects
+   cases hv : view src with
+   | error why => simp [hv,bind,Except.bind] at accepted
+   | ok v =>
+--- a/CacheNotes.lean
++++ b/CacheNotes.lean
+@@ -19,11 +19,8 @@
+ private theorem cacheFields (areas : List RuntimeNoteArea) (v : View) (a b : Span → ByteArray)
+     (windows : ∀ y ∈ areas, a y.area=b y.area) :
+     areas.mapM (fun y => cacheNotesIn v.format y (a y.area)) = areas.mapM (fun y => cacheNotesIn v.format y (b y.area)) := by
+-  induction areas with
+-  | nil => rfl
+-  | cons x xs ih =>
+-    simp only [List.mapM_cons,windows x List.mem_cons_self]
+-    rw [ih (fun y h => windows y (List.mem_cons_of_mem _ h))]
++  simpa only [List.mapM_map, Function.comp_def] using congrArg (List.mapM (m := Except String) id)
++    (List.map_congr_left fun x hx => congrArg (cacheNotesIn v.format x) (windows x hx))
+ 
+ def noteFrame (a : Ready src e) (q : Stage (emit src a.x.val) ids o r) :
+     Except String (PLift ((NoteFrame.common (kept a.after)).check (emit (emit src a.x.val) q.ws)=.ok () ∧

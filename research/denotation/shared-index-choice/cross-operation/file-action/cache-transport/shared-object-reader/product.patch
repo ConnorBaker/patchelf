@@ -1,0 +1,93 @@
+--- a/Patchelf/Elf/ClassObjects.lean
++++ b/Patchelf/Elf/ClassObjects.lean
+@@ -13,7 +13,7 @@
+   memory : Span
+ 
+ /-- Interpret ordinary sized object definitions from the caller's elected symbol rows. -/
+-def objectRowsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++def objectRowsReading (wholeNoteRole : Bool) (v : View) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+     (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
+     (skip : Nat → Bool := fun _ => false) :
+     Except String (List ObjectLocation) := do
+@@ -28,8 +28,8 @@
+     need (index != 0xffff) "extended symbol index requires an additional section binding"
+     if index ≥ 0xff00 then continue
+     let some owner := v.sections[index]? | throw "invalid object section index"
+-    if f.field src f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
+-    if readOnly && f.field src f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
++    if read f.sectionTable (v.shBase index) .flags &&& 2 == 0 then continue
++    if readOnly && read f.sectionTable (v.shBase index) .flags &&& 1 != 0 then continue
+     let addr := sym .value
+     let contained := owner.addr ≤ addr && addr+len ≤ owner.addr+owner.file.len
+     let wholeNote := wholeNoteRole && owner.kind == 7 && owner.file.len == len && sym .info / 16 == 0
+@@ -37,6 +37,12 @@
+     let file := if owner.kind == 8 then none else some ⟨owner.file.pos+(if contained then addr-owner.addr else 0),len⟩
+     reads := ⟨table,j,file,⟨addr,len⟩⟩ :: reads
+   return reads
++
++def objectRowsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++    (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
++    (skip : Nat → Bool := fun _ => false) :
++    Except String (List ObjectLocation) :=
++  objectRowsReading wholeNoteRole v (v.format.field src) limit readOnly table count symbol initial skip
+ 
+ def objectRows (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+     (table count : Nat) (symbol : Nat → Slot → Nat) (initial : List ObjectLocation := [])
+@@ -46,18 +52,22 @@
+ 
+ /-- Elect each ordinary sized, defined STT_OBJECT in an allocated section.
+     A NOBITS owner contributes a memory interval and no file interval. -/
+-def objectLocationsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++def objectLocationsReading (wholeNoteRole : Bool) (v : View) (size : Nat) (read : Schema → Nat → Slot → Nat) (limit : Nat) (readOnly : Bool)
+     (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) := do
+   let f := v.format
+   let mut reads := []
+   for (tab,i) in v.sections.zipIdx do
+     if tab.kind != 2 && tab.kind != 11 then continue
+-    need (tab.file.within src.size && tab.file.len%f.symbol.size == 0 &&
+-      f.field src f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
++    need (tab.file.within size && tab.file.len%f.symbol.size == 0 &&
++      read f.sectionTable (v.shBase i) .entrySize == f.symbol.size)
+       "invalid symbol table in dependency spelling"
+-    reads ← objectRowsAt (wholeNoteRole && tab.kind == 2) v src limit readOnly i (tab.file.len/f.symbol.size)
+-      (fun j => f.field src f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
++    reads ← objectRowsReading (wholeNoteRole && tab.kind == 2) v read limit readOnly i (tab.file.len/f.symbol.size)
++      (fun j => read f.symbol (tab.file.pos+j*f.symbol.size)) reads (skip i)
+   return reads
++
++def objectLocationsAt (wholeNoteRole : Bool) (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
++    (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) :=
++  objectLocationsReading wholeNoteRole v src.size (v.format.field src) limit readOnly skip
+ 
+ def objectLocationsWith (v : View) (src : ByteArray) (limit : Nat) (readOnly : Bool)
+     (skip : Nat → Nat → Bool := fun _ _ => false) : Except String (List ObjectLocation) :=
+--- a/Patchelf/Elf/PackageObjectReads.lean
++++ b/Patchelf/Elf/PackageObjectReads.lean
+@@ -13,19 +13,23 @@
+   linked : List (Option Span)
+   worlds : List (Nat × List (List Span))
+ 
+-def packageObjectReads (src : ByteArray) (ids : List ObjectId) : Except String PackageObjectReads := do
+-  let v ← view src
+-  let roster ← objectLocationsWith v src (2^32) false (fun table row => !ids.contains (table,row))
++def describePackageObjects (src : ByteArray) (v : View) (roster : List ObjectLocation) (ids : List ObjectId)
++    (program : Nat → Slot → Nat) : Except String PackageObjectReads := do
+   let objects ← ids.mapM fun id => do
+     let some obj := roster.find? (fun o => (o.table,o.symbol) == id) | throw "missing enrolled symbol occurrence"
+     need (obj.file.all (·.within src.size)) "enrolled object outside file"
+     return obj
+-  let worlds ← activeWorlds v (fun i => v.format.field src v.format.program (v.phBase i)) .both
++  let worlds ← activeWorlds v program .both
+   let mapped ← worlds.mapM fun (w : Nat × List (List LoadPages × Nat)) => do
+     let (page,roles) := w
+     return (page,← roles.mapM fun (q : List LoadPages × Nat) => do
+       objects.mapM fun o => v.runtimeOrigin (some q.1) src o.memory.pos o.memory.len)
+   return ⟨objects.map (·.file),mapped⟩
++
++def packageObjectReads (src : ByteArray) (ids : List ObjectId) : Except String PackageObjectReads := do
++  let v ← view src
++  let roster ← objectLocationsWith v src (2^32) false (fun table row => !ids.contains (table,row))
++  describePackageObjects src v roster ids (fun i => v.format.field src v.format.program (v.phBase i))
+ 
+ def PackageObjectReads.frame (r : PackageObjectReads) : List Span :=
+   (r.linked.filterMap id ++ r.worlds.flatMap (fun w => w.2.flatten)).eraseDups
