@@ -1,0 +1,187 @@
+{
+  "runtime": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "product": "normal-native-d11194a45/main.json.gz",
+  "productSha256": "0307a3266ef9e94ac516ce69ab67bb6525721728634605e07ed44b860d3078e8",
+  "shippedChangeVs92d": 44,
+  "frozenProof": "d4c810b56d53dba9a47183cc4868edeea9767189",
+  "sources": {
+    "force92d": "a1945d17d",
+    "unforced92d": "696b32a85e2b688546fff92aa0654afb6cc802bc",
+    "defaultStorageD111": "eccc0cab9"
+  },
+  "rootCostOrder": [
+    "modules",
+    "physicalLeanLines",
+    "directProjectImports"
+  ],
+  "rootCosts": {
+    "actual": {
+      "ChoiceValidity": [
+        245,
+        42376,
+        504
+      ],
+      "ClassPublic": [
+        236,
+        41907,
+        488
+      ],
+      "NoClassEffect": [
+        239,
+        42030,
+        493
+      ],
+      "SeparateValidity": [
+        149,
+        34823,
+        348
+      ],
+      "PublicValidation": [
+        15,
+        5691,
+        37
+      ],
+      "OriginalCase": [
+        236,
+        41893,
+        487
+      ],
+      "ClassWitness": [
+        237,
+        41931,
+        489
+      ],
+      "LogCase": [
+        148,
+        34762,
+        347
+      ],
+      "Patchelf.Main": [
+        146,
+        34657,
+        343
+      ]
+    },
+    "covered": {
+      "ChoiceValidity": [
+        255,
+        43048,
+        523
+      ],
+      "OriginalCover": [
+        256,
+        43068,
+        524
+      ],
+      "CoverCase": [
+        257,
+        43095,
+        525
+      ]
+    },
+    "unforced": {
+      "Registered": [
+        156,
+        35149,
+        355
+      ],
+      "Prepared": [
+        264,
+        43355,
+        545
+      ],
+      "ReachedCommit": [
+        265,
+        43377,
+        546
+      ],
+      "PreparedCase": [
+        265,
+        43363,
+        546
+      ],
+      "PublicMain": [
+        274,
+        43688,
+        558
+      ]
+    }
+  },
+  "joint": {
+    "actual": {
+      "cost": [
+        315,
+        45781,
+        636
+      ],
+      "ownedDeclarations": 3795,
+      "theorems": 2070
+    },
+    "covered": {
+      "cost": [
+        319,
+        46141,
+        641
+      ],
+      "ownedDeclarations": 3821,
+      "theorems": 2114
+    }
+  },
+  "controlFamilies": {
+    "previousForced": [
+      "four original winners/rejections",
+      "mapped NOTE",
+      "two populated-hole alternatives",
+      "historical typed candidate and actual 15 width comparisons"
+    ],
+    "previousUnforcedPrepared": {
+      "issuedWithIdenticalFile": 15,
+      "declinedStoredSpelling": 2
+    },
+    "defaultWidths": "default-widths.json",
+    "widerCutRegistration": {
+      "widths": [
+        41,
+        96
+      ],
+      "freshOperandWidths": [
+        1,
+        27,
+        34,
+        255,
+        256,
+        257
+      ],
+      "allSelectedCut": 7,
+      "firstEightBytes": [
+        44,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "storedSampled": "declined prior to cut"
+    }
+  },
+  "proofAxiomsAllowed": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "firstUnmodifiedFailure": "Realized.lean:17:2: error: 'change' tactic failed, pattern",
+  "additionalOriginalDomainRestriction": "When the prior section has spare bytes intersecting a protected read, every enrolled original symbol end declared in that section, relative to the original section base, must fit the active encoded section. General inclusion of all previous successful complete preparations unproved.",
+  "extendedScope": "Widths 41 and 96 reach the cut and typed selection. The larger-storage actual preparation is checked by the separate extended-public packet.",
+  "cleanReplay": {
+    "command": "python3 replay.py SDK_BIN FLAT_D111_DONOR",
+    "exit": 0,
+    "axiomAudits": [
+      "owned 3795, theorems 2070, standard axioms",
+      "owned 3821, theorems 2114, standard axioms"
+    ],
+    "bindingsSha256": "9eb59808c5565462e8a67d6e1074f0985a581e28fba3140f98827ee4835f4f30",
+    "controls": "All matched execution groups ran separately on the identical bound output graph."
+  }
+}
