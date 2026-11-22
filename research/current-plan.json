@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T16:35:53Z",
+  "updated_utc": "2026-11-22T16:40:11Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,10 +8,10 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "active",
+    "status": "paused for user-requested reflection",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "next_action": "Derive remaining normalized string/symbol, numeric policy and absent-definition facts from original rows, indices, bounds and through-NUL spellings for the actual coupled public ADD proof. The existing projected verdict reaches the actual file writer; these three predicted comparisons still express desired output properties. Use the complete assignment and two successive commands as the competing realization on sources whose remaining metadata or payload intersects the declared object. Verify full declared backing separately.",
-    "decision": "Use 2038804be to investigate source sufficiency for coupled ADD. Its ordinary VM uses the existing ELF encoder and licensing relation for all five writable LOAD fields and passes the three field-boundary controls. The factorization and licensing theorems concern these five assignments. The last complete native and public-proof replay is on 6ea77debd, with the narrower source conditions described there. Shipping remains at 03b09da90.",
+    "next_action": "On resumption, compare one shared role-indexed interpretation against the 40,818-line GNU and Nix command/proof union. Use the same requested and retained readings on both layouts. Determine whether original declarations and a feasible member of the complete-assignment search imply ordinary ADD publication, accounting for earlier choices. Track the held native and print-plus-edit repair separately.",
+    "decision": "2038804be has the source-qualified structural GNU publication theorem. The newer complete-assignment native 87ba100f8 handles the payload and repeat cases but has a print-plus-SET regression. The isolated mapped-tail correction passed case 61. The combined native correction, the transport of the source theorem, whole concision and parity remain open. Integration remains 03b09da90.",
     "selected_product": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "research_caller": {
       "source": "6ea77debd08e3bb03e06211d71ec5c366022748e",
@@ -393,10 +393,18 @@
       "typed_resource": "The old output dropped 512 bytes covered by the declared writable LOAD. Keep the declaration bound and recover safe query-plus-edit construction.",
       "ordinary_assignment": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/assignment/README.md",
       "debug": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/add-debug/README.md"
+    },
+    "reflection": {
+      "proof": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/coupled-file/retained-objects/structural/README.md",
+      "assignment": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/assignment/README.md",
+      "native": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/assignment/normal-native-87ba100f8/README.md",
+      "tail": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/declared-extent/program-tail/README.md",
+      "reuse_comparison": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/coupled-file/shared-reader/README.md",
+      "compiler_rewrite": "denotation/shared-index-choice/licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/emit-license/README.md"
     }
   },
   "continuation": {
-    "status": "active",
+    "status": "paused at user request",
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
