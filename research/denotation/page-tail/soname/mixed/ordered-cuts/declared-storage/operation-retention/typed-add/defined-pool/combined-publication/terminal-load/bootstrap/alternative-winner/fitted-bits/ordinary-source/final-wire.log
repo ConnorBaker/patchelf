@@ -1,0 +1,10 @@
+watched force=false Except.ok 2
+watched force=true Except.ok 2
+first-src force=false Except.ok 14
+first-src force=true Except.ok 14
+soname-src force=false Except.ok 2
+soname-src force=true Except.ok 2
+overlap-src force=false Except.error "original ELF layout is unsupported"
+overlap-src force=true Except.error "original ELF layout is unsupported"
+opaque-neighbor force=false Except.ok 2
+opaque-neighbor force=true Except.ok 2

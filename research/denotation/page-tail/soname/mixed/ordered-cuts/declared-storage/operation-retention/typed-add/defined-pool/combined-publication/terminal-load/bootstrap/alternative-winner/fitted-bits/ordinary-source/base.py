@@ -35,3 +35,5 @@ while todo:
         assert sorted(set(direct))==sorted(set(row['direct'])),(name,direct,row['direct'])
         done[name]={ext:sha((lib/(f+ext)).read_bytes()) for ext in row['facets']}
 (w/'built.json').write_text(json.dumps({'source':table['source'],'facets':done},sort_keys=True))
+expected=json.load(gzip.open(Path(__file__).with_name('parent-vm.json.gz')))
+assert done==expected['facets'] and table['source']==expected['source'], 'reconstructed VM differs from published bindings'

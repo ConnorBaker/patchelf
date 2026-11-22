@@ -1,0 +1,54 @@
+watched 15 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+watched 15 empty refused requested patch changes the exit bit
+watched 15 wrong refused requested patch changes the exit bit
+watched 29 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+watched 29 empty refused requested patch changes the exit bit
+watched 29 wrong refused requested patch changes the exit bit
+first-src 15 hint refused versioned spelling shares changed bytes
+first-src 15 empty accepted stop=14 p=4194645 operand=120 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+first-src 15 wrong refused versioned spelling shares changed bytes
+first-src 29 hint refused versioned spelling shares changed bytes
+first-src 29 empty accepted stop=14 p=4194645 operand=120 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+first-src 29 wrong refused versioned spelling shares changed bytes
+soname-src 15 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+soname-src 15 empty accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+soname-src 15 wrong accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+soname-src 29 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+soname-src 29 empty accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+soname-src 29 wrong accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+terminator-src 15 hint refused versioned spelling shares changed bytes
+terminator-src 15 empty refused versioned spelling shares changed bytes
+terminator-src 15 wrong refused versioned spelling shares changed bytes
+terminator-src 29 hint refused versioned spelling shares changed bytes
+terminator-src 29 empty refused versioned spelling shares changed bytes
+terminator-src 29 wrong refused versioned spelling shares changed bytes
+separate 15 hint refused versioned spelling shares changed bytes
+separate 15 empty refused versioned spelling shares changed bytes
+separate 15 wrong refused versioned spelling shares changed bytes
+separate 29 hint refused versioned spelling shares changed bytes
+separate 29 empty refused versioned spelling shares changed bytes
+separate 29 wrong refused versioned spelling shares changed bytes
+shared 15 hint refused versioned spelling shares changed bytes
+shared 15 empty refused versioned spelling shares changed bytes
+shared 15 wrong refused versioned spelling shares changed bytes
+shared 29 hint refused versioned spelling shares changed bytes
+shared 29 empty refused versioned spelling shares changed bytes
+shared 29 wrong refused versioned spelling shares changed bytes
+overlap-src 15 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.error "output sections overlap each other or the section header table"
+overlap-src 15 empty refused requested patch changes the exit bit
+overlap-src 15 wrong refused requested patch changes the exit bit
+overlap-src 29 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.error "output sections overlap each other or the section header table"
+overlap-src 29 empty refused requested patch changes the exit bit
+overlap-src 29 wrong refused requested patch changes the exit bit
+opaque-slot 15 hint refused versioned spelling shares changed bytes
+opaque-slot 15 empty refused versioned spelling shares changed bytes
+opaque-slot 15 wrong refused versioned spelling shares changed bytes
+opaque-slot 29 hint refused versioned spelling shares changed bytes
+opaque-slot 29 empty refused versioned spelling shares changed bytes
+opaque-slot 29 wrong refused versioned spelling shares changed bytes
+opaque-neighbor 15 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+opaque-neighbor 15 empty refused requested patch changes the exit bit
+opaque-neighbor 15 wrong refused requested patch changes the exit bit
+opaque-neighbor 29 hint accepted stop=2 p=4194647 operand=114 bit=3 row=[(341, 15), (440, 8)] structural=Except.ok true
+opaque-neighbor 29 empty refused requested patch changes the exit bit
+opaque-neighbor 29 wrong refused requested patch changes the exit bit
