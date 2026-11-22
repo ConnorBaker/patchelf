@@ -51,4 +51,16 @@ def starts(src):
 
 
 if __name__=='__main__':
-    print(json.dumps(starts(Path(sys.argv[1])),indent=2))
+    source = Path(sys.argv[1])
+    result = starts(source)
+    if len(sys.argv)==3:
+        # The first byte beyond the shortest fitting payload is occupied.
+        data = bytearray(source.read_bytes())
+        read = runpy.run_path(str(Path(__file__).resolve().parents[2]/'check-soname-suffix.py'))['dynamic']
+        row, _, _ = read(data)
+        obstacle = result['versym_address'] + min(result['preserving']) + row(10)[1] + len(b'$ORIGIN/../lib\0')
+        assert data[obstacle] == 0
+        data[obstacle] = 165
+        with Path(sys.argv[2]).open('xb') as new:
+            new.write(data)
+    print(json.dumps(result,indent=2))

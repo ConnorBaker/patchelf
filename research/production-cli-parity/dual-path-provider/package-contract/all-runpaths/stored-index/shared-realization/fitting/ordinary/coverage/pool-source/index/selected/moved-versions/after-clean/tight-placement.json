@@ -1,0 +1,39 @@
+{
+  "probe_sha256": "8b81c209c4999f56798f58edcec985d296bb2bb9f6aa6af7b97cc02424f53d89",
+  "source_sha256": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+  "obstacle": 999555,
+  "payload_length": 15140,
+  "original_calls": [
+    "before dlopen",
+    "after dlopen",
+    "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+    "VERSYM 1272 1272 fbb4fa31c3fa0c14ccb3fe426e39dcad529b17e379309c0adbe27fcc93feba50"
+  ],
+  "1271": {
+    "returncode": 0,
+    "observations": [
+      "source-supported=true original-relocation-versym-limits=[(65536, [(400, 1272), (400, 1272)]), (32768, [(400, 1272), (400, 1272)]), (16384, [(400, 1272), (400, 1272)]), (8192, [(400, 1272), (400, 1272)]), (4096, [(400, 1272), (400, 1272)])]",
+      "middle-supported=true",
+      "version-demands=true role-counts-and-differing-symbol-indices=[(400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[]))]",
+      "requested-and-retained=Except.ok ()",
+      "counted-text=true"
+    ],
+    "diagnostics": [],
+    "output_sha256": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+    "native": [
+      "before dlopen",
+      "after dlopen",
+      "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+      "VERSYM 1272 1272 fbb4fa31c3fa0c14ccb3fe426e39dcad529b17e379309c0adbe27fcc93feba50"
+    ]
+  },
+  "1272": {
+    "returncode": 1,
+    "observations": [
+      "source-supported=true original-relocation-versym-limits=[(65536, [(400, 1272), (400, 1272)]), (32768, [(400, 1272), (400, 1272)]), (16384, [(400, 1272), (400, 1272)]), (8192, [(400, 1272), (400, 1272)]), (4096, [(400, 1272), (400, 1272)])]"
+    ],
+    "diagnostics": [
+      "uncaught exception: fresh counted pool needs vacant source-zero gap"
+    ]
+  }
+}
