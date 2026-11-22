@@ -1,0 +1,458 @@
+{
+  "product": "70ce8a2c53d26226b56fe4e19aad40a88c8ff392",
+  "broad": "4905727c38dc628f9fc428525c7a8817e1c5111a",
+  "SDK": "4.29.1",
+  "request_literal": "$ORIGIN/../lib",
+  "cost": {
+    "final": {
+      "CleanValidity": {
+        "modules": 192,
+        "physical": 38762,
+        "direct": 414
+      },
+      "SuccessfulMove": {
+        "modules": 218,
+        "physical": 40535,
+        "direct": 460
+      },
+      "BothPolicies": {
+        "modules": 219,
+        "physical": 40559,
+        "direct": 461
+      },
+      "all": {
+        "modules": 219,
+        "physical": 40559,
+        "direct": 461
+      }
+    },
+    "source": {
+      "CleanValidity": {
+        "modules": 193,
+        "physical": 38976,
+        "direct": 416
+      },
+      "SuccessfulMove": {
+        "modules": 219,
+        "physical": 40749,
+        "direct": 462
+      },
+      "BothPolicies": {
+        "modules": 220,
+        "physical": 40773,
+        "direct": 463
+      },
+      "BothCases": {
+        "modules": 221,
+        "physical": 40791,
+        "direct": 464
+      },
+      "Controls": {
+        "modules": 187,
+        "physical": 38603,
+        "direct": 407
+      },
+      "OriginalSegments": {
+        "modules": 146,
+        "physical": 34249,
+        "direct": 345
+      },
+      "all": {
+        "modules": 223,
+        "physical": 40824,
+        "direct": 466
+      }
+    },
+    "optional": {
+      "BothPolicies": {
+        "modules": 219,
+        "physical": 40559,
+        "direct": 461
+      },
+      "SegmentLaws": {
+        "modules": 186,
+        "physical": 38573,
+        "direct": 406
+      },
+      "OptionalSegments": {
+        "modules": 221,
+        "physical": 40782,
+        "direct": 464
+      },
+      "all": {
+        "modules": 221,
+        "physical": 40782,
+        "direct": 464
+      }
+    }
+  },
+  "files": {
+    "zstd": {
+      "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "result": "source and ordinary agree, adaptive=false, bytes=1103584",
+      "measured_vm": {
+        "final": "206.56 sec 1178632 KiB",
+        "join": "219.20 sec 1145584 KiB",
+        "source": "283.13 sec 1238832 KiB"
+      }
+    },
+    "slack-original": {
+      "original": "ce48efa3ba0fea75d5a40a651626046edcc99cc20b8f23d0daddbad103ee6885",
+      "output": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b",
+      "result": "source and ordinary agree, adaptive=true, bytes=1103584",
+      "measured_vm": {
+        "final": "471.90 sec 1181008 KiB",
+        "join": "380.49 sec 1141380 KiB",
+        "source": "592.98 sec 1233312 KiB"
+      }
+    },
+    "tight-original": {
+      "original": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+      "output": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+      "result": "source and ordinary agree, adaptive=true, bytes=1103584",
+      "measured_vm": {
+        "final": "467.96 sec 1175920 KiB",
+        "join": "402.08 sec 1142232 KiB",
+        "source": "595.23 sec 1236916 KiB"
+      }
+    },
+    "moved4096.so": {
+      "original": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+      "output": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+      "result": "source and ordinary agree, adaptive=true, bytes=5992",
+      "measured_vm": {
+        "final": "24.67 sec 1206672 KiB",
+        "join": "32.75 sec 1177720 KiB",
+        "source": "31.19 sec 1219104 KiB"
+      }
+    },
+    "interp-aliased": {
+      "original": "6fdf7ba31014ee9f62824b9dc6c0006ab2646b6731660b403034b0a772898e3d",
+      "output": "9d176ba838551cd97eb7592fac2129a43cddf2bb32c4257ed332c41bc9bda542",
+      "result": "source and ordinary agree, adaptive=false, bytes=1103584",
+      "measured_vm": {
+        "final": "280.67 sec 1233716 KiB",
+        "join": "275.46 sec 1234812 KiB",
+        "source": "418.60 sec 1210968 KiB"
+      }
+    }
+  },
+  "timing_labels": {
+    "final": "broad original",
+    "join": "field-value forecast transport ablation",
+    "source": "source-permission comparator",
+    "environment": "concurrent host and VM runners; no isolated speed comparison"
+  },
+  "ordinary_controls": {
+    "interp-aliased": "interp=true dynamic=true congruent=true ordinary=Except.ok 1103584",
+    "interp-shifted": "interp=false dynamic=true congruent=true ordinary=Except.error \"PT_INTERP phdr offset doesn't match .interp section\"",
+    "second-dynamic": "interp=true dynamic=true congruent=true ordinary=Except.error \"expected one runtime DYNAMIC\"",
+    "second-dynamic-shifted": "interp=true dynamic=false congruent=true ordinary=Except.error \"PT_DYNAMIC phdr offset doesn't match .dynamic section\"",
+    "load-incongruent": "interp=true dynamic=true congruent=false ordinary=Except.error \"pool move requires source cache absence\""
+  },
+  "source_control_records": {
+    "interp-aliased": "6fdf7ba31014ee9f62824b9dc6c0006ab2646b6731660b403034b0a772898e3d",
+    "interp-shifted": "824f48918e5a22ac0c008603cc065a5375a48402477f51dec71680124057177f",
+    "second-dynamic": "af22332cab3b4ae6a2d9cadf3ab83982f6f3a58f2243f3bb163fcdf87812b6da",
+    "second-dynamic-shifted": "62b527c276763352eccf0fe0da720713fe6c1da776989332ca502eaed5af7aa5",
+    "load-incongruent": "3e25deb916a731166ae71862ec595b7454330b4195c090bac0f32dcce0ff2613",
+    "interp-together": "0583db34d1e8ae596d882fbe35067df78de9ce93d6154c89113ce58eb598c963",
+    "load-add-alignment": "7f61735e8a187c1d2b2c7d58a213f6370e7a8144cb7b2aea4e85b02611e4d466",
+    "unread-paddr": "917f6f342ccea58ebf40800c6218f20514c89cef935c613f76a0fa9330e4195c"
+  },
+  "paired_updates": [
+    "interp original=Except.ok () emitted=Except.ok () program=false selectedSection=false originalFirst=true conflictingFirst=false",
+    "load original=Except.ok () emitted=Except.ok () program=false selectedSection=true originalFirst=true conflictingFirst=false",
+    "other original=Except.ok () emitted=Except.ok () program=true selectedSection=true originalFirst=true conflictingFirst=false"
+  ],
+  "intermediate_qualifier": {
+    "runtime": "Each selected projected scalar compared to the original scalar, with the three original properties rechecked",
+    "full_ordinary_outputs_match": 5,
+    "compared_to": "A source interval/first-assignment compatibility criterion using the already-validated source removes both rechecks."
+  },
+  "installed_permissions": {
+    "assignment_intervals": 383,
+    "permissions": 41,
+    "intersections": 0,
+    "field_spans": [
+      [
+        64,
+        4,
+        "p_type"
+      ],
+      [
+        120,
+        4,
+        "p_type"
+      ],
+      [
+        176,
+        4,
+        "p_type"
+      ],
+      [
+        232,
+        4,
+        "p_type"
+      ],
+      [
+        288,
+        4,
+        "p_type"
+      ],
+      [
+        344,
+        4,
+        "p_type"
+      ],
+      [
+        72,
+        8,
+        "p_8"
+      ],
+      [
+        80,
+        8,
+        "p_16"
+      ],
+      [
+        112,
+        8,
+        "p_48"
+      ],
+      [
+        128,
+        8,
+        "p_8"
+      ],
+      [
+        136,
+        8,
+        "p_16"
+      ],
+      [
+        168,
+        8,
+        "p_48"
+      ],
+      [
+        184,
+        8,
+        "p_8"
+      ],
+      [
+        1101860,
+        4,
+        "sh_type"
+      ],
+      [
+        1101924,
+        4,
+        "sh_type"
+      ],
+      [
+        1101988,
+        4,
+        "sh_type"
+      ],
+      [
+        1102052,
+        4,
+        "sh_type"
+      ],
+      [
+        1102116,
+        4,
+        "sh_type"
+      ],
+      [
+        1102180,
+        4,
+        "sh_type"
+      ],
+      [
+        1102244,
+        4,
+        "sh_type"
+      ],
+      [
+        1102308,
+        4,
+        "sh_type"
+      ],
+      [
+        1102372,
+        4,
+        "sh_type"
+      ],
+      [
+        1102436,
+        4,
+        "sh_type"
+      ],
+      [
+        1102500,
+        4,
+        "sh_type"
+      ],
+      [
+        1102564,
+        4,
+        "sh_type"
+      ],
+      [
+        1102628,
+        4,
+        "sh_type"
+      ],
+      [
+        1102692,
+        4,
+        "sh_type"
+      ],
+      [
+        1102756,
+        4,
+        "sh_type"
+      ],
+      [
+        1102820,
+        4,
+        "sh_type"
+      ],
+      [
+        1102884,
+        4,
+        "sh_type"
+      ],
+      [
+        1102948,
+        4,
+        "sh_type"
+      ],
+      [
+        1103012,
+        4,
+        "sh_type"
+      ],
+      [
+        1103076,
+        4,
+        "sh_type"
+      ],
+      [
+        1103140,
+        4,
+        "sh_type"
+      ],
+      [
+        1103204,
+        4,
+        "sh_type"
+      ],
+      [
+        1103268,
+        4,
+        "sh_type"
+      ],
+      [
+        1103332,
+        4,
+        "sh_type"
+      ],
+      [
+        1103396,
+        4,
+        "sh_type"
+      ],
+      [
+        1103460,
+        4,
+        "sh_type"
+      ],
+      [
+        1103524,
+        4,
+        "sh_type"
+      ],
+      [
+        1103096,
+        8,
+        "section_19_offset"
+      ]
+    ]
+  },
+  "audit": {
+    "ordered_source_and_probes": [
+      "BothPolicies",
+      "owned 1844, theorems 935, standard axioms",
+      "BothCases",
+      "owned 1850, theorems 935, standard axioms",
+      "Controls",
+      "owned 5, theorems 0, standard axioms",
+      "OriginalSegments",
+      "owned 1, theorems 0, standard axioms"
+    ],
+    "added_optional": "owned 50, theorems 32, standard axioms",
+    "kernel_roots": [
+      "BothPolicies",
+      "Controls",
+      "OriginalSegments",
+      "OptionalSegments"
+    ],
+    "initial_import_attempt": "Three upstream-style harnesses share a top-level main name. The final audit checked each executable in its own kernel. Graph unions are source inventories."
+  },
+  "schedule_probe": {
+    "source": "4373f899eb37e28eda145e604d1de15fb7356c1ddb8a09e7604b15907f735e6d",
+    "facet": "5b328a3067b53f0dfff98a262189128e0d038183708e14957f8cdafb5eb33515",
+    "physical": 8,
+    "direct": [
+      "MovedCleanup"
+    ],
+    "installed_schedule_rechecked_on_comparator": true
+  },
+  "union_with_schedule_probe": {
+    "modules": 224,
+    "physical": 40832,
+    "direct": 467
+  },
+  "broad_import_identity": {
+    "common_modules": 219,
+    "common_facets": 672,
+    "added_only_when_explicitly_imported": [
+      "SegmentLaws",
+      "OptionalSegments"
+    ]
+  },
+  "narrowing": {
+    "wire_valid_independent_updates_refused": [
+      "moving both .interp offsets together",
+      "adding one alignment unit to a LOAD virtual address"
+    ],
+    "new_false_negatives_on_the_five_selected_originals": 0
+  },
+  "library_reuse": {
+    "verified_nearby": "import CleanValidity\nexample (xs : List \u03b1) (f g : \u03b1 \u2192 Except \u03b5 \u03b2)\n    (same : \u2200 x \u2208 xs, f x = g x) : xs.mapM f = xs.mapM g := by\n  simpa using List.mapM_subtype (l := xs.attach) (f := fun x => f x.val) (g := g) same",
+    "applied_to_geometry": false
+  },
+  "receipt_issues": [
+    "The initial mixed-namespace proof was replaced by a proof of the retained source parse and concrete typed local facts.",
+    "A warning-as-error rejected redundant simp lemmas.",
+    "A kernel invocation lacked Lean on PATH; the pinned SDK replay ran through successfully.",
+    "The portable script first expected a standalone probe interface even where the donor supplied only its pinned source. It now rebuilds that module from the checked source."
+  ],
+  "portable_verification": [
+    "source {'modules': 220, 'physical': 40773, 'direct': 463}",
+    "optional {'modules': 221, 'physical': 40782, 'direct': 464}"
+  ],
+  "cleanup": {
+    "private_tmpfs_roots": 1,
+    "owned_pointer_files": 1,
+    "allocated_bytes_on_private_tmpfs_root": 241610752,
+    "branches": 0,
+    "worktrees": 0,
+    "incoming_borrowers": 0,
+    "three_input_loans_released_after_copy": true
+  }
+}

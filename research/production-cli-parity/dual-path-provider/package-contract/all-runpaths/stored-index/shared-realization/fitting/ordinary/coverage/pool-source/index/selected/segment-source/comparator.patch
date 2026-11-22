@@ -1,0 +1,85 @@
+--- a/MovedCaller.lean
++++ b/MovedCaller.lean
+@@ -35,0 +36 @@
++  validated : ∀ pe, parse src=.ok pe → validateImageSections src pe.elf=.ok ()
+@@ -65,0 +67,6 @@
++          intro original read
++          rw [parsed] at read
++          cases read
++          cases check : validateImageSections src pe.elf with
++          | error err => simp [check,Except.mapError] at valid
++          | ok u => cases u; rfl,by
+--- a/CleanValidity.lean
++++ b/CleanValidity.lean
+@@ -1,0 +2 @@
++import SegmentGeometry
+@@ -36 +37 @@
+-  let ⟨old,_⟩ ← getRead ((parse src).mapError reprStr)
++  let ⟨old,oldRead⟩ ← getRead ((parse src).mapError reprStr)
+@@ -61,3 +62,10 @@
+-    let ⟨ip⟩ ← demand e.ptInterpAgreement "planned PT_INTERP"
+-    let ⟨dyn⟩ ← demand e.ptDynamicAgreement "planned PT_DYNAMIC"
+-    let ⟨cong⟩ ← demand e.segmentCongruence "planned LOAD congruence"
++    have interp : e.interpIdx=old.elf.interpIdx := names old.elf e n st ids ".interp".toUTF8
++    have parsedSrc : parse src = Except.ok old := by
++      cases p : parse src with
++      | error err => simp [p,Except.mapError] at oldRead
++      | ok pe => simpa [p,Except.mapError] using oldRead
++    have wire := SegmentGeometry.ofParse src head parsedSrc
++    let ⟨sg⟩ ← SegmentGeometry.certify r head fit keep (wire ▸ SegmentGeometry.validated (r.validated old parsedSrc)) (interp.trans (congrArg ElfFile.interpIdx wire))
++    have ip : e.ptInterpAgreement := sg.1
++    have dyn : e.ptDynamicAgreement := sg.2.1
++    have cong : e.segmentCongruence := sg.2.2
+--- a/SegmentGeometry.lean
++++ b/SegmentGeometry.lean
+@@ -174,3 +174,3 @@
+-/-- The existing original resources imply the same three native predicates.
+-The caller has already checked the section-name table and name indices. -/
+-theorem fromPermissions (r : Moved.Result src raw) (head : Parse.parseHeader src=.ok h)
++/-- All three relations hold on the actual emitted interpretation if they hold on
++the original and the scheduled bytes preserve their selected read support. -/
++def certify (r : Moved.Result src raw) (head : Parse.parseHeader src=.ok h)
+@@ -178,22 +178,21 @@
+-    (parsed : parse src=Except.ok pe) (ok : validateImageSections src pe.elf=.ok ())
+-    (named : (CleanTyped.image r.file h).interpIdx=pe.elf.interpIdx)
+-    (progs : ∀ i : Fin h.phnum.toNat, Program (Preserves src r.combinedWords) src h i.val)
+-    (rows : ∀ j : Fin h.shnum.toNat, Preserves src r.combinedWords (sh h j.val+4) 4)
+-    (coords : ∀ j : Fin h.shnum.toNat, pe.elf.interpIdx=some j.val ∨ pe.elf.dynamicIdx=some j.val →
+-      Preserves src r.combinedWords (sh h j.val+24) 8) :
+-    let e := CleanTyped.image r.file h
+-    e.ptInterpAgreement ∧ e.ptDynamicAgreement ∧ e.segmentCongruence := by
+-  have orig := validated ok
+-  rw [ofParse src head parsed] at orig named coords
+-  have size : r.clean.size=src.size := by rw [r.clean_eq,StoredNeeded.emit_size]
+-  rw [target r head fits keep] at named ⊢
+-  have lift {p n} (perm : Preserves src r.combinedWords p n) : Kept (SourceReads.actual r.clean) src p n :=
+-    r.fileActual ▸ applies r perm
+-  have framed (i : Fin h.phnum.toNat) := widen (fun _ _ => lift) (progs i)
+-  refine ⟨?_,?_,congruence _ _ _ size fits framed orig.2.2⟩
+-  · unfold ElfFile.ptInterpAgreement
+-    rw [named]
+-    exact agreements _ _ h size fits _ _ (Or.inl rfl) framed (fun j eq => lift (coords j (Or.inl eq))) orig.1
+-  · unfold ElfFile.ptDynamicAgreement
+-    rw [dynamics _ _ _ size fits (fun j => lift (rows j))]
+-    exact agreements _ _ h size fits _ _ (Or.inr rfl) framed (fun j eq => lift (coords j (Or.inr eq))) orig.2.1
++    (orig : (decoded src h).ptInterpAgreement ∧ (decoded src h).ptDynamicAgreement ∧ (decoded src h).segmentCongruence)
++    (named : (CleanTyped.image r.file h).interpIdx=(decoded src h).interpIdx) :
++    E (PLift (let e := CleanTyped.image r.file h; e.ptInterpAgreement ∧ e.ptDynamicAgreement ∧ e.segmentCongruence)) := do
++  let old := decoded src h
++  let ⟨progs⟩ ← demand (∀ i : Fin h.phnum.toNat, Program (Preserves src r.combinedWords) src h i.val) "changed segment geometry input"
++  let ⟨rows⟩ ← demand (∀ j : Fin h.shnum.toNat, Preserves src r.combinedWords (sh h j.val+4) 4) "changed section kind input"
++  let ⟨coords⟩ ← demand (∀ j : Fin h.shnum.toNat, old.interpIdx=some j.val ∨ old.dynamicIdx=some j.val →
++    Preserves src r.combinedWords (sh h j.val+24) 8) "changed original INTERP or DYNAMIC section offset"
++  return ⟨by
++    have size : r.clean.size=src.size := by rw [r.clean_eq,StoredNeeded.emit_size]
++    rw [target r head fits keep] at named ⊢
++    have lift {p n} (perm : Preserves src r.combinedWords p n) : Kept (SourceReads.actual r.clean) src p n :=
++      r.fileActual ▸ applies r perm
++    have framed (i : Fin h.phnum.toNat) := widen (fun _ _ => lift) (progs i)
++    refine ⟨?_,?_,congruence _ _ _ size fits framed orig.2.2⟩
++    · unfold ElfFile.ptInterpAgreement
++      rw [named]
++      exact agreements _ _ h size fits _ _ (Or.inl rfl) framed (fun j eq => lift (coords j (Or.inl eq))) orig.1
++    · unfold ElfFile.ptDynamicAgreement
++      rw [dynamics _ _ _ size fits (fun j => lift (rows j))]
++      exact agreements _ _ h size fits _ _ (Or.inr rfl) framed (fun j eq => lift (coords j (Or.inr eq))) orig.2.1⟩
