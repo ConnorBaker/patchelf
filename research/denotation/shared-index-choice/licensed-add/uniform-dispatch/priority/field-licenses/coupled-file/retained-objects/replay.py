@@ -49,7 +49,7 @@ def execute(sdk, product, proof, work, inputs, record):
         for dep in deps:bind(dep)
         if f.parent==work:
             run(sdk/'lean','-DwarningAsError=true','-j1','-o',f.with_suffix('.olean').name,f.name)
-        g[n]={'source':sha(f),'lines':len(f.read_bytes().splitlines()),'imports':deps,
+        g[n]={'source':sha(f),'lines':len(f.read_bytes().splitlines()),'imports':list(dict.fromkeys(deps)),
               'facets':{e:sha(f.with_suffix(e)) for e in ['.olean','.olean.server','.olean.private','.ir'] if f.with_suffix(e).is_file()}}
     for n in BASE+END+CASES:bind(n)
     assert set(own)==set(n for n in g if locate(n).parent==work)-set(CASES)
