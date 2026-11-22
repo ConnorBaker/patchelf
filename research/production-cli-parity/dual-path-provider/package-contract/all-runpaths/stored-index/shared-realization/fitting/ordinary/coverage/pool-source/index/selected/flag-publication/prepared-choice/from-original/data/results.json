@@ -1,0 +1,83 @@
+{
+  "product": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "normalLedgerSHA": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+  "installed": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "kernelRoots": [
+    "DataMove",
+    "DataNormal",
+    "DataVisible",
+    "DataCase",
+    "PairCase"
+  ],
+  "normalCase": "DataCase",
+  "cases": {
+    "40": {
+      "driver": "PairCase",
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "output": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "message": "committed 1103584 bytes, warning subject matches, adaptive=false",
+      "measuredNormalOutput": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "routed": "normal path 1103584 bytes, equals qualified move=true"
+    },
+    "96": {
+      "driver": "PairCase",
+      "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "output": null,
+      "message": "declined conflicting original assignments",
+      "measuredNormalOutput": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33"
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "driver": "DataCase",
+      "output": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "message": "normal path 1130984 bytes, equals qualified move=false",
+      "measuredNormalOutput": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    }
+  },
+  "audit": "owned 2150, theorems 1120, standard axioms",
+  "cost": {
+    "DataMove": {
+      "modules": 225,
+      "physical": 40965,
+      "edges": 470,
+      "occurrences": 475,
+      "research": 4484,
+      "researchModules": 76
+    },
+    "DataNormal": {
+      "modules": 231,
+      "physical": 41186,
+      "edges": 479,
+      "occurrences": 484,
+      "research": 4705,
+      "researchModules": 82
+    },
+    "DataVisible": {
+      "modules": 234,
+      "physical": 41271,
+      "edges": 484,
+      "occurrences": 489,
+      "research": 4790,
+      "researchModules": 85
+    },
+    "DataCase": {
+      "modules": 232,
+      "physical": 41203,
+      "edges": 480,
+      "occurrences": 485,
+      "research": 4722,
+      "researchModules": 83
+    },
+    "PairCase": {
+      "modules": 226,
+      "physical": 40982,
+      "edges": 471,
+      "occurrences": 476,
+      "research": 4501,
+      "researchModules": 77
+    }
+  },
+  "driverAudits": {
+    "PairCase": "owned 8, theorems 0, standard axioms"
+  }
+}

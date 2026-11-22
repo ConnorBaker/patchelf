@@ -1,0 +1,203 @@
+--- DataRoles.lean
++++ DataRoles.lean
+@@ -31,2 +31,2 @@
+-theorem prepare (text src out : ByteArray) (s : PathNameSource) (dest : String)
+-    (files : Array String) (opts : Options) (path : System.FilePath)
++theorem dataPair (text src out : ByteArray) (s : PathNameSource) (dest : String)
++    (files : Array String) (opts : Options)
+@@ -40,2 +40 @@
+-    preparePathOrNeeded (forceArgs text dest files) opts path src out =
+-      .ok (do writeOutput (opts.outputPath.getD path) out; warnKeptSymbol src out) := by
++    pathOrNeededBytes (forceArgs text dest files) opts src out = .ok (out,some out) := by
+@@ -55 +54 @@
+-  simp [preparePathOrNeeded,cacheRemovalPublication,cachePublication,cls,little,preparePathFile,prepareFlagFile,
++  simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,cls,little,pathBytes,flagBytes,
+@@ -58 +57 @@
+-    FlagArgs.byteStrings,FlagArgs.value,List.lookup,keep,lower,before,after,agree,reloc,version,old,fresh,objects,
++    FlagArgs.byteStrings,List.lookup,keep,lower,before,after,agree,reloc,version,old,fresh,objects,
+@@ -60 +59 @@
+-    okLeft,exPure,Id.run,idPure,idBind,writeOutput]
++    okLeft,exPure,Id.run,idPure,idBind]
+@@ -62 +61,16 @@
+-#print axioms prepare
++private theorem ioAssoc (x : IO α) (f : α → IO β) (g : β → IO γ) :
++    ((x >>= f) >>= g) = (x >>= fun a => f a >>= g) := by
++  funext w
++  change EST.bind (EST.bind x f) g w = EST.bind x _ w
++  cases h : x w <;> simp only [EST.bind,h] <;> rfl
++
++private theorem through (p : Prop) [Decidable p] (x y : IO α) (g : α → IO β) :
++    ((if p then x else y) >>= g) = (if p then x >>= g else y >>= g) := by split <;> rfl
++
++theorem commitPair (raw src out : ByteArray) (dest : String) (files : Array String)
++    (opts : Options) (path : System.FilePath) :
++    commitPrepared (forceArgs raw dest files) opts path src (out,some out) =
++      (do writeOutput (opts.outputPath.getD path) out; warnKeptSymbol src out) := by
++  simp [commitPrepared,forceArgs,FlagArgs.value,writeOutput,ioAssoc,through]
++
++#print axioms dataPair
+--- SourceData.lean
++++ SourceData.lean
+@@ -3 +3 @@
+-import PreparedRoles
++import DataRoles
+@@ -10,4 +10,4 @@
+-def preparation (r : Requested.Result src raw) : E (PLift (∀ (dest : String) (files : Array String)
+-    (opts : Options) (path : System.FilePath), opts.forceRpath=true →
+-    preparePathOrNeeded (forceArgs raw dest files) opts path src r.move.clean =
+-      (.ok (do writeOutput (opts.outputPath.getD path) r.move.clean; warnKeptSymbol src r.move.clean)))) := do
++def datum (r : Requested.Result src raw) : E (PLift (∀ (dest : String) (files : Array String)
++    (opts : Options), opts.forceRpath=true →
++    pathOrNeededBytes (forceArgs raw dest files) opts src r.move.clean =
++      .ok (r.move.clean,some r.move.clean))) := do
+@@ -30 +30 @@
+-    exact fun dest files opts path force => prepare raw src r.move.clean s dest files opts path cls little machine plain single
++    exact fun dest files opts force => dataPair raw src r.move.clean s dest files opts cls little machine plain single
+--- DataMove.lean
++++ DataMove.lean
+@@ -2,2 +2 @@
+-import SourcePreparation
+-import Chosen
++import SourceData
+@@ -9 +8 @@
+-def Planned (src raw : ByteArray) := {r : Requested.Result src raw //
++def PlannedData (src raw : ByteArray) := {r : Requested.Result src raw //
+@@ -11 +10 @@
+-    ∀ (dest : String) (files : Array String) (opts : Options) (path : System.FilePath),
++    ∀ (dest : String) (files : Array String) (opts : Options),
+@@ -13,2 +12 @@
+-      movedPublication? (forceArgs raw dest files) opts path src pe.elf raw =
+-        some (.ok (do writeOutput (opts.outputPath.getD path) r.move.clean; warnKeptSymbol src r.move.clean))}
++      movedPublication? (forceArgs raw dest files) opts src pe.elf raw = some (.ok (r.move.clean,some r.move.clean))}
+@@ -24 +22 @@
+-def planned (src raw : ByteArray) : E (Planned src raw) := do
++def plannedData (src raw : ByteArray) : E (PlannedData src raw) := do
+@@ -28 +26 @@
+-    let ⟨ready⟩ ← preparation r
++    let ⟨ready⟩ ← datum r
+@@ -31,2 +29,3 @@
+-      exact ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o p f =>
+-        PreparedChoice.firstMove (policy ▸ run) (ready d fs o p f)⟩⟩
++      refine ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o f => ?_⟩
++      rw [policy] at run
++      simp [movedPublication?,run,ready d fs o f,Except.toOption,Except.isOk,Except.toBool]⟩
+@@ -36 +35 @@
+-    let ⟨ready⟩ ← preparation r
++    let ⟨ready⟩ ← datum r
+@@ -41 +40 @@
+-      refine ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o p f => ?_⟩
++      refine ⟨pe,h,valid r ⟨pe,h,run⟩,fun d fs o f => ?_⟩
+@@ -43 +42 @@
+-      simp [movedPublication?,ForIn.forIn,prior,run,ready d fs o p f,Id.run,pure,bind]⟩
++      simp [movedPublication?,prior,run,ready d fs o f,Except.toOption,Option.merge]⟩
+--- DataClass.lean
++++ DataClass.lean
+@@ -1 +1 @@
+-import PreparedRoles
++import DataRoles
+--- DataMiss.lean
++++ DataMiss.lean
+@@ -2 +2 @@
+-import RouteClass
++import DataClass
+--- DataEarlier.lean
++++ DataEarlier.lean
+@@ -1 +1 @@
+-import RouteClass
++import DataClass
+@@ -21,2 +21,2 @@
+-  | .ok out => match if prior then preparePathOrNeeded a cfg path src out else preparePathFile a cfg path src out with
+-    | .ok write => write
++  | .ok out => match if prior then pathOrNeededBytes a cfg src out else pathBytes a cfg src out with
++    | .ok bytes => commitPrepared a cfg path src bytes
+@@ -30,2 +30,2 @@
+-  | some out => match preparePathOrNeeded a cfg path src out with
+-    | .ok write => write
++  | some out => match pathOrNeededBytes a cfg src out with
++    | .ok bytes => commitPrepared a cfg path src bytes
+--- DataRoute.lean
++++ DataRoute.lean
+@@ -1 +1 @@
+-import ObserveStages
++import DataEarlier
+@@ -9,0 +10 @@
++private theorem caught (x : α) (f : IO.Error → IO α) : tryCatch (pure x : IO α) f = pure x := rfl
+@@ -11 +12 @@
+-  preparePathOrNeeded preparePathFile movedPublication? PathOccurrences.evidence PathOccurrences.Evidence.place
++  pathOrNeededBytes pathBytes commitPrepared movedPublication? PathOccurrences.evidence PathOccurrences.Evidence.place
+@@ -20 +21 @@
+-    (moved : movedPublication? (forceArgs raw dest #[file]) cfg ⟨file⟩ src pe.elf raw = some (.ok commit)) :
++    (moved : movedPublication? (forceArgs raw dest #[file]) cfg src pe.elf raw = some (.ok commit)) :
+@@ -22 +23 @@
+-      earlierActions (forceArgs raw dest #[file]) cfg ⟨file⟩ src pe commit w' := by
++      earlierActions (forceArgs raw dest #[file]) cfg ⟨file⟩ src pe (commitPrepared (forceArgs raw dest #[file]) cfg ⟨file⟩ src commit) w' := by
+@@ -37 +38 @@
+-    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,a,movable,earlierActions,ordinaryAfter]
++    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,earlierActions,ordinaryAfter]
+@@ -43 +44 @@
+-      cases ready : preparePathOrNeeded (forceArgs raw dest #[file]) cfg ⟨file⟩ src x <;> rfl
++      cases ready : pathOrNeededBytes (forceArgs raw dest #[file]) cfg src x <;> rfl
+--- DataNormal.lean
++++ DataNormal.lean
+@@ -1,3 +1,3 @@
+-import PreparedMove
+-import RoutePrepared
+-import ClassMiss
++import DataMove
++import DataRoute
++import DataMiss
+@@ -17 +17 @@
+-  let ⟨r,selected⟩ ← planned src raw
++  let ⟨r,selected⟩ ← plannedData src raw
+@@ -35,0 +36 @@
++    rw [← commitPair raw src r.move.clean d #[f] opts ⟨f⟩]
+@@ -37 +38 @@
+-      (ready d #[f] opts ⟨f⟩ force)⟩
++      (ready d #[f] opts force)⟩
+--- DataDenied.lean
++++ DataDenied.lean
+@@ -1 +1 @@
+-import ObserveStages
++import DataEarlier
+@@ -15 +15 @@
+-    (noPre : preparePathOrNeeded a cfg path src x=.error why)
++    (noPre : pathOrNeededBytes a cfg src x=.error why)
+@@ -17 +17 @@
+-    (noBody : preparePathOrNeeded a cfg path src y=.error msg) :
++    (noBody : pathOrNeededBytes a cfg src y=.error msg) :
+--- DataPayload.lean
++++ DataPayload.lean
+@@ -1 +1 @@
+-import PreparedRoles
++import DataRoles
+@@ -10 +10 @@
+-    (path : System.FilePath) (cls : src[4]?=some 2) (little : src[5]?=some 1)
++    (cls : src[4]?=some 2) (little : src[5]?=some 1)
+@@ -13 +13 @@
+-    ∃ why, preparePathOrNeeded (forceArgs raw dest files) opts path src out = .error why := by
++    ∃ why, pathOrNeededBytes (forceArgs raw dest files) opts src out = .error why := by
+@@ -23 +23 @@
+-    exact ⟨why,by simp [preparePathOrNeeded,cacheRemovalPublication,cachePublication,cls,little,
++    exact ⟨why,by simp [pathOrNeededBytes,cacheRemovalPublication,cachePublication,cls,little,
+@@ -28 +28 @@
+-    simp [preparePathOrNeeded,preparePathFile,prepareFlagFile,cacheRemovalPublication,cachePublication,
++    simp [pathOrNeededBytes,pathBytes,flagBytes,cacheRemovalPublication,cachePublication,
+--- DataVisible.lean
++++ DataVisible.lean
+@@ -1,3 +1,3 @@
+-import NormalForce
+-import TwoCandidates
+-import RejectPayload
++import DataNormal
++import DataDenied
++import DataPayload
+@@ -29,2 +29,2 @@
+-    obtain ⟨_,p⟩ := rejectPayload raw src x d #[f] opts ⟨f⟩ cls little arch dx ox nx bx
+-    obtain ⟨_,t⟩ := rejectPayload raw src y d #[f] opts ⟨f⟩ cls little arch dy oy ny by'
++    obtain ⟨_,p⟩ := rejectPayload raw src x d #[f] opts cls little arch dx ox nx bx
++    obtain ⟨_,t⟩ := rejectPayload raw src y d #[f] opts cls little arch dy oy ny by'
+--- DataCase.lean
++++ DataCase.lean
+@@ -1 +1 @@
+-import NormalForce
++import DataNormal

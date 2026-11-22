@@ -116,6 +116,14 @@ def verify(args):
         shutil.copyfile(record/'Audit.lean',up/'Audit.lean')
         report=run(sdk/'lean','-DwarningAsError=true','Audit.lean').strip()
         assert report==receipt['audit'],report
+        audit=(record/'Audit.lean').read_text()
+        for name,expected in receipt.get('driverAudits',{}).items():
+            template=audit[audit.index('open Lean'):]
+            guard=next(line for line in template.splitlines() if line.lstrip().startswith('if env.header'))
+            template=template.replace(guard,f'    if env.header.moduleNames[idx.toNat]! == `{name} then')
+            (up/'DriverAudit.lean').write_text(f'import Lean\nimport {name}\n'+template)
+            actual=run(sdk/'lean','-DwarningAsError=true','DriverAudit.lean').strip()
+            assert actual==expected,(name,actual)
         if args.case is None:return
         src=args.original.resolve(); assert sha(src)==receipt['installed']
         geometry=runpy.run_path(str(publication/'replay.py'))
