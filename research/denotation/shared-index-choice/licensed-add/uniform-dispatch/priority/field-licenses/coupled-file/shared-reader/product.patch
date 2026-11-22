@@ -1,0 +1,76 @@
+diff --git a/lean/Patchelf/Elf/PathSymbolNames.lean b/lean/Patchelf/Elf/PathSymbolNames.lean
+index bdcbcfeea..611771242 100644
+--- a/lean/Patchelf/Elf/PathSymbolNames.lean
++++ b/lean/Patchelf/Elf/PathSymbolNames.lean
+@@ -62,7 +62,23 @@ def PathNameMeaning.withoutPaths (m : PathNameMeaning) : PathNameMeaning :=
+-def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String (Option PathNameSource) := do
+-  let f ← match identify (src.extract 0 16) with
+-    | .error _ => return none
+-    | .ok f => pure f
+-  if !(f.wide && !f.msb) || src.size < f.header.size ||
+-      f.field src f.header 0 .machine != 183 || f.field src f.header 0 .kind != 3 then return none
+-  let v ← view src
++structure PathNameReads where
++  slice : Span → ByteArray
++  rows : Span → Except String (Array (Nat × Nat))
++  worlds : ProgramTableUse → Except String (List (Nat × List (List LoadPages × Nat)))
++  dynamic : List LoadPages → Nat → Except String (Nat × Array (Nat × Nat))
++  extent : Nat → Option Span
++  pool : List LoadPages → Array (Nat × Nat) → Except String (Nat × ByteArray)
++  counts : List LoadPages → Array (Nat × Nat) → Except String RuntimeNameCounts64
++  bytes : List LoadPages → Nat → Nat → Except String ByteArray
++
++def PathNameReads.file (v : View) (f : Format) (b : ByteArray) : PathNameReads where
++  slice s := s.bytes b
++  rows := f.rows b
++  worlds := activeWorlds v (fun i => f.field b f.program (v.phBase i))
++  dynamic := v.mappedDynamic b
++  extent o := (v.dynamicExtents b o)[0]?
++  pool := v.mappedPool b
++  counts := v.runtimeNameCounts64 b
++  bytes ls := v.runtimeBytes (some ls) b
++
++/-- Interpret the linked sections and all runtime roles selected by this program-table use. -/
++def PathNameReads.interpret (read : PathNameReads) (use : ProgramTableUse) (v : View) (f : Format) (size : Nat) :
++    Except String (Option PathNameSource) := do
+@@ -74,2 +90,2 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-      need (sec.file.within src.size && pool.file.within src.size) "name source outside file"
+-      let bytes := pool.file.bytes src
++      need (sec.file.within size && pool.file.within size) "name source outside file"
++      let bytes := read.slice pool.file
+@@ -77 +93 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-        symbols := symbols.push (← StoredRunpath.names f (sec.file.bytes src) bytes)
++        symbols := symbols.push (← StoredRunpath.names f (read.slice sec.file) bytes)
+@@ -79 +95 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-        let rows ← f.rows src ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
++        let rows ← read.rows ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+@@ -84 +100 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-        (← activeWorlds v (fun i => f.field src f.program (v.phBase i)) use) do
++        (← read.worlds use) do
+@@ -87,4 +103,3 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-        let (addr,rows) ← v.mappedDynamic src layers origin
+-        let extents := v.dynamicExtents src origin
+-        let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
+-        let (_,pool) ← v.mappedPool src layers rows
++        let (addr,rows) ← read.dynamic layers origin
++        let some extent := read.extent origin | throw "missing runtime DYNAMIC extent"
++        let (_,pool) ← read.pool layers rows
+@@ -95 +110 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-          let counts ← v.runtimeNameCounts64 src layers rows
++          let counts ← read.counts layers rows
+@@ -103 +118 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-              (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool)
++              (← read.bytes layers symAddr sym.file.len) pool)
+@@ -107 +122 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+-                (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
++                (← read.bytes layers symAddr (n*f.symbol.size)) pool)
+@@ -111,0 +127,9 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
++def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String (Option PathNameSource) := do
++  let f ← match identify (src.extract 0 16) with
++    | .error _ => return none
++    | .ok f => pure f
++  if !(f.wide && !f.msb) || src.size < f.header.size ||
++      f.field src f.header 0 .machine != 183 || f.field src f.header 0 .kind != 3 then return none
++  let v ← view src
++  (PathNameReads.file v f src).interpret use v f src.size
++

@@ -1,0 +1,15 @@
+(some terminal-pht-file) linux ok linked=1, world-role counts=[1, 1, 1, 1, 1]
+(some terminal-pht-file) glibc ok linked=1, world-role counts=[1, 1, 1, 1, 1]
+(some terminal-pht-file) both ok linked=1, world-role counts=[2, 2, 2, 2, 2]
+(some bad-table) linux error section header table out of bounds
+(some bad-table) glibc error section header table out of bounds
+(some bad-table) both error section header table out of bounds
+(some bad-link) linux error missing linked string table
+(some bad-link) glibc error missing linked string table
+(some bad-link) both error missing linked string table
+(some not-elf) linux ineligible
+(some not-elf) glibc ineligible
+(some not-elf) both ineligible
+(some without-pt-dynamic) linux ok linked=1, world-role counts=[]
+(some without-pt-dynamic) glibc ok linked=1, world-role counts=[]
+(some without-pt-dynamic) both ok linked=1, world-role counts=[]

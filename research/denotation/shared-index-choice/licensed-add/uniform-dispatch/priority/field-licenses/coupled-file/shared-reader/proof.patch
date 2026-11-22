@@ -1,0 +1,31 @@
+--- a/Acquire.lean
++++ b/Acquire.lean
+@@ -2 +2 @@
+-import NameCore
++import Patchelf.Elf.PathSymbolNames
+@@ -131,5 +131,5 @@
+-def adapter (b : File) (v : View) (f : Format) : FixedOrigin.GrowingNames.Reads :=
+-  ⟨fun s => .ok (b.window s),rows b f,activeWorlds v (fun i => b.field f f.program (v.phBase i)) .both,
+-   dyn b v, fun o => .ok (extents b v o)[0]?,pool b v,counts b v,bytes b v⟩
+-theorem adapter_actual (x v f) : adapter (actual x) v f = FixedOrigin.GrowingNames.actual v f x := by
+-  unfold adapter FixedOrigin.GrowingNames.actual
++def adapter (b : File) (v : View) (f : Format) : PathNameReads :=
++  ⟨b.window,rows b f,activeWorlds v (fun i => b.field f f.program (v.phBase i)),
++   dyn b v, fun o => (extents b v o)[0]?,pool b v,counts b v,bytes b v⟩
++theorem adapter_actual (x v f) : adapter (actual x) v f = PathNameReads.file v f x := by
++  unfold adapter PathNameReads.file
+--- a/StageFresh.lean
++++ b/StageFresh.lean
+@@ -3 +2,0 @@
+-open FixedOrigin.GrowingNames (core eligible actual_core)
+@@ -10,0 +10 @@
++attribute [local irreducible] PathNameReads.interpret pathRoleStrings identify view
+@@ -17 +17 @@
+-  let ⟨some t,reads⟩ ← getRead (core v f b.size (adapter b v f)) | throw "missing name roles"
++  let ⟨some t,reads⟩ ← getRead ((adapter b v f).interpret .both v f b.size) | throw "missing name roles"
+@@ -22 +22,4 @@
+-    exact (actual_core id (show eligible f out=false from ok) parsed).trans reads⟩
++    change identify (out.extract 0 16)=.ok f at id
++    change (!(f.wide && !f.msb) || out.size < f.header.size ||
++      f.field out f.header 0 .machine != 183 || f.field out f.header 0 .kind != 3)=false at ok
++    simpa only [pathNameSource,pathNameSourceFor,id,pure_bind,ok,Bool.false_eq_true,ite_false,parsed] using reads⟩
