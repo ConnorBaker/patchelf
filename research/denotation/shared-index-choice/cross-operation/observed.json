@@ -1,0 +1,107 @@
+{
+  "both": {
+    "add": {
+      "dest": "10210daccb0d38eb4122a35416a9b0a91cc28bbd18e525b91c20362a9b0fdbdc",
+      "exit": 0,
+      "stderr": ""
+    },
+    "legacy": {
+      "output": "8034972bda7a2ea61a5a884e2bf0c00d0f0d25d5ba0c130707e936647cdef556",
+      "terminal": "registered=0 []\n"
+    },
+    "registered": {
+      "output": "8034972bda7a2ea61a5a884e2bf0c00d0f0d25d5ba0c130707e936647cdef556",
+      "terminal": "registered=3 [(2072, 1024), (2068, 4), (596, 32)]\n"
+    },
+    "replace": {
+      "dest": "8034972bda7a2ea61a5a884e2bf0c00d0f0d25d5ba0c130707e936647cdef556",
+      "exit": 0,
+      "stderr": ""
+    },
+    "source": "9dc0efb8487dfcdf6e6481405dfb0b0f63d63f143048a157afbb9abc5f83f326"
+  },
+  "none": {
+    "add": {
+      "dest": "c7cde8022846cd6aff9b189e32dc3aa4f3eea733835d469093054391490627b2",
+      "exit": 1,
+      "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n"
+    },
+    "legacy": {
+      "output": null,
+      "terminal": "string table index out of bounds\n"
+    },
+    "registered": {
+      "output": null,
+      "terminal": "string table index out of bounds\n"
+    },
+    "replace": {
+      "dest": "c7cde8022846cd6aff9b189e32dc3aa4f3eea733835d469093054391490627b2",
+      "exit": 1,
+      "stderr": "patchelf: string table index out of bounds\n"
+    },
+    "source": "732986611a0c0bd6978a9fbe9effb3ef3c103c5242e6b2575e8944eaf069c8ed"
+  },
+  "split": {
+    "add": {
+      "dest": "aa7f95bf89e5100cc9ce53511546f1c174a0ab9c36c32e3bd6eec4479dc28eaf",
+      "exit": 0,
+      "stderr": ""
+    },
+    "legacy": {
+      "output": "59edbaffcaef39ecb42521403d790ec601523bfc6ed2e7464c78235e3213c6f1",
+      "terminal": "registered=0 []\n"
+    },
+    "registered": {
+      "output": "59edbaffcaef39ecb42521403d790ec601523bfc6ed2e7464c78235e3213c6f1",
+      "terminal": "registered=3 [(2072, 1024), (2068, 4), (596, 32)]\n"
+    },
+    "replace": {
+      "dest": "59edbaffcaef39ecb42521403d790ec601523bfc6ed2e7464c78235e3213c6f1",
+      "exit": 0,
+      "stderr": ""
+    },
+    "source": "c61ac33007a6d1debeb7d532c2ce71b191393946473590b70ce083de2f96a6c8"
+  },
+  "strict": {
+    "add": {
+      "dest": "c7cde8022846cd6aff9b189e32dc3aa4f3eea733835d469093054391490627b2",
+      "exit": 1,
+      "stderr": "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n"
+    },
+    "legacy": {
+      "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+      "terminal": "registered=0 []\n"
+    },
+    "registered": {
+      "output": null,
+      "terminal": "string table index out of bounds\n"
+    },
+    "replace": {
+      "dest": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+      "exit": 0,
+      "stderr": ""
+    },
+    "source": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06"
+  },
+  "watch": {
+    "add": {
+      "dest": "0ea1c4a0ac3b651179896b720c013f3f9cdda1c5227c0262c40673c8683f134a",
+      "exit": 0,
+      "stderr": ""
+    },
+    "legacy": {
+      "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+      "terminal": "registered=0 []\n"
+    },
+    "registered": {
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "terminal": "registered=5 [(2072, 1024), (2068, 4), (64976, 1), (65184, 1), (596, 32)]\n"
+    },
+    "replace": {
+      "dest": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+      "exit": 0,
+      "stderr": ""
+    },
+    "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6"
+  }
+}

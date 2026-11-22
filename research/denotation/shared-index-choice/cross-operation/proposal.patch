@@ -1,0 +1,116 @@
+--- a/Patchelf/Elf/StoredNeeded.lean
++++ b/Patchelf/Elf/StoredNeeded.lean
+@@ -63,2 +63,2 @@
+-def Site.choose (s : Site) (wanted : Names) :=
+-  s.codes.find? (fun i => decide (s.names i = some wanted))
++def Site.choose (s : Site) (wanted : Names) (permit : Nat → Bool := fun _ => true) :=
++  s.codes.find? (fun i => decide (s.names i = some wanted) && permit i)
+@@ -82 +82 @@
+-def Site.chooseImpl (s : Site) (w : Names) : Option Nat :=
++def Site.chooseImpl (s : Site) (w : Names) (permit : Nat → Bool := fun _ => true) : Option Nat :=
+@@ -84,4 +84,4 @@
+-    (fun i => s.matchesWindows i w)
+-
+-@[csimp] theorem Site.choose_eq_chooseImpl : Site.choose = Site.chooseImpl := by
+-  funext s w
++    (fun i => s.matchesWindows i w && permit i)
++
++@[csimp] theorem Site.choose_eq_chooseImpl : @Site.choose = @Site.chooseImpl := by
++  funext s w permit
+@@ -91,2 +91,3 @@
+-theorem Site.choose_sound {s : Site} {wanted : Names} {i : Nat} (h : s.choose wanted = some i) :
+-    s.names i = some wanted := of_decide_eq_true (List.find?_some (p := fun n => decide (s.names n = some wanted)) h)
++theorem Site.choose_sound {s : Site} {wanted : Names} {i : Nat} (h : s.choose wanted permit = some i) :
++    s.names i = some wanted :=
++  of_decide_eq_true (Bool.and_eq_true_iff.mp (List.find?_some (p := fun n => decide (s.names n = some wanted) && permit n) h)).1
+@@ -415,4 +416,9 @@
+-def representation (f : Format) (s : Site) (input : ByteArray) (old wanted : Value) :=
+-  if old = wanted then some input else (s.choose wanted.2).map (encode f s.word.len)
+-
+-def Claimed (src : ByteArray) (opts : List Names) (f : Format) (s : Site) (a : Assignment) : Prop :=
++def representation (f : Format) (s : Site) (input : ByteArray) (old wanted : Value)
++    (permit : Nat → Bool := fun _ => true) :=
++  if old = wanted then some input else (s.choose wanted.2 permit).map (encode f s.word.len)
++
++/-- Check each candidate word against the original reads before choosing it. -/
++def permits (src : ByteArray) (reads : List Span) (f : Format) (s : Site) (i : Nat) : Bool :=
++  reads.isEmpty || decide (Licensed src [(s.word,encode f s.word.len i)] reads)
++
++def Claimed (src : ByteArray) (opts : List Names) (f : Format) (s : Site) (a : Assignment) (reads : List Span := []) : Prop :=
+@@ -420,3 +426,3 @@
+-  representation f s (s.word.bytes src) a.1 (action opts a.1) = some a.2
+-
+-theorem claimed_target (h : Claimed src opts f s a) : decode f s a.2 = .ok (action opts a.1) := by
++  representation f s (s.word.bytes src) a.1 (action opts a.1) (permits src reads f s) = some a.2
++
++theorem claimed_target (h : Claimed src opts f s a reads) : decode f s a.2 = .ok (action opts a.1) := by
+@@ -435 +441 @@
+-    cases c : s.choose (action opts a.1).2 with
++    cases c : s.choose (action opts a.1).2 (permits src reads f s) with
+@@ -455,2 +461,2 @@
+-def chooseWord (src : ByteArray) (opts : List Names) (f : Format) (s : Site) :
+-    Except String { a // Claimed src opts f s a } := do
++def chooseWord (src : ByteArray) (opts : List Names) (f : Format) (s : Site) (reads : List Span := []) :
++    Except String { a // Claimed src opts f s a reads } := do
+@@ -458 +464 @@
+-  let ⟨b,hb⟩ ← stored (representation f s (s.word.bytes src) v (action opts v))
++  let ⟨b,hb⟩ ← stored (representation f s (s.word.bytes src) v (action opts v) (permits src reads f s))
+@@ -461 +467 @@
+-private theorem choose_claim (h : Claimed src opts f s a) : chooseWord src opts f s = .ok ⟨a,h⟩ := by
++private theorem choose_claim (h : Claimed src opts f s a reads) : chooseWord src opts f s reads = .ok ⟨a,h⟩ := by
+@@ -473 +479 @@
+-def Useful (src : ByteArray) (opts : List Names) (frame : List Span := []) : Prop :=
++def Useful (src : ByteArray) (opts : List Names) (frame : List Span := []) (early : Bool := true) : Prop :=
+@@ -475,4 +481,4 @@
+-    Aligned (Claimed src opts f) sites assignments ∧ Licensed src (writes sites assignments) (frame ++ ss)
+-
+-def assign (src : ByteArray) (opts : List Names) (f : Format) :
+-    (ss : List Site) → Except String {a // Aligned (Claimed src opts f) ss a}
++    Aligned (fun s a => Claimed src opts f s a (if early then frame ++ ss else [])) sites assignments ∧ Licensed src (writes sites assignments) (frame ++ ss)
++
++def assign (src : ByteArray) (opts : List Names) (f : Format) (reads : List Span) :
++    (ss : List Site) → Except String {a // Aligned (fun s a => Claimed src opts f s a reads) ss a}
+@@ -481,2 +487,2 @@
+-    let ⟨a,h⟩ ← chooseWord src opts f s
+-    let ⟨as,hs⟩ ← assign src opts f ss
++    let ⟨a,h⟩ ← chooseWord src opts f s reads
++    let ⟨as,hs⟩ ← assign src opts f reads ss
+@@ -485 +491 @@
+-private theorem assign_claim (h : Aligned (Claimed src opts f) ss a) : assign src opts f ss = .ok ⟨a,h⟩ := by
++private theorem assign_claim (h : Aligned (fun s a => Claimed src opts f s a reads) ss a) : assign src opts f reads ss = .ok ⟨a,h⟩ := by
+@@ -490 +496 @@
+-theorem decoded (h : Aligned (Claimed src opts f) sites asgn)
++theorem decoded (h : Aligned (fun s a => Claimed src opts f s a reads) sites asgn)
+@@ -508,2 +514,2 @@
+-def setFramed (src : ByteArray) (opts : List Names) (frame : List Span) :
+-    Except String {dst // (Useful src opts frame ∧ Effect src dst opts) ∧
++def setFramed (src : ByteArray) (opts : List Names) (frame : List Span) (early : Bool := true) :
++    Except String {dst // (Useful src opts frame early ∧ Effect src dst opts) ∧
+@@ -512 +518 @@
+-  let ⟨a,hs⟩ ← assign src opts f sites
++  let ⟨a,hs⟩ ← assign src opts f (if early then frame ++ ss else []) sites
+@@ -523 +529 @@
+-theorem framed_useful (h : Useful src opts frame) : ∃ r, setFramed src opts frame = .ok r := by
++theorem framed_useful (h : Useful src opts frame early) : ∃ r, setFramed src opts frame early = .ok r := by
+--- a/Patchelf/Elf/NeededReplacement.lean
++++ b/Patchelf/Elf/NeededReplacement.lean
+@@ -220,0 +221,4 @@
++/-- File-byte readings at registered original coordinates, including empty extents. -/
++def frameIntact (src out : ByteArray) (reads : List ClassView.Span) : Bool :=
++  reads.all fun r => r.within src.size && r.within out.size && r.bytes out == r.bytes src
++
+@@ -224,2 +228,2 @@
+-    (reuseExisting := false) : Except String ByteArray := do
+-  let stored := if r.hasRuntime then StoredNeeded.set src r.options
++    (reuseExisting := false) (frame : List ClassView.Span := []) : Except String ByteArray := do
++  let stored := if r.hasRuntime then StoredNeeded.setFramed src r.options frame
+@@ -232,0 +237 @@
++  unless frameIntact src out frame do throw "replacement changes registered original storage"
+@@ -243,2 +248,2 @@
+-  obtain ⟨cert,run⟩ := StoredNeeded.useful h
+-  obtain ⟨old,aux,source,target⟩ := cert.property.2
++  obtain ⟨cert,run⟩ := StoredNeeded.framed_useful h
++  obtain ⟨old,aux,source,target⟩ := cert.property.1.2
+@@ -248 +253 @@
+-  exact ⟨cert.val,by simp [Request.apply,runtime,run,Request.check,checkObservation,target,Bind.bind,Except.bind,pure,Except.pure],target⟩
++  exact ⟨cert.val,by simp [Request.apply,runtime,run,Request.check,checkObservation,target,frameIntact,Bind.bind,Except.bind,pure,Except.pure],target⟩

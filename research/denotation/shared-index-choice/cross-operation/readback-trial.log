@@ -1,0 +1,4 @@
+(some split): pools=4096/544 70416/496; fields=65184:200 64976:200; read=some ("libboth.so", "libother.so") some ("libboth.so", "libother.so"); first=some 224 some 225; choice=some 456 some 456 some 456; protected=some 456 some 456 some 456
+(some both): pools=4096/544 70416/496; fields=65184:200 64976:200; read=some ("libboth.so", "libother.so") some ("libboth.so", "libother.so"); first=some 224 some 224; choice=some 224 some 224 some 224; protected=some 456 some 456 some 456
+(some none): pools=4096/544 70416/496; fields=65184:200 64976:200; read=some ("libboth.so", "libother.so") some ("libboth.so", "libother.so"); first=some 224 some 225; choice=none none none; protected=none none none
+(some watch): pools=4096/544 70416/496; fields=65184:200 64976:200; read=some ("libboth.so", "libother.so") some ("libboth.so", "libother.so"); first=some 224 some 224; choice=some 224 some 224 some 224; protected=some 456 some 456 some 456
