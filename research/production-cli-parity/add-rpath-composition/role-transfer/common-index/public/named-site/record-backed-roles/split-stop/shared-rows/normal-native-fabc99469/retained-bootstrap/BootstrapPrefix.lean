@@ -17,6 +17,26 @@ def mainLayers (v : View) (b : ByteArray) : Except String (List LoadPages) := do
   need (origin == v.pht.pos) "compiled view has another program table"
   return ls
 
+def prefixField (r : Slot → Nat) (start va n : Nat) : Slot → Nat
+  | .offset => start | .address => va
+  | .physicalAddress => if r .physicalAddress == 0 then 0 else va
+  | .fileSize => r .fileSize+n | .memorySize => r .memorySize+n | k => r k
+
+def writeLoad (f : Format) (base : Nat) (out : ByteArray) (r : Slot → Nat) (start va n : Nat) :
+    Except String ByteArray :=
+  [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize].foldlM
+    (fun b k => f.put b f.program base k (prefixField r start va n k)) out
+
+/-- Observe every elected PHT origin and ordered file/zero layer in both uses
+    at every compatible registered page size. Physical addresses do not enter either interpretation. -/
+def routing (b : ByteArray) := do
+  let v ← view b
+  let ph := fun i => v.format.field b v.format.program (v.phBase i)
+  let loads := (List.range v.segments.size).filter fun i => ph i .kind == 1
+  let worlds ← activeWorlds v ph .both
+  return (loads.map (fun i => (i,ph i .flags)),worlds.map fun (w : Nat × List (List LoadPages × Nat)) =>
+    (w.1,w.2.map fun (q : List LoadPages × Nat) => (q.2,q.1.map fun (l : LoadPages) => (l.fileVA,l.fileBase,l.zeroVA,l.readable,l.hasFile))))
+
 /-- Retain old storage. Move the *declared* table and pool into the prefix of their writable
     LOAD's existing first mapped page. Both ends of that LOAD remain fixed. -/
 def insert (src text : ByteArray) (pkg : Package) : Except String ByteArray := do
@@ -38,16 +58,20 @@ def insert (src text : ByteArray) (pkg : Package) : Except String ByteArray := d
     dyn.link == s && pool.kind == 3 && (ph p) .offset == dyn.file.pos && (ph p) .address == dyn.addr &&
     (ph p) .fileSize == dyn.file.len && !(v.section src ".note.nixos.ldcache").isOk) "unshared source profile"
   let (compiledAddr,_) ← pkg.compiled src
-  need (compiledAddr == dyn.addr) "compiled source root differs from the declared table"
   let layers ← mainLayers v src
   let files := (← pkg.watched.mapM (initialOffset layers src.size)).reduceOption
+  let hidden ← v.activeRuntimeRows src compiledAddr dyn.file.len (some layers)
   let rows ← f.rows src dyn.file
-  need (!text.isEmpty && !text.data.contains 0 && !rows.any (fun (t,_) => pathTag t) &&
+  let keep := fun (r : Nat × Nat) => !pathTag r.1 && r.1 != 5 && r.1 != 10
+  need (!hidden.any (fun r => pathTag r.1) && hidden.filter keep == rows.filter keep)
+    "declared and compiled tables disagree on retained rows"
+  let paths := rows.zipIdx.filterMap fun (r,i) => if pathTag r.1 then some i else none
+  need (!text.isEmpty && !text.data.contains 0 && paths.size ≤ 1 &&
     (← dynamicValue rows 5 "ambiguous STRTAB" "missing STRTAB") == pool.addr &&
     (← dynamicValue rows 10 "ambiguous STRSZ" "missing STRSZ") == pool.file.len &&
     (← v.backing src pool.addr pool.file.len) == pool.file) "expected one pathless source pool"
   let ds := f.dynamic.size
-  let table := (dyn.file.bytes src).extract 0 (rows.size*ds) ++ ByteArray.mk (Array.replicate (2*ds) 0)
+  let table := (dyn.file.bytes src).extract 0 (rows.size*ds) ++ ByteArray.mk (Array.replicate (if paths.isEmpty then 2*ds else ds) 0)
   let strings := pool.file.bytes src ++ text.push 0
   let align := max f.word (max (f.field src f.sectionTable (v.shBase s) .alignment)
     (f.field src f.sectionTable (v.shBase d) .alignment))
@@ -55,8 +79,9 @@ def insert (src text : ByteArray) (pkg : Package) : Except String ByteArray := d
   let putRow := fun (b : ByteArray) tag value => do
     let i ← uniqueIndex rows (·.1 == tag) "string table field"
     f.put b f.dynamic (i*ds) .value value
-  let table ← f.put table f.dynamic (rows.size*ds) .tag 29
-  let table ← f.put table f.dynamic (rows.size*ds) .value pool.file.len
+  let site := (paths.back?.getD rows.size)*ds
+  let table ← f.put table f.dynamic site .tag 29
+  let table ← f.put table f.dynamic site .value pool.file.len
   let table ← putRow table 10 strings.size
   let n := table.size+strings.size
   let top := (o-n)/align*align
@@ -86,10 +111,12 @@ def insert (src text : ByteArray) (pkg : Package) : Except String ByteArray := d
   let dm : Move := ⟨d,dyn,⟨start,table.size⟩,va,table⟩
   let sm : Move := ⟨s,pool,⟨start+table.size,strings.size⟩,va+table.size,strings⟩
   let mut out ← writeMove v src (← writeMove v src src dm (some p)) sm none
-  for (k,value) in [(Slot.offset,start),(.address,va),(.physicalAddress,if r .physicalAddress == 0 then 0 else va),
-      (.fileSize,r .fileSize+delta),(.memorySize,r .memorySize+delta)] do
-    out ← f.put out f.program (v.phBase rw) k value
+  out ← writeLoad f (v.phBase rw) out r start va delta
   out ← transportOwners v src out #[dm,sm]
+  let planned ← view out
+  need (![planned.ehdr,planned.pht,planned.sht].any (·.overlaps ⟨start,table.size+strings.size⟩))
+    "payload overlaps an elected metadata table"
+  need ((← routing src) == (← routing out)) "planned metadata changes active LOAD routing"
   out := installMoves out 0 0 #[dm,sm]
 
   return out
@@ -127,30 +154,33 @@ def compiledAt (start : Span) (boot : Nat) (bytes : ByteArray) : Except String (
   need (addr ≥ 0) "bootstrap address outside image"
   return (addr.toNat,code)
 
+/-- Recover a backwards direct call from a matching executable entry prologue.
+    Its callee must compute an accessible, pathless DYNAMIC with an actual pool. -/
 def elect? (src : ByteArray) : Option Package := do
   let v ← (view src).toOption
   let f := v.format
+  let entry := f.field src f.header 0 .entry
   guard (v.objType == 3 && f.wide && !f.msb && f.field src f.header 0 .machine == 183 &&
-    f.field src f.header 0 .entry != 0 && !v.segments.any (·.kind == 3))
-  let t ← ((uniqueIndex v.sections (·.kind == 2) "static symbols").toOption >>= (v.sections[·]?))
-  let names ← v.sections[t.link]?
-  guard (names.kind == 3 && t.file.len%f.symbol.size == 0)
-  let tab := StringTable.mk (names.file.bytes src)
-  let row := fun i => f.field src f.symbol (t.file.pos+i*f.symbol.size)
-  let sym := fun (name : String) (info : Nat) => do
-    let #[i] := (Array.range (t.file.len/f.symbol.size)).filter (fun i =>
-      row i .info == info && tab.lookup (row i .name) == some name.toUTF8) | none
-    return row i
-  let start ← sym "_start" 2
-  let boot ← sym "_dl_start" 2
-  let dyn ← sym "_DYNAMIC" 1
-  guard (start .link == boot .link && boot .fileSize ≥ 12 && dyn .link == 0xfff1 &&
-    ((v.sections[start .link]?).isSome) && (f.field src f.sectionTable (v.shBase (start .link)) .flags &&& 6) == 6)
-  let compiled := compiledAt ⟨start .value,start .fileSize⟩ (boot .value)
+    entry != 0 && !v.segments.any (·.kind == 3))
+  let ls ← (mainLayers v src).toOption
+  let head ← (v.runtimeBytes (some ls) src entry 20).toOption
+  guard ([0xd503245f,0xd503201f].contains (f.read head 0 4) &&
+    ([4,8,12].map (fun i => f.read head i 4)) == [0xd280001d,0xd280001e,0x910003e0])
+  let insn := f.read head 16 4
+  guard (insn >>> 26 == 0x25 && insn%2^26 ≥ 2^25)
+  let step := 4*(2^26-insn%2^26)
+  guard (step ≤ entry+16)
+  let boot := entry+16-step
+  let inCode := fun (i : Nat) =>
+    let p := f.field src f.program (v.phBase i)
+    p .kind == 1 && p .flags == 5 && p .address ≤ boot && entry+20 ≤ p .address+p .fileSize
+  guard ((Array.range v.segments.size).any inCode)
+  let compiled := compiledAt ⟨entry,20⟩ boot
   let (addr,_) ← (compiled src).toOption
   let declared ← (v.section src ".dynamic").toOption
-  let rows ← (f.rows src declared.file).toOption
-  guard (addr == dyn .value && addr == declared.addr && !rows.any (fun r => pathTag r.1 || r.1 == 1))
+  let rows ← (v.activeRuntimeRows src addr declared.file.len (some ls)).toOption
+  guard (!rows.any (fun r => pathTag r.1 || r.1 == 1))
+  let _ ← (v.mappedPool src ls rows).toOption
   return ⟨compiled,[]⟩
 
 end BootstrapPrefix

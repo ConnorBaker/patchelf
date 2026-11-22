@@ -9,7 +9,7 @@
  
  @[expose] public section
  
-@@ -1412,8 +1412,37 @@
+@@ -1412,8 +1412,44 @@
      need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
    return ready
  
@@ -21,18 +21,25 @@
 +    a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") && a.replacements.isEmpty && a.renames.isEmpty
 +    then BootstrapPrefix.elect? input else none)
 +  if let some ctx := package then
-+    if let some text := a.pathValue "--add-rpath" then
++    if (a.pathValue "--add-rpath").isSome then
 +      let v ← IO.ofExcept (ClassView.view input)
 +      let bound := (← IO.ofExcept (v.section input ".dynamic")).file.len
 +      let retained ← IO.ofExcept (ctx.read input bound)
 +      let original := (← IO.ofExcept ((parse input).mapError parseErrorMessage)).elf
 +      let some (.uniform set) ← pure (addPathRequest? a input original)
 +        | throw (IO.userError "registered bootstrap requires one uniform ADD")
-+      unless set.ordinaryPathSet && set.pathValue "--set-rpath" == some text && !opts.forceRpath do
-+        throw (IO.userError "registered bootstrap requires a pathless ordinary ADD")
-+      let goal := (← IO.ofExcept (v.stringRoles input)).map (·.push (29,text))
++      unless set.ordinaryPathSet && !opts.forceRpath do
++        throw (IO.userError "registered bootstrap requires an ordinary ADD")
++      let some text := set.pathValue "--set-rpath" | throw (IO.userError "missing derived path")
++      let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
++        if rows.any (fun r => ClassView.pathTag r.1) then
++          rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
++        else rows.push (29,text)
 +      let raw ← IO.ofExcept (BootstrapPrefix.insert input text ctx)
 +      let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
++      if ready.1 != raw then
++        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing input)) do
++          throw (IO.userError "publication changes active LOAD routing")
 +      IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
 +      let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
 +      unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
@@ -48,7 +55,7 @@
    if a.has "--print-rpath" && a.flags.all (fun k =>
        ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
        a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
-@@ -1815,7 +1844,8 @@
+@@ -1815,7 +1851,8 @@
  
  def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
  
@@ -58,7 +65,7 @@
    try
      if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
      match ← parseFlagArgs args {} process with
-@@ -1831,7 +1861,7 @@
+@@ -1831,7 +1868,7 @@
          forceRpath := a.has "--force-rpath" }
        for path in a.files do
          Patchelf.Log.debug s!"processing {path}"

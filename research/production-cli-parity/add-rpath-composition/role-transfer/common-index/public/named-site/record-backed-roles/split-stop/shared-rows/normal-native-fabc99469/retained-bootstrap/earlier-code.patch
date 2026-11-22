@@ -1,0 +1,22 @@
+--- a/lean/Patchelf/Elf/BootstrapPrefix.lean
++++ b/lean/Patchelf/Elf/BootstrapPrefix.lean
+@@ -24,5 +23,0 @@
+-
+-def writeLoad (f : Format) (base : Nat) (out : ByteArray) (r : Slot → Nat) (start va n : Nat) :
+-    Except String ByteArray :=
+-  [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize].foldlM
+-    (fun b k => f.put b f.program base k (prefixField r start va n k)) out
+@@ -114 +109,2 @@
+-  out ← writeLoad f (v.phBase rw) out r start va delta
++  for k in [Slot.offset,.address,.physicalAddress,.fileSize,.memorySize] do
++    out ← f.put out f.program (v.phBase rw) k (prefixField r start va delta k)
+@@ -116,3 +111,0 @@
+-  let planned ← view out
+-  need (![planned.ehdr,planned.pht,planned.sht].any (·.overlaps ⟨start,table.size+strings.size⟩))
+-    "payload overlaps an elected metadata table"
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1438,3 +1437,0 @@
+-      if ready.1 != raw then
+-        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing input)) do
+-          throw (IO.userError "publication changes active LOAD routing")

@@ -64,7 +64,15 @@ def make(d):
     begin, end = writable[2]//4096*4096, writable[2]
     assert set(data[begin:end]) == {0}
     (d/"occupied").write_bytes(old.altered(data, (begin, b"\xa5"*(end-begin))))
-    for n in ("no-anchor","stripped","occupied"):
+    # MOV X29,XZR also sets X29 to zero. Its instruction encoding differs from MOV X29,#0.
+    entry = old.u64(data,24)
+    assert struct.unpack_from("<I",data,entry+4)[0] == 0xd280001d
+    (d/"other-code").write_bytes(old.altered(data,(entry+4,struct.pack("<I",0xaa1f03fd))))
+    for name,c in json.loads((HERE/"routing-fixtures.json").read_text()).items():
+        (d/name).write_bytes(old.altered(data,*[(i,bytes.fromhex(x)) for i,x in c["edits"]]))
+        assert sha(d/name)==c["sha"]
+        (d/name).chmod(0o755)
+    for n in ("no-anchor","stripped","occupied","other-code"):
         (d/n).chmod(0o755)
     fixtures, = RESEARCH.rglob("independent-bootstrap/inputs.tar.xz")
     with tarfile.open(fixtures) as ar:
@@ -118,17 +126,32 @@ def main():
                 ("automatic",DEFAULT,SOURCE),("registered","header",SOURCE),("watch","256560",SOURCE),
                 ("zero-neighbor","256561",SOURCE),("renamed",DEFAULT,d/"rename"),("baseline","native",SOURCE),
                 ("hidden-auto",DEFAULT,d/"no-anchor"),("hidden-explicit","header",d/"no-anchor"),
-                ("strip-auto",DEFAULT,d/"stripped"),("strip-explicit","header",d/"stripped")]:
+                ("strip-auto",DEFAULT,d/"stripped"),("strip-explicit","header",d/"stripped"),
+                ("other-code-auto",DEFAULT,d/"other-code"),("other-code-explicit","header",d/"other-code")]:
             f=edit(label,method,source)
             if results[label]["rc"]==0:observe(label,f)
-        for k in ("no-anchor","stripped","occupied"):observe(k,d/k)
+        for k in ("no-anchor","stripped","occupied","other-code"):observe(k,d/k)
+        for case in ("alias","adjacent-control","alias-one","adjacent-control-one","equal-owner"):
+            for mode in (DEFAULT,"header"):
+                edit(case+"-"+mode,mode,d/case,sentinel=True)
         for mode in (DEFAULT,"header"):
             for sentinel in (False,True):
                 key=f"no-space-{mode}-{int(sentinel)}";edit(key,mode,d/"occupied",sentinel=sentinel)
         for key,src in [("bash",BASH),("libz",LIBZ),("forward",d/"policy0"),("strict",d/"policy1")]:
             for mode in (DEFAULT,"native"):edit(f"{key}-{mode}",mode,src)
         repeated=edit("repeat",DEFAULT,d/"relocated/automatic","$ORIGIN/plugins")
-        if results["repeat"]["rc"]==0: observe("repeat",repeated)
+        if results["repeat"]["rc"]==0:
+            observe("repeat",repeated)
+            for i in range(3,7):
+                step=edit(f"repeat-{i}",DEFAULT,repeated,f"$ORIGIN/{i}")
+                if results[f"repeat-{i}"]["rc"]:break
+                observe(f"repeat-{i}",step)
+                repeated=step
+        for label in ("source","automatic","registered","repeat","hidden-auto","strip-auto","other-code-explicit"):
+            assert [results[label]["workloads"][k][0] for k in ("version","list","bash","kernel_bash")] == [0,0,43,43],label
+        for mode in (DEFAULT,"header"):
+            assert results["alias-one-"+mode]["rc"]==1 and "routing" in results["alias-one-"+mode]["error"]
+            assert results["adjacent-control-one-"+mode]["rc"]==0 and results["equal-owner-"+mode]["rc"]==0
         for k in ("automatic","registered","renamed","zero-neighbor"):
             assert results[k]["output"] == "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241"
         assert results["watch"]["output"]=="b9d09a4bdbd482d0eab96ec91ce1993d89ef9203296c6869a994509e3a4c9b71"
