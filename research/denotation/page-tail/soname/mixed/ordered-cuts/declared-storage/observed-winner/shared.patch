@@ -1,0 +1,141 @@
+--- ClassEarlier.lean
++++ ClassEarlier.lean
+@@ -30,8 +30,8 @@
+   return x
+ 
+ def classWith (a : FlagArgs) (cfg : Options) (src raw : ByteArray) (pe : ParsedElf) (prior : Bool)
+-    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) : IO α := do
+-  match classOffer src raw with
++    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) (offer := classOffer src raw) : IO α := do
++  match offer with
+   | some x =>
+     Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+     match pathOrNeededBytes a cfg src x with
+@@ -40,13 +40,13 @@
+   | _ => ordinaryWith a cfg src pe prior commit last
+ 
+ def chooseWith (a : FlagArgs) (cfg : Options) (src raw : ByteArray) (pe : ParsedElf)
+-    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) : IO α := do
++    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) (offer := classOffer src raw) : IO α := do
+   let preferred ← try pure (some (← preferredPathOutput a cfg src)) catch _ => pure none
+   match preferred with
+   | some out => match pathOrNeededBytes a cfg src out with
+     | .ok pair => commit pair
+-    | .error _ => classWith a cfg src raw pe true commit last
+-  | _ => classWith a cfg src raw pe false commit last
++    | .error _ => classWith a cfg src raw pe true commit last offer
++  | _ => classWith a cfg src raw pe false commit last offer
+ 
+ abbrev earlierActions (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src raw : ByteArray)
+     (pe : ParsedElf) (done : IO Unit) := chooseWith a cfg src raw pe (commitPrepared a cfg path src) done
+--- ClassDecision.lean
++++ ClassDecision.lean
+@@ -42,16 +42,16 @@
+     (p : ParsedElf) (prior : Bool) (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop)
+     (fallback : P last) (qual : ByteArray → Prop)
+     (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
+-    (offered : ∀ x, classOffer s raw = some x → qual x)
++    (offer : Option ByteArray) (offered : ∀ x, offer = some x → qual x)
+     (full : ∀ x y, qual x → pathOrNeededBytes a o s x = .ok y → P y)
+     (narrow : ∀ x y, qual x → pathBytes a o s x=.ok y → P y) :
+-    ResultAt (classWith a o s raw p prior pure (pure last))
+-      (classWith a o s raw p prior (commitPrepared a o path s) (commitPrepared a o path s last))
+-      (commitPrepared a o path s) P w w (classOffer s raw) := by
++    ResultAt (classWith a o s raw p prior pure (pure last) offer)
++      (classWith a o s raw p prior (commitPrepared a o path s) (commitPrepared a o path s last) offer)
++      (commitPrepared a o path s) P w w offer := by
+   have rest (b : Bool) (u : Void IO.RealWorld) := terminal a o path s p b last u P fallback qual ordinary
+     (by cases b; exact narrow; exact full)
+   unfold ResultAt classWith
+-  cases offer : classOffer s raw with
++  cases found : offer with
+   | none => exact .inl (rest prior w)
+   | some x =>
+     try dsimp only
+@@ -66,20 +66,20 @@
+       simp only [EST.bind,logged]
+       cases h : pathOrNeededBytes a o s x with
+       | error => exact rest true u
+-      | ok pair => exact ⟨pair,_,rfl,full x pair (offered x offer) h,rfl⟩
++      | ok pair => exact ⟨pair,_,rfl,full x pair (offered x found) h,rfl⟩
+ 
+-theorem qualifiedChooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
++theorem qualifiedAt (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
+     (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop) (fallback : P last)
+     (qual : ByteArray → Prop)
+     (preferred : ∀ z u x, preferredPathOutput a o s z = .ok x u → qual x)
+     (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
+-    (offered : ∀ x, classOffer s raw = some x → qual x)
++    (offer : Option ByteArray) (offered : ∀ x, offer = some x → qual x)
+     (full : ∀ x y, qual x → pathOrNeededBytes a o s x = .ok y → P y)
+     (narrow : ∀ x y, qual x → pathBytes a o s x = .ok y → P y) :
+-    ResultAt (selected a o s raw p last) (earlierActions a o path s raw p (commitPrepared a o path s last))
+-      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) := by
+-  have rest := fun b u => fromClass a o path s raw p b last u P fallback qual ordinary offered full narrow
+-  unfold ResultAt Commits selected earlierActions chooseWith
++    ResultAt (chooseWith a o s raw p pure (pure last) offer) (chooseWith a o s raw p (commitPrepared a o path s) (commitPrepared a o path s last) offer)
++      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 offer := by
++  have rest := fun b u => fromClass a o path s raw p b last u P fallback qual ordinary offer offered full narrow
++  unfold ResultAt Commits chooseWith
+   simp only [trying]
+   cases run : preferredPathOutput a o s w with
+   | error => exact rest false _
+@@ -88,12 +88,23 @@
+     cases h : pathOrNeededBytes a o s x with
+     | error => exact rest true _
+     | ok pair => exact .inl ⟨pair,_,rfl,full x pair (preferred w _ x run) h,rfl⟩
+-theorem chooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
++theorem qualifiedChooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
+     (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop) (fallback : P last)
+-    (full : ∀ x y, pathOrNeededBytes a o s x = .ok y → P y)
+-    (narrow : ∀ x y, pathBytes a o s x = .ok y → P y) :
++    (qual : ByteArray → Prop)
++    (preferred : ∀ z u x, preferredPathOutput a o s z = .ok x u → qual x)
++    (ordinary : ∀ z u x, ordinaryPathBody a o s false p z = .ok x u → qual x)
++    (offered : ∀ x, classOffer s raw = some x → qual x)
++    (full : ∀ x y, qual x → pathOrNeededBytes a o s x = .ok y → P y)
++    (narrow : ∀ x y, qual x → pathBytes a o s x = .ok y → P y) :
+     ResultAt (selected a o s raw p last) (earlierActions a o path s raw p (commitPrepared a o path s last))
+       (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) :=
+-  qualifiedChooser a o path s raw p last w P fallback (fun _ => True)
+-    (by simp) (by simp) (by simp) (fun x y _ => full x y) (fun x y _ => narrow x y)
++  qualifiedAt a o path s raw p last w P fallback qual preferred ordinary (classOffer s raw) offered full narrow
++theorem chooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
++    (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop) (fallback : P last)
++    (full : ∀ x y, pathOrNeededBytes a o s x = .ok y → P y)
++    (narrow : ∀ x y, pathBytes a o s x = .ok y → P y) (offer := classOffer s raw) :
++    ResultAt (chooseWith a o s raw p pure (pure last) offer) (chooseWith a o s raw p (commitPrepared a o path s) (commitPrepared a o path s last) offer)
++      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 offer :=
++  qualifiedAt a o path s raw p last w P fallback (fun _ => True)
++    (by simp) (by simp) offer (by simp) (fun x y _ => full x y) (fun x y _ => narrow x y)
+ end Winner
+--- Prepared.lean
++++ Prepared.lean
+@@ -1,4 +1,5 @@
+ import BareBytes
++import ReadWinner
+ import CutReadback
+ import CutValidity
+ import Context
+@@ -13,6 +14,11 @@
+   selection : movedPublication? (args raw dest file) {outputPath := some ⟨dest⟩} src result.cut.parsed.elf raw=
+     some (.ok (result.final.clean,some result.final.clean))
+ 
++  changedSource : (normalize result.cut.roles.meaning == setMeaning result.cut.roles.meaning raw false)=false →
++    Winner.Source src raw result.cut.roles false
++  data : pathOrNeededBytes (args raw dest file) {outputPath:=some ⟨dest⟩} src result.final.clean =
++    .ok (result.final.clean,some result.final.clean)
++
+ def publishable (src raw : ByteArray) (dest file : String) (c : OriginalField.Cut src raw)
+     (typed : c.image.IsValid) : E (Published src raw dest file) := do
+   let q ← cleanFrom src raw c typed
+@@ -41,7 +47,8 @@
+     "original program views require independent retention"
+   have prep : prepare (args raw dest file) o src e q.final.clean=.ok (q.final.clean,some q.final.clean) := by
+     simp [BareRunpath.prepare,data,empty.1,empty.2,checkMappedNotes,bind,Except.bind,pure,Except.pure]
+-  return ⟨q,move,prep,by rw [BareRunpath.unforced (by rfl),move];exact congrArg some prep⟩
++  return ⟨q,move,prep,by rw [BareRunpath.unforced (by rfl),move];exact congrArg some prep,
++    fun diff => ⟨cls.1,cls.2.1,cls.2.2,plain,single,old,elected,diff⟩,data⟩
+ 
+ def classify (src raw : ByteArray) (dest file : String) : E (Published src raw dest file) := do
+   let ⟨c,typed⟩ ← OriginalField.withCut src raw (P:=fun e=>PLift e.IsValid) (CutValidity.source src raw)
