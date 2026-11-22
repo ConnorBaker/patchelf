@@ -1,0 +1,31 @@
+
+$SCRATCH/bin/unrelated-name:     file format elf64-littleaarch64
+
+
+Disassembly of section .text:
+
+000000000001c2d0 <_dl_start>:
+   1c2d0:	a9b17bfd 	stp	x29, x30, [sp, #-240]!
+   1c2d4:	f0000104 	adrp	x4, 3f000 <tunable_list+0x110>
+   1c2d8:	91386081 	add	x1, x4, #0xe18
+   1c2dc:	910003fd 	mov	x29, sp
+   1c2e0:	a90363f7 	stp	x23, x24, [sp, #48]
+   1c2e4:	90000138 	adrp	x24, 40000 <_rtld_global>
+   1c2e8:	f90033a0 	str	x0, [x29, #96]
+   1c2ec:	90ffff20 	adrp	x0, 0 <GLIBC_2.17>
+   1c2f0:	91000002 	add	x2, x0, #0x0
+   1c2f4:	9136c300 	add	x0, x24, #0xdb0
+   1c2f8:	91004003 	add	x3, x0, #0x10
+   1c2fc:	a90153f3 	stp	x19, x20, [sp, #16]
+   1c300:	a9025bf5 	stp	x21, x22, [sp, #32]
+   1c304:	a9046bf9 	stp	x25, x26, [sp, #64]
+   1c308:	a90573fb 	stp	x27, x28, [sp, #80]
+   1c30c:	f9000802 	str	x2, [x0, #16]
+   1c310:	394d9860 	ldrb	w0, [x3, #870]
+   1c314:	121a7800 	and	w0, w0, #0xffffffdf
+   1c318:	390d9860 	strb	w0, [x3, #870]
+   1c31c:	f9470c80 	ldr	x0, [x4, #3608]
+   1c320:	f9000861 	str	x1, [x3, #16]
+   1c324:	b4000380 	cbz	x0, 1c394 <_dl_start+0xc4>
+   1c328:	929fffe5 	mov	x5, #0xffffffffffff0000    	// #-65536
+   1c32c:	12b20006 	mov	w6, #0x6fffffff            	// #1879048191

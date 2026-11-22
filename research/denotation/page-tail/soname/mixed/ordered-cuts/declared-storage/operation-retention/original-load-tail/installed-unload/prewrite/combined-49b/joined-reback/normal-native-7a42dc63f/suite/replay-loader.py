@@ -63,3 +63,21 @@ with tempfile.TemporaryDirectory() as t:
         got = run([target,*cmd])
         assert got == [want["exit"], want["stdout"], want["stderr"]], (key,got)
         print(name, got[0])
+
+    # This operand is already in the loader's string table. Older writers can
+    # publish it without ever considering the new growing-pool placement.
+    guest = w / "stored-name-guest"
+    loader = w / "stored-name-loader"
+    assert run([args.upstream, "--set-interpreter", loader, "--output", guest, bash])[0] == 0
+    guest.chmod(0o755)
+    for mode, flags in [("RPATH", ["--force-rpath"]), ("RUNPATH", [])]:
+        for name in ("selected", "e3ba", "candidate"):
+            editor = getattr(args, name)
+            loader.write_bytes(source.read_bytes())
+            loader.chmod(0o755)
+            assert run([guest, *cmd]) == [43, kernel["original"]["stdout"], ""]
+            assert run([editor, *flags, "--set-rpath", "GLIBC_PRIVATE", "--output", loader, source]) == [0, "", ""]
+            assert run([args.upstream, "--print-rpath", loader]) == [0, "GLIBC_PRIVATE\n", ""]
+            status, stdout, stderr = run([guest, *cmd])
+            assert status == 127 and not stdout and f"info[DT_{mode}] == NULL" in stderr
+            print(name, mode, "stored operand", status)

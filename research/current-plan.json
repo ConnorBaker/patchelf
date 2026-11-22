@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T08:06:00Z",
+  "updated_utc": "2026-11-22T08:15:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,7 +9,7 @@
   },
   "current_gate": {
     "status": "active",
-    "next_action": "Establish the useful publication contract for a registered loader bootstrap: a path requested in its own table must be compatible with starting the guest. Check both the newly admitted growing placement and the older fitting-spelling bypass, plus the one-byte tolerant/strict paired interpreters. Compare a conservative rollback of version-aware placement to the explicit consumer contract. Continue original-source constructive proofs and matched reuse; keep 7a42 held.",
+    "next_action": "For ordinary SET and FORCE, derive which requested and retained observations are compatible at the registered consumer. Exercise both stored and growing paths to the final published file. Compare a common preparation of those observations against the separate physical-backing fallback on the same public commands. Verify a useful source-to-success theorem for the satisfied domain and refusal before writing on the incompatible one. Keep 7a42 held.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
     "selection": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "decision": "Calculate each edit from the observations at its execution point. The same re-elected read of the published ELF must meet the requested change and independently enrolled original observations, including old addresses, payloads and package behavior. Validate the ordinary selected outcome and distinguish it from a supplied feasible placement.",
@@ -58,7 +58,12 @@
           42
         ]
       },
-      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/README.md"
+      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/README.md",
+      "bootstrap": {
+        "stored_spelling": "GLIBC_PRIVATE is accepted in both modes by selected, e3ba and 7a42 on the original Nix loader. Each actual Bash guest then exits 127.",
+        "distribution": "The 7a42 short /x edit also breaks both Nix and Ubuntu loaders in both modes.",
+        "verification": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/independent-bootstrap/README.md"
+      }
     },
     "cross_operation": {
       "typed_trial": {
