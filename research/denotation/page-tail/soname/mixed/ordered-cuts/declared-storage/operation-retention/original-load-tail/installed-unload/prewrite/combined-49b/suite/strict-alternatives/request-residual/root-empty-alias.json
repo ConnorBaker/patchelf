@@ -1,0 +1,305 @@
+{
+  "command": "On each original, publish --set-rpath /s alone, after --set-soname changed, and with --print-rpath --set-soname changed. Compare upstream 2b4b49d3, actual Lean Main b7d5e025 and 5e3a40a8. All successful candidate exit codes, stdout, stderr and ordered path rows agreed with upstream. Every refusal preserved an existing destination.",
+  "cases": {
+    "0": {
+      "sourceSHA": "d0b1ab31bc482e07a8f1537dc334540359560b4eebec5723d9c3a4d22d20835f",
+      "sourceStrings": [
+        [
+          "SONAME",
+          ""
+        ],
+        [
+          "RUNPATH",
+          "/selected-long"
+        ],
+        [
+          "RPATH",
+          "/earlier"
+        ]
+      ],
+      "masterAndCandidate": {
+        "just-set": {
+          "paths": [
+            [
+              "SONAME",
+              ""
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed-print": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": "/selected-long\n"
+        }
+      },
+      "b7d5": {
+        "just-set": 0,
+        "composed": 0,
+        "composed-print": 0
+      }
+    },
+    "140": {
+      "sourceSHA": "c69431f2f003ed1d2f0dc6a4c4e0be45aece00c67e0f6f77bd5bfe577cfe4551",
+      "sourceStrings": [
+        [
+          "SONAME",
+          ""
+        ],
+        [
+          "RUNPATH",
+          "/selected-long"
+        ],
+        [
+          "RPATH",
+          "/earlier"
+        ]
+      ],
+      "masterAndCandidate": {
+        "just-set": {
+          "paths": [
+            [
+              "SONAME",
+              ""
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/s"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed-print": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": "/selected-long\n"
+        }
+      },
+      "b7d5": {
+        "just-set": 0,
+        "composed": 1,
+        "composed-print": 1
+      }
+    },
+    "1": {
+      "sourceSHA": "40008bddef1ab6ecdd4580425b8fb1ab5fa7885b9102c40b8ab89207872090b4",
+      "sourceStrings": [
+        [
+          "SONAME",
+          "/selected-long"
+        ],
+        [
+          "RUNPATH",
+          "/selected-long"
+        ],
+        [
+          "RPATH",
+          "/earlier"
+        ]
+      ],
+      "masterAndCandidate": {
+        "just-set": {
+          "paths": [
+            [
+              "SONAME",
+              "/selected-long"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed-print": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": "/selected-long\n"
+        }
+      },
+      "b7d5": {
+        "just-set": 0,
+        "composed": 0,
+        "composed-print": 0
+      }
+    },
+    "126": {
+      "sourceSHA": "6a0e1e6b25f85398d315bdbd15fc69ec115fc54be546c03ebd567a808851f0ed",
+      "sourceStrings": [
+        [
+          "SONAME",
+          "/selected-long"
+        ],
+        [
+          "RUNPATH",
+          "/selected-long"
+        ],
+        [
+          "RPATH",
+          "/earlier"
+        ]
+      ],
+      "masterAndCandidate": {
+        "just-set": {
+          "paths": [
+            [
+              "SONAME",
+              "/selected-long"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/s"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": ""
+        },
+        "composed-print": {
+          "paths": [
+            [
+              "SONAME",
+              "changed"
+            ],
+            [
+              "RUNPATH",
+              "/s"
+            ],
+            [
+              "RPATH",
+              "/earlier"
+            ]
+          ],
+          "stdout": "/selected-long\n"
+        }
+      },
+      "b7d5": {
+        "just-set": 0,
+        "composed": 1,
+        "composed-print": 1
+      }
+    }
+  }
+}
