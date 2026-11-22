@@ -1,0 +1,66 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -220,9 +220,32 @@
+ /-- A named cache is erased with its typed section-index transport before placing
+ the grown string table. Recheck the completed edit against the original observations. -/
+ def separateOrdinaryPool (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray) (force := true) : Except String ByteArray := do
+-  let place := fun src elf => moveOrdinaryPoolUsing src elf raw (fun s => do
+-    let v ← (Adapter.ofElfFile elf).mapError reprStr
+-    placedStringPool opts src elf (Adapter.toElfFile elf (replacePathAt v force raw none)) s) true force
++  let place := fun src (elf : ElfFile) => do
++    let some rows := elf.dynamic | throw "missing DYNAMIC"
++    let some ds := elf.dynstr | throw "missing string pool"
++    let (atPath, other) := ShrinkPath.occurrences rows.zipIdx (·.1.tag.encodeU64.toNat) Prod.snd (!force)
++    let pool := if ds.bytes.isEmpty then (⟨⟨#[0]⟩⟩ : StringTable) else ds
++    let (k,names) := match pool.findOffsetOf raw with
++      | some i => (i,pool)
++      | none => (pool.bytes.size,(pool.appendPathBytes raw).toTable)
++    let row : DynEntry := ⟨if force then .rpath else .runpath, k.toUInt64⟩
++    let also ← other.filterM fun _ => do
++      let some srcRow := atPath.bind (rows[·]?) | throw "missing selected path"
++      let old := srcRow.value.toNat
++      let some text := pool.lookup old | throw "invalid source path"
++      if text==raw then pure false else if text.size<raw.size then pure true
++      else (upstreamPathShared src elf pool (old+text.size)).mapError CliError.message
++    let rows := also.elim rows fun j => rows.modify j fun r => {r with value:=row.value}
++    let keep := atPath.elim rows rows.eraseIdxIfInBounds
++    let endAt := keep.size - 1
++    let construct := fun cut => do
++      let edited := if atPath.isNone && raw.isEmpty then elf else
++        let table := keep.insertIdxIfInBounds cut row
++        dynamicTableImage elf table (some names)
++      moveOrdinaryPoolUsing src elf raw (fun s => placedStringPool opts src elf edited s) true force
++    let first := atPath.getD endAt
++    let answer := construct first
++    if first==endAt then answer else answer <|> construct endAt
+   if (e.findIdxByName ResolutionCache.sectionName.toUTF8).isNone then return ← place input e
+   let _ ← (validateImageSections input e).mapError (·.message)
+   let some (_,none) ← ResolutionCache.cacheOwner input e | throw "separate placement requires a named-only cache"
+--- a/lean/Patchelf/CLI/PathRows.lean
++++ b/lean/Patchelf/CLI/PathRows.lean
+@@ -11,11 +11,12 @@
+ def finalTagIndex (rows : Array DynEntry) (tag : DynTag) : Option Nat :=
+   rows.toList.zipIdx.reverse.findSome? fun (r, i) => if r.tag == tag then some i else none
+ 
++def dynamicTableImage (e : ElfFile) (rows : Array DynEntry) (pool : Option StringTable) : ElfFile :=
++  Adapter.applyOpt (Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic) e.dynstrIdx pool .strtab
++
+ def dynamicRowImage (e : ElfFile) (rows : Array DynEntry) (idx : Option Nat)
+     (row : DynEntry) (pool : Option StringTable) : ElfFile :=
+-  let result := idx.elim (#[row] ++ rows) fun i => rows.set! i row
+-  let target := Adapter.applyOpt e e.dynamicIdx (some result) .dynamic
+-  Adapter.applyOpt target e.dynstrIdx pool .strtab
++  dynamicTableImage e (idx.elim (#[row] ++ rows) fun i => rows.set! i row) pool
+ 
+ /-- Update one elected row or prepend a missing row. Every other occurrence
+ keeps its position and value, including repeated path tags. -/
+@@ -71,8 +72,7 @@
+     let rows := rows.mapIdx fun n d =>
+       if n == i then { tag, value := dest.toUInt64 }
+       else if also == some n then { d with value := dest.toUInt64 } else d
+-    let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+-    return .bytes (← (encodePathEditWith opts input e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab)).mapError fail)
++    return .bytes (← (encodePathEditWith opts input e (dynamicTableImage e rows (some pool))).mapError fail)
+ 
+ def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+     Except CliError RunResult :=
