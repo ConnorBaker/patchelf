@@ -1,0 +1,38 @@
+--- a/File.lean
++++ b/File.lean
+@@ -9,7 +9,7 @@
+     IO.ofExcept e w=.ok x w := by rw [h];rfl
+ private theorem mapOk {e : Except ε α} (h : e=.ok x) (f : ε → String) : e.mapError f=.ok x := by rw [h];rfl
+ theorem file (q : Offer src text) (r : Ready q arg dest name opts) (before after : ParsedElf) (set : FlagArgs)
+-    (enters : BootstrapPrefix.eligible src=true) (parsed : parse src=.ok before)
++    (uncoupled : coupledAdd? (args arg dest name) src=none) (enters : BootstrapPrefix.eligible src=true) (parsed : parse src=.ok before)
+     (req : addPathRequest? (args arg dest name) src before.elf=some (.uniform set))
+     (ordinary : set.ordinaryPathSet=true) (force : opts.forceRpath=false) (operand : set.pathValue "--set-rpath"=some text)
+     (valid : validateBytes (emit src q.ws)=.ok ()) (target : parse (emit src q.ws)=.ok after)
+@@ -35,6 +35,7 @@
+     apply (fun (b : Bool) (h : b=true) => (Subsingleton.elim _ _ : instDecidableEqBool b true=.isTrue h))
+     simp [ordinary,force]
+   conv => lhs; whnf; rw [operand]
++  conv => lhs; whnf; rw [uncoupled]
+   conv => lhs; whnf; arg 2; rw [liftOk r.read]
+   conv => lhs; whnf; arg 2; rw [liftOk q.written]
+   conv => lhs; whnf; arg 2; rw [liftOk done]
+--- a/PrefixOriginal.lean
++++ b/PrefixOriginal.lean
+@@ -16,6 +16,7 @@
+ 
+ def original (src arg : ByteArray) (dest name : String) : Except String (Original src arg dest name) := do
+   let a := args arg dest name
++  let ⟨uncoupled⟩ ← needProof (coupledAdd? a src=none) "original path index belongs to a declared object"
+   let ⟨gate⟩ ← needProof (BootstrapPrefix.eligible src=true) "outside prefix file branch"
+   let ⟨pe,parsed⟩ ← marked ((parse src).mapError parseErrorMessage)
+   have h : parse src=.ok pe := by cases e : parse src <;> simp_all [Except.mapError]
+@@ -26,7 +27,7 @@
+     | some text =>
+       let q ← offer src text
+       let r ← ready q arg dest name {outputPath:=some dest}
+-      return ⟨text,q,r,pe,h,fun _ => file q r pe _ derived gate h req uniform rfl val⟩
++      return ⟨text,q,r,pe,h,fun _ => file q r pe _ derived uncoupled gate h req uniform rfl val⟩
+     | none => throw "missing path operand"
+   | _ => throw "original request is not uniform"
+ end PrefixAdd

@@ -103,11 +103,40 @@ def run_case(source, expected, sdk, root, wrapped, component, watch):
     return [0, sha(data), len(data), guest(output), struct.unpack_from("<Q",data,65256)[0], difference[:12]]
 
 
+def historic(tier, sdk, w):
+    tracked = next((ROOT/"research").rglob("record-backed-roles/replay.py"))
+    prior = runpy.run_path(str(tracked))
+    inputs = w/"historical"
+    prior["fresh"]["fixtures"](inputs)
+    raw = (inputs/"common").read_bytes()
+    split = runpy.run_path(str(prior["d"]/"split_rows.py"))["build"]
+    for cut in (32, 96, 200):
+        data = split(raw,cut)
+        struct.pack_into("<I",data,64+4*56+4,6)
+        (inputs/str(cut)).write_bytes(data)
+    records = json.loads((HERE/"historical.json").read_text())
+    for label, expected in records.items():
+        src = inputs/label
+        original = src.read_bytes()
+        env = os.environ | {"LEAN_PATH":str(tier)}
+        response = subprocess.check_output([sdk/"lean","--run",prior["old"]["FILE"]/"FileCase.lean",src],env=env,text=True)
+        offered = Path(str(src)+".offered")
+        dest = inputs/"cli-out"
+        dest.write_bytes(b"sentinel")
+        cli = subprocess.run([sdk/"lean","--run",w/"Main.lean","--add-rpath","x","--output",dest,src],
+                             env=env,text=True,capture_output=True)
+        assert src.read_bytes()==original
+        actual=[response.strip().replace(str(src),label),sha(offered.read_bytes()) if offered.exists() else None,
+                cli.returncode,cli.stderr.strip(),sha(dest.read_bytes())]
+        assert actual==expected,(label,actual,expected)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("product", type=Path, help="authenticated 6031 flat product")
     parser.add_argument("public", type=Path, help="corresponding 6031 FileResult proof tier")
     parser.add_argument("--sdk", type=Path, required=True, help="Lean 4.29.1 bin directory")
+    parser.add_argument("--loader",type=Path,help="also rebind both uniform file proofs, test terminal aliases and the Nix loader pair")
     a = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="uniform-role-") as name:
         w = Path(name)
@@ -129,6 +158,15 @@ def main():
             for tier, expected in zip([a.product.resolve(),trial], record[2:]):
                 actual = run_case(src,record,a.sdk.resolve(),tier,HERE/"Watch.lean" if watched else normal,component,watched)
                 assert actual == expected,(src,actual,expected)
+        historic(trial,a.sdk.resolve(),w)
+        if a.loader is not None:
+            import prefix
+            old=prefix.build(w/"nix-parent",a.product.resolve(),a.public.resolve(),a.sdk.resolve(),False)
+            new=prefix.build(w/"nix-trial",trial,trial,a.sdk.resolve(),True)
+            nw=w/"prefix-cases"
+            nw.mkdir()
+            (nw/"Main.lean").write_text("import Patchelf.Main\n")
+            prefix.exercise(nw,old,new,a.sdk.resolve(),a.loader.resolve())
         print("Matched the public kernel and 30 original/output/loaded-process command records.")
 
 
