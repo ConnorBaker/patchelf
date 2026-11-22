@@ -1,0 +1,47 @@
+{
+  "artifact": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "request": "244f524947494e2f2e2e2f6c6962",
+  "observations": {
+    "43-zip": {
+      "source": "ec49790680ef5805f29582ead995fac8b5c5efc151db0cf48e4593fcd45f78d3",
+      "issued": "60e8cc3c81e48941ed6f516aaec974ae8ae05fe19a6dae75c639dddf6768eaed",
+      "bytes": 1130984,
+      "report": "original qualified holes=1, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1130984",
+      "wholeArchive": {
+        "error": "File is not a zip file"
+      },
+      "atOriginalOffset": true,
+      "atOriginalRelativeOffset": false,
+      "rawRecordCopies": 1,
+      "stateAtMarker": 0,
+      "last": 0
+    },
+    "43-zip-mid": {
+      "source": "a4bd7acaed7b29709251547e8aeaa986f699b674a0774c532910225b83e0d2ca",
+      "issued": "28735638d9bfa013eb3a9a4f9bbf784d2262c815b1ade890143add9b5586bbe4",
+      "bytes": 1130985,
+      "report": "original qualified holes=2, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1130985",
+      "wholeArchive": {
+        "error": "File is not a zip file"
+      },
+      "atOriginalOffset": true,
+      "atOriginalRelativeOffset": false,
+      "rawRecordCopies": 1,
+      "stateAtMarker": 0,
+      "last": 171
+    },
+    "43-double": {
+      "source": "fb4c03615f7c59e989d2cbe3805701a337cab76b267fd74239573170ff5db4cc",
+      "issued": "cefa030db57f53a5f612a136f5907515e2fcab5ee353978165ad2fc6d0c18132",
+      "bytes": 1131376,
+      "report": "original qualified holes=2, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1131376"
+    },
+    "40-mid": {
+      "source": "83926cde1e12615c3ab4c0eb403d59ae2e676fe06a655c4abd714b3b24fa2539",
+      "issued": "c63a0a9ceac3272a7221cd47f17d21b42a6596522323f1de721f0a835c8b5e61",
+      "bytes": 1103584,
+      "report": "original qualified holes=1, preferred prepared=false, matched preferred=false, matched pool=true, bytes=1103584"
+    }
+  },
+  "header": "62 coverage=false restored=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.badShstrndx 1 1))\n63 coverage=true restored=Except.ok ()\n64 coverage=true restored=Except.ok ()"
+}

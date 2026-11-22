@@ -1,0 +1,109 @@
+--- Ownership.lean
++++ Ownership.lean
+@@ -1,5 +1,6 @@
+-import Footprint
+-open Patchelf Elf FileTrailer
++import RestoreGrow
++import Patchelf.Elf.FileTrailer
++open Patchelf Elf FileTrailer RestoreGrow
+ namespace Restored
+ private theorem memAdd (q : Interval) (a : Array Interval) (pos len : Nat) :
+     q ∈ addRange a pos len ↔ q ∈ a ∨ (len≠0 ∧ q=⟨pos,pos+len⟩) := by
+--- StoredRestore.lean
++++ StoredRestore.lean
+@@ -1,14 +1,14 @@
+-import Restoration
++import RetainLoops
+ import FramedGrowth
+ import PreferredValid
+ open Patchelf Elf ClassView FileTrailer CLI Moved.Publication PackageRpath.Publication WinningValidity
+ namespace Restored
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-abbrev Single (src : ByteArray) (e : ElfFile) : Prop :=
+-  ∃ r, (split src e).holes.filter (hasData src)=#[r] ∧ 64≤r.start ∧ r.start≤r.stop ∧ r.stop≤src.size
++abbrev Covered (src : ByteArray) (e : ElfFile) : Prop :=
++  ∀ r∈(split src e).holes.filter (hasData src), 64≤r.start ∧ r.start≤r.stop ∧ r.stop≤src.size
+ 
+ theorem stored (a : FlagArgs) (o : Options) (abi : a.value "--set-os-abi"=none)
+-    (original : pathNameSource src=.ok (some s)) (single : Single src e)
++    (original : pathNameSource src=.ok (some s)) (safe : Covered src e)
+     (choice : storedMode? src ((a.pathValue "--set-rpath").getD {}) e o.forceRpath=some body) :
+     Ensures (restorePathOutput a o src e (split src e) body) (ValidOrSame src) := by
+   by_cases identity : body=src
+@@ -22,13 +22,12 @@
+     cases raw : parse body with
+     | error why => simp [validateBytes,raw] at valid
+     | ok pe =>
+-      obtain ⟨r,one,safe,order,limit⟩ := single
+       unfold restorePathOutput
+       simp only [beq_iff_eq,identity,if_false]
+       cases success : restore src e (split src e) body with
+       | error msg => intro w t y why; cases why
+       | ok out =>
+-        have v := restored whole identity raw valid one safe order limit success
++        have v := (restoredSupport whole identity raw safe success).valid pe raw (headerOf raw) valid
+         have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+         simp only [IO.ofExcept,left]
+         split
+@@ -37,9 +36,9 @@
+             exact pureP (.inr (RestoreGrow.framed_getD valid v))
+           · exact pureP (.inr v)
+         · exact pureP (.inr v)
+-theorem preferredOne (input : ordinaryPathInput a src=pure pe)
++theorem preferredCovered (input : ordinaryPathInput a src=pure pe)
+     (mode : a.has "--no-clobber-old-sections"=false) (keep : a.has "--remove-rpath"=false)
+-    (abi : a.value "--set-os-abi"=none) (original : pathNameSource src=.ok (some s)) (single : Single src pe.elf) :
++    (abi : a.value "--set-os-abi"=none) (original : pathNameSource src=.ok (some s)) (safe : Covered src pe.elf) :
+     Ensures (preferredPathOutput a cfg src) (ValidOrSame src) := by
+   cases choice : storedMode? src ((a.pathValue "--set-rpath").getD {}) pe.elf cfg.forceRpath with
+   | none => exact notStored input mode keep original choice
+@@ -47,5 +46,5 @@
+     have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+     simp only [preferredPathOutput,input,left,mode,Bool.not_false,if_true,choice]
+     change Ensures ((restorePathOutput a cfg src pe.elf (split src pe.elf) body) >>= pure) _
+-    exact bindEnsures (stored a cfg abi original single choice) (fun _ ok => pureP ok)
++    exact bindEnsures (stored a cfg abi original safe choice) (fun _ ok => pureP ok)
+ end Restored
+--- ChoiceValidity.lean
++++ ChoiceValidity.lean
+@@ -44,7 +44,7 @@
+       selected a o src raw pe last afterRead = .error e z ∧ flagFile a o ⟨file⟩ before = .error e z
+ 
+ def PublicValid (src raw : ByteArray) (s : PathNameSource) (pe : ParsedElf) (last : Prepared) : Prop :=
+-  (((FileTrailer.split src pe.elf).holes.filter (FileTrailer.hasData src)).isEmpty=true ∨ Restored.Single src pe.elf) →
++  Restored.Covered src pe.elf →
+     Outcome src raw s pe last
+ 
+ def validFromOriginal (src raw : ByteArray) : E {r : Moved.Requested.Result src raw //
+@@ -63,7 +63,7 @@
+       have left {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+       simp [ordinaryPathInput,parsed,Except.mapError,names,et,IO.ofExcept,left]
+     have result := qualifiedChooser a o ⟨file⟩ src raw pe _ after _ last (ValidOrSame src)
+-      (holes.elim (preferred inp (by rfl) (by rfl) srcLaw.original) (Restored.preferredOne inp (by rfl) (by rfl) (by rfl) srcLaw.original)) (ordinary a (by rfl) o src false pe)
++      (Restored.preferredCovered inp (by rfl) (by rfl) (by rfl) srcLaw.original holes) (ordinary a (by rfl) o src false pe)
+       (fun _ h => .inr (offeredValid h)) (fun _ _ v h => finish (readFullAt srcLaw h) v)
+       (fun _ _ v h => finish (readWinnerAt srcLaw h) v)
+     have call := dispatch dest file o before after force page read
+--- OriginalCover.lean
++++ OriginalCover.lean
+@@ -2,17 +2,9 @@
+ open Patchelf Elf ClassView CLI FileTrailer Moved.Publication
+ namespace Winner
+ 
+-def coverage (src : ByteArray) (pe : ParsedElf) :
+-    Except String (PLift (((split src pe.elf).holes.filter (hasData src)).isEmpty=true ∨ Restored.Single src pe.elf)) := do
+-  letI : DecidableEq Interval := decEq
+-  let xs := (split src pe.elf).holes.filter (hasData src)
+-  if empty : xs.isEmpty then return ⟨Or.inl empty⟩ else do
+-    let some r := xs[0]? | throw "missing populated interval"
+-    if single : xs=#[r] ∧ 64≤r.start ∧ r.start≤r.stop ∧ r.stop≤src.size then
+-      return ⟨Or.inr ⟨r,single⟩⟩
+-    else throw "outside original single-hole coverage"
+-where
+-  decEq : DecidableEq Interval := fun a b => by cases a;cases b; simp only [Interval.mk.injEq];infer_instance
++def coverage (src : ByteArray) (pe : ParsedElf) : Except String (PLift (Restored.Covered src pe.elf)) :=
++  if h : ∀ r∈(split src pe.elf).holes.filter (hasData src),64≤r.start ∧ r.start≤r.stop ∧ r.stop≤src.size
++  then .ok ⟨h⟩ else .error "outside original read support"
+ 
+ def covered (src raw : ByteArray) : Except String {r : Moved.Requested.Result src raw //
+     ∃ pe, parse src=.ok pe ∧ Outcome src raw r.move.before pe (r.move.clean,some r.move.clean)} := do

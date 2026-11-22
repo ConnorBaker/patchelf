@@ -23,7 +23,9 @@ ROOTS = ['OriginalCover','NoClassEffect','ClassWitness','LogCase','OriginalCase'
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def verify(sdk,product,donors,record,controls,extra=None):
+def verify(sdk,product,donors,record,controls,extra=None,multiple=False):
+    packet=HERE/"multiple" if multiple else HERE
+    previous=json.loads(gzip.decompress((HERE/"599-bindings.json.gz").read_bytes())) if multiple else OLD
     with tempfile.TemporaryDirectory(prefix='restored-599-replay-') as tmp:
         root=Path(tmp); upper=root/'proof';upper.mkdir(); lower=root/'lib';lower.mkdir()
         def run(*command,cwd=upper):
@@ -50,11 +52,14 @@ def verify(sdk,product,donors,record,controls,extra=None):
             shutil.copyfile(f,upper/f.name)
         for f in sorted(HERE.glob('*.patch')):run('patch','--quiet','-p0','-i',f)
         (root/'version').write_bytes(BASE['parent']['base']['old']['git'](PARENT['repo'],BASE['revisions']['599'],'version'))
+        if multiple:
+            for f in packet.glob('*.lean'):shutil.copyfile(f,upper/f.name)
+            run('patch','--quiet','-p0','-i',packet/'application.patch')
         graph={};changed=set()
         def visit(n):
             if n in graph:return
             prod=BASE['product'](n);tier=lower if prod else upper
-            rel=Path(*n.split('.')).with_suffix('.lean');f=tier/rel;source=sha(f);old=OLD.get(n)
+            rel=Path(*n.split('.')).with_suffix('.lean');f=tier/rel;source=sha(f);old=previous.get(n)
             refs=old['direct'] if prod else re.findall(r'^(?:public )?import (?:all )?([\w.]+)',f.read_text(),re.MULTILINE)
             for k in refs:
                 if k in OLD or (upper/(k+'.lean')).exists():visit(k)
@@ -72,7 +77,7 @@ def verify(sdk,product,donors,record,controls,extra=None):
             donor=next((d for d in donors if stable and (d/rel).exists() and sha(d/rel)==source and
                         all((d/rel).with_suffix(e).is_file() and sha((d/rel).with_suffix(e))==h for e,h in old['facets'].items())),None)
             if donor:
-                for e in old['facets']:f.with_suffix(e).symlink_to((donor/rel).with_suffix(e).resolve())
+                for e in old['facets']:shutil.copyfile((donor/rel).with_suffix(e), f.with_suffix(e))
             else:
                 run(*strict,'-o',rel.with_suffix('.olean'),rel)
             if not stable:changed.add(n)
@@ -80,7 +85,7 @@ def verify(sdk,product,donors,record,controls,extra=None):
             if stable:assert facets==old['facets'],n
             graph[n]=dict(direct=deps,sourceSHA=source,physical=len(f.read_text().splitlines()),facets=facets)
         for n in ROOTS:visit(n)
-        for n in ['OriginalCover','ChoiceValidity','StoredRestore','Restoration','FramedGrowth','RestoreGrow','RestoreNull']:
+        for n in ['OriginalCover','ChoiceValidity','StoredRestore','RetainLoops' if multiple else 'Restoration','FramedGrowth','RestoreGrow','RestoreNull']:
             run(sdk/'leanchecker',n)
         template=(upper/'Audit.lean').read_text().split('open Lean',1)[1]
         groups=['OriginalCover NoClassEffect','CoverCase','Examine']
@@ -106,12 +111,12 @@ def verify(sdk,product,donors,record,controls,extra=None):
             (record/'599-bindings.json.gz').write_bytes(gzip.compress(json.dumps(graph,sort_keys=True).encode(),mtime=0))
             (record/'checked.json').write_text(json.dumps(result,indent=2)+'\n')
         else:
-            assert graph==json.loads(gzip.decompress((HERE/'599-bindings.json.gz').read_bytes()))
-            assert result==json.loads((HERE/'checked.json').read_text())
-        if controls:runpy.run_path(str(HERE/'controls.py'))['check'](controls,root,run,lean,record)
+            assert graph==json.loads(gzip.decompress((packet/'599-bindings.json.gz').read_bytes()))
+            assert result==json.loads((packet/'checked.json').read_text())
+        if controls:runpy.run_path(str(packet/'controls.py'))['check'](controls,root,run,lean,record)
         if extra:extra(root,upper,lower,run,graph)
         print(json.dumps(result))
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('sdk',type=Path);a.add_argument('--product',required=True,type=Path)
-    a.add_argument('--donor',action='append',default=[],type=Path);a.add_argument('--record',type=Path);a.add_argument('--installed',type=Path)
-    o=a.parse_args();verify(o.sdk.resolve(),o.product.resolve(),[p.resolve() for p in o.donor],o.record,o.installed)
+    a.add_argument('--donor',action='append',default=[],type=Path);a.add_argument('--record',type=Path);a.add_argument('--installed',type=Path);a.add_argument('--all-intervals',action='store_true')
+    o=a.parse_args();verify(o.sdk.resolve(),o.product.resolve(),[p.resolve() for p in o.donor],o.record,o.installed,multiple=o.all_intervals)

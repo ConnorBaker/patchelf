@@ -1,0 +1,57 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "audits": {
+    "OriginalCover NoClassEffect": "owned 2566, theorems 1401, standard axioms",
+    "CoverCase": "owned 2480, theorems 1353, standard axioms",
+    "Examine": "owned 11, theorems 0, standard axioms"
+  },
+  "changed": [
+    "ChoiceValidity",
+    "CoverCase",
+    "LoopSpec",
+    "OriginalCover",
+    "Ownership",
+    "RetainLoops",
+    "StoredRestore",
+    "Support"
+  ],
+  "costs": {
+    "law": {
+      "modules": 251,
+      "physical": 42608,
+      "edges": 519,
+      "researchLines": 6112
+    },
+    "executable original": {
+      "modules": 252,
+      "physical": 42628,
+      "edges": 520,
+      "researchLines": 6132
+    },
+    "preserve class public": {
+      "modules": 253,
+      "physical": 42663,
+      "edges": 523,
+      "researchLines": 6167
+    },
+    "matched pre-existing file clients": {
+      "modules": 258,
+      "physical": 42828,
+      "edges": 530,
+      "researchLines": 6332
+    },
+    "with independent control": {
+      "modules": 259,
+      "physical": 42849,
+      "edges": 532,
+      "researchLines": 6353
+    },
+    "all including case observers": {
+      "modules": 261,
+      "physical": 42905,
+      "edges": 534,
+      "researchLines": 6409
+    }
+  }
+}

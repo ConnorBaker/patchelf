@@ -1,0 +1,9 @@
+{
+  "firstIsolatedRebuild": {
+    "elapsedScope": "all affected Lean sources elaborated; individual imported-module kernel after endpoint then failed",
+    "diagnostic": "Could not find any oleans for: FramedGrowth",
+    "cause": "the source-bound borrowed module had a symbolic .olean in the test output; leanchecker requested by module name did not enumerate it",
+    "correction": "copy authenticated reusable .olean and other facets by value into the checked tier before enumerating modules; recompute complete affected closure",
+    "accepted": false
+  }
+}
