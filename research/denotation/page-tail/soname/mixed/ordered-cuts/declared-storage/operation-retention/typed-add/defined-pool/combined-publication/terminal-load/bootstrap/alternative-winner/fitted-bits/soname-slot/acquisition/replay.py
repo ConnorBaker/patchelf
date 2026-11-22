@@ -38,13 +38,22 @@ def main(base,repo,w):
     data=w/"fixtures";data.mkdir()
     got=test(data,{"151":base/"lib","old":old,"new":new})
     assert json.loads(json.dumps(got))==json.loads(gzip.decompress((P/"observed.json.gz").read_bytes()))
-    if "--cleanup" in sys.argv:
+    if "--cleanup" in sys.argv or "--choice" in sys.argv:
         import runpy
         cs="9bb86b93a57cb3179bc84ab0610821fc613afc47"
         _,trial=tier(base,w/"cleanup-tier",repo,NEW,cs,nsrc,new)
         scratch=w/"cleanup-fixtures";scratch.mkdir()
         results=runpy.run_path(str(P/"cleanup/control.py"))["run"](scratch,new,trial)
         assert results==json.loads(gzip.decompress((P/"cleanup/consumers.json.gz").read_bytes()))
+        if "--choice" in sys.argv:
+            packet=P/"cleanup/choice"
+            work=w/"choice-cases";work.mkdir()
+            check=runpy.run_path(str(packet/"replay.py"))["run"](work,trial,"--register" in sys.argv)
+            expected=json.loads(gzip.decompress((packet/"registered.json.gz").read_bytes()))
+            if "--register" not in sys.argv:
+                expected={k:{n:v for n,v in row.items() if n not in ("libseccomp","storeOutput")}
+                          for k,row in expected.items() if not k.endswith("/source")}
+            assert check==expected
     print("Verified both reader laws and",len(got),"observations.")
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="acquire-pools-") as d:
