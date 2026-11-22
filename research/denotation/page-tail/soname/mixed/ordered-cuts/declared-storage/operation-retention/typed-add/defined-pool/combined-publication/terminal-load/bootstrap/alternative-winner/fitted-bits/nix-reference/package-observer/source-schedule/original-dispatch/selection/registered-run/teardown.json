@@ -1,0 +1,24 @@
+{
+  "comparison": "c15da6fc0df04a2b790f193e198c969115780162",
+  "reconstruction": "cebd427ae1b2f13b0361de801de1156f19d87065",
+  "removed": [
+    "/dev/shm/migrate-policy.lryKHxFv",
+    "/tmp/patchelf-migrate-policy.owner"
+  ],
+  "allocatedBytesBeforeFinalRemoval": 208916480,
+  "lastLinkAllocatedBytesAtFinalRemoval": 208916480,
+  "temporaryWorktrees": 0,
+  "temporaryBranches": 0,
+  "releases": [
+    "root, after both Nix package edge replays",
+    "goal_docs_review, after both by-value loans",
+    "two_section_validity, after copying both products and fixtures",
+    "interp_source, after copying typed product and fixtures"
+  ],
+  "checkedBeforeRemoval": [
+    "all seven owned source/receipt files compared with cebd427ae",
+    "no process file/cwd/executable or mapped file in the experiment",
+    "no inbound links in /dev/shm, both project checkouts, research cache, all top-level /tmp links and accessible ELF/Lean/research directories under /tmp"
+  ],
+  "recovery": "The initial removal encountered read-only directories copied from the Nix package. Set owner-write on 32 owned temporary directories only. Counts give a lower bound because a few entries were already unlinked. No store files were changed."
+}
