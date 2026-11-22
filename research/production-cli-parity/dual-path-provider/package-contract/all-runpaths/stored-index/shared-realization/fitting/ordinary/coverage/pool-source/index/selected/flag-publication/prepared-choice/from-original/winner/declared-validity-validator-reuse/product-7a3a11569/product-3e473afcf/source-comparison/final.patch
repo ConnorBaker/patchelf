@@ -1,0 +1,155 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1144,8 +1144,14 @@
+ 
+ abbrev mipsOsAbiPath := classOsAbiPath false
+ 
++
++def keepsPathSuffix (src : ByteArray) (e : ElfFile) (out : ByteArray) : Bool :=
++  let body := (FileTrailer.split src e).body.size
++  let tail := src.size - body
++  tail ≤ out.size && out.extract (out.size-tail) out.size == src.extract body src.size
++
+ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+-    (place : ClassView.PathNameSource → Except String ByteArray) : Except String ByteArray := do
++    (place : ClassView.PathNameSource → Except String ByteArray) (growing := false) : Except String ByteArray := do
+   ClassView.need ((ResolutionCache.cacheOwner input e).toOption == some none)
+     "pool move requires source cache absence"
+   ClassView.need (e.header.machine == 183) "unsupported pool-move source"
+@@ -1157,8 +1163,7 @@
+   ClassView.need (ClassView.MappedPathSet.supported target true) "unsupported moved-pool cleanup target"
+   let out ← ClassView.MappedPathSet.cleanup input source out (moved := true)
+   let out ← ClassView.MappedPathSet.check input source raw true out
+-  let body := (FileTrailer.split input e).body.size
+-  ClassView.need (out.size == input.size && out.extract body out.size == input.extract body input.size)
++  ClassView.need ((growing || out.size == input.size) && keepsPathSuffix input e out)
+     "pool move changes file trailer"
+   let pe ← (parse out).mapError (fun err => (ValidateFailure.parseFailed err).message)
+   let _ ← (validateImageSections out pe.elf).mapError (·.message)
+@@ -1178,19 +1183,41 @@
+   guard (!raw.isEmpty && !raw.data.contains 0)
+   return raw
+ 
+-/-- A named cache is erased with its typed section-index transport before using
+-the terminal space. Recheck the completed edit against the original observations. -/
+-def terminalOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Except String ByteArray := do
+-  let place := fun src elf => moveOrdinaryPoolUsing src elf raw (fun s => ClassView.MappedPathSet.terminalPool src s raw)
++
++open ClassView MappedPathSet in
++def placedPathPool (opts : Options) (src : ByteArray) (e : ElfFile) (s : PathNameSource)
++    (raw : ByteArray) : Except String ByteArray := do
++  let v ← (Adapter.ofElfFile e).mapError reprStr
++  let edited := Adapter.toElfFile e (replacePathAt v true raw none)
++  let parts := FileTrailer.split src e
++  let tail : Span := ⟨parts.body.size,src.size-parts.body.size⟩
++  let cells := (relativeReads tail (← objectProtectionAt src s (pure [tail]))).eraseDups
++  let input := {parts with holes := parts.holes ++ (cells.map fun r => ⟨tail.pos+r.pos,tail.pos+r.pos+r.len⟩).toArray}
++  let page := s.worlds.foldl (fun p world => max p world.1) (opts.pageSize.getD 0)
++  let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx
++  let layout := prepLayoutForEncodeWith (some page) (syncDtStrszInFile edited) (some mask)
++    (fun t => syncDtAddrTagsInFile t (placedAddress e t)) true
++  let ps := layout.phdrs
++  let ps := if let some page := opts.pageSize then ps.mapIdx fun i ph =>
++    if e.phdrs.size ≤ i && ph.type == Layout.PhType.PT_LOAD then
++      {ph with align := ⟨growthAlignment (some page) e⟩} else ph
++    else ps
++  let out ← FileTrailer.restore src e input (encodeBody {layout with phdrs := ps})
++  need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
++  return out
++
++/-- A named cache is erased with its typed section-index transport before placing
++the grown string table. Recheck the completed edit against the original observations. -/
++def separateOrdinaryPool (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Except String ByteArray := do
++  let place := fun src elf => moveOrdinaryPoolUsing src elf raw (fun s => placedPathPool opts src elf s raw) true
+   if (e.findIdxByName ResolutionCache.sectionName.toUTF8).isNone then return ← place input e
+   let _ ← (validateImageSections input e).mapError (·.message)
+-  let some (_,none) ← ResolutionCache.cacheOwner input e | throw "terminal placement requires a named-only cache"
++  let some (_,none) ← ResolutionCache.cacheOwner input e | throw "separate placement requires a named-only cache"
+   let (clean,_,frame) ← ResolutionCache.prepareEdit input e
+   let pe ← (parse clean).mapError parseErrorMessage
+   let out ← place clean pe.elf
+-  let body := (FileTrailer.split input e).body.size
+-  ClassView.need (out.size == input.size && out.extract body out.size == input.extract body input.size)
+-    "terminal placement changes original file trailer"
++  ClassView.need (keepsPathSuffix input e out)
++    "separate placement changes original file trailer"
+   if let some notes := frame then notes.check out
+   let some src ← ClassView.pathNameSource input | throw "missing original path roles"
+   ClassView.MappedPathSet.check input src raw true out
+@@ -1205,7 +1232,7 @@
+     if first.any Except.isOk then first else
+       Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
+   if prior.any Except.isOk then prior else
+-    let next := (terminalOrdinaryPool input e raw).toOption.map
++    let next := (separateOrdinaryPool opts input e raw).toOption.map
+       (fun out => pathOrNeededBytes a opts input out)
+     Option.merge (fun p q => MonadExcept.orelse' p q) prior next
+ 
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -858,65 +858,4 @@
+       moved ()
+   else chooseSet src source raw force ordinary
+ 
+-/-- Place the same DYNSYM rows in spare terminal DYNAMIC space and give their
+-former adjacent bytes to the counted string pool. Both LOAD and trailer stay fixed. -/
+-def terminalAssignments (src : ByteArray) (s : PathNameSource) (raw : ByteArray) : Except String StoredNeeded.Words := do
+-  let v := s.view
+-  let f := v.format
+-  let one := fun k => uniqueIndex v.sections (fun sec => sec.kind == k) "expected one section owner"
+-  let di ← one 6
+-  let si ← one 11
+-  let some dyn := v.sections[di]? | throw "missing DYNAMIC"
+-  let some sym := v.sections[si]? | throw "missing DYNSYM"
+-  let some pool := v.sections[dyn.link]? | throw "missing linked string pool"
+-  let pi ← uniqueIndex v.segments (fun ph => ph.kind == 2) "expected one DYNAMIC"
+-  let li ← uniqueIndex v.segments (fun ph => ph.kind == 1) "expected one LOAD"
+-  let ph := f.field src f.program (v.phBase pi)
+-  let load := f.field src f.program (v.phBase li)
+-  let rows ← f.rows src dyn.file
+-  let used := (rows.size+1)*f.dynamic.size
+-  let dst := Span.mk (dyn.file.pos+used) sym.file.len
+-  let addr := dyn.addr+used
+-  let area := Span.mk sym.file.pos (sym.file.len+pool.file.len)
+-  let data := pool.file.bytes src ++ raw.push 0
+-  let exclusive := fun (span : Span) (allowed : List Nat) =>
+-    ![v.ehdr,v.pht,v.sht].any (·.overlaps span) && !v.sections.zipIdx.any
+-      (fun (sec,i) => !allowed.contains i && sec.kind != 8 && sec.file.overlaps span)
+-  let backed := fun (sec : Section) =>
+-    load .offset ≤ sec.file.pos && sec.file.pos+sec.file.len ≤ load .offset+load .fileSize &&
+-      sec.addr+load .offset == load .address+sec.file.pos
+-  let aligns := fun i a => a % max 1 (f.field src f.sectionTable (v.shBase i) .alignment) == 0
+-  need (v.segments.size == 2 && load .flags &&& 4 != 0 && backed dyn && backed sym && backed pool &&
+-    ph .offset == dyn.file.pos && ph .fileSize == dyn.file.len && ph .address == dyn.addr && ph .memorySize == dyn.file.len &&
+-    !dyn.file.overlaps area && sym.link == dyn.link && pool.kind == 3 &&
+-    sym.file.len != 0 && sym.file.pos+sym.file.len == pool.file.pos && aligns si addr && aligns dyn.link sym.addr &&
+-    data.size ≤ area.len && area.within src.size && used+dst.len ≤ dyn.file.len && dst.within src.size &&
+-    ((Span.mk dst.pos (dyn.file.len-used)).bytes src).data.all (· == 0) && exclusive dst [di] && exclusive area [si,dyn.link])
+-    "no unclaimed terminal space for adjacent symbol and string tables"
+-  let value := fun tag => dynamicValue rows tag "ambiguous dynamic field" "missing dynamic field"
+-  need ((normalize s.meaning == setMeaning s.meaning raw true) == false && (rows.filter (pathTag ·.1)).size == 1 &&
+-    (← value 5) == pool.addr && (← value 10) == pool.file.len && (← value 6) == sym.addr &&
+-    (← value 11) == f.symbol.size) "expected changed singleton with matching table owners"
+-  let field := fun (schema : Schema) base slot val => (schema.locate slot base,val)
+-  let sh := fun i => field f.sectionTable (v.shBase i)
+-  let mut fields := [field f.program (v.phBase pi) .fileSize used,field f.program (v.phBase pi) .memorySize used,
+-    sh di .fileSize used,sh si .offset dst.pos,sh si .address addr,sh dyn.link .offset area.pos,
+-    sh dyn.link .address sym.addr,sh dyn.link .fileSize data.size]
+-  for (row,i) in rows.zipIdx do
+-    let cell := field f.dynamic (dyn.file.pos+i*f.dynamic.size)
+-    if pathTag row.1 then fields := cell .tag 15 :: cell .value pool.file.len :: fields
+-    else if [5,6,10].contains row.1 then
+-      fields := cell .value (if row.1 == 5 then sym.addr else if row.1 == 6 then addr else data.size)::fields
+-  let mut writes := [(dst,sym.file.bytes src),
+-    (area,data ++ ByteArray.mk (Array.replicate (area.len-data.size) 0))]
+-  for (cell,val) in fields do
+-    need (val < 256^cell.len) "unrepresentable table placement"
+-    writes := (cell,StoredNeeded.encode f cell.len val)::writes
+-  return writes
+-
+-def terminalPool (src : ByteArray) (s : PathNameSource) (raw : ByteArray) : Except String ByteArray := do
+-  let out ← DynamicRows.write src (← terminalAssignments src s raw) []
+-  need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+-  return out
+-
+ end Patchelf.Elf.ClassView.MappedPathSet

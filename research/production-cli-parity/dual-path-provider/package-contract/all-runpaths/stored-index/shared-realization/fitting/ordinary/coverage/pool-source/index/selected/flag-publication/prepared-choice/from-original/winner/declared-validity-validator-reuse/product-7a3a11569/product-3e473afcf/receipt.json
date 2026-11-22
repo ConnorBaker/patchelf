@@ -1,0 +1,115 @@
+{
+  "source": "ee383e1dd4b74455efc7a8c8c8b52cec8aecf31a",
+  "runtimeSource": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "testChild": "ee383e1dd4b74455efc7a8c8c8b52cec8aecf31a",
+  "base": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "selectedNativeSHA": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53",
+  "nativeSHA": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+  "nativeBytes": 161754568,
+  "mainSHA": "68677b524135348b0e3a00c718a696b3d01d2f7c39b436746981a7cf9a6454cb",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30897,
+    "objects": 148,
+    "physical": 34483
+  },
+  "diffFromWarmParent": {
+    "additions": 121,
+    "deletions": 24,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 97,
+    "newProductModules": 0,
+    "priorMainPhysical": 34386
+  },
+  "otherProductionComparisons": {
+    "selected7a": {
+      "base": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+      "added": 133,
+      "deleted": 32,
+      "net": 101
+    },
+    "warmE464": {
+      "base": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+      "added": 121,
+      "deleted": 24,
+      "net": 97
+    },
+    "dedicatedCe630": {
+      "base": "ce630dc93ff1eea23be3f0be1dc106ce312ec081",
+      "added": 39,
+      "deleted": 73,
+      "net": -34
+    }
+  },
+  "build": "one normal warm target from authenticatede464; all75source-reverse modules freshly rebuilt;71complete-ancestry-identical modules reused;298normal jobs completed; no ce630AOT",
+  "sourceAndNonLeanConfigBeforeBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "sdk": {
+    "lean": "4.29.1",
+    "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "sharedNormalControls": 26,
+  "normalAPIAndEarliest": 10,
+  "warnings": 20,
+  "pending": [
+    "final bounded cleanup"
+  ],
+  "suite": "2411e178cd74acbdd0f775f2f5959289415e11fb",
+  "archive": {
+    "product": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+    "native": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+    "compressed": "cf12b5c61b21fcabde4836763c0ba4420e8d6ce41abf5a82eba21130967d4ea7",
+    "bytes": 38602963
+  },
+  "shippingCosts": {
+    "selected7a": {
+      "source": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+      "modules": 158,
+      "physical": 37230,
+      "nonblank": 33392,
+      "criterion": "Git lean/Patchelf/**/*.lean + lean/Patchelf.lean; no test/lake/Cli sources",
+      "allRepositoryLean": {
+        "files": 162,
+        "physical": 37294,
+        "nonblank": 33450,
+        "criterion": "all Git lean/**/*.lean, including lakefile, AxiomCheck and two test Lean sources; excludes Cli"
+      }
+    },
+    "warmE464": {
+      "source": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+      "modules": 158,
+      "physical": 37234,
+      "nonblank": 33395,
+      "criterion": "Git lean/Patchelf/**/*.lean + lean/Patchelf.lean; no test/lake/Cli sources",
+      "allRepositoryLean": {
+        "files": 162,
+        "physical": 37298,
+        "nonblank": 33453,
+        "criterion": "all Git lean/**/*.lean, including lakefile, AxiomCheck and two test Lean sources; excludes Cli"
+      }
+    },
+    "candidate3e": {
+      "source": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+      "modules": 158,
+      "physical": 37331,
+      "nonblank": 33483,
+      "criterion": "Git lean/Patchelf/**/*.lean + lean/Patchelf.lean; no test/lake/Cli sources",
+      "allRepositoryLean": {
+        "files": 162,
+        "physical": 37395,
+        "nonblank": 33541,
+        "criterion": "all Git lean/**/*.lean, including lakefile, AxiomCheck and two test Lean sources; excludes Cli"
+      }
+    }
+  },
+  "portableReplay": "PASS26 clean self-removing",
+  "rootIntegratedRuntimeAndTest": "0a8c386cb",
+  "noPromotionByNativeProducer": true
+}

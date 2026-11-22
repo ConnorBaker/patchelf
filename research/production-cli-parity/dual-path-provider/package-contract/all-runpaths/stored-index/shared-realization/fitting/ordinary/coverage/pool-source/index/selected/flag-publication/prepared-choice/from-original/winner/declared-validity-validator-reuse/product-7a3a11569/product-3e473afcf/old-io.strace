@@ -1,0 +1,18 @@
+2549020 execve("/tmp/patchelf-repair-evidence-native-w_stncur/selected", ["/tmp/patchelf-repair-evidence-na"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-repair-evidence-na"..., "/tmp/patchelf-repair-evidence-na"...], 0xffffc35f3a60 /* 49 vars */) = 0
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+2549020 write(7<pipe:[809154054]>, "*", 1) = 1
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-repair-evidence-native-w_stncur/inputs/choice-40.so>
+2549020 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/inputs/old-io.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)
+2549020 write(2<pipe:[809160891]>, "patchelf: inappropriate type (er"..., 134) = 134
+2549023 +++ exited with 1 +++
+2549020 +++ exited with 1 +++
