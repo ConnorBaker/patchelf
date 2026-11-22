@@ -145,7 +145,7 @@ def run(work, sdk, env, prior, roster):
             assert log=="runFlags exit 0",(label,log)
         else:
             assert "runFlags exit 1" in log and why in log and dest.read_bytes()==b"previous",(label,log)
-        actual=sp.run([sdk/"lean","-DwarningAsError=true",HERE/"InvalidLink.lean"],env=env|{"PATCHELF_LINK_SOURCE":str(src)},
+        actual=sp.run([sdk/"lean","-DwarningAsError=true",HERE/"InvalidLink.lean"],env=env|{"PATCHELF_LINK_SOURCE":str(src),"PATCHELF_LINK_ROW":str(r)},
                       capture_output=True,text=True,check=True).stdout.strip()
         cname=fixtures[which]["export"] if which in fixtures else short
         before,call,search=overlap.observations(src,va,cname)
@@ -182,5 +182,11 @@ if __name__=="__main__":
     if a.record:
         a.record.write_bytes(gzip.compress((json.dumps(record,sort_keys=True,indent=2)+"\n").encode(),mtime=0))
     else:
-        assert record==load_gz(HERE/"verified.json.gz")
+        expected=load_gz(HERE/"verified.json.gz")
+        for name,data in record["build"].items():
+            assert data==expected["build"][name],("build",name,data,expected["build"][name])
+        for label,case in record["cases"].items():
+            for name,data in case.items():
+                assert data==expected["cases"][label][name],(label,name,data,expected["cases"][label][name])
+        assert record==expected
     print(builds["axioms"],builds["priorMatched"],builds["matched"],len(results))
