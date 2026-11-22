@@ -1,0 +1,47 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -347,7 +347,7 @@
+   return StoredNeeded.emit placed ((next,tab.file.bytes placed)::fields.map fun (area,n) => (area,StoredNeeded.encode f area.len n))
+ 
+ open ClassView Encoder in
+-def moveSectionDirectory (src raw : ByteArray) : Except String ByteArray := do
++def moveSectionDirectory (src : ByteArray) (e : ElfFile) (raw : ByteArray) : Except String ByteArray := do
+   let old ← view src
+   let v ← view raw
+   let pe ← (parse raw).mapError parseErrorMessage
+@@ -363,7 +363,11 @@
+   need (body == t.bytes raw) "unrepresented section directory bytes"
+   let fresh := {h with shoff := ⟨pos⟩}
+   let out := splice (splice raw t.pos (t.bytes src)) 0 fresh.write
+-  let result := out ++ zeroBytes (pos-out.size) ++ body
++  let start := (FileTrailer.split src e).body.size
++  let suffix := src.extract start src.size
++  let endAt := if suffix.isEmpty then raw.size else (FileTrailer.split raw pe.elf).body.size
++  need (raw.extract endAt raw.size == suffix) "section placement requires the original file suffix"
++  let result := out.extract 0 endAt ++ zeroBytes (pos-endAt) ++ body ++ suffix
+   for ph in pe.elf.phdrs do
+     if hasProgramPayload ph && programReadRole raw pe.elf ph == .opaque then
+       let payload : Span := ⟨ph.offset.val,ph.filesz.val⟩
+@@ -391,7 +395,7 @@
+   let out ← IO.ofExcept <| (ordinary >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) true >>= check) <|>
+-    (ordinary >>= moveSectionDirectory src >>= check) <|>
++    (ordinary >>= moveSectionDirectory src e >>= check) <|>
+     (advanceNeededPool opts src e edited source >>= check)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+@@ -472,9 +476,11 @@
+   let check := fun out => InitialLoadTail.place demand out >>= checkSoname src s raw
+   let ordinary := if identity then .ok src else
+     FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let inserts := [("--add-debug-tag",DynTag.debug),("--no-default-lib",.flags1)].any fun (k,t) =>
++  let inserts := [("--add-debug-tag",DynTag.debug),("--no-default-lib",.flags1)].countP fun (k,t) =>
+     args.has k && !rows.any (·.tag == t)
+-  let first := if !identity && inserts then
++  let tight := fun (r : PathNameRole) => (r.rows.size+2)*s.view.format.dynamic.size > r.extent.len
++  let spare := !s.linked.any tight && !s.worlds.any (fun w => w.2.any tight)
++  let first := if !identity && 0 < inserts && (1 < inserts || !spare) then
+     (placedStringPool opts src e edited s none true >>= check) <|> (ordinary >>= check) else ordinary >>= check
+   let out ← IO.ofExcept <| first <|> (storedStringRow s.view src raw 14 >>= check) <|>
+     (placedStringPool opts src e edited s >>= check)
