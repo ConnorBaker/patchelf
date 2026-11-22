@@ -1,0 +1,29 @@
+--- NoteMemoryView.lean
++++ NoteMemoryView.lean
+@@ -3 +2,0 @@
+-set_option linter.unusedSimpArgs false
+@@ -63 +62 @@
+-  | error e => simp [viewTables, hid, Except.bind, bind, pure, Except.pure]
++  | error e => simp [viewTables, hid, Except.bind, bind]
+@@ -66,3 +65,3 @@
+-    split <;> try simp_all [Except.bind, bind, pure, Except.pure]
+-    split <;> try simp_all [Except.bind, bind, pure, Except.pure]
+-    split <;> try simp_all [Except.bind, bind, pure, Except.pure]
++    iterate 8
++      apply ite_congr rfl ?_ (fun _ => rfl)
++      intro _
+@@ -73,2 +72,2 @@
+-      have hm := hp i hi
+-      simp_all
++      have hm := hp f hid i hi
++      simp [hm]
+@@ -80,2 +79 @@
+-      have hm := hs i hi
+-      simp_all
++      rw [hs f hid i hi]
+@@ -87 +85 @@
+-    simp [getElem?_def, hi, he, ByteArray.getElem_extract]
++    simp [hi, he, ByteArray.getElem_extract]
+@@ -90 +88 @@
+-    simp [getElem?_def, hi, he]
++    simp [hi, he]

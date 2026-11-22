@@ -1,0 +1,52 @@
+{
+  "upper": {
+    "NoteMemoryView": {
+      "source": "6ffade99444893fce66153855053a0808c5937965820a5fdda559079609833c7",
+      "olean": "a09ec391996de5468dd744aeaf43ba4ef91de41243c21aaf7c0cbe58f689acde",
+      "lines": 185,
+      "imports": [
+        "Patchelf.Elf.StoredNeeded"
+      ]
+    },
+    "ObjectRoster": {
+      "source": "f22dd46115e1be4c5aeee164b4c28ee48806968eb7f8308330775957e012bbf4",
+      "olean": "e57b9a7f1f43e893c63ce3b5769d4b109c989f1a798407fc6e1eca1edca23737",
+      "lines": 68,
+      "imports": [
+        "Patchelf.Elf.ClassObjects"
+      ]
+    },
+    "ObjectReadFrame": {
+      "source": "66f7b2b2f6cf173b2fb77a838012c11b459f1c2fa1996c02f59ff84c9f23bd2b",
+      "olean": "1b92799551d3f6f82c524c5f04f6fee9adb995c298dc28409f1afb4a00bf0c7a",
+      "lines": 83,
+      "imports": [
+        "NoteMemoryView",
+        "ObjectRoster",
+        "Patchelf.Elf.PackageObjectReads",
+        "Patchelf.Elf.SourceInsertion.Frame"
+      ]
+    }
+  },
+  "owned_standard_axiom_audit": [
+    "NoteMemoryView 48 declarations, 39 theorems",
+    "ObjectRoster 12 declarations, 9 theorems",
+    "ObjectReadFrame 62 declarations, 38 theorems"
+  ],
+  "product_imports": [
+    "Patchelf.Elf.Basic",
+    "Patchelf.Elf.ClassCacheNotes",
+    "Patchelf.Elf.ClassObjects",
+    "Patchelf.Elf.ClassPages",
+    "Patchelf.Elf.ClassPlacement",
+    "Patchelf.Elf.ClassView",
+    "Patchelf.Elf.InterpSection",
+    "Patchelf.Elf.Layout",
+    "Patchelf.Elf.PackageObjectReads",
+    "Patchelf.Elf.PathBytes",
+    "Patchelf.Elf.SourceInsertion.Frame",
+    "Patchelf.Elf.StoredNeeded"
+  ],
+  "total_source_lines": 3968,
+  "product_ledger": "5a0f53ac3bd0a79b53773217fb0766448faa0982f3e47f92bfae862f368e57a7"
+}
