@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T17:09:04Z",
+  "updated_utc": "2026-11-22T17:19:44Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -409,7 +409,8 @@
       "full_publication": "The source theorem still runs on the 2038 chooser. Full assignment and native file-entry results are separately pinned; no source theorem or shipping update is inferred.",
       "registered_dependency": "denotation/shared-index-choice/cross-operation/README.md",
       "original_offers": "denotation/shared-index-choice/cross-operation/SourceOffers.lean",
-      "upstream_control": "denotation/shared-index-choice/cross-operation/upstream.py"
+      "upstream_control": "denotation/shared-index-choice/cross-operation/upstream.py",
+      "verification": "Cold 11-module baseline and 63-module trial plus SourceOffers and joint import passed independent kernels and actual command/callback/package checks. Registered typed source instance: 3 fields, 44 acquisition spans, 5 additional spans. A separate allocating fallback changes held byte 200 to 32 without registration and refuses at the final storage check with registration."
     }
   },
   "continuation": {
