@@ -1,0 +1,63 @@
+{
+  "packet": "a1945d17d7697bba472740223daf86d99f487537",
+  "runtime": "92d3438f49baacc790ba956b413263961a70aa20",
+  "selectedDocsCommit": "03b09da90",
+  "sourceReconstruction": {
+    "actual": 256,
+    "covered": 257
+  },
+  "portableHistoricalComparisons": "complete",
+  "earlierConditionalEvidence": "75e replay cases and all stored output SHA values matched on both 92d actual and covered views, including final flagFile issuing positive NOTE and changed low-byte challenge.",
+  "earlierControls": {
+    "40": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+    "43": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "529": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed",
+    "40-note": "e6106596146d79417a96a9f7479569c2b37dc38c1f86e346660eccfa87250bd9",
+    "43-populated": "fc93f1782c9f04d9fe92718b61aa365c56c23e84ce8e8af765ec6ba0765b78fd"
+  },
+  "earlierRefusals": [
+    "96",
+    "43 at 983144"
+  ],
+  "audit": {
+    "ownResearchSourceBuildVerified": true,
+    "rootIndependentlyCheckedBothKernels": true,
+    "portableModeExercised": [
+      "source-only actual and covered",
+      "historical comparisons on compiled native-derived graph",
+      "original package controls on both freshly elaborated scopes"
+    ],
+    "secondFullColdBuildRun": false
+  },
+  "privateDirectoryRemoved": "/dev/shm/pool-winner-92.NDaY598T",
+  "pointerRemoved": "/tmp/patchelf-pool-winner-92-owner",
+  "runtimeBuildsByThisReviewer": 0,
+  "worktreesCreatedOrRemoved": 0,
+  "branchesCreatedOrRemoved": 0,
+  "lastNamedReleases": [
+    "root",
+    "finish_semantics"
+  ],
+  "allocatedBeforeRemoval": {
+    "exclusiveAllocatedBytes": 178708480,
+    "bytesWithExternalHardlinks": 129265664
+  },
+  "scanBefore": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "symlinksChecked": 934,
+    "incoming": [],
+    "pointers": [],
+    "active": [],
+    "inaccessibleProcessFDDirectories": 464,
+    "numberOfScanRoots": 22
+  },
+  "scanAfter": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "symlinksChecked": 934,
+    "incoming": [],
+    "pointers": [],
+    "active": [],
+    "inaccessibleProcessFDDirectories": 463,
+    "numberOfScanRoots": 22
+  }
+}
