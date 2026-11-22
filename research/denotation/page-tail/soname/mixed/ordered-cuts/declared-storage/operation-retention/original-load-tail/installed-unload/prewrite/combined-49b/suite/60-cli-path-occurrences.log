@@ -1,0 +1,7 @@
+patchelf: initial LOAD tail overlaps an owned output
+Traceback (most recent call last):
+  File "<stdin>", line 46, in <module>
+  File "<stdin>", line 35, in run
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/tmp/typed-add-native-suite-57ebkKqn/candidate', '--set-soname', 'changed', '--force-rpath', '--set-rpath', '/s', '--add-debug-tag', '--no-default-lib', '--output', 'out', 'input']' returned non-zero exit status 1.

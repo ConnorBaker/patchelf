@@ -1,0 +1,177 @@
+{
+ "add": {
+  "candidate": {
+   "orderedMatches": 42,
+   "refusedPreserve": 0,
+   "statuses": {
+    "0": 42
+   }
+  },
+  "selected": {
+   "orderedMatches": 42,
+   "refusedPreserve": 0,
+   "statuses": {
+    "0": 42
+   }
+  }
+ },
+ "addSameSHA": {
+  "d111": 27,
+  "selected92d": 27,
+  "upstream": 0,
+  "vm106c": 42
+ },
+ "canonicalBaseline": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+ "contexts": {
+  "count": 35,
+  "newExec": {
+   "133": 4,
+   "53": 31
+  },
+  "newSuccess": 35,
+  "oldExec": {
+   "0": 31,
+   "refused": 4
+  },
+  "oldSuccess": 31,
+  "same106Effects": 35
+ },
+ "named": {
+  "codes": [
+   0,
+   1,
+   0
+  ],
+  "official": {
+   "0": 65,
+   "77": 9
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "repository": {
+   "FAIL": 4,
+   "PASS": 86,
+   "SKIP": 1
+  },
+  "same": {
+   "fixtures": true,
+   "invalid": true,
+   "literalInvalid": true,
+   "local": false,
+   "localHello": true,
+   "localScripts": true,
+   "localSkipLogs": true,
+   "official": true,
+   "officialScripts": true,
+   "officialSkipLogs": true,
+   "property": true,
+   "tools": true
+  }
+ },
+ "native": "0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a",
+ "rpathChanged": [
+  {
+   "after": {
+    "exit": 1,
+    "stderr": "patchelf: initial LOAD tail overlaps an owned output"
+   },
+   "before": {
+    "exit": 0,
+    "new_pool_offset": 196608,
+    "old_pool_offset": 8464,
+    "path_index": 2936,
+    "requested": true,
+    "retained": true,
+    "sha": "66cd52cafce35b65eac2391899256e5dc1d42073aaeb78b4e502d646b198b13d",
+    "size_delta": 48240,
+    "stderr": ""
+   },
+   "path": "/nix/store/c1h1q4h9bfmb5d0w342qwjmhw8cxkxzc-gcc-16.2.0-libgcc/lib/libgcc_s.so.1"
+  },
+  {
+   "after": {
+    "exit": 1,
+    "stderr": "patchelf: initial LOAD tail overlaps an owned output"
+   },
+   "before": {
+    "exit": 0,
+    "new_pool_offset": 131072,
+    "old_pool_offset": 3952,
+    "path_index": 1646,
+    "requested": true,
+    "retained": true,
+    "sha": "243d0c2fbc63f33dc66672e7da1844a7621ca27f68fc3ab9bc292cf54729b1fc",
+    "size_delta": 55744,
+    "stderr": ""
+   },
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libffi.so.8.2.0"
+  },
+  {
+   "after": {
+    "exit": 1,
+    "stderr": "patchelf: initial LOAD tail overlaps an owned output"
+   },
+   "before": {
+    "exit": 0,
+    "new_pool_offset": 196608,
+    "old_pool_offset": 6672,
+    "path_index": 1916,
+    "requested": true,
+    "retained": true,
+    "sha": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f",
+    "size_delta": 56376,
+    "stderr": ""
+   },
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libz.so.1.3.2"
+  },
+  {
+   "after": {
+    "exit": 0,
+    "new_pool_offset": 160800,
+    "old_pool_offset": 5048,
+    "path_index": 2474,
+    "requested": true,
+    "retained": true,
+    "sha": "666eb17c97d8cd778f138cc010ee48f575667ad9c036db5d44a877a94c886157",
+    "size_delta": 0,
+    "stderr": ""
+   },
+   "before": {
+    "exit": 0,
+    "new_pool_offset": 262144,
+    "old_pool_offset": 5048,
+    "path_index": 2474,
+    "requested": true,
+    "retained": true,
+    "sha": "ff2cac3be1250303440bfbd5d65fb3a24b49f21ed11093024794cf8191715b93",
+    "size_delta": 49216,
+    "stderr": ""
+   },
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libexpat.so.1.12.1"
+  },
+  {
+   "after": {
+    "exit": 1,
+    "stderr": "patchelf: initial LOAD tail overlaps an owned output"
+   },
+   "before": {
+    "exit": 0,
+    "new_pool_offset": 131072,
+    "old_pool_offset": 3448,
+    "path_index": 1252,
+    "requested": true,
+    "retained": true,
+    "sha": "3585863a527a00d5dad9b30209092abdd825860990713550e84dd6b2e5e8a2d2",
+    "size_delta": 58656,
+    "stderr": ""
+   },
+   "path": "/home/connorbaker/.mamba/envs/handheld/lib/libuuid.so.1.3.0"
+  }
+ ],
+ "rpathTotals": {
+  "0": 37,
+  "1": 5
+ },
+ "selectedNative": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+ "source": "e3ba641fd944f9e48de95ee4594f7dac63df1f21",
+ "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}

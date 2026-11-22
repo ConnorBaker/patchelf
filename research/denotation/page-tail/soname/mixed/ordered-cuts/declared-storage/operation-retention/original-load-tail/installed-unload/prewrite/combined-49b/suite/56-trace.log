@@ -1,0 +1,58 @@
++ set -eu
++ mktemp -d
++ work=/tmp/tmp.AdE6RWVRw0
++ trap rm -rf "$work" EXIT
++ cd /tmp/tmp.AdE6RWVRw0
++ printf int main(void) { return 0; }\n
++ cc main.c -Wl,-rpath,/before -o sample
++ cp sample left
++ cp sample right
++ /tmp/typed-add-native-suite-57ebkKqn/candidate left --set-rpath /after right --print-rpath
++ actual=/before
+/before
++ printf /before\n/before
++ test /before
+/before = /before
+/before
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-rpath left right
++ printf /after\n/after
++ test /after
+/after = /after
+/after
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-execstack sample
++ original_stack=execstack: -
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --set-execstack --print-execstack --clear-execstack sample
++ test execstack: - = execstack: -
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-execstack sample
++ test execstack: - = execstack: -
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --remove-rpath --set-rpath /ignored left
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-rpath left
++ test -z 
++ printf /literal\n
++ cp sample @source
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --set-rpath @path.txt @source
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-rpath @source
++ printf /literal\n\n
++ cmp expected actual
++ umask 027
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-rpath @source --output copied
++ cmp copied @source
++ stat -c %a copied
++ test 750 = 750
++ chmod 640 copied
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --output copied @source
++ stat -c %a copied
++ test 640 = 640
++ cp sample clean
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --set-os-abi Linux --build-resolution-cache --force-rpath clean
++ cmp sample clean
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --output output --print-rpath clean clean
++ grep -q -- --output option only allowed with single input file err
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --set-rpath x --add-rpath y clean
++ grep -q -- --set-rpath option not allowed with --add-rpath err
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --set-rpath /committed clean missing
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --print-rpath clean
++ test /committed = /committed
++ /tmp/typed-add-native-suite-57ebkKqn/candidate --add-needed zz --add-needed aa --add-needed zz --output extra sample
+patchelf: DYNAMIC advance needs independent tag meanings and a single root
++ rm -rf /tmp/tmp.AdE6RWVRw0

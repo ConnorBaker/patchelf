@@ -1,0 +1,117 @@
+{
+  "56-cli-flag-driver": {
+    "candidate": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: DYNAMIC advance needs independent tag meanings and a single root\n",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sentinel": true,
+      "sameTime": true
+    },
+    "selected": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "34183839ff5a3da149df0e3af760293c1d230cf6bf22887234ba1ea9625def3e",
+      "sentinel": false,
+      "sameTime": false
+    },
+    "source": "806227ce00f217dfe80236dae6cfbac3e1a9958eb845750bb583eb39cdb44c81",
+    "argv": [
+      "--add-needed",
+      "zz",
+      "--add-needed",
+      "aa",
+      "--add-needed",
+      "zz",
+      "--output",
+      "extra",
+      "sample"
+    ]
+  },
+  "59-program-path-bytes": {
+    "candidate": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sentinel": true,
+      "sameTime": true
+    },
+    "selected": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "09c134cfe496206d2ea71367490e7c923d86b3085c197d7fe3faf3ceee7dbfc9",
+      "sentinel": false,
+      "sameTime": false
+    },
+    "source": "da7660cce4abddb7fc4608ee5d68700c69c903fc10a7df75448f9216d046cab7",
+    "argv": [
+      "--set-rpath",
+      "/new/qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "--add-needed",
+      "libc.so.6",
+      "--output",
+      "patched.so",
+      "source.so"
+    ]
+  },
+  "60-cli-path-occurrences": {
+    "candidate": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sentinel": true,
+      "sameTime": true
+    },
+    "selected": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "13d74ef3c3c7e4e1286e57d521f2a1e354b7739651219ab98adc4f7e55981d6e",
+      "sentinel": false,
+      "sameTime": false
+    },
+    "source": "7e9764b96cdba6c885592022f1f7fa4ff1be5cbcca557de9bcfb8a93dcc9fd20",
+    "argv": [
+      "--set-soname",
+      "changed",
+      "--force-rpath",
+      "--set-rpath",
+      "/s",
+      "--add-debug-tag",
+      "--no-default-lib",
+      "--output",
+      "out",
+      "input"
+    ]
+  },
+  "61-cli-program-roles": {
+    "candidate": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: no ignored DYNAMIC word in backing\n",
+      "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "sentinel": true,
+      "sameTime": true
+    },
+    "selected": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "5ed9da5a8d7a3b6d24ba1f8a06e80ce643f040aa0c87dcc3e10e517804d1a0f4",
+      "sentinel": false,
+      "sameTime": false
+    },
+    "source": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+    "argv": [
+      "--add-needed",
+      "libc.so.6",
+      "--output",
+      "output",
+      "input"
+    ]
+  }
+}
