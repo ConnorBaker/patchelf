@@ -1,0 +1,72 @@
+{
+  "integration": "3a833d048bbad6ec69cad6b73e44d43db548fe25",
+  "runtime": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "parent_integration": "60c8a6d244947d3c7204350c68361c9b57187eab",
+  "native": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "release_test_source": "411ec78a6eaafdc8131a08b523d169c2e398a0e3",
+  "fixture_source": "425c46efd3e85cb26b2ec0f9582fa43e0f0e1afa",
+  "fixture_test_tree": "bb03ec00b32281712de9dad18c0655fb5acca879",
+  "verification": {
+    "shipping_Lean_files": 162,
+    "shipping_physical": 37291,
+    "shipping_nonblank": 33449,
+    "Main_modules": 146,
+    "Main_physical": 34379,
+    "Main_nonblank": 30805,
+    "direct_imports": 343,
+    "actual_transitive_compiler_bindings": 2834,
+    "unique_compiler_inputs": 436,
+    "link_objects": 148,
+    "strongest_matched_client_physical": [
+      34839,
+      34836
+    ],
+    "matched_suites": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/product-suite/early-multiple-599b3eb9/README.md",
+    "extended_suite": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/product-suite/early-multiple-599b3eb9/case76-suite.json",
+    "verified_native": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/occurrence-dispatch/normal-native-599b3eb9/README.md",
+    "cold_clients": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/occurrence-dispatch/native-clients.json.gz",
+    "case76": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/publication-consumers/initialization/product-case76/README.md",
+    "callback_matrix_independent": "Root repeated all twelve named-section ordinary commands and 15 isolated load/unload observations on 599. Values and entire file hashes matched the retained JSON.",
+    "test_sources": "All prior 234 test-tree mode/blob bindings unchanged from 411 to 425. Both original shared libraries rebuilt byte-for-byte from the new in-branch GCC and GNU ld inputs. Direct case 76 passed at 425 on the same native.",
+    "proof_audit": "A combined compatibility module timed out at 200000 heartbeats. Root freshly checked split modules Every, Lengths, Grows, Obstruction, Cardinal, Identity, Trial and Public. Final comparison used authenticated 78a Flags as old; Public and Identity passed leanchecker."
+  },
+  "end_to_end_timing": {
+    "source": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "output": "98926c1346a699c31ef7e754a1b9bdef6534f9d96da8e40a9375c27fd6ac6d28",
+    "argv": [
+      "--force-rpath",
+      "--set-rpath",
+      "ab",
+      "--output",
+      "OUT",
+      "SOURCE"
+    ],
+    "procedure": "Whole native subprocess on a shared machine. One warmup pair, nine timed pairs, launch order alternated. Output absent before each invocation and the complete file hash checked after. Samples overlap.",
+    "old_ms": [
+      101.38,
+      57.28,
+      112.09,
+      310.66,
+      67.0,
+      73.73,
+      54.82,
+      141.01,
+      53.7
+    ],
+    "new_ms": [
+      56.72,
+      65.97,
+      53.91,
+      214.93,
+      181.3,
+      59.09,
+      86.56,
+      60.93,
+      144.35
+    ],
+    "median_ms": [
+      73.73,
+      65.97
+    ]
+  }
+}
