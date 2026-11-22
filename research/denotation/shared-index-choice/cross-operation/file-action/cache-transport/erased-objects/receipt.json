@@ -1,0 +1,422 @@
+{
+  "modules": {
+    "ObjectReads": {
+      "source": "02ec3577b070b3dfd3dfdfcd9a57440b3c49053787facda2540a463cff9ff13d",
+      "olean": "a7d6bb2d75b253942bdafb0c488a3bdee31a8b587a08bc5e034b3f1dde24da45",
+      "lines": 111
+    },
+    "ErasedObjects": {
+      "source": "bbfd406742e8167bda4d9284bbece6807424850c43b9d1891d4e1b007812f35f",
+      "olean": "ff9a34843c4521a0359bb8f94ee9b07745d906fd98c6df87407ca33302d7698d",
+      "lines": 148
+    },
+    "ObjectReadFrame": {
+      "source": "66f7b2b2f6cf173b2fb77a838012c11b459f1c2fa1996c02f59ff84c9f23bd2b",
+      "olean": "1b92799551d3f6f82c524c5f04f6fee9adb995c298dc28409f1afb4a00bf0c7a",
+      "lines": 83
+    },
+    "ObjectRoster": {
+      "source": "f22dd46115e1be4c5aeee164b4c28ee48806968eb7f8308330775957e012bbf4",
+      "olean": "e57b9a7f1f43e893c63ce3b5769d4b109c989f1a798407fc6e1eca1edca23737",
+      "lines": 68
+    },
+    "PhysicalOwners": {
+      "source": "85878e7bda1092cf5eed3070c86de36a486ace7e0e48a6b52c37877db1a1157f",
+      "olean": "2256b3a6f572b7c19a322388e66560150e60843ce79e1cb95c4ee1447cd0c52b",
+      "lines": 64
+    },
+    "NoteMemoryView": {
+      "source": "6ffade99444893fce66153855053a0808c5937965820a5fdda559079609833c7",
+      "olean": "a09ec391996de5468dd744aeaf43ba4ef91de41243c21aaf7c0cbe58f689acde",
+      "lines": 185
+    },
+    "Patchelf.Elf.PackageObjectReads": {
+      "source": "5f8dea1d305bbe7420745e882c44351f0d229c8be7ff68e833f14ac162d9ab26",
+      "olean": "2dbd4e7479250af49458048ac7ec4a16eb39b8ef42f38e429a1854b38a785791",
+      "lines": 49
+    },
+    "Patchelf.Elf.ClassObjects": {
+      "source": "577471807a2e77023c5b5632e8bd0196e4fe4ecde02235afdf73d39e739c4423",
+      "olean": "52cc33e9b06f5b318fc3d5f53ef3e44a574eca722800f3214e4bf5932ffe349c",
+      "lines": 129
+    },
+    "Patchelf.Elf.SourceInsertion.Frame": {
+      "source": "3d0672333b030700daeafa28936e965116f69a4e8e72b144f0573289994cf44b",
+      "olean": "6f5d15c398f31a8c62aa8961141c84706bb080763d63dbaa3a3631d3684943d6",
+      "lines": 100
+    }
+  },
+  "input_sha256": {
+    "early": "5bcc9cacb7e8c7e7b16c50e288fc7e4b44dc74749db8e5dbeb4daa4edba0dac0",
+    "late": "aecba36c2b543a7178a8b961b7dcdb30a47f7e88eb7ac7f6e268196e315e3d8f",
+    "early-note": "06b100ac5211865034aabdcc28c44a6ae7abcb46d615a09ce738aae0ef045a66",
+    "late-note": "71bb2888cb2b4aa1d9603a3964dad7a52ac350c86f8d05cc1616b5a2c2a0a87c"
+  },
+  "owned_source_lines": 259,
+  "source_ready": {
+    "early_removed": 2,
+    "late_removed": 28,
+    "sections_before": 29,
+    "sections_after": 28,
+    "all_declared_symbol_candidates": [
+      11,
+      91
+    ],
+    "sized_allocated_objects": 6,
+    "registered_rows": [
+      47,
+      50
+    ],
+    "assignment_counts": {
+      "early": 115,
+      "late": 40
+    }
+  },
+  "vm_cost_ns": {
+    "columns": [
+      "source certificate",
+      "ordinary fresh reopen",
+      "full old object roster",
+      "old roster with actual skip function"
+    ],
+    "samples": {
+      "early": [
+        [
+          103426983,
+          4240652,
+          1058939,
+          118977
+        ],
+        [
+          103478599,
+          4198828,
+          1056203,
+          140386
+        ],
+        [
+          103257028,
+          4192412,
+          1056795,
+          108145
+        ],
+        [
+          103287590,
+          4209548,
+          1054971,
+          139041
+        ],
+        [
+          103117475,
+          4176316,
+          1052283,
+          103057
+        ],
+        [
+          103130052,
+          4192603,
+          1052715,
+          142018
+        ],
+        [
+          103068740,
+          4170683,
+          1051451,
+          105393
+        ],
+        [
+          103128035,
+          4213308,
+          1053643,
+          139730
+        ],
+        [
+          103102387,
+          4171788,
+          1052747,
+          103377
+        ]
+      ],
+      "late": [
+        [
+          30805122,
+          4177963,
+          1055723,
+          110482
+        ],
+        [
+          30776881,
+          4194507,
+          1055068,
+          138929
+        ],
+        [
+          30754160,
+          4186604,
+          1056155,
+          103889
+        ],
+        [
+          30804433,
+          4196924,
+          1054011,
+          138561
+        ],
+        [
+          30761937,
+          4177148,
+          1056827,
+          103585
+        ],
+        [
+          30777617,
+          4192651,
+          1052907,
+          139090
+        ],
+        [
+          30740208,
+          4237852,
+          1055947,
+          104290
+        ],
+        [
+          30837090,
+          4203948,
+          1053595,
+          145409
+        ],
+        [
+          30744017,
+          4173483,
+          1053035,
+          103185
+        ]
+      ]
+    },
+    "median": {
+      "early": [
+        103130052,
+        4192603,
+        1053643,
+        118977
+      ],
+      "late": [
+        30776881,
+        4192651,
+        1055068,
+        110482
+      ]
+    }
+  },
+  "owners": "Existing parent cache transport and registered replacement inputs; no product changes.",
+  "original_and_independently_erased_geometry": {
+    "early": {
+      "sections": 29,
+      "program_headers": 11,
+      "tables": [
+        {
+          "table": 4,
+          "symbols": 11,
+          "sized_defined_allocated": [],
+          "enrolled": []
+        },
+        {
+          "table": 25,
+          "symbols": 91,
+          "sized_defined_allocated": [
+            27,
+            45,
+            47,
+            50,
+            79,
+            86
+          ],
+          "enrolled": [
+            {
+              "row": 47,
+              "owner": 20,
+              "va": 130720,
+              "span": [
+                65184,
+                1
+              ],
+              "byte": 200
+            },
+            {
+              "row": 50,
+              "owner": 20,
+              "va": 130512,
+              "span": [
+                64976,
+                1
+              ],
+              "byte": 200
+            }
+          ]
+        }
+      ]
+    },
+    "late": {
+      "sections": 29,
+      "program_headers": 11,
+      "tables": [
+        {
+          "table": 4,
+          "symbols": 11,
+          "sized_defined_allocated": [],
+          "enrolled": []
+        },
+        {
+          "table": 25,
+          "symbols": 91,
+          "sized_defined_allocated": [
+            27,
+            45,
+            47,
+            50,
+            79,
+            86
+          ],
+          "enrolled": [
+            {
+              "row": 47,
+              "owner": 20,
+              "va": 130720,
+              "span": [
+                65184,
+                1
+              ],
+              "byte": 200
+            },
+            {
+              "row": 50,
+              "owner": 20,
+              "va": 130512,
+              "span": [
+                64976,
+                1
+              ],
+              "byte": 200
+            }
+          ]
+        }
+      ]
+    },
+    "early.stage": {
+      "sections": 28,
+      "program_headers": 9,
+      "tables": [
+        {
+          "table": 3,
+          "symbols": 11,
+          "sized_defined_allocated": [],
+          "enrolled": []
+        },
+        {
+          "table": 24,
+          "symbols": 91,
+          "sized_defined_allocated": [
+            27,
+            45,
+            47,
+            50,
+            79,
+            86
+          ],
+          "enrolled": [
+            {
+              "row": 47,
+              "owner": 19,
+              "va": 130720,
+              "span": [
+                65184,
+                1
+              ],
+              "byte": 200
+            },
+            {
+              "row": 50,
+              "owner": 19,
+              "va": 130512,
+              "span": [
+                64976,
+                1
+              ],
+              "byte": 200
+            }
+          ]
+        }
+      ]
+    },
+    "late.stage": {
+      "sections": 28,
+      "program_headers": 9,
+      "tables": [
+        {
+          "table": 4,
+          "symbols": 11,
+          "sized_defined_allocated": [],
+          "enrolled": []
+        },
+        {
+          "table": 25,
+          "symbols": 91,
+          "sized_defined_allocated": [
+            27,
+            45,
+            47,
+            50,
+            79,
+            86
+          ],
+          "enrolled": [
+            {
+              "row": 47,
+              "owner": 20,
+              "va": 130720,
+              "span": [
+                65184,
+                1
+              ],
+              "byte": 200
+            },
+            {
+              "row": 50,
+              "owner": 20,
+              "va": 130512,
+              "span": [
+                64976,
+                1
+              ],
+              "byte": 200
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "kernel_audit": [
+    "ObjectReads 18 declarations, 10 theorems",
+    "ErasedObjects 95 declarations, 46 theorems"
+  ],
+  "portable_replay": [
+    "early (47, 50) admitted",
+    "early (50,) admitted",
+    "early (47,) admitted",
+    "early (999,) declined",
+    "early-note (47, 50) declined",
+    "early-note (50,) admitted",
+    "early-note (47,) declined",
+    "early-note (999,) declined",
+    "late (47, 50) admitted",
+    "late (50,) admitted",
+    "late (47,) admitted",
+    "late (999,) declined",
+    "late-note (47, 50) declined",
+    "late-note (50,) admitted",
+    "late-note (47,) declined",
+    "late-note (999,) declined"
+  ],
+  "fresh_kernel_checks": 2,
+  "sdk": "Lean 4.29.1 (aarch64 Linux); default 200000 heartbeats; warnings treated as errors"
+}
