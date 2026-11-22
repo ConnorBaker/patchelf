@@ -30,7 +30,10 @@ __asm__(".text\n.global read_hash\n.type read_hash,%function\n.hidden watched\n"
         "read_hash:\n adr x1, watched\n ldrb w0, [x1,w0,uxtw]\n ret\n.size read_hash,.-read_hash\n");
 '''
 
-def make(work, watch_address, split=False):
+def make(work, watch_address, split=False, provider=store):
+    old = str(provider)+"/lib"
+    literal = old.encode()+bytes(1)
+    key = Path(provider).name[:32].encode()
     linked = work / "linked.so"
     subprocess.run(["cc", "-shared", "-fPIC", "-nostdlib", "-Wl,--build-id=none",
                     "-Wl,-rpath,"+old, "-Wl,--defsym=watched="+str(watch_address),
