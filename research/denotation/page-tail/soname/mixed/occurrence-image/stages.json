@@ -1,0 +1,309 @@
+{
+  "duplicate": {
+    "stage": {
+      "sha": "0ee668e5c3dfacfb29a769d033ea451905dded7e0c44489b72ec2b3661043ac7",
+      "linked": [
+        [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "/original/long"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          14,
+          8,
+          "sampled"
+        ],
+        [
+          14,
+          44,
+          "libwith-a-long-new-provider-name.so"
+        ],
+        [
+          15,
+          29,
+          "/original/long"
+        ]
+      ]
+    },
+    "typed": {
+      "sha": "82693b2022ad43b73d9e276b9bfc2622ce07fd340795fecbd0d25272b4f2243f",
+      "linked": [
+        [
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          14,
+          44,
+          "libwith-a-long-new-provider-name.so"
+        ],
+        [
+          14,
+          44,
+          "libwith-a-long-new-provider-name.so"
+        ],
+        [
+          15,
+          80,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    },
+    "occurrence": {
+      "sha": "09a2a136464f31b1a69fc4e8dbf1455f080a99a80e16978028f90586339ef163",
+      "linked": [
+        [
+          [
+            14,
+            "sampled"
+          ],
+          [
+            14,
+            "libwith-a-long-new-provider-name.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          14,
+          8,
+          "sampled"
+        ],
+        [
+          14,
+          44,
+          "libwith-a-long-new-provider-name.so"
+        ],
+        [
+          15,
+          80,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    }
+  },
+  "needed-alias": {
+    "stage": {
+      "sha": "739f66ba71ccdd7ac8dbb89d5ab8a6aef25636c39c5e2cd22bc9c9728660f7f9",
+      "linked": [
+        [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            15,
+            "firstalias"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          22,
+          "libzzroledep.so"
+        ],
+        [
+          14,
+          22,
+          "libzzroledep.so"
+        ],
+        [
+          15,
+          38,
+          "firstalias"
+        ],
+        [
+          14,
+          49,
+          "freshalias"
+        ]
+      ]
+    },
+    "typed": {
+      "sha": "82c3647a81ae58bba581399b27c0f4a8fe90c76c880ad021ed954a8716618685",
+      "linked": [
+        [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "freshalias"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          22,
+          "libzzroledep.so"
+        ],
+        [
+          14,
+          49,
+          "freshalias"
+        ],
+        [
+          15,
+          60,
+          "$ORIGIN/../lib/long-directory-name"
+        ],
+        [
+          14,
+          49,
+          "freshalias"
+        ]
+      ],
+      "open": {
+        "call": 42,
+        "firstalias": "missing",
+        "lastalias": "missing",
+        "freshalias": "same",
+        "libzzroledep.so": "different"
+      }
+    },
+    "occurrence": {
+      "sha": "6c10ac607fc70664cd8e00f44e1738e57d11d9167443faa6d4d1277e15eedfda",
+      "linked": [
+        [
+          [
+            1,
+            "libzzroledep.so"
+          ],
+          [
+            14,
+            "libzzroledep.so"
+          ],
+          [
+            15,
+            "$ORIGIN/../lib/long-directory-name"
+          ],
+          [
+            14,
+            "freshalias"
+          ]
+        ]
+      ],
+      "mapped": [
+        [
+          1,
+          22,
+          "libzzroledep.so"
+        ],
+        [
+          14,
+          22,
+          "libzzroledep.so"
+        ],
+        [
+          15,
+          60,
+          "$ORIGIN/../lib/long-directory-name"
+        ],
+        [
+          14,
+          49,
+          "freshalias"
+        ]
+      ],
+      "open": {
+        "call": 42,
+        "firstalias": "missing",
+        "lastalias": "missing",
+        "freshalias": "same",
+        "libzzroledep.so": "different"
+      }
+    }
+  },
+  "swapped": {
+    "sha": "201cd859cfee6dc143c57e22bb684514aef0a4af3379bab4d61f9cd9ae42c182",
+    "linked": [
+      [
+        [
+          14,
+          "libzzroledep.so"
+        ],
+        [
+          1,
+          "libzzroledep.so"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib/long-directory-name"
+        ],
+        [
+          14,
+          "freshalias"
+        ]
+      ]
+    ],
+    "mapped": [
+      [
+        14,
+        22,
+        "libzzroledep.so"
+      ],
+      [
+        1,
+        22,
+        "libzzroledep.so"
+      ],
+      [
+        15,
+        60,
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      [
+        14,
+        49,
+        "freshalias"
+      ]
+    ]
+  },
+  "interleaving": "final flags accept=true\nreached path accepts=false\n"
+}
