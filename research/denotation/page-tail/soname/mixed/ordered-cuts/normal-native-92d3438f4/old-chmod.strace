@@ -1,0 +1,33 @@
+4065911 execve("/tmp/patchelf-direct-scan-native-z1kt65in/selected", ["/tmp/patchelf-direct-scan-native"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-direct-scan-native"..., "/tmp/patchelf-direct-scan-native"...], 0xffffd56e8d70 /* 49 vars */) = 0
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+4065911 write(7<pipe:[811831003]>, "*", 1) = 1
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-direct-scan-native-z1kt65in/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-direct-scan-native-z1kt65in/inputs/choice-40.so>
+4065911 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.out>
+4065911 write(11</tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+4065911 write(11</tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+4066178 write(7<pipe:[811830242]>, "*", 1) = 1
+4066178 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/null", O_RDONLY) = 15</dev/null>
+4066178 execve("/tmp/patchelf-direct-scan-native-z1kt65in/badchmod-old/chmod", ["chmod", "+x", "--", "/tmp/patchelf-direct-scan-native"...], 0xffffcd76cf88 /* 49 vars */) = 0
+4066178 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+4066178 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+4066178 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-direct-scan-native-z1kt65in/badchmod-old/chmod", O_RDONLY) = 3</tmp/patchelf-direct-scan-native-z1kt65in/badchmod-old/chmod>
+4066178 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.attempts>
+4066178 write(1</tmp/patchelf-direct-scan-native-z1kt65in/inputs/old-chmod.attempts>, "attempt\n", 8) = 8
+4066178 write(1<pipe:[811831006]>, "denied-test-chmod\n", 18) = 18
+4066178 +++ exited with 19 +++
+4065911 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=4066178, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+4065911 write(2<pipe:[811852184]>, "patchelf: denied-test-chmod\n\n", 29 <unfinished ...>
+4066179 +++ exited with 0 +++
+4065911 <... write resumed>)            = 29
+4065915 +++ exited with 1 +++
+4065911 +++ exited with 1 +++
