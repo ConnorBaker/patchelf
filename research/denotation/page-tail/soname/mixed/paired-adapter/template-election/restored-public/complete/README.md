@@ -13,7 +13,7 @@ Our first combined run imported the 34-line all-sections qualification, even tho
 | Redirect the one-byte `.comment` extent into the first byte of the old `.dynstr` | Original section overlap | Source qualifies with two prior references, 20 assignments and ten retained reader observations | Success, SHA-256 `b09ceb9d274f528b6d3f26d9aa18f5e81aae2f0f96fcde07e7e3d22af491121a`, exactly the certified bytes |
 | Grow `.comment` from 18 to 21 bytes across the surviving `.ARM.attributes` | Original section overlap | Surviving section overlap | Refusal, destination retained its four original bytes |
 
-The repaired case demonstrates a strict increase in useful source coverage. It does not establish that every overlap between a moved and a surviving section admits a placement. The wire, name and earlier-reader conditions still apply individually. [Exact source mutation and authentic Lean CLI invocation](overlap.py) · [Output hashes and diagnostics](overlap.json)
+One additional original qualifies under the revised constructor. Admission of other overlaps still depends on the split, wire, name and earlier-reader conditions. General domain inclusion remains unproved. [Exact source mutation and authentic Lean CLI invocation](overlap.py) · [Output hashes and diagnostics](overlap.json)
 
 ## Joined costs
 
@@ -33,3 +33,5 @@ The independent factor and historical assembler comparators deliberately import 
 Run `python3 -B ../replay.py SDK_BIN VERIFIED_A2D_FLAT --profile surviving` from this directory to rebuild both roots, authenticate transitive sources and interfaces, check both kernels and axiom inventory, and repeat the two DSO file actions. Use `--profile all-sections` for the earlier complete contract. The pinned SDK is Lean 4.29.1. [Portable replay](../replay.py) · [Additional consumer cases and alternate RELA/RELR controls](../../../../../../../../production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/record-backed-roles/split-stop/shared-rows/normal-native-fabc99469/retained-bootstrap/storage-policy/prefix-publication/replay.py)
 
 The axiom audit checks 2,837 declarations owned by the research modules and the listed changed product and comparison modules. Recompiling `DeclaredPrefix` changed three module interfaces. The declarations in `PrefixPublication` and the two import modules yielded identical terminal interface hashes in the two builds. The source and direct dependency inventory distinguishes which decision procedure executes. [Audited module set](Audit.lean) · [Audit result](axioms.txt) · [All six affected modules](rebound.json)
+
+Both complete checker roots passed a fresh kernel in both source profiles. The surviving-section package kernel took 88.41 seconds and its comparison took 134.28 seconds under concurrent load. [All four kernel measurements and both axiom counts](kernels.json)
