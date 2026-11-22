@@ -1,0 +1,15 @@
+separated.so template rows=1/5/10 words=99 election=ok fromOriginal=ok direct=ok
+separated.so scheduled=ok qualified=ok
+separated.so cleanup rows=1/5/10 words=100 election=ok fromOriginal=ok direct=ok
+overlap.so template rows=1/5/10 words=99 election=ok fromOriginal=ok direct=ok
+overlap.so scheduled=ok qualified=ok
+overlap.so cleanup rows=1/5/10 words=100 election=ok fromOriginal=ok direct=ok
+overlap.so mask191=no admissible value on this stored template
+all32.so template rows=1/5/10 words=99 election=ok fromOriginal=ok direct=ok
+all32.so scheduled=ok qualified=linked st_name or symbol spelling changes
+all32.so cleanup rows=1/5/10 words=100 election=linked st_name or symbol spelling changes fromOriginal=linked st_name or symbol spelling changes direct=published search path or retained names differ from the request
+last31.so template rows=1/5/10 words=99 election=ok fromOriginal=ok direct=ok
+last31.so scheduled=ok qualified=ok
+last31.so cleanup rows=1/5/10 words=100 election=ok fromOriginal=ok direct=ok
+last31.so st-name rows=1/5/10 words=100 election=linked st_name or symbol spelling changes fromOriginal=declared symbol row changed direct=published search path or retained names differ from the request
+last31.so st-size rows=1/5/10 words=100 election=ok fromOriginal=declared symbol row changed direct=ok
