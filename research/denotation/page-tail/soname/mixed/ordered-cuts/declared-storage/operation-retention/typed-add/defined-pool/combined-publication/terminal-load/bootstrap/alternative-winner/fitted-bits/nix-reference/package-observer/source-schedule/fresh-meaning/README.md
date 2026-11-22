@@ -1,0 +1,38 @@
+# Original resources for an ordinary stored RUNPATH
+
+`StoredMapped.actual` takes an original file, a same-size assignment schedule, the requested literal, a source view, ordered LOAD layers and an elected PHT origin. On its source domain it returns two roles and proves the following equations for the real per-origin reader extracted from `pathNameSourceFor`. Here `out = StoredNeeded.emit src words`.
+
+```lean
+mappedRole v v.format src layers origin = .ok before
+mappedRole v v.format out layers origin = .ok after
+StoredPreflight.roleKey after = StoredPreflight.roleKey before
+after.symbols = before.symbols
+observePathRole after.strings = StoredSections.requested raw before.strings
+```
+
+The qualifier reads the original PHT kind, address and file-size fields to elect exactly one dynamic extent. It checks the schedule's actual tag and value assignments against the active original DYNAMIC rows through the first terminator. The proposed index comes from the scheduled value of the original RUNPATH row. This admits a later common stored index without interpreting identical text as the same physical address. The original pool must contain the requested bytes at that index. Each selected dynamic name and nonzero `st_name` lookup licenses its indexed bytes through the first NUL. An unnamed symbol licenses its `st_name` scalar alone. Positive st_name symbol counts may come independently from declared sections, hash chains or relocation roles. The two zero-count groups in the GNU controls have no contiguous file origin. They return empty from the actual single-address-width-checked fallback. This detail is required for all four originals.
+
+The actual symbol-count reader is replayed against licensed original GNU/SysV hash and relocation inputs. The original and planned numeric rows select the same count roots. `groups_congr` transfers the real ordered symbol-group loops, retaining repetitions. The qualifier constructs the fresh role's raw pool field from original bytes plus scheduled assignments. It derives the decoded strings from source references, without comparing a finished file's decoded pool, ordinals or selector keys. Its numeric test is a finite word-assignment equality. Sufficient restrictions include a single readable original RUNPATH edit with a selected SYMTAB/stride, contiguous backing for every nonempty mapped name table and pool, compatible source scalar/first-NUL reads, and conservatively licensed count/header inputs. The caller supplies the ordered layers, view and PHT origin; the per-origin theorem alone does not elect the complete fresh world roster. The linked declaration, outer world election, public preparation and external IO are separate consumers.
+
+## Four originals, with a size-field ablation
+
+The driver evaluates the original's actual two loader modes on five pages, including all ten roles even when the physical origin repeats. Each accepted role has four symbol groups. It compares the certificate's admission with directly invoking the fresh `pathNameSource` and its requested meaning equation, and calls the registered 4ccd `pathOrNeededBytes` on the same proposed file. All 14 successes returned exactly the proposed data and `some` containing the same bytes. All three refusals at this preparation boundary reported “published search path or retained names differ from the request.” The 17 schedules comprise eight ordinary stored templates, seven eligible selected cleanup alternatives and two additional symbol-field probes. Strong-mask overlap has no eligible alternate to offer. Source and returned hashes, decoded counts and diagnostics are recorded in [controls.json](controls.json). The eight ordinary+fallback command conditions use existing observation protocols; this driver's direct preparation call has no filesystem publication event. The earlier [returned-file law](../returned-file/README.md) covers its separately stated IO scope.
+
+On `last31`, the changed cleanup byte immediately precedes the retained export. Keeping the entire old pool would deny it. On `all32`, the same physical change hits the export's first character and the actual publisher refuses. Changing just byte 424 (the exported FUNC's `st_size`) on the stored template leaves all name groups equal and is admitted despite the deliberately tested whole-table license failing. Changing byte 408 (the same row's `st_name`) loses its original spelling and is refused. The size control only claims name, selector and reached preparation observations. The measured installed Ubuntu libz result is separate. Its 240 import bindings, two relocation tables and one OS observer are exercised by the executable [source reader inventory](../source-reader.md); these four-source empty-import command proofs do not by themselves transfer to it.
+
+## Cost and alternatives
+
+The 4ccd ordinary Main remains 148 modules, 35,130 physical lines, 350 direct imports and has zero production changes here. The mapped proof alone reaches 195 modules, 37,948 physical lines and 425 edges after removing the shared preparation packet’s unused 14-line lemma. Main plus this proof is 196 / 38,017 / 426. Main plus the existing preparation interface is 174 / 36,825 / 390 on the same source. The mapped step adds 22 modules, 1,192 physical lines and 36 edges to that matched union. The union with the existing ordinary caller grows by 2,887 research lines over Main. The source binding for each complete module appears in [bindings.json.gz](bindings.json.gz); shared modules count once. The joined public endpoint has additional linked and outer proofs. These are research costs and do not change the installed executable.
+
+In the recorded VM, deciding the complete per-origin resources across ten roles took roughly 0.42–0.45 s on positives. Reading the actual emitted value and comparing its complete meaning took about 4–6 ms on the same schedules. The optional source decision is sufficient evidence for an ordinary computation; the shipping caller need not run it. The narrow rows/lookup roster alone frequently rounded below 1 ms, but omitted the hash/count transport and fresh election. The earlier checker `FixedMeaning.fromSource` used a faithful sparse representation of the emitted file, walked its role data and compared the projected result with the requested meaning. Its sound success theorem is retained as a comparison. At about 87–100 ms on positives it gave neither faster execution nor independent whole-reader source admission. Its 170 / 36,538 / 384 closure is outside the independent mapped construction.
+
+## Replay
+
+On the pinned AArch64 GNU binutils and Lean 4.29.1 SDK, pass a verified 15113183 VM root, or pass `--warm` for the two changed 4ccd product interfaces. The runner creates a temporary flat import tree, verifies the original parent facets, recompiles only reached external evidence, checks source hashes, direct dependencies and interfaces, kernel-checks the endpoint, regenerates and hashes the four sources, and compares all 17 records. Both output and source hashes are checked. A flat 15113183 tier can be reconstructed using [ordinary-source/base.py](../../../../ordinary-source/base.py) with the repository's pinned CLI and SDK.
+
+```sh
+python3 replay.py /path/to/lean-4.29.1/bin /path/to/15113183/lib
+python3 replay.py /path/to/lean-4.29.1/bin /path/to/4ccd/lib --warm --comparator
+```
+
+A caller can use `prepare(work, sdk, base, warm=True, roots=("ActualMapped",))` from replay.py and put the returned flat directory first in `LEAN_PATH`. `fromOriginal` and `actual` use the same mapped row/lookup semantics. The former accepts a certified count reader, and the latter supplies the [actual original count transfer](counts/README.md).

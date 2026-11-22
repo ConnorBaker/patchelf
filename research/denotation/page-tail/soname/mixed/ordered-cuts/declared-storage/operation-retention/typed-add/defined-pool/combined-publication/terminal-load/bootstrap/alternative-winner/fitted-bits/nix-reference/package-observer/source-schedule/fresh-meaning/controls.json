@@ -1,0 +1,555 @@
+{
+ "Cases": {
+  "all32-0": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-0 resource=Except.error \"a referenced field or first-NUL spelling changes\" fulltable=true",
+   "cleanup-0 source=elected name bytes through NUL",
+   "cleanup-0 direct=Except.ok false bytes=66256",
+   "cleanup-0 prepared=error published search path or retained names differ from the request"
+  ],
+  "all32-191": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-51 resource=Except.error \"a referenced field or first-NUL spelling changes\" fulltable=true",
+   "cleanup-51 source=elected name bytes through NUL",
+   "cleanup-51 direct=Except.ok false bytes=66256",
+   "cleanup-51 prepared=error published search path or retained names differ from the request"
+  ],
+  "last31-0": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-0 resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "cleanup-0 source=OK",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true warningMatchesSource=false"
+  ],
+  "last31-191": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-51 resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "cleanup-51 source=OK",
+   "cleanup-51 direct=Except.ok true bytes=66256",
+   "cleanup-51 prepared=ok exact=true warningMatchesSource=false",
+   "st-size resource=Except.ok (1, 10, 1, 40) fulltable=false",
+   "st-size source=OK",
+   "st-size direct=Except.ok true bytes=66256",
+   "st-size prepared=ok exact=true warningMatchesSource=false",
+   "st-name resource=Except.error \"a referenced field or first-NUL spelling changes\" fulltable=false",
+   "st-name source=elected name bytes through NUL",
+   "st-name direct=Except.ok false bytes=66256",
+   "st-name prepared=error published search path or retained names differ from the request"
+  ],
+  "overlap-0": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-0 resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "cleanup-0 source=OK",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true warningMatchesSource=false"
+  ],
+  "overlap-191": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false"
+  ],
+  "separated-0": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-0 resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "cleanup-0 source=OK",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true warningMatchesSource=false"
+  ],
+  "separated-191": [
+   "template resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "template source=OK",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true warningMatchesSource=false",
+   "cleanup-51 resource=Except.ok (1, 10, 1, 40) fulltable=true",
+   "cleanup-51 source=OK",
+   "cleanup-51 direct=Except.ok true bytes=66256",
+   "cleanup-51 prepared=ok exact=true warningMatchesSource=false"
+  ]
+ },
+ "CasesTiming": {
+  "all32-0": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "89"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "71"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "all32-191": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "172"
+   ],
+   [
+    "ms",
+    "10"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "46"
+   ],
+   [
+    "ms",
+    "4"
+   ]
+  ],
+  "last31-0": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "88"
+   ],
+   [
+    "ms",
+    "6"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "91"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "last31-191": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "89"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "88"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "88"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "46"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "overlap-0": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "90"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "90"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "overlap-191": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "91"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "separated-0": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "90"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "89"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "separated-191": [
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "91"
+   ],
+   [
+    "ms",
+    "4"
+   ],
+   [
+    "ms",
+    "0"
+   ],
+   [
+    "ms",
+    "89"
+   ],
+   [
+    "ms",
+    "4"
+   ]
+  ]
+ },
+ "MappedCases": {
+  "all32-0": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-0 mapped=Except.error \"changed symbol name/index\" wholeSymbolTable=true",
+   "cleanup-0 direct=Except.ok false bytes=66256",
+   "cleanup-0 prepared=error published search path or retained names differ from the request"
+  ],
+  "all32-191": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-51 mapped=Except.error \"changed symbol name/index\" wholeSymbolTable=true",
+   "cleanup-51 direct=Except.ok false bytes=66256",
+   "cleanup-51 prepared=error published search path or retained names differ from the request"
+  ],
+  "last31-0": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-0 mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true witnessBytes=true"
+  ],
+  "last31-191": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-51 mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "cleanup-51 direct=Except.ok true bytes=66256",
+   "cleanup-51 prepared=ok exact=true witnessBytes=true",
+   "st-size mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=false",
+   "st-size direct=Except.ok true bytes=66256",
+   "st-size prepared=ok exact=true witnessBytes=true",
+   "st-name mapped=Except.error \"changed symbol name/index\" wholeSymbolTable=false",
+   "st-name direct=Except.ok false bytes=66256",
+   "st-name prepared=error published search path or retained names differ from the request"
+  ],
+  "overlap-0": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-0 mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true witnessBytes=true"
+  ],
+  "overlap-191": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true"
+  ],
+  "separated-0": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-0 mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "cleanup-0 direct=Except.ok true bytes=66256",
+   "cleanup-0 prepared=ok exact=true witnessBytes=true"
+  ],
+  "separated-191": [
+   "template mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "template direct=Except.ok true bytes=66256",
+   "template prepared=ok exact=true witnessBytes=true",
+   "cleanup-51 mapped=Except.ok [4, 4, 4, 4, 4, 4, 4, 4, 4, 4] wholeSymbolTable=true",
+   "cleanup-51 direct=Except.ok true bytes=66256",
+   "cleanup-51 prepared=ok exact=true witnessBytes=true"
+  ]
+ },
+ "MappedCasesTiming": {
+  "all32-0": [
+   [
+    "ns",
+    "428787627"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "41364130"
+   ],
+   [
+    "ms",
+    "4"
+   ]
+  ],
+  "all32-191": [
+   [
+    "ns",
+    "425235039"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "41549844"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "last31-0": [
+   [
+    "ns",
+    "425590243"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "448825803"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "last31-191": [
+   [
+    "ns",
+    "423651371"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "448266995"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "448025952"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "41489571"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "overlap-0": [
+   [
+    "ns",
+    "425751377"
+   ],
+   [
+    "ms",
+    "4"
+   ],
+   [
+    "ns",
+    "449454830"
+   ],
+   [
+    "ms",
+    "4"
+   ]
+  ],
+  "overlap-191": [
+   [
+    "ns",
+    "445560287"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "separated-0": [
+   [
+    "ns",
+    "425636594"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "449489057"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ],
+  "separated-191": [
+   [
+    "ns",
+    "425627777"
+   ],
+   [
+    "ms",
+    "5"
+   ],
+   [
+    "ns",
+    "449542768"
+   ],
+   [
+    "ms",
+    "5"
+   ]
+  ]
+ },
+ "originals": {
+  "all32": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+  "last31": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+  "overlap": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+  "separated": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5"
+ },
+ "outputs": {
+  "all32.so-0-template": "d3f76bba8975f4e9556da43c987fbf23201c448853e75a906811381c1027600e",
+  "all32.so-191-template": "d3f76bba8975f4e9556da43c987fbf23201c448853e75a906811381c1027600e",
+  "last31.so-0-cleanup-0": "0ad72efab8df434ff5c81c2c988ac5223a93b69df02ab5e0ff7db857f46106be",
+  "last31.so-0-template": "3a72e89f1db12d1b5a1195b5a2b1e657bb1693292e913e782b5376a70147848f",
+  "last31.so-191-cleanup-51": "2e7aa57ee13527e278f56122852696621e1424aed0693cf00a7b8df53a1f4e6a",
+  "last31.so-191-st-size": "3f589caf7af2fda4889f8467134e91aac72c0b6d013efd8f91a8e926168e7cbf",
+  "last31.so-191-template": "3a72e89f1db12d1b5a1195b5a2b1e657bb1693292e913e782b5376a70147848f",
+  "overlap.so-0-cleanup-0": "7e6194f903053dae4ff21b2a145314ac5193cfbb51c2fafe13bddf4c33083642",
+  "overlap.so-0-template": "bac36e83a41618483f0264604073e20277fdd64e7d26afd75b9b28c40cdc1e25",
+  "overlap.so-191-template": "bac36e83a41618483f0264604073e20277fdd64e7d26afd75b9b28c40cdc1e25",
+  "separated.so-0-cleanup-0": "747e4f46e8a3d6269916b7e288ae680d7cec4483bfe1886842b8cbeed45438bd",
+  "separated.so-0-template": "39086dd19b9aaa1c6af0f89709ea92fc030cce4881bc44afaf052fb77f493661",
+  "separated.so-191-cleanup-51": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+  "separated.so-191-template": "39086dd19b9aaa1c6af0f89709ea92fc030cce4881bc44afaf052fb77f493661"
+ }
+}
