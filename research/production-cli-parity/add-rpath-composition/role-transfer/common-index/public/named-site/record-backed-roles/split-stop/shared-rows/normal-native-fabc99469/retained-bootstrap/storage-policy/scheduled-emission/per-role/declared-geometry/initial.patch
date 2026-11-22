@@ -1,0 +1,19 @@
+--- a/DeclaredPrefix.lean
++++ b/DeclaredPrefix.lean
+@@ -6,14 +6,13 @@
+ 
+ def Model.declared (m : Model (src:=src) q) (d s lo mid hi : Nat) :
+     Except String (PLift (declaredSectionSupport (emit src q.ws) m.elf = .ok (true,true))) := do
+-  let source := Decode.decodeShdrs src m.h.shoff.val m.h.shnum.toNat
+-  let old := source.mapIdx fun i row => if i=d ∨ i=s then {row with size := ⟨0⟩} else row
++  let old := Decode.decodeShdrs src m.h.shoff.val m.h.shnum.toNat
+   let ⟨len⟩ ← needProof (m.sh.size = old.size) "section roster changed"
+   let ⟨shape⟩ ← needProof (∀ i (j : i < m.sh.size), extent m.sh[i] =
+     replace d s lo mid hi i (extent (old[i]'(by omega)))) "outside the two declared placements"
+   let ⟨cut⟩ ← needProof (lo ≤ mid ∧ mid ≤ hi ∧ hi ≤ src.size) "unbacked split"
+   let ⟨prior⟩ ← needProof (declaredSectionsDisjoint old ∧ declaredTableDisjoint m.h old)
+-    "surviving original section or directory overlap"
++    "original section or directory overlap"
+   let ⟨back⟩ ← needProof (∀ i (j : i < old.size), (extent old[i]).2 ≤ src.size)
+     "original section beyond EOF"
+   let ⟨clear⟩ ← needProof (∀ i (j : i < old.size), apart (lo,hi) (extent old[i]))
