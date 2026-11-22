@@ -1,0 +1,32 @@
+2168173 execve("/tmp/patchelf-evidence-native-hj7srv80/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-evidence-native-hj"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-evidence-native-hj"..., "/tmp/patchelf-evidence-native-hj"...], 0xffffd965b460 /* 49 vars */) = 0
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+2168173 write(7<pipe:[794068430]>, "*", 1) = 1
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-evidence-native-hj7srv80/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-evidence-native-hj7srv80/inputs/choice-40.so>
+2168173 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.out>
+2168173 write(11</tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+2168173 write(11</tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+2168525 write(7<pipe:[794060530]>, "*", 1) = 1
+2168525 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/null", O_RDONLY) = 15</dev/null>
+2168525 execve("/tmp/patchelf-evidence-native-hj7srv80/badchmod-final/chmod", ["chmod", "+x", "--", "/tmp/patchelf-evidence-native-hj"...], 0xffffefb35788 /* 49 vars */) = 0
+2168525 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+2168525 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+2168525 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-evidence-native-hj7srv80/badchmod-final/chmod", O_RDONLY) = 3</tmp/patchelf-evidence-native-hj7srv80/badchmod-final/chmod>
+2168525 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.attempts>
+2168525 write(1</tmp/patchelf-evidence-native-hj7srv80/inputs/final-chmod.attempts>, "attempt\n", 8) = 8
+2168525 write(1<pipe:[794060529]>, "denied-test-chmod\n", 18) = 18
+2168525 +++ exited with 19 +++
+2168527 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2168525, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+2168527 +++ exited with 0 +++
+2168173 write(2<pipe:[794034774]>, "patchelf: denied-test-chmod\n\n", 29) = 29
+2168176 +++ exited with 1 +++
+2168173 +++ exited with 1 +++

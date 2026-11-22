@@ -1,0 +1,128 @@
+[
+  {
+    "binary": "3785",
+    "source": "src",
+    "sourceSHA": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "request": "$ORIGIN/../lib",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "outputBytes": 1130984,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/../lib\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "78a",
+    "source": "src",
+    "sourceSHA": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "request": "$ORIGIN/../lib",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "outputBytes": 1130984,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/../lib\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "3785",
+    "source": "trailer",
+    "sourceSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "outputBytes": 1103599,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "78a",
+    "source": "trailer",
+    "sourceSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "outputBytes": 1103599,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "3785",
+    "source": "dup",
+    "sourceSHA": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "request": "$ORIGIN/.",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "outputBytes": 143960,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "78a",
+    "source": "dup",
+    "sourceSHA": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "request": "$ORIGIN/.",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outputSHA": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "outputBytes": 143960,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/.\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "3785",
+    "source": "bad",
+    "sourceSHA": "a8a383a7b8acf6f373183a866b00aff793c57620cfb3ab8b7f410b794c2645bf",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: missing linked string table\n",
+    "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+    "outputBytes": 20,
+    "mode": "0o640"
+  },
+  {
+    "binary": "78a",
+    "source": "bad",
+    "sourceSHA": "a8a383a7b8acf6f373183a866b00aff793c57620cfb3ab8b7f410b794c2645bf",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: missing linked string table\n",
+    "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+    "outputBytes": 20,
+    "mode": "0o640"
+  }
+]

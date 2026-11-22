@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "/tmp/patchelf-evidence-native-hj7srv80/run-controls.py", line 9, in <module>
+    p=sp.run([sys.executable,s/'controls.py',engine,case,exe],capture_output=True,text=True,check=True,timeout=360)
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/usr/bin/python3', PosixPath('/tmp/patchelf-evidence-native-hj7srv80/controls.py'), 'old', '40', PosixPath('/tmp/patchelf-evidence-native-hj7srv80/selected')]' returned non-zero exit status 1.

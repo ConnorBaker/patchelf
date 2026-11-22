@@ -1,0 +1,48 @@
+{
+  "source": "78a56f80301d39715282834baaebac57cf3c99fb",
+  "base": "173b2401a472c8348f351bbf3f6d46cf34c3db67",
+  "selectedNativeSHA": "1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85",
+  "nativeSHA": "11e7dc080443b3e363b898a710c58d9652cc1a5e30ca5f3ca790bc0c4557e7d7",
+  "nativeBytes": 161694712,
+  "mainSHA": "50ec72b7c34eb063bc841e2c02244d76fb6e7e2176e7ec77dbfa3d106857f6e0",
+  "cost": {
+    "modules": 146,
+    "physical": 34379,
+    "nonblank": 30805,
+    "directEdges": 343,
+    "compilerBindings": 2834,
+    "objects": 148
+  },
+  "diff": {
+    "additions": 52,
+    "deletions": 37,
+    "net": 15,
+    "priorMainPhysical": 34364
+  },
+  "normalBuild": "lake build patchelf on by-value frozen Git lean/tests/version + private pinned Cli; first missing root include stopped Flags, exact dependency added and same build resumed",
+  "nativeControls": 26,
+  "ordinaryAPIComparisons": 8,
+  "warnings": 20,
+  "case75Exit": 0,
+  "suite": "03fad886fdcde084193df2709b01b85193ea5746",
+  "archive": {
+    "sha256": "b183be6fb0a430a08d82881294a227320d2175198f0386d353aca5b040b4edc7",
+    "bytes": 38579812,
+    "relativeCache": "verified-native/11e7dc080443b3e363b898a710c58d9652cc1a5e30ca5f3ca790bc0c4557e7d7/patchelf.zst"
+  },
+  "noPromotion": true,
+  "portableReplay": "PASS clean self-removing26 same native/control facts",
+  "configHashes": {
+    "lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "rootVersionSHA": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+  "ccVersion": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "loans": {
+    "production_suite": "released",
+    "goal_docs_review": "released",
+    "proof_concision": "read-only active; no product build"
+  }
+}
