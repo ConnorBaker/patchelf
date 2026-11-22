@@ -1,0 +1,336 @@
+{
+  "instanceSHA256": "995887e18e1be85d14e57abbd96f5b7221eaa4a8e94adbff640afd5e2849040d",
+  "importMode": "exact declaration",
+  "sourceImports": {
+    "mathlibModules": 210,
+    "mathlibPhysicalLines": 43421,
+    "externalImports": [
+      "Aesop",
+      "Batteries.Classes.Order",
+      "Batteries.CodeAction",
+      "Batteries.CodeAction.Attr",
+      "Batteries.Control.AlternativeMonad",
+      "Batteries.Control.Nondet.Basic",
+      "Batteries.Data.List",
+      "Batteries.Data.List.Basic",
+      "Batteries.Lean.Except",
+      "Batteries.Lean.Expr",
+      "Batteries.Lean.Meta.Inaccessible",
+      "Batteries.Lean.Meta.UnusedNames",
+      "Batteries.Lean.NameMapAttribute",
+      "Batteries.Linter.UnreachableTactic",
+      "Batteries.Logic",
+      "Batteries.Tactic.Alias",
+      "Batteries.Tactic.Basic",
+      "Batteries.Tactic.Case",
+      "Batteries.Tactic.Exact",
+      "Batteries.Tactic.GeneralizeProofs",
+      "Batteries.Tactic.HelpCmd",
+      "Batteries.Tactic.Init",
+      "Batteries.Tactic.Lint",
+      "Batteries.Tactic.Lint.Basic",
+      "Batteries.Tactic.Lint.Misc",
+      "Batteries.Tactic.Lint.Simp",
+      "Batteries.Tactic.PermuteGoals",
+      "Batteries.Tactic.SeqFocus",
+      "Batteries.Tactic.Trans",
+      "Batteries.Tactic.Unreachable",
+      "Batteries.Util.Cache",
+      "Batteries.Util.ExtendedBinder",
+      "Batteries.Util.LibraryNote",
+      "Batteries.Util.ProofWanted",
+      "ImportGraph.Graph.TransitiveClosure",
+      "ImportGraph.Imports.ImportGraph",
+      "ImportGraph.Imports.Redundant",
+      "ImportGraph.Imports.RequiredModules",
+      "ImportGraph.Tools",
+      "ImportGraph.Tools.FindHome",
+      "Init",
+      "Init.Core",
+      "Lean",
+      "Lean.Compiler.CSimpAttr",
+      "Lean.Compiler.IR.CompilerM",
+      "Lean.Compiler.NoncomputableAttr",
+      "Lean.Data.AssocList",
+      "Lean.DeclarationRange",
+      "Lean.DocString",
+      "Lean.Elab.App",
+      "Lean.Elab.AssertExists",
+      "Lean.Elab.Binders",
+      "Lean.Elab.BuiltinNotation",
+      "Lean.Elab.Command",
+      "Lean.Elab.DeclModifiers",
+      "Lean.Elab.DeclarationRange",
+      "Lean.Elab.DefView",
+      "Lean.Elab.Deriving.Basic",
+      "Lean.Elab.Eval",
+      "Lean.Elab.Exception",
+      "Lean.Elab.InfoTree.Main",
+      "Lean.Elab.ParseImportsFast",
+      "Lean.Elab.PreDefinition.Basic",
+      "Lean.Elab.SyntheticMVars",
+      "Lean.Elab.Tactic.Basic",
+      "Lean.Elab.Tactic.BuiltinTactic",
+      "Lean.Elab.Tactic.Calc",
+      "Lean.Elab.Tactic.Config",
+      "Lean.Elab.Tactic.Conv.Basic",
+      "Lean.Elab.Tactic.Conv.Pattern",
+      "Lean.Elab.Tactic.Conv.Simp",
+      "Lean.Elab.Tactic.Doc",
+      "Lean.Elab.Tactic.ElabTerm",
+      "Lean.Elab.Tactic.Location",
+      "Lean.Elab.Tactic.RCases",
+      "Lean.Elab.Tactic.Rewrite",
+      "Lean.Elab.Tactic.Simp",
+      "Lean.Elab.Term",
+      "Lean.Elab.Term.TermElabM",
+      "Lean.Environment",
+      "Lean.Exception",
+      "Lean.HeadIndex",
+      "Lean.LabelAttribute",
+      "Lean.LibrarySuggestions.Default",
+      "Lean.Linter.Basic",
+      "Lean.Linter.Deprecated",
+      "Lean.Linter.Sets",
+      "Lean.Linter.UnusedVariables",
+      "Lean.Message",
+      "Lean.Meta",
+      "Lean.Meta.AppBuilder",
+      "Lean.Meta.Check",
+      "Lean.Meta.Coe",
+      "Lean.Meta.CoeAttr",
+      "Lean.Meta.CompletionName",
+      "Lean.Meta.DiscrTree",
+      "Lean.Meta.Eqns",
+      "Lean.Meta.Eval",
+      "Lean.Meta.ExprLens",
+      "Lean.Meta.LazyDiscrTree",
+      "Lean.Meta.Match.MatcherInfo",
+      "Lean.Meta.MatchUtil",
+      "Lean.Meta.Sorry",
+      "Lean.Meta.Tactic.Apply",
+      "Lean.Meta.Tactic.Assert",
+      "Lean.Meta.Tactic.Assumption",
+      "Lean.Meta.Tactic.Cases",
+      "Lean.Meta.Tactic.Cleanup",
+      "Lean.Meta.Tactic.Clear",
+      "Lean.Meta.Tactic.Constructor",
+      "Lean.Meta.Tactic.Delta",
+      "Lean.Meta.Tactic.Ext",
+      "Lean.Meta.Tactic.Intro",
+      "Lean.Meta.Tactic.LibrarySearch",
+      "Lean.Meta.Tactic.Refl",
+      "Lean.Meta.Tactic.Replace",
+      "Lean.Meta.Tactic.Rewrite",
+      "Lean.Meta.Tactic.Rfl",
+      "Lean.Meta.Tactic.Simp",
+      "Lean.Meta.Tactic.Simp.Main",
+      "Lean.Meta.Tactic.SplitIf",
+      "Lean.Meta.Tactic.Symm",
+      "Lean.Meta.Tactic.TryThis",
+      "Lean.Meta.Tactic.Util",
+      "Lean.Meta.Transform",
+      "Lean.Meta.TryThis",
+      "Lean.MetavarContext",
+      "Lean.Parser.Command",
+      "Lean.Parser.Do",
+      "Lean.Parser.Module",
+      "Lean.Parser.Syntax",
+      "Lean.Parser.Tactic.Doc",
+      "Lean.Parser.Term",
+      "Lean.PrettyPrinter",
+      "Lean.PrettyPrinter.Delaborator.Basic",
+      "Lean.PrettyPrinter.Delaborator.Builtins",
+      "Lean.ResolveName",
+      "Lean.Server.InfoUtils",
+      "Lean.Server.Rpc.RequestHandling",
+      "Lean.Structure",
+      "Lean.SubExpr",
+      "Lean.Util.CollectAxioms",
+      "Lean.Util.FoldConsts",
+      "Lean.Util.Heartbeats",
+      "Lean.Widget.InteractiveGoal",
+      "LeanSearchClient",
+      "Plausible",
+      "ProofWidgets.Component.Basic",
+      "ProofWidgets.Component.FilterDetails",
+      "ProofWidgets.Component.MakeEditLink",
+      "ProofWidgets.Component.OfRpcMethod",
+      "ProofWidgets.Data.Html",
+      "Qq",
+      "Qq.Match",
+      "Qq.MatchImpl",
+      "Qq.Typ",
+      "Std.Data.HashMap.Basic",
+      "Std.Data.HashSet.Basic",
+      "Std.Data.TreeMap.Basic",
+      "Std.Do",
+      "Std.Time.Date",
+      "Std.Time.Format"
+    ]
+  },
+  "results": {
+    "small": {
+      "math-os8192-leanNone": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 835337
+      },
+      "math-os8192-lean131072": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 832105
+      },
+      "math-os131072-lean131072": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 788697
+      },
+      "direct-os8192-leanNone": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 867753
+      },
+      "solve-os8192-leanNone": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 1745716
+      },
+      "native-math": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 70273
+      },
+      "native-direct": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 375156
+      },
+      "native-solve": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 371924
+      }
+    },
+    "last31": {
+      "math-os8192-leanNone": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os8192-lean131072": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os131072-lean131072": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 41791592
+      },
+      "direct-os8192-leanNone": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 77036998
+      },
+      "solve-os8192-leanNone": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 50089926
+      },
+      "native-math": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 4138591
+      },
+      "native-direct": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 14028319
+      },
+      "native-solve": {
+        "exit": 0,
+        "answer": 51,
+        "nanoseconds": 24538645
+      }
+    },
+    "bare": {
+      "math-os8192-leanNone": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os8192-lean131072": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os131072-lean131072": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 41182914
+      },
+      "direct-os8192-leanNone": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 64575610
+      },
+      "solve-os8192-leanNone": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 57449498
+      },
+      "native-math": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 4150975
+      },
+      "native-direct": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 25235101
+      },
+      "native-solve": {
+        "exit": 0,
+        "answer": 0,
+        "nanoseconds": 25232157
+      }
+    },
+    "name": {
+      "math-os8192-leanNone": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os8192-lean131072": {
+        "exit": 1,
+        "recursiveFrames": 9731
+      },
+      "math-os131072-lean131072": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 1092720989
+      },
+      "direct-os8192-leanNone": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 6160549931
+      },
+      "solve-os8192-leanNone": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 84258840
+      },
+      "native-math": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 202299582
+      },
+      "native-direct": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 1853147312
+      },
+      "native-solve": {
+        "exit": 0,
+        "answer": null,
+        "nanoseconds": 13898014
+      }
+    }
+  }
+}
