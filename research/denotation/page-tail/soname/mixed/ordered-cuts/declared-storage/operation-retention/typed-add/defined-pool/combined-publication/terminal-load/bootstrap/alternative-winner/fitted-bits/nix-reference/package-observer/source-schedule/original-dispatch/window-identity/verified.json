@@ -1,0 +1,254 @@
+{
+  "rows": {
+    "changed-not-visible": {
+      "old": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      }
+    },
+    "changed-visible": {
+      "old": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 1,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "checked": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      }
+    },
+    "outside": {
+      "old": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      }
+    },
+    "neighbor": {
+      "old": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 1,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "checked": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=false keyPresent=false checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      }
+    },
+    "prior-equal-byte": {
+      "old": {
+        "exit": 0,
+        "stdout": "choice=byte 320=115 src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=byte 320=115 src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "rows",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      }
+    },
+    "repeat": {
+      "old": {
+        "exit": 0,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "original",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "original",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true",
+        "stderr": "",
+        "kind": "original",
+        "size": 2049,
+        "sha": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+      }
+    },
+    "present-key": {
+      "old": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=true checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 1,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=true checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "checked": {
+        "exit": 1,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=true checked=false",
+        "stderr": "patchelf: object extends beyond its declared section",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      }
+    },
+    "new-origin": {
+      "old": {
+        "exit": 0,
+        "stdout": "choice=decline src_read=true tpl_read=true equal=true keyPresent=false checked=true\norigins Except.ok 448 Except.ok 4544 Except.ok 4544\nmoved=true changedNeighbor=false fixedSlicesEqual=true",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true\norigins Except.ok 448 Except.ok 4544 Except.ok 4544\nmoved=true changedNeighbor=false fixedSlicesEqual=true",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=rows src_read=true tpl_read=true equal=true keyPresent=false checked=true\norigins Except.ok 448 Except.ok 4544 Except.ok 4544\nmoved=true changedNeighbor=false fixedSlicesEqual=true",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      }
+    },
+    "below-first": {
+      "old": {
+        "exit": 0,
+        "stdout": "choice=decline src_read=false tpl_read=false equal=true keyPresent=false checked=false",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "new": {
+        "exit": 0,
+        "stdout": "choice=decline src_read=false tpl_read=false equal=true keyPresent=false checked=false",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      },
+      "checked": {
+        "exit": 0,
+        "stdout": "choice=decline src_read=false tpl_read=false equal=true keyPresent=false checked=false",
+        "stderr": "",
+        "kind": "sentinel",
+        "size": 20,
+        "sha": "643451adefd18f06bf0d74c7cbfe560a5f767b04ec1396ab44fcd4c244dae2de"
+      }
+    }
+  },
+  "source": "ff2fec2539be767d04f161ac24ca40c100e1db277c6ac4ea6092c0f9f44062ae",
+  "counts": {
+    "baseModules": 151,
+    "baseLines": 35379,
+    "oldPolicy": 13,
+    "newPolicy": 14,
+    "oldNonblank": 12,
+    "newNonblank": 14
+  },
+  "facets": {
+    "WindowPolicy": "79a43a2c920127ffdf056d5e4cb024d4017756f14db857aa28e443e523fe2923",
+    "Supplement": "14c1c977696bd7c426ebecf8e8145c0462416b8ea9177f167fc752a8f3def6a2",
+    "Integrated": "5d43ca268acc1fc44fbc0a002ac037f2d368cf22fbdbccb6096984299ff3b980",
+    "Equal": "06214c2c579eb3d633595a3220b9501662d3a5a2e1f7e8625db244a8fcffebce",
+    "Exercise": "20448f130535ce5bc0a960b659ff18bdc05a484a00bd620f69850078df5504d5"
+  }
+}

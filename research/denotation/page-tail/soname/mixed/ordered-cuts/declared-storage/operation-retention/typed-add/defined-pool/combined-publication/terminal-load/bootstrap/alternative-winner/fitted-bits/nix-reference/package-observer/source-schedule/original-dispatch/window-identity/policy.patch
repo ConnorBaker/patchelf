@@ -1,0 +1,24 @@
+--- a/WindowPolicy.lean
++++ b/WindowPolicy.lean
+@@ -4,10 +4,11 @@
+-def windowChoice (va : Nat) (mask : UInt8) (key : ByteArray) : StoredAlternative := fun src _ template spans => do
+-  let (v,layers) ← (SourceWindow.mapped src).toOption
+-  let origin ← (v.runtimeOrigin (some layers) src (va-31) 63).toOption
+-  let i := origin.pos+31
+-  if h : i < template.size ∧ spans.any (fun s => s.pos ≤ i && i < s.pos+s.len) then
+-    let old ← src[i]?
+-    let byte ← SourceWindow.preferred template key ⟨i,h.1⟩ old mask
+-    return some (⟨⟨i,h.1⟩,h.2⟩,byte)
+-  else none
+-
++def windowChoice (va : Nat) (mask : UInt8) (key : ByteArray) : StoredAlternative := fun src _ template spans =>
++  if va < 31 then none else
++    (do
++      let (v,layers) ← (SourceWindow.mapped src).toOption
++      let origin ← (v.runtimeOrigin (some layers) src (va-31) 63).toOption
++      let i := origin.pos+31
++      if h : i < template.size ∧ spans.any (fun s => s.pos ≤ i && i < s.pos+s.len) then
++        let old ← src[i]?
++        let byte ← SourceWindow.preferred template key ⟨i,h.1⟩ old mask
++        return some (⟨⟨i,h.1⟩,h.2⟩,byte)
++      else none) <|> some none
