@@ -1,0 +1,54 @@
+{
+  "source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+  "runtimeSource": "92d3438f49baacc790ba956b413263961a70aa20",
+  "selectedBase": "75042a33be65cd29a1a80974422e50c2a2e49f8a",
+  "nativeSHA": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "selectedNativeSHA": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405",
+  "nativeBytes": 161807344,
+  "mainSHA": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 31021,
+    "objects": 148,
+    "physical": 34613
+  },
+  "diffFromSelected": {
+    "additions": 62,
+    "deletions": 19,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 43,
+    "newProductModules": 0,
+    "priorMainPhysical": 34570
+  },
+  "build": "one cold full-source consistent normal lake build patchelf,298 jobs,no baseline AOT and no duplicate build",
+  "sdk": "4.29.1",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "sharedNormalControls": 26,
+  "APIAndEarliest": 10,
+  "warnings": 20,
+  "mixed29": {
+    "successes": 29,
+    "completeNormalizedVMOutputs": "all29 equal; independently checked by finish_semantics",
+    "incumbentByteParity": "20/25 outputs byte-identical;five base RUNPATH file hashes differ,other recorded observations equal"
+  },
+  "archive": {
+    "path": "/home/connorbaker/.cache/patchelf-research/verified-native/9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981/patchelf.zst",
+    "bytes": 38608718,
+    "compressedSHA": "0724af313adeda35c6d7a00f8e76b544290b4e6fe6bd31f48952130746cbc8c7",
+    "decompressedSHA": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981"
+  },
+  "rootIndependentAudit": "146sources/584facets/146setups+generatedC/2834bindings/436inputs/148linkobjects/native all independently checked",
+  "cleanup": {
+    "status": "complete",
+    "rootAbsent": true,
+    "markerAbsent": true,
+    "lastLinkAllocatedBytesRecovered": 549502976,
+    "sharedAllocatedBytesNotClaimed": 0,
+    "scope": "bounded project-related incoming-hop/process pre/post scans,996 symlinks,zero incoming/pointer/active matches;453/453 inaccessible process FD directories disclosed"
+  },
+  "status": "comparison only,no integration mutation/promotion authority",
+  "suite": "8d7a927933ab0c6156aab863af806bb65ae0c3e0",
+  "nativeBytesDeltaFromSelected": 9288
+}
