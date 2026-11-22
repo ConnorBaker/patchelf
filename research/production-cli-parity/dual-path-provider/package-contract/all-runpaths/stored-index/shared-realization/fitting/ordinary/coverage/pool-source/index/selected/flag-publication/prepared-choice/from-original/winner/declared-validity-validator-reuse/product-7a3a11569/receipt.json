@@ -1,0 +1,51 @@
+{
+  "source": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "base": "a6c55683a533f7ff5dd33c7b0c09e8af0bfcc6bc",
+  "selectedNativeSHA": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "nativeSHA": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+  "nativeBytes": 161695064,
+  "mainSHA": "f4628f39809ff37b906f7de2f5e45b867beb5e75eefe9a6090f1be830e59f53f",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30806,
+    "objects": 148,
+    "physical": 34382
+  },
+  "diff": {
+    "additions": 19,
+    "deletions": 16,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 3,
+    "newProductModules": 0,
+    "priorMainPhysical": 34379
+  },
+  "build": "single clean normal lake build patchelf; first invocation completed298 jobs; no AOT donor retained",
+  "sourceAndNonLeanConfigBeforeBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "sdk": {
+    "lean": "4.29.1",
+    "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "normalControls": 26,
+  "normalAPIAndEarliestCases": 10,
+  "noPromotion": true,
+  "pending": [],
+  "warningRecords": 20,
+  "portableReplay": "PASS26 shared source/event controls in clean self-removing scratch",
+  "wholeCommandTiming": "33364fd15d8d7f3887ad2959ae6400141d02d8f7",
+  "archive": {
+    "relativeCache": "verified-native/399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6/patchelf.zst",
+    "sha256": "02c3560f024ef719f6b05928240d792d96887c10b6fb744b5a94b75fe7fcc373",
+    "bytes": 38579583
+  },
+  "suite": "9e534c4986335a84ce3c574c1bf1a493a1a137a9",
+  "custody": "retired after all named borrower releases and bounded pre/post guards",
+  "cleanup": "cleanup.json"
+}
