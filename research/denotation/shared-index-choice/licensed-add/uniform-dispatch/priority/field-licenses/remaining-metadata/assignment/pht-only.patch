@@ -1,0 +1,57 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1408,17 +1408,15 @@
+   guard (!arg.isEmpty && !arg.data.contains 0 &&
+     input[4]? == some 2 && input[5]? == some 1 && input[18]? == some 183 && input[19]? == some 0)
+   let e := (← (parse input).toOption).elf
+-  let .uniform derived ← addPathRequest? a input e | none
++  let .uniform _ ← addPathRequest? a input e | none
+   let some s ← (pathNameSource input).toOption | none
+   guard (appendNoDefs s && (s.linked.toList ++ s.worlds.flatMap Prod.snd).all
+     (fun r => (paths r.strings).size == 1))
+   let site ← namedAppendIndex? e s.view.format
+-  let text ← derived.pathValue "--set-rpath"
+-  let earlier := if BootstrapPrefix.eligible input then (BootstrapPrefix.prepare input text).toOption else none
+-  let sites := site.field :: (earlier.map (fun (q : BootstrapPrefix.Assignment) => q.words.map Prod.fst)).getD []
+-  let reads ← (objectProtectionAt input s (.ok sites)).toOption
+-  guard (reads.any fun r => sites.any (·.overlaps r))
+-  return (s,arg,reads,earlier)
++  let areas := [site.field,s.view.pht]
++  let reads ← (objectProtectionAt input s (.ok areas)).toOption
++  guard (reads.any fun r => areas.any (·.overlaps r))
++  return (s,arg)
+ 
+ open ClassView MappedPathSet in
+ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfFile)
+@@ -1477,9 +1475,7 @@
+           if rows.any (fun r => ClassView.pathTag r.1) then
+             rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+           else rows.push (29,text)
+-        let raw ← IO.ofExcept <| match keep,coupled.bind (·.2.2.2) with
+-          | [],some q => q.finish input watched
+-          | _,_ => BootstrapPrefix.insert input text watched keep
++        let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched keep)
+         let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
+         if ready.1 != raw then
+           unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
+@@ -1497,7 +1493,7 @@
+             throw (IO.userError "named bootstrap dependency or SONAME changed")
+         IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
+         return ready
+-      if let some (s,arg,reads,_) := coupled then
++      if let some (s,arg) := coupled then
+         let prior ← if BootstrapPrefix.eligible input then some <$> (placement []).toBaseIO else pure none
+         let check := fun bytes => checkAppendReady input bytes original s (fun _ => text) text
+         let retains := fun bytes => (do
+@@ -1505,8 +1501,9 @@
+           return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed bytes areas)).toOption == some true
+         if let some (.ok ready) := prior then
+           if (check ready.1).isOk then return ← commitPrepared a opts path input ready
+-          if let .ok next ← (placement reads).toBaseIO then
+-            if (check next.1).isOk && retains next.1 then return ← commitPrepared a opts path input next
++          if let .ok reads := ClassView.MappedPathSet.objectProtectionAt input s (.ok [v.pht]) then
++            if let .ok next ← (placement reads).toBaseIO then
++              if (check next.1).isOk && retains next.1 then return ← commitPrepared a opts path input next
+         if let .ok out := storedRoleAppend a opts input original s arg text then
+           let permitted := (watched.isEmpty && !prior.any Except.isOk) || retains out
+           if permitted then return ← commitPrepared a opts path input (out,none)

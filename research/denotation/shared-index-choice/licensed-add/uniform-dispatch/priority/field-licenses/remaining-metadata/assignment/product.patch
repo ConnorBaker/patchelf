@@ -1,0 +1,217 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index c5bc8719d..5f5c9436b 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1408,14 +1408,17 @@ def coupledAdd? (a : FlagArgs) (input : ByteArray) := do
+   guard (!arg.isEmpty && !arg.data.contains 0 &&
+     input[4]? == some 2 && input[5]? == some 1 && input[18]? == some 183 && input[19]? == some 0)
+   let e := (← (parse input).toOption).elf
+-  let .uniform _ ← addPathRequest? a input e | none
++  let .uniform derived ← addPathRequest? a input e | none
+   let some s ← (pathNameSource input).toOption | none
+   guard (appendNoDefs s && (s.linked.toList ++ s.worlds.flatMap Prod.snd).all
+     (fun r => (paths r.strings).size == 1))
+   let site ← namedAppendIndex? e s.view.format
+-  let reads ← (objectProtectionAt input s (.ok [site.field])).toOption
+-  guard (reads.any (·.overlaps site.field))
+-  return (s,arg)
++  let text ← derived.pathValue "--set-rpath"
++  let earlier := if BootstrapPrefix.eligible input then (BootstrapPrefix.prepare input text).toOption else none
++  let sites := site.field :: (earlier.map (fun (q : BootstrapPrefix.Assignment) => q.words.map Prod.fst)).getD []
++  let reads ← (objectProtectionAt input s (.ok sites)).toOption
++  guard (reads.any fun r => sites.any (·.overlaps r))
++  return (s,arg,reads,earlier)
+ 
+ open ClassView MappedPathSet in
+ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfFile)
+@@ -1474,7 +1477,9 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+           if rows.any (fun r => ClassView.pathTag r.1) then
+             rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+           else rows.push (29,text)
+-        let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched keep)
++        let raw ← IO.ofExcept <| match keep,coupled.bind (·.2.2.2) with
++          | [],some q => q.finish input watched
++          | _,_ => BootstrapPrefix.insert input text watched keep
+         let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
+         if ready.1 != raw then
+           unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
+@@ -1492,7 +1497,7 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+             throw (IO.userError "named bootstrap dependency or SONAME changed")
+         IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
+         return ready
+-      if let some (s,arg) := coupled then
++      if let some (s,arg,reads,_) := coupled then
+         let prior ← if BootstrapPrefix.eligible input then some <$> (placement []).toBaseIO else pure none
+         let check := fun bytes => checkAppendReady input bytes original s (fun _ => text) text
+         let retains := fun bytes => (do
+@@ -1500,9 +1505,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+           return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed bytes areas)).toOption == some true
+         if let some (.ok ready) := prior then
+           if (check ready.1).isOk then return ← commitPrepared a opts path input ready
+-          if let .ok reads := ClassView.MappedPathSet.objectProtectionAt input s (.ok [v.pht]) then
+-            if let .ok next ← (placement reads).toBaseIO then
+-              if (check next.1).isOk && retains next.1 then return ← commitPrepared a opts path input next
++          if let .ok next ← (placement reads).toBaseIO then
++            if (check next.1).isOk && retains next.1 then return ← commitPrepared a opts path input next
+         if let .ok out := storedRoleAppend a opts input original s arg text then
+           let permitted := (watched.isEmpty && !prior.any Except.isOk) || retains out
+           if permitted then return ← commitPrepared a opts path input (out,none)
+diff --git a/lean/Patchelf/Elf/BootstrapPrefix.lean b/lean/Patchelf/Elf/BootstrapPrefix.lean
+index e390fc1ca..ba27c67ab 100644
+--- a/lean/Patchelf/Elf/BootstrapPrefix.lean
++++ b/lean/Patchelf/Elf/BootstrapPrefix.lean
+@@ -105,86 +105,86 @@ def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assi
+   let table ← f.put table f.dynamic site .tag 29
+   let table ← f.put table f.dynamic site .value pool.file.len
+   let table ← putRow table 10 strings.size
+-  let n := table.size+strings.size
+-  let top := (o-n)/align*align
+-  -- Examine aligned starts from nearest to farthest within the first mapped page.
++  let proposal (tail : Bool) (start va : Nat) (table : ByteArray) : Except String Assignment := do
++    let n := table.size+strings.size
++    let delta := if tail then start+n-(o+r .fileSize) else o-start
++    let dm : Move := ⟨d,dyn,⟨start,table.size⟩,va,table⟩
++    let sm : Move := ⟨s,pool,⟨start+table.size,strings.size⟩,va+table.size,strings⟩
++    let extra := if tail then start+n-src.size else 0
++    let base := padded src extra
++    let put := fun (s : Schema) b (ks : List (Slot × Nat)) (ws : Words) =>
++      ks.foldlM (fun w k => assignScalar f base.size s b k.1 k.2 w) ws
++    let sectionFields := fun (m : Move) => [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)]
++    let fields ← put f.sectionTable (v.shBase d) (sectionFields dm) []
++    let fields ← put f.program (v.phBase p) [(Slot.offset,start),(.address,va),
++      (.physicalAddress,if (ph p) .physicalAddress == 0 then 0 else va),(.fileSize,table.size),(.memorySize,table.size)] fields
++    let fields ← put f.sectionTable (v.shBase s) (sectionFields sm) fields
++    let selected ← loadWords f base.size (v.phBase rw) r (if tail then o else start) (if tail then r .address else va) delta
++    let mut words := selected ++ fields
++    let expected ← if tail then some <$> routing (emit base words) else pure none
++    let mut error : Option String := none
++    let retained := [v.ehdr,dyn.file,pool.file] ++ (List.range v.segments.size).flatMap (fun i =>
++      if ph i .kind != 1 then [] else
++      [Slot.kind,.flags,.offset,.address,.fileSize,.memorySize,.alignment].map
++        (fun k => f.program.locate k (v.phBase i)))
++    for symtab in v.sections do
++      if symtab.kind == 2 || symtab.kind == 11 then
++        if symtab.file.len % f.symbol.size != 0 then error := error.orElse (fun _ => some "partial symbol table")
++        for i in [:symtab.file.len/f.symbol.size] do
++          let base := symtab.file.pos+i*f.symbol.size
++          if let some m := #[dm,sm].find? (fun m => f.field src f.symbol base .link == m.index) then
++            let field := f.symbol.locate .value base
++            let sym := f.field src f.symbol base
++            if error.isNone then
++              if sym .value != m.old.addr || sym .fileSize != 0 || sym .info % 16 != 3 then
++                error := some "unhandled symbolic reference to moved storage"
++              else
++                match assignScalar f (if tail then start+n else src.size) f.symbol base .value m.addr words with
++                | .ok ws => words := ws
++                | .error e => error := some e
++            for j in [:field.len] do
++              let pos := field.pos+j
++              if retained.any (fun h => h.pos ≤ pos && pos < h.pos+h.len) then
++                need (src[pos]? == some ((m.addr >>> (8*j)).toUInt8)) "section symbol conflicts with original retained bytes"
++    if let some message := error then throw message
++    return ⟨extra,words,[(sm.file,strings),(dm.file,table)],⟨start,n⟩,rw,tail,expected⟩
++  let compact := table
++  let backed := dyn.file.bytes src
++  let tables := if keep.isEmpty || backed.size ≤ compact.size then [compact]
++    else [compact,compact ++ backed.extract compact.size backed.size]
++  let top := (o-(compact.size+strings.size))/align*align
+   let stops := List.range ((top-o/4096*4096)/align+1)
+-  let mut winner := none
+-  let mut load := none
+   for i in stops do
+     let start := top-i*align
+     let delta := o-start
+     let va := r .address-delta
+     let space : Span := ⟨start,delta⟩
+-    if !(delta ≤ r .address && n ≤ delta && va%align == 0 && (va+table.size)%align == 0 &&
++    if !(delta ≤ r .address && va%align == 0 &&
+       [4096,8192,16384,32768,65536].all (fun g => o/g == start/g && (r .address)/g == va/g) &&
+       (r .physicalAddress == r .address || r .physicalAddress == 0) &&
+       space.within src.size && v.exclusive space && ![v.ehdr,v.pht,v.sht].any (·.overlaps space) &&
+       !v.segments.any (fun seg => seg.file.overlaps space) &&
+       !(Array.range v.segments.size).any (fun j => j != rw && (ph j) .kind == 1 &&
+         (Span.mk va delta).overlaps ⟨(ph j) .address,(ph j) .memorySize⟩)) then continue
+-    let t ← putRow table 5 (va+table.size)
+-    if !(src.extract start (start+n)).data.all (· == 0) then continue
+-    if !keep.isEmpty then
+-      let .ok ws := loadWords f src.size (v.phBase rw) r start va delta | continue
+-      if !decide (Licensed src ws keep) then continue
+-      load := some ws
+-    winner := some (start,va,t)
+-    break
+-  let tail := winner.isNone
+-  let (start,va,table) ← match winner with
+-    | some layout => pure layout
+-    | none => do
+-      let start := Layout.roundUp src.size align
+-      let va := r .address+start-o
+-      need (!v.segments.any (·.kind == 0x6474e552) && r .fileSize == r .memorySize && o+r .fileSize ≤ src.size &&
+-        va+n ≤ 256^f.word && va%align == 0 && (va+table.size)%align == 0 &&
+-        (Array.range v.segments.size).all (fun i => i == rw || (ph i) .kind != 1 ||
+-          (ph i) .address+(ph i) .memorySize ≤ r .address)) "no vacant final writable LOAD tail"
+-      pure (start,va,← putRow table 5 (va+table.size))
+-  let delta := if tail then start+n-(o+r .fileSize) else o-start
+-  let dm : Move := ⟨d,dyn,⟨start,table.size⟩,va,table⟩
+-  let sm : Move := ⟨s,pool,⟨start+table.size,strings.size⟩,va+table.size,strings⟩
+-  let extra := if tail then start+n-src.size else 0
+-  let base := padded src extra
+-  let put := fun (s : Schema) b (ks : List (Slot × Nat)) (ws : Words) =>
+-    ks.foldlM (fun w k => assignScalar f base.size s b k.1 k.2 w) ws
+-  let sectionFields := fun (m : Move) => [(Slot.offset,m.file.pos),(.address,m.addr),(.fileSize,m.file.len)]
+-  let fields ← put f.sectionTable (v.shBase d) (sectionFields dm) []
+-  let fields ← put f.program (v.phBase p) [(Slot.offset,start),(.address,va),
+-    (.physicalAddress,if (ph p) .physicalAddress == 0 then 0 else va),(.fileSize,table.size),(.memorySize,table.size)] fields
+-  let fields ← put f.sectionTable (v.shBase s) (sectionFields sm) fields
+-  let selected ← match load with
+-    | some ws => pure ws
+-    | none => loadWords f base.size (v.phBase rw) r (if tail then o else start) (if tail then r .address else va) delta
+-  let mut words := selected ++ fields
+-  let expected ← if tail then some <$> routing (emit base words) else pure none
+-  let mut error : Option String := none
+-  let retained := [v.ehdr,dyn.file,pool.file] ++ (List.range v.segments.size).flatMap (fun i =>
+-    if ph i .kind != 1 then [] else
+-    [Slot.kind,.flags,.offset,.address,.fileSize,.memorySize,.alignment].map
+-      (fun k => f.program.locate k (v.phBase i)))
+-  for symtab in v.sections do
+-    if symtab.kind == 2 || symtab.kind == 11 then
+-      if symtab.file.len % f.symbol.size != 0 then error := error.orElse (fun _ => some "partial symbol table")
+-      for i in [:symtab.file.len/f.symbol.size] do
+-        let base := symtab.file.pos+i*f.symbol.size
+-        if let some m := #[dm,sm].find? (fun m => f.field src f.symbol base .link == m.index) then
+-          let field := f.symbol.locate .value base
+-          let sym := f.field src f.symbol base
+-          if error.isNone then
+-            if sym .value != m.old.addr || sym .fileSize != 0 || sym .info % 16 != 3 then
+-              error := some "unhandled symbolic reference to moved storage"
+-            else
+-              match assignScalar f (if tail then start+n else src.size) f.symbol base .value m.addr words with
+-              | .ok ws => words := ws
+-              | .error e => error := some e
+-          for j in [:field.len] do
+-            let pos := field.pos+j
+-            if retained.any (fun h => h.pos ≤ pos && pos < h.pos+h.len) then
+-              need (src[pos]? == some ((m.addr >>> (8*j)).toUInt8)) "section symbol conflicts with original retained bytes"
+-  if let some message := error then throw message
+-  return ⟨extra,words,[(sm.file,strings),(dm.file,table)],⟨start,n⟩,rw,tail,expected⟩
++    for table in tables do
++      let n := table.size+strings.size
++      if n > delta || (va+table.size)%align != 0 then continue
++      let t ← putRow table 5 (va+table.size)
++      if !(src.extract start (start+n)).data.all (· == 0) then continue
++      if keep.isEmpty then return ← proposal false start va t
++      if let .ok candidate := proposal false start va t then
++        if decide (Licensed src candidate.words keep) then return candidate
++  let n := compact.size+strings.size
++  let start := Layout.roundUp src.size align
++  let va := r .address+start-o
++  need (!v.segments.any (·.kind == 0x6474e552) && r .fileSize == r .memorySize && o+r .fileSize ≤ src.size &&
++    va+n ≤ 256^f.word && va%align == 0 && (va+compact.size)%align == 0 &&
++    (Array.range v.segments.size).all (fun i => i == rw || (ph i) .kind != 1 ||
++      (ph i) .address+(ph i) .memorySize ≤ r .address)) "no vacant final writable LOAD tail"
++  let candidate ← proposal true start va (← putRow compact 5 (va+compact.size))
++  need (keep.isEmpty || decide (Licensed (padded src candidate.extra) candidate.words keep))
++    "tail assignments change original object bytes"
++  return candidate
+ 
+ def Assignment.finish (p : Assignment) (src : ByteArray) (watched : List Span) : Except String ByteArray := do
+   let out := emit (padded src p.extra) p.metadata

@@ -1,0 +1,42 @@
+--- a/Patchelf/Elf/BootstrapPrefix.lean
++++ b/Patchelf/Elf/BootstrapPrefix.lean
+@@ -152,23 +152,22 @@
+   let backed := dyn.file.bytes src
+   let tables := if keep.isEmpty || backed.size ≤ compact.size then [compact]
+     else [compact,compact ++ backed.extract compact.size backed.size]
+-  let top := (o-(compact.size+strings.size))/align*align
+-  let stops := List.range ((top-o/4096*4096)/align+1)
+-  for i in stops do
+-    let start := top-i*align
+-    let delta := o-start
+-    let va := r .address-delta
+-    let space : Span := ⟨start,delta⟩
+-    if !(delta ≤ r .address && va%align == 0 &&
+-      [4096,8192,16384,32768,65536].all (fun g => o/g == start/g && (r .address)/g == va/g) &&
+-      (r .physicalAddress == r .address || r .physicalAddress == 0) &&
+-      space.within src.size && v.exclusive space && ![v.ehdr,v.pht,v.sht].any (·.overlaps space) &&
+-      !v.segments.any (fun seg => seg.file.overlaps space) &&
+-      !(Array.range v.segments.size).any (fun j => j != rw && (ph j) .kind == 1 &&
+-        (Span.mk va delta).overlaps ⟨(ph j) .address,(ph j) .memorySize⟩)) then continue
+-    for table in tables do
+-      let n := table.size+strings.size
+-      if n > delta || (va+table.size)%align != 0 then continue
++  for table in tables do
++    let n := table.size+strings.size
++    let top := (o-n)/align*align
++    let stops := List.range ((top-o/4096*4096)/align+1)
++    for i in stops do
++      let start := top-i*align
++      let delta := o-start
++      let va := r .address-delta
++      let space : Span := ⟨start,delta⟩
++      if !(delta ≤ r .address && n ≤ delta && va%align == 0 && (va+table.size)%align == 0 &&
++        [4096,8192,16384,32768,65536].all (fun g => o/g == start/g && (r .address)/g == va/g) &&
++        (r .physicalAddress == r .address || r .physicalAddress == 0) &&
++        space.within src.size && v.exclusive space && ![v.ehdr,v.pht,v.sht].any (·.overlaps space) &&
++        !v.segments.any (fun seg => seg.file.overlaps space) &&
++        !(Array.range v.segments.size).any (fun j => j != rw && (ph j) .kind == 1 &&
++          (Span.mk va delta).overlaps ⟨(ph j) .address,(ph j) .memorySize⟩)) then continue
+       let t ← putRow table 5 (va+table.size)
+       if !(src.extract start (start+n)).data.all (· == 0) then continue
+       if keep.isEmpty then return ← proposal false start va t
