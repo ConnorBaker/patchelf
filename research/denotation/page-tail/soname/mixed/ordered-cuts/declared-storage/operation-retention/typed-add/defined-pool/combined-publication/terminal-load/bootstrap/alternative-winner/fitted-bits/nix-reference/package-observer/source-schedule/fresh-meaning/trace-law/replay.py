@@ -21,6 +21,25 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def measured_roots(record):
+    product = parent["BASE"]["facets"]
+    rebound = {k:v for k,v in parent["BUILD"]["recompiled"].items() if k in product}
+    graph = parent["BOOT"]["modules"] | rebound | parent["RECORD"]["modules"] | record["changed"]
+    totals = {}
+    for root in record["roots"]:
+        seen = set()
+        def visit(name):
+            if name in seen:
+                return
+            seen.add(name)
+            for dep in graph[name]["direct"]:
+                visit(dep)
+        visit(root)
+        totals[root] = [len(seen), sum(graph[k]["physical"] for k in seen),
+                        sum(len(graph[k]["direct"]) for k in seen)]
+    return totals
+
+
 def run(sdk, base, work, cases, prepared=False):
     if not prepared:
         base = parent["prepare"](work/"bound", sdk, base, True, ["FixedMeaning", "Cases"])
@@ -30,6 +49,7 @@ def run(sdk, base, work, cases, prepared=False):
     assert sha(HERE.parent/"controls.json") == expected["controls"]["prior"]
     for key in ["prior", "direct", "wp"]:
         record = expected[key]
+        assert measured_roots(record)==record["roots"]
         stage = work/key
         stage.mkdir()
         env = dict(os.environ, LEAN_PATH=str(stage), PATH=str(sdk)+os.pathsep+os.environ["PATH"])
@@ -74,6 +94,7 @@ def run(sdk, base, work, cases, prepared=False):
         for name in order:
             m=record["changed"][name]; rel=path(name)
             assert sha(stage/rel)==m["source"]
+            assert len((stage/rel).read_bytes().splitlines())==m["physical"]
             deps=command(sdk/"lean","--deps",rel).splitlines()
             assert sorted({'.'.join(Path(d).relative_to(stage).with_suffix('').parts)
                            for d in deps if Path(d).is_relative_to(stage)})==m["direct"]
