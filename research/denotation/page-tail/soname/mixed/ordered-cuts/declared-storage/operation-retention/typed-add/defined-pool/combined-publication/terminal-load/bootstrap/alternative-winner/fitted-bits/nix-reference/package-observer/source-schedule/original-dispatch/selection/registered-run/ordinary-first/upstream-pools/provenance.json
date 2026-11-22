@@ -1,0 +1,18 @@
+{
+  "fixtures_commit": "97292122c",
+  "fixture_sources": {
+    "research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/independent-readers/fixture.py": "a6bf785349df6bcf5b0137c24e18b986162f83f01664e4de6dae3305bdaed524",
+    "research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/wire-validity/fixtures.py": "7b7ba0e2dfc8e76e479e55e7333267dd9a47357feedcd1f1ed7ce62d58394d93"
+  },
+  "upstream_commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_source_sha256": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+  "upstream_binary_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "tools": {
+    "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+    "objcopy": "GNU objcopy (GNU Binutils for Ubuntu) 2.42",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "host": "aarch64 Linux",
+  "cleanup": "Every fixture, provider and emitted file lived in TemporaryDirectory; all scratch automatically deleted; no native/compiler builds or external loans."
+}
