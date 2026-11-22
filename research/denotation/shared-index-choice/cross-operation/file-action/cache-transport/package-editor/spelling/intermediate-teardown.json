@@ -23,5 +23,27 @@
   "shared_stages": [
     "lean",
     "requested-v2/lean"
-  ]
+  ],
+  "released_v1": {
+    "allocated_kib": {
+      "lean": 347148,
+      "publication": 26340
+    },
+    "in_tree_links_verified": 2076,
+    "direct_confirmations": [
+      "root",
+      "cost_review",
+      "publication",
+      "derivation"
+    ],
+    "other_consumers": "String reviewer inactive and root reran its cases. Both request and role reviewers had completed their work.",
+    "removed": [
+      "lean",
+      "publication"
+    ],
+    "retained": [
+      "requested-v2/lean",
+      "fixtures"
+    ]
+  }
 }

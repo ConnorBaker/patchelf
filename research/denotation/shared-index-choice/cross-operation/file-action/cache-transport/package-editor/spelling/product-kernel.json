@@ -1,0 +1,102 @@
+{
+  "tree": "e00be3fb07dce4a7a28c20c265917192c43d8f71",
+  "patch": "207c83b57a043f32636bfa2305f1e9a7dbdf92a3d6077f87d8d696c46476c23e",
+  "closure": "8d26ba30fc66a457945c96a7f8eb5a52ec154c56b00125ec360b9cb625189ba1",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "tools": {
+    "lean": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "leanchecker": "d45e0d48cbadeeb39074cf49cb94e9b8b579c9d31aa422d5b0854ec977c82421"
+  },
+  "fresh_kernels": {
+    "Patchelf.Elf.StoredNeeded": {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "exit": 0
+    },
+    "Patchelf.Elf.PrivateNeededSpelling": {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "Patchelf.Elf.PrivateNeededSpelling"
+      ],
+      "exit": 0
+    },
+    "Patchelf.CLI.Flags": {
+      "command": [
+        "lake",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "Patchelf.CLI.Flags"
+      ],
+      "exit": 0
+    }
+  },
+  "printed_axioms": {
+    "Patchelf.Elf.StoredNeeded.Selection": [],
+    "Patchelf.Elf.StoredNeeded.selection": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Patchelf.Elf.StoredNeeded.Selection.sites": [],
+    "Patchelf.Elf.StoredNeeded.Selection.load": [
+      "propext"
+    ],
+    "Patchelf.Elf.StoredNeeded.selectWith": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Patchelf.Elf.NeededSpelling.wanted": [
+      "propext"
+    ],
+    "Patchelf.Elf.NeededSpelling.Offer": [],
+    "Patchelf.Elf.NeededSpelling.Offer.writes": [],
+    "Patchelf.Elf.NeededSpelling.Offer.protected": [],
+    "Patchelf.Elf.NeededSpelling.Offer.permits": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Patchelf.Elf.NeededSpelling.supportedTag": [],
+    "Patchelf.Elf.NeededSpelling.offers": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Patchelf.Elf.NeededSpelling.construct": [
+      "propext",
+      "Quot.sound"
+    ],
+    "Patchelf.CLI.spellingPreparation": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Patchelf.CLI.registeredReplacementFile": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "Patchelf.CLI.flagFile": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "owned_prefix_audit": [
+    "Patchelf.Elf.PrivateNeededSpelling: 45 owned declarations",
+    "Patchelf.Elf.StoredNeeded: 30 owned declarations",
+    "Patchelf.CLI.Flags: 30 owned declarations"
+  ],
+  "whole_module_declarations": {
+    "Patchelf.Elf.PrivateNeededSpelling": 45,
+    "Patchelf.Elf.StoredNeeded": 290,
+    "Patchelf.CLI.Flags": 327
+  },
+  "audit_source_sha256": "62ff2cc482c2db68f131a7de3377621162cd6860500cd1a506becf9be3713dac"
+}
