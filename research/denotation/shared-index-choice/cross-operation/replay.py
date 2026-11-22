@@ -37,18 +37,12 @@ def build(root, graph, sdk, repo, ledger, old=None):
         path=Path(*name.split("."))
         src=path.with_suffix(".lean")
         assert digest((root/src).read_bytes())==row["source"],name
-        reused=old and all((old/path).with_suffix(k).is_file() and digest((old/path).with_suffix(k).read_bytes())==v
-                           for k,v in row["facets"].items())
-        if reused:
-            for k in row["facets"]:
-                os.link((old/path).with_suffix(k),(root/path).with_suffix(k))
-        else:
-            args=[]
-            if row.get("packageSetup"):
-                setup=root/(name+".json")
-                setup.write_text(json.dumps(ledger[name]["setup"]))
-                args=["--setup",setup]
-            lean(*args,"-o",path.with_suffix(".olean"),src)
+        args=[]
+        if row.get("packageSetup"):
+            setup=root/(name+".json")
+            setup.write_text(json.dumps(ledger[name]["setup"]))
+            args=["--setup",setup]
+        lean(*args,"-o",path.with_suffix(".olean"),src)
         for ext,h in row["facets"].items():
             assert digest((root/path).with_suffix(ext).read_bytes())==h,(name,ext)
         deps=lean("--deps",src,stdout=sp.PIPE,text=True).stdout.splitlines()
@@ -79,12 +73,22 @@ def main():
         old,trial,data=root/"old",root/"trial",root/"inputs"
         first=build(old,graphs["old"],sdk,repo,ledger)
         second=build(trial,graphs["trial"],sdk,repo,ledger,old=old)
-        for tier,env,proofs in [(old,first,["Joint"]),(trial,second,["Migration","Published"])]:
-            for module in proofs:
-                sp.run([sdk/"leanchecker","--fresh",module],cwd=tier,env=env,check=True)
+        shutil.copyfile(HERE/"SourceOffers.lean", trial/"SourceOffers.lean")
+        sp.run([sdk/"lean","-DwarningAsError=true","-o","SourceOffers.olean","SourceOffers.lean"],
+               cwd=trial,env=second,check=True)
+        (trial/"Review.lean").write_text("import SourceOffers\nimport Migration\nimport Joint\n"
+            "#print axioms JointIndex.registeredOffers\n#print axioms JointIndex.same_success\n")
+        sp.run([sdk/"lean","-DwarningAsError=true","-o","Review.olean","Review.lean"],
+               cwd=trial,env=second,check=True)
+        for tier,env,module in [(old,first,"Joint"),(trial,second,"Review")]:
+            sp.run([sdk/"leanchecker","--fresh",module],cwd=tier,env=env,check=True)
         sp.run([sdk/"lean","-DwarningAsError=true",HERE/"Audit.lean"],cwd=trial,env=second,check=True)
         data.mkdir()
         fixtures(repo,data)
+        witness=sp.check_output([sdk/"lean","-DwarningAsError=true","--run",HERE/"OfferCase.lean",
+                                 data/"watch"],cwd=trial,env=second,text=True)
+        assert 'Except.ok "proved fields=3, reads=44, registered=5"' in witness
+        assert 'Except.error "original code 456 not licensed uniformly"' in witness
         editor=args.native.resolve()
         if editor.suffix==".zst":
             assert digest(editor.read_bytes())=="d48b2fe7ffef0b798f0f6c069836e0a297e2259b507272c433bf77b704d84899"
