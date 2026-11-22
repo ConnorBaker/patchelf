@@ -11,6 +11,8 @@ On selected runtime `92d3438f4` (tests `7a53c7472`, documentation `03b09da90`), 
 
 The remaining sufficiency obligation includes the preferred whole-image writer result and the ordinary split writer result with its checked observations, from original semantic resources. A result-level chooser projection and the measured executions do not discharge those obligations universally. Preparing the winning separate image on useful original resources belongs to the [source-driven constructor](../from-original/). Equality of its bytes with an output is insufficient evidence that earlier candidates lost.
 
+`enabledFile` accounts for the outside setup when consuming a reached file theorem. It takes the actual absent variable read, successful logging setup and processing log, and a file-action equality relating the state before the source read to the later state at which publication begins. It transports the caught action at that later state through the actual main. Early setup errors remain visible in the more general `command` equation. Its hypotheses do not imply that the necessary input read, earlier candidate failures or final write happen successfully. [Environment and reached-state equation](OneFile.lean)
+
 ## Discriminating controls
 
 All probes use independently reconstructed original bytes, keep source and output paths distinct and check the source hash again after execution. Width is the exported object's ELF64 `st_size`. Destination hashes, every observation and the complete output/error trace are in the [ten-case matrix](controls.json). [Construction from the case-77 fixture](replay.py) · [Production calls exercised](Routes.lean) · [Original and reacquired resource checks](Facts.lean)
@@ -39,6 +41,7 @@ The unchanged normal command imports 146 modules, 34,613 physical Lean lines and
 | Executable main plus chooser | 153 | 34,881 | 352 |
 | Executable main plus chooser and split-body reduction | 157 | 35,023 | 357 |
 | Existing FORCE AllClassRoute with the shorter compiled proof | 150 | 34,820 | 349 |
+| Main with successful setup, reached file and split-body reduction | 158 | 35,060 | 358 |
 | Main plus both chooser proofs and split-body reduction | 162 | 35,299 | 364 |
 
 Specializing static flag lookups before unfolding the large IO continuation changes the unforced boundary from 87 to 89 physical proof lines, reducing its public interface from 96,558,432 to 18,185,360 bytes. The same change on the matched prior FORCE theorem adds one line (55 to 56) and reduces 96,633,792 to 19,629,640 bytes. The two reduced interfaces together are 37,815,000 bytes. These are compiler artifact measurements, with identical theorem statements on each comparison. They do not reduce the runtime implementation. The prior downstream FORCE proofs retain their separately [verified existing interfaces](../public-force/); this experiment re-elaborated the five modules leading to AllClassRoute. [Exact unforced comparison](direct-recovery.patch) · [Exact FORCE comparison](compact-force.patch)

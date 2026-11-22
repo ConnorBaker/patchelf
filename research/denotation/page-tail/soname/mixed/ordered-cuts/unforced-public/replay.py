@@ -16,12 +16,12 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 OLD = HERE.parent/'public-force'
 NORMAL = '7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982'
-COMPACT = 'Recovery Earlier Boundary ParsedAt Argv SplitBody Cache Ordinary SplitChoice NativeSetDash MainEntry'.split()
+COMPACT = 'Recovery Earlier Boundary ParsedAt Argv SplitBody Cache Ordinary SplitChoice NativeSetDash MainEntry OneFile'.split()
 FORCE = 'PublicationProjection DataRoles DataClass ClassEarlier AllClassRoute'.split()
 FLAGS = ['-DwarningAsError=true','-DmaxHeartbeats=200000']
 ROOTS = {'file':['Boundary'], 'command+file':['Argv'], 'ordinary':['SplitChoice'],
          'public+ordinary':['Argv','SplitChoice'], 'force':['AllClassRoute'],
-         'joint':['AllClassRoute','Argv','SplitChoice'], 'main':['MainEntry'], 'main+ordinary':['MainEntry','SplitChoice'], 'shipping+joint':['MainEntry','AllClassRoute','SplitChoice']}
+         'joint':['AllClassRoute','Argv','SplitChoice'], 'setupToFile':['OneFile'], 'setupToFile+ordinary':['OneFile','SplitChoice'], 'main':['MainEntry'], 'main+ordinary':['MainEntry','SplitChoice'], 'shipping+joint':['MainEntry','AllClassRoute','SplitChoice']}
 sys.dont_write_bytecode = True
 
 def sha(path):
@@ -112,7 +112,7 @@ def main():
             shutil.copyfile(HERE/(n+'.lean'),stage/(n+'.lean'))
             graph[n] = bind(sdk,stage,lib,n)
             assert graph[n]==known['compact'][n],n
-        command(sdk,stage,lib,sdk/'leanchecker','MainEntry','SplitChoice')
+        command(sdk,stage,lib,sdk/'leanchecker','OneFile','SplitChoice')
         assert command(sdk,stage,lib,sdk/'lean',*FLAGS,HERE/'Audit.lean').strip()==known['audit']['compact']
         if a.controls:
             controls(sdk,stage,lib)

@@ -1,5 +1,5 @@
 import Lean
-import MainEntry
+import OneFile
 import SplitChoice
 open Lean
 run_elab do
