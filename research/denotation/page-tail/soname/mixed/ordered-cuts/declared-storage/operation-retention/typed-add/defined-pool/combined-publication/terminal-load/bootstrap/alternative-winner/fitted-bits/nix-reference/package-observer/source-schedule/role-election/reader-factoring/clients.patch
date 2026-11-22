@@ -1,0 +1,282 @@
+--- a/Accepted.lean
++++ b/Accepted.lean
+@@ -1,6 +1,7 @@
+ import Elected
+ import OriginalPreparation
+ open Patchelf Elf ClassView StoredNeeded CLI SourceWindow
++open PathNameRead
+ namespace StoredDispatch
+ 
+ structure Accepted (src raw : ByteArray) (ws : Words) extends Pair src ws raw where
+--- a/Elected.lean
++++ b/Elected.lean
+@@ -3,6 +3,7 @@
+ import StoredSections
+ import Requested
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet SourceWindow
++open PathNameRead
+ namespace StoredDispatch
+ 
+ abbrev Value := (VersionSupport.ObjectKey × Bool) × DeclaredSymbolNames × PathRoleValue (Option ByteArray)
+@@ -21,8 +22,8 @@
+   let ⟨bs,as,oldW,newW,same⟩ ← fromWorlds src ws raw h.v h.elected
+   let a : PathNameSource := ⟨h.v,s.2,s.1,bs⟩
+   let b : PathNameSource := ⟨h.v,t.2,t.1,as⟩
+-  return ⟨a,b,h.original.trans (by rw [fields,oldS]; change (readWorlds _ _ _ >>= _) = _;rw [oldW];rfl),
+-    h.fresh.trans (by rw [fields,newS];change (readWorlds _ _ _ >>= _) = _;rw [newW];rfl),
++  return ⟨a,b,h.original.trans (by rw [fields,oldS]; change (readWorlds .both _ _ _ >>= _) = _;rw [oldW];rfl),
++    h.fresh.trans (by rw [fields,newS];change (readWorlds .both _ _ _ >>= _) = _;rw [newW];rfl),
+     by
+       have syms := congrArg (List.map fun (w : Nat × List Value) => let (p,rs) := w;  (p,rs.map fun (r : Value) => r.2.1)) same
+       have paths := congrArg (List.map fun (w : Nat × List Value) => let (p,rs) := w;  (p,rs.map fun (r : Value) => r.2.2)) same
+--- a/Elections.lean
++++ b/Elections.lean
+@@ -1,16 +1,15 @@
+-import Dispatch
+ import Read
+ import RowPair
+-open Patchelf Elf ClassView StoredNeeded SourceWindow FixedOrigin.GrowingNames
++open Patchelf Elf ClassView StoredNeeded SourceWindow PathNameRead
+ namespace StoredDispatch
+ structure Header (src : ByteArray) (ws : Words) where
+   v : View
+-  original : pathNameSource src = fields v v.format src
+-  fresh : pathNameSource (emit src ws) = fields v v.format (emit src ws)
+-  elected : elections v v.format (emit src ws) = elections v v.format src
++  original : pathNameSource src = fields .both v v.format src
++  fresh : pathNameSource (emit src ws) = fields .both v v.format (emit src ws)
++  elected : elections .both v v.format (emit src ws) = elections .both v v.format src
+ 
+ private theorem elections_licensed (h : Licensed src ws (programReads v)) :
+-    elections v v.format (emit src ws) = elections v v.format src := by
++    elections .both v v.format (emit src ws) = elections .both v v.format src := by
+   have rows : (List.range v.segments.size).map (fun i => v.format.field (emit src ws) v.format.program (v.phBase i)) =
+       (List.range v.segments.size).map (fun i => v.format.field src v.format.program (v.phBase i)) := by
+     apply List.map_congr_left
+@@ -26,7 +25,7 @@
+   let f := v.format
+   let ⟨same⟩ ← StoredSections.demand (g=f) "original ELF identification"
+   have id := found.trans (congrArg Except.ok same)
+-  let ⟨pass⟩ ← StoredSections.demand (eligible f src=false) "unsupported original path-name class"
++  let ⟨pass⟩ ← StoredSections.demand (excluded f src=false) "unsupported original path-name class"
+   let ⟨h⟩ ← StoredSections.demand (Licensed src ws (DormantFrame.footprint src f)) "ELF view fields change"
+   let ⟨p⟩ ← StoredSections.demand (Licensed src ws (programReads v)) "active program table fields change"
+   have bytesEq : (emit src ws).extract 0 16=src.extract 0 16 := emit_read h
+@@ -39,8 +38,9 @@
+     exact Or.inl (Or.inl (Or.inr ⟨f,mem,k,slot,rfl⟩))
+   have oldId := (DormantFrame.identify_prefix src).trans id
+   have freshId := (congrArg identify bytesEq).trans oldId
+-  have valid : eligible f (emit src ws)=false := by simpa only [eligible,emit_size,field] using pass
++  have valid : excluded f (emit src ws)=false := by simpa only [excluded,emit_size,field] using pass
+   have freshView := (DormantFrame.view_emit_footprint _ _ _ id h).trans parsed
+-  return ⟨v,(actual_core oldId pass parsed).trans (exactCore _ _ _),
+-    (actual_core freshId valid freshView).trans (exactCore _ _ _),elections_licensed p⟩
++  return ⟨v,by simp only [pathNameSource,pathNameSourceFor,oldId,pure_bind,pass,Bool.false_eq_true,↓reduceIte,parsed];rfl,
++    by simp only [pathNameSource,pathNameSourceFor,freshId,pure_bind,valid,Bool.false_eq_true,↓reduceIte,freshView];rfl,
++    elections_licensed p⟩
+ end StoredDispatch
+--- a/GroupPair.lean
++++ b/GroupPair.lean
+@@ -1,6 +1,6 @@
+-import MappedBody
+ import RolePlan
+ open Patchelf Elf ClassView StoredNeeded
++open PathNameRead (Rows NameGroup groupLoop groupRead roleGroups mappedRole bounds)
+ namespace StoredMeaning
+ private theorem loop_congr {xs : List α} {f g : α → β → Except String (ForInStep β)}
+     (at_ : ∀ a ∈ xs, ∀ b, f a b=g a b) (init : β) : forIn xs init f=forIn xs init g := by
+--- a/MappedGroups.lean
++++ b/MappedGroups.lean
+@@ -1,5 +1,6 @@
+ import GroupPair
+ open Patchelf Elf ClassView StoredNeeded
++open PathNameRead (Rows NameGroup groupLoop groupRead roleGroups mappedRole bounds)
+ namespace StoredMeaning
+ 
+ def nonpath (rs : Rows) := rs.filter (fun x => x.1!=29)
+--- a/MappedPair.lean
++++ b/MappedPair.lean
+@@ -1,6 +1,7 @@
+ import MappedGroups
+ import Preparation
+ open Patchelf Elf ClassView StoredNeeded StoredMeaning
++open PathNameRead (Rows NameGroup groupLoop groupRead roleGroups mappedRole bounds)
+ namespace StoredMapped
+ def fields (v : View) (o : Nat) := (List.range v.segments.size).flatMap fun i =>
+   ([.kind,.address,.fileSize] : List Slot).map (v.format.program.locate · (o+i*v.format.program.size))
+--- a/Paired.lean
++++ b/Paired.lean
+@@ -1,5 +1,5 @@
+-import Dispatch
+-open Patchelf Elf ClassView
++import Patchelf.Elf.PathSymbolNames
++open Patchelf Elf ClassView PathNameRead
+ namespace StoredDispatch
+ 
+ structure Both (l r : E α) (left right : α → β) where
+@@ -8,19 +8,6 @@
+   original : l = .ok old
+   emitted : r = .ok fresh
+   agrees : right fresh = left old
+-
+-theorem appendM_map (xs : List α) (g : α → E β) (acc : List β) :
+-    appendM xs g acc = (fun ys => acc ++ ys) <$> xs.mapM g := by
+-  induction xs generalizing acc with
+-  | nil => simp [appendM]
+-  | cons x xs ih =>
+-    simp only [appendM,List.forIn_cons,List.mapM_cons]
+-    cases hx : g x with
+-    | error e => rfl
+-    | ok a =>
+-      change appendM xs g (acc++[a]) = _
+-      rw [ih]
+-      cases xs.mapM g <;> simp [Functor.map,Except.map,bind,Except.bind,pure,Except.pure]
+ 
+ def pairedList (xs : List ι) (l r : ι → E α) (left right : α → β)
+     (each : ∀ i, E (Both (l i) (r i) left right)) :
+@@ -33,7 +20,4 @@
+     return ⟨a :: b, aa :: bb,by rw [List.mapM_cons,old,olds];rfl,
+       by rw [List.mapM_cons,fresh,news];rfl,by simp only [List.map_cons,eq,eqs]⟩
+ 
+-theorem appendM_nil (xs : List α) (f : α → E β) : appendM xs f = xs.mapM f := by
+-  rw [appendM_map]
+-  cases xs.mapM f <;> simp [Functor.map, Except.map]
+ end StoredDispatch
+--- a/Publication.lean
++++ b/Publication.lean
+@@ -1,6 +1,7 @@
+ import Accepted
+ import AcquireWindow
+ open Patchelf Elf ClassView StoredNeeded CLI SourceWindow
++open PathNameRead
+ namespace StoredDispatch
+ 
+ def qualified (src text key : ByteArray) (va : Nat) (mask : UInt8) (witness : Option UInt8 := none) :
+--- a/SectionPair.lean
++++ b/SectionPair.lean
+@@ -1,6 +1,6 @@
+-import SectionRun
+ import RowPair
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet StoredMeaning
++open PathNameRead (sectionStep sectionArea State)
+ namespace StoredSections
+ structure Related (raw : ByteArray) (l r : State) : Prop where
+   symbols : r.2=l.2
+@@ -8,8 +8,8 @@
+   strings : r.1.map (fun a => observePathRole a.strings)=l.1.map (fun a => requested raw a.strings)
+ 
+ def one (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (f : Format) (sec : ClassView.Section)
+-    (l r : State) (previous : Related raw l r) : E {new : State × State //
+-    step v f src sec l=.ok (.yield new.1) ∧ step v f (emit src ws) sec r=.ok (.yield new.2) ∧ Related raw new.1 new.2} := do
++    (l r : State) (previous : Related raw l r) : Except String {new : State × State //
++    sectionStep v f src sec l=.ok (.yield new.1) ∧ sectionStep v f (emit src ws) sec r=.ok (.yield new.2) ∧ Related raw new.1 new.2} := do
+   if eligible : sec.kind == 11 || sec.kind == 6 then
+     let ⟨p,hp⟩ ← (StoredNeeded.stored v.sections[sec.link]?).mapError (fun _ => "missing linked string table")
+     let ⟨fits⟩ ← demand (sec.file.pos+sec.file.len ≤ src.size ∧ p.file.pos+p.file.len ≤ src.size) "source linked extent"
+@@ -19,13 +19,13 @@
+       let ⟨live⟩ ← demand (Licensed src ws (symReads src f sec.file p.file)) "linked st_name or symbol spelling changes"
+       have target := group_emit old fits.1 fits.2 live
+       return ⟨(⟨l.1,l.2.push ns⟩,⟨r.1,r.2.push ns⟩),by
+-        simp only [step,eligible,if_true]
++        simp only [sectionStep,eligible,if_true]
+         simp [hp,ok,sym,old,need,bind,Except.bind,pure,Except.pure],by
+-        simp only [step,eligible,if_true]
++        simp only [sectionStep,eligible,if_true]
+         simp [hp,emit_size,ok,sym,target,need,bind,Except.bind,pure,Except.pure],
+         ⟨congrArg (·.push ns) previous.symbols,previous.extents,previous.strings⟩⟩
+     else
+-      let a := area sec f
++      let a := sectionArea sec f
+       let ⟨old,oldRows⟩ ← marked (f.rows src a)
+       let some j := old.findIdx? (·.1 == 29) | throw "original linked RUNPATH absent"
+       let i := StoredMeaning.field src ws f a j .value
+@@ -34,15 +34,15 @@
+       let left : PathNameRole := ⟨sec.file,0,[],old,p.file.bytes src,#[],pair.before,#[]⟩
+       let right : PathNameRole := ⟨sec.file,0,[],values old i,PoolIndex.window src ws p.file,#[],pair.after,#[]⟩
+       have off : (sec.kind==11)=false := Bool.eq_false_iff.mpr sym
+-      have oldRows' : f.rows src (area sec f) = .ok old := oldRows
+-      have rows' : f.rows (emit src ws) (area sec f) = .ok (values old i) := rows
++      have oldRows' : f.rows src (sectionArea sec f) = .ok old := oldRows
++      have rows' : f.rows (emit src ws) (sectionArea sec f) = .ok (values old i) := rows
+       return ⟨(⟨l.1.push left,l.2⟩,⟨r.1.push right,r.2⟩),by
+-        simp only [step,eligible,if_true]
++        simp only [sectionStep,eligible,if_true]
+         simp [hp,ok,off,need,bind,pure,Except.bind,Except.pure,oldRows',pair.original,left],by
+-        simp only [step,eligible,if_true]
++        simp only [sectionStep,eligible,if_true]
+         simp [hp,emit_size,ok,off,need,bind,pure,Except.bind,Except.pure,rows',pair.fresh,right,PoolIndex.window_image],
+         ⟨previous.symbols,by simp only [Array.map_push,previous.extents];rfl,
+           by simp only [Array.map_push,previous.strings]; exact congrArg (Array.push _) pair.requested⟩⟩
+-  else return ⟨(l,r),by simp [step,eligible,bind,Except.bind,pure,Except.pure],by
+-    simp [step,eligible,bind,Except.bind,pure,Except.pure],previous⟩
++  else return ⟨(l,r),by simp [sectionStep,eligible,bind,Except.bind,pure,Except.pure],by
++    simp [sectionStep,eligible,bind,Except.bind,pure,Except.pure],previous⟩
+ end StoredSections
+--- a/StoredSections.lean
++++ b/StoredSections.lean
+@@ -1,10 +1,11 @@
+ import SectionPair
+ open Patchelf Elf ClassView StoredNeeded
++open PathNameRead (State sectionStep linked E)
+ namespace StoredSections
+ 
+ private def traverse (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (f : Format)
+     (ss : List ClassView.Section) (l r : State) (agree : Related raw l r) : E {last : State × State //
+-    forIn ss l (step v f src)=.ok last.1 ∧ forIn ss r (step v f (emit src ws))=.ok last.2 ∧ Related raw last.1 last.2} := do
++    forIn ss l (sectionStep v f src)=.ok last.1 ∧ forIn ss r (sectionStep v f (emit src ws))=.ok last.2 ∧ Related raw last.1 last.2} := do
+   match ss with
+   | [] => return ⟨(l,r),rfl,rfl,agree⟩
+   | head::rest =>
+@@ -13,8 +14,8 @@
+     return ⟨last,by simp [List.forIn_cons,old,bind,Except.bind,left],by simp [List.forIn_cons,fresh,bind,Except.bind,right],final⟩
+ 
+ def fromOriginal (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (f : Format) :
+-    E {last : State × State // run v f src=.ok last.1 ∧ run v f (emit src ws)=.ok last.2 ∧ Related raw last.1 last.2} := do
++    E {last : State × State // linked v f src=.ok last.1 ∧ linked v f (emit src ws)=.ok last.2 ∧ Related raw last.1 last.2} := do
+   let ⟨last,old,fresh,sites⟩ ← traverse src ws raw v f v.sections.toList ⟨#[],#[]⟩ ⟨#[],#[]⟩ ⟨rfl,rfl,by simp⟩
+-  return ⟨last,by simpa only [run,Array.forIn_toList] using old,by simpa only [run,Array.forIn_toList] using fresh,sites⟩
++  return ⟨last,by simpa only [linked,Array.forIn_toList] using old,by simpa only [linked,Array.forIn_toList] using fresh,sites⟩
+ end StoredSections
+ #print axioms StoredSections.fromOriginal
+--- a/WorldPairs.lean
++++ b/WorldPairs.lean
+@@ -1,6 +1,7 @@
+ import Paired
+ import ActualMapped
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet
++open PathNameRead
+ namespace StoredDispatch
+ 
+ def roleValue (observe : PathStrings → PathRoleValue (Option ByteArray)) (r : PathNameRole) :=
+@@ -13,22 +14,22 @@
+     E (Both (inWorld v v.format src w) (inWorld v v.format (emit src ws) w)
+       (worldValue (StoredSections.requested raw)) (worldValue observePathRole)) := do
+   let ⟨bs,as,hb,ha,observed⟩ ← pairedList w.2
+-    (fun (ls,o) => StoredMeaning.mappedRole v v.format src ls o)
+-    (fun (ls,o) => StoredMeaning.mappedRole v v.format (emit src ws) ls o)
++    (fun (ls,o) => mappedRole v v.format src ls o)
++    (fun (ls,o) => mappedRole v v.format (emit src ws) ls o)
+     (roleValue (StoredSections.requested raw)) (roleValue observePathRole) fun (ls,o) => do
+       let ⟨(b,a),orig,fresh,keys,syms,paths⟩ ← StoredMapped.actual src ws raw v ls o
+       return ⟨b,a,orig,fresh,Prod.ext keys (Prod.ext syms paths)⟩
+-  return ⟨(w.1,bs),(w.1,as),by simp only [inWorld,appendM_nil,hb]; rfl,
+-    by simp only [inWorld,appendM_nil,ha]; rfl, Prod.ext rfl observed⟩
++  return ⟨(w.1,bs),(w.1,as),by simp only [inWorld,hb]; rfl,
++    by simp only [inWorld,ha]; rfl, Prod.ext rfl observed⟩
+ 
+ def fromWorlds (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View)
+-    (replay : elections v v.format (emit src ws)=elections v v.format src) :
+-    E (Both (readWorlds v v.format src) (readWorlds v v.format (emit src ws))
++    (replay : elections .both v v.format (emit src ws)=elections .both v v.format src) :
++    E (Both (readWorlds .both v v.format src) (readWorlds .both v v.format (emit src ws))
+       (List.map (worldValue (StoredSections.requested raw))) (List.map (worldValue observePathRole))) := do
+   if hd : v.segments.any (·.kind == 2) then
+-    let ⟨ws',hw⟩ ← marked (elections v v.format src)
++    let ⟨ws',hw⟩ ← marked (elections .both v v.format src)
+     let ⟨a,b,old,fresh,rel⟩ ← pairedList ws' _ _ _ _ (oneWorld src ws raw v)
+-    return ⟨a,b,by simp only [readWorlds,hd,↓reduceIte,hw,bind,Except.bind,appendM_nil];exact old,
+-      by simp only [readWorlds,hd,↓reduceIte,replay,hw,bind,Except.bind,appendM_nil];exact fresh,rel⟩
++    return ⟨a,b,by simp only [readWorlds,hd,↓reduceIte,hw,bind,Except.bind];exact old,
++      by simp only [readWorlds,hd,↓reduceIte,replay,hw,bind,Except.bind];exact fresh,rel⟩
+   else return ⟨[],[],by simp [readWorlds,hd];rfl,by simp [readWorlds,hd];rfl,rfl⟩
+ end StoredDispatch
