@@ -28,3 +28,17 @@ gzip -dc results.json.gz | cmp - run.json
 ```
 
 The receipt has 80 versioned edit records, eight originals and 20 executable edits. The positional theorem justifies a source condition on overlapping dynamic strings. Proving that the whole ordinary command succeeds from original-file conditions still requires the remaining readers and write effects. The insertion, program execution, provider and Nix observations each constrain their own consumers. [Other retained byte reads](../nix-reference/README.md) · [SONAME and symbol-index counterexample](../soname-slot/README.md)
+
+## When another name starts before the path
+
+Removing the zero before `/original/long` makes the path an interior string. At SONAME index 8 the loaded alias is `sampled`. At index 16 it is `libsample.so!/original/long`. The program still returns bit 3 of the byte at VA 0x400157. A fixed edit retaining that bit publishes successfully in 2,049 bytes when the alias is separate. The same edit shortens the enclosing SONAME to `libsample.so!x`. glibc loses the old alias and Lean refuses publication. Length and index checks that consider only names starting *inside* the path would miss the enclosing reader. [Generator and client](interior.py) · [Originals, edits and public outcomes](interior.json)
+
+A different placement satisfies the enclosing source. Here is how the observations determine it.
+
+1. Moving the path into upstream's extended pool leaves the original alias available, but the entry reads 90 and exits 1. Setting only the retained bit to its original value changes 90 to 82 and restores exit 0.
+2. The exported `_start` object reads 96 bytes beginning in the value word of DYNAMIC row 7. The word was 44, the original pool size. The new path has index 44. Of the nine positions for the path among the ordered nonpath rows, only position 7 restores the whole object. glibc now reads the two original exported payloads and the original alias. The Lean publisher still refuses.
+3. The selected declared-object reader also includes the *section index of the symbol table*. Restoring just that index, with its references, lets the publisher accept the 66,353-byte file. Restoring only the two defining sections' indices still refuses. Conversely, restoring that object reading and leaving the entry bit untouched produces a published ELF that exits 1. The program's independent read matters even after the ordinary checks all pass. [Original checker at selected source `92d3438f4`, `lean/Patchelf/Elf/MappedPathSet.lean`, lines 206–237](../role-index/selected-public/README.md) · [Actual publisher used](Prepare.lean) · [All distinguishing results](interior.json)
+
+The final accepted file is a supplied witness. The ordinary selected command still refuses the enclosing source, and this example assumes a particular upstream layout on which to solve the payload constraints. It establishes feasibility and identifies which observations constrain this layout. A general package request can say which object or behavior must survive without fixing the ordinal that the current declared-object reader returns.
+
+Run `interior.py UPSTREAM SELECTED --indexed LIB --main MAIN --lean LEAN` with the selected-base indexed VM and a one-line `MAIN` importing `Patchelf.Main`. Compare its stdout with `interior.json`. A release build of the unmodified selected editor supplies the native control. [Selected source and VM rebuild](../role-index/selected-public/README.md)
