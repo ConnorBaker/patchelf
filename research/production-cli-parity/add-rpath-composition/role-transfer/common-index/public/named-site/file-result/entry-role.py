@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import resource
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -22,7 +23,7 @@ def probe(lib):
                        capture_output=True,text=True,env=ENV,timeout=15)
     return [p.returncode,p.stdout.strip()]
 
-def compare(executables):
+def compare(executables, move=False):
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     result={}
     with tempfile.TemporaryDirectory(prefix="elf-entry-role-") as td:
@@ -61,6 +62,19 @@ def compare(executables):
                     assert rec["unchanged"]
                 else:
                     rec.update(output=sha(out.read_bytes()),call=probe(out))
+                    if move and rec["call"] == [0,"37"]:
+                        pkg=t/"prepared"
+                        pkg.mkdir()
+                        shutil.copyfile(t/"libpkgdep.so",pkg/"libpkgdep.so")
+                        out.rename(pkg/"libexample.so")
+                        moved=t/(name+key+"-relocated")
+                        pkg.rename(moved)
+                        rec["moved_call"]=probe(moved/"libexample.so")
+                        (moved/"libpkgdep.so").rename(moved/"withdrawn")
+                        chk=subprocess.run([sys.executable,"-IS","-c","import ctypes,sys; ctypes.CDLL(sys.argv[1])",moved/"libexample.so"],
+                                           env=ENV,capture_output=True,text=True,timeout=15)
+                        rec["missing_provider"]=chk.returncode!=0 and "libpkgdep.so: cannot open shared object file" in chk.stderr
+                        assert rec["moved_call"]==[0,"37"] and rec["missing_provider"]
                 info["editors"][name]=rec
             assert source.read_bytes()==with_entry(data)
             result[key]=info
@@ -69,5 +83,7 @@ def compare(executables):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("editor",nargs="+",metavar="NAME=PATH")
-    editors=dict(arg.split("=",1) for arg in parser.parse_args().editor)
-    print(json.dumps(compare(editors),indent=2))
+    parser.add_argument("--move",action="store_true",help="Move successful packages and test again with their provider withdrawn")
+    args=parser.parse_args()
+    editors=dict(arg.split("=",1) for arg in args.editor)
+    print(json.dumps(compare(editors,args.move),indent=2))
