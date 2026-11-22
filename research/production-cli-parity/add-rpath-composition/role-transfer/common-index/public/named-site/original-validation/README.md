@@ -1,0 +1,42 @@
+# What the default typed validator establishes for stored ADD
+
+On the three-pool GNU DSO, the original ELF and the ADD argument `x` suffice to compute a file, prove that the normal typed validator accepts it, and compute the exact typed ELF that the ordinary parser will return on its bytes. The same executable named queries used by `storedRoleAppend` then read the requested RUNPATH, observe no RPATH and retain the ordered NEEDED and SONAME spellings. The actual command at `8d616f014` emits SHA-256 `bf6f5aa59f625fbab02ef81b91df9bd867726aac51a7082c6dc41e6c95ce84ee`. The original named pool spells `$NRIGIN`, the linked pool spells `$XRIGIN` and the mapped pool spells `$ORIGIN`. Across the 133,136-byte file, the only differing byte is at offset 65,256, where the stored index changes from 65 to 54. [Named interpretation](NamedValidation.lean) · [Original role and index proof](../../original-roles/named/README.md) · [Normal native evidence](../normal-native-8d616f014/README.md)
+
+## Derivation from the original
+
+Given the receipt for the original file and requested ADD, `validatedOriginal` returns its emitted bytes, the receipt and `validateBytes out = .ok ()`. The stronger `typedNames` returns a value `p : ParsedElf` with `parse out = .ok p`, the validation result and all four named-query equations on `p.elf`. A caller already holding the original receipt can use the stronger operation directly. An independent reviewer rebuilt both leaves, kernel-checked them and repeated the common, overlapping, aligned and alias controls. [Validity result](ValidatedAdd.lean) · [Fresh parse and name equations](NamedValidation.lean)
+
+The earlier wire proof already derived equality of the emitted parse to a typed model obtained by changing the contents of one DYNAMIC section in the original. Its result discarded that equality. Exposing the model and parse witness in the existing `transport` proof allows the named reader and the validator to consume the same interpretation. The projected row list comes from applying the proposed assignments inside the original DYNAMIC section. All other section contents, the original offset tables and the byte size stay framed by the original permissions. The older fitting proof had different resources, including a pool-spelling replacement, and did not directly supply this concrete output parse. [Minimal proof and API changes](projected.patch) · [Wire certificate reused here](../../../../../../../denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/original-dispatch/source-wire/README.md) · [Earlier fitting certificate](../../../../../../path-version-needs/fitting-source-choice/mode-source/original-validity/README.md)
+
+| Source evidence | What its transport supplies |
+|---|---|
+| Successful `validateBytes src` | Original parsed validity, declared section backing, disjoint section and table ranges, program/section consistency, LOAD congruence and coverage. These are the selected product validator's conditions for this profile. |
+| Original typed DYNAMIC and named string-table selection, licensed assignments, widths and original declared read supports | Exact emitted ELF header, program and section descriptors. All section payloads other than the locally projected DYNAMIC are framed. The encoded DYNAMIC size stays fixed. |
+| Projected row count, NULL positions, string-reference classification and unchanged-or-in-bounds indices | Typed row and default named-pool bounds on the new image. The named model validates checked symbol indices using its original framed symbol data and selected string pool. |
+| Original NEEDED and SONAME reads, source-model RUNPATH/RPATH/NEEDED/SONAME reads | Correct first-NUL spelling and multiplicity in the freshly parsed typed named view. An in-bounds index alone cannot establish this observation. |
+
+The solver admits assignments entirely within one source section and preserves the supporting metadata and unused NULL payloads. An ELF can support a valid ADD outside this source profile. On the two-field partial fixture the actual editor succeeds with a different placement while the one-field certificate declines. The ordinary `flagFile` additionally obtains `ready` from `pathOrNeededBytes`, performs its own fresh role and version checks and commits the result. The theorem here is about `emit src words`; applying it to `ready` requires its construction or an equality. Six runs through actual `Patchelf.Main` exercise destination behavior separately. [Normal caller and two-field example](../README.md) · [Checked command results](verified.json.gz)
+
+## Discriminating inputs
+
+* Index 44 is in range and the emitted file passes `validateBytes`, but the freshly parsed named RUNPATH is `$ORIGIN:x` where `$NRIGIN:x` is required. At 54 the source model and fresh parse agree on the requested spelling. At 73 the selected pool has exactly 73 bytes, the source projection rejects the changed index and the real validator returns `parseFailed dynamicOffsetOutOfBounds`. [Offered indices](Choices.lean)
+* Extending only the declared `.comment` section from 45 to 46 bytes makes it overlap the next section. The original three-reader constructor still selects 54 and supplies the spelling receipt. Both the input and that output fail ordinary validation. Source validity fails before the joined proof returns a file. The ordinary command returns its saved ownership error and leaves the destination sentinel and mtime intact. [Validator and command controls](verified.json.gz)
+* A third original enlarges just the named string table from 73 to 80 bytes in its existing gap and points one dynamic symbol name at index 75. The default validator and `validateBytesAtPools src 14 14` succeed. Selecting its linked symbol pool explicitly with `validateBytesAtPools src 14 13` returns `isValidFailed`. This establishes which pool each validation covers. [Exact fixture construction](replay.py) · [Observer](Choices.lean)
+
+## Cost and reproduction
+
+The product and its public CLI are unchanged in this comparison. Published proof costs count transitive project modules and physical Lean source lines including comments and blanks. A single Lean module importing Main and both proof APIs elaborates. The final row is the set union across four separately compiled executable controls. An attempted simultaneous import of the controls failed because each defines the global `main`. The axiom audits therefore run separately. All rows count each shared module once. The proof variant also removes an inherited local 1,800,000-heartbeat allowance on the image equality lemma. All twelve wire modules and the new proof and control modules compile with the default limit and warnings as errors. [Complete dependency and axiom records](verified.json.gz)
+
+| Root or union | Modules | Physical lines | Direct project imports |
+|---|---:|---:|---:|
+| Product Main | 146 | 34,687 | 343 |
+| Original role receipt | 155 | 35,339 | 359 |
+| Revised wire model | 36 | 13,490 | 68 |
+| ADD receipt and typed validity | 168 | 36,155 | 380 |
+| ADD receipt, validity and four named equations | 168 | 36,183 | 380 |
+| Main with both proof APIs | 170 | 36,265 | 383 |
+| Main, both proof APIs and four executable controls | 174 | 36,322 | 387 |
+
+In ten interpreted calls on this source, validating the existing emitted file took 29.5 ms total. Acquiring the original ADD receipt took 1,411.5 ms. Acquiring it together with the typed named result took 1,569.1 ms. Each timed iteration read the input behind IO and forced the result. The three values measure different tasks in one VM run under uncontrolled machine load. Keeping the product's fresh validator is inexpensive on this fixture. [Timed code](Cost.lean) · [Raw timings](timings.txt)
+
+Run `python3 -B replay.py SDK_BIN VERIFIED_FLAT_8D616` with the pinned Lean 4.29.1 compiler and a source-bound flat product closure. The replay validates the product and named receipt ledgers, regenerates fixtures from their original recipes, rebuilds the proof modules including the two whole kernel checks, audits the declarations and runs the typed and actual command controls. Use `--receipt NEW_FILE` to produce a separate candidate receipt for comparison. The inputs come from the previous named-role experiment. [Replay](replay.py) · [Product binding authority](../bindings.json.gz)

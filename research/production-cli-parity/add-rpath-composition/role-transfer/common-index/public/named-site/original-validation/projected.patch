@@ -1,0 +1,31 @@
+--- a/Local.lean
++++ b/Local.lean
+@@ -63 +62,0 @@
+-set_option maxHeartbeats 1800000 in
+--- a/MultiValid.lean
++++ b/MultiValid.lean
+@@ -72 +72,3 @@
+-    validateBytes (emit src ws) = .ok () := by
++    ∃ v : ((image src h).updateSectionContent di (.dynamic next)).IsValid,
++      parse (emit src ws) = .ok ⟨(image src h).updateSectionContent di (.dynamic next),v⟩ ∧
++      validateBytes (emit src ws) = .ok () := by
+@@ -80,0 +83 @@
++  refine ⟨v,fo,?_⟩
+--- a/StoredWire.lean
++++ b/StoredWire.lean
+@@ -25 +25,6 @@
+-def sourceWire (src : ByteArray) (ws : Words) : Except String (PLift (validateBytes (emit src ws) = .ok ())) := do
++structure Model (out : ByteArray) where
++  parsed : ParsedElf
++  exactParse : parse out = .ok parsed
++  validated : validateBytes out = .ok ()
++
++def sourceModel (src : ByteArray) (ws : Words) : Except String (Model (emit src ws)) := do
+@@ -42 +47,6 @@
+-  return ⟨transport l hh i fit ds dyn found pool rows idx old bounds (by cases z : localContent src ws (raw src h)[di] fit <;> simp_all [dynamicRows?])⟩
++  have result := transport l hh i fit ds dyn found pool rows idx old bounds (by cases z : localContent src ws (raw src h)[di] fit <;> simp_all [dynamicRows?])
++  return ⟨⟨e.updateSectionContent di (.dynamic found),result.choose⟩,
++    result.choose_spec.1,result.choose_spec.2⟩
++
++def sourceWire (src : ByteArray) (ws : Words) : Except String (PLift (validateBytes (emit src ws) = .ok ())) :=
++  (sourceModel src ws).map fun r => ⟨r.validated⟩
