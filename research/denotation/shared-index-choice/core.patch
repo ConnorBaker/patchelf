@@ -1,0 +1,46 @@
+--- a/Patchelf/Elf/PathIndexAssignments.lean
++++ b/Patchelf/Elf/PathIndexAssignments.lean
+@@ -17,22 +17,18 @@
+ def fits (sites : Array PathIndex) (text : ByteArray) (s : Span) (i : Nat) (goals : Array ByteArray := #[]) :=
+   windowAccepts s (windows sites text s goals) i
+ def choose (sites : Array PathIndex) (text : ByteArray) (site : PathIndex) (goals : Array ByteArray := #[]) : Option Nat :=
+-  let accepts := fun i => fits sites text site.field i goals
+-  if accepts site.old then some site.old
+-  else (List.range (min site.pool.bytes.size (256^site.field.len))).find? accepts
++  (site.old :: List.range (min site.pool.bytes.size (256^site.field.len))).find?
++    (fun i => fits sites text site.field i goals)
+ def chooseImpl (sites : Array PathIndex) (text : ByteArray) (site : PathIndex) (goals : Array ByteArray := #[]) : Option Nat :=
+   let accepts := windowAccepts site.field (windows sites text site.field goals)
+   if accepts site.old then some site.old
+   else (0...(min site.pool.bytes.size (256^site.field.len))).iter.find? accepts
+ @[csimp] theorem choose_eq_chooseImpl : @choose = @chooseImpl := by
+   funext sites text site goals
+-  simp only [choose,chooseImpl,fits,List.range_eq_toList_rco,← Std.Rco.toList_iter,Std.Iter.find?_toList]
+-theorem choose_sound (h : choose sites text site goals = some i) : fits sites text site.field i goals = true := by
+-  simp only [choose] at h
+-  split at h
+-  · cases Option.some.inj h
+-    assumption
+-  · exact List.find?_some (p := fun j => fits sites text site.field j goals) h
++  simp only [choose,chooseImpl,fits,List.find?_cons,List.range_eq_toList_rco,← Std.Rco.toList_iter,Std.Iter.find?_toList]
++  cases windowAccepts site.field (windows sites text site.field goals) site.old <;> rfl
++theorem choose_sound (h : choose sites text site goals = some i) : fits sites text site.field i goals = true :=
++  List.find?_some (p := fun j => fits sites text site.field j goals) h
+ /-- Finite source candidates, including equal-value overlaps. -/
+ def Candidate (sites : Array PathIndex) (text : ByteArray) (site : PathIndex) (i : Nat) (goals : Array ByteArray := #[]) : Prop :=
+   (fits sites text site.field site.old goals = true ∧ i = site.old) ∨
+@@ -40,13 +36,7 @@
+    i < min site.pool.bytes.size (256^site.field.len) ∧ fits sites text site.field i goals = true ∧
+    ∀ j < i, fits sites text site.field j goals = false)
+ theorem choose_of_candidate (h : Candidate sites text site i goals) : choose sites text site goals = some i := by
+-  rcases h with ⟨old,rfl⟩ | ⟨old,bound,yes,first⟩
+-  · simp [choose,old]
+-  · simp only [choose,old,Bool.false_eq_true,↓reduceIte]
+-    apply List.find?_eq_some_iff_getElem.mpr
+-    exact ⟨yes,i,by simpa using bound,by simp,by
+-      intro j hj
+-      simpa using first j hj⟩
++  cases old : fits sites text site.field site.old goals <;> simp_all [Candidate, choose]
+ def prepare (sites : Array PathIndex) (text : ByteArray) (allowed : PathIndex → Bool) (goals : Array ByteArray) :
+     List PathIndex → Except String (Option (List (PathIndex × Nat)))
+   | [] => pure (some [])

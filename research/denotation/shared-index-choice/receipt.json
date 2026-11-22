@@ -1,0 +1,238 @@
+{
+  "source": "fabc9946909fcef9f580669727a660fcfb23b0ac",
+  "reverse": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.MappedPathSet",
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.Elf.NeededReplacement",
+    "Patchelf.Elf.NeededSpelling",
+    "Patchelf.Elf.Ops.ReplacePath",
+    "Patchelf.Elf.PathIndexAssignments",
+    "Patchelf.Elf.PathProgramReads",
+    "Patchelf.Elf.PathVersionPlacement",
+    "Patchelf.Main"
+  ],
+  "modules": 146,
+  "edges": 343,
+  "physical": [
+    34685,
+    34675
+  ],
+  "outputs": {
+    "encoded": [
+      "first",
+      "disjoint",
+      "equal",
+      "partial byte first",
+      "partial byte later",
+      "full old cell",
+      "encoding intersection",
+      "independent fields",
+      "coupled path fields: local first conflicts",
+      "coupled path fields: second agrees",
+      "coupled dependency rows: local first conflicts",
+      "coupled dependency rows: second agrees",
+      "enumeration order is supplied by the first role",
+      "both preserve an admissible incumbent",
+      "path role order preserves error vs absent",
+      "dependency intersection fails before write rights"
+    ],
+    "original-readers": "short fixed indices [126, 116, 74]; whole pool Except.error \"outside bounded string table\"\ndeclared Site word=8012 choose foo=some 116\ndeclared Site word=8020 choose foo=some 116\ndeclared Site word=8036 choose foo=some 116\nwitnessed.split fixed indices [126, 116, 74]; whole pool Except.ok [\"libbar.so\", \"libfoo.so\", \"libc.so.6\"]\ndeclared Site word=8012 choose foo=some 116\ndeclared Site word=8020 choose foo=some 116\ndeclared Site word=8028 choose foo=some 116\ndeclared Site word=8036 choose foo=some 116\n",
+    "unreferenced-solver": "linked lookup(59) = printf; old NEEDED suffix/equality offers refuse with no common dependency index\n",
+    "gnu/aligned": [
+      "17c9845d5d8e2e0938a00443fcf2ee261141e2d82e013aa76ffda08081c2d53b",
+      0,
+      "",
+      "",
+      "ebc47eeb670bf6e6fa0d5ad269f3aff4bfce1a278bb9021bbbb68db194f6e250"
+    ],
+    "gnu/missing": [
+      "37b753f490de03e646a0cf09aebc1e6df6748f8ada1ad486198dbca2f69159bf",
+      1,
+      "",
+      "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)\n",
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ],
+    "witnessed": [
+      "6bdd56a7a451d9e94858903f2bcaae3076ba89cf6860a4959f7e07427bb0c036",
+      0,
+      "",
+      "",
+      "72439411828e8eca060652cba13a1a463e0a51d027eaa4aa5a23b4344c9f123e"
+    ],
+    "witnessed-plain.split": [
+      "a2bf1792679791d7d03443d94febeef3629db379fe11dca9061cd018c6fcc4db",
+      0,
+      "",
+      "",
+      "2e3ae2b4efea697c318aa81d127aae8faf8494515426f1c373b9a5e3d8d6571d"
+    ],
+    "witnessed.split": [
+      "d99f306a0c516c785c321cc0ba5cf58e4f32778d43e29ec88bec0c146f4e6226",
+      0,
+      "",
+      "",
+      "20226da76f1f50c158e2ae6ba0ce71b380b0d0e443c6440f3baed92327cf030b"
+    ],
+    "witnessed.no-common": [
+      "d3cc1bb5def4ba1de7835c93c87253f6368475512613ede0c5d1b6d5b5dddda9",
+      1,
+      "",
+      "patchelf: version-table observers require allocating writer\n",
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ],
+    "add-needed-anchor.2": [
+      "d171196a6491657d58fbbc64e80e0f8aa6562ea6981618516fd90a9146b5260b",
+      0,
+      "",
+      "",
+      "ebb149c86678a88ab1e60da59fef99b4129dafb70bfdb956851181e1e9c4be7f"
+    ],
+    "add-needed-anchor-stripped.2": [
+      "aab09a4401b5309fa41828093153ea9db0c64e0327f2e65bb3ab50fada0a715e",
+      0,
+      "",
+      "",
+      "f253ccfdac4b6916e6e831929c05149afa35b72651b288556d4bb5949a4d8e56"
+    ],
+    "suffix": [
+      "d99f306a0c516c785c321cc0ba5cf58e4f32778d43e29ec88bec0c146f4e6226",
+      1,
+      "",
+      "patchelf: version-table observers require allocating writer\n",
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ],
+    "unreferenced": [
+      "d99f306a0c516c785c321cc0ba5cf58e4f32778d43e29ec88bec0c146f4e6226",
+      1,
+      "",
+      "patchelf: ordered dependency roles differ\n",
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ]
+  },
+  "changedFacets": {
+    "Patchelf.CLI": {
+      ".ir": "58db90a0576e9442d76ee2fb9d2d4754fe67233bd255cfc311106c9de6eb17ce",
+      ".olean": "f975145b6a8f732d1b9b49ed0704b04dafc2050f542850c85063b2e3ce794bad",
+      ".olean.private": "a95e45756e8d1424e439ce9bf190cf9034bf03b388cb5d6c8c4d3106d5490468",
+      ".olean.server": "62a392c4960afb01a00cca97954f714a80c1f830e7be1cc8025517ed13c3cfe0"
+    },
+    "Patchelf.CLI.FlagArgs": {
+      ".ir": "4a01db7be0ceb901ba10b0ac68926adfcc5426fe36ffe4cd2153c508d7f57e52",
+      ".olean": "a13ead037beb276c68eb7858876689c3ff198dc8a56f8dd36389ec22db15d9ec",
+      ".olean.private": "ddb67705bb9650d6024d19f01a982f7b6a77ede34887b9981a1439d08634b13e",
+      ".olean.server": "d22e8d01580b96c0efa831246c986e9aa8f6987217548436400a5c1cfbaa141a"
+    },
+    "Patchelf.CLI.Flags": {
+      ".ir": "496c7f95e957f7914e45a751d22b77e604b2f48ba50bc329bb56a3b0d4a0bd13",
+      ".olean": "8932a1889410ccaf2eacde16acafd76e6834ad4ccb7b5b093b1a260000628c3f",
+      ".olean.private": "a720418cfe84e052b9d479e038e29066a35eaf9f68b9168d1530dac88150492b",
+      ".olean.server": "a4dfd553be40104ebbb1919e24a25be3eb05456de0245e9ad5ac8de9a952ccef"
+    },
+    "Patchelf.CLI.Maps": {
+      ".ir": "b9a57f3bea10794ae28d28d0529cbb991561ac58162af28cc69e717d9c2f691e",
+      ".olean": "f7e3378babab07611b3ad22f930965d741362b9ec4be3b8a8c15471bbfecb4b1",
+      ".olean.private": "57a756a5f999e4754b7fbda92efa4d97d8bd092b45bae53a5fae5f75b04dca39",
+      ".olean.server": "d79017f5f3fda1235bfe28db365a7f15bce2dbb1f6dba0fb444a283fea1aed01"
+    },
+    "Patchelf.CLI.OldSections": {
+      ".ir": "6406cb9006893bbfd2482e70f18cb03ad36bf6d6904b1de992ecb266a3c9ba9b",
+      ".olean": "6268188597504b13cd56d90d71178128ee2364fe37de988ffa387bdc5f18cccb",
+      ".olean.private": "11dff59ab69409cd1330e2a7041a53ea03b9d960a11a958da89dce1496fad24f",
+      ".olean.server": "109df7b56f01fbea90534e6df9c346ed0f99cdab2edc670d768c5cd4c742ac3d"
+    },
+    "Patchelf.CLI.PathOccurrences": {
+      ".ir": "b19fb08ec1afdbd83e0aab5abb8d366890ee97c0a4b6b23683aa9262f367c9f5",
+      ".olean": "a8a0dea0b6b8c55777e9ddbebbdc3b3366d67c2b3e98633787af6164340677a2",
+      ".olean.private": "f90870134372c50da758856b7d63d8f15ef75cbd464a5a1191b04d560d800941",
+      ".olean.server": "f0d7a7b7cff1188fae7144a00338020eb005a8d26d43ff5a3657191210481956"
+    },
+    "Patchelf.CLI.PathRows": {
+      ".ir": "6a340a7232210a14084d41d5eacc11542d9205ff543ee138f5ae17da51ed9d16",
+      ".olean": "e229db117c4b33cd52e15769b949409e13188145e2f3115df3b44248616f7e6f",
+      ".olean.private": "39c8350613efa8086203564a04e8b03dade2e32d16531371ebd98b109c011063",
+      ".olean.server": "fae09817f3e0207566f6678900ee4d34f54918f617382a22b727934fc1d6b96b"
+    },
+    "Patchelf.CLI.PathSharing": {
+      ".ir": "475d51ed958ede26e04982b40988356e177523942080b2490bce535642149a31",
+      ".olean": "67fc2789783c47468b7cf147ae81749d55d23e8fee28b5539788275eac977f18",
+      ".olean.private": "a13c638c06a5c769df6ced8ff04d27999707b7cf6450b4a92f3fb5c80c13872b",
+      ".olean.server": "fa93d0620c9e138782c9a5ad53522aa18141190f0ccc0e8c91f884cb29f00bd2"
+    },
+    "Patchelf.CLI.RenameNames": {
+      ".ir": "5539493997ce173e1667bdb4c88567bb6993ae3ef6c5cfe651fd4067bfe844e3",
+      ".olean": "ec8095101a4383b4879064034ddd667751c0540e541fe611cad258e4e5953edb",
+      ".olean.private": "f69842e2d3fc17d847eb981311c1f6b305c5acc0a1c002674d5292c981fd2b82",
+      ".olean.server": "bf36b47dad267929faabc5d9a5474d2f32d6b2a1e706402621f98a8a30beeb34"
+    },
+    "Patchelf.Elf.ClassPathSlot": {
+      ".ir": "2a6619c17e75b58eaef82b13a46c78e35120449bebcf2018ae293ddbe9e18998",
+      ".olean": "04c91395b1d21b918f42eeada394e2ef5f72de71193253260c4359637ae5f053",
+      ".olean.private": "9c2ebdb177774232268be65a3f85e1696ab3619daca5a3fcf8020333399f1a57",
+      ".olean.server": "ad8fa279a43c632a10a2a9e71aa8914ccb61da015e937e668b85c194df9c5962"
+    },
+    "Patchelf.Elf.MappedPathSet": {
+      ".ir": "1640b374e0f8a8fc9949faf46ef54d7e380126a05dcf926d0563e5639dad2582",
+      ".olean": "556e952e742095a93004795e6f74c30bb7a4eb40f7e2f77e18fda54a926d13fd",
+      ".olean.private": "913187a9cfa419a8ca74d9c08663c00ad95a78b62fb215aff4b33225cf256d46",
+      ".olean.server": "38671e9def6c3644cc5db4c2f3c762d40e5f29349ea2a5d9bdebfbff6103706e"
+    },
+    "Patchelf.Elf.MixedPathSpelling": {
+      ".ir": "d150c22f6ede8f09e1ee55bdb1503a7c68ca37fcf71d9c97b511dee56ea87f92",
+      ".olean": "4d4472fc36c2b8aef02bf470eee310ed487a3e562c8e33dc8a87d72c8c571176",
+      ".olean.private": "7dd3d0d3b295978b330ed786000e6ae57ddd0031e9e66c200d66e6f3851ee0bd",
+      ".olean.server": "b6a68fd8e68b0cf517660c08636cd209645854fe4de932c48ef0335c1fd591b4"
+    },
+    "Patchelf.Elf.NeededReplacement": {
+      ".ir": "cf34f9697873ec77a93443310f9476c15d4b4e4c5437702ff9a3f29e13cbf0e4",
+      ".olean": "496e2d95eeb9e45da644c03840585363a5914d8b7354354e2a20928289b2f2d8",
+      ".olean.private": "a7ff0c16e42b65bb7cbc86edd35087d3e236e2ed7af755e2592cb41267a31cdf",
+      ".olean.server": "7b07b118297f3452788bea1f9e001b8489e494b44da2a96e2f98f5677a351770"
+    },
+    "Patchelf.Elf.NeededSpelling": {
+      ".ir": "56c6927d44aec3f458b440c4706b490ff7d5794f6e601a566c08df2733b2c531",
+      ".olean": "f83af26a75cf18ef3d2fcc82abcb77f7248a716931f826bb3b635cbe7b819f9f",
+      ".olean.private": "fa661150d6c4327c981265b1e7e14a53cd5c710cb610dd372654fea7813f2712",
+      ".olean.server": "4a64064b175fde9b673dbfb47659216d2a0a88750be9955905ab511a09786939"
+    },
+    "Patchelf.Elf.Ops.ReplacePath": {
+      ".ir": "44738979de4e83aaeef1d79f302dd667538244a6df4e9d408aacecef0b7a6a2e",
+      ".olean": "34243ec2928b15f157410e593ff2945ecd370231bf05f64859911cb8900b57d1",
+      ".olean.private": "a5b22619f8885c3120367577fc77bb02ee766babba2e9e69f4672aedfcc443c3",
+      ".olean.server": "2a75fcd7a7dc21b988010d245c6cc65707a3b603893b07b051e44b486122dd93"
+    },
+    "Patchelf.Elf.PathIndexAssignments": {
+      ".ir": "e0c61501ade656ff02856f7a4f17268b687ca2b3e346bb41001d8dd6a9066262",
+      ".olean": "08f1766b2ce1556648927c321172bf5e0721f382d6b36f8397331234b6da75a5",
+      ".olean.private": "ac87005c904732fd4333561b8e158cc63ff1bd91880e287a9499324fd3cf2cb3",
+      ".olean.server": "e55a08f604c5709ba597b6561af33014ac488a8096f57f321fb25f2ebb814f97"
+    },
+    "Patchelf.Elf.PathProgramReads": {
+      ".ir": "19a943c67b30d0b87152853f2c569f8f83d2028ca8053198de0d34ef12c352b3",
+      ".olean": "bf2427acf1bc9f3796faa1f82cf0bea5229717df639bb51f8949c2c93d3a00b9",
+      ".olean.private": "d912890e41496affb8c07c2a77d662f8a758f04523e60f9e95a64fde5cbf2e8c",
+      ".olean.server": "1b675bf8b3cf12157487cae755c3d380df0db2cd11f9a8ddd8cd30c9fdd2197b"
+    },
+    "Patchelf.Elf.PathVersionPlacement": {
+      ".ir": "513e3c6c096a2e6070833a44e7a2cda8c34201f9532d8649963e4fed32407b72",
+      ".olean": "778b0aed04f274bb242a2076391a60ffede80d26519c9bae9b629a1621c03db3",
+      ".olean.private": "0b567f2f9e991a9eefa14d041901d291f59ae64ba43347ae8de8c359f180a78b",
+      ".olean.server": "9b541d0c06bb762f4d44f5131c8b07fc63311a449eb8ad1c3361e40935f41134"
+    },
+    "Patchelf.Main": {
+      ".ir": "215a2351c59f50ba589d251d7f97972163c94ae76d8495b3b98138cce7aee69b",
+      ".olean": "3bf7c5c742b45d454e29859be7b96e1b335dccabe1aa0c2c063efbda1a061df7",
+      ".olean.private": "f7438b456ac9b905202b40ac6007cb3bedcb1e28aeb58d3540f60bf109ddd121",
+      ".olean.server": "a6e88513b93db89a6cfb549bd6c32fd5bc5b3fb692a0ba6194d03030087473f8"
+    }
+  }
+}
