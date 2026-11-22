@@ -93,5 +93,19 @@
   "removed_directory_blocks_bytes": 4096,
   "total_released_allocated_bytes": 376832,
   "posix_replay": "219485802b4405652c6e6875a7efe1a272c78240:research/production-cli-parity/posix-abi/README.md",
-  "checks": "No registered worktree here, no known borrower, no process fd/cwd/maps/argv reference or incoming symlink found in project disk/tmpfs/workspace scan. Kept distinct historical scratch and results."
+  "checks": "No registered worktree here, no known borrower, no process fd/cwd/maps/argv reference or incoming symlink found in project disk/tmpfs/workspace scan. Kept distinct historical scratch and results.",
+  "retired_dependency_library_branch": {
+    "ref": "refs/heads/research/dependency-edit-library-912",
+    "tip": "21a66caa3c06dc02abf22b1a30fe127d0fd5551a",
+    "tree": "d1216f805baa9934a7625763c801fed2714cf5c6",
+    "bundle": "dependency-edit-library-912.bundle",
+    "bytes": 2989,
+    "sha256": "da74cf4db9a57e23901412c3e60a149c31c11e7b5f7636c0048a4caef35d9f95",
+    "prerequisite": "912e9c71f720acba80fd6ded84fa51b76ca7d18b",
+    "prerequisite_reachable_from": "refs/heads/integration/lean-elf",
+    "restore_from_repo": "git bundle unbundle ../patchelf-lean-rebased/research/cleanup/20261122/dependency-edit-library-912.bundle",
+    "verification": "In a bare repository seeded locally with just the shallow parent, confirmed tip absent, verified and unbundled, checked exact tree, full-index binary diff and git fsck --connectivity-only. No network or topic ref needed for hash-based replay.",
+    "replay": "research/lean-api-audits/dependency-edit-library/replay.py requires the exact 912 lower and Lean 4.29.1 SDK. 1601a8dcc, 51db8f365, e2519b0e2 and ae24a223 are reachable from audit/lean-rebased-upstream. 88634609 is retained by refs/archive/patchelf/20261121/joint-needed-suffix.",
+    "scope": "No worktree or live named process used the tip. This step retires only the temporary branch and claims no filesystem blocks reclaimed."
+  }
 }
