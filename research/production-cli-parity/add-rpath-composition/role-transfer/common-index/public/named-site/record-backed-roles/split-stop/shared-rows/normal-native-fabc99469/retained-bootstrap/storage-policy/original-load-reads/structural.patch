@@ -1,0 +1,13 @@
+--- FromOriginal.lean
++++ FromOriginal.lean
+@@ -1,0 +2 @@
++import CertRoute
+@@ -3,0 +5 @@
++deriving instance ReflBEq for Span
+@@ -39,2 +41 @@
+-  let ⟨rm,nextRoute⟩ ← marked (projectedRouting src mid)
+-  let ⟨same⟩ ← needProof ((ro==rm)=true) "preparation would change routing"
++  let ⟨route⟩ ← sourceRoute p src mid v t
+@@ -48 +49 @@
+-      ((routing_ok headers.1).symm.trans nextRoute) same,
++      ((routing_ok headers.1).symm.trans (route.trans origRoute)) (by simp),

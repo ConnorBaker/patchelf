@@ -1,0 +1,25 @@
+import EarlierReads
+open Patchelf Elf ClassView StoredNeeded PoolAppend
+namespace BootstrapPrefix
+open EarlierRoot
+def traversePlan (src text : ByteArray) (use : Placement → Except String α) : Except String α := do
+-- @original-selection
+  use ⟨v,dm,sm,p,rw,delta⟩
+
+def selected (src text : ByteArray) := traversePlan src text (pure (f := Except String))
+
+def guarded (src : ByteArray) (q : Placement) : Except String ByteArray := do
+  let ⟨v,dm,sm,p,rw,delta⟩ := q
+  let dyn := dm.old
+  let pool := sm.old
+  let table := dm.payload
+  let strings := sm.payload
+  let f := v.format
+  let ph := fun i => f.field src f.program (v.phBase i)
+  let r := ph rw
+  let start := dm.file.pos
+  let va := dm.addr
+-- @original-guards-and-emission
+
+theorem insert_traverse (src text) : insert src text=traversePlan src text (guarded src) := rfl
+end BootstrapPrefix

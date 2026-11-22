@@ -1,0 +1,138 @@
+{
+  "inputs_outputs": {
+    "original": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "elected1": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "elected2": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+    "normal-first": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "normal-repeat": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+    "alias-one": "d0e63683fcf3ff968e68c090b94a8029514b24aa745481c205208d8abe12256e",
+    "equal-owner": "72bc17584ee431858d2ab96a189a2dbc2b77af406257b702fb47396f60a1ee6b",
+    "adjacent-control-one": "680a441cfa5299e0d05e2b84c6119f3c0b8adfd664bf21012927e371993013e8",
+    "original.offered": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "equal-owner.offered": "af7d4d21eb58459cb752f1018668ce7cbeb29a53e3d3b65bed6623154d3a8aa9",
+    "adjacent-control-one.offered": "f140c1a96e3e37b1b8b4be6023fdb56cf94746ba8e9e4bb901f5b0c1bc6d750b"
+  },
+  "ordinary_sha_verified": true,
+  "modeled_pages": [
+    4096,
+    8192,
+    16384,
+    32768,
+    65536
+  ],
+  "activations": [
+    "linuxMain",
+    "glibcOpened"
+  ],
+  "original_witnesses": [
+    {
+      "root_i_cap": [
+        [
+          261656,
+          416
+        ]
+      ],
+      "rows": [
+        20
+      ],
+      "pool_addr_len": [
+        [
+          2120,
+          682
+        ]
+      ],
+      "new_table": [
+        256560,
+        191024
+      ]
+    },
+    {
+      "root_i_cap": [
+        [
+          261656,
+          416
+        ],
+        [
+          256560,
+          352
+        ]
+      ],
+      "rows": [
+        20,
+        21
+      ],
+      "pool_addr_len": [
+        [
+          2120,
+          682
+        ],
+        [
+          256912,
+          697
+        ]
+      ],
+      "new_table": [
+        255480,
+        189944
+      ]
+    }
+  ],
+  "direct_false_rights": {
+    "file_cell": 232,
+    "old_kind": 4,
+    "forge_kind": 121,
+    "projected_guard": true,
+    "scalar_source": false,
+    "ordinary": false
+  },
+  "owner_failure": {
+    "file": "alias-one",
+    "error": "section symbol conflicts with original retained bytes"
+  },
+  "measured_sec_kib": {
+    "blank": [
+      "0.46",
+      "1324604"
+    ],
+    "struct1": [
+      "0.93",
+      "1352744"
+    ],
+    "struct2": [
+      "1.07",
+      "1357136"
+    ]
+  },
+  "kernels": {
+    "owner_fresh": [
+      "Anchored, projected",
+      "Anchored, structural"
+    ],
+    "independent_root_fresh": [
+      "Anchored, projected",
+      "Anchored, structural"
+    ],
+    "independent_root_sources_rebuilt": [
+      15,
+      8
+    ]
+  },
+  "source_closure": {
+    "main": [
+      147,
+      344,
+      34840
+    ],
+    "main_plus_projected": [
+      169,
+      375,
+      36310
+    ],
+    "main_plus_structural": [
+      174,
+      382,
+      36565
+    ]
+  },
+  "std3_audited_research_declarations": 572
+}

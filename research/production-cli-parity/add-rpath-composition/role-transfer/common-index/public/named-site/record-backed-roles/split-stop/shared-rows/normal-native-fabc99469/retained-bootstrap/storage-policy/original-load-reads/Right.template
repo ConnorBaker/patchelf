@@ -1,0 +1,37 @@
+import Elect
+open Patchelf Elf ClassView StoredNeeded PoolAppend EarlierRoot
+namespace BootstrapPrefix
+
+def rights (src : ByteArray) (q : Placement) : Except String Unit := do
+  let ⟨v,dm,sm,_,_,_⟩ := q
+  let dyn := dm.old
+  let pool := sm.old
+  let f := v.format
+  let ph := fun i => f.field src f.program (v.phBase i)
+-- @original-owner-guards
+  return ()
+
+def ends (q : Placement) (src b : ByteArray) : Except String ByteArray := do
+  let planned ← view b
+  need (![planned.ehdr,planned.pht,planned.sht].any (·.overlaps ⟨q.dyn.file.pos,q.dyn.payload.size+q.pool.payload.size⟩))
+    "payload overlaps an elected metadata table"
+  need ((← routing src) == (← routing b)) "planned metadata changes active LOAD routing"
+  return installMoves b 0 0 #[q.dyn,q.pool]
+
+theorem after_rights (q : Placement) (ok : rights src q=.ok ()) :
+    guarded src q = (q.metadata src >>= ends q src) := by
+  cases q
+  unfold rights at ok
+  unfold guarded Placement.metadata Placement.ph
+  simp only [bind_assoc]
+  repeat' (apply congrArg (_ >>= ·); funext x)
+  congr 1
+  funext b
+  dsimp only at ok
+  have clear {x : Except String PUnit} (test : (x >>= fun _ => pure ())=(.ok () : Except String Unit)) : x=.ok PUnit.unit := by
+    cases x with
+    | error => contradiction
+    | ok u => cases u;rfl
+  have cancel {x : Except String PUnit} (test : x=.ok PUnit.unit) (k : PUnit → Except String ByteArray) : x >>= k=k PUnit.unit := by rw [test];rfl
+  exact cancel (clear ok) _
+end BootstrapPrefix
