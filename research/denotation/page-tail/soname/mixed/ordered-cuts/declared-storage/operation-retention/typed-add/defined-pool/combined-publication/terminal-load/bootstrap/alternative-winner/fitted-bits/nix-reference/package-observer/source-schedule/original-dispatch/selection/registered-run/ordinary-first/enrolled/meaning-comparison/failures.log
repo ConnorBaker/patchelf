@@ -1,0 +1,9 @@
+unchanged request Except.ok ()
+unchanged names, changed OS payload Except.error "changed enrolled OS payloads"
+wrong name plus changed OS payload Except.error "changed enrolled path or dynamic names"
+bad/short Except.error "program headers have wrong size" same-role-failure=true
+short/bad Except.error "missing enrolled dynamic roles" same-role-failure=true
+bad/bad Except.error "program headers have wrong size" same-role-failure=true
+self Except.error "changed enrolled path or dynamic names" same-role-failure=false
+identical errors Except.error "missing enrolled dynamic roles" same-role-failure=true
+missing target Except.error "missing enrolled dynamic roles" same-role-failure=false

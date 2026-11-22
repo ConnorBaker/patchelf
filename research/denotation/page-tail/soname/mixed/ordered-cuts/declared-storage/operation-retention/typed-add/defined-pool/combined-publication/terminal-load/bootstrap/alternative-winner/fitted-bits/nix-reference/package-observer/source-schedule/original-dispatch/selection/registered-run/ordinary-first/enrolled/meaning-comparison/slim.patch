@@ -1,0 +1,52 @@
+--- a/Meaning.lean
++++ b/Meaning.lean
+@@ -10,18 +10,12 @@
+ def observe (raw : ByteArray) : FileConsumer := ⟨"package SET observations",fun src out => do
+   let s ← role src
+   let t ← role out
+-  let wanted ← PathOccurrences.goal src s raw false
+-  need (wanted == normalize t.meaning) "changed enrolled path or dynamic names"
++  need ((← PathOccurrences.goal src s raw false) == normalize t.meaning) "changed enrolled path or dynamic names"
+   PathVersionNeeds.check src s out t
+-  let old ← initialObjectsAt src s
+-  let fresh ← initialObjectsAt out t
+-  need (old == fresh) "changed enrolled package objects"
+-  let os ← osPathPayloads src
+-  need (os == (← osPathPayloads out)) "changed enrolled OS payloads"
++  need ((← initialObjectsAt src s) == (← initialObjectsAt out t)) "changed enrolled package objects"
++  need ((← osPathPayloads src) == (← osPathPayloads out)) "changed enrolled OS payloads"
+   retainRuntimeRelocations src out⟩
+ 
+-end PackageSet
+-namespace PackageSet
+ def Denotes (src out raw : ByteArray) : Prop :=
+   ∃ s t wanted old fresh a b,
+     role src = .ok s ∧ role out = .ok t ∧ PathOccurrences.goal src s raw false = .ok wanted ∧
+@@ -40,10 +34,5 @@
+ private theorem existsUnit {p : Unit → Prop} : (∃ x, p x) ↔ p () := ⟨fun ⟨(),h⟩ => h, fun h => ⟨(),h⟩⟩
+ 
+ theorem observed : (observe raw).check src out = .ok () ↔ Denotes src out raw := by
+-  simp only [observe,bindOk,existsUnit,requireOk,Denotes]
+-  constructor
+-  · rintro ⟨s,hs,t,ht,w,hw,ok,ver,old,ho,fresh,hf,ob,a,ha,b,hb,os,rel⟩
+-    exact ⟨s,t,w,old,fresh,a,b,hs,ht,hw,ok,ver,ho,hf,ob,ha,hb,os,rel⟩
+-  · rintro ⟨s,t,w,old,fresh,a,b,hs,ht,hw,ok,ver,ho,hf,ob,ha,hb,os,rel⟩
+-    exact ⟨s,hs,t,ht,w,hw,ok,ver,old,ho,fresh,hf,ob,a,ha,b,hb,os,rel⟩
++  simp only [observe,bindOk,existsUnit,requireOk,Denotes, exists_and_left, exists_and_right]
+ end PackageSet
+--- a/PackageResult.lean
++++ b/PackageResult.lean
+@@ -6,11 +6,8 @@
+ theorem context (roster : cfg.consumers = [observe raw]) :
+     checkFileContext cfg src out = .ok () ↔ Denotes src out raw := by
+   rw [checkFileContext,roster]
+-  change (((observe raw).check src out >>= fun _ => Except.ok ()) = _) ↔ _
+-  rw [← observed]
+-  cases h : (observe raw).check src out with
+-  | error _ => rfl
+-  | ok u => cases u; rfl
++  change ((observe raw).check src out >>= pure) = .ok () ↔ _
++  simpa only [bind_pure] using (observed (src:=src) (out:=out) (raw:=raw))
+ 
+ def file (cfg : Options) (src raw : ByteArray) (dest path : String) (keep : Bool)
+     (mode : cfg.forceRpath = false) (roster : cfg.consumers = [observe raw])
