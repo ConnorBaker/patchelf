@@ -1,0 +1,67 @@
+{
+  "original": {
+    "sha256": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "live": [
+      [
+        "link_map",
+        "0x3fe18",
+        "r--p",
+        "(absent)"
+      ],
+      [
+        "program_header",
+        "0x3fe18",
+        "r--p",
+        "(absent)"
+      ]
+    ],
+    "nominal_dynamic_in_relro": true,
+    "bash_exit": 43,
+    "bash_stdout": "5.3.20(1)-release"
+  },
+  "prefix": {
+    "sha256": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "live": [
+      [
+        "link_map",
+        "0x3fe18",
+        "r--p",
+        "(absent)"
+      ],
+      [
+        "program_header",
+        "0x3ea30",
+        "r--p",
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "nominal_dynamic_in_relro": false,
+    "bash_exit": 43,
+    "bash_stdout": "5.3.20(1)-release"
+  },
+  "nominal_relro": {
+    "sha256": "39bf9245838acda6d493680ba5e432bc2f99ef7b7c90f4c239481e371795a457",
+    "live": [
+      [
+        "link_map",
+        "0x3fe18",
+        "r--p",
+        "(absent)"
+      ],
+      [
+        "program_header",
+        "0x3ea30",
+        "r--p",
+        "$ORIGIN/../lib"
+      ]
+    ],
+    "nominal_dynamic_in_relro": true,
+    "bash_exit": 43,
+    "bash_stdout": "5.3.20(1)-release"
+  },
+  "both_tables_runpath": {
+    "sha256": "50a498a557503b0c3ccf82a71b4a36f6a6f862816f9448cbe615aafe0d33bf3f",
+    "exit": 127,
+    "diagnostic": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 133: elf_get_dynamic_info: Assertion `info[DT_RUNPATH] == NULL' failed!"
+  }
+}

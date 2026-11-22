@@ -1,0 +1,14 @@
+# Which live reader gets the new path?
+
+The relocated Nix glibc 2.44 interpreter can start Bash while its public program header advertises `$ORIGIN/../lib`. Glibc's live link map still reads the original pathless DYNAMIC array. An independent guest located the interpreter using `_r_debug.r_ldbase`, read both tables in the running process, and checked their actual page permissions in `/proc/self/maps`. Explicit invocation and kernel selection by `PT_INTERP` returned identical observations on this AArch64 system with 4 KiB pages. [Guest](guest.c) · [Images, readings and process results](verified.json).
+
+| Image | Live link map | Program-header reader | Declared DYNAMIC in nominal GNU_RELRO | Bash |
+| --- | --- | --- | --- | --- |
+| Original | 0x3fe18, absent | 0x3fe18, absent | Yes | 43 |
+| New table before writable LOAD’s original start | 0x3fe18, absent | 0x3ea30, requested path | No | 43 |
+| New table and extended GNU_RELRO | 0x3fe18, absent | 0x3ea30, requested path | Yes | 43 |
+| New table also copied to the compiled root | Bootstrap assertion | Bootstrap assertion | As in the second image | 127 |
+
+Both selected addresses in the first three rows belonged to private, read-only pages after startup. Moving GNU_RELRO’s start backward changes the nominal protected interval while preserving its end and the measured protections. It supplies a possible realization when the consumer retains nominal containment of DYNAMIC. Preserving the old nominal interval exactly is another observation. The fourth image makes the compiled root see the actual new RUNPATH and its relocated pool. All four guest/Bash invocations exit before the guest runs. The installed loader reports glibc’s bootstrap assertion at `get-dynamic-info.h:133`. The exact source checks for absence of RUNPATH and RPATH at bootstrap. This conflicts with requesting a present path from that same bootstrap table while retaining the unchanged interpreter’s startup behavior. The header-side path and successful Bash execution establish no new dependency search by this interpreter, which itself imports no NEEDED library. [Pinned glibc 2.44 source archive and member hashes](../../../../../../../../../../../dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pathless-loader/source-evidence.json) · [Earlier independent bootstrap controls](../../../../../../../normal-native-b606a959d/loader-entry/README.md).
+
+Run `python3 compare.py ORIGINAL_NIX_LOADER PREFIX_OUTPUT ORIGINAL_NIX_BASH` on AArch64 Linux with a C compiler and glibc. The replay authenticates the two interpreter inputs, builds a small guest, changes only Bash’s interpreter pathname for kernel selection, generates both comparison images, and cleans up its private directory. It compares the status, live values and diagnostic for the regular derived file as well as the manually varied GNU_RELRO and compiled-root controls. [Replay](compare.py).
