@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 05:38 UTC",
+  "updated_utc": "2026-11-22 05:41 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -23,8 +23,9 @@
     "review_candidate": {
       "revision": "d11194a45377c8ad22f607ec3401e7c16eb21619",
       "parent": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
-      "scope": "Candidate only. Six independent existing-destination VM cases, single native build and proof transport assigned.",
-      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/root-vm.json"
+      "scope": "Candidate only. Twelve independent normal native commands verify destination behavior and complete enrolled contents. Compare matched suites, original FORCE and unforced source proofs, and simpler realizations before selection.",
+      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/root-native.json",
+      "native": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8"
     },
     "selected_unforced_proof": "denotation/page-tail/soname/mixed/ordered-cuts/from-original/registered-winner/README.md"
   },
