@@ -1,0 +1,23 @@
+--- a/Patchelf/Elf/MappedPathSet.lean
++++ b/Patchelf/Elf/MappedPathSet.lean
+@@ -36,8 +36,9 @@
+     (symbolFields : List Span := []) (counted : Option ByteArray := none) (keepInPlace := false) : Except String (Array PathIndex × Words × List Span) := do
+   let f := v.format
+   let count := r.rows.size
+-  let rowAt := fun i => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size)
+-    else v.runtimeOrigin (some r.layers) src (r.extent.pos+i*f.dynamic.size) f.dynamic.size
++  let backing := fun i len => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) len)
++    else v.runtimeOrigin (some r.layers) src (r.extent.pos+i*f.dynamic.size) len
++  let rowAt := fun i => backing i f.dynamic.size
+   need (r.extent.len % f.dynamic.size == 0 && (count+1)*f.dynamic.size ≤ r.extent.len)
+     "incomplete path table"
+   let first := r.rows.findIdx? (fun row => pathTag row.1)
+@@ -68,7 +69,7 @@
+     let t := f.dynamic.locate .tag base
+     fixed := (t,encode f t.len tag)::fixed
+     keep := keep+1
+-  let stop := f.dynamic.locate .tag (← rowAt keep).pos
++  let stop := f.dynamic.locate .tag (← backing keep (if keepInPlace then f.word else f.dynamic.size)).pos
+   fixed := (stop,encode f stop.len 0)::fixed
+   let mut reads := []
+   if !linked then

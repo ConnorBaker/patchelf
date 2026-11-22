@@ -1,0 +1,19 @@
+# The writer needs the terminal tag’s file location
+
+The public ADD writer acquires the backing of the first DT_NULL tag separately from the bytes the original reader needs to reach it. The tag begins at offset zero of the dynamic record and occupies one ELF word. On the existing singleton-path branch the unchanged stop requires only that tag as a retained file span. View.activeRuntimeRows still requires the whole record to be readable when it falls back to runtimeBytes. On the cut-200 GNU DSO, the two halves are readable through different file origins. The earlier planner refused because a 16-byte contiguous origin did not exist. The revised planner locates the eight-byte tag. [One-line net product change](terminal.patch) · [Original acquisition and file contract](../README.md)
+
+| Where the later LOAD takes over | Flags 0 | Flags 2 | Flags 6 |
+| --- | --- | --- | --- |
+| At the start of DT_NULL (192) | Both refuse | Both refuse | Both publish |
+| Between tag and value (200) | Both refuse | Both refuse | Earlier refuses, revised publishes |
+| Immediately after the record (208) | Both publish | Both publish | Both publish |
+
+On cut 200 with flags 6 the revised **ordinary runFlags** publishes the 397,312-byte file. Only file offset 261984 changes, from path index 65 to 54. The original SHA-256 starts 93efc676 and the complete published SHA-256 is df1b4e4397e1711d2f6ae58d7fed4a6090e20b61899774355a4813600bb1ff44. With flags 0 or 2, the source reader reports inaccessible relocation memory before acquiring an edit. Root compared the cut-200/flags-6 result byte for byte with an independently constructed edit, loaded the relocated provider and checked withdrawal. The glibc probe also succeeds on a flags-0 original that the Lean reader rejects. Every refusing command preserved the prior destination. At cut 208 the inaccessible later bytes lie after the terminating record. [All nine source/command pairs and hashes](actual.json.gz) · [Fixture generator](measure.py) · [Independent glibc and provider evidence](../terminator/README.md)
+
+The observed zero tag at 262136 and the two value origins at 262144 and 393216 distinguish three contracts. The lower writer can assign 231 and 232 respectively to these value bytes and keep the freshly elected linked and mapped names, named RUNPATH and default wire validity. Adding the mapped byte as an explicit retained original rejects the same proposal. Changing the required tag rejects it too. The normal command writes neither value byte. [Original span and fresh-reader test](Retained.lean)
+
+The bound normal Main graph grows from 34,694 to 34,695 physical lines across 146 modules. The joint Main and earlier FileResult graph grows from 38,610 to 38,611 lines across 216 modules and 455 direct imports. All 63 affected modules were recompiled against their authenticated parent and the FileResult kernel replayed. The inherited axiom audit checked 180 declarations using only standard axioms. On the newly admitted case the source word constructor now succeeds. Its prior fresh-role proof still refuses with “no single runtime file origin”, so its public theorem does not yet certify this additional successful command. This evidence supports changing the planner’s stop acquisition and identifies the remaining proof obligation for the record-wise reader. [Original-source stages and diagnostics](actual.json.gz) · [Exact source/interface bindings](bindings.json.gz)
+
+Run the replay with the bound Lean 4.29.1 SDK and prior 216-module FileResult prefix. The predecessor’s replay reconstructs that prefix from the original product. The command rebinds the affected graph, replays the kernel, runs all nine public comparisons and tests the additional enrolled bytes. [Replay](replay.py) · [Predecessor](../replay.py)
+
+    python3 replay.py SDK_BIN FLAT_859
