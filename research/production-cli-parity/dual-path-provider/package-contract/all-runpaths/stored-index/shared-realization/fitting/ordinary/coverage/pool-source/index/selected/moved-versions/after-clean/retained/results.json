@@ -7,5 +7,17 @@
   },
   "modules": 182,
   "physical": 36232,
-  "direct": 398
+  "direct": 398,
+  "clean_repeat": {
+    "source": "5d0340a3e46116134407fecfaa6455d59c569a61",
+    "bindings_sha256": "f31b564056c0c9772f63d77d455de1908b8dc68baf37803505e5e5f5c7648637",
+    "strict_checker_exit": 0,
+    "case_log": [
+      "'FinalVersion.retained' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "installed original-derived success; independent selected check ok",
+      "word source refusal: source-assigned selected import cell differs; actual checker: retained relocated import binding changed",
+      "slack source refusal: source-assigned selected import cell differs; actual checker: retained relocated import binding changed",
+      "missing original-derived success; independent selected check ok"
+    ]
+  }
 }
