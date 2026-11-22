@@ -1,0 +1,155 @@
+{
+  "editorDigests": {
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "selected": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+    "d111": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8"
+  },
+  "guardVA": 196768,
+  "changedBacking": 131232,
+  "finalizerCodeSha256": "7d23ae4f0fdd64f812ffe30dfea04ff66b1109ea605e8ff8ac52caa95c05ba4d",
+  "cases": {
+    "original": {
+      "sha": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "needed": [
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "callbacksBeforeProcessExit": 1
+    },
+    "upstream-package": {
+      "sha": "87e89dbf1d82c92f76de14887e6a12e723afd6f74285454fec8f0510208c9281",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "callbacksBeforeProcessExit": 1
+    },
+    "upstream-libc": {
+      "sha": "935080e0d7e64d50d6dcf2b3e31ca2dc0cdf0d9a349c9ea8e83f76b90aed93c3",
+      "needed": [
+        "libc.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "callbacksBeforeProcessExit": 1
+    },
+    "selected-package": {
+      "sha": "87f5053c32938ec447a08b52f3f5a98bc56fd09831b42b810dc4642098ec5b5f",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3931363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "selected-libc": {
+      "sha": "6b6134f67595ef3700795cda3e4c42573d2760a62a630235b05b71b024bc467a",
+      "needed": [
+        "libc.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3931363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "d111-package": {
+      "sha": "87f5053c32938ec447a08b52f3f5a98bc56fd09831b42b810dc4642098ec5b5f",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3931363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "d111-libc": {
+      "sha": "6b6134f67595ef3700795cda3e4c42573d2760a62a630235b05b71b024bc467a",
+      "needed": [
+        "libc.so.6",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3931363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "guard-low-bit": {
+      "sha": "a803c8915e6d60ab85d09adcdcc4226b53fa3dc16670f0929eb4282041a0b949",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3831363035353639",
+      "callbacksBeforeProcessExit": 1
+    },
+    "guard-other-bit": {
+      "sha": "334c21ae98208de5ce7003866b3948a64e38907f79d4915f4457507b6afd555f",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3b31363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "neighbor-low-bit": {
+      "sha": "0ebb3eb19d4e119e3a18bf056ca3e3dd4418195bb57776be25301a403e9a7c9a",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "3930363035353639",
+      "callbacksBeforeProcessExit": 0
+    },
+    "eight-zero": {
+      "sha": "277abc49ee67689c9af8befd822c3e2ae8e31010d52f42ce793b182b9de1aa13",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "callbacksBeforeProcessExit": 1
+    },
+    "candidate": {
+      "sha": "0ca5f938a53ebc75b213be379f2bff6070159e079dd733e73cfa035558e0ab5a",
+      "needed": [
+        "$ORIGIN/../lib/long-directory-name",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ],
+      "zlibVersion": "1.3",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "callbacksBeforeProcessExit": 1
+    }
+  }
+}
