@@ -1,0 +1,136 @@
+--- a/ActualMapped.lean
++++ b/ActualMapped.lean
+@@ -2,6 +2,8 @@
+ import CountPair
+ open Patchelf Elf ClassView StoredNeeded
+ namespace StoredMapped
++variable [StoredSections.RowRequest]
++
+ def actual (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (ls : List LoadPages) (o : Nat) :
+     Except String (Pair src ws raw v ls o) :=
+   fromOriginal src ws raw v ls o (StoredMeaning.counts src ws v ls)
+--- a/Elected.lean
++++ b/Elected.lean
+@@ -7,12 +7,15 @@
+ 
+ abbrev Value := (VersionSupport.ObjectKey × Bool) × DeclaredSymbolNames × PathRoleValue (Option ByteArray)
+ 
++variable [StoredSections.RowRequest]
++
+ structure Pair (src : ByteArray) (ws : Words) (raw : ByteArray) where
++
+   original : PathNameSource
+   fresh : PathNameSource
+   before : pathNameSource src = .ok (some original)
+   after : pathNameSource (emit src ws) = .ok (some fresh)
+-  effect : normalize fresh.meaning=setMeaning original.meaning raw false
++  effect : normalize fresh.meaning=storedResult raw original.meaning
+   selectors : StoredPreflight.SameSelectors original fresh
+ 
+ def resolve (src : ByteArray) (ws : Words) (raw : ByteArray) : E (Pair src ws raw) := do
+--- a/Elections.lean
++++ b/Elections.lean
+@@ -3,6 +3,7 @@
+ import RowPair
+ open Patchelf Elf ClassView StoredNeeded SourceWindow FixedOrigin.GrowingNames
+ namespace StoredDispatch
++deriving instance DecidableEq for Format
+ structure Header (src : ByteArray) (ws : Words) where
+   v : View
+   original : pathNameSource src = fields v v.format src
+--- a/MappedPair.lean
++++ b/MappedPair.lean
+@@ -2,6 +2,7 @@
+ import Preparation
+ open Patchelf Elf ClassView StoredNeeded StoredMeaning
+ namespace StoredMapped
++deriving instance DecidableEq for Span
+ def fields (v : View) (o : Nat) := (List.range v.segments.size).flatMap fun i =>
+   ([.kind,.address,.fileSize] : List Slot).map (v.format.program.locate · (o+i*v.format.program.size))
+ 
+@@ -35,6 +36,8 @@
+     (o : v.runtimeOrigin (some ls) b a n=.ok p) : v.mappedPool b ls rs=.ok (a,p.bytes b) := by
+   simp [View.mappedPool,View.runtimeBytes,addr,len,o,bind,Except.bind,pure,Except.pure]
+ 
++
++variable [StoredSections.RowRequest]
+ abbrev Pair (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (ls : List LoadPages) (o : Nat) :=
+   {p : PathNameRole × PathNameRole //
+     mappedRole v v.format src ls o=.ok p.1 ∧ mappedRole v v.format (emit src ws) ls o=.ok p.2 ∧
+--- a/Requested.lean
++++ b/Requested.lean
+@@ -3,6 +3,10 @@
+ namespace StoredDispatch
+ 
+ private def join (r : PathRoleValue (Option ByteArray)) := r.retained ++ r.paths
++
++variable [StoredSections.RowRequest]
++
++def storedResult (raw : ByteArray) := mapStrings (join ∘ StoredSections.requested raw)
+ 
+ theorem requested (s t : PathNameSource) (raw : ByteArray)
+     (symbols : t.meaning.symbols=s.meaning.symbols)
+@@ -10,10 +14,10 @@
+       s.linked.map (fun r => StoredSections.requested raw r.strings))
+     (worlds : t.worlds.map (fun (p,rs) => (p,rs.map fun (r : PathNameRole) => observePathRole r.strings)) =
+       s.worlds.map (fun (p,rs) => (p,rs.map fun (r : PathNameRole) => StoredSections.requested raw r.strings))) :
+-    normalize t.meaning=setMeaning s.meaning raw false := by
++    normalize t.meaning=storedResult raw s.meaning := by
+   have ls := congrArg (Array.map join) linked
+   have ws := congrArg (List.map fun (p,rs) => (p,rs.map join)) worlds
+-  unfold normalize setMeaning requestMeaning mapStrings
++  unfold normalize storedResult mapStrings
+   congr 1
+   · simpa [PathNameSource.meaning,Array.map_map,Function.comp_def,join,StoredSections.requested] using ls
+   · simpa [PathNameSource.meaning,List.map_map,Function.comp_def,join,StoredSections.requested] using ws
+--- a/RowPair.lean
++++ b/RowPair.lean
+@@ -1,10 +1,13 @@
+ import ScalarRole
+-import Patchelf.Elf.PathRoleRequest
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet StoredMeaning
+ namespace StoredSections
+ abbrev demand (p : Prop) [Decidable p] (why : String) : Except String (PLift p) :=
+   if h : p then .ok ⟨h⟩ else .error why
+-abbrev requested (raw : ByteArray) (xs : PathStrings) := (observePathRole xs).setPath 29 (some raw) raw.isEmpty
++class RowRequest where
++  requested : ByteArray → PathStrings → PathRoleValue (Option ByteArray)
++
++variable [RowRequest]
++abbrev requested := RowRequest.requested
+ def values (old : Array (Nat × Nat)) (i : Nat) := old.map fun (tag,k) => if tag=29 then (29,i) else (tag,k)
+ 
+ structure RowPair (src : ByteArray) (ws : Words) (f : Format) (area pool : Span)
+--- a/SectionPair.lean
++++ b/SectionPair.lean
+@@ -2,6 +2,8 @@
+ import RowPair
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet StoredMeaning
+ namespace StoredSections
++variable [StoredSections.RowRequest]
++
+ structure Related (raw : ByteArray) (l r : State) : Prop where
+   symbols : r.2=l.2
+   extents : r.1.map (·.extent)=l.1.map (·.extent)
+--- a/StoredSections.lean
++++ b/StoredSections.lean
+@@ -2,6 +2,8 @@
+ open Patchelf Elf ClassView StoredNeeded
+ namespace StoredSections
+ 
++
++variable [StoredSections.RowRequest]
+ private def traverse (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View) (f : Format)
+     (ss : List ClassView.Section) (l r : State) (agree : Related raw l r) : E {last : State × State //
+     forIn ss l (step v f src)=.ok last.1 ∧ forIn ss r (step v f (emit src ws))=.ok last.2 ∧ Related raw last.1 last.2} := do
+--- a/WorldPairs.lean
++++ b/WorldPairs.lean
+@@ -8,6 +8,8 @@
+ def worldValue (observe : PathStrings → PathRoleValue (Option ByteArray)) (w : Nat × List PathNameRole) :=
+   (w.1,w.2.map (roleValue observe))
+ 
++
++variable [StoredSections.RowRequest]
+ def oneWorld (src : ByteArray) (ws : Words) (raw : ByteArray) (v : View)
+     (w : Nat × List (List LoadPages × Nat)) :
+     E (Both (inWorld v v.format src w) (inWorld v v.format (emit src ws) w)
