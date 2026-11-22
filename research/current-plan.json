@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T07:53:00Z",
+  "updated_utc": "2026-11-22T07:54:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -12,47 +12,30 @@
     "next_action": "Test the clean joined source 7a42dc63f (213 net Lean lines above e3ba) against all four complete ordinary scripts, the installed and compound alias cases, and publication conflicts. Compare shared SET selection in the typed writer and the meaning interpreter and recheck source proofs. Use a single full native comparison when the joined ordinary controls hold; assess matched concision separately.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
     "selection": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
-    "decision": "Use the actual selected bytes as the shared observation boundary. The command retains its first qualifying proposal, including original occurrence multiplicity and independently elected string pools. Its file interpretation observes the emitted bytes. The warning or class diagnostic has its own operand and IO position.",
-    "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
-    "occurrence_law": "denotation/page-tail/soname/last-role/path-occurrence-law/README.md",
-    "position_comparison": "denotation/page-tail/soname/mixed/ordered-cuts/interior.log",
-    "occurrence_retry": "denotation/page-tail/soname/mixed/occurrence-image/README.md",
-    "proof_scope": "denotation/page-tail/soname/mixed/ordered-cuts/README.md#which-part-of-the-dynamic-section-must-survive",
-    "unresolved_positional_domain": "denotation/page-tail/soname/positional/README.md",
-    "original_word_controls": "denotation/page-tail/soname/mixed/ordered-cuts/word-width.json",
+    "decision": "Calculate each edit from the observations at its execution point. The same re-elected read of the published ELF must meet the requested change and independently enrolled original observations, including old addresses, payloads and package behavior. Validate the ordinary selected outcome and distinguish it from a supplied feasible placement.",
     "review_candidate": {
-      "revision": "d11194a45377c8ad22f607ec3401e7c16eb21619",
-      "parent": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
-      "scope": "d111 native 65 upstream, 90 repository and 25 property passes with 9/1/6 skips. The extended proof reaches actual preparation and a conditional reached file action. A newly admitted source changes direct execution from exit 53 to 0. Hold selection for such a contract.",
-      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/root-native.json",
-      "native": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8",
-      "tests": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/normal-native-d11194a45/suite/test-child.md",
-      "extended_scope": "The exact-file theorem uses earlier refusals. The observed-winner theorem removes those three premises for a changed singleton and a certified fallback under its setup and IO conditions. Its common postcondition excludes enforced equality of all dynamic policy scalars. Real startup can change on a source with a zero-sized symbol.",
-      "extended_proof": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/extended-public/README.md",
-      "counterexample": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/qualification-review/README.md",
-      "observed_winner": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/observed-winner/README.md"
+      "revision": "7a42dc63f01d38cd2071615a70e5900da80a5789",
+      "parents": [
+        "a98d3657dfa9805a0dbf4bd4bbad47e9d58373b3",
+        "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8"
+      ],
+      "status": "Combined research editor under ordinary VM comparison. Selection remains 03b09da90.",
+      "Main": {
+        "modules": 148,
+        "physical": 35050,
+        "nonblank": 31434,
+        "direct_import_edges": 350
+      },
+      "whole_tracked_Lean": {
+        "files": 164,
+        "physical": 37962,
+        "nonblank": 34078,
+        "physical_delta_selected": 437
+      }
     },
-    "selected_unforced_proof": "denotation/page-tail/soname/mixed/ordered-cuts/from-original/registered-winner/README.md",
     "cross_operation": {
-      "comparison": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/independent.json",
-      "boundary": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/tail-only.json",
-      "observations": "At offset 160 the original exported byte is 0x85 and direct execution exits 53. Both selected and candidate resolve the added provider (917) yet publish identical bytes changing the object and exit status to zero. Upstream ADD resolves the provider and exits 53 with the object changed to 0x5a. SET-RUNPATH on the candidate preserves both. A common useful-success proof remains open.",
-      "feasibility": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/add-witness/README.md",
-      "fixed_address": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/symbol-address.json",
-      "distinction": "Fixed-address retention rules out moving the exported symbol. Lookup by name permits both witnessed outputs for this package. Their actual entry behavior, SONAME/RPATH and added provider agree.",
       "typed_trial": {
-        "first": "c623bb2f50e5ba82911df922b152750afa3a4fb1",
-        "actual": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/candidate-word.json",
-        "diagnostics": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/contexts-c623/README.md",
-        "shared_soname": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/owner-election/README.md",
-        "status": "Research candidates only. The ignored word and eight-byte DYNAMIC advance satisfy the registered bare request and retain GOT.PLT. Additional options can bypass the first implementation. The owner-election change has zero net lines at matched control coverage.",
-        "latest_comparison": "106c ordinary ADD passes the linked/mapped name-order and final span checks on 42 Nix/Conda originals. 7558 preserves both real libz consumers but skips its LOAD retention when the AArch64 string-role reader declines ET_EXEC. Candidate 49b548847 enrolls the Linux main separately and refuses that harmful edit; source-qualified success on previously feasible inputs and shorter construction remain open.",
-        "root_checks": "The independent c623 replay reproduced 35 option/context calls, 34 paired owner-selection calls and six word-boundary cases. d111 separately passed the 22 classifier and command controls and a fresh 137-module research build.",
-        "layout_prediction": "At fixed layers, Lean proves the predicted byte of the actual encoder and the existing masked-growth branch. All five real libz original/request cases reproduced complete output and activation projections. Arbitrary re-election after restore and the general public source implication remain open.",
-        "ordinary_publication": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/enrolled/on-7558/README.md",
-        "publication_scope": "On 7558 ordinary ADD after the typed body, checked failure throws before commit. On changed, registered inputs, success retains every enrolled original and final payload in both selected activations. The ET_EXEC bypass was reproduced on the actual file action. On 49b a separate dynamically linked non-PIE main with a new provider succeeds and exits 53; declining the harmful layout alone does not establish feasibility for the whole ET_EXEC family.",
-        "implementation_decision": "The combined e3ba native on 49b recovers four SONAME cases versus 49b, one more success on the 14-source corpus than selected 92d. Hold e3ba after native regressions. The prewrite-only 53-line alternative remains a comparator.",
-        "native_hold": {
+        "last_native": {
           "candidate": "e3ba641fd944f9e48de95ee4594f7dac63df1f21",
           "upstream": "65 pass / 9 skip",
           "properties": "25 pass / 6 skip",
@@ -62,36 +45,21 @@
           "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/README.md",
           "libz": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/native-family.json"
         },
-        "trailer": "The minimum padding is derived and proved for the elected partial-page family. Native SONAME controls show that final preparation can restore startup by losing the package trailer, while the minimal padded proposal preserves both unchanged. General original-to-public success is open. See denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/restored-eof.md",
-        "versioned_pool": {
-          "source": "2607c42f2766e0c383776f92eaf287b4c526677c",
-          "result": "The four formerly refused installed FORCE-RPATH commands succeed at the ordinary VM entry with the same retained observations; +24 Main closure lines. The relocated Nix client computes 143 even on selected bytes but then crashes in process teardown.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/README.md"
+        "matched_installed_and_compound": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/README.md",
+        "complete_case61_on_second_parent": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/case61-reback/root-check.json",
+        "meaning_of_SET": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/README.md",
+        "source_version_resources": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/original-resources/README.md",
+        "proof_boundary": "The original qualifier establishes encoded version rows and every referenced spelling. Fresh reader election and the final cleanup frame still require proof. An independently observed OS-specific segment can rule out a placement accepted by the version qualifier.",
+        "concision_comparison": {
+          "current": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/compact-reached/README.md",
+          "outstanding": "Test one executable decision about the primary and secondary path occurrence at the typed writer, meaning reader and counted readback. Keep each consumer’s actual reference election and failure order."
         },
-        "compound_placement": "Direct d632ecd59 passes all of the original repository scripts 56, 59 and 60 on its actual Lean VM entry. Script 61 asks to scrub the old physical pool and preserve the bytes at its old mapped address. A supplied alternative preserves the address by moving its backing +65536; source-to-ordinary selection remains open.",
-        "composition": {
-          "candidate": "5e3a40a8221b9acfb6f83bdb227619f14e4bec78",
-          "decision": "Carry SET meaning from its position following SONAME into final publication. Root independently checked empty and nonempty NUL-sharing pairs against upstream and the two normal Lean commands. +28 matched Main source lines on b7d5; no combined native coverage.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/README.md"
-        },
-        "joint": "Version-aware + direct placement at 3a5874ce reproduced all eight first source/command results with +55 net Main lines versus e3ba, in the VM. Full compound scripts expose additional placement and source-meaning requirements, including a physical path scrub overlapping a preserved old virtual read. Select no candidate until those and measured cost are reconciled.",
-        "source_version_proof": "2607 original-only qualifier implies the planned encoder writes the version table and every relevant Verdaux spelling. All four installed cases qualify. Independent OS program read can still force refusal. Fresh selection after cleanup and whole-command source success remain open. denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/original-resources/README.md",
-        "cost": "3a587 combined +55 on 8 first commands only. a98d3657d includes broader fixes: Main 147/34948 physical/31334 nonblank/348 edges vs selected 146/34613/31021/343. All tracked Lean files 163/37860/33978 vs selected 162/37525/33665. Research implementation grows 335 physical lines. Compare replacement of repeated occurrence selection in writer, observation and counted result.",
-        "terminal_backing": {
-          "source": "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8",
-          "result": "Full unmodified case61 script passes in an independent rebuild of three modules and normal VM file entry. Costs +102 net above its d632 parent; a98d alone still refuses /x. Keep held diagnostics and ownership controls distinct from unconditional ELF validity.",
-          "receipt": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/case61-reback/root-check.json"
-        },
-        "integrated_source": "7a42dc63f01d38cd2071615a70e5900da80a5789 combines all three reached-request/placement components with the new backer. Frozen measured Main 148 modules/35050 physical/31434 nonblank/350 edges; whole tracked Lean tree 164/37962/34078. Delta +437 physical versus selected. Installed output hashes and case61 separation controls pass via ordinary VM. Whole native match remains open."
-      },
-      "whole_tail": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/native-frame.md",
-      "backing_assignment": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/fibers/README.md",
-      "installed_finalization": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/README.md",
-      "installed_add": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/installed-add/shared-106c.md",
-      "source_layout": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/README.md",
-      "source_choice_comparison": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/selector-review.md",
-      "activation_revision": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/README.md"
-    }
+        "package_reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/case61-nix/README.md",
+        "restored_eof": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/restored-eof.md"
+      }
+    },
+    "selected_unforced_proof": "denotation/page-tail/soname/mixed/ordered-cuts/from-original/registered-winner/README.md",
+    "evidence": "denotational-design-review.md"
   },
   "continuation": {
     "status": "active",
@@ -179,7 +147,13 @@
     "revision": "abdeac3d200caafa45f3d1a98ae19ee7bde97f20",
     "sha256": "7a087d9f21b82991f6feb3a2485cd4dd4f4a1b43ae401e809889f2b403251d38",
     "retrieval": "git show abdeac3d200caafa45f3d1a98ae19ee7bde97f20:research/current-plan.json",
-    "contents": "The byte-identical plan through 04:42 UTC, including every earlier gate, operation-specific proof path, historical chooser and previous archive pointer."
+    "contents": "The byte-identical plan through 04:42 UTC, including every earlier gate, operation-specific proof path, historical chooser and previous archive pointer.",
+    "before_joined_run": {
+      "revision": "c99922077517a64c9fafb1774d917877117d13aa",
+      "sha256": "ca7a431c94c97dd11759ba6993bef4ca4d13949ee5a8d524fb530fe4c25408e2",
+      "retrieval": "git show c99922077517a64c9fafb1774d917877117d13aa:research/current-plan.json",
+      "contents": "Full earlier gate status, decision chronology, research baselines, and scoped comparisons through 07:53 UTC."
+    }
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "evidence": {
