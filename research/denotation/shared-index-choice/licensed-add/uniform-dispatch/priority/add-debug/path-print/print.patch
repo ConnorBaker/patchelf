@@ -1,0 +1,38 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index a85237194..bfe6f8f84 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1450,9 +1450,8 @@ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfF
+     (realize fun field i => decide (StoredNeeded.Licensed src
+       [(field, StoredNeeded.encode p.format field.len i)] reads)).mapError fun _ => first
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (watched : List ClassView.Span := []) : IO Unit := do
+-  let input ← IO.FS.readBinFile path
++def applyFlagBytes (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (watched : List ClassView.Span) (input : ByteArray) : IO Unit := do
+   let coupled := coupledAdd? a input
+   if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
+       a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") &&
+@@ -1890,6 +1889,21 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     | .error why => recover (IO.userError why) true
+   | .error why => recover why false
+ 
++def FlagArgs.printsBeforePathEdit (a : FlagArgs) : Bool :=
++  a.has "--print-rpath" && a.flags.all (fun k => k == "--print-rpath" || k == "--debug") &&
++    a.replacements.isEmpty && a.renames.isEmpty &&
++    ["--set-rpath","--add-rpath"].any (fun op =>
++      (a.pathValue op).isSome && a.values.all (fun kv => kv.1 == op || kv.1 == "--output"))
++
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (watched : List ClassView.Span := []) : IO Unit := do
++  let input ← IO.FS.readBinFile path
++  if a.printsBeforePathEdit then
++    printPathBytes input
++    applyFlagBytes {a with flags := a.flags.filter (· != "--print-rpath")} opts path watched input
++  else
++    applyFlagBytes a opts path watched input
++
+ def flagHelp := "syntax: patchelf
+   [--set-interpreter FILENAME]
+   [--page-size SIZE]
