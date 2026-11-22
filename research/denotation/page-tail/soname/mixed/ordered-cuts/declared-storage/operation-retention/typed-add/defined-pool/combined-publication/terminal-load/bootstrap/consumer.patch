@@ -1,0 +1,111 @@
+diff --git a/lean/Patchelf/CLI.lean b/lean/Patchelf/CLI.lean
+index 7d8cfa304..943a68e7a 100644
+--- a/lean/Patchelf/CLI.lean
++++ b/lean/Patchelf/CLI.lean
+@@ -45,6 +45,20 @@ open Patchelf.Elf.Layout (PhType)
+ 
+ /-! ## Shared types -/
+ 
++/-- An externally enrolled file observation, checked before committing ordinary flags. -/
++structure FileConsumer where
++  name : String
++  check : ByteArray → ByteArray → Except String Unit
++
++instance : Repr FileConsumer where
++  reprPrec c n := reprPrec c.name n
++
++def FileConsumer.retain [BEq α] (name : String) (observe : ByteArray → Except String α) : FileConsumer :=
++  ⟨name, fun src out => do
++    let before ← observe src
++    unless src == out do
++      unless (← observe out) == before do throw s!"changed enrolled {name}"⟩
++
+ /-- Options bundle consumed by per-subcommand handlers.  Each field
+     corresponds to a flag; flags appear only on subcommands that
+     consume the corresponding field (see `mutatingFlags` and
+@@ -63,6 +77,7 @@ structure Options where
+   pageSize   : Option Nat := none
+   /-- `--debug`: enable stderr tracing via `Patchelf.Log`. -/
+   debug      : Bool := false
++  consumers : List FileConsumer := []
+   deriving Repr
+ 
+ /-- CLI error classes; `exitCode` matches the previous shell tests. -/
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index ed3938a6b..c0adaceff 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -998,9 +998,54 @@ def warnKeptSymbol (input out : ByteArray) : IO Unit := do
+   if let some idx := keptUnnamedSymbol? input out then
+     IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+ 
++/-- Registered virtual code support, ADRP/ADD site and accessible DYNAMIC
++    extent for an AArch64 glibc bootstrap path consumer. -/
++structure BootstrapSite where
++  code : Nat × Nat
++  producer : Nat
++  bound : Nat
++  deriving Repr
++
++/-- A caller-enrolled AArch64 ADRP/ADD site computes the address of the
++    bootstrap DYNAMIC. The caller supplies a byte bound for finding DT_NULL. -/
++def bootstrapReading (site : BootstrapSite) (bytes : ByteArray) :
++    Except String ((Nat × ByteArray) × Array (Nat × Nat)) := do
++  let v ← ClassView.view bytes
++  ClassView.need (v.format.wide && !v.format.msb && Reader.readU16 bytes 18 == 183) "unsupported bootstrap image"
++  let (ls,_) ← ClassView.InitialLoadTail.activation v bytes .linuxMain
++  let entry := v.format.field bytes v.format.header 0 .entry
++  let (start,len) := site.code
++  ClassView.need (start ≤ entry && entry+4 ≤ start+len && start ≤ site.producer &&
++    site.producer+8 ≤ start+len) "bootstrap site or entry outside enrolled code"
++  let code ← v.runtimeBytes (some ls) bytes start len
++  let i := site.producer-start
++  let page := (Reader.readU32 code i).toNat
++  let add := (Reader.readU32 code (i+4)).toNat
++  ClassView.need (page &&& 0x9f000000 == 0x90000000 && add &&& 0xffc00000 == 0x91000000 &&
++    page%32 != 31 && add/32%32 == page%32 && add%32 != 31) "unsupported bootstrap address expression"
++  let imm := page/32%0x80000 * 4 + page/0x20000000%4
++  let disp := (imm : Int) - (if imm ≥ 0x100000 then 0x200000 else 0)
++  let addr := (site.producer/4096 : Nat) * (4096 : Int) + disp*4096 + (add/1024%4096 : Nat)
++  ClassView.need (addr ≥ 0) "bootstrap address outside image"
++  return ((entry,code),← v.activeRuntimeRows bytes addr.toNat site.bound (some ls))
++
++/-- The two glibc path assertions require absent rows, even for an empty path. -/
++def bootstrapPath (site : BootstrapSite) (bytes : ByteArray) : Except String (Nat × ByteArray) := do
++  let (frame,rows) ← bootstrapReading site bytes
++  ClassView.need (!rows.any (fun row => row.1 == 15 || row.1 == 29))
++    "active search path in enrolled glibc bootstrap DYNAMIC"
++  return frame
++
++def BootstrapSite.consumer (site : BootstrapSite) : FileConsumer :=
++  FileConsumer.retain "bootstrap code or entry" (bootstrapPath site)
++
++def checkFileContext (opts : Options) (src out : ByteArray) : Except String Unit :=
++  opts.consumers.forM (fun c => c.check src out)
++
+ def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+     (result : ByteArray × Option ByteArray) : IO Unit := do
+   let (out,warning) := result
++  IO.ofExcept (checkFileContext opts input out)
+   if out != input || (a.value "--output").isSome then
+     let dest := opts.outputPath.getD path
+     let newFile := !(← dest.pathExists)
+@@ -2018,7 +2063,8 @@ def flagHelp := "syntax: patchelf
+ 
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+-def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
++def runFlags (args : List String) (process : Bool := false)
++    (consumers : System.FilePath → List FileConsumer := fun _ => []) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -2034,7 +2080,7 @@ def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a opts path
++        flagFile a { opts with consumers := consumers path } path
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"
