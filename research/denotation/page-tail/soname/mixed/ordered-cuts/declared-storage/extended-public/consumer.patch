@@ -1,0 +1,186 @@
+--- SupportedFinish.lean
++++ SupportedFinish.lean
+@@ -1,57 +1,13 @@
+-import RestoreForecast
+-import CaseVacant
+-import SymbolSupport
+-import Placement
++import RecoveredFile
++import StagedStorage
+ open Patchelf Elf Encoder ClassView MappedPathSet StoredNeeded I386Image CLI FileTrailer
+ namespace OriginalField
+-open TypedPlaced
+-local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-
+-private def encoded (src : ByteArray) (s : PathNameSource) (old : pathNameSource src=.ok (some s))
+-    (tree : ElfFile) : Moved.Image src :=
+-  ⟨s,zeroBytes (encodedFileSize tree),encodeBody tree,ImageEncoding.assignments tree,old,ImageEncoding.render tree⟩
+-
+ def completed (src : ByteArray) (e : ElfFile) (s : PathNameSource)
+-    (old : pathNameSource src=.ok (some s)) (reads : List Span) (tree : ElfFile) (okTree : tree.IsValid) :
+-    PoolSource.E {m : Moved.Image src // m.before=s ∧
+-      (∃ front, m.clean=front++src.extract (FileTrailer.split src e).body.size src.size) ∧
+-      finish src e reads tree=.ok m.clean} := do
+-  let m := encoded src s old tree
+-  let parts := input src e reads
+-  let holes := parts.holes.filter (hasData src)
+-  match one : holes with
+-  | #[r] =>
+-    let ⟨own,owner⟩ ← encodedOwner tree okTree
+-    let ⟨shape⟩ ← demand (parts.body.size≤src.size ∧
+-      m.file.size≠parts.body.size ∧ own.stop≤m.file.size ∧
+-      own.ranges.any (fun z => r.start<z.stop && z.start<r.stop)=false ∧
+-      r.stop=r.start+1 ∧ r.stop≤m.file.size ∧ r.stop≤src.size ∧ m.file.byte r.start=some 0)
+-      "source and placed section geometry do not preserve the populated byte"
+-    have size : m.clean.size=m.file.size := by rw [m.fileActual];rfl
+-    let rfit : r.start≤r.stop ∧ r.stop≤src.size ∧ r.stop≤m.base.size := by
+-      obtain ⟨_,_,_,_,unit,hi,lo,_⟩ := shape;exact ⟨by omega,lo,hi⟩
+-    have within : ∀ w ∈ m.combinedWords, w.1.pos+w.2.size≤m.base.size := by
+-      simpa only [m,encoded,zeroBytes_size] using ImageEncoding.inRange tree
+-    let out := extended m r (src.extract parts.body.size src.size) rfit within
+-    let ⟨means⟩ ← Symbols.retained out
+-    have tail : ∃ front, out.clean=front++src.extract (FileTrailer.split src e).body.size src.size := by
+-      refine ⟨src.copySlice r.start m.clean r.start (r.stop-r.start),?_⟩
+-      change _++src.extract parts.body.size src.size=_
+-      rfl
+-    return ⟨out,rfl,tail,by
+-      obtain ⟨pe,parsed,ownEq⟩ := owner
+-      obtain ⟨cut,change,bound,free,unit,hi,lo,zero⟩ := shape
+-      have changed : (m.clean==parts.body)=false := by
+-        apply Bool.eq_false_iff.mpr;intro h
+-        have same := congrArg ByteArray.size (eq_of_beq h)
+-        exact change (size ▸ same)
+-      have vacant := CaseRestore.vacant unit (by simpa only [m.fileActual] using zero)
+-      have restored := CaseRestore.fixed (old:=e) changed parsed (ownEq ▸ size ▸ bound) one
+-        (ownEq ▸ free) rfit.1 (size ▸ hi) cut (Or.inr vacant)
+-      obtain ⟨names,left,right⟩ := means
+-      change ownedSectionSymbols out.clean=.ok names at right
+-      change restore src e parts (encodeBody tree)=.ok out.clean at restored
+-      simp only [finish,finishBytes,parts] at restored ⊢
+-      simp only [restored,left,right,bind,Except.bind,beq_self_eq_true,need,if_true,pure,Except.pure]⟩
+-  | _ => throw "expected one populated interval"
++    (old : pathNameSource src=.ok (some s)) (d : Nat) (reads : List Span) (tree : ElfFile) (v : tree.IsValid) :
++    PoolSource.E {out : Moved.Image src // out.before=s ∧
++      (∃ front, out.clean=front++src.extract (FileTrailer.split src e).body.size src.size) ∧
++      storedFinish src e s d reads tree=.ok out.clean} := do
++  let ⟨m,same,encoded,within⟩ ← DynamicStorage.staged src s old tree d reads
++  let ⟨out,before,tail,done⟩ ← finishStored src e s reads tree v m same within
++  return ⟨out,before,tail,by simp only [storedFinish,encoded,bind,Except.bind,done]⟩
+ end OriginalField
+--- CleanCase.lean
++++ CleanCase.lean
+@@ -1,5 +1,4 @@
+ import Registered
+-import DefaultStorage
+ import SupportedFinish
+ import CleanupWords
+ import ActualRoles
+@@ -40,33 +39,14 @@
+   retained : Observed src raw final.clean cut.roles
+   stage : separateOrdinaryPool {} src cut.parsed.elf raw false=finalValidation final.clean
+ 
+-/-- The original linked OBJECT ends fit the active rows, or no protected original read
+-touches the old spare space. Both cases permit the ordinary typed encoder. -/
+-private def plainStorage (src : ByteArray) (s : PathNameSource) (image : ElfFile)
+-    (d : Nat) (reads : List Span) : Except String (PLift (encodePathStorage src s image d reads=.ok (encodeBody image))) := do
+-  match found : s.view.sections[d]?, selected : image.sections[d]? with
+-  | none, _ => return ⟨by simp [encodePathStorage,found,pure,Except.pure]⟩
+-  | some old, none => return ⟨by simp [encodePathStorage,found,selected,pure,Except.pure]⟩
+-  | some old, some placed => do
+-    let tail : Span := ⟨old.file.pos+placed.encodedSize,old.file.len-placed.encodedSize⟩
+-    if h : (old.kind != 6 || tail.len == 0 || !reads.any tail.overlaps)=true then
+-      return ⟨by unfold encodePathStorage; simp only [found,selected]; change (if _ then _ else _) = _; rw [if_pos h]; rfl⟩
+-    let ⟨objects,elected⟩ ← StoredNeeded.marked (pathObjects src s)
+-    let ⟨fit⟩ ← demand (∀ n ∈ DynamicStorage.endsAt src s d old.addr objects, n ≤ placed.encodedSize)
+-      "declared objects require a larger DYNAMIC section"
+-    return ⟨DynamicStorage.incumbent src s image d old placed objects found selected elected fit reads⟩
+-
+ def cleanFrom (src raw : ByteArray) (c : OriginalField.Cut src raw) (typed : c.image.IsValid) : E (Result src raw) := do
+   let e := c.parsed.elf
+   let s := c.roles
+-  let ⟨plain⟩ ← plainStorage src s c.image c.storageIndex c.reads
+-  have stage := c.stage.trans (congrArg (fun out => moveOrdinaryPoolUsing src e raw (fun _ => out) true false)
+-    (OriginalField.stored_default plain))
+   let ⟨cache⟩ ← demand ((ResolutionCache.cacheOwner src e).toOption == some none) "original cache"
+   let ⟨arch⟩ ← demand (e.header.machine==183) "original machine"
+   let ⟨(),valid⟩ ← getRead ((validateImageSections src e).mapError (·.message))
+   let ⟨sb⟩ ← demand (supported s true=true) "unsupported original roles"
+-  let ⟨m,same,tail,place⟩ ← OriginalField.completed src e s c.original c.reads c.image typed
++  let ⟨m,same,tail,place⟩ ← OriginalField.completed src e s c.original c.storageIndex c.reads c.image typed
+   let ⟨t,seen⟩ ← m.reopen
+   let ⟨policy⟩ ← demand (policies t=policies s) "planned raw retained policy"
+   have st := (TypedPlaced.support_of_policy s t policy true).trans sb
+@@ -77,6 +57,6 @@
+   let ⟨ends⟩ ← demand (∀ w ∈ ws, w.1.pos+w.2.size≤m.file.size-(src.size-(FileTrailer.split src e).body.size))
+     "cleanup reaches retained suffix"
+   have eof := TypedPlaced.cleanSuffix src m.clean e ws tail (by rw [m.fileActual] at ends;exact ends)
+-  return ⟨c,final,rfl,obs,stage.trans (actual src raw e s t _ m.clean final.clean cache arch valid
++  return ⟨c,final,rfl,obs,c.stage.trans (actual src raw e s t _ m.clean final.clean cache arch valid
+     c.original sb place seen st (same ▸ cleans) obs.actual eof)⟩
+ end OrdinaryImage
+--- CutWire.lean
++++ CutWire.lean
+@@ -31,7 +31,7 @@
+   rw [mapSame xs (fun x => cacheNotesIn f x (x.area.bytes a))
+     (fun x => cacheNotesIn f x (x.area.bytes b)) (fun x hx => congrArg (cacheNotesIn f x) (keep x hx))]
+ 
+-def closed (certify : (e : ElfFile) → E (PLift e.IsValid)) (r : Moved.Image src) : E (PLift (OrdinaryImage.finalValidation r.clean = .ok r.clean)) := do
++def closed (r : Moved.Image src) (certify : (h : ElfHeader) → E (PLift ((CleanTyped.image r.file h).IsValid))) : E (PLift (OrdinaryImage.finalValidation r.clean = .ok r.clean)) := do
+   let ⟨old,_⟩ ← getRead ((parse src).mapError reprStr)
+   let n := r.file.size
+   let header := r.file.window ⟨0,64⟩
+@@ -57,7 +57,8 @@
+     let ⟨notes,read⟩ ← getRead (RuntimeNoteArea.readAll m.v.format src areas)
+     let ⟨empty⟩ ← demand (notes.isEmpty=true) "mapped Nix cache record"
+     have noNotes := read.trans (congrArg Except.ok (List.isEmpty_iff.mp empty))
+-    let ⟨valid⟩ ← certify e
++    let ⟨typed⟩ ← certify h
++    have valid : e.IsValid := typed
+     let ⟨backed⟩ ← demand (sh.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS && s.size.val != 0 && r.file.size < s.offset.val+s.size.val) = false) "planned file-backed section extent"
+     let ⟨dis⟩ ← demand (declaredSectionsDisjoint sh) "planned section overlap"
+     let ⟨tab⟩ ← demand (declaredTableDisjoint h sh) "planned section/table overlap"
+--- CutReadback.lean
++++ CutReadback.lean
+@@ -1,13 +1,12 @@
+ import PoolValidity
++import StoredReads
+ import CutWire
+ open Patchelf Elf ClassView I386Image MappedPathSet.PoolSource
+ namespace TypedPlaced
+-private abbrev rowRead (s : Elf.Section) := (s.name,s.content)
+-deriving instance DecidableEq for StringTable, Symbol, SectionContent
+-
+ /-- The wire result may scrub any pool bytes if every retained index remains in
+     range and the ABI boundary bytes survive. Other typed section inputs agree. -/
+-def readback (t : ElfFile) (valid : t.IsValid) (e : ElfFile) : E (PLift e.IsValid) := do
++def readback (t : ElfFile) (valid : t.IsValid) (m : Moved.Image src) (h : ElfHeader) : E (PLift ((CleanTyped.image m.file h).IsValid)) := do
++  let e := CleanTyped.image m.file h
+   match pick : t.dynstrIdx with
+   | none => throw "no typed pool"
+   | some i =>
+@@ -18,16 +17,7 @@
+         let a := t.updateSectionContent i (.strtab pool)
+         let ⟨p⟩ ← demand (i≠t.header.shstrndx.toNat ∧ st.bytes.size≤pool.bytes.size ∧ pool.AbiWellFormed)
+           "pool boundary or references"
+-        let ⟨shape⟩ ← demand (e.header.shstrndx=a.header.shstrndx ∧ e.sections.map rowRead=a.sections.map rowRead ∧ e.headerCountsConsistent)
+-          "encoded typed section readback"
+-        have reads : a.SameSectionReads e := {
+-          count := by simpa only [Array.size_map] using congrArg Array.size shape.2.1
+-          nameTable := shape.1
+-          row := by
+-            intro j hj ha
+-            have x := congrArg (fun xs : Array _ => xs[j]?) shape.2.1
+-            simpa only [Array.getElem?_map,Array.getElem?_eq_getElem hj,Array.getElem?_eq_getElem ha,Option.map_some,Option.some.injEq] using x }
+-        return ⟨reads.valid (pool_valid t i st pool valid hi old pick p.1 p.2.1 p.2.2) shape.2.2⟩
++        DynamicStorage.structural m h a (pool_valid t i st pool valid hi old pick p.1 p.2.1 p.2.2)
+       | _ => throw "placed pool row"
+     else throw "pool section extent"
+ end TypedPlaced
+@@ -36,6 +26,6 @@
+ namespace CutValidity
+ open Patchelf Elf ClassView MappedPathSet PoolSource I386Image
+ def validated (t : ElfFile) (v : t.IsValid) (final : Moved.Image src) : E (PLift (OrdinaryImage.finalValidation final.clean = .ok final.clean)) :=
+-  ImageValidation.closed (TypedPlaced.readback t v) final
++  ImageValidation.closed final (TypedPlaced.readback t v final)
+ end CutValidity
+ #print axioms CutValidity.validated
