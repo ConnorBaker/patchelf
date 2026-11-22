@@ -1,0 +1,114 @@
+{
+  "new": {
+    "ObjectFrames": {
+      "source": "d705552da28481fb028111159d500f20efc5fb455bdc833e90b523901341b6c5",
+      "facets": {
+        ".olean": "59515598c9f3ad5658668cc0a866760721ea96bf3e82d14bcb97aa1bbb8893d0"
+      },
+      "physical": 123,
+      "direct": [
+        "ObjectSupport",
+        "NoteMemoryView"
+      ]
+    },
+    "ObjectOriginal": {
+      "source": "d9e13c6f94bf0bffc0b03283dd6cc0dc67e36f3d914306a683d933074c720172",
+      "facets": {
+        ".olean": "a7441e2c366ae4af1e3f5c6fbc05db797795843bf280632fcf9a22556e027be3"
+      },
+      "physical": 67,
+      "direct": [
+        "ObjectFrames"
+      ]
+    },
+    "ObjectAcquisition": {
+      "source": "6530526db8090d5b27ea06d17fe79c8052b0af3a4d972d364f0f5325d0628cf0",
+      "facets": {
+        ".olean": "61d04935bc978358b1481817bf72afdcda0b8cef309ea5d2a077d5b4340f2047"
+      },
+      "physical": 66,
+      "direct": [
+        "ObjectOriginal"
+      ]
+    },
+    "Accepted": {
+      "source": "90cad78e5c8fe73fd12e739180e0123a636efc237a65e594728066cc96747d10",
+      "facets": {
+        ".olean": "97b2e21511f5c81dda8d22e31b532791a920f0eb29a35d0e81319c0a8b62c72f"
+      },
+      "physical": 60,
+      "direct": [
+        "PublicBytes",
+        "ObjectAcquisition"
+      ]
+    },
+    "Refused": {
+      "source": "786f7ea5b2af5b817c7cd256f105d229dab8f91e78a66f9a71ea19f915463d4a",
+      "facets": {
+        ".olean": "465ab4b16cbdbbd3cb0ad2f4fe327b0a440f7b515c8e3dc1772eed344e02ed7d"
+      },
+      "physical": 70,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ]
+    },
+    "RejectSource": {
+      "source": "3c0302ece94674c965b897744557966c4eec008e4e77dd827bc3b8ae4feac307",
+      "facets": {
+        ".olean": "c373fe25c62c247e5683c69b220f786acfad4a3ceaa441e1abbaf53335bfe139"
+      },
+      "physical": 31,
+      "direct": [
+        "Refused",
+        "SelectorKeys",
+        "ObjectAcquisition",
+        "Elected",
+        "FixedFile"
+      ]
+    },
+    "ReadyWords": {
+      "source": "aa149b07b8f52bdbee5d0dbd679d244149de609f966f77449c58160f1a6b24df",
+      "facets": {
+        ".olean": "32f8396b7c4474c1438553e315c9a95762df23c33fd6f287e79952c5637e3e39"
+      },
+      "physical": 26,
+      "direct": [
+        "PublicBytes"
+      ]
+    },
+    "Election": {
+      "source": "dad324f3cf5ac597a7940be98b262bbeed773d55e64fc48870caa0ef69d78756",
+      "facets": {
+        ".olean": "3bb08e38fba42dc7b3e34809d71cdfdc35032f4da8897318e6344e7c7f738cbd"
+      },
+      "physical": 63,
+      "direct": [
+        "Accepted"
+      ]
+    },
+    "FirstOffer": {
+      "source": "b7973e76a095e3a174f19b6b4dce171558cfa64d02d27bd9aeed6ef733881ad8",
+      "facets": {
+        ".olean": "a4aacf7dd2a664c0ca42a88b9fc72f055589b8ee5f23089cecd297897a2054f3"
+      },
+      "physical": 60,
+      "direct": [
+        "Election",
+        "ReadyWords",
+        "RejectSource"
+      ]
+    }
+  },
+  "cost": {
+    "negative": {
+      "modules": 209,
+      "physical": 38110,
+      "edges": 449
+    },
+    "main+negative": {
+      "modules": 210,
+      "physical": 38179,
+      "edges": 450
+    }
+  }
+}
