@@ -1,0 +1,17 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_source_blob": "1e55df093aa8b289fe3c44417b3ac141547105be",
+  "upstream_source_sha256": "295861910f6e306d245558dd6a2da91418746b2e7e9e77debfc0df6ab054f9b4",
+  "upstream_program_sha256": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "upstream_version": "patchelf 0.19.3",
+  "original": "2038804beea91f6c1f9e1d9e646a4bfb59250396",
+  "flagOnly": "b84caedad41acdd46139db8adb6d239b4cf82a18",
+  "final": "fa5148f50128742fedcdfa50087c0d21e0317c0d",
+  "kernel": "wall 88.79 user 84.70 sys 0.64 peak KiB 1453432",
+  "ignored_harness": {
+    "reason": "First exploratory argv called lean on Main without --run, so the frontend handled the ELF arguments. All 26 attempts were excluded. Repeated with lean --run before these comparisons.",
+    "captured_digest": "8b875fff2ff30966c2119eaec8bd8d33e44e06433bb6f85c81656e56955dbc49"
+  },
+  "failed_proof": "A first extraction regrouped the whole monadic loop and failed definitional equality; simp with bind_assoc did not close it. The final proof expands the parser and loop exactly and names the actual per-file action within the loop.",
+  "compile_staging": "Partial Patchelf namespace hid lower transitive modules. Repeated over a single complete namespace of by-value verified artifacts and independently checked every actual project edge."
+}

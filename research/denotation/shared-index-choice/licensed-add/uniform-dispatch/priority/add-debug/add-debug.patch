@@ -1,0 +1,20 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index c5bc8719d..fac0024be 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1932,11 +1932,14 @@ def runFlags (args : List String) (process : Bool := false) (watched : List Clas
+     | .files a =>
+       let debug := a.has "--debug" || (← IO.getEnv "PATCHELF_DEBUG").isSome
+       Patchelf.Log.setEnabled debug
++      let addition := (a.pathValue "--add-rpath").isSome
+       let opts : Options := {
+-        debug
++        debug := debug && !addition
+         pageSize := (a.value "--page-size").bind String.toNat?
+         outputPath := ((a.value "--output").filter (· != "")).map System.FilePath.mk
+         forceRpath := a.has "--force-rpath" }
++      let a := if addition then
++        { a with flags := a.flags.filter (· != "--debug") } else a
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+         flagFile a opts path watched
