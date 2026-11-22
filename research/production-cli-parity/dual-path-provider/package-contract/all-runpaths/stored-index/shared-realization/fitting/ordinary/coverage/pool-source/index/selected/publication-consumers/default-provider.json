@@ -1,0 +1,153 @@
+{
+  "glibc": "glibc 2.39",
+  "machine": "aarch64",
+  "provider": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353",
+  "cases": {
+    "40-actual": {
+      "sha256": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "contexts": {
+        "default": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": false
+        },
+        "private": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "private",
+          "initially_resident": false
+        },
+        "resident": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": true
+        }
+      }
+    },
+    "40-forged": {
+      "sha256": "a2aba91e5782f49d39849f9b2caa30015ff338b42969dbc2a7886ef3454a77db",
+      "contexts": {
+        "default": {
+          "workload": [
+            "before dlopen"
+          ],
+          "status": "libpthread.so.0: cannot open shared object file: No such file or directory",
+          "provider": null,
+          "initially_resident": false
+        },
+        "private": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "private",
+          "initially_resident": false
+        },
+        "resident": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": true
+        }
+      }
+    },
+    "43-actual": {
+      "sha256": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "contexts": {
+        "default": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": false
+        },
+        "private": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "private",
+          "initially_resident": false
+        },
+        "resident": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": true
+        }
+      }
+    },
+    "43-forged": {
+      "sha256": "2cf320e064c20f51317fca7c64dedaa622e492bb75fbab89e28a34b5f7ed59bf",
+      "contexts": {
+        "default": {
+          "workload": [
+            "before dlopen"
+          ],
+          "status": "libpthread.so.0: cannot open shared object file: No such file or directory",
+          "provider": null,
+          "initially_resident": false
+        },
+        "private": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "private",
+          "initially_resident": false
+        },
+        "resident": {
+          "workload": [
+            "before dlopen",
+            "after dlopen",
+            "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+          ],
+          "status": "loaded",
+          "provider": "system",
+          "initially_resident": true
+        }
+      }
+    }
+  }
+}

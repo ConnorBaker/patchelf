@@ -32,6 +32,23 @@ On the same modified original, replace the GNU_STACK program row with an OS-spec
 
 These are synthetic one-byte OS payloads on a runnable package library. The 40 case demonstrates a missed solution when a chooser commits to a layout before checking the consumer common to every successful publication. The 96 case gives the converse. Always choosing the smaller file also loses an admitted solution. The proposed decision is to run each applicable realization through its actual semantic checks, choose a certified result, then perform its filesystem effects once. The current selected executable still refuses the 40 case. [Actual header reads and admitted results](../flag-publication/README.md).
 
+## When the same RPATH changes the default dependency search
+
+Both `6873e3f04` and `3785b44c4` produced exactly the same two normal files. The outputs retain `DT_FLAGS_1 = 1`. Their string pools occupy different locations. In each output changing byte 1,045,593 sets only `DF_1_NODEFLIB`, leaving the requested RPATH intact. The real ordinary preparation accepts both supplied alternatives. The full mapped-path policy check rejects them. The normal constructors produced the original two outputs. [Four file hashes and process results](default-provider.json).
+
+| Available libpthread.so.0 | Both normal outputs | Both altered files |
+| --- | --- | --- |
+| Only in a system default directory | Load the system provider | Fail in dlopen |
+| Also beside the package under its RPATH | Load the package provider | Load the package provider |
+| System provider preloaded, no package copy | Use the resident provider | Use the resident provider |
+
+Each cell represents two fresh AArch64 glibc 2.39 processes. Successful cases verify the mapped provider by file identity, call libzstd and round-trip 15,000 bytes. The glibc loader consults the flag both when considering a default-directory cache hit and when searching its system directories. For a package contract that retains default lookup, preserving this bit can be observed even when private-provider and preload controls agree. A proof for a public writer must establish that its chosen layout preserves the enrolled policy. These supplied alternatives distinguish that obligation without attributing a failure to the actual constructor. [glibc 2.39 loader source](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c) · [Replay from the pinned native editor and installed package](default-provider.py).
+
+```sh
+python3 -IS default-provider.py --installed "$CONDA_LIBZSTD_1_5_7" \
+  --native "$NATIVE_6873" --provider "$SYSTEM_LIBPTHREAD"
+```
+
 ## Replay
 
 Use the pinned AArch64 package input and system compatibility library recorded in the results. The script compiles the three upstream source files from the pinned Git tree, checks the selected Lean executable digest, reproduces the four initial file hashes, the three OS payload controls and all 24 process observations, and removes its temporary trees. The reference record used GCC 13 on glibc 2.39. The script accepts either the native Lean executable or its archived zstd file. [Replay driver](replay.py).
