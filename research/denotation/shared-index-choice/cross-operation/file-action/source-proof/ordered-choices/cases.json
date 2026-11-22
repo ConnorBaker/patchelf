@@ -1,0 +1,109 @@
+{
+  "input_observations": {
+    "watch": [
+      "all-source witness true",
+      "[(25, 47)] [224, 456] some 224",
+      "all-source witness true",
+      "[(25, 50)] [456] some 456",
+      "all-source witness true",
+      "[(25, 47), (25, 50)] [456] some 456"
+    ],
+    "strict": [
+      "all-source witness true",
+      "[(25, 47)] [224] some 224",
+      "infeasible",
+      "[(25, 50)] [] none",
+      "infeasible",
+      "[(25, 47), (25, 50)] [] none"
+    ],
+    "separate456": [
+      "all-source witness true",
+      "[(25, 47)] [224, 456] some 224",
+      "all-source witness true",
+      "[(25, 50)] [456] some 456",
+      "all-source witness true",
+      "[(25, 47), (25, 50)] [456] some 456"
+    ],
+    "separate457": [
+      "all-source witness true",
+      "[(25, 47)] [224, 456] some 224",
+      "all-source witness true",
+      "[(25, 50)] [456] some 456",
+      "all-source witness true",
+      "[(25, 47), (25, 50)] [456] some 456"
+    ]
+  },
+  "actual_file_actions": {
+    "watch-47": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+      "result": "certified and published 224 with [(25, 47)]"
+    },
+    "watch-50": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "result": "certified and published 456 with [(25, 50)]"
+    },
+    "watch-47,50": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "result": "certified and published 456 with [(25, 47), (25, 50)]"
+    },
+    "watch-50,47": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "result": "certified and published 456 with [(25, 50), (25, 47)]"
+    },
+    "watch-50,50": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "result": "certified and published 456 with [(25, 50), (25, 50)]"
+    },
+    "strict-47": {
+      "source": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+      "result": "certified and published 224 with [(25, 47)]"
+    },
+    "strict-50": {
+      "source": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=no common stored index for runtime and section names; file=string table index out of bounds"
+    },
+    "strict-47,50": {
+      "source": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=no common stored index for runtime and section names; file=string table index out of bounds"
+    },
+    "watch-999": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=missing enrolled symbol occurrence; file=missing enrolled symbol occurrence"
+    },
+    "watch456-47,50": {
+      "source": "b6c4dde0ce92d7767e121fd6b1d294587c944efcc7bedcb6f3cd4e121dae42d3",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=new index exceeds named dynstr; file=dynamic string table index out of bounds"
+    },
+    "watch457-47,50": {
+      "source": "fdd431d0417c99d86d1af8d520823aa4c596482667be814dd1996977f0fb0f8c",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=no common stored index for runtime and section names; file=replacement changes an elected dependency or version requirement"
+    },
+    "watch469-47,50": {
+      "source": "0a7b46b99986d6f74ac22dca536c46f4263f9b41ab8d017e62843f8aa63d095c",
+      "output": "3e57ad25483700f4a9797c0ffb1837df677c3b815d6b6209bdaaee28df11f872",
+      "result": "certified and published 456 with [(25, 47), (25, 50)]"
+    },
+    "separate456-50": {
+      "source": "5978f9799379024dd65c5328470cd98b3a5f63ca6b2d1bda3f23b55c82af319d",
+      "output": "1dd17190a2f261044d8e04d099db4ebe2754ff402e5c2b8b759498176ddd343a",
+      "result": "source=new index exceeds named dynstr; file=dynamic string table index out of bounds"
+    },
+    "separate457-50": {
+      "source": "a96a4cff9342dc390c4292e9ace41579b3c024f96452a5499707570d81038560",
+      "output": "0dab93764d58119bfe4f312c01a768de895e866a747d013a3d6ed50693b9eea6",
+      "result": "certified and published 456 with [(25, 50)]"
+    }
+  },
+  "owned_audit": "OrderedOffers 11 declarations, 8 theorems\nSourceFile 68 declarations, 23 theorems"
+}

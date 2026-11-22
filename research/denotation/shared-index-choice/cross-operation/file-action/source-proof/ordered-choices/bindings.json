@@ -1,0 +1,103 @@
+{
+  "reverse": {
+    "OrderedOffers": {
+      "source": "b52eaa35e208f8e57743baf03a13ad1b9545481152056c023773114ca1d376e0",
+      "facets": {
+        ".olean": "f6ca30eaadf8608e52dea0e16dcf84db752ce3a2dc52e5e1fb4652c7732a840b",
+        ".olean.server": "1ea7a2b49c4fb0054c2c230bace6cb7c9dfa90d9569fee6bba97a65d1aef3d3c",
+        ".olean.private": "0045300cbfbc6ceb0c26e53d2cf5da70914cd4cec53692fb600783a4c5612a09",
+        ".ir": "28076acac9830487b81bce9d61e1cb3b578948a66eb4cdbe1ca987aa20b8e5e5"
+      },
+      "lines": 54,
+      "imports": [
+        "Patchelf.Elf.StoredNeeded",
+        "Patchelf.Elf.StoredNeeded"
+      ]
+    },
+    "SourceFile": {
+      "source": "e64f68503730faa4f6a852e91ce8d7f1bfdf9b1a080a1695322118fb64c8e1c6",
+      "facets": {
+        ".olean": "d839d50394b8cc18a76e0c594401adc173be69b23567faebef56f5b0543bf704"
+      },
+      "lines": 86,
+      "imports": [
+        "BodyResult",
+        "ExactFramed",
+        "FileEntry",
+        "OrderedOffers",
+        "Published",
+        "WordSource"
+      ]
+    }
+  },
+  "cones": {
+    "SourceFile": {
+      "original": [
+        176,
+        38383,
+        396
+      ],
+      "strong": [
+        175,
+        36420,
+        392
+      ],
+      "ordered": [
+        174,
+        36397,
+        392
+      ]
+    },
+    "Patchelf.Main + SourceFile": {
+      "original": [
+        177,
+        38452,
+        397
+      ],
+      "strong": [
+        176,
+        36489,
+        393
+      ],
+      "ordered": [
+        175,
+        36466,
+        393
+      ]
+    },
+    "Patchelf.Main + SourceFile + Patchelf.Elf.ByteRoundtrip": {
+      "original": [
+        177,
+        38452,
+        397
+      ],
+      "strong": [
+        179,
+        38553,
+        401
+      ],
+      "ordered": [
+        178,
+        38530,
+        401
+      ]
+    },
+    "Patchelf.Main + SourceFile + SourceOffers + SparseOffers": {
+      "original": [
+        177,
+        38452,
+        397
+      ],
+      "strong": [
+        176,
+        36489,
+        393
+      ],
+      "ordered": [
+        177,
+        36533,
+        396
+      ]
+    }
+  }
+}
