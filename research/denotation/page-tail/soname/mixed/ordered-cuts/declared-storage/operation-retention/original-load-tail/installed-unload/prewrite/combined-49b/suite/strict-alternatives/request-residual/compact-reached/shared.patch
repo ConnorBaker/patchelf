@@ -1,0 +1,168 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 100cad706..cb9052b9c 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -52,7 +52,7 @@ def flagAbi (s : String) : IO OsAbi := do
+ /-- Meaning of SET at its execution point, including shared counted occurrences. -/
+ structure ReachedSet where
+   expected : ClassView.PathNameMeaning
+-  counted : ClassView.PathNameSource → Except String Unit
++  counted : Option (ByteArray × ClassView.PathNameSource)
+ 
+ /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
+ structure FlagFileState extends ProgramEditSource where
+@@ -572,10 +572,10 @@ def flagActionStage (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings :
+       else pure (.registered none)
+     if let .registered (some source) := basis then
+       let before := ClassView.MappedPathSet.normalize source.meaning
+-      let expected ← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)
++      let request := PathOccurrences.goal original source path opts.forceRpath
++      let expected ← IO.ofExcept request
+       if wholeStrings then
+-        let counted := if path.data.contains 0 then
+-          fun target => PathOccurrences.checkCounted original source target path opts.forceRpath else fun _ => pure ()
++        let counted := if path.data.contains 0 then some (original,source) else none
+         reached := some ⟨expected,counted⟩
+       if before != expected || path.data.contains 0 then
+         let searchTexts := ClassView.MappedPathSet.mapStrings fun refs =>
+@@ -597,7 +597,7 @@ def flagActionStage (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings :
+         flagStep (.ok (.bytes out)) .path
+         if wholeStrings && st.bytes != (← get).bytes then
+           IO.ofExcept (checkMappedNotes st.parsed.elf st.bytes (← get).bytes)
+-      let _ ← IO.ofExcept (PathOccurrences.check original source path opts.forceRpath (← get).bytes)
++      let _ ← IO.ofExcept (PathOccurrences.check original source path opts.forceRpath (← get).bytes (fun _ => ⟨request,rfl⟩))
+     else if let .registered none := basis then
+       if oldPath != some path then flagDropResolutionCache
+       if convert || (!path.isEmpty || oldPath.isSome) && oldPath != some path then
+@@ -705,6 +705,14 @@ def checkedInterpreterRetarget (source : ByteArray) : Except String ByteArray :=
+       need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+   return out
+ 
++/-- REMOVE also validates the selected symbol owner when a rename map makes no change. -/
++def FlagArgs.renamedNames (a : FlagArgs) (src : ByteArray) (source : ClassView.PathNameSource) := do
++  if a.renames.isEmpty then return source.meaning.symbols
++  let pe ← (parse src).mapError parseErrorMessage
++  let next ← (renamedSymbols pe.elf a.renames).mapError CliError.message
++  if next.isNone && !a.has "--remove-rpath" then return source.meaning.symbols
++  renameNamesAt src source pe.elf (next.getD pe.elf)
++
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) : Except String ByteArray := do
+@@ -722,11 +730,7 @@ def flagBytes (a : FlagArgs) (opts : Options)
+         (fun k => (a.bytesValue k).isNone) then
+       observed.check input out
+     else if let .registered (some original) := observed then
+-      let expected ← if a.renames.isEmpty then pure original.meaning.symbols else do
+-        let parsed ← (parse input).mapError parseErrorMessage
+-        let planned ← (renamedSymbols parsed.elf a.renames).mapError CliError.message
+-        let goal ← renameNamesGoal input parsed.elf (planned.getD parsed.elf)
+-        pure (goal.getD original.meaning.symbols)
++      let expected ← a.renamedNames input original
+       let target ← if out == input then pure (some original.meaning)
+         else ClassView.pathNameRoles out
+       unless target.any (fun m => m == m.withoutPaths && m.symbols == expected) do
+@@ -743,9 +747,8 @@ def flagBytes (a : FlagArgs) (opts : Options)
+         unless ClassView.MappedPathSet.hasRequestRole source path do
+           throw "no acquired DYNAMIC for requested path"
+         let some emitted ← ClassView.pathNameSource out | throw "missing published path roles"
+-        match reached with
+-        | some r => r.counted emitted
+-        | none => PathOccurrences.checkCounted input source emitted path opts.forceRpath
++        let (prior,roles) := (reached.bind (·.counted)).getD (input,source)
++        PathOccurrences.checkCounted prior roles emitted path opts.forceRpath
+         let wanted := a.byteStrings "--clear-symbol-version"
+         let words ← if wanted.isEmpty then pure [] else do
+           let original ← ClassView.symbolVersionSource input
+@@ -755,23 +758,16 @@ def flagBytes (a : FlagArgs) (opts : Options)
+           let before ← ClassView.MappedPathSet.initialObjectsAt input source
+           let after ← ClassView.MappedPathSet.initialObjectsAt out emitted
+           ClassView.MappedPathSet.retainObjectValues input out before after
+-        let target := emitted.meaning
+-        let chosen : ClassView.PathNameMeaning ← match reached with
+-          | some r => pure {r.expected with symbols := source.meaning.symbols}
++        let expected : ClassView.PathNameMeaning ← match reached with
++          | some r => pure r.expected
+           | none => PathOccurrences.goal input source path opts.forceRpath
+-        let mut expected := chosen
+-        if !a.renames.isEmpty then
+-          let parsed ← (parse input).mapError parseErrorMessage
+-          if let some renamed ← (renamedSymbols parsed.elf a.renames).mapError CliError.message then
+-            let goal ← renameNamesGoal input parsed.elf renamed
+-            expected := {expected with symbols := goal.getD expected.symbols}
+-        let kept := fun (refs : ClassView.PathStrings) => refs.filter fun (tag,_) =>
+-          !(tag == 1 && (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome ||
+-            (a.bytesValue "--remove-needed").isSome)) && !(tag == 14 && (a.bytesValue "--set-soname").isSome)
+-        let visible := ClassView.MappedPathSet.mapStrings kept
+-        let actual := visible (ClassView.MappedPathSet.normalize target)
+-        unless actual == visible expected && (reached.isNone || actual.withoutPaths ==
+-            (visible {source.meaning with symbols := expected.symbols}).withoutPaths) do
++        let symbols ← a.renamedNames input source
++        let editsNeeded := !a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome || (a.bytesValue "--remove-needed").isSome
++        let editsSoname := (a.bytesValue "--set-soname").isSome
++        let visible := ClassView.MappedPathSet.mapStrings fun refs => refs.filter fun (tag,_) => !(tag == 1 && editsNeeded || tag == 14 && editsSoname)
++        let actual := visible (ClassView.MappedPathSet.normalize emitted.meaning)
++        unless actual == visible {expected with symbols} && (reached.isNone || actual.withoutPaths ==
++            (visible {source.meaning with symbols}).withoutPaths) do
+           throw "published search path or retained names differ from the request"
+   let out ← match a.bytesValue "--set-interpreter" with
+     | some interp => do
+@@ -1223,7 +1219,7 @@ def ordinaryPathStage (a : FlagArgs) (opts : Options) (input : ByteArray)
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+-  let (reached, result) ← (flagActionStage a opts ordinaryPath wholeStrings).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
++  let (reached,result) ← (flagActionStage a opts ordinaryPath wholeStrings).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
+   -- A complete reached image may have restored the suffix in an earlier step.
+   -- Re-elect its body, then interpret the original holes and suffix exactly once.
+   let body := if wholeStrings && result.bytes != input then
+diff --git a/lean/Patchelf/CLI/PathOccurrences.lean b/lean/Patchelf/CLI/PathOccurrences.lean
+index f3929875f..06d40222d 100644
+--- a/lean/Patchelf/CLI/PathOccurrences.lean
++++ b/lean/Patchelf/CLI/PathOccurrences.lean
+@@ -90,14 +90,15 @@ def checkCounted (src : ByteArray) (s target : PathNameSource) (raw : ByteArray)
+         need (after.pool.extract index (index+raw.size+1) == raw.push 0) "counted path bytes differ"
+ 
+ def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
+-    (out : ByteArray) : Except String ByteArray := do
++    (out : ByteArray) (request : Unit → { r // r = goal src s raw force } := fun _ => ⟨goal src s raw force,rfl⟩) :
++    Except String ByteArray := do
+   let some target ← pathNameSource out | throw "missing emitted path roles"
+   if !multiple s then
+     let _ ← MappedPathSet.checkElected src s target (InterpSection.visible raw) force out (raw.data.contains 0)
+     checkCounted src s target raw force
+   else
+     checkCounted src s target raw force
+-    need (MappedPathSet.normalize target.meaning == (← goal src s raw force)) "published search-path occurrences differ"
++    need (MappedPathSet.normalize target.meaning == (← (request ()).val)) "published search-path occurrences differ"
+     need (MappedPathSet.policies target == MappedPathSet.policies s) "retained dynamic policy changed"
+     MappedPathSet.retainChanged src out
+     PathVersionNeeds.check src s out target
+diff --git a/lean/Patchelf/CLI/RenameNames.lean b/lean/Patchelf/CLI/RenameNames.lean
+index cd1d07bd4..2041babed 100644
+--- a/lean/Patchelf/CLI/RenameNames.lean
++++ b/lean/Patchelf/CLI/RenameNames.lean
+@@ -18,9 +18,8 @@ def symbolTexts (e : ElfFile) : Except String (Array (Option ByteArray)) := do
+ /-- Only registered reads of the selected symbol's actual name field and
+ selected string pool receive its rename. Other independently elected names
+ are retained, even if their spelling occurs as another key in the map. -/
+-def renameNamesGoal (src : ByteArray) (before after : ElfFile) :
+-    Except String (Option PathSymbolNames) := do
+-  let some source ← pathNameSource src | return none
++def renameNamesAt (src : ByteArray) (source : PathNameSource) (before after : ElfFile) :
++    Except String PathSymbolNames := do
+   let some si := before.dynsymIdx | throw "missing selected symbol table"
+   let some ds := before.dynstrIdx | throw "missing selected strings"
+   let some tab := source.view.sections[si]? | throw "missing selected symbol declaration"
+@@ -58,7 +57,10 @@ def renameNamesGoal (src : ByteArray) (before after : ElfFile) :
+         families := families.push values
+       expected := expected ++ [families]
+     worlds := worlds ++ [(page,expected)]
+-  return some (physical,worlds)
++  return (physical,worlds)
++
++def renameNamesGoal (src : ByteArray) (before after : ElfFile) :=
++  (pathNameSource src).bind fun roles => roles.mapM (renameNamesAt src · before after)
+ 
+ def checkRenamedNames (src out : ByteArray) (before after : ElfFile) : Except String Unit := do
+   if let some expected ← renameNamesGoal src before after then
