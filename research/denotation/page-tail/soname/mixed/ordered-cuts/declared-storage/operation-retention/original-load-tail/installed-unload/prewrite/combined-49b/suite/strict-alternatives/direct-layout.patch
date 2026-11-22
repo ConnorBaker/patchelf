@@ -1,0 +1,97 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -241,11 +241,11 @@
+ 
+ open ClassView MappedPathSet in
+ def placedStringPool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s : PathNameSource)
+-    (pathIndex : Option Nat := none) : Except String ByteArray := do
++    (pathIndex : Option Nat := none) (both := false) : Except String ByteArray := do
+   let parts := FileTrailer.split src e
+   let tail : Span := ⟨parts.body.size,src.size-parts.body.size⟩
+   let page := s.worlds.foldl (fun p world => max p world.1) (opts.pageSize.getD 0)
+-  let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx
++  let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx || (both && some i == e.dynamicIdx)
+   let layout := prepLayoutForEncodeWith (some page) (syncDtStrszInFile edited) (some mask)
+     (fun t => syncDtAddrTagsInFile t (placedAddress e t)) true
+   let ps := layout.phdrs
+@@ -346,6 +346,30 @@
+   need (fields.all fun (area,n) => n < 256^area.len) "unrepresentable DYNAMIC advance"
+   return StoredNeeded.emit placed ((next,tab.file.bytes placed)::fields.map fun (area,n) => (area,StoredNeeded.encode f area.len n))
+ 
++open ClassView Encoder in
++def moveSectionDirectory (src raw : ByteArray) : Except String ByteArray := do
++  let old ← view src
++  let v ← view raw
++  let pe ← (parse raw).mapError parseErrorMessage
++  let h := pe.elf.header
++  let t := v.sht
++  need (old.sht == t && t.within src.size && t.within raw.size &&
++    ![v.ehdr,v.pht].any t.overlaps && !v.sections.any (fun a => a.kind != 8 && a.kind != 0 && a.file.overlaps t))
++    "section directory occupies independent storage"
++  let pos := Layout.roundUp (max src.size raw.size) 8
++  need (pos < 2^64) "section directory offset outside word"
++  let hs := Decode.decodeShdrs raw h.shoff.val h.shnum.toNat
++  let body := writeArray SectionHeader.write hs
++  need (body == t.bytes raw) "unrepresented section directory bytes"
++  let fresh := {h with shoff := ⟨pos⟩}
++  let out := splice (splice raw t.pos (t.bytes src)) 0 fresh.write
++  let result := out ++ zeroBytes (pos-out.size) ++ body
++  for ph in pe.elf.phdrs do
++    if hasProgramPayload ph && programReadRole raw pe.elf ph == .opaque then
++      let payload : Span := ⟨ph.offset.val,ph.filesz.val⟩
++      need (payload.within raw.size && payload.bytes raw == payload.bytes result) "opaque payload observes directory move"
++  return result
++
+ open ClassView MappedPathSet in
+ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray) : FlagRun Unit := do
+   let src := st.bytes
+@@ -366,6 +390,8 @@
+   let ordinary := FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+   let out ← IO.ofExcept <| (ordinary >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) >>= check) <|>
++    (placedStringPool opts src e edited source (some 0) true >>= check) <|>
++    (ordinary >>= moveSectionDirectory src >>= check) <|>
+     (advanceNeededPool opts src e edited source >>= check)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+@@ -434,7 +460,7 @@
+   return out
+ 
+ open ClassView in
+-def setWholeSoname (opts : Options) (st : FlagFileState) (raw : ByteArray) (identity : Bool) : FlagRun Unit := do
++def setWholeSoname (opts : Options) (st : FlagFileState) (raw : ByteArray) (identity : Bool) (args : FlagArgs := {}) : FlagRun Unit := do
+   let src := st.bytes
+   let e := st.parsed.elf
+   let some s ← IO.ofExcept (pathNameSource src) | throw (IO.userError "missing native SONAME roles")
+@@ -446,7 +472,11 @@
+   let check := fun out => InitialLoadTail.place demand out >>= checkSoname src s raw
+   let ordinary := if identity then .ok src else
+     FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let out ← IO.ofExcept <| (ordinary >>= check) <|> (storedStringRow s.view src raw 14 >>= check) <|>
++  let inserts := [("--add-debug-tag",DynTag.debug),("--no-default-lib",.flags1)].any fun (k,t) =>
++    args.has k && !rows.any (·.tag == t)
++  let first := if !identity && inserts then
++    (placedStringPool opts src e edited s none true >>= check) <|> (ordinary >>= check) else ordinary >>= check
++  let out ← IO.ofExcept <| first <|> (storedStringRow s.view src raw 14 >>= check) <|>
+     (placedStringPool opts src e edited s >>= check)
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+@@ -469,7 +499,7 @@
+       if let some s := soname then
+         if !s.isEmpty then flagLine s
+     if let some s := a.bytesValue "--set-soname" then
+-      if wholeStrings then setWholeSoname opts (← get) s (soname == some s)
++      if wholeStrings then setWholeSoname opts (← get) s (soname == some s) a
+       else if soname != some s then
+         let some ds := e.dynstr | throw <| IO.userError "cannot find section '.dynstr'"
+         let dest := ds.bytes.size
+@@ -551,7 +581,8 @@
+         let out ← IO.ofExcept <| if wholeStrings && st.retained.isNone then
+           (do let bytes ← normal
+               ClassView.need (keepsPathSuffix st.bytes st.parsed.elf bytes) "path edit changes file trailer"
+-              return bytes) <|> separateOrdinaryPool opts st.bytes st.parsed.elf path opts.forceRpath
++              ClassView.InitialLoadTail.place (← ClassView.InitialLoadTail.fromImage st.bytes) bytes) <|>
++            separateOrdinaryPool opts st.bytes st.parsed.elf path opts.forceRpath
+           else normal
+         flagStep (.ok (.bytes out)) .path
+         if wholeStrings && st.bytes != (← get).bytes then

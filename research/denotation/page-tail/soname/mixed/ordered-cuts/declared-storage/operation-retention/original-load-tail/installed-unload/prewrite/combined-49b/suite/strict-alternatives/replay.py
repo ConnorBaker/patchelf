@@ -17,6 +17,7 @@ rows = json.loads((here.parent/"first-failures.json").read_text())
 parser = argparse.ArgumentParser(description=__doc__)
 for key in ["product", "sdk", "flat", "old-editor"]:
     parser.add_argument("--"+key, type=Path, required=True)
+parser.add_argument("--direct", action="store_true")
 args = parser.parse_args()
 repo, sdk, flat, old = (p.resolve() for p in [args.product,args.sdk,args.flat,args.old_editor])
 sha = lambda b: hashlib.sha256(b).hexdigest()
@@ -44,7 +45,7 @@ with tempfile.TemporaryDirectory(prefix="e3-strict-suite-") as tmp:
         assert sha(src.read_bytes())==digest, key
         dest=layer/key
         dest.parent.mkdir(parents=True,exist_ok=True)
-        dest.symlink_to(src)
+        if not dest.exists(): dest.symlink_to(src)
         if dest.suffix==".olean" and src.with_suffix(".olean.private").exists():
             dest.with_suffix(".olean.private").symlink_to(src.with_suffix(".olean.private"))
     for module in changed:
@@ -53,13 +54,14 @@ with tempfile.TemporaryDirectory(prefix="e3-strict-suite-") as tmp:
         src.write_bytes(git("lean/"+module+".lean"))
     (w/"version").write_bytes(git("version"))
     env=dict(os.environ,LEAN_PATH=str(layer))
-    sp.run(["patch","-p1","-i",here/"suite-layout.patch"],cwd=w,check=True)
+    sp.run(["patch","-p1","-i",here/("direct-layout.patch" if args.direct else "suite-layout.patch")],cwd=w,check=True)
     for module in ("Patchelf/CLI/Flags","Patchelf/Main"):
         sp.run([sdk/"lean","-DwarningAsError=true","-o",module+".olean",module+".lean"],cwd=layer,env=env,check=True)
     (w/"MainOnly.lean").write_text("import Patchelf.Main\n")
     for name,rec in rows.items():
         case=w/"first"/name
         case.mkdir(parents=True)
+        (case/"record.json").write_text(json.dumps(rec))
         src=case/"source"
         src.write_bytes(gzip.decompress((here.parent/(name+".elf.gz")).read_bytes()))
         assert sha(src.read_bytes())==rec["source"]
@@ -75,7 +77,7 @@ with tempfile.TemporaryDirectory(prefix="e3-strict-suite-") as tmp:
     new_read=sp.check_output([sdk/"lean","--run",w/"Fresh.lean",*names],cwd=w,env=env,text=True)
     assert new_read.count("retain=Except.ok (); place=Except.ok true")==4
     actual=sp.check_output([sys.executable,here/"check-suite.py",repo,old],cwd=w,text=True)
-    assert actual==(here/"ordinary.txt").read_text()
+    assert actual==(here/("direct-ordinary.txt" if args.direct else "ordinary.txt")).read_text()
     hdr=w/"header";hdr.mkdir()
     for n in ["source","output"]:
         (hdr/n).write_bytes(alias_header((w/"first/61-cli-program-roles"/n).read_bytes()))
