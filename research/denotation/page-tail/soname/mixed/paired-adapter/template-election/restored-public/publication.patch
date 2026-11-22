@@ -1,0 +1,50 @@
+--- a/Compact.lean
++++ b/Compact.lean
+@@ -14 +14 @@
+-    flagFile (args arg dest file) (options dest) ⟨file⟩ w =
++    flagFile (args arg dest file) (options dest) ⟨file⟩ [] w =
+@@ -28 +28 @@
+-  change flagFile a opts ⟨file⟩ w=_
++  change flagFile a opts ⟨file⟩ [] w=_
+@@ -32,14 +32,22 @@
+-  repeat' (conv =>
+-    lhs; whnf; arg 3
+-    tactic =>
+-      first
+-      | apply off; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
+-      | apply on; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
+-  conv => lhs; whnf; arg 2; rw [original,catchPure]; whnf
+-  conv => lhs; whnf; arg 2; rw [prior]; whnf
+-  conv => lhs; whnf; arg 3; tactic => apply on; simp [wide,little]
+-  conv => lhs; whnf; arg 2; rw [chosen]
+-  conv => lhs; whnf; arg 2; rw [ready]
+-  rw [prior]
+-  change EST.bind (commitPrepared a opts ⟨file⟩ src (out,none)) _ w' = _
+-  cases h : commitPrepared a opts ⟨file⟩ src (out,none) w' <;> simp only [EST.bind,h] <;> rfl
++  by_cases boot : BootstrapPrefix.eligible src = true
++  · conv => lhs; whnf; arg 3; tactic => apply on; simp [boot,a,args,FlagArgs.pathValue,List.lookup]
++    have pureParse : IO.ofExcept ((parse src).mapError parseErrorMessage) = pure pe := by simp [parsed,Except.mapError,IO.ofExcept]
++    conv => lhs; whnf; arg 2; rw [pureParse]
++    conv => lhs; whnf; rw [chosen]
++    conv => lhs; whnf; arg 2; rw [ready]
++    change EST.bind (commitPrepared a opts ⟨file⟩ src (out,none)) _ w' = _
++    cases h : commitPrepared a opts ⟨file⟩ src (out,none) w' <;> simp only [EST.bind,h] <;> rfl
++  ·   repeat' (conv =>
++        lhs; whnf; arg 3
++        tactic =>
++          first
++          | apply off; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
++          | apply on; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
++      conv => lhs; whnf; arg 2; rw [original,catchPure]; whnf
++      conv => lhs; whnf; arg 2; rw [prior]; whnf
++      conv => lhs; whnf; arg 3; tactic => apply on; simp [wide,little]
++      conv => lhs; whnf; arg 2; rw [chosen]
++      conv => lhs; whnf; arg 2; rw [ready]
++      rw [prior]
++      change EST.bind (commitPrepared a opts ⟨file⟩ src (out,none)) _ w' = _
++      cases h : commitPrepared a opts ⟨file⟩ src (out,none) w' <;> simp only [EST.bind,h] <;> rfl
+--- a/FileResult.lean
++++ b/FileResult.lean
+@@ -11 +11 @@
+-    flagFile (args arg dest file) (options dest) ⟨file⟩ w =
++    flagFile (args arg dest file) (options dest) ⟨file⟩ [] w =

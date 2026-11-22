@@ -1,0 +1,25 @@
+Compact.lean:14:56: error: Application type mismatch: The argument
+  w
+has type
+  Void IO.RealWorld
+but is expected to have type
+  optParam (List ClassView.Span) []
+in the application
+  flagFile (args arg dest file) (options dest) { toString := file } w
+Compact.lean:15:6: error: Type mismatch
+  commitPrepared (args arg dest file) (options dest) { toString := file } src (out, none) w'
+has type
+  EST.Out IO.Error IO.RealWorld Unit
+but is expected to have type
+  IO Unit
+Compact.lean:28:32: error: Application type mismatch: The argument
+  w
+has type
+  Void IO.RealWorld
+but is expected to have type
+  optParam (List ClassView.Span) []
+in the application
+  flagFile a opts { toString := file } w
+Compact.lean:29:21: error: invalid `arg` conv tactic, application or implication expected
+  true
+'RoleAppend.chosenFile' does not depend on any axioms
