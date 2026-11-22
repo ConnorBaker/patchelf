@@ -1,0 +1,101 @@
+--- a/FirstCandidate.lean
++++ b/FirstCandidate.lean
+@@ -9,7 +9,7 @@
+ law (e.g. ordinaryGrows), the remaining target facts are its actual semantic
+ and typed checks. No fallback candidate is evaluated. -/
+ theorem firstCandidate (src raw out : ByteArray) (s : PathNameSource) (e : ElfFile) (force : Bool)
+-    (shape : (!raw.isEmpty && !raw.data.contains 0)=true) (plain : raw.data.contains 0=false)
++    (shape : (!raw.isEmpty && !raw.data.contains 0)=true)
+     (original : pathNameSource src=.ok (some s)) (unchanged : (check src s raw force src).isOk=false)
+     (whole : (FileTrailer.split src e).body=src)
+     (rights : ((ResolutionCache.cacheOwner src e).toOption == some none &&
+@@ -18,7 +18,6 @@
+     (writer : replaceMultiplePathsBytes {forceRpath:=force} src e raw=.ok (.bytes out))
+     (checked : check src s raw force out=.ok out) (valid : (validateBytes out).isOk=true) :
+     storedMode? src raw e force=some out := by
+-  simp only [plain,Bool.not_false,Bool.and_true] at shape
+   have denied : (acceptElected src s s raw force src).isOk = false := by
+     cases h : acceptElected src s s raw force src with
+     | error _ => rfl
+@@ -35,9 +34,9 @@
+     simp only [finishChecked,Research.Fitting.ordinary_cleanup _ _ _ skip,good,pure,Except.pure]
+   have eq : ((FileTrailer.split src e).body == src)=true := by rw [whole]; exact BEq.rfl
+   simp only [Except.toOption] at rights
+-  simp only [storedMode?,plain,Bool.not_false,Bool.and_true,shape,guard,if_pos,original,Except.toOption,bind,Option.bind_some,pure,Pure.pure,
++  simp only [storedMode?,shape,guard,if_pos,original,Except.toOption,bind,Option.bind_some,pure,Pure.pure,
+     denied,Bool.false_eq_true,if_false,eq,rights,writer,Except.mapError,Except.bind,Except.pure,
+-    chooseChanged,finishOK,Except.orElseLazy,eqv,valid,single,Bool.not_false,Bool.true_or]
++    chooseChanged,finishOK,Except.orElseLazy,eqv,valid,single,Bool.not_false]
+ /-- The actual source-elected growing layout reaches the real file commitment. The three target obligations
+ here are explicitly the complete check, typed validation, and OS payloads. -/
+ theorem firstFileOfLayout (src raw out : ByteArray) (s : PathNameSource) (pe : ParsedElf)
+@@ -68,8 +67,8 @@
+     | ok p =>
+       have eq : p.val.1=out := Except.ok.inj (by simpa only [result,Except.map] using layout)
+       exact eq ▸ p.property
+-  have chosen := firstCandidate src raw out s pe.elf opts.forceRpath shape plain original unchanged
++  have chosen := firstCandidate src raw out s pe.elf opts.forceRpath shape original unchanged
+     whole rights single skip writer checked valid
+-  obtain ⟨write,_,seen⟩ := changedFile input cls little machine original single registered plain changed chosen holes os
++  obtain ⟨write,_,seen⟩ := changedFile input cls little machine original registered plain changed chosen holes os
+   exact ⟨write,seen⟩
+ end StoredPolicy
+--- a/RestoreStored.lean
++++ b/RestoreStored.lean
+@@ -37,5 +37,5 @@
+     by_cases eq : body=src
+     · simp [restorePathOutput,eq]
+     · exact restoreStable (d.resolve_left eq).1 (holes eq)
+-  exact ⟨by simp [preferredPathOutput,input,ioLeft,mode,chosen,restoreOK],d.imp_right And.right,roles⟩
++  exact ⟨by simp [preferredPathOutput,input,ioLeft,mode,chosen,restoreOK],d.imp_right (fun h => h.2.1),roles⟩
+ end StoredPolicy
+--- a/StoredFile.lean
++++ b/StoredFile.lean
+@@ -33,7 +33,7 @@
+ theorem changedFile {src raw out : ByteArray} {pe : ParsedElf} {dest file : String}
+     (input : ordinaryPathInput (forceArgs raw dest #[file]) src = pure pe)
+     (cls : src[4]?=some 2) (little : src[5]?=some 1) (machine : src[18]?=some 183)
+-    (original : pathNameSource src=.ok (some s)) (single : PathOccurrences.multiple s=false)
++    (original : pathNameSource src=.ok (some s))
+     (registered : PathOccurrences.evidence src raw opts.forceRpath=.ok (.registered (some s)))
+     (plain : raw.data.contains 0=false) (changed : out≠src)
+     (chosen : storedMode? src raw pe.elf opts.forceRpath=some out)
+@@ -43,7 +43,8 @@
+       flagFile (forceArgs raw dest #[file]) opts ⟨file⟩ w =
+         commitPrepared (forceArgs raw dest #[file]) opts ⟨file⟩ src (out,some out) w') ∧
+     (validateBytes out).isOk=true ∧ ∃ t, pathNameSource out=.ok (some t) ∧ (policies t==policies s)=true := by
+-  have ck := (equations original chosen).2.2
++  obtain ⟨choice,_,ck⟩ := equations original chosen
++  have single := (choice.resolve_left changed).2.2
+   have ready := dataPair raw src out s dest #[file] opts cls little machine plain single original registered changed ck os
+   obtain ⟨pref,valid,obs⟩ := preferred (a:=forceArgs raw dest #[file]) input rfl chosen original (fun _ => holes)
+   exact ⟨fun _ _ read => firstFile cls little pref ready read,valid.resolve_left changed,obs⟩
+--- a/StoredPolicy.lean
++++ b/StoredPolicy.lean
+@@ -13,7 +13,7 @@
+   · simp [guard,truth] at h
+ 
+ theorem equations (original : pathNameSource src=.ok (some s)) (h : storedMode? src raw e force=some out) :
+-    (out=src ∨ ((FileTrailer.split src e).body=src ∧ (validateBytes out).isOk=true)) ∧
++    (out=src ∨ ((FileTrailer.split src e).body=src ∧ (validateBytes out).isOk=true ∧ PathOccurrences.multiple s=false)) ∧
+     (∃ t, pathNameSource out=.ok (some t) ∧ (policies t==policies s)=true) ∧
+     check src s raw force out=.ok out := by
+   unfold storedMode? at h
+@@ -26,14 +26,11 @@
+       exact ⟨Or.inl rfl,⟨s,original,by simp⟩,read_checked ⟨src,s,original,first⟩⟩
+     | error why =>
+       simp only [first,Except.isOk,Except.toBool,Bool.false_eq_true,if_false] at h
+-      obtain ⟨_,whole,h⟩ := Option.bind_eq_some_iff.mp h
+-      obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
+-      obtain ⟨body,_,h⟩ := Option.bind_eq_some_iff.mp h
+-      obtain ⟨_,valid,h⟩ := Option.bind_eq_some_iff.mp h
+-      obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
++      simp only [Option.bind_eq_some_iff] at h
++      obtain ⟨_,whole,_,_,_,single,body,_,_,valid,h⟩ := h
+       cases Option.some.inj h
+       obtain ⟨t,seen,ok⟩ := body.property
+-      exact ⟨Or.inr ⟨eq_of_beq (passed whole),passed valid⟩,
++      exact ⟨Or.inr ⟨eq_of_beq (passed whole),passed valid,by simpa using passed single⟩,
+         ⟨t,seen,(rights ok).2⟩,read_checked body⟩
+   · simp only [guard,shape,bind,Option.bind] at h
+     contradiction
