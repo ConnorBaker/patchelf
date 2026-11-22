@@ -1,0 +1,43 @@
+{
+  "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "priorProduct": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "testTree": "1b60d20b78a6cdf3d235a50bc3ec4b314b4ce074",
+  "native": "1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85",
+  "counts": {
+    "local": {
+      "PASS": 88,
+      "SKIP": 1
+    },
+    "official": {
+      "0": 65,
+      "77": 9
+    }
+  },
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "matches": {
+    "suite": true,
+    "tree": true,
+    "named": true,
+    "case75": true,
+    "installed": 42,
+    "watch": 16,
+    "cache": 4,
+    "foreign": true,
+    "relocated": true,
+    "mixed": true
+  },
+  "upstreamSkipNames": [
+    "executable-header-rewrite",
+    "executable-page-growth",
+    "header-load-pht-growth",
+    "large-page-dynamic",
+    "remove-rld-map-rel",
+    "set-rpath-rel-map",
+    "short-first-segment",
+    "strip-gap-rewrite",
+    "verdef-relocate"
+  ],
+  "localSkips": {
+    "version-section-references": "linker layout did not relocate the version definitions\n"
+  }
+}
