@@ -92,6 +92,9 @@ A redesign may change old APIs/policies, provided actual requested/retained obse
 
 ## Verification protocol and evidence incidents
 
+Record the Lean module root for extracted sources. The same `DecodedFrame.lean`, compiler and imported `ByteRoundtrip.olean` produced two artifacts when compiled as `DecodedFrame` and as `prior.DecodedFrame`. A flat rebuild exposed the difference. Compiling from the outer directory with `-R prior` reproduced the flat artifact. Preserve the original record and rebuild its research dependents under the intended names before asserting a reproducible closure. [Three compiler invocations and hashes](research/denotation/page-tail/soname/mixed/ordered-cuts/module-root-independent.json).
+
+
 For a field with several encodings, test whether each candidate preserves every enrolled read before electing one. On AArch64, 73 and 328 both spell Z. Only 328 preserves the original low byte. The first-match constructor refused an overlapping input even though all of its own source checks held for 328. This recurs under F2/F3. [Executable counterexample](research/production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/retained-index/README.md).
 
 When collecting a kernel replay, check the exact interfaces on the search path used by the reviewer. A split search path hid MappedVersym and a later projection exposed a different PathRoleRequest interface despite identical source. Joining the strict compiler artifacts and rechecking all 215 sources and 459 imports recovered the two-pool REPLACE evidence. [Selected replay and bindings](research/production-cli-parity/dual-path-provider/interpreter-publication/selected-feature-replay/README.md).

@@ -1,0 +1,21 @@
+{
+  "sourceSHA": "8955a6653d255e8d0cf075ab5206d50264b0451abb24df7a513be56183f234a3",
+  "directImport": {
+    "module": "Patchelf.Elf.ByteRoundtrip",
+    "oleanSHA": "91182e77e5563a8b7fdb12cf1570e8a57e191eb9aa3b351df3759c578e0a4128"
+  },
+  "sdkSHA": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "originalLedgerFacet": "c560d1857be29fb949328c2899a20a43f019984440eca731b1e452ac9865df7d",
+  "recompiled": {
+    "flat": "dc9e5079f4961a64c440088881921c0b84808224ab352af44850ef26dfa6d48b",
+    "nested": "c560d1857be29fb949328c2899a20a43f019984440eca731b1e452ac9865df7d",
+    "explicitRoot": "dc9e5079f4961a64c440088881921c0b84808224ab352af44850ef26dfa6d48b"
+  },
+  "digestKind": "sha256",
+  "commands": {
+    "flat": "cd prior && lean -DwarningAsError=true -o <output> DecodedFrame.lean",
+    "nested": "lean -DwarningAsError=true -o <output> prior/DecodedFrame.lean",
+    "explicitRoot": "lean -DwarningAsError=true -R prior -o <output> prior/DecodedFrame.lean"
+  },
+  "scope": "The two commands use the same source and direct imported artifact. The nested invocation reproduced the first recorded artifact. The flat command used by the portable replay differs."
+}
