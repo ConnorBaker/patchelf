@@ -37,3 +37,26 @@ A filter applied after choosing the first spelling can refuse a file for which a
 The earlier two-word proof reaches 11 modules, 3,543 physical Lean lines and 10 direct project imports. The candidate changes the existing stored implementation from 545 to 551 lines and the actual replacement module from 250 to 255. The 60-module replacement callback closure changes from 20,655 to 20,666 lines. Adding the 60-line joint proof, 66-line migration and 27-line publication proof gives 63 modules, **20,819 lines and 139 direct imports**. Test drivers are separate. Across the published Main source inventory the same change adds 11 lines, from 34,786 to 34,797, with the same 146-module, 342-edge source graph. A whole trial Main build or a changed native CLI is outside that measurement. The 60-module callback was elaborated against frozen dependencies and exercised with real inputs. Further numerical savings would require retiring existing functionality at matched coverage. [Facet and import bindings](bindings.json.gz) · [Original Main inventory](../licensed-add/uniform-dispatch/priority/field-licenses/remaining-metadata/assignment/normal-native-87ba100f8/main.json.gz)
 
 Run `python3 -B replay.py` on the AArch64 research host. The runner accepts `--sdk` for the Lean 4.29.1 bin directory and `--native` for the pinned executable or its zstd archive. It obtains product sources from Git and regenerates all fixtures. It verifies every compiler facet and direct project import, the proof kernels and the declaration audit restricted to standard axioms. It executes ten native flag applications, ten calls to the actual trial callback, and fresh re-elections. No new native build is required. [Replay](replay.py) · [Axiom audit](Audit.lean)
+
+## A positive source witness for the registered callback
+
+For every changed field, the two original pools must admit at least one code for the requested pair of spellings after licensing its bytes. If all such codes encode the proposed field bytes and the complete assignment respects the acquired reads and registered spans, `registeredOffers` proves that the actual `Request.apply` succeeds. It also proves that `interpret` on its output returns the requested ordered observation and each registered span keeps its original bytes. The premises inspect the original and the proposed integers. The theorem adds 44 proof lines to the published callback cone, from 61 modules, 20,693 lines and 137 edges to 62 modules, 20,737 lines and 138 edges. [Source theorem](SourceOffers.lean) · [Existing callback theorem](Published.lean)
+
+The separate 41-line witness supplies the integer 456 on the GNU watch original (SHA-256 `d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6`). It constructs the theorem's typed premises for three fields, 44 acquired spans and five registered spans. Removing the registered spans admits both 224 and 456, different encodings of the same requested names. This sufficient criterion then declines, while the callback can choose 224. [Typed witness](OfferCase.lean) · [Recorded callback choices](readback-trial.log)
+
+To rerun on the shared Lean 4.29.1 trial prefix, set `TRIAL` to the directory containing the bound `Published.olean`, `WATCH` to the regenerated watch original and put the pinned SDK bin directory on `PATH`. From this directory run:
+
+```sh
+( set -eu
+  stage=$(mktemp -d)
+  trap 'rm -rf -- "$stage"' EXIT
+  cp SourceOffers.lean OfferCase.lean "$stage/"
+  cd "$stage"
+  export LEAN_PATH="$stage:$TRIAL"
+  lean -j1 -DwarningAsError=true -o SourceOffers.olean SourceOffers.lean
+  leanchecker --fresh SourceOffers
+  lean -j1 -DwarningAsError=true --run OfferCase.lean "$WATCH"
+)
+```
+
+For a cold reconstruction, the same commands can run in the temporary directory managed by the existing replay after it calls `build` for the trial and `fixtures` for the inputs. There `TRIAL=trial` and `WATCH=data/"watch"` denote absolute Python paths. [Source and fixture reconstruction](replay.py)
