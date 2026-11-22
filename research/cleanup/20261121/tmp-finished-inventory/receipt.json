@@ -287,5 +287,1253 @@
     "needed_argv": "No reads/dependencies on those three. Uses immutable cached independent suite inputs.",
     "root": "Keep rootfs and historical evidence with uncertain exact recovery or unknown ownership; scan known duplicates then close."
   },
-  "sourceCompilationsOrNativeBuilds": 0
+  "sourceCompilationsOrNativeBuilds": 0,
+  "rootPrefixFollowup20261122": {
+    "utc": "2026-11-22T01:23:12Z",
+    "pathnameScope": "/tmp/patchelf-root-* entries existing at initial snapshot; no traversal into locator targets",
+    "entries": 42,
+    "directories": 1,
+    "looseFiles": 41,
+    "oneLineHistoricalLocators": 29,
+    "apparentBytes": 274695,
+    "allocatedRegularBytes": 413696,
+    "exclusiveRegularBytes": 413696,
+    "allocationMethod": "unique (device,inode) st_blocks*512 within each entry; exclusive iff all inode links are inside that entry; directory metadata blocks excluded",
+    "oldestMtime": "2026-11-11T20:54:29.587568+00:00",
+    "newestMtime": "2026-11-20T02:59:18.479029+00:00",
+    "trackedExactFileMatches": 0,
+    "trackedMatchMethod": "SHA256 of every candidate regular file compared with same-sized currently Git-tracked research files; no claim of exhaustive compressed/history-content identity",
+    "equalHistoricalPair": {
+      "paths": [
+        "/tmp/patchelf-root-join-vxxxgkkq/local-before.patch",
+        "/tmp/patchelf-root-join-vxxxgkkq/local-after.patch"
+      ],
+      "sha256": "53c88146f52362e5194c30f84190da7a68226afba4655847a6f69dab679e9532",
+      "decision": "preserve both original before/after evidence names; byte equality does not establish disposability of the evidence role"
+    },
+    "guard": {
+      "scope": "Only candidate /tmp/patchelf-root-* paths; incoming-hop guard across known project-related temp roots, /dev/shm, three project workspaces and research cache, excluding unrelated Nix/tmp. Plain research ledger references were inventoried separately; no environment reads.",
+      "roots": [
+        "/dev/shm",
+        "/tmp/patchelf-preserved-architecture-60pyqz0r",
+        "/tmp/patchelf-external-cursor-TKd9o1sc",
+        "/tmp/patchelf-preserved-doc-274c1cv4",
+        "/tmp/patchelf-doc-advance-8p0dobp0",
+        "/tmp/patchelf-document-merge-dk08j7lo",
+        "/tmp/patchelf-current-docs-iv63LoAT",
+        "/tmp/patchelf-finite-environment-quarantine-jnk2bvvl",
+        "/tmp/patchelf-lean-toolchains",
+        "/tmp/patchelf-doc-stack-wej23txc",
+        "/tmp/patchelf-checked-store-84y9o1gv",
+        "/tmp/patchelf-generic-role-42-l1QddCO8",
+        "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+        "/tmp/patchelf-prior-art-qKoYMCcy",
+        "/tmp/patchelf-format-research",
+        "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+        "/tmp/patchelf-shrink-private-sdk",
+        "/tmp/patchelf-platform-qemu-mips-rootfs",
+        "/home/connorbaker/Packages/patchelf",
+        "/home/connorbaker/Packages/patchelf-lean-rebased",
+        "/home/connorbaker/Packages/patchelf-lean-audit",
+        "/home/connorbaker/.cache/patchelf-research"
+      ],
+      "symlinksChecked": 1530,
+      "incoming": [],
+      "active": [],
+      "inaccessibleProcessFDDirectories": 615
+    },
+    "entriesMetadata": [
+      {
+        "path": "/tmp/patchelf-root-091-dynamic-tail.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:56:09.469619+00:00",
+        "apparentBytes": 1238,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-091-dynamic-tail.json",
+            "sha256": "0f51f1569a941b3780378d1b9bcf03491387b5de14f90ea5b7c846a968029df7",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-091820a-moved-main.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:47:52.486157+00:00",
+        "apparentBytes": 12239,
+        "allocatedBytes": 12288,
+        "exclusiveBytes": 12288,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-091820a-moved-main.json",
+            "sha256": "3ccecabf514855d91817bf8aac2dc5221bbafebb9303ac75f592746dbcbd60d0",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-091820a-moved-plt.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:47:51.094296+00:00",
+        "apparentBytes": 9719,
+        "allocatedBytes": 12288,
+        "exclusiveBytes": 12288,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-091820a-moved-plt.json",
+            "sha256": "8990f1cd0a5b14f7b90b3993586bd834ed1b630a1054286e470987f2b313e461",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-091820a-moved-relr.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:47:53.882969+00:00",
+        "apparentBytes": 3266,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-091820a-moved-relr.json",
+            "sha256": "c4650d687fabe8b7642a3d7c7aa7293d2a4b3ba0164a55345731eca866ecd58b",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-1d99-corrected.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:29:23.300316+00:00",
+        "apparentBytes": 2462,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-1d99-corrected.json",
+            "sha256": "859869369c2dc88dfd2037723cab8c745bb27376754348c82c42e8411cdc98d6",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-7542460-relr.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:59:18.479029+00:00",
+        "apparentBytes": 3378,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-7542460-relr.json",
+            "sha256": "3c5710d1d57e94eebb8edfa71ac72879151fa57f1b986fb316981eee65309a93",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-adversarial.json",
+        "kind": "file",
+        "mtime": "2026-11-11T20:54:29.587568+00:00",
+        "apparentBytes": 3685,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-adversarial.json",
+            "sha256": "20fb1028eea3455a988f2785651374ac59a5d8d13b5788d4458e525eb5b99ddf",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-association",
+        "kind": "file",
+        "mtime": "2026-11-19T03:00:34.569617+00:00",
+        "apparentBytes": 739,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-association",
+            "sha256": "5e509aa97a04ec07cbb6a4396a6950c28236d9040fc2021a68e12560149a36a9",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/association-dhga1l8o",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/association-dhga1l8o/simultaneous-root-review-ojoq8d_g/inspect.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/independent-label-gbjrmivq/suffix-layout-tzar_yn9/derived-backing-obu3_6sa/integrated-rsmlc17l/observed-mkl4si4u/selector-source-w9fip43w/association-dhga1l8o/simultaneous-root-review-ojoq8d_g/path-input-mgiqsq88/observe.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-both-families",
+        "kind": "file",
+        "mtime": "2026-11-18T07:14:58.739907+00:00",
+        "apparentBytes": 261,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-both-families",
+            "sha256": "4cc232a3fe9917d4c85975e0c02a2fa08cf9f6fe83a6c8e4b24bcc6c871d124c",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-both-families-bizc_88_",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-document-16g38cqv/control-history-4p7ff0lv/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-document-16g38cqv/control-history-4p7ff0lv/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-current203-public-independent",
+        "kind": "file",
+        "mtime": "2026-11-18T08:16:03.713176+00:00",
+        "apparentBytes": 315,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-current203-public-independent",
+            "sha256": "b2d2fc33b38be0cd4afeeae85d19ff379da60b7b6f71f10133bb46e0e2707cd0",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-path-shape-regression-_efd2ft6/root-current203-public-independent-7cn58ga4",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-path-shape-regression-_efd2ft6/root-current203-public-independent-7cn58ga4/run.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-current210-public-independent",
+        "kind": "file",
+        "mtime": "2026-11-18T08:38:51.621436+00:00",
+        "apparentBytes": 315,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-current210-public-independent",
+            "sha256": "46d3adbcadc3a9fc2230e8d75e1b88cd585e3e7f1e2dba5d43251450fc46be91",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-path-shape-regression-_efd2ft6/root-current210-public-independent-plcyw_9h",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-path-shape-regression-_efd2ft6/root-current210-public-independent-plcyw_9h/run.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-definition-wp",
+        "kind": "file",
+        "mtime": "2026-11-18T03:33:43.023221+00:00",
+        "apparentBytes": 261,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-definition-wp",
+            "sha256": "ddc9ee284d3cee7ff839f2a3c52724e3c4a27c011e612f617d74fcc67cc2a2e4",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-definition-wp-g_2eujt9",
+          "exists": true
+        },
+        "namingLedgerCount": 31,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/dynamic-intrinsic-design-ablation-eexo50nh/verify.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/terminated-catalogue-curation-g6ohcz18/curate-frontier.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-definition-wp-final-review",
+        "kind": "file",
+        "mtime": "2026-11-18T03:37:41.208704+00:00",
+        "apparentBytes": 274,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-definition-wp-final-review",
+            "sha256": "86c6616e20b7b051b8d67b414c4ee8769a433f45fe58e9829046132dc90f3e61",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-definition-wp-final-review-xb7yk1vg",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-definition-wp-final-review-xb7yk1vg/executed-review.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-edf21a1-runtime-jmprel.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:36:54.318881+00:00",
+        "apparentBytes": 891,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-edf21a1-runtime-jmprel.json",
+            "sha256": "c4418ae3f13d1a04d56af4ca4affd9346b3df151c120b19f50ef608776927a41",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-extent-contract-review",
+        "kind": "file",
+        "mtime": "2026-11-18T18:48:05.438964+00:00",
+        "apparentBytes": 438,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-extent-contract-review",
+            "sha256": "81b781795869150c09577466a8be37bb8babda7e75792e4aae1022fc338936e9",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3",
+          "exists": true
+        },
+        "namingLedgerCount": 25,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/path-shape/actual-rehome-insert-diagnostic-b_ajkp7w/parent.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/run.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-extent-length-observation",
+        "kind": "file",
+        "mtime": "2026-11-18T18:09:23.565007+00:00",
+        "apparentBytes": 335,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-extent-length-observation",
+            "sha256": "e8825420ff7cafc6c714d17c49eea812c0174a80ac490fbbd49b21ac677d40df",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-growth-discriminator-7va18n_p/root-extent-length-observation-9yq6vfwr",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/run-final.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/run-final.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-final-checks",
+        "kind": "file",
+        "mtime": "2026-11-18T02:44:48.408938+00:00",
+        "apparentBytes": 260,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-final-checks",
+            "sha256": "58d2cd5162383a636741ba9f1174b3924b4d4758b6202d37942f5c9345c8803b",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-final-checks-50cv9tu2",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-final-checks-50cv9tu2/failed-publication-script.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-hash-context",
+        "kind": "file",
+        "mtime": "2026-11-18T19:14:01.891673+00:00",
+        "apparentBytes": 461,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-hash-context",
+            "sha256": "6b8d76b1e12793ae7c38fe474ab9addaac02ea33a9d67d7bed0cd16b2a222800",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/hash-context-baUDVeKA",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1/source-choice-c48zgimj/root-gnu-retention-tk3d_so9/guarded-choice-oem873d0/section-count-dj4l07nd/root-final-qmg7asl6/retained-overlap.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-inferred-wp",
+        "kind": "file",
+        "mtime": "2026-11-18T03:18:34.151818+00:00",
+        "apparentBytes": 259,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-inferred-wp",
+            "sha256": "bed8c3baf8c21bfa315ae4959cfeb7e2c2b1fa2d8b8a54fb7710d5e9db4bef39",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-inferred-wp-e0_zzdwk",
+          "exists": true
+        },
+        "namingLedgerCount": 26,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/shared-dynamic-component-gv03q6uf/component-pass.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/observer-role-mode-review-p5nngw74/executed-pin-review.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-initial-source-rebuild.json",
+        "kind": "file",
+        "mtime": "2026-11-14T21:25:41.172474+00:00",
+        "apparentBytes": 610,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-initial-source-rebuild.json",
+            "sha256": "869ba1e52fa1c7a77d637192bed2db10399e77dc08d47464c8deba1e5191b955",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-interior-native-public.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:57:32.098910+00:00",
+        "apparentBytes": 707,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-interior-native-public.json",
+            "sha256": "98457d34c45152b884301563812bfd46bffbeb31bca6b29d5bf1e97515fe119e",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-intrinsic-full",
+        "kind": "file",
+        "mtime": "2026-11-18T04:51:27.197338+00:00",
+        "apparentBytes": 262,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-intrinsic-full",
+            "sha256": "8a419e602e003c46fc5275adf0ff08985d54e55f697edf1756ffd9627cac0651",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-intrinsic-full-e3nc96ar",
+          "exists": true
+        },
+        "namingLedgerCount": 26,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/terminated-catalogue-curation-g6ohcz18/curate-frontier.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/root196/audit.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-join-vxxxgkkq",
+        "kind": "directory",
+        "mtime": "2026-11-20T01:43:59.074000+00:00",
+        "apparentBytes": 220643,
+        "allocatedBytes": 225280,
+        "exclusiveBytes": 225280,
+        "regularFiles": 3,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-join-vxxxgkkq/integration.patch",
+            "sha256": "38d2c905b0c610858f4489bc939c469e73b1213f02844b76d852afd3dc9e482d",
+            "trackedExactCopies": []
+          },
+          {
+            "path": "/tmp/patchelf-root-join-vxxxgkkq/local-before.patch",
+            "sha256": "53c88146f52362e5194c30f84190da7a68226afba4655847a6f69dab679e9532",
+            "trackedExactCopies": []
+          },
+          {
+            "path": "/tmp/patchelf-root-join-vxxxgkkq/local-after.patch",
+            "sha256": "53c88146f52362e5194c30f84190da7a68226afba4655847a6f69dab679e9532",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 38,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/production-cli-parity/foreign-official-mips-pages/osabi-path/nonmips/composed-i386/source-assessment/direct-construction/normal-product/semantic-stage/checked-placement/retirement.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-live-count",
+        "kind": "file",
+        "mtime": "2026-11-18T18:56:30.304439+00:00",
+        "apparentBytes": 459,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-live-count",
+            "sha256": "67d686d220b000f909888f0ccbef2df3986356222c39262b6c08250199dbbf16",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/path-count-ACGify2a",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/path-count-ACGify2a/check",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-main-intervention.json",
+        "kind": "file",
+        "mtime": "2026-11-20T02:43:44.563664+00:00",
+        "apparentBytes": 5571,
+        "allocatedBytes": 8192,
+        "exclusiveBytes": 8192,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-main-intervention.json",
+            "sha256": "e0c91b77f4d198ae6fef0ba72661bb7984329e69e095a0dc68c83e8f4f47160a",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-needed-layout-public",
+        "kind": "file",
+        "mtime": "2026-11-18T07:00:26.120716+00:00",
+        "apparentBytes": 268,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-needed-layout-public",
+            "sha256": "e874d04a7a2cd0beb9e78319fe55233cd5c03710f87c521542e2494f6772b568",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-needed-layout-public-6gmhrqsl",
+          "exists": true
+        },
+        "namingLedgerCount": 26,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-both-families-bizc_88_/control-history-before-current-update/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-both-families-bizc_88_/control-history-before-current-update/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-path-computation-proof",
+        "kind": "file",
+        "mtime": "2026-11-18T06:34:56.765373+00:00",
+        "apparentBytes": 270,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-path-computation-proof",
+            "sha256": "cd26150110dc0c5cbe5bfcab72991b591f18d630a70586a67695e3c98a2a7671",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-computation-proof-h_kpppiz",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-needed-layout-public-6gmhrqsl/control-history-before-current-update/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-needed-layout-public-6gmhrqsl/control-history-before-current-update/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-path-consumers",
+        "kind": "file",
+        "mtime": "2026-11-18T07:06:52.368341+00:00",
+        "apparentBytes": 262,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-path-consumers",
+            "sha256": "27b76e826a354f2721238290d3ac5da96e25dce1a774bc9726f8caa341a0e2b3",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-consumers-iwhpqtvd",
+          "exists": true
+        },
+        "namingLedgerCount": 26,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-document-16g38cqv/control-history-4p7ff0lv/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-document-16g38cqv/control-history-4p7ff0lv/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-path-document",
+        "kind": "file",
+        "mtime": "2026-11-18T07:24:04.532277+00:00",
+        "apparentBytes": 261,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-path-document",
+            "sha256": "097d512ba71a905bd7634cfeaf189a455b68a2a4eeff79471c5176a819065afd",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-document-16g38cqv",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-symbol-hash-document-ctkewhpv/control-history-9jt2zffu/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-symbol-hash-document-ctkewhpv/control-history-9jt2zffu/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-path-meaning-proof",
+        "kind": "file",
+        "mtime": "2026-11-18T06:38:30.747442+00:00",
+        "apparentBytes": 266,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-path-meaning-proof",
+            "sha256": "aa380e029a9d995a99c27cdadbb37581038e46dab830cd8d8acc7917b63ea1e1",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-meaning-proof-lug29p3w",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-consumers-iwhpqtvd/control-history-before-current-update/master-AGENTS.md",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-consumers-iwhpqtvd/control-history-before-current-update/rebased-AGENTS.md"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-path-shape-runtime",
+        "kind": "file",
+        "mtime": "2026-11-18T06:05:22.363144+00:00",
+        "apparentBytes": 266,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-path-shape-runtime",
+            "sha256": "7a5bb48e659bde23b374ac0b392ce719a5c116ed0057ed13b8d946bb7f5e871a",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-path-shape-runtime-75_vcaje",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/path-shape/root-runtime/audit.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-placement",
+        "kind": "file",
+        "mtime": "2026-11-18T19:33:02.107986+00:00",
+        "apparentBytes": 462,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-placement",
+            "sha256": "5a39d92d32f52decf23c14fe3a79bd06bd81df4f792057cfdd7144904a5c8048",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/root-placement-yffr9wp1",
+          "exists": true
+        },
+        "namingLedgerCount": 51,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/architecture-reassessment/shared-format-construction/actual-run-bridge/owner-reindex-trial/prefix-coupling-trial/root-proof-cost-before386.json",
+          "research/design-audit/architecture-reassessment/shared-format-construction/actual-run-bridge/owner-reindex-trial/prefix-coupling-trial/factory-success-evidence/checkpoint004.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-process-integration",
+        "kind": "file",
+        "mtime": "2026-11-18T02:13:40.008069+00:00",
+        "apparentBytes": 267,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-process-integration",
+            "sha256": "e1aa4650799fbbbf9ec59bf78575a71562f4e62376490e821ddb41db05710368",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-process-integration-9c3tb40e",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-process-integration-9c3tb40e/reconcile-initial-syntax-failure.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-semantic-api",
+        "kind": "file",
+        "mtime": "2026-11-18T03:52:27.025441+00:00",
+        "apparentBytes": 260,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-semantic-api",
+            "sha256": "eb1b666155512bc5674e8acd349b2e5396bb098c45c33f0ac33bedee01b64ad5",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-api-n45skft4",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-api-final-review-4on4kbnb/executed-review.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/semantic-migration-consumer-preflight-piwbbpo7/executed-review.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-semantic-api-final-review",
+        "kind": "file",
+        "mtime": "2026-11-18T03:54:25.547233+00:00",
+        "apparentBytes": 273,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-semantic-api-final-review",
+            "sha256": "a02d6dfcdafa77c1721ccaeec89dfd6214460e2db01da2afc6fcaaf16ff30439",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-api-final-review-4on4kbnb",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-api-final-review-4on4kbnb/executed-review.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-semantic-runtime",
+        "kind": "file",
+        "mtime": "2026-11-18T04:14:57.857212+00:00",
+        "apparentBytes": 264,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-semantic-runtime",
+            "sha256": "416cb53f0741b70b165c1bdcfb1f1114afee9efa9357565e693ae23c9b6271d8",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-runtime-psrmt9s4",
+          "exists": true
+        },
+        "namingLedgerCount": 26,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/dynamic-intrinsic-design-ablation-eexo50nh/verify.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-semantic-runtime-reakeu4m/failed-optional-record-attempt.py.txt"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-snoc-independent",
+        "kind": "file",
+        "mtime": "2026-11-18T05:35:18.609125+00:00",
+        "apparentBytes": 264,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-snoc-independent",
+            "sha256": "016c2eb6bacb69a2b954a133c72de394f281f00954a269fdd91031dc0333c47b",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-snoc-independent-seudyik0",
+          "exists": true
+        },
+        "namingLedgerCount": 27,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-shape-consumers-9pc7m_hc/validate-parts.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-shape-consumers-9pc7m_hc/validate-parts-attempt1.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-symbol-edgecases.json",
+        "kind": "file",
+        "mtime": "2026-11-11T21:04:24.891724+00:00",
+        "apparentBytes": 994,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-symbol-edgecases.json",
+            "sha256": "b998f3c4386aac397077bea46a4f35d9e9abb8f6e2d4373e611d62985184e765",
+            "trackedExactCopies": []
+          }
+        ],
+        "namingLedgerCount": 22,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json",
+          "research/lean-api-audits/dependency-edit-library/cleanup.json"
+        ],
+        "disposition": "retain historical locator/evidence; no positively disposable archived duplicate established"
+      },
+      {
+        "path": "/tmp/patchelf-root-terminated-component-decision",
+        "kind": "file",
+        "mtime": "2026-11-18T04:58:32.467974+00:00",
+        "apparentBytes": 277,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-terminated-component-decision",
+            "sha256": "1cce3089df49d7e2ee869b33716fad7917287f1ebfc4c40b816dc432bd316e60",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-terminated-component-decision-l3vkw5y1",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/needed-consumers-terminated-dvhiiu9q/marker-path-attempt.json",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-terminated-full",
+        "kind": "file",
+        "mtime": "2026-11-18T05:24:46.808534+00:00",
+        "apparentBytes": 263,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-terminated-full",
+            "sha256": "5ec20b53502cf66b4945bd2b266dac24b652078d35b34df64465e5b36f3d4b6e",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-terminated-full-km0z05gc",
+          "exists": true
+        },
+        "namingLedgerCount": 25,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-source-gate-rqliyidm/create-initial-data-fixtures.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/root194/audit-script.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-terminated-runtime",
+        "kind": "file",
+        "mtime": "2026-11-18T05:08:33.399924+00:00",
+        "apparentBytes": 266,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-terminated-runtime",
+            "sha256": "27c7d5beaa91b93fdee7f750c465245358b96a9759225bd5912c3dfd1cd28ccf",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/root-terminated-runtime-g3vwsfsa",
+          "exists": true
+        },
+        "namingLedgerCount": 24,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/root194/audit-script.py",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/runtime-construction-independent-review-6l_uo8wg/terminated-runtime/audit.py"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      },
+      {
+        "path": "/tmp/patchelf-root-upstream-marker",
+        "kind": "file",
+        "mtime": "2026-11-18T19:08:25.155847+00:00",
+        "apparentBytes": 464,
+        "allocatedBytes": 4096,
+        "exclusiveBytes": 4096,
+        "regularFiles": 1,
+        "symlinks": 0,
+        "sharedAllocatedBytes": 0,
+        "files": [
+          {
+            "path": "/tmp/patchelf-root-upstream-marker",
+            "sha256": "7a7df1dcff5317fdc5d5117fa7a23a22f40df23450f1306fac6dd40650702d15",
+            "trackedExactCopies": []
+          }
+        ],
+        "oneLineProjectLocator": {
+          "target": "/home/connorbaker/Packages/patchelf-lean-rebased/research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/combined-typed-extent-successor-4vgeemmx/root-extent-contract-review-u_j5uzh3/upstream-marker-QhDXihV8",
+          "exists": true
+        },
+        "namingLedgerCount": 23,
+        "namingLedgerExamples": [
+          "research/production-cli-parity/upstream-skips/selected-ea8d81e4a/elf32-add-needed/ordered-add/reissue/cross-operations/direct-original/post-registry-scan.json",
+          "research/design-audit/owner-qualified-design/integrated-construction-trial/producer-reassessment/construction-reset/semantic-construction-review/useful-construction/operation-contract/path-shape-proof-lje6seog/extent-scheduling-refactor-dehf2vtg/optional-extent-successor-lltjo1v_/indexed-extent-prefix-kw0mm_oe/shared-dynamic-referents-4zeq9k1t/replay.py",
+          "research/lean-api-audits/ordered-path-set/cleanup.json"
+        ],
+        "disposition": "retain small historical locator consumed by archived review scripts; target is retained research, not temporary build bytes"
+      }
+    ],
+    "preExistingDeletedBytes": 0,
+    "preExistingDeletedPaths": [],
+    "rootDisposition": "Preserve unique historical evidence and small user-visible files; no further broad scans or original deletion",
+    "ownDisposableMetadataRemoved": [
+      {
+        "path": "/tmp/patchelf-root-prefix-inventory.json",
+        "apparentBytes": 190846,
+        "allocatedBytes": 192512
+      },
+      {
+        "path": "/tmp/patchelf-root-prefix-scan.json",
+        "apparentBytes": 1379,
+        "allocatedBytes": 4096
+      }
+    ]
+  }
 }
