@@ -37,7 +37,7 @@ with tempfile.TemporaryDirectory(prefix='ordinary-entry-') as td:
    if loc.is_relative_to(u):actual.append(str(loc.relative_to(u)).removesuffix('.olean').replace('/','.'))
    elif loc.is_relative_to(w):actual.append(str(loc.relative_to(w)).removesuffix('.olean').replace('/','.'))
   assert sorted(actual)==sorted(pins['changes'][name]['direct']),(name,actual)
-  run(sdk/'leanchecker',name,cwd=cwd,env=env)
+  run(sdk/'leanchecker',name,cwd=cwd,env=env|{'LEAN_PATH':str(u)} if pp else env)
   for ext,h in pins['changes'][name]['facets'].items():assert sha((reg/f.with_suffix(ext)).read_bytes())==h,(name,ext)
  gen=runpy.run_path(str(Q.parent/'replay.py'));fixture=w/'fixture';fixture.mkdir();original=gen['generate'](fixture);shutil.copyfile(original,w/'watched')
  for mode,profile,n in [('ordinary','plain','plain.bit'),('later','exit','later.exit')]:
