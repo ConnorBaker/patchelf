@@ -1,0 +1,50 @@
+{
+  "baselineSource": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "candidateSource": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "comparisonKeys": [
+    "sourceSHA",
+    "facets",
+    "compilerBindings",
+    "direct",
+    "generatedC"
+  ],
+  "changed": {
+    "Patchelf.CLI": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.FlagArgs": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.Flags": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.Maps": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.OldSections": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.PathOccurrences": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.PathRows": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.PathSharing": [
+      "compilerBindings"
+    ],
+    "Patchelf.CLI.RenameNames": [
+      "compilerBindings"
+    ],
+    "Patchelf.Elf.Validate": [
+      "sourceSHA",
+      "facets",
+      "generatedC"
+    ],
+    "Patchelf.Main": [
+      "compilerBindings"
+    ]
+  },
+  "unchanged": 135,
+  "method": "All candidate sources freshly compiled in single clean normal build; ancestry comparison is descriptive, not stale reverse reuse"
+}

@@ -1,0 +1,33 @@
+1069480 execve("/tmp/patchelf-validator-native-qr5kvu68/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-validator-native-q"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-validator-native-q"..., "/tmp/patchelf-validator-native-q"...], 0xffffdf97c580 /* 49 vars */) = 0
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+1069480 write(7<pipe:[806829145]>, "*", 1) = 1
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-validator-native-qr5kvu68/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-validator-native-qr5kvu68/inputs/choice-40.so>
+1069480 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.out>
+1069480 write(11</tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+1069480 write(11</tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+1069693 write(7<pipe:[806824055]>, "*", 1) = 1
+1069693 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/null", O_RDONLY) = 15</dev/null>
+1069693 execve("/tmp/patchelf-validator-native-qr5kvu68/badchmod-final/chmod", ["chmod", "+x", "--", "/tmp/patchelf-validator-native-q"...], 0xffffe03dc3a8 /* 49 vars */) = 0
+1069693 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+1069693 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+1069693 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-validator-native-qr5kvu68/badchmod-final/chmod", O_RDONLY) = 3</tmp/patchelf-validator-native-qr5kvu68/badchmod-final/chmod>
+1069693 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.attempts>
+1069693 write(1</tmp/patchelf-validator-native-qr5kvu68/inputs/final-chmod.attempts>, "attempt\n", 8) = 8
+1069693 write(1<pipe:[806810291]>, "denied-test-chmod\n", 18) = 18
+1069693 +++ exited with 19 +++
+1069480 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1069693, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+1069480 write(2<pipe:[806817768]>, "patchelf: denied-test-chmod\n\n", 29 <unfinished ...>
+1069694 +++ exited with 0 +++
+1069480 <... write resumed>)            = 29
+1069494 +++ exited with 1 +++
+1069480 +++ exited with 1 +++

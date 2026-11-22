@@ -1,0 +1,108 @@
+{
+  "os43": {
+    "old": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "bytes": 1130984,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/../lib\n"
+    },
+    "final": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "bytes": 1130984,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/../lib\n"
+    }
+  },
+  "trailer": {
+    "old": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+      "bytes": 1103599,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/\n"
+    },
+    "final": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+      "bytes": 1103599,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/\n"
+    }
+  },
+  "bad": {
+    "old": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: missing linked string table\n",
+      "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "bytes": 20,
+      "mode": 416,
+      "sourceUnchanged": true
+    },
+    "final": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: missing linked string table\n",
+      "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "bytes": 20,
+      "mode": 416,
+      "sourceUnchanged": true
+    }
+  },
+  "gap-short": {
+    "old": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+      "bytes": 5992,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/\n"
+    },
+    "final": {
+      "rc": 0,
+      "stdout": "",
+      "stderr": "",
+      "sha": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+      "bytes": 5992,
+      "mode": 416,
+      "sourceUnchanged": true,
+      "print": "$ORIGIN/\n"
+    }
+  },
+  "gap-long": {
+    "old": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: section name offset out of bounds\n",
+      "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "bytes": 20,
+      "mode": 416,
+      "sourceUnchanged": true
+    },
+    "final": {
+      "rc": 1,
+      "stdout": "",
+      "stderr": "patchelf: section name offset out of bounds\n",
+      "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "bytes": 20,
+      "mode": 416,
+      "sourceUnchanged": true
+    }
+  }
+}
