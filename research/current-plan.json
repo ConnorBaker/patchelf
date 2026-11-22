@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 02:36 UTC",
+  "updated_utc": "2026-11-22 02:37 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -17,7 +17,7 @@
     "dependency_closure": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/transitive/README.md",
     "structural_validation": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/wire-validity/README.md",
     "evidence": "denotational-design-review.md#deriving-a-package-edit-from-the-active-search-path",
-    "selection": "Integration 3a833d048 selects executable 599b3eb9f, test source 411ec78a6 and the reproducible fixture sources at 425c46efd. The ordinary public chooser uses original occurrence multiplicity to avoid an unsatisfiable stored result.",
+    "selection": "Integration a6c55683a selects executable 599b3eb9f, test source 411ec78a6 and the reproducible fixture sources at 425c46efd. The ordinary public chooser uses original occurrence multiplicity to avoid an unsatisfiable stored result.",
     "stored_index_control": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/retained-index/README.md",
     "stored_package": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/README.md",
     "different_source_readings": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/independent-readers/README.md",
@@ -314,7 +314,9 @@
       "pool_review": "Root reproduced 16 exact ordinary commands and two fresh kernel checks. A pathless 29-byte named-pool original edits under unforced SET using elected sections (3,3), default validation fails on the output, and both loads return 37. FORCE refuses before writing. At 30 both modes emit default-valid results.",
       "reached_class_diagnostic": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/class-effect/root-outer.json",
       "class_outcome": "Root ran ClassPublic and ClassWitness through the kernel and regenerated the GNU 5992-byte DSO. Original resources permit a real class writer. Running out of space on its debug message returns before writing. An independent outer argument-handler replay preserved a nonexistent and an existing destination, while disabling debug produced the exact normal native result.",
-      "typed_validation_comparison": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/README.md"
+      "typed_validation_comparison": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/declared-validity-validator-reuse/README.md",
+      "class_enabled_theorem": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/from-original/winner/class-effect/README.md",
+      "class_enabled_cost": "232 modules / 41,387 physical for successful selection or its reached class diagnostic failure. Recovering unconditional preparation on the previous class-refusal profile and retaining the broader theorem takes 235 / 41,510, up 88 physical from 234 / 41,422. Shipping code is unchanged."
     },
     "earlier_version_import_decision": "Keep a single executable consumer interpretation of relocation-selected version imports. A moved pool may overlap a demanded original byte when the requested value agrees there. Source zero capacity and a least-address policy determine this realization. Native tests with zero, one or several admissible placements, two package shapes and a failing one-byte neighbor distinguish the equation from blanket exclusion or a fixed displacement."
   },
@@ -324,9 +326,9 @@
   },
   "production_current": {
     "branch": "integration/lean-elf",
-    "source": "3a833d048bbad6ec69cad6b73e44d43db548fe25",
+    "source": "a6c55683a533f7ff5dd33c7b0c09e8af0bfcc6bc",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 800 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
+    "upstream_ancestry": "0 upstream-only, 801 integration-only at verified upstream master 2b4b49d36. The upstream C++ src tree is identical. Remote lookup on 2026-11-22 advertised master at this revision and no unstable head.",
     "lean_tree": "91b29723e387f9e42a7473ac264e9d3de45e25f8",
     "native_build_source": "599b3eb9f277862141b622ebf01ae853291d749c",
     "binary": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
