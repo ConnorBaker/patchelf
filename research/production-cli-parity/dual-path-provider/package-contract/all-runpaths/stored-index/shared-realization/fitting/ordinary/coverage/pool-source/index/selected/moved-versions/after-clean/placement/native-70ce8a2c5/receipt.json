@@ -1,0 +1,31 @@
+{
+  "source": "70ce8a2c53d26226b56fe4e19aad40a88c8ff392",
+  "base": "b0dd9db5a922f6e891145b70ecc907e586fa5415",
+  "nativeSHA": "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c",
+  "nativeBytes": 161683456,
+  "compressedSHA": "39db51d7efab73784cf2b4fb3dcdb103995392b76be094e3df9cefefcf8a69df",
+  "compressedBytes": 38575351,
+  "mainLedgerSHA": "ef271407ec2efda826b9c75b54359c0590f6111dc89767ffe6c584420872d2e6",
+  "mainCost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30747,
+    "objects": 148,
+    "physical": 34309
+  },
+  "sourceDiff": {
+    "additions": 45,
+    "deletions": 9,
+    "derivation": "Git diff --numstat base..source; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 36,
+    "newProductModules": 0,
+    "priorMainPhysical": 34273
+  },
+  "buildTarget": "lake build patchelf (298 jobs), not both defaults",
+  "sourceMethod": "by-value git archive; no worktree/branch and no integration movement",
+  "newSDKImport": "Std.Data.HashSet.Basic",
+  "originalComparator": "b0dd9db5a / 5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342",
+  "mandatoryTestOnlyChild": "4e34385c38b7a7857c0564a0027b8abe27ceddc8",
+  "suiteReceipt": "001a524f36a8e4559be0ad887dd2ff152b88c592"
+}

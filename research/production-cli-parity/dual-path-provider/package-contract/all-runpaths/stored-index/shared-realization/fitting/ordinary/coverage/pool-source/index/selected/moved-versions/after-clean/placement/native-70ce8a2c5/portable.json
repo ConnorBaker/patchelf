@@ -1,0 +1,400 @@
+{
+  "request": "$ORIGIN/../lib",
+  "binaries": {
+    "selected": "5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342",
+    "native": "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "cases": {
+    "installed": {
+      "sourceSHA": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "sourceBytes": 1103584,
+      "editors": {
+        "selected": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 1.0674600199563429,
+            "sentinel": false,
+            "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 1.1545822469051927,
+            "sentinel": true,
+            "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          }
+        ],
+        "native": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 1.59131507598795,
+            "sentinel": false,
+            "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 1.768233165028505,
+            "sentinel": true,
+            "outputSHA": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.003826666041277349,
+            "sentinel": false,
+            "outputSHA": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+            "bytes": 1137577
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.011225612950511277,
+            "sentinel": true,
+            "outputSHA": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+            "bytes": 1137577
+          }
+        ]
+      }
+    },
+    "loose": {
+      "sourceSHA": "ce48efa3ba0fea75d5a40a651626046edcc99cc20b8f23d0daddbad103ee6885",
+      "sourceBytes": 1103584,
+      "editors": {
+        "selected": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 1.2765672079985961,
+            "sentinel": false
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 1.463849716936238,
+            "sentinel": true
+          }
+        ],
+        "native": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 3.782005970017053,
+            "sentinel": false,
+            "outputSHA": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 2.1348634739406407,
+            "sentinel": true,
+            "outputSHA": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.004504019976593554,
+            "sentinel": false,
+            "outputSHA": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+            "bytes": 1137577
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.005004444974474609,
+            "sentinel": true,
+            "outputSHA": "80cf262278ad6c1a45643f94dbfab7e63867eca19cb8c2fced5e618590870bf1",
+            "bytes": 1137577
+          }
+        ]
+      }
+    },
+    "tight": {
+      "sourceSHA": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+      "sourceBytes": 1103584,
+      "editors": {
+        "selected": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 2.7722737919539213,
+            "sentinel": false
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 1.8307617290411144,
+            "sentinel": true
+          }
+        ],
+        "native": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 2.5722076760139316,
+            "sentinel": false,
+            "outputSHA": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 2.576951971044764,
+            "sentinel": true,
+            "outputSHA": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+            "bytes": 1103584,
+            "freshLoad": "{\"version\": 10507, \"input\": 15000, \"compressed\": 69, \"decoded_sha256\": \"72dd8fe5ecdec3ac6652cc493c89389a189e5a9cf6addd441c031158c1e3a030\"}\n"
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.003875499009154737,
+            "sentinel": false,
+            "outputSHA": "7957f803a704e496c34bfbec434d184a09fbe9237f03b19796860c9d20849ae3",
+            "bytes": 1137577
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.006726710009388626,
+            "sentinel": true,
+            "outputSHA": "7957f803a704e496c34bfbec434d184a09fbe9237f03b19796860c9d20849ae3",
+            "bytes": 1137577
+          }
+        ]
+      }
+    },
+    "blocked": {
+      "sourceSHA": "1a694ba94c50f07e7ee675aa888a6353b7b8d5cba6ef8b2c9d075ea53e88362c",
+      "sourceBytes": 1103584,
+      "editors": {
+        "selected": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 0.9439240519423038,
+            "sentinel": false
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 1.4832914759172127,
+            "sentinel": true
+          }
+        ],
+        "native": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 2.663339517894201,
+            "sentinel": false
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: short spelling requires bounded supported consumers\n",
+            "seconds": 4.225587800028734,
+            "sentinel": true
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.006841704016551375,
+            "sentinel": false,
+            "outputSHA": "b24db3b51bb69c062332416fda63a0f3a84e1ef915716b2247ef1cf6079057ba",
+            "bytes": 1137577
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.003912955988198519,
+            "sentinel": true,
+            "outputSHA": "b24db3b51bb69c062332416fda63a0f3a84e1ef915716b2247ef1cf6079057ba",
+            "bytes": 1137577
+          }
+        ]
+      }
+    },
+    "plain": {
+      "sourceSHA": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+      "sourceBytes": 5992,
+      "editors": {
+        "selected": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.08659326296765357,
+            "sentinel": false,
+            "outputSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.16001371899619699,
+            "sentinel": true,
+            "outputSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          }
+        ],
+        "native": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.05356913199648261,
+            "sentinel": false,
+            "outputSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.056011472013778985,
+            "sentinel": true,
+            "outputSHA": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.003259265096858144,
+            "sentinel": false,
+            "outputSHA": "eafbcf3daa2652a9f366cc5600bb5d9ce5e3e5431502e3fcf306805d8eb7fa9a",
+            "bytes": 66761
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.005259967991150916,
+            "sentinel": true,
+            "outputSHA": "eafbcf3daa2652a9f366cc5600bb5d9ce5e3e5431502e3fcf306805d8eb7fa9a",
+            "bytes": 66761
+          }
+        ]
+      }
+    },
+    "moved": {
+      "sourceSHA": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+      "sourceBytes": 5992,
+      "editors": {
+        "selected": [
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no reusable runtime spelling\n",
+            "seconds": 0.0705376920523122,
+            "sentinel": false
+          },
+          {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no reusable runtime spelling\n",
+            "seconds": 0.11623847903683782,
+            "sentinel": true
+          }
+        ],
+        "native": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.05093966703861952,
+            "sentinel": false,
+            "outputSHA": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.07592398195993155,
+            "sentinel": true,
+            "outputSHA": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+            "bytes": 5992,
+            "freshLoad": "42\n"
+          }
+        ],
+        "upstream": [
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.004080349928699434,
+            "sentinel": false,
+            "outputSHA": "eafbcf3daa2652a9f366cc5600bb5d9ce5e3e5431502e3fcf306805d8eb7fa9a",
+            "bytes": 66761
+          },
+          {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "seconds": 0.0019330689683556557,
+            "sentinel": true,
+            "outputSHA": "eafbcf3daa2652a9f366cc5600bb5d9ce5e3e5431502e3fcf306805d8eb7fa9a",
+            "bytes": 66761
+          }
+        ]
+      }
+    }
+  }
+}
