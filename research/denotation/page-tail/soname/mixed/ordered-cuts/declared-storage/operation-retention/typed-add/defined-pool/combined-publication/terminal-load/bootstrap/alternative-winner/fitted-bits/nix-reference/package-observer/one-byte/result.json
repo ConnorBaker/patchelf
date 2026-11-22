@@ -1,0 +1,66 @@
+{
+  "audit": "62 standard-axiom declarations",
+  "cases": {
+    "different-origin": {
+      "input": "9c846e80982fae4ea41ab95b8338fdd83e4b8262cb214f8f03221de28f1c5be0",
+      "mask": 191,
+      "position": 37,
+      "returned": null,
+      "solver": "75 37 191 [(some 51), (some 115)] none none"
+    },
+    "disjoint": {
+      "input": "b42c81ba27281a0af52f55e48115d39b4acc7de2546d5cc5ed8c3fa8fc9d42da",
+      "mask": 0,
+      "position": 456,
+      "returned": null,
+      "solver": "66288 456 0 [(some 115), none] none none"
+    },
+    "last31": {
+      "input": "b2d4f3dbc23d843bec5408128feda6e7f77fdc553cec93b806f9837f5af0d241",
+      "mask": 191,
+      "position": 456,
+      "returned": "dc2da2df89429a9126e850d436fbfa1feb8bab1dd97cccb94acf205b3af013c6",
+      "solver": "66256 456 191 [(some 115)] (some 51) (some 51)"
+    },
+    "separate": {
+      "input": "39086dd19b9aaa1c6af0f89709ea92fc030cce4881bc44afaf052fb77f493661",
+      "mask": 191,
+      "position": 482,
+      "returned": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+      "solver": "66256 482 191 [(some 115)] (some 51) (some 51)"
+    },
+    "shifted": {
+      "input": "bac36e83a41618483f0264604073e20277fdd64e7d26afd75b9b28c40cdc1e25",
+      "mask": 191,
+      "position": 482,
+      "returned": null,
+      "solver": "66256 482 191 [(some 51), (some 115)] none none"
+    },
+    "whole-byte": {
+      "input": "b2d4f3dbc23d843bec5408128feda6e7f77fdc553cec93b806f9837f5af0d241",
+      "mask": 255,
+      "position": 456,
+      "returned": null,
+      "solver": "66256 456 255 [(some 115)] none none"
+    }
+  },
+  "key": "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "sources": {
+    "FileByte": {
+      "facet": "64352d93dcaf29305797b95d1a7f00d93c2a8ff4ab0e38153d70a6ec6bc2c162",
+      "lines": 84,
+      "source": "5ddfde8441ec75d6459e182e4dd2f9be76f7e036e52f37775d9a4de33f564114"
+    },
+    "Infix": {
+      "facet": "b96021f595f10344adb71884320a50e3381d0252b7a3d128710364d725dbe073",
+      "lines": 26,
+      "source": "d98eb3c62167ca6f237785192fff5b2b00b5c3477b539ab23d5377839e2a2da5"
+    },
+    "Windows": {
+      "facet": "445125235ff659bdf83a25ed1ebe1998a9606c34066a0b7ba2f44b54f878fc3f",
+      "lines": 69,
+      "source": "06ab0e2cd1015f40116a6329f23ab634813e9585b987a9ce2587257848123d4b"
+    }
+  }
+}

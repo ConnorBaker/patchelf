@@ -1,0 +1,73 @@
+{
+  "audit": "52 standard-axiom declarations",
+  "cases": {
+    "different-origin": {
+      "directNs": 289747,
+      "input": "9c846e80982fae4ea41ab95b8338fdd83e4b8262cb214f8f03221de28f1c5be0",
+      "mask": 191,
+      "position": 37,
+      "returned": null,
+      "solveNs": 289811,
+      "solver": "75 37 191 [(some 51), (some 115)] none none"
+    },
+    "disjoint": {
+      "directNs": 12596910409,
+      "input": "b42c81ba27281a0af52f55e48115d39b4acc7de2546d5cc5ed8c3fa8fc9d42da",
+      "mask": 0,
+      "position": 456,
+      "returned": null,
+      "solveNs": 51012509,
+      "solver": "66288 456 0 [(some 115), none] none none"
+    },
+    "last31": {
+      "directNs": 49155848,
+      "input": "b2d4f3dbc23d843bec5408128feda6e7f77fdc553cec93b806f9837f5af0d241",
+      "mask": 191,
+      "position": 456,
+      "returned": "dc2da2df89429a9126e850d436fbfa1feb8bab1dd97cccb94acf205b3af013c6",
+      "solveNs": 79302922,
+      "solver": "66256 456 191 [(some 115)] (some 51) (some 51)"
+    },
+    "separate": {
+      "directNs": 49806671,
+      "input": "39086dd19b9aaa1c6af0f89709ea92fc030cce4881bc44afaf052fb77f493661",
+      "mask": 191,
+      "position": 482,
+      "returned": "07d0849f6064d110ee3f7a30ad1effd1cb91d0ed7884c8c1cd4f56eca9d9d265",
+      "solveNs": 50900220,
+      "solver": "66256 482 191 [(some 115)] (some 51) (some 51)"
+    },
+    "shifted": {
+      "directNs": 3512871,
+      "input": "bac36e83a41618483f0264604073e20277fdd64e7d26afd75b9b28c40cdc1e25",
+      "mask": 191,
+      "position": 482,
+      "returned": null,
+      "solveNs": 80889677,
+      "solver": "66256 482 191 [(some 51), (some 115)] none none"
+    },
+    "whole-byte": {
+      "directNs": 1176557,
+      "input": "b2d4f3dbc23d843bec5408128feda6e7f77fdc553cec93b806f9837f5af0d241",
+      "mask": 255,
+      "position": 456,
+      "returned": null,
+      "solveNs": 82646704,
+      "solver": "66256 456 255 [(some 115)] none none"
+    }
+  },
+  "key": "sdfjjsa4m5m5pddbg7qqd7zymszfpnm3",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "sources": {
+    "FileByte": {
+      "facet": "6359c5073e73b508b3a8becfca1591cf197bd50105f48f39153b0134040d18f7",
+      "lines": 85,
+      "source": "afca0a4dfe4ba062d287b2e76636142b6ab5c3e46f01996f696e75d25703c636"
+    },
+    "Windows": {
+      "facet": "445125235ff659bdf83a25ed1ebe1998a9606c34066a0b7ba2f44b54f878fc3f",
+      "lines": 69,
+      "source": "06ab0e2cd1015f40116a6329f23ab634813e9585b987a9ce2587257848123d4b"
+    }
+  }
+}
