@@ -1,0 +1,128 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1055,10 +1055,10 @@
+   if let some subject := warning then warnKeptSymbol input subject
+ 
+ def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+-    (result : ByteArray × Option ByteArray) : IO Unit := do
++    (result : ByteArray × Option ByteArray) (refuse : IO.Error → IO Unit := throw) : IO Unit := do
+   match h : checkFileContext opts input result.1 with
+   | .ok () => commitChecked a opts path input result h
+-  | .error why => throw (IO.userError why)
++  | .error why => refuse (IO.userError why)
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+@@ -1653,7 +1653,7 @@
+ /-- After an ordinary placement has exhausted its existing choices, let the
+     retained virtual addresses acquire another congruent physical backing. -/
+ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (src : ByteArray) (prior : IO.Error) : IO Unit := do
++    (src : ByteArray) (prior : IO.Error) (refuse : IO.Error → IO Unit := throw) : IO Unit := do
+   if a.ordinaryPathSet then
+     if let some raw := a.pathValue "--set-rpath" then
+       let result := do
+@@ -1675,8 +1675,8 @@
+           | role => ClassView.need (programReadRole out parsed.elf h == role) "changed program role"
+         checkMappedNotes pe.elf src out
+         return ready
+-      if let .ok bytes := result then return ← commitPrepared a opts path src bytes
+-  throw prior
++      if let .ok bytes := result then return ← commitPrepared a opts path src bytes refuse
++  refuse prior
+ 
+ open ClassView MappedPathSet StoredNeeded in
+ /-- A registered policy may vary one byte in the original path spelling after seeing
+@@ -1748,7 +1748,7 @@
+   | .ok () => return ⟨ready,h⟩
+   | .error _ => none
+ 
+-def ordinaryFlagInput (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) : IO Unit := do
++def ordinaryFlagInput (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) (refuse : IO.Error → IO Unit := throw) : IO Unit := do
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+@@ -1783,9 +1783,9 @@
+     catch _ => pure none
+     if let some out := preferred then
+       match pathOrNeededBytes a opts input out with
+-      | .ok bytes => return ← commitPrepared a opts path input bytes
++      | .ok bytes => return ← commitPrepared a opts path input bytes refuse
+       | .error why =>
+-        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) refuse
+         rejected := some why
+   -- Numeric AArch64 roots remain usable when the linked string table is
+   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
+@@ -2059,9 +2059,9 @@
+               IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
+               else pure proposed
+             match pathOrNeededBytes a opts input chosen with
+-            | .ok bytes => return ← commitPrepared a opts path input bytes
++            | .ok bytes => return ← commitPrepared a opts path input bytes refuse
+             | .error why =>
+-              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) refuse
+               rejected := rejected <|> some why
+         | .error why =>
+           if foreign then
+@@ -2080,32 +2080,38 @@
+     if !foreign && out != input then
+       if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+     return ← publishFlagFile a opts path input out
+-  let pe ← try ordinaryPathInput a input
+-    catch why => throw ((rejected.map IO.userError).getD why)
+-  let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
+-  let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
+-    if let some raw := movablePath? a opts input then
+-      if let some result := movedPublication? a opts input pe.elf raw then
+-        match result with
+-        | .ok bytes => return ← commitPrepared a opts path input bytes
+-        | .error later =>
+-          if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
+-    rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
+-  match ordinary with
+-  | .ok (out,reached) =>
+-    let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
+-      else pathBytes a opts input out (reached := reached)
+-    match ready with
+-    | .ok bytes => commitPrepared a opts path input bytes
+-    | .error why => recover (IO.userError why) true
+-  | .error why => recover why false
++  match ← (ordinaryPathInput a input).toBaseIO with
++  | .error why => refuse ((rejected.map IO.userError).getD why)
++  | .ok pe =>
++    let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
++    let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
++      if let some raw := movablePath? a opts input then
++        if let some result := movedPublication? a opts input pe.elf raw then
++          match result with
++          | .ok bytes => return ← commitPrepared a opts path input bytes refuse
++          | .error later =>
++            if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later) refuse
++      rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why) refuse
++    match ordinary with
++    | .ok (out,reached) =>
++      let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
++        else pathBytes a opts input out (reached := reached)
++      match ready with
++      | .ok bytes => commitPrepared a opts path input bytes refuse
++      | .error why => recover (IO.userError why) true
++    | .error why => recover why false
+ 
+ /-- Choose an action before executing it. A publication error cannot select another action. -/
+ def selectStored (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+     (alternative : Option StoredAlternative) : IO Unit :=
+-  match alternative.bind (admittedStored? a opts input) with
+-  | some ready => commitChecked a opts path input ready.val ready.property
++  match alternative with
+   | none => ordinaryFlagInput a opts path input
++  | some choose => ordinaryFlagInput a opts path input fun why =>
++    match why with
++    | .userError _ => match admittedStored? a opts input choose with
++      | some ready => commitChecked a opts path input ready.val ready.property
++      | none => throw why
++    | _ => throw why
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (alternative : Option StoredAlternative := none) : IO Unit := do

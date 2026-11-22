@@ -1,0 +1,132 @@
+{
+  "changedAndTest": {
+    "Apply": {
+      "direct": [
+        "Patchelf.CLI.Flags",
+        "Schedule"
+      ],
+      "facets": {
+        ".olean": "745dd9dc7331c5f53a8ec22c3bff0f0ebd5933ea3fdb3c6a1002a7cbc9b3c828"
+      },
+      "physical": 41,
+      "source": "f527bf6eb47cf537e19ea4274339a86c33e1217a36a4a6ed17f73a8697bcd8ca"
+    },
+    "OrdinaryChoice": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "908cee45d483a1eba2b5c2dba1d0d26f8a27941686abf50806371fc74778c44d"
+      },
+      "physical": 38,
+      "source": "049f28a7a5dbfd2b6a03997d68d4a087fdae8fb53613fecf46209ec0a981e09a"
+    },
+    "Patchelf.CLI.Flags": {
+      "direct": [
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.CLI.RenameNames",
+        "Patchelf.Elf.ClassCacheInvalidation",
+        "Patchelf.Elf.ClassDynamicFlags",
+        "Patchelf.Elf.ClassInterpRepair",
+        "Patchelf.Elf.ClassNeeded",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.ClassSoname",
+        "Patchelf.Elf.DirectRemoval",
+        "Patchelf.Elf.InitialLoadTail",
+        "Patchelf.Elf.MappedPathStop",
+        "Patchelf.Elf.MipsRuntime",
+        "Patchelf.Elf.MixedPathSpelling",
+        "Patchelf.Elf.OrderedAdd",
+        "Patchelf.Elf.PathDynamicAdvance",
+        "Patchelf.Elf.PathlessMemory",
+        "Patchelf.Elf.PrintedRunpath",
+        "Patchelf.Elf.RebackPath",
+        "Patchelf.Elf.ResolutionCacheIO",
+        "Patchelf.Elf.RuntimePathStop",
+        "Patchelf.Elf.StoredRunpathStop"
+      ],
+      "facets": {
+        ".ir": "c27ccd44025df0d25b29ac026a059ffdecbf0467c56ca4a915cc3292f9c29717",
+        ".olean": "dda510b579c22d98a71e9dd87917eb549b5b76a92d967d5ae718fd55de492d52",
+        ".olean.private": "549c7883b6dfa2e0117fd235e96aec72c4a01e519c719293ffb845d610994925",
+        ".olean.server": "53b7e55e9ed3bc12bf97b6e8c5409a9b2c4da9e5f9bb133e16f207cc698bf65b"
+      },
+      "physical": 2181,
+      "source": "142abe99e9a262dc828f6dba8d6db5e04002f5bc9c266f80021a7c9d9c95be00"
+    },
+    "Patchelf.Main": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".ir": "aaee0beb64487b01d0dc07ded29ea806de8697fb2da208e39e229db345f164f9",
+        ".olean": "309d99e6643270d6e0b237746a375f16238b0b0a4fb5576a6d0495f340218573",
+        ".olean.private": "ac3761596a839cc4943d0a99195f8a4969d0b051f3b84707e262cc424848e32e",
+        ".olean.server": "ada50d30ae50f2b41f2ea9ade3dc62d10087eb8935fa5e5b7f301699c2c31c3a"
+      },
+      "physical": 69,
+      "source": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11"
+    },
+    "Run": {
+      "direct": [
+        "WindowPolicy"
+      ],
+      "facets": {
+        ".olean": "1e367d97fb23e1b7461c4710a104a9fd93908123d6e3be87b687d05ca1d160b0"
+      },
+      "physical": 13,
+      "source": "169e2dd508c7fec25233243571a10c00e888d8d733bc9dcaec4e8362e2323dcb"
+    },
+    "TypedRun": {
+      "direct": [
+        "WindowPolicy"
+      ],
+      "facets": {
+        ".olean": "9b837233901697a5bd71ca926054840d6615383ff27fd7a6c1844e71bd5a663e"
+      },
+      "physical": 14,
+      "source": "6437ef8c18b159057595281144f733f0ba42e2046546803f6851c0ddd8aacf69"
+    },
+    "WindowPolicy": {
+      "direct": [
+        "Apply"
+      ],
+      "facets": {
+        ".olean": "79a43a2c920127ffdf056d5e4cb024d4017756f14db857aa28e443e523fe2923"
+      },
+      "physical": 13,
+      "source": "1cd00f0d458fc2dee8e7b8b042d7fd9c3ab26c2415933436a8812e352e2d069b"
+    }
+  },
+  "cost": {
+    "OrdinaryChoice": [
+      148,
+      35206,
+      350
+    ],
+    "Patchelf.Main": [
+      148,
+      35237,
+      350
+    ],
+    "Run": [
+      153,
+      35411,
+      356
+    ],
+    "TypedRun": [
+      153,
+      35412,
+      356
+    ],
+    "union": [
+      156,
+      35532,
+      359
+    ]
+  }
+}
