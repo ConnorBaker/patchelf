@@ -1,0 +1,527 @@
+{
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "base": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8",
+  "current": "7558cd19ac1d9c07e70bc164912b93579b90c236",
+  "bound": {
+    "modules": 147,
+    "facets": 588
+  },
+  "audit": "owned 49, theorems 23, standard axioms",
+  "debuglink52BytesSHA256": "b998ac2e691522ebe2ef9ef3af215e00006c268c5155ecba706ae75a8e4426d4",
+  "runs": {
+    "stock-provider": {
+      "source": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "forecast": [
+        "compact main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[57, 49, 54, 48, 53, 53, 54, 57]",
+        "compact opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[57, 49, 54, 48, 53, 53, 54, 57]",
+        "separate main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]"
+      ],
+      "compactChosen": false,
+      "endpoints": {
+        "ordinary": {
+          "sha256": "87f5053c32938ec447a08b52f3f5a98bc56fd09831b42b810dc4642098ec5b5f",
+          "size": 199872,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 3931363035353639 0",
+          "packageProvider": 917
+        },
+        "separate": {
+          "sha256": "0ca5f938a53ebc75b213be379f2bff6070159e079dd733e73cfa035558e0ab5a",
+          "size": 200320,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1978,
+              1978,
+              4
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "current": {
+          "sha256": "0ca5f938a53ebc75b213be379f2bff6070159e079dd733e73cfa035558e0ab5a",
+          "size": 200320,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1978,
+              1978,
+              4
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        }
+      }
+    },
+    "stock-duplicate": {
+      "source": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "forecast": [
+        "compact main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[57, 49, 54, 48, 53, 53, 54, 57]",
+        "compact opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[57, 49, 54, 48, 53, 53, 54, 57]",
+        "separate main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]"
+      ],
+      "compactChosen": false,
+      "endpoints": {
+        "ordinary": {
+          "sha256": "6b6134f67595ef3700795cda3e4c42573d2760a62a630235b05b71b024bc467a",
+          "size": 199848,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              67977,
+              67977,
+              6
+            ]
+          ],
+          "needed": [
+            "libc.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 3931363035353639 0",
+          "packageProvider": null
+        },
+        "separate": {
+          "sha256": "4a16ef3f2072eafcfac24474e7071d6b001a6f6283ea9c61b81a8bd04544c91b",
+          "size": 200296,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1953,
+              1953,
+              4
+            ]
+          ],
+          "needed": [
+            "libc.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": null
+        },
+        "current": {
+          "sha256": "4a16ef3f2072eafcfac24474e7071d6b001a6f6283ea9c61b81a8bd04544c91b",
+          "size": 200296,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1953,
+              1953,
+              4
+            ]
+          ],
+          "needed": [
+            "libc.so.6",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": null
+        }
+      }
+    },
+    "gap-zero-provider": {
+      "source": "3bbdc0e205574ce43d8b806797186b9b3421f0b3921127bec7479a1671406d85",
+      "forecast": [
+        "compact main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "compact opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]"
+      ],
+      "compactChosen": true,
+      "endpoints": {
+        "ordinary": {
+          "sha256": "4519fcf8171d822f2963495a0e17e6918ec1b7816bd6f97c26c31b14660feb17",
+          "size": 199872,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "separate": {
+          "sha256": "d43c52ef2bdb2475537013b959223ce6ae4c0793eeb849d15c357f7ea82cd599",
+          "size": 200320,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1978,
+              1978,
+              4
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "current": {
+          "sha256": "4519fcf8171d822f2963495a0e17e6918ec1b7816bd6f97c26c31b14660feb17",
+          "size": 199872,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        }
+      }
+    },
+    "gap-odd-provider": {
+      "source": "9a8c1f0ef5b6486141928778cd19471494fdc9dcdf327bc03d8a429dd1f91ea8",
+      "forecast": [
+        "compact main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "compact opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]"
+      ],
+      "compactChosen": true,
+      "endpoints": {
+        "ordinary": {
+          "sha256": "4688f13d098e35a8c25d568c1e1c642441ffe3f95c383e2641fb20f71db63a8e",
+          "size": 199924,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "separate": {
+          "sha256": "05f5d7a24bada62c6c26ef43e362c7dc4fc09d7ce760f3ec32b81db00896468e",
+          "size": 200320,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1978,
+              1978,
+              4
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "current": {
+          "sha256": "4688f13d098e35a8c25d568c1e1c642441ffe3f95c383e2641fb20f71db63a8e",
+          "size": 199924,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        }
+      }
+    },
+    "gap-even-provider": {
+      "source": "2eb0fe2ff8a722aad572c0b8770c6003adcb218958612720b716563beba5d952",
+      "forecast": [
+        "compact main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "compact opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate main original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]",
+        "separate opened original=[0, 0, 0, 0, 0, 0, 0, 0] planned=[0, 0, 0, 0, 0, 0, 0, 0]"
+      ],
+      "compactChosen": true,
+      "endpoints": {
+        "ordinary": {
+          "sha256": "9062921b4967e6261568fe82e419eb48b0641b57782795d92a7f3b3160f05ace",
+          "size": 199924,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "separate": {
+          "sha256": "8a0605958847af023e6e610da3c2b9a8e3fd5aa19c07deff5f001f856ade4118",
+          "size": 200320,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104632,
+              104632,
+              5
+            ],
+            [
+              130136,
+              195672,
+              1096,
+              1104,
+              6
+            ],
+            [
+              196608,
+              262144,
+              1978,
+              1978,
+              4
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        },
+        "current": {
+          "sha256": "9062921b4967e6261568fe82e419eb48b0641b57782795d92a7f3b3160f05ace",
+          "size": 199924,
+          "load_offset_va_filesz_memsz_flags": [
+            [
+              0,
+              0,
+              104184,
+              104184,
+              5
+            ],
+            [
+              130136,
+              195672,
+              68002,
+              68002,
+              6
+            ]
+          ],
+          "needed": [
+            "$ORIGIN/../lib/long-directory-name",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "version_crc_guard_finalizers": "1.3 cbf43926 0000000000000000 1",
+          "packageProvider": 917
+        }
+      }
+    }
+  }
+}
