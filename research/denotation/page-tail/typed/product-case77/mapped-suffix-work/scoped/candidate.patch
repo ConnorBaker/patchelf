@@ -1,0 +1,83 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index e8416d9f6..399490d34 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1191,7 +1191,7 @@ def placedPathPool (opts : Options) (src : ByteArray) (e : ElfFile) (s : PathNam
+   let edited := Adapter.toElfFile e (replacePathAt v true raw none)
+   let parts := FileTrailer.split src e
+   let tail : Span := ⟨parts.body.size,src.size-parts.body.size⟩
+-  let cells := (relativeReads tail (← objectProtectionAt src s (pure [tail]))).eraseDups
++  let cells := (relativeReads tail (← tailObjectProtectionAt src s (pure [tail]))).eraseDups
+   let input := {parts with holes := parts.holes ++ (cells.map fun r => ⟨tail.pos+r.pos,tail.pos+r.pos+r.len⟩).toArray}
+   let page := s.worlds.foldl (fun p world => max p world.1) (opts.pageSize.getD 0)
+   let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx
+diff --git a/lean/Patchelf/Elf/ClassObjects.lean b/lean/Patchelf/Elf/ClassObjects.lean
+index 8d24bc40c..75832c4a5 100644
+--- a/lean/Patchelf/Elf/ClassObjects.lean
++++ b/lean/Patchelf/Elf/ClassObjects.lean
+@@ -111,14 +111,13 @@ def objectValues (v : View) (src : ByteArray) (layers : List LoadPages) (objects
+   objects.mapM fun obj => do
+     return (obj.table,obj.symbol,obj.file.map (·.bytes src),← objectPayload v src layers obj.memory backingPage)
+ 
+-/-- Only physical bytes reachable from a proposed write can disturb a mapped
+-    observation. An overlapped page may give that same address another origin. -/
+-def mappedObjectReads (layers : List LoadPages) (size : Nat) (objects fields : List Span) :
++@[inline] def mappedReadsWithin (indices : Span → LoadPages → Std.Legacy.Range)
++    (layers : List LoadPages) (size : Nat) (objects fields : List Span) :
+     Except String (List Span) := do
+   let mut reads := []
+   for span in fields do
+     for layer in layers do
+-      for j in [:span.len] do
++      for j in (indices span layer) do
+         let off := span.pos+j
+         if layer.fileBase ≤ off && off < layer.fileBase+layer.fileVA.len then
+           let va := layer.fileVA.pos+(off-layer.fileBase)
+@@ -126,4 +125,17 @@ def mappedObjectReads (layers : List LoadPages) (size : Nat) (objects fields : L
+             if (← initialOffset layers size va) == some off then reads := ⟨off,1⟩ :: reads
+   return reads
+ 
++/-- Only physical bytes reachable from a proposed write can disturb a mapped
++    observation. An overlapped page may give that same address another origin. -/
++def mappedObjectReads := mappedReadsWithin fun field _ => [:field.len]
++
++/-- Only terminal pool placement supplies a whole unowned file suffix as its field. -/
++def mappedTailObjectReads (layers : List LoadPages) (size : Nat) (objects fields : List Span) :=
++  let startVA := (objects.map Span.pos).min?.getD 0
++  let endVA := (objects.map fun o => o.pos+o.len).max?.getD 0
++  mappedReadsWithin (fun field layer =>
++    let lo := layer.fileBase+(startVA-layer.fileVA.pos)-field.pos
++    let hi := min field.len (layer.fileBase+min layer.fileVA.len (endVA-layer.fileVA.pos)-field.pos)
++    [min lo hi:hi]) layers size objects fields
++
+ end Patchelf.Elf.ClassView
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index e6500f0e8..6ac237985 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -343,7 +343,9 @@ def pools (src : ByteArray) (source : PathNameSource) : Except String (List (Pat
+       out := (role,area)::out
+   return out
+ 
+-def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : Except String (List Span)) : Except String (List Span) := do
++@[inline] def objectProtectionWith
++    (mapped : List LoadPages → Nat → List Span → List Span → Except String (List Span))
++    (src : ByteArray) (source : PathNameSource) (areas : Except String (List Span)) : Except String (List Span) := do
+   let objects ← pathObjects src source
+   let mut reads := objects.filterMap (·.file)
+   let areas ← areas
+@@ -351,9 +353,13 @@ def objectProtectionAt (src : ByteArray) (source : PathNameSource) (areas : Exce
+     for role in roles do
+       let actual ← runtimeObjects src source role
+       reads := actual.filterMap (·.file) ++
+-        (← mappedObjectReads role.layers src.size ((objects ++ actual).map (·.memory)) areas) ++ reads
++        (← mapped role.layers src.size ((objects ++ actual).map (·.memory)) areas) ++ reads
+   return reads
+ 
++def objectProtectionAt := objectProtectionWith mappedObjectReads
++
++def tailObjectProtectionAt := objectProtectionWith mappedTailObjectReads
++
+ def objectProtection (src : ByteArray) (source : PathNameSource) : Except String (List Span) := do
+   objectProtectionAt src source (List.map Prod.snd <$> pools src source)
+ 

@@ -1,0 +1,6 @@
+same Except.ok [5, 4, 3, 2, 5, 4, 3, 2]
+shadow Except.ok [9, 8, 7, 6]
+unreadable Except.error "inaccessible i386 relocation memory"
+zero Except.ok []
+partial EOF Except.ok [2]
+backing page Except.error "i386 mapping extends past its backing file"
