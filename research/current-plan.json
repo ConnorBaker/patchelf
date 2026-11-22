@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 02:18 UTC",
+  "updated_utc": "2026-11-22 02:21 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -305,7 +305,8 @@
       "callback_observation_scope": "A per-object local AArch64 RELA reader computes ordered initialization and termination targets from fresh mapped roles. Changing code or removing write permission from a demanded relocation slot keeps the target list while changing a real load. A broken moved array with stale relocation targets is detected. 29 cases, including 22 native loads; the target schedule is a conditional observation.",
       "occurrence_dispatch": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/occurrence-dispatch/README.md",
       "dispatch_selection": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/flag-publication/prepared-choice/stored-check-reuse/checked-choice/occurrence-dispatch/selection.json",
-      "case76": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/publication-consumers/initialization/product-case76/README.md"
+      "case76": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/publication-consumers/initialization/product-case76/README.md",
+      "dispatch_proof_review": "The first comparison repeated the Array.partition size induction. The project already exports ClassView.observe_eq (PathRoleRequest.lean), and List.filter_append_perm supplies the length fact. Root remanded the proof to compare reuse including the 79-line optional module; the shipping product is unaffected."
     }
   },
   "continuation": {
@@ -399,7 +400,7 @@
       "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-    "upstream_ref_check": "2026-11-21 23:20 UTC: git ls-remote --refs https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and no unstable ref. The selected product src tree equals that upstream source tree."
+    "upstream_ref_check": "2026-11-22 02:08 UTC: git ls-remote --heads https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208, no unstable head. Selected integration and upstream have identical src trees."
   },
   "history": {
     "previous_complete_plan": "git show c85c6454e57094ed2136c8e648727f9cafdf045f:research/current-plan.json",
