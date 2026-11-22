@@ -34,10 +34,13 @@ For the very same mask-zero consumer, preserving the original byte in the propos
 
 ## Reproduction
 
-Use AArch64 Linux, GNU binutils, glibc, a C compiler, and the Nix daemon. The recorded client was Nix 2.36.0pre20261121_24282d2. The package comparison consumes the registered clean output from the parent trial and its real libseccomp input. The window comparison regenerates both original ELFs, and uses the source-authenticated `15113183` library and a Lean 4.29.1 executable. The derivations use local build inputs and create no GC roots. [Parent reproduction and input recovery](../README.md) · [Lean prefix](../../ordinary-source/base.py)
+Use AArch64 Linux, GNU binutils, glibc, a C compiler, and the Nix daemon. The recorded client was Nix 2.36.0pre20261121_24282d2. The package comparison consumes the registered clean output from the parent trial and its real libseccomp input. The window comparison regenerates both original ELFs, and uses the source-authenticated `15113183` library and a Lean 4.29.1 executable. The derivations use local build inputs and create no GC roots. The header alias replay verifies every archived product facet and recompiles its two historical solver modules and publisher from immutable Git objects. Run it with the product library itself as the second argument. [Parent reproduction and input recovery](../README.md) · [Lean prefix](../../ordinary-source/base.py)
 
 ```sh
 python3 replay.py --verify results.json
 python3 overlap.py "$verified_lean_lib" "$lean_4_29_1" > replayed-windows.json
 cmp windows.json replayed-windows.json
 ```
+
+    python3 -B header-alias.py "$lean_4_29_1" "$verified_lean_lib" > replayed-header.json
+    cmp header-alias.json replayed-header.json
