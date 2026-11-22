@@ -1,0 +1,119 @@
+{
+  "normalLedger": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "productSources": 146,
+  "productFacets": 584,
+  "recordedTransitiveImportBindings": 2834,
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "proofModulesFresh": {
+    "CutRead": {
+      "imports": [
+        "Init.Data.Array.InsertIdx",
+        "Init.Data.List.Nat.Range"
+      ],
+      "physical": 84,
+      "source": "feb4e59a5a02d5a9ddd54a539b3c5c6f77f700651b5f31af58f20e7413caf296",
+      "checkedFreshOlean": "2ddab6c84cac630775d1b9dccc7a2e0e4c48368e9ec0bf2b89c803c981b606ef"
+    },
+    "EncodedCut": {
+      "imports": [
+        "Patchelf.Elf.Encoder",
+        "Patchelf.Elf.ByteLevel",
+        "CutRead"
+      ],
+      "physical": 81,
+      "source": "61d983519f9e8f496869393379b3e1b5c9799985877a3b27854b88b20dc9b73a",
+      "checkedFreshOlean": "196947be8e0fcd8117121f782df115bcd98daf5dc9bf95853ad22dd942aefff5"
+    },
+    "OriginalField": {
+      "imports": [
+        "EncodedCut",
+        "Patchelf.CLI.Flags"
+      ],
+      "physical": 60,
+      "source": "43f4616ac69f0cb55cecf31d4faf6b96ee01001a431b4c595c25aa41a820dc84",
+      "checkedFreshOlean": "21215539a67f392245b01cc92749e2df52a0e18c0bf73bba4d8cb660d28c0447"
+    },
+    "Placement": {
+      "imports": [
+        "OriginalField"
+      ],
+      "physical": 32,
+      "source": "e01d6c98e1d08f3d0d4c3fbc91ffd98faceb03a655a9f177c990fd802476408e",
+      "checkedFreshOlean": "61b0bf322cecfdf83163539f5ca510a61378d7e673df8eeee58cc0b4e2d48971"
+    },
+    "Realized": {
+      "imports": [
+        "Placement"
+      ],
+      "physical": 43,
+      "source": "3061c4ef54d2828a470c18952afdc569f9f32305a58d7d907b404f742ea2b5c4",
+      "checkedFreshOlean": "4e80dac84d65868644b9ca97e450ed8e69286e59bdbef959836fb6f7ec100928"
+    },
+    "Unforced": {
+      "imports": [
+        "Realized"
+      ],
+      "physical": 28,
+      "source": "74303ab8fe9775be19b916ef17561e7d6d012817e7caf4a6bdb6be3321acb9b5",
+      "checkedFreshOlean": "f4e9070e4a561fb18a7c2cbe8afe66cefd3623105c43dd54bcc180712f1f6db5"
+    },
+    "Feasible": {
+      "imports": [
+        "Unforced"
+      ],
+      "physical": 28,
+      "source": "3471bb0425b585766c2b5b23bfd6d2f219fb3b5616afbfc0b5f7aa61ea66921b",
+      "checkedFreshOlean": "a900df788336c9e0b9fa05eeddbc333559bbad99207c1d439930fa4d28a0d3e6"
+    },
+    "Elected": {
+      "imports": [
+        "Feasible"
+      ],
+      "physical": 43,
+      "source": "bd3ec2f58e8d7ac2bbc52237f19eb97de952cdfcdeda5f8184b911b7c3aae436",
+      "checkedFreshOlean": "cd8674cd19e29217c395fd3dd8b89a844040bf8f4959610a77388d3f5fc7dc07"
+    },
+    "CandidateGrid": {
+      "imports": [
+        "Elected"
+      ],
+      "physical": 23,
+      "source": "e00f2930393f3381b8d9af37e49fc87283d498cb0f63c5431651720e1c555fd5",
+      "checkedFreshOlean": "2530389c3c01b8f256e4ea243b8438aab44df5a19dcf6dab3b7ce6e0d064e2aa"
+    },
+    "Registered": {
+      "imports": [
+        "CandidateGrid"
+      ],
+      "physical": 84,
+      "source": "544b4978f15a4b1636df865c9c30ccc1708b7f53a4e452a09aeece341f3daac5",
+      "checkedFreshOlean": "a4c2fce81ad2b8efcfb9e07906b8ffef21cb88e484f84d0efc174f10857b1f0c"
+    }
+  },
+  "sourceSHA": {
+    "original": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+    "word": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716"
+  },
+  "axioms": [
+    "'OriginalField.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalField.Cut.lanes' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "caseGridSource": "b14d758c6c6137ca9de233ed36c9d99b8105c5b37b870f48e4c06be4dd98e810",
+  "runs": [
+    "original 7: stored spelling",
+    "original 1: original and encoded word cut=7 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "original 27: original and encoded word cut=7 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "original 34: original and encoded word cut=7 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "original 255: original and encoded word cut=2 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 1, 0, 0, 0, 0, 0, 0]",
+    "original 256: original and encoded word cut=7 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "original 257: original and encoded word cut=7 reads=[(120, 1)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 7: stored spelling",
+    "word 1: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 27: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 34: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 255: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 256: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+    "word 257: original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]"
+  ],
+  "proofSourceRevision": "b54a380b92140c5c1d756bd060ca501a0b52d9a0"
+}

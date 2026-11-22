@@ -1,0 +1,63 @@
+{
+  "nativeSHA": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "request": "$ORIGIN/../lib/long-directory-name",
+  "originalTemplate": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+  "cases": [
+    {
+      "width": 8,
+      "original": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+      "qualification": "original and encoded word cut=7 reads=[(127, 1), (126, 1), (125, 1), (124, 1), (123, 1), (122, 1), (121, 1), (120, 1), (120, 8)] source=#[44, 0, 0, 0, 0, 0, 0, 0] placed=#[44, 0, 0, 0, 0, 0, 0, 0]",
+      "status": 0,
+      "before": "2c00000000000000",
+      "sourceExit": 53,
+      "after": "2c00000000000000",
+      "output": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01",
+      "outputExit": 53,
+      "pathRow": 7,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    {
+      "width": 9,
+      "original": "51a5026013aa7d83d8ef366c66756515a8eba1e5c12f7518dc0beb1f86f625ba",
+      "qualification": "other initialized table fields",
+      "status": 0,
+      "before": "2c000000000000000b",
+      "sourceExit": 53,
+      "after": "2c000000000000000b",
+      "output": "1feb32529fac926daf6b10ecffc920d12701b6a0da2ffd6e4436a089aa1d7b7b",
+      "outputExit": 53,
+      "pathRow": 7,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    {
+      "width": 16,
+      "original": "4bc17506a9bda4bdde615df3895f8d9d3fb59e47d4b2c4e347f469d9f8bf0360",
+      "qualification": "other initialized table fields",
+      "status": 0,
+      "before": "2c000000000000000b00000000000000",
+      "sourceExit": 53,
+      "after": "2c000000000000000b00000000000000",
+      "output": "b1bcf85c776c7235a0cc5eb96142cddc23585dafeec544156483670736b0a24d",
+      "outputExit": 53,
+      "pathRow": 7,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    {
+      "width": 17,
+      "original": "532e9ba580cfebd92ad4c9d23b26c30c9b1b55a8cc6d2a66071d1403b8b4d295",
+      "qualification": "other initialized table fields",
+      "status": 0,
+      "before": "2c000000000000000b0000000000000018",
+      "sourceExit": 53,
+      "after": "2c000000000000000b0000000000000018",
+      "output": "348f811b906657b5966217acb7448c3d7b68dce7a076afde9599cfdfdfd17f9b",
+      "outputExit": 53,
+      "pathRow": 7,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    }
+  ]
+}
