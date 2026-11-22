@@ -1,0 +1,9 @@
+short Except.ok #[(14, some "A"), (15, some "first"), (14, some "B"), (29, some "X")]
+long Except.ok #[(14, some "A"), (15, some "wider"), (14, some "B"), (29, some "wider")]
+dormant alias Except.ok #[(14, some "A"), (15, some "X"), (14, some "B"), (29, some "X")]
+forced Except.ok #[(14, some "A"), (15, some "first"), (14, some "B"), (15, some "wider")]
+same Except.ok #[(14, some "A"), (15, some "first"), (14, some "B"), (29, some "long")]
+no owner Except.error "ambiguous linked path table"
+empty absent Except.ok #[(14, some "A"), (14, some "B")]
+fresh absent Except.ok #[(14, some "A"), (14, some "B"), (15, some "wider")]
+duplicate Except.ok #[(29, some "first"), (14, some "B"), (15, some "fresh")]

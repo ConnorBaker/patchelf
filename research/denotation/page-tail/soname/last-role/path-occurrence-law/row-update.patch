@@ -1,0 +1,17 @@
+--- a/Patchelf/CLI/PathRows.lean
++++ b/Patchelf/CLI/PathRows.lean
+@@ -68,11 +68,9 @@
+     let initialBytes := exclusive.elim pool.bytes fun (lo, hi) => rewritePathRange pool.bytes lo hi data
+     let dest := initialBytes.size
+     let pool := ((StringTable.mk initialBytes).appendPathBytes data).toTable
+-    let rows := rows.mapIdx fun n d =>
+-      if n == i then { tag, value := dest.toUInt64 }
+-      else if also == some n then { d with value := dest.toUInt64 } else d
+-    let target := Adapter.applyOpt e e.dynamicIdx (some rows) .dynamic
+-    return .bytes (← (encodePathEditWith opts input e (Adapter.applyOpt target e.dynstrIdx (some pool) .strtab)).mapError fail)
++    let rows := also.elim rows fun j => rows.modify j fun d => {d with value := dest.toUInt64}
++    let edited := dynamicRowImage e rows (some i) ⟨tag,dest.toUInt64⟩ (some pool)
++    return .bytes (← (encodePathEditWith opts input e edited).mapError fail)
+ 
+ def replaceMultiplePaths (opts : Options) (input : ByteArray) (e : ElfFile) (path : String) :
+     Except CliError RunResult :=
