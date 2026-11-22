@@ -1,0 +1,21 @@
+standard 594
+original ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+original (7, (25, ((some 22), ((some 697), 2))))
+qualified original ($ORIGIN/../lib, (2, (20, 10)))
+again ($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+again (7, (25, ((some 22), ((some 728), 2))))
+qualified again ($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, 20)))
+nonterminal requires common original append requests and a literal operand
+qualified nonterminal requires common original append requests and a literal operand
+rela-overlap ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], error: path edit changes runtime relocations)))))
+rela-overlap (7, (25, ((some 22), ((some 697), 2))))
+qualified rela-overlap changed original relocation record bytes
+rela-first ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+rela-first (7, (25, ((some 22), ((some 697), 2))))
+qualified rela-first ($ORIGIN/../lib, (2, (20, 10)))
+section-cross output sections overlap each other or the section header table
+section-cross (7, (25, ((some 22), ((some 697), 2))))
+qualified section-cross surviving original section or directory overlap
+repaired ($ORIGIN/../lib, (2, (20, (#[24, 40], (#[24, 40], ok: ())))))
+repaired (7, (25, ((some 22), ((some 697), 2))))
+qualified repaired ($ORIGIN/../lib, (2, (20, 10)))
