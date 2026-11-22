@@ -1,0 +1,66 @@
+{
+  "parent": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "CertifiedSHA": "494c1dacefe2d1e1ed0fb949108477ee8ab595836984c7f18726d4045065978f",
+  "leanSHA": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "projectModuleCount": 40,
+  "projectPhysicalLines": 16114,
+  "cases": [
+    "early request refusal: Except.error \"no acquired DYNAMIC for requested path\"",
+    "empty operand reaches absent role: Except.error \"missing emitted path/name roles\"",
+    "empty operand reaches broken reader: Except.error \"missing linked string table\"",
+    "registered original with absent emitted role: Except.error \"missing emitted path/name roles\"",
+    "mismatched requested meaning: Except.error \"requested path or retained symbol/string meaning changed\"",
+    "observed existing path: Except.ok 5992"
+  ],
+  "imageSHA256": {
+    "gnu": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+    "roleless": "5920bfde32bc1004717ecc8643dc2e8e670b865305c08a7db80bf8da6866d75c",
+    "broken": "44123b3863739aa49757dc7b3f6a7fbfa801922d29ee614a4595f66ff22ac95d"
+  },
+  "proofKernels": [
+    "replaying Attach",
+    "replaying Direct",
+    "replaying Once",
+    "replaying Bridge"
+  ],
+  "axioms": [
+    "'InspectReview.agrees' does not depend on any axioms",
+    "'InspectReview.matched' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectReview.core_eq_marked' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectReview.direct_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectOnce.witnessed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectOnce.erase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectOnce.sameRights' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'InspectOnce.observed' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "originalLowerBlock": 31,
+  "markedLowerBlock": 28,
+  "originalCheckWithOneAttachmentAndWitness": 40,
+  "newRuntimeImports": 0,
+  "upstreamDirectExceptCommit": "a46c2a676424ca7b8ff15f1890f19e961cdc840d",
+  "ownedAxiomCounts": {
+    "Attach": 23,
+    "Direct": 6,
+    "Once": 8,
+    "Bridge": 6
+  },
+  "portableReplayExit": 0,
+  "earlierAttempts": {
+    "a1.log": {
+      "logSHA256": "33e520ecca77dce80428554b8310a9eebe0e40f06b5f7011a1bc56d66a2fb817",
+      "diagnosis": "Unconstrained universe for transformer; explicit Type indices resolved it."
+    },
+    "a6.log": {
+      "logSHA256": "93425ee323cc4d075ce96d534f7cc42150751a5d8a116522d3de0beed1773d8b",
+      "diagnosis": "A parametric nested-match proof did not directly elaborate at this concrete caller. Rewriting the two actual marked outcomes proves equality."
+    },
+    "direct.log": {
+      "logSHA256": "8e1fb270e94a890f411ab814fd17b45b800085a52ea4c5b67c7cff705c970f9e",
+      "diagnosis": "Inline dependent attachment unfolded the ELF predicate at whnf and hit 200000 heartbeats."
+    },
+    "direct2.log": {
+      "logSHA256": "836589bdeeb1f0fad0333e9e21297b93b09ee4983a852e4d3607c48c3c667ee5",
+      "diagnosis": "Direct operation compiled after local irreducibility, but the comparison theorem needed the same local setting."
+    }
+  }
+}
