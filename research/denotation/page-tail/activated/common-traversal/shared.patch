@@ -1,0 +1,47 @@
+--- a/Patchelf/Elf/ClassCacheNotes.lean
++++ b/Patchelf/Elf/ClassCacheNotes.lean
+@@ -26,14 +26,9 @@
+ inductive ProgramTableUse where
+   | linuxMain | glibcOpened | both
+ 
+-/-- Choose addresses in each supported mapping world from the file table
+-    actually used by Linux or glibc to map the original object. A glibc
+-    heap copy has the original file table as its physical origin. -/
+-def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse)
++def rowWorlds (v : View) (rows loads : List (Slot → Nat)) (use : ProgramTableUse)
+     (pages : Nat → (Slot → Nat) → LoadPages := loadPages) (common := false) :
+     Except String (List (Nat × List LoadPages × List Nat)) := do
+-  let rows := (List.range v.segments.size).map program
+-  let loads := rows.filter (fun p => p .kind == 1)
+   -- Linux elf_load creates no mapping for a zero-file, zero-memory LOAD.
+   -- glibc's object mapper checks congruence even on that record.
+   let maps := match use with
+@@ -54,6 +49,16 @@
+   need (!worlds.isEmpty) "no supported page size for LOAD offsets"
+   return worlds
+ 
++/-- Choose addresses in each supported mapping world from the file table
++    actually used by Linux or glibc to map the original object. A glibc
++    heap copy has the original file table as its physical origin. -/
++def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse)
++    (pages : Nat → (Slot → Nat) → LoadPages := loadPages) (common := false) :
++    Except String (List (Nat × List LoadPages × List Nat)) := Id.run do
++  let rows := (List.range v.segments.size).map program
++  let loads := rows.filter (fun p => p .kind == 1)
++  return rowWorlds v rows loads use pages common
++
+ /-- Successful file mapping on Linux main startup or glibc dlopen. Readability
+     enrolls explicit PF_R LOADs. A partial last file page retains file provenance
+     wherever this activation does not clear it. -/
+@@ -76,8 +81,10 @@
+     two results independently at each common page size, including equal origins. -/
+ def activeWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse) :
+     Except String (List (Nat × List (List LoadPages × Nat))) := do
++  let rows := (List.range v.segments.size).map program
++  let loads := rows.filter (fun p => p .kind == 1)
+   let worlds := fun mode opened common => do
+-    let ws ← phtWorlds v program mode (activePages opened) common
++    let ws ← rowWorlds v rows loads mode (activePages opened) common
+     return ws.map fun (page,ls,os) => (page,os.map fun o => (ls,o))
+   match use with
+   | .linuxMain => worlds .linuxMain false false

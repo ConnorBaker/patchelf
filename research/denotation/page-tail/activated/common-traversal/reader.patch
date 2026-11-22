@@ -1,0 +1,152 @@
+--- a/Patchelf/Elf/ClassCacheNotes.lean
++++ b/Patchelf/Elf/ClassCacheNotes.lean
+@@ -26,33 +26,33 @@
+ inductive ProgramTableUse where
+   | linuxMain | glibcOpened | both
+ 
+-/-- Choose addresses in each supported mapping world from the file table
+-    actually used by Linux or glibc to map the original object. A glibc
+-    heap copy has the original file table as its physical origin. -/
+-def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse)
+-    (pages : Nat → (Slot → Nat) → LoadPages := loadPages) (common := false) :
+-    Except String (List (Nat × List LoadPages × List Nat)) := do
++/-- Interpret the selected rows at each admissible page. Linux omits completely
++    empty LOADs; glibc also checks those rows for congruence. -/
++def tableWorlds (v : View) (program : Nat → Slot → Nat) (admit : ProgramTableUse)
++    (read : (ProgramTableUse → (Nat → (Slot → Nat) → LoadPages) → Except String (List LoadPages × List Nat)) → Except String α) :
++    Except String (List (Nat × α)) := do
+   let rows := (List.range v.segments.size).map program
+-  let loads := rows.filter (fun p => p .kind == 1)
+-  -- Linux elf_load creates no mapping for a zero-file, zero-memory LOAD.
+-  -- glibc's object mapper checks congruence even on that record.
+-  let maps := match use with
+-    | .linuxMain => loads.filter fun (p : Slot → Nat) => p .fileSize != 0 || p .memorySize != 0
+-    | _ => loads
++  let loads := rows.filter fun p => p .kind == 1
+   let main := mainPhtAddress v.pht loads
+-  let mut worlds := []
+-  for page in [4096,8192,16384,32768,65536] do
+-    if !((if common then loads else maps).all fun p => p .address%page == p .offset%page) then continue
+-    let layers := maps.map (pages page)
+-    let dso := glibcPhtAddress v.pht rows layers
+-    let targets : List (Option Nat) := match use with
+-      | .linuxMain => [some main]
+-      | .glibcOpened => [dso]
+-      | .both => [some main,dso]
+-    let origins ← phtOrigins v.pht layers targets
+-    worlds := (page,layers,origins) :: worlds
+-  need (!worlds.isEmpty) "no supported page size for LOAD offsets"
+-  return worlds
++  let linux := loads.filter fun p => p .fileSize != 0 || p .memorySize != 0
++  let maps := fun (use : ProgramTableUse) => match use with | .linuxMain => linux | _ => loads
++  let supported := [65536,32768,16384,8192,4096].filter fun page =>
++    (maps admit).all fun p => p .address%page == p .offset%page
++  need (!supported.isEmpty) "no supported page size for LOAD offsets"
++  supported.mapM fun page => do
++    let result ← read fun mode pages => do
++      let layers := (maps mode).map (pages page)
++      let dso := glibcPhtAddress v.pht rows layers
++      let targets := match mode with
++        | .linuxMain => [some main] | .glibcOpened => [dso] | .both => [some main,dso]
++      return (layers,← phtOrigins v.pht layers targets)
++    return (page,result)
++
++/-- Select structural program-table worlds with the caller's page model. -/
++def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse)
++    (pages : Nat → (Slot → Nat) → LoadPages := loadPages) (common := false) :
++    Except String (List (Nat × List LoadPages × List Nat)) :=
++  tableWorlds v program (if common then .both else use) fun atUse => atUse use pages
+ 
+ /-- Successful file mapping on Linux main startup or glibc dlopen. Readability
+     enrolls explicit PF_R LOADs. A partial last file page retains file provenance
+@@ -75,17 +75,15 @@
+ /-- Each activation elects its own PHT and memory. Joint consumers retain the
+     two results independently at each common page size, including equal origins. -/
+ def activeWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse) :
+-    Except String (List (Nat × List (List LoadPages × Nat))) := do
+-  let worlds := fun mode opened common => do
+-    let ws ← phtWorlds v program mode (activePages opened) common
+-    return ws.map fun (page,ls,os) => (page,os.map fun o => (ls,o))
+-  match use with
+-  | .linuxMain => worlds .linuxMain false false
+-  | .glibcOpened => worlds .glibcOpened true false
+-  | .both =>
+-    let main ← worlds .linuxMain false true
+-    let dso ← worlds .glibcOpened true true
+-    return main.zipWith (fun (page,executed) (_,opened) => (page,executed ++ opened)) dso
++    Except String (List (Nat × List (List LoadPages × Nat))) :=
++  tableWorlds v program use fun atUse => do
++    let roles := fun mode opened => do
++      let (ls,os) ← atUse mode (activePages opened)
++      return os.map (ls,·)
++    match use with
++    | .linuxMain => roles .linuxMain false
++    | .glibcOpened => roles .glibcOpened true
++    | .both => return (← roles .linuxMain false) ++ (← roles .glibcOpened true)
+ 
+ /-- The shared structural interpretation requires each elected table to have
+     the canonical file origin. Observation-only clients can interpret each origin. -/
+--- a/Patchelf/Elf/PathSymbolNames.lean
++++ b/Patchelf/Elf/PathSymbolNames.lean
+@@ -78,35 +78,33 @@
+       else
+         let rows ← f.rows src ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+         linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+-  let mut worlds := []
+-  if v.segments.any (·.kind == 2) then
+-    for (page,origins) in
+-        (← activeWorlds v (fun i => f.field src f.program (v.phBase i)) use) do
+-      let mut roles := []
+-      for (layers,origin) in origins do
+-        let (addr,rows) ← v.mappedDynamic src layers origin
+-        let extents := v.dynamicExtents src origin
+-        let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
+-        let (_,pool) ← v.mappedPool src layers rows
+-        let mut declared := #[]
+-        let mut uses := #[]
+-        if rows.any (fun row => row.1 == 6) then
+-          let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
+-          let counts ← v.runtimeNameCounts64 src layers rows
+-          uses := counts.uses
+-          let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
+-          if bounds.any (fun n => n.any (· > 0)) then
+-            need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+-              "runtime symbol stride differs"
+-          for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
++  let pages ← if v.segments.any (·.kind == 2) then
++    activeWorlds v (fun i => f.field src f.program (v.phBase i)) use else pure []
++  let worlds ← pages.mapM fun (page,origins) => do
++    let roles ← origins.mapM fun (layers,origin) => do
++      let (addr,rows) ← v.mappedDynamic src layers origin
++      let extents := v.dynamicExtents src origin
++      let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
++      let (_,pool) ← v.mappedPool src layers rows
++      let mut declared := #[]
++      let mut uses := #[]
++      if rows.any (fun row => row.1 == 6) then
++        let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
++        let counts ← v.runtimeNameCounts64 src layers rows
++        uses := counts.uses
++        let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
++        if bounds.any (fun n => n.any (· > 0)) then
++          need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
++            "runtime symbol stride differs"
++        for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
++          declared := declared.push (← StoredRunpath.names f
++            (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool)
++        for count in bounds do
++          if let some n := count then
+             declared := declared.push (← StoredRunpath.names f
+-              (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool)
+-          for count in bounds do
+-            if let some n := count then
+-              declared := declared.push (← StoredRunpath.names f
+-                (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
+-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
+-      worlds := worlds ++ [(page,roles)]
++              (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
++      return ⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩
++    return (page,roles)
+   return some ⟨v,symbols,linked,worlds⟩
+ 
+ def pathNameSource := pathNameSourceFor .both

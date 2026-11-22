@@ -1,0 +1,17 @@
+import Patchelf.Elf.PathSymbolNames
+namespace Patchelf.Elf.ClassView
+
+-- ORIGINAL READERS
+
+theorem structural_eq (v f u pages common) :
+    phtWorlds v f u pages common = oldPhtWorlds v f u pages common := rfl
+
+theorem active_eq : activeWorlds = oldActiveWorlds := rfl
+
+theorem reader_eq (consume : (View → (Nat → Slot → Nat) → ProgramTableUse →
+    Except String (List (Nat × List (List LoadPages × Nat)))) → α) :
+    consume activeWorlds = consume oldActiveWorlds := congrArg consume active_eq
+
+#print axioms structural_eq
+#print axioms reader_eq
+end Patchelf.Elf.ClassView

@@ -1,0 +1,23 @@
+old affectedIR 1300208 full observations 87016 c92a40fd6bdd3d1843466f638b1184e0eee62ee17732c81fcce392b83716fe54
+new affectedIR 1299632 full observations 87016 c92a40fd6bdd3d1843466f638b1184e0eee62ee17732c81fcce392b83716fe54
+'Patchelf.Elf.ClassView.structural_eq' depends on axioms: [propext]
+'Patchelf.Elf.ClassView.reader_eq' depends on axioms: [propext]
+shared affectedIR 1301760 full observations 87016 c92a40fd6bdd3d1843466f638b1184e0eee62ee17732c81fcce392b83716fe54
+original linux active=Except.ok [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)] roles=Except.ok (some [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)])
+original glibc active=Except.ok [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)] roles=Except.ok (some [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)])
+original both active=Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)] roles=Except.ok (some [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])
+common linux active=Except.error "runtime program table has conflicting page backing" roles=Except.error "invalid dynamic symbol name"
+common glibc active=Except.ok [(4096, 1)] roles=Except.error "invalid dynamic symbol name"
+common both active=Except.ok [(4096, 2)] roles=Except.error "invalid dynamic symbol name"
+empty linux active=Except.ok [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)] roles=Except.error "invalid SysV hash chain ordinal"
+empty glibc active=Except.error "no supported page size for LOAD offsets" roles=Except.error "no supported page size for LOAD offsets"
+empty both active=Except.error "no supported page size for LOAD offsets" roles=Except.error "no supported page size for LOAD offsets"
+absent linux active=Except.ok [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)] roles=Except.ok (some [])
+absent glibc active=Except.ok [(65536, 1), (32768, 1), (16384, 1), (8192, 1), (4096, 1)] roles=Except.ok (some [])
+absent both active=Except.ok [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)] roles=Except.ok (some [])
+single linux active=Except.error "runtime program table has conflicting page backing" roles=Except.error "runtime program table has conflicting page backing"
+single glibc active=Except.ok [(4096, 1)] roles=Except.error "inaccessible i386 relocation memory"
+single both active=Except.ok [(4096, 2)] roles=Except.error "inaccessible i386 relocation memory"
+conflict linux active=Except.error "runtime program table has conflicting page backing" roles=Except.error "runtime program table has conflicting page backing"
+conflict glibc active=Except.error "runtime program table has conflicting page backing" roles=Except.error "runtime program table has conflicting page backing"
+conflict both active=Except.error "runtime program table has conflicting page backing" roles=Except.error "runtime program table has conflicting page backing"
