@@ -4,6 +4,8 @@ For one ADD request, let `x` be the selected original path bytes and `y` the sup
 
 Regrouping three byte strings preserves this result exactly when the initial string is empty or the middle string is nonempty. If the initial path is nonempty and the middle component empty, regrouping loses one colon. The operation on raw byte strings therefore cannot supply a semigroup. A sequence of executed requests already has the appropriate structure. Concatenating request lists acts by applying the first list and then the second. Lean's existing `List.foldl_append` proves this for every initial value, without restrictions on the components. The proof uses the exact selected definition extracted from its pinned Git blob. [Two checked laws](Operation.lean) · [Source and kernel replay](kernel.py).
 
+When linked and mapped strings have separate backing, the selected Lean ADD and SET have different admission behavior even if they should realize the same requested spelling. [Native paired commands and actual loader results](role-transfer/README.md).
+
 ## Native package consequence
 
 A GNU AArch64 DSO depends on a uniquely named provider. The client opens the DSO by absolute path, with the provider present only in the process's current directory. The original RUNPATH is `$ORIGIN/absent`. Write `old` for that spelling and `tail` for `$ORIGIN/tail`. Both directories are missing. The table gives the result on upstream master `2b4b49d36` and selected Lean `92d3438f4`. The dynamic loader uses an empty directory entry to search the working directory. [ELF gABI dynamic search path](https://gabi.xinuos.com/elf/08-dynamic.html#shared-object-dependencies).
