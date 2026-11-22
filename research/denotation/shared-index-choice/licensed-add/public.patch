@@ -1,0 +1,21 @@
+--- a/Prepare.lean
++++ b/Prepare.lean
+@@ -33,6 +33,10 @@
+     if_true,Option.bind_eq_bind,Option.bind_some,enrol,different,Bool.false_eq_true,if_false,hn]
+   rfl
+ 
++private theorem keepFirst {x : Except String ByteArray} (fallback : String → Except String ByteArray)
++    (h : x = .ok out) : (match x with | .ok ready => Except.ok ready | .error why => fallback why) = .ok out := by
++  rw [h]
++
+ private theorem returns (q : Receipt src arg out) (dest file : String) (t : PathNameSource)
+     (model : TypedNames out q.elf q.named) (nod : noDefs q.source=true) (nt : noDefs t=true)
+     (after : pathNameSource out=.ok (some t)) (acc : acceptMeaning src out q.source t (expected arg q.source)=.ok ())
+@@ -51,6 +55,7 @@
+   rw [first]
+   simp only [nod,←rolesOf.eq_def,role,q.electedNamed,q.prepared,q.sharedField,need,
+     if_true,bind,Except.bind,pure,Except.pure]
++  apply keepFirst
+   rw [← q.extended]
+   change (storedFromPlan src arg q.plan ((goalsFor q.source arg).push q.named) >>= _) = _
+   rw [q.stored]

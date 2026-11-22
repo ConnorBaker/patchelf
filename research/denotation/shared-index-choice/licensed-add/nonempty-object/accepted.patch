@@ -1,0 +1,74 @@
+--- a/Accepted.lean
++++ b/Accepted.lean
+@@ -1,4 +1,5 @@
+ import PublicBytes
++import ObjectAcquisition
+ open Patchelf Elf CLI ClassView MappedPathSet StoredNeeded StoredPreflight
+ namespace RoleAppend
+ attribute [local instance] ClassView.byteArrayLawfulBEq
+@@ -10,32 +11,50 @@
+ def noDefs (s : PathNameSource) := !s.view.sections.any (·.kind == 0x6ffffffd) &&
+   !(s.linked.toList ++ s.worlds.flatMap Prod.snd).any (fun r => r.rows.any (fun row => verdefTag row.1))
+ 
++private def resources (src : ByteArray) (ws : Words) (s t : PathNameSource) (same : SameSelectors s t) :
++    Except String (PLift (EmptySections s.view ∧ EmptyRoles s ∧
++      ∃ old, initialObjectsAt src s=.ok old ∧ initialObjectsAt (emit src ws) t=.ok old)) := do
++  match acquire src ws s with
++  | .ok ⟨objects,se,rs⟩ =>
++    return ⟨se,rs,noObjects _ _ same.view same.linked (StoredPreflight.keys same) objects⟩
++  | .error _ =>
++    let ⟨old,before,after⟩ ← NonemptyObjects.fromOriginal src ws s
++    let ⟨se⟩ ← check (∀ x ∈ s.view.sections.zipIdx.toList, x.1.kind ≠ 0x6ffffffe) "linked VERNEED section"
++    let ⟨rs⟩ ← check (∀ w ∈ s.worlds, ∀ r ∈ w.2,
++      (r.rows.filter (·.1 == 0x6ffffffe)).isEmpty = true ∧ r.uses.isEmpty = true) "mapped version demands or relocation uses"
++    return ⟨se,rs,old,before,after t same.view same.linked (StoredPreflight.keys same)⟩
++
+ /-- Read original object, version and import resources, and compare the finite
+     scalar-policy predictions already produced by the original role interpreter. -/
+-def retained (q : Receipt src arg out) (t : PathNameSource)
+-    (after : pathNameSource out=.ok (some t)) (effect : normalize t.meaning=expected arg q.source)
+-    (same : SameSelectors q.source t) :
+-    Except String (PLift (noDefs q.source=true ∧ noDefs t=true ∧
+-      acceptMeaning src out q.source t (expected arg q.source)=.ok ())) := do
+-  let ⟨defs⟩ ← check (noDefs q.source=true ∧ noDefs t=true) "source or predicted version definitions"
+-  let ⟨numeric⟩ ← check ((policies t == policies q.source)=true) "predicted numeric policy differs"
+-  let ⟨objects,se,rs⟩ ← acquire src q.words q.source
++def retainedAt (ws : Words) (s t : PathNameSource) (emitted : out = emit src ws)
++    (elected : pathNameSource src=.ok (some s)) (kept : retainRuntimeRelocations src out=.ok ())
++    (after : pathNameSource out=.ok (some t)) (effect : normalize t.meaning=expected arg s)
++    (same : SameSelectors s t) :
++    Except String (PLift (noDefs s=true ∧ noDefs t=true ∧
++      acceptMeaning src out s t (expected arg s)=.ok ())) := do
++  let ⟨defs⟩ ← check (noDefs s=true ∧ noDefs t=true) "source or predicted version definitions"
++  let ⟨numeric⟩ ← check ((policies t == policies s)=true) "predicted numeric policy differs"
++  let ⟨res⟩ ← resources src ws s t same
+   return ⟨defs.1,defs.2,by
++    obtain ⟨se,rs,old,h₁,h₂⟩ := res
+     have keys := StoredPreflight.keys same
+-    have shape : worldShape t = worldShape q.source := by
++    have shape : worldShape t = worldShape s := by
+       simpa [worldShape,objectWorldKeys,List.map_map,Function.comp_def] using
+         congrArg (List.map (fun p : Nat × List VersionSupport.ObjectKey => (p.1,p.2.length))) keys
+-    have versions := plainVersions src out q.source t rs same.view se (oldAbsence same rs) shape
+-    obtain ⟨old,h₁,h₂⟩ := noObjects _ _ same.view same.linked keys objects
+-    rw [←q.emitted] at h₂
++    have versions := plainVersions src out s t rs same.view se (oldAbsence same rs) shape
++    rw [←emitted] at h₂
+     have oldRead : initialObjects src=.ok old := by
+-      simp [initialObjects,q.elected,h₁,bind,Except.bind]
++      simp [initialObjects,elected,h₁,bind,Except.bind]
+     have newRead : initialObjects out=.ok old := by
+       simp [initialObjects,after,h₂,bind,Except.bind]
+     have agreement : retainObjectValues src out old old = .ok () := by simp [retainObjectValues];rfl
+-    have eqReq : (normalize t.meaning == expected arg q.source)=true := by
++    have eqReq : (normalize t.meaning == expected arg s)=true := by
+       rw [effect]; exact BEq.rfl
+     cases h : out == src <;>
+-      simp [acceptMeaning,eqReq,numeric,retainChanged,h,q.kept.1,oldRead,newRead,agreement,
++      simp [acceptMeaning,eqReq,numeric,retainChanged,h,kept,oldRead,newRead,agreement,
+         versions,need,bind,Except.bind,pure,Except.pure]⟩
++def retained (q : Receipt src arg out) (t : PathNameSource)
++    (after : pathNameSource out=.ok (some t)) (effect : normalize t.meaning=expected arg q.source)
++    (same : SameSelectors q.source t) :=
++  retainedAt q.words q.source t q.emitted q.elected q.kept.1 after effect same
+ end RoleAppend

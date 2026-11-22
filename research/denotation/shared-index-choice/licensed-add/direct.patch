@@ -1,0 +1,24 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1414,15 +1414,12 @@
+     for tag in [DynTag.needed,.soname] do
+       need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
+     return ready
+-  match realize (fun _ _ => true) with
+-  | .ok ready => return ready
+-  | .error first =>
+-    let fields := (p.sites.toList.map PathIndex.field).eraseDups
+-    let .ok reads := objectProtectionAt src s (.ok fields) | throw first
+-    let reads := reads.filter fun r => fields.any (·.overlaps r)
+-    if reads.isEmpty then throw first
+-    (realize fun field i => decide (StoredNeeded.Licensed src
+-      [(field, StoredNeeded.encode p.format field.len i)] reads)).mapError fun _ => first
++  let fields := (p.sites.toList.map PathIndex.field).eraseDups
++  let .ok reads := objectProtectionAt src s (.ok fields) | return ← realize fun _ _ => true
++  let reads := reads.filter fun r => fields.any (·.overlaps r)
++  if reads.isEmpty then return ← realize fun _ _ => true
++  realize fun field i => decide (StoredNeeded.Licensed src
++    [(field, StoredNeeded.encode p.format field.len i)] reads)
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (watched : List ClassView.Span := []) : IO Unit := do

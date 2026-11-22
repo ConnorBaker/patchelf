@@ -1,0 +1,36 @@
+--- a/ObjectFrames.lean
++++ b/ObjectFrames.lean
+@@ -2,6 +2,22 @@
+ import NoteMemoryView
+ open Patchelf Elf ClassView StoredNeeded MappedPathSet VersionSupport
+ namespace NonemptyObjects
++abbrev physical (src : ByteArray) (ws : Words) (x : Span) := Licensed src ws [x]
++def pieces (layers : List LoadPages) (s : Span) :=
++  let stop := s.pos+s.len
++  let cuts := (s.pos :: stop :: layers.flatMap (fun p =>
++    [p.fileVA.pos,p.fileVA.pos+p.fileVA.len,p.zeroVA.pos,p.zeroVA.pos+p.zeroVA.len])).filter
++    (fun x => s.pos ≤ x && x ≤ stop) |>.mergeSort
++  cuts.zip (cuts.drop 1)
++
++def cell (size : Nat) (layers : List LoadPages) (ab : Nat × Nat) : Option Span := do
++  let .file off := initialByte layers ab.1 | none
++  let len := min (ab.2-ab.1) (size-off)
++  if len == 0 then none else some ⟨off,len⟩
++
++def PayloadFrame (src : ByteArray) (ws : Words) (_v : View) (layers : List LoadPages) (area : Span) : Prop :=
++  ∀ x ∈ (pieces layers area).filterMap (cell src.size layers), physical src ws x
++
+ private theorem segment (h : PayloadFrame src ws v ls area) (hab : (a,b) ∈ pieces ls area)
+     (hf : initialByte ls a = .file off) (hi : j ≤ min (b-a) (src.size-off)) :
+     (emit src ws).extract (off+i) (off+j) = src.extract (off+i) (off+j) := by
+--- a/ObjectAcquisition.lean
++++ b/ObjectAcquisition.lean
+@@ -13,7 +13,7 @@
+     let ⟨tail⟩ ← allOf rest P acquire
+     return ⟨by intro a member; rcases List.mem_cons.mp member with rfl|h; exact head; exact tail a h⟩
+ 
+-private def metadataAt (src : ByteArray) (ws : Words) (s : PathNameSource) : Except String (PLift (Metadata src ws s)) := do
++def metadataAt (src : ByteArray) (ws : Words) (s : PathNameSource) : Except String (PLift (Metadata src ws s)) := do
+   let v := s.view
+   let ⟨hdr⟩ ← demand (∀ i ∈ List.range v.sections.size,
+     rowResource src ws v.format.sectionTable (v.shBase i)) "changed object section-header field"

@@ -1,0 +1,55 @@
+--- a/Compact.lean
++++ b/Compact.lean
+@@ -6,6 +6,17 @@
+ attribute [local irreducible] preferredPathOutput ordinaryPathBody pathOrNeededBytes commitPrepared pathBytes
+   movedPublication? parse addPathRequest? storedRoleAppend classActions
+ 
++private theorem perRoleOnly (a : FlagArgs) (input : ByteArray) (pe : ParsedElf) (s : ClassView.PathNameSource) (arg named : ByteArray)
++    (parsed : parse input = .ok pe) (chosen : addPathRequest? a input pe.elf = some (.perRole s arg named)) :
++    coupledAdd? a input = none := by
++  unfold coupledAdd?
++  cases h : a.pathValue "--add-rpath" with
++  | none => rfl
++  | some text =>
++    simp only [Option.bind_eq_bind,Option.bind_some]
++    simp only [parsed,Except.toOption,Option.bind_some,chosen,guard]
++    split <;> rfl
++
+ theorem chosenFile (q : Offer src arg out dest file) (pe : ParsedElf)
+     (w w' : Void IO.RealWorld) (read : IO.FS.readBinFile ⟨file⟩ w=.ok src w')
+     (wide : src[4]?=some 2) (little : src[5]?=some 1)
+@@ -25,6 +36,7 @@
+   have chosen := q.chosen
+   have ready := q.ready
+   rw [old] at chosen ready
++  have uncoupled := perRoleOnly a src pe _ _ _ parsed chosen
+   change flagFile a opts ⟨file⟩ [] w=_
+   conv => lhs; whnf; arg 2; rw [read]
+   have off (b : Bool) (no : ¬b=true) : instDecidableEqBool b true = .isFalse no := Subsingleton.elim _ _
+@@ -37,12 +49,13 @@
+     conv => lhs; whnf; arg 2; rw [ready]
+     change EST.bind (commitPrepared a opts ⟨file⟩ src (out,none)) _ w' = _
+     cases h : commitPrepared a opts ⟨file⟩ src (out,none) w' <;> simp only [EST.bind,h] <;> rfl
+-  ·   repeat' (conv =>
++  ·   conv => lhs; whnf; arg 3; tactic => apply off; simp only [uncoupled,Option.isSome_none,Bool.or_false]; simp [boot]
++      repeat' (conv =>
+         lhs; whnf; arg 3
+         tactic =>
+           first
+-          | apply off; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
+-          | apply on; solve | simp [boot,wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
++          | apply off; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args]
++          | apply on; solve | simp [wide,little,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,notMips,a,args])
+       conv => lhs; whnf; arg 2; rw [original,catchPure]; whnf
+       conv => lhs; whnf; arg 2; rw [prior]; whnf
+       conv => lhs; whnf; arg 3; tactic => apply on; simp [wide,little]
+--- a/Prepare.lean
++++ b/Prepare.lean
+@@ -52,6 +52,7 @@
+       !arg.isEmpty && !arg.data.contains 0)=true := plain
+   simp only [noDefs,←rolesOf.eq_def] at nod nt
+   unfold storedRoleAppend
++  unfold checkAppendReady appendNoDefs
+   rw [first]
+   simp only [nod,←rolesOf.eq_def,role,q.electedNamed,q.prepared,q.sharedField,need,
+     if_true,bind,Except.bind,pure,Except.pure]

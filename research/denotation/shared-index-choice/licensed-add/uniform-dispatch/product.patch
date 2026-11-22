@@ -1,0 +1,111 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index ccb57a6e9..bf58c80ed 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1385,15 +1385,45 @@ def namedAppendIndex? (e : ElfFile) (f : Format) : Option PathIndex := do
+   let #[(row,i)] := (← e.dynamic).zipIdx.filter (fun (r,_) => r.isRpathish) | none
+   return ⟨f.dynamic.locate .value (sec.offset.val+i*f.dynamic.size), ← e.dynstr, row.value.toNat, none⟩
+ 
++open ClassView MappedPathSet in
++def appendNoDefs (q : PathNameSource) :=
++  !q.view.sections.any (·.kind == 0x6ffffffd) &&
++    !(q.linked.toList ++ q.worlds.flatMap Prod.snd).any (fun r => r.rows.any (fun row => verdefTag row.1))
++
++open ClassView MappedPathSet in
++def checkAppendReady (src ready : ByteArray) (e : ElfFile) (s : PathNameSource)
++    (append : PathStrings → ByteArray) (named : ByteArray) : Except String Unit := do
++  (validateBytes ready).mapError (fun err => err.message)
++  let some t ← pathNameSource ready | throw "missing published ADD roles"
++  need (appendNoDefs t) "unexpected published version definitions"
++  acceptMeaning src ready s t (mapStrings (fun refs => (observePathRole refs).retained ++ #[(29,some (append refs))]) s.meaning)
++  let final := (← (parse ready).mapError parseErrorMessage).elf
++  need ((← Run.dynStrings final .runpath) == [named] && (← Run.dynStrings final .rpath).isEmpty) "named ADD request differs"
++  for tag in [DynTag.needed,.soname] do
++    need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
++
++open ClassView MappedPathSet in
++def coupledAdd? (a : FlagArgs) (input : ByteArray) := do
++  let arg ← a.pathValue "--add-rpath"
++  guard (!arg.isEmpty && !arg.data.contains 0 &&
++    input[4]? == some 2 && input[5]? == some 1 && input[18]? == some 183 && input[19]? == some 0)
++  let e := (← (parse input).toOption).elf
++  let .uniform _ ← addPathRequest? a input e | none
++  let some s ← (pathNameSource input).toOption | none
++  guard (appendNoDefs s && (s.linked.toList ++ s.worlds.flatMap Prod.snd).all
++    (fun r => (paths r.strings).size == 1))
++  let site ← namedAppendIndex? e s.view.format
++  let reads ← (objectProtectionAt input s (.ok [site.field])).toOption
++  guard (reads.any (·.overlaps site.field))
++  return (s,arg)
++
+ open ClassView MappedPathSet in
+ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfFile)
+     (s : PathNameSource) (arg named : ByteArray) : Except String ByteArray := do
+   need (!opts.forceRpath && a.flags.isEmpty && a.values.all (fun (k,_) => k == "--add-rpath" || k == "--output") &&
+     !arg.isEmpty && !arg.data.contains 0) "expected standalone unforced plain ADD"
+   let roles := s.linked.toList ++ s.worlds.flatMap Prod.snd
+-  let noDefs := fun (q : PathNameSource) => !q.view.sections.any (·.kind == 0x6ffffffd) &&
+-    !(q.linked.toList ++ q.worlds.flatMap Prod.snd).any (fun r => r.rows.any (fun row => verdefTag row.1))
+-  need (noDefs s) "local version definitions require a retained spelling reader"
++  need (appendNoDefs s) "local version definitions require a retained spelling reader"
+   let old := fun refs : PathStrings => (ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join
+   need (roles.all (fun r => (paths r.strings).size == 1 && (old r.strings).isSome)) "requires one readable path per role"
+   let append := fun refs => appendPathComponent ((old refs).getD {}) arg
+@@ -1405,14 +1435,7 @@ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfF
+   let realize (permit : Span → Nat → Bool) : Except String ByteArray := do
+     let out ← storedFromPlan src arg p goals permit
+     let (ready,_) ← pathOrNeededBytes a opts src out
+-    (validateBytes ready).mapError (fun err => err.message)
+-    let some t ← pathNameSource ready | throw "missing published ADD roles"
+-    need (noDefs t) "unexpected published version definitions"
+-    acceptMeaning src ready s t (mapStrings (fun refs => (observePathRole refs).retained ++ #[(29,some (append refs))]) s.meaning)
+-    let final := (← (parse ready).mapError parseErrorMessage).elf
+-    need ((← Run.dynStrings final .runpath) == [named] && (← Run.dynStrings final .rpath).isEmpty) "named ADD request differs"
+-    for tag in [DynTag.needed,.soname] do
+-      need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
++    checkAppendReady src ready e s append named
+     return ready
+   match realize (fun _ _ => true) with
+   | .ok ready => return ready
+@@ -1427,9 +1450,10 @@ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfF
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (watched : List ClassView.Span := []) : IO Unit := do
+   let input ← IO.FS.readBinFile path
++  let coupled := coupledAdd? a input
+   if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
+       a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") &&
+-      a.replacements.isEmpty && a.renames.isEmpty && BootstrapPrefix.eligible input then
++      a.replacements.isEmpty && a.renames.isEmpty && (BootstrapPrefix.eligible input || coupled.isSome) then
+       let original := (← IO.ofExcept ((parse input).mapError parseErrorMessage)).elf
+       let request := addPathRequest? a input original
+       if let some (.perRole roles arg named) := request then
+@@ -1445,6 +1469,20 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+       unless set.ordinaryPathSet && !opts.forceRpath do
+         throw (IO.userError "registered bootstrap requires an ordinary ADD")
+       let some text := set.pathValue "--set-rpath" | throw (IO.userError "missing derived path")
++      if let some (s,arg) := coupled then
++        if let .ok out := storedRoleAppend a opts input original s arg text then
++          let permitted := watched.isEmpty || (do
++            let areas := (← BootstrapPrefix.oldAreas input) ++ watched
++            return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed out areas)).toOption == some true
++          if permitted then return ← commitPrepared a opts path input (out,none)
++        if !BootstrapPrefix.eligible input && watched.isEmpty then
++          match ← (ordinaryPathOutput a opts input).toBaseIO with
++          | .ok out =>
++            if let .ok ready := pathBytes a opts input out then
++              IO.ofExcept (checkAppendReady input ready.1 original s (fun _ => text) text)
++              return ← commitPrepared a opts path input ready
++          | .error (.userError _) => pure ()
++          | .error why => throw why
+       let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
+         if rows.any (fun r => ClassView.pathTag r.1) then
+           rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+@@ -1466,6 +1504,8 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+         unless (← IO.ofExcept (Run.dynStrings original tag)) == (← IO.ofExcept (Run.dynStrings final tag)) do
+           throw (IO.userError "named bootstrap dependency or SONAME changed")
+       IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
++      if let some (s,_) := coupled then
++        IO.ofExcept (checkAppendReady input ready.1 original s (fun _ => text) text)
+       return ← commitPrepared a opts path input ready
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
