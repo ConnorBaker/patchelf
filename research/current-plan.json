@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T09:51:00Z",
+  "updated_utc": "2026-11-22T10:03:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -173,6 +173,16 @@
           "core_reference": {
             "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/CoreInfix.lean",
             "scope": "16-line exact file preimage and executable witness in Init on 4.36.0-rc2; instance introduced by 7e3e7cf5d9 in 4.30.0-rc1. The older Mathlib 4.29 declaration is an independent alternative. Existing product remains 4.29.1."
+          },
+          "upstream": {
+            "source_revision": "2b4b49d36b62690860414dd127f567be4f1f3208",
+            "matched_commands": 6,
+            "record": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/upstream.json",
+            "result": "Two original 66,256-byte GNU DSOs. Current upstream SET and FORCE allocate 131,905 bytes, preserve the provider export and correct RPATH/RUNPATH, change the original package window, and retain the eligible Nix edge. REMOVE preserves the window and edge while removing the tag."
+          },
+          "modern_caller": {
+            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/core-preferred/caller/README.md",
+            "policy": "All-input equality of the preferred byte and whole candidate, 10 exact file controls. Migrating the measured operation including its separate observer gives 217 to 121 lines. On a real 153-source 4.36-rc2 Main/Run attempt, 35 modules compiled, 7 independent modules failed and 111 were blocked. Neither complete entry compiled; zero product retirement."
           }
         },
         "stored_cleanup": {
