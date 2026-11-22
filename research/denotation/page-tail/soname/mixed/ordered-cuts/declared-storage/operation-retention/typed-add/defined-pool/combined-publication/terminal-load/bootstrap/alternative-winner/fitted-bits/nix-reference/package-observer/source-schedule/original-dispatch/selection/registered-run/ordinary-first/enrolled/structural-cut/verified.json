@@ -1,0 +1,136 @@
+{
+  "audits": {
+    "Compare": "std3 193",
+    "Effects": "std3 181",
+    "Winner": "std3 12"
+  },
+  "cost": {
+    "baseline": [
+      229,
+      39921,
+      481
+    ],
+    "conservativeUnion": [
+      239,
+      40683,
+      493
+    ],
+    "cut": [
+      157,
+      36038,
+      360
+    ],
+    "registered": [
+      153,
+      35573,
+      356
+    ]
+  },
+  "enrollment": "f6ab69921bdbdcc6042147c53a23483a98fb548d",
+  "modules": {
+    "Commit": {
+      "direct": [
+        "Shared"
+      ],
+      "facets": {
+        ".olean": "003fd2594e1989b68cde922bbb1ccb508e4bc147ceb0232778e5f4bf5c1f01ca"
+      },
+      "physical": 58,
+      "source": "c0c90bcf8b2fc6c13f5bb6e6107ffb6f198710285975e1f1edb9d5d44d40f3e4"
+    },
+    "Compare": {
+      "direct": [
+        "Driver"
+      ],
+      "facets": {
+        ".olean": "556ce9cab7864180be67140f9880aa70114e47c3dc674c34b9aa368fd7a65701"
+      },
+      "physical": 24,
+      "source": "f18f8fd3963609350fb24f606180ce334a5da681a602e46a3dfb0b10dece0bac"
+    },
+    "Driver": {
+      "direct": [
+        "PublicCut"
+      ],
+      "facets": {
+        ".olean": "6d44d3d917b722e36a6765d97f1e3d0a7ecdacd77656117ef218a155419cb4a7"
+      },
+      "physical": 39,
+      "source": "f7a19d3f9a1a50c4586c87e33b2a5d02ffc8e3caf14b6daa2a6f7c653dbddd14"
+    },
+    "Effects": {
+      "direct": [
+        "PublicCut"
+      ],
+      "facets": {
+        ".olean": "2ac181680021aba1a4d8931ab008ff9fdf3d2ca4aab32aa59d66f8343d907917"
+      },
+      "physical": 16,
+      "source": "a44f43ae8ed4bf2bf07ff8c4201c678c11dc101124f786b303ebf17a3af08bda"
+    },
+    "Geometry": {
+      "direct": [
+        "Residual"
+      ],
+      "facets": {
+        ".olean": "6c10eba7cbc565d9125d530c4a9c57d817ed0a962eaada3554ac8774f58c9ef0"
+      },
+      "physical": 54,
+      "source": "fdb44fd4b9203dc370e9a3e0ddc646ab59485de43e72dfe2386aceb8f4760a21"
+    },
+    "PublicCut": {
+      "direct": [
+        "Routed"
+      ],
+      "facets": {
+        ".olean": "3cf06bccf199f06f73c4f3a7c7bb1d36d597bcd63372da8780e0c4045933bc83"
+      },
+      "physical": 31,
+      "source": "5ee8c76b4a758b84e1427881b3162c6d22336adc61d6e93bf440886f5f98457a"
+    },
+    "Residual": {
+      "direct": [
+        "Meaning",
+        "RunProgress"
+      ],
+      "facets": {
+        ".olean": "92d06f7c1c2ca32191881c485d3bbf6111995fee412916f37a853f8efe061646"
+      },
+      "physical": 80,
+      "source": "c1f38f244f224d02da3813608dfe9539ead081efe1d4fc31b7d178f204969f7b"
+    },
+    "Routed": {
+      "direct": [
+        "Commit"
+      ],
+      "facets": {
+        ".olean": "94d0a29d631e9544595786306fa92cabaa90ae132f34f57901b9e34b415e1e40"
+      },
+      "physical": 360,
+      "source": "97fec0c6ef0dbc2e1a22e7f79f70f950ed2e2b7606076825aeb3acd0345bc7f6"
+    },
+    "Shared": {
+      "direct": [
+        "Geometry"
+      ],
+      "facets": {
+        ".olean": "43dea9a4fa9408714928a0754fad48414fc193b49d3d54744a4caf2e9895c0a4"
+      },
+      "physical": 49,
+      "source": "48f2e3e528eb4a6daa7e2682436f0a7760be6e68d81451705025b6d5b5ea8ef9"
+    },
+    "Winner": {
+      "direct": [
+        "Meaning",
+        "RunProgress"
+      ],
+      "facets": {
+        ".olean": "42bc20b0e4313196b3a0212cadbfbeb19b6837862a59778100e7653aac83fa9b"
+      },
+      "physical": 51,
+      "source": "d35e42d26acbad67d32fb8e1482bb4fd0390f68406d5065b758b2ac2799d10b4"
+    }
+  },
+  "product": "bc8945df04228c9634a485d347ff8ab7c5059228",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b"
+}

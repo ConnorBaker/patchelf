@@ -1,0 +1,22 @@
+{
+  "routed": {
+    "sha256": "58b88c086c4c6ddb2743b79744f5080dc9958bb3d7686cf8ca4092a3b661f1ce",
+    "length": 286,
+    "prefix": "Routed.lean:362:50: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n"
+  },
+  "whnf": {
+    "sha256": "2e635a155a01b433652a56ac38f07f9b4623e81248a5541019d18191dd922503",
+    "length": 195811,
+    "prefix": "Routed.lean:364:17: error: Tactic `rfl` failed: The left-hand side\n  have __do_jp := fun y =>\n    have foreign := src[4]? == some 1 || src[5]? == some 2;\n    have __do_jp := fun y =>\n      have __do_jp := fun y =>\n        have __do_jp := fun a =>\n          have rejected := none;\n          have __do_jp := fun rejected y"
+  },
+  "nondep": {
+    "sha256": "ad41719933d888d4146e3ebcc19b1e6066382c01ab38964209c60bc7df1fa397",
+    "length": 305200,
+    "prefix": "Routed.lean:366:47: error: unsolved goals\na : FlagArgs\ncfg : Options\npath : System.FilePath\nsrc : ByteArray\nrefuse : IO.Error \u2192 IO Unit\n\u22a2 (if\n        (((a.has \"--print-rpath\" &&\n                  a.flags.all fun k =>\n                    [\"--print-rpath\", \"--debug\", \"--no-sort\", \"--force-rpath\", \"--no-clobber-old-sectio"
+  },
+  "equiv2": {
+    "sha256": "0b855ef815db47430ca87cf83e55e2a00152bcbd82efb527f7bc585e179d5650",
+    "length": 624,
+    "prefix": "Equivalent.lean:34:4: error: Tactic `simp` failed with a nested error:\n(deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics tr"
+  }
+}

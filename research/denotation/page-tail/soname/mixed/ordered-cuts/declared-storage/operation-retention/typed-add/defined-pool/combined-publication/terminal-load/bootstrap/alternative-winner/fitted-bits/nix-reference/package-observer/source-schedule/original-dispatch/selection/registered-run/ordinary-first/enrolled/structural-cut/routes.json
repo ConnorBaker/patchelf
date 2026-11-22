@@ -1,0 +1,93 @@
+{
+  "prefix": {
+    "input": "e5bb0efc1dac8b5a84f61616fa4f841746d390c69997ac0c57d69e2adeac5748",
+    "keep": "bare",
+    "stdout": [
+      "storedMode=true cache=true",
+      "class ready sameProposal=true ctx=Except.ok ()",
+      "body reached=false",
+      "preferred ready unchanged=false sameProposal=true ctx=Except.ok ()",
+      "moved ready ctx=Except.ok ()",
+      "control unchanged: check=Except.error \"changed enrolled path or dynamic names\" reloc=Except.ok ()"
+    ],
+    "stderr": "",
+    "outputs": {
+      "": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+      ".preferred": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+      ".class": "fe923c233c638573503c9563f36f32c44ff3d2a6f6c1c7b7c59999eaf75c8869",
+      ".body": "54e7997162a722714dd9baf0cf26c59d5428dd056ce1ad9420fc0afd12a22cbc",
+      ".moved": "8ff8728903ceb6d142f14ecd1448b0dd301ee8bf37fe2ca239282ad7f977f1e0"
+    }
+  },
+  "reference": {
+    "input": "21fe8e39061beb32e5fd73674b9069fbb850bc60ce0ad18b72011c5f44bfd122",
+    "keep": "bare",
+    "stdout": [
+      "storedMode=true cache=true",
+      "class ready sameProposal=true ctx=Except.ok ()",
+      "body reached=false",
+      "preferred ready unchanged=false sameProposal=true ctx=Except.ok ()",
+      "moved ready ctx=Except.ok ()",
+      "control unchanged: check=Except.error \"changed enrolled path or dynamic names\" reloc=Except.ok ()"
+    ],
+    "stderr": "",
+    "outputs": {
+      "": "a4b07243a4cc690d3ec6f42d156f5883a86b95d1036fb8108f528e827ac1b345",
+      ".preferred": "a4b07243a4cc690d3ec6f42d156f5883a86b95d1036fb8108f528e827ac1b345",
+      ".class": "a4b07243a4cc690d3ec6f42d156f5883a86b95d1036fb8108f528e827ac1b345",
+      ".body": "bc66a851dd07b50eb4fd106a33f9c909de3b5c3d2bf9b09da76a7339d8d398ea",
+      ".moved": "163dada408e1d90a614ffc2c2c3877ded4647016d14f33b39ad2e20adf1c28db"
+    }
+  },
+  "two": {
+    "input": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+    "keep": "bare",
+    "stdout": [
+      "storedMode=false cache=true",
+      "body refuses object extends beyond its declared section",
+      "preferred: unavailable",
+      "moved ready ctx=Except.ok ()",
+      "control unchanged: check=Except.error \"changed enrolled path or dynamic names\" reloc=Except.ok ()"
+    ],
+    "stderr": "",
+    "outputs": {
+      "": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53",
+      ".moved": "eb31e48a99dea6cd462c86209583dbdf477da6ce833ce9c140a464a2afdc7e53"
+    }
+  },
+  "two-keep": {
+    "input": "59970b29a50c9ec71263f52982192389855b3e58edaf4c67ed98873d584f19ea",
+    "keep": "keep",
+    "stdout": [
+      "storedMode=false cache=true",
+      "body refuses object extends beyond its declared section",
+      "preferred: unavailable",
+      "movable=false",
+      "control unchanged: check=Except.error \"changed enrolled path or dynamic names\" reloc=Except.ok ()"
+    ],
+    "stderr": "",
+    "outputs": {
+      "": "f20a37d51b1293402e7dd686420276b53eab9a9434d75ee9189616c58fba12ba"
+    }
+  },
+  "installed": {
+    "input": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+    "keep": "bare",
+    "stdout": [
+      "storedMode=false cache=true",
+      "class ready sameProposal=true ctx=Except.ok ()",
+      "body reached=false",
+      "preferred ready unchanged=false sameProposal=true ctx=Except.ok ()",
+      "moved ready ctx=Except.ok ()",
+      "control unchanged: check=Except.error \"changed enrolled path or dynamic names\" reloc=Except.ok ()"
+    ],
+    "stderr": "",
+    "outputs": {
+      "": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+      ".preferred": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+      ".class": "6d1fdaf5a8c4cb8246c15be0d91f8ed435ebe58f2e5c4178711ad6737c281cd2",
+      ".body": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095",
+      ".moved": "ca5fa47a8afbe73b04e98579754a7a6e5e475b19c82990f19a8b44b752781604"
+    }
+  }
+}
