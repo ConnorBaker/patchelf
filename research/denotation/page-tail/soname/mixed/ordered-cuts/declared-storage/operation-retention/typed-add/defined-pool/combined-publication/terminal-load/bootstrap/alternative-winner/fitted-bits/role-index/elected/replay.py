@@ -21,6 +21,15 @@ def blob(repo, key):
     return subprocess.check_output(["git", "-C", repo, "cat-file", "blob", key])
 
 
+def traversal(repo,n):
+    if n == "PlanRefs":
+        old = blob(repo, "12ea7b24b0b1cdeb5e9a89d4074ed27238862797")
+        return old[:old.index(b"theorem chosen")] + b"end VersionSupport.PlanName\n"
+    old = blob(repo, "65f2795f4cb9fb948bf14050e03779abc0ae1ba6")
+    return (b"import Patchelf.Elf.StoredNeeded\nnamespace VersionSupport\n" +
+        old[old.index(b"def allFacts"):old.index(b"def wordResource")] + b"\nend VersionSupport\n")
+
+
 def fixtures(repo, w):
     runpy.run_path(str(PARENT / "replay.py"))["fixtures"](w)
     b = gzip.decompress(blob(repo, "92e78b853a6297fe44e37d739771edf4a8f6e7ee"))
@@ -52,6 +61,8 @@ def replay(repo, sdk, lib, w):
             raise RuntimeError(p.stdout + p.stderr)
         return p
     def recovered(n):
+        if n in ["PlanRefs","All"]:
+            return traversal(repo,n)
         if n == "NoteMemoryView":
             return load(PARENT / "validator-source.json.gz")[n].encode()
         if n in ["MipsPrelude", "StringReads"]:
