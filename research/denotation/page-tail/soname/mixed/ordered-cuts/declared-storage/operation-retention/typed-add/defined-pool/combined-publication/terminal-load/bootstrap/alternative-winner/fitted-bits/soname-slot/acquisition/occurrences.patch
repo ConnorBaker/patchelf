@@ -1,0 +1,292 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 2cd124cd5..2c1f0f3e9 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -512,14 +512,11 @@ open ClassView MappedPathSet in
+ stored NUL-terminated spelling, after populating that spelling when necessary. -/
+ def fittingSoname (src raw : ByteArray) (s : PathNameSource) : Except String ByteArray := do
+   need (supported s true && bounded s) "unsupported or unbounded SONAME roles"
+-  let reads := (← objectProtection src s) ++ (← versionResources src s)
+-  let mut words := []
+-  for (r,pool) in ← pools src s do
+-    let some refs := setLastString? r.strings 14 none | throw "missing SONAME"
+-    let some i := spellingIndex r.pool raw (roleNames s {r with strings := refs} true)
+-      (relativeReads pool reads) | throw "no fitting SONAME"
+-    words := (⟨pool.pos+i,raw.size+1⟩,raw.push 0)::words
+-  let mid ← DynamicRows.write src words reads
++  let sites ← pools src s
++  need (sites.all (fun (r,_) => r.refs.any (fun row => row.1 == 14))) "missing SONAME"
++  let reads := (← objectProtection src s) ++ (← versionResources src s) ++
++    nameReads s sites (fun r => (setLastString? r.refs 14 (0,none)).getD r.refs)
++  let mid ← DynamicRows.write src (← spellingWords sites raw reads) reads
+   storedStringRow (← view mid) mid raw 14
+ 
+ open ClassView in
+@@ -977,14 +974,14 @@ def i386ImportMeaning (src : ByteArray) (v : ClassView.View) (role : ClassView.P
+   let count := role.uses.foldl (fun n u => max n (u.2.2+1)) 0
+   ClassView.need (count*stride ≤ src.size) "unbacked i386 symbol prefix"
+   let table ← v.runtimeBytes (some role.layers) src addr (count*stride)
+-  let names ← ClassView.StoredRunpath.names v.format table role.pool
++  let names ← ClassView.StoredRunpath.namesWith v.format table role.pool Prod.mk
+   if !(role.rows.any (·.1 == 0x6ffffff0)) then
+     ClassView.need (demands.isEmpty && !(role.rows.any (·.1 == 0x6ffffffc))) "unsupported partial i386 version tables"
+     let plain := role.uses.map fun u =>
+       let pos := u.2.2*stride
+-      (u,names[u.2.2]?.join,table.extract pos (pos+stride))
++      (u,(names[u.2.2]?.join).map Prod.snd,table.extract pos (pos+stride))
+     return (startup,Sum.inl plain)
+-  return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbols := #[names]} demands))
++  return (startup,Sum.inr (← ClassView.PathVersionNeeds.roleImports src v {role with symbolRefs := #[names]} demands))
+ 
+ def i386ImportAt (src : ByteArray) (v : ClassView.View) (layers : List ClassView.LoadPages) (origin : Nat) := do
+   let #[extent] := v.dynamicExtents src origin | throw "expected one runtime DYNAMIC"
+diff --git a/lean/Patchelf/CLI/RenameNames.lean b/lean/Patchelf/CLI/RenameNames.lean
+index cd1d07bd4..79c333d60 100644
+--- a/lean/Patchelf/CLI/RenameNames.lean
++++ b/lean/Patchelf/CLI/RenameNames.lean
+@@ -27,13 +27,7 @@ def renameNamesGoal (src : ByteArray) (before after : ElfFile) :
+   let some pool := source.view.sections[ds]? | throw "missing selected string declaration"
+   need (tab.kind == 11 && tab.link == ds) "rename symbol/string owners differ"
+   let names ← symbolTexts after
+-  let mut physical := #[]
+-  for (sec,i) in source.view.sections.zipIdx do
+-    if sec.kind == 11 then
+-      let some linked := source.view.sections[sec.link]? | throw "missing symbol pool"
+-      let values ← if i == si then pure names else
+-        StoredRunpath.names source.view.format (sec.file.bytes src) (linked.file.bytes src)
+-      physical := physical.push values
++  let physical := source.symbolRefs.map fun (i,_,refs) => if i == si then names else refs.texts
+   let mut worlds := []
+   let f := source.view.format
+   for (page,roles) in source.worlds do
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index 5bb37dcda..68d3cebd2 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -453,6 +453,14 @@ structure SlotFrom (area : Span) (index : Nat) (old text : ByteArray) (slot : Ve
+ 
+ /-- Authority to overwrite one original spelling in noncanonical versioned files.
+     Each source role supplies its pool, references, table reads and object payloads. -/
++def nameReads (s : PathNameSource) (sites : List (PathNameRole × Span))
++    (retain : PathNameRole → DynamicRefs) : List Span :=
++  let span := fun (p : Span) (i : Nat) (b : ByteArray) => Span.mk (p.pos+i) (b.size+1)
++  let symbols := fun (p : Span) (ns : NameRefs) => ns.toList.filterMap (·.map (fun (i,b) => span p i b))
++  (s.symbolRefs.toList.flatMap fun (_,p,ns) => symbols p ns) ++ sites.flatMap fun (r,p) =>
++    (r.symbolRefs.toList.flatMap (symbols p)) ++
++      (retain r).toList.filterMap fun (_,i,b) => b.map (span p i)
++
+ def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String { slot : VersionSlot src // SlotFrom area index old text slot } := do
+   let ⟨root, rooted⟩ ← StoredNeeded.marked (pathNameSource src)
+   let some s := root | throw "unsupported versioned path source"
+@@ -469,18 +477,10 @@ def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : By
+   for (_,rs) in s.worlds do
+     for r in rs do
+       tables := (r,← s.view.runtimeOrigin (some r.layers) src r.extent.pos r.extent.len)::tables
+-  let base := tables.map Prod.snd ++ frames ++ objects
+-  let add (r : Span) (xs : {xs : List Span // ∀ q ∈ resources, q ∈ xs}) :
+-      {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
+-    ⟨r :: xs.val, fun q h => List.mem_cons_of_mem _ (xs.property q h)⟩
+-  let mut reads : {xs : List Span // ∀ q ∈ resources, q ∈ xs} :=
+-    ⟨base, fun q h => by simp [base,frames,h]⟩
+-  for (r,_) in roles do
+-    for name in roleNames s r false do
+-      if name.size ≤ old.size && old.extract (old.size-name.size) old.size == name then
+-        reads := add ⟨span.pos+old.size-name.size,name.size+1⟩ reads
+-  need (reads.val.all (fun r => r.within src.size)) "versioned read exceeds source"
+-  let required := reads.val.filter (·.overlaps span)
++  let reads := tables.map Prod.snd ++ frames ++ objects ++
++    nameReads s roles (fun r => r.refs.filter fun row => !pathTag row.1)
++  need (reads.all (fun r => r.within src.size)) "versioned read exceeds source"
++  let required := reads.filter (·.overlaps span)
+   let before := span.bytes src
+   -- Preserve the tail from the first observable byte that clearing would change.
+   -- Bytes inside the requested spelling and terminator must still satisfy every read.
+@@ -500,36 +500,31 @@ def versionSlotFrom (src : ByteArray) (area : Span) (index : Nat) (old text : By
+         intro q hq
+         by_cases overlap : q.overlaps span
+         · left
+-          exact List.mem_filter.mpr ⟨reads.property q hq, overlap⟩
++          exact List.mem_filter.mpr ⟨by simp [reads,frames,hq], overlap⟩
+         · exact Or.inr (Bool.eq_false_iff.mpr overlap)⟩
+   throw "versioned spelling shares changed bytes"
+ 
+ def versionSlot (src : ByteArray) (area : Span) (index : Nat) (old text : ByteArray) : Except String (VersionSlot src) :=
+   Subtype.val <$> versionSlotFrom src area index old text
+ 
+-/-- Reuse source pool space outside all elected string/name demands. -/
++/-- Reuse pool space with all retained file-backed string and object windows. -/
++def spellingWords (sites : List (PathNameRole × Span)) (raw : ByteArray) (reads : List Span) : Except String StoredNeeded.Words :=
++  sites.mapM fun (r,area) => do
++    let some i := spellingIndex r.pool raw [] (relativeReads area reads) | throw "no reusable spelling"
++    return (⟨area.pos+i,raw.size+1⟩,raw.push 0)
++
++def pathNameReads (s : PathNameSource) (sites : List (PathNameRole × Span)) :=
++  nameReads s sites fun r => r.refs.filter fun row => !pathTag row.1
++
+ def spellingPlan (src : ByteArray) (source : PathNameSource) (text : ByteArray)
+     (force : Bool) : Except String (StoredNeeded.Words × List Span) := do
+   need (supported source true && bounded source) "short spelling requires bounded supported consumers"
+-  let versionReads ← versionResources src source
+-  let v := source.view
+-  let objectReads := (← objectProtection src source) ++ versionReads
+-  let mut words := []
+-  for (_,roles) in source.worlds do
+-    for role in roles do
+-      let addr ← dynamicValue role.rows 5 "ambiguous pool" "missing pool"
+-      let pool ← v.runtimeOrigin (some role.layers) src addr role.pool.size
+-      let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool objectReads) | throw "no reusable runtime spelling"
+-      words := (⟨pool.pos+index,text.size+1⟩,text.push 0)::words
+-  for role in source.linked do
+-    for dyn in v.sections do
+-      if dyn.kind == 6 && dyn.file == role.extent then
+-        let some pool := v.sections[dyn.link]? | throw "invalid linked string pool"
+-        let some index := spellingIndex role.pool text (roleNames source role false) (relativeReads pool.file objectReads) | throw "no reusable linked spelling"
+-        words := (⟨pool.file.pos+index,text.size+1⟩,text.push 0)::words
++  let sites ← pools src source
++  let reads := (← versionResources src source) ++ (← objectProtection src source) ++ pathNameReads source sites
++  let words ← spellingWords sites text reads
+   need (!words.isEmpty) "no reusable spelling"
+   let p ← prepare src source (if force then 15 else 29) false
+-  return (words,p.reads ++ objectReads)
++  return (words,p.reads ++ reads)
+ 
+ def rewriteSpelling (src : ByteArray) (source : PathNameSource) (text : ByteArray)
+     (force : Bool) : Except String ByteArray := do
+@@ -659,14 +654,11 @@ def rawSpelling (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
+     (force : Bool) : Except String ByteArray := do
+   need (supported source && bounded source) "raw spelling requires bounded supported consumers"
+   let visible := raw.extract 0 (raw.data.findIdx (· == 0))
+-  let objectReads ← objectProtection src source
+-  let mut words := []
+-  for (role,area) in ← pools src source do
+-    let some index := spellingIndex role.pool raw (roleNames source role false) (relativeReads area objectReads) |
+-      throw "no safe counted spelling"
+-    words := (⟨area.pos+index,raw.size+1⟩,raw.push 0)::words
++  let sites ← pools src source
++  let reads := (← objectProtection src source) ++ pathNameReads source sites
++  let words ← spellingWords sites raw reads
+   let p ← prepare src source (if force then 15 else 29) false
+-  let out ← DynamicRows.write src words (p.reads ++ objectReads)
++  let out ← DynamicRows.write src words (p.reads ++ reads)
+   let some fresh ← pathNameSource out | throw "missing counted spelling roles"
+   let p ← prepare out fresh (if force then 15 else 29) true false (counted := some raw)
+   let sites := p.sites
+diff --git a/lean/Patchelf/Elf/PathSymbolNames.lean b/lean/Patchelf/Elf/PathSymbolNames.lean
+index bdcbcfeea..07c85a758 100644
+--- a/lean/Patchelf/Elf/PathSymbolNames.lean
++++ b/lean/Patchelf/Elf/PathSymbolNames.lean
+@@ -15,14 +15,19 @@ def pathStringTag (tag : Nat) : Bool :=
+ 
+ /-- Path errors remain explicit optional texts: removal need not read the old
+ path. Retained NEEDED/SONAME texts must already be readable. -/
+-def pathRoleStrings (pool : ByteArray) (rows : Array (Nat × Nat)) : Except String PathStrings := do
+-  let mut refs := #[]
+-  for (tag,index) in rows do
+-    if pathStringTag tag then
+-      let text := (StringTable.mk pool).lookup index
+-      need (text.isSome || tag == 15 || tag == 29) "invalid retained dynamic string"
+-      refs := refs.push (tag,text)
+-  return refs
++abbrev NameRefs := Array (Option (Nat × ByteArray))
++abbrev DynamicRefs := Array (Nat × (Nat × Option ByteArray))
++
++def pathRoleRefs (pool : ByteArray) (rows : Array (Nat × Nat)) : Except String DynamicRefs :=
++  readRefs (fun (tag,i) => do
++    let text := (StringTable.mk pool).lookup i
++    need (text.isSome || pathTag tag) "invalid retained dynamic string"
++    return (tag,i,text)) rows pathStringTag
++
++def DynamicRefs.texts (refs : DynamicRefs) : PathStrings := refs.map fun (tag,_,text) => (tag,text)
++
++def pathRoleStrings (pool : ByteArray) (rows : Array (Nat × Nat)) :=
++  DynamicRefs.texts <$> pathRoleRefs pool rows
+ 
+ def PathStrings.withoutPaths (refs : PathStrings) : PathStrings :=
+   refs.filter (fun r => r.1 != 15 && r.1 != 29)
+@@ -35,16 +40,21 @@ structure PathNameRole where
+   layers : List LoadPages
+   rows : Array (Nat × Nat)
+   pool : ByteArray
+-  symbols : DeclaredSymbolNames
+-  strings : PathStrings
++  symbolRefs : Array NameRefs
++  refs : DynamicRefs
+   uses : Array (Nat × Nat × Nat) := #[]
+ 
+ structure PathNameSource where
+   view : View
+-  symbols : DeclaredSymbolNames
++  symbolRefs : Array (Nat × Span × NameRefs)
+   linked : Array PathNameRole
+   worlds : List (Nat × List PathNameRole)
+ 
++def NameRefs.texts (xs : NameRefs) := xs.map (Option.map Prod.snd)
++def PathNameRole.symbols (r : PathNameRole) : DeclaredSymbolNames := r.symbolRefs.map NameRefs.texts
++def PathNameRole.strings (r : PathNameRole) := r.refs.texts
++def PathNameSource.symbols (s : PathNameSource) : DeclaredSymbolNames := s.symbolRefs.map (·.2.2.texts)
++
+ structure PathNameMeaning where
+   symbols : PathSymbolNames
+   linked : Array PathStrings
+@@ -68,16 +78,16 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+   let v ← view src
+   let mut symbols := #[]
+   let mut linked := #[]
+-  for sec in v.sections do
++  for (sec,ordinal) in v.sections.zipIdx do
+     if sec.kind == 11 || sec.kind == 6 then
+       let some pool := v.sections[sec.link]? | throw "missing linked string table"
+       need (sec.file.within src.size && pool.file.within src.size) "name source outside file"
+       let bytes := pool.file.bytes src
+       if sec.kind == 11 then
+-        symbols := symbols.push (← StoredRunpath.names f (sec.file.bytes src) bytes)
++        symbols := symbols.push (ordinal,pool.file,← StoredRunpath.namesWith f (sec.file.bytes src) bytes Prod.mk)
+       else
+         let rows ← f.rows src ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+-        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
++        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleRefs bytes rows,#[]⟩
+   let mut worlds := []
+   if v.segments.any (·.kind == 2) then
+     for (page,origins) in
+@@ -99,13 +109,13 @@ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String
+             need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+               "runtime symbol stride differs"
+           for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
+-            declared := declared.push (← StoredRunpath.names f
+-              (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool)
++            declared := declared.push (← StoredRunpath.namesWith f
++              (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool Prod.mk)
+           for count in bounds do
+             if let some n := count then
+-              declared := declared.push (← StoredRunpath.names f
+-                (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
+-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
++              declared := declared.push (← StoredRunpath.namesWith f
++                (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool Prod.mk)
++        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleRefs pool rows,uses⟩]
+       worlds := worlds ++ [(page,roles)]
+   return some ⟨v,symbols,linked,worlds⟩
+ 
+diff --git a/lean/Patchelf/Elf/StoredRunpathReader.lean b/lean/Patchelf/Elf/StoredRunpathReader.lean
+index 8f6f641a2..f58b79417 100644
+--- a/lean/Patchelf/Elf/StoredRunpathReader.lean
++++ b/lean/Patchelf/Elf/StoredRunpathReader.lean
+@@ -134,14 +134,16 @@ theorem Header.symbol_append (h : Header) : h.symbol size (rs ++ [(29,i)]) = h.s
+     uniqueValue_append (by decide : 29 ≠ 10),uniqueValue_append (by decide : 29 ≠ 11)]
+ 
+ /-- A zero symbol-name index is distinguishable from a nonzero index denoting empty text. -/
+-def names (f : Format) (table pool : ByteArray) : Except String (Array (Option ByteArray)) := do
++def namesWith (f : Format) (table pool : ByteArray) (result : Nat → ByteArray → α) : Except String (Array (Option α)) := do
+   let strings := StringTable.mk pool
+   (Array.range (table.size/f.symbol.size)).mapM fun i => do
+     let name := f.field table f.symbol (i*f.symbol.size) .name
+     if name == 0 then return none
+     let some text := strings.lookup name | throw "invalid dynamic symbol name"
+-    return some text
++    return some (result name text)
+ 
++def names (f : Format) (table pool : ByteArray) :=
++  namesWith f table pool fun _ text => text
+ 
+ structure Read where
+   head : Header
