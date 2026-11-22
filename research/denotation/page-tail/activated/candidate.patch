@@ -1,0 +1,331 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index b83099473..d10d92353 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1144,14 +1144,15 @@ def classOsAbiPath (isI386 : Bool) (a pathArgs : FlagArgs) (opts : Options) (pat
+ 
+ abbrev mipsOsAbiPath := classOsAbiPath false
+ 
+-def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preserveVersions := false) : Except String ByteArray := do
++def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
++    (place : ClassView.PathNameSource → Except String ByteArray) : Except String ByteArray := do
+   ClassView.need ((ResolutionCache.cacheOwner input e).toOption == some none)
+     "pool move requires source cache absence"
+   ClassView.need (e.header.machine == 183) "unsupported pool-move source"
+   let _ ← (validateImageSections input e).mapError (·.message)
+   let some source ← ClassView.pathNameSource input | throw "missing source path roles"
+   ClassView.need (ClassView.MappedPathSet.supported source true) "unsupported moved-pool cleanup source"
+-  let out ← ClassView.MappedPathSet.moveRawPool input source raw true preserveVersions
++  let out ← place source
+   let some target ← ClassView.pathNameSource out | throw "missing moved path roles"
+   ClassView.need (ClassView.MappedPathSet.supported target true) "unsupported moved-pool cleanup target"
+   let out ← ClassView.MappedPathSet.cleanup input source out (moved := true)
+@@ -1165,6 +1166,9 @@ def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preser
+     "pool move requires emitted cache absence"
+   return out
+ 
++def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preserveVersions := false) :=
++  moveOrdinaryPoolUsing input e raw (fun s => ClassView.MappedPathSet.moveRawPool input s raw true preserveVersions)
++
+ /-- The selected pool mover reads native AArch64 ET_DYN and a nonempty plain operand. -/
+ def movablePath? (a : FlagArgs) (opts : Options) (src : ByteArray) : Option ByteArray := do
+   guard (a.ordinaryPathSet && opts.forceRpath && !a.has "--no-clobber-old-sections" &&
+@@ -1174,15 +1178,36 @@ def movablePath? (a : FlagArgs) (opts : Options) (src : ByteArray) : Option Byte
+   guard (!raw.isEmpty && !raw.data.contains 0)
+   return raw
+ 
++/-- A named cache is erased with its typed section-index transport before using
++the terminal space. Recheck the completed edit against the original observations. -/
++def terminalOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Except String ByteArray := do
++  let place := fun src elf => moveOrdinaryPoolUsing src elf raw (fun s => ClassView.MappedPathSet.terminalPool src s raw)
++  if (e.findIdxByName ResolutionCache.sectionName.toUTF8).isNone then return ← place input e
++  let _ ← (validateImageSections input e).mapError (·.message)
++  let some (_,none) ← ResolutionCache.cacheOwner input e | throw "terminal placement requires a named-only cache"
++  let (clean,_,frame) ← ResolutionCache.prepareEdit input e
++  let pe ← (parse clean).mapError parseErrorMessage
++  let out ← place clean pe.elf
++  let body := (FileTrailer.split input e).body.size
++  ClassView.need (out.size == input.size && out.extract body out.size == input.extract body input.size)
++    "terminal placement changes original file trailer"
++  if let some notes := frame then notes.check out
++  let some src ← ClassView.pathNameSource input | throw "missing original path roles"
++  ClassView.MappedPathSet.check input src raw true out
++
+ /-- Each existing move must pass all publication checks. Keep the first
+ publication failure if neither placement permits publication. -/
+ def movedPublication? (a : FlagArgs) (opts : Options)
+     (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (ByteArray × Option ByteArray)) :=
+   let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive).toOption.map
+     (fun out => pathOrNeededBytes a opts input out)
+-  let first := attempt false
+-  if first.any Except.isOk then first else
+-    Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
++  let prior := let first := attempt false
++    if first.any Except.isOk then first else
++      Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
++  if prior.any Except.isOk then prior else
++    let next := (terminalOrdinaryPool input e raw).toOption.map
++      (fun out => pathOrNeededBytes a opts input out)
++    Option.merge (fun p q => MonadExcept.orelse' p q) prior next
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
+   let input ← IO.FS.readBinFile path
+diff --git a/lean/Patchelf/Elf/ClassCacheNotes.lean b/lean/Patchelf/Elf/ClassCacheNotes.lean
+index 1459bf609..88999a4ab 100644
+--- a/lean/Patchelf/Elf/ClassCacheNotes.lean
++++ b/lean/Patchelf/Elf/ClassCacheNotes.lean
+@@ -29,7 +29,8 @@ inductive ProgramTableUse where
+ /-- Choose addresses in each supported mapping world from the file table
+     actually used by Linux or glibc to map the original object. A glibc
+     heap copy has the original file table as its physical origin. -/
+-def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse) :
++def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse)
++    (pages : Nat → (Slot → Nat) → LoadPages := loadPages) (common := false) :
+     Except String (List (Nat × List LoadPages × List Nat)) := do
+   let rows := (List.range v.segments.size).map program
+   let loads := rows.filter (fun p => p .kind == 1)
+@@ -41,8 +42,8 @@ def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse
+   let main := mainPhtAddress v.pht loads
+   let mut worlds := []
+   for page in [4096,8192,16384,32768,65536] do
+-    if !(maps.all fun p => p .address%page == p .offset%page) then continue
+-    let layers := maps.map (loadPages page)
++    if !((if common then loads else maps).all fun p => p .address%page == p .offset%page) then continue
++    let layers := maps.map (pages page)
+     let dso := glibcPhtAddress v.pht rows layers
+     let targets : List (Option Nat) := match use with
+       | .linuxMain => [some main]
+@@ -53,6 +54,39 @@ def phtWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse
+   need (!worlds.isEmpty) "no supported page size for LOAD offsets"
+   return worlds
+ 
++/-- Successful file mapping on Linux main startup or glibc dlopen. Readability
++    enrolls explicit PF_R LOADs. A partial last file page retains file provenance
++    wherever this activation does not clear it. -/
++def activePages (opened : Bool) (page : Nat) (p : Slot → Nat) : LoadPages :=
++  let base := loadPages page p
++  let file := p .fileSize
++  let mem := p .memorySize
++  let start := p .address
++  let dataEnd := start + file
++  let fileEnd := base.fileVA.pos + base.fileVA.len
++  let memEnd := start + mem
++  let zeroStart := if opened then dataEnd else if file == 0 then base.fileVA.pos
++    else if p .flags &&& 2 != 0 then dataEnd else fileEnd
++  let zeroEnd := if opened && memEnd < fileEnd then memEnd else Layout.roundUp memEnd page
++  {base with fileVA := if !opened && file == 0 then ⟨base.fileVA.pos,0⟩ else base.fileVA
++             hasFile := if opened then base.fileVA.len != 0 else file != 0
++             zeroVA := ⟨zeroStart,if mem > file then zeroEnd-zeroStart else 0⟩}
++
++/-- Each activation elects its own PHT and memory. Joint consumers retain the
++    two results independently at each common page size, including equal origins. -/
++def activeWorlds (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse) :
++    Except String (List (Nat × List (List LoadPages × Nat))) := do
++  let worlds := fun mode opened common => do
++    let ws ← phtWorlds v program mode (activePages opened) common
++    return ws.map fun (page,ls,os) => (page,os.map fun o => (ls,o))
++  match use with
++  | .linuxMain => worlds .linuxMain false false
++  | .glibcOpened => worlds .glibcOpened true false
++  | .both =>
++    let main ← worlds .linuxMain false true
++    let dso ← worlds .glibcOpened true true
++    return main.zipWith (fun (page,executed) (_,opened) => (page,executed ++ opened)) dso
++
+ /-- The shared structural interpretation requires each elected table to have
+     the canonical file origin. Observation-only clients can interpret each origin. -/
+ def checkedPages (v : View) (program : Nat → Slot → Nat) (use : ProgramTableUse := .both) :
+diff --git a/lean/Patchelf/Elf/ClassObjects.lean b/lean/Patchelf/Elf/ClassObjects.lean
+index 6eb4b9474..8d24bc40c 100644
+--- a/lean/Patchelf/Elf/ClassObjects.lean
++++ b/lean/Patchelf/Elf/ClassObjects.lean
+@@ -72,7 +72,7 @@ def declaredObjectFiles (v : View) (src : ByteArray) : Except String (List Span)
+ /-- Total extent and nonzero blocks at offsets within the observed object. -/
+ abbrev ObjectPayload := Nat × Std.ExtHashMap Nat ByteArray
+ 
+-def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) :
++def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Span) (backingPage := 4096) :
+     Except String ObjectPayload := do
+   let stop := s.pos+s.len
+   need (stop ≤ 256^v.format.word) "object extent exceeds address space"
+@@ -89,7 +89,7 @@ def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Sp
+     | .missing => throw "inaccessible i386 relocation memory"
+     | .zero => pure ()
+     | .file off =>
+-      need (off+(b-a) ≤ Layout.roundUp src.size 4096) "i386 mapping extends past its backing file"
++      need (off+(b-a) ≤ Layout.roundUp src.size backingPage) "i386 mapping extends past its backing file"
+       let first := a-s.pos
+       let stop := first+min (b-a) (src.size-off)
+       for k in [first/4096:(stop+4095)/4096] do
+@@ -106,10 +106,10 @@ def objectPayload (v : View) (src : ByteArray) (layers : List LoadPages) (s : Sp
+ 
+ abbrev ObjectValue := Nat × Nat × Option ByteArray × ObjectPayload
+ 
+-def objectValues (v : View) (src : ByteArray) (layers : List LoadPages) (objects : List ObjectLocation) :
++def objectValues (v : View) (src : ByteArray) (layers : List LoadPages) (objects : List ObjectLocation) (backingPage := 4096) :
+     Except String (List ObjectValue) :=
+   objects.mapM fun obj => do
+-    return (obj.table,obj.symbol,obj.file.map (·.bytes src),← objectPayload v src layers obj.memory)
++    return (obj.table,obj.symbol,obj.file.map (·.bytes src),← objectPayload v src layers obj.memory backingPage)
+ 
+ /-- Only physical bytes reachable from a proposed write can disturb a mapped
+     observation. An overlapped page may give that same address another origin. -/
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index c6256fea8..9dedf61aa 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -193,9 +193,9 @@ def runtimeObjects (src : ByteArray) (source : PathNameSource) (role : PathNameR
+ /-- Initial runtime object storage is elected solely from the role's own symbol
+ rows and loaded image; no SHT owner is consulted. Addresses are acquisition
+ resources, not part of the returned payload observation. -/
+-def runtimeObjectValues (src : ByteArray) (source : PathNameSource) (role : PathNameRole) := do
++def runtimeObjectValues (src : ByteArray) (source : PathNameSource) (role : PathNameRole) (backingPage := 4096) := do
+   let actual ← runtimeObjects src source role
+-  objectValues source.view src role.layers actual
++  objectValues source.view src role.layers actual backingPage
+ 
+ /-- The observed object payloads and the byte protection used by path placement
+ acquire the same declared file locations and independent symbol-value ranges. -/
+@@ -213,8 +213,8 @@ def initialObjectsAt (src : ByteArray) (source : PathNameSource) : Except String
+     (structuredObjects src source).map (fun (table,row) => (table,row,none))
+   let worlds ← source.worlds.mapM fun (page,roles) => do
+     let values ← roles.mapM fun role => do
+-      let declared ← objectValues source.view src role.layers objects
+-      let actual ← runtimeObjectValues src source role
++      let declared ← objectValues source.view src role.layers objects page
++      let actual ← runtimeObjectValues src source role page
+       return (declared,actual)
+     pure (page,values)
+   return (linked,worlds)
+@@ -230,11 +230,12 @@ def retainObjectValues (src out : ByteArray) (old current : InitialObjectMeaning
+   if old == current then return
+   let message := "initial object data changed"
+   let .ok parsed := parse src | throw message
+-  let .ok (some (note, some _)) := ResolutionCache.cacheOwner src parsed.elf | throw message
++  let .ok (some (note, runtime)) := ResolutionCache.cacheOwner src parsed.elf | throw message
+   let .ok (clean, _) := ResolutionCache.removeWithProgramMap src parsed.elf | throw message
+   let cv ← view clean
+   let tv ← view out
+-  need (cv.format == tv.format && cv.sht.bytes clean == tv.sht.bytes out) message
++  need (cv.format == tv.format) message
++  if runtime.isSome then need (cv.sht.bytes clean == tv.sht.bytes out) message
+   let .ok kept := retainedNotes clean | throw message
+   let .ok () := (NoteFrame.common kept).check out | throw message
+   let .ok [] := tv.runtimeCacheNotes out | throw message
+@@ -242,6 +243,14 @@ def retainObjectValues (src out : ByteArray) (old current : InitialObjectMeaning
+   let linked := old.1.map fun (i, v) => (adjust i, v)
+   let worlds := old.2.map fun (page, roles) =>
+     (page, roles.map fun (declared, actual) => (declared.map (fun (i, v) => (adjust i, v)), actual))
++  if runtime.isNone then
++    -- First transport the enrolled ordinals through the typed cache erasure.
++    -- On the path step keep section identities and the actual symbol rows at
++    -- those ordinals; their file locations may be different in the final image.
++    need ((linked,worlds) == (← initialObjects clean)) message
++    let rows := fun (v : View) (b : ByteArray) => v.sections.mapIdx fun i t =>
++      (t.name,t.kind,t.link,if i == v.names || t.kind == 2 || t.kind == 11 then t.file.bytes b else {})
++    need (cv.names == tv.names && rows cv clean == rows tv out) message
+   need ((linked, worlds) == current) message
+ 
+ def retainChanged (src out : ByteArray) : Except String Unit :=
+@@ -849,4 +858,65 @@ def chooseRawSet (src : ByteArray) (source : Option PathNameSource) (raw : ByteA
+       moved ()
+   else chooseSet src source raw force ordinary
+ 
++/-- Place the same DYNSYM rows in spare terminal DYNAMIC space and give their
++former adjacent bytes to the counted string pool. Both LOAD and trailer stay fixed. -/
++def terminalAssignments (src : ByteArray) (s : PathNameSource) (raw : ByteArray) : Except String StoredNeeded.Words := do
++  let v := s.view
++  let f := v.format
++  let one := fun k => uniqueIndex v.sections (fun sec => sec.kind == k) "expected one section owner"
++  let di ← one 6
++  let si ← one 11
++  let some dyn := v.sections[di]? | throw "missing DYNAMIC"
++  let some sym := v.sections[si]? | throw "missing DYNSYM"
++  let some pool := v.sections[dyn.link]? | throw "missing linked string pool"
++  let pi ← uniqueIndex v.segments (fun ph => ph.kind == 2) "expected one DYNAMIC"
++  let li ← uniqueIndex v.segments (fun ph => ph.kind == 1) "expected one LOAD"
++  let ph := f.field src f.program (v.phBase pi)
++  let load := f.field src f.program (v.phBase li)
++  let rows ← f.rows src dyn.file
++  let used := (rows.size+1)*f.dynamic.size
++  let dst := Span.mk (dyn.file.pos+used) sym.file.len
++  let addr := dyn.addr+used
++  let area := Span.mk sym.file.pos (sym.file.len+pool.file.len)
++  let data := pool.file.bytes src ++ raw.push 0
++  let exclusive := fun (span : Span) (allowed : List Nat) =>
++    ![v.ehdr,v.pht,v.sht].any (·.overlaps span) && !v.sections.zipIdx.any
++      (fun (sec,i) => !allowed.contains i && sec.kind != 8 && sec.file.overlaps span)
++  let backed := fun (sec : Section) =>
++    load .offset ≤ sec.file.pos && sec.file.pos+sec.file.len ≤ load .offset+load .fileSize &&
++      sec.addr+load .offset == load .address+sec.file.pos
++  let aligns := fun i a => a % max 1 (f.field src f.sectionTable (v.shBase i) .alignment) == 0
++  need (v.segments.size == 2 && load .flags &&& 4 != 0 && backed dyn && backed sym && backed pool &&
++    ph .offset == dyn.file.pos && ph .fileSize == dyn.file.len && ph .address == dyn.addr && ph .memorySize == dyn.file.len &&
++    !dyn.file.overlaps area && sym.link == dyn.link && pool.kind == 3 &&
++    sym.file.len != 0 && sym.file.pos+sym.file.len == pool.file.pos && aligns si addr && aligns dyn.link sym.addr &&
++    data.size ≤ area.len && area.within src.size && used+dst.len ≤ dyn.file.len && dst.within src.size &&
++    ((Span.mk dst.pos (dyn.file.len-used)).bytes src).data.all (· == 0) && exclusive dst [di] && exclusive area [si,dyn.link])
++    "no unclaimed terminal space for adjacent symbol and string tables"
++  let value := fun tag => dynamicValue rows tag "ambiguous dynamic field" "missing dynamic field"
++  need ((normalize s.meaning == setMeaning s.meaning raw true) == false && (rows.filter (pathTag ·.1)).size == 1 &&
++    (← value 5) == pool.addr && (← value 10) == pool.file.len && (← value 6) == sym.addr &&
++    (← value 11) == f.symbol.size) "expected changed singleton with matching table owners"
++  let field := fun (schema : Schema) base slot val => (schema.locate slot base,val)
++  let sh := fun i => field f.sectionTable (v.shBase i)
++  let mut fields := [field f.program (v.phBase pi) .fileSize used,field f.program (v.phBase pi) .memorySize used,
++    sh di .fileSize used,sh si .offset dst.pos,sh si .address addr,sh dyn.link .offset area.pos,
++    sh dyn.link .address sym.addr,sh dyn.link .fileSize data.size]
++  for (row,i) in rows.zipIdx do
++    let cell := field f.dynamic (dyn.file.pos+i*f.dynamic.size)
++    if pathTag row.1 then fields := cell .tag 15 :: cell .value pool.file.len :: fields
++    else if [5,6,10].contains row.1 then
++      fields := cell .value (if row.1 == 5 then sym.addr else if row.1 == 6 then addr else data.size)::fields
++  let mut writes := [(dst,sym.file.bytes src),
++    (area,data ++ ByteArray.mk (Array.replicate (area.len-data.size) 0))]
++  for (cell,val) in fields do
++    need (val < 256^cell.len) "unrepresentable table placement"
++    writes := (cell,StoredNeeded.encode f cell.len val)::writes
++  return writes
++
++def terminalPool (src : ByteArray) (s : PathNameSource) (raw : ByteArray) : Except String ByteArray := do
++  let out ← DynamicRows.write src (← terminalAssignments src s raw) []
++  need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
++  return out
++
+ end Patchelf.Elf.ClassView.MappedPathSet
+diff --git a/lean/Patchelf/Elf/PathSymbolNames.lean b/lean/Patchelf/Elf/PathSymbolNames.lean
+index c0921ae9c..bdcbcfeea 100644
+--- a/lean/Patchelf/Elf/PathSymbolNames.lean
++++ b/lean/Patchelf/Elf/PathSymbolNames.lean
+@@ -59,7 +59,7 @@ def PathNameMeaning.withoutPaths (m : PathNameMeaning) : PathNameMeaning :=
+   ⟨m.symbols,m.linked.map (fun refs => PathStrings.withoutPaths refs),
+     m.worlds.map (fun (page,roles) => (page,roles.map (fun refs => PathStrings.withoutPaths refs)))⟩
+ 
+-def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) := do
++def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String (Option PathNameSource) := do
+   let f ← match identify (src.extract 0 16) with
+     | .error _ => return none
+     | .ok f => pure f
+@@ -80,10 +80,10 @@ def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) :=
+         linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+   let mut worlds := []
+   if v.segments.any (·.kind == 2) then
+-    for (page,layers,origins) in
+-        (← phtWorlds v (fun i => f.field src f.program (v.phBase i)) .both) do
++    for (page,origins) in
++        (← activeWorlds v (fun i => f.field src f.program (v.phBase i)) use) do
+       let mut roles := []
+-      for origin in origins do
++      for (layers,origin) in origins do
+         let (addr,rows) ← v.mappedDynamic src layers origin
+         let extents := v.dynamicExtents src origin
+         let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
+@@ -109,6 +109,8 @@ def pathNameSource (src : ByteArray) : Except String (Option PathNameSource) :=
+       worlds := worlds ++ [(page,roles)]
+   return some ⟨v,symbols,linked,worlds⟩
+ 
++def pathNameSource := pathNameSourceFor .both
++
+ def pathNameRoles (src : ByteArray) : Except String (Option PathNameMeaning) :=
+   (Option.map PathNameSource.meaning) <$> pathNameSource src
+ 

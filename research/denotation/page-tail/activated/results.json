@@ -1,0 +1,370 @@
+{
+  "product": "ce630dc93ff1eea23be3f0be1dc106ce312ec081",
+  "case77Test": "70524337cd96d61cdbe7a3252bd36690d098bd84",
+  "base": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "case77VM": "passed actual runFlags and cmdRoot.validate, geometry at real execve & dlopen",
+  "package": {
+    "rx": {
+      "source": {
+        "size": 2049,
+        "sha256": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 2049,
+        "sha256": "c6f082424d618d1ae71f2bc31b1ffca1b97f69f75065fc2c67bf18d15b8b7385",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "request": "$ORIGIN/../lib/long-directory-name",
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "soname": "libsample.so",
+      "validate": 0,
+      "oldPlainReferences": 0,
+      "nixHashCount": 0,
+      "trailer": {
+        "originalStart": 1424,
+        "length": 625,
+        "oldAbsoluteEqual": true,
+        "endsWith": true,
+        "occurrences": 1
+      },
+      "checker": "check=true"
+    },
+    "writable": {
+      "source": {
+        "size": 2049,
+        "sha256": "8b202cbc28ca55ecb2680b346ba73c047b0ac55f90dbd117228e8a88cbba8523",
+        "activations": [
+          0,
+          0
+        ]
+      },
+      "target": {
+        "size": 5505,
+        "sha256": "cf4de6c611f341ace9ad002cf94d71612712b316ec58fea6d567c24fd6911a84",
+        "activations": [
+          0,
+          0
+        ]
+      },
+      "request": "$ORIGIN/../lib/long-directory-name",
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "soname": "libsample.so",
+      "validate": 0,
+      "oldPlainReferences": 0,
+      "nixHashCount": 0,
+      "trailer": {
+        "originalStart": 1424,
+        "length": 625,
+        "oldAbsoluteEqual": false,
+        "endsWith": true,
+        "occurrences": 1
+      },
+      "checker": "check=true"
+    },
+    "nix": {
+      "source": {
+        "size": 2049,
+        "sha256": "4f062a61e0b41b9ce6107dfc772e910274d0778aecd776e6f9508404ae293dd0",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 2049,
+        "sha256": "907139cb92aeeba11f87fef7e6c46faa3555252eee2bb2bdea8393878d14d534",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "request": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "path": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "soname": "libsample.so",
+      "validate": 0,
+      "oldPlainReferences": 0,
+      "nixHashCount": 0,
+      "trailer": {
+        "originalStart": 1464,
+        "length": 585,
+        "oldAbsoluteEqual": true,
+        "endsWith": true,
+        "occurrences": 1
+      },
+      "checker": "check=true"
+    },
+    "soname": {
+      "source": {
+        "size": 2049,
+        "sha256": "df3af7bfbfb371ede6fc86883f6a909820a4c47be3d9805c4fbeb63525e987c6",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 2049,
+        "sha256": "6518a55d1404ced0ae38aef7a858760f13ea1ca1f15ae15e90cc599fce826f2d",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "request": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "path": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "soname": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+      "validate": 0,
+      "oldPlainReferences": 0,
+      "nixHashCount": 1,
+      "trailer": {
+        "originalStart": 1448,
+        "length": 601,
+        "oldAbsoluteEqual": true,
+        "endsWith": true,
+        "occurrences": 1
+      },
+      "checker": "check=true"
+    }
+  },
+  "cache": {
+    "named-live": {
+      "source": {
+        "size": 3136,
+        "sha256": "97065af30bb9e5390f24ec6293c16d13587d6182eb90625516d279e374c815b9",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3136,
+        "sha256": "4e8f2fdada8bc72ddf0fb15bdb9c9993701d6e190b86deb0fe94621b93684217",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    "named-dead": {
+      "source": {
+        "size": 3016,
+        "sha256": "1daa7370b2f5083f0ef24be40e0ac6902f6f427a2e6ad0097326b524fe09652d",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3016,
+        "sha256": "ada7001c944089eddbeb3bacfca83ed4bdc567af402b7ce39cb6f18c7ad50ee4",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    "early-live": {
+      "source": {
+        "size": 3136,
+        "sha256": "adfe8517738067940799a4a6226317f60b699467ea93375b02b6568ca88a2f0d",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3136,
+        "sha256": "4e8f2fdada8bc72ddf0fb15bdb9c9993701d6e190b86deb0fe94621b93684217",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    "early-dead": {
+      "source": {
+        "size": 3016,
+        "sha256": "79519585e6946b24d37cb361fe5124c30be47b984ed7afe2b75cfa86e82f9017",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3016,
+        "sha256": "068d4d0edeaabbb3f778fa0bc99bfbf26bf52bef5c04000ff9af967b994ca5a3",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0
+    },
+    "octet-live": {
+      "source": {
+        "size": 3136,
+        "sha256": "ad0f1df311363d75b818b4c68ccb867e82d7a9ad80da2bbe433155d14f6205c9",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3136,
+        "sha256": "a65afe5c96a3eda66891d82a450d661b2c48f4f251a51452048067116703809c",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0,
+      "exportedOctet": 109
+    },
+    "octet-dead": {
+      "source": {
+        "size": 3016,
+        "sha256": "82186e449fe69ab227b2a8fe144c8ace477eed4676b386c252e338abc7232f7d",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "target": {
+        "size": 3016,
+        "sha256": "391739429ca1d9d8285a3afa2e7fc09c630a2ea59fe41954971f1316a819c879",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "namedSection": false,
+      "path": "$ORIGIN/../lib/long-directory-name",
+      "validate": 0,
+      "exportedOctet": 109
+    }
+  },
+  "discriminators": {
+    "unsafe": {
+      "source": {
+        "size": 2049,
+        "sha256": "c0f6122a50fb1512d14e3209e6a370b7b26b7084c66ca91509edd66ccc510d11",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "status": 1,
+      "sentinel": true,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "outside256": {
+      "source": {
+        "size": 2049,
+        "sha256": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "status": 1,
+      "sentinel": true,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "debug": {
+      "stdout": "",
+      "stderr": "  -> processing basic.src\n",
+      "sha256": "c6f082424d618d1ae71f2bc31b1ffca1b97f69f75065fc2c67bf18d15b8b7385"
+    },
+    "no-sort": {
+      "stdout": "",
+      "stderr": "",
+      "sha256": "c6f082424d618d1ae71f2bc31b1ffca1b97f69f75065fc2c67bf18d15b8b7385"
+    },
+    "page-size": {
+      "stdout": "",
+      "stderr": "",
+      "sha256": "c6f082424d618d1ae71f2bc31b1ffca1b97f69f75065fc2c67bf18d15b8b7385"
+    },
+    "commonPages": {
+      "current": [
+        "main: runtime program table has conflicting page backing",
+        "opened: [(4096, 1)]",
+        "both: runtime program table has conflicting page backing"
+      ],
+      "symbols": [
+        "main: runtime program table has conflicting page backing",
+        "opened: [(4096, 1)]",
+        "both: [(4096, 2)]"
+      ]
+    },
+    "sparseOverlappingSections": {
+      "basic": {
+        "validate": 5,
+        "size": 2049,
+        "sha256": "167a1a444292bc79f6ee4900ea704eafd8b64f80661f773acc62b11a70971b29",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "nix": {
+        "validate": 5,
+        "size": 2049,
+        "sha256": "803fdd962c927484dae458094cc37f7f335eef9d313833a8b5fc3de5445d9f36",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "alias": {
+        "validate": 5,
+        "size": 2049,
+        "sha256": "adcf7becc949b8131d0013315ae114f0c94ee6f2bd46e6c7c8aa9c67a2c4f86d",
+        "activations": [
+          53,
+          0
+        ]
+      }
+    }
+  },
+  "cost": {
+    "base": {
+      "compilerBindings": 2834,
+      "directEdges": 343,
+      "modules": 146,
+      "nonblank": 30809,
+      "objects": 148,
+      "physical": 34386
+    },
+    "candidate": {
+      "directEdges": 343,
+      "modules": 146,
+      "nonblank": 30933,
+      "physical": 34517
+    },
+    "sourcesChanged": 5,
+    "affectedModules": 75,
+    "newCase77Files": 4,
+    "testPhysicalLines": 112
+  }
+}
