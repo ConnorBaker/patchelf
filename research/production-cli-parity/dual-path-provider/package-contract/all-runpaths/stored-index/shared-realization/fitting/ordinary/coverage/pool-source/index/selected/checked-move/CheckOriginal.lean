@@ -1,8 +1,10 @@
 import OriginalChecked
 import CheckPaths
+import CheckSuccess
 open Patchelf Elf ClassView MappedPathSet PoolSource Moved.Requested
 
 def main (args : List String) : IO Unit := do
+  if let "--complete" :: files := args then return ← completeCase files
   if let "--paths" :: files := args then return ← mutants files
   let src ← IO.FS.readBinFile args[0]!
   let raw := "$ORIGIN/../lib".toUTF8

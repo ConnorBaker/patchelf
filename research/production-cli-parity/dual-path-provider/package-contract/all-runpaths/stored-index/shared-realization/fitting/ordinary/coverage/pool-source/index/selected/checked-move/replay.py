@@ -71,6 +71,9 @@ def verify(args):
         (upper/'ImportFrame.lean').write_bytes(git(repo,'ad46347ea33c29b6b272838cc70b63b11110876a',old))
         run('patch','--quiet','ImportFrame.lean',rv/'ImportFrame.patch')
         # Select the recorded content if an adjacent experiment uses the same short module name.
+        archive=json.loads(gzip.decompress((selected.parents[3]/'command/sources.json.gz').read_bytes()))
+        for n in ('NativeHeaderFrame','DecodedFrame'):
+            (upper/(n+'.lean')).write_text(archive[n]['text'])
         for n in graph:
             if productName(n):continue
             dest=upper/(n+'.lean')
@@ -103,6 +106,10 @@ def verify(args):
         for n in expected['roots']:run(sdk/'leanchecker',n)
         shutil.copyfile(here/'Audit.lean',upper/'Audit.lean')
         assert run(sdk/'lean','-DwarningAsError=true','Audit.lean').strip()==expected['audit']
+        if args.with_prefix:
+            consumer=args.with_prefix.resolve()
+            invocation=[sys.executable,consumer] if consumer.suffix=='.py' else [consumer]
+            subprocess.run([*invocation,upper,lower],env=env,cwd=upper,check=True)
         if args.proofs_only:return
         case=args.case
         src=fixture
@@ -120,6 +127,11 @@ def verify(args):
             assert text==rec['sourceRun']
             if 'output' in rec:assert sha(out)==rec['output']
             else:assert not out.exists()
+        if 'complete' in rec:
+            text=run(sdk/'lean','-DwarningAsError=true','--run','CheckOriginal.lean','--complete',src,out).strip()
+            assert text==rec['complete']
+            if 'output' in rec:assert sha(out)==rec['output']
+            else:assert not out.exists()
         if 'mutants' in rec:
             assert run(sdk/'lean','-DwarningAsError=true','--run','CheckOriginal.lean','--paths',src).strip()==rec['mutants']
         print(case,sha(src),rec.get('output','refused'))
@@ -131,4 +143,5 @@ if __name__=='__main__':
     a.add_argument('--cli',type=Path,help='Cli source checkout for a cold product import build')
     a.add_argument('--case',choices=['installed','suffix','fieldObject'],default='installed')
     a.add_argument('--proofs-only',action='store_true')
+    a.add_argument('--with-prefix',type=Path,help='run a local consumer with authenticated upper and lower path arguments before cleanup')
     verify(a.parse_args())

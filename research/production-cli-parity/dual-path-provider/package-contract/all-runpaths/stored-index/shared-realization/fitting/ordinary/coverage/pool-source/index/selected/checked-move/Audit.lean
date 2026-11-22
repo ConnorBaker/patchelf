@@ -5,7 +5,7 @@ run_elab do
   let env ← getEnv
   let mut total := 0
   let mut proofs := 0
-  let owners := ["RequestedClean","QualifiedRoles","CleanTrailer","CheckedMove","OriginalChecked","CheckOriginal","CheckPaths"]
+  let owners := ["RequestedClean","QualifiedRoles","CleanTrailer","CheckedMove","OriginalChecked","CheckOriginal","CheckPaths","SuccessfulMove","CheckSuccess"]
   for (name,info) in env.constants.toList do
     let some idx := env.getModuleIdxFor? name | continue
     if owners.contains env.header.moduleNames[idx.toNat]!.toString then
