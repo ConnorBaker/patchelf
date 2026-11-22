@@ -19,3 +19,12 @@ python3 -IS replay.py --selected "$SELECTED" --upstream "$UPSTREAM" | cmp - resu
 ```
 
 For the candidate `78a56f803`, pass `--checked-chooser` and set `SELECTED` to its normal binary. A separate run from freshly compiled originals reproduced the same JSON, including all twelve file digests. On the companion stripped layout its normal output also retained `112,212` (SHA-256 `1e2cbb8be80ac5fb3827e58c2a1486852a6268d3ddf80810305af906498ac766`). Its mapped and public acceptance routines still returned the supplied upstream result (`53faf290…`) which faults during loading. [Native identity and full command comparison](../../../../../../product-suite/checked-chooser-78a56f80/README.md).
+
+
+## Structural validity and the observed calls
+
+On executable `599b3eb9f`, the ordinary short edit passes declared-section validation and retains the observed calls. Changing only the 45-byte `.comment` section’s declared offset from 65,536 to 824 places it over the start of `.text`. Both files still load and return `112,212`. The validator rejects the changed file. The fresh mapped check, occurrence check, policy, relocation, object and version checks all pass, and both publication routines return those supplied bytes. Validity therefore needs its own proof even when the requested package observations agree. The ordinary command emitted the valid file. [Reproducer with exact binary and output checks](declared-overlap.py).
+
+```sh
+python3 -IS declared-overlap.py "$NATIVE_599" "$SDK/bin/lean" "$FLAGS_PREFIX:$CLI_PREFIX"
+```
