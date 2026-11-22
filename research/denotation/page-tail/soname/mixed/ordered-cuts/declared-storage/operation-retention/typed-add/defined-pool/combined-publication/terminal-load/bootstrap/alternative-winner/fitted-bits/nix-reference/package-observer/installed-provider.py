@@ -66,6 +66,13 @@ def observe(path, address):
     )
 
 
+def load(path, address, **settings):
+    env = {k: v for k, v in os.environ.items() if k not in ("LD_AUDIT", "LD_LIBRARY_PATH", "LD_PRELOAD")}
+    env.update(settings)
+    return subprocess.run([sys.executable, "-B", __file__, "observe", path, str(address)],
+                          capture_output=True, text=True, env=env)
+
+
 def suffix_realization(data, pool, cell):
     """Compute the file from a single stored suffix and the two-valued mask."""
     start, length = pool[4:6]
@@ -192,11 +199,9 @@ def experiment(w, schedule, library, lean, installed):
     rows = {}
     for mode, before in outputs.items():
         path = moved / before.name
-        native = json.loads(
-            subprocess.check_output(
-                [sys.executable, "-B", __file__, "observe", path, str(address)], text=True
-            )
-        )
+        baseline = load(path, address)
+        baseline.check_returncode()
+        native = json.loads(baseline.stdout)
         contents = path.read_bytes()
         tree = w / ("package-" + mode)
         tree.mkdir()
@@ -229,12 +234,9 @@ def experiment(w, schedule, library, lean, installed):
                 text=True,
             ).strip()
         )
-        registered_native = json.loads(
-            subprocess.check_output(
-                [sys.executable, "-B", __file__, "observe", store / "libz.so.1", str(address)],
-                text=True,
-            )
-        )
+        registered = load(store / "libz.so.1", address)
+        registered.check_returncode()
+        registered_native = json.loads(registered.stdout)
         assert native == registered_native and (store / "libz.so.1").read_bytes() == contents
         refs = subprocess.check_output(
             ["nix-store", "--store", "daemon", "-q", "--references", store], text=True
@@ -267,9 +269,7 @@ def experiment(w, schedule, library, lean, installed):
         assert row["readings"] == rows["original"]["readings"]
     assert (moved / "fallback.so").read_bytes() == predicted
     (moved / "new" / PROVIDER).unlink()
-    unusable = execute(
-        [sys.executable, "-B", __file__, "observe", moved / "fallback.so", str(address)]
-    )
+    unusable = load(moved / "fallback.so", address)
     assert (
         unusable.returncode != 0
         and PROVIDER + ": cannot open shared object file" in unusable.stderr
@@ -282,12 +282,21 @@ def experiment(w, schedule, library, lean, installed):
         assert row["native"]["provider"] == (23 if mode == "original" else 42)
         assert row["native"]["runpath"] == (OLD if mode == "original" else WANTED)
         assert row["native"]["compressed"] == rows["original"]["native"]["compressed"]
+    store = Path(rows["fallback"]["registered"])
+    context = {}
+    for option, value in [("LD_LIBRARY_PATH", store/"old"), ("LD_PRELOAD", store/"old"/PROVIDER)]:
+        trial = load(store/"libz.so.1", address, **{option: str(value)})
+        trial.check_returncode()
+        changed = json.loads(trial.stdout)
+        assert changed == dict(rows["fallback"]["native"], provider=23)
+        context[option] = changed["provider"]
     return dict(
         systemSha256=sha256(installed.read_bytes()).hexdigest(),
         upstream=REV,
         originalHashAddress=address,
         derivedAssignment=assignment,
         missingNewProviderFails=True,
+        providerOverrides=context,
         results=rows,
         diagnostics=diagnostics,
     )
