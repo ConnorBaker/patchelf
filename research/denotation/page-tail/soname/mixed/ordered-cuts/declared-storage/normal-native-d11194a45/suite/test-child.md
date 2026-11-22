@@ -1,0 +1,5 @@
+# Strengthened repository case 77
+
+The normal repository runner executed all 91 named cases at test revision `1b24bdfd007114d2ae305576227f812ecdd39a5b` on runtime `d11194a45377c8ad22f607ec3401e7c16eb21619`, using the verified native in archive.json and the same reference, tools and recovered fixtures as the earlier named suite. All 90 runnable cases passed in 44.145 seconds. The same `version-section-references` probe skipped with the same recorded toolchain diagnostic.
+
+The only change from the runtime tree is `lean/tests/fixtures/page-tail/grow.py`. The registered `77-cli-rpath-main-shared-tail` passed, including the 41-byte object containing a nonzero byte after DT_NULL. It checks the loaded object through glibc on both the original and emitted file, the process result, file validation, independent readelf RUNPATH and the command's own printed path. Crossing the end of the original section by one byte exercises refusal on a preexisting sentinel. The pinned upstream, property and installed-file records in the parent packet retain their original revision. See test-child.json.gz for the tree, digest, complete name-by-name outcomes and skip text.
