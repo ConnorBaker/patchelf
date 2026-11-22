@@ -12,6 +12,8 @@ The native editor passes all 29 registered compound SONAME/path commands and 14 
 
 **Under review.** Candidate `d11194a45` derives how much DYNAMIC storage a declared object requires after the first terminator. The native command now covers six previously refused positive cases. All 42 installed outcomes match the selected editor, and the full repository suite with the new regression passed 90 cases with one skip. The encoder has a proof for an enlarged section. Deriving complete command success for that case from the original file remains open. [Source observations and controls](denotation/page-tail/soname/mixed/ordered-cuts/README.md#which-part-of-the-dynamic-section-must-survive).
 
+A cross-command check on the exact same original now establishes a broader gap. Both Lean editors successfully add the requested real dependency while changing a pre-existing exported byte and the executable's exit status. Pinned upstream changes the byte too. The active design comparison asks which original-file contracts make both requested and retained observations commute across path and dependency edits. [Same-source native comparison](denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/independent.json) · [Boundary controls](denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/tail-only.json).
+
 The [archived execution plan](plan-20261122-0442.json) preserves historical selection decisions and original proof addresses. The [live plan](current-plan.json) records the selected product and the comparison currently under verification.
 
 ## Earlier production decisions
