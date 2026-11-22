@@ -1,0 +1,45 @@
+{
+  "axioms": [
+    "'StoredSet.satisfied' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'StoredSet.onOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "controls": {
+    "default": {
+      "destinationSHA256": "e5bade0e979cb8cf6e53303dae696c6631a5c82ce60386d7a602f85fb249fcc0",
+      "error": "patchelf: published file contains the registered hash",
+      "exit": 1,
+      "identical": false,
+      "observations": "sourceFixed=true exactNoWarning=true contextAgrees=false",
+      "priorIntact": true,
+      "source": "363a2a859fb544859a94e7735361766938df5a39facf70b23cdf692e1b5c8095"
+    },
+    "fallback": {
+      "destinationSHA256": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151",
+      "error": "",
+      "exit": 0,
+      "identical": true,
+      "observations": "sourceFixed=true exactNoWarning=true contextAgrees=true",
+      "priorIntact": false,
+      "source": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151"
+    },
+    "original": {
+      "destinationSHA256": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151",
+      "error": "",
+      "exit": 0,
+      "identical": false,
+      "observations": "sourceFixed=false exactNoWarning=false contextAgrees=false",
+      "priorIntact": false,
+      "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448"
+    },
+    "upstream": {
+      "destinationSHA256": "3ac7712f0ddce2f53816978e15c0104e8043a834e386b64f9d9f61168aa1efad",
+      "error": "",
+      "exit": 0,
+      "identical": true,
+      "observations": "sourceFixed=true exactNoWarning=true contextAgrees=true",
+      "priorIntact": false,
+      "source": "3ac7712f0ddce2f53816978e15c0104e8043a834e386b64f9d9f61168aa1efad"
+    }
+  },
+  "originalImports": 152
+}
