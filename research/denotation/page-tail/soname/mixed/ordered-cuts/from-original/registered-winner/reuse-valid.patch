@@ -1,0 +1,15 @@
+--- SupportedFinish.lean
++++ SupportedFinish.lean
+@@ -12,11 +12,10 @@
+   ⟨s,zeroBytes (encodedFileSize tree),encodeBody tree,ImageEncoding.assignments tree,old,ImageEncoding.render tree⟩
+ 
+ def completed (src : ByteArray) (e : ElfFile) (s : PathNameSource)
+-    (old : pathNameSource src=.ok (some s)) (reads : List Span) (tree : ElfFile) :
++    (old : pathNameSource src=.ok (some s)) (reads : List Span) (tree : ElfFile) (okTree : tree.IsValid) :
+     PoolSource.E {m : Moved.Image src // m.before=s ∧
+       (∃ front, m.clean=front++src.extract (FileTrailer.split src e).body.size src.size) ∧
+       finish src e reads tree=.ok m.clean} := do
+-  let ⟨okTree⟩ ← demand tree.IsValid "invalid planned typed tree"
+   let m := encoded src s old tree
+   let parts := input src e reads
+   let holes := parts.holes.filter (hasData src)

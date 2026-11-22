@@ -16,6 +16,11 @@ def build(sdk,donor,packet,tmp):
     research,product=tmp/'proof',tmp/'product'
     runpy.run_path(str(BASE/'finish/materialize.py'))['materialize'](research)
     subprocess.run(['patch','--quiet','-p0','-i',HERE/'moved-caller.patch'],cwd=research,check=True)
+    if (packet/'reuse-valid.patch').exists():
+        subprocess.run(['patch','--quiet','-p0','-i',packet/'reuse-valid.patch'],cwd=research,check=True)
+    if 'RoleSites' in g:
+        shutil.copyfile(HERE/'ActualRoles.lean',research/'ActualRoles.lean')
+        subprocess.run(['patch','--quiet','-p0','-i',HERE/'role-names/actual-roles.patch'],cwd=research,check=True)
     env=os.environ|{'PATH':str(sdk)+':'+os.environ['PATH'],'LEAN_PATH':f'{research}:{product}'}
     def run(args,cwd=research):
         return subprocess.run(args,cwd=cwd,env=env,check=True)
@@ -39,7 +44,7 @@ def build(sdk,donor,packet,tmp):
             if pkg:
                 src.write_bytes(subprocess.check_output(['git','-C',REPO,'show',f'{PRODUCT}:lean/{f}']))
             else:
-                opts=[src,*[folder/f for folder in (packet,HERE,BASE,BASE/'typed',BASE/'finish',Q/'unforced-public',Q/'cut-read')]]
+                opts=[src,*[folder/f for folder in (packet,HERE,BASE,BASE/'typed',BASE/'finish',HERE/'role-names',Q/'unforced-public',Q/'cut-read')]]
                 match=next((p for p in opts if p.is_file() and sha(p)==v['source']),None)
                 assert match,(n,v['source'])
                 if match!=src:shutil.copyfile(match,src)
@@ -51,10 +56,16 @@ def build(sdk,donor,packet,tmp):
     for root in expected['roots']:check(root)
     found=collect(list(expected['roots']),[research,product],sdk,NORMAL)
     assert found==expected
-    for root in ['Prepared','ReachedCommit']:run([sdk/'leanchecker',root])
-    audit=(research/'AuditTemplate').read_text().replace('import WinnerCase','import ReachedCommit\nimport PreparedCase')
-    (research/'AuditPrepared.lean').write_text(audit)
-    run([sdk/'lean','-DwarningAsError=true','AuditPrepared.lean'])
+    for root in ['Prepared','ReachedCommit','PublicMain']:
+        if root in g:run([sdk/'leanchecker',root])
+    # The executable probe and the shipping CLI both export main. Audit each root in its true environment.
+    audits=[('Cases',['PreparedCase','ReachedCommit'])]
+    if 'PublicMain' in g:audits.append(('Main',['PublicMain']))
+    for label,roots in audits:
+        audit=(research/'AuditTemplate').read_text().replace('import WinnerCase','\n'.join('import '+root for root in roots))
+        name='Audit'+label+'.lean'
+        (research/name).write_text(audit)
+        run([sdk/'lean','-DwarningAsError=true',name])
     return research,env
 if __name__=='__main__':
     parser=argparse.ArgumentParser()

@@ -1,0 +1,37 @@
+{
+  "sdk": "4.29.1",
+  "source_authority": "runtime 92d3438f49baacc790ba956b413263961a70aa20",
+  "command": "prepared/replay.py SDK NATIVE --final",
+  "result": "strict clean replay stopped on .olean SHA of DecodedFrame after source and preceding dependency hashes passed",
+  "owner_and_root_reproduced": true,
+  "source": "8955a6653d255e8d0cf075ab5206d50264b0451abb24df7a513be56183f234a3",
+  "received_olean": "c560d1857be29fb949328c2899a20a43f019984440eca731b1e452ac9865df7d",
+  "source_invocation_received": "cwd W; lean -DwarningAsError=true -o W/up/DecodedFrame.olean W/prior/DecodedFrame.lean",
+  "source_invocation_canonical": "cwd W/up; lean -DwarningAsError=true -o DecodedFrame.olean DecodedFrame.lean",
+  "also_affected": [
+    "NativeHeaderFrame",
+    "PoolValidity"
+  ],
+  "evidence_from_failed_replay": "AssertionError: DecodedFrame",
+  "original_baseline_ledger": "80bdf5291162007c5875c89417b524a514bad22e250fe7861fbbc1fce7a9252f",
+  "correction": {
+    "DecodedFrame": {
+      ".olean": [
+        "c560d1857be29fb949328c2899a20a43f019984440eca731b1e452ac9865df7d",
+        "dc9e5079f4961a64c440088881921c0b84808224ab352af44850ef26dfa6d48b"
+      ]
+    },
+    "NativeHeaderFrame": {
+      ".olean": [
+        "f5ea0af043139768f9e9f36994ff85b00dbe2b5d851e1c536b5f62405327e1f6",
+        "460fb5f27ededdeb1d3737f98c34adc58dd5ede3eaabda708c291fd39b445129"
+      ]
+    },
+    "PoolValidity": {
+      ".olean": [
+        "80aab71d76dc4ae28adec39198948384ea290b72ad9c8cac331acd5b0b867d8d",
+        "a35c724a884d7fdf2136614f112360aac8092347edc6094b871b4b9b8a40d551"
+      ]
+    }
+  }
+}
