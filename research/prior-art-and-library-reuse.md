@@ -1,5 +1,18 @@
 # Prior art and library reuse in the Lean ELF design
 
+The minimum section extent required by an active DYNAMIC table and independently declared objects is an ordinary maximum. The active byte count supplies a nonempty list even when the file exposes no owned objects. The following equivalence elaborates on the product's Lean 4.29.1 SDK. Its proof directly handles duplicate ends and the empty list. [Core maximum characterization](https://github.com/leanprover/lean4/blob/v4.29.1/src/Init/Data/List/MinMax.lean#L444-L446) · [Four ELF boundary cases](denotation/page-tail/soname/mixed/ordered-cuts/declared-extent-independent.json).
+
+```lean
+import Init.Data.List.MinMax
+
+example (active limit : Nat) (ends : List Nat) :
+    (active :: ends).max (by simp) ≤ limit ↔
+      active ≤ limit ∧ ∀ e ∈ ends, e ≤ limit := by
+  simp [List.max_le_iff]
+```
+
+Mathlib's `Finset.sup_le_iff` gives the analogous result for finite sets and arbitrary join semilattices with a bottom element. The checked-out Mathlib source pins Lean 4.36.0-rc2. The list law works with the product SDK and the existing ordered traversal. ELF-specific work lies in electing the owners, establishing the origin of each byte and finding space that satisfies the bound. [Mathlib finite suprema](https://github.com/leanprover-community/mathlib4/blob/25af27fb7047bced697eba2c9c7932584be12c21/Mathlib/Data/Finset/Lattice/Fold.lean#L99) · [Extent derivation](denotational-design-review.md#which-bytes-does-the-caller-read).
+
 For an elected path row, Lean core already supplies the update and its extensionality laws. In the growing multiple-path writer, `Array.modify` on the optional secondary row followed by the primary update is equal to the existing indexed traversal on every input, even when indices coincide or are out of bounds. The proof uses `Array.ext` and element lookup. Reusing the existing `dynamicRowImage` then removes the repeated section updates in the comparison. The replacement saves two of 27,588 physical lines in that caller’s source closure. The separate primary-only law requires source election with no secondary row. A short shared-suffix example falsifies dropping that premise. [Lean proofs, exact product patch and 36 controls](denotation/page-tail/soname/last-role/path-occurrence-law/README.md).
 
 Lean can attach evidence to the exact successful return of an existing computation. In the forced-path chooser, two binds with the already imported `StoredNeeded.marked` carry the freshly read roles and their acceptance into the returned byte subtype. Lean 4.29.1 also supplies `MonadAttach (ExceptT ε Id)`. Lean 4.35 provides the direct `Except ε` instance and `Std.WP.LawfulWPMonadAttach`, connecting the returned witness with an established weakest-precondition proof. In the tested lower chooser block, attaching to each observation uses 28 lines, while attaching to the whole check and recovering its observations uses 40. Both gave the same dependent result in the proof. The successful-return witness describes a file the chooser has produced. Showing that independently useful original files reach success is a separate theorem. [Compiler checks, six ELF cases and source counts](production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/publication-consumers/checked-inspection/README.md) · [Lean implementation and WP law](https://github.com/leanprover/lean4/commit/a46c2a6764).
