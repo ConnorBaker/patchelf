@@ -1,0 +1,23 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -22,6 +22,7 @@
+ public import Patchelf.Elf.MappedPathStop
+ public import Patchelf.CLI.PathOccurrences
+ public import Patchelf.Elf.PathDynamicAdvance
++public import Patchelf.Elf.EvacuatedPool
+ public import Patchelf.Elf.PathlessMemory
+ 
+ @[expose] public section
+@@ -1182,7 +1183,11 @@
+     (fun out => pathOrNeededBytes a opts input out)
+   let first := attempt false
+   if first.any Except.isOk then first else
+-    Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
++    let prior := Option.merge (fun p q => MonadExcept.orelse' p q) first (attempt true)
++    if prior.any Except.isOk || a.flags != ["--force-rpath"] ||
++      !a.values.all (fun v => ["--output","--set-rpath"].contains v.1) then prior else
++      let next := (TailPlacement.vacated input raw).toOption.map (pathOrNeededBytes a opts input)
++      Option.merge (fun p q => MonadExcept.orelse' p q) prior next
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
+   let input ← IO.FS.readBinFile path

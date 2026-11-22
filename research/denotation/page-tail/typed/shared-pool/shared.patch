@@ -1,0 +1,162 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -711,34 +711,50 @@
+       return addr
+   throw "no compatible versioned pool placement"
+ 
+-/-- Source-zero gap realization of a shared fresh pool. The gap and common
+-source pool are resources of this placement, not properties of requested text. -/
+-def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
+-    (force : Bool) (preserveVersions := false) : Except String ByteArray := do
++/-- This realization can turn a prefix of an RX LOAD's zero-fill tail into a
++file mapping. Enroll allocated sections and every independently elected runtime
++object before claiming that prefix for a counted pool. -/
++def permitsBackedPrefix (src : ByteArray) (s : PathNameSource) (window : Span) : Except String Unit := do
++  let v := s.view
++  need (v.segments.countP (·.kind == 1) == 1) "tail pool requires one LOAD"
++  need (v.sections.zipIdx.all fun (sec,i) => v.format.field src v.format.sectionTable (v.shBase i) .flags &&& 2 == 0 ||
++    !(Span.mk sec.addr sec.file.len).overlaps window) "backing prefix crosses an allocated section"
++  for (_,roles) in s.worlds do
++    for r in roles do
++      need ((← runtimeObjects src s r).all (fun o => !o.memory.overlaps window))
++        "backing prefix crosses an enrolled runtime object"
++
++abbrev PoolSite := Span × Nat × List (Span × Nat)
++
++def loadPoolSite (src : ByteArray) (source : PathNameSource) (space : Option Span)
++    (preserveVersions : Bool) (payload : ByteArray) (alignment : Nat) : Except String PoolSite := do
+   let v := source.view
+   let f := v.format
+-  let some base := source.linked[0]? | throw "fresh counted pool needs a linked owner"
+-  need (source.linked.all (fun r => r.pool == base.pool) &&
+-    source.worlds.all (fun (_,rs) => rs.all (fun r => r.pool == base.pool && r.phtOrigin == v.pht.pos)))
+-    "fresh counted pool requires common source bytes and PHT"
+-  need (![v.ehdr,v.pht].any (·.overlaps v.sht) && !v.ehdr.overlaps v.pht)
+-    "overlapping structural tables"
++  let tail := space.isSome
+   let #[load] := (Array.range v.segments.size).filter (fun i =>
+     (v.segments[i]?).any (·.kind == 1) && f.field src f.program (v.phBase i) .flags &&& 6 == 4) |
+       throw "expected one read-only pool placement LOAD"
+   let ph := f.field src f.program (v.phBase load)
+-  need (ph .fileSize == ph .memorySize) "fresh counted pool needs file-backed LOAD"
++  if tail then need (ph .fileSize < ph .memorySize) "granted placement requires a LOAD zero-fill tail"
++  else need (ph .fileSize == ph .memorySize) "fresh counted pool needs file-backed LOAD"
+   let cut := ph .offset+ph .fileSize
+-  let alignment := source.linked.foldl (fun a r =>
+-    v.sections.foldl (fun a sec => if sec.kind == 6 && sec.file == r.extent then
+-      Nat.lcm a (max 1 (f.field src f.sectionTable (v.shBase sec.link) .alignment)) else a) a) 1
+   let oldEnd := ph .address+ph .fileSize
+-  let payload := base.pool ++ raw.push 0
+-  let start ← if preserveVersions then versionPoolAddress src source cut oldEnd alignment payload
++  let start ← if let some room := space then do
++      need (cut ≤ room.pos) "granted space precedes original file end"
++      need (!preserveVersions) "no secondary tail placement"
++      pure (Layout.roundUp (oldEnd+(room.pos-cut)) alignment)
++    else if preserveVersions then versionPoolAddress src source cut oldEnd alignment payload
+     else pure (Layout.roundUp oldEnd alignment)
+   let pos := cut+(start-oldEnd)
+   let area := Span.mk pos payload.size
+-  let gap := Span.mk cut (pos-cut+payload.size)
++  let extension := pos-cut+payload.size
++  let gap := if tail then area else Span.mk cut extension
++  if let some room := space then
++    need (room.pos ≤ pos && pos+payload.size ≤ room.pos+room.len) "pool outside granted space"
++    need (ph .fileSize+extension ≤ ph .memorySize) "tail pool reaches past memory end"
++    need (source.worlds.all fun (page,_) => Layout.roundUp oldEnd page == Layout.roundUp (oldEnd+extension) page)
++      "tail pool crosses a loader file-page boundary"
++    permitsBackedPrefix src source ⟨oldEnd,extension⟩
+   let address := ph .address+pos-ph .offset
+   need (address % alignment == 0 && address+payload.size ≤ 256^f.word)
+     "fresh counted pool address alignment or exclusive end"
+@@ -746,8 +762,29 @@
+     ![v.ehdr,v.pht,v.sht].any (·.overlaps gap) && (gap.bytes src).data.all (· == 0))
+     "fresh counted pool needs vacant source-zero gap"
+   let mut fields := []
+-  for slot in [Slot.fileSize,.memorySize] do
+-    fields := (f.program.locate slot (v.phBase load),ph .fileSize+gap.len)::fields
++  for slot in (if tail then [Slot.fileSize] else [Slot.fileSize,.memorySize]) do
++    fields := (f.program.locate slot (v.phBase load),ph .fileSize+extension)::fields
++  return (area,address,fields)
++
++/-- Source-zero gap realization of a shared fresh pool. The gap and common
++source pool are resources of this placement, not properties of requested text. -/
++def realizePool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
++    (force : Bool) (place : ByteArray → Nat → Except String PoolSite) : Except String ByteArray := do
++  let v := source.view
++  let f := v.format
++  let some base := source.linked[0]? | throw "fresh counted pool needs a linked owner"
++  need (source.linked.all (fun r => r.pool == base.pool) &&
++    source.worlds.all (fun (_,rs) => rs.all (fun r => r.pool == base.pool && r.phtOrigin == v.pht.pos)))
++    "fresh counted pool requires common source bytes and PHT"
++  need (![v.ehdr,v.pht].any (·.overlaps v.sht) && !v.ehdr.overlaps v.pht)
++    "overlapping structural tables"
++  let alignment := source.linked.foldl (fun a r =>
++    v.sections.foldl (fun a sec => if sec.kind == 6 && sec.file == r.extent then
++      Nat.lcm a (max 1 (f.field src f.sectionTable (v.shBase sec.link) .alignment)) else a) a) 1
++  let payload := base.pool ++ raw.push 0
++  let (area,address,extra) ← place payload alignment
++  let pos := area.pos
++  let mut fields := extra
+   let mut moves : Array Move := #[]
+   for sec in v.sections do
+     if sec.kind == 6 then
+@@ -807,6 +844,13 @@
+   need (originalOwners == (← ownedSectionSymbols result)) "final allocated symbol meaning changed"
+   return result
+ 
++def moveRawPoolUsing (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
++    (space : Option Span) (versions := false) :=
++  realizePool src s raw force (loadPoolSite src s space versions)
++
++def moveRawPool (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
++    (preserveVersions := false) := moveRawPoolUsing src s raw force none preserveVersions
++
+ def retainsCounted (target : PathNameSource) (raw : ByteArray) : Bool :=
+   target.linked.all fun role => role.rows.all fun (tag,index) =>
+     !pathTag tag || role.pool.extract index (index+raw.size+1) == raw.push 0
+@@ -851,7 +895,7 @@
+ 
+ /-- Rehome a common string pool in zero DYNAMIC rows beyond the retained first
+     terminator. This realization needs no change to a LOAD mapping. -/
+-def terminalPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray) : Except String ByteArray := do
++def terminalPoolSite (src : ByteArray) (source : PathNameSource) (raw payload : ByteArray) (_alignment : Nat) : Except String PoolSite := do
+   let v := source.view
+   let f := v.format
+   let #[(d,di)] := v.sections.zipIdx.filter (fun x => x.1.kind == 6) | throw "distinct linked dynamic owners"
+@@ -862,7 +906,6 @@
+   let used := (rows.size+1)*f.dynamic.size
+   let pos := d.file.pos+used
+   let va := d.addr+used
+-  let payload := pool.file.bytes src ++ raw.push 0
+   let room := Span.mk pos (d.file.len-used)
+   need (v.segments.size == 2 && v.segments.any (fun p => p.kind == 1 &&
+     p.file.pos ≤ d.file.pos && d.file.pos+d.file.len ≤ p.file.pos+p.file.len) &&
+@@ -876,22 +919,11 @@
+     (← dynamicValue rows 5 "ambiguous STRTAB" "absent STRTAB") == pool.addr &&
+     (← dynamicValue rows 10 "ambiguous STRSZ" "absent STRSZ") == pool.file.len &&
+     (rows.filter fun r => pathTag r.1).size == 1) "expected changed singleton"
+-  let field := fun (schema : Schema) (base : Nat) (slot : Slot) (value : Nat) => (schema.locate slot base,value)
+-  let mut fields := [field f.program (v.phBase pi) .fileSize used,field f.program (v.phBase pi) .memorySize used,
+-    field f.sectionTable (v.shBase di) .fileSize used,field f.sectionTable (v.shBase d.link) .address va,
+-    field f.sectionTable (v.shBase d.link) .offset pos,field f.sectionTable (v.shBase d.link) .fileSize payload.size]
+-  for (row,i) in rows.zipIdx do
+-    let b := d.file.pos+i*f.dynamic.size
+-    if pathTag row.1 then
+-      fields := field f.dynamic b .tag 15 :: field f.dynamic b .value pool.file.len :: fields
+-    else if row.1 == 5 || row.1 == 10 then
+-      fields := field f.dynamic b .value (if row.1 == 5 then va else payload.size) :: fields
+-  let mut assignments := [(Span.mk pos payload.size,payload)]
+-  for (cell,value) in fields do
+-    need (value < 256^cell.len) "unrepresentable terminal pool"
+-    assignments := (cell,StoredNeeded.encode f cell.len value)::assignments
+-  let out ← DynamicRows.write src assignments []
+-  need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+-  check src source raw true out
++  return (⟨pos,payload.size⟩,va,[(f.program.locate .fileSize (v.phBase pi),used),
++    (f.program.locate .memorySize (v.phBase pi),used),(f.sectionTable.locate .fileSize (v.shBase di),used)])
++
++def terminalPool (src : ByteArray) (s : PathNameSource) (raw : ByteArray) : Except String ByteArray := do
++  let out ← realizePool src s raw true (terminalPoolSite src s raw)
++  check src s raw true (← cleanup src s out (moved:=true))
+ 
+ end Patchelf.Elf.ClassView.MappedPathSet
