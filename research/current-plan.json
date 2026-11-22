@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-21 23:59 UTC",
+  "updated_utc": "2026-11-22 00:01 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -175,7 +175,8 @@
       "design_comparison": "At the same actual caller, test whether the set difference of obsolete and protected sites can directly compute the scrub and derive its byte observation without a duplicate run scanner or a separate finite postcondition guard. Compare at equal admitted coverage.",
       "revision": "1bb81bd5d563a3259a783feb022af74ea93bd45f",
       "version_import_counterexample": "production-cli-parity/dual-path-provider/package-contract/all-runpaths/stored-index/shared-realization/fitting/ordinary/coverage/pool-source/index/selected/moved-versions/after-clean/README.md",
-      "native_consequence": "With VERSYM at original RX exclusive end the AArch64 glibc 4 KiB process reads 636 zero halfwords and roundtrips 15,000 bytes. Normal 74 correctly refuses a candidate that changes all 400 first-role import readings and faults in dlopen. Upstream rebinds VERSYM to the named section, loads, and changes the same 400 readings. Test a later pool origin that preserves both the original loaded version table and package operation, charging the complete caller."
+      "native_consequence": "With VERSYM at original RX exclusive end the AArch64 glibc 4 KiB process reads 636 zero halfwords and roundtrips 15,000 bytes. Normal 74 correctly refuses a candidate that changes all 400 first-role import readings and faults in dlopen. Upstream rebinds VERSYM to the named section, loads, and changes the same 400 readings. Test a later pool origin that preserves both the original loaded version table and package operation, charging the complete caller.",
+      "placement_comparison": "Original RELA/JMPREL byte demands for 391 distinct ordinals and the nonzero positions of the moved pool give an exact raw-halfword feasibility test in this zero-filled gap. Only displacements 1271 and 1272 qualify in [0,1272]. Both candidate files preserve the original version pointer, 1272 bytes of its loaded table and the native roundtrip. At 1270 one halfword changes and dlopen faults. Normal fallback selection from original observations, broader useful success and migration remain open."
     }
   },
   "continuation": {
