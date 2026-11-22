@@ -1,0 +1,30 @@
+--- NoVersionRoles.lean
++++ NoVersionRoles.lean
+@@ -25,7 +25,7 @@
+ 
+ set_option maxHeartbeats 800000 in
+ theorem elected (src : ByteArray) : Holds (pathNameSource src) (fun result => ∀ s, result=some s → All s) := by
+-  unfold pathNameSource
++  unfold pathNameSource pathNameSourceFor
+   cases hf : identify (src.extract 0 16) with
+   | error why => exact pureH (by simp)
+   | ok f =>
+@@ -40,7 +40,7 @@
+         apply pureH; intro s hs; cases hs
+         apply invLoop worlds _ (fun ws => ∀ w ∈ ws, ∀ r ∈ w.2, Good r) _ (by simp) _ hr
+         intro w ws old
+-        obtain ⟨pg,ls,origins⟩ := w
++        obtain ⟨pg,origins⟩ := w
+         apply bindGot; intro rs h
+         apply pureH
+         simp only [List.mem_append,List.mem_singleton]
+@@ -48,7 +48,8 @@
+         rcases hw with first | rfl
+         · exact old _ first
+         · apply invLoop origins _ (fun zs => ∀ r ∈ zs, Good r) _ (by simp) _ h
+-          intro o zs earlier
++          intro entry zs earlier
++          obtain ⟨ls,o⟩ := entry
+           refine bindRight (v.mappedDynamic src ls o) _ ?_;  rintro ⟨va,rows⟩
+           dsimp only
+           cases hx : (v.dynamicExtents src o)[0]? with
