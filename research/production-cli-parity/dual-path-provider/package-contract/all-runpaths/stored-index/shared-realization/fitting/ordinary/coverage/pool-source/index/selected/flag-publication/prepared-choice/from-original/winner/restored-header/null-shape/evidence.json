@@ -1,0 +1,48 @@
+{
+  "product": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "audit": "checked 54 declarations and 32 theorems",
+  "axioms": "'RestoreNull.structural' depends on axioms: [propext, Quot.sound]",
+  "nativeManifestSHA": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "wholeProjectClosures": {
+    "WireValidation": {
+      "modules": 15,
+      "physical": 5744,
+      "directEdges": 37
+    },
+    "RestoreNull": {
+      "modules": 16,
+      "physical": 5874,
+      "directEdges": 38
+    },
+    "ProbeNull": {
+      "modules": 16,
+      "physical": 5753,
+      "directEdges": 38
+    }
+  },
+  "images": {
+    "43-mark": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+    "body": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "restored": "6fe181067e646315a33051435a50d1d632c845dd674735321446972a7f7fb061",
+    "43-null": "d704ca4e232b881a67c1ac198b533ab066978427272a700cd24eb72b174c12be",
+    "body-null": "067397ac64f634c111bb8406a81b438d140ac23c2c06d68263bb1aa6d27e5909",
+    "restored-null": "0ba20d8401b1c9a69009569d877a689235c158a871715ec98c7dbf22ce9df54d",
+    "body-null-name": "189ab5a834749d1914b1c24512f85f543d8ea1d45901ed277fdd5b10a7a578ad",
+    "restored-null-name": "8e7a4b1b61f2d8417106275c2a2bceada5fe049cfa3622759b701f5c061b8fc1",
+    "body-null-kind": "3c3b8c1a67abd2837f935200ebb0d7e312a5df8fb92ff65a4e2a7a239c3689b2",
+    "restored-null-kind": "5f36ff7fc3b304acbfd211988993ab19fde552ee6195f2e0aecbc50b04b9840d"
+  },
+  "actualObservations": [
+    "(some 43-mark) type={ raw := 0 } offset=0 length=0 first=none dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some body) type={ raw := 0 } offset=0 length=0 first=none dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some restored) type={ raw := 0 } offset=0 length=0 first=none dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some 43-null) type={ raw := 0 } offset=983144 length=1 first=some 171 dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some body-null) type={ raw := 0 } offset=983144 length=1 first=some 0 dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some restored-null) type={ raw := 0 } offset=983144 length=1 first=some 171 dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some body-null-name) type={ raw := 0 } offset=983144 length=1 first=some 0 dynstrIdx=some 0 dynstr=false valid=Except.ok ()",
+    "(some restored-null-name) type={ raw := 0 } offset=983144 length=1 first=some 171 dynstrIdx=some 0 dynstr=false valid=Except.ok ()",
+    "(some body-null-kind) type={ raw := 1 } offset=983144 length=1 first=some 0 dynstrIdx=some 0 dynstr=false valid=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.shdr0NotNull))",
+    "(some restored-null-kind) type={ raw := 1 } offset=983144 length=1 first=some 171 dynstrIdx=some 0 dynstr=false valid=Except.error (Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.shdr0NotNull))"
+  ]
+}
