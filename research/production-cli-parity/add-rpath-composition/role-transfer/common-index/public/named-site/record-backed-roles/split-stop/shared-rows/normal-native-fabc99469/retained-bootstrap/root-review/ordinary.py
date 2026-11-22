@@ -5,11 +5,12 @@ import os
 from pathlib import Path
 import resource
 import subprocess
+import sys
 import tempfile
 
 from compare import SOURCE, EXPECTED, rows, sha, run
 
-def trial(lean, modules, main, original, bash, aliases=None):
+def trial(lean, modules, main, original, bash, aliases=None, native=None):
     original_bytes = original.read_bytes()
     assert sha(original_bytes) == SOURCE
     resource.setrlimit(resource.RLIMIT_CORE, (0,0))
@@ -49,8 +50,12 @@ def trial(lean, modules, main, original, bash, aliases=None):
                 dest.chmod(0o640)
                 st = dest.stat()
             before = observe(source)
-            args = [lean,"--run",main,"--add-rpath",arg,"--output",dest,source]
-            process = subprocess.run(args, env={"LEAN_PATH":os.fspath(modules),"PATH":os.defpath,"LC_ALL":"C"},
+            command = [native] if native else [lean,"--run",main]
+            args = [*command,"--add-rpath",arg,"--output",dest,source]
+            env = {"PATH":os.defpath,"LC_ALL":"C"}
+            if modules:
+                env["LEAN_PATH"] = os.fspath(modules)
+            process = subprocess.run(args, env=env,
                                      capture_output=True,text=True,timeout=45)
             rec = dict(operand=arg,source=before,command=process.returncode,stderr=process.stderr.strip())
             if refusal and process.returncode:
@@ -98,7 +103,17 @@ def trial(lean, modules, main, original, bash, aliases=None):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    for arg in ("lean","modules","main","original","bash"):
+    native_mode = sys.argv[1:2] == ["native"]
+    if native_mode:
+        p.add_argument("mode", choices=["native"])
+        p.add_argument("native",type=Path)
+        p.set_defaults(lean=None,modules=None,main=None)
+    else:
+        for arg in ("lean","modules","main"):
+            p.add_argument(arg,type=Path)
+    for arg in ("original","bash"):
         p.add_argument(arg,type=Path)
     p.add_argument("aliases",type=Path,nargs="?")
-    print(json.dumps(trial(**vars(p.parse_args())),indent=2))
+    args = vars(p.parse_args())
+    args.pop("mode",None)
+    print(json.dumps(trial(**args),indent=2))

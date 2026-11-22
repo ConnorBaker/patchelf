@@ -43,7 +43,7 @@ def backed(data,addr,size):
     at,=offsets
     return data[at:at+size]
 
-def trial(lean, main, baseline, candidate, native):
+def trial(lean, main, baseline, candidate, native=None):
     records={}
     resource.setrlimit(resource.RLIMIT_CORE, (0,0))
     with tempfile.TemporaryDirectory(prefix="elf-freestanding-") as td:
@@ -66,7 +66,10 @@ def trial(lean, main, baseline, candidate, native):
                     old=[backed(source,*r) for r in roots]
                     assert all(x is not None for x in old)
                     records[key]=dict(old_table_pool=roots,original=hashlib.sha256(source).hexdigest(),source_path=read_path(src))
-                    for role, modules in (("baseline",baseline),("candidate",candidate),("native",None)):
+                    commands=[("baseline",baseline),("candidate",candidate)]
+                    if native:
+                        commands.append(("native",None))
+                    for role, modules in commands:
                         dest=root/(key+"-"+role)
                         command=[lean,"--run",main] if modules else [native]
                         p=run([*command,"--add-rpath","$ORIGIN/lib","--output",dest,src],modules)
@@ -77,11 +80,13 @@ def trial(lean, main, baseline, candidate, native):
                             item.update(sha256=hashlib.sha256(dest.read_bytes()).hexdigest(),
                                         exit=run([dest]).returncode,path=read_path(dest))
                         records[key][role]=item
-                    assert records[key]["native"]==records[key]["baseline"]
+                    if native:
+                        assert records[key]["native"]==records[key]["baseline"]
                     assert src.read_bytes()==source
     return records
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    for arg in ("lean","main","baseline","candidate","native"):
+    for arg in ("lean","main","baseline","candidate"):
         parser.add_argument(arg,type=Path)
+    parser.add_argument("native",type=Path,nargs="?")
     print(json.dumps(trial(**vars(parser.parse_args())),indent=2))
