@@ -1,0 +1,36 @@
+--- a/lean/Patchelf/Elf/Validate.lean
++++ b/lean/Patchelf/Elf/Validate.lean
+@@ -23,6 +23,8 @@
+   | sectionsOverlapping
+   /-- A positive file-backed declared section extends beyond the actual file. -/
+   | sectionBytesOutOfBounds
++  /-- A positive file image declared by a standard program header extends past EOF. -/
++  | programBytesOutOfBounds
+   /-- A PT_LOAD's `(p_offset, p_vaddr)` aren't congruent mod
+       `p_align`.  Kernel rejects. -/
+   | segmentCongruenceFailed
+@@ -39,6 +41,7 @@
+   | .parseFailed e             => s!"output bytes failed to parse: {repr e}"
+   | .isValidFailed             => "output bytes failed byte-level validity (IsValid)"
+   | .sectionBytesOutOfBounds   => "declared section file range is outside the file"
++  | .programBytesOutOfBounds   => "declared program file range is outside the file"
+   | .sectionsOverlapping       => "output sections overlap each other or the section header table"
+   | .segmentCongruenceFailed   =>
+       "PT_LOAD offset/vaddr congruence failed"
+@@ -106,10 +109,16 @@
+   validateElfFileWithSupport e (decide e.sectionsNonOverlapping, decide e.shdrSectionDisjoint)
+     preservedEmptySegments dynamicPool symbolPool
+ 
++/-- Positive file images for generic ABI segment types. PT_NULL has no interpretable size. -/
++def standardProgramFilesBacked (fileSize : Nat) (rows : Array ProgramHeader) : Bool :=
++  rows.all fun p => ![Layout.PhType.PT_LOAD,.PT_DYNAMIC,.PT_INTERP,.PT_NOTE,.PT_PHDR,.PT_TLS].contains p.type ||
++    p.filesz.val == 0 || p.offset.val + p.filesz.val ≤ fileSize
++
+ def declaredSectionSupport (bs : ByteArray) (e : ElfFile) : Except ValidateFailure (Bool × Bool) :=
+   let rows := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
+   if rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
+       s.size.val != 0 && bs.size < s.offset.val + s.size.val) then .error .sectionBytesOutOfBounds
++  else if !standardProgramFilesBacked bs.size e.phdrs then .error .programBytesOutOfBounds
+   else .ok (decide (declaredSectionsDisjoint rows), decide (declaredTableDisjoint e.header rows))
+ 
+ /-- Check actual declared section support, without treating empty anchors as writes. -/
