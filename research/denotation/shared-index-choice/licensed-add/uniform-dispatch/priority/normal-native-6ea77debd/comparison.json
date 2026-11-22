@@ -1,0 +1,73 @@
+{
+  "watch-candidate": {
+    "matchedC4CompleteRecord": "0a904ed3da06be8350c6cc2294d9f6fec76bac272fd13e48ed18b07507bfb809"
+  },
+  "cwd": {
+    "matchedC4CompleteRecord": "f866d00ae5d99daec6c1dc780786c8256879bf865266ea7d6068e2657929e5c0"
+  },
+  "soname": {
+    "matchedC4CompleteRecord": "e65b9d32a46a03eb7af37c9f32572fc5ec75ba48a787e795c1f8d6c313e33cda"
+  },
+  "grid": {
+    "matchedC4CompleteRecord": "1e0e85938f79d1f5e27cdb5920c94b5a50499b57a10493baac74dd01ea86bcd9"
+  },
+  "nix": {
+    "matchedC4CompleteRecord": "156ccca6c45bea69b247618a8cc7a0e70bf62f9e529c8803b8ca75b31805529d"
+  },
+  "installed-loads": {
+    "matchedC4CompleteRecord": "fc0b5e78c44cbad6af028522f00a09424e060581c6462bb4c2329cddb9ac502d"
+  },
+  "suite": {
+    "official": [
+      74,
+      65
+    ],
+    "local": [
+      91,
+      90
+    ],
+    "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+    "seconds": 56.175
+  },
+  "installed": {
+    "compared": 84,
+    "digest": "a5824e404043673c4b089f2e6fdcbb0a7da7f2e626bc90399341268948b4a06d",
+    "addSuccesses": 42,
+    "setSuccesses": 41
+  },
+  "optionContexts": {
+    "comparedPerEditor": 18,
+    "editors": [
+      "candidate",
+      "upstream"
+    ],
+    "allMatchedPrevious": true
+  },
+  "cost": {
+    "normal": {
+      "compilerBindings": 2836,
+      "directEdges": 342,
+      "modules": 146,
+      "nonblank": 31184,
+      "objects": 148,
+      "physical": 34763
+    },
+    "parent": {
+      "compilerBindings": 2836,
+      "directEdges": 342,
+      "modules": 146,
+      "nonblank": 31166,
+      "objects": 148,
+      "physical": 34745
+    },
+    "changedObjects": [
+      ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/BootstrapPrefix.c.o.export"
+    ],
+    "changedSources": [
+      "Patchelf.CLI.Flags",
+      "Patchelf.Elf.BootstrapPrefix"
+    ],
+    "seconds": 50.281
+  }
+}
