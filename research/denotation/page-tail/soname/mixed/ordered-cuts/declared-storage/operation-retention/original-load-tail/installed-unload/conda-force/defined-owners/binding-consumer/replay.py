@@ -15,6 +15,7 @@ here = Path(__file__).resolve().parent
 p = argparse.ArgumentParser(description=__doc__)
 for arg in ("helper", "fixtures", "lean", "prefix"):
     p.add_argument(arg, type=lambda x: Path(x).resolve())
+p.add_argument("--candidate-prefix",type=lambda x: Path(x).resolve())
 a = p.parse_args()
 image = runpy.run_path(str(a.helper / "inspect.py"))["Image"]
 assert os.uname().machine == "aarch64"
@@ -72,3 +73,11 @@ with tempfile.TemporaryDirectory(prefix="symbol-consumer-") as tmp:
         assert obj==f"Except.ok ({count}, {count}, false, false, true, true)"
         print(prefix,obj)
     print("30 eager slots identical, __fixunssfti(42.0f) = 42 / 7")
+    if a.candidate_prefix:
+        proposals=["12-upstream","12-stale","nop","duplicate","seven"]
+        cmd=[a.lean,"-DwarningAsError=true","--run",here/"Candidate.lean","12-original",*proposals]
+        actual=run(cmd,cwd=d,env=dict(os.environ,LEAN_PATH=str(a.candidate_prefix)))
+        expected=[f"{n}: Except.ok ()" if n!="12-stale" else
+                  '12-stale: Except.error "retained relocated import binding changed"' for n in proposals]
+        assert actual.splitlines()==expected
+        print(actual,end="")
