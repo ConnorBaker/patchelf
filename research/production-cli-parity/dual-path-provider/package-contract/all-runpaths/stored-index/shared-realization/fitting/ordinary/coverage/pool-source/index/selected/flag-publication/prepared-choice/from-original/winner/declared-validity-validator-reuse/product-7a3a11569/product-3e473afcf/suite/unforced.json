@@ -1,0 +1,164 @@
+[
+  {
+    "name": "base",
+    "bytes": 34,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "deff2f83ffea7d877a93159b69824685b308f8e8166eeaa7dce5047c056039ec",
+      "path": [
+        [
+          "RUNPATH",
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ],
+      "main": 0,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 1,
+      "stderr": "patchelf: initial object data changed\n",
+      "missingOutputStayedAbsent": true,
+      "existingSentinelPreserved": true,
+      "existingMode": "0640",
+      "existingMtimePreserved": true
+    }
+  },
+  {
+    "name": "base",
+    "bytes": 256,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "13ef1bbc975f29399ffd62390362c52dc12557e4b1e6d34e73c5dce3a2d60de8",
+      "path": [
+        [
+          "RUNPATH",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      ],
+      "main": 0,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 1,
+      "stderr": "patchelf: initial object data changed\n",
+      "missingOutputStayedAbsent": true,
+      "existingSentinelPreserved": true,
+      "existingMode": "0640",
+      "existingMtimePreserved": true
+    }
+  },
+  {
+    "name": "nix",
+    "bytes": 34,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "8fcd1f061d3a88e3995388d51de9aff6cc2d1be873cc968e6502dff255283398",
+      "path": [
+        [
+          "RUNPATH",
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ],
+      "main": 53,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "8fcd1f061d3a88e3995388d51de9aff6cc2d1be873cc968e6502dff255283398",
+      "path": [
+        [
+          "RUNPATH",
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ],
+      "main": 53,
+      "glibc": 0,
+      "valid": 0
+    }
+  },
+  {
+    "name": "nix",
+    "bytes": 256,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "1446506792e76541c399bccde1c440306434c31a4f09835af9af99bcde0b1932",
+      "path": [
+        [
+          "RUNPATH",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      ],
+      "main": 0,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 1,
+      "stderr": "patchelf: initial object data changed\n",
+      "missingOutputStayedAbsent": true,
+      "existingSentinelPreserved": true,
+      "existingMode": "0640",
+      "existingMtimePreserved": true
+    }
+  },
+  {
+    "name": "alias",
+    "bytes": 34,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "4c5adf19d8023a87dcaacc9e4f655ff892d4694064d7d383f6174e57acea1e86",
+      "path": [
+        [
+          "RUNPATH",
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ],
+      "main": 0,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 1,
+      "stderr": "patchelf: initial object data changed\n",
+      "missingOutputStayedAbsent": true,
+      "existingSentinelPreserved": true,
+      "existingMode": "0640",
+      "existingMtimePreserved": true
+    }
+  },
+  {
+    "name": "alias",
+    "bytes": 256,
+    "e464": {
+      "rc": 0,
+      "stderr": "",
+      "sha": "58d81edcc89a335afc9c28bacfc4e4b2717920da5fee6d45e65e3fa675a0b308",
+      "path": [
+        [
+          "RUNPATH",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      ],
+      "main": 0,
+      "glibc": 0,
+      "valid": 0
+    },
+    "candidate": {
+      "rc": 1,
+      "stderr": "patchelf: initial object data changed\n",
+      "missingOutputStayedAbsent": true,
+      "existingSentinelPreserved": true,
+      "existingMode": "0640",
+      "existingMtimePreserved": true
+    }
+  }
+]
