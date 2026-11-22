@@ -1,0 +1,328 @@
+{
+  "source": "72e1b44db9fe7845f3d7c37fd6c53e75268bafef",
+  "patch": "0cb9228c2243a34ee2ad841b6569d05fb4ed14bf2ffa6b297eadea5d3ab4ef3f",
+  "runner": "cfe4d9110edccb6c5048580edaeb68c68c32691fc3f2812820049867d87545d5",
+  "bindings": "b2103655325c727360bcc9ccc3f7df1c2e7f39c8d35f612992d984d893c223ff",
+  "results": [
+    {
+      "source": "split",
+      "sha256": "c61ac33007a6d1debeb7d532c2ce71b191393946473590b70ce083de2f96a6c8",
+      "symbols": [
+        79
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "59edbaffcaef39ecb42521403d790ec601523bfc6ed2e7464c78235e3213c6f1",
+          "seconds": 1.11744
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "59edbaffcaef39ecb42521403d790ec601523bfc6ed2e7464c78235e3213c6f1",
+          "seconds": 0.87262
+        }
+      }
+    },
+    {
+      "source": "split",
+      "sha256": "c61ac33007a6d1debeb7d532c2ce71b191393946473590b70ce083de2f96a6c8",
+      "symbols": [
+        47
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.80776
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.85305
+        }
+      }
+    },
+    {
+      "source": "split",
+      "sha256": "c61ac33007a6d1debeb7d532c2ce71b191393946473590b70ce083de2f96a6c8",
+      "symbols": [
+        47,
+        50
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.96047
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.12348
+        }
+      }
+    },
+    {
+      "source": "both",
+      "sha256": "9dc0efb8487dfcdf6e6481405dfb0b0f63d63f143048a157afbb9abc5f83f326",
+      "symbols": [
+        79
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "8034972bda7a2ea61a5a884e2bf0c00d0f0d25d5ba0c130707e936647cdef556",
+          "seconds": 1.44845
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "8034972bda7a2ea61a5a884e2bf0c00d0f0d25d5ba0c130707e936647cdef556",
+          "seconds": 1.13128
+        }
+      }
+    },
+    {
+      "source": "both",
+      "sha256": "9dc0efb8487dfcdf6e6481405dfb0b0f63d63f143048a157afbb9abc5f83f326",
+      "symbols": [
+        47
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.10942
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.05789
+        }
+      }
+    },
+    {
+      "source": "both",
+      "sha256": "9dc0efb8487dfcdf6e6481405dfb0b0f63d63f143048a157afbb9abc5f83f326",
+      "symbols": [
+        47,
+        50
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.10301
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.1627
+        }
+      }
+    },
+    {
+      "source": "none",
+      "sha256": "732986611a0c0bd6978a9fbe9effb3ef3c103c5242e6b2575e8944eaf069c8ed",
+      "symbols": [
+        79
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: string table index out of bounds\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.9828
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: string table index out of bounds\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.88206
+        }
+      }
+    },
+    {
+      "source": "none",
+      "sha256": "732986611a0c0bd6978a9fbe9effb3ef3c103c5242e6b2575e8944eaf069c8ed",
+      "symbols": [
+        47
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.89549
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.118
+        }
+      }
+    },
+    {
+      "source": "none",
+      "sha256": "732986611a0c0bd6978a9fbe9effb3ef3c103c5242e6b2575e8944eaf069c8ed",
+      "symbols": [
+        47,
+        50
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.88642
+        },
+        "product": {
+          "exit": 1,
+          "stderr": "patchelf: missing enrolled symbol occurrence\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 0.84848
+        }
+      }
+    },
+    {
+      "source": "watch",
+      "sha256": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "symbols": [
+        79
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+          "seconds": 0.92389
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+          "seconds": 0.92466
+        }
+      }
+    },
+    {
+      "source": "watch",
+      "sha256": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "symbols": [
+        47
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+          "seconds": 0.95619
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+          "seconds": 0.95311
+        }
+      }
+    },
+    {
+      "source": "watch",
+      "sha256": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "symbols": [
+        47,
+        50
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+          "seconds": 0.91698
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+          "seconds": 0.93435
+        }
+      }
+    },
+    {
+      "source": "strict",
+      "sha256": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "symbols": [
+        79
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+          "seconds": 0.90352
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+          "seconds": 1.09769
+        }
+      }
+    },
+    {
+      "source": "strict",
+      "sha256": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "symbols": [
+        47
+      ],
+      "results": {
+        "baseline": {
+          "exit": 0,
+          "stderr": "",
+          "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+          "seconds": 1.22222
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "1b7370e2544550eed2adf07ebee13c951f369e765f502b60915ed367471a5792",
+          "seconds": 1.5615
+        }
+      }
+    },
+    {
+      "source": "strict",
+      "sha256": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "symbols": [
+        47,
+        50
+      ],
+      "results": {
+        "baseline": {
+          "exit": 1,
+          "stderr": "patchelf: string table index out of bounds\n",
+          "output": "5c057b24821a267200c4d38de651a04a0e9aaeb630ce4737492e8f2f0a8973af",
+          "seconds": 1.83848
+        },
+        "product": {
+          "exit": 0,
+          "stderr": "",
+          "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+          "seconds": 2.05143
+        }
+      }
+    }
+  ]
+}
