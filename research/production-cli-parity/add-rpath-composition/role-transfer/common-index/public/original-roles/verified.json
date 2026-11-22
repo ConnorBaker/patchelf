@@ -1,0 +1,348 @@
+{
+  "audit": {
+    "Actual": "std3 258",
+    "Inspect": "std3 11",
+    "Run": "std3 1",
+    "SourceCases": "std3 91"
+  },
+  "cases": {
+    "alias0": {
+      "certified": null,
+      "command": [
+        1,
+        [],
+        [
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+        ]
+      ],
+      "lower": [
+        0,
+        [
+          "roles=11 sites=11 paired=true",
+          "field=65256,old=65,new=some 44",
+          "objects=false,names=true,wire=true,reloc=true",
+          "preflight=Except.ok true",
+          "ready=Except.error \"initial object data changed\""
+        ],
+        []
+      ],
+      "native-object": [
+        65,
+        44,
+        null
+      ],
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "qualification": [
+        0,
+        [
+          "refused: changed retained object byte"
+        ],
+        []
+      ],
+      "raw": "4f5f9d3eb4b2878232717fc5a38e5948dec584b89a6477cbf2b7e28ac6267251",
+      "role-readings": [
+        0,
+        [
+          "refused: changed retained object byte"
+        ],
+        []
+      ],
+      "source": "0ed4a3ee958c5a91620abf18ff7efcd6cc00fe08ff6980cc0a450da675855744"
+    },
+    "alias1": {
+      "certified": "6bc10ffd8fe5d20dc80137fc3740936eefb812bca098ce404aa6aa58eefd73f4",
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "lower": [
+        0,
+        [
+          "roles=11 sites=11 paired=true",
+          "field=65256,old=65,new=some 44",
+          "objects=true,names=true,wire=true,reloc=true",
+          "preflight=Except.ok true",
+          "ready=Except.ok true"
+        ],
+        []
+      ],
+      "native-object": [
+        0,
+        0,
+        0
+      ],
+      "published": "6bc10ffd8fe5d20dc80137fc3740936eefb812bca098ce404aa6aa58eefd73f4",
+      "qualification": [
+        0,
+        [
+          "stored certified"
+        ],
+        []
+      ],
+      "raw": "6bc10ffd8fe5d20dc80137fc3740936eefb812bca098ce404aa6aa58eefd73f4",
+      "role-readings": [
+        0,
+        [
+          "code=44 role-origins=#[(65589, \"$XRIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"),",
+          "  (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"),",
+          "  (512, \"$ORIGIN:x\")]"
+        ],
+        []
+      ],
+      "source": "1776114a8f4d7d106302c6b7ff0a2b14ac9464fd0f43704f7be2451aa4919fd2"
+    },
+    "aligned": {
+      "certified": "ebc47eeb670bf6e6fa0d5ad269f3aff4bfce1a278bb9021bbbb68db194f6e250",
+      "command": [
+        0,
+        [],
+        []
+      ],
+      "lower": [
+        0,
+        [
+          "roles=11 sites=11 paired=true",
+          "field=65256,old=65,new=some 44",
+          "objects=true,names=true,wire=true,reloc=true",
+          "preflight=Except.ok true",
+          "ready=Except.ok true"
+        ],
+        []
+      ],
+      "native-object": null,
+      "published": "ebc47eeb670bf6e6fa0d5ad269f3aff4bfce1a278bb9021bbbb68db194f6e250",
+      "qualification": [
+        0,
+        [
+          "stored certified"
+        ],
+        []
+      ],
+      "raw": "ebc47eeb670bf6e6fa0d5ad269f3aff4bfce1a278bb9021bbbb68db194f6e250",
+      "role-readings": [
+        0,
+        [
+          "code=44 role-origins=#[(65589, \"$XRIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"),",
+          "  (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"), (512, \"$ORIGIN:x\"),",
+          "  (512, \"$ORIGIN:x\")]"
+        ],
+        []
+      ],
+      "source": "17c9845d5d8e2e0938a00443fcf2ee261141e2d82e013aa76ffda08081c2d53b"
+    },
+    "missing": {
+      "certified": null,
+      "command": [
+        1,
+        [],
+        [
+          "patchelf: op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+        ]
+      ],
+      "lower": [
+        0,
+        [
+          "roles=11 sites=11 paired=true",
+          "field=65256,old=65,new=none",
+          "stored refuses requested path absent from an elected pool"
+        ],
+        []
+      ],
+      "native-object": null,
+      "published": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "qualification": [
+        0,
+        [
+          "refused: no shared stored index"
+        ],
+        []
+      ],
+      "raw": null,
+      "role-readings": [
+        0,
+        [
+          "refused: no shared stored index"
+        ],
+        []
+      ],
+      "source": "37b753f490de03e646a0cf09aebc1e6df6748f8ada1ad486198dbca2f69159bf"
+    }
+  },
+  "cost": {
+    "all proof and controls": [
+      159,
+      35347,
+      363
+    ],
+    "b606 native Main and proof/controls": [
+      160,
+      35416,
+      364
+    ],
+    "initial Flags": [
+      145,
+      34608,
+      342
+    ],
+    "receipt": [
+      155,
+      35286,
+      359
+    ]
+  },
+  "modules": {
+    "Actual": {
+      "direct": [
+        "StoredSource"
+      ],
+      "facets": {
+        ".olean": "605da4abd7136f5986e04e0d3b357a1701ea0f243fb9ebac4c580da42fb5c5a8"
+      },
+      "physical": 8,
+      "source": "380f0be08b294d20e5b0ff9194d84b8d1c4e279eebc9472e9960dea86c81cb58"
+    },
+    "AllocationBacking": {
+      "direct": [
+        "ProgramBacking"
+      ],
+      "facets": {
+        ".olean": "481e90a9dc2f294dc076f13d9b401040e5fd3fde31f854e88b04ad16bcb56996"
+      },
+      "physical": 24,
+      "source": "e3c0933d1b4ea424e0645a6463324cf1d1ffd36581d9378b982cfbfd8ec8d4b8"
+    },
+    "DirectRetention": {
+      "direct": [
+        "OSPathFrame",
+        "RelocationFields"
+      ],
+      "facets": {
+        ".olean": "3be7cea441438cd6e0479075918f940e20bad8fdec78a02641ebc62b7abca0ba"
+      },
+      "physical": 56,
+      "source": "21463405398577d8b6da69819ea01fd658e2be0f5b20373e0424652edb3f05ad"
+    },
+    "IndexWindows": {
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "facets": {
+        ".olean": "b759658bb3f1e1123d2ba5d36837acee994ba8929098b74bf1896217672653c8"
+      },
+      "physical": 34,
+      "source": "8eacdf5a9467ba553a8203acc587f04d6a52e66575d39b4512ad1e972a511325"
+    },
+    "Inspect": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "e516387d7d18a648b23e0ba2945cbaefa3aaa69da19e4e14c5959a12932ddb47"
+      },
+      "physical": 29,
+      "source": "988e8b56a448e947bdf8a367e7fac2ea4e772f376e4060d34d973537c20ccf9c"
+    },
+    "NoteMemoryView": {
+      "direct": [
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "a09ec391996de5468dd744aeaf43ba4ef91de41243c21aaf7c0cbe58f689acde"
+      },
+      "physical": 185,
+      "source": "6ffade99444893fce66153855053a0808c5937965820a5fdda559079609833c7"
+    },
+    "OSPathFrame": {
+      "direct": [
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".ir": "31a35719e1aeb18ec87b710a29e80f864572d0aacc1fac4b9c594b1015856abc",
+        ".olean": "d877e9007e6bfd89e2b39772ec4012784c9b033dbea8f5d0aa9e2a1e1221a8eb",
+        ".olean.private": "7b03aba41cc00fdfd8538f295334a71e7b2dc8c7aeff0d4dc379d8ad12eb2516",
+        ".olean.server": "4274af3481aa5ceebee753b75d72c962449a21519f84f75ba3673a46d6f15806"
+      },
+      "physical": 93,
+      "source": "7d1ba874096c59cd42bbb955b2b8409763e37887d62979846bcb05d1516cf893"
+    },
+    "Original": {
+      "direct": [
+        "IndexWindows"
+      ],
+      "facets": {
+        ".olean": "f7a7275450bd3cdc291b9d615713109dbffad3a6282868f8aa6f8679b76c3c9d"
+      },
+      "physical": 67,
+      "source": "14f27e88ba2c4dc7fbe3d25edccb5be5a1464ca7e22134e1a24f06607916954e"
+    },
+    "ProgramBacking": {
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "facets": {
+        ".olean": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90"
+      },
+      "physical": 19,
+      "source": "03382b60f3601fa8401b952d8ed63dcb35ae5d13a9e5472cac49e13941eda78d"
+    },
+    "RelocationFields": {
+      "direct": [
+        "AllocationBacking",
+        "NoteMemoryView",
+        "Patchelf.Elf.SourceInsertion.Relocations",
+        "Patchelf.Elf.SourceInsertion.RowDecoder"
+      ],
+      "facets": {
+        ".olean": "5427f7ca42d986319c339b6d03670e08320d3470e98383acd87891f053685ecb"
+      },
+      "physical": 81,
+      "source": "3d1af40ddabeec5da89e6ed249b5bcd846967c095239887f40c927aea181c2c5"
+    },
+    "Run": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "a3bf0858a31fbc653906c9e4eb24fc6457bc3655d23867b05fa1d425ca9d6c22"
+      },
+      "physical": 2,
+      "source": "091f74452427553fca2b8b8db4f0b24ce70e76c7c6421d07ec92e7102c6840b6"
+    },
+    "Source": {
+      "direct": [
+        "Original",
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "3f5fdf217f67fa58755f9e79dac48cb5e00e68bf4757e4340cdb0be69092ba92"
+      },
+      "physical": 48,
+      "source": "110ff03b856a7fc71ad9b81a7c3be6b921bee36f2603db72a483e39db93ff0a6"
+    },
+    "SourceCases": {
+      "direct": [
+        "Source"
+      ],
+      "facets": {
+        ".olean": "5d62c405e8b320b74a62aa3d1b12f832c3018746b67d760f2ad6f282e3d550f0"
+      },
+      "physical": 22,
+      "source": "2b19117544e4267cc6f32b51404780991df3d7d90d957d2a2a85f877aafe187d"
+    },
+    "StoredSource": {
+      "direct": [
+        "DirectRetention",
+        "Source"
+      ],
+      "facets": {
+        ".olean": "71c6de22f0e0fe7ade96d41f1ae12e62827dfae14e09e54d592544a6f29721c2"
+      },
+      "physical": 71,
+      "source": "f1e9b46ba42e16ce2232f28ec77899a9c74eec81d754fabbfa12562d057716f2"
+    }
+  },
+  "product": "b606a959db75f4c44739d6dd11e731a17c3d1bbc",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b"
+}
