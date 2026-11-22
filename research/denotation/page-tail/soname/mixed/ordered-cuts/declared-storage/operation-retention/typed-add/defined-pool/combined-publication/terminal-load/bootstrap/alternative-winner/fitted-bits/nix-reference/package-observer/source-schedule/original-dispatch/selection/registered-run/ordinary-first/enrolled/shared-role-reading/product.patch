@@ -1,0 +1,247 @@
+--- a/Patchelf/CLI/PathOccurrences.lean
++++ b/Patchelf/CLI/PathOccurrences.lean
+@@ -137,9 +137,10 @@
+   | memoryIdentity
+   | separateDebug
+ 
+-def evidence (src raw : ByteArray) (force : Bool) : Except String Evidence := do
++def evidence (src raw : ByteArray) (force : Bool)
++    (acquire : ByteArray → Except String (Option PathNameSource) := pathNameSource) : Except String Evidence := do
+   let same := fun _ : Unit => (memorySamePath src raw force).isOk
+-  match pathNameSource src with
++  match acquire src with
+   | .error message =>
+     if message == "unterminated dynamic table" && same () then return .memoryIdentity
+     if (separateDebugPath src).isOk then return .separateDebug
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -750,9 +750,35 @@
+       need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+   return out
+ 
++/-- A file reader with the exact meaning of fresh role election, including failures. -/
++abbrev RoleReader := {r : ByteArray → Except String (Option ClassView.PathNameSource) // r = ClassView.pathNameSource}
++
++def RoleReader.fresh : RoleReader := ⟨_, rfl⟩
++
++attribute [local instance] ClassView.byteArrayLawfulBEq in
++def RoleReader.atFile (r : RoleReader) (file : ByteArray) : RoleReader :=
++  let saved : Thunk _ := ⟨fun _ => r.val file⟩
++  ⟨fun b => if b == file then saved.get else r.val b, by
++    funext b
++    by_cases h : b = file
++    · simp [h,saved,Thunk.get,r.property]
++    · simp [h,r.property]⟩
++
++/-- The roster and the role reader can share exactly the same fresh election. -/
++abbrev ReadingScope (o : Options) := (ByteArray → RoleReader) × (RoleReader → {v : Options // v = o})
++
++def ReadingScope.fresh (o : Options) : ReadingScope o := (fun _ => .fresh, fun _ => ⟨o,rfl⟩)
++
++def ReadingScope.forSource (o : Options) (src : ByteArray) (roster : RoleReader → List FileConsumer)
++    (declared : roster .fresh = o.consumers) : ReadingScope o :=
++  let original := RoleReader.fresh.atFile src
++  (original.atFile,fun r => ⟨{o with consumers := roster r},by
++    have eq : r = .fresh := Subtype.ext r.property
++    rw [eq,declared]⟩)
++
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) : Except String ByteArray := do
++    (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) (reader : RoleReader := .fresh) : Except String ByteArray := do
+   let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
+     ClassView.InitialLoadTail.fromImage input else pure []
+   let placed ← ClassView.InitialLoadTail.placeWith true demands out
+@@ -779,7 +805,7 @@
+     else observed.check input out
+   if let some path := a.pathValue "--set-rpath" then
+     if !a.has "--remove-rpath" && !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
+-      let basis ← PathOccurrences.evidence input path opts.forceRpath
++      let basis ← PathOccurrences.evidence input path opts.forceRpath reader.val
+       if let .memoryIdentity := basis then
+         unless input == out do throw "extended path observation permits only unchanged bytes"
+       else if let .separateDebug := basis then
+@@ -787,7 +813,7 @@
+       else if let .registered (some source) := basis then
+         unless ClassView.MappedPathSet.hasRequestRole source path do
+           throw "no acquired DYNAMIC for requested path"
+-        let some emitted ← ClassView.pathNameSource out | throw "missing published path roles"
++        let some emitted ← reader.val out | throw "missing published path roles"
+         match reached with
+         | some r => r.counted emitted
+         | none => PathOccurrences.checkCounted input source emitted path opts.forceRpath
+@@ -1068,7 +1094,7 @@
+ def pathBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩)
+-    (reached : Option ReachedSet := none) : Except String (ByteArray × Option ByteArray) := do
++    (reached : Option ReachedSet := none) (reader : RoleReader := .fresh) : Except String (ByteArray × Option ByteArray) := do
+   let published := Id.run do
+     unless a.ordinaryPathSet do return out
+     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+@@ -1086,7 +1112,7 @@
+   if let some before := original.val then
+     checkI386Imports before published
+     enrolled := ClassView.pathStringTag
+-  let bytes ← flagBytes a opts input published roleGoal enrolled reached
++  let bytes ← flagBytes a opts input published roleGoal enrolled reached reader
+   return (bytes,if input != out && (a.pathValue "--set-rpath").isSome then some out else none)
+ 
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -1210,12 +1236,12 @@
+ def pathOrNeededBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "")
+-    (invalidateCache : Bool := false) (reached : Option ReachedSet := none) :
++    (invalidateCache : Bool := false) (reached : Option ReachedSet := none) (reader : RoleReader := .fresh) :
+     Except String (ByteArray × Option ByteArray) := do
+   let out ← cacheRemovalPublication input out alternative invalidateCache
+   if a.editsSearchPath then ClassView.retainRuntimeRelocations input out
+   if !a.replacements.isEmpty then NeededReplacement.retainForeignOperands input out
+-  pathBytes a opts input out roleGoal (reached := reached)
++  pathBytes a opts input out roleGoal (reached := reached) (reader := reader)
+ 
+ 
+ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -1268,9 +1294,9 @@
+   return out
+ 
+ /-- A mode-only request can keep the complete input or retag its existing path fields. -/
+-def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option ByteArray := do
++def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) (reader : RoleReader := .fresh) : Option ByteArray := do
+   guard (!path.isEmpty && !path.data.contains 0)
+-  let some roles ← (ClassView.pathNameSource src).toOption | none
++  let some roles ← (reader.val src).toOption | none
+   if (ClassView.MappedPathSet.acceptElected src roles roles path force src).isOk then return src
+   guard ((FileTrailer.split src e).body == src)
+   guard ((ResolutionCache.cacheOwner src e).toOption == some none &&
+@@ -1355,14 +1381,14 @@
+   ordinaryPathBody a opts input ordinaryPath (← ordinaryPathInput a input)
+ 
+ /-- Prefer a checked mode-only edit, then try the ordinary writer with its existing repair. -/
+-def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) : IO ByteArray := do
++def preferredPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray) (reader : RoleReader := .fresh) : IO ByteArray := do
+   let pe ← ordinaryPathInput a input
+   let path := (a.pathValue "--set-rpath").getD {}
+   if !a.has "--no-clobber-old-sections" then
+-    if let some out := storedMode? input path pe.elf opts.forceRpath then
++    if let some out := storedMode? input path pe.elf opts.forceRpath reader then
+       return ← restorePathOutput a opts input pe.elf (FileTrailer.split input pe.elf) out
+   let out ← ordinaryPathBody a opts input true pe
+-  match ← IO.ofExcept (ClassView.pathNameSource input) with
++  match ← IO.ofExcept (reader.val input) with
+   | some source => IO.ofExcept (PathOccurrences.checkOrRepair input source path opts.forceRpath out)
+   | none => pure out
+ 
+@@ -1729,26 +1755,28 @@
+   DynamicRows.write src (edits ++ words) frame
+ 
+ open ClassView MappedPathSet in
+-def admittedStored? (a : FlagArgs) (opts : Options) (src : ByteArray) (choose : StoredAlternative) :
++def admittedStored? (a : FlagArgs) (opts : Options) (src : ByteArray) (choose : StoredAlternative) (scope : ReadingScope opts := .fresh opts) :
+     Option {r : ByteArray × Option ByteArray // checkFileContext opts src r.1 = .ok ()} := do
+   guard (a.ordinaryPathSet && !opts.forceRpath)
+   let text ← a.pathValue "--set-rpath"
+   guard (!text.isEmpty && !text.data.contains 0)
+   let e := (← (parse src).toOption).elf
+   guard ((commandSectionNames e).isOk && (ResolutionCache.cacheOwner src e).toOption == some none)
+-  let some s ← (pathNameSource src).toOption | none
++  let some s ← ((scope.1 src).val src).toOption | none
+   guard (supported s true true &&
+     (s.view.runtimeCacheNotes src).toOption.any List.isEmpty)
+   let (words,frame,spans) ← (originalStoredRows src text e s).toOption
+   let raw ← (storedOffer src text words frame spans choose).toOption
+-  let ready ← (pathOrNeededBytes a opts src raw).toOption
++  let reader := scope.1 raw
++  let ready ← (pathOrNeededBytes a opts src raw (reader := reader)).toOption
+   guard (ready.1 == raw && (validateBytes raw).isOk &&
+     (restorePoolReaders src e raw).toOption == some raw && (checkMappedNotes e src raw).isOk)
+-  match h : checkFileContext opts src ready.1 with
+-  | .ok () => return ⟨ready,h⟩
++  let cfg := scope.2 reader
++  match h : checkFileContext cfg.val src ready.1 with
++  | .ok () => return ⟨ready,cfg.property ▸ h⟩
+   | .error _ => none
+ 
+-def ordinaryFlagInput (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) (refuse : IO.Error → IO Unit := throw) : IO Unit := do
++def ordinaryFlagInput (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray) (refuse : IO.Error → IO Unit := throw) (scope : ReadingScope opts := .fresh opts) : IO Unit := do
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+@@ -1779,11 +1807,12 @@
+   let mut rejected : Option String := none
+   if !foreign && a.ordinaryPathSet then
+     let preferred ← try
+-      pure (some (← preferredPathOutput a opts input))
++      pure (some (← preferredPathOutput a opts input (scope.1 input)))
+     catch _ => pure none
+     if let some out := preferred then
+-      match pathOrNeededBytes a opts input out with
+-      | .ok bytes => return ← commitPrepared a opts path input bytes refuse
++      let reader := scope.1 out
++      match pathOrNeededBytes a opts input out (reader := reader) with
++      | .ok bytes => return ← commitPrepared a (scope.2 reader).val path input bytes refuse
+       | .error why =>
+         if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) refuse
+         rejected := some why
+@@ -2094,28 +2123,31 @@
+       rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why) refuse
+     match ordinary with
+     | .ok (out,reached) =>
+-      let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
+-        else pathBytes a opts input out (reached := reached)
++      let reader := scope.1 out
++      let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached) (reader := reader)
++        else pathBytes a opts input out (reached := reached) (reader := reader)
+       match ready with
+-      | .ok bytes => commitPrepared a opts path input bytes refuse
++      | .ok bytes => commitPrepared a (scope.2 reader).val path input bytes refuse
+       | .error why => recover (IO.userError why) true
+     | .error why => recover why false
+ 
+ /-- Choose an action before executing it. A publication error cannot select another action. -/
+ def selectStored (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+-    (alternative : Option StoredAlternative) : IO Unit :=
++    (alternative : Option StoredAlternative) (scope : ReadingScope opts := .fresh opts) : IO Unit :=
+   match alternative with
+-  | none => ordinaryFlagInput a opts path input
+-  | some choose => ordinaryFlagInput a opts path input fun why =>
++  | none => ordinaryFlagInput a opts path input (scope := scope)
++  | some choose => ordinaryFlagInput a opts path input (scope := scope) fun why =>
+     match why with
+-    | .userError _ => match admittedStored? a opts input choose with
++    | .userError _ => match admittedStored? a opts input choose scope with
+       | some ready => commitChecked a opts path input ready.val ready.property
+       | none => throw why
+     | _ => throw why
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (alternative : Option StoredAlternative := none) : IO Unit := do
+-  selectStored a opts path (← IO.FS.readBinFile path) alternative
++    (alternative : Option StoredAlternative := none)
++    (observeFile : ByteArray → ReadingScope opts := fun _ => .fresh opts) : IO Unit := do
++  let input ← IO.FS.readBinFile path
++  selectStored a opts path input alternative (observeFile input)
+ 
+ def flagHelp := "syntax: patchelf
+   [--set-interpreter FILENAME]
+@@ -2156,7 +2188,9 @@
+ 
+ def runFlags (args : List String) (process : Bool := false)
+     (consumers : System.FilePath → List FileConsumer := fun _ => [])
+-    (alternative : System.FilePath → Option StoredAlternative := fun _ => none) : IO UInt32 := do
++    (alternative : System.FilePath → Option StoredAlternative := fun _ => none)
++    (observeFile : ∀ p (o : Options), o.consumers = consumers p → ByteArray → ReadingScope o :=
++      fun _ o _ _ => .fresh o) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -2172,7 +2206,7 @@
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a { opts with consumers := consumers path } path (alternative path)
++        flagFile a { opts with consumers := consumers path } path (alternative path) (observeFile path _ rfl)
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"

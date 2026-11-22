@@ -1,0 +1,162 @@
+--- a/Meaning.lean
++++ b/Meaning.lean
+@@ -3,13 +3,13 @@
+ namespace PackageSet
+ abbrev E := Except String
+ 
+-def role (b : ByteArray) : E PathNameSource := do
+-  let some r ← pathNameSource b | throw "missing enrolled dynamic roles"
++def role (b : ByteArray) (read : RoleReader := .fresh) : E PathNameSource := do
++  let some r ← read.val b | throw "missing enrolled dynamic roles"
+   return r
+ 
+-def observe (raw : ByteArray) : FileConsumer := ⟨"package SET observations",fun src out => do
+-  let s ← role src
+-  let t ← role out
++def observe (raw : ByteArray) (read : RoleReader := .fresh) : FileConsumer := ⟨"package SET observations",fun src out => do
++  let s ← role src read
++  let t ← role out read
+   let wanted ← PathOccurrences.goal src s raw false
+   need (wanted == normalize t.meaning) "changed enrolled path or dynamic names"
+   PathVersionNeeds.check src s out t
+--- a/PackageResult.lean
++++ b/PackageResult.lean
+@@ -1,3 +1,4 @@
++import SameRun
+ import RunProgress
+ import SelectedPackage
+ open Patchelf Elf ClassView CLI OriginalSelection StoredNeeded
+@@ -14,10 +15,10 @@
+ 
+ def file (cfg : Options) (src raw : ByteArray) (dest path : String) (keep : Bool)
+     (mode : cfg.forceRpath = false) (roster : cfg.consumers = [observe raw])
+-    (cls : src[4]? = some 2) (little : src[5]? = some 1) :
++    (cls : src[4]? = some 2) (little : src[5]? = some 1) (observeFile : ByteArray → ReadingScope cfg := fun _ => .fresh cfg) :
+     Except String (PLift (∀ w start, IO.FS.readBinFile ⟨path⟩ w = .ok src start →
+       let a := OrdinaryRun.args raw dest path keep
+-      let run := flagFile a cfg ⟨path⟩ (some storedOnly) w
++      let run := flagFile a cfg ⟨path⟩ (some storedOnly) (observeFile := observeFile) w
+       (∃ (b : ByteArray × Option ByteArray), ∃ u, ∃ checked : checkFileContext cfg src b.1 = .ok (), Denotes src b.1 raw ∧
+         run = commitChecked a cfg ⟨path⟩ src b checked u) ∨
+       (∃ e u, (match e with | IO.Error.userError _ => False | _ => True) ∧ run = .error e u) ∨
+@@ -26,6 +27,7 @@
+   return ⟨by
+     intro w start read
+     dsimp only
++    rw [Shared.file]
+     have cmd : command raw dest path keep = OrdinaryRun.args raw dest path keep := by cases keep <;> rfl
+     have witness := s.offer
+     rw [cmd] at witness
+--- a/RunProgress.lean
++++ b/RunProgress.lean
+@@ -99,13 +99,13 @@
+     {choose : StoredAlternative} {ready : {b : ByteArray × Option ByteArray // checkFileContext cfg src b.1 = .ok ()}}
+     (offer : admittedStored? (args text dest file keep) cfg src choose = some ready) :
+     let a := args text dest file keep
+-    let run := flagFile a cfg ⟨file⟩ (some choose) w
+-    (∃ bytes v, (∀ r, ordinaryFlagInput a cfg ⟨file⟩ src r start =
++    let run := flagFile a cfg ⟨file⟩ (some choose) (observeFile := fun _ => .fresh cfg) w
++    (∃ bytes v, (∀ r, ordinaryFlagInput a cfg ⟨file⟩ src r (scope := .fresh cfg) start =
+           commitPrepared a cfg ⟨file⟩ src bytes r v) ∧
+       run = match h : checkFileContext cfg src bytes.1 with
+         | .ok () => commitChecked a cfg ⟨file⟩ src bytes h v
+         | .error _ => commitChecked a cfg ⟨file⟩ src ready.val ready.property v) ∨
+-    (∃ why v, (∀ r, ordinaryFlagInput a cfg ⟨file⟩ src r start = r why v) ∧
++    (∃ why v, (∀ r, ordinaryFlagInput a cfg ⟨file⟩ src r (scope := .fresh cfg) start = r why v) ∧
+       run = match why with
+         | .userError _ => commitChecked a cfg ⟨file⟩ src ready.val ready.property v
+         | _ => (throw why : IO Unit) v) ∨
+@@ -116,7 +116,7 @@
+   let refuse : IO.Error → IO Unit := fun why => match why with
+     | .userError _ => commitChecked a cfg ⟨file⟩ src ready.val ready.property
+     | _ => throw why
+-  have startAt : flagFile a cfg ⟨file⟩ (some choose) w = ordinaryFlagInput a cfg ⟨file⟩ src refuse start := by
++  have startAt : flagFile a cfg ⟨file⟩ (some choose) (observeFile := fun _ => .fresh cfg) w = ordinaryFlagInput a cfg ⟨file⟩ src refuse (scope := .fresh cfg) start := by
+     change EST.bind (IO.FS.readBinFile ⟨file⟩) _ w = _
+     simp only [EST.bind,read]
+     exact congrFun (OrdinaryChoice.offered a cfg ⟨file⟩ src choose ready offer) start
+--- a/PackagePrepared.lean
++++ b/PackagePrepared.lean
+@@ -59,8 +59,8 @@
+         ⟨a,b,first,last,same⟩ version ⟨old,originalObjects,freshObjects⟩ noClobber true
+     · rw [checkFileContext,enrolled]
+       change ((PackageSet.observe raw).check src _ >>= fun _ => Except.ok ()) = _
+-      have sourceRole : PackageSet.role src = .ok s := by simp [PackageSet.role,r.before,s,Bind.bind,Except.bind,pure,Except.pure]
+-      have targetRole : PackageSet.role (emit src ws) = .ok t := by simp [PackageSet.role,r.after,t,Bind.bind,Except.bind,pure,Except.pure]
++      have sourceRole : PackageSet.role src = .ok s := by simp [PackageSet.role,RoleReader.fresh,r.before,s,Bind.bind,Except.bind,pure,Except.pure]
++      have targetRole : PackageSet.role (emit src ws) = .ok t := by simp [PackageSet.role,RoleReader.fresh,r.after,t,Bind.bind,Except.bind,pure,Except.pure]
+       rw [PackageSet.observed.mpr ⟨s,t,normalize t.meaning,old,old,a,b,sourceRole,targetRole,
+         hg.trans (congrArg Except.ok (wanted.trans r.effect.symm)),beq_self_eq_true _,version,
+         originalObjects,freshObjects,beq_self_eq_true _,first,last,same,reloc⟩]
+--- a/SelectedPackage.lean
++++ b/SelectedPackage.lean
+@@ -45,7 +45,8 @@
+     change admittedStored? a opts src storedOnly = _
+     dsimp only [e] at original hw restored notes
+     change pathOrNeededBytes a opts src (emit src ws) = _ at ready
+-    simp only [admittedStored?,simple,mode,path,plain,original,hp,hr,supports,hw,offered,ready,valid,
++    dsimp only [RoleReader.fresh] at ready
++    simp only [admittedStored?,ReadingScope.fresh,RoleReader.fresh,simple,mode,path,plain,original,hp,hr,supports,hw,offered,ready,valid,
+       restored,notes,Bool.not_false,Bool.and_self,guard,Bind.bind,Option.bind,optOk,
+       Pure.pure,ite_true,beq_self_eq_true,good]
+     split
+--- a/Returned.lean
++++ b/Returned.lean
+@@ -38,7 +38,7 @@
+   have thrown {α β : Type} (why : String) (k : α → Except String β) :
+       ((throw why : Except String α) >>= k) = (.error why) := rfl
+   change flagBytes a opts src out none en = .ok y at h
+-  simp only [flagBytes,changed,demands,okbind,placed,interp,edits,Bool.or_true, Bool.and_self,
++  simp only [flagBytes,RoleReader.fresh,changed,demands,okbind,placed,interp,edits,Bool.or_true, Bool.and_self,
+     if_true,plan,startup,no,set,add,son,needAdd,empty,Bool.false_and, Bool.not_false,
+     Option.isNone_none,Bool.true_and,if_false,Option.isSome_some, Bool.false_eq_true,pure_bind,
+     thrown,reg,onlyPath,noneed, norename, Option.isSome_none, bne_self_eq_false, List.isEmpty_nil, Bool.not_true,ite_self, Bool.bne_false, Bool.false_or] at h
+--- a/Bare.lean
++++ b/Bare.lean
+@@ -37,7 +37,7 @@
+   have checkedVersion : PathVersionNeeds.checkAfter src s out t [] ⟨[],[]⟩ = .ok () := by
+     simp [PathVersionNeeds.checkAfter,version,Bind.bind,Except.bind,Pure.pure,Except.pure]
+   have noNul : (0 : UInt8) ∉ text.data := by simpa using plain
+-  cases noClobber <;> cases argvOrder <;> simp [packageArgs,pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,
++  cases noClobber <;> cases argvOrder <;> simp [packageArgs,pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,RoleReader.fresh,
+     ordinaryI386Imports,ordinaryI386Set,publishedMipsRoles,retainMipsRoles,linuxMips32,checkPathStringRoles,
+     args,FlagArgs.ordinaryPathSet,FlagArgs.editsSearchPath,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,
+     FlagArgs.byteStrings,List.lookup,keep,low,plan,placed,before,after,same,reloc,checkedVersion,
+--- a/Exercise.lean
++++ b/Exercise.lean
+@@ -7,16 +7,18 @@
+   let src ← IO.FS.readBinFile file
+   let core := PackageSet.observe raw
+   let extra := if addr.isEmpty then [] else [FileConsumer.retain "63-byte mapped package reading" (SourceWindow.reading addr.toNat! 255)]
+-  let roster := [core] ++ extra
++  let roster := fun (r : RoleReader) => [PackageSet.observe raw r] ++ extra
+   match action with
+   | "inspect" => IO.println (repr (core.check src (← IO.FS.readBinFile dest))); return 0
+   | "offer" =>
+     let .files a ← parseFlagArgs ["--set-rpath",txt,"--output",dest,file] {} true | return 2
+-    let some out := admittedStored? a {outputPath := some dest,consumers := roster} src (fun _ _ _ _ => some none) | return 1
++    let some out := admittedStored? a {outputPath := some dest,consumers := roster .fresh} src (fun _ _ _ _ => some none) | return 1
+     IO.FS.writeBinFile dest out.val.1
+     return 0
+   | _ =>
+     let args := (if action == "noclobber" then ["--no-clobber-old-sections"] else []) ++
+       ["--set-rpath",txt,"--output",dest,file]
+-    runFlags args true (fun _ => if mode == "plain" then [] else roster)
++    runFlags args true (fun _ => if mode == "plain" then [] else roster .fresh)
+       (fun _ => if mode == "both" then some (fun _ _ _ _ => some none) else none)
++      (fun _ cfg registered src => if h : mode == "plain" then .fresh cfg else
++        .forSource cfg src roster (by simpa only [if_neg h] using registered.symm))
+--- a/Benchmark.lean
++++ b/Benchmark.lean
+@@ -6,7 +6,10 @@
+   for i in [:n.toNat!+1] do
+     for use in (if i % 2 == 0 then [false,true] else [true,false]) do
+       let begin ← IO.monoNanosNow
+-      let status ← runFlags argv true (fun _ => if use then [PackageSet.observe text.toUTF8] else []) (fun _ => some (fun _ _ _ _ => some none))
++      let status ← runFlags argv true (fun _ => [PackageSet.observe text.toUTF8]) (fun _ => some (fun _ _ _ _ => some none))
++        (fun _ cfg registered src => if use then
++          .forSource cfg src (fun r => [PackageSet.observe text.toUTF8 r]) registered.symm
++          else .fresh cfg)
+       let stop ← IO.monoNanosNow
+       if status != 0 then return status
+       if i > 0 then IO.println s!"{use} {stop-begin}"
