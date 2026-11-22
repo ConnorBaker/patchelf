@@ -1,0 +1,10 @@
+--- MovedCaller.lean
++++ MovedCaller.lean
+@@ -42,6 +42,7 @@
+   rw [r.cleanStage,r.raw_eq]
+   simp only [Result.combinedWords,emit,List.foldr_append]
+ 
++attribute [local irreducible] check CLI.PathOccurrences.check MappedPathSet.cleanup moveRawPool supported parse validateImageSections ResolutionCache.cacheOwner pathNameSource
+ def fromSource (src raw : ByteArray) (policy : Bool)
+     (forecast : {s : Start src raw true} → (q : Second s) → (c : Context q) →
+       E {spans // versionResources q.result c.target=.ok spans}) : E {r : Result src raw // r.policy=policy} := do
