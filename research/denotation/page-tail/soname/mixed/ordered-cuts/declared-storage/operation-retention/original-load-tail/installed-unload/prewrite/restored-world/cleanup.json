@@ -1,0 +1,56 @@
+{
+  "evidence": "026a864cf3a947faff8a5d2f8cc905177bf6d5c8",
+  "product": "7558cd19ac1d9c07e70bc164912b93579b90c236",
+  "retiredUTC": "2026-11-22T07:10:48.697919+00:00",
+  "removed": [
+    "/tmp/patchelf-planned-world.vIXGEIUq",
+    "/tmp/patchelf-planned-world-owner"
+  ],
+  "scratchWorktrees": 0,
+  "scratchBranches": 0,
+  "externalBorrowersReleased": [
+    "root (Qualification and final RestoredWorld independent kernel, MAIN control)",
+    "reuse_challenge (FileTrailer and source readers; by-value release)"
+  ],
+  "byValueParentReleased": "interp_source 7558 direct product, source readers, fixtures",
+  "storage": {
+    "distinctFileInodes": 815,
+    "allocatedBytesAcrossFileInodes": 145080320,
+    "allocatedBytesOnLastInTreeFileLink": 145080320,
+    "method": "st_blocks times 512, excluding directory blocks and global filesystem changes"
+  },
+  "replays": "Both temporary fresh receiver stages self-removed; final results and binding graph are in the evidence commit.",
+  "guard": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "roots": [
+      "/dev/shm",
+      "/tmp/patchelf-preserved-architecture-60pyqz0r",
+      "/tmp/patchelf-root-join-vxxxgkkq",
+      "/tmp/patchelf-preserved-doc-274c1cv4",
+      "/tmp/patchelf-doc-advance-8p0dobp0",
+      "/tmp/patchelf-document-merge-dk08j7lo",
+      "/tmp/patchelf-49b-soname-native-1zmis35f",
+      "/tmp/patchelf-current-docs-iv63LoAT",
+      "/tmp/patchelf-finite-environment-quarantine-jnk2bvvl",
+      "/tmp/patchelf-lean-toolchains",
+      "/tmp/patchelf-doc-stack-wej23txc",
+      "/tmp/patchelf-generic-role-42-l1QddCO8",
+      "/tmp/patchelf-prior-art-qKoYMCcy",
+      "/tmp/patchelf-format-research",
+      "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+      "/tmp/patchelf-shrink-private-sdk",
+      "/tmp/patchelf-platform-qemu-mips-rootfs",
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-rebased",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/.cache/patchelf-research"
+    ],
+    "symlinksChecked": 947,
+    "incoming": [],
+    "pointers": [
+      "/tmp/patchelf-planned-world-owner"
+    ],
+    "active": [],
+    "inaccessibleProcessFDDirectories": 443
+  }
+}
