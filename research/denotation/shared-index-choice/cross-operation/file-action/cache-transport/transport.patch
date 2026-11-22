@@ -1,0 +1,139 @@
+--- a/Patchelf/Elf/PackageObjectReads.lean
++++ b/Patchelf/Elf/PackageObjectReads.lean
+@@ -34,4 +34,16 @@
+   (r.linked.map (Option.map (·.bytes src)),r.worlds.map fun w =>
+     (w.1,w.2.map (List.map (·.bytes src))))
+ 
++/-- Follow the surviving symbol table through the actual deletion of one section row. -/
++def afterSectionErasure (removed : Nat) (ids : List ObjectId) : Except String (List ObjectId) :=
++  ids.mapM fun (table,row) => do
++    need (table != removed) "erased enrolled symbol table"
++    return (if table < removed then table else table-1,row)
++
++def PackageObjectReads.reopen (old : PackageObjectReads) (original b : ByteArray) (ids : List ObjectId) :
++    Except String PackageObjectReads := do
++  let now ← packageObjectReads b ids
++  need (old.meaning original == now.meaning b) "changed enrolled symbol occurrence"
++  return now
++
+ end Patchelf.Elf.ClassView
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -320,21 +320,35 @@
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+-def flagReplacement (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span)) : FlagRun Unit := do
++/-- Carry the enrolled occurrences and their freshly read storage through cache removal. -/
++abbrev ReplacementTransport := FlagFileState → ByteArray → Except String (List ClassView.ObjectId × List ClassView.Span)
++
++def flagReplacementFor (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span))
++    (transport : Option ReplacementTransport) : FlagRun (Option (List ClassView.ObjectId)) := do
+   if !a.replacements.isEmpty then
+     let st ← get
+     if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
+       if request.invalidate then flagDropResolutionCache
+       let current ← get
+-      if frame.isSome && current.bytes != st.bytes then
+-        throw <| IO.userError "cache removal needs transport of enrolled symbol occurrences"
+-      let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize (frame := frame.getD []))
++      let (moved,reads) ← if frame.isSome && current.bytes != st.bytes then do
++        let some rebase := transport | throw (IO.userError "cache removal needs transport of enrolled symbol occurrences")
++        let (ids,reads) ← IO.ofExcept (rebase st current.bytes)
++        pure (some ids,reads)
++      else pure (none,frame.getD [])
++      let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize (frame := reads))
+       flagStep (.ok (.bytes out)) .replaceNeeded
+       let retained := (← get).bytes
+       if retained != out then IO.ofExcept (request.check retained)
+ 
+-def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false)
+-    (frame : Option (List ClassView.Span) := none) : FlagRun Unit := do
++      return moved
++  return none
++
++def flagReplacement (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span)) : FlagRun Unit :=
++  discard <| flagReplacementFor a opts frame none
++
++def flagRunActionsFor (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings : Bool)
++    (frame : Option (List ClassView.Span)) (transport : Option ReplacementTransport) :
++    FlagRun (Option (List ClassView.ObjectId)) := do
+   let e := (← get).parsed.elf
+   if a.has "--print-interpreter" then
+     let some bytes := e.interp
+@@ -456,7 +470,7 @@
+     else
+       let current ← get
+       flagStep (removeNeededManyBytes current.bytes current.parsed.elf (a.byteStrings "--remove-needed"))
+-  flagReplacement a opts frame
++  let moved ← flagReplacementFor a opts frame transport
+   if !(a.byteStrings "--add-needed").isEmpty then
+     flagDropResolutionCache
+     flagStep (addNeededManyBytes opts (← get).parsed.elf (a.byteStrings "--add-needed"))
+@@ -496,6 +510,12 @@
+         | .error _ => IO.ofExcept (renameInStoredPool st.bytes st.parsed.elf after a.renames)
+         else pure ordinary
+       flagStep (.ok (.bytes output)) .rename
++
++  return moved
++
++def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false)
++    (frame : Option (List ClassView.Span) := none) : FlagRun Unit :=
++  discard <| flagRunActionsFor a opts ordinaryPath wholeStrings frame none
+ 
+ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
+   a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+@@ -1025,8 +1045,9 @@
+     else pure restored
+     else pure restored
+ 
+-def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+-    (ordinaryPath : Bool) (pe : ParsedElf) (frame : Option (List ClassView.Span) := none) : IO ByteArray := do
++def ordinaryPathBodyFor (a : FlagArgs) (opts : Options) (input : ByteArray)
++    (ordinaryPath : Bool) (pe : ParsedElf) (frame : Option (List ClassView.Span))
++    (transport : Option ReplacementTransport) : IO (ByteArray × Option (List ClassView.ObjectId)) := do
+   let retained := if a.has "--no-clobber-old-sections" then some [] else none
+   let parts := FileTrailer.split input pe.elf
+   let wholeStrings := pe.elf.header.machine == 183 && pe.elf.header.objType == 3 &&
+@@ -1034,7 +1055,7 @@
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+-  let (_, result) ← (flagRunActions a opts ordinaryPath wholeStrings frame).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
++  let (moved, result) ← (flagRunActionsFor a opts ordinaryPath wholeStrings frame transport).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
+   -- A complete reached image may have restored the suffix in an earlier step.
+   -- Re-elect its body, then interpret the original holes and suffix exactly once.
+   let body := if wholeStrings && result.bytes != input then
+@@ -1060,7 +1081,11 @@
+     IO.ofExcept (expected.check out)
+   if out != input then
+     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+-  return out
++  return (out,moved)
++
++def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
++    (ordinaryPath : Bool) (pe : ParsedElf) (frame : Option (List ClassView.Span) := none) : IO ByteArray :=
++  Prod.fst <$> ordinaryPathBodyFor a opts input ordinaryPath pe frame none
+ 
+ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
+     (ordinaryPath : Bool := false) : IO ByteArray := do
+@@ -1466,13 +1491,15 @@
+   let pe ← ordinaryPathInput a input
+   let before ← IO.ofExcept (ClassView.packageObjectReads input ids)
+   let request ← IO.ofExcept (NeededReplacement.request input pe.elf a.replacements)
+-  let out ← ordinaryPathBody a opts input false pe (some before.frame)
++  let transport : ReplacementTransport := fun st b => do
++    let some i ← ResolutionCache.removalIndex st.bytes st.parsed.elf | throw "changed cache step without section erasure"
++    let moved ← ClassView.afterSectionErasure i ids
++    return (moved,(← before.reopen input b moved).frame)
++  let (out,moved) ← ordinaryPathBodyFor a opts input false pe (some before.frame) (some transport)
+   let ready ← IO.ofExcept (pathBytes a opts input out)
+   if let some r := request then IO.ofExcept (r.check ready.1)
+   else unless ready.1 == input do throw <| IO.userError "enrolled identity would rewrite the file"
+-  let after ← IO.ofExcept (ClassView.packageObjectReads ready.1 ids)
+-  unless before.meaning input == after.meaning ready.1 do
+-    throw <| IO.userError "changed enrolled symbol occurrence"
++  discard <| IO.ofExcept (before.reopen input ready.1 (moved.getD ids))
+   commitPrepared a opts path input ready
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
