@@ -1,0 +1,173 @@
+{
+  "selected": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "scanner": "059d1ed350b1cbd9ac494d9528ad6c9be05c223a1f1b1f73fdf6a3430f6a338e",
+  "rows": [
+    {
+      "flags": 7,
+      "request": "$ORIGIN/../lib/long-directory-name",
+      "originalRpath": "/original/long",
+      "source": {
+        "sha256": "8b202cbc28ca55ecb2680b346ba73c047b0ac55f90dbd117228e8a88cbba8523",
+        "originalNameOffsets": [
+          341
+        ],
+        "markerCount": 1,
+        "soname": "libsample.so",
+        "execDlopen": [
+          0,
+          0
+        ]
+      },
+      "selected": {
+        "sha256": "cf4de6c611f341ace9ad002cf94d71612712b316ec58fea6d567c24fd6911a84",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          0,
+          0
+        ]
+      },
+      "upstream": {
+        "sha256": "481155b08eb6111cea696c85805ae333539570febbca9a0f8c5204251e1a97f5",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "flags": 5,
+      "request": "$ORIGIN/../lib/long-directory-name",
+      "originalRpath": "/original/long",
+      "source": {
+        "sha256": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+        "originalNameOffsets": [
+          341
+        ],
+        "markerCount": 1,
+        "soname": "libsample.so",
+        "execDlopen": [
+          53,
+          0
+        ]
+      },
+      "selected": {
+        "sha256": "39a29cc9c3e1d112035588e47c6a945c3fe74083ffaf5701320565d47ff407aa",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          0,
+          0
+        ]
+      },
+      "upstream": {
+        "sha256": "824ff0e78331e902432c55d99ae64599c80c82688397fccb6c5cdaecaf627117",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          53,
+          0
+        ]
+      }
+    },
+    {
+      "flags": 5,
+      "request": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "originalRpath": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+      "source": {
+        "sha256": "4f062a61e0b41b9ce6107dfc772e910274d0778aecd776e6f9508404ae293dd0",
+        "originalNameOffsets": [
+          341
+        ],
+        "markerCount": 1,
+        "soname": "libsample.so",
+        "execDlopen": [
+          53,
+          0
+        ],
+        "narReferences": [
+          "0123456789abcdfghijklmnpqrsvwxyz-old"
+        ]
+      },
+      "selected": {
+        "sha256": "97c9589ad068e8d7828b35ca9c098eba4635cdb4b7beffedc249fe9dd2e9fece",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          0,
+          0
+        ],
+        "narReferences": []
+      },
+      "upstream": {
+        "sha256": "dbd0ab091e851d5fa6eb11dc0975d48e8da48fbec65c4021ec9e3d7a81fa670e",
+        "originalNameOffsets": [],
+        "markerCount": 0,
+        "soname": "libsample.so",
+        "execDlopen": [
+          53,
+          0
+        ],
+        "narReferences": []
+      }
+    },
+    {
+      "flags": 5,
+      "request": "$ORIGIN/../lib/long-directory-name$ORIGIN/../lib/long-directory-name",
+      "originalRpath": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+      "source": {
+        "sha256": "df3af7bfbfb371ede6fc86883f6a909820a4c47be3d9805c4fbeb63525e987c6",
+        "originalNameOffsets": [
+          328
+        ],
+        "markerCount": 1,
+        "soname": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+        "execDlopen": [
+          53,
+          0
+        ],
+        "narReferences": [
+          "0123456789abcdfghijklmnpqrsvwxyz-old"
+        ]
+      },
+      "selected": {
+        "sha256": "fa8fc906edb0651c168e7af27bb6529cec43408df464f4cc8e5e80021941ea22",
+        "originalNameOffsets": [
+          4112
+        ],
+        "markerCount": 1,
+        "soname": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+        "execDlopen": [
+          0,
+          0
+        ],
+        "narReferences": [
+          "0123456789abcdfghijklmnpqrsvwxyz-old"
+        ]
+      },
+      "upstream": {
+        "sha256": "5723d06d688229aaf0d9175609526bb4185d92b7cf96db38d24976e5c6317dbe",
+        "originalNameOffsets": [
+          66320
+        ],
+        "markerCount": 1,
+        "soname": "/nix/store/0123456789abcdfghijklmnpqrsvwxyz-old/lib",
+        "execDlopen": [
+          53,
+          0
+        ],
+        "narReferences": [
+          "0123456789abcdfghijklmnpqrsvwxyz-old"
+        ]
+      }
+    }
+  ]
+}
