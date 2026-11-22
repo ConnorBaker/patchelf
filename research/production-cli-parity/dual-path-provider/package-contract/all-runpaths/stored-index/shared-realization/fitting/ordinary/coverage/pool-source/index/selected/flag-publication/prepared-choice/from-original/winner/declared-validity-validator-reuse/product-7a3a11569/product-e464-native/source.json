@@ -1,0 +1,27 @@
+{
+  "source": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "base": "cd612d0a3b151184e41a2d0fc1369b9d48d44d43",
+  "selectedSource": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "archivePaths": [
+    "lean",
+    "tests",
+    "version"
+  ],
+  "archiveSHA": "4f627073046007052fb751d777a877b6f519c376b34acc3b377e5eff14a8df77",
+  "sourceMethod": "single clean normal by-value archive; no AOT/trace donor retained; original pinned SDK and private Cli source materialization",
+  "compileTimeReads": [
+    {
+      "consumer": "lean/Patchelf/CLI/Flags.lean",
+      "literal": "../../../version",
+      "path": "version",
+      "sha256": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650"
+    }
+  ],
+  "configHashesBeforeFirstBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  }
+}

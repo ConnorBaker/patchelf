@@ -1,0 +1,1095 @@
+{
+  "binaries": {
+    "selected": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+    "candidate": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53"
+  },
+  "affinity": [
+    17
+  ],
+  "pairsPerCase": 8,
+  "warmupPerBinaryPerCase": 1,
+  "commands": 54,
+  "cases": {
+    "tail-equal": [
+      {
+        "selected": {
+          "round": 0,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33356442,
+          "childCPUSeconds": 0.031918000000000016,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 0,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34823899,
+          "childCPUSeconds": 0.03281100000000003,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 1,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33945120,
+          "childCPUSeconds": 0.03263499999999998,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 1,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33576652,
+          "childCPUSeconds": 0.032238999999999976,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 2,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34010273,
+          "childCPUSeconds": 0.03256699999999996,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 2,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 89162779,
+          "childCPUSeconds": 0.03313199999999997,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 3,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 47009178,
+          "childCPUSeconds": 0.03364000000000006,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 3,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 46027855,
+          "childCPUSeconds": 0.033792999999999795,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 4,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 73806501,
+          "childCPUSeconds": 0.033981999999999846,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 4,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34633864,
+          "childCPUSeconds": 0.03300399999999981,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 5,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 43192205,
+          "childCPUSeconds": 0.03354900000000002,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 5,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 37252503,
+          "childCPUSeconds": 0.03207400000000005,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 6,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 32917844,
+          "childCPUSeconds": 0.031560000000000255,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 6,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34714233,
+          "childCPUSeconds": 0.03261999999999976,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 7,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33810558,
+          "childCPUSeconds": 0.032491000000000214,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 7,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-equal.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-equal.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 32446878,
+          "childCPUSeconds": 0.031117999999999868,
+          "inputSHA": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+          "print": "$ORIGIN/new\n"
+        }
+      }
+    ],
+    "tail-different": [
+      {
+        "selected": {
+          "round": 0,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33416378,
+          "childCPUSeconds": 0.032085999999999976,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 0,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34248307,
+          "childCPUSeconds": 0.032483,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 1,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34405782,
+          "childCPUSeconds": 0.032684999999999936,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 1,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33142822,
+          "childCPUSeconds": 0.031628000000000114,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 2,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34076754,
+          "childCPUSeconds": 0.03273599999999985,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 2,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 36287676,
+          "childCPUSeconds": 0.03239900000000004,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 3,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 66859109,
+          "childCPUSeconds": 0.033350000000000046,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 3,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 44098807,
+          "childCPUSeconds": 0.03347100000000014,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 4,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 52356185,
+          "childCPUSeconds": 0.03399099999999999,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 4,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 53059714,
+          "childCPUSeconds": 0.034647999999999846,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 5,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 35201359,
+          "childCPUSeconds": 0.03352500000000003,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 5,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 33467898,
+          "childCPUSeconds": 0.032071999999999934,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "selected": {
+          "round": 6,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 35367761,
+          "childCPUSeconds": 0.032065000000000066,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "candidate": {
+          "round": 6,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 34042993,
+          "childCPUSeconds": 0.03271900000000022,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      },
+      {
+        "candidate": {
+          "round": 7,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 36309228,
+          "childCPUSeconds": 0.03242299999999965,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        },
+        "selected": {
+          "round": 7,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-tail-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/tail-different.so"
+          ],
+          "rc": 0,
+          "stdout": "",
+          "stderr": "",
+          "outputSHA": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+          "bytes": 67864,
+          "mode": 416,
+          "wallNs": 36225643,
+          "childCPUSeconds": 0.031966000000000105,
+          "inputSHA": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+          "print": "$ORIGIN/new\n"
+        }
+      }
+    ],
+    "pointer-different": [
+      {
+        "selected": {
+          "round": 0,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 43007227,
+          "childCPUSeconds": 0.041630999999999994,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "candidate": {
+          "round": 0,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 46011390,
+          "childCPUSeconds": 0.042766000000000026,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "candidate": {
+          "round": 1,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 43963718,
+          "childCPUSeconds": 0.04260899999999998,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "selected": {
+          "round": 1,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 43100092,
+          "childCPUSeconds": 0.041765000000000024,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "selected": {
+          "round": 2,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 45834348,
+          "childCPUSeconds": 0.042235999999999996,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "candidate": {
+          "round": 2,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 53423109,
+          "childCPUSeconds": 0.042597999999999886,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "candidate": {
+          "round": 3,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 45315703,
+          "childCPUSeconds": 0.04243600000000006,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "selected": {
+          "round": 3,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 46297330,
+          "childCPUSeconds": 0.042243999999999726,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "selected": {
+          "round": 4,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 44579149,
+          "childCPUSeconds": 0.04249400000000014,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "candidate": {
+          "round": 4,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 59014552,
+          "childCPUSeconds": 0.04372900000000013,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "candidate": {
+          "round": 5,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 44249673,
+          "childCPUSeconds": 0.04268799999999967,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "selected": {
+          "round": 5,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 42970315,
+          "childCPUSeconds": 0.04161300000000012,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "selected": {
+          "round": 6,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 43876181,
+          "childCPUSeconds": 0.04193400000000014,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "candidate": {
+          "round": 6,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 43143628,
+          "childCPUSeconds": 0.04181000000000007,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      },
+      {
+        "candidate": {
+          "round": 7,
+          "engine": "candidate",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/candidate-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 42823193,
+          "childCPUSeconds": 0.04150300000000018,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        },
+        "selected": {
+          "round": 7,
+          "engine": "selected",
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/new",
+            "--output",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-runs/selected-pointer-different.out",
+            "/tmp/patchelf-repair-evidence-native-w_stncur/repair-evidence/cases/pointer-different.so"
+          ],
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: retained relocated import binding changed\n",
+          "outputSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "bytes": 20,
+          "mode": 416,
+          "wallNs": 42307315,
+          "childCPUSeconds": 0.04097699999999965,
+          "inputSHA": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5"
+        }
+      }
+    ]
+  },
+  "summary": {
+    "tail-equal": {
+      "selectedMedianWallMs": 33.7934625,
+      "candidateMedianWallMs": 34.769066,
+      "pairedRatioMedian": 1.0430106458745851,
+      "pairedRatioRange": [
+        0.4692522139750264,
+        2.6216425548833437
+      ],
+      "selectedMedianChildCPUms": 32.15650000000001,
+      "candidateMedianChildCPUms": 32.90749999999992
+    },
+    "tail-different": {
+      "selectedMedianWallMs": 34.7222575,
+      "candidateMedianWallMs": 35.7445175,
+      "pairedRatioMedian": 1.0315012190566673,
+      "pairedRatioRange": [
+        0.9625430628758207,
+        1.5161205834888005
+      ],
+      "selectedMedianChildCPUms": 32.07899999999996,
+      "candidateMedianChildCPUms": 32.702000000000076
+    },
+    "pointer-different": {
+      "selectedMedianWallMs": 43.4881365,
+      "candidateMedianWallMs": 44.782688,
+      "pairedRatioMedian": 1.024905374437625,
+      "pairedRatioRange": [
+        0.978797330213211,
+        1.3238151315988558
+      ],
+      "selectedMedianChildCPUms": 41.849500000000084,
+      "candidateMedianChildCPUms": 42.60349999999993
+    }
+  }
+}

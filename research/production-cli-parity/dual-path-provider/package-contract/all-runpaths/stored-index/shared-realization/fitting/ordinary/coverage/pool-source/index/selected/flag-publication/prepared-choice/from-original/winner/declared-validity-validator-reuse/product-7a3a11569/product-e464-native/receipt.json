@@ -1,0 +1,56 @@
+{
+  "source": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "base": "cd612d0a3b151184e41a2d0fc1369b9d48d44d43",
+  "selectedSource": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "selectedNativeSHA": "399cf648cddfae5bc766241c4f680c25f5f1d3d39f33af5f621c94f3f891a5b6",
+  "nativeSHA": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53",
+  "nativeBytes": 161700112,
+  "mainSHA": "2d2d580b76e3ab84e406b845589fca58f917b30d47c82ae87a6ea4de8ed06522",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30809,
+    "objects": 148,
+    "physical": 34386
+  },
+  "diff": {
+    "additions": 12,
+    "deletions": 8,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 4,
+    "newProductModules": 0,
+    "priorMainPhysical": 34382
+  },
+  "build": "one clean normal lake build patchelf completed298jobs first invocation; no AOT/trace donor retained; no baseline rebuild",
+  "sourceAndNonLeanConfigBeforeBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "sdk": {
+    "lean": "4.29.1",
+    "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "sharedNormalControls": 26,
+  "normalAPIAndEarliestCases": 10,
+  "warningRecords": 20,
+  "repairBenchmarkCommands": 54,
+  "knownRegression": "case77 fails identically on7a/e464: validated FORCE changes actual loaded RX byte53\u21920",
+  "noPromotion": true,
+  "pending": [
+    "one named pending contextual semantic successor reusing sole retainedAOT"
+  ],
+  "suite": "a0ce2f1f0b25dda254e719e37d4f28417570e5cd",
+  "archive": {
+    "product": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+    "native": "33d4a35888d27970d12f9ffd7a2e17e07a7069be88ecb03d467db7f5e5263d53",
+    "compressed": "61215663cd2e677ce4b2221f2952be884620c077a9fe737abf57a64494b7c491",
+    "bytes": 38586430
+  },
+  "portableReplay": "PASS26 shared controls clean self-removing",
+  "custody": "single authenticated product tier held for root-audited named semantic successor, publication_projection source/VM and this lane sole AOT",
+  "ephemeralCleanup": "ephemeral-cleanup.json"
+}
