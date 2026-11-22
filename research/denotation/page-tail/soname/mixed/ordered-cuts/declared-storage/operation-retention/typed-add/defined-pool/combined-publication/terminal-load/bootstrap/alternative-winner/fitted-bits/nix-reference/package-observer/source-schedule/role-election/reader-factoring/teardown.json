@@ -1,0 +1,21 @@
+{
+  "prior": "19308de088bf2a03037ebd114c6666ca3780d0f8",
+  "replacement": "b04710fed801261c9faabd6eb12b55697d81c821",
+  "audit": "4c63d0f87cb0d12dd19ff9b1ec5eb6d0b759636b",
+  "parentReconstructionStdoutSHA256": "6926513ddde3529f889a0fbff8948f7cad95a7afacf9d31d7720d2d363a30a7b",
+  "replacementReconstructionStdoutSHA256": "233d0254cad37222d6378598301fac7bf82746936c873487182bb9089420643f",
+  "directory": "/dev/shm/role-replay.Y1MCLzC1",
+  "pointer": "/tmp/patchelf-role-replay.owner",
+  "uniqueAllocatedBytesBeforeRemoval": 281649152,
+  "bytesInLastLinkedInodes": 281649152,
+  "inodesWithOtherRegularHardlinks": 0,
+  "borrowersReleased": [
+    "root, original and replacement kernels plus installed controls",
+    "two_section_validity, candidate and original by value",
+    "goal_docs_review, next task by value"
+  ],
+  "cleanupScope": "Single tmpfs workspace, its pointer, both proof universes, all initial/final interface copies, emitted ELFs, generated test inputs and controls. No experiment worktree or branch.",
+  "incomingLinks": "Zero incoming links were found under /dev/shm, both project checkouts, the research cache, all accessible top-level /tmp symlinks and all 37 accessible /tmp directories named for ELF, Lean or these proof experiments. A broader scan also found none before being stopped while traversing unrelated nested Nixpkgs checkouts. System-private /tmp directories were inaccessible. The final /proc scan found no open or mapped file, cwd or executable inside the released workspace.",
+  "measurement": "st_blocks times 512 per unique inode. Last-link bytes exclude regular files with another hardlink. Filesystem-wide free space also changes concurrently.",
+  "removed": true
+}
