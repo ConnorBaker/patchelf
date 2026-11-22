@@ -1,0 +1,52 @@
+{
+  "source": "87ba100f819600db5669374704b29fcd6ab052b1",
+  "cost": [
+    147,
+    34863,
+    345
+  ],
+  "cases": {
+    "path": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "0ea1c4a0ac3b651179896b720c013f3f9cdda1c5227c0262c40673c8683f134a",
+      "status": 0,
+      "diagnostic": ""
+    },
+    "plain": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "d836daf775cbfc2042687c321c96662ee7903f68bbf35dc39b0300d2bc3c31c3",
+      "status": 0,
+      "diagnostic": ""
+    },
+    "enrolled": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+      "status": 0,
+      "diagnostic": ""
+    },
+    "split": {
+      "source": "c61ac33007a6d1debeb7d532c2ce71b191393946473590b70ce083de2f96a6c8",
+      "output": "d25a40aa4f234dff3cf60d2afe65a6596d7232e6603ef7cf36984836fd6046aa",
+      "status": 1,
+      "diagnostic": "patchelf: missing enrolled symbol occurrence"
+    },
+    "no-offer": {
+      "source": "cafaa73a5d3e47bf517cd02c33cf955c2646dd782b135c8371af8b3283a4cc06",
+      "output": "d25a40aa4f234dff3cf60d2afe65a6596d7232e6603ef7cf36984836fd6046aa",
+      "status": 1,
+      "diagnostic": "patchelf: string table index out of bounds"
+    },
+    "missing": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "d25a40aa4f234dff3cf60d2afe65a6596d7232e6603ef7cf36984836fd6046aa",
+      "status": 1,
+      "diagnostic": "patchelf: missing enrolled symbol occurrence"
+    },
+    "unhandled": {
+      "source": "d7584c728bcda90aa99634d715b29c0744bae6904bc9e027ed19ab420fcf31f6",
+      "output": "d25a40aa4f234dff3cf60d2afe65a6596d7232e6603ef7cf36984836fd6046aa",
+      "status": 1,
+      "diagnostic": "patchelf: enrolled symbol occurrences require standalone dependency replacement"
+    }
+  }
+}

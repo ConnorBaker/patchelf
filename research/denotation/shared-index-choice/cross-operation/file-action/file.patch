@@ -1,0 +1,119 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -23,6 +23,7 @@
+ public import Patchelf.CLI.PathOccurrences
+ public import Patchelf.Elf.PathDynamicAdvance
+ public import Patchelf.Elf.BootstrapPrefix
++public import Patchelf.Elf.PackageObjectReads
+ 
+ @[expose] public section
+ 
+@@ -319,7 +320,21 @@
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+-def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false) : FlagRun Unit := do
++def flagReplacement (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span)) : FlagRun Unit := do
++  if !a.replacements.isEmpty then
++    let st ← get
++    if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
++      if request.invalidate then flagDropResolutionCache
++      let current ← get
++      if frame.isSome && current.bytes != st.bytes then
++        throw <| IO.userError "cache removal needs transport of enrolled symbol occurrences"
++      let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize (frame := frame.getD []))
++      flagStep (.ok (.bytes out)) .replaceNeeded
++      let retained := (← get).bytes
++      if retained != out then IO.ofExcept (request.check retained)
++
++def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false)
++    (frame : Option (List ClassView.Span) := none) : FlagRun Unit := do
+   let e := (← get).parsed.elf
+   if a.has "--print-interpreter" then
+     let some bytes := e.interp
+@@ -441,15 +456,7 @@
+     else
+       let current ← get
+       flagStep (removeNeededManyBytes current.bytes current.parsed.elf (a.byteStrings "--remove-needed"))
+-  if !a.replacements.isEmpty then
+-    let st ← get
+-    if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
+-      if request.invalidate then flagDropResolutionCache
+-      let current ← get
+-      let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize)
+-      flagStep (.ok (.bytes out)) .replaceNeeded
+-      let retained := (← get).bytes
+-      if retained != out then IO.ofExcept (request.check retained)
++  flagReplacement a opts frame
+   if !(a.byteStrings "--add-needed").isEmpty then
+     flagDropResolutionCache
+     flagStep (addNeededManyBytes opts (← get).parsed.elf (a.byteStrings "--add-needed"))
+@@ -1019,7 +1026,7 @@
+     else pure restored
+ 
+ def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+-    (ordinaryPath : Bool) (pe : ParsedElf) : IO ByteArray := do
++    (ordinaryPath : Bool) (pe : ParsedElf) (frame : Option (List ClassView.Span) := none) : IO ByteArray := do
+   let retained := if a.has "--no-clobber-old-sections" then some [] else none
+   let parts := FileTrailer.split input pe.elf
+   let wholeStrings := pe.elf.header.machine == 183 && pe.elf.header.objType == 3 &&
+@@ -1027,7 +1034,7 @@
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+-  let (_, result) ← (flagRunActions a opts ordinaryPath wholeStrings).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
++  let (_, result) ← (flagRunActions a opts ordinaryPath wholeStrings frame).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
+   -- A complete reached image may have restored the suffix in an earlier step.
+   -- Re-elect its body, then interpret the original holes and suffix exactly once.
+   let body := if wholeStrings && result.bytes != input then
+@@ -1450,9 +1457,30 @@
+     (realize fun field i => decide (StoredNeeded.Licensed src
+       [(field, StoredNeeded.encode p.format field.len i)] reads)).mapError fun _ => first
+ 
++/-- Execute the ordinary replacement with the package's declared symbol occurrences enrolled. -/
++def registeredReplacementFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (input : ByteArray) (ids : List ClassView.ObjectId) : IO Unit := do
++  unless !a.replacements.isEmpty && a.renames.isEmpty && a.flags.all (· == "--debug") &&
++      a.values.all (fun x => x.1 == "--output" || x.1 == "--page-size") do
++    throw <| IO.userError "enrolled symbol occurrences require standalone dependency replacement"
++  let pe ← ordinaryPathInput a input
++  let before ← IO.ofExcept (ClassView.packageObjectReads input ids)
++  let request ← IO.ofExcept (NeededReplacement.request input pe.elf a.replacements)
++  let out ← ordinaryPathBody a opts input false pe (some before.frame)
++  let ready ← IO.ofExcept (pathBytes a opts input out)
++  if let some r := request then IO.ofExcept (r.check ready.1)
++  else unless ready.1 == input do throw <| IO.userError "enrolled identity would rewrite the file"
++  let after ← IO.ofExcept (ClassView.packageObjectReads ready.1 ids)
++  unless before.meaning input == after.meaning ready.1 do
++    throw <| IO.userError "changed enrolled symbol occurrence"
++  commitPrepared a opts path input ready
++
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (watched : List ClassView.Span := []) : IO Unit := do
++    (watched : List ClassView.Span := []) (objects : List ClassView.ObjectId := []) : IO Unit := do
+   let input ← IO.FS.readBinFile path
++  unless objects.isEmpty do
++    unless watched.isEmpty do throw <| IO.userError "separate address and symbol enrollments are unsupported"
++    return ← registeredReplacementFile a opts path input objects
+   let coupled := coupledAdd? a input
+   if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
+       a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") &&
+@@ -1927,7 +1955,8 @@
+ 
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+-def runFlags (args : List String) (process : Bool := false) (watched : List ClassView.Span := []) : IO UInt32 := do
++def runFlags (args : List String) (process : Bool := false) (watched : List ClassView.Span := [])
++    (objects : List ClassView.ObjectId := []) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -1946,7 +1975,7 @@
+         { a with flags := a.flags.filter (· != "--debug") } else a
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a opts path watched
++        flagFile a opts path watched objects
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"

@@ -1,0 +1,33 @@
+# Enrolled objects on the ordinary dependency replacement
+
+A package can ask the file action to replace dependency names and preserve the values at given symbol-table occurrences. On the GNU package here the strings at indices 224 and 456 meet both NEEDED readers' requests. Index 224 changes an enrolled one-byte object from 200 to 224. Encoding 456 leaves it at 200. The registered command writes the complete file with 456. Ordinary replacement without that subscription writes 224. [Complete file hashes and errors](result.json) · [Independent selective subscriptions and relocated process](subscriptions.md)
+
+## What the file action computes
+
+The package supplies a list of original section-table and symbol-row ordinals to the Lean API, in order. For each occurrence the reader projects its section-backed value, when present, and its memory value under the admitted page sizes in Linux-main and glibc-opened role order. It uses the existing object roster and active page interpretation in each file. The ordinary object roster covers positive-sized defined objects in allocated sections under its 32-bit extent bound. Mapped values currently require a contiguous file origin. A missing object, inaccessible mapping or malformed roster can prevent acquisition. The enrollment attaches to the ordinal. Name resolution, fixed virtual addresses and the physical location of the program header table would require different observations. Moving the program table changed the outcome of the preliminary implementation until the physical origin was removed from the comparison. [Reader](PackageObjectReads.lean) · [Shifted header and changed referent](subscriptions.md)
+
+The ordinary parser, replacement request, cache invalidation, stored choice, allocating fallback, state update, trailer restoration and validation run through the existing file machinery. The new argument supplies deduplicated original object spans to the choice of NEEDED encoding. This is an incumbent construction policy: a different placement could relocate a registered value. The file action applies the original request check and freshly reads the registered objects on the bytes selected by `pathBytes`. Only then does `commitPrepared` receive the selected pair. Its filesystem writes, chmod of a newly created destination and warning effects retain their usual IO failure behavior. [File action](file.patch) · [Ordinary route and final-byte reader](route-review.md)
+
+The API accepts standalone replacements with optional debug, page-size and output values. Existing command-line syntax is unchanged. A changed cache-erasure step can renumber a subscribed symbol table. The enrolled route currently declines any such step, including the tested late cache that leaves both indices intact. An identity request requires the final bytes to equal the original. Supplying fixed-address and ordinal subscriptions together currently declines. [Early and late cache controls](cache-control.md) · [Identity and trailer controls](subscriptions.md)
+
+## Cost and verification
+
+| Complete executable Main closure | Modules | Physical Lean lines | Direct project imports |
+| --- | ---: | ---: | ---: |
+| 87ba100f8 | 146 | 34,786 | 342 |
+| Same product with original word-choice proposal | 146 | 34,797 | 342 |
+| Enrolled file action | 147 | 34,863 | 345 |
+
+The file action adds 29 lines in Flags and a 37-line reader. The separate literal migration check contributes 16 lines. Its union with Main is 148 modules, 34,879 lines and 346 project imports. The test launcher, audit script and resource-specific proof clients are separate. The receipts measure Lean 4.29.1 VM source and compiler interfaces; these changes were not added to the selected distribution or built as a new native executable. [Complete bindings](bindings.json.gz) · [Earlier proposal and comparison](../README.md)
+
+With the enrollment argument absent, the extracted replacement action is definitionally equal to the previous state-and-IO action, including cache behavior and errors. The replay matches its literal body against 87ba source. An attempted literal whole-dispatch migration comparison hit the default 200,000-heartbeat limit for both reduction and compositional simplification. The migration theorem covers the extracted action. The unchanged empty-registration publications also have concrete command controls. The lower word-choice proposal already changed when intrinsic assignment permissions participate in election. This packet establishes no all-input equivalence between that proposal and bare 87ba. [Local equality](FlagMigration.lean) · [Word-choice changes](../proposal.patch) · [Source-only stored offers on the original two-reader subject](../SourceOffers.lean)
+
+The seven file cases include a separate path operation, plain replacement, enrolled replacement, a no-offer package, two unavailable subscriptions and an unsupported operation. Every rejection preserves the seeded destination's contents, mode and modification time. The strict file reports the allocating fallback's actual string-table error. These executions establish finite file outcomes. The earlier algebra for stored words does not itself prove that every original in its domain survives the real file action, restoration, final interpretation and publication. [Case driver](replay.py) · [Expected results](result.json)
+
+For an independent replay, give the script the Lean 4.29.1 SDK's bin directory. It reconstructs the pinned product sources from Git, consumes the previous proposal, compiles in a temporary directory, verifies each source, import and compiler facet, runs the seven file cases, and checks the local migration theorem. With a prebuilt flat product the same invocation can add `--product PATH` to verify every binding before reuse. The AArch64 GNU fixture toolchain and pinned Cli dependency used by the earlier case recipe must be present. [Replay](replay.py) · [Actual package runner](FileRun.lean) · [Declaration audit](FileAudit.lean)
+
+```sh
+python3 -B replay.py "$SDK_BIN"
+```
+
+During concurrent review a compiler wrapper was written through a fixture hardlink in a loaned proof directory. The strict fixture was restored by atomic replacement from an independently regenerated file, and the recipients were notified. A reported bad-magic result from that loan was discarded. This packet's seven-case replay generates its own input files and verifies their source digests. Mutable fixtures should be copied into separately named locations or replaced atomically. [Incident hashes](fixture-collision.json) · [Recorded strict source and result](result.json)
