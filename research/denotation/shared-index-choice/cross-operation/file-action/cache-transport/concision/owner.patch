@@ -1,0 +1,87 @@
+--- a/Patchelf/Elf/ResolutionCache.lean
++++ b/Patchelf/Elf/ResolutionCache.lean
+@@ -151,9 +151,10 @@
+     table rows so unrelated fields, including bytes after DT_NULL, survive.
+     Section links and relocation target indices follow the removed section.
+     Header/table writes remain at their source positions; no ELF code moves. -/
+-def removeWithProgramMap (input : ByteArray) (e : ElfFile) :
++def removeWithProgramMap (input : ByteArray) (e : ElfFile)
++    (owner : {r // r = cacheOwner input e} := ⟨_,rfl⟩) :
+     Except String (ByteArray × (Nat → Except String Nat)) := do
+-  let some (noteIdx, runtime) ← cacheOwner input e | return (input, pure)
++  let some (noteIdx, runtime) ← owner.val | return (input, pure)
+   if noteIdx == 0 then return (input, pure)
+   if e.header.shstrndx.toNat == noteIdx then
+     throw "cannot remove resolution cache note: section name table index points to it"
+@@ -257,9 +258,10 @@
+ /-- Retain the loader observation that justified editing this source. If the
+     consumers elect different tables, a cache-free edit can use their actual
+     meanings separately. Destructive cache removal still needs a single owner. -/
+-def prepareEdit (input : ByteArray) (e : ElfFile) :
++def prepareEdit (input : ByteArray) (e : ElfFile)
++    (owner : {r // r = cacheOwner input e} := ⟨_,rfl⟩) :
+     Except String (ByteArray × (Nat → Except String Nat) × Option ClassView.NoteFrame) := do
+-  match removeWithProgramMap input e with
++  match removeWithProgramMap input e owner with
+   | .ok (out,indices) =>
+     if out == input then return (out,indices,none)
+     return (out,indices,some (.common (← ClassView.retainedNotes out)))
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -104,14 +104,16 @@
+ def flagReplacePathBytes (opts : Options) (path : ByteArray) : FlagRun Unit := do
+   flagStep (flagPathResult opts (← get) path) .path
+ 
+-def flagDropResolutionCache : FlagRun Unit := do
+-  let st ← get
+-  let (out,indices,frame) ← IO.ofExcept (ResolutionCache.prepareEdit st.bytes st.parsed.elf)
++def flagDropResolutionCacheFrom (st : FlagFileState)
++    (owner : {r // r = ResolutionCache.cacheOwner st.bytes st.parsed.elf} := ⟨_,rfl⟩) : FlagRun Unit := do
++  let (out,indices,frame) ← IO.ofExcept (ResolutionCache.prepareEdit st.bytes st.parsed.elf owner)
+   let action := match frame with
+     | some retained => RunResult.cacheEdited out retained
+     | none => .bytes out
+   flagStep (.ok action) .other (some indices)
+ 
++def flagDropResolutionCache : FlagRun Unit := do flagDropResolutionCacheFrom (← get)
++
+ /-- Apply the path operation independently to every acquired table. A present
+ path with unreadable text can still be removed. -/
+ def checkRemoval (src out : ByteArray) (roles : Option ClassView.PathNameSource) :
+@@ -321,18 +323,22 @@
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+ /-- Carry the enrolled occurrences and their freshly read storage through cache removal. -/
+-abbrev ReplacementTransport := FlagFileState → ByteArray → Except String (List ClassView.ObjectId × List ClassView.Span)
++abbrev ReplacementTransport := Except String (Option Nat) → ByteArray → Except String (List ClassView.ObjectId × List ClassView.Span)
+ 
+ def flagReplacementFor (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span))
+     (transport : Option ReplacementTransport) : FlagRun (Option (List ClassView.ObjectId)) := do
+   if !a.replacements.isEmpty then
+     let st ← get
+     if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
+-      if request.invalidate then flagDropResolutionCache
++      let erased ← if request.invalidate then do
++        let owner := ResolutionCache.cacheOwner st.bytes st.parsed.elf
++        flagDropResolutionCacheFrom st ⟨owner,rfl⟩
++        pure (owner.map (·.map Prod.fst))
++        else pure (.ok none)
+       let current ← get
+       let (moved,reads) ← if frame.isSome && current.bytes != st.bytes then do
+         let some rebase := transport | throw (IO.userError "cache removal needs transport of enrolled symbol occurrences")
+-        let (ids,reads) ← IO.ofExcept (rebase st current.bytes)
++        let (ids,reads) ← IO.ofExcept (rebase erased current.bytes)
+         pure (some ids,reads)
+       else pure (none,frame.getD [])
+       let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize (frame := reads))
+@@ -1491,8 +1497,8 @@
+   let pe ← ordinaryPathInput a input
+   let before ← IO.ofExcept (ClassView.packageObjectReads input ids)
+   let request ← IO.ofExcept (NeededReplacement.request input pe.elf a.replacements)
+-  let transport : ReplacementTransport := fun st b => do
+-    let some i ← ResolutionCache.removalIndex st.bytes st.parsed.elf | throw "changed cache step without section erasure"
++  let transport : ReplacementTransport := fun erased b => do
++    let some i ← erased | throw "changed cache step without section erasure"
+     let moved ← ClassView.afterSectionErasure i ids
+     return (moved,(← before.reopen input b moved).frame)
+   let (out,moved) ← ordinaryPathBodyFor a opts input false pe (some before.frame) (some transport)

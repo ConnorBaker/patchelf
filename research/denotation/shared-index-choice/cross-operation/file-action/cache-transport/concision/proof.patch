@@ -1,0 +1,155 @@
+--- a/BareStep.lean
++++ b/BareStep.lean
+@@ -43,8 +43,8 @@
+ 
+ theorem stepRun (src out : ByteArray) (pe po : ParsedElf) (changed : out ≠ src)
+     (noPrograms : pathProgramReads src pe.elf = #[]) (parseOut : parse out = .ok po) :
+-    (flagStep (.ok (.bytes out)) .replaceNeeded).run ⟨ProgramEditSource.ofInput src pe,none,none⟩ =
+-      pure ((),⟨⟨out,po,#[],none⟩,none,none⟩) := by
++    (flagStep (.ok (.bytes out)) .replaceNeeded).run ⟨ProgramEditSource.ofInput src pe,none,none,none⟩ =
++      pure ((),⟨⟨out,po,#[],none⟩,none,none,none⟩) := by
+   have step := storedStep src out pe po changed noPrograms parseOut
+   have ne : (out==src)=false := by simpa using changed
+   unfold flagStep
+--- a/CacheActions.lean
++++ b/CacheActions.lean
+@@ -9,15 +9,15 @@
+ private theorem remove (bs : ByteArray) (e : ElfFile) : removeNeededManyBytes bs e [] = .ok .silent := rfl
+ private theorem silent (edit : OldSections.Edit) : flagStep (.ok .silent) edit = pure () := rfl
+ 
+-attribute [local irreducible] flagReplacementFor flagStep flagReplacePathBytes flagDropResolutionCache ClassView.separateDebugPath printPathBytes
++attribute [local irreducible] flagReplacement flagStep flagReplacePathBytes flagDropResolutionCache ClassView.separateDebugPath printPathBytes
+ theorem cacheActions (pairs : List StoredNeeded.Names) (dest : String) (files : Array String) (opts : Options)
+-    (frame : List ClassView.Span) (s t : FlagFileState) (cb : ReplacementTransport) (moved : List ClassView.ObjectId)
++    (frame : List ClassView.Span) (s t : FlagFileState) (cb : ReplacementTransport)
+     (named : ((s.parsed.elf.findIdxByName ".dynamic".toUTF8).bind (s.parsed.elf.sections[·]?)).any (·.type == Layout.ShType.SHT_NOBITS) = false)
+-    (edit : (flagReplacementFor (args pairs dest files) opts (some frame) (some cb)).run s = pure (some moved,t)) :
+-    (flagRunActionsFor (args pairs dest files) opts false false (some frame) (some cb)).run s = pure (some moved,t) := by
++    (edit : (flagReplacement (args pairs dest files) opts (some frame) (some cb)).run s = pure ((),t)) :
++    (flagRunActions (args pairs dest files) opts false false (some frame) (some cb)).run s = pure ((),t) := by
+   let a := args pairs dest files
+-  change (flagRunActionsFor a opts false false (some frame) (some cb)).run s = pure (some moved,t)
+-  change (flagReplacementFor a opts (some frame) (some cb)).run s = _ at edit
++  change (flagRunActions a opts false false (some frame) (some cb)).run s = pure ((),t)
++  change (flagReplacement a opts (some frame) (some cb)).run s = _ at edit
+   have has : ∀ key, a.has key = false := fun _ => rfl
+   have noAbi : a.value "--set-os-abi"=none := rfl
+   have noSoname : a.bytesValue "--set-soname"=none := rfl
+@@ -35,7 +35,7 @@
+   conv => lhs; whnf; arg 3; tactic => apply off; rw [noRequested]; decide
+   conv => lhs; whnf; arg 3; tactic => apply off; rw [noRequested]; decide
+   conv => lhs; whnf; arg 3; tactic => apply off; rw [named]; exact Bool.false_ne_true
+-  conv => lhs; whnf; arg 2; change ((flagReplacementFor a opts (some frame) (some cb)).run s) w; rw [edit]; whnf
++  conv => lhs; whnf; arg 2; change ((flagReplacement a opts (some frame) (some cb)).run s) w; rw [edit]; whnf
+   conv => lhs; whnf; arg 2; rw [noVersion,clear,silent]; whnf
+   rfl
+ end EnrolledFile
+--- a/CacheBody.lean
++++ b/CacheBody.lean
+@@ -5,11 +5,11 @@
+ open EnrolledFile ResolutionCache.Phases
+ namespace CacheFile
+ private theorem pureIO (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
+-attribute [local irreducible] flagRunActionsFor restorePathOutput validateBytes
++attribute [local irreducible] flagRunActions restorePathOutput validateBytes
+ theorem ordinary (pairs : List StoredNeeded.Names) (dest : String) (files : Array String) (opts : Options)
+     (src out : ByteArray) (pe po : ParsedElf) (frame : List Span) (cb : ReplacementTransport) (ids : List ObjectId) (note : NoteFrame)
+     (split : (FileTrailer.split src pe.elf).body=src)
+-    (run : (flagRunActionsFor (args pairs dest files) opts false false (some frame) (some cb)).run (initialPathState src pe) = pure (some ids,live out po note))
++    (run : (flagRunActions (args pairs dest files) opts false false (some frame) (some cb)).run (initialPathState src pe) = pure ((),live out po note (some ids)))
+     (restored : FileTrailer.restore src pe.elf (FileTrailer.split src pe.elf) out=.ok out)
+     (changed : out ≠ src) (valid : validateBytes out=.ok ()) (notes : note.check out=.ok ()) :
+     ordinaryPathBodyFor (args pairs dest files) opts src false pe (some frame) (some cb)=pure (out,some ids) := by
+@@ -23,7 +23,7 @@
+   have noin : a.renames.isEmpty=true := rfl
+   have ok : IO.ofExcept (Except.ok (ε:=String) ())=pure () := rfl
+   have rest := restoreIO a opts changed restored
+-  change (flagRunActionsFor a opts false false (some frame) (some cb)).run (initialPathState src pe)=_ at run
++  change (flagRunActions a opts false false (some frame) (some cb)).run (initialPathState src pe)=_ at run
+   change ordinaryPathBodyFor a opts src false pe (some frame) (some cb)=_
+   unfold ordinaryPathBodyFor
+   simp only [whole,r,Bool.false_eq_true,if_false,split]
+--- a/CacheDrop.lean
++++ b/CacheDrop.lean
+@@ -3,7 +3,7 @@
+ open Patchelf Patchelf.Elf Patchelf.Elf.ClassView Patchelf.Elf.StoredNeeded Patchelf.CLI
+ namespace Patchelf.Elf.ResolutionCache.Phases
+ open Projection
+-abbrev initialPathState (src : ByteArray) (pe : ParsedElf) : FlagFileState := ⟨ProgramEditSource.ofInput src pe,none,none⟩
++abbrev initialPathState (src : ByteArray) (pe : ParsedElf) : FlagFileState := ⟨ProgramEditSource.ofInput src pe,none,none,none⟩
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ theorem Ready.different (a : Ready src e) : emit src a.x.val ≠ src := by
+   intro eq
+@@ -32,7 +32,7 @@
+ theorem Ready.drop {before after : ParsedElf} (a : Ready src before.elf) (parsed : parse (emit src a.x.val) = .ok after)
+     (reads : pathProgramReads src before.elf = #[]) :
+     flagDropResolutionCache.run (initialPathState src before) =
+-      pure ((),⟨⟨emit src a.x.val,after,#[],none⟩,none,some (.common (kept a.after))⟩) := by
++      pure ((),⟨⟨emit src a.x.val,after,#[],none⟩,none,some (.common (kept a.after)),none⟩) := by
+   let dst := emit src a.x.val
+   have diff : (dst == src) = false := by
+     apply Bool.eq_false_iff.mpr; intro eq
+--- a/CacheFileSource.lean
++++ b/CacheFileSource.lean
+@@ -75,7 +75,7 @@
+     have edited := replacement (args pairs dest files) opts src mid out pe q.wire.before q.wire.after r
+       old.frame now.frame cb moved n nonempty req invalidate a.different erased (rebased a old now move atMid values)
+       (q.apply _ _) q.changed (Array.isEmpty_iff.mp second) q.wire.reopened
+-    have run := cacheActions pairs dest files opts old.frame _ _ cb moved named edited
++    have run := cacheActions pairs dest files opts old.frame _ _ cb named edited
+     have finish := ordinary pairs dest files opts src out pe q.wire.after old.frame cb moved n body run restore diff q.wire.validated notes
+     exact issued pairs dest files opts path src out ids pe old now moved r nonempty enrolled (input _ _ _ opened names ty)
+       elect req finish arch runtime q.observed q.fresh keptValues w z got⟩
+--- a/CacheRun.lean
++++ b/CacheRun.lean
+@@ -2,8 +2,8 @@
+ import CacheStep
+ open Patchelf Elf CLI ClassView StoredNeeded NeededReplacement ResolutionCache.Phases
+ namespace CacheFile
+-abbrev live (b : ByteArray) (p : ParsedElf) (n : NoteFrame) : FlagFileState :=
+-  ⟨⟨b,p,#[],none⟩,none,some n⟩
++abbrev live (b : ByteArray) (p : ParsedElf) (n : NoteFrame) (moved : Option (List ObjectId) := none) : FlagFileState :=
++  ⟨⟨b,p,#[],none⟩,none,some n,moved⟩
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ attribute [local irreducible] Request.apply request flagStep flagDropResolutionCache Request.check
+ theorem replacement (a : FlagArgs) (opts : Options) (src mid out : ByteArray) (pe atMid po : ParsedElf)
+@@ -14,18 +14,18 @@
+     (transport : cb (initialPathState src pe) mid=.ok (ids,next))
+     (applied : r.apply mid atMid.elf opts.pageSize false next=.ok out)
+     (changed : out≠mid) (programs : pathProgramReads mid atMid.elf=#[]) (parsed : parse out=.ok po) :
+-    (flagReplacementFor a opts (some frame) (some cb)).run (initialPathState src pe)=pure (some ids,live out po note) := by
+-  have step := EnrolledFile.notedStep mid out atMid po changed programs parsed note
++    (flagReplacement a opts (some frame) (some cb)).run (initialPathState src pe)=pure ((),live out po note (some ids)) := by
++  have step := EnrolledFile.notedStep mid out atMid po changed programs parsed note (some ids)
+   simp only [ProgramEditSource.ofInput,programs] at step
+   funext w
+-  conv => lhs; unfold flagReplacementFor; rw [nonempty]; whnf; arg 2; change ((liftM (IO.ofExcept (request src pe.elf a.replacements)) : FlagRun (Option Request)).run (initialPathState src pe)) w; rw [req]; whnf
++  conv => lhs; unfold flagReplacement; rw [nonempty]; whnf; arg 2; change ((liftM (IO.ofExcept (request src pe.elf a.replacements)) : FlagRun (Option Request)).run (initialPathState src pe)) w; rw [req]; whnf
+   conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isTrue invalid)
+   conv => lhs; whnf; arg 2; change flagDropResolutionCache.run (initialPathState src pe) w; rw [drop]; whnf
+   conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isTrue (by change (true && (mid != src)) = true; simpa using diff))
+   conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (cb (initialPathState src pe) mid)) : FlagRun (List ObjectId × List Span)).run (live mid atMid note)) w; rw [transport]; whnf
+-  conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (r.apply mid atMid.elf opts.pageSize false next)) : FlagRun ByteArray).run (live mid atMid note)) w; rw [applied]; whnf
+-  conv => lhs; whnf; arg 2; change (flagStep (.ok (.bytes out)) .replaceNeeded).run (live mid atMid note) w; rw [step]; whnf
++  conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (r.apply mid atMid.elf opts.pageSize false next)) : FlagRun ByteArray).run (live mid atMid note (some ids))) w; rw [applied]; whnf
++  conv => lhs; whnf; arg 2; change (flagStep (.ok (.bytes out)) .replaceNeeded).run (live mid atMid note (some ids)) w; rw [step]; whnf
+   simp [live]
+-  change (if out=out then (pure (some ids) : FlagRun (Option (List ObjectId))) else _) (live out po note) w = _
++  change (if out=out then (pure () : FlagRun Unit) else _) (live out po note (some ids)) w = _
+   rw [if_pos rfl]; rfl
+ end CacheFile
+--- a/CacheStep.lean
++++ b/CacheStep.lean
+@@ -7,9 +7,9 @@
+     (get >>= k).run s = (k s).run s := rfl
+ 
+ theorem notedStep (src out : ByteArray) (pe po : ParsedElf) (changed : out ≠ src)
+-    (noPrograms : pathProgramReads src pe.elf = #[]) (parseOut : parse out = .ok po) (notes : ClassView.NoteFrame) :
+-    (flagStep (.ok (.bytes out)) .replaceNeeded).run ⟨ProgramEditSource.ofInput src pe,none,some notes⟩ =
+-      pure ((),⟨⟨out,po,#[],none⟩,none,some notes⟩) := by
++    (noPrograms : pathProgramReads src pe.elf = #[]) (parseOut : parse out = .ok po) (notes : ClassView.NoteFrame) (moved : Option (List ObjectId)) :
++    (flagStep (.ok (.bytes out)) .replaceNeeded).run ⟨ProgramEditSource.ofInput src pe,none,some notes,moved⟩ =
++      pure ((),⟨⟨out,po,#[],none⟩,none,some notes,moved⟩) := by
+   have step := storedStep src out pe po changed noPrograms parseOut
+   have ne : (out==src)=false := by simpa using changed
+   unfold flagStep

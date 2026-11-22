@@ -1,0 +1,91 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -53,6 +53,7 @@
+ structure FlagFileState extends ProgramEditSource where
+   retained : Option OldSections.History
+   notes : Option ClassView.NoteFrame := none
++  moved : Option (List ClassView.ObjectId) := none
+ 
+ abbrev FlagRun := StateT FlagFileState IO
+ 
+@@ -323,32 +324,26 @@
+ /-- Carry the enrolled occurrences and their freshly read storage through cache removal. -/
+ abbrev ReplacementTransport := FlagFileState → ByteArray → Except String (List ClassView.ObjectId × List ClassView.Span)
+ 
+-def flagReplacementFor (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span))
+-    (transport : Option ReplacementTransport) : FlagRun (Option (List ClassView.ObjectId)) := do
++def flagReplacement (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span))
++    (transport : Option ReplacementTransport := none) : FlagRun Unit := do
+   if !a.replacements.isEmpty then
+     let st ← get
+     if let some request ← IO.ofExcept (NeededReplacement.request st.bytes st.parsed.elf a.replacements) then
+       if request.invalidate then flagDropResolutionCache
+       let current ← get
+-      let (moved,reads) ← if frame.isSome && current.bytes != st.bytes then do
++      let reads ← if frame.isSome && current.bytes != st.bytes then do
+         let some rebase := transport | throw (IO.userError "cache removal needs transport of enrolled symbol occurrences")
+         let (ids,reads) ← IO.ofExcept (rebase st current.bytes)
+-        pure (some ids,reads)
+-      else pure (none,frame.getD [])
++        modify fun s => {s with moved := some ids}
++        pure reads
++      else pure (frame.getD [])
+       let out ← IO.ofExcept (request.apply current.bytes current.parsed.elf opts.pageSize (frame := reads))
+       flagStep (.ok (.bytes out)) .replaceNeeded
+       let retained := (← get).bytes
+       if retained != out then IO.ofExcept (request.check retained)
+ 
+-      return moved
+-  return none
+-
+-def flagReplacement (a : FlagArgs) (opts : Options) (frame : Option (List ClassView.Span)) : FlagRun Unit :=
+-  discard <| flagReplacementFor a opts frame none
+-
+-def flagRunActionsFor (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings : Bool)
+-    (frame : Option (List ClassView.Span)) (transport : Option ReplacementTransport) :
+-    FlagRun (Option (List ClassView.ObjectId)) := do
++def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false)
++    (frame : Option (List ClassView.Span) := none) (transport : Option ReplacementTransport := none) : FlagRun Unit := do
+   let e := (← get).parsed.elf
+   if a.has "--print-interpreter" then
+     let some bytes := e.interp
+@@ -470,7 +465,7 @@
+     else
+       let current ← get
+       flagStep (removeNeededManyBytes current.bytes current.parsed.elf (a.byteStrings "--remove-needed"))
+-  let moved ← flagReplacementFor a opts frame transport
++  flagReplacement a opts frame transport
+   if !(a.byteStrings "--add-needed").isEmpty then
+     flagDropResolutionCache
+     flagStep (addNeededManyBytes opts (← get).parsed.elf (a.byteStrings "--add-needed"))
+@@ -511,12 +506,6 @@
+         else pure ordinary
+       flagStep (.ok (.bytes output)) .rename
+ 
+-  return moved
+-
+-def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false)
+-    (frame : Option (List ClassView.Span) := none) : FlagRun Unit :=
+-  discard <| flagRunActionsFor a opts ordinaryPath wholeStrings frame none
+-
+ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
+   a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+     (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
+@@ -1055,7 +1044,7 @@
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+-  let (moved, result) ← (flagRunActionsFor a opts ordinaryPath wholeStrings frame transport).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
++  let (_, result) ← (flagRunActions a opts ordinaryPath wholeStrings frame transport).run {toProgramEditSource := ProgramEditSource.ofInput start pe, retained}
+   -- A complete reached image may have restored the suffix in an earlier step.
+   -- Re-elect its body, then interpret the original holes and suffix exactly once.
+   let body := if wholeStrings && result.bytes != input then
+@@ -1081,7 +1070,7 @@
+     IO.ofExcept (expected.check out)
+   if out != input then
+     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+-  return (out,moved)
++  return (out,result.moved)
+ 
+ def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+     (ordinaryPath : Bool) (pe : ParsedElf) (frame : Option (List ClassView.Span) := none) : IO ByteArray :=
