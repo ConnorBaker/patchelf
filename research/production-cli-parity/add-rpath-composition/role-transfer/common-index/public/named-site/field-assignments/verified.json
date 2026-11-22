@@ -1,0 +1,168 @@
+{
+  "product": "8d616f014b1e0b209657e70499a433afed94cf9a",
+  "kernelRoots": [
+    "Model",
+    "Published"
+  ],
+  "sharedProductExperiment": {
+    "patch": "d449be1581f07976bb699712c393cacc642df13181d5765de0727475bc8012c7",
+    "source": "bae7a6636e1b5161f0940776164ab19c1d95390177bacf4caea142c85d9337bf",
+    "olean": "3ab10940dcc1510367dd8e340b622249fd31a067153605547502311c1dabfb73",
+    "physicalBefore": 865,
+    "physicalAfter": 869,
+    "correspondence": "465cd89a9b6590c53bd6a38e1a86b3d13b1507032313f52c09a0f7305e9ddb7b",
+    "correspondenceOlean": "03eb00e56bc200948ca8450f2f34220fda94913a8ef6efdcaa204c92f7e28c05"
+  },
+  "modules": {
+    "Reduced": {
+      "source": "970c6129e6a3ca71d842e8d9a93d0f7bbeb49e4e0a75f026b4d02df30bad14ca",
+      "physical": 53,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "4b5f0a643b92c3d173aed36a6ddfbf85c53a75ccdcf99db64a638217327860e7",
+        ".ir": "e4a9e901fb9bf6c560c66ab054273b52be8f1d60a979d5480a56538831eda229",
+        ".olean.server": "20f237ddfef0b77c90eccb2ea7507aab62a7acdb60e5be68feac89f2544014b1",
+        ".olean.private": "df28482622f69ce3d4023ccd519d4ef572f59f0b495cdf2c9ff0fd54e612e5a5"
+      }
+    },
+    "Model": {
+      "source": "57947dca1618fa9757436e9e5a3d82612cf982df47a1473c503d3ab11a14f7b5",
+      "physical": 103,
+      "direct": [
+        "Patchelf.Elf.StoredNeeded",
+        "Reduced"
+      ],
+      "facets": {
+        ".olean": "153abb7f2e8ab87d0b4fce78f9f36de27838f60451e1f0e36e408a33578d176f",
+        ".ir": "440cf324a5aeceb905babd85aa7e8fc5dc73066ac3f28489fc9db415619212d1",
+        ".olean.server": "98f3a6fdf9d04a9a4c6ffa951cd1d38ce21f0267ffc5bd87fc75d3850dbb4c05",
+        ".olean.private": "9548e320b1dc9805e9a9b6ef648314addf6b6a8f7d0d9154ac9a511aaf9be87b"
+      }
+    },
+    "Join": {
+      "source": "016bd51b1622ff24f1c63eba2b8e218ad89ce081d5048bffb05f0133d10ae5a9",
+      "physical": 42,
+      "direct": [
+        "Model"
+      ],
+      "facets": {
+        ".olean": "e2a6390c9e50362d0f92d434ffaa039630222651acd998366e9f8bd8facfca51"
+      }
+    },
+    "ActualCaller": {
+      "source": "ca64c2950858488cdae98c8c25cbac26cb4468f98736e3637992d9a31f259d76",
+      "physical": 21,
+      "direct": [
+        "Join"
+      ],
+      "facets": {
+        ".olean": "4c9cd12252f3ad8015e552f62cd58699647a60e2430ffd177f223fb765aae3cc"
+      }
+    },
+    "Published": {
+      "source": "ed8ae928529646dc96c750de3321d02d231d4902acb24feed48581f6649205b3",
+      "physical": 13,
+      "direct": [
+        "ActualCaller",
+        "FileResult"
+      ],
+      "facets": {
+        ".olean": "8e33a006ab69055bd6c185f17ba0a37f9b29c1db59a2eb5cd9a6cb722ccdeb09"
+      }
+    },
+    "Cases": {
+      "source": "699807413e9d2aa969db3e9415d7778cd089da1a82bd7887a388060156334833",
+      "physical": 43,
+      "direct": [
+        "Reduced"
+      ],
+      "facets": {
+        ".olean": "76c3521ea02e44b23823fa46a44edd4e04667a1f18c82d4d7421ddd09de0e0fa"
+      }
+    },
+    "Run": {
+      "source": "a00610ca53bbf993fce4490ab491b734b9677f952ccd866a81172a07c53f8aea",
+      "physical": 9,
+      "direct": [
+        "ActualCaller"
+      ],
+      "facets": {
+        ".olean": "c5d7f0ac083ffa6900579a7d8d885be604368141dd80fae66ea7919c9d7d543e"
+      }
+    },
+    "Time": {
+      "source": "7adaf69e9b83de57ee79fc7f7ec47dc2b2b8df1188e37c576d6bd5874335ba95",
+      "physical": 18,
+      "direct": [
+        "ActualCaller"
+      ],
+      "facets": {
+        ".olean": "7970e834885c9cf4153dc5a5c5c520ac59ef39b6bfda6f4d6773f8ece2460872"
+      }
+    }
+  },
+  "costs": {
+    "Patchelf.Main+FileResult": [
+      216,
+      38603,
+      455
+    ],
+    "Published": [
+      220,
+      38766,
+      461
+    ],
+    "Patchelf.Main+Published": [
+      221,
+      38835,
+      462
+    ],
+    "Patchelf.Main+Published+Cases+Run+Time": [
+      224,
+      38905,
+      465
+    ]
+  },
+  "cases": [
+    "common: 155 demands / 72 reads \u2192 1 writes / 34 retained spans; writes=[(65256, 8, [54, 0, 0, 0, 0, 0, 0, 0])]; actual=Except.ok 133136",
+    "add original byte at 65256: full=false, reduced=false, erase-before-reading=true",
+    "partial: 155 demands / 71 reads \u2192 2 writes / 47 retained spans; writes=[(65256, 8, [54, 0, 0, 0, 0, 0, 0, 0]), (261832, 8, [27, 0, 0, 0, 0, 0, 0, 0])]; actual=Except.ok 262152",
+    "alias0: 155 demands / 71 reads \u2192 1 writes / 33 retained spans; writes=[(65256, 8, [44, 0, 0, 0, 0, 0, 0, 0])]; actual=Except.error \"initial object data changed\"",
+    "alias1: 155 demands / 71 reads \u2192 1 writes / 33 retained spans; writes=[(65256, 8, [44, 0, 0, 0, 0, 0, 0, 0])]; actual=Except.ok 67552",
+    "retag: 155 demands / 72 reads \u2192 2 writes / 33 retained spans; writes=[(65256, 8, [54, 0, 0, 0, 0, 0, 0, 0]), (65248, 8, [29, 0, 0, 0, 0, 0, 0, 0])]; actual=Except.ok 133136"
+  ],
+  "actualPublic": {
+    "common": {
+      "source": "c2cd37cb7af3c41675941c66ae99e03cbce09187907b1aabd4713d6011bc51fb",
+      "exit": 0,
+      "bytesOrSentinel": "bf6f5aa59f625fbab02ef81b91df9bd867726aac51a7082c6dc41e6c95ce84ee",
+      "stderr": ""
+    },
+    "partial": {
+      "source": "fd85f120d9087e13df0ff1c1521ab7b1cdefb4d21ef9f6149bf8ce4cde153ca3",
+      "exit": 0,
+      "bytesOrSentinel": "8f1dfebfd81377d551fd23b840b2cba7529ba757680a494bada8d1d0cafd2478",
+      "stderr": ""
+    },
+    "alias0": {
+      "source": "0ed4a3ee958c5a91620abf18ff7efcd6cc00fe08ff6980cc0a450da675855744",
+      "exit": 1,
+      "bytesOrSentinel": "b5f7e7d285029324d9b3acae19cc05099271454ac98bfc059a92b0581625cd51",
+      "stderr": "op precondition failed: replace path: bad precondition (linked string-pool ownership differs)"
+    },
+    "alias1": {
+      "source": "1776114a8f4d7d106302c6b7ff0a2b14ac9464fd0f43704f7be2451aa4919fd2",
+      "exit": 0,
+      "bytesOrSentinel": "6bc10ffd8fe5d20dc80137fc3740936eefb812bca098ce404aa6aa58eefd73f4",
+      "stderr": ""
+    },
+    "retag": {
+      "source": "482b8ceb3f42981cd767ec5e1c64b8abd0e00cd3e4964964325b18c0d8ee2e95",
+      "exit": 0,
+      "bytesOrSentinel": "bf6f5aa59f625fbab02ef81b91df9bd867726aac51a7082c6dc41e6c95ce84ee",
+      "stderr": ""
+    }
+  }
+}

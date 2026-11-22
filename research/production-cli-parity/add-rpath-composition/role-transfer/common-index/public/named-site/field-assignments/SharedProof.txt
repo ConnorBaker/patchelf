@@ -1,0 +1,16 @@
+theorem same : storedFromPlan = FieldAssignments.fromPlan := by
+  funext src text p goals
+  unfold storedFromPlan FieldAssignments.fromPlan
+  congr 1
+  funext
+  cases h : p.sites[0]? with
+  | none => rfl
+  | some first =>
+    cases k : PathIndex.prepare p.sites text (fun _ => true) goals p.sites.toList with
+    | error => rfl
+    | ok val =>
+      cases val with
+      | none => rfl
+      | some picked =>
+        simp only [Bind.bind,Except.bind, Pure.pure, Except.pure,FieldAssignments.realize,FieldAssignments.split]
+        split <;> rename_i hs <;> simp_all

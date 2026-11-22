@@ -1,0 +1,19 @@
+--- a/Patchelf/Elf/MappedPathSet.lean
++++ b/Patchelf/Elf/MappedPathSet.lean
+@@ -107,9 +107,13 @@
+ 
+ def storedFromPlan (src text : ByteArray) (p : Plan) (goals : Array ByteArray) : Except String ByteArray := do
+   need (goals.isEmpty || goals.size == p.sites.size) "missing path request for elected role"
+-  let some first := p.sites[0]? | throw "missing path index"
+-  let some (out,_) ← assignPathIndices p.format src text p.sites first.field first.old
+-    (fun _ => true) p.fixed p.reads goals | throw "requested path absent from an elected pool"
++  let some _ := p.sites[0]? | throw "missing path index"
++  let some picked ← PathIndex.prepare p.sites text (fun _ => true) goals p.sites.toList
++    | throw "requested path absent from an elected pool"
++  let (same,changed) := (PathIndex.words p.format picked ++ p.fixed).partition (fun (s,b) => s.bytes src == b)
++  let edits := changed.eraseDups
++  need (decide (Licensed src edits (same.map Prod.fst ++ p.reads).eraseDups)) "incompatible shared path-index bytes"
++  let out := emit src edits
+   retainRuntimeRelocations src out
+   return out
+ def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray)
