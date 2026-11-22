@@ -1,0 +1,27 @@
+theorem actual (b : ByteArray) (s : PathNameSource) (e : ElfFile) :
+    rawConflict b s e = rawConflictOn (InitialLoadTail.acquire s.view b) e := rfl
+
+private def outcome (result : Except String α) := match result with
+  | .error why => why
+  | .ok _ => "ok"
+
+def main (args : List String) : IO Unit := do
+  let [file] := args | throw (IO.userError "stock input")
+  let src ← IO.FS.readBinFile file
+  let .ok parsed := parse src | throw (IO.userError "parse")
+  let e := parsed.elf
+  let edited ← IO.ofExcept ((neededAddition e ["$ORIGIN/../lib/long-directory-name".toUTF8]).mapError CliError.message)
+  let layout := layoutEditWith none e edited
+  let b := encodeBody layout
+  let v ← IO.ofExcept (view b)
+  let some p := layout.phdrs.find? (fun h => h.type == Layout.PhType.PT_LOAD && h.offset.val == 0) | throw (IO.userError "file-zero LOAD")
+  let head : Span := ⟨p.vaddr.val,1⟩
+  let (ls,_) ← IO.ofExcept (InitialLoadTail.activation v b .linuxMain)
+  let (gl,_) ← IO.ofExcept (InitialLoadTail.activation v b .glibcOpened)
+  let actualByte ← IO.ofExcept (objectPayload v b ls head)
+  let zero : ObjectPayload := (1,{})
+  let blocked : InitialLoadTail.Demand := [(.linuxMain,[(head,zero)])]
+  let aliased : InitialLoadTail.Demand := [(.linuxMain,[(head,actualByte)]),(.glibcOpened,[(head,zero)])]
+  let agreement : InitialLoadTail.Demand := [(.linuxMain,[(head,actualByte)]),(.glibcOpened,[(head,actualByte)])]
+  for (name,d) in [("live-header",blocked),("opposite",aliased),("agreement",agreement)] do
+    IO.println s!"{name}: origins={repr (initialOffset ls b.size head.pos)}/{repr (initialOffset gl b.size head.pos)} predicts={repr (rawConflictOn (.ok d) layout)} repair={outcome (InitialLoadTail.place d b)}"

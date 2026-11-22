@@ -1,0 +1,77 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -239,6 +239,27 @@
+   let directory := splice start (hdr.shoff.val+index*Layout.shdrSize) descriptor.write
+   return layout.sections.foldl sectionFoldStep (splice directory extra.pos padding)
+ 
++open ClassView in
++/-- Compare the bounded original demands to encoder assignments of the compact geometry. -/
++def fitsOriginal (v : View) (src : ByteArray) (e : ElfFile) : Except String Bool := do
++  let demand ← InitialLoadTail.acquire v src
++  let ph := writeArray ProgramHeader.write e.phdrs
++  let sh := writeArray SectionHeader.write (e.sections.map toShdr)
++  let p := fun f at_ => Format.field f ph f.program (at_ - e.header.phoff.val)
++  let t := fun f at_ => Format.field f sh f.sectionTable (at_ - e.header.shoff.val)
++  let size := encodedFileSize e
++  let target ← viewTables (ElfHeader.write e.header) size p t
++  for (mode,reads) in demand do
++    if reads.foldl (fun n x => n+x.1.len) 0 > 256 then return false
++    let some [(layers,_)] := (← activeWorlds target (fun i => p target.format (target.phBase i)) mode).lookup 4096
++      | return false
++    for (s,wanted) in reads do
++      for j in [:s.len] do
++        let i ← initialOffset layers size (s.pos+j)
++        let byte := ((wanted.2.get? (j/4096)).bind (·[j%4096]?)).getD 0
++        if (i.map (encodedByte e)).getD 0 != byte then return false
++  return true
++
+ open ClassView MappedPathSet in
+ def placedStringPool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s : PathNameSource)
+     (pathIndex : Option Nat := none) : Except String ByteArray := do
+@@ -246,8 +267,10 @@
+   let tail : Span := ⟨parts.body.size,src.size-parts.body.size⟩
+   let page := s.worlds.foldl (fun p world => max p world.1) (opts.pageSize.getD 0)
+   let mask := edited.sections.mapIdx fun i _ => some i == e.dynstrIdx
+-  let layout := prepLayoutForEncodeWith (some page) (syncDtStrszInFile edited) (some mask)
++  let prepare := fun m => prepLayoutForEncodeWith (some page) (syncDtStrszInFile edited) m
+     (fun t => syncDtAddrTagsInFile t (placedAddress e t)) true
++  let compact := prepare none
++  let layout := if (fitsOriginal s.view src compact).toOption == some true then compact else prepare (some mask)
+   let ps := layout.phdrs
+   let ps := if let some page := opts.pageSize then ps.mapIdx fun i ph =>
+     if e.phdrs.size ≤ i && ph.type == Layout.PhType.PT_LOAD then
+@@ -363,9 +386,7 @@
+     checkTypedAddition src source names out
+     need (keepsPathSuffix src e out) "dependency placement changes file trailer"
+     return out
+-  let ordinary := FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let out ← IO.ofExcept <| (ordinary >>= check) <|>
+-    (placedStringPool opts src e edited source (some 0) >>= check) <|>
++  let out ← IO.ofExcept <| (placedStringPool opts src e edited source (some 0) >>= check) <|>
+     (advanceNeededPool opts src e edited source >>= check)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+@@ -443,10 +464,8 @@
+   let edited := dynamicRowImage e rows (finalTagIndex rows .soname) ⟨.soname,pool.bytes.size.toUInt64⟩
+     (some (pool.appendPathBytes raw).toTable)
+   let check := checkSoname src s raw
+-  let ordinary := if identity then .ok src else
+-    FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let out ← IO.ofExcept <| (ordinary >>= check) <|> (storedStringRow s.view src raw 14 >>= check) <|>
+-    (placedStringPool opts src e edited s >>= check)
++  let out ← IO.ofExcept <| (if identity then check src else placedStringPool opts src e edited s >>= check) <|>
++    (storedStringRow s.view src raw 14 >>= check)
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+@@ -548,9 +567,7 @@
+           | _ => throw "expected search-path bytes"
+         let normal := (PathOccurrences.Evidence.registered currentRoles).place st.bytes path opts.forceRpath opts.pageSize write
+         let out ← IO.ofExcept <| if wholeStrings && st.retained.isNone then
+-          (do let bytes ← normal
+-              ClassView.need (keepsPathSuffix st.bytes st.parsed.elf bytes) "path edit changes file trailer"
+-              return bytes) <|> separateOrdinaryPool opts st.bytes st.parsed.elf path opts.forceRpath
++          separateOrdinaryPool opts st.bytes st.parsed.elf path opts.forceRpath
+           else normal
+         flagStep (.ok (.bytes out)) .path
+         if wholeStrings && st.bytes != (← get).bytes then

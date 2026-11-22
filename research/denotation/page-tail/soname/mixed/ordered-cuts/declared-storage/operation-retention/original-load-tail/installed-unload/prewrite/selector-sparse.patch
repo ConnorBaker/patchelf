@@ -1,0 +1,119 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -284,6 +284,54 @@
+   need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+   return out
+ 
++open ClassView in
++/-- A last raw section write with differing content cannot be patched as an unowned byte.
++    Search only file-backed pieces, capped independently of the virtual interval length. -/
++def rawConflict (src : ByteArray) (s : PathNameSource) (e : ElfFile) : Except String Bool := do
++  let ph := writeArray ProgramHeader.write e.phdrs
++  let sh := writeArray SectionHeader.write (e.sections.map toShdr)
++  let p := fun f at_ => Format.field f ph f.program (at_ - e.header.phoff.val)
++  let t := fun f at_ => Format.field f sh f.sectionTable (at_ - e.header.shoff.val)
++  let size := encodedFileSize e
++  let target ← viewTables (ElfHeader.write e.header) size p t
++  let sections := e.sections.toList.reverse
++  let mut considered := 0
++  for (mode,reads) in ← InitialLoadTail.acquire s.view src do
++    let some [(ls,_)] := (← activeWorlds target (fun i => p target.format (target.phBase i)) mode).lookup 4096
++      | return false
++    for (area,wanted) in reads do
++      for layer in ls do
++        if !layer.hasFile then continue
++        let lo := max area.pos layer.fileVA.pos
++        let hi := min (area.pos+area.len) (layer.fileVA.pos+min layer.fileVA.len (size-layer.fileBase))
++        for va in [lo:hi] do
++          if considered == 256 then return false
++          considered := considered+1
++          let some i ← initialOffset ls size va | continue
++          let some owner := sections.find? (fun x => x.type != Layout.ShType.SHT_NULL &&
++            x.type != Layout.ShType.SHT_NOBITS && x.offset.val ≤ i && i < x.offset.val+x.encodedSize) | continue
++          let .raw _ _ bytes := owner.content | continue
++          let j := va-area.pos
++          let desired := ((wanted.2.get? (j/4096)).bind (·[j%4096]?)).getD 0
++          if bytes[i-owner.offset.val]? != some desired then return true
++  return false
++
++open ClassView in
++def choosePool (opts : Options) (src : ByteArray) (e edited : ElfFile) (s : PathNameSource)
++    (index : Option Nat) (check : ByteArray → Except String ByteArray)
++    (stored : Option (Unit → Except String ByteArray) := none) : Except String ByteArray := do
++  let layout := layoutEditWith opts.pageSize e edited
++  let compact := fun _ : Unit => FileTrailer.restore src e (FileTrailer.split src e) (encodeBody layout) >>= check
++  let later := fun _ : Unit => do
++    if let some attempt := stored then
++      if let .ok out := attempt () >>= check then return out
++    placedStringPool opts src e edited s index >>= check
++  if (rawConflict src s layout).toOption == some true then
++    match later () with
++    | .ok out => return out
++    | .error why => return ← compact () <|> throw why
++  compact () <|> later ()
++
+ open ClassView MappedPathSet in
+ /-- Retain each reader's own objects and symbol lookup tables while prepending the ordered NEEDED names. -/
+ def checkTypedAddition (src : ByteArray) (source : PathNameSource) (names : List ByteArray)
+@@ -363,9 +411,7 @@
+     checkTypedAddition src source names out
+     need (keepsPathSuffix src e out) "dependency placement changes file trailer"
+     return out
+-  let ordinary := FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let out ← IO.ofExcept <| (ordinary >>= check) <|>
+-    (placedStringPool opts src e edited source (some 0) >>= check) <|>
++  let out ← IO.ofExcept <| choosePool opts src e edited source (some 0) check <|>
+     (advanceNeededPool opts src e edited source >>= check)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+@@ -443,10 +489,10 @@
+   let edited := dynamicRowImage e rows (finalTagIndex rows .soname) ⟨.soname,pool.bytes.size.toUInt64⟩
+     (some (pool.appendPathBytes raw).toTable)
+   let check := checkSoname src s raw
+-  let ordinary := if identity then .ok src else
+-    FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+-  let out ← IO.ofExcept <| (ordinary >>= check) <|> (storedStringRow s.view src raw 14 >>= check) <|>
++  let stored := fun _ : Unit => storedStringRow s.view src raw 14
++  let out ← IO.ofExcept <| if identity then check src <|> (stored () >>= check) <|>
+     (placedStringPool opts src e edited s >>= check)
++    else choosePool opts src e edited s none check (some stored)
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+--- a/lean/Patchelf/Elf/PoolGrowth.lean
++++ b/lean/Patchelf/Elf/PoolGrowth.lean
+@@ -166,8 +166,8 @@
+   return {r with value := (target.addr.val + (addr-old.addr.val)).toUInt64}
+ 
+ /-- Choose a readable program table for an edit with a known section-growth mask. -/
+-def encodeWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
+-    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ByteArray :=
++def layoutWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
++    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ElfFile :=
+   let input := syncDtStrszInFile e
+   let prepare := fun shared => prepLayoutForEncodeWith pageSize? input growth sync shared
+   let compact := prepare false
+@@ -183,13 +183,20 @@
+         h.vaddr.val == base + h.offset.val && h.offset.val ≤ pos && stop ≤ h.offset.val + h.filesz.val)
+       then return compact
+     return prepare true
+-  encodeBody table
++  table
++
++def encodeWithTable (pageSize? : Option Nat) (e : ElfFile) (growth : Option (Array Bool))
++    (sync : ElfFile → ElfFile := fun f => syncDtAddrTagsInFile f) : ByteArray :=
++  encodeBody (layoutWithTable pageSize? e growth sync)
+ 
+ /-- Realize a dynamic-string edit with the original section-to-segment associations. -/
+-def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
++def layoutEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ElfFile :=
+   let placed := (PoolGrowth.extend? before edited).getD edited
+   let placed := (source.bind (coverDynamicGrowth? · before placed)).getD placed
+-  encodeWithTable pageSize? placed (lostMappings before placed)
++  layoutWithTable pageSize? placed (lostMappings before placed)
+     (fun target => syncDtAddrTagsInFile target (placedAddress before target))
+ 
++def encodeEditWith (pageSize? : Option Nat) (before edited : ElfFile) (source : Option ByteArray := none) : ByteArray :=
++  encodeBody (layoutEditWith pageSize? before edited source)
++
+ end Patchelf.Elf

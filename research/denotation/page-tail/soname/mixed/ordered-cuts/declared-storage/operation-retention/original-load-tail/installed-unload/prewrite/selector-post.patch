@@ -1,0 +1,12 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -442,7 +442,8 @@
+   let some rows := e.dynamic | throw (IO.userError "cannot find section '.dynamic'")
+   let edited := dynamicRowImage e rows (finalTagIndex rows .soname) ⟨.soname,pool.bytes.size.toUInt64⟩
+     (some (pool.appendPathBytes raw).toTable)
+-  let check := checkSoname src s raw
++  let demand ← if identity then pure [] else IO.ofExcept (InitialLoadTail.acquire s.view src)
++  let check := fun out => InitialLoadTail.place demand out >>= checkSoname src s raw
+   let ordinary := if identity then .ok src else
+     FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+   let out ← IO.ofExcept <| (ordinary >>= check) <|> (storedStringRow s.view src raw 14 >>= check) <|>
