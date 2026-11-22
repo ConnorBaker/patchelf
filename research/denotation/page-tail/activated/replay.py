@@ -38,6 +38,7 @@ def main():
                     capture_output=True, text=True).stdout.strip())
     ledger, = repo.glob("research/**/product-e464-native/main.json.gz")
     native = json.loads(gzip.decompress(ledger.read_bytes()))
+    assert native["source"] == BASE
     assert sha((sdk/"lean").read_bytes()) == native["sdk"]["lean"]
 
     def blob(rev, path):

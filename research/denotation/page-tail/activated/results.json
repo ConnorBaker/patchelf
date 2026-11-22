@@ -345,6 +345,38 @@
           0
         ]
       }
+    },
+    "identity": {
+      "request": "/original/long",
+      "command": "--force-rpath --set-rpath /original/long FILE",
+      "status": 0,
+      "bytesUnchanged": true,
+      "modeUnchanged": true,
+      "mtimeNsUnchanged": true
+    },
+    "page-size-65536": {
+      "status": 0,
+      "sameBytes": true
+    },
+    "zip34": {
+      "unique": {
+        "size": 2323,
+        "sha256": "a67a65e65e04f1fb522a0a64ec4b567eb22b7330fd5e4b5f8d120c94b9581215",
+        "archive": "ARCHIVE 0 53 1",
+        "activations": [
+          53,
+          0
+        ]
+      },
+      "unique.edited": {
+        "size": 2323,
+        "sha256": "fffa107b1095a7b06accdf465a55a6eb35dcdaf114edeef3914a6b4b6e127eaf",
+        "archive": "ARCHIVE 0 53 1",
+        "activations": [
+          53,
+          0
+        ]
+      }
     }
   },
   "cost": {
