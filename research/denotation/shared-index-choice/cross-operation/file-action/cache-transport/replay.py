@@ -52,7 +52,8 @@ def verify(sdk,work,stage,build=True,batteries=None,controls=True):
     check([sdk/'leanchecker','FlagMigration'])
     assert check([sdk/'lean','-DwarningAsError=true',HERE.parent/'FileAudit.lean']).strip()=='371 declarations'
     if controls:
-        assert check([sys.executable,'-B',HERE/'controls.py',sdk/'lean'])==(HERE/'controls.log').read_text()
+        actual=check([sys.executable,'-B',HERE/'controls.py',sdk/'lean']).splitlines()
+        assert [line.rstrip(' ') for line in actual]==(HERE/'controls.log').read_text().splitlines()
     print(counts)
 
 if __name__=='__main__':
