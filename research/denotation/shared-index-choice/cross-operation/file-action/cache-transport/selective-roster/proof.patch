@@ -1,0 +1,64 @@
+--- a/ObjectReadFrame.lean
++++ b/ObjectReadFrame.lean
+@@ -30,8 +30,9 @@
+     "changed symbol table"
+   return ⟨by
+     have same := (DormantFrame.view_emit_footprint _ _ _ ident metadata).trans read
+-    have rows : objectLocations v (emit src ws) = objectLocations v src := by
+-      unfold objectLocations objectLocationsWith
++    have rows : objectLocationsWith v (emit src ws) (2^32) false (fun t j => !ids.contains (t,j)) =
++        objectLocationsWith v src (2^32) false (fun t j => !ids.contains (t,j)) := by
++      unfold objectLocationsWith
+       apply VersionSupport.objectLocations_eq false v src (emit src ws) (emit_size ..) (2^32) false _ _
+       · intro i hi; exact field _ (sh i (List.mem_range.mpr (by simpa using hi)))
+       · intro tab i h kind j lt
+--- a/ErasedObjects.lean
++++ b/ErasedObjects.lean
+@@ -50,11 +50,12 @@
+ deriving instance DecidableEq for Slot, ClassView.Section
+ deriving instance ReflBEq, LawfulBEq for Slot
+ 
+-private abbrev layout (a : Ready src e) :=
+-  Fields.Objects.nominal a.v src.size (scalar src a.old a.n)
++private abbrev objectsFor (v : View) (sz : Nat) (read : Schema → Nat → Slot → Nat) (ids : List ObjectId) :=
++  Fields.Objects.locations false v sz read (2^32) false (fun t j => !ids.contains (t,j))
+ 
+-private def roster (a : Ready src e) :
+-    Except String (PLift (objectLocations a.v (emit src a.x.val) = layout a)) := do
++private def roster (a : Ready src e) (ids : List ObjectId) :
++    Except String (PLift (objectLocationsWith a.v (emit src a.x.val) (2^32) false (fun t j => !ids.contains (t,j)) =
++      objectsFor a.v src.size (scalar src a.old a.n) ids)) := do
+   let v := a.v
+   let f := v.format
+   let μ := scalar src a.old a.n
+@@ -67,7 +68,8 @@
+       let base := t.file.pos+j*f.symbol.size
+       inside src a.x.val f.symbol base (symbolRow src a.old a.n base)) "surviving symbol record changed"
+   return ⟨by
+-    rw [←Fields.Objects.actual,emit_size]
++    change objectsFor a.v (emit src a.x.val).size (a.v.format.field (emit src a.x.val)) ids = _
++    rw [emit_size]
+     apply Fields.Objects.objectLocations_eq false v _ _ _ _ _ _ _
+     · intro i hi k hk
+       exact (ResolutionCache.Projection.field_eq a.valid ..).trans
+@@ -119,18 +121,17 @@
+       post.meaning (emit src a.x.val) = old.meaning src} := do
+   let v := originalView a.old a.g a.n
+   let ⟨same⟩ ← require (a.v = v) "erasure differs from original section and program placement"
+-  let ⟨rs⟩ ← roster a
++  let ⟨rs⟩ ← roster a ids
+   let f := v.format
+   let program := sourceProgram a.old a.g
+   let ⟨ph⟩ ← require (∀ i ∈ List.range v.segments.size, inside src a.x.val f.program (v.phBase i) (programRow a.g i))
+     "surviving program record changed"
+-  let ⟨objects,found⟩ ← marked (Fields.Objects.nominal v src.size (scalar src a.old a.n))
++  let ⟨objects,found⟩ ← marked (objectsFor v src.size (scalar src a.old a.n) ids)
+   let ⟨predicted,expected⟩ ← marked (describe src v objects ids program)
+   let ⟨locations⟩ ← require (predicted=old) "erasure changes an enrolled object location"
+   let ⟨held⟩ ← require (Licensed src a.x.val old.frame) "erasure changes enrolled bytes"
+   return ⟨old,by
+     have viewRead := a.realize.2.1.trans (congrArg Except.ok same)
+-    unfold layout at rs
+     rw [same] at rs
+     have rows := rs.trans found
+     have programs : (List.range v.segments.size).map (fun i => f.field (emit src a.x.val) f.program (v.phBase i)) =

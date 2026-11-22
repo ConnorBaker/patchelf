@@ -1,0 +1,11 @@
+--- a/Patchelf/Elf/PackageObjectReads.lean
++++ b/Patchelf/Elf/PackageObjectReads.lean
+@@ -15,7 +15,7 @@
+ 
+ def packageObjectReads (src : ByteArray) (ids : List ObjectId) : Except String PackageObjectReads := do
+   let v ← view src
+-  let roster ← objectLocations v src
++  let roster ← objectLocationsWith v src (2^32) false (fun table row => !ids.contains (table,row))
+   let objects ← ids.mapM fun id => do
+     let some obj := roster.find? (fun o => (o.table,o.symbol) == id) | throw "missing enrolled symbol occurrence"
+     need (obj.file.all (·.within src.size)) "enrolled object outside file"
