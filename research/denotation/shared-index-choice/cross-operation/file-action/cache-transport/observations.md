@@ -39,3 +39,5 @@ In the four other layouts, the two original objects stay defined, and the origin
 ```sh
 python3 -B publication-review.py "$SDK/lean" --selective
 ```
+
+The standalone CLI and registered package entry were also built as separate native AArch64 executables from each of the two authenticated source graphs. On both high-address layouts the ordinary CLI publishes index 224. Passing the low object occurrence to the package entry publishes 456 and retains that object’s byte at 200. Each emitted file validates and runs its relocated provider. Both native products have identical verdicts on the 74 upstream and 91 repository tests and on the seeded property checks. The first observed failure in repository test 61 is the combined path query and edit. [Native build and reproduction](native-review.py) · [Selective native hashes](selective-native.json) · [Shared native hashes and test revision](shared-native.json)

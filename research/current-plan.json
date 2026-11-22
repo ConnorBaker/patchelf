@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T20:06:43Z",
+  "updated_utc": "2026-11-22T20:12:14Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -470,7 +470,8 @@
           "selected_independent_publications": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/selected-publication.log",
           "final_observation": "The source certificate derives final fresh view and runtimeCacheNotes out = .ok [], preserves other note meanings and publishes the same original data observations at the transported IDs. Four independent section orders plus an unrelated ELF64 object above 4 GiB in two orders pass.",
           "native_baseline": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/selective-native-suite.json.gz",
-          "native_baseline_result": "1e711cf8d passed 65/74 official (9 skips), 89/91 local (1 failure, 1 skip), seeded 25/0/6. Known case 61 combined print-rpath and set-rpath refuses. The exact shared product is being rechecked separately."
+          "native_baseline_result": "Both the selective and shared native products pass 65 upstream tests with nine skips, 89 repository tests with one failure and one skip, and 25 seeded checks with six skips. The enrolled native entry publishes the exact certified high-file results. Case 61 includes multiple operations and stopped at the first failing combined query and SET.",
+          "native_selected": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/shared-native.json"
         }
       }
     }

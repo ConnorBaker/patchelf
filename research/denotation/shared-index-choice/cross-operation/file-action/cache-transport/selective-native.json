@@ -1,0 +1,21 @@
+{
+  "product": "1e711cf8dd1adf9629a3cfbd4818322f9ca9985d",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "repository_tests": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+  "sdk": "Lean 4.29.1 Linux AArch64",
+  "executables": {
+    "patchelf": "04f926e4eaea4a74e6b24c9d3af37549edaafdec5b573818a7d3ab42c94f2db2",
+    "enrolled": "217bca5f77dbfe6efd6ba31dd75bcf143d3ba34fda8eab45ef2a94313566fe02"
+  },
+  "package_file_runs": [
+    "late ordinary 2c9f0820b9d0189dfdd5a943c185bc038b48115a2b17195e9e06dd6a330b3b09 a83211d9fcfabc278fb9ac99b485b6051b89956c561a1addbda51257001bb858 224",
+    "late enrolled 2c9f0820b9d0189dfdd5a943c185bc038b48115a2b17195e9e06dd6a330b3b09 d175aad4130433195cc80f462038c9a4754a1c257c6bfe72dd47ce9dee14f054 200",
+    "early ordinary 7998fcab4366a6e4b404236fecdcb943456f96d931d8472feeba68168e5e2dd6 658b1c30ac9deeefa6d3206de5a58f7b0b2ea99c4b90e91d7db5ec8fa0b1238d 224",
+    "early enrolled 7998fcab4366a6e4b404236fecdcb943456f96d931d8472feeba68168e5e2dd6 c8ba00513864133282828dc95b5d925e6de2b909337c4f87ebf0b2ddad55d61d 200"
+  ],
+  "suite": "selective-native-suite.json.gz",
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "local_failures": [
+    "61-cli-program-roles"
+  ]
+}
