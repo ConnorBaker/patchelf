@@ -9,7 +9,7 @@ import tempfile
 
 from compare import SOURCE, EXPECTED, rows, sha, run
 
-def trial(lean, modules, main, original, bash, aliases):
+def trial(lean, modules, main, original, bash, aliases=None):
     original_bytes = original.read_bytes()
     assert sha(original_bytes) == SOURCE
     resource.setrlimit(resource.RLIMIT_CORE, (0,0))
@@ -81,12 +81,24 @@ def trial(lean, modules, main, original, bash, aliases):
         alt = work / "alternate"
         alt.write_bytes(original_bytes[:pos] + replacement + original_bytes[pos+4:])
         add("alternate",alt,EXPECTED)
+        fixtures = json.loads((Path(__file__).resolve().parents[1]/"routing-fixtures.json").read_text())
         for name in ("alias-one","adjacent-control-one","equal-owner"):
-            add(name,aliases/name,EXPECTED,refusal=name=="alias-one")
+            desc = fixtures[name]
+            image = bytearray(original_bytes)
+            for pos, encoded in desc["edits"]:
+                changed = bytes.fromhex(encoded)
+                image[pos:pos+len(changed)] = changed
+            assert sha(image) == desc["sha"]
+            if aliases is not None:
+                assert image == (aliases/name).read_bytes()
+            file = work / name
+            file.write_bytes(image)
+            add(name,file,EXPECTED,refusal=name=="alias-one")
     return records
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    for arg in ("lean","modules","main","original","bash","aliases"):
+    for arg in ("lean","modules","main","original","bash"):
         p.add_argument(arg,type=Path)
+    p.add_argument("aliases",type=Path,nargs="?")
     print(json.dumps(trial(**vars(p.parse_args())),indent=2))
