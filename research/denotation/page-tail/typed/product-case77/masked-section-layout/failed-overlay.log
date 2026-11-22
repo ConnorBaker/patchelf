@@ -1,0 +1,7 @@
+Patchelf/Elf/MappedPathSet.lean:1:0: error: object file '/tmp/patchelf-rx-existing-RhzTUInw/alternative/Patchelf/Elf/PathSymbolNames.olean' of module Patchelf.Elf.PathSymbolNames does not exist
+Traceback (most recent call last):
+  File "/tmp/patchelf-rx-existing-RhzTUInw/recompile.py", line 20, in <module>
+    subprocess.run([sdk/'lean','-DwarningAsError=true','-o',p.with_suffix('.olean'),p],cwd=up,env=env,check=True)
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '[PosixPath('/home/connorbaker/.cache/patchelf-research/sdk-recovery-20261120/lean-4.29.1-linux_aarch64/bin/lean'), '-DwarningAsError=true', '-o', PosixPath('Patchelf/Elf/MappedPathSet.olean'), PosixPath('Patchelf/Elf/MappedPathSet.lean')]' returned non-zero exit status 1.
