@@ -1,0 +1,59 @@
+{
+  "3e": {
+    "executable": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+    "argv": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../lib/long-directory-name",
+      "--output",
+      "OUT",
+      "IN"
+    ],
+    "input": "3c6b80b64320e423adbd93d9c8a1dcacbc3d5f67efa880762fc79584a50c15db",
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: published search path or retained names differ from the request\n",
+    "issued": false,
+    "output": null,
+    "paths": []
+  },
+  "286": {
+    "executable": "fea04896d279a0faaa431858bf277fd90b9fa7d1ee500c9ed41d34d88c946386",
+    "argv": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../lib/long-directory-name",
+      "--output",
+      "OUT",
+      "IN"
+    ],
+    "input": "3c6b80b64320e423adbd93d9c8a1dcacbc3d5f67efa880762fc79584a50c15db",
+    "status": 1,
+    "stdout": "",
+    "stderr": "patchelf: published search-path occurrences differ\n",
+    "issued": false,
+    "output": null,
+    "paths": []
+  },
+  "upstream": {
+    "executable": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "argv": [
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../lib/long-directory-name",
+      "--output",
+      "OUT",
+      "IN"
+    ],
+    "input": "3c6b80b64320e423adbd93d9c8a1dcacbc3d5f67efa880762fc79584a50c15db",
+    "status": 0,
+    "stdout": "",
+    "stderr": "",
+    "issued": true,
+    "output": "2643b636d10263feb2fc764dbef0f03e4aa09354c811b04621e9715074d43b9e",
+    "paths": [
+      "RPATH)              Library rpath: [/original/long]",
+      "RPATH)              Library rpath: [$ORIGIN/../lib/long-directory-name]"
+    ]
+  }
+}
