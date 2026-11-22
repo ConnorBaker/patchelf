@@ -1,0 +1,56 @@
+{
+  "proof_revision": "3e008cff3361bd436b2e11c092d82495c0300ec2",
+  "reproduced_proof_manifest_sha256": "074ca1fa0861db71f2ee754349451e448670a347470171a921d3311182ba1524",
+  "command": "lean --run Cost.lean src out",
+  "workload": "three-fixtures.tar.gz source as src; destination initially exists",
+  "source_sha256": "c2cd37cb7af3c41675941c66ae99e03cbce09187907b1aabd4713d6011bc51fb",
+  "output_sha256": "bf6f5aa59f625fbab02ef81b91df9bd867726aac51a7082c6dc41e6c95ce84ee",
+  "source_size": 133136,
+  "output_size": 133136,
+  "nanoseconds": {
+    "file": [
+      95595282,
+      61007461,
+      61246487
+    ],
+    "offer": [
+      1698230735,
+      1686989159,
+      1687317630
+    ],
+    "publication": [
+      1692519954,
+      1692096037,
+      1691331924
+    ],
+    "original allocation and per-role read proof": [
+      143073231,
+      142128809,
+      141588662
+    ],
+    "allocation and fresh target election": [
+      1191094267,
+      1190371022,
+      1190832072
+    ],
+    "typed named validation given receipt": [
+      16043983,
+      16023455,
+      16056847
+    ],
+    "retained resources given receipt and selectors": [
+      474785626,
+      474364282,
+      474828977
+    ]
+  },
+  "median_ms": {
+    "file": 61.246487,
+    "offer": 1687.31763,
+    "publication": 1692.096037,
+    "original allocation and per-role read proof": 142.128809,
+    "allocation and fresh target election": 1190.832072,
+    "typed named validation given receipt": 16.043983,
+    "retained resources given receipt and selectors": 474.785626
+  }
+}

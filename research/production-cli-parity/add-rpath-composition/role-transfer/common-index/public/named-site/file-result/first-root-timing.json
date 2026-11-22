@@ -1,0 +1,62 @@
+{
+  "command": "lean --run Cost.lean src out",
+  "workload": "verified three-fixtures.tar.gz source as src, existing destination",
+  "source_sha256": "c2cd37cb7af3c41675941c66ae99e03cbce09187907b1aabd4713d6011bc51fb",
+  "output_sha256": "bf6f5aa59f625fbab02ef81b91df9bd867726aac51a7082c6dc41e6c95ce84ee",
+  "source_size": 133136,
+  "output_size": 133136,
+  "nanoseconds": {
+    "file": [
+      63715250,
+      60633362,
+      60803300
+    ],
+    "offer": [
+      1692399892,
+      1684906122,
+      1686960502
+    ],
+    "publication": [
+      1689369346,
+      1688054012,
+      1688322206
+    ],
+    "original allocation and per-role read proof": [
+      140716892,
+      140625933,
+      140874928
+    ],
+    "allocation and fresh target election": [
+      1187063104,
+      1184835471,
+      1185940785
+    ],
+    "typed named validation given receipt": [
+      16000255,
+      15948831,
+      15961774
+    ],
+    "retained resources given receipt and selectors": [
+      474135514,
+      473942558,
+      473373153
+    ]
+  },
+  "median_ms": {
+    "file": 60.8033,
+    "offer": 1686.960502,
+    "publication": 1688.322206,
+    "original allocation and per-role read proof": 140.716892,
+    "allocation and fresh target election": 1185.940785,
+    "typed named validation given receipt": 15.961774,
+    "retained resources given receipt and selectors": 473.942558
+  },
+  "proof_tier": "First borrowed comparison tier. A subsequent source audit found five differing predecessor sources or facets. This measurement binds the fixture bytes; it provides no benchmark or fresh-kernel acceptance for the published canonical proof closure.",
+  "differing_predecessors": [
+    "Local",
+    "Versions",
+    "Accepted",
+    "Prepare",
+    "Earlier"
+  ]
+}
