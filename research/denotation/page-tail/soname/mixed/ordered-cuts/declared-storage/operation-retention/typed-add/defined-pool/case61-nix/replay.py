@@ -96,7 +96,7 @@ def split_file(raw, watch):
     return bytes(data)
 
 
-def host_read(path, va):
+def host_read(path, va, tail, size):
     class Map(c.Structure):
         _fields_ = [("base",c.c_size_t),("name",c.c_char_p),("dyn",c.c_size_t)]
     so = c.CDLL(str(path))
@@ -128,7 +128,8 @@ def host_read(path, va):
         assert values[a-(base+va):b-(base+va)]==file[pos:pos+b-a]
         segments.append({"va":a-base,"offset":pos,"width":b-a,"permissions":cols[1]})
     assert sum(r["width"] for r in segments)==32
-    return {"path":rpath,"answer":47,"nativeBytes":values.hex(),"mappings":segments}
+    return {"path":rpath,"answer":47,"nativeBytes":values.hex(),"mappings":segments,
+            "sourcePostNull":{"va":tail,"size":size,"sha256":hashlib.sha256(c.string_at(base+tail,size)).hexdigest()}}
 
 
 def collect(work, scanner, upstream):
@@ -137,10 +138,13 @@ def collect(work, scanner, upstream):
     assert digest(scanner.read_bytes())==SCANNER and digest(upstream.read_bytes())==UPSTREAM
     registered=subprocess.check_output(["nix-store","--query","--hash",store],text=True).strip()
     results={}
+    tails={}
     def measure(label,data,va,off,length):
         p=work/label
         p.write_bytes(data)
-        native=json.loads(subprocess.check_output([sys.executable,__file__,"--observe",p,str(va)]))
+        tail,size,source_digest=tails[va]
+        native=json.loads(subprocess.check_output([sys.executable,__file__,"--observe",p,str(va),str(tail),str(size)]))
+        native["sourcePostNull"]["originalSha256"]=source_digest
         planned = subprocess.check_output(["readelf","-dW",p],text=True)
         assert re.search(r"\(RUNPATH\).*?\["+re.escape(native["path"])+r"\]",planned)
         inst=subprocess.check_output(["objdump","-d","--disassemble=read_hash",p],text=True)
@@ -161,6 +165,10 @@ def collect(work, scanner, upstream):
         _,_,_,wanted=make(work,0,split)
         src,off,width,va=make(work,wanted,split)
         assert wanted==va and src.count(key)==1 and (va//4096!=(va+31)//4096)==split
+        model=Elf(src)
+        dynamic=model.ph[model.which(2)]
+        first=next(i+16 for i in range(0,dynamic[5]-15,16) if struct.unpack_from("<Q",src,dynamic[2]+i)[0]==0)
+        tails[va]=(dynamic[3]+first,dynamic[5]-first,digest(src[dynamic[2]+first:dynamic[2]+dynamic[5]]))
         prefix="cross-" if split else "one-"
         measure(prefix+"source",src,va,off,width)
         _,target=image(src,TEST,old_spelling=literal)
@@ -186,6 +194,8 @@ def collect(work, scanner, upstream):
         r=results[label];ns=r["host"]; assert r["narHashCount"]==n and (ns["nativeBytes"]==key.hex())==bool(match)
         prior=label in {"one-source","one-alias-original","cross-source"}
         assert ns["path"]==(old if prior else "/x")
+        suffix=ns["sourcePostNull"]
+        assert (suffix["originalSha256"]==suffix["sha256"])==bool(match)
         assert r["literalInActivePool"]==prior
         assert r["literalInSourcePool"]==(prior or label=="one-alias-fixed")
         assert len(ns["mappings"])==(2 if label=="cross-split" else 1)
@@ -197,7 +207,7 @@ def collect(work, scanner, upstream):
 
 if __name__=="__main__":
     if sys.argv[1:2]==["--observe"]:
-        print(json.dumps(host_read(Path(sys.argv[2]),int(sys.argv[3]))))
+        print(json.dumps(host_read(Path(sys.argv[2]),*map(int,sys.argv[3:]))))
     else:
         p=argparse.ArgumentParser(description=__doc__)
         for arg in ["scanner","upstream"]:p.add_argument(arg,type=lambda s:Path(s).resolve())
