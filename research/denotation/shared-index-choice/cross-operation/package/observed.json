@@ -1,0 +1,399 @@
+{
+  "binary_sha256": {
+    "selected": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+    "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261"
+  },
+  "original": {
+    "needed": [
+      "libmigration_old.so",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "paths": [
+      [
+        "RUNPATH",
+        "$ORIGIN/../first"
+      ]
+    ],
+    "provider": [
+      37,
+      "first/libmigration_old.so"
+    ]
+  },
+  "results": {
+    "selected": {
+      "path name": {
+        "steps": [
+          {
+            "edit": "path",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_old.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                37,
+                "first/libmigration_old.so"
+              ]
+            }
+          },
+          {
+            "edit": "name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      },
+      "name path": {
+        "steps": [
+          {
+            "edit": "name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first"
+                ]
+              ],
+              "provider": null
+            }
+          },
+          {
+            "edit": "path",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      },
+      "path+name": {
+        "steps": [
+          {
+            "edit": "path+name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      }
+    },
+    "upstream": {
+      "path name": {
+        "steps": [
+          {
+            "edit": "path",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_old.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                37,
+                "first/libmigration_old.so"
+              ]
+            }
+          },
+          {
+            "edit": "name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      },
+      "name path": {
+        "steps": [
+          {
+            "edit": "name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first"
+                ]
+              ],
+              "provider": null
+            }
+          },
+          {
+            "edit": "path",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      },
+      "path+name": {
+        "steps": [
+          {
+            "edit": "path+name",
+            "status": 0,
+            "stderr": "",
+            "observed": {
+              "needed": [
+                "libmigration_new.so",
+                "libc.so.6",
+                "ld-linux-aarch64.so.1"
+              ],
+              "paths": [
+                [
+                  "RUNPATH",
+                  "$ORIGIN/../first:$ORIGIN/../second"
+                ]
+              ],
+              "provider": [
+                59,
+                "second/libmigration_new.so"
+              ]
+            }
+          }
+        ],
+        "relocated": {
+          "needed": [
+            "libmigration_new.so",
+            "libc.so.6",
+            "ld-linux-aarch64.so.1"
+          ],
+          "paths": [
+            [
+              "RUNPATH",
+              "$ORIGIN/../first:$ORIGIN/../second"
+            ]
+          ],
+          "provider": [
+            59,
+            "second/libmigration_new.so"
+          ]
+        },
+        "earlier_same_name": [
+          83,
+          "first/libmigration_new.so"
+        ],
+        "after_withdrawal": null
+      }
+    }
+  }
+}
