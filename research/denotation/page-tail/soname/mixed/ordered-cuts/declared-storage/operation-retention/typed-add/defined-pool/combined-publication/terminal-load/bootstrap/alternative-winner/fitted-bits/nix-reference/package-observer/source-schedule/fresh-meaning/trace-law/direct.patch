@@ -1,0 +1,82 @@
+--- RoleElection.lean
++++ RoleElection.lean
+@@ -25,7 +25,6 @@
+ def Decoded (r : PathNameRole) := pathRoleStrings r.pool r.rows = .ok r.strings
+ def Traced (s : PathNameSource) := (∀ r ∈ s.linked, Decoded r) ∧ ∀ w ∈ s.worlds, ∀ r ∈ w.2, Decoded r
+ 
+-set_option maxHeartbeats 500000 in
+ theorem traced (src : ByteArray) : Holds (pathNameSource src) (fun a => ∀ s, a=some s → Traced s) := by
+   unfold pathNameSource pathNameSourceFor
+   cases hf : identify (src.extract 0 16) with
+@@ -46,11 +45,8 @@
+             split
+             · apply bindRight; intro _; exact pureH old
+             · apply bindRight; intro rows
+-              apply bindGot; intro refs eq; apply pureH
+-              intro r hr
+-              rcases Array.mem_push.mp hr with earlier | rfl
+-              · exact old _ earlier
+-              · exact eq
++              apply bindGot; intro refs eq
++              exact pureH (Array.forall_mem_push.mpr ⟨eq,old⟩)
+           · exact fun _ h => nomatch h
+         · exact pureH old
+       split
+@@ -60,34 +56,19 @@
+         apply invLoop _ _ (fun ws => ∀ w ∈ ws, ∀ r ∈ w.2, Decoded r) _ (by simp) _ hfinal
+         rintro ⟨pg,os⟩ zs old
+         apply bindGot; intro rs h
+-        apply pureH; intro w hw
+-        rcases List.mem_append.mp hw with earlier | last
+-        · exact old _ earlier
+-        · obtain rfl := List.mem_singleton.mp last
+-          apply invLoop _ _ (fun xs => ∀ r ∈ xs, Decoded r) _ (by simp) _ h
+-          rintro ⟨ls,o⟩ a prior
+-          apply bindRight; rintro ⟨va,rows⟩; dsimp only
+-          split
+-          · apply bindRight; rintro ⟨_,pool⟩; try dsimp only
+-            have finish (decl : DeclaredSymbolNames) (uses : Array (Nat × Nat × Nat)) (extent : Span) :
+-                ∀ refs, pathRoleStrings pool rows = .ok refs →
+-                ∀ r ∈ a ++ [⟨⟨va,extent.len⟩,o,ls,rows,pool,decl,refs,uses⟩], Decoded r := by
+-              intro refs got r hr
+-              rcases List.mem_append.mp hr with earlier | last
+-              · exact prior _ earlier
+-              · obtain rfl := List.mem_singleton.mp last
+-                exact got
+-            apply ifH
+-            · apply bindRight; intro addr
+-              apply bindRight; intro counts
+-              apply ifH
+-              · apply bindRight; intro stride; apply bindRight; intro ok
+-                apply bindRight; intro first; apply bindRight; intro second
+-                apply bindGot; intro refs got; exact pureH (finish _ _ _ refs got)
+-              · apply bindRight; intro first; apply bindRight; intro second
+-                apply bindGot; intro refs got; exact pureH (finish _ _ _ refs got)
+-            · apply bindGot; intro refs got; exact pureH (finish _ _ _ refs got)
+-          · exact fun _ h => nomatch h
++        apply pureH; dsimp only; rw [List.forall_mem_append,List.forall_mem_singleton]
++        refine ⟨old,?_⟩
++        apply invLoop _ _ (fun xs => ∀ r ∈ xs, Decoded r) _ (by simp) _ h
++        rintro ⟨ls,o⟩ a prior
++        apply bindRight; rintro ⟨va,rows⟩; dsimp only
++        split
++        · apply bindRight; rintro ⟨_,pool⟩; try dsimp only
++          repeat' first
++            | apply bindGot; intro refs got
++              apply pureH; dsimp only; rw [List.forall_mem_append,List.forall_mem_singleton]; exact ⟨prior,got⟩
++            | apply ifH
++            | apply bindRight; intro _
++        · exact fun _ h => nomatch h
+       · exact pureH (by intro s h; cases h; exact ⟨link,by simp⟩)
+ end OrdinaryNames
+ #print axioms OrdinaryNames.traced
+--- SymbolShape.lean
++++ SymbolShape.lean
+@@ -9,7 +9,6 @@
+     (h : ∀ x st, Group P st → Holds (f x st) (fun y => Group P (match y with | .done a | .yield a => a)))
+     (initial : Group P a) : Holds (forIn xs a f) (Group P) := by
+   apply invLoop xs f _ _ initial; intro x s old y eq; have a := h x s old y eq; cases y <;> exact a
+-set_option maxHeartbeats 800000 in
+ theorem shape_core (decode : Site → Nat → Format → ByteArray → ByteArray → E Vector) (P : Site → Nat → Vector → Prop)
+     (good : ∀ k i f t p, Holds (decode k i f t p) (P k i)) (v f size read) :
+     Holds (coreWith decode v f size read) (fun x => ∀ s, x=some s → Groups P s) := by

@@ -1,0 +1,436 @@
+{
+  "prior": {
+    "roots": {
+      "FixedMeaning": [
+        170,
+        36538,
+        384
+      ],
+      "Resources": [
+        175,
+        36953,
+        394
+      ],
+      "Cases": [
+        178,
+        37168,
+        398
+      ]
+    },
+    "changed": {
+      "RoleElection": {
+        "physical": 93,
+        "source": "ce81909ce7bc0fc67a22e34590fba7705fbff047d3d713e54ae53bd859f5e64c",
+        "olean": "ea211a7264c9d13d2e1ac9b4c326e07eab4b3dfb85395d891e5568a03e3fa95b",
+        "direct": [
+          "Patchelf.Elf.MappedPathSet"
+        ]
+      },
+      "AtName": {
+        "physical": 13,
+        "source": "6edb87f8cb8ad57751363d082f706d5e2726c3748727fe1b326a15ca8c15f7f5",
+        "olean": "e7954c39ff68553e7d4112f4adc075ef0e6355cb1225d4a998bf8a5b1244254d",
+        "direct": [
+          "Patchelf.Elf.SourceInsertion.AssignedSlice",
+          "Read",
+          "RoleElection"
+        ]
+      },
+      "RowWindows": {
+        "physical": 56,
+        "source": "b934056a7da1db5593b105b42b62b867fe92e832d4b7666115ca1b43cdc4fe82",
+        "olean": "3d79c31ac3381b87ad041a947054509fc6c6e7806d000a6d131ee1042dbd64b7",
+        "direct": [
+          "AtName",
+          "Patchelf.Elf.PathRoleRequest"
+        ]
+      },
+      "OrderedWindows": {
+        "physical": 36,
+        "source": "3a16e126a6c8c7429f6f5c3f83e7db6e17a34de683958ecf68f91f390c2e7153",
+        "olean": "09350b6ed2423d07e2100a93de29a477f7ed80741be0b2e9e156b3a5da671f37",
+        "direct": [
+          "RowWindows"
+        ]
+      },
+      "DecodeCore": {
+        "physical": 50,
+        "source": "7f6bc09927b8b14336cd35488fc967f804c396433c328689b1c73410f2cb1167",
+        "olean": "4fac7ec30cf8ba3850936a4bc02551b5bebe7e393fe780c5e4377df7ae65dff7",
+        "direct": [
+          "NameCore",
+          "RoleElection"
+        ]
+      },
+      "Refinement": {
+        "physical": 77,
+        "source": "49b1a108f9ad7f6a9bedaa3c6794b6873c0affde7f2a12b1e7e17bd19ae51242",
+        "olean": "9ed7eeeafc7340609c768f9d3c7ef9f0a70318860220567cc4a8e108c3ae2d04",
+        "direct": [
+          "DecodeCore"
+        ]
+      },
+      "SymbolIndices": {
+        "physical": 40,
+        "source": "b07ec8b86eb691d9a8299b93ef3cddfa9ded13dfc0b4e8aec209ef33fb72b9cd",
+        "olean": "eafc1bf6002d6f4e953ba426fbed2cabad1a05765eb9dc9c6c32decc705bf7c8",
+        "direct": [
+          "AtName"
+        ]
+      },
+      "Roster": {
+        "physical": 26,
+        "source": "8fc550db5e88ba28f831e54d623eadea07d134bd920fff1bd1f1dc506434ee68",
+        "olean": "22c1ac7ce80b6f85584f27cc32f9eb4bd6c3ce6f3af193aa1cda1f8155d7bf9f",
+        "direct": [
+          "SymbolIndices"
+        ]
+      },
+      "SymbolShape": {
+        "physical": 67,
+        "source": "969274d32105bf1ba26a0d790d5ba5363c7be80a574c43b54e493cc7f1e5437e",
+        "olean": "12230ababafd5a338cf2b398d51a0382772aabd6f9d7bcd24e433be7bc43d7b6",
+        "direct": [
+          "Refinement",
+          "Roster"
+        ]
+      },
+      "Referents": {
+        "physical": 63,
+        "source": "566ca3582f976497c273c9b54e611194e56d324d3f8008e8dcb97f4982185736",
+        "olean": "5c498f81977c1d8369994745cdec70cae1fe64faac25cbef380c505c7776eafa",
+        "direct": [
+          "SymbolShape"
+        ]
+      },
+      "FixedMeaning": {
+        "physical": 83,
+        "source": "83a8cbd38f7f63179ffe2f0785276c9bb23b4622abbe2b1f432319ac94b460c0",
+        "olean": "72ca7706dfc9adf433d7461a9ff697f1fd32ab21d37159b79c95f1d6a422fe84",
+        "direct": [
+          "FileReads",
+          "OrderedWindows",
+          "Referents"
+        ]
+      },
+      "Resources": {
+        "physical": 97,
+        "source": "ac18188cbff53e9f620cfb85baa69e91934ae76605b8e32b8695351f2964ac93",
+        "olean": "8a4c1bbb67d975cc370b183503a5f6f0185c05bbc6171da5ec7f693469cfda47",
+        "direct": [
+          "FixedMeaning",
+          "ScalarRole"
+        ]
+      },
+      "Cases": {
+        "physical": 49,
+        "source": "c52ad6dd86f58b819204dedf6cee739f90d104942ea7b578e1340925964d8974",
+        "olean": "f16c2bceb42915f16bd7708776ae69d217d31a4f90b75c2a69d17a015ef26840",
+        "direct": [
+          "FreeCell",
+          "Resources"
+        ]
+      }
+    },
+    "imports": [
+      "RoleElection 2089 true",
+      "FixedMeaning 2218 true",
+      "Cases 2226 true"
+    ]
+  },
+  "direct": {
+    "roots": {
+      "FixedMeaning": [
+        170,
+        36518,
+        384
+      ],
+      "Resources": [
+        175,
+        36933,
+        394
+      ],
+      "Cases": [
+        178,
+        37148,
+        398
+      ]
+    },
+    "changed": {
+      "RoleElection": {
+        "physical": 74,
+        "source": "9be004b99ad9d5caf125c23bd8e8f751313bd100ca69a5ac4815177be71b8ba6",
+        "olean": "97a2abedcfce0202b586310b700a7f84b864b4f459cbd837d1d47f3fb4ff32c0",
+        "direct": [
+          "Patchelf.Elf.MappedPathSet"
+        ]
+      },
+      "AtName": {
+        "physical": 13,
+        "source": "6edb87f8cb8ad57751363d082f706d5e2726c3748727fe1b326a15ca8c15f7f5",
+        "olean": "e7954c39ff68553e7d4112f4adc075ef0e6355cb1225d4a998bf8a5b1244254d",
+        "direct": [
+          "Patchelf.Elf.SourceInsertion.AssignedSlice",
+          "Read",
+          "RoleElection"
+        ]
+      },
+      "RowWindows": {
+        "physical": 56,
+        "source": "b934056a7da1db5593b105b42b62b867fe92e832d4b7666115ca1b43cdc4fe82",
+        "olean": "3d79c31ac3381b87ad041a947054509fc6c6e7806d000a6d131ee1042dbd64b7",
+        "direct": [
+          "AtName",
+          "Patchelf.Elf.PathRoleRequest"
+        ]
+      },
+      "OrderedWindows": {
+        "physical": 36,
+        "source": "3a16e126a6c8c7429f6f5c3f83e7db6e17a34de683958ecf68f91f390c2e7153",
+        "olean": "09350b6ed2423d07e2100a93de29a477f7ed80741be0b2e9e156b3a5da671f37",
+        "direct": [
+          "RowWindows"
+        ]
+      },
+      "DecodeCore": {
+        "physical": 50,
+        "source": "7f6bc09927b8b14336cd35488fc967f804c396433c328689b1c73410f2cb1167",
+        "olean": "4fac7ec30cf8ba3850936a4bc02551b5bebe7e393fe780c5e4377df7ae65dff7",
+        "direct": [
+          "NameCore",
+          "RoleElection"
+        ]
+      },
+      "Refinement": {
+        "physical": 77,
+        "source": "49b1a108f9ad7f6a9bedaa3c6794b6873c0affde7f2a12b1e7e17bd19ae51242",
+        "olean": "9ed7eeeafc7340609c768f9d3c7ef9f0a70318860220567cc4a8e108c3ae2d04",
+        "direct": [
+          "DecodeCore"
+        ]
+      },
+      "SymbolIndices": {
+        "physical": 40,
+        "source": "b07ec8b86eb691d9a8299b93ef3cddfa9ded13dfc0b4e8aec209ef33fb72b9cd",
+        "olean": "eafc1bf6002d6f4e953ba426fbed2cabad1a05765eb9dc9c6c32decc705bf7c8",
+        "direct": [
+          "AtName"
+        ]
+      },
+      "Roster": {
+        "physical": 26,
+        "source": "8fc550db5e88ba28f831e54d623eadea07d134bd920fff1bd1f1dc506434ee68",
+        "olean": "22c1ac7ce80b6f85584f27cc32f9eb4bd6c3ce6f3af193aa1cda1f8155d7bf9f",
+        "direct": [
+          "SymbolIndices"
+        ]
+      },
+      "SymbolShape": {
+        "physical": 66,
+        "source": "7a1b97caed686dd2fdb548c60275eac716ea73cd42cc983b9245cde9bcceab72",
+        "olean": "8290ccc00a790e89972ee52252cf0dec7fe0f9df9c524c221401e95470247271",
+        "direct": [
+          "Refinement",
+          "Roster"
+        ]
+      },
+      "Referents": {
+        "physical": 63,
+        "source": "566ca3582f976497c273c9b54e611194e56d324d3f8008e8dcb97f4982185736",
+        "olean": "5c498f81977c1d8369994745cdec70cae1fe64faac25cbef380c505c7776eafa",
+        "direct": [
+          "SymbolShape"
+        ]
+      },
+      "FixedMeaning": {
+        "physical": 83,
+        "source": "83a8cbd38f7f63179ffe2f0785276c9bb23b4622abbe2b1f432319ac94b460c0",
+        "olean": "72ca7706dfc9adf433d7461a9ff697f1fd32ab21d37159b79c95f1d6a422fe84",
+        "direct": [
+          "FileReads",
+          "OrderedWindows",
+          "Referents"
+        ]
+      },
+      "Resources": {
+        "physical": 97,
+        "source": "ac18188cbff53e9f620cfb85baa69e91934ae76605b8e32b8695351f2964ac93",
+        "olean": "8a4c1bbb67d975cc370b183503a5f6f0185c05bbc6171da5ec7f693469cfda47",
+        "direct": [
+          "FixedMeaning",
+          "ScalarRole"
+        ]
+      },
+      "Cases": {
+        "physical": 49,
+        "source": "c52ad6dd86f58b819204dedf6cee739f90d104942ea7b578e1340925964d8974",
+        "olean": "f16c2bceb42915f16bd7708776ae69d217d31a4f90b75c2a69d17a015ef26840",
+        "direct": [
+          "FreeCell",
+          "Resources"
+        ]
+      }
+    },
+    "imports": [
+      "RoleElection 2089 true",
+      "FixedMeaning 2218 true",
+      "Cases 2226 true"
+    ]
+  },
+  "wp": {
+    "roots": {
+      "FixedMeaning": [
+        170,
+        36523,
+        384
+      ],
+      "Resources": [
+        175,
+        36938,
+        394
+      ],
+      "Cases": [
+        178,
+        37153,
+        398
+      ]
+    },
+    "changed": {
+      "RoleElection": {
+        "physical": 79,
+        "source": "ec02a86d8d2493f850725921896b5be4327f138dc9238ce14eccb07734a4dc3b",
+        "olean": "39777410766651ce095a793e658880624391219e151f27b8760f4d09e03c35d1",
+        "direct": [
+          "Patchelf.Elf.MappedPathSet"
+        ]
+      },
+      "AtName": {
+        "physical": 13,
+        "source": "6edb87f8cb8ad57751363d082f706d5e2726c3748727fe1b326a15ca8c15f7f5",
+        "olean": "e7954c39ff68553e7d4112f4adc075ef0e6355cb1225d4a998bf8a5b1244254d",
+        "direct": [
+          "Patchelf.Elf.SourceInsertion.AssignedSlice",
+          "Read",
+          "RoleElection"
+        ]
+      },
+      "RowWindows": {
+        "physical": 56,
+        "source": "b934056a7da1db5593b105b42b62b867fe92e832d4b7666115ca1b43cdc4fe82",
+        "olean": "3d79c31ac3381b87ad041a947054509fc6c6e7806d000a6d131ee1042dbd64b7",
+        "direct": [
+          "AtName",
+          "Patchelf.Elf.PathRoleRequest"
+        ]
+      },
+      "OrderedWindows": {
+        "physical": 36,
+        "source": "3a16e126a6c8c7429f6f5c3f83e7db6e17a34de683958ecf68f91f390c2e7153",
+        "olean": "09350b6ed2423d07e2100a93de29a477f7ed80741be0b2e9e156b3a5da671f37",
+        "direct": [
+          "RowWindows"
+        ]
+      },
+      "DecodeCore": {
+        "physical": 50,
+        "source": "7f6bc09927b8b14336cd35488fc967f804c396433c328689b1c73410f2cb1167",
+        "olean": "4fac7ec30cf8ba3850936a4bc02551b5bebe7e393fe780c5e4377df7ae65dff7",
+        "direct": [
+          "NameCore",
+          "RoleElection"
+        ]
+      },
+      "Refinement": {
+        "physical": 77,
+        "source": "49b1a108f9ad7f6a9bedaa3c6794b6873c0affde7f2a12b1e7e17bd19ae51242",
+        "olean": "9ed7eeeafc7340609c768f9d3c7ef9f0a70318860220567cc4a8e108c3ae2d04",
+        "direct": [
+          "DecodeCore"
+        ]
+      },
+      "SymbolIndices": {
+        "physical": 40,
+        "source": "b07ec8b86eb691d9a8299b93ef3cddfa9ded13dfc0b4e8aec209ef33fb72b9cd",
+        "olean": "eafc1bf6002d6f4e953ba426fbed2cabad1a05765eb9dc9c6c32decc705bf7c8",
+        "direct": [
+          "AtName"
+        ]
+      },
+      "Roster": {
+        "physical": 26,
+        "source": "8fc550db5e88ba28f831e54d623eadea07d134bd920fff1bd1f1dc506434ee68",
+        "olean": "22c1ac7ce80b6f85584f27cc32f9eb4bd6c3ce6f3af193aa1cda1f8155d7bf9f",
+        "direct": [
+          "SymbolIndices"
+        ]
+      },
+      "SymbolShape": {
+        "physical": 66,
+        "source": "5e2fa48717614f9cdd9b8271e23685f800a15f290e9315bd5f77b7e33d0daa58",
+        "olean": "ca5827f6ad74dfeb820bcd89657c2e95c6f44358ad97f35ea9b1638479c5cf8b",
+        "direct": [
+          "Refinement",
+          "Roster"
+        ]
+      },
+      "Referents": {
+        "physical": 63,
+        "source": "566ca3582f976497c273c9b54e611194e56d324d3f8008e8dcb97f4982185736",
+        "olean": "5c498f81977c1d8369994745cdec70cae1fe64faac25cbef380c505c7776eafa",
+        "direct": [
+          "SymbolShape"
+        ]
+      },
+      "FixedMeaning": {
+        "physical": 83,
+        "source": "83a8cbd38f7f63179ffe2f0785276c9bb23b4622abbe2b1f432319ac94b460c0",
+        "olean": "72ca7706dfc9adf433d7461a9ff697f1fd32ab21d37159b79c95f1d6a422fe84",
+        "direct": [
+          "FileReads",
+          "OrderedWindows",
+          "Referents"
+        ]
+      },
+      "Resources": {
+        "physical": 97,
+        "source": "ac18188cbff53e9f620cfb85baa69e91934ae76605b8e32b8695351f2964ac93",
+        "olean": "8a4c1bbb67d975cc370b183503a5f6f0185c05bbc6171da5ec7f693469cfda47",
+        "direct": [
+          "FixedMeaning",
+          "ScalarRole"
+        ]
+      },
+      "Cases": {
+        "physical": 49,
+        "source": "c52ad6dd86f58b819204dedf6cee739f90d104942ea7b578e1340925964d8974",
+        "olean": "f16c2bceb42915f16bd7708776ae69d217d31a4f90b75c2a69d17a015ef26840",
+        "direct": [
+          "FreeCell",
+          "Resources"
+        ]
+      }
+    },
+    "imports": [
+      "RoleElection 2089 true",
+      "FixedMeaning 2218 true",
+      "Cases 2226 true"
+    ]
+  },
+  "reader": {
+    "hash": "8a567454cf75801a5e245467dfe9cdff2b54c7cd5b67b4312a8b084e69ab7b40",
+    "lines": [
+      "error invalid retained dynamic string",
+      "error missing linked string table",
+      "error missing linked string table",
+      "unrecognized"
+    ]
+  },
+  "controls": {
+    "prior": "bcfe990b7b70112293aaa017174ebedc3e86b9e4bbdef7cafe57664c1190b313",
+    "input": "9775fd520c14af174c6eb985769cdf3382d41f92225737319d744a8931e26656"
+  },
+  "sdk": {
+    "4.29.1": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "4.36.0-rc2": "7b4cb514b778abaf46e1b79f2514754e45b0d9afa31af9ed87aa9865d3dc9219"
+  }
+}

@@ -1,0 +1,48 @@
+--- RoleElection.lean
++++ RoleElection.lean
+@@ -1,4 +1,6 @@
++import Std.Do.Triple.SpecLemmas
+ import Patchelf.Elf.MappedPathSet
++open Std.Do
+ open Patchelf.Elf ClassView
+ namespace OrdinaryNames
+ abbrev Holds (x : Except String α) (P : α → Prop) := ∀ y, x = .ok y → P y
+@@ -11,16 +13,19 @@
+ theorem ifH (c : Prop) [Decidable c] (x y : Except String α) (P : α → Prop)
+     (hx : Holds x P) (hy : Holds y P) : Holds (if c then x else y) P := by split <;> assumption
+ theorem pureH (h : P a) : Holds (pure a) P := by intro _ eq; cases eq; exact h
+-theorem invLoop (xs : List α) (f : α → β → Except String (ForInStep β))
++theorem invLoop {α β : Type} {init : β} (xs : List α) (f : α → β → Except String (ForInStep β))
+     (P : β → Prop) (step : ∀ x s, P s → Holds (f x s) (fun y => P (match y with | .done r | .yield r => r)))
+     (start : P init) : Holds (forIn xs init f) P := by
+-  induction xs generalizing init with
+-  | nil => exact pureH start
+-  | cons x xs ih =>
+-    rw [List.forIn_cons]
+-    apply bindGot; intro y eq
+-    have kept := step x init start _ eq
+-    cases y with | done r => exact pureH kept | yield r => exact ih kept
++  let inv : Std.Do.PostCond β (.except String .pure) :=
++    post⟨fun s => ⌜P s⌝, fun _ => ⌜True⌝⟩
++  intro a eq
++  have h := Std.Do.Spec.forIn_list_const_inv (xs:=xs) (init:=init) (f:=f) (inv:=inv) (by
++    intro x s
++    cases e : f x s with
++    | error => exact fun _ => True.intro
++    | ok r => cases r <;> exact fun ok => step x s ok _ e)
++  rw [eq] at h
++  exact h start
+ 
+ def Decoded (r : PathNameRole) := pathRoleStrings r.pool r.rows = .ok r.strings
+ def Traced (s : PathNameSource) := (∀ r ∈ s.linked, Decoded r) ∧ ∀ w ∈ s.worlds, ∀ r ∈ w.2, Decoded r
+--- SymbolShape.lean
++++ SymbolShape.lean
+@@ -5,7 +5,7 @@
+ abbrev Group (P : Nat → Vector → Prop) (xs : DeclaredSymbolNames) := On xs.toList P
+ def Groups (P : Site → Nat → Vector → Prop) (s : PathNameSource) := Group (P none) s.symbols ∧
+   On s.worlds (fun w ctx => On ctx.2 (fun i r => Group (P (some (w,i))) r.symbols))
+-private theorem arr (xs : List α) (f : α → DeclaredSymbolNames → E (ForInStep DeclaredSymbolNames))
++private theorem arr {α : Type} (xs : List α) (f : α → DeclaredSymbolNames → E (ForInStep DeclaredSymbolNames))
+     (h : ∀ x st, Group P st → Holds (f x st) (fun y => Group P (match y with | .done a | .yield a => a)))
+     (initial : Group P a) : Holds (forIn xs a f) (Group P) := by
+   apply invLoop xs f _ _ initial; intro x s old y eq; have a := h x s old y eq; cases y <;> exact a
