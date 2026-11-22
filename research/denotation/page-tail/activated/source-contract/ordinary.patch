@@ -1,0 +1,232 @@
+--- Acquire.lean
++++ Acquire.lean
+@@ -136,7 +136,7 @@
+   change _ = _
+   congr 1
+ def adapter (b : File) (v : View) (f : Format) : FixedOrigin.GrowingNames.Reads :=
+-  ⟨fun s => .ok (b.window s),rows b f,phtWorlds v (fun i => b.field f f.program (v.phBase i)) .both,
++  ⟨fun s => .ok (b.window s),rows b f,activeWorlds v (fun i => b.field f f.program (v.phBase i)) .both,
+    dyn b v, fun o => .ok (extents b v o)[0]?,pool b v,counts b v,bytes b v⟩
+ theorem adapter_actual (x v f) : adapter (actual x) v f = FixedOrigin.GrowingNames.actual v f x := by
+   unfold adapter FixedOrigin.GrowingNames.actual
+--- Source.lean
++++ Source.lean
+@@ -13,10 +13,10 @@
+ 
+ def links (v : View) := v.sections.zipIdx.filterMap fun (sec,i) =>
+   if sec.kind==6 then some (i,sec.link) else none
+-def keys (ws : List World) := ws.map fun (page,_,origins) => (page,origins)
++def keys (ws : List World) := ws.map fun (page,origins) => (page,origins.map Prod.snd)
+ def roster (src : ByteArray) := do
+   let v ← view src
+-  let ws ← phtWorlds v (fun n => v.format.field src v.format.program (v.phBase n)) .both
++  let ws ← activeWorlds v (fun n => v.format.field src v.format.program (v.phBase n)) .both
+   return (links v,keys ws)
+ 
+ def Origin.read (k : Origin) (out : ByteArray) := match k with
+@@ -45,7 +45,7 @@
+   let ⟨frame⟩ ← (p.model src s.view.format).enroll
+   let m := p.model src s.view.format
+   let ⟨before,orig⟩ ← getRead (roster src)
+-  let ⟨ws,hw⟩ ← getRead (phtWorlds m.v m.ph .both)
++  let ⟨ws,hw⟩ ← getRead (activeWorlds m.v m.ph .both)
+   let ⟨layout⟩ ← demand (before=(links m.v,keys ws)) "changed ordered role identities"
+   have sameRoster : roster src=roster (image p src) := by
+     rw [orig,layout,←show m.out=image p src from model_out,roster,m.parsed frame]
+--- World.lean
++++ World.lean
+@@ -2,15 +2,15 @@
+ open Patchelf Elf ClassView I386Image StoredNeeded PoolReferents
+ namespace Patchelf.Elf.ClassView.MappedPathSet.PoolSource
+ 
+-abbrev World := Nat × List LoadPages × List Nat
++abbrev World := Nat × List (List LoadPages × Nat)
+ def roleAt (ws : List World) (i j : Nat) : Except String (List LoadPages × Nat) := do
+-  let some (_,ls,origins) := ws[i]? | throw "missing page world"
+-  let some o := origins[j]? | throw "missing PHT origin"
+-  return (ls,o)
++  let some (_,origins) := ws[i]? | throw "missing page world"
++  let some pair := origins[j]? | throw "missing PHT origin"
++  return pair
+ 
+ def mappedRead (out : ByteArray) (i j : Nat) := do
+   let v ← view out
+-  let ws ← phtWorlds v (fun n => v.format.field out v.format.program (v.phBase n)) .both
++  let ws ← activeWorlds v (fun n => v.format.field out v.format.program (v.phBase n)) .both
+   let (ls,o) ← roleAt ws i j
+   let (_,rs) ← v.mappedDynamic out ls o
+   let (_,pool) ← v.mappedPool out ls rs
+@@ -20,7 +20,7 @@
+     (g : (p.model src f).Frame) (i j : Nat) (old : PathNameRole) :
+     Except String (PLift (mappedRead (image p src) i j = pathRoleStrings old.pool old.rows)) := do
+   let m := p.model src f
+-  let ⟨ws,elect⟩ ← getRead (phtWorlds m.v m.ph .both)
++  let ⟨ws,elect⟩ ← getRead (activeWorlds m.v m.ph .both)
+   let ⟨(ls,o),atRole⟩ ← getRead (roleAt ws i j)
+   let es := dynamic m.v m.ph
+   let some extent := es[0]? | throw "missing projected PT_DYNAMIC"
+--- Placed.lean
++++ Placed.lean
+@@ -16,9 +16,9 @@
+   simpa only [emit_size] using (ByteArray.extract_zero_size (b := emit src p.words))
+ 
+ theorem worlds (g : m.Frame) :
+-    phtWorlds m.v (fun i => m.v.format.field m.out m.v.format.program (m.v.phBase i)) .both =
+-    phtWorlds m.v m.ph .both := by
+-  unfold phtWorlds
++    activeWorlds m.v (fun i => m.v.format.field m.out m.v.format.program (m.v.phBase i)) .both =
++    activeWorlds m.v m.ph .both := by
++  unfold activeWorlds phtWorlds
+   rw [show (List.range m.v.segments.size).map (fun i => m.v.format.field m.out m.v.format.program (m.v.phBase i)) =
+     (List.range m.v.segments.size).map m.ph from List.map_congr_left fun i hi => m.program g i (List.mem_range.mp hi)]
+ 
+--- NameCore.lean
++++ NameCore.lean
+@@ -3,7 +3,7 @@
+ namespace FixedOrigin.GrowingNames
+ abbrev E := Except String
+ abbrev Rows := Array (Nat × Nat)
+-abbrev Worlds := List (Nat × List LoadPages × List Nat)
++abbrev Worlds := List (Nat × List (List LoadPages × Nat))
+ structure Reads where
+   slice : Span → E ByteArray
+   rows : Span → E Rows
+@@ -17,7 +17,7 @@
+ def actual (v : View) (f : Format) (b : ByteArray) : Reads where
+   slice s := .ok (s.bytes b)
+   rows s := f.rows b s
+-  worlds := phtWorlds v (fun i => f.field b f.program (v.phBase i)) .both
++  worlds := activeWorlds v (fun i => f.field b f.program (v.phBase i)) .both
+   dynamic := v.mappedDynamic b
+   extent o := .ok (v.dynamicExtents b o)[0]?
+   pool := v.mappedPool b
+@@ -39,10 +39,10 @@
+         linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+   let mut worlds := []
+   if v.segments.any (·.kind == 2) then
+-    for (page,layers,origins) in
++    for (page,origins) in
+         (← read.worlds) do
+       let mut roles := []
+-      for origin in origins do
++      for (layers,origin) in origins do
+         let (addr,rows) ← read.dynamic layers origin
+         let some extent ← read.extent origin | throw "missing runtime DYNAMIC extent"
+         let (_,pool) ← read.pool layers rows
+@@ -74,7 +74,7 @@
+ theorem actual_core (fv : identify (b.extract 0 16) = .ok f) (act : eligible f b = false)
+     (vh : view b = .ok v) : pathNameSource b = core v f b.size (actual v f b) := by
+   unfold eligible at act
+-  simp only [pathNameSource,core,actual,fv,vh,act,Bool.false_eq_true,↓reduceIte,pure_bind]
++  simp only [pathNameSource,pathNameSourceFor,core,actual,fv,vh,act,Bool.false_eq_true,↓reduceIte,pure_bind]
+   rfl
+ end FixedOrigin.GrowingNames
+ #print axioms FixedOrigin.GrowingNames.actual_core
+--- IndexSource.lean
++++ IndexSource.lean
+@@ -7,13 +7,13 @@
+ program headers. Reopening the complete name source is a separate obligation. -/
+ def predict (s : Start src raw force) : E PathNameSource := do
+   let m := s.plan.model src s.source.view.format
+-  let worlds ← phtWorlds m.v m.ph .both
++  let worlds ← activeWorlds m.v m.ph .both
+   let original := s.source
+   let change := fun (r : PathNameRole) =>
+     {r with rows := r.rows.map (changes s.plan raw), pool := copied s.plan raw}
+   need (keys worlds == original.worlds.map fun (page,rs) => (page,rs.map (·.phtOrigin))) "changed ordered PHT coverage"
+-  let mapped := worlds.zipWith (fun (page,ls,_) (_,rs) =>
+-    (page,rs.map fun r => {change r with layers := ls})) original.worlds
++  let mapped := worlds.zipWith (fun (page,os) (_,rs) =>
++    (page,os.zipWith (fun (ls,_) r => {change r with layers := ls}) rs)) original.worlds
+   return {original with view := m.v, linked := original.linked.map change, worlds := mapped}
+ 
+ abbrev modeTag (force : Bool) := if force then 15 else 29
+--- MovedCaller.lean
++++ MovedCaller.lean
+@@ -64,7 +64,7 @@
+       return ⟨⟨policy,q.result, emit q.result a.words,s.source,a.occurrences,a.words,a.reads,
+         c.target,c.seen,(combined q).words,result_combined q,rfl,s.original,chosen,a.done,fun w hw=>emit_word lic hw,fun r hr=>emit_read lic hr,by
+           refine ⟨pe,parsed,?_⟩
+-          unfold CLI.moveOrdinaryPool
++          unfold CLI.moveOrdinaryPool CLI.moveOrdinaryPoolUsing
+           simp only [cache,arch,ClassView.need,valid,s.original,ok,chosen,c.seen,c.allowed,a.done,
+             ite_true,bind,Except.bind,pure,Except.pure]
+           rfl⟩,rfl⟩
+--- QualifiedMover.lean
++++ QualifiedMover.lean
+@@ -39,5 +39,5 @@
+       cases Except.ok.inj (h.symm.trans j)
+       refine ⟨pe,h,valid r ⟨pe,h,run⟩,ready,fun d fs o f => ?_⟩
+       rw [policy] at run
+-      simp [movedPublication?,prior,run,ready.accepted d fs o f,Except.toOption,Option.merge]⟩
++      simp [movedPublication?,prior,run,ready.accepted d fs o f,Except.toOption,Option.merge,Except.isOk,Except.toBool]⟩
+ end Moved.Publication
+--- ExactObjects.lean
++++ ExactObjects.lean
+@@ -1,3 +1,4 @@
++import PayloadPage
+ import CleanObject
+ import CleanRelocations
+ open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image
+@@ -16,33 +17,39 @@
+       by simp only [List.mapM_cons,k,ks,bind,Except.bind];rfl⟩
+   | _,_ => throw "changed object roster length"
+ 
+-private def entry (v : View) (b : ByteArray) (ls : List LoadPages) (o : ObjectLocation) : E ObjectValue := do
+-  return (o.table,o.symbol,o.file.map (·.bytes b), ← objectPayload v b ls o.memory)
++private def entry (v : View) (b : ByteArray) (ls : List LoadPages) (page : Nat) (o : ObjectLocation) : E ObjectValue := do
++  return (o.table,o.symbol,o.file.map (·.bytes b), ← objectPayload v b ls o.memory page)
+ 
+ private def values (r : Moved.Result src raw) (t : PathNameSource) (x y : PathNameRole)
+-    (xs ys : List ObjectLocation) : E (Both (objectValues r.before.view src x.layers xs)
+-      (objectValues t.view r.clean y.layers ys)) :=
+-  aligned (entry r.before.view src x.layers) (entry t.view r.clean y.layers) (fun a b => do
++    (xs ys : List ObjectLocation) (page next : Nat) : E (Both (objectValues r.before.view src x.layers xs page)
++      (objectValues t.view r.clean y.layers ys next)) :=
++  do
++  let ⟨lo⟩ ← demand (Layout.roundUp src.size 4096 ≤ Layout.roundUp src.size page) "original backing-page order"
++  let ⟨hi⟩ ← demand (Layout.roundUp r.file.size 4096 ≤ Layout.roundUp r.file.size next) "projected backing-page order"
++  have after : Layout.roundUp r.clean.size 4096 ≤ Layout.roundUp r.clean.size next := by simpa only [r.fileActual] using hi
++  aligned (entry r.before.view src x.layers page) (entry t.view r.clean y.layers next) (fun a b => do
+     let ⟨id⟩ ← demand (a.table=b.table ∧ a.symbol=b.symbol) "changed object identity"
+     let ⟨file⟩ ← demand (a.file.map (·.bytes src)=b.file.map r.file.window) "changed declared object bytes"
+     let ⟨p,old,dst⟩ ← payload r r.before.view t.view x.layers y.layers a.memory b.memory
++    have oldPage := PayloadPage.widen _ _ _ _ lo old
++    have dstPage := PayloadPage.widen _ _ _ _ after dst
+     have wire : a.file.map (·.bytes src)=b.file.map (·.bytes r.clean) := by simpa only [r.fileActual] using file
+-    return ⟨(a.table,a.symbol,a.file.map (·.bytes src),p),by simp only [entry,old,bind,Except.bind];rfl,
+-      by simp only [entry,dst,bind,Except.bind,pure,Except.pure];rw [id.1,id.2,wire]⟩) xs ys
++    return ⟨(a.table,a.symbol,a.file.map (·.bytes src),p),by simp only [entry,oldPage,bind,Except.bind];rfl,
++      by simp only [entry,dstPage,bind,Except.bind,pure,Except.pure];rw [id.1,id.2,wire]⟩) xs ys
+ 
+-private def role (b : ByteArray) (s : PathNameSource) (xs : List ObjectLocation) (x : PathNameRole) := do
+-  return (← objectValues s.view b x.layers xs, ← runtimeObjectValues b s x)
++private def role (b : ByteArray) (s : PathNameSource) (xs : List ObjectLocation) (page : Nat) (x : PathNameRole) := do
++  return (← objectValues s.view b x.layers xs page, ← runtimeObjectValues b s x page)
+ 
+ private def world (b : ByteArray) (s : PathNameSource) (xs : List ObjectLocation) (w : Nat × List PathNameRole) := do
+-  return (w.1, ← w.2.mapM (role b s xs))
++  return (w.1, ← w.2.mapM (role b s xs w.1))
+ 
+ private def contents (r : Moved.Result src raw) (t : PathNameSource) (xs ys : List ObjectLocation)
+-    (x y : PathNameRole) : E (Both (role src r.before xs x) (role r.clean t ys y)) := do
++    (page next : Nat) (x y : PathNameRole) : E (Both (role src r.before xs page x) (role r.clean t ys next y)) := do
+   let ⟨a,old⟩ ← getRead (runtimeObjects src r.before x)
+   let ⟨b,dst⟩ ← getRead (Moved.runtime r.file t y)
+   have acquired : runtimeObjects r.clean t y=.ok b := by simpa only [r.fileActual] using dst
+-  let ⟨d,da,db⟩ ← values r t x y xs ys
+-  let ⟨u,ua,ub⟩ ← values r t x y a b
++  let ⟨d,da,db⟩ ← values r t x y xs ys page next
++  let ⟨u,ua,ub⟩ ← values r t x y a b page next
+   return ⟨(d,u),by simp only [role,runtimeObjectValues,old,da,ua,bind,Except.bind];rfl,
+     by simp only [role,runtimeObjectValues,acquired,db,ub,bind,Except.bind];rfl⟩
+ 
+@@ -67,7 +74,7 @@
+   let ⟨fixed⟩ ← demand (left=linked r.file t ys) "changed declared object file, marker, or identity"
+   let ⟨ws,wa,wb⟩ ← aligned (world src r.before xs) (world r.clean t ys) (fun (p,as) (q,bs) => do
+     let ⟨same⟩ ← demand (p=q) "changed object page size"
+-    let ⟨cs,ha,hb⟩ ← aligned _ _ (contents r t xs ys) as bs
++    let ⟨cs,ha,hb⟩ ← aligned _ _ (contents r t xs ys p q) as bs
+     return ⟨(p,cs),by simp only [world,ha,bind,Except.bind];rfl,
+       by simp only [world,hb,bind,Except.bind];rw [same];rfl⟩) r.before.worlds t.worlds
+   have acquired : pathObjects r.clean t=.ok ys := by simpa only [r.fileActual] using dst
