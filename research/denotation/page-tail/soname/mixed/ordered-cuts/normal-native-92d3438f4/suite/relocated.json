@@ -1,0 +1,69 @@
+{
+  "files": {
+    "qualified-move": {
+      "sha256": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "bytes": 1103584,
+      "path": "$ORIGIN/../lib",
+      "pool": 983144,
+      "versym": 44366,
+      "slot": 1112728
+    }
+  },
+  "glibc": "glibc 2.39",
+  "machine": "aarch64",
+  "provider_sha256": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353",
+  "runs": [
+    {
+      "stage": "before-move",
+      "file": "qualified-move",
+      "preloaded": false,
+      "already_loaded": false,
+      "needed": "private",
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "stage": "before-move",
+      "file": "qualified-move",
+      "preloaded": true,
+      "already_loaded": true,
+      "needed": "competing",
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "stage": "after-move",
+      "file": "qualified-move",
+      "preloaded": false,
+      "already_loaded": false,
+      "needed": "private",
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "stage": "after-move",
+      "file": "qualified-move",
+      "preloaded": true,
+      "already_loaded": true,
+      "needed": "competing",
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    }
+  ]
+}
