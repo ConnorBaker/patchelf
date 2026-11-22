@@ -1,0 +1,60 @@
+--- a/Schedule.lean
++++ b/Schedule.lean
+@@ -1,33 +1,9 @@
+ import Patchelf.Elf.MappedPathSet
+-import Infix
++import Preferred
+ open Patchelf.Elf Patchelf.Elf.ClassView
+ namespace SourceWindow
+ 
+-/-- Keep an already admissible template byte. Compute the full window restrictions only once. -/
+-def preferred (file key : ByteArray) (i : Fin file.size) (old mask : UInt8) : Option UInt8 :=
+-  let banned := FileByte.restrictions file.data key.data i
+-  let accepts := fun b => (b &&& mask == old &&& mask) && !banned.any (FileByte.forbids b)
+-  if accepts file[i] then some file[i] else FileByte.bytes.find? accepts
+-
+-theorem preferredSound (file key : ByteArray) (i : Fin file.size) (old mask b : UInt8)
+-    (h : preferred file key i old mask = some b) :
+-    b &&& mask = old &&& mask ∧ FileByte.contains (file.set i b).data key.data = false := by
+-  simp only [preferred] at h
+-  split at h
+-  · rename_i ok
+-    cases h
+-    simpa only [Bool.and_eq_true,beq_iff_eq,FileByte.exactRestrictions,Bool.not_eq_true'] using ok
+-  · exact FileByte.admitted _ _ _ _ _ _ h
+-
+-theorem preferredDomain (file key : ByteArray) (i : Fin file.size) (old mask : UInt8) :
+-    (preferred file key i old mask).isSome = (FileByte.solve file.data key.data i old mask).isSome := by
+-  simp only [preferred,FileByte.solve]
+-  split
+-  · symm
+-    rw [List.isSome_find?]
+-    apply List.any_eq_true.2
+-    exact ⟨file[i],List.mem_map.mpr ⟨file[i].toFin,List.mem_finRange _,rfl⟩,by assumption⟩
+-  · rfl
++abbrev preferred := CoreInfix.preferred
+ 
+ /-- All non-operand bytes are determined by the original elected path-index assignments. -/
+ def choose (src text key : ByteArray) (site : Fin src.size) (mask : UInt8) : Except String (Option ByteArray) := do
+@@ -59,8 +35,8 @@
+   intro file cursor
+   rw [fromResources rolesRead plan resources]
+   change ((preferred file key cursor src[site] mask).map (file.set cursor)).isSome = true ↔ _
+-  simp only [Option.isSome_map,preferredDomain]
+-  exact FileByte.feasible file key cursor src[site] mask
++  simp only [Option.isSome_map]
++  exact CoreInfix.available file key cursor src[site] mask
+ 
+ end SourceWindow
+ #print axioms SourceWindow.available
+--- a/Apply.lean
++++ b/Apply.lean
+@@ -25,7 +25,7 @@
+ 
+ def observers (va : Nat) (mask : UInt8) (key : ByteArray) : List FileConsumer :=
+   [FileConsumer.retain "package window" (reading va mask),
+-   ⟨"absent file hash",fun _ out => need (!FileByte.contains out.data key.data) "published file contains the registered hash"⟩]
++   ⟨"absent file hash",fun _ out => need (decide (¬ key.data.toList <:+: out.data.toList)) "published file contains the registered hash"⟩]
+ 
+ def publish (srcFile dest : String) (text key : ByteArray) (va : Nat) (mask : UInt8) : IO Unit := do
+   let src ← IO.FS.readBinFile srcFile
