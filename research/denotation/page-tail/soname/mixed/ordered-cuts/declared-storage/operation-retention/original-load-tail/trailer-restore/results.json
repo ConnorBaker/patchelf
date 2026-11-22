@@ -1,0 +1,345 @@
+{
+  "direct/rpath96": {
+    "status": 0,
+    "stderr": "",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "bytes": 67113,
+    "originalTail": [
+      "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+      "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+    ],
+    "length": 1401,
+    "linuxTail": "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "glibcTail": "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d",
+    "linuxExit": 53,
+    "roles": [
+      [
+        14,
+        "libsample.so"
+      ],
+      [
+        29,
+        "$ORIGIN/../lib/long-directory-name"
+      ]
+    ],
+    "provider": null
+  },
+  "direct/add96": {
+    "status": 1,
+    "stderr": "patchelf: incompatible DYNAMIC advance",
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "bytes": 8
+  },
+  "direct/add160": {
+    "status": 0,
+    "stderr": "",
+    "sha": "e58eefb68adaf9837f2fa24958e88119fc4642b7c4ab63522038997ca887b96d",
+    "bytes": 67113,
+    "originalTail": [
+      "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+      "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+    ],
+    "length": 1401,
+    "linuxTail": "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "glibcTail": "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d",
+    "linuxExit": 53,
+    "roles": [
+      [
+        1,
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      [
+        14,
+        "libsample.so"
+      ],
+      [
+        15,
+        "/original/long"
+      ]
+    ],
+    "provider": [
+      917,
+      "long-directory-name"
+    ]
+  },
+  "direct/separated-rpath/point": {
+    "status": 0,
+    "message": "",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "size": 67113
+  },
+  "direct/separated-add/point": {
+    "status": 0,
+    "message": "",
+    "sha": "98535c1dbb76cc7e11296d1b8f74c2b88084c31289b239e271f73aab8a0889a7",
+    "size": 67207
+  },
+  "direct/live-section-table/point": {
+    "status": 1,
+    "message": "uncaught exception: initial LOAD tail overlaps an owned output",
+    "sha": null,
+    "size": null
+  },
+  "direct/agreeing-section-table/point": {
+    "status": 0,
+    "message": "",
+    "sha": "cf16df666a6adc85a91af4cb2135a8f5220a3308006d63d6e790d2c8bf1d9aad",
+    "size": 2049
+  },
+  "direct/nonzero-in-old-zero/point": {
+    "status": 0,
+    "message": "",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "size": 67113
+  },
+  "direct/placed160/point": {
+    "status": 0,
+    "message": "",
+    "sha": "e58eefb68adaf9837f2fa24958e88119fc4642b7c4ab63522038997ca887b96d",
+    "size": 67113
+  },
+  "runs/rpath96": {
+    "status": 0,
+    "stderr": "",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "bytes": 67113,
+    "originalTail": [
+      "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+      "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+    ],
+    "length": 1401,
+    "linuxTail": "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "glibcTail": "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d",
+    "linuxExit": 53,
+    "roles": [
+      [
+        14,
+        "libsample.so"
+      ],
+      [
+        29,
+        "$ORIGIN/../lib/long-directory-name"
+      ]
+    ],
+    "provider": null
+  },
+  "runs/add96": {
+    "status": 1,
+    "stderr": "patchelf: incompatible DYNAMIC advance",
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "bytes": 8
+  },
+  "runs/add160": {
+    "status": 0,
+    "stderr": "",
+    "sha": "e58eefb68adaf9837f2fa24958e88119fc4642b7c4ab63522038997ca887b96d",
+    "bytes": 67113,
+    "originalTail": [
+      "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+      "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+    ],
+    "length": 1401,
+    "linuxTail": "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "glibcTail": "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d",
+    "linuxExit": 53,
+    "roles": [
+      [
+        1,
+        "$ORIGIN/../lib/long-directory-name"
+      ],
+      [
+        14,
+        "libsample.so"
+      ],
+      [
+        15,
+        "/original/long"
+      ]
+    ],
+    "provider": [
+      917,
+      "long-directory-name"
+    ]
+  },
+  "runs/separated-rpath/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "fb931d410e0f54c52aa262ba81d8e9d2e3ce7b3fcc910efa75bb804ae2e678ab",
+    "size": 68514
+  },
+  "runs/separated-rpath/selected": {
+    "status": 0,
+    "message": "ranges=81 retained=true",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "size": 67113
+  },
+  "runs/separated-add/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "e9c5d8888c755cf9137e8bfa58c7137f05be9067c9b86947d0c45caff439b652",
+    "size": 68608
+  },
+  "runs/separated-add/selected": {
+    "status": 0,
+    "message": "ranges=81 retained=true",
+    "sha": "98535c1dbb76cc7e11296d1b8f74c2b88084c31289b239e271f73aab8a0889a7",
+    "size": 67207
+  },
+  "runs/live-section-table/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "7f9e44a9078883423396d4c6b86ebb38b41c4274c8269782632d0fe0f22cff55",
+    "size": 68514
+  },
+  "runs/live-section-table/selected": {
+    "status": 0,
+    "message": "ranges=5 retained=false",
+    "sha": "0c2f5e4368bfd98cc6b344a836013788084ff4d9e8703944c85c03fdfeafc8ba",
+    "size": 67121
+  },
+  "runs/agreeing-section-table/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=true",
+    "sha": "97af79c7840760e4db0b5e6b7d0332c074f181704b1fb649c3d9bb036498d49f",
+    "size": 3450
+  },
+  "runs/agreeing-section-table/selected": {
+    "status": 0,
+    "message": "ranges=0 retained=true",
+    "sha": "cf16df666a6adc85a91af4cb2135a8f5220a3308006d63d6e790d2c8bf1d9aad",
+    "size": 2049
+  },
+  "runs/nonzero-in-old-zero/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "fcc6f0d8d9eae6c129dd2fb11c2d89e924f8f3eae07fabac4f4c2138594ecc18",
+    "size": 68514
+  },
+  "runs/nonzero-in-old-zero/selected": {
+    "status": 0,
+    "message": "ranges=82 retained=false",
+    "sha": "22eafc9ef9cb05f0d7069b7c9330bd6d1f482b06e1007b5aaceabe07364401cd",
+    "size": 67113
+  },
+  "runs/placed160/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "0830f0c99e9ce60e3e45ae7df902c4f9acc9e4f758a3bf8ef58253374353be6b",
+    "size": 68514
+  },
+  "runs/placed160/selected": {
+    "status": 0,
+    "message": "ranges=80 retained=true",
+    "sha": "e58eefb68adaf9837f2fa24958e88119fc4642b7c4ab63522038997ca887b96d",
+    "size": 67113
+  },
+  "gaps/rpath96": {
+    "status": 0,
+    "stderr": "",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "bytes": 67113,
+    "originalTail": [
+      "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+      "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d"
+    ],
+    "length": 1401,
+    "linuxTail": "62039b1ef83e5062308f804f6a19b97bfde3b0b56cc08c714b4faf7a7e9ea658",
+    "glibcTail": "f43f1c232392e03b1884ce7893dc617084277dadfe6eb12ca996c269e295fa1d",
+    "linuxExit": 53,
+    "roles": [
+      [
+        14,
+        "libsample.so"
+      ],
+      [
+        29,
+        "$ORIGIN/../lib/long-directory-name"
+      ]
+    ],
+    "provider": null
+  },
+  "gaps/add96": {
+    "status": 1,
+    "stderr": "patchelf: incompatible DYNAMIC advance",
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "bytes": 8
+  },
+  "gaps/add160": {
+    "status": 1,
+    "stderr": "patchelf: ADD changes initial LOAD tail",
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "bytes": 8
+  },
+  "gaps/separated-rpath/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "fb931d410e0f54c52aa262ba81d8e9d2e3ce7b3fcc910efa75bb804ae2e678ab",
+    "size": 68514
+  },
+  "gaps/separated-rpath/selected": {
+    "status": 0,
+    "message": "ranges=1 retained=true",
+    "sha": "e92f63f1017f857c18d18f714f98900c58ab8c2e773c4269bce195ee58d4bda9",
+    "size": 67113
+  },
+  "gaps/separated-add/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "e9c5d8888c755cf9137e8bfa58c7137f05be9067c9b86947d0c45caff439b652",
+    "size": 68608
+  },
+  "gaps/separated-add/selected": {
+    "status": 0,
+    "message": "ranges=1 retained=true",
+    "sha": "98535c1dbb76cc7e11296d1b8f74c2b88084c31289b239e271f73aab8a0889a7",
+    "size": 67207
+  },
+  "gaps/live-section-table/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "7f9e44a9078883423396d4c6b86ebb38b41c4274c8269782632d0fe0f22cff55",
+    "size": 68514
+  },
+  "gaps/live-section-table/selected": {
+    "status": 0,
+    "message": "ranges=2 retained=false",
+    "sha": "c29995c0613f563344604ef82e6ec1e9c6b8f50a98acfcf1c8fbf9f19107460b",
+    "size": 67113
+  },
+  "gaps/agreeing-section-table/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=true",
+    "sha": "97af79c7840760e4db0b5e6b7d0332c074f181704b1fb649c3d9bb036498d49f",
+    "size": 3450
+  },
+  "gaps/agreeing-section-table/selected": {
+    "status": 0,
+    "message": "ranges=1 retained=true",
+    "sha": "cf16df666a6adc85a91af4cb2135a8f5220a3308006d63d6e790d2c8bf1d9aad",
+    "size": 2049
+  },
+  "gaps/nonzero-in-old-zero/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "fcc6f0d8d9eae6c129dd2fb11c2d89e924f8f3eae07fabac4f4c2138594ecc18",
+    "size": 68514
+  },
+  "gaps/nonzero-in-old-zero/selected": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "daf077ab1caafcae9771e0490a61339df2c0631a7faca13b51d574949d40500b",
+    "size": 68443
+  },
+  "gaps/placed160/broad": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "0830f0c99e9ce60e3e45ae7df902c4f9acc9e4f758a3bf8ef58253374353be6b",
+    "size": 68514
+  },
+  "gaps/placed160/selected": {
+    "status": 0,
+    "message": "ranges=1 retained=false",
+    "sha": "15ed2470ecac82c00d305d3a76afbcced7e620acfadfaa2fc2b9d3882bc86771",
+    "size": 68443
+  }
+}
