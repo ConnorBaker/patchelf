@@ -1,0 +1,69 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -22,7 +22,7 @@
+ public import Patchelf.Elf.MappedPathStop
+ public import Patchelf.CLI.PathOccurrences
+ public import Patchelf.Elf.PathDynamicAdvance
+-public import Patchelf.Elf.PathlessMemory
++public import Patchelf.Elf.BootstrapPrefix
+ 
+ @[expose] public section
+ 
+@@ -1412,8 +1412,37 @@
+     need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
+   return ready
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (package : Option BootstrapPrefix.Package := none) : IO Unit := do
+   let input ← IO.FS.readBinFile path
++  let package := package <|> (if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
++    a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") && a.replacements.isEmpty && a.renames.isEmpty
++    then BootstrapPrefix.elect? input else none)
++  if let some ctx := package then
++    if let some text := a.pathValue "--add-rpath" then
++      let v ← IO.ofExcept (ClassView.view input)
++      let bound := (← IO.ofExcept (v.section input ".dynamic")).file.len
++      let retained ← IO.ofExcept (ctx.read input bound)
++      let original := (← IO.ofExcept ((parse input).mapError parseErrorMessage)).elf
++      let some (.uniform set) ← pure (addPathRequest? a input original)
++        | throw (IO.userError "registered bootstrap requires one uniform ADD")
++      unless set.ordinaryPathSet && set.pathValue "--set-rpath" == some text && !opts.forceRpath do
++        throw (IO.userError "registered bootstrap requires a pathless ordinary ADD")
++      let goal := (← IO.ofExcept (v.stringRoles input)).map (·.push (29,text))
++      let raw ← IO.ofExcept (BootstrapPrefix.insert input text ctx)
++      let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
++      IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
++      let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
++      unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
++          (← IO.ofExcept (Run.dynStrings final .runpath)) == [text] do
++        throw (IO.userError "named bootstrap ADD differs")
++      for tag in [DynTag.needed,.soname] do
++        unless (← IO.ofExcept (Run.dynStrings original tag)) == (← IO.ofExcept (Run.dynStrings final tag)) do
++          throw (IO.userError "named bootstrap dependency or SONAME changed")
++      IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
++      unless (← IO.ofExcept (ctx.read ready.1 bound)) == retained do
++        throw (IO.userError "registered bootstrap resources changed")
++      return ← commitPrepared a opts path input ready
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+@@ -1815,7 +1844,8 @@
+ 
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+-def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
++def runFlags (args : List String) (process : Bool := false)
++    (package : System.FilePath → Option BootstrapPrefix.Package := fun _ => none) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -1831,7 +1861,7 @@
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a opts path
++        flagFile a opts path (package path)
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"
