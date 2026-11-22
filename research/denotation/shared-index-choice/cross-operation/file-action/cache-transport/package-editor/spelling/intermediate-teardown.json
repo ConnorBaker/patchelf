@@ -1,0 +1,27 @@
+{
+  "scope": "Only the five owned, private paths with no declared borrower. The original and final shared product stages remain present.",
+  "allocated_kib": {
+    "baseline": 165832,
+    "baseline-cli-first-copy": 6532,
+    "patch-replay": 3228,
+    "requested-v2/previous-job-build": 155572,
+    "requested-v2/cli-checkout": 4
+  },
+  "paths_absent_after_removal": [
+    "baseline",
+    "baseline-cli-first-copy",
+    "patch-replay",
+    "requested-v2/previous-job-build",
+    "requested-v2/cli-checkout"
+  ],
+  "checked_links_in_owned_tree": 2076,
+  "earlier_attempts": [
+    "A transient unrelated temporary directory disappeared during enumeration; no deletion.",
+    "The attempt to pass all owned temporary names in argv exceeded ARG_MAX; no deletion.",
+    "A broader scan was explicitly stopped; no deletion depended upon its output. The orchestrator confirmed release of the private baseline and instructed verification of exact owner paths."
+  ],
+  "shared_stages": [
+    "lean",
+    "requested-v2/lean"
+  ]
+}
