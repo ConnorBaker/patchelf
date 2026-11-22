@@ -1,0 +1,1206 @@
+{
+  "pinnedCPU": 17,
+  "cpuFrequencyPolicy": {
+    "cpuinfo_max_freq": "3900000",
+    "scaling_governor": "performance"
+  },
+  "pairs": 12,
+  "drivers": {
+    "prior": "ea16d155f346e402a84580abab56ac68fd282df6cff1ca91035b434759554908",
+    "parsed": "870b771caea58f3a20418da2dc38200a009ee1812c4807e18bc7eaeec2940611"
+  },
+  "cases": {
+    "OS40 default": {
+      "files": [
+        "40",
+        "out40"
+      ],
+      "indices": [
+        "-",
+        "-"
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ],
+      "callsPerBatch": 74,
+      "priorMedianUs": 2589.644,
+      "parsedMedianUs": 1367.822,
+      "pairedRatioMedian": 0.527,
+      "pairedRatioIQR": [
+        0.51688,
+        0.53732
+      ],
+      "pairedRatioRange": [
+        0.36606,
+        0.89346
+      ],
+      "parsedFasterPairs": 12,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 191409532,
+          "parsed": 102244379
+        },
+        {
+          "round": 1,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 100292393,
+          "prior": 191379340
+        },
+        {
+          "round": 2,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 275700227,
+          "parsed": 100922304
+        },
+        {
+          "round": 3,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 101025409,
+          "prior": 191722739
+        },
+        {
+          "round": 4,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 191253935,
+          "parsed": 100801584
+        },
+        {
+          "round": 5,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 102391456,
+          "prior": 190395737
+        },
+        {
+          "round": 6,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 208408579,
+          "parsed": 102033229
+        },
+        {
+          "round": 7,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 100026939,
+          "prior": 193365879
+        },
+        {
+          "round": 8,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 195353579,
+          "parsed": 100730258
+        },
+        {
+          "round": 9,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 108787695,
+          "prior": 191544537
+        },
+        {
+          "round": 10,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 188789728,
+          "parsed": 101412234
+        },
+        {
+          "round": 11,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 191500060,
+          "prior": 214335475
+        }
+      ]
+    },
+    "OS43 default": {
+      "files": [
+        "43",
+        "out43"
+      ],
+      "indices": [
+        "-",
+        "-"
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ],
+      "callsPerBatch": 74,
+      "priorMedianUs": 2594.023,
+      "parsedMedianUs": 1358.669,
+      "pairedRatioMedian": 0.52671,
+      "pairedRatioIQR": [
+        0.52339,
+        0.52956
+      ],
+      "pairedRatioRange": [
+        0.50479,
+        0.53726
+      ],
+      "parsedFasterPairs": 12,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 100398057,
+          "prior": 191372282
+        },
+        {
+          "round": 1,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 195057006,
+          "parsed": 99740532
+        },
+        {
+          "round": 2,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 100408107,
+          "prior": 190060017
+        },
+        {
+          "round": 3,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 193391442,
+          "parsed": 102379710
+        },
+        {
+          "round": 4,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 100674975,
+          "prior": 190889388
+        },
+        {
+          "round": 5,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 191444114,
+          "parsed": 99492676
+        },
+        {
+          "round": 6,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 99419589,
+          "prior": 189084767
+        },
+        {
+          "round": 7,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 192471280,
+          "parsed": 102308945
+        },
+        {
+          "round": 8,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 99573032,
+          "prior": 197254765
+        },
+        {
+          "round": 9,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 188668237,
+          "parsed": 101363369
+        },
+        {
+          "round": 10,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 74,
+          "parsed": 102330643,
+          "prior": 193057721
+        },
+        {
+          "round": 11,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 74,
+          "prior": 199495653,
+          "parsed": 104938844
+        }
+      ]
+    },
+    "init default": {
+      "files": [
+        "init",
+        "init-out"
+      ],
+      "indices": [
+        "-",
+        "-"
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ],
+      "callsPerBatch": 478,
+      "priorMedianUs": 382.566,
+      "parsedMedianUs": 205.369,
+      "pairedRatioMedian": 0.53976,
+      "pairedRatioIQR": [
+        0.52589,
+        0.55139
+      ],
+      "pairedRatioRange": [
+        0.48939,
+        0.57527
+      ],
+      "parsedFasterPairs": 12,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 180647975,
+          "parsed": 103921483
+        },
+        {
+          "round": 1,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 99439650,
+          "prior": 186408014
+        },
+        {
+          "round": 2,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 178565910,
+          "parsed": 95853088
+        },
+        {
+          "round": 3,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 97445952,
+          "prior": 188375475
+        },
+        {
+          "round": 4,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 188498918,
+          "parsed": 97665682
+        },
+        {
+          "round": 5,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 97814453,
+          "prior": 185084791
+        },
+        {
+          "round": 6,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 186622150,
+          "parsed": 101440536
+        },
+        {
+          "round": 7,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 98619502,
+          "prior": 178149768
+        },
+        {
+          "round": 8,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 178005001,
+          "parsed": 98021529
+        },
+        {
+          "round": 9,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 97658919,
+          "prior": 179939804
+        },
+        {
+          "round": 10,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 478,
+          "prior": 177451781,
+          "parsed": 98310829
+        },
+        {
+          "round": 11,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 478,
+          "parsed": 106115927,
+          "prior": 216832506
+        }
+      ]
+    },
+    "declared overlap": {
+      "files": [
+        "overlap",
+        "init-out"
+      ],
+      "indices": [
+        "-",
+        "-"
+      ],
+      "outcomes": [
+        "Patchelf.Elf.ValidateFailure.sectionsOverlapping",
+        "ok"
+      ],
+      "callsPerBatch": 506,
+      "priorMedianUs": 382.524,
+      "parsedMedianUs": 201.931,
+      "pairedRatioMedian": 0.51889,
+      "pairedRatioIQR": [
+        0.50462,
+        0.54922
+      ],
+      "pairedRatioRange": [
+        0.28979,
+        0.66847
+      ],
+      "parsedFasterPairs": 12,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 104953732,
+          "prior": 187814618
+        },
+        {
+          "round": 1,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 199844636,
+          "parsed": 101891048
+        },
+        {
+          "round": 2,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 100777150,
+          "prior": 347760932
+        },
+        {
+          "round": 3,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 188645094,
+          "parsed": 98049942
+        },
+        {
+          "round": 4,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 97926933,
+          "prior": 189038634
+        },
+        {
+          "round": 5,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 316393205,
+          "parsed": 99765895
+        },
+        {
+          "round": 6,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 103182872,
+          "prior": 211042348
+        },
+        {
+          "round": 7,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 187655170,
+          "parsed": 102462674
+        },
+        {
+          "round": 8,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 107536947,
+          "prior": 192101597
+        },
+        {
+          "round": 9,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 201592184,
+          "parsed": 103812368
+        },
+        {
+          "round": 10,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 506,
+          "parsed": 100847861,
+          "prior": 192043568
+        },
+        {
+          "round": 11,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 506,
+          "prior": 195013085,
+          "parsed": 130361068
+        }
+      ]
+    },
+    "named pool error": {
+      "files": [
+        "other-pool",
+        "init"
+      ],
+      "indices": [
+        "-",
+        "-"
+      ],
+      "outcomes": [
+        "Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds)",
+        "ok"
+      ],
+      "callsPerBatch": 500,
+      "priorMedianUs": 286.79,
+      "parsedMedianUs": 202.95,
+      "pairedRatioMedian": 0.70379,
+      "pairedRatioIQR": [
+        0.68789,
+        0.73532
+      ],
+      "pairedRatioRange": [
+        0.59495,
+        0.79099
+      ],
+      "parsedFasterPairs": 12,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 144535814,
+          "parsed": 99103694
+        },
+        {
+          "round": 1,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 103031490,
+          "prior": 137932136
+        },
+        {
+          "round": 2,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 164820614,
+          "parsed": 98059829
+        },
+        {
+          "round": 3,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 105670381,
+          "prior": 144498600
+        },
+        {
+          "round": 4,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 142990443,
+          "parsed": 98837421
+        },
+        {
+          "round": 5,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 96997662,
+          "prior": 143309312
+        },
+        {
+          "round": 6,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 144888560,
+          "parsed": 101984413
+        },
+        {
+          "round": 7,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 100965876,
+          "prior": 143480228
+        },
+        {
+          "round": 8,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 148212592,
+          "parsed": 109325347
+        },
+        {
+          "round": 9,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 97702294,
+          "prior": 141878726
+        },
+        {
+          "round": 10,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 500,
+          "prior": 139516593,
+          "parsed": 102482148
+        },
+        {
+          "round": 11,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 500,
+          "parsed": 110742947,
+          "prior": 140005766
+        }
+      ]
+    },
+    "elected 4/4": {
+      "files": [
+        "other-pool",
+        "init"
+      ],
+      "indices": [
+        "4",
+        "4"
+      ],
+      "outcomes": [
+        "Patchelf.Elf.ValidateFailure.isValidFailed",
+        "ok"
+      ],
+      "callsPerBatch": 496,
+      "priorMedianUs": 199.877,
+      "parsedMedianUs": 206.445,
+      "pairedRatioMedian": 1.02809,
+      "pairedRatioIQR": [
+        1.00311,
+        1.05265
+      ],
+      "pairedRatioRange": [
+        0.9778,
+        1.11
+      ],
+      "parsedFasterPairs": 3,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 103250692,
+          "prior": 99722467
+        },
+        {
+          "round": 1,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 101633925,
+          "parsed": 102414045
+        },
+        {
+          "round": 2,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 101228147,
+          "prior": 103526760
+        },
+        {
+          "round": 3,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 98555546,
+          "parsed": 100606381
+        },
+        {
+          "round": 4,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 102912900,
+          "prior": 97773189
+        },
+        {
+          "round": 5,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 97797413,
+          "parsed": 98314025
+        },
+        {
+          "round": 6,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 101052340,
+          "prior": 101399287
+        },
+        {
+          "round": 7,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 97699237,
+          "parsed": 102379441
+        },
+        {
+          "round": 8,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 103195546,
+          "prior": 98011881
+        },
+        {
+          "round": 9,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 100206287,
+          "parsed": 99383910
+        },
+        {
+          "round": 10,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 496,
+          "parsed": 105491521,
+          "prior": 97609574
+        },
+        {
+          "round": 11,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 496,
+          "prior": 101185785,
+          "parsed": 112316466
+        }
+      ]
+    },
+    "elected 4/17": {
+      "files": [
+        "other-pool",
+        "init"
+      ],
+      "indices": [
+        "4",
+        "17"
+      ],
+      "outcomes": [
+        "ok",
+        "ok"
+      ],
+      "callsPerBatch": 482,
+      "priorMedianUs": 204.155,
+      "parsedMedianUs": 212.332,
+      "pairedRatioMedian": 1.04621,
+      "pairedRatioIQR": [
+        1.02748,
+        1.10651
+      ],
+      "pairedRatioRange": [
+        0.96878,
+        1.41697
+      ],
+      "parsedFasterPairs": 2,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 96371620,
+          "parsed": 104621041
+        },
+        {
+          "round": 1,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 100242777,
+          "prior": 95729663
+        },
+        {
+          "round": 2,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 102466286,
+          "parsed": 99267456
+        },
+        {
+          "round": 3,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 101220660,
+          "prior": 99125360
+        },
+        {
+          "round": 4,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 98439866,
+          "parsed": 98047894
+        },
+        {
+          "round": 5,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 99378532,
+          "prior": 96521577
+        },
+        {
+          "round": 6,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 98365531,
+          "parsed": 104028495
+        },
+        {
+          "round": 7,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 135055859,
+          "prior": 95312959
+        },
+        {
+          "round": 8,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 99061763,
+          "parsed": 103467837
+        },
+        {
+          "round": 9,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 99873163,
+          "prior": 95546930
+        },
+        {
+          "round": 10,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 482,
+          "prior": 113725902,
+          "parsed": 132972068
+        },
+        {
+          "round": 11,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 482,
+          "parsed": 140786110,
+          "prior": 110985061
+        }
+      ]
+    },
+    "elected non-STRTAB": {
+      "files": [
+        "other-pool",
+        "init"
+      ],
+      "indices": [
+        "3",
+        "17"
+      ],
+      "outcomes": [
+        "Patchelf.Elf.ValidateFailure.isValidFailed",
+        "Patchelf.Elf.ValidateFailure.isValidFailed"
+      ],
+      "callsPerBatch": 35212,
+      "priorMedianUs": 2.621,
+      "parsedMedianUs": 2.602,
+      "pairedRatioMedian": 0.9904,
+      "pairedRatioIQR": [
+        0.98154,
+        0.99591
+      ],
+      "pairedRatioRange": [
+        0.86678,
+        1.61302
+      ],
+      "parsedFasterPairs": 9,
+      "rawNs": [
+        {
+          "round": 0,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 91149092,
+          "prior": 92253133
+        },
+        {
+          "round": 1,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 92175470,
+          "parsed": 91389094
+        },
+        {
+          "round": 2,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 93273577,
+          "prior": 94279890
+        },
+        {
+          "round": 3,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 92136254,
+          "parsed": 90785825
+        },
+        {
+          "round": 4,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 91091493,
+          "prior": 91611851
+        },
+        {
+          "round": 5,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 94679208,
+          "parsed": 91852029
+        },
+        {
+          "round": 6,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 91034646,
+          "prior": 91667852
+        },
+        {
+          "round": 7,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 91598060,
+          "parsed": 92187538
+        },
+        {
+          "round": 8,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 91193913,
+          "prior": 94353415
+        },
+        {
+          "round": 9,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 92343444,
+          "parsed": 92404805
+        },
+        {
+          "round": 10,
+          "order": [
+            "parsed",
+            "prior"
+          ],
+          "calls": 35212,
+          "parsed": 149418334,
+          "prior": 92632440
+        },
+        {
+          "round": 11,
+          "order": [
+            "prior",
+            "parsed"
+          ],
+          "calls": 35212,
+          "prior": 106754142,
+          "parsed": 92532631
+        }
+      ]
+    }
+  }
+}

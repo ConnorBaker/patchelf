@@ -1,0 +1,40 @@
+{
+  "compiledModules": "13 project modules and Driver",
+  "flags": [
+    "-I",
+    "SDK/include",
+    "-fstack-clash-protection",
+    "-fdata-sections",
+    "-ffunction-sections",
+    "-fPIC",
+    "-fvisibility=hidden",
+    "-Wno-unused-command-line-argument",
+    "--sysroot",
+    "SDK",
+    "-nostdinc",
+    "-isystem",
+    "SDK/include/clang",
+    "-O3",
+    "-DNDEBUG",
+    "-DLEAN_EXPORTING"
+  ],
+  "nativeLoop": {
+    "prior": {
+      "symbol": "lp_patchelf___private_Init_Data_Range_Basic_0__Std_Legacy_Range_forIn_x27_loop___at___00main_spec__2___redArg",
+      "validatorCall": "aaab64:\t97fffdf4 \tbl\taaa334 <lp_patchelf_observe>"
+    },
+    "parsed": {
+      "symbol": "lp_patchelf___private_Init_Data_Range_Basic_0__Std_Legacy_Range_forIn_x27_loop___at___00main_spec__2___redArg",
+      "validatorCall": "aaacb4:\t97fffdf4 \tbl\taaa484 <lp_patchelf_observe>"
+    }
+  },
+  "sizes": {
+    "prior": 154738784,
+    "parsed": 154740224
+  },
+  "caseReconstruction": "Seven named inputs plus the independent-pool mutation independently rematerialized using the verified selected native and exact installed libzstd and all eight SHA-256 values matched the frozen comparison.",
+  "failedAttempts": [
+    "The initial Lake target name collided with a Lean declaration before building project code.",
+    "Two driver elaboration attempts used an Array String at a FilePath reader. The corrected explicitly typed driver reused the 13 verified cached project objects then linked and ran."
+  ]
+}
