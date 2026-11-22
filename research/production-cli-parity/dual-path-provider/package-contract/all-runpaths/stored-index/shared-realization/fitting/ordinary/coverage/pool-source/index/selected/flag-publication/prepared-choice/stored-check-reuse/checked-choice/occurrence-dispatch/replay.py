@@ -9,6 +9,7 @@ import os
 import runpy
 import shutil
 import struct
+import sys
 import subprocess
 import tempfile
 
@@ -102,6 +103,12 @@ with tempfile.TemporaryDirectory(prefix="occurrence-dispatch-") as tmp:
     sources = "  let modules := #[" + ",".join("`"+n for n in order) + "]\n"
     (upper/"UpperAudit.lean").write_text(previous[:start] + sources + previous[end:])
     run([sdk/"lean",*flags,upper/"UpperAudit.lean"],upper,[upper,cli,product])
+    if args.native599:
+        bound = t/"native-clients.json.gz"
+        run([sys.executable,here/"native_clients.py",sdk,product,cli,upper,bound],upper,[upper,cli,product])
+        actual = json.loads(gzip.decompress(bound.read_bytes()))
+        archived = json.loads(gzip.decompress((here/"native-clients.json.gz").read_bytes()))
+        assert actual == archived
     fixtures = ordinary/"coverage/pool-one-write/native-69805713e/fixtures"
     dup = gzip.decompress((fixtures/"dup.gz").read_bytes())
     controls = runpy.run_path(str(anchor.parent.parent.parent/"replay.py"))
