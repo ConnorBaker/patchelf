@@ -1,0 +1,137 @@
+{
+  "sdk": "Lean 4.29.1",
+  "baseline": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "candidate": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+  "productLedgerSHA": "f4628f39809ff37b906f7de2f5e45b867beb5e75eefe9a6090f1be830e59f53f",
+  "baselineClassResearch": "977b0411b2e920aaf4519d6bf9a37935f6024aaf",
+  "baselineStructuralResearch": "a92e4aa9fe8b2e93b74e3f6060fb98f45b13d635",
+  "reverseClassResearch": [
+    "MovedCaller",
+    "MovedCleanup",
+    "CleanInput",
+    "RequestedClean",
+    "QualifiedRoles",
+    "CheckedMove",
+    "CleanTrailer",
+    "ImportObservation",
+    "FinalVersions74",
+    "CleanObject",
+    "CleanRelocations",
+    "ExactObjects",
+    "OriginalChecked",
+    "CleanTyped",
+    "CleanBacking",
+    "CleanValidity",
+    "SuccessfulMove",
+    "MovingPayload",
+    "PublicationProjection",
+    "DataRoles",
+    "ReadWinner",
+    "QualifiedData",
+    "QualifiedMover",
+    "DataClass",
+    "ClassEarlier",
+    "AllClassRoute",
+    "ClassNormal",
+    "ClassDecision",
+    "ClassPublic",
+    "ClassWitness",
+    "CapacityMiss",
+    "DataMiss",
+    "NoClassEffect",
+    "LogCase"
+  ],
+  "structuralResearchOverClass": [
+    "ReadWinner",
+    "QualifiedData",
+    "QualifiedMover",
+    "ClassNormal",
+    "ClassDecision",
+    "Stages",
+    "Repair",
+    "StoredEvidence",
+    "StoredPolicy",
+    "TrailerTransport",
+    "RestoreStored",
+    "PreferredValid",
+    "FiniteTyped",
+    "WireValidation",
+    "ChoiceValidity",
+    "ClassPublic",
+    "NoClassEffect",
+    "ClassWitness",
+    "OriginalCase"
+  ],
+  "outputs": {
+    "40": {
+      "bytes": 1103584,
+      "sha256": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879"
+    },
+    "43": {
+      "bytes": 1103584,
+      "sha256": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea"
+    },
+    "529": {
+      "bytes": 5992,
+      "sha256": "b3864439976fa885f4506a7613b1da6fe24b934fdc580b3d812eb54fa3f55162"
+    },
+    "40-out": {
+      "bytes": 1103584,
+      "sha256": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+    },
+    "43-out": {
+      "bytes": 1130984,
+      "sha256": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    },
+    "529-out": {
+      "bytes": 5992,
+      "sha256": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+    },
+    "529-struct-out": {
+      "bytes": 5992,
+      "sha256": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+    },
+    "enc40-out": {
+      "bytes": 1130984,
+      "sha256": "536029cb9d242950b125f2a910e655b0bdcb1db39d227651e947611756f5fcc8"
+    },
+    "enc43-out": {
+      "bytes": 1130984,
+      "sha256": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+    }
+  },
+  "controlLogs": {
+    "case-40": "winner 1103584, pool=true, requested roles, versions, objects, OS and warning checked",
+    "case-43": "winner 1130984, pool=false, requested roles, versions, objects, OS and warning checked",
+    "case-529": "winner 5992, pool=false, requested roles, versions, objects, OS and warning checked",
+    "case-529-struct": "original holes=3 populated=0 source-witness=true stored=false storedRestored=true",
+    "enc40": "wire=ok; os=OS program payload changed; joint=OS program payload changed; actual validate=true; actual OS=(some false); same ordinary bytes=true; n=1130984",
+    "enc43": "wire=ok; os=ok; joint=ok; actual validate=true; actual OS=(some true); same ordinary bytes=true; n=1130984"
+  },
+  "independentReview": [
+    "ClassPublic",
+    "NoClassEffect",
+    "ChoiceValidity",
+    "EncodedValidity",
+    "ValidatedFirst",
+    "ClassWitness on original 529"
+  ],
+  "replayHarnessIncident": "A first verified-stage replay reconstructed the source and all module hashes, then leanchecker could not find top-level modules presented as symlinks. Replay now presents regular files by hardlink or copy.",
+  "verifiedStageReplay": "292 bound module versions, 0 fresh compiles, six proof views, complete audits",
+  "matchedIndependentReplay": {
+    "shared": {
+      "modules": 245,
+      "physical": 42065,
+      "edges": 503,
+      "research": 96,
+      "researchLines": 5566
+    },
+    "inline": {
+      "modules": 244,
+      "physical": 42060,
+      "edges": 501,
+      "research": 95,
+      "researchLines": 5561
+    }
+  }
+}

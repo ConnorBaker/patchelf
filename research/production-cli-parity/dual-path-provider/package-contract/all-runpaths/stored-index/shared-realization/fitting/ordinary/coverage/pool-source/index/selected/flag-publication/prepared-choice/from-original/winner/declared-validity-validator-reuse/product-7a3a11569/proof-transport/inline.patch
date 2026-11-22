@@ -1,0 +1,32 @@
+--- inline/ChoiceValidity.lean
++++ inline/ChoiceValidity.lean
+@@ -32 +32 @@
+-    | ok u => cases u; exact (validateBytes_of_parse p).trans v
++    | ok u => cases u; simpa [validateBytes,p,validateImageSections,validateElfFileWithSupport,pe.isValid] using v
+--- inline/WireValidation.lean
++++ inline/WireValidation.lean
+@@ -2 +1,0 @@
+-import ParsedSupport
+@@ -67,0 +67 @@
++  unfold validateBytes IsWireLoadableBytes
+@@ -69,2 +69,4 @@
+-  | error e => simp [validateBytes,IsWireLoadableBytes,h]
+-  | ok pe => simp [validateBytes_of_parse h,validateImageSections_iff,IsWireLoadableBytes,h,pe.isValid]
++  | error e => simp
++  | ok pe =>
++    have shared := validateImageSections_iff bs pe.elf
++    simpa [validateImageSections,validateElfFileWithSupport,pe.isValid] using shared
+--- inline/EncodedValidity.lean
++++ inline/EncodedValidity.lean
+@@ -1 +1 @@
+-import ParsedSupport
++import Patchelf.Elf.Validate
+@@ -65,2 +65,3 @@
+-  rw [validateBytes_of_parse (VersionSupport.MovedParse.reopen t valid pre)]
+-  unfold validateImageSections declaredSectionSupport
++  unfold validateBytes
++  rw [VersionSupport.MovedParse.reopen t valid pre]
++  unfold declaredSectionSupport
+@@ -68 +69 @@
+-  simp [bind,Except.bind,validateElfFileWithSupport,validateLayoutWithSupport,valid,a,b,ip,dyn,cong,covered _ cover]
++  simp [bind,Except.bind,validateLayoutWithSupport,a,b,ip,dyn,cong,covered _ cover]

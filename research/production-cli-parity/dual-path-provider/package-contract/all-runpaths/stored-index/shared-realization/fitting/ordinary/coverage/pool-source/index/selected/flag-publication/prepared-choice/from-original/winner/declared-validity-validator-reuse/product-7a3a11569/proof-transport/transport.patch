@@ -1,0 +1,68 @@
+--- proof/CleanValidity.lean
++++ proof/CleanValidity.lean
+@@ -65 +65 @@
+-      simp [validateElfFileWithSupport,valid,ip,dyn,cong,covered e cover]
++      simp [validateElfFileWithSupport,validateLayoutWithSupport,valid,ip,dyn,cong,covered e cover]
+@@ -77 +77 @@
+-        simpa only [validateImageSections,hd,rows,size,backed,Bool.false_eq_true,if_false,
++        simpa only [validateImageSections,declaredSectionSupport,bind,Except.bind,hd,rows,size,backed,Bool.false_eq_true,if_false,
+--- struct/FiniteTyped.lean
++++ struct/FiniteTyped.lean
+@@ -38 +38 @@
+-    simp only [Bool.false_eq_true,if_false] at result
++    simp only [validateLayoutWithSupport,Bool.false_eq_true,if_false] at result
+@@ -41 +41 @@
+-    constructor <;> assumption
++    constructor <;> solve_by_elim [And.left,And.right]
+@@ -43 +43 @@
+-    simp [validateElfFile,validateElfFileWithSupport,l.toIsValid,l.sections_nonoverlapping,sh,l.pt_interp_agrees,l.pt_dynamic_agrees,
++    simp [validateElfFile,validateElfFileWithSupport,validateLayoutWithSupport,l.toIsValid,l.sections_nonoverlapping,sh,l.pt_interp_agrees,l.pt_dynamic_agrees,
+--- struct/WireValidation.lean
++++ struct/WireValidation.lean
+@@ -1,0 +2 @@
++import ParsedSupport
+@@ -39 +40 @@
+-  simp only [Bool.false_eq_true, if_false]
++  simp only [validateLayoutWithSupport,Bool.false_eq_true, if_false]
+@@ -48,3 +49,2 @@
+-  change (if rows.any _ then _ else _) = (Except.ok () : Except ValidateFailure Unit) ↔
+-    e.IsValid ∧ LoaderGeometry e ∧
+-      (DeclaredBacking bs.size rows ∧ declaredSectionsDisjoint rows ∧ declaredTableDisjoint e.header rows)
++  unfold validateImageSections declaredSectionSupport DeclaredSupport
++  dsimp only
+@@ -54,2 +54,2 @@
+-    simp [core_iff, back, and_assoc, and_left_comm, and_comm]
+-    rfl
++    dsimp only [rows] at back
++    simp [bind,Except.bind,core_iff, back, and_assoc, and_left_comm, and_comm]
+@@ -63 +63,2 @@
+-    simp [back]
++    dsimp only [rows] at back
++    simp [bind,Except.bind,back]
+@@ -67 +67,0 @@
+-  unfold validateBytes IsWireLoadableBytes
+@@ -69,2 +69,2 @@
+-  | error e => simp
+-  | ok pe => simp [validateImageSections_iff, pe.isValid]
++  | error e => simp [validateBytes,IsWireLoadableBytes,h]
++  | ok pe => simp [validateBytes_of_parse h,validateImageSections_iff,IsWireLoadableBytes,h,pe.isValid]
+--- struct/ChoiceValidity.lean
++++ struct/ChoiceValidity.lean
+@@ -26 +25,0 @@
+-  unfold validateBytes
+@@ -33 +32 @@
+-    | ok u => cases u; exact v
++    | ok u => cases u; exact (validateBytes_of_parse p).trans v
+--- stored/EncodedValidity.lean
++++ stored/EncodedValidity.lean
+@@ -1 +1 @@
+-import Patchelf.Elf.Validate
++import ParsedSupport
+@@ -65,2 +65,2 @@
+-  unfold validateBytes validateImageSections
+-  rw [VersionSupport.MovedParse.reopen t valid pre]
++  rw [validateBytes_of_parse (VersionSupport.MovedParse.reopen t valid pre)]
++  unfold validateImageSections declaredSectionSupport
+@@ -68 +68 @@
+-  simp [validateElfFileWithSupport,valid,a,b,ip,dyn,cong,covered _ cover]
++  simp [bind,Except.bind,validateElfFileWithSupport,validateLayoutWithSupport,valid,a,b,ip,dyn,cong,covered _ cover]
