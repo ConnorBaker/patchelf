@@ -1,0 +1,46 @@
+old 40 0 a2623160b4866425 
+final 40 0 a2623160b4866425 
+old 43 0 a4c11e9a1e32a5ab 
+final 43 0 a4c11e9a1e32a5ab 
+old 96 0 57775b56ca497eb8 
+final 96 0 57775b56ca497eb8 
+old both 1 758417d9129a189e 
+final both 1 758417d9129a189e 
+old full 1 fdbb280a8b6e1cd9 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-native-publication-7olpv8yd/inputs/old-full.out>']
+final full 1 fdbb280a8b6e1cd9 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-native-publication-7olpv8yd/inputs/final-full.out>']
+old io 1 directory ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)']
+final io 1 directory ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)']
+old chmod 1 a2623160b4866425 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-native-publication-7olpv8yd/inputs/old-chmod.out>']
+final chmod 1 a2623160b4866425 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-native-publication-7olpv8yd/inputs/final-chmod.out>']
+old original 0 7cb3bc1b3985de14 
+final original 0 8200dfcf78954169 
+old plain 0 c27f235d00341a5b 
+final plain 0 c27f235d00341a5b 
+old adaptive 0 da9e27ef2d482e42 
+final adaptive 0 da9e27ef2d482e42 
+old tight 0 7b931ac2dd009dea 
+final tight 0 7b931ac2dd009dea 
+old keep 1 758417d9129a189e 
+final keep 1 758417d9129a189e 
+old default 1 758417d9129a189e 
+final default 1 758417d9129a189e 
+{
+  "completed": 26,
+  "mismatches": [
+    [
+      "original",
+      "final",
+      "out",
+      "8200dfcf78954169840e0cec275d7fea7391b63cecc4bd851e7d35c7357e6636",
+      "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee"
+    ],
+    [
+      "original",
+      "final",
+      "size",
+      1131376,
+      1103584
+    ]
+  ]
+}
+REPRODUCED diagnostic:26 actual commands; stock original differs from frozen facts;25 match. Not a parity pass.
