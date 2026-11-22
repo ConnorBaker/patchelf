@@ -1,0 +1,90 @@
+{
+  "source": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "sdk": "4.29.1",
+  "nativeLedgerSHA256": "2cf1881eaa82015e2c7206792fa6dc28b5ceac20f5257a749a1a195f703eb45a",
+  "costs": {
+    "PreparedRoles": {
+      "modules": 147,
+      "physical": 34425,
+      "directEdges": 346
+    },
+    "Residual": {
+      "modules": 148,
+      "physical": 34514,
+      "directEdges": 347
+    },
+    "Case": {
+      "modules": 187,
+      "physical": 36606,
+      "directEdges": 402
+    },
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "physical": 34293,
+      "directEdges": 342
+    }
+  },
+  "allOwnedAudit": "owned 53, theorems 29, standard axioms",
+  "cases": {
+    "40": {
+      "sourceSHA": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "actualSHA": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "alteredSHA": "a2aba91e5782f49d39849f9b2caa30015ff338b42969dbc2a7886ef3454a77db",
+      "flip": "40.actual FLAGS_1 value at file 1045592, changed byte 1045593, 1 -> 2049",
+      "earlier": [
+        "source body 1103584/1103584, nonzero holes 0, checked mode == preferred true",
+        "stored-mode true; body == preferred true; direct check same true; preferred == actually written false; numeric true"
+      ],
+      "original": {
+        "lines": [
+          "linked-FLAGS_1 #[#[(1879048187, 1)]] -> #[#[(1879048187, 1)]]",
+          "normalized request true, retained numeric policies true",
+          "retained relocations ok, initial objects ok, version needs ok",
+          "construction check ok, typed and cache check ok",
+          "prepareFlagFile ok, preparePathOrNeeded ok"
+        ],
+        "preparedSHA": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+      },
+      "flags": {
+        "lines": [
+          "linked-FLAGS_1 #[#[(1879048187, 1)]] -> #[#[(1879048187, 2049)]]",
+          "normalized request true, retained numeric policies false",
+          "retained relocations ok, initial objects ok, version needs ok",
+          "construction check error: retained dynamic policy changed, typed and cache check ok",
+          "prepareFlagFile ok, preparePathOrNeeded ok"
+        ],
+        "preparedSHA": "a2aba91e5782f49d39849f9b2caa30015ff338b42969dbc2a7886ef3454a77db"
+      }
+    },
+    "43": {
+      "sourceSHA": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "actualSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "alteredSHA": "2cf320e064c20f51317fca7c64dedaa622e492bb75fbab89e28a34b5f7ed59bf",
+      "flip": "43.actual FLAGS_1 value at file 1045592, changed byte 1045593, 1 -> 2049",
+      "earlier": [
+        "source body 1103584/1103584, nonzero holes 0, checked mode == preferred true",
+        "stored-mode true; body == preferred true; direct check same true; preferred == actually written true; numeric true"
+      ],
+      "original": {
+        "lines": [
+          "linked-FLAGS_1 #[#[(1879048187, 1)]] -> #[#[(1879048187, 1)]]",
+          "normalized request true, retained numeric policies true",
+          "retained relocations ok, initial objects ok, version needs ok",
+          "construction check ok, typed and cache check ok",
+          "prepareFlagFile ok, preparePathOrNeeded ok"
+        ],
+        "preparedSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+      },
+      "flags": {
+        "lines": [
+          "linked-FLAGS_1 #[#[(1879048187, 1)]] -> #[#[(1879048187, 2049)]]",
+          "normalized request true, retained numeric policies false",
+          "retained relocations ok, initial objects ok, version needs ok",
+          "construction check error: retained dynamic policy changed, typed and cache check ok",
+          "prepareFlagFile ok, preparePathOrNeeded ok"
+        ],
+        "preparedSHA": "2cf320e064c20f51317fca7c64dedaa622e492bb75fbab89e28a34b5f7ed59bf"
+      }
+    }
+  }
+}
