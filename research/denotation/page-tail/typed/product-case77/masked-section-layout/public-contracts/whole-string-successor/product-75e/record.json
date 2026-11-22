@@ -1,0 +1,52 @@
+{
+  "runtime": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
+  "normalSource": "28926fe2c8d856c855db45739565c06aff1fa5db",
+  "nativeManifestSHA": "f3f357c32d63f691ad8f8ed0b624212448495f36bae6d366d8512f7fbd1cb985",
+  "compiler": "4.29.1",
+  "heartbeatLimit": 200000,
+  "warningsAsErrors": true,
+  "graph": {
+    "actual": {
+      "modules": 258,
+      "physical": 42834,
+      "directCompilerEntries": 528,
+      "distinctModuleEdges": 523,
+      "facets": 729,
+      "sha": "8d5c4f6683768790dd16010ce3811541d436e184cde40b542e865777d9ccffce"
+    },
+    "covered": {
+      "modules": 257,
+      "physical": 43008,
+      "directCompilerEntries": 530,
+      "distinctModuleEdges": 525,
+      "facets": 725,
+      "sha": "9664d9706d0ef3c6655a822c9a6106fdc9d1dbf428e3bb6585380337b7ace34b"
+    }
+  },
+  "rootIndependentKernels": {
+    "actual": [
+      "ChoiceValidity",
+      "ClassPublic",
+      "NoClassEffect",
+      "SeparateValidity",
+      "PublicValidation",
+      "Forced",
+      "NoteWindow"
+    ],
+    "covered": [
+      "ChoiceValidity",
+      "OriginalCover",
+      "CoverCase"
+    ]
+  },
+  "countercomparisons": {
+    "forceNoNamed": {
+      "source": "b257a9c14e28240f8396c8d99f647bcbf599481e",
+      "note": "exact bare forced constructor including error; named duplicate normalization refused by both native file actions"
+    },
+    "withoutProgramBasis": "Previous public proof attempted to conclude the final selected pool after path/name preparation only; 75e checks extra original readers and mapped notes. The new proof qualifies on the original rather than weakening the validator.",
+    "withoutNoteWindow": "The 40-note source with ten nonempty actual groups refutes usefulness of the first no-nominal-NOTE restriction. Both the complete stage and that earlier strict stage are replayable with their original inputs and facets.",
+    "withoutOpaqueByte": "529 enrolls a genuine one-byte OS program payload intersecting source .dynstr. Requiring empty reads excludes it although the actual checked final move preserves that byte.",
+    "assumePurePrepare": "Initial unqualified SelectedMover simp stopped because the actual new guard can fail. Existing CleanValidity parsed typed model suffices once read windows and NOTE role projection are provided."
+  }
+}

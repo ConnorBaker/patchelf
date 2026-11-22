@@ -1,0 +1,52 @@
+{
+  "original": {
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "stdout": "original holes=3 populated=0 source-witness=true stored=true storedRestored=true\nselected size=1103584 changed=true valid=true equals-pool=true",
+      "files": {
+        "issued": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8"
+      }
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "stdout": "original holes=3 populated=0 source-witness=true stored=true storedRestored=true\nselected size=1130984 changed=true valid=true equals-pool=false",
+      "files": {
+        "issued": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf"
+      }
+    },
+    "96": {
+      "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "stdout": "original holes=3 populated=0 source-witness=false stored=true storedRestored=true",
+      "files": {}
+    },
+    "529": {
+      "source": "b3864439976fa885f4506a7613b1da6fe24b934fdc580b3d812eb54fa3f55162",
+      "stdout": "original holes=3 populated=0 source-witness=true stored=false storedRestored=true\nselected size=5992 changed=true valid=true equals-pool=false",
+      "files": {
+        "issued": "857050411ef99f5a234ae542ab0c4bcb9058cab27f525dae31f61f1bef0807ed"
+      }
+    }
+  },
+  "covered": {
+    "43-1048719": {
+      "source": "1d7f47465bd63d213bb85b7eb96827944a06fed5340a8296ae1a3b0f9105b4dd",
+      "stdout": "original qualified holes=1, preferred prepared=true, matched preferred=true, matched pool=false, bytes=1131376",
+      "files": {
+        "issued": "fc93f1782c9f04d9fe92718b61aa365c56c23e84ce8e8af765ec6ba0765b78fd"
+      }
+    },
+    "43-983144": {
+      "source": "1c2cfdc7434d16cbe679eff85f8fafcee2c32916b38121840f367d04bd6f7111",
+      "stdout": "source refusal holes=1 fresh counted pool needs vacant source-zero gap",
+      "files": {}
+    }
+  },
+  "note": {
+    "source": "167eaadda0752939f8c0dff6403c650f428a0da803d270723e9dfd9bb114cbc8",
+    "qualified": "original holes=3 populated=0 source-witness=true stored=true storedRestored=true\nselected size=1103584 changed=true valid=true equals-pool=true",
+    "issued": "actual published 1103584 bytes, roleNotes identical=true, validated=true",
+    "output": "e6106596146d79417a96a9f7479569c2b37dc38c1f86e346660eccfa87250bd9",
+    "challenge": "original-equality=true projected=actual:true, first group=some (some 4346708)\noriginal-equality=false projected=actual:true, first group=some (some 4346709)",
+    "initialRestriction": "(some [(65536, [1, 1]), (32768, [1, 1]), (16384, [1, 1]), (8192, [1, 1]), (4096, [1, 1])])\nprojected agrees=true, prior OS preparation=true, no-NOTE source=original mapped NOTE needs a role-specific proof"
+  }
+}
