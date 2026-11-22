@@ -41,3 +41,7 @@ python3 replay.py /path/to/15113183/lib /path/to/lean-4.29.1/bin/lean
 ```
 
 An initial partial compiler prefix shadowed imports below the Patchelf namespace. The replay now resolves each unchanged authenticated facet into one prefix. A second draft invoked the external kernel checker without the matching Lean executable on PATH; the runner now pins both. Those failed invocations contribute no proof or timing evidence.
+
+## Which byte values does scalar write permission allow?
+
+A finite challenge used the ordinary `StoredNeeded.Licensed` predicate and its actual `emit`. For a fixed schedule and read footprint, adding a one-byte write admitted either every tested value or just the byte already emitted at that coordinate, provided the base schedule was licensed. A malformed or incompatible base admitted none. Across two source files, all zero-, one- and two-word plans in the test set, six footprints and both file positions, 1,304 cases admitted none of the five tested values, 96 admitted all five, and 352 admitted just the template value. This includes inconsistent overlaps, a length mismatch and empty spans beyond EOF. It suggests why preferring a valid template byte can preserve licensed ELF reads even where disjointness fails. The grid tests this property within the scalar permission model. [Executable controls](LicenseCases.lean).
