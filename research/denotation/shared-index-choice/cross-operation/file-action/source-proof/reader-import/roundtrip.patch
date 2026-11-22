@@ -1,0 +1,61 @@
+--- a/ByteRoundtrip.lean
++++ b/ByteRoundtrip.lean
+@@ -11,6 +11,7 @@
+ module
+ 
+ public import Patchelf.Elf.ElfFile
++public import Patchelf.Elf.DynamicReadCongr
+ public import Patchelf.Elf.Parser
+ public import Patchelf.Elf.Encoder
+ public meta import Patchelf.Elf.Tactic.SpliceSimproc
+@@ -777,50 +778,6 @@
+   simpa [Decode.decodeDynamic] using
+     decodeDynamicLoop_writeArray_step ds hSizePos hLastNull hNoEarlyNull 0 (by omega)
+ 
+-/-- `decodeDynamicLoop` only inspects bytes via per-entry decodes; if
+-    two buffers/offsets agree on every per-entry decode in the
+-    iteration range, the loop produces equal outputs. -/
+-theorem decodeDynamicLoop_congr
+-    (bs1 bs2 : ByteArray) (baseOff1 baseOff2 maxCount : Nat)
+-    (hAgree : ∀ (j : Nat), j < maxCount →
+-      Decode.decodeDynEntry bs1 (baseOff1 + j * Layout.dynEntrySize)
+-      = Decode.decodeDynEntry bs2 (baseOff2 + j * Layout.dynEntrySize)) :
+-    ∀ (i : Nat) (acc : Array DynEntry),
+-      Decode.decodeDynamicLoop bs1 baseOff1 maxCount i acc
+-      = Decode.decodeDynamicLoop bs2 baseOff2 maxCount i acc := by
+-  intro i acc
+-  let n := maxCount - i
+-  have hn : maxCount - i = n := rfl
+-  clear_value n
+-  induction n generalizing i acc with
+-  | zero =>
+-    have hiGe : i ≥ maxCount := by omega
+-    unfold Decode.decodeDynamicLoop
+-    rw [dif_pos hiGe, dif_pos hiGe]
+-  | succ k ih =>
+-    have hiLt : i < maxCount := by omega
+-    unfold Decode.decodeDynamicLoop
+-    rw [dif_neg (Nat.not_le.mpr hiLt), dif_neg (Nat.not_le.mpr hiLt)]
+-    rw [hAgree i hiLt]
+-    -- After this, both sides start with `let e := decodeDynEntry bs2 ...`,
+-    -- diverging only in the catchall recursive call (bs1 vs bs2).
+-    have hNNext : maxCount - (i + 1) = k := by omega
+-    cases hT : (Decode.decodeDynEntry bs2 (baseOff2 + i * Layout.dynEntrySize)).tag with
+-    | null => simp only [hT]
+-    | _ => simp only [hT]; exact ih (i + 1) _ hNNext
+-
+-/-- `decodeDynamic` agrees on two buffers when per-entry decodes agree
+-    over the iteration range. -/
+-theorem decodeDynamic_congr
+-    (bs1 bs2 : ByteArray) (baseOff1 baseOff2 maxCount : Nat)
+-    (hAgree : ∀ (j : Nat), j < maxCount →
+-      Decode.decodeDynEntry bs1 (baseOff1 + j * Layout.dynEntrySize)
+-      = Decode.decodeDynEntry bs2 (baseOff2 + j * Layout.dynEntrySize)) :
+-    Decode.decodeDynamic bs1 baseOff1 maxCount
+-    = Decode.decodeDynamic bs2 baseOff2 maxCount := by
+-  unfold Decode.decodeDynamic
+-  exact decodeDynamicLoop_congr bs1 bs2 baseOff1 baseOff2 maxCount hAgree 0 #[]
+-
+ /-! ## .dynamic section discharge
+ 
+     Composes `decodeDynamic_congr` (bridge encoder bytes to writeArray

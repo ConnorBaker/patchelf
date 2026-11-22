@@ -1,0 +1,9 @@
+--- a/DecodedFrame.lean
++++ b/DecodedFrame.lean
+@@ -1,4 +1,5 @@
+-import Patchelf.Elf.ByteRoundtrip
++import Patchelf.Elf.DynamicReadCongr
++import Patchelf.Elf.Parser
+ 
+ namespace Patchelf.Research.ProductionInsertion
+ open Elf Elf.Layout

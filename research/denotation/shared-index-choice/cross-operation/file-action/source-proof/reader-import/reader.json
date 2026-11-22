@@ -1,0 +1,154 @@
+{
+  "cones": {
+    "SourceFile": [
+      [
+        176,
+        38383,
+        396
+      ],
+      [
+        174,
+        36321,
+        391
+      ],
+      [
+        "Patchelf.Elf.ByteRoundtrip",
+        "Patchelf.Elf.Tactic.SpliceSimproc",
+        "Patchelf.Elf.Tactic.SpliceSimprocAttr"
+      ],
+      [
+        "Patchelf.Elf.DynamicReadCongr"
+      ]
+    ],
+    "Patchelf.Main+SourceFile": [
+      [
+        177,
+        38452,
+        397
+      ],
+      [
+        175,
+        36390,
+        392
+      ],
+      [
+        "Patchelf.Elf.ByteRoundtrip",
+        "Patchelf.Elf.Tactic.SpliceSimproc",
+        "Patchelf.Elf.Tactic.SpliceSimprocAttr"
+      ],
+      [
+        "Patchelf.Elf.DynamicReadCongr"
+      ]
+    ],
+    "Patchelf.Elf.ByteRoundtrip": [
+      [
+        25,
+        14427,
+        65
+      ],
+      [
+        26,
+        14428,
+        67
+      ],
+      [],
+      [
+        "Patchelf.Elf.DynamicReadCongr"
+      ]
+    ],
+    "Patchelf.Main+SourceFile+Patchelf.Elf.ByteRoundtrip": [
+      [
+        177,
+        38452,
+        397
+      ],
+      [
+        178,
+        38454,
+        400
+      ],
+      [],
+      [
+        "Patchelf.Elf.DynamicReadCongr"
+      ]
+    ]
+  },
+  "reverse": {
+    "DecodedFrame": {
+      "lines": 62,
+      "imports": [
+        "Patchelf.Elf.DynamicReadCongr",
+        "Patchelf.Elf.Parser"
+      ],
+      "source": "66adfc4a3fcbafc936d0515bea905239d74377bef58136b689327d6e3f7538da",
+      "facets": {
+        ".olean": "e527b288ca5a637e65d4ccc78439e7587d32a826ec6fb24da32d1b689d08668e"
+      }
+    },
+    "ModeImage": {
+      "lines": 103,
+      "imports": [
+        "DecodedFrame",
+        "NativeHeaderFrame",
+        "ProjectedSpellingPool"
+      ],
+      "source": "bee360408a5173f262132dd5e067d68b48c96e597a5f3fbf77008af4c188226e",
+      "facets": {
+        ".olean": "01e3fa7f5683a149f4de1fc452ca7d71e07267c79c6fe8989df83a6ff30f99a5"
+      }
+    },
+    "Patchelf.Elf.ByteRoundtrip": {
+      "lines": 1945,
+      "imports": [
+        "Patchelf.Elf.DynamicReadCongr",
+        "Patchelf.Elf.ElfFile",
+        "Patchelf.Elf.Encoder",
+        "Patchelf.Elf.Parser",
+        "Patchelf.Elf.Tactic.SpliceSimproc"
+      ],
+      "source": "99042ffc5d1637dbfdd86dc232d1c480fac62d45efbe9f8ebb06c202840f3dc6",
+      "facets": {
+        ".olean": "a297c257b140f622c855631648d059ce5dee91ab15637cf0fd2ae94a974abd2e",
+        ".olean.private": "bb090800c50551c624036883b0c016acd5ef948b06cdc08f2a141f079ebce73f",
+        ".olean.server": "7ccb3c1f04ea1271774bc9d83d2b04cb09720c25746f175dbed9cb57ecc2ca44",
+        ".ir": "658900d59106d49ecd23fcbb9329711aea6cac6bae10e46447467c765763235d"
+      }
+    },
+    "WordImage": {
+      "lines": 84,
+      "imports": [
+        "Coverage",
+        "ModeImage",
+        "NeededWord",
+        "Patchelf.Elf.FileTrailer"
+      ],
+      "source": "09c512e6affc1fed43b720fa3d7d51d728ba2afba3775a82daad96a1be3ec0ef",
+      "facets": {
+        ".olean": "8c995149a63672f0b5814f17aadccdc7978c94b42c4503bb4affa154523ea9f9"
+      }
+    },
+    "WordSource": {
+      "lines": 76,
+      "imports": [
+        "WordImage"
+      ],
+      "source": "2d12d310b5b0c6309975c8824a5bbcb2e2a553f99b058af6c7a338476b71332a",
+      "facets": {
+        ".olean": "459a484980ebaed35bb374cbbfcedf13b22323e12757461e23561e0df9ab460e"
+      }
+    },
+    "Patchelf.Elf.DynamicReadCongr": {
+      "lines": 44,
+      "imports": [
+        "Patchelf.Elf.Schemas"
+      ],
+      "source": "24b705f91c203258dfda97170f318ea7faaea7cb96a1190b9771602555990e60",
+      "facets": {
+        ".olean": "9a12be5aeeeff8653efefcb7f0686836fdfd195db18c7897d98d189061245379",
+        ".olean.private": "e0141faec42177d8cadace7bea9f4669b0344c075d54b155783fcdde15345e16",
+        ".olean.server": "931091c2ba5941abb3d5b93d43bdfe92ff3f3e8a40cffe40da14060c3a05daae",
+        ".ir": "7349ae9a1feea11196ccc0c7ffb92fbef21260cd70cf10ba9d4ac37690bcfcbd"
+      }
+    }
+  }
+}
