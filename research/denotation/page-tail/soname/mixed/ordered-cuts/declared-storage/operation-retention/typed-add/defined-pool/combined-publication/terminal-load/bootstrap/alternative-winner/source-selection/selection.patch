@@ -72,18 +72,37 @@
    throw prior
  
  def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
-@@ -1708,8 +1722,8 @@
+@@ -1703,15 +1717,18 @@
+     pure {a with flags := a.flags.filter (· != "--print-interpreter")}
+   else pure a
+   let mut rejected : Option String := none
++  let mut reportClass := true
+   if !foreign && a.ordinaryPathSet then
+     let preferred ← try
        pure (some (← preferredPathOutput a opts input))
      catch _ => pure none
      if let some out := preferred then
 -      match pathOrNeededBytes a opts input out with
 -      | .ok bytes => return ← commitPrepared a opts path input bytes
-+      match pathOrNeededBytes a opts input out >>= acceptFile opts input with
++      let prepared := pathOrNeededBytes a opts input out
++      match prepared >>= acceptFile opts input with
 +      | .ok bytes => return ← writeAccepted a opts path input bytes
        | .error why =>
          if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++        reportClass := !prepared.isOk
          rejected := some why
-@@ -1984,8 +1998,8 @@
+   -- Numeric AArch64 roots remain usable when the linked string table is
+   -- renamed. Keep normal parsing, final validation, cache and relocation gates.
+@@ -1965,7 +1982,7 @@
+               (!opts.forceRpath && (stageInterpreter).isNone && storedPathValid pathInput out requested)) &&
+               (out == pathInput || (ClassView.view pathInput >>= (·.runtimeCacheNotes pathInput)).toOption.any List.isEmpty))
+           if accepted then
+-            Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
++            if reportClass then Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
+             if addAfterSet then
+               let v ← IO.ofExcept (ClassView.view out)
+               let mid ← IO.ofExcept (v.stringRoles out)
+@@ -1984,8 +2001,8 @@
                  !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
                IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
                else pure proposed
@@ -94,7 +113,7 @@
              | .error why =>
                if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
                rejected := rejected <|> some why
-@@ -2011,9 +2025,9 @@
+@@ -2011,9 +2028,9 @@
    let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
    let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
      if let some raw := movablePath? a opts input then
@@ -106,7 +125,7 @@
          | .error later =>
            if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
      rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
-@@ -2021,8 +2035,8 @@
+@@ -2021,8 +2038,8 @@
    | .ok (out,reached) =>
      let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
        else pathBytes a opts input out (reached := reached)

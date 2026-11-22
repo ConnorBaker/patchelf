@@ -1,0 +1,36 @@
+--- a/FinalClosure.lean
++++ b/FinalClosure.lean
+@@ -37,20 +37,29 @@
+     cases e : c.check src out with
+     | error e => simp [List.forM_cons, e, bind, Except.bind]
+     | ok u => cases u; simp [List.forM_cons, e, bind, Except.bind]; exact ih
++theorem declined (denied : checkFileContext opts src r.1 = .error e) : acceptFile opts src r = .error e := by
++  unfold acceptFile
++  split <;> simp_all
++
++theorem accepted (yes : checkFileContext opts src r.1 = .ok ()) : acceptFile opts src r = .ok ⟨r,yes⟩ := by
++  unfold acceptFile
++  split <;> simp_all
++
+ theorem noWrite (denied : checkFileContext opts src out = .error e) :
+     commitPrepared a opts dest src (out,msg) = throw (IO.userError e) := by
+-  simp only [commitPrepared,denied,IO.ofExcept]; rfl
++  rw [commitPrepared,declined (r := (out,msg)) denied]; rfl
+ theorem permitted (allow : checkFileContext opts src out = .ok ()) :
+     commitPrepared a opts dest src (out,msg) =
+       commitPrepared a {opts with consumers := []} dest src (out,msg) := by
+-  simp only [commitPrepared]
+-  rw [allow]
++  rw [commitPrepared,commitPrepared,accepted (r := (out,msg)) allow,accepted (r := (out,msg)) (by rfl)]
+   rfl
+ theorem identity (allowed : ∀ c ∈ opts.consumers, c.check src src = .ok ())
+     (inPlace : a.value "--output" = none) :
+     commitPrepared a opts dest src (src,none) = pure () := by
+   rw [permitted ((all opts.consumers).mpr allowed)]
+-  simp [commitPrepared,checkFileContext,inPlace,IO.ofExcept]; rfl
++  rw [commitPrepared,accepted (r := (src,none)) (by rfl)]
++  change writeAccepted a {opts with consumers := []} dest src ⟨(src,none),by rfl⟩ = _
++  simp [writeAccepted,inPlace]; rfl
+ theorem conflict (enrolled : site.consumer ∈ opts.consumers)
+     (target : bootstrapReading site out = .ok (support,rows))
+     (member : (tag,index) ∈ rows) (path : pathTag tag) :
