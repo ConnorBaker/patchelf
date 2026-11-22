@@ -1,0 +1,444 @@
+{
+  "nativeSHA": "b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1",
+  "cases": {
+    "40": {
+      "engine": "final",
+      "case": "40",
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "size": 1103584,
+      "mode": "0o640",
+      "seconds": 0.96,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334235962823886,
+        "inode": 16177442
+      },
+      "afterOutput": {
+        "sha": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "size": 1103584,
+        "mode": 416,
+        "mtimeNs": 1795334236883056035,
+        "inode": 16177442
+      }
+    },
+    "43": {
+      "engine": "final",
+      "case": "43",
+      "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+      "size": 1103584,
+      "mode": "0o640",
+      "seconds": 0.88,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334237147836062,
+        "inode": 16177444
+      },
+      "afterOutput": {
+        "sha": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+        "size": 1103584,
+        "mode": 416,
+        "mtimeNs": 1795334237999844719,
+        "inode": 16177444
+      }
+    },
+    "96": {
+      "engine": "final",
+      "case": "96",
+      "original": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "size": 20,
+      "mode": "0o640",
+      "seconds": 0.82,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334238299152057,
+        "inode": 16177446
+      },
+      "afterOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334238299152057,
+        "inode": 16177446
+      }
+    },
+    "both": {
+      "engine": "final",
+      "case": "both",
+      "original": "84d9dee4de6db5afff71a2e9e68bcda87b0beded8cc67b6240341b298140267b",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "size": 20,
+      "mode": "0o640",
+      "seconds": 0.82,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334239178806115,
+        "inode": 16177448
+      },
+      "afterOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334239178806115,
+        "inode": 16177448
+      }
+    },
+    "full": {
+      "engine": "final",
+      "case": "full",
+      "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: file too large (error code: 27)\n",
+      "out": "4e07739602e8d727ebb4107983e361ffb2c396e8bb32125bf74ab5c4a0ac0a98",
+      "size": 8192,
+      "mode": "0o640",
+      "seconds": 1.23,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334240097609397,
+        "inode": 16177450
+      },
+      "afterOutput": {
+        "sha": "4e07739602e8d727ebb4107983e361ffb2c396e8bb32125bf74ab5c4a0ac0a98",
+        "size": 8192,
+        "mode": 416,
+        "mtimeNs": 1795334241280825868,
+        "inode": 16177450
+      },
+      "writes": [
+        "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-joined-reback-native-ooaa1yu8/publication/inputs/final-full.out>"
+      ],
+      "deviceErrors": [
+        "EFBIG"
+      ]
+    },
+    "io": {
+      "engine": "final",
+      "case": "io",
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: inappropriate type (error code: 21, is a directory)\n  file: /tmp/patchelf-joined-reback-native-ooaa1yu8/publication/inputs/final-io.out\n",
+      "out": "directory",
+      "size": 4096,
+      "mode": "0o775",
+      "seconds": 0.94,
+      "beforeOutput": null,
+      "afterOutput": null,
+      "writes": [
+        "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)"
+      ]
+    },
+    "chmod": {
+      "engine": "final",
+      "case": "chmod",
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: denied-test-chmod\n\n",
+      "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "size": 1103584,
+      "mode": "0o664",
+      "seconds": 0.95,
+      "beforeOutput": null,
+      "afterOutput": {
+        "sha": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "size": 1103584,
+        "mode": 436,
+        "mtimeNs": 1795334243338339447,
+        "inode": 16177456
+      },
+      "writes": [
+        "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-joined-reback-native-ooaa1yu8/publication/inputs/final-chmod.out>"
+      ],
+      "chmodAttempts": [
+        "attempt"
+      ]
+    },
+    "original": {
+      "engine": "final",
+      "case": "original",
+      "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "size": 1103584,
+      "mode": "0o640",
+      "seconds": 0.9,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334243420880590,
+        "inode": 16177459
+      },
+      "afterOutput": {
+        "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+        "size": 1103584,
+        "mode": 416,
+        "mtimeNs": 1795334244318851498,
+        "inode": 16177459
+      }
+    },
+    "plain": {
+      "engine": "final",
+      "case": "plain",
+      "original": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+      "size": 5992,
+      "mode": "0o640",
+      "seconds": 0.04,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334244370736466,
+        "inode": 16177461
+      },
+      "afterOutput": {
+        "sha": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+        "size": 5992,
+        "mode": 416,
+        "mtimeNs": 1795334244406937318,
+        "inode": 16177461
+      }
+    },
+    "adaptive": {
+      "engine": "final",
+      "case": "adaptive",
+      "original": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+      "size": 5992,
+      "mode": "0o640",
+      "seconds": 0.04,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334244434643216,
+        "inode": 16177463
+      },
+      "afterOutput": {
+        "sha": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+        "size": 5992,
+        "mode": 416,
+        "mtimeNs": 1795334244473727928,
+        "inode": 16177463
+      }
+    },
+    "tight": {
+      "engine": "final",
+      "case": "tight",
+      "original": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+      "argv": [
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 0,
+      "stdout": "",
+      "err": "",
+      "out": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+      "size": 1103584,
+      "mode": "0o640",
+      "seconds": 1.42,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334244503299593,
+        "inode": 16177484
+      },
+      "afterOutput": {
+        "sha": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+        "size": 1103584,
+        "mode": 416,
+        "mtimeNs": 1795334245913218348,
+        "inode": 16177484
+      }
+    },
+    "keep": {
+      "engine": "final",
+      "case": "keep",
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "argv": [
+        "--force-rpath",
+        "--no-clobber-old-sections",
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "size": 20,
+      "mode": "0o640",
+      "seconds": 0.12,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334245959900675,
+        "inode": 16177486
+      },
+      "afterOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334245959900675,
+        "inode": 16177486
+      }
+    },
+    "default": {
+      "engine": "final",
+      "case": "default",
+      "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "argv": [
+        "--set-rpath",
+        "$ORIGIN/../lib",
+        "--output",
+        "DEST",
+        "SRC"
+      ],
+      "rc": 1,
+      "stdout": "",
+      "err": "patchelf: initial LOAD tail overlaps an owned output\n",
+      "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+      "size": 20,
+      "mode": "0o640",
+      "seconds": 0.32,
+      "beforeOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334246117309088,
+        "inode": 16177488
+      },
+      "afterOutput": {
+        "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": 416,
+        "mtimeNs": 1795334246117309088,
+        "inode": 16177488
+      }
+    }
+  }
+}

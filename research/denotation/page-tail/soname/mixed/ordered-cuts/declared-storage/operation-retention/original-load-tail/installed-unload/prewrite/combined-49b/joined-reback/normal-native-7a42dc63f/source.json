@@ -1,0 +1,50 @@
+{
+  "source": "7a42dc63f01d38cd2071615a70e5900da80a5789",
+  "base": "e3ba641fd944f9e48de95ee4594f7dac63df1f21",
+  "selected": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+  "archiveSource": "7a42dc63f01d38cd2071615a70e5900da80a5789",
+  "archiveSHA": "d803e7fcaa9b6dafb51d069789b753be57a30383c0de0fd132570a794ccf443d",
+  "phase": "joined control gate passed; sole normal native build",
+  "compileTimeReads": [
+    {
+      "consumer": "lean/Patchelf/CLI/Flags.lean",
+      "path": "version",
+      "sha256": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650"
+    }
+  ],
+  "configHashesBeforeFirstBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "sdk": {
+    "version": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+    "leanSHA": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+    "lakeSHA": "4c391bb878ede19c51e809c167d0536efff1f7f72ac41cbae441d6248d509505"
+  },
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "preparedUTC": "2026-11-22T07:53:24.635576+00:00",
+  "nativeParents": "only permanent authenticated native archives remain; no warm AOT parent copied",
+  "runtimeDiffVsE3ba": {
+    "additions": 255,
+    "deletions": 42,
+    "files": [
+      "169\t37\tlean/Patchelf/CLI/Flags.lean",
+      "12\t2\tlean/Patchelf/Elf/InitialLoadTail.lean",
+      "4\t3\tlean/Patchelf/Elf/MappedPathSet.lean",
+      "70\t0\tlean/Patchelf/Elf/RebackPath.lean"
+    ],
+    "net": 213
+  },
+  "unchangedNonruntimeVsE3ba": "tests, compile-time version, Lake config, toolchain and ffi Git trees unchanged",
+  "gate": {
+    "owner": "mode_eligibility",
+    "messageUTC": "2026-11-22T07:55:41Z",
+    "source": "7a42dc63f01d38cd2071615a70e5900da80a5789",
+    "checks": "full56/59/60/61 scripts0; ordinary36; installed4+clients; NOTE/VERDEF; extent/EOF27; placement/duplicate18; source/sentinel13; kernel3 affected modules",
+    "receipt": "typed-add/defined-pool/combined-publication/terminal-load/ (owner sealing)"
+  },
+  "nativeBuildStartedUTC": "2026-11-22T07:55:51.830304+00:00"
+}

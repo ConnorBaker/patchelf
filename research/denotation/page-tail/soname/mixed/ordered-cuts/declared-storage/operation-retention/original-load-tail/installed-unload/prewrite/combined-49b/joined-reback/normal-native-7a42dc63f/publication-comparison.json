@@ -1,0 +1,79 @@
+{
+  "baseline": "immutable e3ba shared26 and true92d actual capture",
+  "nativeSHA": "b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1",
+  "candidate13ExactE3ba": true,
+  "comparedFields": "rc, output hash/size/mode, stdout, stderr with only destination file path normalized; all late destination opens/chmod counts independently asserted",
+  "cases": {
+    "40": {},
+    "43": {
+      "selected92d": {
+        "out": [
+          "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+          "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd"
+        ],
+        "size": [
+          1130984,
+          1103584
+        ]
+      }
+    },
+    "96": {
+      "selected92d": {
+        "rc": [
+          0,
+          1
+        ],
+        "out": [
+          "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ],
+        "size": [
+          1130984,
+          20
+        ],
+        "error": [
+          "",
+          "patchelf: initial LOAD tail overlaps an owned output\n"
+        ]
+      }
+    },
+    "both": {
+      "selected92d": {
+        "error": [
+          "patchelf: search-path edit changes an OS-specific program payload\n",
+          "patchelf: initial LOAD tail overlaps an owned output\n"
+        ]
+      }
+    },
+    "full": {
+      "selected92d": {
+        "out": [
+          "fdbb280a8b6e1cd9f500c5b3b1117a2dd9ced693b85850560c01e90d9ea92aa4",
+          "4e07739602e8d727ebb4107983e361ffb2c396e8bb32125bf74ab5c4a0ac0a98"
+        ]
+      }
+    },
+    "io": {},
+    "chmod": {},
+    "original": {},
+    "plain": {},
+    "adaptive": {},
+    "tight": {},
+    "keep": {
+      "selected92d": {
+        "error": [
+          "patchelf: search-path edit changes an OS-specific program payload\n",
+          "patchelf: initial LOAD tail overlaps an owned output\n"
+        ]
+      }
+    },
+    "default": {
+      "selected92d": {
+        "error": [
+          "patchelf: search-path edit changes an OS-specific program payload\n",
+          "patchelf: initial LOAD tail overlaps an owned output\n"
+        ]
+      }
+    }
+  }
+}
