@@ -1,0 +1,14 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -276,9 +276,9 @@
+       let some cut := (List.range keep.size).find? accepts | throw "no cut retains initialized table bytes"
+       layout := layout.updateSectionContent d (.dynamic (keep.insertIdxIfInBounds cut row))
+   let placed := {layout with phdrs := ps}
+-  let body ← match table with
++  let body ← match placed.dynamicIdx with
+     | none => pure (encodeBody placed)
+-    | some (d,_) => encodePathStorage src s placed d protectedReads
++    | some d => encodePathStorage src s placed d protectedReads
+   let out ← FileTrailer.restore src e input body
+   need ((← ownedSectionSymbols src) == (← ownedSectionSymbols out)) "changed section symbol"
+   return out
