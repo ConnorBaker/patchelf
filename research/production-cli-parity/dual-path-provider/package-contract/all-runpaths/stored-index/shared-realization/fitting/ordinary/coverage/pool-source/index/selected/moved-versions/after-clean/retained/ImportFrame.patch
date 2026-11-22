@@ -1,0 +1,11 @@
+--- ImportFrame.lean
++++ ImportFrame.lean
+@@ -27,7 +27,7 @@
+   · simp [coords, fmt, symRoot, verRoot, defs, empty, bind, Except.bind, pure, Except.pure]
+     apply congrArg (fun reader => collect a.uses reader (fun _ => localIndices old v a))
+     funext u
+-    simp only [cells u.val u.property, versions u.val u.property]
++    simp [versionBytes,versions u.val u.property,cells u.val u.property,bind,Except.bind,pure,Except.pure]
+ 
+ theorem local_absent (bs : ByteArray) (v : View) (r : PathNameRole)
+     (absent : r.rows.filter (·.1 == 0x6ffffffc) = #[]) :
