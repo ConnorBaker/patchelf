@@ -1,4 +1,5 @@
 """Check installed libz with actual combined native commands in fresh processes."""
+import argparse
 import json
 import os
 from pathlib import Path
@@ -15,10 +16,13 @@ probe = runpy.run_path(str(HERE/"replay.py"))
 run, sha = probe["run"], probe["sha"]
 
 
-def family(tmp, candidate, upstream, archives, libz, debug):
+INITIAL_NATIVE = "0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a"
+
+
+def family(tmp, candidate, upstream, archives, libz, debug, candidate_sha):
     assert os.uname().machine == "aarch64" and os.sysconf("SC_PAGE_SIZE")==4096
     assert sha(libz)==probe["SRC"] and sha(upstream)==probe["UPSTREAM"]
-    assert sha(candidate)=="0643891ecb5debd27a623f38e3878f3bc18a6464dc101f43df263fa10bea692a"
+    assert sha(candidate)==candidate_sha
     assert sha(debug)=="f89b86f192fdd48f5d7fc7c852599aa1715f6b79bf78250168b005b163ba59f8"
     bindir=tmp/"bin"
     bindir.mkdir()
@@ -56,5 +60,10 @@ def family(tmp, candidate, upstream, archives, libz, debug):
 
 
 if __name__=="__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for key in ["candidate","upstream","archives","libz","debug"]:
+        parser.add_argument(key,type=lambda x:Path(x).resolve())
+    parser.add_argument("--candidate-sha",default=INITIAL_NATIVE)
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix="root-native-libz-") as t:
-        print(json.dumps(family(Path(t),*(Path(x).resolve() for x in sys.argv[1:])),indent=2))
+        print(json.dumps(family(Path(t),**vars(args)),indent=2))

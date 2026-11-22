@@ -1,0 +1,63 @@
+{
+  "native": "b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1",
+  "rootAudit": {
+    "verifiedSources": 148,
+    "hashedCompilerPaths": 442,
+    "transitiveBindings": 2881,
+    "directEdges": 350,
+    "hashedObjects": 150,
+    "linkInputs": 149,
+    "archiveMember": "posix.o is the sole member of libpatchelf_posix.a and matches the compiled file."
+  },
+  "shortenedSONAME": {
+    "nonzero": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "zero": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "absent": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "zero-prefix": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "late-nonzero": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "short-zero-trailer": {
+      "status": 1,
+      "stderr": "patchelf: initial object data changed"
+    },
+    "active-export": {
+      "status": 0,
+      "stderr": "",
+      "sha": "f68c31f6d84f880f1e4f57ea54fce3567a03e53767381e670df8a8406a2198a9",
+      "size": 4867,
+      "linux": "000000",
+      "glibc": "000000",
+      "exit": 0,
+      "tail": true
+    }
+  },
+  "ubuntuLibz": {
+    "operations": [
+      "ADD",
+      "RPATH",
+      "RUNPATH",
+      "SONAME"
+    ],
+    "result": "All twelve candidate, selected and upstream records including output digest, LOAD guard, callback, glibc CRC and real GDB source line equal the earlier e3ba comparison.",
+    "script": "../../../../native-family.py",
+    "previous": "../../../../native-family.json"
+  },
+  "nixInterpreter": {
+    "result": "Reran the native suite loader replay using the hash-verified four executables. Original kernel guest 43, candidate 127 and upstream SIGSEGV.",
+    "replay": "suite/replay-loader.py"
+  }
+}
