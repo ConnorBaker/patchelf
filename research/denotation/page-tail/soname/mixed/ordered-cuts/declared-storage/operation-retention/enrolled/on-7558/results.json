@@ -1,0 +1,72 @@
+{
+  "revision": "7558cd19ac1d9c07e70bc164912b93579b90c236",
+  "product": {
+    "modules": 146,
+    "directEdges": 346,
+    "physicalLines": 34761
+  },
+  "research": {
+    "Law": {
+      "source": "336e9a9c3361e51384db2140a4243a649a122387533846098902b915e130beb5",
+      "lines": 37,
+      "olean": "42b3b9e76115dec7c5300d00caf26281de20112a0c80c8b069398ea5daf6a22a",
+      "oleanBytes": 1697272
+    },
+    "Member": {
+      "source": "020a424edded877d4309e045a29394c59cabf2188d8a813c580d5b160d6abff4",
+      "lines": 59,
+      "olean": "ce989e71ccb8e9b7e269f97897506b2d611950e9b043bf6fb3b98b6b1ca82b86",
+      "oleanBytes": 141896
+    },
+    "Acquire": {
+      "source": "83bcbaa726469d11506d13ba187185f89273d86abde0ce4cb3bcf2543b9073dd",
+      "lines": 48,
+      "olean": "35d2e21b7473ec8ffffef322f23619e8d1b2e442c8cf6f0d2cf814c84c3cb0b0",
+      "oleanBytes": 699528
+    },
+    "Phase": {
+      "source": "c54aba5247cd06f8a0c3855cf619a76e131edd5061f20174ae38bc4e827d7aa8",
+      "lines": 35,
+      "olean": "ac8757c554c6d5fb064b23048100fd03c81bd0abfed241a326482b423b5f398c",
+      "oleanBytes": 167264
+    },
+    "FileAll": {
+      "source": "71053160ce4b1dc66cea7c2c059ca369fcb60cecfbe6bc8eaaa55d4dfc49a6b0",
+      "lines": 56,
+      "olean": "35ce1f3a63968fb4a542760652acee7e6186d4f39c028892a832d08fbc272b1c",
+      "oleanBytes": 18001368
+    }
+  },
+  "axioms": [
+    "audited 155 declarations"
+  ],
+  "controls": {
+    "dyn": {
+      "original": "dab19b83b36701c4605921f87c690b83a5f156a7732c39f99f3d8b58046b8a1f",
+      "output": "e58eefb68adaf9837f2fa24958e88119fc4642b7c4ab63522038997ca887b96d",
+      "size": 67113,
+      "before": 53,
+      "after": 53,
+      "readers": [
+        "roles=true world-span-counts=[2, 2]",
+        "bin/dyn.out same=true retained=true validated=true bytes=67113"
+      ],
+      "exported_sampled_provider": [
+        133,
+        0,
+        917
+      ]
+    },
+    "exec": {
+      "original": "1d1a7bab9b2b2d4822e30ac2387ff9e594665fad9c8e3e3462622a74d95b864a",
+      "output": "1e3becdd15fa37122a7fe553ff69735b30c6ee37b952bad738a4ecdf920d0ad7",
+      "size": 5505,
+      "before": 53,
+      "after": 0,
+      "readers": [
+        "roles=false world-span-counts=[]",
+        "bin/exec.out same=true retained=true validated=true bytes=5505"
+      ]
+    }
+  }
+}
