@@ -1,0 +1,76 @@
+{
+  "native": {
+    "selected": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+    "candidate": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8"
+  },
+  "upstream": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "operand": "$ORIGIN/../lib/long-directory-name",
+  "results": {
+    "original": {
+      "byte": 133,
+      "sampled": 0,
+      "startup": 53,
+      "sha": "dab19b83b36701c4605921f87c690b83a5f156a7732c39f99f3d8b58046b8a1f"
+    },
+    "upstream --set-rpath": {
+      "status": 0,
+      "byte": 133,
+      "sampled": 0,
+      "startup": 53,
+      "sha": "bb4d4036e79440e1879216238936da63e9b2ac5129ba49fe46273b87e86df9fe"
+    },
+    "upstream --set-soname": {
+      "status": 0,
+      "byte": 133,
+      "sampled": 0,
+      "startup": 53,
+      "sha": "6b32c5808565287c32fb1df6e7c2e98da4a9d73d84fb556d6a54a9475dc11537"
+    },
+    "upstream --add-needed": {
+      "status": 0,
+      "byte": 90,
+      "sampled": 0,
+      "startup": 53,
+      "sha": "8ad9c3bcb33caae3f334940e841ef844e1031f3ff29e0efaeafb9bf4cfbd9319",
+      "provider": 917,
+      "providerFile": "long-directory-name"
+    },
+    "selected --set-rpath": {
+      "status": 1,
+      "error": "patchelf: no reusable runtime spelling"
+    },
+    "selected --set-soname": {
+      "status": 1,
+      "error": "patchelf: changed section symbol"
+    },
+    "selected --add-needed": {
+      "status": 0,
+      "byte": 0,
+      "sampled": 0,
+      "startup": 0,
+      "sha": "79032ef772fba2eb7b1ab39ec32d6c6e16fcd64e37b2e406a4a6beab702c45f8",
+      "provider": 917,
+      "providerFile": "long-directory-name"
+    },
+    "candidate --set-rpath": {
+      "status": 0,
+      "byte": 133,
+      "sampled": 0,
+      "startup": 53,
+      "sha": "1371b41819c3d6c4a25510d8fc53807b0194dee272e1feb69eda1beea541aff0"
+    },
+    "candidate --set-soname": {
+      "status": 1,
+      "error": "patchelf: changed section symbol"
+    },
+    "candidate --add-needed": {
+      "status": 0,
+      "byte": 0,
+      "sampled": 0,
+      "startup": 0,
+      "sha": "79032ef772fba2eb7b1ab39ec32d6c6e16fcd64e37b2e406a4a6beab702c45f8",
+      "provider": 917,
+      "providerFile": "long-directory-name"
+    }
+  }
+}
