@@ -1,0 +1,48 @@
+--- a/Original.lean
++++ b/Original.lean
+@@ -1,4 +1,4 @@
+-import Construction
++import Patchelf.Elf.PrivateNeededSpelling
+ import UsefulImage
+ import ObjectReadFrame
+ open Patchelf Elf ClassView StoredNeeded NeededSpelling
+@@ -12,12 +12,10 @@
+   originalObjects : packageObjectReads src ids = .ok before
+   elected : offers src pairs before.frame = .ok offer
+   first : offer.site.codes.find? (offer.permits src) = some index
++  runtimeBytes : offer.site.runtime.bytes = offer.runtime.bytes src
++  visible : (StringTable.findNullFrom offer.names.2 0 0).getD offer.names.2 = offer.names.2
+   constructed : construct src offer = .ok (emit src (offer.writes index))
+   wire : NeededWord.Reopen src (offer.writes index)
+-  changedRead :
+-    let dst := emit src (offer.writes index)
+-    let site : Site := ⟨offer.site.version, offer.site.word, ⟨offer.runtime.bytes dst⟩, ⟨offer.linked.bytes dst⟩⟩
+-    decode offer.format site (offer.site.word.bytes dst) = .ok (offer.site.version, offer.names)
+   freshObjects : before.reopen src (emit src (offer.writes index)) ids = .ok before
+   freshCache : ∃ ss, (noRuntimeCache (emit src (offer.writes index)).size).run (emit src (offer.writes index)) = .ok ((),ss)
+ 
+@@ -32,16 +30,21 @@
+   let some ⟨i,found⟩ := (o.site.codes.find? (o.permits src)).attach | throw "no licensed spelling location"
+   let ⟨origin⟩ ← require (o.site.runtime.bytes = o.runtime.bytes src) "runtime pool coordinates"
+   let ⟨visible⟩ ← require ((StringTable.findNullFrom o.names.2 0 0).getD o.names.2 = o.names.2) "embedded NUL"
+-  have win := chosen o src origin visible found
++  have license : Licensed src (o.writes i) (o.protected i) := by
++    have allowed := List.find?_some found
++    simp only [Offer.permits,Bool.and_eq_true,decide_eq_true_eq] at allowed
++    exact allowed.2
+   let wire ← UsefulImage.qualify src (o.writes i)
+   let ⟨again⟩ ← PackageWatch.retained src (o.writes i) ids old eo
+   let ⟨objects⟩ ← require (∀ s ∈ old.frame, s ∈ o.protected i) "object frame absent"
+   have same := PackageWatch.meaning_eq old (ws := o.writes i) (src := src)
+-    ⟨win.2.2.1,fun s hs => win.2.2.2 s (objects s hs)⟩
++    ⟨license.1,fun s hs => license.2 s (objects s hs)⟩
+   let ⟨((),ss),original⟩ ← marked ((noRuntimeCache src.size).run src)
+   let ⟨notes⟩ ← require (∀ s ∈ ss, s ∈ o.protected i) "cache reader outside protected inputs"
+   have reopened : old.reopen src (emit src (o.writes i)) ids = .ok old := by
+     simp [PackageObjectReads.reopen,again,same,ClassView.need,Bind.bind,Except.bind,Pure.pure,Except.pure]
+-  return ⟨old,o,i,eo,sel,found,win.1,wire,win.2.1,reopened,⟨ss,noCache win.2.2 original notes⟩⟩
++  have cache := (noRuntimeCache src.size).replay original (fun s hs => emit_read license (notes s hs))
++  return ⟨old,o,i,eo,sel,found,origin,visible,by simp [construct,found,pure,Except.pure],
++    wire,reopened,⟨ss,by simpa only [emit_size] using cache⟩⟩
+ 
+ end NeededSpellingProof

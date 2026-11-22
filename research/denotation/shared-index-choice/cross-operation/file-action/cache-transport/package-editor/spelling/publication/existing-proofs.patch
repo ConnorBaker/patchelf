@@ -1,0 +1,87 @@
+--- a/CacheWords.lean
++++ b/CacheWords.lean
+@@ -13,6 +13,7 @@
+ structure Stage (mid : ByteArray) (ids : List ObjectId) (o : PackageObjectReads) (r : Request) where
+   ws : Words
+   wire : NeededWord.Reopen mid ws
++  useful : Useful mid r.options o.frame
+   validWords : Licensed mid ws o.frame
+   changed : emit mid ws ≠ mid
+   apply : ∀ (e : ElfFile) page, r.apply mid e page false o.frame=.ok (emit mid ws)
+@@ -45,5 +46,5 @@
+     obtain ⟨b,applied,obs,_⟩ := registered r runtime seen want ⟨f,sites,aux,ss,as,read,fields,lic⟩ e page false
+     cases exactFramed r runtime read fields lic applied
+     exact ⟨applied,obs⟩
+-  return ⟨ws,wire,⟨lic.1,fun s h => lic.2 s (List.mem_append_left _ h)⟩,changed,fun e page => (result e page).1,⟨owners,aux,seen,want⟩,(result wire.before.elf none).2,again,same⟩
++  return ⟨ws,wire,⟨f,sites,aux,ss,as,read,fields,lic⟩,⟨lic.1,fun s h => lic.2 s (List.mem_append_left _ h)⟩,changed,fun e page => (result e page).1,⟨owners,aux,seen,want⟩,(result wire.before.elf none).2,again,same⟩
+ end CacheFile
+--- a/CacheEntry.lean
++++ b/CacheEntry.lean
+@@ -1,3 +1,4 @@
++import StoredPriority
+ import Selected
+ import CacheBody
+ open Patchelf Elf CLI ClassView NeededReplacement StoredNeeded
+@@ -11,6 +12,18 @@
+     ordinaryPathInput a src = pure pe := by
+   simp only [ordinaryPathInput,h,Except.mapError,ofOK,leftIO,names,ty,Bool.false_eq_true,if_false]
+ attribute [local irreducible] registeredReplacementFile commitPrepared ordinaryPathBodyFor pathBytes packageObjectReads request flagRunActions
++theorem preflight_skip_cached {pe : ParsedElf} (cache : ResolutionCache.cacheOwner src pe.elf = .ok (some c))
++    (ready : ByteArray × Option ByteArray) :
++    spellingPreparation a opts src pe.elf ids old r ≠ .ok ready := by
++  simp [spellingPreparation,cache,ClassView.need,Bind.bind,Except.bind,throw]
++
++theorem preflight_skip_stored {pe : ParsedElf} {r : Request} {old : PackageObjectReads} (cache : ResolutionCache.cacheOwner src pe.elf = .ok none)
++    (resources : Useful src r.options old.frame) (ready : ByteArray × Option ByteArray) :
++    spellingPreparation a opts src pe.elf ids old r ≠ .ok ready := by
++  cases h : NeededSpelling.offers src r.options old.frame with
++  | error why => simp [spellingPreparation,cache,ClassView.need,h,Bind.bind,Except.bind,pure,Except.pure]
++  | ok o => exact False.elim (PrivateSpellingPublication.preservesStored resources o h)
++
+ theorem issued (pairs : List Names) (dest : String) (files : Array String) (opts : Options)
+     (path : System.FilePath) (src out : ByteArray) (ids : List ObjectId) (pe : ParsedElf)
+     (old now : PackageObjectReads) (moved : Option (List ObjectId)) (r : Request)
+@@ -18,6 +31,7 @@
+     (parsed : ordinaryPathInput (args pairs dest files) src=pure pe)
+     (elect : packageObjectReads src ids=.ok old)
+     (requested : request src pe.elf pairs=.ok (some r))
++    (skip : ∀ ready, spellingPreparation (args pairs dest files) opts src pe.elf ids old r ≠ .ok ready)
+     (body : ordinaryPathBodyFor (args pairs dest files) opts src false pe (some old.frame) (some (rebase src ids old))=pure (out,moved))
+     (arch : linuxMips32 src=false) (runtime : r.hasRuntime=true)
+     (observed : interpret out=.ok r.wanted)
+@@ -43,9 +57,12 @@
+   | nil => exact False.elim (Bool.noConfusion objects)
+   | cons id ids =>
+    rw [selected _ _ _ _ _ _ _ read]
+-   unfold registeredReplacementFile
+-   simp only [command,if_true,parsed,elect,ofOK,leftIO,requested]
+-   conv => lhs; whnf; arg 2; change ordinaryPathBodyFor a opts src false pe (some old.frame) (some (rebase src (id::ids) old)) z; rw [body]; whnf
+-   simp only [ready,check,same,ofOK,leftIO]
+-   rfl
++   cases prep : spellingPreparation a opts src pe.elf (id::ids) old r with
++   | ok ready => exact False.elim (skip ready prep)
++   | error why =>
++    unfold registeredReplacementFile
++    simp only [command,if_true,parsed,elect,ofOK,leftIO,requested,prep]
++    conv => lhs; whnf; arg 2; change ordinaryPathBodyFor a opts src false pe (some old.frame) (some (rebase src (id::ids) old)) z; rw [body]; whnf
++    simp only [ready,check,same,ofOK,leftIO]
++    rfl
+ end CacheFile
+--- a/CacheFileSource.lean
++++ b/CacheFileSource.lean
+@@ -80,5 +80,5 @@
+     have run := cacheActions pairs dest files opts old.frame _ _ cb named edited
+     have finish := ordinary pairs dest files opts src out pe q.wire.after old.frame cb (some moved) (some n) body run restore diff q.wire.validated (fun _ eq => (Option.some.inj eq) ▸ notes)
+     exact issued pairs dest files opts path src out ids pe old now (some moved) r nonempty enrolled (input _ _ _ opened names ty)
+-      elect req finish arch runtime q.observed q.fresh keptValues w z got⟩
++      elect req (preflight_skip_cached a.owner) finish arch runtime q.observed q.fresh keptValues w z got⟩
+ end CacheFile
+--- a/SourceFile.lean
++++ b/SourceFile.lean
+@@ -58,5 +58,5 @@
+     have run := cacheActions pairs dest files opts o.frame _ _ cb named act
+     have finish := CacheFile.ordinary pairs dest files opts src out pe q.wire.after o.frame cb none none body run rest q.changed q.wire.validated (by simp)
+     exact CacheFile.issued pairs dest files opts path src out ids pe o o none r nonempty enrolled
+-      (CacheFile.input _ _ _ parsed' names ty) elect requested finish arch runtime q.observed q.fresh q.same w z got⟩
++      (CacheFile.input _ _ _ parsed' names ty) elect requested (CacheFile.preflight_skip_stored cache q.useful) finish arch runtime q.observed q.fresh q.same w z got⟩
+ end EnrolledFile
