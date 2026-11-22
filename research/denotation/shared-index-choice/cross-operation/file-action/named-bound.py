@@ -25,7 +25,11 @@ def separated(original, length):
 
 def names(data):
     shoff, = struct.unpack_from("<Q", data, 40)
-    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + n * 64) for n in range(28)]
+    count, strings = struct.unpack_from("<HH", data, 60)
+    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + n * 64) for n in range(count)]
+    shstr = sections[strings][4]
+    named, = [s for s in sections if data[shstr + s[0]:data.index(0, shstr + s[0])] == b".dynstr"]
+    assert named == sections[5]
     dynamic, = [s for s in sections if s[1] == 6]
     linked = sections[dynamic[6]][4]
     rows = list(struct.iter_unpack("<QQ", data[dynamic[4]:dynamic[4] + dynamic[5]]))
@@ -41,7 +45,7 @@ def names(data):
     def read(pool):
         at = pool + index
         return data[at:data.index(0, at)]
-    return index, read(runtime), read(linked), read(sections[5][4])
+    return index, read(runtime), read(linked), read(named[4])
 
 
 def check(lean, certificate=None):

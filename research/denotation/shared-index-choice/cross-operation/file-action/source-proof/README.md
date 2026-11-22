@@ -14,6 +14,8 @@ For any option record, path, file vector and worlds `w,z`, the file theorem assu
 
 ## Cost and verification
 
+An independent traversal of the freshly compiled product found two repeated imports in the reached sources. The historical table combines distinct imports in the product manifest with compiler-reported occurrences in the upper proof manifest. Its line and module counts stand. Count unique directed pairs and total project import occurrences separately when comparing later graphs. `AssignedSlice` imports `StoredNeeded` three times, and `ExactFramed` imports `NeededReplacement` twice. With the compiled proof's `LEAN_PATH`, run `python3 -B count-imports.py "$SDK/lean" Patchelf.Main SourceFile`. [Direct measurement](count-imports.py)
+
 | Complete import closure | Modules | Physical Lean lines | Direct project edges |
 | --- | ---: | ---: | ---: |
 | Enrolled Main | 147 | 34,863 | 345 |
