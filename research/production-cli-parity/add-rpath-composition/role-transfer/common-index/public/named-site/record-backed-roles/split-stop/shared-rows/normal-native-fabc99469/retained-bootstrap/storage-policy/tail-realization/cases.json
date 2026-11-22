@@ -1,0 +1,285 @@
+{
+  "4096-False-norelro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "3efd33d9aac71a8db95314239466103595c4f2b476d9621354812d0367440677",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1856,
+      2004
+    ],
+    "source": "cd5def73042bc74d48abe83a71af257583a8ac6d7417b1b9cfa0dd565fd26da4",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  },
+  "4096-False-relro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "0114db63cdad48a05e2d91db9e2c9a57adc5a1d48b7abf0aa5c9485f66488015",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      5360,
+      5360
+    ],
+    "source": "03d22e9f92f93361bc4f2726881dbf9b3b01d40fc7923f4bda11404f2d4d1aa4",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(true, true, true, true, [(4096, 2)])"
+  },
+  "4096-True-norelro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "324f237112f3386e032eb22df1aa7ed649b9208fe8f101d012e038f11a9d3075",
+    "path": [
+      "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1880,
+      2038
+    ],
+    "source": "fd2e7d4b638ac3c82e96604914e6179b3aacede1580f618f42cd4a604043ea7f",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  },
+  "4096-True-relro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "a677bfa80c8176cd11c21e3bcb6fd773e7db8f36d273e120de00deae7e9ea967",
+    "path": [
+      "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      5360,
+      5360
+    ],
+    "source": "fd6a78a17dc10dc73a2597ccd437b14ef3014bc9af066dee3c530bd61581faad",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(true, true, true, true, [(4096, 2)])"
+  },
+  "65536-False-norelro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "58462b9bb816a55e7d42608c49693083290c0c9ee8e5aa61a7e142421fba3179",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1856,
+      2004
+    ],
+    "source": "554b5de21db91b41565ef3a01d967993e997e4dbcef701a0ccf228fb1f886271",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, true, true, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])"
+  },
+  "65536-False-relro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "8008a99e6bb4e6df8b5379faa6bacc540a514366379b0370541f0abc2bc3e356",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      66800,
+      66800
+    ],
+    "source": "9acb4888932c38b7e403f3494bd51d55a488905f1bb7113a27c4846046028859",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(true, true, true, true, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])"
+  },
+  "65536-True-norelro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "57293c2e0c0e970117f270457eacdf1c9284906de790f5bad4be69fa2a2dafd1",
+    "path": [
+      "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1880,
+      2038
+    ],
+    "source": "b535e6e83f5148a3a01d123bf8f6dd5e0bfeef3fdbdc35c72244cf82d6190e61",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, true, true, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])"
+  },
+  "65536-True-relro": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "e4773277cef04e10f3d06574a1c0bcd70b37f250e1cffb54a0094070e09aba93",
+    "path": [
+      "/old:$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      66800,
+      66800
+    ],
+    "source": "3a8f90febfab297470e32fb1c5596e1be4a91b76e315ef9c23a14aa2ea8f6f99",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(true, true, true, true, [(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)])"
+  },
+  "bss": {
+    "rc": 1,
+    "source": "b6b8af19c5b89a79f8ca057b03cc60ced53f820e799938b56d2bf45bddd4b464",
+    "sourceExit": 43,
+    "stderr": "patchelf: no vacant final writable LOAD tail"
+  },
+  "check152": {
+    "exit": 132,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "f4b634ccb9d51e2c9759a787f35a56faa299e55c68d97acc91c09699efca692c",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1896,
+      2044
+    ],
+    "source": "df19fa80f258c256df4c6a2079db7205f0eaf2218283059d6903643a5132fd17",
+    "sourceExit": 224,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  },
+  "check152-registered": {
+    "rc": 1,
+    "source": "df19fa80f258c256df4c6a2079db7205f0eaf2218283059d6903643a5132fd17",
+    "sourceExit": 224,
+    "stderr": "patchelf: changed original addressed package bytes"
+  },
+  "check154": {
+    "exit": 0,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "88670fc2b90534e460491ededa028a354d28e9d35057d9e007ecf7e821a68841",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1896,
+      2044
+    ],
+    "source": "17b94f2546e0342560b8cffcb96ff06f6bb9627675a81ecb205605f0910410f4",
+    "sourceExit": 0,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  },
+  "check154-registered": {
+    "exit": 0,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "88670fc2b90534e460491ededa028a354d28e9d35057d9e007ecf7e821a68841",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1896,
+      2044
+    ],
+    "source": "17b94f2546e0342560b8cffcb96ff06f6bb9627675a81ecb205605f0910410f4",
+    "sourceExit": 0,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  },
+  "exposed": {
+    "bssOffset28NowFile": 3,
+    "exit": 46,
+    "source": "61aa07443391a5f36a34c16f4d13271dbc805f8d834c47bfc196e5c080abce35"
+  },
+  "padded": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "2ff924234bc811ed08f4aee053c4ffdbafb6f4747b5d33ee233d082ab0140e13",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      5952,
+      6100
+    ],
+    "source": "3ad04e2831f43df3ed01bce89b73b07e19b8f64dcc54d184f840d721394d0416",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, false, true, [(4096, 2)])"
+  },
+  "rounded-eof+0": {
+    "rc": 1,
+    "source": "cd5def73042bc74d48abe83a71af257583a8ac6d7417b1b9cfa0dd565fd26da4",
+    "sourceExit": 43,
+    "stderr": "patchelf: changed original addressed package bytes"
+  },
+  "rounded-eof+1": {
+    "exit": 43,
+    "oldAddressed": [
+      true,
+      true
+    ],
+    "out": "3efd33d9aac71a8db95314239466103595c4f2b476d9621354812d0367440677",
+    "path": [
+      "$ORIGIN/lib"
+    ],
+    "rc": 0,
+    "size": [
+      1856,
+      2004
+    ],
+    "source": "cd5def73042bc74d48abe83a71af257583a8ac6d7417b1b9cfa0dd565fd26da4",
+    "sourceExit": 43,
+    "stderr": "",
+    "views": "(false, true, true, true, [(4096, 2)])"
+  }
+}

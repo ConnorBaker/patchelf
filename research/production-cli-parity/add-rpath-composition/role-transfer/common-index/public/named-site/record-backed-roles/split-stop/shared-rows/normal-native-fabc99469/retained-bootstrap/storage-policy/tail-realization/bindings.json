@@ -1,0 +1,63 @@
+{
+  "Patchelf.CLI.Flags": {
+    "facets": {
+      ".ir": "7a76f1f1506e2ef61e56065f1cbdbc3c9dde79caf93320a1d49b34b8b5411fd0",
+      ".olean": "66e38ff594bde81250d7732e066d189f3561b17814abdb02e8f02b582e66963f",
+      ".olean.private": "62502fbb915dc6ae0083819dec030d55e5364664605fc2d4c74ea445e833aa87",
+      ".olean.server": "5d6bbb9aa7efd3e9d8880a11b91d128ff17f5d3d403c5d7f25cc4b21566e77bc"
+    },
+    "imports": [
+      "Patchelf.Elf.ClassCacheInvalidation",
+      "Patchelf.Elf.OrderedAdd",
+      "Patchelf.Elf.DirectRemoval",
+      "Patchelf.CLI.FlagArgs",
+      "Patchelf.CLI.Maps",
+      "Patchelf.CLI.RenameNames",
+      "Patchelf.CLI.OldSections",
+      "Patchelf.Elf.ResolutionCacheIO",
+      "Patchelf.CLI.PathRows",
+      "Patchelf.Elf.ClassDynamicFlags",
+      "Patchelf.Elf.ClassInterpRepair",
+      "Patchelf.Elf.MipsRuntime",
+      "Patchelf.Elf.PrintedRunpath",
+      "Patchelf.Elf.ClassPathSlot",
+      "Patchelf.Elf.MixedPathSpelling",
+      "Patchelf.Elf.ClassSoname",
+      "Patchelf.Elf.ClassNeeded",
+      "Patchelf.Elf.StoredRunpathStop",
+      "Patchelf.Elf.RuntimePathStop",
+      "Patchelf.Elf.MappedPathStop",
+      "Patchelf.CLI.PathOccurrences",
+      "Patchelf.Elf.PathDynamicAdvance",
+      "Patchelf.Elf.BootstrapPrefix"
+    ],
+    "physical": 1873,
+    "src": "af1e545577ea0e97c32dfcce7faa08b84965350da8deedbad021ae983ed7e646"
+  },
+  "Patchelf.Elf.BootstrapPrefix": {
+    "facets": {
+      ".ir": "fbae22f617f00c24c35370bcd497c83cccb1f2dc93c49fd50609ac7a09e98b4f",
+      ".olean": "9a6c8c74859446e34ab6069583b3c2e7a9ebe75dc363702d3655b51f66221185",
+      ".olean.private": "f17bd2f4600c3eb58a5f2b5f8b9d46ff8c60bebe0d65c9996813b1135d4c1954",
+      ".olean.server": "7b1bfb75a521a3a928bc6e63b9aecd3693db114c0d5d54a7e348dae78510cf50"
+    },
+    "imports": [
+      "Patchelf.Elf.PathlessMemory"
+    ],
+    "physical": 158,
+    "src": "4b24ad562687dd8b6f4ceb2620fc669c36c5882d4a4c75ed7fe50f645f7fe8a6"
+  },
+  "Patchelf.Main": {
+    "facets": {
+      ".ir": "a58cc9380f8cb4cf744b57aa5fad0e9371ecaec40e3f53866c9af6c1a72de5e8",
+      ".olean": "29f85c456d2d8f0980e6eaf3cf780efb8af6b5e170374422735c6b17ff7931c6",
+      ".olean.private": "1188b623234e4c6d701e5a7e72d8ad941a0e419633fc6411c8880e70efb2e706",
+      ".olean.server": "7e99e1795cfcf8df21814b6fbd54c662f83ae2ada31afdfe14131e4e380f0f0e"
+    },
+    "imports": [
+      "Patchelf.CLI.Flags"
+    ],
+    "physical": 69,
+    "src": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11"
+  }
+}

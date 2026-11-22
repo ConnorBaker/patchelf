@@ -1,0 +1,119 @@
+--- a/Patchelf/Elf/BootstrapPrefix.lean
++++ b/Patchelf/Elf/BootstrapPrefix.lean
+@@ -25,9 +25,25 @@
+   return (loads.map (fun i => (i,ph i .flags)),worlds.map fun (w : Nat × List (List LoadPages × Nat)) =>
+     (w.1,w.2.map fun (q : List LoadPages × Nat) => (q.2,q.1.map fun (l : LoadPages) => (l.fileVA,l.fileBase,l.zeroVA,l.readable,l.hasFile))))
+ 
++/-- Re-elect package-owned address intervals in both loader modes, retaining the PHT origins. -/
++def observed (src : ByteArray) (areas : List Span) := do
++  let v ← view src
++  let ph := fun i => v.format.field src v.format.program (v.phBase i)
++  (← activeWorlds v ph .both).mapM fun (world : Nat × List (List LoadPages × Nat)) => do
++    return (world.1,← world.2.mapM fun (q : List LoadPages × Nat) => do
++      return (q.2,← areas.mapM fun (w : Span) => v.runtimeBytes (some q.1) src w.pos w.len))
++
++def oldAreas (src : ByteArray) : Except String (List Span) := do
++  let v ← view src
++  let d ← v.section src ".dynamic"
++  let s ← v.section src ".dynstr"
++  let t ← v.section src ".text"
++  let rows ← v.format.rows src d.file
++  return [⟨d.addr,(rows.size+1)*v.format.dynamic.size⟩,⟨s.addr,s.file.len⟩,⟨t.addr,t.file.len⟩]
++
+ /-- Retain old storage. Move the *declared* table and pool into the prefix of their writable
+     LOAD's existing first mapped page. Both ends of that LOAD remain fixed. -/
+-def insert (src text : ByteArray) : Except String ByteArray := do
++def insert (src text : ByteArray) (watched : List Span := []) : Except String ByteArray := do
+   let v ← view src
+   let f := v.format
+   let dyn ← v.section src ".dynamic"
+@@ -87,12 +103,25 @@
+     if !(src.extract start (start+n)).data.all (· == 0) then continue
+     winner := some (start,va,t)
+     break
+-  let some (start,va,table) := winner | throw "no compatible mapped LOAD prefix"
+-  let delta := o-start
++  let tail := winner.isNone
++  let (start,va,table) ← match winner with
++    | some layout => pure layout
++    | none => do
++      let start := Layout.roundUp src.size align
++      let va := r .address+start-o
++      need (!v.segments.any (·.kind == 0x6474e552) && r .fileSize == r .memorySize && o+r .fileSize ≤ src.size &&
++        va+n ≤ 256^f.word && va%align == 0 && (va+table.size)%align == 0 &&
++        (Array.range v.segments.size).all (fun i => i == rw || (ph i) .kind != 1 ||
++          (ph i) .address+(ph i) .memorySize ≤ r .address)) "no vacant final writable LOAD tail"
++      pure (start,va,← putRow table 5 (va+table.size))
++  let delta := if tail then start+n-(o+r .fileSize) else o-start
+   let dm : Move := ⟨d,dyn,⟨start,table.size⟩,va,table⟩
+   let sm : Move := ⟨s,pool,⟨start+table.size,strings.size⟩,va+table.size,strings⟩
+-  let mut out ← writeMove v src (← writeMove v src src dm (some p)) sm none
+-  out ← writeLoad f (v.phBase rw) out r start va delta
++  let base := if tail then src ++ ByteArray.mk (Array.replicate (start+n-src.size) 0) else src
++  let mut out ← writeMove v src (← writeMove v src base dm (some p)) sm none
++  out ← writeLoad f (v.phBase rw) out r (if tail then o else start)
++    (if tail then r .address else va) delta
++  let expected ← if tail then some <$> routing out else pure none
+   let retained := [v.ehdr,dyn.file,pool.file] ++ (List.range v.segments.size).flatMap (fun i =>
+     if ph i .kind != 1 then [] else
+     [Slot.kind,.flags,.offset,.address,.fileSize,.memorySize,.alignment].map
+@@ -111,8 +140,12 @@
+   let planned ← view out
+   need (![planned.ehdr,planned.pht,planned.sht].any (·.overlaps ⟨start,table.size+strings.size⟩))
+     "payload overlaps an elected metadata table"
+-  need ((← routing src) == (← routing out)) "planned metadata changes active LOAD routing"
++  let old ← match expected with | some x => pure x | none => routing src
++  need (old == (← routing out)) "planned metadata changes active LOAD routing"
+   out := installMoves out 0 0 #[dm,sm]
++  if tail || !watched.isEmpty then
++    let areas := (← oldAreas src) ++ watched
++    need ((← observed src areas) == (← observed out areas)) "changed original addressed package bytes"
+ 
+   return out
+ 
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1413,7 +1413,7 @@
+   return ready
+ 
+ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    : IO Unit := do
++    (watched : List ClassView.Span := []) : IO Unit := do
+   let input ← IO.FS.readBinFile path
+   if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
+       a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") &&
+@@ -1429,11 +1429,14 @@
+         if rows.any (fun r => ClassView.pathTag r.1) then
+           rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+         else rows.push (29,text)
+-      let raw ← IO.ofExcept (BootstrapPrefix.insert input text)
++      let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched)
+       let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
+       if ready.1 != raw then
+-        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing input)) do
++        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
+           throw (IO.userError "publication changes active LOAD routing")
++        let areas := (← IO.ofExcept (BootstrapPrefix.oldAreas input)) ++ watched
++        unless (← IO.ofExcept (BootstrapPrefix.observed raw areas)) == (← IO.ofExcept (BootstrapPrefix.observed ready.1 areas)) do
++          throw (IO.userError "publication changes original addressed package bytes")
+       IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
+       let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
+       unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
+@@ -1845,7 +1848,7 @@
+ 
+ def flagVersion := "patchelf " ++ (include_str "../../../version").trimAscii.toString
+ 
+-def runFlags (args : List String) (process : Bool := false) : IO UInt32 := do
++def runFlags (args : List String) (process : Bool := false) (watched : List ClassView.Span := []) : IO UInt32 := do
+   try
+     if args.isEmpty then IO.eprint flagHelp; return (1 : UInt32)
+     match ← parseFlagArgs args {} process with
+@@ -1861,7 +1864,7 @@
+         forceRpath := a.has "--force-rpath" }
+       for path in a.files do
+         Patchelf.Log.debug s!"processing {path}"
+-        flagFile a opts path
++        flagFile a opts path watched
+     return (0 : UInt32)
+   catch e =>
+     IO.eprintln s!"patchelf: {e}"
