@@ -1,7 +1,6 @@
 """Rebuild the stronger 599 chooser on the authenticated parent and replay its actual outcomes."""
 import argparse
 import gzip
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -18,6 +17,19 @@ BASE = json.loads(gzip.decompress((HERE.parent/'599-bindings.json.gz').read_byte
 ACTUAL = json.loads(gzip.decompress((HERE/'bindings.json.gz').read_bytes()))
 RESULTS = json.loads((HERE/'results.json').read_text())
 sha = PARENT['digest']
+
+def authenticate():
+    assert sha(HERE.parent/'599-bindings.json.gz')==RESULTS['parentBindings']
+    assert sha(HERE/'bindings.json.gz')==RESULTS['candidateBindings']
+    native=json.loads((HERE.parent/'results.json').read_text())['599']['nativeLedger']
+    ledger=PARENT['repo']/native
+    assert sha(ledger)==RESULTS['nativeLedger']
+    bound=json.loads(gzip.decompress(ledger.read_bytes()))
+    assert bound['source']==RESULTS['baseline']==PARENT['revisions']['599']
+    for n in ACTUAL:
+        if n in bound['modules']:
+            rec=bound['modules'][n]
+            assert (BASE[n]['sourceSHA'],BASE[n]['facets'])==(rec['sourceSHA'],rec['facets']),n
 
 def rel(name):
     return Path(*name.split('.')).with_suffix('.lean')
@@ -169,6 +181,7 @@ def controls(args,sdk,proof,env,tmp,run):
         print(label,'passed',flush=True)
 
 def main():
+    authenticate()
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('sdk',type=Path)
     cli.add_argument('--product',required=True,type=Path,help='original flattened source and normal 599 facets')
