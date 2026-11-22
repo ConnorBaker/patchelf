@@ -1,0 +1,181 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -49,6 +49,11 @@
+   let some code := codes.lookup name | throw <| IO.userError "unrecognized OS ABI"
+   return OsAbi.ofByte code
+ 
++/-- Meaning of SET at its execution point, including shared counted occurrences. -/
++structure ReachedSet where
++  expected : ClassView.PathNameMeaning
++  counted : ClassView.PathNameSource → Except String Unit
++
+ /-- Each consecutive action reads the preceding result. No partially updated file is published. -/
+ structure FlagFileState extends ProgramEditSource where
+   retained : Option OldSections.History
+@@ -481,7 +486,8 @@
+   flagStep (.ok (.bytes out))
+   if (← get).bytes != out then discard <| IO.ofExcept (checkSoname src s raw (← get).bytes)
+ 
+-def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false) (wholeStrings := false) : FlagRun Unit := do
++def flagActionStage (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings : Bool) : FlagRun (Option ReachedSet) := do
++  let mut reached := none
+   let e := (← get).parsed.elf
+   if a.has "--print-interpreter" then
+     let some bytes := e.interp
+@@ -567,6 +573,10 @@
+     if let .registered (some source) := basis then
+       let before := ClassView.MappedPathSet.normalize source.meaning
+       let expected ← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)
++      if wholeStrings then
++        let counted := if path.data.contains 0 then
++          fun target => PathOccurrences.checkCounted original source target path opts.forceRpath else fun _ => pure ()
++        reached := some ⟨expected,counted⟩
+       if before != expected || path.data.contains 0 then
+         let searchTexts := ClassView.MappedPathSet.mapStrings fun refs =>
+           (ClassView.MappedPathSet.paths refs).map fun (_,value) => (29,value)
+@@ -656,6 +666,11 @@
+         else pure ordinary
+       flagStep (.ok (.bytes output)) .rename
+ 
++  return reached
++
++def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath := false) (wholeStrings := false) : FlagRun Unit :=
++  discard <| flagActionStage a opts ordinaryPath wholeStrings
++
+ def FlagArgs.editsSearchPath (a : FlagArgs) : Bool :=
+   a.has "--remove-rpath" || a.has "--shrink-rpath" ||
+     (a.pathValue "--set-rpath").isSome || (a.pathValue "--add-rpath").isSome
+@@ -692,7 +707,7 @@
+ 
+ def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
++    (enrolled := ClassView.stringRefTag) (reached : Option ReachedSet := none) : Except String ByteArray := do
+   let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
+     ClassView.InitialLoadTail.fromImage input else pure []
+   let placed ← ClassView.InitialLoadTail.place demands out
+@@ -728,7 +743,9 @@
+         unless ClassView.MappedPathSet.hasRequestRole source path do
+           throw "no acquired DYNAMIC for requested path"
+         let some emitted ← ClassView.pathNameSource out | throw "missing published path roles"
+-        PathOccurrences.checkCounted input source emitted path opts.forceRpath
++        match reached with
++        | some r => r.counted emitted
++        | none => PathOccurrences.checkCounted input source emitted path opts.forceRpath
+         let wanted := a.byteStrings "--clear-symbol-version"
+         let words ← if wanted.isEmpty then pure [] else do
+           let original ← ClassView.symbolVersionSource input
+@@ -739,7 +756,10 @@
+           let after ← ClassView.MappedPathSet.initialObjectsAt out emitted
+           ClassView.MappedPathSet.retainObjectValues input out before after
+         let target := emitted.meaning
+-        let mut expected ← PathOccurrences.goal input source path opts.forceRpath
++        let chosen : ClassView.PathNameMeaning ← match reached with
++          | some r => pure {r.expected with symbols := source.meaning.symbols}
++          | none => PathOccurrences.goal input source path opts.forceRpath
++        let mut expected := chosen
+         if !a.renames.isEmpty then
+           let parsed ← (parse input).mapError parseErrorMessage
+           if let some renamed ← (renamedSymbols parsed.elf a.renames).mapError CliError.message then
+@@ -748,8 +768,10 @@
+         let kept := fun (refs : ClassView.PathStrings) => refs.filter fun (tag,_) =>
+           !(tag == 1 && (!a.replacements.isEmpty || (a.bytesValue "--add-needed").isSome ||
+             (a.bytesValue "--remove-needed").isSome)) && !(tag == 14 && (a.bytesValue "--set-soname").isSome)
+-        unless ClassView.MappedPathSet.mapStrings kept (ClassView.MappedPathSet.normalize target) ==
+-            ClassView.MappedPathSet.mapStrings kept expected do
++        let visible := ClassView.MappedPathSet.mapStrings kept
++        let actual := visible (ClassView.MappedPathSet.normalize target)
++        unless actual == visible expected && (reached.isNone || actual.withoutPaths ==
++            (visible {source.meaning with symbols := expected.symbols}).withoutPaths) do
+           throw "published search path or retained names differ from the request"
+   let out ← match a.bytesValue "--set-interpreter" with
+     | some interp => do
+@@ -950,7 +972,8 @@
+ 
+ def pathBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (ByteArray × Option ByteArray) := do
++    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩)
++    (reached : Option ReachedSet := none) : Except String (ByteArray × Option ByteArray) := do
+   let published := Id.run do
+     unless a.ordinaryPathSet do return out
+     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+@@ -968,7 +991,7 @@
+   if let some before := original.val then
+     checkI386Imports before published
+     enrolled := ClassView.pathStringTag
+-  let bytes ← flagBytes a opts input published roleGoal (enrolled := enrolled)
++  let bytes ← flagBytes a opts input published roleGoal enrolled reached
+   return (bytes,if input != out && (a.pathValue "--set-rpath").isSome then some out else none)
+ 
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -1092,11 +1115,12 @@
+ def pathOrNeededBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "")
+-    (invalidateCache : Bool := false) : Except String (ByteArray × Option ByteArray) := do
++    (invalidateCache : Bool := false) (reached : Option ReachedSet := none) :
++    Except String (ByteArray × Option ByteArray) := do
+   let out ← cacheRemovalPublication input out alternative invalidateCache
+   if a.editsSearchPath then ClassView.retainRuntimeRelocations input out
+   if !a.replacements.isEmpty then NeededReplacement.retainForeignOperands input out
+-  pathBytes a opts input out roleGoal
++  pathBytes a opts input out roleGoal (reached := reached)
+ 
+ 
+ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
+@@ -1190,8 +1214,8 @@
+     else pure restored
+     else pure restored
+ 
+-def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
+-    (ordinaryPath : Bool) (pe : ParsedElf) : IO ByteArray := do
++def ordinaryPathStage (a : FlagArgs) (opts : Options) (input : ByteArray)
++    (ordinaryPath : Bool) (pe : ParsedElf) : IO (ByteArray × Option ReachedSet) := do
+   let retained := if a.has "--no-clobber-old-sections" then some [] else none
+   let parts := FileTrailer.split input pe.elf
+   let wholeStrings := pe.elf.header.machine == 183 && pe.elf.header.objType == 3 &&
+@@ -1199,7 +1223,7 @@
+       (!ordinaryPath && !a.ordinaryPathSet && (a.pathValue "--set-rpath").isSome))
+   -- A named object can read the rounded LOAD page beyond the last declared section.
+   let start := if wholeStrings then input else parts.body
+-  let (_, result) ← (flagRunActions a opts ordinaryPath wholeStrings).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
++  let (reached, result) ← (flagActionStage a opts ordinaryPath wholeStrings).run ⟨ProgramEditSource.ofInput start pe, retained, none⟩
+   -- A complete reached image may have restored the suffix in an earlier step.
+   -- Re-elect its body, then interpret the original holes and suffix exactly once.
+   let body := if wholeStrings && result.bytes != input then
+@@ -1225,7 +1249,11 @@
+     IO.ofExcept (expected.check out)
+   if out != input then
+     if let .error e := validateBytes out then throw <| IO.userError s!"validate: {e.message}"
+-  return out
++  return (out,reached)
++
++def ordinaryPathBody (a : FlagArgs) (opts : Options) (input : ByteArray)
++    (ordinaryPath : Bool) (pe : ParsedElf) : IO ByteArray :=
++  Prod.fst <$> ordinaryPathStage a opts input ordinaryPath pe
+ 
+ def ordinaryPathOutput (a : FlagArgs) (opts : Options) (input : ByteArray)
+     (ordinaryPath : Bool := false) : IO ByteArray := do
+@@ -1862,7 +1890,7 @@
+     return ← publishFlagFile a opts path input out
+   let pe ← try ordinaryPathInput a input
+     catch why => throw ((rejected.map IO.userError).getD why)
+-  let ordinary ← (ordinaryPathBody a opts input false pe).toBaseIO
++  let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
+   let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
+     if let some raw := movablePath? a opts input then
+       if let some result := movedPublication? a opts input pe.elf raw then
+@@ -1872,9 +1900,9 @@
+           if rejected.isNone && !publicationFailed then throw (IO.userError later)
+     throw (rejected.map IO.userError |>.getD why)
+   match ordinary with
+-  | .ok out =>
+-    let ready := if rejected.isSome then pathOrNeededBytes a opts input out
+-      else pathBytes a opts input out
++  | .ok (out,reached) =>
++    let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
++      else pathBytes a opts input out (reached := reached)
+     match ready with
+     | .ok bytes => commitPrepared a opts path input bytes
+     | .error why => recover (IO.userError why) true
