@@ -43,5 +43,13 @@
     "decompressedSHA": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405"
   },
   "status": "verification passed; no integration mutation by native producer",
-  "cleanup": "all named borrowers released; authorized bounded guard and teardown pending"
+  "cleanup": {
+    "status": "complete",
+    "lastLinkAllocatedBytesRecovered": 560844800,
+    "sharedAllocatedBytesNotClaimed": 0,
+    "markerAbsent": true,
+    "rootAbsent": true,
+    "boundedPrePostGuard": "zero incoming links,pointers,active;936 links checked;393/394 inaccessible process FD directories disclosed",
+    "noSecondCold": "one cold286\u2192one warm75e,all external borrowers released"
+  }
 }

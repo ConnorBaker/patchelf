@@ -1,0 +1,40 @@
+{
+  "source": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "runtimeSource": "286e0e4b104e1d907f48a2eb19d58149e486ec98",
+  "base": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "nativeSHA": "fea04896d279a0faaa431858bf277fd90b9fa7d1ee500c9ed41d34d88c946386",
+  "nativeBytes": 161792232,
+  "mainSHA": "71d81e6c57f965c3ac8395fcbad08b3e56aae79dcd7b65b6e3f668e25f79e85e",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30959,
+    "objects": 148,
+    "physical": 34548
+  },
+  "diffFromSelected3e": {
+    "additions": 143,
+    "deletions": 78,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 65,
+    "newProductModules": 0,
+    "priorMainPhysical": 34483
+  },
+  "build": "one cold normal Lake patchelf,298 jobs; rejected24cb never built; no baseline AOT rebuild",
+  "sdk": "4.29.1",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "shared26": "completed comparison;25 exact cases, stock original output hash and size differ; frozen oracle failed and preserved",
+  "normalAPI10": "exact",
+  "warnings20": "exact",
+  "suite": "a461bc28b7cc3f27ed5167a2e3717a9a252a202d",
+  "status": "unselected diagnostic; local59 mapped NOTE regression, two installed layouts changed; hold warm AOT for source owner repair",
+  "archive": {
+    "path": "/home/connorbaker/.cache/patchelf-research/verified-native/fea04896d279a0faaa431858bf277fd90b9fa7d1ee500c9ed41d34d88c946386/patchelf.zst",
+    "compressedSHA": "381f7cc9892b9e5d5211bc90c1deb256a7fa2228fb4239a88cf73d8386f75cdc",
+    "bytes": 38600943,
+    "decompressedSHA": "fea04896d279a0faaa431858bf277fd90b9fa7d1ee500c9ed41d34d88c946386"
+  },
+  "cleanup": "complete after authorized warm75e successor; shared allocation counted once in ../product-75e2eee56/cleanup.json; original failure records preserved",
+  "selectedNativeSHA": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b"
+}
