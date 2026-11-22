@@ -1,0 +1,15 @@
+StateT.run_bind.{u_1, u_2} {m : Type u_1 → Type u_2} {σ α β : Type u_1} [Monad m] (x : StateT σ m α)
+  (f : α → StateT σ m β) (s : σ) :
+  (x >>= f).run s = do
+    let p ← x.run s
+    (f p.fst).run p.snd
+failed to synthesize instance of type class
+  WPMonad IO ?m.1
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+failed to synthesize instance of type class
+  WPMonad FlagRun ?m.1
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+inferInstance : WPMonad (StateT FlagFileState (Except IO.Error))
+  (PostShape.arg FlagFileState (PostShape.except IO.Error PostShape.pure))
