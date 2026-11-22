@@ -1,0 +1,36 @@
+{
+  "product": "2038804beea91f6c1f9e1d9e646a4bfb59250396",
+  "parent": "6ea77debd08e3bb03e06211d71ec5c366022748e",
+  "root_rebuild": [
+    "Patchelf.Elf.BootstrapPrefix",
+    "Patchelf.CLI.Flags",
+    "Patchelf.Main",
+    "FixedWindows",
+    "LoadLicense",
+    "LoadWords"
+  ],
+  "matched_reverse_facets": "field-licenses/reverse.json",
+  "additional_proof": {
+    ".lean": "f10a11d9c1718ba143ba39107a814de4eecb463a9da23bda43834df0ba788a2a",
+    ".olean": "3dcc38855f60b681b8417c85e8c388bd9c2ee547bf1737741407c44b7be23881"
+  },
+  "fresh_kernels": [
+    "LoadLicense",
+    "LoadWords"
+  ],
+  "axioms": [
+    "'LoadWordsReview.loadWords_append' depends on axioms: [propext, Quot.sound]",
+    "'BootstrapPrefix.checked_load' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "controls": "cross-field.json",
+  "tracked_product_lean_tree": {
+    "6ea77debd": {
+      "tracked_lean_files": 164,
+      "physical_lines": 37903
+    },
+    "2038804be": {
+      "tracked_lean_files": 164,
+      "physical_lines": 37910
+    }
+  }
+}

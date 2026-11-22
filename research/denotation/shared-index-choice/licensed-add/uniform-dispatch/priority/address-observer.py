@@ -13,21 +13,21 @@ here = Path(__file__).resolve().parent
 sections = runpy.run_path(str(here.parents[2] / "reached/replay.py"))["FIX"]["sections"]
 
 
-def move_observer(data, address):
+def move_observer(data, address, width=1):
     image = bytearray(data)
     table, = struct.unpack_from("<Q", image, 40)
     sec = sections(image)
     index = sec[".bss"][0]
     base = table + 64 * index
     assert struct.unpack_from("<QQQ", image, base + 16) == (128, 128, 1)
-    struct.pack_into("<QQ", image, base + 16, address, address)
+    struct.pack_into("<QQQ", image, base + 16, address, address, width)
     symbols = sec[".symtab"][2]
     positions = [
         at for at in range(symbols[4], symbols[4] + symbols[5], symbols[9])
         if image[at + 4] & 15 == 1 and struct.unpack_from("<HQQ", image, at + 6) == (index, 128, 1)
     ]
     at, = positions
-    struct.pack_into("<Q", image, at + 8, address)
+    struct.pack_into("<QQ", image, at + 8, address, width)
     return image
 
 

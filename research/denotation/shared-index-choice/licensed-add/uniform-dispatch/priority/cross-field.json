@@ -1,0 +1,65 @@
+{
+  "1": {
+    "width": 1,
+    "source": "1dc15631e2dda49a1ccea380a3435b902349399a2c640bbf734df5005138b7af",
+    "source_live": "37 100 356 0 192",
+    "outcomes": {
+      "offset_only": {
+        "exit": 0,
+        "stdout": "",
+        "diagnostic": "",
+        "output": "953712c19623d9894592a651ff33ce101c7055cff70ed5ac8c7120005f844c1f",
+        "live": "37 100 356 0 120",
+        "readback": "(\"$TMP/source.so=$TMP/out.so\",\n [(130752, 208), (536, 364), (976, 20)],\n true,\n #[(65536, 65536, 64, 64, [true, true, true]), (65536, 65536, 64, 64, [true, true, true]),\n   (32768, 32768, 64, 64, [true, true, true]), (32768, 32768, 64, 64, [true, true, true]),\n   (16384, 16384, 64, 64, [true, true, true]), (16384, 16384, 64, 64, [true, true, true]),\n   (8192, 8192, 64, 64, [true, true, true]), (8192, 8192, 64, 64, [true, true, true]),\n   (4096, 4096, 64, 64, [true, true, true]), (4096, 4096, 64, 64, [true, true, true])],\n true,\n true)"
+      },
+      "five_fields": {
+        "exit": 0,
+        "stdout": "",
+        "diagnostic": "",
+        "output": "953712c19623d9894592a651ff33ce101c7055cff70ed5ac8c7120005f844c1f",
+        "live": "37 100 356 0 120",
+        "readback": "(\"$TMP/source.so=$TMP/out.so\",\n [(130752, 208), (536, 364), (976, 20)],\n true,\n #[(65536, 65536, 64, 64, [true, true, true]), (65536, 65536, 64, 64, [true, true, true]),\n   (32768, 32768, 64, 64, [true, true, true]), (32768, 32768, 64, 64, [true, true, true]),\n   (16384, 16384, 64, 64, [true, true, true]), (16384, 16384, 64, 64, [true, true, true]),\n   (8192, 8192, 64, 64, [true, true, true]), (8192, 8192, 64, 64, [true, true, true]),\n   (4096, 4096, 64, 64, [true, true, true]), (4096, 4096, 64, 64, [true, true, true])],\n true,\n true)"
+      }
+    }
+  },
+  "2": {
+    "width": 2,
+    "source": "c98097f4e7efd22c9cb2850cda6d00e4a15b3f359b1ba86f19813928d95ec3b7",
+    "source_live": "37 100 356 0 192",
+    "outcomes": {
+      "offset_only": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "patchelf: ADD placements disagree with original package observations",
+        "untouched": true
+      },
+      "five_fields": {
+        "exit": 0,
+        "stdout": "",
+        "diagnostic": "",
+        "output": "8142c31125f1780c4eefa0064a43c7ce017316398629eda16cf6e86e5bbe4728",
+        "live": "37 100 356 0 192",
+        "readback": "(\"$TMP/source.so=$TMP/out.so\",\n [(130752, 208), (536, 364), (976, 20)],\n true,\n #[(65536, 65536, 64, 64, [true, true, true]), (65536, 65536, 64, 64, [true, true, true]),\n   (32768, 32768, 64, 64, [true, true, true]), (32768, 32768, 64, 64, [true, true, true]),\n   (16384, 16384, 64, 64, [true, true, true]), (16384, 16384, 64, 64, [true, true, true]),\n   (8192, 8192, 64, 64, [true, true, true]), (8192, 8192, 64, 64, [true, true, true]),\n   (4096, 4096, 64, 64, [true, true, true]), (4096, 4096, 64, 64, [true, true, true])],\n true,\n true)"
+      }
+    }
+  },
+  "3": {
+    "width": 3,
+    "source": "2dc69bcbbb7a76a258e09377cdf4b90544595f7deb46d339177733e342afc27e",
+    "source_live": "37 100 356 0 192",
+    "outcomes": {
+      "offset_only": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "patchelf: ADD placements disagree with original package observations",
+        "untouched": true
+      },
+      "five_fields": {
+        "exit": 1,
+        "stdout": "",
+        "diagnostic": "patchelf: ADD placements disagree with original package observations",
+        "untouched": true
+      }
+    }
+  }
+}
