@@ -1,0 +1,170 @@
+--- ClassEarlier.lean
++++ ClassEarlier.lean
+@@ -26 +26,17 @@
+-def chooseWith (a : FlagArgs) (cfg : Options) (src : ByteArray) (pe : ParsedElf)
++/-- The original is an admitted native ET_DYN; its parse already succeeded. -/
++def classOffer (s raw : ByteArray) : Option ByteArray := do
++  let x ← (classChoice s raw).toOption
++  guard ((validateBytes x).isOk && (x == s || (ClassView.view s >>= (·.runtimeCacheNotes s)).toOption.any List.isEmpty))
++  return x
++
++def classWith (a : FlagArgs) (cfg : Options) (src raw : ByteArray) (pe : ParsedElf) (prior : Bool)
++    (commit : (ByteArray × Option ByteArray) → IO α) (last : IO α) : IO α := do
++  match classOffer src raw with
++  | some x =>
++    Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
++    match pathOrNeededBytes a cfg src x with
++    | .ok pair => commit pair
++    | .error _ => ordinaryWith a cfg src pe true commit last
++  | _ => ordinaryWith a cfg src pe prior commit last
++
++def chooseWith (a : FlagArgs) (cfg : Options) (src raw : ByteArray) (pe : ParsedElf)
+@@ -32,2 +48,2 @@
+-    | .error _ => ordinaryWith a cfg src pe true commit last
+-  | _ => ordinaryWith a cfg src pe false commit last
++    | .error _ => classWith a cfg src raw pe true commit last
++  | _ => classWith a cfg src raw pe false commit last
+@@ -35,2 +51,2 @@
+-abbrev earlierActions (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src : ByteArray)
+-    (pe : ParsedElf) (done : IO Unit) := chooseWith a cfg src pe (commitPrepared a cfg path src) done
++abbrev earlierActions (a : FlagArgs) (cfg : Options) (path : System.FilePath) (src raw : ByteArray)
++    (pe : ParsedElf) (done : IO Unit) := chooseWith a cfg src raw pe (commitPrepared a cfg path src) done
+--- AllClassRoute.lean
++++ AllClassRoute.lean
+@@ -1 +1 @@
+-import FinalEarlier
++import ClassEarlier
+@@ -9,0 +10,2 @@
++private theorem isOkOk (x : α) : (Except.ok (ε := ε) x).isOk = true := rfl
++private theorem optOk (x : α) : (Except.ok (ε := ε) x).toOption = some x := rfl
+@@ -13 +15,5 @@
+-  parse validateBytes setClassPath classChoice movablePath?
++  foreignPathFlags Log.debug view View.runtimeCacheNotes parse validateBytes setClassPath classChoice movablePath?
++
++private theorem forceForeign (raw : ByteArray) (dest file : String) (x : ByteArray) :
++    foreignPathFlags (forceArgs raw dest #[file]) x = pure x := by
++  simp [foreignPathFlags,replaceForeignNeeded,classDynamicFlags,forceArgs,FlagArgs.has,ioLeft]
+@@ -19 +25 @@
+-    (classed : classChoice src raw = .error classWhy)
++    (classed : classChoice src raw = result)
+@@ -23 +29 @@
+-      earlierActions (forceArgs raw dest #[file]) cfg ⟨file⟩ src pe (commitPrepared (forceArgs raw dest #[file]) cfg ⟨file⟩ src commit) w' := by
++      earlierActions (forceArgs raw dest #[file]) cfg ⟨file⟩ src raw pe (commitPrepared (forceArgs raw dest #[file]) cfg ⟨file⟩ src commit) w' := by
+@@ -30 +35,0 @@
+-  unfold classChoice at classed
+@@ -32,0 +38 @@
++  delta earlierActions chooseWith classWith classOffer ordinaryWith
+@@ -36 +42,5 @@
+-  simp [ordinaryI386Set,cls,little,noMips,noClass,first,original,moved,classed,force,page,
++  have flags := forceForeign raw dest file
++  simp only [forceArgs] at flags
++  have rawClass := classed
++  unfold classChoice at rawClass
++  simp [ordinaryI386Set,cls,little,noMips,noClass,first,original,moved,flags,rawClass,parsed,force,page,
+@@ -38,7 +48,7 @@
+-    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,earlierActions,chooseWith,ordinaryWith]
+-  first
+-  | rfl
+-  | cases pick : (outcome (preferredPathOutput (forceArgs raw dest #[file]) cfg src w')).1.toOption with
+-    | none => rfl
+-    | some x =>
+-      cases ready : pathOrNeededBytes (forceArgs raw dest #[file]) cfg src x <;> rfl
++    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,classed]
++  cases result with
++  | error => rfl
++  | ok x =>
++    by_cases h : (validateBytes x).isOk = true ∧ ((x == src) = true ∨
++        (view src >>= (·.runtimeCacheNotes src)).toOption.any List.isEmpty = true)
++    all_goals simp only [isOkOk,true_and,optOk,Option.bind_some,guard,h,if_true,if_false] <;> rfl
+--- ClassDecision.lean
++++ ClassDecision.lean
+@@ -1 +1 @@
+-import FinalEarlier
++import ClassEarlier
+@@ -6,2 +6,2 @@
+-abbrev selected (a : FlagArgs) (o : Options) (s : ByteArray) (p : ParsedElf) (last : Prepared) : IO Prepared :=
+-  chooseWith a o s p pure (pure last)
++abbrev selected (a : FlagArgs) (o : Options) (s raw : ByteArray) (p : ParsedElf) (last : Prepared) : IO Prepared :=
++  chooseWith a o s raw p pure (pure last)
+@@ -34 +34,34 @@
+-theorem chooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s : ByteArray) (p : ParsedElf)
++def ResultAt (data : IO Prepared) (work : IO Unit) (commit : Prepared → IO Unit)
++    (P : Prepared → Prop) (w logState : Void IO.RealWorld) (offer : Option ByteArray) : Prop :=
++  Commits data work commit P w ∨ ∃ x e final, offer = some x ∧
++    Log.debug "using class-indexed DYNAMIC path realization" logState=.error e final ∧
++    data w=.error e final ∧ work w=.error e final
++
++private theorem fromClass (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray)
++    (p : ParsedElf) (prior : Bool) (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop)
++    (fallback : P last) (full : ∀ x y, pathOrNeededBytes a o s x = .ok y → P y)
++    (narrow : ∀ x y, pathBytes a o s x=.ok y → P y) :
++    ResultAt (classWith a o s raw p prior pure (pure last))
++      (classWith a o s raw p prior (commitPrepared a o path s) (commitPrepared a o path s last))
++      (commitPrepared a o path s) P w w (classOffer s raw) := by
++  have rest (b : Bool) (u : Void IO.RealWorld) := terminal a o path s p b last u P fallback
++    (by cases b; exact narrow; exact full)
++  unfold ResultAt classWith
++  cases offer : classOffer s raw with
++  | none => exact .inl (rest prior w)
++  | some x =>
++    dsimp only
++    cases logged : Log.debug "using class-indexed DYNAMIC path realization" w with
++    | error e u =>
++      right
++      refine ⟨x,e,u,rfl,rfl,?_,?_⟩ <;> change EST.bind _ _ w = _ <;> simp only [EST.bind,logged]
++    | ok _ u =>
++      left
++      unfold Commits
++      change ∃ pair z, EST.bind _ _ w = .ok pair z ∧ P pair ∧ EST.bind _ _ w = _
++      simp only [EST.bind,logged]
++      cases h : pathOrNeededBytes a o s x with
++      | error => exact rest true u
++      | ok pair => exact ⟨pair,_,rfl,full x pair h,rfl⟩
++
++theorem chooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
+@@ -38,3 +71,4 @@
+-    Commits (selected a o s p last) (earlierActions a o path s p (commitPrepared a o path s last))
+-      (commitPrepared a o path s) P w := by
+-  unfold Commits selected earlierActions chooseWith
++    ResultAt (selected a o s raw p last) (earlierActions a o path s raw p (commitPrepared a o path s last))
++      (commitPrepared a o path s) P w (outcome (preferredPathOutput a o s w)).2 (classOffer s raw) := by
++  have rest := fun b u => fromClass a o path s raw p b last u P fallback full narrow
++  unfold ResultAt Commits selected earlierActions chooseWith
+@@ -43 +77 @@
+-  | none => exact terminal a o path s p false last _ P fallback narrow
++  | none => exact rest false _
+@@ -47,2 +81,2 @@
+-    | error => exact terminal a o path s p true last _ P fallback full
+-    | ok pair => exact ⟨pair,_,rfl,full x pair h,rfl⟩
++    | error => exact rest true _
++    | ok pair => exact .inl ⟨pair,_,rfl,full x pair h,rfl⟩
+--- ClassNormal.lean
++++ ClassNormal.lean
+@@ -2,2 +2 @@
+-import FinalRoute
+-import DataMiss
++import AllClassRoute
+@@ -11 +10 @@
+-    flagFile a opts ⟨file⟩ w = earlierActions a opts ⟨file⟩ src pe
++    flagFile a opts ⟨file⟩ w = earlierActions a opts ⟨file⟩ src raw pe
+@@ -18 +16,0 @@
+-  let ⟨classed⟩ ← blockedClass src raw r.move.before r.move.original (Requested.present r.move)
+@@ -31 +28,0 @@
+-    obtain ⟨_,c⟩ := classed
+@@ -37 +34 @@
+-    exact oncePrepared src raw d f opts pe w v read cls little force page movable c parsed names et
++    exact oncePrepared src raw d f opts pe w v read cls little force page movable rfl parsed names et
+--- ClassWitness.lean
++++ ClassWitness.lean
+@@ -1 +1 @@
+-import PublicWinner
++import ClassPublic
+@@ -5 +5 @@
+-  let [file,dest] := args | throw (IO.userError "SOURCE DEST")
++  let [file,request,dest] := args | throw (IO.userError "SOURCE REQUEST DEST")
+@@ -7 +7 @@
+-  let raw := "$ORIGIN/../lib".toUTF8
++  let raw := request.toUTF8
+@@ -12 +12 @@
+-  let pair ← Winner.selected a cfg src pe (r.val.move.clean,some r.val.move.clean)
++  let pair ← Winner.selected a cfg src raw pe (r.val.move.clean,some r.val.move.clean)

@@ -1,4 +1,4 @@
-"""Elaborate the winner law on the native-bound 3785 or 78a library and exercise an original."""
+"""Elaborate the winner law on the native-bound 3785, 78a or 599 library and exercise an original."""
 from pathlib import Path
 import argparse
 import gzip
@@ -32,10 +32,10 @@ def research(up,lo,root,revision,graph):
     subprocess.run(['patch','-p0','--quiet','-i',str(here/'qualifiers.patch')],cwd=up,check=True)
     for f in here.glob('*.lean'):shutil.copyfile(f,up/f.name)
 
-def verify(args):
+def verify(args, record=here, source_recipe=research, controls=None):
     pin=revisions[args.revision]
-    receipt=json.loads((here/'results.json').read_text())
-    g=json.loads(gzip.decompress((here/(args.revision+'-bindings.json.gz')).read_bytes()))
+    receipt=json.loads((record/'results.json').read_text())
+    g=json.loads(gzip.decompress((record/(args.revision+'-bindings.json.gz')).read_bytes()))
     ledger=repo/receipt[args.revision]['nativeLedger']
     assert digest(ledger)==receipt[args.revision]['nativeLedgerSHA']
     normal=json.loads(gzip.decompress(ledger.read_bytes()))
@@ -63,7 +63,7 @@ def verify(args):
                 if donor.exists():
                     assert digest(donor)==h,(name,ext)
                     f.with_suffix(ext).symlink_to(donor.resolve())
-        research(up,lo,root,args.revision,g)
+        source_recipe(up,lo,root,args.revision,g)
         done=set()
         def compile_one(n):
             if n in done:return
@@ -84,7 +84,9 @@ def verify(args):
         for n in g:compile_one(n)
         for n in receipt['kernels']:run(sdk/'leanchecker',n)
         assert run(sdk/'lean','-DwarningAsError=true','Audit.lean').strip()==receipt[args.revision]['audit']
-        if args.case:
+        if controls is not None:
+            controls(args,root,up,sdk,run)
+        elif args.case:
             inp=root/'input';out=root/'out'
             old=json.loads((here.parent/'results.json').read_text())
             src=args.original.resolve(); assert digest(src)==old['installed']
