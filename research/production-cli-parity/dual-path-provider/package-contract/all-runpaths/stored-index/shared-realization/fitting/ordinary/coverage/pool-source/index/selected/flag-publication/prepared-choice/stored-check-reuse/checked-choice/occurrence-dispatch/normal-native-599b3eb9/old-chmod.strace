@@ -1,0 +1,32 @@
+200705 execve("/tmp/patchelf-multiple-native-5v9o7djv/selected", ["/tmp/patchelf-multiple-native-5v"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-multiple-native-5v"..., "/tmp/patchelf-multiple-native-5v"...], 0xffffdcdff5b0 /* 49 vars */) = 0
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+200705 write(7<pipe:[798838150]>, "*", 1) = 1
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-multiple-native-5v9o7djv/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-multiple-native-5v9o7djv/inputs/choice-40.so>
+200705 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.out>
+200705 write(11</tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+200705 write(11</tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+206758 write(7<pipe:[798842568]>, "*", 1) = 1
+206758 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/null", O_RDONLY) = 15</dev/null>
+206758 execve("/tmp/patchelf-multiple-native-5v9o7djv/badchmod-old/chmod", ["chmod", "+x", "--", "/tmp/patchelf-multiple-native-5v"...], 0xffffdb00a758 /* 49 vars */) = 0
+206758 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+206758 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+206758 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-multiple-native-5v9o7djv/badchmod-old/chmod", O_RDONLY) = 3</tmp/patchelf-multiple-native-5v9o7djv/badchmod-old/chmod>
+206758 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.attempts>
+206758 write(1</tmp/patchelf-multiple-native-5v9o7djv/inputs/old-chmod.attempts>, "attempt\n", 8) = 8
+206758 write(1<pipe:[798838624]>, "denied-test-chmod\n", 18) = 18
+206820 +++ exited with 0 +++
+206758 +++ exited with 19 +++
+200705 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=206758, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+200705 write(2<pipe:[798824133]>, "patchelf: denied-test-chmod\n\n", 29) = 29
+200924 +++ exited with 1 +++
+200705 +++ exited with 1 +++

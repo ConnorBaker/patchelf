@@ -1,0 +1,134 @@
+[
+  {
+    "binary": "78a",
+    "source": "src",
+    "sourceSHA": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "request": "$ORIGIN/../lib",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "size": 1130984,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/../lib\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "599",
+    "source": "src",
+    "sourceSHA": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "request": "$ORIGIN/../lib",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "size": 1130984,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/../lib\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "78a",
+    "source": "trailer",
+    "sourceSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "size": 1103599,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "599",
+    "source": "trailer",
+    "sourceSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "451bee7eb1fdee54434ce2ff9a415ef0506404ac25e559d775d60bef0d0b7cd5",
+    "size": 1103599,
+    "mode": "0o640",
+    "readback": {
+      "rc": 0,
+      "stdout": "$ORIGIN/\n",
+      "stderr": ""
+    }
+  },
+  {
+    "binary": "78a",
+    "source": "bad",
+    "sourceSHA": "a8a383a7b8acf6f373183a866b00aff793c57620cfb3ab8b7f410b794c2645bf",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: missing linked string table\n",
+    "outSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+    "size": 20,
+    "mode": "0o640"
+  },
+  {
+    "binary": "599",
+    "source": "bad",
+    "sourceSHA": "a8a383a7b8acf6f373183a866b00aff793c57620cfb3ab8b7f410b794c2645bf",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: missing linked string table\n",
+    "outSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+    "size": 20,
+    "mode": "0o640"
+  },
+  {
+    "binary": "78a",
+    "source": "name-gap",
+    "sourceSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1"
+  },
+  {
+    "binary": "78a",
+    "source": "name-gap",
+    "sourceSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: section name offset out of bounds\n",
+    "outSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+  },
+  {
+    "binary": "599",
+    "source": "name-gap",
+    "sourceSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+    "request": "$ORIGIN/",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "outSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1"
+  },
+  {
+    "binary": "599",
+    "source": "name-gap",
+    "sourceSHA": "9f0dc0061741d8b6d52724390d0ab2a39dce38eef3c8678b2d20a316eb8329d1",
+    "request": "$ORIGIN/../lib",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: section name offset out of bounds\n",
+    "outSHA": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+  }
+]

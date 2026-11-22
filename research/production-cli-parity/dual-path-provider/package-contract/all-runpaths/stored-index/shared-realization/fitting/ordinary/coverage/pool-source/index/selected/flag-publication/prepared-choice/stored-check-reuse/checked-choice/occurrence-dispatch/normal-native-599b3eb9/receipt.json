@@ -1,0 +1,46 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "base": "60c8a6d244947d3c7204350c68361c9b57187eab",
+  "selectedNativeSHA": "11e7dc080443b3e363b898a710c58d9652cc1a5e30ca5f3ca790bc0c4557e7d7",
+  "nativeSHA": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "nativeBytes": 161693624,
+  "mainSHA": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "cost": {
+    "modules": 146,
+    "physical": 34379,
+    "nonblank": 30805,
+    "directEdges": 343,
+    "compilerBindings": 2834,
+    "objects": 148
+  },
+  "diff": {
+    "additions": 1,
+    "deletions": 1,
+    "net": 0,
+    "priorMainPhysical": 34379
+  },
+  "build": "single clean normal lake build patchelf first invocation298jobs; no warmAOT donor survived prior completed teardown",
+  "sourceAndNonLeanConfigBeforeBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "sdk": {
+    "lean": "4.29.1",
+    "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29"
+  },
+  "ccVersion": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "normalControls": 26,
+  "normalAPIAndEarliestCases": 10,
+  "warningRecords": 20,
+  "suite": "5ecd8621fc778345f4d741d200e0be3abce971e3",
+  "archive": {
+    "relativeCache": "verified-native/671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3/patchelf.zst",
+    "sha256": "088a2148ab7f566ec99b7fd1ddc33e691d4dc21fbc5698c45f825864b1d7bfcc",
+    "bytes": 38580038
+  },
+  "noPromotion": true,
+  "portableReplay": "PASS clean self-removing26"
+}

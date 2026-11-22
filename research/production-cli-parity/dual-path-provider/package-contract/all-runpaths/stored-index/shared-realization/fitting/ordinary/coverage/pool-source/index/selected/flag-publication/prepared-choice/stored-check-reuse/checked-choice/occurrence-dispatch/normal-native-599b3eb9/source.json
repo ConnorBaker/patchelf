@@ -1,0 +1,26 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "base": "60c8a6d244947d3c7204350c68361c9b57187eab",
+  "archivePaths": [
+    "lean",
+    "tests",
+    "version"
+  ],
+  "archiveSHA": "3f3d5575b8a755c0a8ce6a37b6ad4bfda27591c660e370ec4e48113e31074f0d",
+  "sourceMethod": "single clean normal by-value build; previous warm AOT donor retired before hold arrived; no warm reuse claimed",
+  "compileTimeReads": [
+    {
+      "consumer": "lean/Patchelf/CLI/Flags.lean",
+      "literal": "../../../version",
+      "path": "version",
+      "sha256": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650"
+    }
+  ],
+  "configHashesBeforeFirstBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  }
+}
