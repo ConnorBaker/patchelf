@@ -1,0 +1,26 @@
+--- a/File.lean
++++ b/File.lean
+@@ -36,21 +36,8 @@
+     simp [ordinary,force]
+   conv => lhs; whnf; rw [operand]
+   conv => lhs; whnf; rw [uncoupled]
+-  conv => lhs; whnf; arg 2; rw [liftOk r.read]
+-  conv => lhs; whnf; arg 2; rw [liftOk q.written]
+-  conv => lhs; whnf; arg 2; rw [liftOk done]
+-  conv => lhs; whnf; arg 3; tactic =>
+-    apply (fun (b : Bool) (h : ¬b=true) => (Subsingleton.elim _ _ : instDecidableEqBool b true=.isFalse h))
+-    simp
+-  conv => lhs; whnf; arg 2; rw [liftOk (mapOk valid _)]
+-  conv => lhs; whnf; arg 2; rw [liftOk (mapOk target _)]
+-  conv => lhs; whnf; arg 2; rw [liftOk rp]
+-  conv => lhs; whnf; arg 2; rw [liftOk run]
+-  conv => lhs; whnf; arg 3; tactic =>
+-    apply (fun (b : Bool) (h : b=true) => (Subsingleton.elim _ _ : instDecidableEqBool b true=.isTrue h))
+-    simp
+-  conv => lhs; whnf; arg 2; simp [List.forIn_cons,n1,n2,s1,s2,IO.ofExcept,ioLeft]
+-  conv => lhs; whnf; arg 2; rw [liftOk rel]
++  simp only [r.read,q.written,IO.ofExcept,ioLeft,done]
++  simp [valid,target,rp,run,n1,n2,s1,s2,rel,List.forIn_cons,Except.mapError,ioLeft]
+   change EST.bind (commitPrepared (args arg dest name) opts ⟨name⟩ src (emit src q.ws,none)) _ w' = _
+   cases h : commitPrepared (args arg dest name) opts ⟨name⟩ src (emit src q.ws,none) w' <;> simp only [EST.bind,h] <;> rfl
+ end PrefixAdd

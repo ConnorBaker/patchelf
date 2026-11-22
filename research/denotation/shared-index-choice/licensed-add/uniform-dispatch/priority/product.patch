@@ -1,0 +1,87 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index bf58c80ed..bd685ffaf 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1469,44 +1469,55 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+       unless set.ordinaryPathSet && !opts.forceRpath do
+         throw (IO.userError "registered bootstrap requires an ordinary ADD")
+       let some text := set.pathValue "--set-rpath" | throw (IO.userError "missing derived path")
++      let placement : IO (ByteArray × Option ByteArray) := do
++        let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
++          if rows.any (fun r => ClassView.pathTag r.1) then
++            rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
++          else rows.push (29,text)
++        let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched)
++        let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
++        if ready.1 != raw then
++          unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
++            throw (IO.userError "publication changes active LOAD routing")
++          let areas := (← IO.ofExcept (BootstrapPrefix.oldAreas input)) ++ watched
++          unless (← IO.ofExcept (BootstrapPrefix.observed raw areas)) == (← IO.ofExcept (BootstrapPrefix.observed ready.1 areas)) do
++            throw (IO.userError "publication changes original addressed package bytes")
++        IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
++        let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
++        unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
++            (← IO.ofExcept (Run.dynStrings final .runpath)) == [text] do
++          throw (IO.userError "named bootstrap ADD differs")
++        for tag in [DynTag.needed,.soname] do
++          unless (← IO.ofExcept (Run.dynStrings original tag)) == (← IO.ofExcept (Run.dynStrings final tag)) do
++            throw (IO.userError "named bootstrap dependency or SONAME changed")
++        IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
++        return ready
+       if let some (s,arg) := coupled then
++        let prior ← if BootstrapPrefix.eligible input then some <$> placement.toBaseIO else pure none
++        let check := fun bytes => checkAppendReady input bytes original s (fun _ => text) text
++        if let some (.ok ready) := prior then
++          if (check ready.1).isOk then return ← commitPrepared a opts path input ready
+         if let .ok out := storedRoleAppend a opts input original s arg text then
+-          let permitted := watched.isEmpty || (do
++          let permitted := (watched.isEmpty && !prior.any Except.isOk) || (do
+             let areas := (← BootstrapPrefix.oldAreas input) ++ watched
+             return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed out areas)).toOption == some true
+           if permitted then return ← commitPrepared a opts path input (out,none)
+-        if !BootstrapPrefix.eligible input && watched.isEmpty then
++        if let some result := prior then
++          match result with
++          | .error why => throw why
++          | .ok _ => throw (IO.userError "ADD placements disagree with original package observations")
++        if watched.isEmpty then
+           match ← (ordinaryPathOutput a opts input).toBaseIO with
+           | .ok out =>
+             if let .ok ready := pathBytes a opts input out then
+-              IO.ofExcept (checkAppendReady input ready.1 original s (fun _ => text) text)
++              IO.ofExcept (check ready.1)
+               return ← commitPrepared a opts path input ready
+           | .error (.userError _) => pure ()
+           | .error why => throw why
+-      let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
+-        if rows.any (fun r => ClassView.pathTag r.1) then
+-          rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+-        else rows.push (29,text)
+-      let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched)
+-      let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
+-      if ready.1 != raw then
+-        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
+-          throw (IO.userError "publication changes active LOAD routing")
+-        let areas := (← IO.ofExcept (BootstrapPrefix.oldAreas input)) ++ watched
+-        unless (← IO.ofExcept (BootstrapPrefix.observed raw areas)) == (← IO.ofExcept (BootstrapPrefix.observed ready.1 areas)) do
+-          throw (IO.userError "publication changes original addressed package bytes")
+-      IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
+-      let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
+-      unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
+-          (← IO.ofExcept (Run.dynStrings final .runpath)) == [text] do
+-        throw (IO.userError "named bootstrap ADD differs")
+-      for tag in [DynTag.needed,.soname] do
+-        unless (← IO.ofExcept (Run.dynStrings original tag)) == (← IO.ofExcept (Run.dynStrings final tag)) do
+-          throw (IO.userError "named bootstrap dependency or SONAME changed")
+-      IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
+-      if let some (s,_) := coupled then
+-        IO.ofExcept (checkAppendReady input ready.1 original s (fun _ => text) text)
+-      return ← commitPrepared a opts path input ready
++        let ready ← placement
++        IO.ofExcept (check ready.1)
++        return ← commitPrepared a opts path input ready
++      return ← commitPrepared a opts path input (← placement)
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then

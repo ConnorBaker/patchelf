@@ -1,0 +1,89 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index bd685ffaf..c5bc8719d 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1469,12 +1469,12 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+       unless set.ordinaryPathSet && !opts.forceRpath do
+         throw (IO.userError "registered bootstrap requires an ordinary ADD")
+       let some text := set.pathValue "--set-rpath" | throw (IO.userError "missing derived path")
+-      let placement : IO (ByteArray × Option ByteArray) := do
++      let placement (keep : List ClassView.Span) : IO (ByteArray × Option ByteArray) := do
+         let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
+           if rows.any (fun r => ClassView.pathTag r.1) then
+             rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
+           else rows.push (29,text)
+-        let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched)
++        let raw ← IO.ofExcept (BootstrapPrefix.insert input text watched keep)
+         let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
+         if ready.1 != raw then
+           unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing raw)) do
+@@ -1493,14 +1493,18 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+         IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
+         return ready
+       if let some (s,arg) := coupled then
+-        let prior ← if BootstrapPrefix.eligible input then some <$> placement.toBaseIO else pure none
++        let prior ← if BootstrapPrefix.eligible input then some <$> (placement []).toBaseIO else pure none
+         let check := fun bytes => checkAppendReady input bytes original s (fun _ => text) text
++        let retains := fun bytes => (do
++          let areas := (← BootstrapPrefix.oldAreas input) ++ watched
++          return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed bytes areas)).toOption == some true
+         if let some (.ok ready) := prior then
+           if (check ready.1).isOk then return ← commitPrepared a opts path input ready
++          if let .ok reads := ClassView.MappedPathSet.objectProtectionAt input s (.ok [v.pht]) then
++            if let .ok next ← (placement reads).toBaseIO then
++              if (check next.1).isOk && retains next.1 then return ← commitPrepared a opts path input next
+         if let .ok out := storedRoleAppend a opts input original s arg text then
+-          let permitted := (watched.isEmpty && !prior.any Except.isOk) || (do
+-            let areas := (← BootstrapPrefix.oldAreas input) ++ watched
+-            return (← BootstrapPrefix.observed input areas) == (← BootstrapPrefix.observed out areas)).toOption == some true
++          let permitted := (watched.isEmpty && !prior.any Except.isOk) || retains out
+           if permitted then return ← commitPrepared a opts path input (out,none)
+         if let some result := prior then
+           match result with
+@@ -1514,10 +1518,10 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+               return ← commitPrepared a opts path input ready
+           | .error (.userError _) => pure ()
+           | .error why => throw why
+-        let ready ← placement
++        let ready ← placement []
+         IO.ofExcept (check ready.1)
+         return ← commitPrepared a opts path input ready
+-      return ← commitPrepared a opts path input (← placement)
++      return ← commitPrepared a opts path input (← placement [])
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then
+diff --git a/lean/Patchelf/Elf/BootstrapPrefix.lean b/lean/Patchelf/Elf/BootstrapPrefix.lean
+index f11d65623..0b0c42ead 100644
+--- a/lean/Patchelf/Elf/BootstrapPrefix.lean
++++ b/lean/Patchelf/Elf/BootstrapPrefix.lean
+@@ -62,7 +62,7 @@ def assignScalar (f : Format) (size : Nat) (schema : Schema) (base : Nat) (k : S
+ 
+ /-- Retain old storage. Move the *declared* table and pool into the prefix of their writable
+     LOAD's existing first mapped page. Both ends of that LOAD remain fixed. -/
+-def prepare (src text : ByteArray) : Except String Assignment := do
++def prepare (src text : ByteArray) (keep : List Span := []) : Except String Assignment := do
+   let v ← view src
+   let f := v.format
+   let dyn ← v.section src ".dynamic"
+@@ -118,6 +118,9 @@ def prepare (src text : ByteArray) : Except String Assignment := do
+       !v.segments.any (fun seg => seg.file.overlaps space) &&
+       !(Array.range v.segments.size).any (fun j => j != rw && (ph j) .kind == 1 &&
+         (Span.mk va delta).overlaps ⟨(ph j) .address,(ph j) .memorySize⟩)) then continue
++    let field := f.program.locate .offset (v.phBase rw)
++    if !(List.range field.len).all (fun j => !keep.any (·.overlaps ⟨field.pos+j,1⟩) ||
++      src[field.pos+j]? == some ((start >>> (8*j)).toUInt8)) then continue
+     let t ← putRow table 5 (va+table.size)
+     if !(src.extract start (start+n)).data.all (· == 0) then continue
+     winner := some (start,va,t)
+@@ -190,8 +193,8 @@ def Assignment.finish (p : Assignment) (src : ByteArray) (watched : List Span) :
+ 
+   return out
+ 
+-def insert (src text : ByteArray) (watched : List Span := []) : Except String ByteArray := do
+-  let p ← prepare src text
++def insert (src text : ByteArray) (watched : List Span := []) (keep : List Span := []) : Except String ByteArray := do
++  let p ← prepare src text keep
+   p.finish src watched
+ 
+ def eligible (b : ByteArray) : Bool := Id.run do
