@@ -1,0 +1,68 @@
+--- a/lean/Patchelf/Elf/Adapter.lean
++++ b/lean/Patchelf/Elf/Adapter.lean
+@@ -274,9 +274,11 @@
+   debugApplied   : Bool
+   rpathApplied   : Bool
+   runpathApplied : Bool
+-  sonameApplied  : Bool
++  sonameAt       : Option Nat
+   nullEntry      : DynEntry
+ 
++def PatchState.sonameApplied {ds : StringSection} (st : PatchState ds) : Bool := st.sonameAt.isSome
++
+ /-- Per-entry loop step (pure).  Mirrors the original `for`-loop body:
+     DT_NULL is carried (last wins), DT_NEEDED is positionally matched to
+     `typed.needed[typedNeededIdx]`, the singleton string-ref / scalar tags
+@@ -302,7 +304,7 @@
+       | none => st
+   | .soname =>
+       match typed.soname with
+-      | some off => { st with result := st.result.push { d with value := off.val.toUInt64 }, sonameApplied := true }
++      | some _ => { st with result := st.result.push d, sonameAt := some st.result.size }
+       | none => st
+   | .flags1 =>
+       match typed.flags1 with
+@@ -323,7 +325,7 @@
+   debugApplied   := false
+   rpathApplied   := false
+   runpathApplied := false
+-  sonameApplied  := false
++  sonameAt       := none
+   nullEntry      := { tag := Patchelf.Elf.DynTag.null, value := 0 }
+ 
+ /-- Append the typed NEEDED entries the loop did not consume (the original
+@@ -357,7 +359,9 @@
+   let r := appendUnless st.rpathApplied r Patchelf.Elf.DynTag.rpath (typed.rpath.map (·.val.toUInt64))
+   let r := appendUnless st.runpathApplied r Patchelf.Elf.DynTag.runpath (typed.runpath.map (·.val.toUInt64))
+   let r := appendUnless st.sonameApplied r Patchelf.Elf.DynTag.soname (typed.soname.map (·.val.toUInt64))
+-  r.push st.nullEntry
++  let rows := r.push st.nullEntry
++  rows.modify (st.sonameAt.getD rows.size) fun d =>
++    { d with value := typed.soname.elim d.value (·.val.toUInt64) }
+ 
+ /-! ## `patchDynamicEntries` output-size bound for shrinking ops (§5.1)
+ 
+@@ -532,6 +536,7 @@
+     (patchDynamicEntries byteDyn (typed.stripRpath)).size
+       ≤ (patchDynamicEntries byteDyn typed).size := by
+   unfold patchDynamicEntries
++  simp only [Array.size_modify]
+   exact tail_shrink_rpath typed _ _ (loop_shrink_rpath typed byteDyn)
+ 
+ /-! ## `patchDynamicEntries` output-size bound for `filterNeededBy` (§5.1, removeNeeded)
+@@ -679,6 +684,7 @@
+     (patchDynamicEntries byteDyn (typed.filterNeededBy target)).size
+       ≤ (patchDynamicEntries byteDyn typed).size := by
+   unfold patchDynamicEntries
++  simp only [Array.size_modify]
+   exact tail_filterNeeded typed target _ _ (loop_filterNeeded typed target byteDyn)
+ 
+ /-! ## `patchDynamicEntries` output-size bound for `removeSoname` (§5.1, modifySoname.remove)
+@@ -774,6 +780,7 @@
+     (patchDynamicEntries byteDyn (typed.removeSoname)).size
+       ≤ (patchDynamicEntries byteDyn typed).size := by
+   unfold patchDynamicEntries
++  simp only [Array.size_modify]
+   exact tail_shrink_soname typed _ _ (loop_shrink_soname typed byteDyn)
+ 
+ /-! ## toElfFile section-update helpers.
