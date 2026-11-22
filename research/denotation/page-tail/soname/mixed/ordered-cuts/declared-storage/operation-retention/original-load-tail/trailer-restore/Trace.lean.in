@@ -1,0 +1,15 @@
+import Patchelf.Elf.InitialLoadTail
+open Patchelf.Elf ClassView FileTrailer InitialLoadTail
+def main (argv : List String) : IO Unit := do
+  let [mode,original,placed,dest] := argv | throw (IO.userError "mode original placed dest")
+  let src ← IO.FS.readBinFile original
+  let raw ← IO.FS.readBinFile placed
+  let old := (← IO.ofExcept ((parse src).mapError reprStr)).elf
+  let demand ← IO.ofExcept (acquire (← IO.ofExcept (view src)) src)
+  let spans ← if mode == "broad" then pure (tailIntervals old src.size) else do
+    let selected := NEW_CHANGES
+    pure selected
+  let actual ← IO.ofExcept (restore src old ⟨src,spans⟩ raw)
+  let agree := (retain demand (← IO.ofExcept (view actual)) actual).isOk
+  IO.println s!"ranges={spans.size} retained={agree}"
+  IO.FS.writeBinFile dest actual

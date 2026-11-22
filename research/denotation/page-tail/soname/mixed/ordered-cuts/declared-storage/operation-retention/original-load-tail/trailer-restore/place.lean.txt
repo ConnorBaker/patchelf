@@ -1,0 +1,21 @@
+def tailIntervals (old : ElfFile) (size : Nat) : Array FileTrailer.Interval :=
+  old.phdrs.filterMap fun p =>
+    let first := p.offset.val + p.filesz.val
+    let stop := min size (p.offset.val + p.memsz.val)
+    if p.type == Layout.PhType.PT_LOAD && first < stop then some ⟨first,stop⟩ else none
+
+def changes (old : ElfFile) (src raw : ByteArray) : Except String (Array FileTrailer.Interval) := do
+  let fresh ← (parse raw).mapError reprStr
+  let gaps := (FileTrailer.split raw fresh.elf).holes
+  return (tailIntervals old (min src.size raw.size)).flatMap fun r => gaps.filterMap fun g =>
+    let lo := max r.start g.start
+    let hi := min r.stop g.stop
+    if lo < hi then some ⟨lo,hi⟩ else none
+
+def place (demand : Demand) (src : ByteArray) (old : ElfFile) (raw : ByteArray) : Except String ByteArray := do
+  if demand.isEmpty then return raw
+  if (retain demand (← view raw) raw).isOk then return raw
+  let out ← FileTrailer.restore src old ⟨src,← changes old src raw⟩ raw
+  retain demand (← view out) out
+  return out
+

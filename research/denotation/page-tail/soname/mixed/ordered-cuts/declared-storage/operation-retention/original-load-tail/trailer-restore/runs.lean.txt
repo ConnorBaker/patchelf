@@ -1,0 +1,11 @@
+def changes (old : ElfFile) (src raw : ByteArray) : Array FileTrailer.Interval := Id.run do
+  let mut spans := #[]
+  for tail in tailIntervals old (min src.size raw.size) do
+    let mut start := tail.start
+    for i in [tail.start:tail.stop] do
+      if src[i]? == raw[i]? then
+        if start < i then spans := spans.push ⟨start,i⟩
+        start := i+1
+    if start < tail.stop then spans := spans.push ⟨start,tail.stop⟩
+  return spans
+
