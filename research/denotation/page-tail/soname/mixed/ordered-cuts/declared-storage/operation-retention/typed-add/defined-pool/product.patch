@@ -1,0 +1,78 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 9ec4e5d28..96776c9a0 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -177,6 +177,23 @@ def keepsPathSuffix (src : ByteArray) (e : ElfFile) (out : ByteArray) : Bool :=
+   let tail := src.size - body
+   tail ≤ out.size && out.extract (out.size-tail) out.size == src.extract body src.size
+ 
++open ClassView MappedPathSet in
++/-- A moved versioned pool has one declared definition table and matching definitions
++    in each runtime view. Protect the complete rows and every Verdaux spelling. -/
++def definedPoolReads (b : ByteArray) (s : PathNameSource) :
++    Except String (VersionDefinitions × List Span) := do
++  let area ← s.view.definitionArea b
++  let value ← area.denote s.view.format b
++  for (_,roles) in s.worlds do
++    for r in roles do
++      let table ← versionDefinitionTagValue r.rows 0x6ffffffc
++      let pool ← versionDefinitionTagValue r.rows 5
++      need ((← versionDefinitionTagValue r.rows 0x6ffffffd) == area.count &&
++        (← s.view.runtimeOrigin (some r.layers) b table area.table.len) == area.table &&
++        (← s.view.runtimeOrigin (some r.layers) b pool r.pool.size) == area.strings)
++        "different active version-definition storage"
++  return (value,area.table :: value.names.toList.map fun (i,n) => versionNameSpan area.strings i n)
++
+ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+     (place : ClassView.PathNameSource → Except String ByteArray) (growing := false) (force := true) : Except String ByteArray := do
+   ClassView.need ((ResolutionCache.cacheOwner input e).toOption == some none)
+@@ -184,11 +201,17 @@ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+   ClassView.need (e.header.machine == 183) "unsupported pool-move source"
+   let _ ← (validateImageSections input e).mapError (·.message)
+   let some source ← ClassView.pathNameSource input | throw "missing source path roles"
+-  ClassView.need (ClassView.MappedPathSet.supported source true) "unsupported moved-pool cleanup source"
++  let qualified := growing && !ClassView.MappedPathSet.supported source true
++  ClassView.need (ClassView.MappedPathSet.supported source true qualified) "unsupported moved-pool cleanup source"
++  let before ← if qualified then some <$> definedPoolReads input source else pure none
+   let out ← place source
+   let some target ← ClassView.pathNameSource out | throw "missing moved path roles"
+-  ClassView.need (ClassView.MappedPathSet.supported target true) "unsupported moved-pool cleanup target"
+-  let out ← ClassView.MappedPathSet.cleanup input source out (moved := true)
++  ClassView.need (ClassView.MappedPathSet.supported target true qualified) "unsupported moved-pool cleanup target"
++  let reads ← if qualified then (·.2) <$> definedPoolReads out target else pure []
++  let out ← ClassView.MappedPathSet.cleanup input source out reads true qualified
++  if let some (value,_) := before then
++    let some clean ← ClassView.pathNameSource out | throw "missing cleaned path roles"
++    ClassView.need (value.retained (← definedPoolReads out clean).1) "changed local version definitions"
+   let out ← if force then ClassView.MappedPathSet.check input source raw true out
+     else PathOccurrences.check input source raw false out
+   ClassView.need ((growing || out.size == input.size) && keepsPathSuffix input e out)
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index e6500f0e8..5bb37dcda 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -309,9 +309,10 @@ def spellingIndex (pool text : ByteArray) (names : List ByteArray) (extra : List
+       (List.range (text.size+1)).all (fun j =>
+         !(span.pos ≤ i+j && i+j < span.pos+span.len) || pool[i+j]? == (text.push 0)[j]?))
+ 
+-def supported (source : PathNameSource) (needs : Bool := false) : Bool :=
++def supported (source : PathNameSource) (needs : Bool := false) (definitions := false) : Bool :=
+   let role := fun (r : PathNameRole) => r.rows.all fun (tag,_) =>
+     (tag ≤ 37) || [0x6ffffef5,0x6ffffff9,0x6ffffffa,0x6ffffffb].contains tag ||
++    (definitions && (tag == 0x6ffffffc || tag == 0x6ffffffd)) ||
+     (needs && [0x6ffffffe,0x6fffffff,0x6ffffff0].contains tag) ||
+     r.strings.any (fun string => string.1 == tag)
+   source.linked.all role && source.worlds.all (fun (_,rs) => rs.all role)
+@@ -566,10 +567,10 @@ def spellingReadsAt (pool : ByteArray) (area old : Span) (names : List ByteArray
+ /-- Permission is sourced from the current file's independent table/payload
+ reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
+ def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray)
+-    (external : List Span := []) (moved := false) :
++    (external : List Span := []) (moved := false) (definitions := false) :
+     Except String ByteArray := do
+   let some target ← pathNameSource current | throw "missing cleanup roles"
+-  if !(supported before moved && supported target moved && (moved || (bounded before && bounded target))) then return current
++  if !(supported before moved definitions && supported target moved definitions && (moved || (bounded before && bounded target))) then return current
+   let p ← prepare current target 29 false
+   let mut reads := p.reads ++ external ++ (← if moved then pure [] else objectProtection current target)
+   let targetPools ← pools current target
