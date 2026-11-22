@@ -1,0 +1,107 @@
+{
+  "complete_cases": {
+    "added": [
+      "Cases",
+      "Patchelf.Elf.DynamicSection",
+      "Patchelf.Elf.StringSection",
+      "ProviderPolicy"
+    ],
+    "after": [
+      49,
+      16940
+    ],
+    "before": [
+      45,
+      16499
+    ]
+  },
+  "development": [
+    "Initially attempted the optional-text path-role array as a strict provider string input; used the existing strict refStrings reader instead.",
+    "The lazy no-eager-markers control returned valid observations and faulted at process exit on layout 40. Kept both signal and observations using a flushed output.",
+    "The first replay looked up a control hash outside the cases field. Corrected the field path and reran."
+  ],
+  "joint": {
+    "added": [
+      "ProviderPolicy"
+    ],
+    "after": [
+      148,
+      34483
+    ],
+    "before": [
+      147,
+      34451
+    ]
+  },
+  "modules": {
+    "Cases": {
+      "direct": [
+        "ProviderPolicy",
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "olean_sha256": "27abd9861e17f0dc37221dae06a640e736cd585255c05950ec25ee9ac2636414",
+      "physical": 40,
+      "source_sha256": "315de5e965f35a3c8fdd789553bfabfdbf82c2f07fe9c511a50de9548ec40433"
+    },
+    "ProviderPolicy": {
+      "direct": [
+        "Runtime",
+        "Patchelf.Elf.PathSymbolNames",
+        "Patchelf.Elf.DynamicSection"
+      ],
+      "olean_sha256": "39924e0d4b1a80bf5e8c7876945994855a98fdaa60367249fae30fb465a725b0",
+      "physical": 32,
+      "source_sha256": "a8fe27a241f325a2a2e3a80cd60e7c43942156fc3ba46360baf667e2251b6f97"
+    },
+    "Runtime": {
+      "direct": [
+        "Selected",
+        "Patchelf.Elf.Writer",
+        "Patchelf.Elf.PrintedRunpath",
+        "Patchelf.Elf.RuntimePathStop",
+        "Patchelf.Elf.Splice"
+      ],
+      "olean_sha256": "4de3250111da64bb188d59554d07d5734ce8cc945f83cd9dcb938fe3f03de9f8",
+      "physical": 132,
+      "source_sha256": "c4642459ad2228598300b54a89bf7f3cf23c249dfa09f8d1d43616bc832a0d96"
+    },
+    "Selected": {
+      "direct": [
+        "Patchelf.Elf.ShrinkPath"
+      ],
+      "olean_sha256": "b46c650c27fc49c2a2dc48ae813222a1c0d8d7a2a0d4e3ed88586df8cf48ba65",
+      "physical": 24,
+      "source_sha256": "741f613b9353aa9f3c28a1674a8d1961ff46c8369f2458cf8c3f271774586adf"
+    }
+  },
+  "normal_ledger_sha": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+  "owned_audit": [
+    "RetagPackage.suppressDefault [propext]",
+    "RetagPackage.providerFor_resident [propext, Quot.sound]",
+    "RetagPackage.Context.searchName.eq_1 [propext]",
+    "RetagPackage.providerFor_eq [propext, Quot.sound]",
+    "RetagPackage.Context.providerFor.eq_1 [propext, Quot.sound]",
+    "RetagPackage.Context.provider.eq_1 [propext]",
+    "RetagPackage.Context.providerFor [propext, Quot.sound]"
+  ],
+  "research_dependency_pin": "fb475a1bd08db9f3e5b5492d2f0775c9398e3bf8",
+  "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "standalone": {
+    "added": [
+      "Patchelf.Elf.DynamicSection",
+      "Patchelf.Elf.MappedVersym",
+      "Patchelf.Elf.PathSymbolNames",
+      "Patchelf.Elf.RuntimeNameCounts",
+      "Patchelf.Elf.StringSection",
+      "ProviderPolicy"
+    ],
+    "after": [
+      25,
+      5305
+    ],
+    "before": [
+      19,
+      4457
+    ]
+  }
+}

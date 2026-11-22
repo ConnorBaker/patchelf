@@ -1,0 +1,472 @@
+{
+  "kernels": {
+    "Cases": [],
+    "ProviderPolicy": [
+      "'RetagPackage.providerFor_resident' depends on axioms: [propext, Quot.sound]",
+      "'RetagPackage.providerFor_eq' depends on axioms: [propext, Quot.sound]"
+    ],
+    "Runtime": [],
+    "Selected": []
+  },
+  "native": {
+    "cases": {
+      "40-actual": {
+        "file": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879"
+      },
+      "40-all-eager-markers-cleared": {
+        "file": "c2a1f890026bfec878036f30159f2884f2c45a86b6c7f6ebbcc6ff2b5dcb8d21",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": -11,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": -11,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": -11,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879"
+      },
+      "40-redundant-now-cleared": {
+        "changed_original_sha": "9a7502e4c7d824215fdaf7f5ee3a2123fb44cdf8a603789d0ab5014ce0ff51cc",
+        "file": "d0c9a8e6318ef7c19f20541fa1fe8535117cc4e31c9538f729626fa2f4ca79dd",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879"
+      },
+      "43-actual": {
+        "file": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea"
+      },
+      "43-all-eager-markers-cleared": {
+        "file": "13c795b6980ab2e07b6fd90edfd00155e865ccea5518428ea1afc429585a2516",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ],
+              [
+                "libzstd.so.1",
+                56032,
+                null
+              ]
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea"
+      },
+      "43-redundant-now-cleared": {
+        "changed_original_sha": "86d94bb1ae76d7215c8dd6e91af621f8310d58af39b13056d105d9864194b9cd",
+        "file": "fa33758af61cd34fe655d5fff37321e1588409a3969b9a5079726afd4c168cd2",
+        "readings": {
+          "default": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "private": {
+            "before": 0,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "private",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          },
+          "resident": {
+            "before": 1,
+            "decompressed": 15000,
+            "exit": 0,
+            "jumps": [
+              [
+                "libc.so.6",
+                256848,
+                "__cxa_finalize"
+              ],
+              null
+            ],
+            "provider": "system",
+            "pthread": [
+              "libc.so.6",
+              547248,
+              "pthread_create"
+            ],
+            "sha256": "58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+            "version": 10507
+          }
+        },
+        "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea"
+      }
+    },
+    "glibc": "glibc 2.39",
+    "machine": "aarch64",
+    "provider_source_sha": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353"
+  },
+  "readings": {
+    "40-actual-to-NODEFLIB": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=true numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "40-actual-to-actual": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=true existing-check=Except.ok ()",
+    "40-actual-to-all-eager-markers-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "40-actual-to-redundant-now-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "40-original-to-actual": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=true existing-check=Except.ok ()",
+    "40-original-to-redundant-now-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "43-actual-to-NODEFLIB": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=true numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "43-actual-to-actual": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=true existing-check=Except.ok ()",
+    "43-actual-to-all-eager-markers-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "43-actual-to-redundant-now-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\"",
+    "43-original-to-actual": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=true existing-check=Except.ok ()",
+    "43-original-to-redundant-now-cleared": "runtime-roles=10 relocated-uses=4000 contexts-each=4 no-default=false numeric-policies-equal=false existing-check=Except.error \"retained dynamic policy changed\""
+  }
+}
