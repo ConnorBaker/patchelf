@@ -1,0 +1,33 @@
+{
+  "root": "OriginalChecked",
+  "roots": [
+    "OriginalChecked",
+    "CheckOriginal"
+  ],
+  "audit": "owned 114, theorems 47, standard axioms",
+  "cost": [
+    "OriginalChecked 210 38113 441 445",
+    "CheckPaths 184 36307 396 399",
+    "CheckOriginal 212 38152 444 448"
+  ],
+  "installed": {
+    "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+    "output": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+    "sourceRun": "original-only through check and trailer; final parse/sections/cache passed, 1103584 bytes",
+    "mutants": "source linked=1 worlds=[(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)] actual bytes=1103584 same=true\nclean requested=true policy=true unmasked=true forecast=ok check=Except.ok 1103584\nFLAGS_1 requested=true policy=false unmasked=false forecast=ordered unmasked policy rows check=Except.error \"retained dynamic policy changed\"\nINIT requested=true policy=true unmasked=false forecast=ordered unmasked policy rows check=Except.ok 1103584",
+    "interpretedCheckOriginalSample": {
+      "wall_seconds": "132.11",
+      "user_seconds": "76.68",
+      "maxRSS_KiB": "1099156"
+    }
+  },
+  "fieldObject": {
+    "source": "6ec561902e507bb8f78a5c47cf29e703235e4f2d7a09aa976a3c17478ae8d0e9",
+    "sourceRun": "declined changed declared object file, marker, or identity"
+  },
+  "suffix": {
+    "source": "8c1f702a95c5dd0d494d6b92a274baa55cd3a267321eec585390320ed211f95e",
+    "mutants": "source linked=1 worlds=[(65536, 2), (32768, 2), (16384, 2), (8192, 2), (4096, 2)] actual bytes=1103584 same=true\nclean requested=true policy=true unmasked=true forecast=ok check=Except.ok 1103584\nFLAGS_1 requested=true policy=false unmasked=false forecast=ordered unmasked policy rows check=Except.error \"retained dynamic policy changed\"\nINIT requested=true policy=true unmasked=false forecast=ordered unmasked policy rows check=Except.ok 1103584"
+  },
+  "rebuild": "64 research modules in theorem closure rebuilt, all actual direct project imports authenticated, supplied selected product prefix. Root OriginalChecked and combined driver CheckOriginal kernel-checked."
+}
