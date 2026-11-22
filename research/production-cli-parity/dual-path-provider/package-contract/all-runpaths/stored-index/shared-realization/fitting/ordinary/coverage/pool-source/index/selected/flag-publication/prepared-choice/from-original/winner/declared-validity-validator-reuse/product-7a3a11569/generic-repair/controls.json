@@ -1,0 +1,127 @@
+{
+  "tail-equal": {
+    "source": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+    "originalDT_VERSYM": "0x1fe9c",
+    "statuses": [
+      "short ok 67864 validator=true",
+      "short-first error retained relocated import binding changed",
+      "short-repair ok 67864 validator=true",
+      "clean-repair ok 67864 validator=true",
+      "fast ok 67864 validator=true",
+      "first-error error missing emitted path roles",
+      "repair-error error missing edited version roots",
+      "masked-error error missing emitted path roles",
+      "clear-missing ok 67864 validator=true",
+      "clear ok 67864 validator=true",
+      "normal ok"
+    ],
+    "files": {
+      "clean-repair": {
+        "sha256": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+        "DT_VERSYM": "0x2fe"
+      },
+      "clear": {
+        "sha256": "97203fa86617ae16d85614088cf03b2303af516b96e0e4288e72f417301a51af",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "clear-missing": {
+        "sha256": "e337a33a805654aec3fd4e84540760a8046080193189edaf3a344ff85fc159e8",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "fast": {
+        "sha256": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+        "DT_VERSYM": "0x2fe"
+      },
+      "issued": {
+        "sha256": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+        "DT_VERSYM": "0x2fe"
+      },
+      "short": {
+        "sha256": "100a05c6dd0ed0da2b912e4a7bb62ae3493654dd38393dffbe0edaf932167fda",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "short-repair": {
+        "sha256": "cb3312f216140133652ecb1947a738d0509226d3934fdf8671b057e892d968a5",
+        "DT_VERSYM": "0x2fe"
+      }
+    }
+  },
+  "tail-different": {
+    "source": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+    "originalDT_VERSYM": "0x1fe9c",
+    "statuses": [
+      "short ok 67864 validator=true",
+      "short-first error retained relocated import binding changed",
+      "short-repair ok 67864 validator=true",
+      "clean-repair ok 67864 validator=true",
+      "fast ok 67864 validator=true",
+      "first-error error missing emitted path roles",
+      "repair-error error missing edited version roots",
+      "masked-error error missing emitted path roles",
+      "clear-missing ok 67864 validator=true",
+      "clear ok 67864 validator=true",
+      "normal ok"
+    ],
+    "files": {
+      "clean-repair": {
+        "sha256": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+        "DT_VERSYM": "0x1ff94"
+      },
+      "clear": {
+        "sha256": "6c4a18b881137f22ce6aa4e82f65ccffcd2e9942588f63da8ae698a599d4cb97",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "clear-missing": {
+        "sha256": "5e98168dd38478b52eba034ba8b5b8c8889662b4a4ca3f158b65c827c735c8a4",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "fast": {
+        "sha256": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+        "DT_VERSYM": "0x1ff94"
+      },
+      "issued": {
+        "sha256": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+        "DT_VERSYM": "0x1ff94"
+      },
+      "short": {
+        "sha256": "7908ebc86056a201b9387506b2097498c3a59cad4fd185195de9a0424b07fc86",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "short-repair": {
+        "sha256": "b3d06af96ce8419d9f0c2b8498d875f5262311d06c37b10c9c423bb71f409171",
+        "DT_VERSYM": "0x1ff94"
+      }
+    }
+  },
+  "pointer-different": {
+    "source": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5",
+    "originalDT_VERSYM": "0x1fe9c",
+    "statuses": [
+      "short ok 67864 validator=true",
+      "short-first error retained relocated import binding changed",
+      "short-repair error no compatible version placement",
+      "clean-repair error no compatible version placement",
+      "fast error retained relocated import binding changed",
+      "first-error error missing emitted path roles",
+      "repair-error error missing edited version roots",
+      "masked-error error missing emitted path roles",
+      "clear-missing ok 67864 validator=true",
+      "clear ok 67864 validator=true",
+      "normal error retained relocated import binding changed"
+    ],
+    "files": {
+      "clear": {
+        "sha256": "4be79f408a7f45f7408469b871f25eeda48afdbf9248b9dac45cb8a522090e3a",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "clear-missing": {
+        "sha256": "d782bf1691bf5b2e0434e991270e040bf5b1097025d1c2e173c313c13169e1f5",
+        "DT_VERSYM": "0x1fe9c"
+      },
+      "short": {
+        "sha256": "4c3b87a2c19f10c821d11045b6bcc3a2c1641c1c8a7f49eb8bd7199df9d95454",
+        "DT_VERSYM": "0x1fe9c"
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "source": "e464177c073e47266f97b71b8ed4e8a1efbe2530",
+  "parent": "cd612d0a3b151184e41a2d0fc1369b9d48d44d43",
+  "sourceFailures": [
+    {
+      "file": "failure-overlap-setup.log",
+      "sha256": "8f7dd0bf616b683889564063b9945d636424be82a87add0b676f7dbff46ffe6a",
+      "observation": "The original package and remapped project import setup were needed to bind the frontend-produced facets."
+    },
+    {
+      "file": "split-resolver-failure.log",
+      "sha256": "db49f846e8bc827ba500ddfbeabda4232055e61acbaf427cc759733f8e4f204b",
+      "observation": "A split search path first selected a nonexistent package artifact; all later tests use verified complete flattened source/facets."
+    },
+    {
+      "file": "compatibility.log",
+      "sha256": "f90209a2274eaaffbc4e8e3e20872543468801aa5ff28e8baaf44fecaa2a44c2",
+      "observation": "Copied-body matchers differ in name, even with identical printed terms; unchecked rfl failed."
+    },
+    {
+      "file": "compatibility2.log",
+      "sha256": "0cf59edfd91fafea360d44711fd60bb87b3b74c56794d294dd755170c12e6e2f",
+      "observation": "Increasing transparency exhausted the normal budget; no budget was raised."
+    },
+    {
+      "file": "compatibility3.log",
+      "sha256": "677476b7864ee72fd5b11ff5537a4840763b82b9076b406cc1917b2020f02c26",
+      "observation": "The exposed parent module still has distinct matcher names. The checked proof unfolds only the eight affected matchers."
+    }
+  ],
+  "measurementCorrection": "Initial extraction stopped at a nested C brace and missed the possible success-container allocation in the actual checkOrRepair and Evidence.place arms. Full balanced-function extractor and raw reference counters are in emitted.py and emitted.json.",
+  "originalReportedOutputTally": 24,
+  "verifiedBinaryOutputsPerVariant": 17,
+  "statusLinesPerVariant": 33,
+  "rootIndependentKernels": [
+    "ChoiceValidity",
+    "Compatibility"
+  ]
+}

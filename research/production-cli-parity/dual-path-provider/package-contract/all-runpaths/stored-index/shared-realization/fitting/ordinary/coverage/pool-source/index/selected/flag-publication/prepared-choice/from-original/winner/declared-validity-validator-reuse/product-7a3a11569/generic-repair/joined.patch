@@ -1,0 +1,83 @@
+--- Patchelf/Elf/PathVersionPlacement.lean
++++ Patchelf/Elf/PathVersionPlacement.lean
+@@ -99,7 +99,7 @@
+     exact DynamicRows.write_useful licensed
+ 
+ def repair (src : ByteArray) (s : PathNameSource) (out : ByteArray)
+-    (accept : ByteArray → Except String ByteArray) (clear : PathVersionNeeds.Clear := {}) : Except String ByteArray := do
++    (accept : ByteArray → Except String α) (clear : PathVersionNeeds.Clear := {}) : Except String α := do
+   let before ← layout src s (!clear.words.isEmpty) clear
+   let some target ← pathNameSource out | throw "missing edited version roots"
+   let after ← layout out target (!clear.words.isEmpty)
+--- Patchelf/CLI/PathOccurrences.lean
++++ Patchelf/CLI/PathOccurrences.lean
+@@ -103,20 +103,24 @@
+     PathVersionNeeds.check src s out target
+   return out
+ 
+-def repairVersion (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
+-    (out : ByteArray) : Except String ByteArray :=
++def validatedRepair (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
++    (out : ByteArray) : Except String {b // validateBytes b = .ok ()} :=
+   PathVersionPlacement.repair src roles out fun repaired => do
+     let result ← check src roles raw force repaired
+-    need ((validateBytes result).isOk) "invalid version placement"
+-    return result
++    match h : validateBytes result with
++    | .ok () => return ⟨result,h⟩
++    | .error _ => throw "invalid version placement"
++
++def repairVersion (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
++    (out : ByteArray) : Except String ByteArray := (validatedRepair src roles raw force out).map Subtype.val
+ 
+ /-- Keep the original checker authoritative for a repaired ordinary transaction. -/
+ def checkOrRepair (src : ByteArray) (roles : PathNameSource) (raw : ByteArray) (force : Bool)
+     (out : ByteArray) : Except String ByteArray :=
+   match check src roles raw force out with
+   | .ok result => .ok result
+-  | .error first => match repairVersion src roles raw force out with
+-    | .ok result => .ok result
++  | .error first => match validatedRepair src roles raw force out with
++    | .ok result => .ok result.val
+     | .error _ => .error first
+ 
+ def choose (src : ByteArray) (source : Option PathNameSource) (raw : ByteArray) (force : Bool)
+@@ -163,7 +167,7 @@
+     let .registered (some roles) := resource | throw first
+     let .ok previous := ordinary | throw first
+     if raw.data.contains 0 then
+-      if let .ok fixed := repairVersion src roles raw force previous then return fixed
++      if let .ok fixed := validatedRepair src roles raw force previous then return fixed.val
+     if explicit.isSome then throw first
+     let .ok (some placed) := pathNameSource previous | throw first
+     if placed.worlds.map Prod.fst == roles.worlds.map Prod.fst then throw first
+--- PreferredValid.lean
++++ PreferredValid.lean
+@@ -1,5 +1,4 @@
+ import Stages
+-import Repair
+ import RestoreStored
+ open Patchelf Elf ClassView CLI Moved.Publication
+ namespace WinningValidity
+@@ -23,18 +22,9 @@
+   split at h
+   · cases h; exact .inl (sameOutput ‹_›)
+   · split at h
+-    · cases h
+-      right
+-      have fixed := ‹PathOccurrences.repairVersion src s raw force body = .ok out›
+-      unfold PathOccurrences.repairVersion at fixed
+-      apply repairReturns (P := fun x => validateBytes x = .ok ()) _ fixed
+-      intro input result g
+-      obtain ⟨z,_,g⟩ := bindOK g
+-      obtain ⟨_,success,g⟩ := bindOK g
+-      cases g
+-      cases v : validateBytes result with
+-      | ok u => cases u; rfl
+-      | error => rw [v] at success; cases success
++    · rename_i fixed _
++      cases h
++      exact .inr fixed.property
+     · cases h
+ 
+ abbrev ValidOrSame (src o : ByteArray) := o=src ∨ validateBytes o=.ok ()
