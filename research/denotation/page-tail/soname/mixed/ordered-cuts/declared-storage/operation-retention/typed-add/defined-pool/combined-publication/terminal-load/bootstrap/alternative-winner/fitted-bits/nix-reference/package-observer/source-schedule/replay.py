@@ -223,6 +223,7 @@ if __name__=="__main__":
     ap.add_argument("base",type=Path,help="verified original 15113183 flat VM")
     ap.add_argument("lean",type=Path,help="pinned SDK lean executable")
     ap.add_argument("--record",type=Path)
+    ap.add_argument("--reading",action="store_true",help="also certify the source-derived fresh package read")
     a=ap.parse_args()
     os.environ["PATH"]=str(a.lean.resolve().parent)+":/nix/var/nix/profiles/default/bin:"+os.environ["PATH"]
     root=Path(os.environ.get("TMPDIR","/tmp"))
@@ -233,8 +234,14 @@ if __name__=="__main__":
         case.mkdir()
         data,ms=experiment(case,src,a.base.resolve(),a.lean.resolve(),env)
         result={"build":proof}|data
+        expected=HERE/"verified.json"
+        if a.reading:
+            assert result==json.loads(expected.read_text())
+            import reader
+            result=reader.run(w,case,[src,a.base.resolve()],env,a.lean.resolve(),result,digest)
+            expected=HERE/"reader.json"
         if a.record:
             a.record.write_text(json.dumps(result,indent=2,sort_keys=True)+"\n")
         else:
-            assert result==json.loads((HERE/"verified.json").read_text())
+            assert result==json.loads(expected.read_text())
         print(json.dumps({"caseMilliseconds":ms,"roots":proof["roots"]},sort_keys=True))
