@@ -25,7 +25,7 @@ def closure(records,roots):
             pending.extend(records[n]['direct'])
     return seen
 
-def check(sdk,parent,work):
+def check(sdk,parent,work,inspect=False):
     joined=json.loads(gzip.decompress((HERE.parents[1]/'bindings.json.gz').read_bytes()))
     parent_rows=joined['modules']|json.loads((HERE.parent/'verified.json').read_text())['bindings']['addedLeaves']
     assert digest((sdk/'lean').read_bytes())==json.loads(gzip.decompress((PARENT['READER']/'bindings.json.gz').read_bytes()))['sdk']
@@ -65,14 +65,20 @@ def check(sdk,parent,work):
         ns=closure(rows,roots)
         return [len(ns),sum(rows[n]['physical'] for n in ns),sum(len(rows[n]['direct']) for n in ns)]
     bindings={'changedAndTest':{n:rows[n] for n in BUILT},'cost':{n:cost([n]) for n in ROOTS}|{'union':cost(ROOTS)}}
-    return bindings,exercise(sdk,product,work)
+    results=exercise(sdk,product,work)
+    if inspect:
+        import runpy
+        observe=runpy.run_path(str(HERE/'observations.py'))['observe']
+        assert observe(sdk,product,work,results['commands'])==json.loads((HERE/'observations.json').read_text())
+    return bindings,results
 
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument('sdk',type=Path);ap.add_argument('registered_typed',type=Path)
+    ap.add_argument('--observations',action='store_true')
     a=ap.parse_args()
     with tempfile.TemporaryDirectory(prefix='ordinary-precommit-') as tmp:
-        b,r=check(a.sdk.resolve(),a.registered_typed.resolve(),Path(tmp))
+        b,r=check(a.sdk.resolve(),a.registered_typed.resolve(),Path(tmp),a.observations)
     assert b==json.loads((HERE/'bindings.json').read_text())
     assert r==json.loads((HERE/'outcomes.json').read_text())
     print('PASS seven strict modules, four kernels, 40 registered/default/fault controls')
