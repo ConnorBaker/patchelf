@@ -1,0 +1,267 @@
+{
+  "changesInstalledVsSelected": [],
+  "installed": {
+    "0": 41,
+    "1": 1
+  },
+  "mixedVsRejected": [
+    [
+      "named-dead",
+      "path-only"
+    ]
+  ],
+  "mixedVsSelected": [
+    {
+      "action": "rpath0",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rpath1",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rpath2",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rpath3",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "rpathrev",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rpathdbg",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rpathbare",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "runpath0",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "runpath1",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "runpath2",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "runpath3",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "runpathrev",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "runpathdbg",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "runpathbare",
+      "current": 0,
+      "name": "base",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "so",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "sodbg",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "print-needed",
+      "current": 0,
+      "name": "base",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "so",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "sodbg",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "print-needed",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 0,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "path-only",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "mixed",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "mixed-same",
+      "current": 0,
+      "name": "named-dead",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "identity",
+      "current": 0,
+      "name": "duplicate",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "retag",
+      "current": 0,
+      "name": "duplicate",
+      "previous": 0,
+      "sameWholeRecord": true
+    },
+    {
+      "action": "both",
+      "current": 1,
+      "name": "duplicate",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "mixed",
+      "current": 1,
+      "name": "needed-alias",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "rev",
+      "current": 1,
+      "name": "needed-alias",
+      "previous": 1,
+      "sameWholeRecord": false
+    },
+    {
+      "action": "force",
+      "current": 1,
+      "name": "needed-alias",
+      "previous": 1,
+      "sameWholeRecord": false
+    }
+  ],
+  "native": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405",
+  "official": {
+    "0": 65,
+    "77": 9
+  },
+  "priorProduct": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "product": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
+  "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+  "repository": {
+    "PASS": 90,
+    "SKIP": 1
+  },
+  "shippingDelta": [
+    "159\t76\tlean/Patchelf/CLI/Flags.lean",
+    "7\t3\tlean/Patchelf/CLI/PathRows.lean",
+    "1\t1\tlean/Patchelf/Elf/ClassPlacement.lean",
+    "1\t1\tlean/Patchelf/Elf/ClassSoname.lean"
+  ],
+  "skips": {
+    "repository": {
+      "version-section-references": "linker layout did not relocate the version definitions\n"
+    },
+    "upstream": [
+      "executable-header-rewrite",
+      "executable-page-growth",
+      "header-load-pht-growth",
+      "large-page-dynamic",
+      "remove-rld-map-rel",
+      "set-rpath-rel-map",
+      "short-first-segment",
+      "strip-gap-rewrite",
+      "verdef-relocate"
+    ]
+  },
+  "testDeltaVs286": "9\t0\tlean/tests/cases/59-program-path-bytes.sh",
+  "tests": "28926fe2c8d856c855db45739565c06aff1fa5db",
+  "times": {
+    "archive": 2.032,
+    "cache": 2.426,
+    "foreign": 4.043,
+    "grid": 4.928,
+    "historical": 9.699,
+    "installed": 16.736,
+    "named": 46.347,
+    "note": 3.71,
+    "package": 0.279,
+    "prepare": 10.782,
+    "soname": 2.83
+  }
+}
