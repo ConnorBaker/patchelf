@@ -1,0 +1,23 @@
+original all32.so rows=7 relocationTags=#[] nonemptyRecords=[] os=[]
+template OK | Except.ok () OS=true writes=99 costNS=76220134/12152266
+chosen-byte-243 OK | Except.ok () OS=true writes=100 costNS=86716523/2057322
+original last31.so rows=7 relocationTags=#[] nonemptyRecords=[] os=[]
+template OK | Except.ok () OS=true writes=99 costNS=81417464/4488521
+chosen-byte-243 OK | Except.ok () OS=true writes=100 costNS=82999835/4080724
+original separated.so rows=7 relocationTags=#[] nonemptyRecords=[] os=[]
+template OK | Except.ok () OS=true writes=99 costNS=100322983/6459826
+chosen-byte-243 OK | Except.ok () OS=true writes=100 costNS=79721522/3807840
+original overlap.so rows=7 relocationTags=#[] nonemptyRecords=[] os=[]
+template OK | Except.ok () OS=true writes=99 costNS=82190128/4229654
+chosen-byte-243 OK | Except.ok () OS=true writes=100 costNS=108740881/3979506
+original /nix/store/902qbyjwb8saym3b589njx7nsqifaajc-patchelf-stored-libz-package/libz.so.1 rows=29 relocationTags=#[(2, 456), (20, 7), (23, 7624), (7, 6832), (8, 792), (9, 24), (1879048185, 28)] nonemptyRecords=[792, 456] os=[1004]
+template OK | Except.ok () OS=true writes=341 costNS=252428539/5907000
+chosen-byte-51 OK | Except.ok () OS=true writes=342 costNS=256604253/5246448
+emitted-equals-registered-package true
+RELACOUNT-changed changed original tag or relocation coordinate | Except.error "path edit changes runtime relocations" OS=true writes=1 costNS=13939449/5050637
+INIT-value-changed OK | Except.ok () OS=true writes=1 costNS=14534336/5082477
+INIT-to-FINI-tag changed original tag or relocation coordinate | Except.ok () OS=true writes=1 costNS=13908489/5074157
+relocation-same OK | Except.ok () OS=true writes=342 costNS=256843648/5236639
+relocation-changed changed original relocation record | Except.error "path edit changes runtime relocations" OS=true writes=342 costNS=231716177/5212751
+OS-same OK | Except.ok () OS=true writes=342 costNS=257123907/5211903
+OS-changed changed original OS payload | Except.ok () OS=false writes=342 costNS=256498588/5226271

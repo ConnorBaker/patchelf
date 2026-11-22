@@ -1,0 +1,160 @@
+{
+  "productBase": "15113183d0e1407909d782276815249138fb1c73",
+  "productPatch": "flags.patch",
+  "sdk": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "std": "audited 95 declarations",
+  "bounds": {
+    "OSPathFrame": {
+      "source": "7d1ba874096c59cd42bbb955b2b8409763e37887d62979846bcb05d1516cf893",
+      "physical": 93,
+      "direct": [
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "facets": {
+        ".olean": "d877e9007e6bfd89e2b39772ec4012784c9b033dbea8f5d0aa9e2a1e1221a8eb",
+        ".olean.private": "7b03aba41cc00fdfd8538f295334a71e7b2dc8c7aeff0d4dc379d8ad12eb2516",
+        ".olean.server": "4274af3481aa5ceebee753b75d72c962449a21519f84f75ba3673a46d6f15806",
+        ".ir": "31a35719e1aeb18ec87b710a29e80f864572d0aacc1fac4b9c594b1015856abc"
+      }
+    },
+    "ProgramBacking": {
+      "source": "03382b60f3601fa8401b952d8ed63dcb35ae5d13a9e5472cac49e13941eda78d",
+      "physical": 19,
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "facets": {
+        ".olean": "85a304f572aa4150502a5d52692e0088b7fda2db436633b15a76d7940d2e3e90"
+      }
+    },
+    "AllocationBacking": {
+      "source": "e3c0933d1b4ea424e0645a6463324cf1d1ffd36581d9378b982cfbfd8ec8d4b8",
+      "physical": 24,
+      "direct": [
+        "ProgramBacking"
+      ],
+      "facets": {
+        ".olean": "481e90a9dc2f294dc076f13d9b401040e5fd3fde31f854e88b04ad16bcb56996"
+      }
+    },
+    "RelocationFields": {
+      "source": "3d1af40ddabeec5da89e6ed249b5bcd846967c095239887f40c927aea181c2c5",
+      "physical": 81,
+      "direct": [
+        "AllocationBacking",
+        "NoteMemoryView",
+        "Patchelf.Elf.SourceInsertion.Relocations",
+        "Patchelf.Elf.SourceInsertion.RowDecoder"
+      ],
+      "facets": {
+        ".olean": "5427f7ca42d986319c339b6d03670e08320d3470e98383acd87891f053685ecb"
+      }
+    },
+    "DirectRetention": {
+      "source": "21463405398577d8b6da69819ea01fd658e2be0f5b20373e0424652edb3f05ad",
+      "physical": 56,
+      "direct": [
+        "OSPathFrame",
+        "RelocationFields"
+      ],
+      "facets": {
+        ".olean": "3be7cea441438cd6e0479075918f940e20bad8fdec78a02641ebc62b7abca0ba"
+      }
+    },
+    "RetentionCase": {
+      "source": "c406b23fb2cb5126ec9f67f4220216b981c3a0e33dfdcbfaeae463f75eeba3f1",
+      "physical": 70,
+      "direct": [
+        "DirectRetention",
+        "FreeCell"
+      ],
+      "facets": {
+        ".olean": "4d47f35e5920b30f4c1fca47580588047a898ed18fd484b94f5d340c4a900704"
+      }
+    }
+  },
+  "cost": {
+    "Patchelf.Main": [
+      148,
+      35130,
+      350
+    ],
+    "Patchelf.Main,FreeCell": [
+      157,
+      35794,
+      362
+    ],
+    "Patchelf.Main,FreeCell,DirectRetention": [
+      162,
+      36067,
+      372
+    ],
+    "DirectRetention": [
+      61,
+      19234,
+      126
+    ],
+    "RetentionCase": [
+      162,
+      36068,
+      373
+    ]
+  },
+  "sourceControlledCases": {
+    "separated": {
+      "source": "06f28083d88143aebba24ee6a7080d82c45f4bae47b381ba4155c489f07cf8a5",
+      "address": 482,
+      "lines": [
+        "original separated rows=7 relocationTags=#[] nonemptyRecords=[] os=[]",
+        "template OK | Except.ok () OS=true writes=99",
+        "chosen-byte-243 OK | Except.ok () OS=true writes=100"
+      ]
+    },
+    "overlap": {
+      "source": "5919878d6e15f2b8eb2a33738d8c0d59a99b6d50585e7a17bc749cc41c3f7cf0",
+      "address": 482,
+      "lines": [
+        "original overlap rows=7 relocationTags=#[] nonemptyRecords=[] os=[]",
+        "template OK | Except.ok () OS=true writes=99",
+        "chosen-byte-243 OK | Except.ok () OS=true writes=100"
+      ]
+    },
+    "last31": {
+      "source": "b74a3ac1bc1e2dfe4a49e7955d32768a5ae75cfa4c93061e5e5f0f4b82fb6cbf",
+      "address": 456,
+      "lines": [
+        "original last31 rows=7 relocationTags=#[] nonemptyRecords=[] os=[]",
+        "template OK | Except.ok () OS=true writes=99",
+        "chosen-byte-243 OK | Except.ok () OS=true writes=100"
+      ]
+    },
+    "all32": {
+      "source": "9f8ec847c047a70770288b370ada4e5bef5515c1d2c75a3193646788ff27b2c8",
+      "address": 456,
+      "lines": [
+        "original all32 rows=7 relocationTags=#[] nonemptyRecords=[] os=[]",
+        "template OK | Except.ok () OS=true writes=99",
+        "chosen-byte-243 OK | Except.ok () OS=true writes=100"
+      ]
+    },
+    "registered-libz": {
+      "source": "1333c9b9043c847bc2052d2070f345bb72ba7572e8208c66ccfd2a9be821c448",
+      "address": 330925,
+      "lines": [
+        "original registered-libz rows=29 relocationTags=#[(2, 456), (20, 7), (23, 7624), (7, 6832), (8, 792), (9, 24), (1879048185, 28)] nonemptyRecords=[792, 456] os=[1004]",
+        "template OK | Except.ok () OS=true writes=341",
+        "chosen-byte-51 OK | Except.ok () OS=true writes=342",
+        "emitted-equals-registered-package true",
+        "RELACOUNT-changed changed original tag or relocation coordinate | Except.error \"path edit changes runtime relocations\" OS=true writes=1",
+        "INIT-value-changed OK | Except.ok () OS=true writes=1",
+        "INIT-to-FINI-tag changed original tag or relocation coordinate | Except.ok () OS=true writes=1",
+        "relocation-same OK | Except.ok () OS=true writes=342",
+        "relocation-changed changed original relocation record | Except.error \"path edit changes runtime relocations\" OS=true writes=342",
+        "OS-same OK | Except.ok () OS=true writes=342",
+        "OS-changed changed original OS payload | Except.ok () OS=false writes=342"
+      ]
+    }
+  },
+  "registeredOutput": "d7a623e178f7f159a90c96d10dad93faff02d49f61b0f35797ff790e726e0151"
+}
