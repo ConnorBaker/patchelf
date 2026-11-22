@@ -1,0 +1,92 @@
+{
+  "cacheScripts": {
+    "bridgeSource": "8ae0f4945:lean/ffi/posix.c",
+    "bridgeSourceSHA": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a",
+    "cases": {
+      "59-cli-resolution-cache.sh": {
+        "result": "PASS: 47 cache CLI construction/idempotence/stale/edit controls against upstream",
+        "sha256": "9d3dd8034211afe6173df11cee01fa070cfd5436abad767031a72671e172affc"
+      },
+      "60-cli-cache-legacy.sh": {
+        "result": "PASS: 11 legacy CLI cache invalidation controls",
+        "sha256": "d5d38cb266a16d38d7ba89c5ffa6b4c48b211f31c1c292018fcc1c2e502d23bb"
+      }
+    },
+    "leanExternalSignature": "namespace Patchelf.Elf.ResolutionCache\n@[extern \"patchelf_posix_access_bytes\"]\nopaque accessBytes (terminated : @& ByteArray) (mode : UInt32) (directory : Bool) : IO Bool\nend Patchelf.Elf.ResolutionCache\n",
+    "procedure": [
+      "Use unchanged 8ae lean/Patchelf/Main.lean bodies, dropping its module/public-section markers and changing public import to import for Lean VM evaluation.",
+      "Compile only the BOXED ABI adapter for Patchelf.Elf.ResolutionCache.accessBytes using lean -c Bridge.c Bridge.lean; cc -I SDK/include -fPIC -shared -O2 -o bridge.so Bridge.c posix.c.",
+      "The shell under PATCHELF_BIN execs lean --load-dynlib=bridge.so --run Entrypoint.lean with exact argv. PATCHELF_C_BIN is pinned master. Run unmodified sh -eu scripts from their repository layout with fixtures/cache-bss.c."
+    ],
+    "referenceC": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "sourceRevision": "8ae0f49457eca0a8121e565a5028b518fd33d7f7",
+    "sourceSubdirectory": "lean/tests/cases"
+  },
+  "compiler": "Lean 4.29.1 (f72c35b3f637c8c6571d353742168ab66cc22c00), AArch64",
+  "extraPrimaryControls": {
+    "5daJoint": [
+      "main: runtime program table has conflicting page backing",
+      "opened: [(4096, 1)]",
+      "both: [(4096, 2)]"
+    ],
+    "bafaJoint": [
+      "main: runtime program table has conflicting page backing",
+      "opened: [(4096, 1)]",
+      "both: runtime program table has conflicting page backing"
+    ],
+    "case77": "selected 7a AOT vs 5da runFlags vs upstream 2b4b49d36, using basic, store spelling and live alias, and writable LOAD control, per case77.json"
+  },
+  "failedExperiments": [
+    "Initial proof of machine-inactive lowerExecHeaders via simp failed while generating equality theorems for an unrelated dependent array match. Scope retained as source inspection. Kernel-checked retainStartupTable instead.",
+    "First flag rebuild lacked repository version file for include_str. Rebound exact 8ae version and completed.",
+    "The first portable projection omitted a public meta import, Patchelf.Elf.SchemaDSL. The isolated reproduction failed immediately at FileTrailer; original build had all parent facets present. Included meta import bindings, repeated entire isolated build and verified all 145 source and result facet hashes.",
+    "First leanchecker subprocess lacked SDK lean in PATH. Corrected SDK PATH and repeated, exit 0.",
+    "Interpreting module-form Main directly could not evaluate runFlags or cmdRoot. The ordinary non-module import driver evaluates exact public functions.",
+    "First case59/60 interpreter runs failed to resolve the accessBytes extern. Compiled exact project POSIX code and its ABI wrapper, repeated both scripts unchanged."
+  ],
+  "independentReview": "Root re-executed the parent failure + sentinel, trial accepted RX generic NOTE + observed 83/0, trial accepted RWX physical Nix-as-zero and rejected differential RX Nix + sentinel. All root loans released.",
+  "parent": "8ae0f49457eca0a8121e565a5028b518fd33d7f7",
+  "productFiles": {
+    "lean/Patchelf/Elf/ClassCacheNotes.lean": {
+      "parentSHA": "f0337575b62d3c0550dcf059750f60ce44047ceaa762e463289c3be8089fd2c0",
+      "physicalLines": {
+        "named": 291,
+        "trial": 324
+      },
+      "trialSHA": "d3226d9fb445128c9407302d543632ebca5af4de05e5e61b1ce0b7e9707efeeb"
+    }
+  },
+  "productScope": "Research overlay only. No native product build, whole suite, cost benchmark or formal relation to Linux/glibc in this packet.",
+  "researchTrials": {
+    "5da": "5da27732d798b8da35e268759ffa61f2a8fbccc5",
+    "7a": "7a3a11569c1993d8dc89d8575ec89fc439b809b3",
+    "8ae": "8ae0f49457eca0a8121e565a5028b518fd33d7f7",
+    "bafa": "bafa3821644df1c6cd1da07ff66d306f6f7f9740",
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+  },
+  "strict": {
+    "axioms": [
+      "'Patchelf.Elf.ClassView.View.activeCacheNotes' depends on axioms: [propext, Quot.sound]",
+      "'Patchelf.Elf.ClassView.View.runtimeCacheNotes' depends on axioms: [propext, Quot.sound]",
+      "'aarch64RetainStartupTable' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "boundFacets": [
+      ".olean",
+      ".olean.private",
+      ".olean.server",
+      ".ir"
+    ],
+    "completeReplay": "Second complete 42-command reproduction against isolated authenticated module projection reproduced results.json byte-for-byte.",
+    "freshNormalPrefix": "two builds, all 145 matched recorded final source and facet digests",
+    "leanchecker": [
+      "Patchelf.Elf.ClassCacheNotes",
+      "StagesNew (content Stages.lean)"
+    ],
+    "mainEntry": "Patchelf.CLI.runFlags",
+    "maxHeartbeats": 200000,
+    "projectAndCliModules": 145,
+    "recompiled": 73,
+    "warningsAsErrors": true,
+    "zeroRecordControl": "Executable #guard at the actual parser, 20 zero bytes yield exactly one tuple (kind=0,nameLength=0,descriptorLength=0). Direct by decide lacked a Decidable instance for Except equality and rfl did not unfold executable byte reading. No kernel equality claimed."
+  }
+}

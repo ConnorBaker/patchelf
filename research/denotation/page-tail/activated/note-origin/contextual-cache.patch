@@ -1,0 +1,44 @@
+--- a/lean/Patchelf/Elf/ClassCacheNotes.lean
++++ b/lean/Patchelf/Elf/ClassCacheNotes.lean
+@@ -285,7 +285,40 @@
+   let areas ← runtimeNoteAreas v src.size program use
+   RuntimeNoteArea.readAll v.format src areas
+ 
+-def View.runtimeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse := .both) : Except String (List RuntimeCacheNote) :=
++/-- Query the record decoder in each elected initial image. Only a matched
++    cache needs an on-disk region in which it can be changed. -/
++def View.activeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse) :
++    Except String (List RuntimeCacheNote) := do
++  let f := v.format
++  let programs := fun i => f.field src f.program (v.phBase i)
++  let mut observed := []
++  for (_,worlds) in ← activeWorlds v programs use do
++    for (layers,origin) in worlds do
++      need ((Span.mk origin v.pht.len).within src.size) "elected runtime program table outside file"
++      let row := fun i => f.field src f.program (origin+i*f.program.size)
++      let mut locations := []
++      for i in [:v.segments.size] do
++        let p := row i
++        let window := Span.mk (p .address) (p .memorySize)
++        let align := max 4 (p .alignment)
++        if p .kind != 4 || window.len < 12 || align &&& (align-1) != 0 then continue
++        unless (List.range v.segments.size).any (fun j =>
++          let q := row j
++          q .kind == 1 && q .address ≤ window.pos && window.pos+window.len ≤ q .address+q .memorySize)
++          do continue
++        let data ← v.runtimeBytes (some layers) src window.pos window.len
++        let area : RuntimeNoteArea := ⟨i,⟨0,window.len⟩,align,true⟩
++        unless (← cacheNotesIn f area data).isEmpty do
++          let some off := pageOrigin layers window | throw "mapped cache lacks a complete file origin"
++          need ((Span.mk off window.len).within src.size) "mapped cache file origin outside the file"
++          locations := locations ++ (← cacheNotesIn f {area with area := ⟨off,window.len⟩} data)
++      observed := locations :: observed
++  let [one] := observed.eraseDups | throw "cache locations differ between acquired program tables"
++  return one
++
++def View.runtimeCacheNotes (v : View) (src : ByteArray) (use : ProgramTableUse := .both) : Except String (List RuntimeCacheNote) := do
++  if v.format.wide && !v.format.msb && v.objType == 3 && v.format.field src v.format.header 0 .machine == 183 then
++    return ← v.activeCacheNotes src use
+   v.notesWith src (fun i => v.format.field src v.format.program (v.phBase i)) use
+ 
+ end Patchelf.Elf.ClassView

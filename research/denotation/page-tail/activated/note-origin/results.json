@@ -1,0 +1,882 @@
+{
+  "cache-backed": {
+    "observation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "symbol": 83
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [(2, 2028, 24)] prepare=cache invalidation requires a single separately owned runtime note",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=cache invalidation requires a single separately owned runtime note"
+        ],
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note\n",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [(2, 2028, 24)] prepare=cache invalidation requires a single separately owned runtime note",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=cache invalidation requires a single separately owned runtime note"
+        ],
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note\n",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [(2, 2028, 24)] prepare=cache invalidation requires a single separately owned runtime note",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=cache invalidation requires a single separately owned runtime note"
+        ],
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note\n",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note\n",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [(2, 2028, 24)] prepare=cache invalidation requires a single separately owned runtime note",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=cache invalidation requires a single separately owned runtime note"
+        ],
+        "stderr": "patchelf: cache invalidation requires a single separately owned runtime note\n",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [
+              "0600000004000000b66ca8634e69784f5300000053000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "0600000004000000b66ca8634e69784f5300000053000000"
+            ],
+            "symbol": 83
+          }
+        },
+        "out": "c81f8d5fc58869225fd1b848240a35a0a3c13c66a97eaad3a5858cee9da00a8b",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "da5c765a507a86b187e848bd168facf9bbeb5fe052b2c2ba5001a82b6075af64",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "symbol": 83
+      }
+    },
+    "witnessSHA": "2f70b6a102a6f6b73fbd37b02a7a39f40ed84f00c77e2f3bb2f909f0ca812f75"
+  },
+  "cache-rwx": {
+    "observation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [
+              "000000000000000000000000000000000000000000000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "000000000000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "4ab7e518255afb4e51c79962f530f92092608d7b913324c6465e7f9601a5be73",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [
+              "000000000000000000000000000000000000000000000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "000000000000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "4ab7e518255afb4e51c79962f530f92092608d7b913324c6465e7f9601a5be73",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "1ff548e6410d7f1bf132f04a3428e426b7df63c4ca20fd8f22175dff2a7916f4",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "cef4f4c4ead2a63747d9efcfb4d9d9c3ba633cd33d9f10719ee886db4c0fcd1e"
+  },
+  "cache-rx": {
+    "observation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"cache locations differ between acquired program tables\" prepare=cache locations differ between acquired program tables",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=cache locations differ between acquired program tables"
+        ],
+        "stderr": "patchelf: cache locations differ between acquired program tables\n",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [
+              "0600000004000000b66ca8634e69784f5300000053000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "000000000000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "09ca1e086409a80ff35bf1de135d32f36267aa39f31276a12bdef0615cedaf57",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "4c0549303c92c82707e9d8822f3cc846c1233538cb5a13c5d84975ba756a7916",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "0600000004000000b66ca8634e69784f5300000053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "000000000000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "35a015302ec46b41ef0bf20b9d01221de1092449fb03209be69c1500832f0285"
+  },
+  "note-rwx": {
+    "observation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "33cf9df8773a2ebf0e6f1641c6cba148b866b679ca7b754b80f4f9471bc04034",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "33cf9df8773a2ebf0e6f1641c6cba148b866b679ca7b754b80f4f9471bc04034",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "a759a9e0175e11d7e78d5e25af96be6390e6f1e4826cbfa1cc340c1271ce10d9",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "c5baea0f77dd729d751695c804dbde441a4cfff784910bf4908ed3885fa9b08a"
+  },
+  "note-rx": {
+    "observation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "040000000400000034120000504b470053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.error \"mapped NOTE lacks a complete file origin\" prepare=mapped NOTE lacks a complete file origin",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=mapped NOTE lacks a complete file origin"
+        ],
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 1,
+        "out": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+        "stderr": "patchelf: mapped NOTE lacks a complete file origin\n",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [
+              "040000000400000034120000504b470053000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "d254c206f46111d6ee39bbf48b97b9263f47024f8342357c678079dbc5e7dd63",
+        "stages": [
+          "genericNotes=mapped NOTE lacks a complete file origin named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [
+              "040000000400000034120000504b470053000000"
+            ],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [
+              "0000000000000000000000000000000000000000"
+            ],
+            "symbol": 0
+          }
+        },
+        "out": "d254c206f46111d6ee39bbf48b97b9263f47024f8342357c678079dbc5e7dd63",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "e908223804d5e3b9fb9d8662e3513289fba089edcc1edfc08fb3bbd70fe31baf",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [
+          "040000000400000034120000504b470053000000"
+        ],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [
+          "0000000000000000000000000000000000000000"
+        ],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "2860e33874b90bd9a5a842a7af3e6c63a8dd644f9ea3645ac3cb5e798bad7b71"
+  },
+  "null-rwx": {
+    "observation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "3edaf6bedc340b3f9d4474c914c60e21bb7c694ed56efd45a17a028f839c0549",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "3edaf6bedc340b3f9d4474c914c60e21bb7c694ed56efd45a17a028f839c0549",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "3edaf6bedc340b3f9d4474c914c60e21bb7c694ed56efd45a17a028f839c0549",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "3edaf6bedc340b3f9d4474c914c60e21bb7c694ed56efd45a17a028f839c0549",
+        "stderr": "",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "3edaf6bedc340b3f9d4474c914c60e21bb7c694ed56efd45a17a028f839c0549",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 0,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "ac1c5905011d19432bfcf37b308be0727b7a7a93969c6550d759e9a5d46fa4da",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "ee78d560462d8a826acc8895c71a59c28d91f10f18151e530a69d2c79a52b15f",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 0,
+        "notes": [],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "70747b21165baa1abd70c2fa2475ab2b94ed6b6e57ef8621d4673fac10b5774f"
+  },
+  "null-rx": {
+    "observation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [],
+        "symbol": 0
+      }
+    },
+    "products": {
+      "5da": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "53856351d75657eceff81e5cbc0980f2991a73357d3de469d7555948b84da34c",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "8ae": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "53856351d75657eceff81e5cbc0980f2991a73357d3de469d7555948b84da34c",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "bafa": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "53856351d75657eceff81e5cbc0980f2991a73357d3de469d7555948b84da34c",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "selected": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "53856351d75657eceff81e5cbc0980f2991a73357d3de469d7555948b84da34c",
+        "stderr": "",
+        "stdout": ""
+      },
+      "trial": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "53856351d75657eceff81e5cbc0980f2991a73357d3de469d7555948b84da34c",
+        "stages": [
+          "genericNotes=ok named=none runtime=Except.ok [] prepare=ok",
+          "target.valid=true mappedSet=ok publishCandidate=ok",
+          "preferred=ok"
+        ],
+        "stderr": "",
+        "stdout": ""
+      },
+      "upstream": {
+        "exit": 0,
+        "observation": {
+          "kernel": {
+            "exit": 83,
+            "notes": [],
+            "page": 4096
+          },
+          "opened": {
+            "notes": [],
+            "symbol": 0
+          }
+        },
+        "out": "6edb93b8377deefd0e84cf98543a94bcdd0b7152d0ccd7f8c3fe24357cd66e79",
+        "stderr": "",
+        "stdout": ""
+      }
+    },
+    "sourceSHA": "c4382873c8a311d124036efea621a8a43add55955b774b33b1fc7b0b73735005",
+    "witnessObservation": {
+      "kernel": {
+        "exit": 83,
+        "notes": [],
+        "page": 4096
+      },
+      "opened": {
+        "notes": [],
+        "symbol": 0
+      }
+    },
+    "witnessSHA": "46d7c398a5b777700f22b0f0411fe0c161f2ad937d46b5b6b906076c02c6ef18"
+  }
+}
