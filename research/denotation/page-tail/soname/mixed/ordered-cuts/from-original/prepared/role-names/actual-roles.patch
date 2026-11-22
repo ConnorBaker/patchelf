@@ -1,0 +1,25 @@
+--- ActualRoles.lean
++++ ActualRoles.lean
+@@ -1,3 +1,4 @@
++import RoleSites
+ import ImageVersion
+ import ImageRelocations
+ import ImageRoster
+@@ -6,8 +7,6 @@
+ open Patchelf Elf ClassView MappedPathSet PoolSource StoredNeeded I386Image CLI
+ namespace OrdinaryImage
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-def roles (f : PathStrings → PathRoleValue (Option ByteArray)) (s : PathNameSource) :=
+-  (s.linked.map (fun r => f r.strings), s.worlds.map fun (p,rs) => (p,rs.map fun (r : PathNameRole) => f r.strings))
+ attribute [local irreducible] pathNameSource normalize setMeaning PathVersionNeeds.check retainChanged MappedPathSet.policies hasRequestRole
+ private def want (raw : ByteArray) (rs : PathStrings) :=
+   (observePathRole rs).setPath 29 (some raw) raw.isEmpty
+@@ -40,7 +39,7 @@
+   let ⟨oldRole⟩ ← demand (hasRequestRole s raw=true) "no original role"
+   let ⟨t,seen⟩ ← r.reopen
+   let ⟨syms⟩ ← demand (t.meaning.symbols=s.meaning.symbols) "projected symbol meanings"
+-  let ⟨names⟩ ← demand (roles observePathRole t=roles (want raw) s) "projected role paths or retained strings"
++  let ⟨names⟩ ← OrdinaryNames.fromOriginal r raw t seen
+   let requested := meaning s t raw syms names
+   let ⟨scalars⟩ ← demand (policies t=policies s) "projected dynamic policy"
+   let ⟨v,a,b⟩ ← Moved.ImageObjects.allAt r t seen
