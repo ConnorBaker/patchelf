@@ -9,4 +9,4 @@ link.argtypes=[C.c_void_p,C.POINTER(DlInfo)]
 record=DlInfo()
 assert link(C.cast(h.value,C.c_void_p),C.byref(record)) and record.base
 print(h.value(),C.c_uint8.in_dll(h,"watch").value,C.c_uint16.in_dll(h,"watch").value,
-      *C.string_at(record.base+128,2))
+      *C.string_at(record.base+(int(sys.argv[2]) if len(sys.argv)>2 else 128),2))
