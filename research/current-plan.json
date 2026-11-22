@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T07:41:00Z",
+  "updated_utc": "2026-11-22T07:45:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -74,7 +74,9 @@
           "decision": "Carry SET meaning from its position following SONAME into final publication. Root independently checked empty and nonempty NUL-sharing pairs against upstream and the two normal Lean commands. +28 matched Main source lines on b7d5; no combined native coverage.",
           "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/README.md"
         },
-        "joint": "Version-aware + direct placement at 3a5874ce reproduced all eight first source/command results with +55 net Main lines versus e3ba, in the VM. Full compound scripts expose additional placement and source-meaning requirements, including a physical path scrub overlapping a preserved old virtual read. Select no candidate until those and measured cost are reconciled."
+        "joint": "Version-aware + direct placement at 3a5874ce reproduced all eight first source/command results with +55 net Main lines versus e3ba, in the VM. Full compound scripts expose additional placement and source-meaning requirements, including a physical path scrub overlapping a preserved old virtual read. Select no candidate until those and measured cost are reconciled.",
+        "source_version_proof": "2607 original-only qualifier implies the planned encoder writes the version table and every relevant Verdaux spelling. All four installed cases qualify. Independent OS program read can still force refusal. Fresh selection after cleanup and whole-command source success remain open. denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/original-resources/README.md",
+        "cost": "3a587 combined +55 on 8 first commands only. a98d3657d includes broader fixes: Main 147/34948 physical/31334 nonblank/348 edges vs selected 146/34613/31021/343. All tracked Lean files 163/37860/33978 vs selected 162/37525/33665. Research implementation grows 335 physical lines. Compare replacement of repeated occurrence selection in writer, observation and counted result."
       },
       "whole_tail": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/native-frame.md",
       "backing_assignment": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/fibers/README.md",
