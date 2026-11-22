@@ -1,0 +1,156 @@
+--- a/Patchelf/Elf/ClassView.lean
++++ b/Patchelf/Elf/ClassView.lean
+@@ -205,17 +205,22 @@
+   let some path := (StringTable.mk (a.bytes bs)).lookup 0 | throw "unterminated PT_INTERP"
+   return path
+ 
+-def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator := true) : Except String (Array (Nat × Nat)) := do
+-  let schema := f.dynamic
+-  let stride := schema.size
+-  let mut rows := #[]
+-  unless span.within bs.size && (!requireTerminator || span.len % stride == 0) do throw "invalid dynamic extent"
+-  for i in [:span.len / stride] do
+-    let row := f.field bs schema (span.pos + i*stride)
++/-- Decode complete records through the first NULL, with the caller's exhaustion policy. -/
++def stoppedRows (read : Nat → Except String (Slot → Nat))
++    (finish : Array (Nat × Nat) → Except String (Array (Nat × Nat))) :
++    Nat → Nat → Array (Nat × Nat) → Except String (Array (Nat × Nat))
++  | 0, _, rows => finish rows
++  | fuel+1, i, rows => do
++    let row ← read i
+     let tag := row .tag
+     if tag == 0 then return rows
+-    rows := rows.push (tag,row .value)
+-  if requireTerminator then throw "unterminated dynamic table" else return rows
++    stoppedRows read finish fuel (i+1) (rows.push (tag,row .value))
++
++def Format.rows (f : Format) (bs : ByteArray) (span : Span) (requireTerminator := true) : Except String (Array (Nat × Nat)) := do
++  let stride := f.dynamic.size
++  unless span.within bs.size && (!requireTerminator || span.len % stride == 0) do throw "invalid dynamic extent"
++  stoppedRows (fun i => pure (f.field bs f.dynamic (span.pos+i*stride)))
++    (fun rows => if requireTerminator then throw "unterminated dynamic table" else pure rows) (span.len/stride) 0 #[]
+ 
+ def stringRefTag (tag : Nat) := tag == 1 || tag == 14 || tag == 15 || tag == 29
+ 
+--- a/Patchelf/Elf/ClassPlacement.lean
++++ b/Patchelf/Elf/ClassPlacement.lean
+@@ -165,14 +165,8 @@
+   let count := length / stride
+   -- The usual single mapping permits the existing dense record interpreter.
+   if let .ok area := v.runtimeOrigin world bs addr (count*stride) then return ← f.rows bs area
+-  let mut rows := #[]
+-  for i in [:count] do
+-    let cell ← v.runtimeBytes world bs (addr+i*stride) stride
+-    let row := f.field cell f.dynamic 0
+-    let tag := row .tag
+-    if tag == 0 then return rows
+-    rows := rows.push (tag,row .value)
+-  throw "unterminated runtime DYNAMIC"
++  stoppedRows (fun i => do return f.field (← v.runtimeBytes world bs (addr+i*stride) stride) f.dynamic 0)
++    (fun _ => throw "unterminated runtime DYNAMIC") count 0 #[]
+ 
+ /-- The active PHT can have two physical origins, for the main executable
+ and for a glibc-opened object. Both are interpreted in the actual i386 map. -/
+--- a/Patchelf/Elf/SourceInsertion/RowDecoder.lean
++++ b/Patchelf/Elf/SourceInsertion/RowDecoder.lean
+@@ -3,23 +3,28 @@
+ 
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView.CompactProof
+-private theorem scanUntil {α : Type} (n count : Nat) (room : n < count)
+-    (states : Nat → α) (done : α) (step : Nat → α → Except String (ForInStep α))
+-    (next : ∀ i < n, step i (states i) = .ok (.yield (states (i+1))))
+-    (last : step n (states n) = .ok (.done done)) :
+-    forIn [:count] (states 0) step = .ok done := by
+-  have scan (k i : Nat) (sum : i+k = count) (le : i ≤ n) :
+-      forIn (List.range' i k) (states i) step = .ok done := by
+-    induction k generalizing i with
++theorem stoppedRows_of_prefix (read : Nat → Except String (Slot → Nat)) (finish)
++    (rows : Array (Nat × Nat)) (room : rows.size < count)
++    (active : ∀ i : Fin rows.size, ∃ field, read i = .ok field ∧ rows[i].1 ≠ 0 ∧
++      field .tag = rows[i].1 ∧ field .value = rows[i].2)
++    (stop : ∃ field, read rows.size = .ok field ∧ field .tag = 0) :
++    stoppedRows read finish count 0 #[] = .ok rows := by
++  have scan (fuel i : Nat) (le : i ≤ rows.size) (room : rows.size < i+fuel) :
++      stoppedRows read finish fuel i (rows.extract 0 i) = .ok rows := by
++    induction fuel generalizing i with
+     | zero => omega
+-    | succ k ih =>
+-      rw [List.range'_succ,List.forIn_cons]
+-      by_cases stop : i = n
+-      · subst i; rw [last]; rfl
+-      · rw [next i (by omega)]
++    | succ fuel ih =>
++      by_cases end_ : i = rows.size
++      · subst i
++        obtain ⟨field,e,z⟩ := stop
++        simp [stoppedRows,e,z,bind,Except.bind,pure,Except.pure]
++      · have hi : i < rows.size := by omega
++        obtain ⟨field,e,nz,k,x⟩ := active ⟨i,hi⟩
++        simp only [stoppedRows,e,bind,Except.bind,k,x,beq_eq_false_iff_ne.mpr nz,Bool.false_eq_true,if_false]
++        change stoppedRows read finish fuel (i+1) ((rows.extract 0 i).push rows[i]) = .ok rows
++        rw [← Array.extract_succ_right (by omega) hi]
+         exact ih (i+1) (by omega) (by omega)
+-  simpa [Std.Legacy.Range.forIn_eq_forIn_range',Std.Legacy.Range.size] using
+-    scan count 0 (by omega) (by omega)
++  simpa using scan count 0 (by omega) (by omega)
+ 
+ theorem decode_rows (f : Format) (bytes : ByteArray) (span : Span) (rows : Array (Nat × Nat))
+     (inside : span.within bytes.size) (whole : span.len % f.dynamic.size = 0)
+@@ -31,22 +36,8 @@
+     f.rows bytes span = .ok rows := by
+   unfold Format.rows
+   simp only [inside,whole,beq_self_eq_true,ite_true,pure_bind]
+-  let states : Nat → MProd (Option (Array (Nat × Nat))) (Array (Nat × Nat)) :=
+-    fun i => ⟨none,rows.extract 0 i⟩
+-  let done : MProd (Option (Array (Nat × Nat))) (Array (Nat × Nat)) := ⟨some rows,rows⟩
+-  have go (loop : Nat → _ → Except String (ForInStep _))
+-      (next : ∀ i < rows.size, loop i (states i) = .ok (.yield (states (i+1))))
+-      (last : loop rows.size (states rows.size) = .ok (.done done)) :
+-      forIn [:span.len/f.dynamic.size] ⟨none,#[]⟩ loop = .ok done := by
+-    simpa only [states,Array.extract_empty_of_stop_le_start (by omega : 0≤0)] using
+-      scanUntil _ _ room states done loop next last
+-  rw [go]
+-  · rfl
+-  · intro i hi
+-    obtain ⟨nz,k,x⟩ := active ⟨i,hi⟩
+-    simp only [states,k,x,beq_eq_false_iff_ne.mpr nz,Bool.false_eq_true,if_false]
+-    rw [Array.extract_succ_right (by omega) hi]
+-    rfl
+-  · simp [states,done,stop]; rfl
++  apply stoppedRows_of_prefix _ _ _ room
++  · intro i; exact ⟨_,rfl,active i⟩
++  · exact ⟨_,rfl,stop⟩
+ 
+ end Patchelf.Elf.ClassView.CompactProof
+--- a/RecordScan.lean
++++ b/RecordScan.lean
+@@ -17,22 +17,11 @@
+     v.activeRuntimeRows b d.pos d.len (some ls)=.ok rows := by
+   unfold View.activeRuntimeRows
+   simp only [miss]
+-  let states : Nat → MProd (Option (Array (Nat × Nat))) (Array (Nat × Nat)) := fun i => ⟨none,rows.extract 0 i⟩
+-  let done : MProd (Option (Array (Nat × Nat))) (Array (Nat × Nat)) := ⟨some rows,rows⟩
+-  have go (loop : Nat → _ → Except String (ForInStep _))
+-      (next : ∀ i < rows.size, loop i (states i) = .ok (.yield (states (i+1))))
+-      (last : loop rows.size (states rows.size) = .ok (.done done)) :
+-      forIn [:d.len/v.format.dynamic.size] ⟨none,#[]⟩ loop = .ok done := by
+-    simpa only [states,Array.extract_empty_of_stop_le_start (by omega : 0≤0)] using
+-      CompactProof.scanUntil _ _ room states done loop next last
+-  rw [go]
+-  · rfl
+-  · intro i hi
+-    obtain ⟨cell,read,nz,k,x⟩ := next ⟨i,hi⟩
+-    simp only [states,read,bind,Except.bind,k,x,beq_eq_false_iff_ne.mpr nz,Bool.false_eq_true,if_false]
+-    rw [Array.extract_succ_right (by omega) hi]
+-    rfl
+-  · obtain ⟨cell,read,k⟩ := stop
+-    simp [states,done,read,k,bind,Except.bind]; rfl
++  apply CompactProof.stoppedRows_of_prefix _ _ _ room
++  · intro i
++    obtain ⟨cell,e,h⟩ := next i
++    exact ⟨_,by rw [e]; rfl,h⟩
++  · obtain ⟨cell,e,h⟩ := stop
++    exact ⟨_,by rw [e]; rfl,h⟩
+ 
+ end StoredMapped
