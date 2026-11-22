@@ -26,6 +26,9 @@ def replay(work, sdk, native, candidate):
     expected = json.loads((HERE / 'summary.json').read_bytes())
     assert digest((sdk / 'lean').read_bytes()) == ledger['sdk']
     assert digest(candidate.read_bytes()) == expected['candidateSource']
+    reader = ledger['modules']['Patchelf.Elf.PathSymbolNames']
+    assert reader['source'] == expected['pathSymbolNamesSource']
+    assert reader['facets']['.olean'] == expected['pathSymbolNamesOlean']
     checked = set()
 
     def bind(module):
