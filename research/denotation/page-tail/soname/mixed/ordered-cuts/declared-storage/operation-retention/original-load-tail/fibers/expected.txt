@@ -1,0 +1,5 @@
+add-needed: Except.ok (2802, some (some 2048, 53), some (some 2048, 0), false, false, false)
+add-layout: Except.ok (2802, some (some 2048, 53), some (none, 0), true, true, true)
+set-rpath: Except.ok (2802, some (some 2048, 53), some (none, 0), true, true, true)
+missing: Except.error "inaccessible i386 relocation memory"
+zero agrees with 0 / 53: true / false
