@@ -1,0 +1,143 @@
+{
+  "product": "d632ecd59507e713a7c6eb1eeeb41e66efc42a8a",
+  "parent": "b64d9010d19352967d056db8d6d030d20567dcf6",
+  "matched_main": {
+    "modules": 147,
+    "lines": 34896,
+    "direct_edges": 348,
+    "nonblank": 31287
+  },
+  "cases": {
+    "56-cli-flag-driver": {
+      "script": "9f2d83eb362bcf05fd552cfd49fba276f0ed59712a5c61dc7ef063ee7c2378c6",
+      "returncode": 0,
+      "first_output": "4594081ce886832afc0ca5deb9ee2a5d78d0a6455ad6315691086b9808de5c24"
+    },
+    "59-program-path-bytes": {
+      "script": "6672a7627e353b9003b1573e54486d699e02885fdc16c1a63f692131bd0ec1a9",
+      "returncode": 0,
+      "first_output": "8728768e19df42f56ef5cfd2c6bb6ddd1864f541b6f19c1b7bb28743be35245f"
+    },
+    "60-cli-path-occurrences": {
+      "script": "7087fc28cf1fec3e554639ab5327e615562eb752fab1c1a474b1e81449d6872f",
+      "returncode": 0,
+      "first_output": "310a6de0ff34e785d44dc3e6160dd1b41565e74238a9a776dacf544546176a98"
+    },
+    "61-cli-program-roles": {
+      "script": "d0bb2b99ddab6776d7ca919dc5b12b94e83360fe99c759e0db7d99dfaebc2481",
+      "returncode": 1,
+      "first_output": "a64f75258e1f7c6c158713d22dd3df262d1a7d7c4e9e62f952ad92fbebe86875",
+      "stopped_at": "--set-rpath /x; initial LOAD tail overlaps an owned output",
+      "92d_readback": {
+        "modes": [
+          "linuxMain",
+          "glibcOpened"
+        ],
+        "original_span": [
+          130960,
+          1821
+        ],
+        "changed": [
+          [
+            66816,
+            192,
+            112
+          ],
+          [
+            67241,
+            111,
+            120
+          ],
+          [
+            67242,
+            108,
+            0
+          ],
+          [
+            67243,
+            100,
+            88
+          ]
+        ],
+        "original_physical_spelling": [
+          67240,
+          "/old\u0000"
+        ]
+      }
+    }
+  },
+  "dormant": {
+    "source": "7f4c064c28267df8257d299594ae253c7e051c9d8c08c08010edce876de86947",
+    "opaque_on_change": "refused",
+    "opaque_on_adjacent": "accepted",
+    "observed_bytes": [
+      1,
+      127
+    ]
+  },
+  "native_builds": 0,
+  "changed_bindings": {
+    "Patchelf.Elf.InitialLoadTail": {
+      "direct": [
+        "Patchelf.Elf.ClassCacheNotes",
+        "Patchelf.Elf.ClassObjects",
+        "Patchelf.Elf.FileTrailer",
+        "Patchelf.Elf.ProgramReadRole"
+      ],
+      "facets": {
+        ".lean": "4ec04f893ee7155eec5a3d8b74f6f4f028c902fb80ad07ccd792a35a21b48bb8",
+        ".olean": "02cb8f7f0078d65c1033f3b84e85566a06cabfb8af62a8e7dce64710f3429b05",
+        ".olean.private": "af0c83b255d76b0c4a396b58d029a4cbbcb5099fc59c5ebdafef5a5e3f2852a7",
+        ".olean.server": "bf6f5f62e15cb012042ce27a3fdfefb31331c978b21e59ecc92826154c7c8bd7",
+        ".ir": "cb3376557dfa8fdf0fb66f37d4a6573a70fa588dd14503d6a79a19f9b2669e01"
+      }
+    },
+    "Patchelf.CLI.Flags": {
+      "direct": [
+        "Patchelf.Elf.InitialLoadTail",
+        "Patchelf.Elf.ClassCacheInvalidation",
+        "Patchelf.Elf.OrderedAdd",
+        "Patchelf.Elf.DirectRemoval",
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.RenameNames",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.Elf.ResolutionCacheIO",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.Elf.ClassDynamicFlags",
+        "Patchelf.Elf.ClassInterpRepair",
+        "Patchelf.Elf.MipsRuntime",
+        "Patchelf.Elf.PrintedRunpath",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.MixedPathSpelling",
+        "Patchelf.Elf.ClassSoname",
+        "Patchelf.Elf.ClassNeeded",
+        "Patchelf.Elf.StoredRunpathStop",
+        "Patchelf.Elf.RuntimePathStop",
+        "Patchelf.Elf.MappedPathStop",
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.Elf.PathDynamicAdvance",
+        "Patchelf.Elf.PathlessMemory"
+      ],
+      "facets": {
+        ".lean": "15d62b39adfbfe1eb76f104eea112bf7808be63d263e600f8d957503da6923f2",
+        ".olean": "71c1e93a1207cedb43a939e211ced659521096da29b216d287926bf21211f0d9",
+        ".olean.private": "53109c95ce8a4932d050e9cf28a6bf1dd84950c21c3aefefa9c752b44e7401c2",
+        ".olean.server": "d646b1889e18318d40ff2c998010d346d683725cdf38a20a28a470e131953795",
+        ".ir": "7cc503a24aba9cafd06636a03ad0e0e7c83b825ea5f81055b99611a2bd451583"
+      }
+    },
+    "Patchelf.Main": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".lean": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11",
+        ".olean": "a9e91fb4d813c6f56ac63fbe78a828db278b16d68e85f44fc4aeb2bace485bbd",
+        ".olean.private": "f7438b456ac9b905202b40ac6007cb3bedcb1e28aeb58d3540f60bf109ddd121",
+        ".olean.server": "a6e88513b93db89a6cfb549bd6c32fd5bc5b3fb692a0ba6194d03030087473f8",
+        ".ir": "215a2351c59f50ba589d251d7f97972163c94ae76d8495b3b98138cce7aee69b"
+      }
+    }
+  }
+}

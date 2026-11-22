@@ -1,0 +1,130 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 7427077ad..174baa0ea 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -177,6 +177,11 @@ def keepsPathSuffix (src : ByteArray) (e : ElfFile) (out : ByteArray) : Bool :=
+   let tail := src.size - body
+   tail ≤ out.size && out.extract (out.size-tail) out.size == src.extract body src.size
+ 
++def restorePoolReaders (input : ByteArray) (e : ElfFile) (out : ByteArray) := do
++  let reads := pathProgramReads input e
++  if reads.isEmpty then return out
++  restorePathProgramReadsIn reads (← (parse out).mapError parseErrorMessage).elf out
++
+ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+     (place : ClassView.PathNameSource → Except String ByteArray) (growing := false) (force := true) : Except String ByteArray := do
+   ClassView.need ((ResolutionCache.cacheOwner input e).toOption == some none)
+@@ -189,6 +194,7 @@ def moveOrdinaryPoolUsing (input : ByteArray) (e : ElfFile) (raw : ByteArray)
+   let some target ← ClassView.pathNameSource out | throw "missing moved path roles"
+   ClassView.need (ClassView.MappedPathSet.supported target true) "unsupported moved-pool cleanup target"
+   let out ← ClassView.MappedPathSet.cleanup input source out (moved := true)
++  let out ← if growing then restorePoolReaders input e out else pure out
+   let out ← if force then ClassView.MappedPathSet.check input source raw true out
+     else PathOccurrences.check input source raw false out
+   ClassView.need ((growing || out.size == input.size) && keepsPathSuffix input e out)
+@@ -374,6 +380,12 @@ def moveSectionDirectory (src : ByteArray) (e : ElfFile) (raw : ByteArray) : Exc
+       need (payload.within raw.size && payload.bytes raw == payload.bytes result) "opaque payload observes directory move"
+   return result
+ 
++open ClassView in
++def placeStringTails (src : ByteArray) (e : ElfFile) (demand : InitialLoadTail.Demand) (out : ByteArray) := do
++  match InitialLoadTail.place demand out with
++  | .ok result => return result
++  | .error why => (moveSectionDirectory src e out >>= InitialLoadTail.place demand) <|> throw why
++
+ open ClassView MappedPathSet in
+ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray) : FlagRun Unit := do
+   let src := st.bytes
+@@ -382,7 +394,7 @@ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray
+   let edited ← IO.ofExcept ((neededAddition e names).mapError CliError.message)
+   let tails ← IO.ofExcept (InitialLoadTail.acquire source.view src)
+   let check := fun raw => do
+-    let out ← InitialLoadTail.place tails raw
++    let out ← restorePoolReaders src e (← placeStringTails src e tails raw)
+     let final ← (parse out).mapError parseErrorMessage
+     let _ ← (validateImageSections out final.elf).mapError (·.message)
+     let (cacheFree,_,_) ← ResolutionCache.prepareEdit out final.elf
+@@ -395,8 +407,8 @@ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray
+   let out ← IO.ofExcept <| (ordinary >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) >>= check) <|>
+     (placedStringPool opts src e edited source (some 0) true >>= check) <|>
+-    (ordinary >>= moveSectionDirectory src e >>= check) <|>
+-    (advanceNeededPool opts src e edited source >>= check)
++    ((advanceNeededPool opts src e edited source >>= check).mapError fun why =>
++      match restorePathProgramReadsIn (pathProgramReads src e) e src with | .error cause => cause | .ok _ => why)
+   flagStep (.ok (.bytes out))
+   IO.ofExcept (checkTypedAddition src source names (← get).bytes)
+ 
+@@ -473,7 +485,7 @@ def setWholeSoname (opts : Options) (st : FlagFileState) (raw : ByteArray) (iden
+   let edited := dynamicRowImage e rows (finalTagIndex rows .soname) ⟨.soname,pool.bytes.size.toUInt64⟩
+     (some (pool.appendPathBytes raw).toTable)
+   let demand ← if identity then pure [] else IO.ofExcept (InitialLoadTail.acquire s.view src)
+-  let check := fun out => InitialLoadTail.place demand out >>= checkSoname src s raw
++  let check := fun out => placeStringTails src e demand out >>= checkSoname src s raw
+   let ordinary := if identity then .ok src else
+     FileTrailer.restore src e (FileTrailer.split src e) (encodeEditWith opts.pageSize e edited)
+   let inserts := [("--add-debug-tag",DynTag.debug),("--no-default-lib",.flags1)].countP fun (k,t) =>
+@@ -584,7 +596,7 @@ def flagRunActions (a : FlagArgs) (opts : Options) (ordinaryPath : Bool := false
+           | .bytes bytes => return bytes
+           | _ => throw "expected search-path bytes"
+         let normal := (PathOccurrences.Evidence.registered currentRoles).place st.bytes path opts.forceRpath opts.pageSize write
+-        let out ← IO.ofExcept <| if wholeStrings && st.retained.isNone then
++        let out ← IO.ofExcept <| if wholeStrings then
+           (do let bytes ← normal
+               ClassView.need (keepsPathSuffix st.bytes st.parsed.elf bytes) "path edit changes file trailer"
+               ClassView.InitialLoadTail.place (← ClassView.InitialLoadTail.fromImage st.bytes) bytes) <|>
+@@ -701,7 +713,7 @@ def flagBytes (a : FlagArgs) (opts : Options)
+     (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
+   let demands ← if out != input && ["--set-rpath","--set-soname","--add-needed"].any (fun k => (a.bytesValue k).isSome) then
+     ClassView.InitialLoadTail.fromImage input else pure []
+-  let placed ← ClassView.InitialLoadTail.place demands out
++  let placed ← ClassView.InitialLoadTail.placeWith true demands out
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+     ClassView.retainStartupTable input placed opts.pageSize else pure placed
+   if a.editsSearchPath && out != input then
+diff --git a/lean/Patchelf/Elf/InitialLoadTail.lean b/lean/Patchelf/Elf/InitialLoadTail.lean
+index d5872da08..4f467657d 100644
+--- a/lean/Patchelf/Elf/InitialLoadTail.lean
++++ b/lean/Patchelf/Elf/InitialLoadTail.lean
+@@ -2,6 +2,7 @@ module
+ public import Patchelf.Elf.ClassCacheNotes
+ public import Patchelf.Elf.ClassObjects
+ public import Patchelf.Elf.FileTrailer
++public import Patchelf.Elf.ProgramReadRole
+ @[expose] public section
+ namespace Patchelf.Elf.ClassView.InitialLoadTail
+ 
+@@ -54,12 +55,19 @@ def retain (demand : Demand) (v : View) (out : ByteArray) : Except String Unit :
+     for (s,wanted) in reads do
+       need ((← objectPayload v out ls s) == wanted) "ADD changes initial LOAD tail"
+ 
+-def place (demand : Demand) (raw : ByteArray) : Except String ByteArray := do
++def placeWith (dormant : Bool) (demand : Demand) (raw : ByteArray) : Except String ByteArray := do
+   if demand.isEmpty then return raw
+   let v ← view raw
+   if (retain demand v raw).isOk then return raw
+   let pe ← (parse raw).mapError (fun e => s!"parse failed: {repr e}")
+   let own := (FileTrailer.ownership raw pe.elf).ranges
++  let claim := fun (r : FileTrailer.Interval) i => r.start ≤ i && i < r.stop
++  let retry := do
++    guard dormant
++    let p ← pe.elf.phdrs.find? fun h => programReadRole raw pe.elf h == ProgramReadRole.dynamic
++    let others := pe.elf.phdrs.filter fun h => hasProgramPayload h && h.type != Layout.PhType.PT_DYNAMIC
++    let hard := (FileTrailer.ownership raw {pe.elf with phdrs := others}).ranges
++    return fun i => p.offset.val ≤ i && i < p.offset.val+p.filesz.val && !hard.any (claim · i)
+   let mut out := raw
+   for (mode,reads) in demand do
+     let (ls,_) ← activation v raw mode
+@@ -74,9 +82,11 @@ def place (demand : Demand) (raw : ByteArray) : Except String ByteArray := do
+           let j := a-s.pos
+           let byte := ((wanted.2.get? (j/4096)).bind (·[j%4096]?)).getD 0
+           if out[i]? == some byte then continue
+-          need (!own.any fun r => r.start ≤ i && i < r.stop) "initial LOAD tail overlaps an owned output"
++          need (!own.any (claim · i) || retry.any (· i)) "initial LOAD tail overlaps an owned output"
+           out := out.set! i byte
+   retain demand (← view out) out
+   return out
+ 
++abbrev place := placeWith false
++
+ end Patchelf.Elf.ClassView.InitialLoadTail

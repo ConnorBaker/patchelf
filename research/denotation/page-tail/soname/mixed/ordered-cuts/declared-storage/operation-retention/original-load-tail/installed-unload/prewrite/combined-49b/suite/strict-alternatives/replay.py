@@ -19,11 +19,15 @@ for key in ["product", "sdk", "flat", "old-editor"]:
     parser.add_argument("--"+key, type=Path, required=True)
 parser.add_argument("--direct", action="store_true")
 parser.add_argument("--extent-room", action="store_true")
+parser.add_argument("--later-resources", action="store_true")
 args = parser.parse_args()
+if args.later_resources: args.extent_room = True
 if args.extent_room: args.direct = True
 repo, sdk, flat, old = (p.resolve() for p in [args.product,args.sdk,args.flat,args.old_editor])
 sha = lambda b: hashlib.sha256(b).hexdigest()
 changed = {"Patchelf/CLI/Flags","Patchelf/Main"}
+
+if args.later_resources: changed.add("Patchelf/Elf/InitialLoadTail")
 
 def git(path):
     return sp.check_output(["git","-C",repo,"show",version+":"+path])
@@ -59,8 +63,22 @@ with tempfile.TemporaryDirectory(prefix="e3-strict-suite-") as tmp:
     sp.run(["patch","-p1","-i",here/("direct-layout.patch" if args.direct else "suite-layout.patch")],cwd=w,check=True)
     if args.extent_room:
         sp.run(["patch","-p1","-i",here/"extent-room.patch"],cwd=w,check=True)
-    for module in ("Patchelf/CLI/Flags","Patchelf/Main"):
+    order = ["Patchelf/CLI/Flags","Patchelf/Main"]
+    if args.later_resources:
+        sp.run(["patch","-p1","-i",here/"later-resources.patch"],cwd=w,check=True)
+        order.insert(0,"Patchelf/Elf/InitialLoadTail")
+    for module in order:
         sp.run([sdk/"lean","-DwarningAsError=true","-o",module+".olean",module+".lean"],cwd=layer,env=env,check=True)
+    if args.later_resources:
+        changes = json.loads((here/"later-results.json").read_text())["changed_bindings"]
+        for module in order:
+            name = module.replace("/",".")
+            for suffix,digest in changes[name]["facets"].items():
+                assert sha((layer/(module+suffix)).read_bytes()) == digest, (module,suffix)
+            actual = sp.check_output([sdk/"lean","--deps",module+".lean"],cwd=layer,env=env,text=True).splitlines()
+            direct = [".".join(Path(f).relative_to(layer).with_suffix("").parts) for f in actual if Path(f).is_relative_to(layer)]
+            assert direct == changes[name]["direct"], (module,direct)
+            sp.run([sdk/"leanchecker",name],cwd=layer,env=env,check=True)
     (w/"MainOnly.lean").write_text("import Patchelf.Main\n")
     for name,rec in rows.items():
         case=w/"first"/name
@@ -93,5 +111,7 @@ with tempfile.TemporaryDirectory(prefix="e3-strict-suite-") as tmp:
     assert negative.returncode and "opaque payload observes directory move" in negative.stderr
     if args.extent_room:
         sp.run([sys.executable,here/"extent-room.py",repo,sdk/"lean"],cwd=w,env=env,check=True)
+    if args.later_resources:
+        sp.run([sys.executable,here/"later-scripts.py",repo,sdk,w,old],cwd=w,env=env,check=True)
     print(actual,end="")
     print("Four original refusals explained, four actual command outputs and opaque e_shoff refusal verified.")
