@@ -1,0 +1,244 @@
+{
+  "width96/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=7 reads=406 clipped=41",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "ef8d36cc0d2ab499741b35af313296698cc8558ffa348042fbb1cd3c6a36c239",
+    "publicSHA": "8be302a80f5cb6ef96ed9f125174284df9d85c510b269eae36b46af33ab003ab"
+  },
+  "width96/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=7 reads=406 clipped=41",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e",
+    "publicSHA": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e"
+  },
+  "zero/x": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=5 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "90d98e44aa514c653def58609b296e8087e71e1da0646f40799115f927547851",
+    "publicSHA": "4b2da90a20dde308d43fce614003aba8b90c9212c240c11efbdb3bb5ab952541"
+  },
+  "zero/long": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=5 clipped=0",
+      "preferred Except.error \"initial object data changed\"",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "a974d38a0c52633f100f4d2c4ee99bbffbfd23fbd1d69337cb45a9f59b7ca9bb",
+    "publicSHA": "a974d38a0c52633f100f4d2c4ee99bbffbfd23fbd1d69337cb45a9f59b7ca9bb"
+  },
+  "function/x": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=5 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "d2a527a881fcf71dd965cc87b1dc31ace201fc4eb16ceba89dae4c3d165fcd36",
+    "publicSHA": "c308037782ce93d5fbabbfca32b6d553e64037cfbc6ab6cf216057eab20b8c17"
+  },
+  "function/long": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=5 clipped=0",
+      "preferred Except.error \"initial object data changed\"",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "8fa868a50c36e8fe6fcf0a8a993940f0459383095d6483b410ebfeac578a40b3",
+    "publicSHA": "8fa868a50c36e8fe6fcf0a8a993940f0459383095d6483b410ebfeac578a40b3"
+  },
+  "noobjs/x": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=0 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "186d6ce94632c9c8d37f2901ca4107bd1c1993c3190f7b385b94098d71559fa4",
+    "publicSHA": "e54b2f446962dd5b50427e52d49c274171161eea3c07ea3f3090c0bb5fff6470"
+  },
+  "noobjs/long": {
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=0 clipped=0",
+      "preferred Except.ok 5505",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "90c9dc51ac378e684b5d7e02559972f0c1e60bfa973f2978130671aa771db620",
+    "publicSHA": "e2081914d68aa4ec8c7a02c7840627ce6451ee6dc4ef98fa2b4fc70feaf8828f"
+  },
+  "tail/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "1ff433e97b72916a0e229562279154122f2771a56bb39ef13bcc5f73aab5e520",
+    "publicSHA": "b69b930ecd9c73b529e833f8b5ad68c11e887ca9c850e7adf4fef8e0a905f0b5"
+  },
+  "tail/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+    "publicSHA": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0"
+  },
+  "last/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194951, 1)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=6 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "714e9eabae2216169dd7121ff7f4b3a9204704624d3fa54d85ffa53b1c01dbf2",
+    "publicSHA": "7408e92ab38e284de29141d71bb97eaf8e31351b41b228fe92c928dd32de6cca"
+  },
+  "last/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194951, 1)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "9a1035a6cb4f930f04cd1140da297b233c28ac2b190cd16f99c08879190b0bd0",
+    "publicSHA": "9a1035a6cb4f930f04cd1140da297b233c28ac2b190cd16f99c08879190b0bd0"
+  },
+  "zero-marker/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=7 reads=406 clipped=41",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "2e0cebee228a24835d0a490719517bf7322bd4abc575b21ec1dbcb2174ef43fc",
+    "publicSHA": "a2a3cb0c0a7648607a7f7ca135bdd0468ea4c2aa4d4a6098556a1913c0a44009"
+  },
+  "zero-marker/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=7 reads=406 clipped=41",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914",
+    "publicSHA": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914"
+  },
+  "unregistered-marker/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=7 reads=401 clipped=41",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "6e6869062a7e129950ec40c7b98ec420f110a7ea67ceedb482a749b047bb6ca6",
+    "publicSHA": "a1bf43a36118c9f9c3afa6c47efd1649393e496823aee2ee7e525f581da7f07c"
+  },
+  "unregistered-marker/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=7 reads=401 clipped=41",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "c4ff1ab3dbf22e521c89705dc7bd629c6009ac5128e114e3438fd1be922f2869",
+    "publicSHA": "c4ff1ab3dbf22e521c89705dc7bd629c6009ac5128e114e3438fd1be922f2869"
+  },
+  "strsz43/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": null,
+    "publicSHA": "7cf405922d5200d491948e7c63effac0ee2f36b0bfed3cbcb6ab93c0a012adfa"
+  },
+  "strsz43/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": null,
+    "publicSHA": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0"
+  },
+  "strsz45/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": null,
+    "publicSHA": "bd78594c0bb075a1ea26a973050d1a5ae7a27c49b7a350b86160ba2d2235731b"
+  },
+  "strsz45/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": null,
+    "publicSHA": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0"
+  },
+  "zero-sized-sampled/x": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=7 reads=401 clipped=41",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "4e8b9cc2a82b20088751b5e775eba5b3dbc83c952187b3a06f420638021b216a",
+    "publicSHA": "3814cf84b5f28019d635a1c6f136cc8c3abf08226e8d7b26d8b4f491d6c2971e"
+  },
+  "zero-sized-sampled/long": {
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=7 reads=401 clipped=41",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "forecastSHA": "36a48cd9fe08515cbca5cb1b7b91cc0e0cdca0805a880d44832073ea042a1649",
+    "publicSHA": "36a48cd9fe08515cbca5cb1b7b91cc0e0cdca0805a880d44832073ea042a1649"
+  }
+}

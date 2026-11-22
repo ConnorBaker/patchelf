@@ -1,0 +1,177 @@
+{
+  "rebuilt": {
+    "CleanCase": {
+      "source": "927dc0d2e1da68674f1a020956fc4764bfdbf3c5eef819ef99478b708e91feae",
+      "olean": "b3c215b66ca510044191da30dd08bcd9019a55a64f9c006c9897338350eba2dd",
+      "physical": 62,
+      "direct": [
+        "ActualRoles",
+        "CleanupWords",
+        "ImageOS",
+        "PolicySupport",
+        "Registered",
+        "SourceSuffix",
+        "SupportedFinish"
+      ]
+    },
+    "CutReadback": {
+      "source": "14d179f62743f638ba3481b1a16ca992137883dda61bca9b91ac9d0d33983d58",
+      "olean": "f1e10952dba85c92dc4e433c801a89d9a9a96ef3b5a1b76b89ce82bee8d255f7",
+      "physical": 31,
+      "direct": [
+        "CutWire",
+        "PoolValidity",
+        "StoredReads"
+      ]
+    },
+    "CutWire": {
+      "source": "168f5a1e5fbae8c7b6df52f3bb9c8480dc2531af3e10a62327bde78ed1dfa141",
+      "olean": "103c78cad8464eb824ff206328475415cd0023d5729498648d2359233d1519ff",
+      "physical": 85,
+      "direct": [
+        "CleanBacking",
+        "CleanCase",
+        "WireHeader"
+      ]
+    },
+    "Prepared": {
+      "source": "a43f5b4cfc5d5a162c8f040d2fd5b9437aa2a9aceca41f32a0715a659bdb4382",
+      "olean": "e9cb942c3333fa1c08ff6fe6f55ced1cf48f7906ee19d9d581c9f6b321001b3c",
+      "physical": 50,
+      "direct": [
+        "BareBytes",
+        "Context",
+        "CutReadback",
+        "CutValidity"
+      ]
+    },
+    "PreparedCase": {
+      "source": "ef88edd4a8a2fe8e7c1322c8af8aab4ccb236225689e549f96ab79b8d1543914",
+      "olean": "07282d959b774ee3aad380e39876c31e8a96628f1f841d7f783821dfaf0a440e",
+      "physical": 8,
+      "direct": [
+        "Prepared"
+      ]
+    },
+    "PublicMain": {
+      "source": "82d21f35287276558d24729649d84012ad7e30852fe2d260c4adedc9c1a235fe",
+      "olean": "eeb1c77494684d7e74574fe17a9907c6834d249b8ecf8d0cbf970305974d0ecc",
+      "physical": 26,
+      "direct": [
+        "OneFile",
+        "ReachedCommit"
+      ]
+    },
+    "ReachedCommit": {
+      "source": "125b3818a87c21341fede2119b3a745300ca1483677a699aa7ab6b6194e653f1",
+      "olean": "ee7e0c7522f4a30770379621235ff995c4a49475bbf04e81cbac4c3559ba3316",
+      "physical": 22,
+      "direct": [
+        "Prepared"
+      ]
+    },
+    "RecoveredFile": {
+      "source": "88f1f0787f484c29ac881ad58d0360914be4e67d5c1cdb0d39978b5049527202",
+      "olean": "098c449927cd5636d1ae935f91a6e5bb15684172746ca053e1bb7bd47256ac72",
+      "physical": 59,
+      "direct": [
+        "CaseVacant",
+        "EmptyRestore",
+        "Realized",
+        "StorageOwner",
+        "SymbolSupport"
+      ]
+    },
+    "StorageOwner": {
+      "source": "039a06792d35bb41f1a996f004448e3fab4e3a86e67849680940bde9c04ecba6",
+      "olean": "71c5c88184933ee0070e6345f7f8a7ce5ffe50a6ce731dfd4afc24663b92d21c",
+      "physical": 20,
+      "direct": [
+        "RestoreForecast",
+        "StoredReads",
+        "WireHeader"
+      ]
+    },
+    "SupportedFinish": {
+      "source": "1d966ac43bf9d64d61eae0e645d27867970202c42afede4e674acb789608e168",
+      "olean": "aa8e33c506533a8bd6658bc735650e20bc0c6bdce2b2714f331a4522b38282a2",
+      "physical": 13,
+      "direct": [
+        "RecoveredFile",
+        "StagedStorage"
+      ]
+    },
+    "WireHeader": {
+      "source": "4a985434fa91c0d9bcd7dd0cd1ce81e209c63a365e0226c4bef72eff2b3f8dad",
+      "olean": "e80135387b4937c5c2fd8625af1ff40d1ebb3c7b52d66aef1dba64eb1ac85ce6",
+      "physical": 18,
+      "direct": [
+        "ImageTyped"
+      ]
+    }
+  },
+  "canonical": {
+    "Prepared": [
+      272,
+      43751,
+      560
+    ],
+    "PreparedCase": [
+      273,
+      43759,
+      561
+    ],
+    "PublicMain": [
+      282,
+      44084,
+      573
+    ],
+    "RecoveredFile": [
+      208,
+      39819,
+      444
+    ],
+    "Registered": [
+      156,
+      35149,
+      355
+    ],
+    "StagedStorage": [
+      168,
+      35956,
+      375
+    ]
+  },
+  "trial": {
+    "Prepared": [
+      273,
+      43748,
+      562
+    ],
+    "PreparedCase": [
+      274,
+      43756,
+      563
+    ],
+    "PublicMain": [
+      283,
+      44081,
+      575
+    ],
+    "RecoveredFile": [
+      209,
+      39827,
+      446
+    ],
+    "Registered": [
+      156,
+      35149,
+      355
+    ],
+    "StagedStorage": [
+      168,
+      35956,
+      375
+    ]
+  }
+}

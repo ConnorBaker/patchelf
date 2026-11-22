@@ -1,0 +1,963 @@
+{
+  "width96/x": {
+    "id": "width96/x",
+    "sha": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "8be302a80f5cb6ef96ed9f125174284df9d85c510b269eae36b46af33ab003ab",
+        "bytes": 2049
+      },
+      "qualified": {
+        "sha": "ef8d36cc0d2ab499741b35af313296698cc8558ffa348042fbb1cd3c6a36c239",
+        "bytes": 67081
+      },
+      "native": {
+        "sha": "8be302a80f5cb6ef96ed9f125174284df9d85c510b269eae36b46af33ab003ab",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=7 reads=406 clipped=41",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "width96/long": {
+    "id": "width96/long",
+    "sha": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e",
+        "bytes": 67113
+      },
+      "qualified": {
+        "sha": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=7 reads=406 clipped=41",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "c95f90c1b14b056e2698d1a83b957d8189b28075e63c4bc3513c93ec2194942e",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "zero/x": {
+    "id": "zero/x",
+    "sha": "1dc5196576495c16f978a2867a73969dcf6e6b1d07e1cafacdfa0a688ce5f925",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "4b2da90a20dde308d43fce614003aba8b90c9212c240c11efbdb3bb5ab952541",
+        "bytes": 2049
+      },
+      "qualified": {
+        "sha": "90d98e44aa514c653def58609b296e8087e71e1da0646f40799115f927547851",
+        "bytes": 67081
+      },
+      "native": {
+        "sha": "4b2da90a20dde308d43fce614003aba8b90c9212c240c11efbdb3bb5ab952541",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=5 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "zero/long": {
+    "id": "zero/long",
+    "sha": "1dc5196576495c16f978a2867a73969dcf6e6b1d07e1cafacdfa0a688ce5f925",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a974d38a0c52633f100f4d2c4ee99bbffbfd23fbd1d69337cb45a9f59b7ca9bb",
+        "bytes": 67113
+      },
+      "qualified": {
+        "sha": "a974d38a0c52633f100f4d2c4ee99bbffbfd23fbd1d69337cb45a9f59b7ca9bb",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "a974d38a0c52633f100f4d2c4ee99bbffbfd23fbd1d69337cb45a9f59b7ca9bb",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=5 clipped=0",
+      "preferred Except.error \"initial object data changed\"",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ]
+  },
+  "function/x": {
+    "id": "function/x",
+    "sha": "868188f99f3d257b1157070c6f4eedce62d151d1861e503ba00a75466938d013",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "c308037782ce93d5fbabbfca32b6d553e64037cfbc6ab6cf216057eab20b8c17",
+        "bytes": 2049
+      },
+      "qualified": {
+        "sha": "d2a527a881fcf71dd965cc87b1dc31ace201fc4eb16ceba89dae4c3d165fcd36",
+        "bytes": 67081
+      },
+      "native": {
+        "sha": "c308037782ce93d5fbabbfca32b6d553e64037cfbc6ab6cf216057eab20b8c17",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=5 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "function/long": {
+    "id": "function/long",
+    "sha": "868188f99f3d257b1157070c6f4eedce62d151d1861e503ba00a75466938d013",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "8fa868a50c36e8fe6fcf0a8a993940f0459383095d6483b410ebfeac578a40b3",
+        "bytes": 67113
+      },
+      "qualified": {
+        "sha": "8fa868a50c36e8fe6fcf0a8a993940f0459383095d6483b410ebfeac578a40b3",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "8fa868a50c36e8fe6fcf0a8a993940f0459383095d6483b410ebfeac578a40b3",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=5 clipped=0",
+      "preferred Except.error \"initial object data changed\"",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ]
+  },
+  "noobjs/x": {
+    "id": "noobjs/x",
+    "sha": "bbef24f20a8d0a012ea0bc111aa86abe826d96c570664ea13282df9170f8547c",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "e54b2f446962dd5b50427e52d49c274171161eea3c07ea3f3090c0bb5fff6470",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "e54b2f446962dd5b50427e52d49c274171161eea3c07ea3f3090c0bb5fff6470",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "noobjs/long": {
+    "id": "noobjs/long",
+    "sha": "bbef24f20a8d0a012ea0bc111aa86abe826d96c570664ea13282df9170f8547c",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "e2081914d68aa4ec8c7a02c7840627ce6451ee6dc4ef98fa2b4fc70feaf8828f",
+        "bytes": 5505
+      },
+      "native": {
+        "sha": "e2081914d68aa4ec8c7a02c7840627ce6451ee6dc4ef98fa2b4fc70feaf8828f",
+        "bytes": 5505
+      }
+    },
+    "probe": [
+      "objects=0 dynamicObjects=0 extents=[] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.ok 5505",
+      "ordinary Except.ok 5505",
+      "public Except.ok ()"
+    ]
+  },
+  "tail/x": {
+    "id": "tail/x",
+    "sha": "235603b638157c0edcba7d29710f2b75d0f134b5f89e6ae6388dc7fe838508d2",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "b69b930ecd9c73b529e833f8b5ad68c11e887ca9c850e7adf4fef8e0a905f0b5",
+        "bytes": 2049
+      },
+      "qualified": {
+        "sha": "1ff433e97b72916a0e229562279154122f2771a56bb39ef13bcc5f73aab5e520",
+        "bytes": 67081
+      },
+      "native": {
+        "sha": "b69b930ecd9c73b529e833f8b5ad68c11e887ca9c850e7adf4fef8e0a905f0b5",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "tail/long": {
+    "id": "tail/long",
+    "sha": "235603b638157c0edcba7d29710f2b75d0f134b5f89e6ae6388dc7fe838508d2",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      },
+      "qualified": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "235603b638157c0edcba7d29710f2b75d0f134b5f89e6ae6388dc7fe838508d2",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "last/x": {
+    "id": "last/x",
+    "sha": "ee9d176c4f769e6698467f602d2b9a12a695d8fdaa08ab0a6860601e9d61d3cc",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "7408e92ab38e284de29141d71bb97eaf8e31351b41b228fe92c928dd32de6cca",
+        "bytes": 2049
+      },
+      "qualified": {
+        "sha": "714e9eabae2216169dd7121ff7f4b3a9204704624d3fa54d85ffa53b1c01dbf2",
+        "bytes": 67081
+      },
+      "native": {
+        "sha": "7408e92ab38e284de29141d71bb97eaf8e31351b41b228fe92c928dd32de6cca",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194951, 1)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67081 cut=2 reads=6 clipped=0",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "last/long": {
+    "id": "last/long",
+    "sha": "ee9d176c4f769e6698467f602d2b9a12a695d8fdaa08ab0a6860601e9d61d3cc",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "9a1035a6cb4f930f04cd1140da297b233c28ac2b190cd16f99c08879190b0bd0",
+        "bytes": 67113
+      },
+      "qualified": {
+        "sha": "9a1035a6cb4f930f04cd1140da297b233c28ac2b190cd16f99c08879190b0bd0",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "9a1035a6cb4f930f04cd1140da297b233c28ac2b190cd16f99c08879190b0bd0",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194951, 1)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-ok 67113 cut=2 reads=6 clipped=0",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ]
+  },
+  "zero-marker/x": {
+    "id": "zero-marker/x",
+    "sha": "2fbb83caef9899a590f319f8128d4030bfae39ded1e75c467b989aff57b69acc",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a2a3cb0c0a7648607a7f7ca135bdd0468ea4c2aa4d4a6098556a1913c0a44009",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "a2a3cb0c0a7648607a7f7ca135bdd0468ea4c2aa4d4a6098556a1913c0a44009",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "zero-marker/long": {
+    "id": "zero-marker/long",
+    "sha": "2fbb83caef9899a590f319f8128d4030bfae39ded1e75c467b989aff57b69acc",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "2fbb83caef9899a590f319f8128d4030bfae39ded1e75c467b989aff57b69acc",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          0,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "398c087bec8bbe978165a9350d254f4ffc8c9d124202cefac350e81d7def8914",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          0,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "unregistered-marker/x": {
+    "id": "unregistered-marker/x",
+    "sha": "12d81f53c2682a87d0d7f07b3395c12d03a5afe0f2e6898439076031f112c525",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a1bf43a36118c9f9c3afa6c47efd1649393e496823aee2ee7e525f581da7f07c",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "a1bf43a36118c9f9c3afa6c47efd1649393e496823aee2ee7e525f581da7f07c",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "unregistered-marker/long": {
+    "id": "unregistered-marker/long",
+    "sha": "12d81f53c2682a87d0d7f07b3395c12d03a5afe0f2e6898439076031f112c525",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "c4ff1ab3dbf22e521c89705dc7bd629c6009ac5128e114e3438fd1be922f2869",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "c4ff1ab3dbf22e521c89705dc7bd629c6009ac5128e114e3438fd1be922f2869",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "12d81f53c2682a87d0d7f07b3395c12d03a5afe0f2e6898439076031f112c525",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "c4ff1ab3dbf22e521c89705dc7bd629c6009ac5128e114e3438fd1be922f2869",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          0,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "strsz43/x": {
+    "id": "strsz43/x",
+    "sha": "0d5cd54f3c97a979479ef29d754d254a78e4dd1b00786e62e8697208a21d7940",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "7cf405922d5200d491948e7c63effac0ee2f36b0bfed3cbcb6ab93c0a012adfa",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "7cf405922d5200d491948e7c63effac0ee2f36b0bfed3cbcb6ab93c0a012adfa",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "strsz43/long": {
+    "id": "strsz43/long",
+    "sha": "0d5cd54f3c97a979479ef29d754d254a78e4dd1b00786e62e8697208a21d7940",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "0d5cd54f3c97a979479ef29d754d254a78e4dd1b00786e62e8697208a21d7940",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          1,
+          "",
+          "patchelf: invalid dynamic path string"
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "strsz45/x": {
+    "id": "strsz45/x",
+    "sha": "88dfe184666d7cec149163853fb2914c4dad54760891802eeea7710099be5fb6",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "bd78594c0bb075a1ea26a973050d1a5ae7a27c49b7a350b86160ba2d2235731b",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "bd78594c0bb075a1ea26a973050d1a5ae7a27c49b7a350b86160ba2d2235731b",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "strsz45/long": {
+    "id": "strsz45/long",
+    "sha": "88dfe184666d7cec149163853fb2914c4dad54760891802eeea7710099be5fb6",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194888, 17)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error original STRSZ location or value",
+      "preferred Except.error \"op precondition failed: replace path: bad precondition (runtime and section string-pool ownership differ)\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "88dfe184666d7cec149163853fb2914c4dad54760891802eeea7710099be5fb6",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "a049b48cde0af737225cec6224514b863d110f5036e700344b57c5f04338d0b0",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "95969798999a9b9c9d9e80818283848586 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  },
+  "zero-sized-sampled/x": {
+    "id": "zero-sized-sampled/x",
+    "sha": "48ff8f7ab167f30afcb41399fbd9420c33257c37e067d24005e27263ea42a8e8",
+    "raw": "x",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "3814cf84b5f28019d635a1c6f136cc8c3abf08226e8d7b26d8b4f491d6c2971e",
+        "bytes": 2049
+      },
+      "native": {
+        "sha": "3814cf84b5f28019d635a1c6f136cc8c3abf08226e8d7b26d8b4f491d6c2971e",
+        "bytes": 2049
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.ok 2049",
+      "ordinary Except.ok 2049",
+      "public Except.ok ()"
+    ]
+  },
+  "zero-sized-sampled/long": {
+    "id": "zero-sized-sampled/long",
+    "sha": "48ff8f7ab167f30afcb41399fbd9420c33257c37e067d24005e27263ea42a8e8",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "vm": 0,
+    "native": 0,
+    "error": "",
+    "files": {
+      "flagFile": {
+        "sha": "36a48cd9fe08515cbca5cb1b7b91cc0e0cdca0805a880d44832073ea042a1649",
+        "bytes": 67113
+      },
+      "native": {
+        "sha": "36a48cd9fe08515cbca5cb1b7b91cc0e0cdca0805a880d44832073ea042a1649",
+        "bytes": 67113
+      }
+    },
+    "probe": [
+      "objects=1 dynamicObjects=1 extents=[(4194832, 96)] pages=[65536, 32768, 16384, 8192, 4096]",
+      "classify-error expected one populated interval",
+      "preferred Except.error \"object extends beyond its declared section\"",
+      "ordinary Except.error \"no reusable runtime spelling\"",
+      "public Except.ok ()"
+    ],
+    "process": {
+      "original": {
+        "sha": "48ff8f7ab167f30afcb41399fbd9420c33257c37e067d24005e27263ea42a8e8",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "/original/long",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          53,
+          "",
+          ""
+        ]
+      },
+      "emitted": {
+        "sha": "36a48cd9fe08515cbca5cb1b7b91cc0e0cdca0805a880d44832073ea042a1649",
+        "valid": [
+          0,
+          "",
+          ""
+        ],
+        "printed": [
+          0,
+          "$ORIGIN/../lib/long-directory-name",
+          ""
+        ],
+        "glibc": [
+          0,
+          "2c000000000000000b000000000000001800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 0",
+          ""
+        ],
+        "start": [
+          0,
+          "",
+          ""
+        ]
+      }
+    },
+    "earlier": [
+      1,
+      "patchelf: no reusable runtime spelling",
+      null
+    ]
+  }
+}
