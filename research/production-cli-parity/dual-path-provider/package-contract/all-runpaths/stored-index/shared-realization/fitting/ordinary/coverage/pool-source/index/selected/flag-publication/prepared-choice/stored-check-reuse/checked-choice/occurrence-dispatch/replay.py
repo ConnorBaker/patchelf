@@ -18,6 +18,7 @@ p.add_argument("sdk", type=Path, help="Lean 4.29.1 bin")
 p.add_argument("project", type=Path, help="78a product .lake/build/lib/lean")
 p.add_argument("cli", type=Path, help="78a Cli library")
 p.add_argument("--native599", type=Path, help="Rebind all upper proofs to the source-authenticated 599 native project library")
+p.add_argument("--reuse-role-law", action="store_true", help="Rebuild the corrected eight comparison modules using the existing PathRoleRequest law and exit")
 args = p.parse_args()
 sdk, base, cli = (x.resolve() for x in (args.sdk, args.project, args.cli))
 here = Path(__file__).resolve().parent
@@ -63,13 +64,36 @@ with tempfile.TemporaryDirectory(prefix="occurrence-dispatch-") as tmp:
              + excerpt("def preferredPathOutput","/-- Project the path setter").replace("def preferredPathOutput","def earlyPreferred").replace("storedMode?", "earlyStored?")
              + "end Patchelf.CLI\n")
     (t/"Trial.lean").write_text(trial)
+    if args.reuse_role_law:
+        # The normal cone omits this proof module. Extend a disposable view of the authenticated original.
+        reference = t/"role-library"
+        for name, mod in ledger["modules"].items():
+            if name.startswith("Cli."):
+                continue
+            stem = Path(*name.split("."))
+            for ext in mod["facets"]:
+                out = (reference/stem).with_suffix(ext)
+                out.parent.mkdir(parents=True,exist_ok=True)
+                out.symlink_to((base/stem).with_suffix(ext))
+        role = "Patchelf/Elf/PathRoleRequest"
+        (reference/(role+".lean")).write_bytes(blob(old,"lean/"+role+".lean"))
+        run([sdk/"lean",*flags,"-o",role+".olean",role+".lean"], reference,[cli,reference])
+        base = reference
     proofs = ["Trial","Every","Lengths","Grows","Obstruction","Cardinal","Identity","Public"]
     for name in proofs:
         if name != "Trial":
-            shutil.copy(here/(name+".lean"), t)
+            directory = here/"prior-art" if args.reuse_role_law and name == "Lengths" else here
+            shutil.copy(directory/(name+".lean"), t)
         run([sdk/"lean", *flags, "-o", name+".olean", name+".lean"], t, [t,cli,base])
     run([sdk/"leanchecker","Public"],t,[t,cli,base])
     run([sdk/"leanchecker","Identity"],t,[t,cli,base])
+    if args.reuse_role_law:
+        run([sdk/"leanchecker","Patchelf.Elf.PathRoleRequest"],base,[cli,base])
+        audit = (here/"LawAudit.lean").read_text()
+        audit = "import Patchelf.Elf.PathRoleRequest\n" + audit.replace("let modules := #[","let modules := #[`Patchelf.Elf.PathRoleRequest,")
+        (t/"RoleAudit.lean").write_text(audit)
+        run([sdk/"lean",*flags,t/"RoleAudit.lean"],t,[t,cli,base])
+        raise SystemExit(0)
     run([sdk/"lean", *flags, here/"LawAudit.lean"],t,[t,cli,base])
     (t/"version").write_bytes(blob(new,"version"))
     for mod in ["Patchelf/CLI/Flags","Patchelf/Main"]:

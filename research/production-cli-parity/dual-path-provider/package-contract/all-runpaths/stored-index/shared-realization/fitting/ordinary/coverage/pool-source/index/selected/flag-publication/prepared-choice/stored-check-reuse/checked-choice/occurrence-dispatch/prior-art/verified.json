@@ -1,0 +1,64 @@
+{
+  "productEvidence": {
+    "Patchelf.Main": {
+      "modules": 146,
+      "importsClassPlacement": true,
+      "importsPathRoleRequest": false
+    },
+    "Patchelf.CLI.PathOccurrences": {
+      "modules": 91,
+      "importsClassPlacement": true,
+      "importsPathRoleRequest": false
+    },
+    "FirstCandidate": {
+      "modules": 156,
+      "importsClassPlacement": true,
+      "importsPathRoleRequest": false
+    }
+  },
+  "revision": "78a56f80301d39715282834baaebac57cf3c99fb",
+  "normalSource": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "source": {
+    "module": "lean/Patchelf/Elf/PathRoleRequest.lean",
+    "blob": "c8e8f7df404ff51dc551ce58d89166f7a30d2515",
+    "sha256": "f8de084ee1c8cd4178e930542e01ade50fc78550416ee30b911cf175e03f5abc",
+    "physical": 79,
+    "observeEqLine": 24,
+    "onlyProjectImporter": "78a56f803:lean/Patchelf.lean:57:public import Patchelf.Elf.PathRoleRequest"
+  },
+  "earlierPublic": [
+    152,
+    34550
+  ],
+  "newPublic": [
+    153,
+    34612
+  ],
+  "oldAndNewLengthsModule": [
+    41,
+    24
+  ],
+  "ownedComparisons": [
+    285,
+    268
+  ],
+  "publishedImportFailure": "Cardinal.lean:33 and :40, global simplification rewrote observed role projections in downstream equality; private import passes unchanged Cardinal",
+  "kernelRoots": [
+    "Public",
+    "Identity",
+    "Patchelf.Elf.PathRoleRequest"
+  ],
+  "ownedAudit": [
+    "Patchelf.Elf.PathRoleRequest 19",
+    "Every 2",
+    "Lengths 10",
+    "Grows 21",
+    "Obstruction 18",
+    "Cardinal 16",
+    "Trial 8",
+    "Identity 4",
+    "Public 37"
+  ],
+  "authoredDecls": 116,
+  "existingRoleModuleDecls": 19
+}
