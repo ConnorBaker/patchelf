@@ -1,0 +1,168 @@
+{
+  "ship": {
+    "roots": [
+      "Patchelf.Main"
+    ],
+    "75e": {
+      "modules": 146,
+      "lines": 34570,
+      "distinctDirectEdges": 343,
+      "facets": 584
+    },
+    "92d": {
+      "modules": 146,
+      "lines": 34613,
+      "distinctDirectEdges": 343,
+      "facets": 584
+    }
+  },
+  "class": {
+    "roots": [
+      "ClassPublic"
+    ],
+    "75e": {
+      "modules": 236,
+      "lines": 41820,
+      "distinctDirectEdges": 488,
+      "facets": 698
+    },
+    "92d": {
+      "modules": 236,
+      "lines": 41863,
+      "distinctDirectEdges": 488,
+      "facets": 698
+    }
+  },
+  "structural": {
+    "roots": [
+      "ChoiceValidity"
+    ],
+    "75e": {
+      "modules": 245,
+      "lines": 42289,
+      "distinctDirectEdges": 504,
+      "facets": 713
+    },
+    "92d": {
+      "modules": 245,
+      "lines": 42332,
+      "distinctDirectEdges": 504,
+      "facets": 713
+    }
+  },
+  "allInput": {
+    "roots": [
+      "PublicValidation"
+    ],
+    "75e": {
+      "modules": 15,
+      "lines": 5691,
+      "distinctDirectEdges": 37,
+      "facets": 54
+    },
+    "92d": {
+      "modules": 15,
+      "lines": 5691,
+      "distinctDirectEdges": 37,
+      "facets": 54
+    }
+  },
+  "separate": {
+    "roots": [
+      "SeparateValidity"
+    ],
+    "75e": {
+      "modules": 149,
+      "lines": 34728,
+      "distinctDirectEdges": 348,
+      "facets": 584
+    },
+    "92d": {
+      "modules": 149,
+      "lines": 34779,
+      "distinctDirectEdges": 348,
+      "facets": 584
+    }
+  },
+  "registered": {
+    "roots": [
+      "Patchelf.Main",
+      "ChoiceValidity",
+      "OriginalCase",
+      "NoClassEffect",
+      "ClassWitness",
+      "LogCase"
+    ],
+    "75e": {
+      "modules": 253,
+      "lines": 42579,
+      "distinctDirectEdges": 517,
+      "facets": 724
+    },
+    "92d": {
+      "modules": 253,
+      "lines": 42622,
+      "distinctDirectEdges": 517,
+      "facets": 724
+    }
+  },
+  "allRegisteredAndSeparate": {
+    "roots": [
+      "Patchelf.Main",
+      "ChoiceValidity",
+      "OriginalCase",
+      "ClassPublic",
+      "NoClassEffect",
+      "ClassWitness",
+      "LogCase",
+      "PublicValidation",
+      "SeparateValidity"
+    ],
+    "75e": {
+      "modules": 256,
+      "lines": 42742,
+      "distinctDirectEdges": 521,
+      "facets": 727
+    },
+    "92d": {
+      "modules": 256,
+      "lines": 42793,
+      "distinctDirectEdges": 521,
+      "facets": 727
+    }
+  },
+  "covered": {
+    "roots": [
+      "OriginalCover"
+    ],
+    "75e": {
+      "modules": 256,
+      "lines": 42981,
+      "distinctDirectEdges": 524,
+      "facets": 724
+    },
+    "92d": {
+      "modules": 256,
+      "lines": 43024,
+      "distinctDirectEdges": 524,
+      "facets": 724
+    }
+  },
+  "coveredControl": {
+    "roots": [
+      "CoverCase"
+    ],
+    "75e": {
+      "modules": 257,
+      "lines": 43008,
+      "distinctDirectEdges": 525,
+      "facets": 725
+    },
+    "92d": {
+      "modules": 257,
+      "lines": 43051,
+      "distinctDirectEdges": 525,
+      "facets": 725
+    }
+  }
+}

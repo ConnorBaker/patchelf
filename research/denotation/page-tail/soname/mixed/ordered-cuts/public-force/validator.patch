@@ -1,0 +1,33 @@
+--- SeparateValidity.lean
++++ SeparateValidity.lean
+@@ -46,13 +46,21 @@
+   · dsimp only at h
+     split at h <;> (repeat obtain ⟨_,_,h⟩ := success h) <;> exact (Except.ok.inj h).symm
+ 
++local macro "afterEdit" : tactic =>
++  `(tactic| (
++    rename_i witness
++    split at witness <;> try contradiction
++    split at witness <;> try contradiction
++    split at witness <;> simp only [pure_bind] at witness
++    all_goals first | exact moveValid witness | (obtain ⟨_,_,last⟩ := success witness; exact moveValid last)))
++
+ theorem separateValid (h : separateOrdinaryPool opts src e raw force = .ok actual) :
+     IsWireLoadableBytes actual := by
+   apply (validateBytes_iff_wire _).mp
+   unfold separateOrdinaryPool at h
+   dsimp only at h
+   split at h
+-  · obtain ⟨r,m,h⟩ := success h; cases h; exact moveValid m
++  · obtain ⟨r,m,h⟩ := success h; cases h; (revert m; intro; afterEdit)
+   · simp only [pure_bind] at h
+     obtain ⟨_,_,h⟩ := success h
+     obtain ⟨_ | ⟨i,_ | prog⟩,_,h⟩ := success h
+@@ -65,6 +73,6 @@
+       case' some => obtain ⟨_,_,h⟩ := success h
+       all_goals try simp only [pure_bind] at h
+       all_goals obtain ⟨_ | role,_,h⟩ := success h
+-      all_goals first | cases h | rw [passThrough h]; exact moveValid m
++      all_goals first | cases h | rw [passThrough h]; (revert m; intro; afterEdit)
+     · cases h
+ end SeparateValidity

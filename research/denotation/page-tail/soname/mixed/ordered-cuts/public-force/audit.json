@@ -1,0 +1,90 @@
+{
+  "runtime": "92d3438f49baacc790ba956b413263961a70aa20",
+  "testChild": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+  "normalLedger": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "compiler": "4.29.1",
+  "warningsAsErrors": true,
+  "maxHeartbeats": 200000,
+  "axiomsAllowed": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "ownerAudit": [
+    {
+      "view": "actual",
+      "roots": [
+        "ChoiceValidity",
+        "ClassWitness",
+        "NoClassEffect"
+      ],
+      "owned": 2488,
+      "theorems": 1341
+    },
+    {
+      "view": "actual",
+      "roots": [
+        "OriginalCase"
+      ],
+      "owned": 2247,
+      "theorems": 1187
+    },
+    {
+      "view": "actual",
+      "roots": [
+        "LogCase"
+      ],
+      "owned": 120,
+      "theorems": 95
+    },
+    {
+      "view": "actual",
+      "roots": [
+        "SeparateValidity",
+        "PublicValidation"
+      ],
+      "owned": 115,
+      "theorems": 73
+    },
+    {
+      "view": "covered",
+      "roots": [
+        "ChoiceValidity",
+        "OriginalCover",
+        "CoverCase"
+      ],
+      "owned": 2571,
+      "theorems": 1410
+    }
+  ],
+  "independentReview": {
+    "actual": {
+      "modules": 256,
+      "facets": 727,
+      "normalModules": 146,
+      "kernels": [
+        "ClassPublic",
+        "NoClassEffect",
+        "ChoiceValidity",
+        "PublicValidation",
+        "SeparateValidity"
+      ]
+    },
+    "covered": {
+      "modules": 257,
+      "facets": 725,
+      "normalModules": 145,
+      "kernels": [
+        "ChoiceValidity",
+        "OriginalCover",
+        "CoverCase"
+      ]
+    }
+  },
+  "recovery": [
+    "Historical structural proof stopped at original DYNAMIC and dynstr acquisitions. Split those cases and the elected occurrence before applying the existing move validity theorem.",
+    "Covered transport initially linked only the public ByteRoundtrip interface and failed elaboration. Relinked all four authenticated research facets before rebuilding the caller.",
+    "The first checker invocation had no SDK lean in PATH. Re-ran the real kernel on the SDK path, then root independently repeated both scopes.",
+    "Some test modules define the same main declaration and need separate axiom-audit imports. Counts refer to the named scope, never their sum."
+  ]
+}
