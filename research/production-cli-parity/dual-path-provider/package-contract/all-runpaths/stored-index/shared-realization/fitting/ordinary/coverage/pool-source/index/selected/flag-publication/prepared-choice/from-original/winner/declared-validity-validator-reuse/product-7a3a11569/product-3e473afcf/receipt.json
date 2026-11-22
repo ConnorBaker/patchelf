@@ -58,9 +58,7 @@
   "sharedNormalControls": 26,
   "normalAPIAndEarliest": 10,
   "warnings": 20,
-  "pending": [
-    "final bounded cleanup"
-  ],
+  "pending": [],
   "suite": "2411e178cd74acbdd0f775f2f5959289415e11fb",
   "archive": {
     "product": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
@@ -111,5 +109,7 @@
   },
   "portableReplay": "PASS26 clean self-removing",
   "rootIntegratedRuntimeAndTest": "0a8c386cb",
-  "noPromotionByNativeProducer": true
+  "noPromotionByNativeProducer": true,
+  "custody": "sole normal AOT tree and owner marker removed after all borrower releases and bounded pre/post scans",
+  "cleanup": "cleanup.json"
 }
