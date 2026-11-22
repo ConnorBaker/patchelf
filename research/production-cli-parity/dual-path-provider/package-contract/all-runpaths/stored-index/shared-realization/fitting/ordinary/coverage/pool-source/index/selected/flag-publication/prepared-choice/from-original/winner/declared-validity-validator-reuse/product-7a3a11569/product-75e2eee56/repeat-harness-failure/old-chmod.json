@@ -1,0 +1,35 @@
+{
+  "engine": "old",
+  "case": "chmod",
+  "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+  "argv": [
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/../lib",
+    "--output",
+    "DEST",
+    "SRC"
+  ],
+  "rc": 1,
+  "stdout": "",
+  "err": "patchelf: denied-test-chmod\n\n",
+  "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+  "size": 1103584,
+  "mode": "0o664",
+  "seconds": 0.88,
+  "beforeOutput": null,
+  "afterOutput": {
+    "sha": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+    "size": 1103584,
+    "mode": 436,
+    "mtimeNs": 1795321297304714677,
+    "inode": 427337
+  },
+  "writes": [
+    "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-interior-native-z7hm_fgf/inputs/old-chmod.out>"
+  ],
+  "chmodAttempts": [
+    "attempt",
+    "attempt"
+  ]
+}

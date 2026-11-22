@@ -1,0 +1,27 @@
+{
+  "warmParent": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "sourceReverse": [
+    "Patchelf.CLI.Flags",
+    "Patchelf.Main"
+  ],
+  "unaffected144": "every source,all facets,direct imports,complete compilerBindings,generated C and setup hash identical to authenticated consistent parent",
+  "changes": {
+    "sourceSHA": [
+      "Patchelf.CLI.Flags"
+    ],
+    "direct": [],
+    "facets": [
+      "Patchelf.CLI.Flags"
+    ],
+    "generatedC": [
+      "Patchelf.CLI.Flags"
+    ],
+    "compilerBindings": [
+      "Patchelf.Main"
+    ]
+  },
+  "changedObjects": [
+    ".lake/build/ir/Patchelf/CLI/Flags.c.o.export"
+  ],
+  "scope": "Flags/Main freshly re-elaborated; Flags C object regenerated; Main output/C/object reused only after fresh source-reverse compilation. No other affected compiler node exists in normal closure."
+}

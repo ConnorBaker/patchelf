@@ -1,0 +1,38 @@
+{
+  "source": "28926fe2c8d856c855db45739565c06aff1fa5db",
+  "runtimeSource": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
+  "base": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "archivePaths": [
+    "lean",
+    "tests",
+    "version"
+  ],
+  "archiveSHA": "a1aabbe9c23cf51da613ed65177c94b03ec3e402f250c42ba522aff797d9dfa8",
+  "sourceMethod": "single authenticated warm286 normal source-reverse; no new cold or baseline AOT",
+  "compileTimeReads": [
+    {
+      "consumer": "lean/Patchelf/CLI/Flags.lean",
+      "literal": "../../../version",
+      "path": "version",
+      "sha256": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650"
+    }
+  ],
+  "configHashesBeforeFirstBuild": {
+    "version": "6f15c2bfbd4fb58b7b84f0a8f8036f4d6f3112cd3f0cb759dffe86cdd696b650",
+    "lean/lakefile.lean": "c5382eb838b62ee9049d2e188e49f7a7722bced08fb82a1e22b7d55e2481629b",
+    "lean/lake-manifest.json": "df0234c72009bf21e7a7a91bdae2f20079b67aad8d7f5303fa86ea3e3ce7d109",
+    "lean/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2",
+    "lean/ffi/posix.c": "15ff18be2f84cd35e39a47d0d51a838caddf5d2afe059d4511c9ea2cc0db6d0a"
+  },
+  "warmParent": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "changedPaths": [
+    "lean/Patchelf/CLI/Flags.lean",
+    "lean/tests/cases/59-program-path-bytes.sh"
+  ],
+  "archiveSource": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "archiveMeaning": "original cold286/test950 archiveSHA; successor source updates below authenticated directly against Git",
+  "sourceUpdates": {
+    "lean/Patchelf/CLI/Flags.lean": "7618381a046a010cdd7d1b12a8662b1cac6664581576623ef75e64ba751d1aa0",
+    "lean/tests/cases/59-program-path-bytes.sh": "6672a7627e353b9003b1573e54486d699e02885fdc16c1a63f692131bd0ec1a9"
+  }
+}

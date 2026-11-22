@@ -1,0 +1,17 @@
+# Warm native verification: retained program payloads
+
+Runtime `75e2eee5691fabf1489d7eff1a3720f510f21cdc`, tests-only child `28926fe2c8d856c855db45739565c06aff1fa5db`, built once on the authenticated cold286 normal prefix. Only Flags changes executable source; Flags/Main are the complete source reverse and were freshly re-elaborated. Flags generatedC/object and executable were rebuilt. Every source,facet,direct import,complete compiler-binding map,setup hash and generatedC of the144 unaffected modules equals the recorded consistent286 parent. No second cold or baseline native build occurred. `warm-reverse.json` gives the exact comparison. The rejected286 diagnostic remains immutable at62887f688 and its verified native archive.
+
+Native SHA `01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405`. `main.json.gz` binds146 sources,436 distinct compiler-input artifacts,2,834 transitive compiler bindings,343 direct imports and148 link objects, plus generatedC/setup/link records. Root independently checked the complete graph and native. Main is34,570 physical/30,980 nonblank. The complete production source delta against selected3e is+168/−81=+87 lines; incremental delta against286 is+27/−5=+22. All tracked Lean sources are162 files/37,482 physical/33,624 nonblank (+87/+83vs3e). There is no new normal module. The source archive hash in `source.json` describes the original cold286/test950 materialization; the exact successor Git updates and unchanged compile-time configuration are recorded separately.
+
+All26 frozen normal controls match selected3e including stocklibzstd7cb3… exact bytes, status/stdout/diagnostics, unchanged source, destination modes and late open/chmod events. API10 and warning20 also match. A first repeat in the retained scratch hit an old **baseline** chmod shim's append-log and counted two attempts; `repeat-harness-failure/` preserves it. The old log was cleared and the whole26 rerun passed. No product change or expected-result edit was used to resolve that harness issue. A fresh self-clean replay below avoids reusing append logs.
+
+Independent suite569bc788b5dba9694ffada7a5ef81ab8be819f1c owns `suite/`: full normal74+91,properties,42 installed,foreign/cache/earlier controls and actual emittedOS40 package contexts. The mappedNOTE control now retains the existing refusal and sentinel; stocklibzstd and glibc output layouts return to selected bytes. Root independently checked the29 mixed commands (25 successes/four refusals) and stock7cb3…. Source/proof claims remain owned by their separate proof receipts; native replay is not a universal semantic theorem.
+
+```sh
+python3 replay.py --native /abs/candidate --selected /abs/selected-3e --installed /abs/libzstd.so.1.5.7 --report /abs/result.json
+```
+
+Fresh self-clean replay of all26 passed before teardown. The runner reuses existing checked-in fixture generators and seed, verifies executable/source hashes and independently executes the26 actual commands with source/destination separation. The SHA-addressed permanent native archive is independently decompressed/rehashed in `archive-check.json`. Historical absolute build paths in the ledger identify captured compiler inputs; durable receipts do not promise those scratch paths remain live.
+
+All proof,suite,publication and root borrowers explicitly released. This native producer has not promoted a ref. The sole warm builder and marker will be removed after the bounded project incoming-link/process guard; exact allocation and post-check follow in the cleanup journal.
