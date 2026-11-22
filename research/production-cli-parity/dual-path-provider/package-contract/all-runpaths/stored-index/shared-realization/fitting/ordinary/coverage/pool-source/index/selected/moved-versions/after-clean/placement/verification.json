@@ -1,0 +1,121 @@
+{
+  "affected_rebuilt": 19,
+  "all_owned_declarations_audited": 123,
+  "candidate_product_lines": 37076,
+  "candidate_project_import_lines": 32531,
+  "extra_root_compiled": "Patchelf.Main",
+  "failure_history": [
+    "Initial Probe.lean lacked type annotations on nested projections; corrected before execution.",
+    "An initial split-prefix validator selected a missing earlier namespace. Replaced by one dense by-value tier and verified actual direct paths.",
+    "Dynamic variable as range step required positivity. Enumerated by unit index and calculated aligned start.",
+    "A meta-only Std.HashSet import failed elaboration. Added explicit Std.Data.HashSet.Basic and rebuilt the affected closure."
+  ],
+  "forced_placements": {
+    "1270": {
+      "lean": [
+        "source-supported=true original-relocation-versym-limits=[(65536, [(400, 1272), (400, 1272)]), (32768, [(400, 1272), (400, 1272)]), (16384, [(400, 1272), (400, 1272)]), (8192, [(400, 1272), (400, 1272)]), (4096, [(400, 1272), (400, 1272)])]",
+        "middle-supported=true",
+        "version-demands=true role-counts-and-differing-symbol-indices=[(400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635])), (400, (400, #[635]))]",
+        "requested-and-retained=Except.error \"retained relocated import binding changed\"",
+        "counted-text=true"
+      ],
+      "native": -11,
+      "sha": "896a1a51863070b78eb9b602d76e2d86a4a7893a18c2b15d693e31b8eedad9f6"
+    },
+    "1271": {
+      "lean": [
+        "source-supported=true original-relocation-versym-limits=[(65536, [(400, 1272), (400, 1272)]), (32768, [(400, 1272), (400, 1272)]), (16384, [(400, 1272), (400, 1272)]), (8192, [(400, 1272), (400, 1272)]), (4096, [(400, 1272), (400, 1272)])]",
+        "middle-supported=true",
+        "version-demands=true role-counts-and-differing-symbol-indices=[(400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[]))]",
+        "requested-and-retained=Except.ok ()",
+        "counted-text=true"
+      ],
+      "native": 0,
+      "sha": "8f215649463b3af7161bdf567db179334fcff252c14d708544ba5e0ac798172b"
+    },
+    "1272": {
+      "lean": [
+        "source-supported=true original-relocation-versym-limits=[(65536, [(400, 1272), (400, 1272)]), (32768, [(400, 1272), (400, 1272)]), (16384, [(400, 1272), (400, 1272)]), (8192, [(400, 1272), (400, 1272)]), (4096, [(400, 1272), (400, 1272)])]",
+        "middle-supported=true",
+        "version-demands=true role-counts-and-differing-symbol-indices=[(400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[])), (400, (400, #[]))]",
+        "requested-and-retained=Except.ok ()",
+        "counted-text=true"
+      ],
+      "native": 0,
+      "sha": "39a912222bd939d7b1cf0db1cb7a497eaf8e850b92be3f6dfe9bce87780e5cd9"
+    }
+  },
+  "full_resolved_modules": 146,
+  "library_alternatives": {
+    "core_proof_len": 106,
+    "earlier_proof_len": 107,
+    "mathlib_rc2": "25af27fb7047bced697eba2c9c7932584be12c21",
+    "mathlib_rc2_kernel": "'witnessFromMathlib' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "main_graph_diff": 36,
+  "native_facets_bound": 584,
+  "native_ledger_sha": "ef271407ec2efda826b9c75b54359c0590f6111dc89767ffe6c584420872d2e6",
+  "native_source": "70ce8a2c53d26226b56fe4e19aad40a88c8ff392",
+  "nonmatching_provisional_facets_replaced_for_laws": 75,
+  "original_inputs": {
+    "slack-original": "first=983144 last=1029388 alignment=1 payload=15140 retained-byte-demands=782 selected=984415 mismatched-at-selected=0 smaller-tested=1271 smaller-with-zero-mismatches=0 realized-bytes=1103584 complete-output-equality=true",
+    "small/moved4096.so": "first=740 last=3601 alignment=1 payload=71 retained-byte-demands=2 selected=743 mismatched-at-selected=0 smaller-tested=3 smaller-with-zero-mismatches=0 realized-bytes=5992 complete-output-equality=true",
+    "tight-original": "first=983144 last=984415 alignment=1 payload=15140 retained-byte-demands=782 selected=984415 mismatched-at-selected=0 smaller-tested=1271 smaller-with-zero-mismatches=0 realized-bytes=1103584 complete-output-equality=true"
+  },
+  "patch_sha256": "7d9914ae86cff6db1df366bd484c3ddc697434e37b7f733a936b37f9486e201c",
+  "proofs": [
+    "'Patchelf.Elf.ClassView.PathVersionNeeds.preservesRoleImports' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.MappedPathSet.preservesFirstMove' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.preservesPriorSuccess' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "research": {
+    "Least": {
+      "olean": "057a6510e337e0befd47dd7c97233daaf89e9c7d7d47353de9d8ac94fc558946",
+      "physical": 106,
+      "source": "b2c30b733e625759d77cbcb81a309e83f80e2a295b089ed62b04b47ca41bd2e3"
+    },
+    "Ordinary": {
+      "olean": "a3a90272f65dd7b7f6383208cb944b6c4e9fcd1a029f9d8b14f9dc7f9ca9b72e",
+      "physical": 32,
+      "source": "549e5b94458a00fcf1c45b763ef291166123be24bc0c1fd2c637673ee5f29fe9"
+    },
+    "OriginalCases": {
+      "olean": "dcd839aaba9cdbd77f71cb5e3a1f23d9f223c0d9be939c6d7f0445d6a481ccfa",
+      "physical": 19,
+      "source": "5f3b8e40170db8b112b86726196ed21b1b4c187f1bf98bfb63d9fdb3d2f1a8ea"
+    },
+    "OriginalPlacement": {
+      "olean": "a5d98abbf774b1e711d8a8d6b88960e06bfb8af6bb50f319db9ef945f512443d",
+      "physical": 43,
+      "source": "6155ffd0cb7342c4b89a83df604390142395a60c24c78d60de9f9086214a76d0"
+    },
+    "Pipeline": {
+      "olean": "e438b43f8861538068231a8051284eeb5542d27542354c1ac25a369906c1caf5",
+      "physical": 189,
+      "source": "49b5628691cac8a6d68cb849c3b1386851a9d2ff7625d13b209355c80d3ea59b"
+    },
+    "Priority": {
+      "olean": "88c307580fa5c872db5663428b57d211cf13fcbabddbf6ba6fb2474e88ff607a",
+      "physical": 152,
+      "source": "49666c8d219024ae6d0691606f07729316adb05a8debc8e0e3666eb2b99f24ba"
+    }
+  },
+  "selected_product_files": 157,
+  "selected_product_lines": 37040,
+  "selected_project_import_lines": 32495,
+  "source_after": {
+    "Patchelf.CLI.Flags": "a2102ead0b3677c718fac5114193b1fe258f3f22c2ea192f7c65d99cde2187a9",
+    "Patchelf.Elf.MappedPathSet": "0a12bcea645d9a480c2ed362637f53e200d0736e3a94c7953a67da1c0ead43d7",
+    "Patchelf.Elf.PathVersionNeeds": "42afd8ff45fd9a7062eb480dd4222bfce5c2f5a8189814905b5e1b5ea958912f"
+  },
+  "source_and_four_selected_facets_matched": 145,
+  "verified_native_laws": [
+    "'Patchelf.Elf.ClassView.PathVersionNeeds.preservesRoleImports' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.MappedPathSet.preservesFirstMove' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.preservesPriorSuccess' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.split' depends on axioms: [propext, Quot.sound]",
+    "'OriginalPlacement.existsFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.leastFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.ordinaryFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}

@@ -1,0 +1,124 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1124,14 +1124,14 @@
+ 
+ abbrev mipsOsAbiPath := classOsAbiPath false
+ 
+-def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Except String ByteArray := do
++def moveOrdinaryPool (input : ByteArray) (e : ElfFile) (raw : ByteArray) (preserveVersions := false) : Except String ByteArray := do
+   ClassView.need ((ResolutionCache.cacheOwner input e).toOption == some none)
+     "pool move requires source cache absence"
+   ClassView.need (e.header.machine == 183) "unsupported pool-move source"
+   let _ ← (validateImageSections input e).mapError (·.message)
+   let some source ← ClassView.pathNameSource input | throw "missing source path roles"
+   ClassView.need (ClassView.MappedPathSet.supported source true) "unsupported moved-pool cleanup source"
+-  let out ← ClassView.MappedPathSet.moveRawPool input source raw true
++  let out ← ClassView.MappedPathSet.moveRawPool input source raw true preserveVersions
+   let some target ← ClassView.pathNameSource out | throw "missing moved path roles"
+   ClassView.need (ClassView.MappedPathSet.supported target true) "unsupported moved-pool cleanup target"
+   let out ← ClassView.MappedPathSet.cleanup input source out (moved := true)
+@@ -1477,7 +1477,7 @@
+     if !foreign && a.ordinaryPathSet && opts.forceRpath && !a.has "--no-clobber-old-sections" then
+       if let some raw := a.pathValue "--set-rpath" then
+         if !raw.isEmpty && !raw.data.contains 0 then
+-          if let .ok out := moveOrdinaryPool input pe.elf raw then
++          if let .ok out := moveOrdinaryPool input pe.elf raw <|> moveOrdinaryPool input pe.elf raw true then
+             return ← publishPathOrNeeded a opts path input out
+     throw why
+ 
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -1,4 +1,5 @@
+ module
++public import Std.Data.HashSet.Basic
+ public import Patchelf.Elf.PathSymbolNames
+ public import Patchelf.Elf.PathIndexAssignments
+ public import Patchelf.Elf.ClassDynamicRows
+@@ -667,10 +668,39 @@
+       out := out.push (k,i,sym .link,sym .info % 16,displacement)
+   return out
+ 
++/-- A moved pool may overlap a retained halfword when the bytes it writes there
++    agree. Each source relocation selects its own role's VERSYM coordinate. -/
++def versionPoolAddress (src : ByteArray) (s : PathNameSource) (cut endVA alignment : Nat)
++    (payload : ByteArray) : Except String Nat := do
++  let first := Layout.roundUp endVA alignment
++  let mut limit := cut
++  for off in [cut:src.size] do
++    if src[off]! != 0 then break
++    limit := off+1
++  need (cut+(first-endVA)+payload.size ≤ limit) "insufficient zero space for pool"
++  let last := endVA+(limit-cut)-payload.size
++  let mut cells : Std.HashSet (Nat × UInt8) := {}
++  for (_,roles) in s.worlds do
++    for r in roles do
++      if r.uses.isEmpty then continue
++      let base ← PathVersionNeeds.importCoordinate r 0x6ffffff0
++      for (_,_,i) in r.uses do
++        let addr := PathVersionNeeds.versionAddress base i
++        if addr+2 ≤ first || last+payload.size ≤ addr then continue
++        let bytes ← s.view.runtimeBytes (some r.layers) src addr 2
++        for j in [:2] do cells := cells.insert (addr+j,bytes[j]!)
++  let reads := cells.toArray
++  for k in [:(last-first)/alignment+1] do
++    let addr := first+k*alignment
++    if reads.all (fun (pos,b) => pos < addr || (payload[pos-addr]?).all (· == b)) then
++      need (addr != first) "original placement already agrees with version bytes"
++      return addr
++  throw "no compatible versioned pool placement"
++
+ /-- Source-zero gap realization of a shared fresh pool. The gap and common
+ source pool are resources of this placement, not properties of requested text. -/
+ def moveRawPool (src : ByteArray) (source : PathNameSource) (raw : ByteArray)
+-    (force : Bool) : Except String ByteArray := do
++    (force : Bool) (preserveVersions := false) : Except String ByteArray := do
+   let v := source.view
+   let f := v.format
+   let some base := source.linked[0]? | throw "fresh counted pool needs a linked owner"
+@@ -689,8 +719,10 @@
+     v.sections.foldl (fun a sec => if sec.kind == 6 && sec.file == r.extent then
+       Nat.lcm a (max 1 (f.field src f.sectionTable (v.shBase sec.link) .alignment)) else a) a) 1
+   let oldEnd := ph .address+ph .fileSize
+-  let pos := cut+(Layout.roundUp oldEnd alignment-oldEnd)
+   let payload := base.pool ++ raw.push 0
++  let start ← if preserveVersions then versionPoolAddress src source cut oldEnd alignment payload
++    else pure (Layout.roundUp oldEnd alignment)
++  let pos := cut+(start-oldEnd)
+   let area := Span.mk pos payload.size
+   let gap := Span.mk cut (pos-cut+payload.size)
+   let address := ph .address+pos-ph .offset
+--- a/lean/Patchelf/Elf/PathVersionNeeds.lean
++++ b/lean/Patchelf/Elf/PathVersionNeeds.lean
+@@ -131,6 +131,11 @@
+ def roots (r : PathNameRole) :=
+   r.rows.filter fun row => row.1 == 6 || row.1 == 0x6ffffff0
+ 
++def importCoordinate (r : PathNameRole) (tag : Nat) :=
++  dynamicValue (roots r) tag "ambiguous import coordinate" "missing import coordinate"
++
++def versionAddress (base symbol : Nat) := base+symbol*2
++
+ structure Clear where
+   names : List ByteArray := []
+   words : Words := []
+@@ -151,9 +156,8 @@
+ def roleImports (src : ByteArray) (v : View) (r : PathNameRole) (requirements : List Demand)
+     (clear : Clear := {}) : Except String Imports := do
+   if r.uses.isEmpty then return #[]
+-  let select := fun n => dynamicValue (roots r) n "ambiguous import coordinate" "missing import coordinate"
+-  let syms ← select 6
+-  let vers ← select 0x6ffffff0
++  let syms ← importCoordinate r 6
++  let vers ← importCoordinate r 0x6ffffff0
+   let f := v.format
+   let read := v.runtimeBytes (some r.layers) src
+   let names := r.symbols.foldl (fun acc ns => if acc.size < ns.size then ns else acc) #[]
+@@ -161,7 +165,7 @@
+   collect r.uses (fun u => do
+     let i := u.val.2.2
+     imported f names slots i (← read (syms+i*f.symbol.size) f.symbol.size)
+-      (fun _ => versionBytes src v r (vers+i*2) (names[i]?.join) clear))
++      (fun _ => versionBytes src v r (versionAddress vers i) (names[i]?.join) clear))
+     (fun _ => localIndices src v r)
+ 
+ def importsAt (src : ByteArray) (s : PathNameSource) (demands : Meaning) (clear : Clear := {}) : Except String (List (Nat × List Imports)) := do
