@@ -1,0 +1,31 @@
+{
+  "evidence": "a92e4aa9fe8b2e93b74e3f6060fb98f45b13d635",
+  "compiled": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "removed": [
+    "/dev/shm/winner-source-valid-YyASUbkW",
+    "/tmp/patchelf-winner-source-valid.ptr",
+    "/tmp/elf-holes-custody-BmXMdnw0"
+  ],
+  "worktrees": 0,
+  "branches": 0,
+  "separateFreshReplays": "Self-removing source-validity prefix. No native build.",
+  "releases": [
+    "root",
+    "finish_semantics",
+    "public_join",
+    "public_challenge"
+  ],
+  "accounting": {
+    "allocatedIncludingShared": 385679360,
+    "allocatedExclusiveAtUnlink": 12660736,
+    "regularEntries": 1107
+  },
+  "guard": {
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "beforeSymlinks": 934,
+    "afterSymlinks": 934,
+    "incoming": [],
+    "activeDescriptorCommandlineOrMaps": [],
+    "registeredPointers": []
+  }
+}
