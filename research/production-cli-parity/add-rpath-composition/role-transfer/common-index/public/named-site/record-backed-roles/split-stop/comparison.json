@@ -1,0 +1,63 @@
+{
+  "base": {
+    "parent": "3d8ba1485",
+    "cost": [
+      218,
+      38706,
+      459
+    ]
+  },
+  "sameProduct": "1401af317d01040b72bfc6f8c36aec9637e484ac",
+  "restricted": {
+    "cost": [
+      220,
+      38776,
+      463
+    ],
+    "modules": [
+      {
+        "unit": "RecordRows",
+        "source": "de05b6979433dd252953f294034d81e76cd629af5fc50cfadf99b4bf733b191b",
+        "physical": 44
+      },
+      {
+        "unit": "StopCell",
+        "source": "5b5d2ae97fde0ac1352a501cb45852588dd84fbbec8d8f603bb796ac323f04ac",
+        "physical": 20
+      },
+      {
+        "unit": "Dense",
+        "source": "839702ef84b3b7c06f9164880b58ee013e4820269094ecf5dba618af30e8135a",
+        "physical": 47
+      }
+    ],
+    "activeSplit184WithoutWrites": "(11, true, false)"
+  },
+  "single": {
+    "modules": [
+      {
+        "unit": "RecordRows",
+        "source": "66a6568019a9ecf59e6985809c6a6357cf57149d251e5b919f355e187b7bd9c1",
+        "physical": 30
+      },
+      {
+        "unit": "RecordBytes",
+        "source": "74bf643ba1067072bf74c9e691e817b1f405270e27f9189a2ed4403e21c7797e",
+        "physical": 20
+      },
+      {
+        "unit": "Dense",
+        "source": "839702ef84b3b7c06f9164880b58ee013e4820269094ecf5dba618af30e8135a",
+        "physical": 47
+      }
+    ],
+    "activeSplit184WithoutWrites": "(11, true, true)"
+  },
+  "matchedCaseCount": 23,
+  "canonicalMatchedCaseSha256": "8b81a1dc6dca16deff3ee735b1556c05af38ec09a20efa87e048eba93cc4f897",
+  "certifiedCount": 8,
+  "actualNormalAcceptedCount": 12,
+  "changedPublicationBetweenDirectAndSingle": [
+    "cut200-6"
+  ]
+}

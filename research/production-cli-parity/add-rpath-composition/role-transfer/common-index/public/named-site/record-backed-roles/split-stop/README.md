@@ -1,0 +1,23 @@
+# One original-backed reader for every split DYNAMIC record
+
+For the GNU AArch64 DSO split at byte 200, the first DT_NULL tag and value occupy different readable file pages. The ordinary command with the [one-line terminal-tag acquisition](../../direct-field-meaning/terminal-acquisition/README.md) writes 397,312 bytes, SHA-256 `df1b4e4397e1711d2f6ae58d7fed4a6090e20b61899774355a4813600bb1ff44`. The original-resource proof reaches the same actual `RoleAppend.publication` and yields identical bytes. The previous file-action proof on that very product declined the fresh-role step because it requested a single physical origin for the entire stop record.
+
+For any address and width, `recordBytes_eq` equates the original view plus sparse byte assignments with `View.runtimeBytes` on the emitted bytes, including its error. It uses the existing `LoadedPrototype.same`, the source/emit size and mapping laws, and the established byte/window assignment laws. The contiguous branch projects one source span. The fallback uses the original layer order and read permission for every address, preserving the loader model’s exact error, file byte or zero-fill result. This proof does not assume that an origin exists or that either reader succeeds. [RecordBytes.lean](RecordBytes.lean)
+
+The original resource asks for the projected record fields at the active rows and a *complete readable* first terminal record whose tag is zero. An arbitrary terminal value can be retained. The unchanged stopped-loop proof consumes exactly those observations. Both live and terminal records now use the same projected read. This code is in the executable source qualifier and its proof. Normal invocations run the existing ordinary writer. The postcondition relates the actual reached file action to committing the certified bytes after the input read; OS write and chmod success are separate events. [Consumer change](terminal-reader.patch)
+
+| Source | What the matched replay establishes |
+|---|---|
+| Split 96, readable | The established certificate and ordinary output remain byte-identical. |
+| Split 192, page permissions 0 or 2 | The original path reader cannot read the first terminal record. |
+| Split 200, permissions 0 or 2 | The tag remains readable, but the original reader demands its full 16-byte record. The source and ordinary paths both refuse. |
+| Split 200, permissions 6 | Both halves are readable. Source certification and ordinary publication succeed. |
+| Split 208, permissions 0, 2 or 6 | The split follows the first terminal record. All three originals qualify. |
+| Split 184, permissions 6 | The actual 16-byte read of active row 11 spans two origins. On the original unchanged rows the old segmented proof refused and the unified reader succeeds. Ordinary preparation still refuses at its earlier live-record origin acquisition. |
+| Split 32, permissions 6 | Ordinary output exists, but the single shared physical path-field qualifier refuses. |
+
+The restricted two-reader trial cost 220 modules, 38,776 physical lines and 463 direct project edges for ordinary Main plus the file-action proof. Substituting the same proved reader in the active-row branch removed its private affine reader and success-only lemma. The final graph has **220 modules, 38,762 physical lines and 463 edges**. The total includes the full 47 lines of the inherited dense read proof, 20 lines for its sparse source interpretation, the stopped-loop adapter and the clients. The baseline at the original direct-field parent was 216 modules, 38,610 physical lines and 455 edges. The final increase includes the one changed product line. The active-row discrimination uses no extra writes and is independent of source string storage. [Active-row control](ActiveSplit.lean) · [Matched results](comparison.json)
+
+For a source comparison, apply the compressed [restricted trial delta](restricted.patch.gz) to the two generated research modules and rename the resulting `RecordBytes.lean` to `StopCell.lean`. The resulting source hashes appear under `restricted.modules` in the comparison receipt.
+
+Run `python3 -B replay.py SDK_BIN` from this directory, or add `--parent AUTHENTICATED_216_PREFIX` for the exact terminal-acquisition parent. The replay checks source, facets and actual compiler edges, runs a fresh kernel, then compares all 23 original decisions and file results plus the active-row and altered-field controls. The finite suite establishes eight certified outputs, twelve normal successes, and an unchanged sentinel on each normal refusal. Original files are hashed before and after execution. [Complete ledger and results](verified.json.gz)
