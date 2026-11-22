@@ -1,0 +1,387 @@
+--- a/Acquire.lean
++++ b/Acquire.lean
+@@ -129,9 +129,9 @@
+   change _ = _
+   congr 1
+ def adapter (b : File) (v : View) (f : Format) : FixedOrigin.GrowingNames.Reads :=
+-  ⟨fun s => .ok (b.window s),rows b f,activeWorlds v (fun i => b.field f f.program (v.phBase i)) .both,
++  ⟨fun s => .ok (b.window s),rows b f,activeWorlds v (fun i => b.field f f.program (v.phBase i)),
+    dyn b v, fun o => .ok (extents b v o)[0]?,pool b v,counts b v,bytes b v⟩
+ theorem adapter_actual (x v f) : adapter (actual x) v f = FixedOrigin.GrowingNames.actual v f x := by
+-  unfold adapter FixedOrigin.GrowingNames.actual
++  unfold adapter FixedOrigin.GrowingNames.actual PathNameReads.file
+   congr 1 <;> (repeat' funext _) <;> first | apply rows_actual | apply dyn_actual | rw [extents_actual] | apply pool_actual | apply counts_actual | apply bytes_actual | rfl
+ end SourceReads
+--- a/DecodeCore.lean
++++ b/DecodeCore.lean
+@@ -2,49 +2,7 @@
+ import NameCore
+ open Patchelf.Elf ClassView
+ namespace FixedOrigin.GrowingNames
+-abbrev Site := Option (Nat × Nat)
+-def coreWith (decode : Site → Nat → Format → ByteArray → ByteArray → E (Array (Option ByteArray))) (v : View) (f : Format) (size : Nat) (read : Reads) : E (Option PathNameSource) := do
+-  let mut symbols := #[]
+-  let mut linked := #[]
+-  for sec in v.sections do
+-    if sec.kind == 11 || sec.kind == 6 then
+-      let some pool := v.sections[sec.link]? | throw "missing linked string table"
+-      need (sec.file.within size && pool.file.within size) "name source outside file"
+-      let bytes ← read.slice pool.file
+-      if sec.kind == 11 then
+-        symbols := symbols.push (← decode none symbols.size f (← read.slice sec.file) bytes)
+-      else
+-        let rows ← read.rows ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+-        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+-  let mut worlds := []
+-  if v.segments.any (·.kind == 2) then
+-    for (page,origins) in
+-        (← read.worlds) do
+-      let mut roles := []
+-      for (layers,origin) in origins do
+-        let (addr,rows) ← read.dynamic layers origin
+-        let some extent ← read.extent origin | throw "missing runtime DYNAMIC extent"
+-        let (_,pool) ← read.pool layers rows
+-        let mut declared := #[]
+-        let mut uses := #[]
+-        if rows.any (fun row => row.1 == 6) then
+-          let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
+-          let counts ← read.counts layers rows
+-          uses := counts.uses
+-          let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
+-          if bounds.any (fun n => n.any (· > 0)) then
+-            need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+-              "runtime symbol stride differs"
+-          for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
+-            declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
+-              (← read.bytes layers symAddr sym.file.len) pool)
+-          for count in bounds do
+-            if let some n := count then
+-              declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
+-                (← read.bytes layers symAddr (n*f.symbol.size)) pool)
+-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
+-      worlds := worlds ++ [(page,roles)]
+-  return some ⟨v,symbols,linked,worlds⟩
+-
++abbrev Site := PathNameSite
++abbrev coreWith (decode v f size read) := PathNameReads.interpret decode v f size read .both
+ theorem core_with (v f size read) : coreWith (fun _ _ => StoredRunpath.names) v f size read=core v f size read := rfl
+ end FixedOrigin.GrowingNames
+--- a/NameCore.lean
++++ b/NameCore.lean
+@@ -4,68 +4,10 @@
+ abbrev E := Except String
+ abbrev Rows := Array (Nat × Nat)
+ abbrev Worlds := List (Nat × List (List LoadPages × Nat))
+-structure Reads where
+-  slice : Span → E ByteArray
+-  rows : Span → E Rows
+-  worlds : E Worlds
+-  dynamic : List LoadPages → Nat → E (Nat × Rows)
+-  extent : Nat → E (Option Span)
+-  pool : List LoadPages → Rows → E (Nat × ByteArray)
+-  counts : List LoadPages → Rows → E RuntimeNameCounts64
+-  bytes : List LoadPages → Nat → Nat → E ByteArray
+-
+-def actual (v : View) (f : Format) (b : ByteArray) : Reads where
+-  slice s := .ok (s.bytes b)
+-  rows s := f.rows b s
+-  worlds := activeWorlds v (fun i => f.field b f.program (v.phBase i)) .both
+-  dynamic := v.mappedDynamic b
+-  extent o := .ok (v.dynamicExtents b o)[0]?
+-  pool := v.mappedPool b
+-  counts := v.runtimeNameCounts64 b
+-  bytes ls := v.runtimeBytes (some ls) b
+-
+-def core (v : View) (f : Format) (size : Nat) (read : Reads) : E (Option PathNameSource) := do
+-  let mut symbols := #[]
+-  let mut linked := #[]
+-  for sec in v.sections do
+-    if sec.kind == 11 || sec.kind == 6 then
+-      let some pool := v.sections[sec.link]? | throw "missing linked string table"
+-      need (sec.file.within size && pool.file.within size) "name source outside file"
+-      let bytes ← read.slice pool.file
+-      if sec.kind == 11 then
+-        symbols := symbols.push (← StoredRunpath.names f (← read.slice sec.file) bytes)
+-      else
+-        let rows ← read.rows ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+-        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+-  let mut worlds := []
+-  if v.segments.any (·.kind == 2) then
+-    for (page,origins) in
+-        (← read.worlds) do
+-      let mut roles := []
+-      for (layers,origin) in origins do
+-        let (addr,rows) ← read.dynamic layers origin
+-        let some extent ← read.extent origin | throw "missing runtime DYNAMIC extent"
+-        let (_,pool) ← read.pool layers rows
+-        let mut declared := #[]
+-        let mut uses := #[]
+-        if rows.any (fun row => row.1 == 6) then
+-          let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
+-          let counts ← read.counts layers rows
+-          uses := counts.uses
+-          let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
+-          if bounds.any (fun n => n.any (· > 0)) then
+-            need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+-              "runtime symbol stride differs"
+-          for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
+-            declared := declared.push (← StoredRunpath.names f
+-              (← read.bytes layers symAddr sym.file.len) pool)
+-          for count in bounds do
+-            if let some n := count then
+-              declared := declared.push (← StoredRunpath.names f
+-                (← read.bytes layers symAddr (n*f.symbol.size)) pool)
+-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
+-      worlds := worlds ++ [(page,roles)]
+-  return some ⟨v,symbols,linked,worlds⟩
++abbrev Reads := PathNameReads
++abbrev actual := PathNameReads.file
++abbrev core (v f size read) :=
++  PathNameReads.interpret (fun _ _ => StoredRunpath.names) v f size read .both
+ 
+ def eligible (f : Format) (bs : ByteArray) : Bool :=
+   !(f.wide && !f.msb) || bs.size < f.header.size ||
+@@ -74,7 +16,7 @@
+ theorem actual_core (fv : identify (b.extract 0 16) = .ok f) (act : eligible f b = false)
+     (vh : view b = .ok v) : pathNameSource b = core v f b.size (actual v f b) := by
+   unfold eligible at act
+-  simp only [pathNameSource,pathNameSourceFor,core,actual,fv,vh,act,Bool.false_eq_true,↓reduceIte,pure_bind]
++  simp only [pathNameSource,pathNameSourceFor,fv,vh,act,Bool.false_eq_true,↓reduceIte,pure_bind]
+   rfl
+ end FixedOrigin.GrowingNames
+ #print axioms FixedOrigin.GrowingNames.actual_core
+--- a/NameView.lean
++++ b/NameView.lean
+@@ -3,7 +3,7 @@
+ namespace CoupledNames
+ theorem electedView (b : ByteArray) (parsed : view b=.ok v) :
+     Holds (pathNameSource b) (fun o => ∀ t, o=some t → t.view=v) := by
+-  unfold pathNameSource pathNameSourceFor
++  unfold pathNameSource pathNameSourceFor PathNameReads.interpret PathNameReads.file
+   cases h : identify (b.extract 0 16) with
+   | error => exact pureH (by simp)
+   | ok f =>
+--- a/NoVersionRoles.lean
++++ b/NoVersionRoles.lean
+@@ -24,7 +24,7 @@
+   · simp
+ 
+ theorem elected (src : ByteArray) : Holds (pathNameSource src) (fun result => ∀ s, result=some s → All s) := by
+-  unfold pathNameSource pathNameSourceFor
++  unfold pathNameSource pathNameSourceFor PathNameReads.interpret PathNameReads.file
+   cases hf : identify (src.extract 0 16) with
+   | error why => exact pureH (by simp)
+   | ok f =>
+--- a/Patchelf/Elf/PathSymbolNames.lean
++++ b/Patchelf/Elf/PathSymbolNames.lean
+@@ -59,6 +59,74 @@
+   ⟨m.symbols,m.linked.map (fun refs => PathStrings.withoutPaths refs),
+     m.worlds.map (fun (page,roles) => (page,roles.map (fun refs => PathStrings.withoutPaths refs)))⟩
+ 
++structure PathNameReads where
++  slice : Span → Except String ByteArray
++  rows : Span → Except String (Array (Nat × Nat))
++  worlds : ProgramTableUse → Except String (List (Nat × List (List LoadPages × Nat)))
++  dynamic : List LoadPages → Nat → Except String (Nat × Array (Nat × Nat))
++  extent : Nat → Except String (Option Span)
++  pool : List LoadPages → Array (Nat × Nat) → Except String (Nat × ByteArray)
++  counts : List LoadPages → Array (Nat × Nat) → Except String RuntimeNameCounts64
++  bytes : List LoadPages → Nat → Nat → Except String ByteArray
++
++def PathNameReads.file (v : View) (f : Format) (b : ByteArray) : PathNameReads where
++  slice s := pure (s.bytes b)
++  rows s := f.rows b s
++  worlds := activeWorlds v (fun i => f.field b f.program (v.phBase i))
++  dynamic := v.mappedDynamic b
++  extent o := pure (v.dynamicExtents b o)[0]?
++  pool := v.mappedPool b
++  counts := v.runtimeNameCounts64 b
++  bytes ls := v.runtimeBytes (some ls) b
++
++/-- A mapped symbol table is indexed by its world and role ordinals. Linked tables use `none`. -/
++abbrev PathNameSite := Option (Nat × Nat)
++@[specialize decode] def PathNameReads.interpret
++    (decode : PathNameSite → Nat → Format → ByteArray → ByteArray → Except String (Array (Option ByteArray)))
++    (v : View) (f : Format) (size : Nat) (read : PathNameReads) (use : ProgramTableUse) :
++    Except String (Option PathNameSource) := do
++  let mut symbols := #[]
++  let mut linked := #[]
++  for sec in v.sections do
++    if sec.kind == 11 || sec.kind == 6 then
++      let some pool := v.sections[sec.link]? | throw "missing linked string table"
++      need (sec.file.within size && pool.file.within size) "name source outside file"
++      let bytes ← read.slice pool.file
++      if sec.kind == 11 then
++        symbols := symbols.push (← decode none symbols.size f (← read.slice sec.file) bytes)
++      else
++        let rows ← read.rows ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
++        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
++  let mut worlds := []
++  if v.segments.any (·.kind == 2) then
++    for (page,origins) in
++        (← read.worlds use) do
++      let mut roles := []
++      for (layers,origin) in origins do
++        let (addr,rows) ← read.dynamic layers origin
++        let some extent ← read.extent origin | throw "missing runtime DYNAMIC extent"
++        let (_,pool) ← read.pool layers rows
++        let mut declared := #[]
++        let mut uses := #[]
++        if rows.any (fun row => row.1 == 6) then
++          let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
++          let counts ← read.counts layers rows
++          uses := counts.uses
++          let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
++          if bounds.any (fun n => n.any (· > 0)) then
++            need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
++              "runtime symbol stride differs"
++          for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
++            declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
++              (← read.bytes layers symAddr sym.file.len) pool)
++          for count in bounds do
++            if let some n := count then
++              declared := declared.push (← decode (some (worlds.length,roles.length)) declared.size f
++                (← read.bytes layers symAddr (n*f.symbol.size)) pool)
++        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
++      worlds := worlds ++ [(page,roles)]
++  return some ⟨v,symbols,linked,worlds⟩
++
+ def pathNameSourceFor (use : ProgramTableUse) (src : ByteArray) : Except String (Option PathNameSource) := do
+   let f ← match identify (src.extract 0 16) with
+     | .error _ => return none
+@@ -66,48 +134,7 @@
+   if !(f.wide && !f.msb) || src.size < f.header.size ||
+       f.field src f.header 0 .machine != 183 || f.field src f.header 0 .kind != 3 then return none
+   let v ← view src
+-  let mut symbols := #[]
+-  let mut linked := #[]
+-  for sec in v.sections do
+-    if sec.kind == 11 || sec.kind == 6 then
+-      let some pool := v.sections[sec.link]? | throw "missing linked string table"
+-      need (sec.file.within src.size && pool.file.within src.size) "name source outside file"
+-      let bytes := pool.file.bytes src
+-      if sec.kind == 11 then
+-        symbols := symbols.push (← StoredRunpath.names f (sec.file.bytes src) bytes)
+-      else
+-        let rows ← f.rows src ⟨sec.file.pos,sec.file.len/f.dynamic.size*f.dynamic.size⟩
+-        linked := linked.push ⟨sec.file,0,[],rows,bytes,#[],← pathRoleStrings bytes rows,#[]⟩
+-  let mut worlds := []
+-  if v.segments.any (·.kind == 2) then
+-    for (page,origins) in
+-        (← activeWorlds v (fun i => f.field src f.program (v.phBase i)) use) do
+-      let mut roles := []
+-      for (layers,origin) in origins do
+-        let (addr,rows) ← v.mappedDynamic src layers origin
+-        let extents := v.dynamicExtents src origin
+-        let some extent := extents[0]? | throw "missing runtime DYNAMIC extent"
+-        let (_,pool) ← v.mappedPool src layers rows
+-        let mut declared := #[]
+-        let mut uses := #[]
+-        if rows.any (fun row => row.1 == 6) then
+-          let symAddr ← dynamicValue rows 6 "ambiguous runtime symbols" "missing runtime symbols"
+-          let counts ← v.runtimeNameCounts64 src layers rows
+-          uses := counts.uses
+-          let bounds := [counts.sysvDeclared,counts.sysvExports,counts.gnuExports,some counts.rela,some counts.jmprel]
+-          if bounds.any (fun n => n.any (· > 0)) then
+-            need ((← dynamicValue rows 11 "ambiguous runtime symbol stride" "missing runtime symbol stride") == f.symbol.size)
+-              "runtime symbol stride differs"
+-          for sym in v.sections.filter (fun s => s.kind == 11 && s.addr == symAddr) do
+-            declared := declared.push (← StoredRunpath.names f
+-              (← v.runtimeBytes (some layers) src symAddr sym.file.len) pool)
+-          for count in bounds do
+-            if let some n := count then
+-              declared := declared.push (← StoredRunpath.names f
+-                (← v.runtimeBytes (some layers) src symAddr (n*f.symbol.size)) pool)
+-        roles := roles ++ [⟨⟨addr,extent.len⟩,origin,layers,rows,pool,declared,← pathRoleStrings pool rows,uses⟩]
+-      worlds := worlds ++ [(page,roles)]
+-  return some ⟨v,symbols,linked,worlds⟩
++  PathNameReads.interpret (fun _ _ => StoredRunpath.names) v f src.size (PathNameReads.file v f src) use
+ 
+ def pathNameSource := pathNameSourceFor .both
+ 
+--- a/Refinement.lean
++++ b/Refinement.lean
+@@ -20,7 +20,7 @@
+ theorem refine_core (u v : Site → Nat → Format → ByteArray → ByteArray → E (Array (Option ByteArray)))
+     (hf : ∀ k i f p q, Refines (u k i f p q) (v k i f p q)) (view f size read) :
+     Refines (coreWith u view f size read) (coreWith v view f size read) := by
+-  unfold coreWith
++  unfold coreWith PathNameReads.interpret
+   simp only [←Array.forIn_toList]
+   apply bindR
+   · apply loopR; intro sec st
+--- a/RoleElection.lean
++++ b/RoleElection.lean
+@@ -26,7 +26,7 @@
+ def Traced (s : PathNameSource) := (∀ r ∈ s.linked, Decoded r) ∧ ∀ w ∈ s.worlds, ∀ r ∈ w.2, Decoded r
+ 
+ theorem traced (src : ByteArray) : Holds (pathNameSource src) (fun a => ∀ s, a=some s → Traced s) := by
+-  unfold pathNameSource pathNameSourceFor
++  unfold pathNameSource pathNameSourceFor PathNameReads.interpret PathNameReads.file
+   cases hf : identify (src.extract 0 16) with
+   | error e => exact pureH (by simp)
+   | ok f =>
+@@ -42,8 +42,9 @@
+         split
+         · split
+           · apply bindRight; intro _
++            apply bindRight; intro pool
+             split
+-            · apply bindRight; intro _; exact pureH old
++            · apply bindRight; intro table; apply bindRight; intro _; exact pureH old
+             · apply bindRight; intro rows
+               apply bindGot; intro refs eq; apply pureH
+               intro r hr
+@@ -66,8 +67,11 @@
+           apply invLoop _ _ (fun xs => ∀ r ∈ xs, Decoded r) _ (by simp) _ h
+           rintro ⟨ls,o⟩ a prior
+           apply bindRight; rintro ⟨va,rows⟩; dsimp only
+-          split
+-          · apply bindRight; rintro ⟨_,pool⟩; try dsimp only
++          apply bindRight; intro extent
++          cases extent with
++          | none => exact fun _ h => nomatch h
++          | some extent =>
++            apply bindRight; rintro ⟨_,pool⟩; try dsimp only
+             have finish (decl : DeclaredSymbolNames) (uses : Array (Nat × Nat × Nat)) (extent : Span) :
+                 ∀ refs, pathRoleStrings pool rows = .ok refs →
+                 ∀ r ∈ a ++ [⟨⟨va,extent.len⟩,o,ls,rows,pool,decl,refs,uses⟩], Decoded r := by
+@@ -86,7 +90,6 @@
+               · apply bindRight; intro first; apply bindRight; intro second
+                 apply bindGot; intro refs got; exact pureH (finish _ _ _ refs got)
+             · apply bindGot; intro refs got; exact pureH (finish _ _ _ refs got)
+-          · exact fun _ h => nomatch h
+       · exact pureH (by intro s h; cases h; exact ⟨link,by simp⟩)
+ end OrdinaryNames
+ #print axioms OrdinaryNames.traced
+--- a/RoleShape.lean
++++ b/RoleShape.lean
+@@ -38,7 +38,7 @@
+ structure Common (v : View) (f : Format) (rd : Reads) (ws : Worlds)
+     (rs : Rows) (pool : ByteArray) : Prop where
+   hasDynamic : v.segments.any (·.kind == 2)=true
+-  pages : rd.worlds=.ok ws
++  pages : rd.worlds .both=.ok ws
+   sectionRows : ∀ sec ∈ v.sections, sec.kind=6 → rd.rows (TableSpan f sec)=.ok rs
+   sectionPool : ∀ sec ∈ v.sections, sec.kind=6 → ∀ p, v.sections[sec.link]?=some p →
+     rd.slice p.file=.ok pool
+@@ -64,7 +64,7 @@
+     (spell : pathRoleStrings pool rs=.ok refs)
+     (acquired : core v f size rd=.ok (some t)) :
+     t.view=v ∧ shape t=expected v ws (rs,refs) := by
+-  unfold core at acquired
++  unfold core PathNameReads.interpret at acquired
+   obtain ⟨sec,sections,acquired⟩ := bindOk acquired
+   simp only [c.hasDynamic,↓reduceIte,c.pages,okBind,pure_bind] at acquired
+   obtain ⟨worlds,worldRead,exit⟩ := bindOk acquired
+--- a/SymbolShape.lean
++++ b/SymbolShape.lean
+@@ -12,7 +12,7 @@
+ theorem shape_core (decode : Site → Nat → Format → ByteArray → ByteArray → E Vector) (P : Site → Nat → Vector → Prop)
+     (good : ∀ k i f t p, Holds (decode k i f t p) (P k i)) (v f size read) :
+     Holds (coreWith decode v f size read) (fun x => ∀ s, x=some s → Groups P s) := by
+-  unfold coreWith
++  unfold coreWith PathNameReads.interpret
+   simp only [←Array.forIn_toList,pure_bind]
+   apply bindGot; intro pair hp
+   have linked : Group (P none) pair.snd := by

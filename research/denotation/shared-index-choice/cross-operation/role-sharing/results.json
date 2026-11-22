@@ -1,0 +1,61 @@
+{
+  "selected": "2038804beea91f6c1f9e1d9e646a4bfb59250396",
+  "prior": {
+    "Main": [
+      146,
+      34770,
+      342
+    ],
+    "Nix": [
+      186,
+      36942,
+      404
+    ],
+    "both": [
+      247,
+      40818,
+      502
+    ]
+  },
+  "shared": {
+    "Main": [
+      146,
+      34797,
+      342
+    ],
+    "Nix": [
+      186,
+      36969,
+      404
+    ],
+    "both": [
+      247,
+      40748,
+      502
+    ],
+    "bothAndMigration": [
+      249,
+      40863,
+      504
+    ]
+  },
+  "declarationAudit": "verified 2508 declarations and 1350 theorems",
+  "errorOrder": {
+    "genuine": [
+      "aaa68d50b991b996e13ae2ba7fc0db53fd51bb02bb1301b473f19567b3d135c0",
+      "Except.ok () Except.ok ()"
+    ],
+    "changed-path": [
+      "6c9ca6fa1a04428d6133a4ad511912b906a27477943672fac84fc1df74bacd28",
+      "Except.error \"wrong path tag\" Except.ok ()"
+    ],
+    "invalid-stride": [
+      "9c2a802efb45ecae086cc3f532fcd0084bd829769a1938ff66ab57445e318247",
+      "Except.ok () Except.error \"runtime symbol stride differs\""
+    ],
+    "both": [
+      "64f042ea08ece4d2597b2b819cf085da49f27772f0550f03722dbd8b08ebaa0f",
+      "Except.error \"wrong path tag\" Except.error \"runtime symbol stride differs\""
+    ]
+  }
+}
