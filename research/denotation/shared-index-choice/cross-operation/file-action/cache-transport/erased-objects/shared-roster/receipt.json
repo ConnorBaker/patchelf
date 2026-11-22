@@ -1,0 +1,114 @@
+{
+  "costs": {
+    "ObjectReadFrame": [
+      [
+        15,
+        3981,
+        18
+      ],
+      [
+        15,
+        4026,
+        18
+      ]
+    ],
+    "Patchelf.Main": [
+      [
+        147,
+        34891,
+        345
+      ],
+      [
+        147,
+        34891,
+        345
+      ]
+    ],
+    "Patchelf.Main+CacheFileSource": [
+      [
+        197,
+        37995,
+        433
+      ],
+      [
+        197,
+        38040,
+        433
+      ]
+    ],
+    "Patchelf.Main+CachePublication": [
+      [
+        200,
+        38265,
+        440
+      ],
+      [
+        199,
+        38199,
+        439
+      ]
+    ],
+    "Patchelf.Main+CachePublication+Acquisition": [
+      [
+        203,
+        38418,
+        444
+      ],
+      [
+        202,
+        38352,
+        443
+      ]
+    ]
+  },
+  "delta": {
+    "CacheFrame": {
+      "facets": {
+        ".olean": "ba5f94b7b8ab9be9453ab872ef6501dd05aad1cd11d92934209f9b487ee25211"
+      },
+      "imports": [
+        "CacheDrop",
+        "CacheHoles",
+        "CacheWords"
+      ],
+      "lines": 46,
+      "source": "161575618e4be62dd6f913b12a92e495d55af16332051c65287bc6e19c787589"
+    },
+    "ErasedObjects": {
+      "facets": {
+        ".olean": "93c25f0c1a50135093f171d4e281c2b11a6679edf5f4118b30b8f5bca71871d4"
+      },
+      "imports": [
+        "ObjectReadFrame",
+        "ObjectReads",
+        "Patchelf.Elf.SourceInsertion.Frame",
+        "PhysicalOwners"
+      ],
+      "lines": 149,
+      "source": "957c643549a24b728d8efcd0916aea8de1a725858de79f27ea690540a6fe910e"
+    },
+    "ObjectReadFrame": {
+      "facets": {
+        ".olean": "df64b7e08293801f91b8417dfcd1792f9311c5412bbcd724430d2c0c9ada0ce2"
+      },
+      "imports": [
+        "NoteMemoryView",
+        "ObjectReads",
+        "Patchelf.Elf.PackageObjectReads",
+        "Patchelf.Elf.SourceInsertion.Frame"
+      ],
+      "lines": 86,
+      "source": "2484846786a0cdf0409c95b55f682f0cbd7609fd7a96da3cf97130830faec5a2"
+    }
+  },
+  "reverse": [
+    "CacheEntry",
+    "CacheFileSource",
+    "CacheFrame",
+    "CacheNotes",
+    "CachePublication",
+    "CacheWords",
+    "ErasedObjects",
+    "ObjectReadFrame"
+  ]
+}

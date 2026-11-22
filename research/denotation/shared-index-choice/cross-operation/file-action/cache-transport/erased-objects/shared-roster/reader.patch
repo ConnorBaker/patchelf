@@ -1,0 +1,17 @@
+--- a/ObjectReadFrame.lean
++++ b/ObjectReadFrame.lean
+@@ -3 +3 @@
+-import ObjectRoster
++import ObjectReads
+@@ -18 +18 @@
+-attribute [local irreducible] Format.field objectLocationsAt viewTables
++attribute [local irreducible] Format.field viewTables
+@@ -35,3 +35,5 @@
+-      unfold objectLocationsWith
+-      apply VersionSupport.objectLocations_eq false v src (emit src ws) (emit_size ..) (2^32) false _ _
+-      · intro i hi; exact field _ (sh i (List.mem_range.mpr (by simpa using hi)))
++      let roster := fun (sz : Nat) read => Fields.Objects.locations false v sz read (2^32) false (fun t j => !ids.contains (t,j))
++      change roster (emit src ws).size (v.format.field (emit src ws)) = roster src.size (v.format.field src)
++      rw [emit_size]
++      apply Fields.Objects.objectLocations_eq false v _ _ _ _ _ _ _
++      · intro i hi k _; exact congrFun (field _ (sh i (List.mem_range.mpr (by simpa using hi)))) k
