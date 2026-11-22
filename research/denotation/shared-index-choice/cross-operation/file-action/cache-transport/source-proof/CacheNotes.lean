@@ -16,8 +16,18 @@ private theorem scanEq (xs : List RuntimeNoteArea) (v : View) (a b : Span → By
     | done => rfl
     | yield acc => exact ih (fun y mem => same y (List.mem_cons_of_mem _ mem)) acc
 
+private theorem cacheFields (areas : List RuntimeNoteArea) (v : View) (a b : Span → ByteArray)
+    (windows : ∀ y ∈ areas, a y.area=b y.area) :
+    areas.mapM (fun y => cacheNotesIn v.format y (a y.area)) = areas.mapM (fun y => cacheNotesIn v.format y (b y.area)) := by
+  induction areas with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [List.mapM_cons,windows x List.mem_cons_self]
+    rw [ih (fun y h => windows y (List.mem_cons_of_mem _ h))]
+
 def noteFrame (a : Ready src e) (q : Stage (emit src a.x.val) ids o r) :
-    Except String (PLift ((NoteFrame.common (kept a.after)).check (emit (emit src a.x.val) q.ws)=.ok ())) := do
+    Except String (PLift ((NoteFrame.common (kept a.after)).check (emit (emit src a.x.val) q.ws)=.ok () ∧
+      view (emit (emit src a.x.val) q.ws)=.ok a.v ∧ a.v.runtimeCacheNotes (emit (emit src a.x.val) q.ws)=.ok [])) := do
   let mid := emit src a.x.val
   let v := a.v
   let ⟨f,ident⟩ ← marked (identify mid)
@@ -29,9 +39,10 @@ def noteFrame (a : Ready src e) (q : Stage (emit src a.x.val) ids o r) :
   have base : Licensed mid q.ws [] := ⟨q.validWords.1,by simp⟩
   have vf := (DormantFrame.view_emit_footprint mid q.ws f ident rights).trans a.realize.2.1
   have tab := (view_eq (ws:=q.ws) (by simpa [mid] using a.enough) base).symm.trans vf
+  have windows (y) (hy : y ∈ areas) : window mid q.ws y.area=y.area.bytes mid :=
+    (window_eq base y.area).symm.trans (emit_read (held y hy) List.mem_cons_self)
   have keys : observe v areas (window mid q.ws) = observe v areas (fun s => s.bytes mid) := by
-    rw [observe_scan,observe_scan,scanEq areas v (window mid q.ws) (fun s => s.bytes mid) (fun y hy =>
-      (window_eq base y.area).symm.trans (emit_read (held y hy) List.mem_cons_self))]
+    rw [observe_scan,observe_scan,scanEq areas v (window mid q.ws) (fun s => s.bytes mid) windows]
   have first : observe v areas (fun s => s.bytes mid)=.ok a.after := by
     have h := a.realize.2.2.2
     rw [observed] at h
@@ -41,8 +52,13 @@ def noteFrame (a : Ready src e) (q : Stage (emit src a.x.val) ids o r) :
     change table mid q.ws = .ok v at tab
     simp only [notes,tab,Bind.bind,Except.bind,slots,coordinates,keys,first]
   have retained := (ResolutionCache.Projection.retained (src:=mid) (ws:=q.ws) (by simpa [mid] using a.enough) base)
-  return ⟨by
+  have fields := cacheFields areas v (window mid q.ws) (fun s => s.bytes mid) windows
+  have cleared : v.runtimeCacheNotes (emit mid q.ws) = .ok [] := by
+    have old : v.runtimeCacheNotes mid=.ok [] := a.realize.2.2.1
+    simp only [View.runtimeCacheNotes,View.notesWith,read,Bind.bind,Except.bind,RuntimeNoteArea.readAll] at old
+    simpa only [runtime_eq base,runtime,slots,Bind.bind,Except.bind,coordinates,fields] using old
+  return ⟨⟨by
     simp only [plan,Except.map] at retained
     change (NoteFrame.common (kept a.after)).check (emit mid q.ws) = _
-    simp [NoteFrame.check,checkRetainedNotes,retained,Bind.bind,Except.bind,pure,Except.pure]⟩
+    simp [NoteFrame.check,checkRetainedNotes,retained,Bind.bind,Except.bind,pure,Except.pure],vf,cleared⟩⟩
 end CacheFile

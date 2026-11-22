@@ -24,6 +24,7 @@ structure Effect (src : ByteArray) (pairs : List Names) (ids : List ObjectId) (d
   moved : List ObjectId
   removal : afterSectionErasure removed ids=.ok moved
   cacheFree : ∃ v, view erased=.ok v ∧ v.runtimeCacheNotes erased=.ok []
+  publishedCacheFree : ∃ v, view out=.ok v ∧ v.runtimeCacheNotes out=.ok []
   changed : out≠src
   valid : validateBytes out=.ok ()
   dependencies : ∃ owners vs, interpret src=.ok (owners,vs) ∧ interpret out=.ok (owners.map (action pairs),vs)
@@ -57,7 +58,7 @@ def qualified (moveObjects : Relocate) (src : ByteArray) (pairs : List Names) (i
     exact changed (Except.ok.inj result).symm
   let ⟨body⟩ ← needP ((FileTrailer.split src pe.elf).body=src) "original trailing suffix"
   let ⟨restore⟩ ← holes a q body diff
-  let ⟨notes⟩ ← noteFrame a q
+  let ⟨notes,outView,clear⟩ ← noteFrame a q
   let ⟨(),names⟩ ← marked (commandSectionNames pe.elf)
   let ⟨ty⟩ ← needP ((pe.elf.header.objType != 2 && pe.elf.header.objType != 3)=false) "unsupported ELF type"
   let ⟨arch⟩ ← needP (linuxMips32 src=false) "foreign publication"
@@ -66,7 +67,7 @@ def qualified (moveObjects : Relocate) (src : ByteArray) (pairs : List Names) (i
   let ⟨named⟩ ← needP (((pe.elf.findIdxByName ".dynamic".toUTF8).bind (pe.elf.sections[·]?)).any (·.type==Layout.ShType.SHT_NOBITS)=false) "NOBITS DYNAMIC"
   have obs := q.observed.trans (congrArg Except.ok want)
   have keptValues := q.same.trans values
-  return ⟨out,mid,a.n,moved,move,⟨a.v,a.realize.2.1,a.realize.2.2.1⟩,diff,q.wire.validated,
+  return ⟨out,mid,a.n,moved,move,⟨a.v,a.realize.2.1,a.realize.2.2.1⟩,⟨a.v,outView,clear⟩,diff,q.wire.validated,
     ⟨owners,vs,orig,obs⟩,⟨old,now,elect,atMid,q.fresh,values,keptValues⟩,by
     intro files opts path w z got
     let cb := rebase src ids old
