@@ -1,0 +1,68 @@
+[
+  {
+    "attempt": "try1.log",
+    "reason": "Naive whole-body rewrite failed; expanding the do elaborator join points replicated continuations.",
+    "logBytes": 394107,
+    "logSHA": "5cb01c9d2562fd8c74b1200f024caee0d5f6cc72f8188df5bbfcf464d47a651e"
+  },
+  {
+    "attempt": "try2.log",
+    "reason": "Distributing apply_ite on the entire preparation reached default maximum recursion.",
+    "logBytes": 27597,
+    "logSHA": "1587bb9409cf8a52f52e1d04ec8df08333c25941274f76a93c351e59e3330b46"
+  },
+  {
+    "attempt": "law2.log",
+    "reason": "Ungated tactic recursion exhausted stack.",
+    "logBytes": 36,
+    "logSHA": "1d585ca2457f796085080a27322dcd6d72331a0c7c93241d4a9ac6067ede21bd"
+  },
+  {
+    "attempt": "law3.log",
+    "reason": "Ungated definitional equality on branch tails exceeded 200000 heartbeats.",
+    "logBytes": 281,
+    "logSHA": "7dda1890195137a7eb4342deb69c918fd877e4abd620a90a1ce56e511eef9195"
+  },
+  {
+    "attempt": "law6.log",
+    "reason": "Interrupted matcher prototype that repeatedly split a known outer constructor under a nested case. Final tactic handles the stuck recursor major.",
+    "logBytes": 36,
+    "logSHA": "1d585ca2457f796085080a27322dcd6d72331a0c7c93241d4a9ac6067ede21bd"
+  },
+  {
+    "attempt": "cc5.log",
+    "reason": "Wrong state-monad equation substituted EStateM for the actual EST representation of IO.",
+    "logBytes": 374,
+    "logSHA": "77af36dd986694a48c8f53c6d3c6ab66ca12815f5acd7552ff32bcbe4ca263b5"
+  },
+  {
+    "attempt": "compact1.log",
+    "reason": "Pointing LEAN_PATH at an incomplete parallel Patchelf directory shadowed dependencies.",
+    "logBytes": 194,
+    "logSHA": "dda74800fc17e5e119a657181d9bbbc7896ef706218391e31b3957ce505e6997"
+  },
+  {
+    "attempt": "compact2.log",
+    "reason": "Fresh compiler root omitted the version file included by Flags.",
+    "logBytes": 129,
+    "logSHA": "f480daf07ea2077d2c4a3cb78b6b3eb237ca46d2f82038bb05d29779b1a83e3d"
+  },
+  {
+    "attempt": "probe1.log",
+    "reason": "Missing whitespace around the Lean boolean inequality caused a read as an identifier; the first probe did not run.",
+    "logBytes": 329,
+    "logSHA": "3b01d762f969119059a5ebc0e11260408cc4ca7846778bd71a692419d0818db1"
+  },
+  {
+    "attempt": "compact-control.log",
+    "reason": "Initial alternate module overlay filter accidentally removed the ClassDynamicFlags dependency.",
+    "logBytes": 190,
+    "logSHA": "66c4807543a7e26d3c3db6509c5f78b6889faabb080b8366abfcd836168b9d8a"
+  },
+  {
+    "attempt": "compact-kernel.log",
+    "reason": "leanchecker discovery did not resolve the symlinked candidate artifact outside its module root. Replayed on the same artifacts transferred by value.",
+    "logBytes": 70,
+    "logSHA": "e0079912c9e7ca9d74a5d1d1d012ca45278ca99046a3c3ac1a0ad683d3a4ccb7"
+  }
+]

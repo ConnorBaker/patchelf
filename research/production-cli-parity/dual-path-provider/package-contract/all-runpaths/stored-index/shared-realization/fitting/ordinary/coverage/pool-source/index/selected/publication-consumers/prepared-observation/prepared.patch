@@ -1,0 +1,172 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -368,9 +368,9 @@
+       need (reads.all fun b => b.bytes source == b.bytes out) "retarget changes a mapped program payload"
+   return out
+ 
+-def prepareFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++def flagBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (enrolled := ClassView.stringRefTag) : Except String (IO Unit) := do
++    (enrolled := ClassView.stringRefTag) : Except String ByteArray := do
+   let out ← if (a.bytesValue "--set-interpreter").isSome || a.editsSearchPath then
+     ClassView.retainStartupTable input out opts.pageSize else pure out
+   if a.editsSearchPath && out != input then
+@@ -456,19 +456,7 @@
+       if readsOld then ClassView.agreeI386Strings input
+         else ClassView.agreeI386RetainedStrings input
+     ClassView.agreeI386Strings out
+-  return do
+-    if out != input || (a.value "--output").isSome then
+-      let dest := opts.outputPath.getD path
+-      let newFile := !(← dest.pathExists)
+-      IO.FS.writeBinFile dest out
+-      if newFile && !System.Platform.isWindows then
+-        let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
+-        if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+-
+-def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (enrolled := ClassView.stringRefTag) : IO Unit := do
+-  (← IO.ofExcept (prepareFlagFile a opts path input out roleGoal enrolled))
++  return out
+ 
+ /-- Find a symbol whose record and unnamed section header survived at the
+     same indices on both sides of a path edit. -/
+@@ -612,9 +600,26 @@
+   if let some idx := keptUnnamedSymbol? input out then
+     IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+ 
+-def preparePathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
++    (result : ByteArray × Option ByteArray) : IO Unit := do
++  let (out,warning) := result
++  if out != input || (a.value "--output").isSome then
++    let dest := opts.outputPath.getD path
++    let newFile := !(← dest.pathExists)
++    IO.FS.writeBinFile dest out
++    if newFile && !System.Platform.isWindows then
++      let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
++      if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
++  if let some subject := warning then warnKeptSymbol input subject
++
++def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (IO Unit) := do
++    (enrolled := ClassView.stringRefTag) : IO Unit := do
++  commitPrepared a opts path input (← IO.ofExcept (flagBytes a opts input out roleGoal enrolled),none)
++
++def pathBytes (a : FlagArgs) (opts : Options)
++    (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
++    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (ByteArray × Option ByteArray) := do
+   let published := Id.run do
+     unless a.ordinaryPathSet do return out
+     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+@@ -632,16 +637,13 @@
+   if let some before := original.val then
+     checkI386Imports before published
+     enrolled := ClassView.pathStringTag
+-  let write ← prepareFlagFile a opts path input published roleGoal (enrolled := enrolled)
+-  return do
+-    write
+-    if input != out && (a.pathValue "--set-rpath").isSome then
+-      warnKeptSymbol input out
++  let bytes ← flagBytes a opts input published roleGoal (enrolled := enrolled)
++  return (bytes,if input != out && (a.pathValue "--set-rpath").isSome then some out else none)
+ 
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : IO Unit := do
+-  (← IO.ofExcept (preparePathFile a opts path input out roleGoal original))
++  commitPrepared a opts path input (← IO.ofExcept (pathBytes a opts input out roleGoal original))
+ 
+ def classFlags (a : FlagArgs) (mips : Bool := false) : Bool :=
+   a.replacements.isEmpty && a.renames.isEmpty &&
+@@ -756,20 +758,21 @@
+   return out
+ 
+ /-- The path and dependency stages can each change the mapped NOTE context. -/
+-def preparePathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
++def pathOrNeededBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "")
+-    (invalidateCache : Bool := false) : Except String (IO Unit) := do
++    (invalidateCache : Bool := false) : Except String (ByteArray × Option ByteArray) := do
+   let out ← cacheRemovalPublication input out alternative invalidateCache
+   if a.editsSearchPath then ClassView.retainRuntimeRelocations input out
+   if !a.replacements.isEmpty then NeededReplacement.retainForeignOperands input out
+-  preparePathFile a opts path input out roleGoal
++  pathBytes a opts input out roleGoal
++
+ 
+ def publishPathOrNeeded (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "")
+     (invalidateCache : Bool := false) : IO Unit := do
+-  (← IO.ofExcept (preparePathOrNeeded a opts path input out roleGoal alternative invalidateCache))
++  commitPrepared a opts path input (← IO.ofExcept (pathOrNeededBytes a opts input out roleGoal alternative invalidateCache))
+ 
+ /-- A bare DT_DEBUG insertion into a complete physical row array with neither a
+     DT_DEBUG nor a DT_NULL would place the new terminator in the one appended row.
+@@ -1172,12 +1175,12 @@
+ 
+ /-- Each existing move must pass all publication checks. Keep the first
+ publication failure if neither placement permits publication. -/
+-def movedPublication? (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (IO Unit)) := Id.run do
++def movedPublication? (a : FlagArgs) (opts : Options)
++    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (ByteArray × Option ByteArray)) := Id.run do
+   let mut first := none
+   for adaptive in [false,true] do
+     if let .ok out := moveOrdinaryPool input e raw adaptive then
+-      match preparePathOrNeeded a opts path input out with
++      match pathOrNeededBytes a opts input out with
+       | .ok write => return some (.ok write)
+       | .error why => first := first <|> some why
+   return first.map Except.error
+@@ -1217,8 +1220,8 @@
+       pure (some (← preferredPathOutput a opts input))
+     catch _ => pure none
+     if let some out := preferred then
+-      match preparePathOrNeeded a opts path input out with
+-      | .ok write => return ← write
++      match pathOrNeededBytes a opts input out with
++      | .ok bytes => return ← commitPrepared a opts path input bytes
+       | .error why =>
+         if (movablePath? a opts input).isNone then throw (IO.userError why)
+         rejected := some why
+@@ -1493,8 +1496,8 @@
+                 !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
+               IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
+               else pure proposed
+-            match preparePathOrNeeded a opts path input chosen with
+-            | .ok write => return ← write
++            match pathOrNeededBytes a opts input chosen with
++            | .ok bytes => return ← commitPrepared a opts path input bytes
+             | .error why =>
+               if (movablePath? a opts input).isNone then throw (IO.userError why)
+               rejected := rejected <|> some why
+@@ -1519,18 +1522,18 @@
+   let ordinary ← (ordinaryPathBody a opts input false pe).toBaseIO
+   let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
+     if let some raw := movablePath? a opts input then
+-      if let some result := movedPublication? a opts path input pe.elf raw then
++      if let some result := movedPublication? a opts input pe.elf raw then
+         match result with
+-        | .ok write => return ← write
++        | .ok bytes => return ← commitPrepared a opts path input bytes
+         | .error later =>
+           if rejected.isNone && !publicationFailed then throw (IO.userError later)
+     throw (rejected.map IO.userError |>.getD why)
+   match ordinary with
+   | .ok out =>
+-    let ready := if rejected.isSome then preparePathOrNeeded a opts path input out
+-      else preparePathFile a opts path input out
++    let ready := if rejected.isSome then pathOrNeededBytes a opts input out
++      else pathBytes a opts input out
+     match ready with
+-    | .ok write => write
++    | .ok bytes => commitPrepared a opts path input bytes
+     | .error why => recover (IO.userError why) true
+   | .error why => recover why false
+ 

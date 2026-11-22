@@ -1,0 +1,155 @@
+{
+  "revision": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "predecessor": "5590f961fc7df9b15231fef3d6002f5d1c09f028",
+  "SDK": "4.29.1",
+  "leanSHA": "e215cbe9eab0914b49761e9e486d388e2e701cf876d1079d1ba733c48edb2d7b",
+  "native": "f359b786abbd4dc6e65a0736dc4db3130d62f6952660248f4549579b22499543",
+  "normalRosterModules": 146,
+  "variants": {
+    "6873": {
+      "FlagsSource": "53c7dc56c451e1de5ba5dc1a98bb8db7e460aca38cd380c8298404a2ced34d81",
+      "FlagsPhysical": 1596,
+      "normalRosterPhysical": 34362,
+      "normalRosterNonblank": 30795
+    },
+    "subject": {
+      "FlagsSource": "2b962f390e8d01a6e16672e1290301c6b09eda24798c83a158f20c31af7acba5",
+      "FlagsPhysical": 1599,
+      "normalRosterPhysical": 34365,
+      "normalRosterNonblank": 30796
+    },
+    "ordinal": {
+      "FlagsSource": "3a1b2bd432d31b736305d08e574496e04df538c3d04ae6cf78271ef9c8fc6284",
+      "FlagsPhysical": 1601,
+      "normalRosterPhysical": 34367,
+      "normalRosterNonblank": 30797
+    }
+  },
+  "researchModules": {
+    "Values": {
+      "lines": 142,
+      "source": "b548ff1a8d0c954a99662701703261ef722677717838bad549311895c439edd0",
+      "olean": "ace203f0306aac2e21dbac205d7d6eb92924c6b5b4f43fb995c3a837c4d6d02c"
+    },
+    "Joins": {
+      "lines": 82,
+      "source": "566650bb8fa7e845eaccf7fe8b517acfd8e096cb01bc92096a38bb8f93696bea",
+      "olean": "2b2786b0cbb6d1b314d4a09110d35a63efff3525802571eb6cea2b31b4cdfecb"
+    },
+    "Law": {
+      "lines": 23,
+      "source": "6e56f0157a6fbc672d413a85b8501f2ada1ed06481767e50cfd0dd3feba7a4f6",
+      "olean": "7d38436ab109e84807f05a12fd3629c3ef0bd3bfe6e3f2e584b06d2d66c54e01"
+    },
+    "Outer": {
+      "lines": 42,
+      "source": "47ec9b20474af0fab33b8bccc0a6e62c104483625c0afa2c4b0a88b6f0b610fd",
+      "olean": "6e18db4e593232cfc41f381fb505b2d5aa3483911682f5c28ad0920159538572"
+    },
+    "CompactCommit": {
+      "lines": 54,
+      "source": "58e717ead8016a998cdc73b810d852d7a4849cdfbdb4d11e68c81df2b655e3ed",
+      "olean": "0d1e9d64a12751bf0584f214d4641dc12ac2863a57372fdd1fffd6cb304a0a38"
+    },
+    "Joined": {
+      "lines": 103,
+      "source": "e5fe55c59be6d8f79f7d9775db1cfd61409ee74af34b6c423c2e67d52a01e98a",
+      "olean": "94da9d6727c8521efef55852d3ed5229bb4d179a87a23467948dad90e7d4af39"
+    },
+    "Information": {
+      "lines": 27,
+      "source": "6f1178e75eb44ad22e6cbe9c7913496265f7b24eb4c0288630952ea435414e58",
+      "olean": "abe96c6e9db31b4a9da3cf15a4764560c518309b9c592f652eb8b25aa7d41c85"
+    }
+  },
+  "allModeAxioms": [
+    "'PreparedReview.flags' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PreparedReview.path' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PreparedReview.needed' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "ownedAxiomCounts": [
+    "Joins 33",
+    "Values 25",
+    "Law 3",
+    "Outer 5",
+    "CompactCommit 15",
+    "Joined 21",
+    "Information 5"
+  ],
+  "normalAblations": {
+    "mold": {
+      "stdout": [
+        "preferred proposed=19568 emitted=19568 changed=false warning-proposed=none warning-emitted=none"
+      ],
+      "source": "7cb7704f69895e938b0a1bde493dde39f6a688c4851ece4fcf77df257da9a8ac",
+      "native": "8abf33733fa7ce7e7c95883a2af56ff515477fb72b5c05705114c5b044bbd6cb"
+    },
+    "mold-12": {
+      "stdout": [
+        "preferred proposed=19568 emitted=19568 changed=false warning-proposed=some 12 warning-emitted=some 12"
+      ],
+      "source": "9f9cb3768f4f9ed08a556b04f4c6df2a21614c334873a94b7f1c2e40a91a0451",
+      "native": "c226b01add967c685b0a79204f2773cb30cf01d26d0f6a4d2d82a88429c42cd8"
+    },
+    "rel-short": {
+      "stdout": [
+        "preferred refused: op precondition failed: path edit changes runtime relocations",
+        "class proposed=12192 emitted=16288 changed=true warning-proposed=none warning-emitted=none"
+      ],
+      "source": "0bb6dd8e1de9f63ccfc276a4efddd7bb669f406714934fe1fc78e85b269a8842",
+      "native": "e92ecd68ce17af61c29c2343de03ab1747d3dc209c3ccce15548e02ed6d0c203"
+    },
+    "both": {
+      "stdout": [
+        "preferred refused: op precondition failed: path edit changes runtime relocations",
+        "class proposed=12192 emitted=16288 changed=true warning-proposed=some 12 warning-emitted=none"
+      ],
+      "source": "7ae8e8992421102042e18915490a301d6360ce26169065aa67c41bdfa4fd8eef",
+      "native": "032ffd0c985d5217873657491ff263bb2bdefea0192603c7dc1afe9cc63a6815"
+    }
+  },
+  "proposalSHA": "b1b1bc715aaeed6860318e3908b0ceccab6f59e4d8b36d2eb1a927f20a831c7a",
+  "newWarningControls": {
+    "compact": {
+      "stdoutAndStderr": [
+        "warning: symbol table entry refers to an unnamed section (index 12); section reference preserved",
+        "emitted=16288 warning=some 12"
+      ],
+      "changedOutput": "032ffd0c985d5217873657491ff263bb2bdefea0192603c7dc1afe9cc63a6815"
+    },
+    "ordinal": {
+      "stdoutAndStderr": [
+        "warning: symbol table entry refers to an unnamed section (index 12); section reference preserved",
+        "emitted=16288 warning=some 12"
+      ],
+      "changedOutput": "032ffd0c985d5217873657491ff263bb2bdefea0192603c7dc1afe9cc63a6815"
+    }
+  },
+  "snapshot": {
+    "checkedProductLibraryFiles": 1584,
+    "checkedCliFiles": 22
+  },
+  "comparisonBodyMatches": [
+    "flagBytes",
+    "pathBytes",
+    "pathOrNeededBytes",
+    "commitPrepared"
+  ],
+  "strictModuleReplays": [
+    "Joins",
+    "Values",
+    "Law",
+    "Outer",
+    "CompactCommit",
+    "Joined",
+    "Information"
+  ],
+  "variantKernelReplays": {
+    "compact": "replaying Patchelf.CLI.Flags",
+    "ordinal": "replaying Patchelf.CLI.Flags"
+  },
+  "portableProofReplayExit": 0,
+  "comparisonBorrowersReleased": true,
+  "scratchAllocatedKiBBeforeRemoval": 188304,
+  "normalIntegrated": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad"
+}

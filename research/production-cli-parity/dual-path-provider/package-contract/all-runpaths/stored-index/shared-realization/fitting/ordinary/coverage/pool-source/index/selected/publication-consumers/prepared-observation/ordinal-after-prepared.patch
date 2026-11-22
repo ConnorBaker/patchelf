@@ -1,0 +1,65 @@
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -596,12 +596,14 @@
+ def ordinaryI386Imports (a : FlagArgs) (input : ByteArray) : Option (List (I386Startup × I386Uses)) :=
+   if ordinaryI386Set a input then (i386Imports input).toOption else none
+ 
+-def warnKeptSymbol (input out : ByteArray) : IO Unit := do
+-  if let some idx := keptUnnamedSymbol? input out then
++def reportUnnamedSymbol (index : Option Nat) : IO Unit := do
++  if let some idx := index then
+     IO.eprintln s!"warning: symbol table entry refers to an unnamed section (index {idx}); section reference preserved"
+ 
++def warnKeptSymbol (input out : ByteArray) : IO Unit := reportUnnamedSymbol (keptUnnamedSymbol? input out)
++
+ def commitPrepared (a : FlagArgs) (opts : Options) (path : System.FilePath) (input : ByteArray)
+-    (result : ByteArray × Option ByteArray) : IO Unit := do
++    (result : ByteArray × Option Nat) : IO Unit := do
+   let (out,warning) := result
+   if out != input || (a.value "--output").isSome then
+     let dest := opts.outputPath.getD path
+@@ -610,7 +612,7 @@
+     if newFile && !System.Platform.isWindows then
+       let chmod ← IO.Process.output { cmd := "chmod", args := #["+x", "--", dest.toString] }
+       if chmod.exitCode != 0 then throw <| IO.userError chmod.stderr
+-  if let some subject := warning then warnKeptSymbol input subject
++  reportUnnamedSymbol warning
+ 
+ def publishFlagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+@@ -619,7 +621,7 @@
+ 
+ def pathBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+-    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (ByteArray × Option ByteArray) := do
++    (original : { r // r = ordinaryI386Imports a input } := ⟨ordinaryI386Imports a input,rfl⟩) : Except String (ByteArray × Option Nat) := do
+   let published := Id.run do
+     unless a.ordinaryPathSet do return out
+     if let some placed := ClassView.lowerExecHeaders input out (opts.pageSize.getD 4096) then
+@@ -638,7 +640,7 @@
+     checkI386Imports before published
+     enrolled := ClassView.pathStringTag
+   let bytes ← flagBytes a opts input published roleGoal (enrolled := enrolled)
+-  return (bytes,if input != out && (a.pathValue "--set-rpath").isSome then some out else none)
++  return (bytes,if input != out && (a.pathValue "--set-rpath").isSome then keptUnnamedSymbol? input out else none)
+ 
+ def publishPathFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+@@ -761,7 +763,7 @@
+ def pathOrNeededBytes (a : FlagArgs) (opts : Options)
+     (input out : ByteArray) (roleGoal : Option (List (Array (Nat × ByteArray))) := none)
+     (alternative : Unit → Except String ByteArray := fun _ => .error "")
+-    (invalidateCache : Bool := false) : Except String (ByteArray × Option ByteArray) := do
++    (invalidateCache : Bool := false) : Except String (ByteArray × Option Nat) := do
+   let out ← cacheRemovalPublication input out alternative invalidateCache
+   if a.editsSearchPath then ClassView.retainRuntimeRelocations input out
+   if !a.replacements.isEmpty then NeededReplacement.retainForeignOperands input out
+@@ -1176,7 +1178,7 @@
+ /-- Each existing move must pass all publication checks. Keep the first
+ publication failure if neither placement permits publication. -/
+ def movedPublication? (a : FlagArgs) (opts : Options)
+-    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (ByteArray × Option ByteArray)) := Id.run do
++    (input : ByteArray) (e : ElfFile) (raw : ByteArray) : Option (Except String (ByteArray × Option Nat)) := Id.run do
+   let mut first := none
+   for adaptive in [false,true] do
+     if let .ok out := moveOrdinaryPool input e raw adaptive then
