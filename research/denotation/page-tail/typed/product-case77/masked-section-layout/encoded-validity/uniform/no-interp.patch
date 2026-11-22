@@ -1,0 +1,101 @@
+--- Commute.lean
++++ Commute.lean
+@@ -4,7 +4,6 @@
+ 
+ private structure Change (i : Nat) (new : StringTable) (a b : ElfFile) : Prop where
+   hi : i<a.sections.size
+-  separate : i≠a.header.shstrndx.toNat
+   was : ∃ st, a.sections[i].content=.strtab st
+   eq : b=a.updateSectionContent i (.strtab new)
+ 
+@@ -28,7 +27,7 @@
+   have bound : i<(a.updateSectionContent j c).sections.size := by simpa using own
+   have dest : j<(a.updateSectionContent i (.strtab new)).sections.size := by simpa using valid
+   obtain ⟨old,was⟩ := h.was
+-  refine ⟨bound,by simpa only [ElfFile.updateSectionContent_header] using h.separate,⟨old,?_⟩,?_⟩
++  refine ⟨bound,⟨old,?_⟩,?_⟩
+   · rw [a.updateSectionContent_getElem_ne _ _ _ own ne.symm bound];exact was
+   · rw [h.eq]
+     simp only [ElfFile.updateSectionContent,dif_pos own,dif_pos valid,Array.size_set,
+@@ -94,35 +93,12 @@
+   simp only [freshPath,setPathInPool,Option.map_map,Function.comp_def,SymbolSection.rebase,Array.map_map]
+   rfl
+ 
+-private theorem Change.interpreter (h : Change i new a b) (ip : Option InterpSection)
+-    (remains : ∃ (hi : i<(applyInterp a ip).sections.size) (st : StringTable), ((applyInterp a ip).sections[i]'hi).content=.strtab st) :
+-    Change i new (applyInterp a ip) (applyInterp b ip) := by
+-  have names : b.interpIdx=a.interpIdx := h.eq ▸ a.updateSectionContent_findIdxByName _ _ _ h.separate
+-  unfold applyInterp at remains ⊢
+-  rw [names]
+-  cases k : a.interpIdx with
+-  | none => exact h
+-  | some j =>
+-    cases ip with
+-    | none => exact h
+-    | some path =>
+-      have hj : j<a.sections.size := by
+-        unfold ElfFile.interpIdx ElfFile.findIdxByName at k
+-        cases z : a.shstrtab with
+-        | none => simp only [z] at k;contradiction
+-        | some x => simp only [z] at k;exact (ElfFile.firstIdxWhereIn_some_implies _ _ _ k).choose
+-      apply h.write _ _ _ hj
+-      rintro rfl
+-      rw [k] at remains
+-      obtain ⟨bound,st,row⟩ := remains
+-      change ((a.updateSectionContent j (.raw _ _ path.toBytes)).sections[j]'bound).content=.strtab st at row
+-      rw [a.updateSectionContent_getElem_self _ _ hj bound] at row
+-      contradiction
++private theorem noneOpt (e : ElfFile) (index : Option Nat) (f : α → SectionContent) :
++    applyOpt e index none f=e := by cases index <;> rfl
+ 
+ theorem adapter_pool {i : Nat} (v : ValidElfFile) (e : ElfFile) (raw : ByteArray)
+     (inside : i<e.sections.size) (pool : e.dynstrIdx=some i)
+-    (sep : i≠e.header.shstrndx.toNat)
+-    (retained : ∃ (hi : i<(anchor e v).sections.size) (st : StringTable), ((anchor e v).sections[i]'hi).content=.strtab st) :
++    (noInterp : v.interp=none) :
+     (Adapter.toElfFile e (freshPath v raw)).sections =
+       ((anchor e v).updateSectionContent i (.strtab (v.dynstr.toTable.appendPathBytes raw).toTable)).sections := by
+   let ds := (v.dynstr.toTable.appendPathBytes raw).toTable
+@@ -131,7 +107,7 @@
+     simp only [applyDynstr,pool]
+     have hi : i<(e.updateSectionContent i (.strtab base)).sections.size := by simpa using inside
+     change Change i ds (e.updateSectionContent i (.strtab base)) (e.updateSectionContent i (.strtab ds))
+-    refine ⟨hi,by simpa only [ElfFile.updateSectionContent_header] using sep,⟨base,congrArg Section.content (e.updateSectionContent_getElem_self _ _ inside hi)⟩,?_⟩
++    refine ⟨hi,⟨base,congrArg Section.content (e.updateSectionContent_getElem_self _ _ inside hi)⟩,?_⟩
+     simp [ElfFile.updateSectionContent,inside]
+   have d := (start.symbols v raw).dynamic v raw
+   have ver := d.map .SHT_GNU_VERSYM (by decide) v.versym v.versym SectionContent.versym SectionContent.versym rfl
+@@ -145,13 +121,14 @@
+   let right := applyGnuHash (applySysvHash (applyVersym (applyDynamic (applyDynsym
+     (applyDynstr e (freshPath v raw).dynstr) (freshPath v raw).dynsym)
+     (freshPath v raw).dynamic) v.versym) v.sysvHash) v.gnuHash
++  have change := gnu.versions v.verneed
++  have agree : applyVerneed right v.verneed = (applyVerneed left v.verneed).updateSectionContent i (.strtab ds) := change.eq
++  have hi : i<(applyVerneed left v.verneed).sections.size := change.hi
+   let finish := fun t : ElfFile => applyInterp (applyVerneed t v.verneed) v.interp
+-  have change := (gnu.versions v.verneed).interpreter v.interp retained
+-  have agree : finish right = (finish left).updateSectionContent i (.strtab ds) := change.eq
+-  have hi : i<(finish left).sections.size := change.hi
++  have ends (t) : finish t=applyVerneed t v.verneed := by simp only [finish,noInterp,applyInterp,noneOpt]
+   change (finish right).sections = (ElfFile.updateSectionContent
+     ⟨v.header,v.phdrs,(finish left).sections⟩ i (.strtab ds)).sections
+-  rw [agree]
++  rw [ends,ends,agree]
+   simp [ElfFile.updateSectionContent,hi]
+ 
+ end TypedPlaced
+--- UniformFamily.lean
++++ UniformFamily.lean
+@@ -5,10 +5,10 @@
+     request premise is a failed string lookup on the original table. -/
+ def Family.uniform? (f : Family e v) : Option (PLift (∀ (o : Options) (s : PathNameSource) (raw : ByteArray),
+     v.dynstr.findOffsetOf raw=none → (layout o e s v raw).IsValid)) :=
+-  if box : f.i<e.sections.size ∧ e.dynstrIdx=some f.i ∧ f.i≠e.header.shstrndx.toNat then
++  if box : f.i<e.sections.size ∧ e.dynstrIdx=some f.i ∧ v.interp.isNone=true then
+     some ⟨fun o s raw missing => from_anchor o e s v raw f.one f.zero missing f.ref f.room f.i f.hi f.pick
+       f.separate f.old (congrArg (Array.map rowRead)
+-        (adapter_pool v e raw box.1 box.2.1 box.2.2 ⟨f.hi,_,f.old⟩))⟩
++        (adapter_pool v e raw box.1 box.2.1 (Option.isNone_iff_eq_none.mp box.2.2)))⟩
+   else none
+ end TypedPlaced
+ #print axioms TypedPlaced.Family.uniform?

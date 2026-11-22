@@ -1,0 +1,242 @@
+{
+  "no-interp": {
+    "audit": {
+      "Installed": "64 owned, 41 theorems, standard axioms",
+      "Interp": "69 owned, 41 theorems, standard axioms",
+      "UniformFamily": "57 owned, 41 theorems, standard axioms",
+      "UniformScope": "65 owned, 41 theorems, standard axioms"
+    },
+    "controls": {
+      "alias": [
+        "34 67113 true",
+        "68 67153 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ],
+      "basic": [
+        "34 67113 true",
+        "68 67153 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ],
+      "nix": [
+        "34 67113 true",
+        "68 67145 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ]
+    },
+    "coverageCost": {
+      "callerAndCondition": {
+        "edges": 525,
+        "lines": 42655,
+        "modules": 254
+      },
+      "family": {
+        "edges": 378,
+        "lines": 36049,
+        "modules": 171
+      },
+      "unchangedCaller": {
+        "edges": 517,
+        "lines": 42146,
+        "modules": 247
+      },
+      "withControls": {
+        "edges": 528,
+        "lines": 42708,
+        "modules": 257
+      }
+    },
+    "modules": {
+      "Commute": {
+        "direct": [
+          "PatchReads"
+        ],
+        "facets": {
+          ".olean": "a9a031b7351f78249ebe83146a645ef30b14ffb20bf360524f49d7d0f6455c69"
+        },
+        "physical": 136,
+        "sourceSHA": "c138ac19db34dce0ad9ccf23e4dfc2ceca3b4e674fc2137f139e1dc11d188149"
+      },
+      "Installed": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "5767b609af0fedcd95117300eb255037395308ad7a1f2485d076f178dcb57e4d"
+        },
+        "physical": 15,
+        "sourceSHA": "d0ff6521ef1ea93387c3fbf772deb65594379b2c0a249f765b180ed4f5e13107"
+      },
+      "Interp": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "3e4b3728352bd4183efe457bdfc1e1c90fb0ae735babe827acef228be460a6ed"
+        },
+        "physical": 20,
+        "sourceSHA": "8f08e820e6e7e267c07d67595dbeaa4e129f62cef11c2d6d93aa6e6d1517f860"
+      },
+      "PatchReads": {
+        "direct": [
+          "FamilyInput"
+        ],
+        "facets": {
+          ".olean": "4f5a88172387e7f75b6214fc8a1dd40176eeb80a3ad7cae7985a7317190a5142"
+        },
+        "physical": 40,
+        "sourceSHA": "8a72b628d341885cce71de2981d51feefbb6fbf341d8a7ab8996988b16135c8d"
+      },
+      "UniformFamily": {
+        "direct": [
+          "Commute"
+        ],
+        "facets": {
+          ".olean": "4e5fbef35e44ff54adf51998f43aa039b14544c698b6024664dc62df6f36d68d"
+        },
+        "physical": 14,
+        "sourceSHA": "8fdc7e17b44ace7795b075f82002981a41474668106d08817e59613a0b84259a"
+      },
+      "UniformScope": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "9630197cc3cee7717dcb018c29cea41d51a300ecb603d5f9dba679c3a12241f0"
+        },
+        "physical": 18,
+        "sourceSHA": "0166bbc4c165264044b2dea1166c8d02403d069310b43f562d8b88b85ebb44c1"
+      }
+    },
+    "typedInterpControl": {
+      "result": "source-valid=true typedInterp=true per-request=true uniform=false placed=true validated-output=true",
+      "sourceSHA": "15c5be6452cdd5e2a8aab17757e83757461bec4ee2999a2f20bc89143c1b0b8f",
+      "stageOutputSHA": "2a6fb90ef725ed6e7e1c7e4acae36f86340e4e8d45eae49b5680351a8940abae"
+    }
+  },
+  "selected": {
+    "audit": {
+      "Installed": "67 owned, 43 theorems, standard axioms",
+      "Interp": "72 owned, 43 theorems, standard axioms",
+      "UniformFamily": "60 owned, 43 theorems, standard axioms",
+      "UniformScope": "68 owned, 43 theorems, standard axioms"
+    },
+    "controls": {
+      "alias": [
+        "34 67113 true",
+        "68 67153 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ],
+      "basic": [
+        "34 67113 true",
+        "68 67153 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ],
+      "nix": [
+        "34 67113 true",
+        "68 67145 true",
+        "255 67337 true",
+        "256 67337 true",
+        "257 67337 true"
+      ]
+    },
+    "coverageCost": {
+      "callerAndCondition": {
+        "edges": 525,
+        "lines": 42678,
+        "modules": 254
+      },
+      "family": {
+        "edges": 378,
+        "lines": 36072,
+        "modules": 171
+      },
+      "unchangedCaller": {
+        "edges": 517,
+        "lines": 42146,
+        "modules": 247
+      },
+      "withControls": {
+        "edges": 528,
+        "lines": 42731,
+        "modules": 257
+      }
+    },
+    "modules": {
+      "Commute": {
+        "direct": [
+          "PatchReads"
+        ],
+        "facets": {
+          ".olean": "b18b5b019320ca14d8d0cea3e05df4272172b2fd8842e277991b1aa5e56137f5"
+        },
+        "physical": 159,
+        "sourceSHA": "c55e6e6c0cf1de9176df977dae5225b90ab5da0c79d2932145001995026b1ee5"
+      },
+      "Installed": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "6ca8af93b528f44d57f27110e92ea1efd16b34ccf3f0e78b353b51f611f62bb9"
+        },
+        "physical": 15,
+        "sourceSHA": "d0ff6521ef1ea93387c3fbf772deb65594379b2c0a249f765b180ed4f5e13107"
+      },
+      "Interp": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "10700035d27869d5694143281d145314954447baf6c465ad9d14c9c02c80e895"
+        },
+        "physical": 20,
+        "sourceSHA": "8f08e820e6e7e267c07d67595dbeaa4e129f62cef11c2d6d93aa6e6d1517f860"
+      },
+      "PatchReads": {
+        "direct": [
+          "FamilyInput"
+        ],
+        "facets": {
+          ".olean": "4f5a88172387e7f75b6214fc8a1dd40176eeb80a3ad7cae7985a7317190a5142"
+        },
+        "physical": 40,
+        "sourceSHA": "8a72b628d341885cce71de2981d51feefbb6fbf341d8a7ab8996988b16135c8d"
+      },
+      "UniformFamily": {
+        "direct": [
+          "Commute"
+        ],
+        "facets": {
+          ".olean": "99a4067c765244d6332ce6e9392928ba8d81342fb6a8a0d8f26e61be8bd819e0"
+        },
+        "physical": 14,
+        "sourceSHA": "ae97c3d17fcc3a72b1ff4952af3dc0a24660996f38101aed085c3fad4da159a7"
+      },
+      "UniformScope": {
+        "direct": [
+          "UniformFamily"
+        ],
+        "facets": {
+          ".olean": "5178d1023619486ebbc936b30c110250e79f56af0a8c78d9e284fb23b4326775"
+        },
+        "physical": 18,
+        "sourceSHA": "0166bbc4c165264044b2dea1166c8d02403d069310b43f562d8b88b85ebb44c1"
+      }
+    },
+    "typedInterpControl": {
+      "result": "source-valid=true typedInterp=true per-request=true uniform=true placed=true validated-output=true",
+      "sourceSHA": "15c5be6452cdd5e2a8aab17757e83757461bec4ee2999a2f20bc89143c1b0b8f",
+      "stageOutputSHA": "2a6fb90ef725ed6e7e1c7e4acae36f86340e4e8d45eae49b5680351a8940abae"
+    }
+  }
+}
