@@ -1,14 +1,13 @@
 """Rebind only the changed Validate reverse in a peer-verified normal 2038804be tier."""
-import hashlib
 import os
 import re
 import subprocess
 import shutil
 from pathlib import Path
 
-def build(sdk, base, out, repo):
+def build(sdk, base, out, repo, *, extra=None):
     old="2038804be"
-    patch=Path(__file__).with_name("program-extent.patch")
+    patches={"Patchelf.Elf.Validate":Path(__file__).with_name("program-extent.patch"),**(extra or {})}
     (out.parent/"version").write_bytes(subprocess.check_output(["git","show",old+":version"],cwd=repo))
     sources={str(f.relative_to(base).with_suffix("")).replace("/","."):f for f in base.rglob("*.lean")}
     deps={}
@@ -24,7 +23,7 @@ def build(sdk, base, out, repo):
         if n in done:return
         done.add(n)
         for c in deps[n]:visit(c)
-        if n=="Patchelf.Elf.Validate" or any(c in affected for c in deps[n]):affected.append(n)
+        if n in patches or any(c in affected for c in deps[n]):affected.append(n)
     visit("Patchelf.Main")
     for n,src in sources.items():
         if n in affected: continue
@@ -37,8 +36,8 @@ def build(sdk, base, out, repo):
     for n in affected:
         src=sources[n]; path=src.relative_to(base); dest=out/path
         dest.parent.mkdir(parents=True,exist_ok=True);dest.write_bytes(src.read_bytes())
-        if n=="Patchelf.Elf.Validate":
-            subprocess.run(["patch","-s",dest],input=patch.read_bytes(),check=True,cwd=out)
+        if n in patches:
+            subprocess.run(["patch","-s",dest],input=patches[n].read_bytes(),check=True,cwd=out)
         subprocess.run([sdk/"lean","-DwarningAsError=true","-o",path.with_suffix(".olean"),path],
                        env=env,cwd=out,check=True)
     return affected
