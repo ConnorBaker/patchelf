@@ -1,0 +1,77 @@
+{
+  "test": "ad010534d8984b7a0ae42feadc1ec34f84ccaecd",
+  "parent": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "argv": [
+    "--force-rpath",
+    "--set-rpath",
+    "$ORIGIN/../lib",
+    "--output",
+    "DEST",
+    "SRC"
+  ],
+  "controls": [
+    {
+      "source": "25130c62c38277743e11889a3ead4a9b050fd26b7a105df2a824ea9d924a4bc0",
+      "originalOS": [
+        40
+      ],
+      "sourceVersion": 2,
+      "native": "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c",
+      "case": 40,
+      "rc": 1,
+      "stderr": "patchelf: search-path edit changes an OS-specific program payload\n"
+    },
+    {
+      "source": "9128459dd98218edaa039e36040fd814f9b9548abbe98efaf095aa573f0194e7",
+      "originalOS": [
+        0
+      ],
+      "sourceVersion": 2,
+      "native": "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c",
+      "case": 43,
+      "rc": 0,
+      "stderr": "",
+      "output": "fe3f08d06c7edd8c3ce99790e9e4e2ceb2fbd6f453bd2a273eac206838f52703",
+      "size": 17880,
+      "outputVersion": 2,
+      "outputOS": [
+        0
+      ]
+    },
+    {
+      "source": "25130c62c38277743e11889a3ead4a9b050fd26b7a105df2a824ea9d924a4bc0",
+      "originalOS": [
+        40
+      ],
+      "sourceVersion": 2,
+      "native": "f359b786abbd4dc6e65a0736dc4db3130d62f6952660248f4549579b22499543",
+      "case": 40,
+      "rc": 0,
+      "stderr": "",
+      "output": "671373ff79bc4444bd1f4f18fd3cf47184fa997013166d8c263ac094460e26e0",
+      "size": 10088,
+      "outputVersion": 2,
+      "outputOS": [
+        40
+      ]
+    },
+    {
+      "source": "9128459dd98218edaa039e36040fd814f9b9548abbe98efaf095aa573f0194e7",
+      "originalOS": [
+        0
+      ],
+      "sourceVersion": 2,
+      "native": "f359b786abbd4dc6e65a0736dc4db3130d62f6952660248f4549579b22499543",
+      "case": 43,
+      "rc": 0,
+      "stderr": "",
+      "output": "fe3f08d06c7edd8c3ce99790e9e4e2ceb2fbd6f453bd2a273eac206838f52703",
+      "size": 17880,
+      "outputVersion": 2,
+      "outputOS": [
+        0
+      ]
+    }
+  ],
+  "nativeHost": "AArch64 Linux glibc 4 KiB, per-source and successful output probe() = 42 and in-memory getpid version read"
+}
