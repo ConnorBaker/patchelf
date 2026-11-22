@@ -1,0 +1,75 @@
+{
+ "candidate": {
+  "edit": 0,
+  "processes": {
+   "actual": [
+    127,
+    "",
+    "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!\n"
+   ],
+   "verify": [
+    127,
+    "",
+    "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!\n"
+   ],
+   "version": [
+    127,
+    "",
+    "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!\n"
+   ]
+  },
+  "sha": "085bd2eea88f625560414e0d992d224367db000e96d0bb5b438d0a123588ed28",
+  "stderr": ""
+ },
+ "e3ba": {
+  "edit": 1,
+  "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+  "stderr": "patchelf: short spelling requires bounded supported consumers\n"
+ },
+ "selected": {
+  "edit": 1,
+  "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+  "stderr": "patchelf: short spelling requires bounded supported consumers\n"
+ },
+ "source": {
+  "processes": {
+   "actual": [
+    43,
+    "BASH 5.3.20(1)-release\n",
+    ""
+   ],
+   "verify": [
+    0,
+    "",
+    ""
+   ],
+   "version": [
+    0,
+    "ld.so (GNU libc) stable release version 2.44.\nCopyright (C) 2026 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.\nThere is NO warranty; not even for MERCHANTABILITY or FITNESS FOR A\nPARTICULAR PURPOSE.\n",
+    ""
+   ]
+  }
+ },
+ "upstream": {
+  "edit": 0,
+  "processes": {
+   "actual": [
+    -11,
+    "",
+    ""
+   ],
+   "verify": [
+    -11,
+    "",
+    ""
+   ],
+   "version": [
+    -11,
+    "",
+    ""
+   ]
+  },
+  "sha": "458ea241aca78210ba25d02678a63aed42dc102b24f5482a4f5776cfb1194cd5",
+  "stderr": ""
+ }
+}

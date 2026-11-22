@@ -1,0 +1,380 @@
+[
+  {
+    "src": "trailing",
+    "label": "long",
+    "input": "f03d580244e947728eb339c22dcab6b5553f0d825f006040a346f4c9fe7d5f25",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "4423988e1323003df5e33e0def380868a182faa9627e006b96deeca5c5e5dffc",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "29 0",
+    "chosenPathRows": [
+      2
+    ]
+  },
+  {
+    "src": "in-place",
+    "label": "long",
+    "input": "08f733413a19daf55c4666457a2a51c2b095e501bf14c8521eccef57367f8449",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "43964ae8e01ddca3c4401b287f604b006505a87dc6930c4a3fb1d8d69a13c471",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "16 0",
+    "chosenPathRows": [
+      1
+    ]
+  },
+  {
+    "src": "interior",
+    "label": "long",
+    "input": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "3e53337a71d098a83e5f998c2259352e7cdcb49893a38dfd47f312c8f7cbbb45",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "44 0",
+    "chosenPathRows": [
+      7
+    ]
+  },
+  {
+    "src": "twice-early",
+    "label": "long",
+    "input": "41aa83f4d3e10528fed11bcfce8b0584626567afa6ba8275485c7d66c80492e2",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "0e064430fe3f2acd90e393550f2019355ab32a55c34250e92fee964e8d979783",
+    "linked": [
+      [
+        [
+          14,
+          "sampled"
+        ],
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "16 0",
+    "chosenPathRows": [
+      2
+    ]
+  },
+  {
+    "src": "twice-tail",
+    "label": "long",
+    "input": "c880f292ca86370984ae307867a0f66f416a3fad161663852888dcfe4e18e9a7",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "9dc5fc94167570303b1409875264376156eb9a5fe34b49f0058f92fdfe177d87",
+    "linked": [
+      [
+        [
+          14,
+          "sampled"
+        ],
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "29 0",
+    "chosenPathRows": [
+      3
+    ]
+  },
+  {
+    "src": "absent",
+    "label": "empty",
+    "input": "6a86cf64487527a98e3dd708fe342744421bfa1925d9fa7a049194523581d130",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "6a86cf64487527a98e3dd708fe342744421bfa1925d9fa7a049194523581d130",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "absent",
+    "label": "new",
+    "input": "6a86cf64487527a98e3dd708fe342744421bfa1925d9fa7a049194523581d130",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "63dc1bc1eb09b317557d116b56d483ae12db73bbb5d316016659e46fc8a8422f",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "base",
+    "label": "empty",
+    "input": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "4626b8ffafb71ac9b9fd7baf15310a303a6b11becb4220b3ff16565ff09d3753",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          ""
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "base",
+    "label": "existing",
+    "input": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "1fc0d111ab4ad58c1b35cc9f845c63dd573f95035a4da4f4b800a4f1ca0f0a5c",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "_start"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "base",
+    "label": "short",
+    "input": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "8e497e8f0c3a9d6326ef67afbdc0b8db30a18f899dcf3100304c0cfc6844fa62",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "ab"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "base",
+    "label": "counted",
+    "input": "0b0cbd82fc88067c8a5f9d53eb74153c625bff280cd46d20e9c779c8170d0ac0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "bf78f8bb5098d64db08797ebc5f7aa85455014a452f0394a4d3b4cd6e4085e5f",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "new"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0",
+    "countedOccurrences": [
+      341
+    ],
+    "printedPath": "new"
+  },
+  {
+    "src": "mixed",
+    "label": "long",
+    "input": "f3a1a25bcdf9de08968f60df1feb83f7780c1bed1b13739ded74199cae4bc6c0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67113,
+    "sha": "a47f971f36286551b608a6fd44e45b89f78636a3c4ed850053a4eab5211436c3",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "$ORIGIN/../lib/long-directory-name"
+        ],
+        [
+          15,
+          "$ORIGIN/../lib/long-directory-name"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "mixed",
+    "label": "short",
+    "input": "f3a1a25bcdf9de08968f60df1feb83f7780c1bed1b13739ded74199cae4bc6c0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 67081,
+    "sha": "5abfd085af35bd26fba844990059233661f1fe9a5638b906cf59ad939c2c9f07",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "q"
+        ],
+        [
+          15,
+          "q"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "mixed",
+    "label": "identity",
+    "input": "f3a1a25bcdf9de08968f60df1feb83f7780c1bed1b13739ded74199cae4bc6c0",
+    "status": 0,
+    "stderr": "",
+    "bytes": 2049,
+    "sha": "f3a1a25bcdf9de08968f60df1feb83f7780c1bed1b13739ded74199cae4bc6c0",
+    "linked": [
+      [
+        [
+          14,
+          "libsample.so"
+        ],
+        [
+          29,
+          "_start"
+        ],
+        [
+          15,
+          "/original/long"
+        ]
+      ]
+    ],
+    "exec": 53,
+    "dlopen": "0 0"
+  },
+  {
+    "src": "mixed",
+    "label": "forced",
+    "input": "f3a1a25bcdf9de08968f60df1feb83f7780c1bed1b13739ded74199cae4bc6c0",
+    "status": 1,
+    "stderr": "patchelf: initial LOAD tail overlaps an owned output\n"
+  },
+  {
+    "src": "invalid-reference",
+    "label": "long",
+    "input": "6ac24021153231ea8466b0cb3ce9e494bbf75c048dbed6323a887607805cd2a9",
+    "status": 1,
+    "stderr": "patchelf: dynamic string table index out of bounds\n"
+  },
+  {
+    "src": "unterminated",
+    "label": "long",
+    "input": "9206722645e5fc3732bb0fff7659e4e2b6e8d3c8998ca8a0e2dd96b0a92679ce",
+    "status": 1,
+    "stderr": "patchelf: DYNAMIC section has no DT_NULL terminator\n"
+  }
+]

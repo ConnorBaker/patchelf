@@ -1,0 +1,204 @@
+{
+ "changed": {
+  "candidate": {
+   "preserved": true,
+   "rc": 1,
+   "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+   "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+   "stdout": ""
+  },
+  "e3ba": {
+   "preserved": true,
+   "rc": 1,
+   "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+   "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+   "stdout": ""
+  },
+  "selected": {
+   "observed": {
+    "printed": "61620a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "ab"
+     ]
+    ],
+    "sha": "98926c1346a699c31ef7e754a1b9bdef6534f9d96da8e40a9375c27fd6ac6d28",
+    "size": 200320
+   },
+   "rc": 0,
+   "sha": "98926c1346a699c31ef7e754a1b9bdef6534f9d96da8e40a9375c27fd6ac6d28",
+   "stderr": "",
+   "stdout": ""
+  },
+  "upstream": {
+   "observed": {
+    "printed": "61620a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "ab"
+     ]
+    ],
+    "sha": "fbc6552492ea563a440e2c0c4ec01b6620ec1ed3f1ba8d475d125eca8df13874",
+    "size": 201929
+   },
+   "rc": 0,
+   "sha": "fbc6552492ea563a440e2c0c4ec01b6620ec1ed3f1ba8d475d125eca8df13874",
+   "stderr": "",
+   "stdout": ""
+  }
+ },
+ "counted": {
+  "candidate": {
+   "preserved": true,
+   "rc": 1,
+   "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+   "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+   "stdout": ""
+  },
+  "e3ba": {
+   "preserved": true,
+   "rc": 1,
+   "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+   "stderr": "patchelf: initial LOAD tail overlaps an owned output\n",
+   "stdout": ""
+  },
+  "selected": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RUNPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "60857652cf27f2e656f77261a7f6d82d1905341a4b638094b200c44e3f6ef797",
+    "size": 200336
+   },
+   "rc": 0,
+   "sha": "60857652cf27f2e656f77261a7f6d82d1905341a4b638094b200c44e3f6ef797",
+   "stderr": "",
+   "stdout": ""
+  },
+  "upstream": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RUNPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "9e05e3bac0d62872d6c94347580f707be7e9422d2ebe11af21e916f94ac6433a",
+    "size": 201945
+   },
+   "rc": 0,
+   "sha": "9e05e3bac0d62872d6c94347580f707be7e9422d2ebe11af21e916f94ac6433a",
+   "stderr": "",
+   "stdout": ""
+  }
+ },
+ "same": {
+  "candidate": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "size": 143960
+   },
+   "rc": 0,
+   "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+   "stderr": "",
+   "stdout": ""
+  },
+  "e3ba": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "size": 143960
+   },
+   "rc": 0,
+   "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+   "stderr": "",
+   "stdout": ""
+  },
+  "selected": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "size": 143960
+   },
+   "rc": 0,
+   "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+   "stderr": "",
+   "stdout": ""
+  },
+  "upstream": {
+   "observed": {
+    "printed": "244f524947494e2f2e0a",
+    "rows": [
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ],
+     [
+      "RPATH",
+      "$ORIGIN/."
+     ]
+    ],
+    "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+    "size": 143960
+   },
+   "rc": 0,
+   "sha": "f7b5a27ac71336d5a7d9eb66802746803c60ae0face66acd9056adb7bf770ed4",
+   "stderr": "",
+   "stdout": ""
+  }
+ }
+}
