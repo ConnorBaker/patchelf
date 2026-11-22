@@ -1,0 +1,51 @@
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -22,7 +22,7 @@
+ public import Patchelf.Elf.MappedPathStop
+ public import Patchelf.CLI.PathOccurrences
+ public import Patchelf.Elf.PathDynamicAdvance
+-public import Patchelf.Elf.PathlessMemory
++public import Patchelf.Elf.BootstrapPrefix
+ 
+ @[expose] public section
+ 
+@@ -1412,8 +1412,38 @@
+     need ((← Run.dynStrings e tag) == (← Run.dynStrings final tag)) "changed named ADD dependency or SONAME"
+   return ready
+ 
+-def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
++def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    : IO Unit := do
+   let input ← IO.FS.readBinFile path
++  if a.flags.isEmpty && (a.pathValue "--add-rpath").isSome &&
++      a.values.all (fun kv => kv.1 == "--add-rpath" || kv.1 == "--output") &&
++      a.replacements.isEmpty && a.renames.isEmpty && BootstrapPrefix.eligible input then
++      let v ← IO.ofExcept (ClassView.view input)
++      let original := (← IO.ofExcept ((parse input).mapError parseErrorMessage)).elf
++      let some (.uniform set) ← pure (addPathRequest? a input original)
++        | throw (IO.userError "registered bootstrap requires one uniform ADD")
++      unless set.ordinaryPathSet && !opts.forceRpath do
++        throw (IO.userError "registered bootstrap requires an ordinary ADD")
++      let some text := set.pathValue "--set-rpath" | throw (IO.userError "missing derived path")
++      let goal := (← IO.ofExcept (v.stringRoles input)).map fun rows =>
++        if rows.any (fun r => ClassView.pathTag r.1) then
++          rows.map (fun r => if ClassView.pathTag r.1 then (29,text) else r)
++        else rows.push (29,text)
++      let raw ← IO.ofExcept (BootstrapPrefix.insert input text)
++      let ready ← IO.ofExcept (pathBytes a opts input raw (some goal))
++      if ready.1 != raw then
++        unless (← IO.ofExcept (BootstrapPrefix.routing ready.1)) == (← IO.ofExcept (BootstrapPrefix.routing input)) do
++          throw (IO.userError "publication changes active LOAD routing")
++      IO.ofExcept <| (validateBytes ready.1).mapError (·.message)
++      let final := (← IO.ofExcept ((parse ready.1).mapError parseErrorMessage)).elf
++      unless (← IO.ofExcept (Run.dynStrings final .rpath)).isEmpty &&
++          (← IO.ofExcept (Run.dynStrings final .runpath)) == [text] do
++        throw (IO.userError "named bootstrap ADD differs")
++      for tag in [DynTag.needed,.soname] do
++        unless (← IO.ofExcept (Run.dynStrings original tag)) == (← IO.ofExcept (Run.dynStrings final tag)) do
++          throw (IO.userError "named bootstrap dependency or SONAME changed")
++      IO.ofExcept (ClassView.retainRuntimeRelocations input ready.1)
++      return ← commitPrepared a opts path input ready
+   if a.has "--print-rpath" && a.flags.all (fun k =>
+       ["--print-rpath","--debug","--no-sort","--force-rpath","--no-clobber-old-sections"].contains k) &&
+       a.values.all (fun (k,_) => ["--output","--page-size","--allowed-rpath-prefixes"].contains k) && a.replacements.isEmpty && a.renames.isEmpty then

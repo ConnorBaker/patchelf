@@ -1,0 +1,194 @@
+{
+  "ordinary": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    }
+  },
+  "repeated": {
+    "operand": "$ORIGIN/plugins",
+    "source": {
+      "sha256": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3e5f8 r--p $ORIGIN/../lib:$ORIGIN/plugins"
+      ]
+    }
+  },
+  "stripped": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "255b88b6416f2aa230589981e3509f02ca358929be05d7120a440e841d2bc82a",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "5de60038448ffd25be8e9565f108e52b1406fba14f99da70cf05784127b5a5d7",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    }
+  },
+  "alternate": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "51618be4103bc63bd891bc8935f40173a68172d10aaabfe6dc032106755b92fb",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "216c046576eade789cb3bc664fc37881a99f0842fd6f41fc72f3b930859861cb",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    }
+  },
+  "alias-one": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "d0e63683fcf3ff968e68c090b94a8029514b24aa745481c205208d8abe12256e",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 1,
+    "stderr": "patchelf: section symbol conflicts with original retained bytes",
+    "unchanged_destination": true
+  },
+  "adjacent-control-one": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "680a441cfa5299e0d05e2b84c6119f3c0b8adfd664bf21012927e371993013e8",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "f140c1a96e3e37b1b8b4be6023fdb56cf94746ba8e9e4bb901f5b0c1bc6d750b",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    }
+  },
+  "equal-owner": {
+    "operand": "$ORIGIN/../lib",
+    "source": {
+      "sha256": "72bc17584ee431858d2ab96a189a2dbc2b77af406257b702fb47396f60a1ee6b",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3fe18 r--p (absent)"
+      ]
+    },
+    "command": 0,
+    "stderr": "",
+    "output": {
+      "sha256": "af7d4d21eb58459cb752f1018668ce7cbeb29a53e3d3b65bed6623154d3a8aa9",
+      "bash": [
+        43,
+        43
+      ],
+      "guest": 0,
+      "readers": [
+        "link_map 0x3fe18 r--p (absent)",
+        "program_header 0x3ea30 r--p $ORIGIN/../lib"
+      ]
+    }
+  }
+}

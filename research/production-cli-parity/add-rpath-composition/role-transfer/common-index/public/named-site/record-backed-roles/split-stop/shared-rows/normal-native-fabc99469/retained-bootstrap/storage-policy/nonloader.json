@@ -1,0 +1,69 @@
+{
+  "('standalone', 'before')": {
+    "rc": 0,
+    "error": "",
+    "sha": "e933048ace67c9b9aae40f04fd1c69c5dc10c8d5751a7abc47d1ad020b99868f",
+    "sentinel": false,
+    "direct_before": 37,
+    "direct_after": 37
+  },
+  "('standalone', 'storage')": {
+    "rc": 0,
+    "error": "",
+    "sha": "9b23af970780ad3ff76135f1644c4dd8bbc909592f446e7da578593710090630",
+    "sentinel": false,
+    "direct_before": 37,
+    "direct_after": 37
+  },
+  "('standalone-full', 'before')": {
+    "rc": 0,
+    "error": "",
+    "sha": "25c0614ecef640a136f275ad62ffb2862b6bf4ee4f4dac6d89af056a1d953963",
+    "sentinel": false,
+    "direct_before": 37,
+    "direct_after": 37
+  },
+  "('standalone-full', 'storage')": {
+    "rc": 1,
+    "error": "patchelf: no compatible mapped LOAD prefix",
+    "sha": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "sentinel": true,
+    "direct_before": 37
+  },
+  "('policy0', 'before')": {
+    "rc": 0,
+    "error": "",
+    "sha": "1916a38683e638a3ca45527a5566dd4ab6562b0dbae1e49a3479c034f205e0cc",
+    "sentinel": false
+  },
+  "('policy0', 'storage')": {
+    "rc": 0,
+    "error": "",
+    "sha": "a1003c64cd166c8420e9b63fa1fa434768c4a162726a1293e34e7e700570db93",
+    "sentinel": false
+  },
+  "('policy1', 'before')": {
+    "rc": 0,
+    "error": "",
+    "sha": "da3836c1731c4bac7fa4de8918fba86cbd7cf6da59a27463e5410f95ce4e857d",
+    "sentinel": false
+  },
+  "('policy1', 'storage')": {
+    "rc": 0,
+    "error": "",
+    "sha": "c6b4d3d77b40b44b3eded0ddc193ebf7b0f5a3d3d4b09aa93cf3135080b2b454",
+    "sentinel": false
+  },
+  "('libz', 'before')": {
+    "rc": 0,
+    "error": "",
+    "sha": "4e5af5775ccacf87d08ce72815c3746631a84afccb43b90e6046c0dd10a01ea0",
+    "sentinel": false
+  },
+  "('libz', 'storage')": {
+    "rc": 0,
+    "error": "",
+    "sha": "4e5af5775ccacf87d08ce72815c3746631a84afccb43b90e6046c0dd10a01ea0",
+    "sentinel": false
+  }
+}
