@@ -1,0 +1,37 @@
+# Which package holds the reference?
+
+For the ordinary Nix build used here, the reference question has two inputs. Which store paths are eligible references of this derivation? Which of their 32-byte hash parts occur in the NAR serialization of the whole output? The Nix builder passes the eligible set and output path to its scanner. The NAR writer includes directory entry names and symlink targets. The ELF's 31-byte exported name and its separately observed masked byte give a different reading of the same package. [Nix builder](https://github.com/NixOS/nix/blob/24282d2bea08a0e19935f52e25795fa87ad263fa/src/libstore/build/derivation-builder-impl.cc#L216-L233) · [Candidate selection and NAR scan](https://github.com/NixOS/nix/blob/24282d2bea08a0e19935f52e25795fa87ad263fa/src/libstore/path-references.cc#L18-L57) · [NAR name and symlink encoding](https://github.com/NixOS/nix/blob/24282d2bea08a0e19935f52e25795fa87ad263fa/src/libutil/archive.cc#L93-L111)
+
+Eight registered builds contain the exact same 66,256-byte, already edited DSO. Every relocated package calls the export and gets 42, retains the selected bit, and reads the next 31 bytes at the same address. In each row the entire serialized output is byte-identical between columns. The only change between the two derivations is the eligibility of the real libseccomp store path. The target hash is absent from all eight ELF files. [Nix derivation](package.nix) · [NARs, registered references and native readings](results.json)
+
+| Other contents of the package | Target omitted from build inputs | Target included in build inputs |
+| --- | --- | --- |
+| No other file | No edge | No edge |
+| Empty file named with the complete hash | No edge | Edge |
+| Symlink whose target string is the hash | No edge | Edge |
+| Two empty files named with the two halves | No edge | No edge |
+
+For a whole-package cleanup request, sibling files and derivation inputs belong to the observation. Holding the package context fixed gives the ELF editor a more useful question. Can it retain the executable's selected readings and remove every relevant occurrence within its writable region, and does the fixed context permit the requested result? A package may instead require a live provider to remain reachable after garbage collection. [Actual provider and GC-root observation](../../../../../../../case61-nix/needed-provider/README.md) · [Packages and queries](replay.py)
+
+## Overlapping hash windows
+
+The real target hash begins with `s` (115) and ends with `3` (51). These bytes differ in bit 6 alone. Retaining the original byte under mask `0xbf` admits exactly 115 and 51. An existential condition that permits changing the original byte still leaves open whether the entire target hash disappears.
+
+Two GNU-linked AArch64 DSOs test that implication. Each has exactly one original occurrence at file offset 482. In one original, the immediately preceding 31 bytes equal the first 31 bytes of the target hash. In the other, the first of those bytes is different. The comparators rebind RUNPATH to the stored `$ORIGIN/new`, hold both 31-byte neighbors fixed, and submit each of the two allowed byte assignments to the actual Lean path publisher. All four publish. Each reopened function returns 42. An independent glibc link-map read confirms the requested RUNPATH and the entire 63-byte memory window. Nix builds then register the byte-identical files as outputs with the target among the candidate inputs. [Construction and executed readers](overlap.py) · [Exact locations, native observations and store outputs](windows.json)
+
+| 31 bytes immediately before the editable byte | Assign 115 | Assign 51 |
+| --- | --- | --- |
+| Original prefix of the key | Nix records the target, hash at 482 | Nix records the target, hash at **451** |
+| First prefix byte set to Z | Nix records the target, hash at 482 | Nix drops the target |
+
+In the first row, changing the only original occurrence creates another match 31 bytes earlier. This exclusion applies at *any* file offset where the required 63 bytes occur contiguously in a published package member. If the middle byte is 115 the right window equals the key, and if it is 51 the left window equals the key. A runtime view synthesized across multiple physical origins requires a separate argument. The second row gives a positive witness with the same two admissible byte values. These are supplied realizations at the existing publisher. The chooser in ordinary SET has a separate source-success obligation. [File-local masked assignments and scope](../mask-choice/README.md) · [Ordinary selection counterexample](../../soname-slot/acquisition/cleanup/choice/README.md)
+
+## Reproduction
+
+Use AArch64 Linux, GNU binutils, glibc, a C compiler, and the Nix daemon. The recorded client was Nix 2.36.0pre20261121_24282d2. The package comparison consumes the registered clean output from the parent trial and its real libseccomp input. The window comparison regenerates both original ELFs, and uses the source-authenticated `15113183` library and a Lean 4.29.1 executable. The derivations use local build inputs and create no GC roots. [Parent reproduction and input recovery](../README.md) · [Lean prefix](../../ordinary-source/base.py)
+
+```sh
+python3 replay.py --verify results.json
+python3 overlap.py "$verified_lean_lib" "$lean_4_29_1" > replayed-windows.json
+cmp windows.json replayed-windows.json
+```
