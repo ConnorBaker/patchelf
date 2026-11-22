@@ -1,0 +1,10 @@
+(Except.ok #[(29, 54)],
+ Except.ok #[(29, 54)],
+ Except.error "inaccessible i386 relocation memory",
+ Except.error "inaccessible i386 relocation memory",
+ Except.error "inaccessible i386 relocation memory",
+ Except.ok #[],
+ Except.ok #[(29, 54)],
+ Except.error "invalid dynamic extent",
+ Except.error "unterminated dynamic table",
+ Except.ok #[(29, 54), (1, 99)])
