@@ -4,7 +4,8 @@
   "removedScratchTrees": 1,
   "removedRendezvousFiles": 1,
   "scratchAllocatedBytesBeforeRemoval": 45666304,
-  "incomingSymlinksNamingTheTreeFromAccessibleTmpOrShmAtRetirement": 0,
   "donor": "23-module copy by value from mode_eligibility, released before proof; all borrower reads including root and mode_eligibility released by value.",
-  "independentReview": "Root privately reconstructed the 22 upstream modules used in its QualifiedCase run, kernel-checked Resource, reproduced all ten results, including 12/13 changes on pageAlias and 0/0 on equalAlias. Root directly checked MonadAttach.attach at ExceptT String Id on SDK 4.29.1."
+  "independentReview": "Root privately reconstructed the 22 upstream modules used in its QualifiedCase run, kernel-checked Resource, reproduced all ten results, including 12/13 changes on pageAlias and 0/0 on equalAlias. Root directly checked MonadAttach.attach at ExceptT String Id on SDK 4.29.1.",
+  "linkReview": "No link naming the scratch tree was found. The targeted independent check examined accessible /dev/shm, direct /tmp links and patchelf/reback experiments under /tmp. The initial broad walk encountered unrelated symbolic link loops. A later broad find returned without matches around concurrent probe termination; no repository-wide complete negative is claimed.",
+  "publicControlReceipt": "38273a48bc3be22889397aedc0f9a770248787a6"
 }
