@@ -1,0 +1,104 @@
+{
+  "suite": {
+    "differingFieldsExcludingNative": [
+      "exit",
+      "local",
+      "same"
+    ],
+    "official": {
+      "0": 65,
+      "77": 9
+    },
+    "local": {
+      "PASS": 89,
+      "FAIL": 1,
+      "SKIP": 1
+    },
+    "property": "done: 25 passed, 0 failed, 6 skipped, 31 attempts (seed=20261119)",
+    "seconds": 68.475
+  },
+  "nix": {
+    "absoluteRecordsCompared": 3,
+    "matchesC4": true,
+    "canonicalHash": "156ccca6c45bea69b247618a8cc7a0e70bf62f9e529c8803b8ca75b31805529d"
+  },
+  "grid": {
+    "absoluteRecordsCompared": 11,
+    "matchesC4": true,
+    "canonicalHash": "1e0e85938f79d1f5e27cdb5920c94b5a50499b57a10493baac74dd01ea86bcd9"
+  },
+  "soname": {
+    "absoluteRecordsCompared": 2,
+    "matchesC4": true,
+    "canonicalHash": "e65b9d32a46a03eb7af37c9f32572fc5ec75ba48a787e795c1f8d6c313e33cda"
+  },
+  "cwd": {
+    "absoluteRecordsCompared": 3,
+    "matchesC4": true,
+    "canonicalHash": "f866d00ae5d99daec6c1dc780786c8256879bf865266ea7d6068e2657929e5c0"
+  },
+  "installed-loads": {
+    "absoluteRecordsCompared": 10,
+    "matchesC4": true,
+    "canonicalHash": "fc0b5e78c44cbad6af028522f00a09424e060581c6462bb4c2329cddb9ac502d"
+  },
+  "watch-candidate": {
+    "absoluteRecordsCompared": 20,
+    "matchesC4": true,
+    "canonicalHash": "0a904ed3da06be8350c6cc2294d9f6fec76bac272fd13e48ed18b07507bfb809"
+  },
+  "installed": {
+    "add": {
+      "writes": 42,
+      "lineage": "actual 6ea reference binary in selected fields",
+      "differingFrom6eaIncludingReopenedRoles": [],
+      "sourceOutcomeHash": "a282afe20a0a72f9780b522c7fd062bb5369d4705122964f91b0e191f0700c91"
+    },
+    "set": {
+      "writes": 41,
+      "lineage": "actual 6ea reference binary in selected fields",
+      "differingFrom6eaIncludingReopenedRoles": [],
+      "sourceOutcomeHash": "9deb8489cd3f4afc38494f9b239d17edee5be9c40a13c569e2f9e8e72485d855"
+    }
+  },
+  "normal": {
+    "current": {
+      "compilerBindings": 2836,
+      "directEdges": 342,
+      "modules": 146,
+      "nonblank": 31205,
+      "objects": 148,
+      "physical": 34786
+    },
+    "againstNative6ea": {
+      "compilerBindings": 2836,
+      "directEdges": 342,
+      "modules": 146,
+      "nonblank": 31184,
+      "objects": 148,
+      "physical": 34763
+    },
+    "seconds": 59.63,
+    "nativeBytes": 162162304,
+    "changedObjects": [
+      ".lake/build/ir/Patchelf/CLI/Flags.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/BootstrapPrefix.c.o.export",
+      ".lake/build/ir/Patchelf/Elf/Validate.c.o.export"
+    ]
+  },
+  "recoveredNative": {
+    "compressed": "d48b2fe7ffef0b798f0f6c069836e0a297e2259b507272c433bf77b704d84899",
+    "native": "fcecbbb90c6d4bfa78cd845ff32135946fcaf1134fa868054aee15e349e42fd8",
+    "size": 38736651
+  },
+  "roots": {
+    "originalWindows": [
+      "original active dynamic table including NULL",
+      "whole dynstr",
+      "whole .text"
+    ],
+    "comparedOutputs": 16,
+    "all30WindowReadsPerOutputIdentical": true
+  },
+  "all26FullTraceRecordsEqualFa5148VM": true
+}
