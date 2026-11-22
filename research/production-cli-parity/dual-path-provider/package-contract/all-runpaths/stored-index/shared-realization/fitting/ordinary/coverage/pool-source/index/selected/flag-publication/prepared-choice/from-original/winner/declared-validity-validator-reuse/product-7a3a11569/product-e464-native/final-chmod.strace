@@ -1,0 +1,32 @@
+2240082 execve("/tmp/patchelf-repair-evidence-native-w_stncur/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-repair-evidence-na"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-repair-evidence-na"..., "/tmp/patchelf-repair-evidence-na"...], 0xffffda89efd0 /* 49 vars */) = 0
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+2240082 write(7<pipe:[808183876]>, "*", 1) = 1
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-repair-evidence-native-w_stncur/inputs/choice-40.so>
+2240082 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.out>
+2240082 write(11</tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+2240082 write(11</tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+2240427 write(7<pipe:[808183882]>, "*", 1) = 1
+2240427 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/dev/null", O_RDONLY) = 15</dev/null>
+2240427 execve("/tmp/patchelf-repair-evidence-native-w_stncur/badchmod-final/chmod", ["chmod", "+x", "--", "/tmp/patchelf-repair-evidence-na"...], 0xfffff52551a8 /* 49 vars */) = 0
+2240427 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+2240427 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+2240427 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/badchmod-final/chmod", O_RDONLY) = 3</tmp/patchelf-repair-evidence-native-w_stncur/badchmod-final/chmod>
+2240427 openat(AT_FDCWD</home/connorbaker/Packages/patchelf>, "/tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.attempts>
+2240427 write(1</tmp/patchelf-repair-evidence-native-w_stncur/inputs/final-chmod.attempts>, "attempt\n", 8) = 8
+2240427 write(1<pipe:[808183881]>, "denied-test-chmod\n", 18) = 18
+2240429 +++ exited with 0 +++
+2240427 +++ exited with 19 +++
+2240082 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=2240427, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+2240082 write(2<pipe:[808183862]>, "patchelf: denied-test-chmod\n\n", 29) = 29
+2240085 +++ exited with 1 +++
+2240082 +++ exited with 1 +++
