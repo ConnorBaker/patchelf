@@ -1,0 +1,79 @@
+{
+  "archiveCommit": "38717111be6248c12729dcfe18a414bb34e5d148",
+  "priorSources": {
+    "externalSource": "c590e9801",
+    "externalPrefix": "581919f37466967b322e57f35d9fc9f56a52984f",
+    "guestSource": "6a11f4d3b2a8c9cca149e85651cd915e816c91e9",
+    "mipsSource": "f521487488b27ee9170b3f789fa9b852f9d822d4",
+    "mipsReceiptSHA": "2dbb046e1060d97e2a1fb4ae65b8fbeeb8c24961001b0e3afae0ff4fc8ce5cd2",
+    "proot": "25dc6a3134891f98a79f57ce1c2c1b23ff15cad1",
+    "uthash": "e493aa90a2833b4655927598f169c31cfcdf7861",
+    "sourceArchiveSHA": "a77d61e7d930ad536380c0d3e32d75e8f2f4bd0505cd4cca6149e6ff2fed1960",
+    "memberCount": 149,
+    "archiveBytes": 134855,
+    "bindings": {
+      "postProofResults": {
+        "Check.lean": "125c63411bf51ab58ce457fa13bad18dd100e2b68c77a2c58449510a3f843e1f",
+        "External.lean": "cb3584ce84e2e546c6ff1b3a11dc6bfd89f2b7fc0e87a7d6245b68c9888b0579",
+        "controls.json": "4149d9cc657d26d574c9d42c6a6476db94e6ba5907a43847498f672356ef27fe",
+        "guest.json": "69adb68e9440d17831ad1ece5b47fd98320b9f764399471609e873588f277b2d",
+        "upper.gz": "d283378bc9f7b52be5fecc9c39d75995abea7f571bf1f86cad36de8ed3b3a553"
+      }
+    }
+  },
+  "guard": {
+    "ownedProcesses": 315,
+    "inspectedAttributes": 7478,
+    "permissionDeniedOwnedAttributes": 117,
+    "processReferences": [],
+    "scanRoots": [
+      "/tmp",
+      "/dev/shm",
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/Packages/patchelf-lean-rebased"
+    ],
+    "scannedLinks": 921,
+    "scannedDirectories": 13847,
+    "skippedInaccessible": [],
+    "incomingLinks": [],
+    "temporaryPointers": [
+      "/tmp/patchelf-a2ff-mips-current",
+      "/tmp/patchelf-external-cursor-current"
+    ],
+    "mountedInside": [],
+    "registeredWorktrees": []
+  },
+  "cacheCheck": {
+    "linksExamined": 0,
+    "hits": [],
+    "inaccessibleEnvProcessKinds": {
+      "(sd-pam)": 1,
+      "codex": 5,
+      "sshd": 11,
+      "gpg-agent": 1
+    }
+  },
+  "roots": [
+    {
+      "root": "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+      "ownerPointer": "/tmp/patchelf-a2ff-mips-current",
+      "pointerAllocatedBytes": 4096,
+      "treeAllocatedBytes": 66502656,
+      "exclusiveTreeAllocatedBytes": 66502656
+    },
+    {
+      "root": "/tmp/patchelf-external-cursor-TKd9o1sc",
+      "ownerPointer": "/tmp/patchelf-external-cursor-current",
+      "pointerAllocatedBytes": 4096,
+      "treeAllocatedBytes": 232239104,
+      "exclusiveTreeAllocatedBytes": 232239104
+    }
+  ],
+  "treeBytes": 298741760,
+  "pointerBytes": 8192,
+  "removedTrees": 2,
+  "removedBranches": 0,
+  "removedRegisteredWorktrees": 0,
+  "ownerReply": "Current coordinator explicitly released both historical prefixes and named no borrower. Identified pointers contained only the historical root. Active shared toolchains are separate."
+}
