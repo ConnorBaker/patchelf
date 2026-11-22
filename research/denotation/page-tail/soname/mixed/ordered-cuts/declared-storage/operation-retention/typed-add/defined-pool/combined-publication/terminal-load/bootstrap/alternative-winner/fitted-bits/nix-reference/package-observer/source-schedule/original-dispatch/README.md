@@ -47,3 +47,9 @@ On the same package, let index 8 spell `sampled` and 30 spell `original/long`. W
 | 30, 30 | sampled, sampled | 35 → 99 | Both change |
 
 The second row refutes defining ordinary SET on these files as overwriting every path occurrence. The primary already denotes the requested search path, so upstream returns with the other spelling intact. On the first row a single index update also preserves the registered object. Changing the secondary index in the source changes that object's original bytes. Any retention claim must use the appropriate original as its reference. [Upstream primary selection and early return](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1835-L1904).
+
+## One exported byte, two actual loaders
+
+The source also declares the one-byte object `sampled`. Its address is inside the LOAD memory extent and past its declared file extent. At the first instruction of a Linux exec the byte is 53. In the same file opened as a DSO, glibc reads zero. Changing only the RUNPATH index preserves both values and changes the provider from 35 to 99. Additionally changing file byte 2048 from 53 to 74 changes the Linux reading to 74 while glibc still returns zero and selects provider 99. A DSO-only test misses this change. [Program, input hashes and results](native-object.json) · [Native Linux and glibc probes](native-object.py).
+
+The Linux probe uses the symbol and LOAD declarations to locate the read. It stops its own newly executed child at the exec trap and reads the byte from that child's process memory. Each glibc reading starts a separate process and resolves `sampled` by name. The result distinguishes the actual callers on this GNU AArch64 package. [Original generator and 96-byte object reading](package.py).
