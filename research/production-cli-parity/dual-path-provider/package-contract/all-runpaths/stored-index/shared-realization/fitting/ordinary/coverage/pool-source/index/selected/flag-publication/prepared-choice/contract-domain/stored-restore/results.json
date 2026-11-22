@@ -1,0 +1,205 @@
+{
+  "revision": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "nativeLedger": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+  "installed": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "proofs": {
+    "SharedCheck": {
+      "source": "1e09eb061c94b53ba081adc79fc5a38cdeffaf2401ab00a1fce5d4c43b65ef17",
+      "olean": "39e585c957bc925b448e60eb3bfce580e7d377d9b22afa6d0b6d59231f97df02",
+      "lines": 59,
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ]
+    },
+    "PublicationProjection": {
+      "source": "a901bb8fa538d9cca98ab6746c2aa6df3c54f1e14773f18f63293a18328950d6",
+      "olean": "b5b6687b66ffa4771c93dcb7e54d760aaadfdeced8c47934328839c3ff5f1ef3",
+      "lines": 69,
+      "direct": [
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.Elf.Basic"
+      ]
+    },
+    "DataRoles": {
+      "source": "309caaf7fc8e4b6c3045116dd7fa893909f06650d5eb5727e1142011bd84b407",
+      "olean": "b2a8abf21b979bb168fad4c1113c5a8c2b002cd129bc6aa160edae4d434422cd",
+      "lines": 77,
+      "direct": [
+        "PublicationProjection",
+        "Patchelf.CLI.Flags"
+      ]
+    },
+    "TrailerTransport": {
+      "source": "f03953db23e51344224dbabe64498280c996b50f863be95410459adbe98e74ab",
+      "olean": "35a2b977cb13d5cb6a2f088e1f3890179100fa16032608e9301684a72d048ddf",
+      "lines": 49,
+      "direct": [
+        "Patchelf.Elf.FileTrailer",
+        "Patchelf.Elf.ClassDynamicRows"
+      ]
+    },
+    "CleanupSource": {
+      "source": "6950d4175400bc105bc00f807f359db996adc5d95ce141f597b42f0435f68015",
+      "olean": "78e4451839f636f701044bb5c53b4f047a981a76969e453b65d6aef60de4af3a",
+      "lines": 21,
+      "direct": [
+        "Patchelf.Elf.MappedPathSet"
+      ]
+    },
+    "StoredPolicy": {
+      "source": "b0de34d972bde82d71d33f56c4269d3d33f58cab626407ce9456b289595fb11a",
+      "olean": "22b839ec7b1cedb02f6d364af903438055fc4b27d21ed7d12aebba6a19bbc00b",
+      "lines": 74,
+      "direct": [
+        "Patchelf.CLI.Flags",
+        "SharedCheck"
+      ]
+    },
+    "RestoreStored": {
+      "source": "8c852db12f23377d205624a91b573ed7acfa38f1049055e73dd0042971a2d6bd",
+      "olean": "f94acaa7e6ad65486417af76a36d9e36db400581d0583f0d74ac8a5ac351c20e",
+      "lines": 41,
+      "direct": [
+        "StoredPolicy",
+        "TrailerTransport"
+      ]
+    },
+    "StoredOriginal": {
+      "source": "0b0807e273ed4444478bdf1c87a32619aa7d33fa00bec75bbdd97518397a8df0",
+      "olean": "05b169622d6271e3fd22eb761bf12feb3bfd755efceb0d56b7f4cd1973de595a",
+      "lines": 49,
+      "direct": [
+        "RestoreStored",
+        "Patchelf.Elf.SourceInsertion.GeometrySource"
+      ]
+    },
+    "GrowingLayout": {
+      "source": "7e6cb136d9131bd84c12dffdb173fc4faaf7d946fe91857c8c816a0aaf52639e",
+      "olean": "03b674e75878c7a946a2cad7e0a1952329ea52d9b13d026fc49292ca9bb06b2b",
+      "lines": 42,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ]
+    },
+    "SourceLayout": {
+      "source": "0e36a1198d4bf725bee0749f8b1e735e9d451772f76766297ec2742eff77d15f",
+      "olean": "a8b9e3e7785a56ca68f0f28468004ae359ad64e278bc170aea4be0938690cf05",
+      "lines": 32,
+      "direct": [
+        "GrowingLayout",
+        "Patchelf.Elf.SourceInsertion.GeometrySource"
+      ]
+    },
+    "StoredFile": {
+      "source": "40bb0b79cd0d3538c29847b31e41683cfcf2b247d9b37f52757f98e2f846ff1d",
+      "olean": "6d03e7d395b38d4f5c2c6b1c8a6b6bfd16467e4af343f6bdf505d958aacccb6f",
+      "lines": 50,
+      "direct": [
+        "RestoreStored",
+        "DataRoles"
+      ]
+    },
+    "FirstCandidate": {
+      "source": "3e45ff9f5a0ee3a710479be7b2239914a17ee22a18813edcea2c984d9aa59f04",
+      "olean": "ea08719cdcfda9bd0305f483b7a871c026465084f27ba2b796f87d246c53642b",
+      "lines": 65,
+      "direct": [
+        "StoredFile",
+        "SourceLayout",
+        "CleanupSource"
+      ]
+    }
+  },
+  "cost": {
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "lines": 34295,
+      "researchLines": 0
+    },
+    "DataRoles": {
+      "modules": 147,
+      "lines": 34441,
+      "researchLines": 146
+    },
+    "StoredPolicy": {
+      "modules": 147,
+      "lines": 34428,
+      "researchLines": 133
+    },
+    "RestoreStored": {
+      "modules": 149,
+      "lines": 34518,
+      "researchLines": 223
+    },
+    "StoredOriginal": {
+      "modules": 150,
+      "lines": 34567,
+      "researchLines": 272
+    },
+    "GrowingLayout": {
+      "modules": 146,
+      "lines": 34337,
+      "researchLines": 42
+    },
+    "SourceLayout": {
+      "modules": 147,
+      "lines": 34369,
+      "researchLines": 74
+    },
+    "StoredFile": {
+      "modules": 152,
+      "lines": 34714,
+      "researchLines": 419
+    },
+    "FirstCandidate": {
+      "modules": 156,
+      "lines": 34874,
+      "researchLines": 579
+    },
+    "plusPartial": {
+      "modules": 157,
+      "lines": 34923,
+      "researchLines": 628
+    }
+  },
+  "geometry": {
+    "40": "source-only layout row 4 capacity [14774,14782), bytes 1130984, real ordinary agrees true\nregistered singleton true, requested change true, original rights true, cleanup skipped true, fresh check agrees true, valid true, OS agree false",
+    "43": "source-only layout row 4 capacity [14774,14782), bytes 1130984, real ordinary agrees true\nregistered singleton true, requested change true, original rights true, cleanup skipped true, fresh check agrees true, valid true, OS agree true"
+  },
+  "restoration": {
+    "stored": "17f6ccd8dd5b96a76dd4f48037c50c0a2722995a05dcfc3f3f9500e2583c3a24",
+    "restored": "92a744ad07eb6d56dc89e2958901f50ea6050bb13bf58dec49a47f49e544ef19",
+    "observations": "hole 1048719 1048720, free true, same false, empty true\nsource 1103584, split 1103584, stored 1131376, restore 1131376, preferred 1131376, populated 1, body=restore false, restore=preferred true\npolicies on stored true, restored true, preferred true"
+  },
+  "cases": {
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "raw": "$ORIGIN/../lib",
+      "prepared": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "published": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "observations": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 14\nordinary bytes 1130984 equal stored true; preferred equals stored true\nrestored policies equal true\npartial agrees with preferred true\nprepared actual true, warning true\nnormal file equals preferred true"
+    },
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "raw": "$ORIGIN/../lib",
+      "prepared": null,
+      "published": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "observations": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 14\nordinary bytes 1130984 equal stored true; preferred equals stored true\nrestored policies equal true\npartial agrees with preferred true\npublication refused: search-path edit changes an OS-specific program payload\nnormal file equals preferred false"
+    },
+    "Fit": {
+      "source": "daa66f477707faf597a72b21e08ed00bfb7d0ef746e4afa46fc71ab4ff4a849c",
+      "raw": "$ORIGIN",
+      "prepared": "6c622ae800f9c1e911fb656858dc01478c4ec09b3419346f67e407f8faf34a39",
+      "published": "6c622ae800f9c1e911fb656858dc01478c4ec09b3419346f67e407f8faf34a39",
+      "observations": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 7\nordinary bytes 1103584 equal stored true; preferred equals stored true\nrestored policies equal true\npartial agrees with preferred true\nprepared actual true, warning true\nnormal file equals preferred true"
+    },
+    "Growth": {
+      "source": "daa66f477707faf597a72b21e08ed00bfb7d0ef746e4afa46fc71ab4ff4a849c",
+      "raw": "$ORIGIN/../lib",
+      "prepared": "92a744ad07eb6d56dc89e2958901f50ea6050bb13bf58dec49a47f49e544ef19",
+      "published": "92a744ad07eb6d56dc89e2958901f50ea6050bb13bf58dec49a47f49e544ef19",
+      "observations": "original paths #[#[(15, some { data := #[36, 79, 82, 73, 71, 73, 78, 47] })]]; requested length 14\nordinary bytes 1131376 equal stored true; preferred equals stored false\nrestored policies equal true\npartial declined: restore changes a populated hole\nprepared actual true, warning true\nnormal file equals preferred true"
+    }
+  },
+  "audit": "checked 351 declarations and 239 theorems"
+}
