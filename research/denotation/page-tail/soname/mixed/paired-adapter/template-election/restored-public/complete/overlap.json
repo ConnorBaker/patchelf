@@ -1,0 +1,24 @@
+{
+  "repaired": {
+    "input": "dfdec17f9662b7bfe94247e443c10ab6b3694fac6d7a6037feadc2aebbc2f4b7",
+    "output": "b09ceb9d274f528b6d3f26d9aa18f5e81aae2f0f96fcde07e7e3d22af491121a",
+    "rc": 0,
+    "stdout": "",
+    "stderr": "",
+    "constructor": {
+      "all": "original section or directory overlap",
+      "surviving": "($ORIGIN/../lib, (2, (20, 10)))"
+    }
+  },
+  "surviving-cross": {
+    "input": "37622aa39196cf2f91e1f365e95a5ae141da9c89812581937b1b5246dca5f90b",
+    "output": "608dbf6658949749073a8a81d63ef150997eac28b12e12bcccaecfbc14b802fb",
+    "rc": 1,
+    "stdout": "",
+    "stderr": "patchelf: output sections overlap each other or the section header table\n",
+    "constructor": {
+      "all": "original section or directory overlap",
+      "surviving": "surviving original section or directory overlap"
+    }
+  }
+}

@@ -27,3 +27,5 @@ On the predecessor, Main and the original stored-ADD file proof comprised 220 mo
 The complete package kernel ran in 85.47 seconds elapsed with peak RSS 1,558,876 KiB. The comparison kernel ran in 130.98 seconds with peak RSS 6,831,768 KiB. Each fresh checker ran under uncontrolled concurrent machine load. These measure proof-kernel verification. [Measured runs](kernel-time.txt)
 
 Run `python3 -B replay.py SDK_BIN VERIFIED_A2D_FLAT` with the pinned 4.29.1 SDK and the authenticated 146-module normal product tier for this source. The replay builds both proof roots from their source files, checks both fresh kernels and the axiom inventory, and regenerates both DSO cases and actual command outputs. The archived original Compact and FileResult sources support direct review of the migration. [Reproduction](replay.py)
+
+The subsequent joined proof discharges the emitted typed reads, byte validation and relocation premises of the uniform-prefix branch. It compares two strict source domains using a real overlap and fresh joint imports. [Complete publication and matched costs](complete/README.md)
