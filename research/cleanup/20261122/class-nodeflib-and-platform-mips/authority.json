@@ -1,0 +1,111 @@
+{
+  "native": {
+    "sha256": "2f4bdbb78bd5f1618dc4090231584174d36ae4ba2a39628b052f42c6d06d72c3",
+    "sourceFilename": "patchelf-418f6aa",
+    "gitSourceNamedByStage": "418f6aa2ffbc136cac2b699391680d57cff85232",
+    "archive": "/home/connorbaker/.cache/patchelf-research/retired-experiments/nodeflib-suite-20261122/2f4bdbb78bd5f1618dc4090231584174d36ae4ba2a39628b052f42c6d06d72c3/patchelf.zst",
+    "compressedSHA": "56a6620618cc96a03a9edab382a7029e57b8a9d64a1b8a8f78b3e7887e5281fe",
+    "archiveBytes": 36015285,
+    "archiveAllocated": 36016128,
+    "nativeBytes": 156481256,
+    "mode": "0o555"
+  },
+  "stages": [
+    {
+      "root": "/tmp/nodeflib-elf-ijnOeWX",
+      "allocated": 157040640,
+      "lastLink": 157040640,
+      "entries": 27,
+      "stateHash": "0a3d0a253af07acb65c0b97643de41e9a86383f029201ea13bbfa45bff9bfc8b"
+    },
+    {
+      "root": "/tmp/patchelf-platform-qemu-mips-rootfs",
+      "allocated": 116400128,
+      "lastLink": 116400128,
+      "entries": 4228,
+      "stateHash": "b94773d11c3f6a52ffa6bce85b0c8cd3ff4c2046f88136787262da0f45e40edf"
+    }
+  ],
+  "image": {
+    "img": "mips64le/debian@sha256:23889b3eb072f74cbc67395b5572ee8458f09fa52be27bfa3badb1fe4365b627",
+    "layer": "blobs/sha256/5ebd8a3cb8d16c1062fdc20b54a414915e335415831cc25f94d28dbc851093ce",
+    "layerBytes": 108892160,
+    "actualEntries": 4227,
+    "imageEntries": 4222,
+    "modeOnly": [
+      "run/lock",
+      "tmp",
+      "usr/bin/chage",
+      "usr/bin/chfn",
+      "usr/bin/chsh",
+      "usr/bin/expiry",
+      "usr/bin/gpasswd",
+      "usr/bin/mount",
+      "usr/bin/newgrp",
+      "usr/bin/passwd",
+      "usr/bin/su",
+      "usr/bin/umount",
+      "usr/sbin/unix_chkpwd",
+      "var/local",
+      "var/mail",
+      "var/tmp"
+    ]
+  },
+  "containerDifferences": [
+    {
+      "path": ".",
+      "sourceKind": null,
+      "imageKind": "d"
+    },
+    {
+      "path": ".dockerenv",
+      "sourceKind": "f",
+      "imageKind": null
+    },
+    {
+      "path": "dev/console",
+      "sourceKind": "f",
+      "imageKind": null
+    },
+    {
+      "path": "dev/pts",
+      "sourceKind": "d",
+      "imageKind": null
+    },
+    {
+      "path": "dev/shm",
+      "sourceKind": "d",
+      "imageKind": null
+    },
+    {
+      "path": "etc/hostname",
+      "sourceKind": "f",
+      "imageKind": "f"
+    },
+    {
+      "path": "etc/hosts",
+      "sourceKind": "f",
+      "imageKind": null
+    },
+    {
+      "path": "etc/mtab",
+      "sourceKind": "l",
+      "imageKind": null
+    },
+    {
+      "path": "etc/resolv.conf",
+      "sourceKind": "f",
+      "imageKind": "f"
+    },
+    {
+      "path": "usr/lib64/ld.so.1",
+      "sourceKind": "l",
+      "imageKind": "l"
+    }
+  ],
+  "archive": {
+    "members": 32,
+    "size": 33305,
+    "sha256": "8d2702b89aa251e9ecc2677177e4ac38f24233c670c8768aa8c6e0ca6ca07dcf"
+  }
+}
