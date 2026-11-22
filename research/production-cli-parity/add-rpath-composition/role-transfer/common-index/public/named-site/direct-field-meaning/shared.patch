@@ -1,0 +1,92 @@
+--- a/Patchelf/Elf/MappedPathSet.lean
++++ b/Patchelf/Elf/MappedPathSet.lean
+@@ -33,7 +33,7 @@
+ /-- Reuse one old path slot; stably compact only additional path occurrences. -/
+ def role (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : Nat)
+     (protectPool : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := [])
+-    (symbolFields : List Span := []) (counted : Option ByteArray := none) : Except String (Array PathIndex × Words × List Span) := do
++    (symbolFields : List Span := []) (counted : Option ByteArray := none) (keepInPlace := false) : Except String (Array PathIndex × Words × List Span) := do
+   let f := v.format
+   let count := r.rows.size
+   let rowAt := fun i => if linked then pure (Span.mk (r.extent.pos+i*f.dynamic.size) f.dynamic.size)
+@@ -42,6 +42,7 @@
+     "incomplete path table"
+   let first := r.rows.findIdx? (fun row => pathTag row.1)
+   let mut fixed := []
++  let mut kept := []
+   let mut keep := 0
+   let mut site := none
+   for (row,i) in r.rows.zipIdx do
+@@ -52,6 +53,8 @@
+       site := some (PathIndex.mk cell ⟨r.pool⟩ row.2 (if linked then counted else none))
+       let t := f.dynamic.locate .tag base
+       fixed := (t,encode f t.len tag)::fixed
++    else if keepInPlace && keep == i then
++      kept := (← rowAt i)::kept
+     else
+       fixed := (← rowAt keep,(← rowAt i).bytes src)::fixed
+     keep := keep+1
+@@ -78,11 +81,14 @@
+       for names in r.symbols do
+         if !names.isEmpty then
+           reads := symbolFrame f (← v.runtimeOrigin (some r.layers) src syms (names.size*f.symbol.size)) symbolFields ++ reads
++  if keepInPlace then
++    let (same,changed) := fixed.partition (fun (cell,want) => cell.bytes src == want)
++    return (site.toArray,changed,same.map Prod.fst ++ kept ++ reads)
+   return (site.toArray,fixed,reads)
+ 
+ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
+     (protectPools : Bool := true) (retainAbsent : Bool := false) (mutableFields : List Span := [])
+-    (symbolFields : List Span := []) (counted : Option ByteArray := none) : Except String Plan := do
++    (symbolFields : List Span := []) (counted : Option ByteArray := none) (keepInPlace := false) : Except String Plan := do
+   need (tag == 15 || tag == 29) "expected a path tag"
+   let v := source.view
+   let mut sites := #[]
+@@ -96,13 +102,14 @@
+   for ph in v.segments do
+     if ![0,1,2,0x6474e552].contains ph.kind then reads := ph.file::reads
+   for r in source.linked do
+-    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields symbolFields counted
++    let (s,w,rs) ← role src v r true tag protectPools retainAbsent mutableFields symbolFields counted keepInPlace
+     sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
+   for (_,roles) in source.worlds do
+     for r in roles do
+-      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields symbolFields counted
++      let (s,w,rs) ← role src v r false tag protectPools retainAbsent mutableFields symbolFields counted keepInPlace
+       sites := sites ++ s; fixed := fixed ++ w; reads := reads ++ rs
+   need (!sites.isEmpty) "no elected dynamic table"
++  if keepInPlace then return ⟨v.format,sites,fixed.eraseDups,reads.eraseDups⟩
+   return ⟨v.format,sites,fixed,reads⟩
+ 
+ def storedFromPlan (src text : ByteArray) (p : Plan) (goals : Array ByteArray) : Except String ByteArray := do
+--- a/Patchelf/CLI/Flags.lean
++++ b/Patchelf/CLI/Flags.lean
+@@ -1398,7 +1398,7 @@
+   need (roles.all (fun r => (paths r.strings).size == 1 && (old r.strings).isSome)) "requires one readable path per role"
+   let append := fun refs => appendPathComponent ((old refs).getD {}) arg
+   let some site := namedAppendIndex? e s.view.format | throw "expected one named path"
+-  let p ← prepare src s 29
++  let p ← prepare src s 29 (keepInPlace := true)
+   need (p.sites.any fun r => r.field == site.field && r.old == site.old) "named path is outside elected fields"
+   let out ← storedFromPlan src arg {p with sites := p.sites.push site} ((roles.map (fun r => append r.strings)).toArray.push named)
+   let (ready,_) ← pathOrNeededBytes a opts src out
+--- a/StoredSource.lean
++++ b/StoredSource.lean
+@@ -19,7 +19,7 @@
+   elected : pathNameSource src = .ok (some source)
+   plan : Plan
+   originalPlan : Plan
+-  prepared : prepare src source 29 = .ok originalPlan
++  prepared : prepare src source 29 (keepInPlace:=true) = .ok originalPlan
+   elf : ElfFile
+   parsed : (((parse src).map (·.elf)).mapError parseErrorMessage) = .ok elf
+   site : PathIndex
+@@ -67,7 +67,7 @@
+   let some ⟨site,hs⟩ := (namedAppendIndex? e s.view.format).attach | throw "no named path"
+   let some ⟨area,ha⟩ := ((e.dynstrIdx.bind (e.sections[·]?)).map
+     (fun sec => (⟨sec.offset.val,sec.encodedSize⟩ : Span))).attach | throw "missing named pool"
+-  let ⟨orig,hp⟩ ← marked (prepare src s 29)
++  let ⟨orig,hp⟩ ← marked (prepare src s 29 (keepInPlace:=true))
+   let common := orig.sites.any fun r => r.field == site.field && r.old == site.old
+   let ⟨_,shared⟩ ← marked (need common "named field is independent")
+   have same : common = true := by

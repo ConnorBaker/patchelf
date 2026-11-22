@@ -1,0 +1,28 @@
+module
+public import Patchelf.CLI.Flags
+@[expose] public section
+open Patchelf Elf CLI ClassView StoredNeeded MappedPathSet
+namespace DirectField
+
+/-- Keep original nonpath rows and first NULL tag; only the requested path row can change. -/
+def pathsFor (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool) (tag : Nat) :
+    Except String (Array PathIndex × Words × List Span) := do
+  let f := v.format
+  let #[((oldTag,oldIndex),i)] := r.rows.zipIdx.filter (fun x => pathTag x.1.1)
+    | throw "expected one original path row"
+  let size := f.dynamic.size
+  need (r.extent.len % size == 0 && (r.rows.size+1)*size ≤ r.extent.len) "incomplete path table"
+  let len := r.rows.size*size+f.word
+  let run := Span.mk r.extent.pos len
+  let area ← if linked then pure run else v.runtimeOrigin (some r.layers) src run.pos run.len
+  let base := area.pos+i*size
+  let tg := f.dynamic.locate .tag base
+  let val := f.dynamic.locate .value base
+  let after := base+size
+  let stop := area.pos+r.rows.size*size
+  need (f.field src f.dynamic stop .tag == 0 && f.field src f.dynamic base .tag == oldTag)
+    "original singleton or terminator tag disagrees with backing"
+  let read := [⟨area.pos,base-area.pos⟩,⟨after,area.pos+len-after⟩]
+  let (tags,retained) := if oldTag==tag then ([],tg::read) else ([(tg,encode f tg.len tag)],read)
+  return (#[⟨val,⟨r.pool⟩,oldIndex,none⟩],tags,retained)
+end DirectField
