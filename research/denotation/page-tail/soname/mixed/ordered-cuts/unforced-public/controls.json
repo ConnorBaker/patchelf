@@ -1,0 +1,336 @@
+{
+  "1/one": {
+    "width": 1,
+    "sourceSHA": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+    "raw": "x",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 2049; prep=Except.ok (2049, true)\nidentity=false; multipath=false\noldcheck output 2049; prep=Except.ok (2049, true)\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 2049; prep=Except.ok (2049, true)\nwhole-class-choice output 2049; prep=Except.ok (2049, true)\nwhole-ordinary-choice output 2049; prep=Except.ok (2049, true)\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 1424; prep=Except.error \"initial object data changed\"\nsplit-class-choice output 1424; prep=Except.error \"initial object data changed\"\nsplit-ordinary-choice output 1424; prep=Except.error \"initial object data changed\"\nsplit ordinary worlds match=true\npreferred output 2049; prep=Except.ok (2049, true)\nclass output 2049; prep=Except.ok (2049, true)\nordinary output 2049; prep=Except.ok (2049, true)\nseparate output 67081; prep=Except.ok (67081, true)\nmove prepared=some (Except.ok (67081, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".class": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".oldcheck": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".ordinary": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".ordinaryFirst": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".preferred": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".separate": {
+        "bytes": 67081,
+        "sha": "7e3acd8c59d84ab75120e5f8992110e3eda68c920f8777866172bcc40bb923c4"
+      },
+      ".split-class-choice": {
+        "bytes": 1424,
+        "sha": "7f1e4ff59fa4ad083c8caa93571bb5209fa22c6c7592e981ff64a2ecabf75217"
+      },
+      ".split-ordinary-choice": {
+        "bytes": 1424,
+        "sha": "7f1e4ff59fa4ad083c8caa93571bb5209fa22c6c7592e981ff64a2ecabf75217"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 1424,
+        "sha": "7f1e4ff59fa4ad083c8caa93571bb5209fa22c6c7592e981ff64a2ecabf75217"
+      },
+      ".whole-class-choice": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".whole-ordinary-choice": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 2049,
+        "sha": "2e4b92c34578a087fe0c877c64facfada157e2dff863df98cb86fd654f488370"
+      }
+    }
+  },
+  "1/long": {
+    "width": 1,
+    "sourceSHA": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67113; prep=Except.ok (67113, true)\nmove prepared=some (Except.ok (67113, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 67113,
+        "sha": "78b9196ab11c6fca9d05dae627c9807632c2e627a85c6814d9da36e6b0f61f1c"
+      },
+      ".ordinaryFirst": {
+        "bytes": 5505,
+        "sha": "2ab1720e62f46b06c853818f84a88e0f774129ea7c8dfeefe7433bf5d721b08a"
+      },
+      ".separate": {
+        "bytes": 67113,
+        "sha": "78b9196ab11c6fca9d05dae627c9807632c2e627a85c6814d9da36e6b0f61f1c"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "76fa84f64d504623045ad1d8528841153f8ca52555db8b2ed4762add4e9ef209"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "76fa84f64d504623045ad1d8528841153f8ca52555db8b2ed4762add4e9ef209"
+      }
+    },
+    "qualification": "actual source: class=(some 2) little=(some 1) kind=3 movable=true hasTrailer=true\nwhole evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\nsplit evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\n"
+  },
+  "1/max": {
+    "width": 1,
+    "sourceSHA": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+    "raw": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5729; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 5104; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 5104; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67337; prep=Except.ok (67337, true)\nmove prepared=some (Except.ok (67337, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 67337,
+        "sha": "172b229111ffab1293dd844702de89bbc3e5aa6c5b59fbcf828cb89d641c7fb5"
+      },
+      ".ordinaryFirst": {
+        "bytes": 5729,
+        "sha": "fb58e3bc0a2e1d1aae61b78c9a70fc9aa651dd876d980d256a1301d0002fb3c3"
+      },
+      ".separate": {
+        "bytes": 67337,
+        "sha": "172b229111ffab1293dd844702de89bbc3e5aa6c5b59fbcf828cb89d641c7fb5"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 5104,
+        "sha": "eb36d9d752ada2bb3b18c3e68a7ea6a4ee2e554bd1f8e2b8b3ff2226e82f587d"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 5104,
+        "sha": "eb36d9d752ada2bb3b18c3e68a7ea6a4ee2e554bd1f8e2b8b3ff2226e82f587d"
+      }
+    }
+  },
+  "8/one": {
+    "width": 8,
+    "sourceSHA": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+    "raw": "x",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 2049; prep=Except.ok (2049, true)\nidentity=false; multipath=false\noldcheck output 2049; prep=Except.ok (2049, true)\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 2049; prep=Except.ok (2049, true)\nwhole-class-choice output 2049; prep=Except.ok (2049, true)\nwhole-ordinary-choice output 2049; prep=Except.ok (2049, true)\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 1424; prep=Except.error \"initial object data changed\"\nsplit-class-choice output 1424; prep=Except.error \"initial object data changed\"\nsplit-ordinary-choice output 1424; prep=Except.error \"initial object data changed\"\nsplit ordinary worlds match=true\npreferred output 2049; prep=Except.ok (2049, true)\nclass output 2049; prep=Except.ok (2049, true)\nordinary output 2049; prep=Except.ok (2049, true)\nseparate output 67081; prep=Except.ok (67081, true)\nmove prepared=some (Except.ok (67081, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".class": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".oldcheck": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".ordinary": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".ordinaryFirst": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".preferred": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".separate": {
+        "bytes": 67081,
+        "sha": "ff3392c9324bfe92677b741abb9d6db63e028849700ea671d6e95b3bba46c2d4"
+      },
+      ".split-class-choice": {
+        "bytes": 1424,
+        "sha": "4a06a697edc602f2d1eea8983ebf4e844cee479785ea24b998144a18796a7080"
+      },
+      ".split-ordinary-choice": {
+        "bytes": 1424,
+        "sha": "4a06a697edc602f2d1eea8983ebf4e844cee479785ea24b998144a18796a7080"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 1424,
+        "sha": "4a06a697edc602f2d1eea8983ebf4e844cee479785ea24b998144a18796a7080"
+      },
+      ".whole-class-choice": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".whole-ordinary-choice": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 2049,
+        "sha": "05ce02c99104b1e593b6cc4ca23b3173fee851e37bc4a9674c177b005b8b7cf3"
+      }
+    }
+  },
+  "8/long": {
+    "width": 8,
+    "sourceSHA": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67113; prep=Except.ok (67113, true)\nmove prepared=some (Except.ok (67113, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 67113,
+        "sha": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01"
+      },
+      ".ordinaryFirst": {
+        "bytes": 5505,
+        "sha": "4d0d5f055775ecf6277af2e18c7734901a4d8afea9724128db33ea0d052040e4"
+      },
+      ".separate": {
+        "bytes": 67113,
+        "sha": "65c0e63bbbb521ce032fe6d61a39b27aa50b30f9f5670b3917d81b33a505af01"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "c2a619f7ea61134799cfdd4b8b6a2afe8d5dc6fcdb087dcde836d3f491216a9f"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "c2a619f7ea61134799cfdd4b8b6a2afe8d5dc6fcdb087dcde836d3f491216a9f"
+      }
+    },
+    "qualification": "actual source: class=(some 2) little=(some 1) kind=3 movable=true hasTrailer=true\nwhole evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\nsplit evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\n"
+  },
+  "8/max": {
+    "width": 8,
+    "sourceSHA": "7d39b950944a0dc4ae745d1e15609b19949a807bfbe52d83c229f313a03e2716",
+    "raw": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5729; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 5104; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 5104; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67337; prep=Except.ok (67337, true)\nmove prepared=some (Except.ok (67337, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 67337,
+        "sha": "527e96dcdacf92bbe369aa7c5a643f5ea4dc8b295067650ea930a3a95f45ea96"
+      },
+      ".ordinaryFirst": {
+        "bytes": 5729,
+        "sha": "9f247faf341858695d6cf82d7a96004b9cea8340c9efbbc625e9717105ce60c1"
+      },
+      ".separate": {
+        "bytes": 67337,
+        "sha": "527e96dcdacf92bbe369aa7c5a643f5ea4dc8b295067650ea930a3a95f45ea96"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 5104,
+        "sha": "acb5a8831277279aafbab645dbc56523c0ec50a6199001fe90b6a5733f369a61"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 5104,
+        "sha": "acb5a8831277279aafbab645dbc56523c0ec50a6199001fe90b6a5733f369a61"
+      }
+    }
+  },
+  "9/long": {
+    "width": 9,
+    "sourceSHA": "51a5026013aa7d83d8ef366c66756515a8eba1e5c12f7518dc0beb1f86f625ba",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67113; prep=Except.ok (67113, true)\nmove prepared=some (Except.ok (67113, true))\n",
+    "stages": {
+      "published": {
+        "bytes": 67113,
+        "sha": "1feb32529fac926daf6b10ecffc920d12701b6a0da2ffd6e4436a089aa1d7b7b"
+      },
+      ".ordinaryFirst": {
+        "bytes": 5505,
+        "sha": "4b576030affe77dc50be580deb05180d38c986d503afdb8447253bd94c7e3011"
+      },
+      ".separate": {
+        "bytes": 67113,
+        "sha": "1feb32529fac926daf6b10ecffc920d12701b6a0da2ffd6e4436a089aa1d7b7b"
+      },
+      ".split-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "f24a30833f6d14c93ae64f02da2a458d5a113c24bf0af3ca4bd48c9ae6a3aa22"
+      },
+      ".whole-ordinaryWriter": {
+        "bytes": 4880,
+        "sha": "f24a30833f6d14c93ae64f02da2a458d5a113c24bf0af3ca4bd48c9ae6a3aa22"
+      }
+    },
+    "qualification": "actual source: class=(some 2) little=(some 1) kind=3 movable=true hasTrailer=true\nwhole evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\nsplit evidence=true single=true plain=true namedNobits=false originalSpellings=true changed=true cacheAbsent=true identityAccepted=false stored=false shorten=false writerBytes=4880 finishAccepted=false equalWorlds=true\n"
+  },
+  "32/long": {
+    "width": 32,
+    "sourceSHA": "27fd5ad4db8502761c079da262b66bb15b954649c3c38f9f5ed7d701e3f949d3",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "exitCode": 0,
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"initial object data changed\"\nidentity=false; multipath=false\noldcheck refused initial object data changed\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"initial object data changed\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused initial object data changed\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate output 67113; prep=Except.ok (67113, true)\nmove prepared=some (Except.ok (67113, true))\n",
+    "stages": {
+      "published": {
+        "sha": "ded24a3bf243a8830372ccc6e14e0b0dfe197560c236add72790d9a829ec3b0d",
+        "bytes": 67113
+      },
+      ".ordinaryFirst": {
+        "sha": "027dcdded48bb7017a2e86301dba4f4bc1aee15e51131ef7809ef16b52ad3834",
+        "bytes": 5505
+      },
+      ".separate": {
+        "sha": "ded24a3bf243a8830372ccc6e14e0b0dfe197560c236add72790d9a829ec3b0d",
+        "bytes": 67113
+      },
+      ".split-ordinaryWriter": {
+        "sha": "1002a5a50d17c313f751d90a5c6cf9d1e09c7c1c095e582dba04eccc8ce0c90c",
+        "bytes": 4880
+      },
+      ".whole-ordinaryWriter": {
+        "sha": "1002a5a50d17c313f751d90a5c6cf9d1e09c7c1c095e582dba04eccc8ce0c90c",
+        "bytes": 4880
+      }
+    }
+  },
+  "96/long": {
+    "width": 96,
+    "sourceSHA": "fa316aa9c0bb2d9e1c188a10614a721ba65342e99f2a62ce99341d1ffc72ac45",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "exitCode": 1,
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"object extends beyond its declared section\"\nidentity=false; multipath=false\noldcheck refused object extends beyond its declared section\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"object extends beyond its declared section\"\nwhole-class-choice refused no reusable runtime spelling\nwhole-ordinary-choice refused no reusable runtime spelling\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"object extends beyond its declared section\"\nsplit-class-choice refused no reusable runtime spelling\nsplit-ordinary-choice refused no reusable runtime spelling\nsplit ordinary worlds match=true\npreferred refused object extends beyond its declared section\nclass refused no reusable runtime spelling\nordinary refused no reusable runtime spelling\nseparate refused object extends beyond its declared section\nmove prepared=none\nuncaught exception: no reusable runtime spelling\n",
+    "stages": {
+      ".ordinaryFirst": {
+        "sha": "cd445bc36552080a7a412e3de70d8d27dd763b3983e1a8cce7bfb58dc3784bf0",
+        "bytes": 5505
+      },
+      ".split-ordinaryWriter": {
+        "sha": "04d7f2f86332a1c3ed0e81664a12f36bca65304f9531d66bc1e8f3536b06bc3f",
+        "bytes": 4880
+      },
+      ".whole-ordinaryWriter": {
+        "sha": "04d7f2f86332a1c3ed0e81664a12f36bca65304f9531d66bc1e8f3536b06bc3f",
+        "bytes": 4880
+      }
+    }
+  },
+  "192/long": {
+    "width": 192,
+    "sourceSHA": "8128dd7d814c81eec9efa5cfcc6d382fb019f4f9a1a54758fbec0782db40a951",
+    "raw": "$ORIGIN/../lib/long-directory-name",
+    "exitCode": 1,
+    "stdout": "ordinaryPathSet=true; movable=true; storedMode=false\nbody=1424; input=2049; suffix=625\nordinaryFirst output 5505; prep=Except.error \"object extends beyond its declared section\"\nidentity=false; multipath=false\noldcheck refused object extends beyond its declared section\nrepair refused ambiguous version placement declaration\nwhole registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nwhole-classWriter refused path-tag conversion requires the dynamic table writer\nwhole-ordinaryWriter output 4880; prep=Except.error \"object extends beyond its declared section\"\nwhole-class-choice refused object extends beyond its declared section\nwhole-ordinary-choice refused object extends beyond its declared section\nwhole ordinary worlds match=true\nsplit registered worlds=[65536, 32768, 16384, 8192, 4096]; first-role goal differs=true\nsplit-classWriter refused path-tag conversion requires the dynamic table writer\nsplit-ordinaryWriter output 4880; prep=Except.error \"object extends beyond its declared section\"\nsplit-class-choice refused object extends beyond its declared section\nsplit-ordinary-choice refused object extends beyond its declared section\nsplit ordinary worlds match=true\npreferred refused object extends beyond its declared section\nclass refused object extends beyond its declared section\nordinary refused object extends beyond its declared section\nseparate refused object extends beyond its declared section\nmove prepared=none\nuncaught exception: object extends beyond its declared section\n",
+    "stages": {
+      ".ordinaryFirst": {
+        "sha": "f4fa6372d948b8d544e99bf70032f5b99a541ee27ae373cae61f92dd09b302bb",
+        "bytes": 5505
+      },
+      ".split-ordinaryWriter": {
+        "sha": "164f5561e059724339eb0543ddb3ed597f37a271f5aca531a3b962d864f8bb9d",
+        "bytes": 4880
+      },
+      ".whole-ordinaryWriter": {
+        "sha": "164f5561e059724339eb0543ddb3ed597f37a271f5aca531a3b962d864f8bb9d",
+        "bytes": 4880
+      }
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "nativeLedger": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "source": "92d3438f49baacc790ba956b413263961a70aa20",
+  "test": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+  "priorForceBytes": 96633792,
+  "compact": {
+    "Recovery": {
+      "sourceSHA": "5df14fe2560cfaa3b0555b383cd5ff84cd84b53170b6e801739e19a4fd9b59c3",
+      "physical": 89,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "1bdab241ff92013914c436f15fc033230c93a939470074cf30a3b0afe66b0265"
+      },
+      "publicOleanBytes": 18185360
+    },
+    "Earlier": {
+      "sourceSHA": "41249b9a8863d82539a4fea81cabcc264e36f385c5f54fdbace032f8ce38b823",
+      "physical": 49,
+      "direct": [
+        "Recovery"
+      ],
+      "facets": {
+        ".olean": "4cff49d6e18381365c2b1424e6aa4d6e45cd817f04bc7ce1f9671d8efb54cce6"
+      },
+      "publicOleanBytes": 413776
+    },
+    "Boundary": {
+      "sourceSHA": "ec4bbbe239e9b8ef8d3c39718d238c59676c360c136285cc40344019f42f338c",
+      "physical": 33,
+      "direct": [
+        "Earlier"
+      ],
+      "facets": {
+        ".olean": "7362d6f3b83de26c1631c161f99ed9d0093a7aa52d9799fe2c1bd625607784f3"
+      },
+      "publicOleanBytes": 85568
+    },
+    "ParsedAt": {
+      "sourceSHA": "a2220fcd79591abdc96d6ce8b0d8cec4640654e91bc715425f94799e3c6d1881",
+      "physical": 36,
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".olean": "7ed9ca33dbdca48e0b396a4bcd22f6756a64d4826959d55186c31c00840405d5"
+      },
+      "publicOleanBytes": 111056
+    },
+    "Argv": {
+      "sourceSHA": "c3cd4aa340f7701d3c41205c8c99d815ea343231296cc226b11f879e6d3077c2",
+      "physical": 41,
+      "direct": [
+        "Boundary",
+        "ParsedAt"
+      ],
+      "facets": {
+        ".olean": "ecdc3e9a02c0e1a52b3c2866657ffe2ea1b7f45972cf28f8bac6b6f49aa0e6b8"
+      },
+      "publicOleanBytes": 710840
+    },
+    "SplitBody": {
+      "sourceSHA": "6dd795e063d1dd1d0b7bafa12c18ec91c706c64ab755bcbd4df9b19fc890e1e6",
+      "physical": 45,
+      "direct": [
+        "Earlier"
+      ],
+      "facets": {
+        ".olean": "ba07f777e382a1c299ca19248ee64db967de53c3c0a7d5d0c2d98db1cefbd0af"
+      },
+      "publicOleanBytes": 1525104
+    },
+    "Cache": {
+      "sourceSHA": "afd1ac01834753045c8ff76bc9c903d4cc29207aee8379571805f213b1f0dd82",
+      "physical": 26,
+      "direct": [
+        "SplitBody"
+      ],
+      "facets": {
+        ".olean": "0e316e6338a01426cb28a3fc72e6daa67a59f5378cd7981980cd7155be0675a7"
+      },
+      "publicOleanBytes": 245512
+    },
+    "Ordinary": {
+      "sourceSHA": "5bdad3a8df0930a786be3b690563862e037b2d3cb1cb83a661296f1ed09896da",
+      "physical": 19,
+      "direct": [
+        "SplitBody"
+      ],
+      "facets": {
+        ".olean": "c50050d788ae62122d5d122800d7c8864211d5af4c3a32065da339461f1e4ec7"
+      },
+      "publicOleanBytes": 285240
+    },
+    "SplitChoice": {
+      "sourceSHA": "0e1ca2335201a2e1972feaffa64eaa4adda5062f312ec19b2aa3258593e6ec6a",
+      "physical": 52,
+      "direct": [
+        "Cache",
+        "Ordinary"
+      ],
+      "facets": {
+        ".olean": "bbdc04a9519fa4442fc75f88b6029d7ac505e6cf88bb473b154f20801d4ad057"
+      },
+      "publicOleanBytes": 124576
+    },
+    "NativeSetDash": {
+      "sourceSHA": "6a44b73890968a1c5f201054286ee1931d340552dbf7fcb61f30dba26eaca1cc",
+      "physical": 8,
+      "direct": [],
+      "facets": {
+        ".olean": "6501533ccc4c4d09d8651d8f9435f4f07120e8696826a7343717e4af5ea0fe95",
+        ".olean.private": "06a7a05393054e91f8d29943c01d5cb5ccbd9bc85f773d956ea7c350eae05aed",
+        ".olean.server": "d6975733b7b8fbae61755a0ddbb1dc9144a1877bfee0a9d7687549d613ca50ae",
+        ".ir": "c3a3d4307da82c726510fb3869cddfe71ad9aba6fa46706a4b1a9dfa801dc7b4"
+      },
+      "publicOleanBytes": 4352
+    },
+    "MainEntry": {
+      "sourceSHA": "52c9e65edd4c915188251b5e908d6ac728f19049ddd259b053309a51117deaf1",
+      "physical": 12,
+      "direct": [
+        "Argv",
+        "NativeSetDash",
+        "Patchelf.Main"
+      ],
+      "facets": {
+        ".olean": "1959be03fad5ffa6d5f6f5f257b9bbc0da33caf353f7a3ff77c8feb0905a70c0"
+      },
+      "publicOleanBytes": 69856
+    }
+  },
+  "force": {
+    "PublicationProjection": {
+      "sourceSHA": "d960c2f93b2c13cfb1745affcd08bd48f0358e9e22dec2ea109ee51185e8afe5",
+      "physical": 79,
+      "direct": [
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.Elf.Basic"
+      ],
+      "facets": {
+        ".olean": "1055b2b5b40d999740ab905972f87881c10fbeaf61c4977f9979e500eb8870e2",
+        ".olean.private": "331c7885de40231d09e8e115fd1d7f7f80c497ebb23d1c756b6ca539f0daa469",
+        ".olean.server": "a27ea32cdaa0a1bd0a5ab9ed150d9cd774c244fe446bfe8965ac84a717e27874",
+        ".ir": "f39f6d7fbf5cedfba8e30657350010735539805f42346eb6ea2a43060de2bdcd"
+      },
+      "publicOleanBytes": 97608
+    },
+    "DataRoles": {
+      "sourceSHA": "309caaf7fc8e4b6c3045116dd7fa893909f06650d5eb5727e1142011bd84b407",
+      "physical": 77,
+      "direct": [
+        "Patchelf.CLI.Flags",
+        "PublicationProjection"
+      ],
+      "facets": {
+        ".olean": "43fb093da70c78caa78063c1b8ec03635fadda981fc1b6b70be75e9b51521bc3"
+      },
+      "publicOleanBytes": 1444296
+    },
+    "DataClass": {
+      "sourceSHA": "fdc786908a9b0e4d269bbc81e3c6f58b3eb9179407c73555be0c6f375390a5ef",
+      "physical": 10,
+      "direct": [
+        "DataRoles"
+      ],
+      "facets": {
+        ".olean": "f6e68e777f1af8b7f84c4f89353c6ea43e21a2a1b6852071017919ee1ab4d302"
+      },
+      "publicOleanBytes": 19704
+    },
+    "ClassEarlier": {
+      "sourceSHA": "9c10cac721b9d5fa54f0b8b6fd9127e9fc0592786dbe4187f167ed838fc97a74",
+      "physical": 54,
+      "direct": [
+        "DataClass"
+      ],
+      "facets": {
+        ".olean": "a593789b9cf080671a5fbcf7f01edbb314c638968f367186f0f873c1f5a252de"
+      },
+      "publicOleanBytes": 161976
+    },
+    "AllClassRoute": {
+      "sourceSHA": "23dc66019f55568fa15a388e81967029c5a1cd5c6ae8af21161dc203ed7786cd",
+      "physical": 56,
+      "direct": [
+        "ClassEarlier"
+      ],
+      "facets": {
+        ".olean": "89a3a02d34cb99eeaf48881fd24b12d78480d0d25934b07c41db84c4b85accb3"
+      },
+      "publicOleanBytes": 19629640
+    }
+  },
+  "audit": {
+    "compact": "owned 296, theorems 208, standard axioms",
+    "force": "owned 230, theorems 162, standard axioms"
+  },
+  "cost": {
+    "file": {
+      "modules": 148,
+      "physical": 34715,
+      "edges": 345,
+      "facets": 583
+    },
+    "command+file": {
+      "modules": 150,
+      "physical": 34792,
+      "edges": 348,
+      "facets": 585
+    },
+    "ordinary": {
+      "modules": 151,
+      "physical": 34824,
+      "edges": 349,
+      "facets": 586
+    },
+    "public+ordinary": {
+      "modules": 154,
+      "physical": 34934,
+      "edges": 353,
+      "facets": 589
+    },
+    "force": {
+      "modules": 150,
+      "physical": 34820,
+      "edges": 349,
+      "facets": 588
+    },
+    "joint": {
+      "modules": 159,
+      "physical": 35210,
+      "edges": 360,
+      "facets": 597
+    },
+    "main": {
+      "modules": 153,
+      "physical": 34881,
+      "edges": 352,
+      "facets": 594
+    },
+    "main+ordinary": {
+      "modules": 157,
+      "physical": 35023,
+      "edges": 357,
+      "facets": 598
+    },
+    "shipping+joint": {
+      "modules": 162,
+      "physical": 35299,
+      "edges": 364,
+      "facets": 606
+    }
+  },
+  "direct": {
+    "sourceSHA": "804036c8fbd3b3bc5ce0024159940cd242189c06bfca12b73c885177dc258c02",
+    "physical": 87,
+    "direct": [
+      "Patchelf.CLI.Flags"
+    ],
+    "facets": {
+      ".olean": "5b38274658580fa9e3883959c8b2c583f59ddfd3e0590893fec91c91275cf361"
+    },
+    "publicOleanBytes": 96558432
+  }
+}

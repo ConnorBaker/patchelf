@@ -1,0 +1,15 @@
+--- Recovery.lean
++++ Recovery.lean
+@@ -76,11 +76,9 @@
+   simp only [a,args] at acquired noClass first movable ordinary ⊢
+   unfold flagFile
+   change EST.bind (IO.FS.readBinFile ⟨file⟩) _ w = _
+-  dsimp only [FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.value,FlagArgs.ordinaryPathSet,
+-    List.lookup,FlagArgs.pathValue] at *
+   simp only [EST.bind,read]
+   simp [ordinaryI386Set,cls,le,noMips,noClass,first,acquired,classed,mode,FlagArgs.ordinaryPathSet,
+-    FlagArgs.pathValue,List.lookup,ioLeft,ioRight,caught,movable]
++    FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,movable]
+   rw [liftedError _ _ ordinary]
+   cases h : movedPublication? (args raw dest file) o src pe.elf raw with
+   | none => simp only [args] at h; rw [h]; rfl

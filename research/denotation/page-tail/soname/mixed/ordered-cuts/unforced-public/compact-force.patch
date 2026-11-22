@@ -1,0 +1,20 @@
+--- AllClassRoute.lean
++++ AllClassRoute.lean
+@@ -38,14 +38,15 @@
+   delta earlierActions chooseWith classWith classOffer ordinaryWith
+   unfold flagFile
+   change EST.bind (IO.FS.readBinFile ⟨file⟩) _ w = _
++  dsimp only [FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,FlagArgs.value,FlagArgs.ordinaryPathSet,List.lookup] at *
+   simp only [EST.bind,read]
+   have flags := forceForeign raw dest file
+   simp only [forceArgs] at flags
+   have rawClass := classed
+   unfold classChoice at rawClass
+   simp [ordinaryI386Set,cls,little,noMips,noClass,first,original,moved,flags,rawClass,parsed,force,page,
+-    forceArgs,FlagArgs.ordinaryPathSet,FlagArgs.has,FlagArgs.pathValue,
+-    FlagArgs.bytesValue,List.lookup,ioLeft,ioRight,caught,a,movable,classed]
++    forceArgs,FlagArgs.ordinaryPathSet,FlagArgs.pathValue,
++    List.lookup,ioLeft,ioRight,caught,a,movable,classed]
+   cases result with
+   | error => rfl
+   | ok x =>
