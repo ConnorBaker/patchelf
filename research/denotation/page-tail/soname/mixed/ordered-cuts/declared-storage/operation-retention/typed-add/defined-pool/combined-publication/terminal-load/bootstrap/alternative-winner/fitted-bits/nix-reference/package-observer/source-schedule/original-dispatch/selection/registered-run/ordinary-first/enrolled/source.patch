@@ -1,0 +1,135 @@
+--- a/Bare.lean
++++ b/Bare.lean
+@@ -24,8 +24,8 @@
+     (reloc : retainRuntimeRelocations src out = .ok ())
+     (os : ∃ a b, osPathPayloads src = .ok a ∧ osPathPayloads out = .ok b ∧ (a == b) = true)
+     (version : PathVersionNeeds.check src s out t = .ok ())
+-    (objects : ∃ old, initialObjectsAt src s = .ok old ∧ initialObjectsAt out t = .ok old) (noClobber := false) :
+-    pathOrNeededBytes (if noClobber then packageArgs text dest file else args text dest file) opts src out = .ok (out,some out) := by
++    (objects : ∃ old, initialObjectsAt src s = .ok old ∧ initialObjectsAt out t = .ok old) (noClobber := false) (argvOrder := false) :
++    pathOrNeededBytes (if noClobber then packageArgs text dest file else if argvOrder then {packageArgs text dest file with flags := []} else args text dest file) opts src out = .ok (out,some out) := by
+   obtain ⟨a,b,before,after,same⟩ := os
+   obtain ⟨old,h₁,h₂⟩ := objects
+   have low : lowerExecHeaders src out (opts.pageSize.getD 4096) = none := by
+@@ -37,7 +37,7 @@
+   have checkedVersion : PathVersionNeeds.checkAfter src s out t [] ⟨[],[]⟩ = .ok () := by
+     simp [PathVersionNeeds.checkAfter,version,Bind.bind,Except.bind,Pure.pure,Except.pure]
+   have noNul : (0 : UInt8) ∉ text.data := by simpa using plain
+-  cases noClobber <;> simp [packageArgs,pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,
++  cases noClobber <;> cases argvOrder <;> simp [packageArgs,pathOrNeededBytes,cacheRemovalPublication,cachePublication,wide,little,pathBytes,flagBytes,
+     ordinaryI386Imports,ordinaryI386Set,publishedMipsRoles,retainMipsRoles,linuxMips32,checkPathStringRoles,
+     args,FlagArgs.ordinaryPathSet,FlagArgs.editsSearchPath,FlagArgs.has,FlagArgs.pathValue,FlagArgs.bytesValue,
+     FlagArgs.byteStrings,List.lookup,keep,low,plan,placed,before,after,same,reloc,checkedVersion,
+--- a/PackagePrepared.lean
++++ b/PackagePrepared.lean
+@@ -1,3 +1,4 @@
++import Meaning
+ import Elected
+ import DirectRetention
+ import ObjectAcquisition
+@@ -7,33 +8,12 @@
+ attribute [local instance] byteArrayLawfulBEq
+ deriving instance DecidableEq for PathNameMeaning
+ 
+-def packageObjects (b : ByteArray) := do
+-  let some s ← pathNameSource b | throw "missing path roles"
+-  initialObjectsAt b s
+-
+-def care := FileConsumer.retain "declared package object" packageObjects
+-
+-private theorem retained {α : Type} [BEq α] [ReflBEq α] (label : String) (read : ByteArray → Except String α)
+-    (src out : ByteArray) {x : α} (before : read src = .ok x) (after : read out = .ok x) :
+-    (FileConsumer.retain label read).check src out = .ok () := by
+-  simp only [FileConsumer.retain,before,after,Bind.bind,Except.bind,beq_self_eq_true]
+-  cases src == out <;> rfl
+-
+-private theorem kept (opts : Options) (src out : ByteArray) (s t : PathNameSource) (old : InitialObjectMeaning)
+-    (enrolled : opts.consumers = [care]) (before : pathNameSource src = .ok (some s))
+-    (after : pathNameSource out = .ok (some t)) (oldRead : initialObjectsAt src s = .ok old)
+-    (newRead : initialObjectsAt out t = .ok old) : checkFileContext opts src out = .ok () := by
+-  have a : packageObjects src = .ok old := by simp [packageObjects,before,oldRead,Bind.bind,Except.bind]
+-  have b : packageObjects out = .ok old := by simp [packageObjects,after,newRead,Bind.bind,Except.bind]
+-  unfold checkFileContext
+-  rw [enrolled]
+-  change (care.check src out >>= fun _ => Except.ok ()) = _
+-  rw [show care.check src out = .ok () from retained _ packageObjects _ _ a b]
+-  rfl
++def command (raw : ByteArray) (dest file : String) (noClobber : Bool) :=
++  if noClobber then packageArgs raw dest file else {packageArgs raw dest file with flags := []}
+ 
+ def prepare (src raw : ByteArray) (ws : Words) (dest file : String) (opts : Options)
+-    (mode : opts.forceRpath = false) (enrolled : opts.consumers = [care]) : Except String (PLift
+-    (pathOrNeededBytes (packageArgs raw dest file) opts src (emit src ws) = .ok (emit src ws, some (emit src ws)) ∧
++    (noClobber : Bool) (mode : opts.forceRpath = false) (enrolled : opts.consumers = [PackageSet.observe raw]) : Except String (PLift
++    (pathOrNeededBytes (command raw dest file noClobber) opts src (emit src ws) = .ok (emit src ws, some (emit src ws)) ∧
+     checkFileContext opts src (emit src ws) = .ok ())) := do
+   let r ← StoredDispatch.resolve src ws raw
+   let s := r.original
+@@ -76,7 +56,14 @@
+     constructor
+     · exact publishPair raw src _ s t dest file opts profile.1 profile.2.1 profile.2.2.1 changed profile.2.2.2.1 mode
+         reg profile.2.2.2.2 r.after (hg.trans (congrArg Except.ok (wanted.trans r.effect.symm))) tail placed reloc
+-        ⟨a,b,first,last,same⟩ version ⟨old,originalObjects,freshObjects⟩ true
+-    · exact kept opts src _ s t old enrolled r.before r.after originalObjects freshObjects⟩
++        ⟨a,b,first,last,same⟩ version ⟨old,originalObjects,freshObjects⟩ noClobber true
++    · rw [checkFileContext,enrolled]
++      change ((PackageSet.observe raw).check src _ >>= fun _ => Except.ok ()) = _
++      have sourceRole : PackageSet.role src = .ok s := by simp [PackageSet.role,r.before,s,Bind.bind,Except.bind,pure,Except.pure]
++      have targetRole : PackageSet.role (emit src ws) = .ok t := by simp [PackageSet.role,r.after,t,Bind.bind,Except.bind,pure,Except.pure]
++      rw [PackageSet.observed.mpr ⟨s,t,normalize t.meaning,old,old,a,b,sourceRole,targetRole,
++        hg.trans (congrArg Except.ok (wanted.trans r.effect.symm)),beq_self_eq_true _,version,
++        originalObjects,freshObjects,beq_self_eq_true _,first,last,same,reloc⟩]
++      rfl⟩
+ end OriginalSelection
+ #print axioms OriginalSelection.prepare
+--- a/SelectedPackage.lean
++++ b/SelectedPackage.lean
+@@ -1,6 +1,5 @@
+ import PackagePrepared
+ import StoredWire
+-import Choice
+ open Patchelf Elf ClassView MappedPathSet StoredNeeded CLI StoredPreflight
+ namespace OriginalSelection
+ attribute [local instance] byteArrayLawfulBEq
+@@ -9,14 +8,14 @@
+ 
+ def storedOnly : StoredAlternative := fun _ _ _ _ => some none
+ 
+-structure Selected (src raw : ByteArray) (dest file : String) (opts : Options) where
++structure Selected (src raw : ByteArray) (dest file : String) (opts : Options) (noClobber : Bool) where
+   words : Words
+   checked : checkFileContext opts src (emit src words) = .ok ()
+-  branch : selectStored (packageArgs raw dest file) opts file src (some storedOnly) =
+-    commitChecked (packageArgs raw dest file) opts file src (emit src words,some (emit src words)) checked
++  offer : admittedStored? (command raw dest file noClobber) opts src storedOnly =
++    some ⟨(emit src words,some (emit src words)),checked⟩
+ 
+ def selected (src raw : ByteArray) (dest file : String) (opts : Options)
+-    (mode : opts.forceRpath = false) (enrolled : opts.consumers = [care]) : Except String (Selected src raw dest file opts) := do
++    (noClobber : Bool) (mode : opts.forceRpath = false) (enrolled : opts.consumers = [PackageSet.observe raw]) : Except String (Selected src raw dest file opts noClobber) := do
+   let ⟨parsed,hp⟩ ← match h : parse src with
+     | .ok p => pure (⟨p,h⟩ : {p // parse src = .ok p})
+     | .error _ => throw "unreadable original ELF"
+@@ -32,7 +31,7 @@
+   let ⟨clean⟩ ← StoredSections.demand ((pathProgramReads src e).isEmpty = true ∧ e.phdrs.any (·.type == Layout.PhType.PT_NOTE) = false)
+     "additional original program reads"
+   let ⟨valid⟩ ← PackageRpath.Wire.sourceWire src ws
+-  let ⟨ready,check⟩ ← prepare src raw ws dest file opts mode enrolled
++  let ⟨ready,check⟩ ← prepare src raw ws dest file opts noClobber mode enrolled
+   return ⟨ws,check,by
+     have offered : storedOffer src raw ws reads spans storedOnly = .ok (emit src ws) := by
+       simpa only [storedOffer,storedOnly,Option.toList_none,List.map_nil,List.nil_append] using DynamicRows.write_useful rights
+@@ -40,10 +39,9 @@
+       simp [restorePoolReaders,clean.1,pure,Except.pure]
+     have notes : checkMappedNotes e src (emit src ws) = .ok () := by
+       simp [checkMappedNotes,clean.2,pure,Except.pure]
+-    let a := packageArgs raw dest file
+-    have path : a.pathValue "--set-rpath" = some raw := rfl
+-    have simple : a.ordinaryPathSet = true := rfl
+-    apply StoredSelection.offered (ready := ⟨(_,some (emit src ws)),check⟩)
++    let a := command raw dest file noClobber
++    have path : a.pathValue "--set-rpath" = some raw := by cases noClobber <;> rfl
++    have simple : a.ordinaryPathSet = true := by cases noClobber <;> rfl
+     change admittedStored? a opts src storedOnly = _
+     dsimp only [e] at original hw restored notes
+     change pathOrNeededBytes a opts src (emit src ws) = _ at ready
