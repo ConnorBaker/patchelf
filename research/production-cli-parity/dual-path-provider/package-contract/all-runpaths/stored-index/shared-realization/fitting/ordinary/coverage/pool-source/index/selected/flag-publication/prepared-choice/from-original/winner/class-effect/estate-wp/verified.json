@@ -1,0 +1,69 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "ledgerSHA": "4ebab016e00a7c7d3ec9100d4b6ce981a8f44af9275839f4f10d2ac4bfcbdfae",
+  "ledgerModules": 237,
+  "registeredFacets": 699,
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "rc": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "checked": {
+    "baseline": {
+      "publicPhysical": 41387,
+      "registeredPublicModules": 232,
+      "publicSourceSHA": "31318dca2149f11d344c43b1dec957ee3390eb149b6339732bebdb2460d71f46",
+      "publicOleanSHA": "fd10633145f4699f6c528ce39e5d88857443e1413c98ede9783c9af5b0c57c63",
+      "classDecisionOleanSHA": "acc8943967752bf65ac88c6010b785a399f6b3dafd3d1c31f393910a66ab00c4",
+      "envModuleCount": 2280,
+      "kernels": [
+        "ClassDecision",
+        "ClassPublic",
+        "ClassWitness",
+        "NoClassEffect"
+      ]
+    },
+    "direct": {
+      "publicPhysical": 41393,
+      "registeredPublicModules": 232,
+      "publicSourceSHA": "31318dca2149f11d344c43b1dec957ee3390eb149b6339732bebdb2460d71f46",
+      "publicOleanSHA": "fd10633145f4699f6c528ce39e5d88857443e1413c98ede9783c9af5b0c57c63",
+      "classDecisionOleanSHA": "a142a025a729f82331d1a1e198b183e1e34891015761b9dc8fe54a1c2f16657f",
+      "envModuleCount": 2280,
+      "kernels": [
+        "ClassDecision",
+        "ClassPublic",
+        "ClassWitness",
+        "NoClassEffect"
+      ],
+      "addedImports": [],
+      "removedImports": []
+    },
+    "replacement": {
+      "publicPhysical": 41438,
+      "registeredPublicModules": 233,
+      "publicSourceSHA": "31318dca2149f11d344c43b1dec957ee3390eb149b6339732bebdb2460d71f46",
+      "publicOleanSHA": "fd10633145f4699f6c528ce39e5d88857443e1413c98ede9783c9af5b0c57c63",
+      "classDecisionOleanSHA": "6e3cc05a8b8c93565e89062dd2341967dd792f3b6fc76254d86eb3693bce8c30",
+      "envModuleCount": 2281,
+      "kernels": [
+        "StateWP",
+        "ClassDecision",
+        "ClassPublic",
+        "ClassWitness",
+        "NoClassEffect",
+        "Check"
+      ],
+      "addedImports": [
+        "StateWP"
+      ],
+      "removedImports": []
+    }
+  },
+  "axioms": [
+    "'Winner.chooser' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Winner.fromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ClassWP.errorAtClass' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ClassWP.holds' depends on axioms: [propext, Quot.sound]",
+    "'ClassWP.bind_state' depends on axioms: [propext, Quot.sound]",
+    "'ClassWP.bind_holds' depends on axioms: [propext, Quot.sound]"
+  ],
+  "declarationAudit": "Checked 45 declarations and 28 theorems"
+}

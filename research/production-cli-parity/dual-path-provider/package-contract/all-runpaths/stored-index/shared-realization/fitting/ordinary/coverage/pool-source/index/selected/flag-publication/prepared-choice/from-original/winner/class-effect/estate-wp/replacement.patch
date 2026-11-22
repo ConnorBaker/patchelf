@@ -1,0 +1,73 @@
+--- a/ClassDecision.lean
++++ b/ClassDecision.lean
+@@ -1,3 +1,4 @@
++import StateWP
+ import ClassEarlier
+ open Patchelf Elf CLI Moved.Publication
+ namespace Winner
+@@ -37,6 +38,35 @@
+     Log.debug "using class-indexed DYNAMIC path realization" logState=.error e final ∧
+     data w=.error e final ∧ work w=.error e final
+
++private theorem resultWP (data : IO Prepared) (work : IO Unit) (commit : Prepared → IO Unit)
++    (P : Prepared → Prop) (w logState : ClassWP.World) (offer : Option ByteArray) :
++    ResultAt data work commit P w logState offer ↔
++      ClassWP.Holds data (fun pair u => P pair ∧ work w = commit pair u)
++        (fun e u => (∃ x, offer = some x) ∧
++          Log.debug "using class-indexed DYNAMIC path realization" logState = .error e u ∧ work w = .error e u) w := by
++  rw [ClassWP.holds]
++  unfold ResultAt Commits
++  cases data w <;> grind
++
++private theorem afterLog (data : IO Prepared) (work : IO Unit) (commit : Prepared → IO Unit)
++    (P : Prepared → Prop) (w : ClassWP.World) (x : ByteArray) (rest : ∀ u, Commits data work commit P u) :
++    let log := Log.debug "using class-indexed DYNAMIC path realization"
++    ResultAt (do log; data) (do log; work) commit P w w (some x) := by
++  intro log
++  rw [resultWP, ClassWP.bind_holds, ClassWP.holds]
++  cases h : log w with
++  | error e u =>
++    refine ⟨⟨x,rfl⟩,h,?_⟩
++    change EST.bind log _ w = _
++    simp [EST.bind,h]
++  | ok a u =>
++    obtain ⟨pair,z,d,good,f⟩ := rest u
++    dsimp only
++    rw [ClassWP.holds,d]
++    refine ⟨good,?_⟩
++    change EST.bind log _ w = _
++    simpa [EST.bind,h] using f
++
+ private theorem fromClass (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray)
+     (p : ParsedElf) (prior : Bool) (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop)
+     (fallback : P last) (full : ∀ x y, pathOrNeededBytes a o s x = .ok y → P y)
+@@ -46,23 +76,15 @@
+       (commitPrepared a o path s) P w w (classOffer s raw) := by
+   have rest (b : Bool) (u : Void IO.RealWorld) := terminal a o path s p b last u P fallback
+     (by cases b; exact narrow; exact full)
+-  unfold ResultAt classWith
++  unfold classWith
+   cases offer : classOffer s raw with
+   | none => exact .inl (rest prior w)
+   | some x =>
+-    dsimp only
+-    cases logged : Log.debug "using class-indexed DYNAMIC path realization" w with
+-    | error e u =>
+-      right
+-      refine ⟨x,e,u,rfl,rfl,?_,?_⟩ <;> change EST.bind _ _ w = _ <;> simp only [EST.bind,logged]
+-    | ok _ u =>
+-      left
+-      unfold Commits
+-      change ∃ pair z, EST.bind _ _ w = .ok pair z ∧ P pair ∧ EST.bind _ _ w = _
+-      simp only [EST.bind,logged]
+-      cases h : pathOrNeededBytes a o s x with
+-      | error => exact rest true u
+-      | ok pair => exact ⟨pair,_,rfl,full x pair h,rfl⟩
++    apply afterLog
++    intro u
++    cases h : pathOrNeededBytes a o s x with
++    | error => exact rest true u
++    | ok pair => exact ⟨pair,_,rfl,full x pair h,rfl⟩
+
+ theorem chooser (a : FlagArgs) (o : Options) (path : System.FilePath) (s raw : ByteArray) (p : ParsedElf)
+     (last : Prepared) (w : Void IO.RealWorld) (P : Prepared → Prop) (fallback : P last)
