@@ -1,0 +1,31 @@
+{
+  "research": "ae853145e0979331b84a5bcb3b84a88840a25e85",
+  "shared_reader": "f8db56032bd748fc3f743b5b80e79b5b1240a8ed",
+  "old_product": "2038804beea91f6c1f9e1d9e646a4bfb59250396",
+  "research_product": "eba24cb3991aec6b776d5f7ecb2faee952293adc",
+  "baseline_cold_source_strict": 146,
+  "baseline_research_rebuilt": 78,
+  "shared_reader_affected_rebuilt": 76,
+  "baseline_replay": [
+    "checked 325 declarations in the eleven added or modified caller modules",
+    "Ordinary product, two file contracts, and eight command/source comparisons reproduced."
+  ],
+  "shared_reader_replay": [
+    "checked 222 declarations in the four changed or migration modules",
+    "76 affected or added modules rebuilt, eight public comparisons and fifteen reader checks matched."
+  ],
+  "independent_kernels": [
+    "Joined (2038)",
+    "Joined (eba24)",
+    "ReaderEquivalence (all uses, every byte array)"
+  ],
+  "branches_or_worktrees_created": 0,
+  "temporary_ref": "refs/patchelf-research/coupled-reader-coupled-add.Wo9nUPG7",
+  "native_builds": 0,
+  "loans": "All explicitly released before deletion. Structural reviewer and policy reviewer hold their own independent file names.",
+  "incoming_links": "No incoming links in all current tmpfs and recently created disk experiment roots. Known borrowers used independent regular files. No process has a cwd or descriptor below the removed path.",
+  "removed_directory": "/dev/shm/coupled-add.Wo9nUPG7",
+  "removed_marker": "/tmp/elf-coupled-add.owner",
+  "unique_allocated_bytes": 231190528,
+  "exclusive_allocated_bytes_before_removal": 100032512
+}
