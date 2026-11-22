@@ -1,0 +1,393 @@
+{
+  "product": "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8",
+  "parent": "d632ecd59507e713a7c6eb1eeeb41e66efc42a8a",
+  "main": [
+    148,
+    34998,
+    31387,
+    350
+  ],
+  "trackedPatchelf": [
+    159,
+    37765,
+    33901
+  ],
+  "parentTrackedPatchelf": [
+    158,
+    37663,
+    33801
+  ],
+  "bindings": {
+    "Patchelf.Elf.InitialLoadTail": {
+      "direct": [
+        "Patchelf.Elf.ClassCacheNotes",
+        "Patchelf.Elf.ClassObjects",
+        "Patchelf.Elf.FileTrailer",
+        "Patchelf.Elf.ProgramReadRole"
+      ],
+      "facets": {
+        ".lean": "4ec04f893ee7155eec5a3d8b74f6f4f028c902fb80ad07ccd792a35a21b48bb8",
+        ".olean": "02cb8f7f0078d65c1033f3b84e85566a06cabfb8af62a8e7dce64710f3429b05",
+        ".olean.private": "af0c83b255d76b0c4a396b58d029a4cbbcb5099fc59c5ebdafef5a5e3f2852a7",
+        ".olean.server": "bf6f5f62e15cb012042ce27a3fdfefb31331c978b21e59ecc92826154c7c8bd7",
+        ".ir": "cb3376557dfa8fdf0fb66f37d4a6573a70fa588dd14503d6a79a19f9b2669e01"
+      }
+    },
+    "Patchelf.Elf.RebackPath": {
+      "direct": [
+        "Patchelf.Elf.InitialLoadTail"
+      ],
+      "facets": {
+        ".lean": "6d40e848459845ab88199afecd57c52be18f8170e1a364b937801ce7f96de988",
+        ".olean": "0a5c318b8d4426cb43cb0c42c68fae424519fbcd79fd57a05f8a74556388f911",
+        ".olean.private": "0589b380aa382f0979c783361bb7767d6f532530057a9f5481dc1b688eb0fb5a",
+        ".olean.server": "da117ac0024c011f48774d445c18b3c3578fc70309002af15d6d01478d9084cf",
+        ".ir": "00048afa2ecde1e2b3d9cacb576406d49e5dae18137ccae5f1dd03dad3e744de"
+      }
+    },
+    "Patchelf.CLI.Flags": {
+      "direct": [
+        "Patchelf.Elf.RebackPath",
+        "Patchelf.Elf.InitialLoadTail",
+        "Patchelf.Elf.ClassCacheInvalidation",
+        "Patchelf.Elf.OrderedAdd",
+        "Patchelf.Elf.DirectRemoval",
+        "Patchelf.CLI.FlagArgs",
+        "Patchelf.CLI.Maps",
+        "Patchelf.CLI.RenameNames",
+        "Patchelf.CLI.OldSections",
+        "Patchelf.Elf.ResolutionCacheIO",
+        "Patchelf.CLI.PathRows",
+        "Patchelf.Elf.ClassDynamicFlags",
+        "Patchelf.Elf.ClassInterpRepair",
+        "Patchelf.Elf.MipsRuntime",
+        "Patchelf.Elf.PrintedRunpath",
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.MixedPathSpelling",
+        "Patchelf.Elf.ClassSoname",
+        "Patchelf.Elf.ClassNeeded",
+        "Patchelf.Elf.StoredRunpathStop",
+        "Patchelf.Elf.RuntimePathStop",
+        "Patchelf.Elf.MappedPathStop",
+        "Patchelf.CLI.PathOccurrences",
+        "Patchelf.Elf.PathDynamicAdvance",
+        "Patchelf.Elf.PathlessMemory"
+      ],
+      "facets": {
+        ".lean": "f784a4f30c9a1c4dff14d23a22c64260eb4c2f25574a10ed53f4cbc9aecff045",
+        ".olean": "5c2402e4fd6f3cc786f26b94bca92f0887df3dc7c1b8401a8469b2d617e5507b",
+        ".olean.private": "d4155582b973bade237d5b3dde5589862c325a57da69d10b31c48b5b2bd4aa2a",
+        ".olean.server": "3ad389facd96b2245b9c91755cdf4c254a7ac0e213b22374c72ce7785e7ef7cf",
+        ".ir": "a1dffdcc0d64dadb3223cd7a0853025154abbfa8ccb7aac3f48e1492fa6217cb"
+      }
+    },
+    "Patchelf.Main": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".lean": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11",
+        ".olean": "a9e91fb4d813c6f56ac63fbe78a828db278b16d68e85f44fc4aeb2bace485bbd",
+        ".olean.private": "f7438b456ac9b905202b40ac6007cb3bedcb1e28aeb58d3540f60bf109ddd121",
+        ".olean.server": "a6e88513b93db89a6cfb549bd6c32fd5bc5b3fb692a0ba6194d03030087473f8",
+        ".ir": "215a2351c59f50ba589d251d7f97972163c94ae76d8495b3b98138cce7aee69b"
+      }
+    },
+    "Witness": {
+      "direct": [
+        "Patchelf.Elf.InitialLoadTail"
+      ],
+      "facets": {
+        ".lean": "70609d050b8e8875a8f7a52bdc668d9262107a79a46391c40b5c5bff2befa4fc",
+        ".olean": "7db7f28f16728581662c9db2205b307aee9d87da226567062f35def455f7badc"
+      }
+    },
+    "Selected": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".lean": "2e4b03ea44853e93b2ecf7de8a1322d33370b63add605070be7e32d2d8869c47",
+        ".olean": "07a8cc7ea4245dc1e01d60f2db94b533bcea673c8fdbaba04ac374807342ed69"
+      }
+    },
+    "Reasons": {
+      "direct": [
+        "Patchelf.CLI.Flags"
+      ],
+      "facets": {
+        ".lean": "82c49f01b8d87d56b202e5923283f033ae9905021491f5eb3b72a79bbc90508a",
+        ".olean": "129328570d6a3d9964ee8f75f65be3c20b5265833a12cbe68fc0fcfc70b995de"
+      }
+    }
+  },
+  "audit": "audited 18 declarations",
+  "full61": {
+    "script": "d0bb2b99ddab6776d7ca919dc5b12b94e83360fe99c759e0db7d99dfaebc2481",
+    "exit": 0
+  },
+  "controls": {
+    "source": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+    "oldPool": [
+      67232,
+      13
+    ],
+    "oldMarker": 67240,
+    "markerVA": 132776,
+    "spans": [
+      [
+        130960,
+        1821
+      ],
+      [
+        130960,
+        80
+      ]
+    ],
+    "cases": {
+      "none /x": {
+        "original": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "emitted": "1af4f469d19ccb2bf792fe0202a58669677a6bb026fca09efd7f57f54697b6d9",
+        "size": 133306,
+        "active": [
+          133293,
+          13
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": null,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "none /x --no-clobber-old-sections": {
+        "original": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "emitted": "1af4f469d19ccb2bf792fe0202a58669677a6bb026fca09efd7f57f54697b6d9",
+        "size": 133306,
+        "active": [
+          133293,
+          13
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": null,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "none /new-and-long": {
+        "original": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "emitted": "118fadc18df407b7244bd4d77803ca45b43882307ae569b6c40755a711b39868",
+        "size": 133320,
+        "active": [
+          133293,
+          27
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": null,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "none /new-and-long --no-clobber-old-sections": {
+        "original": "d20449905b04b382150bf2295539d9d2069c854cd7fe275b9fbcab91a20e208e",
+        "emitted": "118fadc18df407b7244bd4d77803ca45b43882307ae569b6c40755a711b39868",
+        "size": 133320,
+        "active": [
+          133293,
+          27
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": null,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "moved /x": {
+        "original": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "emitted": "236e0021b36e8bcc500f08a8389a25425cb55a411fa8b654c26632cf6b949740",
+        "size": 133306,
+        "active": [
+          133293,
+          13
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": 132776,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "moved /x --no-clobber-old-sections": {
+        "original": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "emitted": "236e0021b36e8bcc500f08a8389a25425cb55a411fa8b654c26632cf6b949740",
+        "size": 133306,
+        "active": [
+          133293,
+          13
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": 132776,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "moved /new-and-long": {
+        "original": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "emitted": "475b580bbf0093ce9bb2e0a38204bf6fea994af9506c9a965e942d2e6b930949",
+        "size": 133320,
+        "active": [
+          133293,
+          27
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": 132776,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "moved /new-and-long --no-clobber-old-sections": {
+        "original": "17618498a47ed522fbb6772487d75fde5f3063dfc97f6956737a7e7b6b1a46d9",
+        "emitted": "475b580bbf0093ce9bb2e0a38204bf6fea994af9506c9a965e942d2e6b930949",
+        "size": 133320,
+        "active": [
+          133293,
+          27
+        ],
+        "oldFixedHex": "0000000000",
+        "opaqueOffset": 132776,
+        "live": {
+          "linux": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ],
+          "glibc": [
+            "2fd5aa4dad073fac43cdb9fc4ed06b687f2762c236e44fbdaf0adb38906bf196",
+            "5b6fb58e61fa475939767d68a446f97f1bff02c0e5935a3ea8bb51e6515783d8"
+          ]
+        }
+      },
+      "proposal protected None": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.ok true"
+        ],
+        "refused": false
+      },
+      "proposal wrong None": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok false",
+          "validate=true",
+          "prepare=Except.error \"search-path edit changes an OS-specific program payload\""
+        ],
+        "refused": true
+      },
+      "proposal none 4096": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.error \"retained version requirements changed\""
+        ],
+        "refused": true
+      },
+      "proposal none 8192": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.error \"retained version requirements changed\""
+        ],
+        "refused": true
+      },
+      "proposal none 16384": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.error \"retained version requirements changed\""
+        ],
+        "refused": true
+      },
+      "proposal none 32768": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.error \"retained version requirements changed\""
+        ],
+        "refused": true
+      },
+      "proposal none 65536": {
+        "stdout": [
+          "viewDemand=Except.ok ()",
+          "os=Except.ok true",
+          "validate=true",
+          "prepare=Except.ok true"
+        ],
+        "refused": false
+      },
+      "dupe 1933": {
+        "election": "#[(2, true, true), (4, true, true)]; roles=Except.error \"expected one runtime DYNAMIC\"; cache=Except.ok ()",
+        "stderr": "patchelf: expected one runtime DYNAMIC (retained program payload overlaps the dependency string pool)"
+      },
+      "dupe 192": {
+        "election": "#[]; roles=Except.error \"expected one runtime DYNAMIC\"; cache=Except.ok ()",
+        "stderr": "patchelf: expected one runtime DYNAMIC"
+      },
+      "dupe 0": {
+        "election": "#[]; roles=Except.error \"expected one runtime DYNAMIC\"; cache=Except.ok ()",
+        "stderr": "patchelf: expected one runtime DYNAMIC"
+      }
+    }
+  }
+}

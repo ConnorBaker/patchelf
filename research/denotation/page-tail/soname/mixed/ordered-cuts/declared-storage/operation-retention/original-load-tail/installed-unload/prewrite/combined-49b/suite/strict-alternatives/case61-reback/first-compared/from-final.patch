@@ -1,0 +1,22 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 2ef2ab16c..f07855098 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -394,4 +394 @@ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray
+-  let source ← IO.ofExcept <| (pathNameSource src).mapError fun why =>
+-    if (pathProgramReads src e).any (fun r => r.header.type == Layout.PhType.PT_DYNAMIC && r.role == .opaque) then
+-      s!"{why} (retained program payload overlaps the dependency string pool)" else why
+-  let some source := source | throw (IO.userError "missing native dependency roles")
++  let some source ← IO.ofExcept (pathNameSource src) | throw (IO.userError "missing native dependency roles")
+@@ -1560,3 +1557 @@ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-        let proposal ← ClassView.rebackPath src raw opts.forceRpath
+-        let ready ← pathOrNeededBytes a opts src proposal
+-        let out := ready.1
++        let out ← ClassView.rebackPath src raw opts.forceRpath
+@@ -1570,2 +1565 @@ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-            ClassView.need (r.bytes.size == r.header.filesz.val && offset + h.filesz.val ≤ out.size &&
+-              ({h with offset := r.header.offset} : ProgramHeader).write == r.header.write &&
++            ClassView.need (({h with offset := r.header.offset} : ProgramHeader).write == r.header.write &&
+@@ -1576 +1570 @@ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-        return ready
++        pathOrNeededBytes a opts src out

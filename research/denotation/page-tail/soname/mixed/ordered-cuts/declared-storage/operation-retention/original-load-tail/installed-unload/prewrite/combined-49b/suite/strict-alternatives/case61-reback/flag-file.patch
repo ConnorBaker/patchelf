@@ -1,0 +1,52 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 174baa0ea..2ef2ab16c 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1,0 +2 @@ module
++public import Patchelf.Elf.RebackPath
+@@ -393 +394,4 @@ def addWholeNeeded (opts : Options) (st : FlagFileState) (names : List ByteArray
+-  let some source ← IO.ofExcept (pathNameSource src) | throw (IO.userError "missing native dependency roles")
++  let source ← IO.ofExcept <| (pathNameSource src).mapError fun why =>
++    if (pathProgramReads src e).any (fun r => r.header.type == Layout.PhType.PT_DYNAMIC && r.role == .opaque) then
++      s!"{why} (retained program payload overlaps the dependency string pool)" else why
++  let some source := source | throw (IO.userError "missing native dependency roles")
+@@ -1547,0 +1552,28 @@ def movedPublication? (a : FlagArgs) (opts : Options)
++/-- After an ordinary placement has exhausted its existing choices, let the
++    retained virtual addresses acquire another congruent physical backing. -/
++def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
++    (src : ByteArray) (prior : IO.Error) : IO Unit := do
++  if a.ordinaryPathSet then
++    if let some raw := a.pathValue "--set-rpath" then
++      let result := do
++        let pe ← (parse src).mapError parseErrorMessage
++        let proposal ← ClassView.rebackPath src raw opts.forceRpath
++        let ready ← pathOrNeededBytes a opts src proposal
++        let out := ready.1
++        let parsed ← (parse out).mapError parseErrorMessage
++        ClassView.need (validateBytes out).isOk "invalid rebacked image"
++        for r in pathProgramReads src pe.elf do
++          let some h := parsed.elf.phdrs[r.index]? | throw "missing original program reader"
++          match r.role with
++          | .opaque =>
++            let offset := h.offset.val
++            ClassView.need (r.bytes.size == r.header.filesz.val && offset + h.filesz.val ≤ out.size &&
++              ({h with offset := r.header.offset} : ProgramHeader).write == r.header.write &&
++              out.toByteSlice offset (offset+h.filesz.val) == r.bytes &&
++              payloadMapping parsed.elf h == r.mapping.get) "changed rebacked program payload"
++          | role => ClassView.need (programReadRole out parsed.elf h == role) "changed program role"
++        checkMappedNotes pe.elf src out
++        return ready
++      if let .ok bytes := result then return ← commitPrepared a opts path src bytes
++  throw prior
++
+@@ -1586 +1618 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+-        if (movablePath? a opts input).isNone then throw (IO.userError why)
++        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+@@ -1862 +1894 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+-              if (movablePath? a opts input).isNone then throw (IO.userError why)
++              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+@@ -1890,2 +1922,2 @@ def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit
+-          if rejected.isNone && !publicationFailed then throw (IO.userError later)
+-    throw (rejected.map IO.userError |>.getD why)
++          if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
++    rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
