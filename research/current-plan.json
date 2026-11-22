@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T13:06:00Z",
+  "updated_utc": "2026-11-22T13:14:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -10,8 +10,8 @@
   "current_gate": {
     "status": "active",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "next_action": "Prove the ordinary ADD file action for the admitted one-field three-reader originals using the source-derived stored assignment, fresh path/name election and original geometry. Account for earlier command choices, the actual retained-data and named-file checks, commit and IO failures. Test the original VERDEF and overlap counterexamples and price the complete joined proof against the ordinary implementation.",
-    "decision": "Keep the direct independent relation for bounded SET. For stored ADD, derive candidate indices from all requested readings at each physical field. The named, linked and mapped readers can each require a different spelling. The existing chooser admits the three-pool case with the named constraint included at selection. Its native command passes the previous suites. Default shipping stays 03b09da90/92d3438f4. The Nix loader trial requires additional observations selected by the package and invocation.",
+    "next_action": "Compare the ordinary stored ADD and its complete one-field source-to-file proof with expressing the construction as one changed assignment per distinct physical field plus retained observations. Test the actual one- and two-field outputs and equal/conflicting overlaps. Check that eliminating original-equal writes preserves their constraints and other callers. Measure the whole matched public graph and original acceptance before selecting a simpler representation.",
+    "decision": "Use the 8d616f014 research ADD and RoleAppend.publication as the bounded executable/proof comparison. Main+public-proof is 216 modules/38,603 physical lines/455 imports; Main alone is 146/34,687/343. The source qualifier took 1,700.9 ms vs 61.6 ms for ordinary file action plus output reread in a three-trial VM measurement. Keep it out of the runtime path. The full design still needs a more economical interpretation and evidence on package consumers beyond this profile. Shipping remains 03b09da90/92d3438f4.",
     "selected_product": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
     "research_caller": {
       "source": "15113183d0e1407909d782276815249138fb1c73",
@@ -32,7 +32,26 @@
         "one_field_source_proof": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/original-roles/named/README.md",
         "fresh_election": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/fresh-roles/README.md",
         "meaning_first_comparison": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/meaning-reuse/README.md",
-        "source_result": "Root kernel-checked the same emitted-reader theorem at b606 and 8d616. On the three-pool original the actual raw results independently re-elect 11 linked/mapped roles with requested and retained names at indices 44 and 54 respectively. The independent named reader accepts only 54. The source certificate requires a single field; the actual command also succeeds on a two-field GNU DSO. Fresh election adds 1,590 reached lines/34 modules over either stored certificate. The all-input b606 meaning-first alternative adds 2 Main and 11 full matched lines; retain its equation as design evidence."
+        "source_result": "Root kernel-checked the same emitted-reader theorem at b606 and 8d616. On the three-pool original the actual raw results independently re-elect 11 linked/mapped roles with requested and retained names at indices 44 and 54 respectively. The independent named reader accepts only 54. The source certificate requires a single field; the actual command also succeeds on a two-field GNU DSO. Fresh election adds 1,590 reached lines/34 modules over either stored certificate. The all-input b606 meaning-first alternative adds 2 Main and 11 full matched lines; retain its equation as design evidence.",
+        "typed_validity": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/original-validation/README.md",
+        "ordinary_file_theorem": "production-cli-parity/add-rpath-composition/role-transfer/common-index/public/named-site/file-result/README.md",
+        "file_result": "For the admitted original, argument and ordinary --output file action, the source qualifier constructs out and proves the same executable readers of out satisfy the requested and retained meanings and typed validation. After the original is read, actual flagFile equals commitPrepared on out, including its actual filesystem effects and errors. Root independently rebuilt the affected leaves/kernels and matched the certified outputs to ordinary native files on two GNU originals (indices 54 and 44). The source qualifier declines a safe equal-value overlapping export, RPATH and the successful two-field case. Actual source and header-role conditions, earlier command choice, named and loader reads and first diagnostic are distinct.",
+        "file_result_revision": "3e008cff3361bd436b2e11c092d82495c0300ec2",
+        "file_result_cost": {
+          "main_plus_file_proof": {
+            "modules": 216,
+            "physical_lines": 38603,
+            "direct_imports": 455
+          },
+          "main_plus_fresh_and_typed": {
+            "modules": 203,
+            "physical_lines": 37842,
+            "direct_imports": 438
+          },
+          "file_action_plus_reread_vm_median_ms": 61.6,
+          "source_qualification_vm_median_ms": 1700.9,
+          "trials": 3
+        }
       },
       {
         "revision": "4ee849792",
