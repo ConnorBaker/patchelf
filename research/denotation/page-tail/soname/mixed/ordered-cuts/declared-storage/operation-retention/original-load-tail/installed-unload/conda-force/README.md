@@ -1,0 +1,18 @@
+# FORCE-RPATH changes Conda libz finalization
+
+On the installed AArch64 conda-forge libz 1.3.2, the selected native 92d3438f editor returned success for `--force-rpath --set-rpath '$ORIGIN/../lib'`. The emitted library reported that RPATH, returned version 1.3.2, and computed CRC-32 cbf43926 on “123456789”. Nevertheless, the library skipped its call to `__cxa_finalize` at ordinary `dlclose`. The upstream editor returned the same RPATH and preserved the call. Both editors were run on the same installed file and reproduced the full outputs from package suite case 37. [Commands, disassembly and runtime probes](replay.py) · [Inputs, outputs and observations](results.json).
+
+| Library | Eight-byte guard region at dlopen | Calls to __cxa_finalize with the library’s handle during ordinary dlclose | Callback count with a registered callback |
+|---|---|---:|---:|
+| Original | 00 00 00 00 00 00 00 00 | 1 | 1 |
+| Upstream FORCE | 00 00 00 00 00 00 00 00 | 1 | 1 |
+| Selected FORCE | 47 43 43 3a 20 28 63 6f | 0 | 0 |
+| Selected, first byte 47→46 | 46 43 43 3a 20 28 63 6f | 1 | 1 |
+| Selected, first byte 47→45 | 45 43 43 3a 20 28 63 6f | 0 | 0 |
+| Selected, second byte 43→42 | 47 42 43 3a 20 28 63 6f | 0 | 0 |
+
+The original dynamic FINI_ARRAY has one 8-byte slot at VA 0x2fa60. Its relative relocation selects `__do_global_dtors_aux` at 0x2e8c. At 0x2e9c that function loads the byte at VA 0x30008, the local one-byte symbol `completed.0`. At 0x2ea0 it branches past the call when bit zero is set. The following instructions check the relocated `__cxa_finalize` GOT slot and load the self-relocated DSO handle at 0x30000. The call is at 0x2eb8. The original eight-byte writable zero-fill starts at 0x30008. The selected image enlarges the final writable LOAD, exposing file offset 0x20008 at that address. The eight file bytes begin the existing `.comment` section and spell “GCC: (co”. Its first byte is 0x47. The replay checks the finalizer code and relocations on every image. [ELF records and runtime traces](results.json).
+
+Two fresh-process observations separate the library’s behavior from the workload. The first loads the DSO, invokes `zlibVersion` and closes it without registering a callback. GDB observes entry into the library’s finalizer on all six files and records whether it reaches the call site with the library’s actual relocated handle. The second registers a callback explicitly against that handle and counts calls immediately after `dlclose`. The original and selected control with first byte 0x46 return the same count despite seven other bytes differing. That refutes the necessity of preserving all eight bytes for this particular branch. The measurement establishes no requirement on behalf of other unregistered consumers of that memory. [Native callback observer](../unload.c) · [DSO destructor runtime API](https://itanium-cxx-abi.github.io/cxx-abi/abi.html#dso-dtor-runtime-api).
+
+The package is conda-forge `linux-aarch64/libzlib-1.3.2-hdc9db2a_2.conda`, package SHA-256 eb111e32e5a7313a5bf799c7fb2419051fa2fe7eff74769fac8d5a448b309f7f. Run `python3 replay.py /path/to/libz.so.1.3.2 ~/.cache/patchelf-research/verified-native /path/to/reference-patchelf` on AArch64 glibc with 4 KiB pages, GNU binutils, GDB and a C compiler. The script checks the hashes of both editors and input, supplies the Conda library’s own addresses to the shared callback probe, and cleans up its temporary directory. The original Ubuntu ADD case uses different code, offsets, operation, package version and physical donor section. [Ubuntu ADD comparison](../README.md) · [Exact Conda package](https://conda.anaconda.org/conda-forge/linux-aarch64/libzlib-1.3.2-hdc9db2a_2.conda).

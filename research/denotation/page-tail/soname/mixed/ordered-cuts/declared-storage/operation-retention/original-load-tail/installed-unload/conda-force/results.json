@@ -1,0 +1,97 @@
+{
+  "selectedEditor": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+  "upstreamEditor": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "source": {
+    "finiArray": 195168,
+    "finalizer": 11916,
+    "handle": 196608,
+    "guard": 196616,
+    "versionEntry": 72032,
+    "call": 11960,
+    "codeSHA": "e9e47f222e2aaa9b65c0a0b937a2895a228388c11768bf3de9dbdd183ac50864",
+    "instructions": [
+      "stp\tx29, x30, [sp, #-32]!",
+      "mov\tx29, sp",
+      "str\tx19, [sp, #16]",
+      "adrp\tx19, 30000 <__dso_handle>",
+      "ldrb\tw0, [x19, #8]",
+      "tbnz\tw0, #0, 2ec8 <__do_global_dtors_aux+0x3c>",
+      "adrp\tx0, 2f000 <__FRAME_END__+0x138e8>",
+      "ldr\tx0, [x0, #3704]",
+      "cbz\tx0, 2ebc <__do_global_dtors_aux+0x30>",
+      "adrp\tx0, 30000 <__dso_handle>",
+      "ldr\tx0, [x0]",
+      "bl\t2dd0 <__cxa_finalize@plt>",
+      "bl\t2e20 <deregister_tm_clones>",
+      "mov\tw0, #0x1                   \t// #1",
+      "strb\tw0, [x19, #8]",
+      "ldr\tx19, [sp, #16]",
+      "ldp\tx29, x30, [sp], #32",
+      "ret"
+    ]
+  },
+  "selectedGuardFileOffset": 131080,
+  "glibc": "glibc 2.39",
+  "cases": {
+    "original": {
+      "sha": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "rpath": "$ORIGIN/.",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "registeredCallbacks": 1,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 1
+    },
+    "upstream": {
+      "sha": "b1e656e0477faaec300f6e4bd833692a24b960a6ea2686b16750f990dc6ac8b8",
+      "rpath": "$ORIGIN/../lib",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "0000000000000000",
+      "registeredCallbacks": 1,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 1
+    },
+    "selected": {
+      "sha": "cba6502b980da4ffb76012755adfa3d0d00e827020126932fcf0b983c106542f",
+      "rpath": "$ORIGIN/../lib",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "4743433a2028636f",
+      "registeredCallbacks": 0,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 0
+    },
+    "guard-bit-0": {
+      "sha": "98d8edf9a2b5e0fc284960f7c2a59788da84c60b19c0f3baceba052bbc77a028",
+      "rpath": "$ORIGIN/../lib",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "4643433a2028636f",
+      "registeredCallbacks": 1,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 1
+    },
+    "guard-bit-1": {
+      "sha": "1dcb37eed484621879e7ed6c8fb804339794fa5aaa8b637c70fcc25be9a4e377",
+      "rpath": "$ORIGIN/../lib",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "4543433a2028636f",
+      "registeredCallbacks": 0,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 0
+    },
+    "following-byte": {
+      "sha": "34632dbc8a169a26ec5245b3a593dce9365ba344b9b0bd161cbaa77a2fe877f6",
+      "rpath": "$ORIGIN/../lib",
+      "version": "1.3.2",
+      "crc32": "cbf43926",
+      "guard": "4742433a2028636f",
+      "registeredCallbacks": 0,
+      "ordinaryUnregisteredFinalizerEntries": 1,
+      "ordinaryUnregisteredFinalizeCallsWithLibraryHandle": 0
+    }
+  }
+}
