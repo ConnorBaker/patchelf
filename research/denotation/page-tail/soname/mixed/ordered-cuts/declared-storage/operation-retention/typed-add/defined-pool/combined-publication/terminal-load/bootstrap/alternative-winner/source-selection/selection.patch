@@ -53,30 +53,38 @@
    let attempt := fun adaptive => (moveOrdinaryPool input e raw adaptive).toOption.map prepare
    let prior := if !opts.forceRpath then none else Id.run do
      let first := attempt false
-@@ -1644,6 +1655,9 @@
-   if prior.any Except.isOk then prior else
+@@ -1645,10 +1656,13 @@
      let next := (separateOrdinaryPool opts input e raw opts.forceRpath).toOption.map prepare
      Option.merge (fun p q => MonadExcept.orelse' p q) prior next
-+
+ 
 +def movedPublication? (a : FlagArgs) (opts : Options) (input : ByteArray) (e : ElfFile) (raw : ByteArray) :=
 +  chooseMoved a opts input e raw pure
- 
++
  /-- After an ordinary placement has exhausted its existing choices, let the
      retained virtual addresses acquire another congruent physical backing. -/
-@@ -1670,7 +1684,7 @@
+ def rebackOnFailure (a : FlagArgs) (opts : Options) (path : System.FilePath)
+-    (src : ByteArray) (prior : IO.Error) : IO Unit := do
++    (src : ByteArray) (prior : IO.Error) (keepPrior := false) : IO Unit := do
+   if a.ordinaryPathSet then
+     if let some raw := a.pathValue "--set-rpath" then
+       let result := do
+@@ -1670,7 +1684,10 @@
            | role => ClassView.need (programReadRole out parsed.elf h == role) "changed program role"
          checkMappedNotes pe.elf src out
          return ready
 -      if let .ok bytes := result then return ← commitPrepared a opts path src bytes
-+      if let .ok bytes := result >>= acceptFile opts src then return ← writeAccepted a opts path src bytes
++      if let .ok bytes := result then
++        match acceptFile opts src bytes with
++        | .ok agreed => return ← writeAccepted a opts path src agreed
++        | .error why => unless keepPrior do throw (IO.userError why)
    throw prior
  
  def flagFile (a : FlagArgs) (opts : Options) (path : System.FilePath) : IO Unit := do
-@@ -1703,15 +1717,18 @@
+@@ -1703,15 +1720,18 @@
      pure {a with flags := a.flags.filter (· != "--print-interpreter")}
    else pure a
    let mut rejected : Option String := none
-+  let mut reportClass := true
++  let mut denied := false
    if !foreign && a.ordinaryPathSet then
      let preferred ← try
        pure (some (← preferredPathOutput a opts input))
@@ -88,34 +96,45 @@
 +      match prepared >>= acceptFile opts input with
 +      | .ok bytes => return ← writeAccepted a opts path input bytes
        | .error why =>
-         if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
-+        reportClass := !prepared.isOk
+-        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++        denied := prepared.isOk
++        if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) denied
          rejected := some why
    -- Numeric AArch64 roots remain usable when the linked string table is
    -- renamed. Keep normal parsing, final validation, cache and relocation gates.
-@@ -1965,7 +1982,7 @@
+@@ -1965,7 +1985,7 @@
                (!opts.forceRpath && (stageInterpreter).isNone && storedPathValid pathInput out requested)) &&
                (out == pathInput || (ClassView.view pathInput >>= (·.runtimeCacheNotes pathInput)).toOption.any List.isEmpty))
            if accepted then
 -            Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
-+            if reportClass then Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
++            if !denied then Patchelf.Log.debug "using class-indexed DYNAMIC path realization"
              if addAfterSet then
                let v ← IO.ofExcept (ClassView.view out)
                let mid ← IO.ofExcept (v.stringRoles out)
-@@ -1984,8 +2001,8 @@
+@@ -1984,11 +2004,14 @@
                  !a.has "--shrink-rpath" && (a.pathValue "--add-rpath").isNone then
                IO.ofExcept (NeededReplacement.originalProviderSet input proposed requested a.replacements opts.forceRpath joint)
                else pure proposed
 -            match pathOrNeededBytes a opts input chosen with
 -            | .ok bytes => return ← commitPrepared a opts path input bytes
-+            match pathOrNeededBytes a opts input chosen >>= acceptFile opts input with
++            let prepared := pathOrNeededBytes a opts input chosen
++            match prepared >>= acceptFile opts input with
 +            | .ok bytes => return ← writeAccepted a opts path input bytes
              | .error why =>
-               if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
+-              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why)
++              if !denied && prepared.isOk then rejected := some why
++              denied := denied || prepared.isOk
                rejected := rejected <|> some why
-@@ -2011,9 +2028,9 @@
++              if (movablePath? a opts input).isNone then return ← rebackOnFailure a opts path input (IO.userError why) denied
+         | .error why =>
+           if foreign then
+             if joint then
+@@ -2009,22 +2032,23 @@
+   let pe ← try ordinaryPathInput a input
+     catch why => throw ((rejected.map IO.userError).getD why)
    let ordinary ← (ordinaryPathStage a opts input false pe).toBaseIO
-   let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
+-  let recover := fun (why : IO.Error) (publicationFailed : Bool) => do
++  let recover := fun (why : IO.Error) (publicationFailed contextDenied : Bool) => do
      if let some raw := movablePath? a opts input then
 -      if let some result := movedPublication? a opts input pe.elf raw then
 +      if let some result := chooseMoved a opts input pe.elf raw (acceptFile opts input) then
@@ -124,15 +143,21 @@
 +        | .ok bytes => return ← writeAccepted a opts path input bytes
          | .error later =>
            if rejected.isNone && !publicationFailed then return ← rebackOnFailure a opts path input (IO.userError later)
-     rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
-@@ -2021,8 +2038,8 @@
+-    rebackOnFailure a opts path input (rejected.map IO.userError |>.getD why)
++    let earliest := if !denied && contextDenied then why else (rejected.map IO.userError).getD why
++    rebackOnFailure a opts path input earliest (denied || contextDenied)
+   match ordinary with
    | .ok (out,reached) =>
      let ready := if rejected.isSome then pathOrNeededBytes a opts input out (reached := reached)
        else pathBytes a opts input out (reached := reached)
 -    match ready with
 -    | .ok bytes => commitPrepared a opts path input bytes
+-    | .error why => recover (IO.userError why) true
+-  | .error why => recover why false
 +    match ready >>= acceptFile opts input with
 +    | .ok bytes => writeAccepted a opts path input bytes
-     | .error why => recover (IO.userError why) true
-   | .error why => recover why false
++    | .error why => recover (IO.userError why) true ready.isOk
++  | .error why => recover why false false
  
+ def flagHelp := "syntax: patchelf
+   [--set-interpreter FILENAME]

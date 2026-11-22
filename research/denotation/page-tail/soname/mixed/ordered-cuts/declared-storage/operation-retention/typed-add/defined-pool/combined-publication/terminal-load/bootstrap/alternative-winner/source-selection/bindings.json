@@ -1,0 +1,105 @@
+{
+ "base": "15113183d0e1407909d782276815249138fb1c73",
+ "basePhysical": 35111,
+ "changes": {
+  "BootstrapPath": {
+   "direct": [
+    "Patchelf.Elf.PrintedRunpath"
+   ],
+   "facets": {
+    ".olean": "c5ecc75b0e78b24db7335c96598181e90634fdf6fd783dec15ee467e2a2de867"
+   },
+   "src": "8e3f3f698de94843ead47d27761b5efd81220d1534a759834767ce8ae658457f"
+  },
+  "EntryObservation": {
+   "direct": [
+    "Patchelf.CLI.Flags"
+   ],
+   "facets": {
+    ".olean": "e6b49070961b3f644d9ec35e84cef8949850fa451d5555290aa7c4f9e519442f"
+   },
+   "src": "d9ada146b4d32bafd4cf3e1e86675485e1f0ecc59dc1ec6aed2196df39892b59"
+  },
+  "FinalClosure": {
+   "direct": [
+    "Patchelf.CLI.Flags",
+    "BootstrapPath"
+   ],
+   "facets": {
+    ".olean": "4d2e33c027e0f60fe9c139fe83ef4cf282f8515e4bb3c9b05710c8b794750ec6"
+   },
+   "src": "221c15cbb22d3918f72b0d444312de44872319695cd7c6ff36ba435261ff41c0"
+  },
+  "Patchelf.CLI.Flags": {
+   "direct": [
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.ClassCacheInvalidation",
+    "Patchelf.Elf.ClassDynamicFlags",
+    "Patchelf.Elf.ClassInterpRepair",
+    "Patchelf.Elf.ClassNeeded",
+    "Patchelf.Elf.ClassPathSlot",
+    "Patchelf.Elf.ClassSoname",
+    "Patchelf.Elf.DirectRemoval",
+    "Patchelf.Elf.InitialLoadTail",
+    "Patchelf.Elf.MappedPathStop",
+    "Patchelf.Elf.MipsRuntime",
+    "Patchelf.Elf.MixedPathSpelling",
+    "Patchelf.Elf.OrderedAdd",
+    "Patchelf.Elf.PathDynamicAdvance",
+    "Patchelf.Elf.PathlessMemory",
+    "Patchelf.Elf.PrintedRunpath",
+    "Patchelf.Elf.RebackPath",
+    "Patchelf.Elf.ResolutionCacheIO",
+    "Patchelf.Elf.RuntimePathStop",
+    "Patchelf.Elf.StoredRunpathStop"
+   ],
+   "facets": {
+    ".ir": "e07681d340aad3c0156df63abc42440e3d2d76be5540d9cc5c819cbb5693021e",
+    ".olean": "436fd754708c7b25c078d35e75f6825c56f8612f309322d9902ba45ecf025d19",
+    ".olean.private": "d9d91e79e5cceadf5880c17fcbba7a2f1b30b0343ab80ed468b74a14b106eb5a",
+    ".olean.server": "a7d58eee97ba7fd8f40d44b71a1c32080d78a9fd012cf2f704d91025be8aaa7b"
+   },
+   "src": "9d9c050c7f91ce23448ba918b40bf63c5eac50f48efd1fc6b0b2e250fdd49fef"
+  },
+  "Patchelf.Main": {
+   "direct": [
+    "Patchelf.CLI.Flags"
+   ],
+   "facets": {
+    ".ir": "7bb07e73cc655dbb12dd35daa4b89d634364e5aae7f8021d74b12102d8fcab8b",
+    ".olean": "3592a1ab19115154eb917fe1c4fe18694fb688905a3b3be15e8545e59e4e7429",
+    ".olean.private": "7618ff2d7d06810f9bd8da6ef6e31c7c07d41cf0dddb1a9d57d7f981c4977f0e",
+    ".olean.server": "3fb113d9281eaa189865383d6f792818edfbe59f20a2ab1a081ca4ef7a9cc2fb"
+   },
+   "src": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11"
+  },
+  "SelectionLaw": {
+   "direct": [
+    "EntryObservation",
+    "FinalClosure"
+   ],
+   "facets": {
+    ".olean": "983f96e1f390d67679cdacbc5ac6b454bfd8b178d7e8f467ca610a0444e4980a"
+   },
+   "src": "fbcb93a406fd53e9f46375a1266d367d6f5f44eb9455fa14dfb16db27ab17cff"
+  },
+  "Site": {
+   "direct": [
+    "FinalClosure"
+   ],
+   "facets": {
+    ".olean": "1345716b609848fc70aa875acf75c417ac0ce5e7fd4aff7ecf9550676229cc3d"
+   },
+   "src": "2b188d445d068b8214001cafcb3aa0c79711a31d5e830fdd772042c056989cb3"
+  }
+ },
+ "donor": "0889c2e39414b719adf3694bfddbac843a6d67b8a941a9fd4243ea116818a686",
+ "imports": 350,
+ "modules": 148,
+ "productPhysical": 35135
+}
