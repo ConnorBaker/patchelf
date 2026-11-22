@@ -1,0 +1,16 @@
+--- MovedPublish.lean
++++ SourcePreparation.lean
+@@ -3 +3 @@
+-import OrdinaryPublication
++import PreparedRoles
+@@ -10 +10 @@
+-def write (r : Requested.Result src raw) : E (PLift (∀ (dest : String) (files : Array String)
++def preparation (r : Requested.Result src raw) : E (PLift (∀ (dest : String) (files : Array String)
+@@ -12,2 +12,2 @@
+-    publishPathOrNeeded (forceArgs raw dest files) opts path src r.move.clean =
+-      (do writeOutput (opts.outputPath.getD path) r.move.clean; warnKeptSymbol src r.move.clean))) := do
++    preparePathOrNeeded (forceArgs raw dest files) opts path src r.move.clean =
++      (.ok (do writeOutput (opts.outputPath.getD path) r.move.clean; warnKeptSymbol src r.move.clean)))) := do
+@@ -30 +30 @@
+-    exact fun dest files opts path force => publish raw src r.move.clean s dest files opts path cls little machine plain single
++    exact fun dest files opts path force => prepare raw src r.move.clean s dest files opts path cls little machine plain single

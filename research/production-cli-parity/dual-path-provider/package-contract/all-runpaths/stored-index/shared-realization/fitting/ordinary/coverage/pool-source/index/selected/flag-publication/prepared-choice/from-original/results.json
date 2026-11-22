@@ -1,0 +1,107 @@
+{
+  "product": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "originalSourceProof": "4905727c3",
+  "comparison": "a32140bca",
+  "normalLedgerSHA": "2cf1881eaa82015e2c7206792fa6dc28b5ceac20f5257a749a1a195f703eb45a",
+  "installed": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+  "cases": {
+    "40": {
+      "source": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "output": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "message": "flag recovery certified, adaptive=false, bytes=1103584",
+      "driver": "VisibleCase",
+      "measuredNormalOutput": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+      "earlier": [
+        "preferred 1130984 bytes, publication Except.error \"search-path edit changes an OS-specific program payload\"",
+        "typed 1130984 bytes, publication Except.error \"search-path edit changes an OS-specific program payload\"",
+        "class refused short spelling requires bounded supported consumers"
+      ],
+      "earlierSHA": "536029cb9d242950b125f2a910e655b0bdcb1db39d227651e947611756f5fcc8",
+      "routed": "normal path 1103584 bytes, equals qualified move=true"
+    },
+    "43": {
+      "source": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "output": "355965073155e0e904f63c1f455e2ab2452442a3eb0a9c104a385724d15268cd",
+      "message": "prepared on original, adaptive=false, bytes=1103584",
+      "driver": "PlannedCase",
+      "measuredNormalOutput": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "routed": "normal path 1130984 bytes, equals qualified move=false"
+    },
+    "96": {
+      "source": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+      "output": null,
+      "message": "declined conflicting original assignments",
+      "driver": "PlannedCase",
+      "measuredNormalOutput": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33"
+    }
+  },
+  "kernelRoots": [
+    "PreparedMove",
+    "VisibleForce",
+    "NormalForce",
+    "NormalCase",
+    "PlannedCase",
+    "StageCase",
+    "VisibleCase"
+  ],
+  "cost": {
+    "PreparedMove": {
+      "modules": 226,
+      "physical": 40971,
+      "edges": 472,
+      "occurrences": 477,
+      "research": 4492,
+      "researchModules": 77
+    },
+    "NormalForce": {
+      "modules": 232,
+      "physical": 41190,
+      "edges": 481,
+      "occurrences": 486,
+      "research": 4711,
+      "researchModules": 83
+    },
+    "VisibleForce": {
+      "modules": 235,
+      "physical": 41275,
+      "edges": 486,
+      "occurrences": 491,
+      "research": 4796,
+      "researchModules": 86
+    },
+    "PlannedCase": {
+      "modules": 227,
+      "physical": 40982,
+      "edges": 473,
+      "occurrences": 478,
+      "research": 4503,
+      "researchModules": 78
+    },
+    "VisibleCase": {
+      "modules": 236,
+      "physical": 41286,
+      "edges": 487,
+      "occurrences": 492,
+      "research": 4807,
+      "researchModules": 87
+    },
+    "StageCase": {
+      "modules": 146,
+      "physical": 34317,
+      "edges": 343,
+      "occurrences": 345,
+      "research": 24,
+      "researchModules": 1
+    },
+    "NormalCase": {
+      "modules": 233,
+      "physical": 41207,
+      "edges": 482,
+      "occurrences": 487,
+      "research": 4728,
+      "researchModules": 84
+    }
+  },
+  "audit": "owned 2155, theorems 1121, standard axioms",
+  "normalCase": "NormalCase"
+}

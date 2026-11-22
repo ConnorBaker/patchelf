@@ -1,0 +1,21 @@
+--- OrdinaryPublication.lean
++++ PreparedRoles.lean
+@@ -20 +19,0 @@
+-private theorem ioLeft (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+@@ -32 +31 @@
+-theorem publish (text src out : ByteArray) (s : PathNameSource) (dest : String)
++theorem prepare (text src out : ByteArray) (s : PathNameSource) (dest : String)
+@@ -41,2 +40,2 @@
+-    publishPathOrNeeded (forceArgs text dest files) opts path src out =
+-      (do writeOutput (opts.outputPath.getD path) out; warnKeptSymbol src out) := by
++    preparePathOrNeeded (forceArgs text dest files) opts path src out =
++      .ok (do writeOutput (opts.outputPath.getD path) out; warnKeptSymbol src out) := by
+@@ -56 +55 @@
+-  simp [publishPathOrNeeded,cacheRemovalPublication,cachePublication,cls,little,publishPathFile,publishFlagFile,
++  simp [preparePathOrNeeded,cacheRemovalPublication,cachePublication,cls,little,preparePathFile,prepareFlagFile,
+@@ -61 +60 @@
+-    IO.ofExcept,ioLeft,okLeft,exPure,Id.run,idPure,idBind,writeOutput]
++    okLeft,exPure,Id.run,idPure,idBind,writeOutput]
+@@ -63 +62 @@
+-#print axioms publish
++#print axioms prepare
