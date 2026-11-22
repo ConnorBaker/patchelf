@@ -1,0 +1,61 @@
+{
+  "absent_after_removal": true,
+  "branches_created": 0,
+  "clean_replay": [
+    "'Patchelf.Elf.ClassView.PathVersionNeeds.preservesRoleImports' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.ClassView.MappedPathSet.preservesFirstMove' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.CLI.preservesPriorSuccess' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.split' depends on axioms: [propext, Quot.sound]",
+    "'OriginalPlacement.existsFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.leastFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'OriginalPlacement.ordinaryFromOriginal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "audited declarations 123",
+    "{\"source\": \"/dev/shm/retained-versym.1qxih0sN/slack-original\", \"original\": \"first=983144 last=1029388 alignment=1 payload=15140 retained-byte-demands=782 selected=984415 mismatched-at-selected=0 smaller-tested=1271 smaller-with-zero-mismatches=0 realized-bytes=1103584 complete-output-equality=true\"}",
+    "{\"source\": \"/dev/shm/retained-versym.1qxih0sN/tight-original\", \"original\": \"first=983144 last=984415 alignment=1 payload=15140 retained-byte-demands=782 selected=984415 mismatched-at-selected=0 smaller-tested=1271 smaller-with-zero-mismatches=0 realized-bytes=1103584 complete-output-equality=true\"}",
+    "{\"source\": \"/dev/shm/retained-versym.1qxih0sN/small/moved4096.so\", \"original\": \"first=740 last=3601 alignment=1 payload=71 retained-byte-demands=2 selected=743 mismatched-at-selected=0 smaller-tested=3 smaller-with-zero-mismatches=0 realized-bytes=5992 complete-output-equality=true\"}"
+  ],
+  "explicit_borrower_releases": [
+    "root",
+    "retained_laws",
+    "needed_argv",
+    "path_proof_recovery"
+  ],
+  "first_guard_detected": "one owned broad read-only file search still live; terminated its identified find/head children before rechecking",
+  "guard": {
+    "active": [],
+    "inaccessibleProcessFDDirectories": 555,
+    "incoming": [],
+    "pointers": [],
+    "roots": [
+      "/dev/shm",
+      "/tmp/patchelf-preserved-architecture-60pyqz0r",
+      "/tmp/patchelf-external-cursor-TKd9o1sc",
+      "/tmp/patchelf-growing-public.u4VT9k2R",
+      "/tmp/patchelf-root-join-vxxxgkkq",
+      "/tmp/patchelf-preserved-doc-274c1cv4",
+      "/tmp/patchelf-doc-advance-8p0dobp0",
+      "/tmp/patchelf-document-merge-dk08j7lo",
+      "/tmp/patchelf-current-docs-iv63LoAT",
+      "/tmp/patchelf-finite-environment-quarantine-jnk2bvvl",
+      "/tmp/patchelf-lean-toolchains",
+      "/tmp/patchelf-doc-stack-wej23txc",
+      "/tmp/patchelf-generic-role-42-l1QddCO8",
+      "/tmp/patchelf-a2ff-mips-LnCfZKrO",
+      "/tmp/patchelf-prior-art-qKoYMCcy",
+      "/tmp/patchelf-format-research",
+      "/tmp/patchelf-posix-ffi-caller-MFRDt8z6",
+      "/tmp/patchelf-grow-route-ddt5q_7z",
+      "/tmp/patchelf-shrink-private-sdk",
+      "/tmp/patchelf-platform-qemu-mips-rootfs",
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-rebased",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/.cache/patchelf-research"
+    ],
+    "scope": "registered project-related temp roots, /dev/shm, three project workspaces, relevant patchelf-research cache; unrelated tmp/Nix builds excluded; symlinks resolved through intermediate hops",
+    "symlinksChecked": 934
+  },
+  "last_link_blocks_bytes": 131182592,
+  "root": "/dev/shm/retained-versym.1qxih0sN",
+  "worktrees_created": 0
+}
