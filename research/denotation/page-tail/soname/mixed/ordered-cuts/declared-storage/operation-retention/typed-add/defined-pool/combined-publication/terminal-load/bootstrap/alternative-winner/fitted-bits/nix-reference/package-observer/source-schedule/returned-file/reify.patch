@@ -1,0 +1,36 @@
+--- AcquireWindow.lean
++++ AcquireWindow.lean
+@@ -23,9 +23,10 @@
+       obtain ⟨b,found,ok⟩ := preferred_licensed src key ws reads i mask (baseFromSource source compatible) ⟨witness,bit,absent,compatible⟩
+       exact Option.some.inj (found.symm.trans selected) ▸ ok⟩
+ 
+-def certified (src text key : ByteArray) (va : Nat) (mask : UInt8) (witness : Option UInt8 := none) :
+-    Except String {out // proposal src text key va mask = .ok (some out) ∧
+-      checkFileContext {consumers := observers va mask key} src out = .ok ()} := do
++def planned (src text key : ByteArray) (va : Nat) (mask : UInt8) (witness : Option UInt8 := none) :
++    Except String {item : ByteArray × Words // emit src item.2 = item.1 ∧
++      proposal src text key va mask = .ok (some item.1) ∧
++      checkFileContext {consumers := observers va mask key} src item.1 = .ok ()} := do
+   let ⟨above⟩ ← satisfy (va ≥ 31) "short virtual prefix"
+   let ⟨v,hv⟩ ← marked (view src)
+   let ⟨f,hf⟩ ← marked (identify src)
+@@ -54,12 +55,18 @@
+       | some value => witnessLicense (frame:=p.reads) src key ws _ ⟨area.pos+31,by omega⟩ mask byte value sourceRows selected
+     have predicted := original_observers (key:=key) (mask:=mask) (byte:=byte)
+       (roles:=roles) (p:=p) (picked:=p.sites.toList.map (fun site => (site,row.2))) r above hr hp resources
+-    return ⟨file.set i byte,by
++    return ⟨(file.set i byte,(⟨i,1⟩,⟨#[byte]⟩)::ws),set_emit _ _ _ _ i.isLt,by
+       change preferred file key i old mask = some byte → rights r ((⟨i,1⟩,⟨#[byte]⟩)::ws) →
+         (proposal src text key va mask = .ok (some (file.set i byte)) ∧
+         checkFileContext {consumers := observers va mask key} src (file.set i byte) = .ok ()) at predicted
+       exact predicted selected license⟩
+ 
++def certified (src text key : ByteArray) (va : Nat) (mask : UInt8) (witness : Option UInt8 := none) :
++    Except String {out // proposal src text key va mask = .ok (some out) ∧
++      checkFileContext {consumers := observers va mask key} src out = .ok ()} := do
++  let ⟨(out,_),_,offer,seen⟩ ← planned src text key va mask witness
++  return ⟨out,offer,seen⟩
++
+ def report (src text key : ByteArray) (va : Nat) (mask : UInt8) (dest : String) (witness : Option UInt8 := none) : IO Unit := do
+   match certified src text key va mask witness with
+   | .error e => IO.println ("refused "++e)
