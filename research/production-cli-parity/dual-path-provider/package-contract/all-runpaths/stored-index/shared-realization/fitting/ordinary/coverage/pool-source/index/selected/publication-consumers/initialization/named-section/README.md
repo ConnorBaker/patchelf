@@ -17,3 +17,5 @@ Run from this directory on the pinned AArch64 toolchain with the uncompressed se
 ```sh
 python3 -IS replay.py --selected "$SELECTED" --upstream "$UPSTREAM" | cmp - results.json
 ```
+
+For the candidate `78a56f803`, pass `--checked-chooser` and set `SELECTED` to its normal binary. A separate run from freshly compiled originals reproduced the same JSON, including all twelve file digests. On the companion stripped layout its normal output also retained `112,212` (SHA-256 `1e2cbb8be80ac5fb3827e58c2a1486852a6268d3ddf80810305af906498ac766`). Its mapped and public acceptance routines still returned the supplied upstream result (`53faf290…`) which faults during loading. [Native identity and full command comparison](../../../../../../product-suite/checked-chooser-78a56f80/README.md).

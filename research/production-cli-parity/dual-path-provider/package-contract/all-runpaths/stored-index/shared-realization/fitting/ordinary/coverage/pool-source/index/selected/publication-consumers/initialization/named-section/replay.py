@@ -24,10 +24,14 @@ def effect(path):
     return [init, fini]
 
 
-def compare(source, upstream, selected, work):
+SELECTED = '1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85'
+CHECKED = '11e7dc080443b3e363b898a710c58d9652cc1a5e30ca5f3ca790bc0c4557e7d7'
+
+
+def compare(source, upstream, selected, work, expected=SELECTED):
     data = source.read_bytes()
     assert digest(source) == '3bdcfbc862a540e9d7befebd6f723970c9ea5a4c55a85a66e0e380401f024bce'
-    assert digest(selected) == '1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85'
+    assert digest(selected) == expected
     assert digest(upstream) == '48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261'
     addresses = {}
     for line in subprocess.check_output(['readelf', '-sW', source], text=True).splitlines():
@@ -69,6 +73,7 @@ def compare(source, upstream, selected, work):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--checked-chooser', action='store_true', help='verify the 78a56f803 executable instead')
     parser.add_argument('--source', type=Path, help='use an already built original')
     for key in ('upstream', 'selected'):
         parser.add_argument('--' + key, type=Path, required=True)
@@ -82,5 +87,6 @@ if __name__ == '__main__':
                             '-fno-asynchronous-unwind-tables', '-c', HERE.parent / 'consumer.c',
                             '-o', work / 'fixture.o'], check=True)
             source = fixture(work)
-        results = compare(source.resolve(), args.upstream.resolve(), args.selected.resolve(), work)
+        results = compare(source.resolve(), args.upstream.resolve(), args.selected.resolve(), work,
+                          CHECKED if args.checked_chooser else SELECTED)
     print(json.dumps(results, indent=2))
