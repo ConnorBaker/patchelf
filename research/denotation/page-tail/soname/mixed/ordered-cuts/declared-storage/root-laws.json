@@ -1,0 +1,24 @@
+{
+  "product": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "verifiedNormalSources": 146,
+  "verifiedFacets": 584,
+  "freshKernels": {
+    "StorageLaw": {
+      "source": "8845489a74e1fa122026c2c0a5282667f08430e536ec77179f5700570f31a642",
+      "freshOlean": "6f3e0e91156ae791d125adfa4654e6a7cc8281ffbd30197be895394375077d04"
+    },
+    "DefaultStorage": {
+      "source": "77c902ebb17d01a5c7353850715288b7a2c7c345ee19d5b824ec4a6b113472f5",
+      "freshOlean": "fcae92754cf3999019eabb32ad7fd7e85531d25ce920e1f97a44c42e9d14a926"
+    },
+    "StorageBacking": {
+      "source": "95c7da927475126d3968a4e59c2e37120b26adc3c669b4e5eb736bd9bc56c438",
+      "freshOlean": "2fc3f7d4b936628685fbad3f329a450dc9e75ce108ae41bd628104497e3ca900"
+    }
+  },
+  "axioms": [
+    "'DynamicStorage.extended' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'DynamicStorage.incumbent' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ]
+}
