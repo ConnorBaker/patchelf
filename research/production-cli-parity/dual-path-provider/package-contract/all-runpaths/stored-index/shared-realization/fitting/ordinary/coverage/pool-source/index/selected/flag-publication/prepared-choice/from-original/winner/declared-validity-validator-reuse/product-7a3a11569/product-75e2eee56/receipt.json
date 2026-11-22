@@ -1,0 +1,55 @@
+{
+  "source": "28926fe2c8d856c855db45739565c06aff1fa5db",
+  "runtimeSource": "75e2eee5691fabf1489d7eff1a3720f510f21cdc",
+  "warmParent": "95085f2e20ab1f38b99edcb28f2423081831e099",
+  "selectedBase": "3e473afcfd361dc43eea17ae489b2db0a63924bc",
+  "nativeSHA": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405",
+  "selectedNativeSHA": "2c06f848fd7d1d265eee0a40aa4ce70f90815f2d4ca44a3f12550a327725190b",
+  "nativeBytes": 161798056,
+  "mainSHA": "f3f357c32d63f691ad8f8ed0b624212448495f36bae6d366d8512f7fbd1cb985",
+  "cost": {
+    "compilerBindings": 2834,
+    "directEdges": 343,
+    "modules": 146,
+    "nonblank": 30980,
+    "objects": 148,
+    "physical": 34570
+  },
+  "diffFromSelected3e": {
+    "additions": 168,
+    "deletions": 81,
+    "derivation": "Git diff --numstat base..source on production Lean sources, excluding test fixture/runner changes; prior Git source bytes on identical actual Main module roster with unchanged pinned Cli",
+    "net": 87,
+    "newProductModules": 0,
+    "priorMainPhysical": 34483
+  },
+  "warmDelta": {
+    "additions": 27,
+    "deletions": 5,
+    "net": 22
+  },
+  "build": "single authenticated warm286 source reverse; Flags/Main fresh; Flags AOT/relink;144 complete ancestry-identical normal nodes retained; no second cold or baseline target",
+  "sdk": "4.29.1",
+  "Cli": "7802da01beb530bf051ab657443f9cd9bc3e1a29",
+  "sharedNormalControls": 26,
+  "normalAPIAndEarliest": 10,
+  "warnings": 20,
+  "suite": "569bc788b5dba9694ffada7a5ef81ab8be819f1c",
+  "rootIndependent": "all146 Git source/facets/setup/C,2834compilerbindings,436artifactpaths,148objects,native and mixed29/stock checked;loan released",
+  "archive": {
+    "path": "/home/connorbaker/.cache/patchelf-research/verified-native/01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405/patchelf.zst",
+    "compressedSHA": "8f6993dd1b0c75ff510034d73318d4bf29935721022322e838ecfea4d289bd47",
+    "bytes": 38605121,
+    "decompressedSHA": "01335ee19872238f6c59c723d206ab228767ea2e206c326dbebe398b2dc64405"
+  },
+  "status": "verification passed; no integration mutation by native producer",
+  "cleanup": {
+    "status": "complete",
+    "lastLinkAllocatedBytesRecovered": 560844800,
+    "sharedAllocatedBytesNotClaimed": 0,
+    "markerAbsent": true,
+    "rootAbsent": true,
+    "boundedPrePostGuard": "zero incoming links,pointers,active;936 links checked;393/394 inaccessible process FD directories disclosed",
+    "noSecondCold": "one cold286\u2192one warm75e,all external borrowers released"
+  }
+}
