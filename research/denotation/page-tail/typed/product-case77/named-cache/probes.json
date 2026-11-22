@@ -1,0 +1,42 @@
+{
+  "stages": [
+    "source owner=Except.ok (some (3, false)) validate=true",
+    "preferred refused initial object data changed",
+    "typed owner=Except.ok none validate=true",
+    "typed.ready owner=Except.ok none raw-equal=true validate=true",
+    "terminal owner=Except.ok (some (3, false)) validate=true",
+    "terminal.ready owner=Except.ok (some (3, false)) raw-equal=true validate=true"
+  ],
+  "hashes": {
+    "raw.terminal.ready": "82b3b2a4c0250d29f7a66a7748c0c91fb3cd7da2dec6f09444d95559c36c6484",
+    "raw.typed": "391739429ca1d9d8285a3afa2e7fc09c630a2ea59fe41954971f1316a819c879",
+    "raw.terminal": "82b3b2a4c0250d29f7a66a7748c0c91fb3cd7da2dec6f09444d95559c36c6484",
+    "raw.typed.ready": "391739429ca1d9d8285a3afa2e7fc09c630a2ea59fe41954971f1316a819c879",
+    "file": "391739429ca1d9d8285a3afa2e7fc09c630a2ea59fe41954971f1316a819c879"
+  },
+  "damageOffset": 372,
+  "genuine": [
+    "input-valid=true output-valid=true",
+    "old-linked=[(4, 1)] new-linked=[(3, 1)]",
+    "exact=false retained=Except.ok ()"
+  ],
+  "damage": [
+    "input-valid=true output-valid=true",
+    "old-linked=[(4, 1)] new-linked=[(3, 1)]",
+    "exact=false retained=Except.error \"initial object data changed\""
+  ],
+  "erased": [
+    "input-valid=true output-valid=true",
+    "old-linked=[(3, 1)] new-linked=[(3, 1)]",
+    "exact=true retained=Except.ok ()"
+  ],
+  "targetControl": [
+    "source=Except.ok none target=Except.ok none",
+    "mover=Except.ok ()"
+  ],
+  "targetFlip": [
+    "source=Except.ok none target=Except.ok (some (11, false))",
+    "mover=Except.error \"pool move requires emitted cache absence\""
+  ],
+  "targetFlipOffset": 2237
+}
