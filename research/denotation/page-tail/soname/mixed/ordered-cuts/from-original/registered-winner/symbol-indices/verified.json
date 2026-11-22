@@ -1,0 +1,62 @@
+{
+  "base": "696b32a85e2b688546fff92aa0654afb6cc802bc",
+  "selected_product": "92d3438f49baacc790ba956b413263961a70aa20",
+  "whole_receipt": "039107143b448db9a3963059d22dcac3407d8b752182efe2a7ee7d799445353b",
+  "roots": {
+    "Prepared": [
+      267,
+      43513,
+      549
+    ],
+    "PreparedCase": [
+      268,
+      43521,
+      550
+    ],
+    "PublicMain": [
+      277,
+      43846,
+      562
+    ],
+    "ReachedCommit": [
+      268,
+      43535,
+      550
+    ]
+  },
+  "strict_source_reverse": [
+    "DecodeCore",
+    "Refinement",
+    "SymbolIndices",
+    "SymbolShape",
+    "SymbolRoles",
+    "ActualRoles",
+    "CleanCase",
+    "CutWire",
+    "CutReadback",
+    "Prepared",
+    "PreparedCase",
+    "ReachedCommit",
+    "PublicMain"
+  ],
+  "audits": [
+    "owned 2955, theorems 1631, standard axioms",
+    "owned 2833, theorems 1533, standard axioms"
+  ],
+  "kernels": [
+    "PublicMain",
+    "ReachedCommit",
+    "Prepared"
+  ],
+  "base_controls_total": 17,
+  "base_controls_reproduced": 17,
+  "original_count_split": {
+    "input": "1633a9b2cd00e38ec81626c0b8a65309ba9f6dbae172b0cdfdeefe14ab5fb95e",
+    "original_request": "$ORIGIN/../lib/long-directory-name",
+    "source_prev_success": true,
+    "source_new_error": "projected symbol ordinal outside original name table",
+    "prior_sha256": "4e9cab29366c50c978faa6ca10fb85cfd960695f23af45f9562f668d5a57e9d0",
+    "complete_bytes": 67113
+  },
+  "change_in_normal_product_lines": 0
+}
