@@ -1,0 +1,36 @@
+{
+  "candidate": "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8",
+  "parent": "d632ecd59507e713a7c6eb1eeeb41e66efc42a8a",
+  "suiteSource": "7a53c7472:lean/tests/cases/61-cli-program-roles.sh",
+  "scriptSHA256": "d0bb2b99ddab6776d7ca919dc5b12b94e83360fe99c759e0db7d99dfaebc2481",
+  "scriptBytes": 7915,
+  "modules": {
+    "Patchelf/Elf/RebackPath": {
+      "sourceSHA": "6d40e848459845ab88199afecd57c52be18f8170e1a364b937801ce7f96de988",
+      "oleanSHA": "0a5c318b8d4426cb43cb0c42c68fae424519fbcd79fd57a05f8a74556388f911",
+      "leancheckerExit": 0
+    },
+    "Patchelf/CLI/Flags": {
+      "sourceSHA": "f784a4f30c9a1c4dff14d23a22c64260eb4c2f25574a10ed53f4cbc9aecff045",
+      "oleanSHA": "5c2402e4fd6f3cc786f26b94bca92f0887df3dc7c1b8401a8469b2d617e5507b",
+      "leancheckerExit": 0
+    },
+    "Patchelf/Main": {
+      "sourceSHA": "1f9e1fda03b1bdab0d0d674263bffa08c714b69011c4ad1d3f3940316e2dbd11",
+      "oleanSHA": "a9e91fb4d813c6f56ac63fbe78a828db278b16d68e85f44fc4aeb2bace485bbd",
+      "leancheckerExit": 0
+    }
+  },
+  "runner": "Lean 4.29.1 normal Main via the VM with the local POSIX FFI adapter; actual AArch64 native program and glibc observations from the suite",
+  "fullScriptExit": 0,
+  "initialScope": "The fixed post-DT_NULL virtual interval is enrolled through PT_DYNAMIC. The source PT_LOAD lengths equal their memory sizes; the preserved interval here is not a BSS range.",
+  "spotCheck": {
+    "oldReadVA": "0x206a8",
+    "oldFileOffset": 67240,
+    "newFileOffset": 132776,
+    "ptraceAndGlibcAtVA": "2f6f6c6400",
+    "oldPhysicalBytesAfter": "0000000000",
+    "newDynstr": "00 616e73776572 00 2f78 000000",
+    "answer": 47
+  }
+}
