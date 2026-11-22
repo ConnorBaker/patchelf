@@ -1,0 +1,21 @@
+theorem cleanup_plan_all (src current : ByteArray) (s : PathNameSource) (hints : List Span) (m d : Bool) :
+    cleanup src s current hints m d = (cleanPlan src s current hints m d >>= perform current) := by
+  unfold cleanup cleanPlan
+  rw [bind_assoc]
+  apply bind_congr; intro maybe; cases maybe with
+  | none => rfl
+  | some t =>
+    dsimp only
+    by_cases h : (!(supported s m d && supported t m d && (m || bounded s && bounded t))) = true
+    · simp only [h, if_true, pure_bind, perform]
+      rfl
+    · simp only [h, Bool.false_eq_true, if_false, bind_assoc]
+      repeat' (apply bind_congr; intro)
+      rename_i newPools
+      cases m <;> simp only [Bool.false_eq_true, if_false, if_true, bind_assoc, pure_bind]
+      all_goals repeat' (apply bind_congr; intro)
+      all_goals rename_i oldPools occ
+      all_goals cases same : oldPools.length == newPools.length <;> simp only [Bool.false_eq_true, if_false, if_true, bind_assoc, pure_bind, perform]
+      all_goals repeat' (apply bind_congr; intro)
+      all_goals rfl
+end Patchelf.Elf.ClassView.MappedPathSet

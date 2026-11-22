@@ -1,0 +1,35 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -550,11 +550,11 @@
+ 
+ /-- Permission is sourced from the current file's independent table/payload
+ reads and inclusive first-NUL support. Only designated old path bytes are scrubbed. -/
+-def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray)
++def cleanPlan (original : ByteArray) (before : PathNameSource) (current : ByteArray)
+     (external : List Span := []) (moved := false) (definitions := false) :
+-    Except String ByteArray := do
++    Except String (Option (StoredNeeded.Words × List Span)) := do
+   let some target ← pathNameSource current | throw "missing cleanup roles"
+-  if !(supported before moved definitions && supported target moved definitions && (moved || (bounded before && bounded target))) then return current
++  if !(supported before moved definitions && supported target moved definitions && (moved || (bounded before && bounded target))) then return none
+   let p ← prepare current target 29 false
+   let mut reads := p.reads ++ external ++ (← if moved then pure [] else objectProtection current target)
+   let targetPools ← pools current target
+@@ -601,7 +601,16 @@
+           (ByteArray.mk (Array.replicate (span.len+1) 0))
+         words := (span,bytes)::words
+         start := none
+-  DynamicRows.write current words reads
++  return some (words,reads)
++
++def perform (b : ByteArray) : Option (StoredNeeded.Words × List Span) → Except String ByteArray
++  | none => .ok b
++  | some (ws,rs) => DynamicRows.write b ws rs
++
++def cleanup (original : ByteArray) (before : PathNameSource) (current : ByteArray)
++    (external : List Span := []) (moved := false) (definitions := false) :
++    Except String ByteArray :=
++  cleanPlan original before current external moved definitions >>= perform current
+ 
+ def finishChecked (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
+     (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none)

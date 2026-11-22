@@ -1,0 +1,39 @@
+--- Stored.lean
++++ ReifiedStored.lean
+@@ -6,11 +6,11 @@
+ open StoredNeeded
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+ 
+-def qualifies (src text : ByteArray) (force : Bool) :
+-    Except String (PLift (∃ source out,
+-      pathNameSource src = .ok (some source) ∧
+-      stored src source (if force then 15 else 29) text = .ok out ∧
+-      src ≠ out ∧ retainRuntimeRelocations src out = .ok ())) := do
++def original (src text : ByteArray) (force : Bool) :
++    Except String {q : PathNameSource × ByteArray //
++      pathNameSource src = .ok (some q.1) ∧
++      stored src q.1 (if force then 15 else 29) text = .ok q.2 ∧
++      src ≠ q.2 ∧ retainRuntimeRelocations src q.2 = .ok ()} := do
+   let tag := if force then 15 else 29
+   match input : pathNameSource src, orig : view src with
+   | .ok (some s), .ok v =>
+@@ -21,16 +21,16 @@
+       let ⟨license⟩ ← demand (Licensed src ws p.reads) "old coordinates or overlapping assignments"
+       match hit : ws.find? (fun (span,b) => span.bytes src != b) with
+       | none => throw "no original distinguishing word"
+-      | some (span,b) => return ⟨by
++      | some (span,b) => return ⟨(s,emit src ws),by
+           have word := emit_word license (List.mem_of_find?_eq_some hit)
+           have diff : span.bytes src ≠ b := by simpa only [bne_iff_ne] using List.find?_some hit
+           have changed : src ≠ emit src ws := fun eq => diff (eq ▸ word)
+           have prepared : prepare src s (if force then 15 else 29) true text.isEmpty = .ok p := by simpa [tag] using plan
+-          exact ⟨s,emit src ws,rfl,by
++          exact ⟨rfl,by
+             simp [MappedPathSet.stored,prepared,firstRead,assignPathIndices,candidates,rel,Bind.bind,Except.bind,Pure.pure,Except.pure],
+             changed,rel⟩⟩
+     | _,_ => throw "no licensed stored placement"
+   | _,_ => throw "no acquired source"
+ end RealStored
+ 
+-#print axioms RealStored.qualifies
++#print axioms RealStored.original
