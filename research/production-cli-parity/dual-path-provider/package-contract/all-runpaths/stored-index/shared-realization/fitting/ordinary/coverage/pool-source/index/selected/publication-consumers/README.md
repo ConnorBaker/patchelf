@@ -4,10 +4,10 @@ The same forced RPATH edit gives three different ELF files with the same measure
 
 | File | DT_RPATH | String pool VA | Size in bytes |
 | --- | --- | ---: | ---: |
-| Changed original | `$ORIGIN/` | 0x7238 | 1,103,584 |
-| Selected ordinary command | `$ORIGIN/../lib` | 0x120000 | 1,130,984 |
-| Qualified moved pool | `$ORIGIN/../lib` | 0xf0068 | 1,103,584 |
-| Upstream master | `$ORIGIN/../lib` | 0x122000 | See [file record](results.json) |
+| Changed original | `$ORIGIN/`  | 0x7238 | 1,103,584 |
+| Selected ordinary command | `$ORIGIN/../lib`  | 0x120000 | 1,130,984 |
+| Qualified moved pool | `$ORIGIN/../lib`  | 0xf0068 | 1,103,584 |
+| Upstream master | `$ORIGIN/../lib`  | 0x122080 | 1,137,577 |
 
 Each library sits beside its peers one directory below a package root. The package and a directory on `LD_LIBRARY_PATH` each contain a distinct file with the same bytes and `libpthread.so.0` SONAME. We identify the mapped file by filesystem identity. Each of four libraries runs in a fresh child before and after renaming the entire package directory, both with and without the competing library preloaded. In all 16 processes we call libzstd and read the relocated pointer from its actual `pthread_create` slot. [Process driver](package.py) · [Compression and version-byte workload](../moved-versions/after-clean/native-load.py).
 
