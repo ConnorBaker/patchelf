@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T10:33:00Z",
+  "updated_utc": "2026-11-22T10:36:00Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,297 +9,57 @@
   },
   "current_gate": {
     "status": "active",
-    "next_action": "Derive source-to-public success for the same-size stored RUNPATH family. Parameterize the original path-index schedule by the cleanup byte and re-elect all linked and mapped path and symbol meanings. Use it on both the ordinary template and the licensed alternative: the current dispatcher needs a prepared ordinary candidate before it can call that alternative. Charge every change at equal coverage. On the four GNU originals the NUL-free counted and ELF32-only guards reduce; the OS, relocation, version/import and initial-object observations are empty. Show that the output retains those facts using original resources. Installed libz has nonempty version/import, relocation and OS observations and remains a separate extension. Keep output validity, filesystem success and each registered consumer explicit.",
     "acceptance": "Independently stated original file, operand and resources imply a real successful ordinary command. Its emitted file must satisfy the requested action and independently re-elected retained observations. A successful source qualifier only proves the family accepted by its input checks. A target check or its WP cannot supply the missing source implication.",
-    "selection": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
-    "decision": "Calculate each edit from the observations at its execution point. The same re-elected read of the published ELF must meet the requested change and independently enrolled original observations, including old addresses, payloads and package behavior. Validate the ordinary selected outcome and distinguish it from a supplied feasible placement.",
-    "review_candidate": {
+    "next_action": "Derive source-to-public success for the same-size stored RUNPATH family. Parameterize the original path-index schedule by the cleanup byte and re-elect all linked and mapped path and symbol meanings. Use it on both the ordinary template and the licensed alternative: the current dispatcher needs a prepared ordinary candidate before it can call that alternative. Charge every change at equal coverage. On the four GNU originals the NUL-free counted and ELF32-only guards reduce; the OS, relocation, version/import and initial-object observations are empty. Show that the output retains those facts using original resources. Installed libz has nonempty version/import, relocation and OS observations and remains a separate extension. Keep output validity, filesystem success and each registered consumer explicit.",
+    "decision": "Interpret the requested path, retained ELF observations, loader context and package references on the same bytes. For the stored suffix, derive the new index by adding the removed prefix length. Search the finite set of permitted hash-byte values. Treat an evaluator run on an extensionally identical projected target as a partial checker until independent original resources imply its success.",
+    "selected_product": "Integration 03b09da90 selects runtime 92d3438f4 and the tested ordinary file entry. For a fixed typed layout the lifted row-byte constraints select a feasible position and the usual executable readers re-elect and check the output. The arrival of a different valid layout can change complete file identity.",
+    "research_caller": {
+      "source": "15113183d0e1407909d782276815249138fb1c73",
+      "integration": "4ccd833ed",
+      "sdk": "Lean 4.29.1",
+      "operation": "Ordinary registered unforced --set-rpath on an ELF64 AArch64 DSO. The file writer checks the same candidate the package observes.",
+      "scope": "Production retirement is zero. Current shipping selection and suite appear in production_current."
+    },
+    "verified": [
+      {
+        "result": "Original role/index resources and licensed byte imply a candidate passing both enrolled file observations. The joint search is 88 lines shorter with the established research clients retained.",
+        "revision": "2380c48c0",
+        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/licensed-choice/README.md"
+      },
+      {
+        "result": "A fresh product DYNSYM name containing the whole forbidden hash forces a physical occurrence under any admitting layout. The additional matched declared-symbol contract costs 410 lines. A sectionless DSO can still resolve the symbol in glibc.",
+        "revision": "dc18c5f24",
+        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/linked-occurrence/README.md"
+      },
+      {
+        "result": "For the source-qualified offer, successful ordinary preparation returns the same entire file and warning subject. Factoring its Unit checks preserves every result and error and the publishFlagFile IO action; the maintained proof/caller shrinks 20 lines.",
+        "revision": "0df4c65b6",
+        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/returned-file/guard-blocks/README.md"
+      },
+      {
+        "result": "Installed libz with added provider: the derived three-byte edit switches the provider, retains the masked window, and eliminates the Nix edge after relocation. Holding the edited file fixed, preloading the old provider or changing LD_LIBRARY_PATH brings back result 23. Upstream SET changes 84 bytes.",
+        "revision": "edae195ec",
+        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/README.md#a-stored-suffix-in-a-relocated-ubuntu-libz-package"
+      },
+      {
+        "result": "Core decidable list infix exists since Lean 4.30.0-rc1. A migrated matched module is 96 lines shorter. The attempted full editor on 4.36.0-rc2 has seven independent hard failures.",
+        "revision": "01219ee89",
+        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/core-preferred/caller/README.md"
+      }
+    ],
+    "open_in_this_caller": [
+      "Show ordinary candidate preparation is reached or justify a changed opt-in selection policy with a real missed feasible request.",
+      "Transport original path indices, optional symbol names and their actual first-NUL reads across every linked and mapped role.",
+      "Derive each remaining public reader’s success from the original geometry/roles. The direct-PHT relocation and mapped version/import observers acquire different supports. Test the empty family against installed libz.",
+      "Compare the full proof and executable graph at equal coverage. Preserve independently testable failures, diagnostics and file publication effects."
+    ],
+    "source_readings": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-reader.md#which-original-observations-ordinary-preparation-needs",
+    "held_native": {
       "revision": "7a42dc63f01d38cd2071615a70e5900da80a5789",
-      "parents": [
-        "a98d3657dfa9805a0dbf4bd4bbad47e9d58373b3",
-        "dc100e970cfbf7e5e2814d077e4a8b01e8166ac8"
-      ],
       "status": "Hold after actual native suite. 42 installed FORCE writes include one broken Nix glibc interpreter; four new library successes pass relocated clients. Two earlier duplicate/counting refusals remain. Selected runtime remains 92d.",
-      "Main": {
-        "modules": 148,
-        "physical": 35050,
-        "nonblank": 31434,
-        "direct_import_edges": 350
-      },
-      "whole_tracked_Lean": {
-        "files": 164,
-        "physical": 37962,
-        "nonblank": 34078,
-        "physical_delta_selected": 437
-      },
-      "native_sha256": "b1b24e89d20fc2a3c58fb9c2e5e7c324007b43d9907cfbe90e30b7716a21fcc1",
-      "native_suites": {
-        "upstream": [
-          65,
-          0,
-          9
-        ],
-        "repository": [
-          90,
-          0,
-          1
-        ],
-        "properties": [
-          25,
-          0,
-          6
-        ],
-        "installed_add": [
-          42,
-          42
-        ],
-        "installed_force_writes": [
-          42,
-          42
-        ]
-      },
-      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/README.md",
-      "bootstrap": {
-        "stored_spelling": "GLIBC_PRIVATE is accepted in both modes by selected, e3ba and 7a42 on the original Nix loader. Each actual Bash guest then exits 127.",
-        "distribution": "The 7a42 short /x edit also breaks both Nix and Ubuntu loaders in both modes.",
-        "verification": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/independent-bootstrap/README.md"
-      },
-      "enrolled_api": {
-        "product": "15113183d0e1407909d782276815249138fb1c73",
-        "status": "Unselected opt-in Lean runFlags package interface; default CLI enrolls no file consumers. A compatible OS-ABI edit and four rejected path requests were independently executed using the ordinary flags path.",
-        "proof": "The commit checks the same executable observers at both endpoints before writing. The print command has a source-qualified success theorem using the reached IO world and Std.Do.WPMonad. A fresh directed check alone does not guarantee construction of a satisfactory layout.",
-        "limits": "On the actual Nix loader, changing PT_LOAD[0] flags from 5 to 4 preserves every enrolled observation yet the guest faults. The relation protects its declared reader.",
-        "physical_delta_7a42": 61,
-        "cost_modules": 148,
-        "cost_physical": 35111,
-        "reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/README.md"
-      },
-      "layout_choice": {
-        "source": "AArch64 ordinary SET x, existing Linux entry reads one bit of a mapped operand. Original 114, fitted 88, moved 0.",
-        "outcome": "Enrolled bit 3 refuses the first candidate without writing; the later existing candidate passes the same relation and the actual kernel exit is preserved.",
-        "cost": "Fitted 2049 file bytes; moved 67081 file bytes.",
-        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/results.json",
-        "ordinary_trial": "0366b4fc9 implements consumer-aware candidate selection; original bit forecast and actual normal actions agree for eight projections. Earlier terminal context error preserved.",
-        "shipping_delta_enrolled_api": 24,
-        "source_and_proofs": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/source-selection/README.md"
-      },
-      "source_reback": {
-        "proof": "Source-qualified kernel theorem for the separate-backing constructor, actual linked pool and all enrolled virtual bytes after the terminator. The original-image field schedule licenses writes and computes the prospective reader geometry.",
-        "limit": "A different legal origin can preserve all 1821 bytes; the ordinary CLI still refuses one such image.",
-        "scope": "41 modules and 8660 physical lines, 1104 above the matched writer.",
-        "reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/case61-reback/source/README.md"
-      },
-      "prepared_set": {
-        "normal_commands": "Both SET and FORCE succeed when an unmapped opaque file reader can follow the five-byte payload to its new file offset. An earlier arrangement scrubbed its actual bytes.",
-        "limit": "Preparation theorem plus successful ordinary executions. General source-to-command success remains open.",
-        "shipping_delta_7a42": 19,
-        "reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/prepared-source/README.md"
-      },
-      "fitting_constructor": {
-        "meaning": "Retain selected original bits while setting the requested path. On the watched suffix one ordinary source-read span also suffices using the existing string-slot interpreter. At the first requested byte, whole-byte retention can reject a feasible bit-level request.",
-        "native_result": "A 2049-byte result preserves exit without the moved 67081-byte representation. Constructions run from original inputs are checked through actual preparation and commit.",
-        "unproved": "General whole-command success from original applicability, whole upstream parity, and reduction in matched source cost.",
-        "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/README.md",
-        "matched_graphs": {
-          "main_with_enrollment": 35111,
-          "with_masked_application": 35238,
-          "with_whole_read_ablation_and_adapter": 35280
-        },
-        "original_string_occurrences": {
-          "decision": "A dynamic row elects its string through its own table and pool index. For a fixed placement use the support of that occurrence. Require only the declared readings from a newly elected result.",
-          "exact_qualifier": "Source interval equivalence on the actual string reader, including empty strings. On the selected-base Main graph 34613 → 34612 product lines. Actual public VM independently re-executed. Fresh kernel-checked selected closure and matching native control.",
-          "package": "Across two versioned original families, vary the section-linked and mapped-page NEEDED indices independently. Only (31,31) fits the old 196977-byte file. Both ordinary Lean modes select the expected real versioned provider in all eight source layouts. In the page-only shared case upstream reports success and glibc tries to open qqqqqqq.",
-          "other_observers": "Preserving an active symbol name and glibc object identity alone does not preserve a Linux exit bit. On the Nix fixed-placement source with 31 following bytes retained, 127 distinct first-byte values preserve both the measured bit and removal of the obsolete registered edge.",
-          "costs": "The separate SONAME ordinary feasibility alternative adds 17 product lines and leaves a duplicate-symbol case unresolved. None of these comparisons constitutes whole-design concision.",
-          "references": [
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/string-origins/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/role-index/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/role-index/selected-public/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/string-origins/interior.json"
-          ],
-          "interior": "An earlier SONAME can enclose the entire old path. The ordinary selected command refuses. On a supplied moved layout, the program bit, the 96-byte exported object and current symbol-table index independently determine what the actual final publisher accepts and what the kernel runs. Merely restoring the defining section indices still refuses."
-        },
-        "ordinary_witness": {
-          "source_guarantees": "Original headers, LOADs, instructions and proposed assignments determine the fresh executed bit observation. Original section and write resources imply validation of the emitted ELF for the admitted fitting profile.",
-          "commands": "36 ordinary runFlags trials with explicit consumers and placement hints. A failed hint falls through. Independent root kernel and distinct negative overlap replay passed.",
-          "source_proof_remaining": [
-            "preparePoolPublication returns the same bytes and warning",
-            "PathOccurrences.check accepts the independently re-elected path and retained observations"
-          ],
-          "scope_cost": "The research command adds 38 normal lines to the enrolled chooser. The joined command and proof have 178 modules and 39194 physical lines. Held for concision and missing source implication.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/ordinary-source/README.md"
-        },
-        "elected_strings": {
-          "source_law": "At fixed geometry the original-file certificate re-elects the linked pool through sh_link and each active mapped DYNAMIC and STRTAB in the emitted buffer. The nine decoded string tags have their requested or retained readings, including distinct linked and mapped provider names. The unchecked caller still has additional PathOccurrences and publication obligations.",
-          "cost": "The source/fit proof adds 695 physical lines over its complete Flags client. The independent general first-NUL overlap theorem adds 18. No migration credit to the enriched product.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/role-index/elected/README.md",
-          "independent_replay": "Root rebuilt the full final receipt on the authenticated product prefix; raw JSON SHA-256 d4a2954976d865b92604126b582182466a0d894eac17ea0a4ba07d6435a59ef0."
-        },
-        "retained_occurrences": {
-          "product": "6b72ff131c5eb30d41467fc4dd14aa7f77708664",
-          "design": "Read the symbol or dynamic name once, keep its supplying pool and index, and use a projection at existing text-valued callers. Successful lookups and errors project to the old two readers for all inputs. Placement failure order differs.",
-          "cost": "The normal Main cone saves five lines against the preceding SONAME trial e7f and adds twelve against enrolled 15113183. Kernel and original duplicate-index and equal-pool controls independently checked.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/acquisition/README.md"
-        },
-        "cleanup_decision": {
-          "product": "9bb86b93a57cb3179bc84ab0610821fc613afc47",
-          "verdict": "Reject as a drop-in replacement. Saving 17 lines by using exact string spans in cleanup changes native exit 0 to 1 in normal SET and FORCE. The separate active symbol spelling and requested path survive. Enrolled checking refuses the result; the lower cleanup with the original physical span preserves exit 0.",
-          "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/acquisition/cleanup/README.md"
-        },
-        "package_cleanup": {
-          "independent_observations": "An ELF address read is interpreted at each layout. For the tested Nix builder the edge depends on target eligibility and a whole-output NAR match. Equal ELF bytes alone do not determine the edge.",
-          "falsified": "Trying both untouched and fully scrubbed bytes can refuse even where selective cleanup succeeds. Changing the single original match can create a second match 31 bytes earlier. Hash positions are physical and can differ from loader origins.",
-          "exact_scope": "For one editable byte in a fixed template, the feasible assignments are exactly those preserving the registered mask and excluding List.IsInfix of the key in the resulting ByteArray. Eight actual package builds independently vary sibling contents and target eligibility.",
-          "sources": [
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/acquisition/cleanup/choice/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/mask-choice/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/README.md",
-            "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/README.md"
-          ],
-          "nar": "A kernel-checked Array.set/append law transports the same solver to the fixed-size member of the actual NAR. All eight archive projections and controlled complete re-dumps passed independent replay.",
-          "header_alias": "Freshly tested e_shentsize and e_phnum. On original target-hash absence, the least mask-zero byte prevents publication although keeping the original header value publishes the requested text and retains the same registered mask-zero reading.",
-          "nar_record": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/nar-cell/README.md",
-          "ordinary_set": {
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/README.md",
-            "evidence_revision": "4ccd833ed8c5e49da2584706ae142dc0ceb9960d",
-            "base": "15113183d0e1407909d782276815249138fb1c73",
-            "main_physical": 35130,
-            "delta_main_base": 19,
-            "full_measured_union": 35404,
-            "result": "Actual opt-in runFlags accepts the broken-prefix GNU DSO, reads back the 63-byte glibc window, publishes the registered 07d0849f file, and refuses shifted prefix, independent veto and a wrong-path alternate before writing. Unenrolled default changes the window. The source-schedule theorem covers fixed-cell feasibility after original path-index election; whole-source public success is open. This product and 2e420 share a Main line count but have different control flow and contracts."
-          },
-          "core_reference": {
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/CoreInfix.lean",
-            "scope": "16-line exact file preimage and executable witness in Init on 4.36.0-rc2; instance introduced by 7e3e7cf5d9 in 4.30.0-rc1. The older Mathlib 4.29 declaration is an independent alternative. Existing product remains 4.29.1."
-          },
-          "upstream": {
-            "source_revision": "2b4b49d36b62690860414dd127f567be4f1f3208",
-            "matched_commands": 6,
-            "record": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/upstream.json",
-            "result": "Two original 66,256-byte GNU DSOs. Current upstream SET and FORCE allocate 131,905 bytes, preserve the provider export and correct RPATH/RUNPATH, change the original package window, and retain the eligible Nix edge. REMOVE preserves the window and edge while removing the tag."
-          },
-          "modern_caller": {
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/one-byte/core-preferred/caller/README.md",
-            "policy": "All-input equality of the preferred byte and whole candidate, 10 exact file controls. Migrating the measured operation including its separate observer gives 217 to 121 lines. On a real 153-source 4.36-rc2 Main/Run attempt, 35 modules compiled, 7 independent modules failed and 111 were blocked. Neither complete entry compiled; zero product retirement."
-          },
-          "original_offer": {
-            "revision": "95aaa69a3147f4f7bb47a867b2b643ba769a4eb5",
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-reader.md",
-            "law": "An independently supplied feasible scalar value for the original layout, mask, hash and licensed reads forces the actual chooser to find a licensed value. The actual original and emitted initial 4KiB glibc LOAD readings then agree, and the candidate passes both package checks. Six positive and four negative witness controls, including header alias and changed DYNAMIC neighbor.",
-            "full_graph": {
-              "modules": 161,
-              "physical": 35922,
-              "delta": 518,
-              "distinct_direct_imports": 367
-            },
-            "refutation": "When the enrolled export name includes all 32 key bytes, this offer can meet both package equations while losing the exported symbol. Actual public validation refuses before write; glibc no longer finds the original function in the supplied offer. Initial LOAD windows containing dynamic pointers can also differ from post-dlopen bytes."
-          },
-          "after_offer": {
-            "revision": "49183ba7ce226958674e7878e7a5deaea135f612",
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/returned-file/README.md",
-            "result": "Source-qualified AArch64 unforced SET now derives exact file and warning (out, some out) on every successful pathOrNeededBytes return. Both initial loaders elect a nonempty 80-byte tail; writing 1 at file offset 65424 refuses while the equal zero write succeeds. General preparation success and file IO are open.",
-            "measured_union": {
-              "modules": 168,
-              "physical": 36243,
-              "delta": 321,
-              "edges": 378
-            }
-          },
-          "package_reference_context": {
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/README.md",
-            "revisions": [
-              "ca7cd30a6",
-              "2dd1ad452",
-              "271b0bf77"
-            ],
-            "native": "Four equal whole NARs with the identical retained-name DSO. Three register libseccomp: both directly enrolled builds and the build inheriting the already registered edge from its DSO input. Raw source without target eligibility registers no edge. All four call the original export and return 42.",
-            "scope": "After dropping e_shoff, e_shentsize, e_shnum and e_shstrndx on the original all32 and last31 DSOs, the section-linked reader at section 2 row 1 yields none. Both original glibc lookups, mapped windows and live search paths still agree."
-          },
-          "enrolled_declared_symbol": {
-            "revision": "952d5f9f6",
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/linked-occurrence/README.md",
-            "proved": "Fresh ordinal and sh_link read of the file-backed named symbol implies every infix of its name occurs in the ELF at some location. The product table reader agrees at this ordinal whenever the full table succeeds. Original source licenses suffice for the actual offered file to retain the registered symbol, mask and hash absence on the stored family.",
-            "observed": "Ordinary command succeeds on the last31 and separated sources and refuses the all32 and overlap sources. No section-linked enrollment can be inferred for the sectionless native positives.",
-            "cost": "175 modules / 36653 physical lines / 389 direct project imports versus 168 / 36243 / 378, +410 including comparison. Shipping unchanged.",
-            "verified": "dc18c5f24 corrects the corroborating read of the unnamed ordinal. Both cold and authenticated warm replays yielded SHA256 23dc5f22498e15eab5e3ce2e12d007ade6a1be2af71f2f17cd68e72d9ae72028. The earlier verifier displayed row 1 for the row 0 refusal; the original command used the enrolled row in both versions."
-          },
-          "joint_licensed_choice": {
-            "revision": "2380c48c0",
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/licensed-choice/README.md",
-            "proved": "On a backed original and PathIndex.Resources, an admissible byte exists iff the actual fallback offers a file accepted by the original mask and hash consumers. The old choice and its license gate return the same option when the base plan is licensed. The symbol proof and this alternative have distinct contracts.",
-            "cost": "New command and source proof 35721 vs 35848, or 35834 vs 35922 with Main/Original/Transaction retained. Keeping both interfaces and comparison is +167. On the conflicting neighbor the joint policy tests the license 257 times vs 1 previously.",
-            "verification": "Independent fresh kernel checks of Parity, Caller, Public and ordinary SET witnesses including an earlier winning candidate."
-          },
-          "ordinary_preparation_sources": {
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-reader.md",
-            "observations": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/source-observations.json",
-            "decision": "Use exact referent and ordinal readback, including zero vs a nonzero index pointing to empty, on the same-size schedule for both candidates. Verify reaching publish before invoking the registered alternative. A source eligibility premise on pathOrNeededBytes success would be circular."
-          },
-          "ordinary_guard_factoring": {
-            "revision": "0df4c65b6",
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/source-schedule/returned-file/guard-blocks/README.md",
-            "theorem": "All inputs agree for flagBytes, pathBytes, pathOrNeededBytes and publishFlagFile (IO computation). The ordinary preparation result and first diagnostic agree. Successful preparation still conditions the identity proof; no new acceptance or filesystem guarantee follows.",
-            "cost": "Maintained research cone 168/36223/378 vs 168/36243/378 (-20). Including 325 comparator lines gives 172/36548/382 (+305 vs old). No shipping promotion.",
-            "verification": "Root ran separate fresh Applied/Complete/Public kernels and paired original/refactored normal, veto and impossible controls. Prior definition also checked by reflexivity against the original authenticated library."
-          },
-          "installed_provider": {
-            "revision": "7e5f32215",
-            "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/nix-reference/package-observer/README.md#a-stored-suffix-in-a-relocated-ubuntu-libz-package",
-            "source": "Ubuntu AArch64 libz 1.3 with one added provider and search path seeded by upstream 2b4b49d. Ordinary 15113183 + 4ccd, GNU loader and four independently registered whole Nix packages.",
-            "result": "Derived from old RUNPATH index 1494 plus the 81-byte prefix and the forced hash-cell value 51. The 266041-byte predicted file matches the entire ordinary fallback output (3 changed bytes); new provider 42 vs old 23, compress2/uncompress agree, no eligible libseccomp edge, same native masked window. Upstream changes 84 bytes, removes the edge and changes the window. Default Lean chooses the new provider, keeps the edge and changes the window. Withdrawing the new provider prevents loading.",
-            "scope": "Actual nonempty OS/relocation/version/import observations, including 240 mapped imports. General public acceptance and concision are still open. The extra dependency and the two test providers are controlled additions to installed libz."
-          }
-        },
-        "stored_cleanup": {
-          "unselected": "2e420149f0cd3b22fda651b43552c7e8823ddc69",
-          "main": {
-            "modules": 148,
-            "physical": 35130,
-            "delta_shipping_92d": 517,
-            "delta_9bb": 24
-          },
-          "fresh_check": "Same actual ordinary runFlags honors the original bit on watch-8 SET/FORCE. Re-electing support through shifted LOAD moves the operand from offset 328 to 65864 and restores native exit zero. The previous recorded physical span retained a stale byte and the executable exited one.",
-          "proof": "Recorded projects to the existing value reader for all inputs. RegisteredSupport.accepted characterizes final value equality. An original qualification establishes success of the stored-index writer before cleanup. The source implication through the cleanup loop, branch selection, final guards and IO remains open.",
-          "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/acquisition/cleanup/supported-entry/README.md",
-          "proof_successor": {
-            "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/terminal-load/bootstrap/alternative-winner/fitted-bits/soname-slot/acquisition/cleanup/supported-entry/source-cleanup/README.md",
-            "verdict": "Partial original-input constructor derives the actual stored writer, candidate-supported stationary cleanup, final registered bit and exact obsolete window. Four complete derived files match ordinary SET/FORCE with two different owners. Its acquisition still runs the cleanup planner on the derived intermediate; no independently characterized original family implies acquisition or public success.",
-            "cost": "295 extra lines across the measured proof/consumer comparison; extracting a single product body in isolation adds nine."
-          }
-        }
-      }
+      "evidence": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/README.md"
     },
-    "cross_operation": {
-      "typed_trial": {
-        "last_native": {
-          "candidate": "e3ba641fd944f9e48de95ee4594f7dac63df1f21",
-          "upstream": "65 pass / 9 skip",
-          "properties": "25 pass / 6 skip",
-          "repo": "86 pass / 4 fail / 1 skip; selected 90 / 0 / 1",
-          "installed_add": "42/42",
-          "installed_force_rpath": "37/42; selected 41/42",
-          "source": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/README.md",
-          "libz": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/native-family.json"
-        },
-        "matched_installed_and_compound": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/combined-publication/README.md",
-        "complete_case61_on_second_parent": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/case61-reback/root-check.json",
-        "meaning_of_SET": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/README.md",
-        "source_version_resources": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/original-resources/README.md",
-        "proof_boundary": "The original qualifier establishes encoded version rows and every referenced spelling. Fresh reader election and the final cleanup frame still require proof. An independently observed OS-specific segment can rule out a placement accepted by the version qualifier.",
-        "concision_comparison": {
-          "current": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/suite/strict-alternatives/request-residual/compact-reached/README.md",
-          "outstanding": "Test one executable decision about the primary and secondary path occurrence at the typed writer, meaning reader and counted readback. Keep each consumer’s actual reference election and failure order."
-        },
-        "package_reference": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/case61-nix/README.md",
-        "restored_eof": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/restored-eof.md",
-        "bootstrap": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/original-load-tail/installed-unload/prewrite/combined-49b/joined-reback/normal-native-7a42dc63f/suite/forward-interp.md",
-        "provider_availability": "denotation/page-tail/soname/mixed/ordered-cuts/declared-storage/operation-retention/typed-add/defined-pool/case61-nix/needed-provider/README.md"
-      }
-    },
-    "selected_unforced_proof": "denotation/page-tail/soname/mixed/ordered-cuts/from-original/registered-winner/README.md",
-    "evidence": "denotational-design-review.md"
+    "earlier_unforced_proof": "denotation/page-tail/soname/mixed/ordered-cuts/from-original/registered-winner/README.md"
   },
   "continuation": {
     "status": "active",
@@ -393,6 +153,12 @@
       "sha256": "ca7a431c94c97dd11759ba6993bef4ca4d13949ee5a8d524fb530fe4c25408e2",
       "retrieval": "git show c99922077517a64c9fafb1774d917877117d13aa:research/current-plan.json",
       "contents": "Full earlier gate status, decision chronology, research baselines, and scoped comparisons through 07:53 UTC."
+    },
+    "before_stored_suffix_proof": {
+      "revision": "edae195ec15b56fc7dde12b7b226dbea7e795b28",
+      "sha256": "cef5b6ff9c5ab9a7bb203a459d449ae38d4fd7f35370d39ca8d4d020157aa385",
+      "retrieval": "git show edae195ec15b56fc7dde12b7b226dbea7e795b28:research/current-plan.json",
+      "contents": "Complete gate, linked experiments, all matched module counts, candidates, verification incidents and earlier active checkpoints through the installed libz replay. The live gate keeps one source-to-public action."
     }
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
