@@ -150,7 +150,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('sdk',type=Path);p.add_argument('libs',type=Path)
     p.add_argument('--product',type=Path,help='flat selected product source/facets; omit to rebuild the Lean proof dependencies')
-    p.add_argument('--selection',choices=['18a','74'],default='18a')
+    p.add_argument('--selection',choices=['18a','74'],default='74')
     p.add_argument('--cli',type=Path,help='Lean Cli Git clone containing 7802da01; defaults to the local Lake package')
     p.add_argument('--case',action='append',help='run a single named fixture; repeat for several')
     replay(p.parse_args())
