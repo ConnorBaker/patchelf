@@ -1,0 +1,37 @@
+{
+  "product": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "audit": "checked 27 declarations and 23 theorems",
+  "axioms": "'RestoreGrow.valid_append' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "nativeManifestSHA": "23ac274eadb6ff2e786cba375a5f885733ec1b8f97ec3a07718d0be889bbbeaa",
+  "storedBodySHA": "067397ac64f634c111bb8406a81b438d140ac23c2c06d68263bb1aa6d27e5909",
+  "wholeProjectClosures": {
+    "DecodedFrame": {
+      "modules": 26,
+      "physical": 14488,
+      "directEdges": 66
+    },
+    "RestoreNull": {
+      "modules": 16,
+      "physical": 5874,
+      "directEdges": 38
+    },
+    "RestoreGrow": {
+      "modules": 31,
+      "physical": 15047,
+      "directEdges": 73
+    }
+  },
+  "actualObservations": [
+    "(some clipped) type={ raw := 0 } offset=1130983 length=1 first=some 0 dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some clipped-plus) type={ raw := 0 } offset=1130983 length=4 first=some 0 dynstrIdx=some 4 dynstr=true valid=Except.ok ()",
+    "(some clipped-comment) type={ raw := 0 } offset=1130983 length=1 first=some 0 dynstrIdx=some 4 dynstr=true valid=Except.error (Patchelf.Elf.ValidateFailure.sectionBytesOutOfBounds)",
+    "(some clipped-comment-plus) type={ raw := 0 } offset=1130983 length=4 first=some 0 dynstrIdx=some 4 dynstr=true valid=Except.ok ()"
+  ],
+  "images": {
+    "clipped": "93c0a0f551e5961baeec61df9f5071eb8fd5de0052290703987f4343d4b3a0b3",
+    "clipped-plus": "bca4541902c8214fb72f2507b1dea3ef8e28075f86a3d1d802fe35e42300e6e0",
+    "clipped-comment": "f600c10fb2399db428c788b175accf0f688979bff0dc446a7fc7d62d78c760b2",
+    "clipped-comment-plus": "18ea537e3c02f1e3bb3cb3ef38e99b89fb51548f2e3f1a4d1e9a2d38de0705d8"
+  }
+}
