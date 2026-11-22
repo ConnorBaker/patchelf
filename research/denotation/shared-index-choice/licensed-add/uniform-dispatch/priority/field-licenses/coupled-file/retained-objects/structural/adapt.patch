@@ -1,31 +1,17 @@
 --- NoVersionRoles.lean
 +++ NoVersionRoles.lean
-@@ -23,7 +23,6 @@
-       exact pureH old
-   · simp
- 
+@@ -26 +25,0 @@
 -set_option maxHeartbeats 800000 in
- theorem elected (src : ByteArray) : Holds (pathNameSource src) (fun result => ∀ s, result=some s → All s) := by
-   unfold pathNameSource pathNameSourceFor
-   cases hf : identify (src.extract 0 16) with
 --- ReadyVerdict.lean
 +++ ReadyVerdict.lean
-@@ -1,6 +1,5 @@
- import OriginalMismatch
+@@ -2,2 +2 @@
 -import CoupledVersion
 -import TypedFile
 +import StructuralReady
- open Patchelf Elf CLI ClassView MappedPathSet StoredNeeded EarlierRoot CoupledSupport PrefixAdd
- namespace Original2038
- attribute [local instance] ClassView.byteArrayLawfulBEq
-@@ -29,26 +28,8 @@
-         obtain ⟨_,changed,_⟩ := opened taken
-         exact (bad changed).elim⟩
- 
+@@ -32 +31 @@
 -def accepted (o : Original src arg dest path) (m : Model o.q) (n : Named o m)
 +abbrev accepted (o : Original src arg dest path) (m : Model o.q) (n : Named o m)
-     (wire : validateBytes (emit src o.q.ws)=.ok ()) (rel : retainRuntimeRelocations src (emit src o.q.ws)=.ok ())
-     (s : PathNameSource) (hs : pathNameSource src=.ok (some s)) :
+@@ -35,19 +34 @@
 -    E (PLift (checkAppendReady src (emit src o.q.ws) o.parsed.elf s (fun _ => o.text) o.text=.ok ())) := do
 -  let r ← retained o.q s hs
 -  let t := r.now
@@ -46,115 +32,62 @@
 -    simp [wire,r.read,decl,need,meaning,parsed m n.isValid,n.reads.run,n.reads.rp,
 -      a,b,c,d,List.forIn_cons,bind,Except.bind,pure,Except.pure,Except.mapError]⟩
 +    E (PLift (checkAppendReady src (emit src o.q.ws) o.parsed.elf s (fun _ => o.text) o.text=.ok ())) := CoupledNames.accepted o m n wire rel s hs
- end Original2038
 --- Referents.lean
 +++ Referents.lean
-@@ -1,5 +1,5 @@
- import SymbolShape
+@@ -2 +2 @@
 -open Patchelf Elf ClassView MappedPathSet PoolSource I386Image FixedOrigin.GrowingNames
 +open Patchelf Elf ClassView MappedPathSet CoupledSupport FixedOrigin.GrowingNames
- namespace OrdinaryNames
- private def lookupGroup (s : PathNameSource) (key : Site) : Option DeclaredSymbolNames := do
-   let some (w,i) := key | return s.symbols
-@@ -14,7 +14,7 @@
-   simp [byCount,Array.getElem?_eq_getElem hi]
- 
- def checkEntry (s : PathNameSource) (k : Site) (i : Nat) (f : Format) (table pool : ByteArray) :
+@@ -17 +17 @@
 -    PoolSource.E {ns // StoredRunpath.names f table pool=.ok ns ∧ entry s k i=some ns} := do
 +    CoupledSupport.E {ns // StoredRunpath.names f table pool=.ok ns ∧ entry s k i=some ns} := do
-   let ⟨old,ori⟩ ← StoredNeeded.stored (entry s k i)
-   let ⟨n⟩ ← demand (table.size/f.symbol.size=old.size) "symbol table length differs from its original role"
-   let ⟨seen⟩ ← tableNames old f table pool
 --- Refinement.lean
 +++ Refinement.lean
-@@ -17,7 +17,6 @@
-     apply bindR _ _ _ _ (each _ _)
-     intro s; cases s with | yield v => exact ih v | done v => exact reflR _
- attribute [local irreducible] Refines
+@@ -20 +19,0 @@
 -set_option maxHeartbeats 500000 in
- theorem refine_core (u v : Site → Nat → Format → ByteArray → ByteArray → E (Array (Option ByteArray)))
-     (hf : ∀ k i f p q, Refines (u k i f p q) (v k i f p q)) (view f size read) :
-     Refines (coreWith u view f size read) (coreWith v view f size read) := by
 --- RoleElection.lean
 +++ RoleElection.lean
-@@ -25,7 +25,6 @@
- def Decoded (r : PathNameRole) := pathRoleStrings r.pool r.rows = .ok r.strings
- def Traced (s : PathNameSource) := (∀ r ∈ s.linked, Decoded r) ∧ ∀ w ∈ s.worlds, ∀ r ∈ w.2, Decoded r
- 
+@@ -28 +27,0 @@
 -set_option maxHeartbeats 500000 in
- theorem traced (src : ByteArray) : Holds (pathNameSource src) (fun a => ∀ s, a=some s → Traced s) := by
-   unfold pathNameSource pathNameSourceFor
-   cases hf : identify (src.extract 0 16) with
 --- RoleSites.lean
 +++ RoleSites.lean
-@@ -1,5 +1,5 @@
- import SourceNames
+@@ -2 +2 @@
 -open Patchelf Elf ClassView MappedPathSet I386Image PoolSource
 +open Patchelf Elf ClassView MappedPathSet CoupledSupport
- namespace OrdinaryImage
- def roles (f : PathStrings → PathRoleValue (Option ByteArray)) (s : PathNameSource) :=
-   (s.linked.map (fun r => f r.strings), s.worlds.map fun (p,rs) => (p,rs.map fun (r : PathNameRole) => f r.strings))
-@@ -15,8 +15,8 @@
-     return ⟨by simp [h,rest]⟩
-   | _,_ => throw "original and projected rosters differ in length"
- 
+@@ -18,2 +18,2 @@
 -def requested (raw : ByteArray) (xs : PathStrings) :=
 -  (observePathRole xs).setPath 29 (some raw) raw.isEmpty
 +def requested (raw : ByteArray) (xs : PathStrings) : PathRoleValue (Option ByteArray) :=
 +  ⟨(observePathRole xs).retained,#[(29,some raw)]⟩
- 
- def sites (raw : ByteArray) (old fresh : PathNameSource) (tr : Traced fresh) :
-     E (PLift (OrdinaryImage.roles observePathRole fresh=OrdinaryImage.roles (requested raw) old)) := do
 --- SourceNames.lean
 +++ SourceNames.lean
-@@ -1,8 +1,8 @@
+@@ -1 +1 @@
 -import Patchelf.Elf.PathRoleRequest
 +import PathRoleRequest
- import RoleElection
+@@ -3 +3 @@
 -import PublicationProjection
 +import Plain
- import Image
+@@ -5 +5 @@
 -open Patchelf Elf ClassView MappedPathSet I386Image PoolSource
 +open Patchelf Elf ClassView MappedPathSet CoupledSupport
- namespace OrdinaryNames
- local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
- 
-@@ -10,7 +10,7 @@
-   let ⟨plain⟩ ← demand (name.data.contains 0=false) "name contains NUL"
-   let ⟨h⟩ ← demand (pool.extract index (index+name.size+1)=name.push 0) "elected name bytes through NUL"
-   return ⟨(StringTable.lookup_of_stored_bytes _ _ _ h).trans
+@@ -13 +13 @@
 -    (congrArg some (PackageRpath.Publication.visible_of_plain name plain))⟩
 +    (congrArg some (CoupledSupport.visible_of_plain name plain))⟩
- 
- private def step (p : ByteArray) (row : Nat × Nat) (acc : PathStrings) : E (ForInStep PathStrings) := do
-   let (t,i) := row
 --- SymbolIndices.lean
 +++ SymbolIndices.lean
-@@ -1,5 +1,5 @@
- import SourceNames
+@@ -2 +2 @@
 -open Patchelf Elf ClassView MappedPathSet I386Image PoolSource
 +open Patchelf Elf ClassView MappedPathSet CoupledSupport
- namespace OrdinaryNames
- abbrev Vector := Array (Option ByteArray)
- def byCount (anchor : Vector) (n : Nat) := (Array.range n).map (fun i => anchor[i]?.join)
 --- SymbolRoles.lean
 +++ SymbolRoles.lean
-@@ -1,8 +1,9 @@
+@@ -0,0 +1 @@
 +import ObjectAcceptance
- import Referents
+@@ -2 +3 @@
 -open Patchelf Elf ClassView MappedPathSet PoolSource I386Image SourceReads FixedOrigin.GrowingNames
 +open Patchelf Elf ClassView MappedPathSet CoupledSupport SourceReads FixedOrigin.GrowingNames
- namespace OrdinaryNames
- local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+@@ -5 +6 @@
 -private def decoder (s : PathNameSource) (k : Site) (i : Nat) (f : Format) (b p : ByteArray) : PoolSource.E Vector :=
 +private def decoder (s : PathNameSource) (k : Site) (i : Nat) (f : Format) (b p : ByteArray) : CoupledSupport.E Vector :=
-   Subtype.val <$> checkEntry s k i f b p
- private theorem decoded {s k i f b p ys} (h : decoder s k i f b p=.ok ys) :
-     StoredRunpath.names f b p=.ok ys ∧ entry s k i=some ys := by
-@@ -10,22 +11,21 @@
-   | error err => rw [e] at h; contradiction
-   | ok witness => rw [e] at h; cases h; exact witness.property
- 
+@@ -13,6 +14,5 @@
 -def reopen (r : Moved.Image src) :
 -    PoolSource.E {t // pathNameSource r.clean=.ok (some t) ∧ t.meaning.symbols=r.before.meaning.symbols} := do
 -  let f := r.before.view.format
@@ -166,30 +99,17 @@
 +  let r := Original2038.image q s hs
 +  let f := q.vf.format
 +  have parsed : view r.clean=.ok q.vf := q.interpreted
-   let b := r.file
-   let ⟨g,hid⟩ ← getRead (identify (b.window ⟨0,16⟩))
-   let ⟨same⟩ ← demand (g=f) "projected format"
-   let ⟨ok⟩ ← demand (Staged.excluded b f=false) "projected machine or class"
+@@ -23,3 +23,3 @@
 -  let rd := adapter b m.v f
 -  let ⟨some t,h⟩ ← getRead (coreWith (decoder r.before) m.v f b.size rd) | throw "missing name roles"
 -  have traced := shape_core (decoder r.before) (fun k i v => entry r.before k i=some v) (fun _ _ _ _ _ ys seen => (decoded seen).2) m.v f b.size rd _ h t rfl
 +  let rd := adapter b q.vf f
 +  let ⟨some t,h⟩ ← getRead (coreWith (decoder r.before) q.vf f b.size rd) | throw "missing name roles"
 +  have traced := shape_core (decoder r.before) (fun k i v => entry r.before k i=some v) (fun _ _ _ _ _ ys seen => (decoded seen).2) q.vf f b.size rd _ h t rfl
-   let ⟨shape⟩ ← demand (shape t=shape r.before) "projected symbol table group roster differs"
-   have read := refine_core (decoder r.before) (fun _ _ => StoredRunpath.names)
+@@ -28 +28 @@
 -    (fun _ _ _ _ _ ys got => (decoded got).1) m.v f b.size rd _ h
 +    (fun _ _ _ _ _ ys got => (decoded got).1) q.vf f b.size rd _ h
-   have id := hid.trans (congrArg Except.ok same)
-   have source : pathNameSource r.clean=.ok (some t) := by
-     simp only [core_with,rd,b,r.fileActual,adapter_actual] at read id ok
 --- SymbolShape.lean
 +++ SymbolShape.lean
-@@ -9,7 +9,6 @@
-     (h : ∀ x st, Group P st → Holds (f x st) (fun y => Group P (match y with | .done a | .yield a => a)))
-     (initial : Group P a) : Holds (forIn xs a f) (Group P) := by
-   apply invLoop xs f _ _ initial; intro x s old y eq; have a := h x s old y eq; cases y <;> exact a
+@@ -12 +11,0 @@
 -set_option maxHeartbeats 800000 in
- theorem shape_core (decode : Site → Nat → Format → ByteArray → ByteArray → E Vector) (P : Site → Nat → Vector → Prop)
-     (good : ∀ k i f t p, Holds (decode k i f t p) (P k i)) (v f size read) :
-     Holds (coreWith decode v f size read) (fun x => ∀ s, x=some s → Groups P s) := by
