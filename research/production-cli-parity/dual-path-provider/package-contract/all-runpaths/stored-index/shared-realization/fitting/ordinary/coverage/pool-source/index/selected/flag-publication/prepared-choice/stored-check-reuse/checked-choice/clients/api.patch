@@ -1,0 +1,205 @@
+--- a/StoredPolicy.lean
++++ b/StoredPolicy.lean
+@@ -1,45 +1,17 @@
+-import Patchelf.CLI.Flags
+-import SharedCheck
+-open Patchelf Elf ClassView MappedPathSet CLI
++module
++public import Patchelf.CLI.Flags
++public import StoredEvidence
++@[expose] public section
++open Patchelf Elf ClassView MappedPathSet CLI StoredEvidence
+ namespace StoredPolicy
+ local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
+-attribute [local irreducible] pathNameSource policies normalize setMeaning retainChanged
+-  PathVersionNeeds.check PathOccurrences.checkCounted PathOccurrences.goal FileTrailer.split
+-  chooseSet ResolutionCache.cacheOwner pathProgramReads validateBytes
++attribute [local irreducible] pathNameSource acceptElected chooseChanged validateBytes FileTrailer.split
+ 
+-private theorem bindOK {x : Except String α} {f : α → Except String β} (h : (x >>= f) = .ok b) :
+-    ∃ a, x=.ok a ∧ f a=.ok b := by cases x with | error => contradiction | ok a => exact ⟨a,rfl,h⟩
++private theorem passed {p : Prop} [Decidable p] (h : (guard p : Option Unit) = some u) : p := by
++  by_cases truth : p
++  · exact truth
++  · simp [guard,truth] at h
+ 
+-theorem elected (h : checkElected src s t raw force body empty=.ok out) :
+-    (policies t==policies s)=true ∧ out=body := by
+-  unfold checkElected at h
+-  obtain ⟨_,_,h⟩ := bindOK h
+-  obtain ⟨_,_,h⟩ := bindOK h
+-  obtain ⟨_,policy,h⟩ := bindOK h
+-  obtain ⟨_,_,h⟩ := bindOK h
+-  obtain ⟨_,_,h⟩ := bindOK h
+-  exact ⟨by unfold need at policy; split at policy <;> simp_all, (Except.ok.inj h).symm⟩
+-
+-private theorem unoption {x : Except ε α} (h : x.toOption = some a) : x = .ok a := by
+-  cases x <;> simp_all [Except.toOption]
+-
+-private theorem fresh (h : MappedPathSet.check src s raw force body=.ok out) :
+-    out=body ∧ ∃ t, pathNameSource body=.ok (some t) ∧ (policies t==policies s)=true := by
+-  unfold MappedPathSet.check at h
+-  obtain ⟨_,_,h⟩ := bindOK h
+-  obtain ⟨_ | t,seen,h⟩ := bindOK h
+-  · contradiction
+-  · exact ⟨(elected h).2,t,seen,(elected h).1⟩
+-
+-private theorem sameOutput (h : PathOccurrences.check src s raw force body=.ok out) : out=body := by
+-  unfold PathOccurrences.check at h
+-  obtain ⟨_ | t,_,h⟩ := bindOK h
+-  · contradiction
+-  · dsimp only at h
+-    split at h <;> (repeat obtain ⟨_,_,h⟩ := bindOK h) <;> exact (Except.ok.inj h).symm
+-
+-/-- Both exits of the actual stored-mode constructor imply fresh policy
+-equality. The changed exit independently elects the roles on the chosen body. -/
+ theorem equations (original : pathNameSource src=.ok (some s)) (h : storedMode? src raw e force=some out) :
+     (out=src ∨ ((FileTrailer.split src e).body=src ∧ (validateBytes out).isOk=true)) ∧
+     (∃ t, pathNameSource out=.ok (some t) ∧ (policies t==policies s)=true) ∧
+@@ -47,28 +19,23 @@
+   unfold storedMode? at h
+   by_cases shape : (!raw.isEmpty && !raw.data.contains 0)=true
+   · simp only [shape,guard,if_pos,original,Except.toOption,bind,Option.bind_some,pure,Pure.pure] at h
+-    cases first : MappedPathSet.check src s raw force src with
+-    | ok fixedValue =>
+-      simp only [first] at h
+-      have chosen : fixedValue=out := Option.some.inj h
+-      obtain rfl := chosen
+-      obtain rfl := (fresh first).1
+-      exact ⟨Or.inl rfl,⟨s,original,by simp⟩,first⟩
++    cases first : acceptElected src s s raw force src with
++    | ok u =>
++      simp only [first,Except.isOk,Except.toBool,if_true] at h
++      cases Option.some.inj h
++      exact ⟨Or.inl rfl,⟨s,original,by simp⟩,read_checked ⟨src,s,original,first⟩⟩
+     | error why =>
+-      simp only [first] at h
++      simp only [first,Except.isOk,Except.toBool,Bool.false_eq_true,if_false] at h
+       obtain ⟨_,whole,h⟩ := Option.bind_eq_some_iff.mp h
+       obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
+-      obtain ⟨body,picked,h⟩ := Option.bind_eq_some_iff.mp h
++      obtain ⟨body,_,h⟩ := Option.bind_eq_some_iff.mp h
+       obtain ⟨_,valid,h⟩ := Option.bind_eq_some_iff.mp h
+-      cases result : PathOccurrences.check src s raw force body with
+-      | error why => rw [result] at h; contradiction
+-      | ok value =>
+-        rw [result] at h
+-        cases Option.some.inj h
+-        cases sameOutput result
+-        have ck := StoredCompact.chooseSet_checked (unoption picked)
+-        obtain ⟨_,seen⟩ := fresh ck
+-        exact ⟨Or.inr ⟨by split at whole <;> simp_all,by split at valid <;> simp_all⟩,seen,ck⟩
++      obtain ⟨_,_,h⟩ := Option.bind_eq_some_iff.mp h
++      cases Option.some.inj h
++      obtain ⟨t,seen,ok⟩ := body.property
++      exact ⟨Or.inr ⟨eq_of_beq (passed whole),passed valid⟩,
++        ⟨t,seen,(rights ok).2⟩,read_checked body⟩
+   · simp only [guard,shape,bind,Option.bind] at h
+     contradiction
++
+ end StoredPolicy
+--- a/PublicationProjection.lean
++++ b/PublicationProjection.lean
+@@ -23,10 +23,20 @@
+ private theorem needOk (b : Bool) (m : String) : need b m = .ok () ↔ b = true := by
+   cases b <;> simp [need,pure,Except.pure,throw]
+ 
++private theorem mapBindOK {m : Except ε α} {f : α → Except ε β} {g : β → γ}
++    (h : (m >>= f).map g = .ok c) : ∃ a, m = .ok a ∧ (f a).map g = .ok c := by
++  cases m with | error => contradiction | ok a => exact ⟨a,rfl,h⟩
++
+ private theorem targetOfCheck (success : check src s text force out = .ok result) :
+     ∃ t, pathNameSource out = .ok (some t) ∧ checkElected src s t text force out = .ok result := by
+-  obtain ⟨_,h⟩ := unitBind.mp success
+-  rcases eqn : pathNameSource out with e | _ | t <;> simp_all [bind, Except.bind, throw]
++  unfold check checkedCandidate at success
++  obtain ⟨_,_,h⟩ := mapBindOK success
++  obtain ⟨⟨_ | t,seen⟩,_,h⟩ := mapBindOK h
++  · contradiction
++  · obtain ⟨⟨u,yes⟩,_,h⟩ := mapBindOK h
++    cases u
++    cases Except.ok.inj h
++    exact ⟨t,seen,by simp [checkElected,yes,bind,Except.bind,pure,Except.pure]⟩
+ 
+ /-- For ordinary first-NUL text and at most one path per role, the final
+     occurrence gate consumes the very same role check on the same bytes. -/
+@@ -51,7 +61,7 @@
+       ∃ a b, initialObjectsAt src s = .ok a ∧ initialObjectsAt out t = .ok b ∧
+         retainObjectValues src out a b = .ok () := by
+   obtain ⟨t,eqn,h⟩ := targetOfCheck success
+-  unfold checkElected at h
++  simp only [checkElected,acceptElected,bind_assoc] at h
+   simp only [unitBind,needOk,Bool.false_eq_true,if_false] at h
+   obtain ⟨req,meaning,_,ret,version,returned⟩ := h
+   have final : out = result := Except.ok.inj returned
+--- a/FirstCandidate.lean
++++ b/FirstCandidate.lean
+@@ -3,6 +3,7 @@
+ import CleanupSource
+ open Patchelf Elf ClassView MappedPathSet CLI PackageRpath.Publication
+ namespace StoredPolicy
++attribute [local irreducible] checkedCandidate acceptElected pathNameSource cleanup replaceMultiplePathsBytes validateBytes
+ 
+ /-- Eliminate success of the entire stored chooser. After an original writer
+ law (e.g. ordinaryGrows), the remaining target facts are its actual semantic
+@@ -17,17 +18,26 @@
+     (writer : replaceMultiplePathsBytes {forceRpath:=force} src e raw=.ok (.bytes out))
+     (checked : check src s raw force out=.ok out) (valid : (validateBytes out).isOk=true) :
+     storedMode? src raw e force=some out := by
+-  obtain ⟨why,refused⟩ : ∃ why, check src s raw force src=.error why := by
+-    cases h : check src s raw force src with
+-    | error why => exact ⟨why,rfl⟩
+-    | ok v => simp [h,Except.isOk,Except.toBool] at unchanged
+-  have finishOK : finish src s raw force out=.ok out := by
+-    simp only [finish,Research.Fitting.ordinary_cleanup _ _ _ skip,checked,pure,Except.pure]
+-  have occ := occurrence_of_check plain single checked
++  simp only [plain,Bool.not_false,Bool.and_true] at shape
++  have denied : (acceptElected src s s raw force src).isOk = false := by
++    cases h : acceptElected src s s raw force src with
++    | error _ => rfl
++    | ok _ =>
++      have yes : check src s raw force src = .ok src := StoredEvidence.read_checked ⟨src,s,original,h⟩
++      rw [yes] at unchanged
++      exact nomatch unchanged
++  obtain ⟨picked,good,eqv⟩ : ∃ v, checkedCandidate src s raw force out = .ok v ∧ v.val = out := by
++    unfold check at checked
++    cases h : checkedCandidate src s raw force out with
++    | error _ => simp [h,Except.map] at checked
++    | ok v => exact ⟨v,rfl,Except.ok.inj (by simpa only [h,Except.map] using checked)⟩
++  have finishOK : finishChecked src s raw force out=.ok picked := by
++    simp only [finishChecked,Research.Fitting.ordinary_cleanup _ _ _ skip,good,pure,Except.pure]
+   have eq : ((FileTrailer.split src e).body == src)=true := by rw [whole]; exact BEq.rfl
+   simp only [Except.toOption] at rights
+-  simp only [storedMode?,shape,guard,if_pos,original,Except.toOption,bind,Option.bind_some,pure,Pure.pure,
+-    refused,eq,rights,writer,Except.mapError,Except.bind,Except.pure,chooseSet,finishOK,valid,occ]
++  simp only [storedMode?,plain,Bool.not_false,Bool.and_true,shape,guard,if_pos,original,Except.toOption,bind,Option.bind_some,pure,Pure.pure,
++    denied,Bool.false_eq_true,if_false,eq,rights,writer,Except.mapError,Except.bind,Except.pure,
++    chooseChanged,finishOK,Except.orElseLazy,eqv,valid,single,Bool.not_false,Bool.true_or]
+ /-- The actual source-elected growing layout reaches the real file commitment. The three target obligations
+ here are explicitly the complete check, typed validation, and OS payloads. -/
+ theorem firstFileOfLayout (src raw out : ByteArray) (s : PathNameSource) (pe : ParsedElf)
+--- /dev/null
++++ b/StoredEvidence.lean
+@@ -0,0 +1,22 @@
++module
++public import Patchelf.Elf.MappedPathSet
++@[expose] public section
++open Patchelf Patchelf.Elf ClassView MappedPathSet
++namespace StoredEvidence
++private theorem unitBind {x : Except ε Unit} {k : Unit → Except ε α} :
++    (x >>= k) = .ok y ↔ x = .ok () ∧ k () = .ok y := by
++  cases x <;> simp [bind, Except.bind]
++theorem rights (h : acceptElected src s t text force out empty = .ok ()) :
++    hasRequestRole s text = true ∧ (policies t == policies s) = true := by
++  simp only [acceptElected,unitBind] at h
++  obtain ⟨a,_,p,_,_⟩ := h
++  constructor
++  · unfold need at a; split at a <;> simp_all
++  · unfold need at p; split at p <;> simp_all
++
++theorem read_checked (x : Checked src s text force empty) : check src s text force x.val empty = .ok x.val := by
++  obtain ⟨out,t,seen,ok⟩ := x
++  have marked {α : Type} {r : Except String α} {x : α} (h : r = .ok x) : StoredNeeded.marked r = .ok ⟨x,h⟩ := by cases h; rfl
++  simp [check,checkedCandidate,need,(rights ok).1,marked seen,marked ok,bind,Except.bind,pure,Except.pure,Except.map]
++
++end StoredEvidence

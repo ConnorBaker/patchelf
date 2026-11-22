@@ -1,0 +1,131 @@
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -252,22 +252,34 @@
+ def hasRequestRole (source : PathNameSource) (text : ByteArray) : Bool :=
+   text.isEmpty || !source.linked.isEmpty || source.worlds.any (fun (_,rs) => !rs.isEmpty)
+ 
+-def checkElected (src : ByteArray) (source target : PathNameSource) (text : ByteArray) (force : Bool)
++def acceptElected (src : ByteArray) (s t : PathNameSource) (text : ByteArray) (force : Bool)
++    (out : ByteArray) (presentEmpty : Bool := false) : Except String Unit := do
++  need (hasRequestRole s text) "no acquired DYNAMIC for requested path"
++  need (normalize t.meaning == (if presentEmpty then someMeaning s.meaning text force
++    else setMeaning s.meaning text force)) "requested path or retained symbol/string meaning changed"
++  need (policies t == policies s) "retained dynamic policy changed"
++  retainChanged src out
++  PathVersionNeeds.check src s out t
++
++def checkElected (src : ByteArray) (s t : PathNameSource) (text : ByteArray) (force : Bool)
+     (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
+-  need (hasRequestRole source text) "no acquired DYNAMIC for requested path"
+-  need (normalize target.meaning == (if presentEmpty then someMeaning source.meaning text force
+-    else setMeaning source.meaning text force))
+-    "requested path or retained symbol/string meaning changed"
+-  need (policies target == policies source) "retained dynamic policy changed"
+-  retainChanged src out
+-  PathVersionNeeds.check src source out target
++  acceptElected src s t text force out presentEmpty
+   return out
+ 
+-def check (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
+-    (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray := do
+-  need (hasRequestRole source text) "no acquired DYNAMIC for requested path"
+-  let some target ← pathNameSource out | throw "missing emitted path/name roles"
+-  checkElected src source target text force out presentEmpty
++abbrev Checked (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (presentEmpty : Bool := false) := {out : ByteArray // ∃ t, pathNameSource out = .ok (some t) ∧
++      acceptElected src s t text force out presentEmpty = .ok ()}
++
++def checkedCandidate (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (out : ByteArray) (presentEmpty := false) : Except String (Checked src s text force presentEmpty) := do
++  need (hasRequestRole s text) "no acquired DYNAMIC for requested path"
++  let ⟨some t,read⟩ ← StoredNeeded.marked (pathNameSource out) | throw "missing emitted path/name roles"
++  let ⟨(),h⟩ ← StoredNeeded.marked (acceptElected src s t text force out presentEmpty)
++  return ⟨out,t,read,h⟩
++
++def check (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (out : ByteArray) (presentEmpty : Bool := false) : Except String ByteArray :=
++  (checkedCandidate src s text force out presentEmpty).map Subtype.val
+ 
+ /-- The finite source demand set reserves every occurrence of each elected
+ retained spelling, including nonzero empty names. This is conservative when
+@@ -603,31 +615,33 @@
+         start := none
+   DynamicRows.write current words reads
+ 
+-def finish (src : ByteArray) (source : PathNameSource) (text : ByteArray) (force : Bool)
+-    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray := do
+-  let out := (cleanup src source candidate).toOption.getD candidate
+-  let inspect := check src source text force
+-  match inspect out with
+-  | .ok result => return result
++def finishChecked (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) :
++    Except String (Checked src s text force) := do
++  let out := (cleanup src s candidate).toOption.getD candidate
++  let test := checkedCandidate src s text force
++  match test out with
++  | .ok value => return value
+   | .error first =>
+-    if let some alternative := recover then
+-      if let .ok result := alternative out >>= inspect then return result
++    if let some alternate := recover then
++      if let .ok value := alternate out >>= test then return value
+     throw first
+ 
+-/-- The old ordinary implementation remains a candidate; it cannot discharge its
+-own retained-observation obligation merely by producing bytes. -/
+-def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArray)
+-    (force : Bool) (ordinary : Except String ByteArray)
+-    (recover : Option (ByteArray → Except String ByteArray) := none) : Except String ByteArray := do
+-  let some source := source | ordinary
+-  if let .ok same := check src source text force src then return same
+-  let finishCandidate := fun out => finish src source text force out recover
+-  match ordinary >>= finishCandidate with
+-  | .ok out => return out
+-  | .error _ =>
+-    match stored src source (if force then 15 else 29) text >>= finishCandidate with
+-    | .ok out => return out
+-    | .error _ => shortened src source text force >>= finishCandidate
++def finish (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (candidate : ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) :=
++  (finishChecked src s text force candidate recover).map Subtype.val
++
++def chooseChanged (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
++    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) :=
++  let complete := fun out => finishChecked src s text force out recover
++  (ordinary >>= complete).orElseLazy fun _ =>
++    (stored src s (if force then 15 else 29) text >>= complete).orElseLazy fun _ =>
++      shortened src s text force >>= complete
++
++def chooseSet (src : ByteArray) (source : Option PathNameSource) (text : ByteArray) (force : Bool)
++    (ordinary : Except String ByteArray) (recover : Option (ByteArray → Except String ByteArray) := none) := do
++  let some s := source | ordinary
++  ((checkedCandidate src s text force src).orElseLazy fun _ => chooseChanged src s text force ordinary recover).map Subtype.val
+ 
+ /-- A bounded storage realization; full raw windows in loaded pools are a
+ realization resource, while their requested observation stops at the first NUL. -/
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -821,7 +821,7 @@
+ def storedMode? (src path : ByteArray) (e : ElfFile) (force : Bool) : Option ByteArray := do
+   guard (!path.isEmpty && !path.data.contains 0)
+   let some roles ← (ClassView.pathNameSource src).toOption | none
+-  if let .ok fixed := ClassView.MappedPathSet.check src roles path force src then return fixed
++  if (ClassView.MappedPathSet.acceptElected src roles roles path force src).isOk then return src
+   guard ((FileTrailer.split src e).body == src)
+   guard ((ResolutionCache.cacheOwner src e).toOption == some none &&
+     (roles.view.runtimeCacheNotes src).toOption.any List.isEmpty && (pathProgramReads src e).isEmpty)
+@@ -829,9 +829,10 @@
+     let .bytes b ← (replaceMultiplePathsBytes {forceRpath := force} src e path).mapError reprStr
+       | throw "missing ordinary byte candidate"
+     return b
+-  let out ← (ClassView.MappedPathSet.chooseSet src (some roles) path force fitted).toOption
+-  guard ((validateBytes out).isOk)
+-  (PathOccurrences.check src roles path force out).toOption
++  let out ← (ClassView.MappedPathSet.chooseChanged src roles path force fitted).toOption
++  guard ((validateBytes out.val).isOk)
++  guard (!PathOccurrences.multiple roles || (PathOccurrences.check src roles path force out.val).isOk)
++  return out.val
+ 
+ def ordinaryPathInput (a : FlagArgs) (input : ByteArray) : IO ParsedElf := do
+   let pe ← IO.ofExcept <| (parse input).mapError fun err =>

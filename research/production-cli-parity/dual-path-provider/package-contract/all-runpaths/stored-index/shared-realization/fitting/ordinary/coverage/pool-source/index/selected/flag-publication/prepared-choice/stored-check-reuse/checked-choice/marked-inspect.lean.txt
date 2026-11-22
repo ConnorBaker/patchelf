@@ -1,0 +1,6 @@
+def markedInspect (src : ByteArray) (s : PathNameSource) (text : ByteArray) (force : Bool)
+    (out : ByteArray) (presentEmpty := false) : Except String (Checked src s text force presentEmpty) := do
+  need (hasRequestRole s text) "no acquired DYNAMIC for requested path"
+  let ⟨some t,read⟩ ← StoredNeeded.marked (pathNameSource out) | throw "missing emitted path/name roles"
+  let ⟨(),h⟩ ← StoredNeeded.marked (accepted src s t text force out presentEmpty)
+  return ⟨out,t,read,h⟩
