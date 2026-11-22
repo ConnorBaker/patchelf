@@ -36,7 +36,21 @@
     "compressedSHA": "24d4c5bb08a710d610b78cc5d6f6f0e0b18a9726a9db46298564f92f2a9b62bf",
     "decompressedSHA": "301d185fffaee3da2342a61c22d9dbd75d58fe49202905b8cafa1931538ae3b8"
   },
-  "cleanup": "all named borrowers released;bounded guard and teardown pending",
+  "cleanup": {
+    "status": "complete",
+    "rootAbsent": true,
+    "markerAbsent": true,
+    "lastLinkAllocatedBytesRecovered": 549883904,
+    "sharedAllocatedBytesNotClaimed": 0,
+    "boundedGuard": {
+      "symlinksChecked": 956,
+      "preInaccessibleProcessFDDirectories": 463,
+      "postInaccessibleProcessFDDirectories": 468,
+      "incoming": 0,
+      "pointers": 0,
+      "active": 0
+    }
+  },
   "status": "comparison only,no promotion or integration ref mutation",
   "rootIndependentAudit": "all146sources/584facets/146setups+generatedC,2834bindings,436inputhashes,148objects/native checked;allrootloansreleased",
   "suite": "43c4a7b873ddf403637ce659968daec89cf7fccb"
