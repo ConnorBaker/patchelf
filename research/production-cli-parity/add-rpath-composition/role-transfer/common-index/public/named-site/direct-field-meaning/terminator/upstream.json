@@ -1,0 +1,108 @@
+{
+  "binary": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "cases": {
+    "200-6": {
+      "source": "93efc6768a5a6fcd4a7bf8cf07118647a3416e5b4769c0bbd8a16a95ac249217",
+      "output": "4af4ed350a25047d76efec4dfc418c81845ee60b935e7d7a8c8332ee7840b0b0",
+      "size": 460105,
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "named": [
+        "$NRIGIN:x"
+      ],
+      "strings": {
+        "linked": [
+          [
+            [
+              1,
+              "zibpkgdep.so"
+            ],
+            [
+              14,
+              "$ORIGIN:x"
+            ],
+            [
+              29,
+              null
+            ]
+          ]
+        ],
+        "mapped": [
+          [
+            [
+              1,
+              "libpkgdep.so"
+            ],
+            [
+              14,
+              "$ORIGIN:x"
+            ],
+            [
+              29,
+              "$NRIGIN:x"
+            ]
+          ]
+        ]
+      },
+      "process": [
+        1,
+        "OSError: libpkgdep.so: cannot open shared object file: No such file or directory"
+      ]
+    },
+    "208-0": {
+      "source": "ace16242ef30775b8ad615ef2b1ef4e5295be8613433cbae3f7dca566bd717b0",
+      "output": "0b49eba7afd55af08d99c831689fbbe501af48edbeffd3f9f7b3c90babd834f9",
+      "size": 460105,
+      "command": [
+        0,
+        "",
+        ""
+      ],
+      "named": [
+        "$NRIGIN:x"
+      ],
+      "strings": {
+        "linked": [
+          [
+            [
+              1,
+              "zibpkgdep.so"
+            ],
+            [
+              14,
+              "$ORIGIN:x"
+            ],
+            [
+              29,
+              null
+            ]
+          ]
+        ],
+        "mapped": [
+          [
+            [
+              1,
+              "libpkgdep.so"
+            ],
+            [
+              14,
+              "$ORIGIN:x"
+            ],
+            [
+              29,
+              "$NRIGIN:x"
+            ]
+          ]
+        ]
+      },
+      "process": [
+        1,
+        "OSError: libpkgdep.so: cannot open shared object file: No such file or directory"
+      ]
+    }
+  }
+}
