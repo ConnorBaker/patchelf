@@ -1,0 +1,17 @@
+separated.so template OK groups=1 paths=1
+separated.so cleanup OK groups=1 paths=1
+separated.so st_name linked st_name or symbol spelling changes
+separated.so st_size OK groups=1 paths=1
+duplicate spellings at 1 and 20, scheduled 20 OK groups=1 paths=1
+overlap.so template OK groups=1 paths=1
+overlap.so cleanup OK groups=1 paths=1
+overlap.so st_name linked st_name or symbol spelling changes
+overlap.so st_size OK groups=1 paths=1
+all32.so template OK groups=1 paths=1
+all32.so cleanup linked st_name or symbol spelling changes
+all32.so st_name linked st_name or symbol spelling changes
+all32.so st_size OK groups=1 paths=1
+last31.so template OK groups=1 paths=1
+last31.so cleanup OK groups=1 paths=1
+last31.so st_name linked st_name or symbol spelling changes
+last31.so st_size OK groups=1 paths=1

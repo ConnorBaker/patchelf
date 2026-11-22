@@ -1,0 +1,18 @@
+file=separated.so versioned=false
+template assignments=99 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+cleanup-51 assignments=100 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+forced-edit-in-symbol-table assignments=100 resource=declared symbol row changed original=declared symbol row changed observed.roster=Except.error "invalid dynamic symbol name" observed.operation=invalid dynamic symbol name
+file=overlap.so versioned=false
+template assignments=99 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+cleanup-0 assignments=100 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+forced-edit-in-symbol-table assignments=100 resource=declared symbol row changed original=declared symbol row changed observed.roster=Except.error "invalid dynamic symbol name" observed.operation=invalid dynamic symbol name
+file=all32.so versioned=false
+template assignments=99 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+cleanup-0 assignments=100 resource=OK original=OK observed.roster=Except.ok true observed.operation=published search path or retained names differ from the request
+forced-edit-in-symbol-table assignments=100 resource=declared symbol row changed original=declared symbol row changed observed.roster=Except.error "invalid dynamic symbol name" observed.operation=invalid dynamic symbol name
+file=last31.so versioned=false
+template assignments=99 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+cleanup-51 assignments=100 resource=OK original=OK observed.roster=Except.ok true observed.operation=OK
+forced-edit-in-symbol-table assignments=100 resource=declared symbol row changed original=declared symbol row changed observed.roster=Except.error "invalid dynamic symbol name" observed.operation=invalid dynamic symbol name
+file=libz.so.1 versioned=true
+unchanged assignments=0 resource=linked VERNEED section original=linked VERNEED section observed.roster=Except.ok true observed.operation=published search path or retained names differ from the request

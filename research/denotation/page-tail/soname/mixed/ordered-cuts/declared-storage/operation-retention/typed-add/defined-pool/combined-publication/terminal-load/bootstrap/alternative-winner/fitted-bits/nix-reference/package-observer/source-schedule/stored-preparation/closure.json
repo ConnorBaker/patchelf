@@ -1,0 +1,138 @@
+{
+  "after": [
+    182,
+    37086,
+    403
+  ],
+  "before": [
+    168,
+    36243,
+    378
+  ],
+  "deltaModules": [
+    "AllocationBacking",
+    "Bare",
+    "DirectRetention",
+    "OSPathFrame",
+    "ObjectSupport",
+    "Objects",
+    "OriginalPreparation",
+    "OriginalResources",
+    "Preparation",
+    "ProgramBacking",
+    "RelocationFields",
+    "Versions",
+    "VirtualRecord",
+    "Visible"
+  ],
+  "endpoint": [
+    178,
+    36981,
+    399
+  ],
+  "matchedParents": [
+    "Patchelf.Main",
+    "Run",
+    "Transaction",
+    "Original",
+    "AcquireWindow",
+    "Try"
+  ],
+  "new": {
+    "AllocationBacking": {
+      "direct": [
+        "ProgramBacking"
+      ],
+      "physical": 24
+    },
+    "Bare": {
+      "direct": [
+        "Applied",
+        "OSPathFrame"
+      ],
+      "physical": 43
+    },
+    "DirectRetention": {
+      "direct": [
+        "RelocationFields",
+        "OSPathFrame"
+      ],
+      "physical": 56
+    },
+    "OSPathFrame": {
+      "direct": [
+        "Patchelf.Elf.ClassPathSlot",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "physical": 93
+    },
+    "ObjectSupport": {
+      "direct": [
+        "VirtualRecord",
+        "Patchelf.Elf.MappedPathSet"
+      ],
+      "physical": 139
+    },
+    "Objects": {
+      "direct": [
+        "Versions",
+        "ObjectSupport"
+      ],
+      "physical": 98
+    },
+    "OriginalPreparation": {
+      "direct": [
+        "Preparation",
+        "DirectRetention"
+      ],
+      "physical": 45
+    },
+    "OriginalResources": {
+      "direct": [
+        "Objects"
+      ],
+      "physical": 65
+    },
+    "Preparation": {
+      "direct": [
+        "OriginalResources",
+        "Visible"
+      ],
+      "physical": 52
+    },
+    "ProgramBacking": {
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "physical": 19
+    },
+    "RelocationFields": {
+      "direct": [
+        "Patchelf.Elf.SourceInsertion.RowDecoder",
+        "Patchelf.Elf.SourceInsertion.Relocations",
+        "NoteMemoryView",
+        "AllocationBacking"
+      ],
+      "physical": 81
+    },
+    "Versions": {
+      "direct": [
+        "Bare"
+      ],
+      "physical": 102
+    },
+    "VirtualRecord": {
+      "direct": [
+        "Payload"
+      ],
+      "physical": 13
+    },
+    "Visible": {
+      "direct": [
+        "Patchelf.Elf.InterpSection",
+        "Patchelf.Elf.Basic"
+      ],
+      "physical": 13
+    }
+  }
+}

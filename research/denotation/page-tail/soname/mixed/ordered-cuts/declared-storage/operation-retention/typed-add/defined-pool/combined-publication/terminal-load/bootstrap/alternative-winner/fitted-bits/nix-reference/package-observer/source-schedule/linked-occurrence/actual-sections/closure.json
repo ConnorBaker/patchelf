@@ -1,0 +1,122 @@
+{
+  "addedOverPreflight": [
+    "FixedFile",
+    "IndexByte",
+    "NameFootprint",
+    "Patchelf.Elf.PathRoleRequest",
+    "RoleFootprint",
+    "RowPair",
+    "ScalarRole",
+    "SectionPair",
+    "SectionRun",
+    "StoredSections",
+    "StringReads"
+  ],
+  "before": [
+    168,
+    36243,
+    378
+  ],
+  "new": {
+    "FixedFile": {
+      "direct": [
+        "IndexByte",
+        "Patchelf.Elf.SourceInsertion.Frame"
+      ],
+      "physical": 53,
+      "source": "a8b57bdfa71df8df66d5a548e641c815f1c863262f905ff885a3e2be25764593"
+    },
+    "IndexByte": {
+      "direct": [
+        "Patchelf.Elf.StoredNeeded",
+        "Patchelf.Elf.StoredNeeded"
+      ],
+      "physical": 14,
+      "source": "8bfc02b59bb4951b506e64aa56015bc29b29618ee198fcb342fdf5c15ff1fe46"
+    },
+    "NameFootprint": {
+      "direct": [
+        "Patchelf.Elf.SourceInsertion.Frame",
+        "Read",
+        "StringReads"
+      ],
+      "physical": 103,
+      "source": "b4a1f13a1a6a1f876deaacfe05c8cc1316443824c96de7a08ab8f6031f2a06bf"
+    },
+    "Patchelf.Elf.PathRoleRequest": {
+      "direct": [
+        "Patchelf.Elf.ClassPlacement"
+      ],
+      "physical": 79,
+      "source": "f8de084ee1c8cd4178e930542e01ade50fc78550416ee30b911cf175e03f5abc"
+    },
+    "RoleFootprint": {
+      "direct": [
+        "NameFootprint"
+      ],
+      "physical": 51,
+      "source": "652bbd3e575d14b281aaccd078aa75e701464d63e90ed20090c025c69d6fcc23"
+    },
+    "RowPair": {
+      "direct": [
+        "Patchelf.Elf.PathRoleRequest",
+        "ScalarRole"
+      ],
+      "physical": 32,
+      "source": "e1859fc9180d582c7f34458a38ac3f764afa4b81e9ceaf2eca97370689ec3d1b"
+    },
+    "ScalarRole": {
+      "direct": [
+        "FixedFile",
+        "Patchelf.Elf.SourceInsertion.RowDecoder",
+        "RoleFootprint"
+      ],
+      "physical": 69,
+      "source": "3c32f4aaeac91c08420971664925058a9dc64baf24326b6c2ec4e78c6f054080"
+    },
+    "SectionPair": {
+      "direct": [
+        "RowPair",
+        "SectionRun"
+      ],
+      "physical": 48,
+      "source": "5d9abae7853dff52b282194b305d938f9a8f38119d05dc8866db5ec8e23e27cf"
+    },
+    "SectionRun": {
+      "direct": [
+        "Patchelf.Elf.PathSymbolNames"
+      ],
+      "physical": 22,
+      "source": "2ad1ee0bcfd302ed16b6784b624493c27ca9d8662127980ef5918040edc96df2"
+    },
+    "StoredSections": {
+      "direct": [
+        "SectionPair"
+      ],
+      "physical": 20,
+      "source": "1a9759fa4347bff9c12e645aa36021ad386c478349bb36f35b8e7924a5ebabb0"
+    },
+    "StringReads": {
+      "direct": [
+        "Patchelf.Elf.ClassPathSlot"
+      ],
+      "physical": 95,
+      "source": "9bb1c2be33f8b4d34c28efdfeecd94522dcdf752ce8e240f7ea76739cd08ac73"
+    }
+  },
+  "preflight": [
+    182,
+    37086,
+    403
+  ],
+  "sectionEndpoint": [
+    165,
+    36145,
+    378
+  ],
+  "withSections": [
+    193,
+    37672,
+    422
+  ]
+}
