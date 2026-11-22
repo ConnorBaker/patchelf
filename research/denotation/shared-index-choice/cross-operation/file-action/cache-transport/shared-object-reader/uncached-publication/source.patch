@@ -1,0 +1,239 @@
+--- a/BarePublication.lean
++++ b/BarePublication.lean
+@@ -33,0 +34,16 @@
++
++open ClassView StoredNeeded
++namespace Patchelf.Elf.ResolutionCache.Phases
++abbrev initialPathState (src : ByteArray) (pe : ParsedElf) : FlagFileState := ⟨ProgramEditSource.ofInput src pe,none,none,none⟩
++end Patchelf.Elf.ResolutionCache.Phases
++
++namespace CacheFile
++local instance : LawfulBEq ByteArray := byteArrayLawfulBEq
++def rebase (src : ByteArray) (ids : List ObjectId) (old : PackageObjectReads) : ReplacementTransport := fun st b => do
++  let some i ← ResolutionCache.removalIndex st.bytes st.parsed.elf | throw "changed cache step without section erasure"
++  let moved ← afterSectionErasure i ids
++  return (moved,(← old.reopen src b moved).frame)
++theorem reopen {old now : PackageObjectReads} (read : packageObjectReads b ids=.ok now)
++    (values : now.meaning b=old.meaning src) : old.reopen src b ids=.ok now := by
++  simp [PackageObjectReads.reopen,read,values,ClassView.need,Bind.bind,Except.bind,pure,Except.pure]
++end CacheFile
+--- a/CacheBody.lean
++++ b/CacheBody.lean
+@@ -1 +0,0 @@
+-import CacheRun
+@@ -10 +9 @@
+-    (src out : ByteArray) (pe po : ParsedElf) (frame : List Span) (cb : ReplacementTransport) (ids : List ObjectId) (note : NoteFrame)
++    (src out : ByteArray) (pe po : ParsedElf) (frame : List Span) (cb : ReplacementTransport) (ids : Option (List ObjectId)) (note : Option NoteFrame)
+@@ -12 +11 @@
+-    (run : (flagRunActions (args pairs dest files) opts false false (some frame) (some cb)).run (initialPathState src pe) = pure ((),live out po note (some ids)))
++    (run : (flagRunActions (args pairs dest files) opts false false (some frame) (some cb)).run (initialPathState src pe) = pure ((),⟨⟨out,po,#[],none⟩,none,note,ids⟩))
+@@ -14,2 +13,2 @@
+-    (changed : out ≠ src) (valid : validateBytes out=.ok ()) (notes : note.check out=.ok ()) :
+-    ordinaryPathBodyFor (args pairs dest files) opts src false pe (some frame) (some cb)=pure (out,some ids) := by
++    (changed : out ≠ src) (valid : validateBytes out=.ok ()) (notes : ∀ n ∈ note, n.check out=.ok ()) :
++    ordinaryPathBodyFor (args pairs dest files) opts src false pe (some frame) (some cb)=pure (out,ids) := by
+@@ -31,2 +30,5 @@
+-  simp only [pureIO,Bool.false_and,Bool.false_eq_true,if_false,rest,noin,Bool.not_true,valid,notes,ok]
+-  split <;> rfl
++  cases note with
++  | none => simp only [pureIO,Bool.false_and,Bool.false_eq_true,if_false,rest,noin,Bool.not_true,valid]; split <;> rfl
++  | some n =>
++    simp only [pureIO,Bool.false_and,Bool.false_eq_true,if_false,rest,noin,Bool.not_true,valid,notes n rfl,ok]
++    split <;> rfl
+--- a/CacheDrop.lean
++++ b/CacheDrop.lean
+@@ -2 +2 @@
+-import Patchelf.CLI.Flags
++import BarePublication
+@@ -6 +5,0 @@
+-abbrev initialPathState (src : ByteArray) (pe : ParsedElf) : FlagFileState := ⟨ProgramEditSource.ofInput src pe,none,none,none⟩
+--- a/CacheEntry.lean
++++ b/CacheEntry.lean
+@@ -3 +2,0 @@
+-import CacheFrame
+@@ -17 +16 @@
+-    (old now : PackageObjectReads) (moved : List ObjectId) (r : Request)
++    (old now : PackageObjectReads) (moved : Option (List ObjectId)) (r : Request)
+@@ -22 +21 @@
+-    (body : ordinaryPathBodyFor (args pairs dest files) opts src false pe (some old.frame) (some (rebase src ids old))=pure (out,some moved))
++    (body : ordinaryPathBodyFor (args pairs dest files) opts src false pe (some old.frame) (some (rebase src ids old))=pure (out,moved))
+@@ -25 +24 @@
+-    (fresh : packageObjectReads out moved=.ok now) (preserved : now.meaning out=old.meaning src)
++    (fresh : packageObjectReads out (moved.getD ids)=.ok now) (preserved : now.meaning out=old.meaning src)
+@@ -39 +38 @@
+-  change ordinaryPathBodyFor a opts src false pe (some old.frame) (some (rebase src ids old))=pure (out,some moved) at body
++  change ordinaryPathBodyFor a opts src false pe (some old.frame) (some (rebase src ids old))=pure (out,moved) at body
+@@ -50 +49 @@
+-   simp only [ready,check,Option.getD_some,same,ofOK,leftIO]
++   simp only [ready,check,same,ofOK,leftIO]
+--- a/CacheFileSource.lean
++++ b/CacheFileSource.lean
+@@ -0,0 +1 @@
++import CacheRun
+@@ -80,2 +81,2 @@
+-    have finish := ordinary pairs dest files opts src out pe q.wire.after old.frame cb moved n body run restore diff q.wire.validated notes
+-    exact issued pairs dest files opts path src out ids pe old now moved r nonempty enrolled (input _ _ _ opened names ty)
++    have finish := ordinary pairs dest files opts src out pe q.wire.after old.frame cb (some moved) (some n) body run restore diff q.wire.validated (fun _ eq => (Option.some.inj eq) ▸ notes)
++    exact issued pairs dest files opts path src out ids pe old now (some moved) r nonempty enrolled (input _ _ _ opened names ty)
+--- a/CacheFrame.lean
++++ b/CacheFrame.lean
+@@ -7,7 +6,0 @@
+-def rebase (src : ByteArray) (ids : List ObjectId) (old : PackageObjectReads) : ReplacementTransport := fun st b => do
+-  let some i ← ResolutionCache.removalIndex st.bytes st.parsed.elf | throw "changed cache step without section erasure"
+-  let moved ← afterSectionErasure i ids
+-  return (moved,(← old.reopen src b moved).frame)
+-theorem reopen {old now : PackageObjectReads} (read : packageObjectReads b ids=.ok now)
+-    (values : now.meaning b=old.meaning src) : old.reopen src b ids=.ok now := by
+-  simp [PackageObjectReads.reopen,read,values,ClassView.need,Bind.bind,Except.bind,pure,Except.pure]
+--- a/CacheWords.lean
++++ b/CacheWords.lean
+@@ -18,0 +19 @@
++  original : ∃ owners vs, interpret mid=.ok (owners,vs) ∧ r.wanted=(owners.map (action r.options),vs)
+@@ -47 +48 @@
+-  return ⟨ws,wire,⟨lic.1,fun s h => lic.2 s (List.mem_append_left _ h)⟩,changed,fun e page => (result e page).1,(result wire.before.elf none).2,again,same⟩
++  return ⟨ws,wire,⟨lic.1,fun s h => lic.2 s (List.mem_append_left _ h)⟩,changed,fun e page => (result e page).1,⟨owners,aux,seen,want⟩,(result wire.before.elf none).2,again,same⟩
+--- a/ReplacementRun.lean
++++ b/ReplacementRun.lean
+@@ -3,0 +4 @@
++open ResolutionCache.Phases (initialPathState)
+@@ -5,4 +6 @@
+-abbrev start (src : ByteArray) (pe : ParsedElf) : FlagFileState := ⟨ProgramEditSource.ofInput src pe,none,none⟩
+-abbrev finish (out : ByteArray) (po : ParsedElf) : FlagFileState := ⟨⟨out,po,#[],none⟩,none,none⟩
+-private theorem pureIO (x : α) (k : α → IO β) : (pure x >>= k : IO β) = k x := rfl
+-private theorem liftOK {x : α} : (liftM (IO.ofExcept (Except.ok (ε:=String) x)) : FlagRun α) = pure x := rfl
++abbrev finish (out : ByteArray) (po : ParsedElf) : FlagFileState := ⟨⟨out,po,#[],none⟩,none,none,none⟩
+@@ -11 +9 @@
+-    (frame : List Span) (nonempty : a.replacements.isEmpty=false)
++    (frame : List Span) (cb : ReplacementTransport) (nonempty : a.replacements.isEmpty=false)
+@@ -17,2 +15,2 @@
+-    (flagReplacement a opts (some frame)).run (start src pe) = pure ((),finish out po) := by
+-  have cache' : flagDropResolutionCache.run (start src pe) = pure ((),start src pe) := unchangedCache _ cache
++    (flagReplacement a opts (some frame) (some cb)).run (initialPathState src pe) = pure ((),finish out po) := by
++  have cache' : flagDropResolutionCache.run (initialPathState src pe) = pure ((),initialPathState src pe) := unchangedCache _ cache
+@@ -21 +19 @@
+-  conv => lhs; unfold flagReplacement; rw [nonempty]; whnf; arg 2; change ((liftM (IO.ofExcept (request src pe.elf a.replacements)) : FlagRun (Option Request)).run (start src pe)) w; rw [source]; whnf
++  conv => lhs; unfold flagReplacement; rw [nonempty]; whnf; arg 2; change ((liftM (IO.ofExcept (request src pe.elf a.replacements)) : FlagRun (Option Request)).run (initialPathState src pe)) w; rw [source]; whnf
+@@ -23 +21,5 @@
+-  · conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isFalse (by simp [invalid]))
++  case' false => conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isFalse (by simp [invalid]))
++  case' true =>
++    conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isTrue invalid)
++    conv => lhs; whnf; arg 2; change flagDropResolutionCache.run (initialPathState src pe) w; rw [cache']; whnf
++  all_goals
+@@ -25,10 +27,2 @@
+-    conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (r.apply src pe.elf opts.pageSize false frame)) : FlagRun ByteArray).run (start src pe)) w; rw [run]; whnf
+-    conv => lhs; whnf; arg 2; change (flagStep (.ok (.bytes out)) .replaceNeeded).run (start src pe) w; rw [step]; whnf
+-    simp [finish]
+-    change (if out = out then (pure () : FlagRun Unit) else _) (finish out po) w = _
+-    rw [if_pos rfl]; rfl
+-  · conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isTrue invalid)
+-    conv => lhs; whnf; arg 2; change flagDropResolutionCache.run (start src pe) w; rw [cache']; whnf
+-    conv => lhs; whnf; arg 3; tactic => exact Subsingleton.elim _ (.isFalse (by change ¬ ((_ && (src != src)) = true); simp))
+-    conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (r.apply src pe.elf opts.pageSize false frame)) : FlagRun ByteArray).run (start src pe)) w; rw [run]; whnf
+-    conv => lhs; whnf; arg 2; change (flagStep (.ok (.bytes out)) .replaceNeeded).run (start src pe) w; rw [step]; whnf
++    conv => lhs; whnf; arg 2; change ((liftM (IO.ofExcept (r.apply src pe.elf opts.pageSize false frame)) : FlagRun ByteArray).run (initialPathState src pe)) w; rw [run]; whnf
++    conv => lhs; whnf; arg 2; change (flagStep (.ok (.bytes out)) .replaceNeeded).run (initialPathState src pe) w; rw [step]; whnf
+--- a/SourceFile.lean
++++ b/SourceFile.lean
+@@ -1,6 +1,3 @@
+-import OrderedOffers
+-import FileEntry
+-import BodyResult
+-import Published
+-import ExactFramed
+-import WordSource
++import CacheWords
++import CacheEntry
++import ReplacementRun
+@@ -9,4 +6 @@
+-local instance : DecidableEq Auxiliary := inferInstanceAs (DecidableEq (Nat × Nat × Nat × Names))
+-local instance : DecidableEq VersionRequirements := inferInstanceAs (DecidableEq (List (Nat × List Auxiliary)))
+-private def require (p : Prop) [Decidable p] (why : String) : Except String (PLift p) :=
+-  if h : p then .ok ⟨h⟩ else .error why
++open CacheFile (needP)
+@@ -26,2 +20,2 @@
+-  let ⟨nonempty⟩ ← require (pairs.isEmpty=false) "no replacement"
+-  let ⟨enrolled⟩ ← require (ids.isEmpty=false) "no enrolled occurrence"
++  let ⟨nonempty⟩ ← needP (pairs.isEmpty=false) "no replacement"
++  let ⟨enrolled⟩ ← needP (ids.isEmpty=false) "no enrolled occurrence"
+@@ -32,20 +26,5 @@
+-  let ⟨runtime⟩ ← require (r.hasRuntime=true) "no runtime"
+-  let ⟨optsEq⟩ ← require (r.options=pairs) "unexpected request"
+-  let ⟨(((f,sites),aux),ss),read⟩ ← marked ((requirements src.size).run src)
+-  let ⟨as,fields⟩ ← (sourceAssignments src r.options f (o.frame++ss) sites).mapError Subtype.val
+-  let ws := writes sites as
+-  let out := emit src ws
+-  let ⟨lic⟩ ← require (Licensed src ws (o.frame++ss)) "assignments overlap elected reads"
+-  let owners := as.map Prod.fst
+-  have seen : interpret src=.ok (owners,aux) := by
+-    have reads := decoded fields (dst:=out) (fun _ h => emit_word lic h)
+-    simp [interpret,read,reads.1,owners,Bind.bind,Except.bind,pure,Except.pure]
+-  let ⟨want⟩ ← require (r.wanted=(owners.map (action r.options),aux)) "unexpected original observations"
+-  let differs := fun (p : Span × ByteArray) => decide (p.1.bytes src ≠ p.2)
+-  let some ⟨p,hit⟩ := (ws.find? differs).attach | throw "no changed field"
+-  have changed : out≠src := fun eq => of_decide_eq_true (List.find?_some (p:=differs) hit)
+-    (eq ▸ (show p.1.bytes out=p.2 from emit_word lic (List.mem_of_find?_eq_some hit)))
+-  let wire ← NeededWord.qualify src ws (index f (p.1.bytes src)).toUInt64 (index f p.2).toUInt64
+-  have orig : wire.before=pe := Except.ok.inj (wire.opened.symm.trans parsed')
+-  let ⟨again⟩ ← PackageWatch.retained src ws ids o elect
+-  have same := PackageWatch.meaning_eq o (ws:=ws) (src:=src) ⟨lic.1,fun s h => lic.2 s (List.mem_append_left _ h)⟩
++  let ⟨runtime⟩ ← needP (r.hasRuntime=true) "no runtime"
++  let ⟨optsEq⟩ ← needP (r.options=pairs) "unexpected request"
++  let q ← CacheFile.stage src ids o elect r runtime
++  let out := emit src q.ws
++  have orig := Except.ok.inj (q.wire.opened.symm.trans parsed')
+@@ -53,2 +32,2 @@
+-  let ⟨ty⟩ ← require ((pe.elf.header.objType != 2 && pe.elf.header.objType != 3)=false) "unsupported type"
+-  let ⟨arch⟩ ← require (linuxMips32 src=false) "foreign path publication"
++  let ⟨ty⟩ ← needP ((pe.elf.header.objType != 2 && pe.elf.header.objType != 3)=false) "unsupported type"
++  let ⟨arch⟩ ← needP (linuxMips32 src=false) "foreign path publication"
+@@ -56,2 +35,2 @@
+-  let ⟨empty⟩ ← require ((pathProgramReads src pe.elf).isEmpty=true) "retained program reads"
+-  let ⟨named⟩ ← require (((pe.elf.findIdxByName ".dynamic".toUTF8).bind (pe.elf.sections[·]?)).any (·.type==Layout.ShType.SHT_NOBITS)=false) "NOBITS DYNAMIC"
++  let ⟨empty⟩ ← needP ((pathProgramReads src pe.elf).isEmpty=true) "retained program reads"
++  let ⟨named⟩ ← needP (((pe.elf.findIdxByName ".dynamic".toUTF8).bind (pe.elf.sections[·]?)).any (·.type==Layout.ShType.SHT_NOBITS)=false) "NOBITS DYNAMIC"
+@@ -59 +38 @@
+-  let ⟨body⟩ ← require (parts.body=src) "suffix"
++  let ⟨body⟩ ← needP (parts.body=src) "suffix"
+@@ -61 +40 @@
+-  let ⟨hsize⟩ ← require (hs.size=1) "populated holes"
++  let ⟨hsize⟩ ← needP (hs.size=1) "populated holes"
+@@ -65,13 +44,10 @@
+-  let ⟨bound⟩ ← require (own.stop≤src.size) "owner outside file"
+-  let ⟨free⟩ ← require (own.ranges.any (fun z => g.start<z.stop && z.start<g.stop)=false) "owned hole"
+-  let ⟨order⟩ ← require (g.start≤g.stop) "reversed hole"
+-  let ⟨fit⟩ ← require (g.stop≤src.size) "hole outside file"
+-  let ⟨held⟩ ← require (Licensed src ws [⟨g.start,g.stop-g.start⟩]) "changed populated hole"
+-  have rest := hole src ws pe wire.after g wire.reopened (orig ▸ wire.owners) body sole bound free order fit held changed
+-  have result (page : Option Nat) : r.apply src pe.elf page false o.frame=.ok out ∧ interpret out=.ok r.wanted := by
+-    obtain ⟨b,applied,obs,_⟩ := registered r runtime seen want ⟨f,sites,aux,ss,as,read,fields,lic⟩ pe.elf page false
+-    cases exactFramed r runtime read fields lic applied
+-    exact ⟨applied,obs⟩
+-  have dep := (result none).2
+-  have obs := dep.trans (congrArg Except.ok (want.trans (by rw [optsEq])))
+-  return ⟨out,changed,wire.validated,⟨owners,aux,seen,obs⟩,⟨o,elect,again,same⟩,by
++  let ⟨bound⟩ ← needP (own.stop≤src.size) "owner outside file"
++  let ⟨free⟩ ← needP (own.ranges.any (fun z => g.start<z.stop && z.start<g.stop)=false) "owned hole"
++  let ⟨order⟩ ← needP (g.start≤g.stop) "reversed hole"
++  let ⟨fit⟩ ← needP (g.stop≤src.size) "hole outside file"
++  let ⟨held⟩ ← needP (Licensed src q.ws [⟨g.start,g.stop-g.start⟩]) "changed populated hole"
++  have rest := hole src q.ws pe q.wire.after g q.wire.reopened (orig ▸ q.wire.owners) body sole bound free order fit held q.changed
++  return ⟨out,q.changed,q.wire.validated,by
++    obtain ⟨owners,aux,seen,want⟩ := q.original
++    exact ⟨owners,aux,seen,q.observed.trans (congrArg Except.ok (want.trans (by rw [optsEq])))⟩,
++    ⟨o,elect,q.fresh,q.same⟩,by
+@@ -79,7 +55,7 @@
+-    have applied := (result opts.pageSize).1
+-    have act := replacement (args pairs dest files) opts src out pe wire.after r o.frame nonempty requested cache applied
+-      changed (Array.isEmpty_iff.mp empty) wire.reopened
+-    have run := actions pairs dest files opts o.frame _ _ named act
+-    have result := ordinary pairs dest files opts src out pe wire.after o.frame body run rest changed wire.validated
+-    exact issued pairs dest files opts path src out ids pe o r nonempty enrolled (input _ _ _ parsed' names ty) elect
+-      requested result arch runtime dep again same w z got⟩
++    let cb := CacheFile.rebase src ids o
++    have act := replacement (args pairs dest files) opts src out pe q.wire.after r o.frame cb nonempty requested cache
++      (q.apply _ _) q.changed (Array.isEmpty_iff.mp empty) q.wire.reopened
++    have run := cacheActions pairs dest files opts o.frame _ _ cb named act
++    have finish := CacheFile.ordinary pairs dest files opts src out pe q.wire.after o.frame cb none none body run rest q.changed q.wire.validated (by simp)
++    exact CacheFile.issued pairs dest files opts path src out ids pe o o none r nonempty enrolled
++      (CacheFile.input _ _ _ parsed' names ty) elect requested finish arch runtime q.observed q.fresh q.same w z got⟩
