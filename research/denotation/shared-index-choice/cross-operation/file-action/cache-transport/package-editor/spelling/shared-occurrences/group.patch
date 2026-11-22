@@ -1,0 +1,59 @@
+--- a/lean/Patchelf/Elf/PrivateNeededSpelling.lean
++++ b/lean/Patchelf/Elf/PrivateNeededSpelling.lean
+@@ -14,6 +14,7 @@
+ 
+ structure Offer where
+   site : Site
++  otherWords : List Span
+   format : Format
+   runtime : Span
+   linked : Span
+@@ -22,8 +23,8 @@
+   meaning : PathNameMeaning
+ 
+ def Offer.writes (o : Offer) (i : Nat) : Words :=
+-  [(o.site.word,StoredNeeded.encode o.format o.site.word.len i),
+-   (⟨o.linked.pos+i,o.names.2.size+1⟩,o.names.2.push 0)]
++  (o.site.word :: o.otherWords).map (fun word => (word, StoredNeeded.encode o.format word.len i)) ++
++    [(⟨o.linked.pos+i,o.names.2.size+1⟩,o.names.2.push 0)]
+ 
+ def Offer.protected (o : Offer) (i : Nat) : List Span :=
+   ⟨o.runtime.pos+i,o.names.1.size+1⟩ :: o.reads
+@@ -48,16 +49,21 @@
+     let old ← decode f s (s.word.bytes src)
+     let w := action pairs old
+     return if old == w then none else some (s,rt,sh,w.2)
+-  let [(site,rt,linked,names)] := changed | throw "requires one changed dependency operand"
++  need (changed.any fun (s,_,_,n) => (s.choose n (StoredNeeded.permits src frame f s)).isNone)
++    "all changed operands admit stored names"
++  let (site,rt,linked,names) :: rest := changed | throw "requires a changed dependency operand"
++  let others := rest.map (fun (s,_,_,_) => s.word)
++  need (rest.all fun (s,r,l,n) => !s.version && r == rt && l == linked && n == names &&
++    s.word.len == site.word.len)
++    "requires a common name, string owners, and index width"
+   need (!site.version && !names.2.isEmpty && !names.2.data.contains 0) "requires a plain linked NEEDED spelling"
+-  need ((site.choose names (StoredNeeded.permits src frame f site)).isNone) "an enrolled stored spelling already exists"
+   let some roles ← pathNameSource src | throw "requires native package string roles"
+   let v := roles.view
+   let di ← uniqueIndex v.sections (·.kind == 6) "private linked pool's DYNAMIC owner"
+   let some dyn := v.sections[di]? | throw "missing DYNAMIC section"
+   let some pool := v.sections[dyn.link]? | throw "missing private linked table"
+   let origins := roles.worlds.flatMap fun (_,rs) => rs.map (·.phtOrigin)
+-  need (v.dynamicFieldAllowed dyn origins true site.word && pool.file == linked && pool.kind == 3 &&
++  need ((site.word :: others).all (v.dynamicFieldAllowed dyn origins true) && pool.file == linked && pool.kind == 3 &&
+     dyn.link != v.names && f.field src f.sectionTable (v.shBase dyn.link) .flags == 0 &&
+     v.sections.zipIdx.all (fun (s,j) => (j == di || s.link != dyn.link) &&
+       (j == dyn.link || s.kind == 8 || !s.file.overlaps linked)) &&
+@@ -69,10 +75,10 @@
+   for ((tag,i),j) in rows.zipIdx do
+     need (supportedTag tag) "unknown private string table consumer"
+     let operand := f.dynamic.locate .value (dyn.file.pos+j*f.dynamic.size)
+-    if pathStringTag tag && !(tag == 1 && operand == site.word) then
++    if pathStringTag tag && !(tag == 1 && (site.word :: others).contains operand) then
+       let some name := site.linked.lookup i | throw "invalid linked dynamic name"
+       reads := ⟨linked.pos+i,name.size+1⟩ :: reads
+-  return ⟨site,f,rt,linked,names,reads,wanted pairs roles.meaning⟩
++  return ⟨site,others,f,rt,linked,names,reads,wanted pairs roles.meaning⟩
+ 
+ def construct (src : ByteArray) (o : Offer) : Except String ByteArray := do
+   let some i := o.site.codes.find? (o.permits src) | throw "no licensed spelling location"

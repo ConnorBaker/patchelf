@@ -1,0 +1,19 @@
+--- a/lean/Patchelf/Elf/PrivateNeededSpelling.lean
++++ b/lean/Patchelf/Elf/PrivateNeededSpelling.lean
+@@ -49,14 +49,13 @@
+     let old ← decode f s (s.word.bytes src)
+     let w := action pairs old
+     return if old == w then none else some (s,rt,sh,w.2)
+-  need (changed.any fun (s,_,_,n) => (s.choose n (StoredNeeded.permits src frame f s)).isNone)
+-    "all changed operands admit stored names"
+   let (site,rt,linked,names) :: rest := changed | throw "requires a changed dependency operand"
+   let others := rest.map (fun (s,_,_,_) => s.word)
+   need (rest.all fun (s,r,l,n) => !s.version && r == rt && l == linked && n == names &&
+-    s.word.len == site.word.len)
++    s.word.len == site.word.len && (s.choose n (StoredNeeded.permits src frame f s)).isNone)
+     "requires a common name, string owners, and index width"
+   need (!site.version && !names.2.isEmpty && !names.2.data.contains 0) "requires a plain linked NEEDED spelling"
++  need ((site.choose names (StoredNeeded.permits src frame f site)).isNone) "an enrolled stored spelling already exists"
+   let some roles ← pathNameSource src | throw "requires native package string roles"
+   let v := roles.view
+   let di ← uniqueIndex v.sections (·.kind == 6) "private linked pool's DYNAMIC owner"

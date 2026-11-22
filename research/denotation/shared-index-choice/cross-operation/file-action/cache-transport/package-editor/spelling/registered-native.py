@@ -19,7 +19,7 @@ def logged(path):
     return cmd[1:]
 
 
-def check(sdk, project):
+def check(sdk, project, compare, receipt):
     with tempfile.TemporaryDirectory(prefix='patchelf-spelling-enrolled-') as tmp:
         work = Path(tmp)
         native = project / '.lake/build'
@@ -44,6 +44,12 @@ def check(sdk, project):
         subprocess.run(link, check=True)
         replay = subprocess.check_output([sys.executable, '-B', HERE / 'overlap.py', '--registered', enrolled])
         assert replay == (HERE / 'overlap.jsonl').read_bytes()
+        if compare:
+            cases = HERE / 'shared-occurrences/cases.py'
+            results = subprocess.check_output([sys.executable, '-B', cases, sdk / 'lean', *compare,
+                                               '--check-proof', '--registered', enrolled])
+            receipt.write_bytes(results)
+            print('matched', len(results.splitlines()), 'group source, VM and native cases', flush=True)
         print('compiled FileRun', hashlib.sha256(source.read_bytes()).hexdigest(),
               'native', hashlib.sha256(enrolled.read_bytes()).hexdigest(),
               'matches all', len(replay.splitlines()), 'VM cases')
@@ -53,5 +59,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('sdk', type=Path)
     parser.add_argument('project', type=Path)
+    parser.add_argument('--compare', nargs=2, type=Path, metavar=('SINGLE', 'GROUP'))
+    parser.add_argument('--receipt', type=Path)
     a = parser.parse_args()
-    check(a.sdk.resolve(), a.project.resolve())
+    if bool(a.compare) != bool(a.receipt):
+        parser.error('--compare and --receipt must be given together')
+    check(a.sdk.resolve(), a.project.resolve(), a.compare, a.receipt)

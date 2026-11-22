@@ -1,0 +1,49 @@
+{
+  "experiment": "lean 4.29.1, same flat LEAN_PATH, default build with warning-as-error and 200000 heartbeats; both variants use module setup name, isModule, options, empty importArts; only difference is the optional package field",
+  "absent_matches": "standalone 27-module reverse rebuild",
+  "patchelf_matches": "clean Lake native build",
+  "facets": {
+    "Patchelf.Elf.PrivateNeededSpelling": {
+      "unpackaged": {
+        ".olean": "8a98c0f567aa8a9f97b244a14c197f1fe6cb801425515cbcc0ddbb027d33664b",
+        ".olean.private": "b3fa124cfcd50f12efa62778f479b9426d05d912ba530ff93aa013fb8971e4ef",
+        ".olean.server": "3303942ff132765753d81314f66d151905a852e391f443baa69df13bcf883b00",
+        ".ir": "7abd8380fa94260bd629eceefb4ae1b9aa192b4e1479103bee03c7e055387ce5"
+      },
+      "packaged": {
+        ".olean": "aa6e249928a70aa2bf92017f90d042a16794a49b5942466fb286d68fc8a078f5",
+        ".olean.private": "c36bbd34f5efc7f21c018b514b344a1a33fbbab3f2218829c19e7216ccab29e7",
+        ".olean.server": "a3c59064418dd58512d2c60d0b1c943441cb4ab5dccdcf8f1b5a7fe7dffbc7d9",
+        ".ir": "7abd8380fa94260bd629eceefb4ae1b9aa192b4e1479103bee03c7e055387ce5"
+      }
+    },
+    "Patchelf.CLI.Flags": {
+      "unpackaged": {
+        ".olean": "f452498023cc2bd8e77f1ebc04282f0fd36982380a6576eca615cee054089c37",
+        ".olean.private": "3b8c6e0bae64b9d27ceb91bffde62528bfa694848ed2ce226876a381806981dc",
+        ".olean.server": "c961180eae76f862b19792b803e96139c5318a2c33299d69c53e3b90e8693155",
+        ".ir": "6f9dd2c08a35c1d2755ee303048d9311afcfad89ae1fe76db7bd629fe5b6ce47"
+      },
+      "packaged": {
+        ".olean": "33c28df7af971f722d27c7edf1c877f00cea0f999c570ecc1f3025ea0f682db3",
+        ".olean.private": "fdc00d6745b080f96c800af136dadf90f476713cbad756716b9bd1f2174412cf",
+        ".olean.server": "cdd91cf5a452351132def33cadc6ce7fe0440b8de8ccb4e3090e85b486c57e82",
+        ".ir": "6f9dd2c08a35c1d2755ee303048d9311afcfad89ae1fe76db7bd629fe5b6ce47"
+      }
+    },
+    "Patchelf.Main": {
+      "unpackaged": {
+        ".olean": "818202a5a201ec34d992cfd126a64aceffface055dac8cc952d599a7b4bf287a",
+        ".olean.private": "bcfc41187ba5d4e6c27fbf5b2b3aafbb631b37c632c307956681db0cd483390c",
+        ".olean.server": "d590b23f8e6c68b174837e22ddb58f5952b5ff3679a140f1fa6fce27d1775c83",
+        ".ir": "756767c9326a89afde60b42fbcfca3c8658840fa5451c5076df64a6d96b1ca45"
+      },
+      "packaged": {
+        ".olean": "d50c5642bd454e36fc5d6596c12c7cda8d88c6904c28d36b8a4fff46f5a612ce",
+        ".olean.private": "21adf941bed2274be4fac946f0a069dfd5f477fe3e3effd7333f4f12c340e6c3",
+        ".olean.server": "9e0b3c964cadd94f3050e69a96378a0f4ed9a9e1d4ecb656b4e25155a5ace92a",
+        ".ir": "756767c9326a89afde60b42fbcfca3c8658840fa5451c5076df64a6d96b1ca45"
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Executable Lean package editor on upstream master
 
+The current [grouped editor](spelling/shared-occurrences/README.md) includes the earlier editor documented below. Its standalone bundle requires only upstream master and includes the missing-spelling implementation. [Current source bundle](spelling/shared-occurrences/candidate.bundle)
+
 Commit `72e1b44db9fe7845f3d7c37fd6c53e75268bafef` is a buildable research candidate with one parent, upstream patchelf `2b4b49d36b62690860414dd127f567be4f1f3208`. The bundle contains the complete Lean project, its existing native support and tests, and the strengthened print-and-SET regression. The C++ source tree has the same Git tree ID as upstream. A clean checkout fetched the pinned Lean CLI dependency, built with Lean 4.29.1 on AArch64 Linux and produced the same native executable as the separately assembled, proof-bound sources. The shipping integration remains at `03b09da90`. [Git bundle](candidate.bundle) · [Source, binary and suite identities](verification.json)
 
 From this directory the following reproduces the source checkout and executable. The upstream commit is the bundle's only prerequisite.

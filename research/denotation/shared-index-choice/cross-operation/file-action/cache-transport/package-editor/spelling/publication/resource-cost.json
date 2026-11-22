@@ -1,0 +1,104 @@
+{
+  "singleton_joint_manifest_sha256": "53ec2a85857245808d81b6b4e4cac611f5e0ac599add2e0de9c9f8bfbc2212ed",
+  "roots": [
+    "Patchelf.Main",
+    "SourceFile",
+    "CachePublication",
+    "SpellingFileSource"
+  ],
+  "units": [
+    "project modules",
+    "physical lines",
+    "distinct direct project imports"
+  ],
+  "originally_stored_local_decode": [
+    238,
+    40589,
+    515
+  ],
+  "selected_compact": [
+    237,
+    40549,
+    513
+  ],
+  "selected_plus_optional_local_decode": [
+    239,
+    40602,
+    517
+  ],
+  "measured_delta_at_file_contract": [
+    -1,
+    -40,
+    -2
+  ],
+  "delta_with_optional_local_decode": [
+    1,
+    13,
+    2
+  ],
+  "original_variant_recompiled": {
+    "Construction": {
+      "source": "9bcadf7abea7e8788e0ef1faeac309a364296170942f6726b3e5978be34bc324",
+      "lines": 43,
+      "imports": [
+        "Patchelf.Elf.PrivateNeededSpelling",
+        "PoolWords"
+      ],
+      "facets": {
+        ".olean": "2b5a0a836d22d044671ef2cd7249e9d8eff69a5d5732034329bfea52ed5da27c"
+      }
+    },
+    "Original": {
+      "source": "de4b07c10465362d933c4a26248c95f38c98f63470eeec01d4aa8943966b7849",
+      "lines": 47,
+      "imports": [
+        "Construction",
+        "ObjectReadFrame",
+        "UsefulImage"
+      ],
+      "facets": {
+        ".olean": "28cfa5de9d21c0e301daae0d050d97eb60f23608b1b22e55fcf94065541ed3fa"
+      }
+    },
+    "SpellingFile": {
+      "source": "1a480e9849930b597b917388a242269475f31fa2d7f00464565f04043d52dc57",
+      "lines": 56,
+      "imports": [
+        "CacheEntry",
+        "Original"
+      ],
+      "facets": {
+        ".olean": "cb5c916c77a3474cf7e48d17d3014da0a9b9dd8baa152c53e8ef64f60ef6dadf"
+      }
+    },
+    "SpellingFileSource": {
+      "source": "65dcfbe0f3b105d347098cd56e823060c83fc67556ce7c854aa1a018722cbf6d",
+      "lines": 40,
+      "imports": [
+        "SourceRequest",
+        "SpellingFile",
+        "SpellingRoleEffect"
+      ],
+      "facets": {
+        ".olean": "452b42926459c24c3237dd42c95ef8ff512bb6f3acaa7dcc272ca1a511808919"
+      }
+    }
+  },
+  "optional_recompiled": {
+    "source": "22e165e5093d07e2510d21659421e07f416febbf2ed6c70effd57cb46ddec903",
+    "lines": 10,
+    "imports": [
+      "Construction",
+      "Original"
+    ],
+    "facets": {
+      ".olean": "cd1a9a35d6e677e763d231f471980a3de6d99d47df0f0ca4313da7b7b4280705"
+    }
+  },
+  "parser_control_sha256": "a55ae7883a16de426cc8ee242539fd1d3ab1a085bb0bdf994bec57da42d22458",
+  "identical_original_and_compact_results": {
+    "both": "45fce618998392c99b0575e66814fd0d68320370a8a505c4ece7373e1b2afd7e",
+    "one": "cf7784b3904ce2fa9bf8e8437ec7f2bb316ca6600f686513cc440113df13db68",
+    "repeated": "cf7784b3904ce2fa9bf8e8437ec7f2bb316ca6600f686513cc440113df13db68"
+  }
+}

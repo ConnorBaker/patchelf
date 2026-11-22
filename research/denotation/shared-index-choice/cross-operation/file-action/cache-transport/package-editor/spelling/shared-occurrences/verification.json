@@ -1,0 +1,62 @@
+{
+  "commit": "6fff451b0376ee9be4c33b5ba6a6ed4fc632bb61",
+  "tree": "2f0936e434c78b7e61450f2339fe56e9d0f3b008",
+  "parent": "2a29ff5c15952aec301dc26a8d2e6228e76c1d61",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "bundle_sha256": "c2d56e89b41f8941be312b7ccbb5f821ebe4446b8b29d21bf8a3cdb4de7c9917",
+  "bundle_bytes": 803389,
+  "sources_compared_to_clean_tree": 308,
+  "ordinary_native": "635a6d0ec6b530538cc751d51e43420d9d679fc6ec4c4958edf75e725e210561",
+  "registered_native": "d29c2071c593b7591ee4b864c12523791bd018a5a0e184c5925fb711f2a35dab",
+  "regressions": {
+    "official": [
+      65,
+      0,
+      9
+    ],
+    "repository": [
+      90,
+      0,
+      1
+    ],
+    "seeded": [
+      25,
+      0,
+      6
+    ],
+    "strengthened_print_and_set": "passed",
+    "84_installed_edits_and_2_loaded_apis": "identical to base outcomes and files"
+  },
+  "source_and_full_command_comparisons": {
+    "earlier_singleton_grid": 18,
+    "grouped_literal_cases": 9,
+    "previous_file_certificates": 12,
+    "multi_owner_controls": 6
+  },
+  "proof_closure": {
+    "roots": [
+      "Patchelf.Main",
+      "SpellingFileSource",
+      "SourceFile",
+      "CachePublication"
+    ],
+    "modules": 237,
+    "physical": 40551,
+    "distinct_project_edges": 513
+  },
+  "fresh_build": {
+    "compiler": "Lean 4.29.1",
+    "configured_package_modules": 148,
+    "research_modules": 89,
+    "file_bindings": 237,
+    "imports": 513,
+    "only_differences_from_direct_comparison": {
+      "modules": 3,
+      "facets": 9,
+      "one_variable": "Lake compiler package name patchelf",
+      "ir_identical": true
+    }
+  },
+  "root_independent_fresh_kernel": "pass",
+  "root_checked_declarations_in_seventeen_changed_proof_modules": 718
+}

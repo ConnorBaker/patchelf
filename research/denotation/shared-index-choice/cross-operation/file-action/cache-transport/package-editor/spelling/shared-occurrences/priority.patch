@@ -1,0 +1,52 @@
+--- a/StoredPriority.lean
++++ b/StoredPriority.lean
+@@ -84,6 +84,9 @@
+   | error => cases h
+   | ok a => exact ⟨a,rfl,h⟩
+ 
++private theorem needTrue {u : Unit} (h : ClassView.need b label = .ok u) : b = true := by
++  cases b <;> simp_all [ClassView.need]
++
+ theorem preservesStored (h : Useful src pairs frame) (offer : NeededSpelling.Offer) :
+     NeededSpelling.offers src pairs frame ≠ .ok offer := by
+   intro success
+@@ -91,25 +94,18 @@
+   obtain ⟨⟨_,notes⟩,_,s₁⟩ := bindOk success
+   obtain ⟨⟨⟨⟨f,sites⟩,ext⟩,ss⟩,read,s₂⟩ := bindOk s₁
+   obtain ⟨rows,found,s₃⟩ := bindOk s₂
+-  cases rows with
+-  | nil => cases s₃
+-  | cons row rest =>
+-    cases rest with
+-    | cons => cases s₃
+-    | nil =>
+-      rcases row with ⟨site,rt,sh,names⟩
+-      obtain ⟨_,_,s₄⟩ := bindOk s₃
+-      obtain ⟨_,noCode,_⟩ := bindOk s₄
+-      obtain ⟨⟨s,a,b⟩,mem,origin⟩ := cameFrom _ found (List.mem_cons_self)
+-      cases reading : decode f s (s.word.bytes src) with
+-      | error e => simp [reading,Bind.bind,Except.bind] at origin
+-      | ok old =>
+-        by_cases keep : old = action pairs old
+-        · have eq : (old == action pairs old) = true := beq_iff_eq.mpr keep
+-          simp only [reading,Bind.bind,Except.bind,eq,if_true,pure,Except.pure,Except.ok.injEq,reduceCtorEq] at origin
+-        · simp [reading,keep,Bind.bind,Except.bind,pure,Except.pure] at origin
+-          obtain ⟨rfl,rfl,rfl,rfl⟩ := origin
+-          have offered := originalSites h sites read (s,a,b) mem old reading keep
+-          cases yes : s.choose (action pairs old).snd (StoredNeeded.permits src frame f s) <;>
+-            simp [yes,ClassView.need] at offered noCode
++  obtain ⟨_,without,_⟩ := bindOk s₃
++  obtain ⟨⟨site,rt,sh,names⟩,inRows,noCode⟩ := List.any_eq_true.mp (needTrue without)
++  obtain ⟨⟨s,a,b⟩,mem,origin⟩ := cameFrom _ found inRows
++  cases reading : decode f s (s.word.bytes src) with
++  | error e => simp [reading,Bind.bind,Except.bind] at origin
++  | ok old =>
++    by_cases keep : old = action pairs old
++    · have eq : (old == action pairs old) = true := beq_iff_eq.mpr keep
++      simp only [reading,Bind.bind,Except.bind,eq,if_true,pure,Except.pure,Except.ok.injEq,reduceCtorEq] at origin
++    · simp [reading,keep,Bind.bind,Except.bind,pure,Except.pure] at origin
++      obtain ⟨rfl,rfl,rfl,rfl⟩ := origin
++      have offered := originalSites h sites read (s,a,b) mem old reading keep
++      cases yes : s.choose (action pairs old).snd (StoredNeeded.permits src frame f s) <;>
++        simp [yes] at offered noCode
+ end PrivateSpellingPublication
