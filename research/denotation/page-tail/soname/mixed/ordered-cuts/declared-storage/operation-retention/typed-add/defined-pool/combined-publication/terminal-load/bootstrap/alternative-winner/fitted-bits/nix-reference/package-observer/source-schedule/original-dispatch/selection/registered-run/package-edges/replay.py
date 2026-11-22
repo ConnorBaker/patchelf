@@ -83,6 +83,7 @@ def experiment(w, sdk, old, new):
     old_text = REQUEST + ":" + TARGET + "/lib"
     subprocess.run(["ld", "-s", "-shared", "--hash-style=gnu", "-soname", REQUEST, "-rpath", old_text,
                     obj, "-o", source], check=True)
+    assert "(NEEDED)" not in text(["readelf", "-dW", source])
     address = source.read_bytes().index(old_text.encode()) + 45
     for n in ["patchelf.cc", "patchelf.h", "elf.h"]:
         (w / n).write_bytes(subprocess.check_output(["git", "-C", REPO, "show", REV + ":src/" + n]))
