@@ -22,8 +22,9 @@ cli = '7802da01beb530bf051ab657443f9cd9bc3e1a29'
 
 def check(a):
     sdk, fixture = a.sdk.resolve(), a.source.resolve()
-    manifest = json.loads(gzip.decompress((here/'bindings.json.gz').read_bytes()))
-    expected = json.loads((here/'cases.json').read_text())
+    packet = here/'pointwise' if a.pointwise else here
+    manifest = json.loads(gzip.decompress((packet/'bindings.json.gz').read_bytes()))
+    expected = json.loads((packet/'cases.json').read_text())
     assert sha(fixture)==expected['installed']['source']
     with tempfile.TemporaryDirectory(prefix='moved-cleanup-') as tmp:
         work = Path(tmp)
@@ -77,6 +78,9 @@ def check(a):
         for module in ['VCore','VersionForecast']:
             shutil.copyfile(parent/'moved-versions'/(module+'.lean'),upper/(module+'.lean'))
         for p in here.glob('*.lean'): shutil.copyfile(p,upper/p.name)
+        if a.pointwise:
+            for p in packet.glob('*.lean'):shutil.copyfile(p,upper/p.name)
+            cmd('patch','--batch','-p0','-i',packet/'changes.patch')
         for n in filter(lambda n:not is_product(n),order):verify(n,upper,True)
         for n in ('MovedCleanup','MovedSites'):cmd(sdk/'leanchecker',n)
         print('verified',len(order),'modules and both roots',flush=True)
@@ -92,13 +96,25 @@ def check(a):
                 with dest.open('wb') as stream:subprocess.run(['zstd','-dqc',editor],stdout=stream,check=True)
                 dest.chmod(0o755);editor=dest
             assert sha(editor)=='5a55eeee92ded6f165c7e4ee74a17791fd50ed72b5aa29359b654f2f306a5342'
+        if a.timing:
+            print(cmd(sdk/'lean','-DwarningAsError=true','--run','Bench.lean',fixture),end='',flush=True)
         original=fixture.read_bytes()
         soname=runpy.run_path(str(here/'controls.py'))['soname']
         for case in a.case or expected:
             rec=expected[case]
             f=work/case
             if case=='installed': f=fixture
-            elif case=='object': cmd(sys.executable,parent/'moved-objects/object-suffix.py',fixture,f)
+            elif case in ('object','interior'):
+                cmd(sys.executable,parent/'moved-objects/object-suffix.py',fixture,f)
+                if case=='interior':
+                    import struct
+                    b=bytearray(f.read_bytes())
+                    shoff,=struct.unpack_from('<Q',b,40)
+                    stride,=struct.unpack_from('<H',b,58)
+                    sym=struct.unpack_from('<IIQQQQIIQQ',b,shoff+24*stride)
+                    sizeOfObject=sym[4]+4*sym[9]+16
+                    assert struct.unpack_from('<Q',b,sizeOfObject)==(5,)
+                    struct.pack_into('<Q',b,sizeOfObject,1);f.write_bytes(b)
             elif case in ('suffix','adjacent'): f.write_bytes(soname(original,case=='suffix'))
             elif case=='marker':
                 assert original.count(b'$ORIGIN/\0')==1
@@ -127,5 +143,11 @@ if __name__=='__main__':
     parser.add_argument('--cli',type=Path,help='Lean CLI Git checkout containing 7802da01')
     parser.add_argument('--editor',type=Path,help='optional verified 74 executable or .zst archive for actual normal FORCE comparison')
     parser.add_argument('--retention-report',type=Path,help='also verify post-cleanup retention using this same compiled prefix and write its report to DIR')
-    parser.add_argument('--case',action='append',choices=['installed','adjacent','suffix','object','versionAlias','marker'])
-    check(parser.parse_args())
+    parser.add_argument('--pointwise',action='store_true',help='run the pointwise successor and its seven controls')
+    parser.add_argument('--case',action='append',choices=['installed','adjacent','suffix','object','versionAlias','marker','interior'])
+    parser.add_argument('--timing',action='store_true',help='measure the pointwise and contiguous implementations over the same installed-file resources')
+    args=parser.parse_args()
+    if args.timing and not args.pointwise:parser.error('--timing requires --pointwise')
+    if args.case and 'interior' in args.case and not args.pointwise:parser.error('--case interior requires --pointwise')
+    if args.pointwise and args.retention_report:parser.error("the downstream retention ledger is bound to the previous source result")
+    check(args)
