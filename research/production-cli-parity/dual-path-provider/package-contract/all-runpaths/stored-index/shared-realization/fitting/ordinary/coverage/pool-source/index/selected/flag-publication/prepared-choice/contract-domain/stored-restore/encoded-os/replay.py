@@ -101,7 +101,10 @@ def measured(sdk,lo,up,record,installed):
         h=sha(f.read_bytes()); oh=sha(f.with_suffix('.olean').read_bytes())
         if n in PREVIOUS['NAMES']:
             ref=baseline['proofs'][n]; assert (h,oh,ds)==(ref['source'],ref['olean'],sorted(ref['direct']))
-        graph[n]=dict(lines=len(f.read_bytes().splitlines()),source=h,facets={'.olean':oh},direct=ds)
+        facets = {ext: sha(f.with_suffix(ext).read_bytes())
+                  for ext in ('.olean', '.olean.private', '.olean.server', '.ir')
+                  if f.with_suffix(ext).is_file()}
+        graph[n]=dict(lines=len(f.read_bytes().splitlines()),source=h,facets=facets,direct=ds)
     for n in HIST+NEW+['Survey','OverlayCase','Measure']:
         assert not run(sdk/'leanchecker',n)
     audit=run(sdk/'lean','-DwarningAsError=true','Audit.lean').strip()
