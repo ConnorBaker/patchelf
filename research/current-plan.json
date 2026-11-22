@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22T15:38:27Z",
+  "updated_utc": "2026-11-22T15:39:28Z",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -296,6 +296,31 @@
             37826
           ],
           "explanation": "Physical source lines. Main triples include modules and import edges. The current public proof and whole-program parity have separately stated bounds."
+        },
+        "native": "denotation/shared-index-choice/licensed-add/normal-native-c4dccd77e/README.md",
+        "suite": {
+          "upstream": {
+            "pass": 65,
+            "skip": 9
+          },
+          "repo": {
+            "pass": 90,
+            "skip": 1
+          },
+          "seed": {
+            "pass": 25,
+            "skip": 6
+          },
+          "installed_ADD_and_SET": 84,
+          "object_stress": {
+            "ordinary_cases": 20,
+            "c4_writes": 14,
+            "c4_writes_changing_object": 0,
+            "prior_writes": 9,
+            "prior_writes_changing_object": 3,
+            "upstream_writes": 20,
+            "upstream_writes_changing_object": 14
+          }
         }
       }
     ],
