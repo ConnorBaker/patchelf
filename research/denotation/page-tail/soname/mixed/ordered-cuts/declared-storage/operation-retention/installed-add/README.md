@@ -1,0 +1,25 @@
+# Installed ordinary ADD on AArch64 Linux
+
+The 42 original regular files are the hash-pinned installed roster from the d111 RPATH suite. Here the actual operation on every file was `--add-needed '$ORIGIN/libaudit917.so' --output OUT ORIGINAL`, with a separate preexisting destination for each editor. The reference C++ executable is 48efde6a, the d111 comparator native is 301d185f, and the unpromoted c4477979b candidate ran through its compiled Main using Lean 4.29.1. These are fresh ADD observations. The selected integration at the time of this comparison is 03b09da90 (92d3438f runtime). The paired native baseline used here is d111, an unpromoted comparator. The 42 Nix/Conda files form a separate population from the host Ubuntu libz 1.3 control (Ubuntu 24.04.5, dpkg 1:1.3.dfsg-3.1ubuntu2.3); the libz in this roster comes from the handheld Conda environment.
+
+| Editor | Published | Matching ordered name lists | Refused unchanged sentinel |
+|---|---:|---:|---:|
+| d111 comparator native | 42 | 42 | 0 |
+| Upstream 2b4b49d3 native | 42 | 42 | 0 |
+| c4477979b interpreted Main | 2 | 2 | 40 |
+
+The d111 and upstream output hashes differ on all 42. Each published file prepended exactly the requested NEEDED before the existing ordered dynamic strings, independently read through SHT_DYNAMIC/sh_link and PT_DYNAMIC/DT_STRTAB. The originals were hashed before and after each editor set. All 40 c447 refusals preserved the sentinel bytes and its modification time. The reported final fallback diagnostic is “DYNAMIC advance needs independent tag meanings and a single root”.
+
+All 42 originals have nominal LOAD memory past the backed file extent. The 50 ranges total 1,448,976 bytes. Both 4 KiB source activations read zeros across these ranges. Thirty-four files have a nonempty inactive DYNAMIC suffix (2,208 physical section bytes in aggregate). All elected original suffixes read zero. On real d111 outputs, the candidate's two-mode span reader finds 27 files preserving the full collection and 15 changing LOAD-tail bytes. On upstream outputs it finds eight preserving all and 34 changing inactive DYNAMIC suffix bytes. In particular, the 40 refusals encompass 27 previous successes that met the candidate's entire initial-span demand. The previous 40 outputs differ from the original raw `checkTypedAddition` lookup-table snapshot only on SHT_SYMTAB. The other two d111 outputs pass that check but change a LOAD tail. Neither predecessor's record of loader calls independently proves every advertised safety condition.
+
+The c447 successes are ncurses clear and infocmp. Each source and emitted file returns the same ncurses version in a relocated bin/lib package. Removing the private provider makes each emitted file exit 127. Moving the executable alone also breaks its preexisting libtinfow dependency. This is recorded separately.
+
+Ten distinct DSO originals and their earlier emitted files were reopened under glibc and called in fresh processes (two different SQLite libraries are counted separately). The predecessor results retain the original application result and expose the new provider value 917, absent on the originals. The host's older glibc fails on Nix curl and SQLite even before the edit. The Nix loader with the original package library directories runs them successfully. Boehm GC reports 524812, the two SQLite versions report 3053003/3053002, libzstd reports 10507, and the other applications include zlib, Expat, bzip2, libcrypto and TLS_method. The TLS test needs its sibling libcrypto beside the emitted file; a mismatched distribution libcrypto causes a loader-version failure. Bash also retains its shell version on both earlier outputs.
+
+The separate contextual replay covers all 35 commands from the prior c623 package, including the zero-size symbol with a real instruction reading its first byte. All c447 commands publish, retain exit 53 or 133 and the two exports, and load the requested provider. This does not offset the installed failures.
+
+## Replay
+
+Run `python3 prepare.py RESEARCH_REPO NEW_DIRECTORY C447_COMPILED_MAIN_PREFIX`. In the prepared directory run `python3 run.py`, `python3 audits.py Tails`, `python3 audits.py Checks`, `python3 areas.py Areas`, `python3 areas.py OriginalAreas` and `python3 meta.py`. Remaining application controls use `extra.py`, `package.py`, `success.py` and `grouped.py` there. The comparison requires the pinned platform inputs and C++ reference executable tested by the original roster. Timings include interpreter startup and host contention. The output hashes and application results describe the actual emitted files.
+
+`commands.json.gz` gives each invocation with ordered names, digests, outcomes, timings, and host-context DSO calls. `applications.json.gz` adds package and matching-library contexts. `checks.log` records the earlier outputs under the two exact production predicates. `areas.log` locates each observed mismatch in its loader view. The temporary output-directory spelling in the JSON is normalized.
