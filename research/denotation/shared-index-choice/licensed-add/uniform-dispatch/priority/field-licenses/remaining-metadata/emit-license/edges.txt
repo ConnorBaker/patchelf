@@ -1,0 +1,8 @@
+(empty at EOF, (true, true))
+(empty write past EOF, (false, false))
+(empty read past EOF, (false, false))
+(short write, (false, false))
+(equal overlap, (true, true))
+(contradicting writes, (false, false))
+(changed read, (false, false))
+(changed outside, (true, true))

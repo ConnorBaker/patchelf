@@ -1,0 +1,40 @@
+--- a/Patchelf/Elf/BootstrapPrefix.lean
++++ b/Patchelf/Elf/BootstrapPrefix.lean
+@@ -1,4 +1,5 @@
+ module
++import Std.Data.ByteSlice
+ public import Patchelf.Elf.PathlessMemory
+ public import Patchelf.Elf.StoredNeeded
+ 
+@@ -6,6 +7,13 @@
+ open Patchelf Patchelf.Elf ClassView
+ namespace BootstrapPrefix
+ 
++/-- Check every complete assigned and retained span on the first-write-wins image. -/
++def licensedSpans (src : ByteArray) (ws : StoredNeeded.Words) (reads : List Span) : Bool :=
++  let out := StoredNeeded.emit src ws
++  let eq := fun x y => (ByteSlice.ofByteArray x).beq (ByteSlice.ofByteArray y)
++  ws.all (fun (a,b) => a.pos + a.len ≤ src.size && eq (a.bytes out) b) &&
++    reads.all (fun a => a.pos + a.len ≤ src.size && eq (a.bytes out) (a.bytes src))
++
+ def prefixField (r : Slot → Nat) (start va n : Nat) : Slot → Nat
+   | .offset => start | .address => va
+   | .physicalAddress => if r .physicalAddress == 0 then 0 else va
+@@ -173,7 +181,7 @@
+       if !(src.extract start (start+n)).data.all (· == 0) then continue
+       if keep.isEmpty then return ← proposal false start va t
+       if let .ok candidate := proposal false start va t then
+-        if decide (Licensed src candidate.words keep) then return candidate
++        if licensedSpans src candidate.words keep then return candidate
+   let n := compact.size+strings.size
+   let start := Layout.roundUp src.size align
+   let va := r .address+start-o
+@@ -182,7 +190,7 @@
+     (Array.range v.segments.size).all (fun i => i == rw || (ph i) .kind != 1 ||
+       (ph i) .address+(ph i) .memorySize ≤ r .address)) "no vacant final writable LOAD tail"
+   let candidate ← proposal true start va (← putRow compact 5 (va+compact.size))
+-  need (keep.isEmpty || decide (Licensed (padded src candidate.extra) candidate.words keep))
++  need (keep.isEmpty || licensedSpans (padded src candidate.extra) candidate.words keep)
+     "tail assignments change original object bytes"
+   return candidate
+ 
