@@ -44,7 +44,7 @@ def names(data):
     return index, read(runtime), read(linked), read(sections[5][4])
 
 
-def check(lean):
+def check(lean, certificate=None):
     repo = Path(subprocess.check_output(
         ["git", "-C", HERE, "rev-parse", "--show-toplevel"], text=True).strip())
     with tempfile.TemporaryDirectory(prefix="patchelf-independent-dynstr-") as tmp:
@@ -85,6 +85,16 @@ def check(lean):
                 assert [row[-1] for row in watched(dst)] == [200, 200]
                 subprocess.run([*validate, dst], capture_output=True, check=True)
                 loader(dst)
+            if certificate is not None:
+                certified = root / f"certified{length}"
+                certified.write_bytes(b"KEEP")
+                proof = subprocess.run([lean, "--run", certificate, src, certified],
+                                       capture_output=True, text=True)
+                assert certified.read_bytes() == dst.read_bytes() and src.read_bytes() == data
+                if length == 456:
+                    assert proof.returncode == 1 and "new index exceeds named dynstr" in proof.stderr
+                else:
+                    assert proof.returncode == 0 and "certified and published 70912 bytes" in proof.stdout
             print(length, digest(data), result.returncode, digest(dst.read_bytes()), flush=True)
 
 

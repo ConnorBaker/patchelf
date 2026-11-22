@@ -1,5 +1,7 @@
 # Enrolled objects on the ordinary dependency replacement
 
+The [original-source file theorem](source-proof/SourceFile.lean) now covers the stored GNU replacement with one populated hole. It derives ordinary validation, final dependency and object readback, and equality to the actual commit action after the input read. Both the two-reader GNU case and the independently separated named string table of size 457 certified and published. [Matched costs and replay](source-proof/README.md) · [Independent file cases](subscriptions.md)
+
 A package can ask the file action to replace dependency names and preserve the values at given symbol-table occurrences. On the GNU package here the strings at indices 224 and 456 meet both NEEDED readers' requests. Index 224 changes an enrolled one-byte object from 200 to 224. Encoding 456 leaves it at 200. The registered command writes the complete file with 456. Ordinary replacement without that subscription writes 224. [Complete file hashes and errors](result.json) · [Independent selective subscriptions and relocated process](subscriptions.md)
 
 ## What the file action computes
