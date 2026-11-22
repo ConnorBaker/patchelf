@@ -1,0 +1,69 @@
+{
+  "files": {
+    "repaired": {
+      "bytes": 1103584,
+      "path": "$ORIGIN/../lib",
+      "pool": 983144,
+      "sha256": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+      "slot": 1112728,
+      "versym": 44366
+    }
+  },
+  "glibc": "glibc 2.39",
+  "machine": "aarch64",
+  "provider_sha256": "6f1ab9e7d7de142dc5e2feaf6d19faceff0a0f40d5e225c922899f5362b8c353",
+  "runs": [
+    {
+      "already_loaded": false,
+      "file": "repaired",
+      "needed": "private",
+      "preloaded": false,
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "stage": "before-move",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "already_loaded": true,
+      "file": "repaired",
+      "needed": "competing",
+      "preloaded": true,
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "stage": "before-move",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "already_loaded": false,
+      "file": "repaired",
+      "needed": "private",
+      "preloaded": false,
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "stage": "after-move",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    },
+    {
+      "already_loaded": true,
+      "file": "repaired",
+      "needed": "competing",
+      "preloaded": true,
+      "slot_owner": "libc.so.6",
+      "slot_symbol": "pthread_create",
+      "stage": "after-move",
+      "workload": [
+        "10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d",
+        "VERSYM 1272 639 fd7ea96b0a0c29aa09b7b786015d982547dbe67350828e1d4c9480318173fe9d"
+      ]
+    }
+  ]
+}

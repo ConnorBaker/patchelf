@@ -1,0 +1,146 @@
+{
+  "0": {
+    "bare": {
+      "argv": [
+        "--set-rpath",
+        "/different"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: ambiguous LOAD mapping of program payload overlapping .dynstr\n",
+      "stdout": ""
+    },
+    "explicit": {
+      "declared": "0400000000000000545342004f425300",
+      "loaded": [
+        "040000001400000003000000474e550090bada82cf14d9677b8337e33197b7b4d6bfd696",
+        "00000000000000545342004f4253002f"
+      ],
+      "path": "/different",
+      "sha": "606576b81e8bbe9ba51c787c4c4d721735a3d079dbbe9f0c90ede43f086c7539",
+      "validate": 0
+    },
+    "identity": {
+      "argv": [
+        "--set-rpath",
+        "/nix/store/observed-path-0123456789"
+      ],
+      "code": 0,
+      "mode": "0o751",
+      "sameSource": true,
+      "sentinel": false,
+      "stderr": "",
+      "stdout": ""
+    },
+    "printed": {
+      "argv": [
+        "--print-needed",
+        "--set-rpath",
+        "/different"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: op precondition failed: ambiguous LOAD mapping of program payload overlapping .dynstr\n",
+      "stdout": ""
+    },
+    "soname": {
+      "argv": [
+        "--print-soname",
+        "--set-soname",
+        "changed"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: cache edit changes a loader's mapped NOTE meaning\n",
+      "stdout": "libnew.so\n"
+    },
+    "src": {
+      "declared": "0400000000000000545342004f425300",
+      "loaded": [
+        "040000001400000003000000474e550090bada82cf14d9677b8337e33197b7b4d6bfd696",
+        "00000000000000545342004f4253002f"
+      ],
+      "path": "/nix/store/observed-path-0123456789",
+      "sha": "1055d03bf294b611e537ddd06370efce51163342ff2f051579e6d38aec80f6fb",
+      "validate": 0
+    }
+  },
+  "1": {
+    "bare": {
+      "argv": [
+        "--set-rpath",
+        "/different"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: ambiguous LOAD mapping of program payload overlapping .dynstr\n",
+      "stdout": ""
+    },
+    "explicit": {
+      "declared": "0400000023000000545342004f4253002f6e69782f73746f72652f6f627365727665642d706174682d3031323334353637383900",
+      "loaded": [
+        "040000001400000003000000474e550090bada82cf14d9677b8337e33197b7b4d6bfd696",
+        "00000023000000545342004f4253002f6e69782f73746f72652f6f627365727665642d706174682d303132333435363738390070"
+      ],
+      "path": "/different",
+      "sha": "417d69c63d630b598eca9673056c5ad9fadb636c5ee83e83981fc3c7424b7021",
+      "validate": 0
+    },
+    "identity": {
+      "argv": [
+        "--set-rpath",
+        "/nix/store/observed-path-0123456789"
+      ],
+      "code": 0,
+      "mode": "0o751",
+      "sameSource": true,
+      "sentinel": false,
+      "stderr": "",
+      "stdout": ""
+    },
+    "printed": {
+      "argv": [
+        "--print-needed",
+        "--set-rpath",
+        "/different"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: op precondition failed: ambiguous LOAD mapping of program payload overlapping .dynstr\n",
+      "stdout": ""
+    },
+    "soname": {
+      "argv": [
+        "--print-soname",
+        "--set-soname",
+        "changed"
+      ],
+      "code": 1,
+      "mode": "0o751",
+      "sameSource": false,
+      "sentinel": true,
+      "stderr": "patchelf: cache edit changes a loader's mapped NOTE meaning\n",
+      "stdout": "libnew.so\n"
+    },
+    "src": {
+      "declared": "0400000023000000545342004f4253002f6e69782f73746f72652f6f627365727665642d706174682d3031323334353637383900",
+      "loaded": [
+        "040000001400000003000000474e550090bada82cf14d9677b8337e33197b7b4d6bfd696",
+        "00000023000000545342004f4253002f6e69782f73746f72652f6f627365727665642d706174682d303132333435363738390070"
+      ],
+      "path": "/nix/store/observed-path-0123456789",
+      "sha": "53ab0e6f84df1fda3c267758f38f0a18e9953dbe71fb3f45faa70f1121ce0623",
+      "validate": 0
+    }
+  }
+}
