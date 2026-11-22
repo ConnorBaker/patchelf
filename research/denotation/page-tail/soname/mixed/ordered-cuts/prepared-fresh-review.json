@@ -1,0 +1,44 @@
+{
+  "revision": "696b32a85e2b688546fff92aa0654afb6cc802bc",
+  "replay": "from-original/prepared/replay.py --final --case original <34-byte request> <distinct output>",
+  "checkedGraph": "16ee16c0d82f24a336c6a73f73036af2f936299919a7424182eee5796266ecd4",
+  "normalBuildLedger": "7287c130ca8e8ab5e591395faa98242dffb566893d881432fec750123dfb0982",
+  "roots": {
+    "Prepared": [
+      262,
+      43225,
+      542
+    ],
+    "PreparedCase": [
+      263,
+      43233,
+      543
+    ],
+    "PublicMain": [
+      272,
+      43558,
+      555
+    ],
+    "ReachedCommit": [
+      263,
+      43247,
+      543
+    ],
+    "Registered": [
+      156,
+      35089,
+      355
+    ]
+  },
+  "source": "f71b36ae5f6eac03e40886d9e6ca1121c9f7e1f8eda310e6b4380253ec1bba25",
+  "output": "78b9196ab11c6fca9d05dae627c9807632c2e627a85c6814d9da36e6b0f61f1c",
+  "outputSize": 67113,
+  "auditSummary": [
+    "'CutValidity.editedRows' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CutValidity.typedEdit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CutValidity.source' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "owned 2734, theorems 1492, standard axioms",
+    "owned 2856, theorems 1590, standard axioms",
+    "prepared 67113 bytes (cut 7)"
+  ]
+}

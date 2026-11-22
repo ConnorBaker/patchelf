@@ -1,0 +1,67 @@
+{
+  "revision": "d11194a45377c8ad22f607ec3401e7c16eb21619",
+  "flags": "e519b1f69b465811838fa0d4c03b06a57198105596b92e63dac336c7d21280e6",
+  "request": "$ORIGIN/../lib/long-directory-name",
+  "sentinelMode": "0o644",
+  "entry": "runFlags in Lean VM; the fork/exec probe used a distinct executable-mode copy of the exact returned bytes.",
+  "cases": [
+    {
+      "source": "31f0826e73b9d311229e3369d7bc5dcd401dfe65338ddbf85bb96a07236c23ea",
+      "name": "width39-",
+      "status": 0,
+      "stderr": "",
+      "output": "c1c462ecf9b1aa445d926332e0dacda70c986c21af818a10dab99c10a725ca41",
+      "outputMode": "0o644",
+      "sectionSize": 160,
+      "execOnExecutableCopy": 53
+    },
+    {
+      "source": "589a709c0080b43bbe7646fcdca8e15ebf09695e25ebb09732ca2ab760ec7bca",
+      "name": "width40-",
+      "status": 0,
+      "stderr": "",
+      "output": "e14d829233385f6b6b4e528ca58ad4b3c31287c9a89089405ac0ea26a1829a46",
+      "outputMode": "0o644",
+      "sectionSize": 160,
+      "execOnExecutableCopy": 53
+    },
+    {
+      "source": "b9f5c19f6047683384ce2ef05ad23d0a963f4d69a46517478b37285d920288c2",
+      "name": "width41-",
+      "status": 0,
+      "stderr": "",
+      "output": "e5e11a4ce42eddc415de3df4d568782b134b33be083571ee41e28411aaa46bc6",
+      "outputMode": "0o644",
+      "sectionSize": 176,
+      "execOnExecutableCopy": 53
+    },
+    {
+      "source": "badf7cacfb9fe8253d87f9e1f7f469b409a5569609fa9afead434445dc8b39c1",
+      "name": "width96-160-200",
+      "status": 0,
+      "stderr": "",
+      "output": "68721a9f3a3ae704eb7022bb645369d9e063ed65f033e71b088ec790f9337d49",
+      "outputMode": "0o644",
+      "sectionSize": 224,
+      "execOnExecutableCopy": 53
+    },
+    {
+      "source": "905935e627ef30abdeb6632964cbf4875cb6daf49d8dec33eee25a56c690544a",
+      "name": "width120-",
+      "status": 0,
+      "stderr": "",
+      "output": "9c90173eca7012c68d8a49a832b07bbf99c5e3b275542e05cd9963c6379be339",
+      "outputMode": "0o644",
+      "sectionSize": 240,
+      "execOnExecutableCopy": 53
+    },
+    {
+      "source": "6ee512557d40632c551d6d06ace4ce1cb963ad598c9a013af86a7a586abec932",
+      "name": "width121-",
+      "status": 1,
+      "stderr": "patchelf: object extends beyond its declared section",
+      "output": "6a0214473ea95fc4e02fe7079c3e34eed01836faa2cc729394f8b1a5b6e65dc3",
+      "outputMode": "0o644"
+    }
+  ]
+}
