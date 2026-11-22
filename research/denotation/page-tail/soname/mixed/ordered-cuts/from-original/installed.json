@@ -1,0 +1,502 @@
+{
+  "proofRevision": "b54a380b92140c5c1d756bd060ca501a0b52d9a0",
+  "probeSHA": "21283857f5f1f96e5b996519f64686d1e8daead019a11de4c7674c83f7844e56",
+  "suiteReceipt": "083c1ee2b015969909bd769ecc8d6bdb450f967b88c85739a1aa585129c97ef4",
+  "request": "$ORIGIN/../lib",
+  "cases": [
+    {
+      "original": "099b6b11e5063e0dedf60106a73ce6267634182cbf6b41d888d660c07f4adb1d",
+      "name": "nix",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "e27c051675a415c142ea2fe83153350691d41c45a8dd17a8663da5b44341e690",
+      "name": "libnixstore.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "7645d8a9d01ee94760f41a829ed77efd1fc248ad8ce55c5f4cc326761710d519",
+      "name": "bash",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "original": "b936d5248ab7f9fd4fe3fad96e679c05d5900fc6f98f7ac22339ece62b9578bc",
+      "name": "libnixutil.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "05b68aac4f2ba79d4a573cb36c238976de03257a767d4de20ba4cf2512d76dbe",
+      "name": "libnixexpr.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "37bf8b3e06c86a977e10ef9b4aa8b67f8829eebd76220134ed63fa79903efc6b",
+      "name": "libnixfetchers.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "d05cddc52bb6a609262a72aac4ec5cec6187e40620853f6c845dff18a0df7387",
+      "name": "libgc.so.1.5.6",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "5",
+        "0"
+      ]
+    },
+    {
+      "original": "f15d14d6bbd833e92f8187c7e0f195a1b2d69ff3b7bac6f8b69f7cb7f88e3ad3",
+      "name": "libnixflake.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "9754ec9893cc51e807fbcd079d32b848f1f74fc32352827c0646c873a2b5b023",
+      "name": "libnixmain.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "e39ffe6bc962955bc484354ccee433c9471adc2ddff81b61d02141b9ead8a800",
+      "name": "libnixcmd.so.2.36.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "0",
+        "0"
+      ]
+    },
+    {
+      "original": "34b0c5b0db4863c5158720225115820014ac5a46d6d27192c62bb93d94810341",
+      "name": "libmimalloc.so.3.5",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "6",
+        "0"
+      ]
+    },
+    {
+      "original": "581148a57cedf7132c2b22ccc46b40f38a10946e8b12490e9e42e22085f7e126",
+      "name": "libstdc++.so.6.0.36",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "original": "ea9acdf0f008e9c4c609c9ffc0611e3c2f8b2839fed91ad3c28a912ff8655d63",
+      "name": "libgcc_s.so.1",
+      "system": "nix",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "2",
+        "0"
+      ]
+    },
+    {
+      "original": "a95ca041e36753018cd8be36132bcac9766682bb0fdc3a79f284d10012cc2199",
+      "name": "libc.so.6",
+      "system": "nix",
+      "family": "absent",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "no common stored index for runtime and section names"
+      ]
+    },
+    {
+      "original": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+      "name": "ld-linux-aarch64.so.1",
+      "system": "nix",
+      "family": "absent",
+      "nativeStatus": 1,
+      "qualification": [
+        "refused",
+        "no common stored index for runtime and section names"
+      ]
+    },
+    {
+      "original": "3b4e22d3c79dd0645b639e9f49e041adb8f2d99e25051870196755fe097d502a",
+      "name": "libcurl.so.4.8.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "16",
+        "0"
+      ]
+    },
+    {
+      "original": "2e89bf53926f5f22d6d3a16812bafb8b83079e536d81f01891b676d91b1f55dd",
+      "name": "libseccomp.so.2.6.1",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "original": "50cdb212ceafc2c56c463b6c888d2c399b1cf48157885ea241f12cd59724f2fc",
+      "name": "libsqlite3.so.3.53.3",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "original": "4038a02e79622eef1901fd78dcd544ec6be167965a7bf4d139710d0267229fe7",
+      "name": "libboost_url.so.1.89.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "8",
+        "0"
+      ]
+    },
+    {
+      "original": "f95eb4edb581454fdd64d8e32ef8d1a6e7b0babae2dd851b79e7b65f7492b532",
+      "name": "libaws-c-auth.so.1.0.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "15",
+        "0"
+      ]
+    },
+    {
+      "original": "71712260d7bcaee9c35b75dde03618b3ba5bf028f746820acc3cfc686fc94da9",
+      "name": "libaws-crt-cpp.so",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "22",
+        "0"
+      ]
+    },
+    {
+      "original": "21b906073b5a530c8c99acaac95099408574fe81e37c58794ca3046173021fcd",
+      "name": "libaws-c-common.so.1.0.0",
+      "system": "nix",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "7",
+        "0"
+      ]
+    },
+    {
+      "original": "5c2fd228fb8b22e00e685401c6a888dd371bc45d8c141487c5fa6b745860f5db",
+      "name": "bzip2",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "56b3bb2c728b7329ea6d0724c0a13cf6d4ebea08e77dee222b187d45d2bb33c1",
+      "name": "libbz2.so.1.0.8",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "original": "a047e9d4f47daf278eb84e9f1407cfe5b4b345436d80b83886b13c331987b2c2",
+      "name": "clear",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "2964454502417a32568736dc9e37c3a9091383cac37a66cd15f783cae782d72a",
+      "name": "infocmp",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "c8dbc11eeb621ce1571d856dfe9fc73fa85b1cbdc895fb6f3275bb00c6ee5e43",
+      "name": "openssl",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "b6e601cde35fe82fe6141e24a2dd8eef3826b2ba416696252136f1b49baccaed",
+      "name": "libcrypto.so.3",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "6",
+        "0"
+      ]
+    },
+    {
+      "original": "e5f394252141779dba78faa3a868e0351995aa9647b15fdba93b25e456ea9934",
+      "name": "libssl.so.3",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "6",
+        "0"
+      ]
+    },
+    {
+      "original": "dcc5d578540090ddff1d487d32168dd1c757ebf560b34c420a071f9fb5d948e7",
+      "name": "python3.12",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "6799694d11cb26f6ec66a525d579c51fa8eaa2aa88187b82de2f8c6f2a7e8f04",
+      "name": "libpython3.12.so.1.0",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "7",
+        "0"
+      ]
+    },
+    {
+      "original": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+      "name": "zstd",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "name": "libzstd.so.1.5.7",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "original": "df0562c943d305a9f22caaabde91bd9a5537f045404d9a6f39d196ae8cca0c64",
+      "name": "tclsh8.6",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "21780e261048792c16c7cc3c8c355d0d636c0e521770c7dd433b06d267feab49",
+      "name": "wish8.6",
+      "system": "conda",
+      "family": "identity",
+      "nativeStatus": 0,
+      "qualification": [
+        "refused",
+        "stored spelling"
+      ]
+    },
+    {
+      "original": "71c17f945693d512cc56d70f8463c55245fdab4d8548106671c5e778c9f2ee55",
+      "name": "libtcl8.6.so",
+      "system": "conda",
+      "family": "fits",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "6",
+        "0"
+      ]
+    },
+    {
+      "original": "03d7745a31053b9966287a07fa611c7025a15bd52d1cded7e4df9613b5065626",
+      "name": "libffi.so.8.2.0",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "original": "c99a8db846910b85d244c5a4188d7a45a3fb93f07cb80c9a4c646a16d7a48bf7",
+      "name": "libz.so.1.3.2",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "3",
+        "0"
+      ]
+    },
+    {
+      "original": "72b497458054f4c91dd3b3588d0faa4836424693c518c8317682dafba4c161ed",
+      "name": "libsqlite3.so.3.53.2",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "6",
+        "0"
+      ]
+    },
+    {
+      "original": "a0fa6871266b5f59d5e4a54b88635337aeb0e365d4f46f487e12a5610d2868e2",
+      "name": "libexpat.so.1.12.1",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "original": "e5f514ed72c9f778af1126abee8d66d18b05166af5e901d7c5b4a2fc867fedfe",
+      "name": "libuuid.so.1.3.0",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "4",
+        "0"
+      ]
+    },
+    {
+      "original": "f22590472698738ed030c7371409142fcc4b251747f5ba16a69a85c3128296f0",
+      "name": "libstdc++.so.6.0.34",
+      "system": "conda",
+      "family": "exceeds",
+      "nativeStatus": 0,
+      "qualification": [
+        "qualified",
+        "5",
+        "0"
+      ]
+    }
+  ]
+}
