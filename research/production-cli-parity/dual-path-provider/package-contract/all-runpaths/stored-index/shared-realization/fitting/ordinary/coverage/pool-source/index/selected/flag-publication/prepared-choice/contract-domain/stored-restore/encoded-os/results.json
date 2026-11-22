@@ -1,0 +1,141 @@
+{
+  "nativeSource": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "nativeLedger": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+  "prior": "b765d66d97fa5f5b7398391b0c3538ef705ce60290577fe8d3e43085b1fff294",
+  "audit": "checked 193 declarations and 110 theorems",
+  "cost": {
+    "Patchelf.CLI.Flags": {
+      "modules": 145,
+      "lines": 34295,
+      "edges": 342
+    },
+    "FirstCandidate": {
+      "modules": 156,
+      "lines": 34874,
+      "edges": 362
+    },
+    "LayoutCommit": {
+      "modules": 169,
+      "lines": 35545,
+      "edges": 381
+    },
+    "LayoutPayload": {
+      "modules": 77,
+      "lines": 21333,
+      "edges": 157
+    },
+    "Survey": {
+      "modules": 170,
+      "lines": 35578,
+      "edges": 384
+    },
+    "Measure": {
+      "modules": 170,
+      "lines": 35588,
+      "edges": 382
+    }
+  },
+  "cases": {
+    "40": {
+      "input": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+      "layoutBytes": "536029cb9d242950b125f2a910e655b0bdcb1db39d227651e947611756f5fcc8",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 40 length 1, first actual (some 40) header (some 40)",
+        "complete OS compare some false; qualified agrees true",
+        "original qualification OS program payload changed"
+      ]
+    },
+    "43": {
+      "input": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+      "layoutBytes": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 43 length 1, first actual (some 0) header (some 0)",
+        "complete OS compare some true; qualified agrees true",
+        "original qualification accepted"
+      ]
+    },
+    "hid": {
+      "input": "5351ef648090f8911d746d2cb0ee6dedfc1313d30cbb2d0a891056da687c25fa",
+      "layoutBytes": "f9b36b894e478211d312644be2f93330b4604bda0862a305e1f84da00c722cd9",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 39 length 1, first actual (some 0) header (some 0)",
+        "complete OS compare some true; qualified agrees true",
+        "original qualification accepted"
+      ]
+    },
+    "empty": {
+      "input": "bad1e14dd0ae994334f0a5b5dc00b2857bc9494ddf7f5c95df2f94df36d6b722",
+      "layoutBytes": "f535868f5283351512b23401af9aad131b7ff50800034eadb4b28b49f1bd6c78",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 40 length 0, first actual (some 40) header (some 40)",
+        "complete OS compare some true; qualified agrees true",
+        "original qualification accepted"
+      ]
+    },
+    "whole": {
+      "input": "f80c7078c906a6e0e1444e3b9cf7ee5c89ead553dca0b7db4afa5e2eb75a254f",
+      "layoutBytes": "a3ed0f32fe903bf877279293d7513ea1ceb9dc7c6d76e432d1e9c19ebf72675e",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 40 length 8, first actual (some 40) header (some 40)",
+        "complete OS compare some false; qualified agrees true",
+        "original qualification OS program payload changed"
+      ]
+    },
+    "dyn": {
+      "input": "6d19c8ea8b60fb2fc49a9ea340f29dec2fa75918dac08d76c24e97ab6d272792",
+      "layoutBytes": "85d17db26bf6ae44f178d70f00237bfde535e4d4e7e2573501d388f00e6018c3",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 1045256 length 8, first actual (some 21) header none",
+        "complete OS compare some false; qualified agrees true",
+        "original qualification OS program payload changed"
+      ]
+    },
+    "eof": {
+      "input": "3383403c47688718f1f86d13f3380d205ff7df1916be9050ac54c27a6f79d37c",
+      "layoutBytes": "5d143c523ba970e166fe7d4d0cfc7dc3cdb7bb0b9993b3d096d4c4af1320603c",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 1103584 length 0, first actual (some 0) header none",
+        "complete OS compare some true; qualified agrees true",
+        "original qualification accepted"
+      ]
+    },
+    "past": {
+      "input": "3e754b9a139358e77bb0d4b5aae8da9ca71de97f604b6384fd4a9587f5597357",
+      "layoutBytes": "46a7545637d246fc1da3762f25a2aa1d41d0e3e183b18e980ed868b356b7b5c9",
+      "logs": [
+        "row 4 slot [14774,14782) coherent true disjoint true old phoff 64 compact 64 chosen 64 sht 1101856->1129256, view matches true, chosen bytes true",
+        "OS 1685382480 position 922576 length 6644, first actual (some 1) header none",
+        "OS 1610612737 position 1103585 length 0, first actual (some 0) header none",
+        "complete OS compare none; qualified agrees true",
+        "original qualification OS-specific program payload outside file"
+      ]
+    }
+  },
+  "constructedOverlay": [
+    "section 9 assigned 43=0, old 0, all disjoint false, metadata visible false, actual OS agrees true, qualification typed header/table shadows",
+    "section 9 assigned 922576=1, old 1, all disjoint false, metadata visible true, actual OS agrees true, qualification accepted",
+    "section 9 assigned 922576=0, old 1, all disjoint false, metadata visible true, actual OS agrees true, qualification accepted",
+    "section 23 assigned 43=0, old 0, all disjoint false, metadata visible false, actual OS agrees true, qualification typed header/table shadows",
+    "section 23 assigned 922576=1, old 1, all disjoint false, metadata visible true, actual OS agrees true, qualification accepted",
+    "section 23 assigned 922576=0, old 1, all disjoint false, metadata visible true, actual OS agrees false, qualification OS program payload changed"
+  ],
+  "driverAudit": {
+    "Survey": "checked 12 declarations and 0 theorems",
+    "OverlayCase": "checked 11 declarations and 1 theorems",
+    "Measure": "checked 10 declarations and 0 theorems"
+  }
+}
