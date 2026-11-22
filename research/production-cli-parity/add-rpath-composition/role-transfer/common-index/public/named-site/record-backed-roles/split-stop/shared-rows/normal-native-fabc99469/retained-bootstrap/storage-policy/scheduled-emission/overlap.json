@@ -1,0 +1,50 @@
+{
+  "bad-alias-partial": [
+    1,
+    "patchelf: section symbol conflicts with original retained bytes",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "bad-alias-owner": [
+    1,
+    "patchelf: section symbol conflicts with original retained bytes",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "equal-partial": [
+    1,
+    "patchelf: partial symbol table",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "equal-owner-type": [
+    1,
+    "patchelf: unhandled symbolic reference to moved storage",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "equal-repeat": [
+    1,
+    "patchelf: parse failed: Patchelf.Elf.ParseError.typesNotDistinct",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "real-symbol-duplicate": [
+    0,
+    "",
+    "1e631ed5b645bda50925c42aa887d44fab3d1f8bad02c87b16a87d741abb36f8",
+    false
+  ],
+  "unequal-plus-invalid-real-owner": [
+    1,
+    "patchelf: section symbol conflicts with original retained bytes",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ],
+  "bad-repeat-partial": [
+    1,
+    "patchelf: parse failed: Patchelf.Elf.ParseError.typesNotDistinct",
+    "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    true
+  ]
+}

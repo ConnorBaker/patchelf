@@ -1,0 +1,167 @@
+--- a/Anchored.lean
++++ b/Anchored.lean
+@@ -1,5 +1,5 @@
+ import FromOriginal
+-open Patchelf Elf ClassView StoredNeeded PoolAppend
++open Patchelf Elf ClassView StoredNeeded
+ namespace EarlierRoot
+ 
+ deriving instance DecidableEq for Span, Format, LoadPages
+--- a/CertRoute.lean
++++ b/CertRoute.lean
+@@ -1,18 +1,18 @@
+ import Roles
+-open Patchelf Elf ClassView StoredNeeded PoolAppend BootstrapPrefix
++open Patchelf Elf ClassView StoredNeeded BootstrapPrefix
+ namespace EarlierRoot
+ local instance : DecidableEq Span := fun a b => decidable_of_iff (a.pos=b.pos ∧ a.len=b.len)
+   ⟨fun ⟨x,y⟩ => by cases a; cases b; congr,fun e => e ▸ ⟨rfl,rfl⟩⟩
+ instance : Decidable (Roles pt chosen start a b) := by unfold Roles ValidPrefix EqualUsed; infer_instance
+ 
+-def sourceRoute (p : Placement) (src : ByteArray) (ws : Words) (v : View)
++def sourceRoute (p : BootstrapPrefix.Assignment) (src : ByteArray) (ws : Words) (v : View)
+     (target : projected src ws=.ok v) : Except String (PLift (projectedRouting src ws=routing src)) := do
+   let ⟨original,h⟩ ← MonadAttach.attach (m := ExceptT String Id) (view src)
+   let a := fun i => original.format.field src original.format.program (original.phBase i)
+   let b := fun i => fieldAt src ws v.format v.format.program (v.phBase i)
+   if shape : original.pht=v.pht ∧ original.segments.size=v.segments.size then
+     if rows : ∀ i ∈ List.range original.segments.size,
+-        Roles original.pht (i==p.load) p.dyn.file.pos (a i) (b i) then
++        Roles original.pht (i==p.load) p.window.pos (a i) (b i) then
+       return ⟨by
+         obtain ⟨c,fl⟩ := fromRows _ a b fun i mem => role_effect (rows i mem)
+         have law := sameRouting original v a b shape.1
+--- a/EarlierReads.lean
++++ b/EarlierReads.lean
+@@ -1,6 +1,5 @@
+-import Installed
+ import ScalarRole
+-open Patchelf Elf ClassView StoredNeeded PoolAppend StoredMeaning
++open Patchelf Elf ClassView StoredNeeded StoredMeaning
+ namespace EarlierRoot
+ 
+ /-- An elected address with an affine, file-backed origin in this activation. -/
+--- a/Elect.lean
++++ b/Elect.lean
+@@ -1,5 +1,7 @@
+-import Choice
+-open Patchelf Elf ClassView StoredNeeded PoolAppend PoolIndex
++import NoteMemoryView
++import FixedFile
++import Patchelf.Elf.BootstrapPrefix
++open Patchelf Elf ClassView StoredNeeded PoolIndex
+ namespace EarlierRoot
+ 
+ def fieldAt (src : ByteArray) (ws : Words) (f : Format) (s : Schema) (base : Nat) (k : Slot) :=
+--- a/FromOriginal.lean
++++ b/FromOriginal.lean
+@@ -1,24 +1,14 @@
+-import Right
+ import CertRoute
+-open Patchelf Elf ClassView StoredNeeded PoolAppend BootstrapPrefix
++import EarlierReads
++open Patchelf Elf ClassView StoredNeeded BootstrapPrefix
+ namespace EarlierRoot
+ deriving instance ReflBEq for Span
+ private abbrev marked (r : Except String α) : Except String {x // r=.ok x} :=
+   MonadAttach.attach (m := ExceptT String Id) r
+ def needProof (P : Prop) [Decidable P] (reason : String) : Except String (PLift P) :=
+   if h : P then .ok ⟨h⟩ else .error reason
+-
+-def Placement.before (p : Placement) (src : ByteArray) (os : Words) := os ++ schedule p.v.format 0 0 (p.fields src)
+-private theorem after_ends (p : Placement) (fit : p.Sized src) (words : Words)
+-    (tree : view (emit src words)=.ok v) (space : ![v.ehdr,v.pht,v.sht].any (·.overlaps ⟨p.dyn.file.pos,p.dyn.payload.size+p.pool.payload.size⟩))
+-    (before : routing src=.ok ro) (after : routing (emit src words)=.ok rn) (same : (ro==rn)=true) :
+-    ends p src (emit src words)=.ok (emit src (p.payloads++words)) := by
+-  simp only [ends,tree,before,after,space,same,need,bind,Except.bind,pure,Except.pure,ite_true]
+-  rw [install_eq p _ (by simpa only [Placement.Sized,emit_size] using fit),emit_append]
+-
+ abbrev Worlds := List (Nat × List (List LoadPages × Nat))
+ def active (v : View) (b : ByteArray) := activeWorlds v (fun i => v.format.field b v.format.program (v.phBase i)) .both
+-
+ structure Offer (src text : ByteArray) where
+   ws : Words
+   written : insert src text=.ok (emit src ws)
+@@ -28,24 +18,24 @@
+   activated : active vf (emit src ws)=.ok uses
+ 
+ def offer (src text : ByteArray) : Except String (Offer src text) := do
+-  let ⟨p,chosen⟩ ← marked (selected src text)
+-  let ⟨(),ok⟩ ← marked (rights src p)
+-  let ⟨os,owner⟩ ← marked (SymbolOwners.selections p.v src #[p.dyn,p.pool])
+-  let ⟨fit⟩ ← needProof (FitsAll (p.fields src) src.size ∧ p.Sized src) "original field or payload bounds"
+-  let mid := p.before src os
+-  let ws := p.words src os
+-  let ⟨headers⟩ ← needProof (Licensed src mid header ∧ Licensed src ws header) "original header rights"
+-  let ⟨v,t⟩ ← marked (projected src mid)
+-  let ⟨noOverlap⟩ ← needProof ((![v.ehdr,v.pht,v.sht].any (·.overlaps ⟨p.dyn.file.pos,p.dyn.payload.size+p.pool.payload.size⟩))=true) "payload intersects selected metadata"
+-  let ⟨ro,origRoute⟩ ← marked (routing src)
+-  let ⟨route⟩ ← sourceRoute p src mid v t
+-  let ⟨vf,finalTree⟩ ← marked (projected src ws)
+-  let ⟨uses,fresh⟩ ← marked (worlds vf src ws)
+-  return ⟨ws,by
+-    rw [insert_traverse,←traverse_selected,chosen]
+-    change guarded src p=_
+-    rw [after_rights p ok,metadata_eq p src fit.1 owner]
+-    exact after_ends p fit.2 mid ((project_ok headers.1).symm.trans t) noOverlap origRoute
+-      ((routing_ok headers.1).symm.trans (route.trans origRoute)) (by simp),
+-    vf,(project_ok headers.2).symm.trans finalTree,uses,by simpa only [worlds,field_fn,active] using fresh⟩
++  let ⟨p,chosen⟩ ← marked (prepare src text)
++  let ⟨hb,ht,he⟩ ← needProof (p.extra=0 ∧ p.tail=false ∧ p.expected=none) "requires mapped prefix"
++  let ⟨headers⟩ ← needProof (Licensed src p.metadata header ∧ Licensed src p.words header) "original header rights"
++  let ⟨v,t⟩ ← marked (projected src p.metadata)
++  let ⟨clear⟩ ← needProof ((![v.ehdr,v.pht,v.sht].any (·.overlaps p.window))=true) "payload intersects selected metadata"
++  let ⟨ro,oldRoute⟩ ← marked (routing src)
++  let ⟨route⟩ ← sourceRoute p src p.metadata v t
++  let ⟨vf,finalTree⟩ ← marked (projected src p.words)
++  let ⟨uses,read⟩ ← marked (worlds vf src p.words)
++  return ⟨p.words,by
++    have h := (project_ok headers.1).symm.trans t
++    have rout := (routing_ok headers.1).symm.trans (route.trans oldRoute)
++    change (prepare src text >>= fun a => a.finish src []) = _
++    rw [show prepare src text = .ok p from chosen]
++    change p.finish src [] = _
++    unfold BootstrapPrefix.Assignment.finish
++    simp only [hb,padded,h,he,ht,clear,rout,oldRoute,need,bind,Except.bind,
++      pure,Except.pure,ite_true,List.isEmpty_nil,Bool.not_true,Bool.false_or,beq_self_eq_true]
++    simp [BootstrapPrefix.Assignment.words,emit,List.foldr_append],
++    vf,(project_ok headers.2).symm.trans finalTree,uses,by simpa only [worlds,field_fn,active] using read⟩
+ end EarlierRoot
+--- a/PrefixPages.lean
++++ b/PrefixPages.lean
+@@ -1,4 +1,4 @@
+-import Schedule
++import Patchelf.Elf.BootstrapPrefix
+ open Patchelf.Elf ClassView
+ namespace BootstrapPrefix
+ private abbrev prefixRow (old : Slot → Nat) (start : Nat) :=
+--- a/Roles.lean
++++ b/Roles.lean
+@@ -1,7 +1,8 @@
+ import ScalarRoutes
+ import PrefixPages
+-open Patchelf Elf ClassView StoredNeeded PoolAppend BootstrapPrefix
++open Patchelf Elf ClassView StoredNeeded BootstrapPrefix
+ namespace EarlierRoot
++deriving instance DecidableEq, ReflBEq, LawfulBEq for Slot
+ abbrev used := [Slot.flags,.offset,.address,.fileSize,.memorySize]
+ def EqualUsed (a b : Row) := ∀ k ∈ used,a k=b k
+ private theorem projections (a b : Row) (h : EqualUsed a b) :
+--- a/RowRoutes.lean
++++ b/RowRoutes.lean
+@@ -1,5 +1,5 @@
+ import Elect
+-open Patchelf Elf ClassView StoredNeeded PoolAppend
++open Patchelf Elf ClassView StoredNeeded
+ namespace EarlierRoot
+ 
+ abbrev Row := Slot → Nat
+--- a/ScalarRoutes.lean
++++ b/ScalarRoutes.lean
+@@ -1,5 +1,5 @@
+ import RowRoutes
+-open Patchelf Elf ClassView StoredNeeded PoolAppend
++open Patchelf Elf ClassView StoredNeeded
+ namespace EarlierRoot
+ 
+ def live (r : Row) := r .fileSize != 0 || r .memorySize != 0
