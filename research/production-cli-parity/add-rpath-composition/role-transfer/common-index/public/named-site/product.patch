@@ -1,0 +1,53 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index 703a7a412..2236b33bd 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -1379,6 +1379,12 @@ def addPathRequest? (a : FlagArgs) (input : ByteArray) (e : ElfFile) :
+     return .uniform (set named)
+   return .perRole source component named
+ 
++open ClassView in
++def namedAppendIndex? (e : ElfFile) (f : Format) : Option PathIndex := do
++  let sec ← e.sections[(← e.dynamicIdx)]?
++  let #[(row,i)] := (← e.dynamic).zipIdx.filter (fun (r,_) => r.isRpathish) | none
++  return ⟨f.dynamic.locate .value (sec.offset.val+i*f.dynamic.size), ← e.dynstr, row.value.toNat, none⟩
++
+ open ClassView MappedPathSet in
+ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfFile)
+     (s : PathNameSource) (arg named : ByteArray) : Except String ByteArray := do
+@@ -1391,7 +1397,10 @@ def storedRoleAppend (a : FlagArgs) (opts : Options) (src : ByteArray) (e : ElfF
+   let old := fun refs : PathStrings => (ShrinkPath.occurrences refs Prod.fst Prod.snd).1.join
+   need (roles.all (fun r => (paths r.strings).size == 1 && (old r.strings).isSome)) "requires one readable path per role"
+   let append := fun refs => appendPathComponent ((old refs).getD {}) arg
+-  let out ← stored src s 29 arg (goals := (roles.map (fun r => append r.strings)).toArray)
++  let some site := namedAppendIndex? e s.view.format | throw "expected one named path"
++  let p ← prepare src s 29
++  need (p.sites.any fun r => r.field == site.field && r.old == site.old) "named path is outside elected fields"
++  let out ← storedFromPlan src arg {p with sites := p.sites.push site} ((roles.map (fun r => append r.strings)).toArray.push named)
+   let (ready,_) ← pathOrNeededBytes a opts src out
+   (validateBytes ready).mapError (fun err => err.message)
+   let some t ← pathNameSource ready | throw "missing published ADD roles"
+diff --git a/lean/Patchelf/Elf/MappedPathSet.lean b/lean/Patchelf/Elf/MappedPathSet.lean
+index 7f983514f..2277347e9 100644
+--- a/lean/Patchelf/Elf/MappedPathSet.lean
++++ b/lean/Patchelf/Elf/MappedPathSet.lean
+@@ -105,15 +105,16 @@ def prepare (src : ByteArray) (source : PathNameSource) (tag : Nat)
+   need (!sites.isEmpty) "no elected dynamic table"
+   return ⟨v.format,sites,fixed,reads⟩
+ 
+-def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray)
+-    (presentEmpty : Bool := false) (counted : Option ByteArray := none) (goals : Array ByteArray := #[]) : Except String ByteArray := do
+-  let p ← prepare src source tag true (text.isEmpty && !presentEmpty) (counted := counted)
++def storedFromPlan (src text : ByteArray) (p : Plan) (goals : Array ByteArray) : Except String ByteArray := do
+   need (goals.isEmpty || goals.size == p.sites.size) "missing path request for elected role"
+   let some first := p.sites[0]? | throw "missing path index"
+   let some (out,_) ← assignPathIndices p.format src text p.sites first.field first.old
+     (fun _ => true) p.fixed p.reads goals | throw "requested path absent from an elected pool"
+   retainRuntimeRelocations src out
+   return out
++def stored (src : ByteArray) (source : PathNameSource) (tag : Nat) (text : ByteArray)
++    (presentEmpty : Bool := false) (counted : Option ByteArray := none) (goals : Array ByteArray := #[]) : Except String ByteArray := do
++  storedFromPlan src text (← prepare src source tag true (text.isEmpty && !presentEmpty) (counted := counted)) goals
+ 
+ end Patchelf.Elf.ClassView.MappedPathSet
+ 
