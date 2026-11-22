@@ -55,6 +55,8 @@ def replay(product, public, sdk, kernel, c4_proof):
                 assert ready, pending
                 list(pool.map(build, ready))
                 pending.difference_update(ready)
+        audit = run(sdk/"lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000", HERE/"Audit.lean")
+        assert audit.strip() == json.loads((HERE/"checks.json").read_text())["c4" if c4_proof else "6031"], audit
         if kernel:
             run(sdk/"leanchecker", "--fresh", "FileResult")
         fixture = runpy.run_path(str(BASE/"replay.py"))
