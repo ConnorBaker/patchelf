@@ -1,0 +1,69 @@
+--- a/lean/Patchelf/Elf/Validate.lean
++++ b/lean/Patchelf/Elf/Validate.lean
+@@ -77,19 +77,13 @@
+ instance (h : ElfHeader) (rows : Array SectionHeader) : Decidable (declaredTableDisjoint h rows) := by
+   unfold declaredTableDisjoint; exact inferInstance
+
+-/-- Check the parsed target. Only a fitting interpreter edit that retains
+-    all other program rows may disregard the coordinates of a zero-memory,
+-    zero-file LOAD or a wholly inactive DYNAMIC. Ordinary validation checks
+-    congruence and section agreement on the complete original program table. -/
+-def validateElfFileWithSupport (e : ElfFile) (support : Bool × Bool) (preservedEmptySegments := false)
+-    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
++def validateLayoutWithSupport (e : ElfFile) {d s : Option StringTable} (_valid : e.IsValid d s)
++    (support : Bool × Bool) (preservedEmptySegments : Bool) : Except ValidateFailure Unit :=
+   let active := if preservedEmptySegments then { e with phdrs := e.phdrs.filter fun p =>
+     !(p.filesz.val == 0 && p.memsz.val == 0 &&
+       (p.type == Layout.PhType.PT_LOAD || (p.type == Layout.PhType.PT_DYNAMIC &&
+         p.offset.val == 0 && p.vaddr.val == 0 && p.paddr.val == 0))) } else e
+-  if !decide (e.IsValid dynamicPool symbolPool) then .error .isValidFailed
+-  else if !support.1 then .error .sectionsOverlapping
+-  else if !support.2 then .error .sectionsOverlapping
++  if !support.1 || !support.2 then .error .sectionsOverlapping
+   else if !decide e.ptInterpAgreement then .error .ptInterpAgreementFailed
+   else if !decide active.ptDynamicAgreement then .error .ptDynamicAgreementFailed
+   else if !decide active.segmentCongruence then .error .segmentCongruenceFailed
+@@ -98,27 +92,36 @@
+     | some i => .error (.sectionFileOutsidePtLoad i)
+     | none   => .ok ()
+
++/-- Check the parsed target. Only a fitting interpreter edit that retains
++    all other program rows may disregard the coordinates of a zero-memory,
++    zero-file LOAD or a wholly inactive DYNAMIC. Ordinary validation checks
++    congruence and section agreement on the complete original program table. -/
++def validateElfFileWithSupport (e : ElfFile) (support : Bool × Bool) (preservedEmptySegments := false)
++    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
++  if h : e.IsValid dynamicPool symbolPool then validateLayoutWithSupport e h support preservedEmptySegments else .error .isValidFailed
++
+ /-- Check section geometry using the sizes of the decoded contents. -/
+ def validateElfFile (e : ElfFile) (preservedEmptySegments := false)
+     (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
+   validateElfFileWithSupport e (decide e.sectionsNonOverlapping, decide e.shdrSectionDisjoint)
+     preservedEmptySegments dynamicPool symbolPool
+
+-/-- Check actual declared section support, without treating empty anchors as writes. -/
+-def validateImageSections (bs : ByteArray) (e : ElfFile) (preservedEmptySegments := false)
+-    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit :=
++def declaredSectionSupport (bs : ByteArray) (e : ElfFile) : Except ValidateFailure (Bool × Bool) :=
+   let rows := Decode.decodeShdrs bs e.header.shoff.val e.header.shnum.toNat
+   if rows.any (fun s => s.type != Layout.ShType.SHT_NULL && s.type != Layout.ShType.SHT_NOBITS &&
+       s.size.val != 0 && bs.size < s.offset.val + s.size.val) then .error .sectionBytesOutOfBounds
+-  else validateElfFileWithSupport e
+-    (decide (declaredSectionsDisjoint rows), decide (declaredTableDisjoint e.header rows))
+-    preservedEmptySegments dynamicPool symbolPool
++  else .ok (decide (declaredSectionsDisjoint rows), decide (declaredTableDisjoint e.header rows))
++
++/-- Check actual declared section support, without treating empty anchors as writes. -/
++def validateImageSections (bs : ByteArray) (e : ElfFile) (preservedEmptySegments := false)
++    (dynamicPool symbolPool : Option StringTable := e.dynstr) : Except ValidateFailure Unit := do
++  validateElfFileWithSupport e (← declaredSectionSupport bs e) preservedEmptySegments dynamicPool symbolPool
+
+ /-- Top-level: parse output bytes and run validation. -/
+ def validateBytes (bs : ByteArray) : Except ValidateFailure Unit :=
+   match parse bs with
+   | .error e => .error (.parseFailed e)
+-  | .ok pe   => validateImageSections bs pe.elf
++  | .ok pe   => do validateLayoutWithSupport pe.elf pe.isValid (← declaredSectionSupport bs pe.elf) false
+
+ /-- Validate the actual target with independently elected DYNAMIC and DYNSYM
+ pools. Every other predicate uses the unchanged target interpretation. -/

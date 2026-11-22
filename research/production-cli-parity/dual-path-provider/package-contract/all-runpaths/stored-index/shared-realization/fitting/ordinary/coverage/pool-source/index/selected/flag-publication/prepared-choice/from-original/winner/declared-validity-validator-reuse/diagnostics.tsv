@@ -1,0 +1,15 @@
+inputs/init	default	ok
+inputs/init	4/4	ok
+inputs/init	4/17	ok
+inputs/init	3/17	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/init	4/100	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/other-pool	default	Patchelf.Elf.ValidateFailure.parseFailed (Patchelf.Elf.ParseError.dynsymOffsetOutOfBounds)
+inputs/other-pool	4/4	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/other-pool	4/17	ok
+inputs/other-pool	3/17	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/other-pool	4/100	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/overlap	default	Patchelf.Elf.ValidateFailure.sectionsOverlapping
+inputs/overlap	4/4	Patchelf.Elf.ValidateFailure.sectionsOverlapping
+inputs/overlap	4/17	Patchelf.Elf.ValidateFailure.sectionsOverlapping
+inputs/overlap	3/17	Patchelf.Elf.ValidateFailure.isValidFailed
+inputs/overlap	4/100	Patchelf.Elf.ValidateFailure.isValidFailed

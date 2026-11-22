@@ -1,0 +1,94 @@
+{
+  "source": "599b3eb9f277862141b622ebf01ae853291d749c",
+  "compiler": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "recompiled": [
+    "Patchelf.CLI",
+    "Patchelf.CLI.FlagArgs",
+    "Patchelf.CLI.Flags",
+    "Patchelf.CLI.Maps",
+    "Patchelf.CLI.OldSections",
+    "Patchelf.CLI.PathOccurrences",
+    "Patchelf.CLI.PathRows",
+    "Patchelf.CLI.PathSharing",
+    "Patchelf.CLI.RenameNames",
+    "Patchelf.Elf.Validate",
+    "Patchelf.Main"
+  ],
+  "parsedValidatorSourceSHA": "7590d21103526bc60d8153f47c70ce434cb2ccc3a7c39ca897b000c374b8c1fd",
+  "priorGeneratedC": "87e532223ef89f2a8fd8b3376622331de0f46bf6ca7450d6842f44647238efa9",
+  "newGeneratedC": "4673e9568d59c7bcf8834bbd1e1b3471e13585fa0d6f0809fae4d0f6a9bcd235",
+  "originalNative": "671540d7e91606f62a24098aa30b87bc8998a64d108d6c86b23e89d2d594d3e3",
+  "inputSHA": {
+    "other-pool": "106b6daae38c24780e86afe8c25ff64928245f6be49db26e845f31fb6a443cc0",
+    "overlap": "8f2821aa575cc01082433b1dc3745a08f0bfd559c384e8e2ff2e3dff52efd2fc",
+    "init-out": "292898b871f47fe68ec41d93b58245aed504653f0b89bd99be5855f02876c945",
+    "out43": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+    "out40": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+    "40": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+    "43": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+    "init": "3bdcfbc862a540e9d7befebd6f723970c9ea5a4c55a85a66e0e380401f024bce"
+  },
+  "cost": {
+    "mainModules": 146,
+    "mainPhysical": [
+      34379,
+      34382
+    ],
+    "mainNonblank": [
+      30805,
+      30806
+    ],
+    "validatorConeModules": 13,
+    "validatorConePhysical": [
+      5595,
+      5598
+    ],
+    "generatedValidateCBytes": [
+      79139,
+      82517
+    ],
+    "optionalComparisonLean": {
+      "materializedReplacement": 57,
+      "equality": 43
+    }
+  },
+  "objdump": [
+    {
+      "function": "validateBytes",
+      "instruction": "d1fa50:\t97ffa82d \tbl\td09b04 <lp_patchelf_Patchelf_Elf_parse>"
+    },
+    {
+      "function": "validateBytes",
+      "instruction": "d1fad0:\t17fffeff \tb\td1f6cc <lp_patchelf_Patchelf_Elf_validateImageSections>"
+    },
+    {
+      "function": "parse",
+      "instruction": "d09b80:\t97ff0a9e \tbl\tccc5f8 <lp_patchelf_Patchelf_Elf_ElfFile_instDecidableIsValid>"
+    },
+    {
+      "function": "parse",
+      "instruction": "d09c54:\t97ff0a69 \tbl\tccc5f8 <lp_patchelf_Patchelf_Elf_ElfFile_instDecidableIsValid>"
+    },
+    {
+      "function": "validateImageSections",
+      "instruction": "d1f914:\t97fffdbd \tbl\td1f008 <lp_patchelf_Patchelf_Elf_validateElfFileWithSupport>"
+    },
+    {
+      "function": "validateElfFileWithSupport",
+      "instruction": "d1f058:\t97feb568 \tbl\tccc5f8 <lp_patchelf_Patchelf_Elf_ElfFile_instDecidableIsValid>"
+    }
+  ],
+  "axioms": [
+    "'Patchelf.Elf.Geometry.support_exact' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.Geometry.file_exact' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.Geometry.image_exact' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.Geometry.bytes_exact' depends on axioms: [propext, Quot.sound]",
+    "'Patchelf.Elf.Geometry.pools_exact' depends on axioms: [propext, Quot.sound]"
+  ],
+  "failedAttempts": [
+    "A first direct invocation omitted the package compiler setup. It generated inspectable but differently named symbols. Both original bound C hashes were subsequently reproduced from the complete recorded setup.",
+    "The first geometry prototype used private helpers inside exposed public definitions; Lean refused to export the definitions. The final helper requires elected-pool validity as a proof. The source comparisons use the resulting public definitions.",
+    "Equational proofs needed explicit reduction of the two matches and the definitionally equal fallback terms. Earlier proofs failed; only the all-input five-law run with standard axioms and an explicit kernel check is counted.",
+    "The first reverse-build replay did not account for the Cli package path when verifying ledger entries. The second omitted the version file included by Flags. The complete third replay uses the hashed Cli facets and the pinned repository version file."
+  ]
+}
