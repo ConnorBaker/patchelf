@@ -1,0 +1,32 @@
+# Issuing the ordered SET action from the reached source
+
+The trial shares the decision to change a second RPATH between the native-format writer and the role observer. One successful acquisition can render either the visible C string or the complete counted operand. On the case-60 compound command this saves one linked sharing scan before publication. The matched Main graph grows by 17 physical lines. Keep this as a behavioral and execution comparator. [Product patch](action.patch) · [Exact product commit in a Git bundle](candidate.bundle)
+
+## Actual operation
+
+Both callers already use `ShrinkPath.occurrences`. It elects the last RUNPATH, falling back to the last RPATH, and supplies a possible secondary RPATH only in the unforced RUNPATH case. The new `changedSecondary` determines whether that second position is written. It acquires the original spelling only when needed by the caller. An equal spelling leaves the secondary unchanged. A changed spelling that grows, or whose final NUL is shared as elected by that caller, also changes the secondary. The typed writer maps its existing index assignments over DYNAMIC. A role edit renders its adopted positions at any requested spelling. The output interpreters keep their original rules for a missing path, invalid selected name, retained values and absent secondary.
+
+The two sharing callbacks inspect different source structures. In particular, on growth the original typed writer can skip the physical sharing reader. The observer still acquires its row and executes its sharing read, which can fail. A case-60 role with its original strings but a missing index returns the original error on growth and accepts equal text. Conversely, calling the typed writer with valid parsed rows but no backing bytes accepts growth and rejects the shortening. These are malformed resource controls. There is no assumption that linked and mapped roles agree with each other. [Executable control](Exposed.lean) · [All-input writer and role equations](Equivalent.lean)
+
+The original case-60 writer selects physical ordinals 2 and 25. The nine-tag observer selects 2 and 3. Carrying a row's original identity through the tag filter preserves the elected *value* for both positions. Renumbering the filtered rows gives the observer's own coordinates. The proof specializes Lean's reverse-array and find/filter laws to the actual selector. It does not require distinct spellings. [Election theorem](Positions.lean)
+
+`PathOccurrences.issue` obtains the linked role edits from the actual bytes at the SET stage. Their visible interpretation yields the requested normalized meaning. The deferred counted predicate separately compares the candidate's newly elected section rows and their bytes through the final appended NUL. It consults the original role edits at full raw text. This also distinguishes an unchanged secondary spelling from an edited occurrence with the same visible prefix. The old independent immediate placement/repair check still runs on the original and fresh target. Print and later publication stages are in their previous order. Singleton and absent families continue through their existing branches. [Issued counted predicate on every target](CountedLaw.lean) · [Complete old and new goal and counted equations](GoalLaw.lean)
+
+## Cost and verification
+
+| Matched quantity | a98d3657d | 3b1ea1134 |
+|---|---:|---:|
+| Main modules / direct project imports | 147 / 348 | 147 / 348 |
+| Physical Lean lines in Main graph | 34,948 | 34,965 |
+| Linked sharing calls across the Final.lean driver | 9 | 8 |
+| Mapped sharing calls across the same driver | 60 | 60 |
+
+Four product files change, with 50 insertions and 33 deletions. No product proof or implementation file is retired. The five rebuilt modules include Main. The audit adds 156 lines of new proofs, including the independent election law, and 60 lines of extracted reference code. Keeping all six side-by-side audit files costs 216 additional lines beyond the product. The earlier ordered-path-set theorem needs the new role equality in place of its former definitional proof. The typed terminal-row/index-bounds theorem elaborates after unfolding one additional decision. Its source still uses the previous `mapIdx` interpretation. The verifier re-elaborates both statements with the minimum imports required here. It does not rebuild all historical clients. The new callback can capture the acquired linked edits even on a literal request. The VM trace measures invocations and does not establish a time or allocation improvement. [Trace probe](trace.py) · [Separate reached-goal throttling comparison](../compact-reached/README.md)
+
+52 normal Main invocations on each tree matched status, stdout, stderr, destination bytes and original inputs. These include the 36 previous mixed/order/alias commands, the four first-regression inputs, and twelve short/growing requests with a hidden physical row, suffix symbol, version-only suffix, invalid active index or either empty SONAME index. The physical or symbol suffix changes the secondary on a short replacement. The version-only suffix leaves the earlier RPATH intact. The two empty spellings are indistinguishable as strings, while only the reference to the primary's terminating NUL changes the secondary. The invalid active index refuses both lengths with the previous diagnostic and preserves the destination sentinel. The original publication driver accepted the issued bytes, rejected an artificially stale secondary, and wrote the exact counted output `40461b487ceb875adb8e38693bb243716a7141286c74f4eb763dc198c04c2d4e`. Root independently kernel-checked GoalLaw, Positions and the two-row typed preservation theorem. The audit has standard Lean axioms. These are VM and kernel results. Applicability of new concrete file layouts and a new native CLI build are outside this comparison. [Bound results](results.json.gz)
+
+Run from any directory with the research checkout, SDK 4.29.1 binaries, and a flat a98 Main module prefix. The verifier rehashes all 588 original facets, rebinds only the five changed interfaces, and checks all 20 rebuilt facets. Its temporary directory owns the generated files. The prior combined-publication packet's `bind.py` reconstructs the matched a98 prefix from its pinned 2607 predecessor. Add `--trace` to run two separately instrumented Flags/PathOccurrences overlays.
+
+```sh
+python3 -B verify.py --repo /path/to/patchelf-lean-rebased --sdk /path/to/sdk/bin --flat /path/to/a98/lib
+```

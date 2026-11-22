@@ -1,0 +1,146 @@
+diff --git a/lean/Patchelf/CLI/Flags.lean b/lean/Patchelf/CLI/Flags.lean
+index d1fcd47a3..8732dfc25 100644
+--- a/lean/Patchelf/CLI/Flags.lean
++++ b/lean/Patchelf/CLI/Flags.lean
+@@ -613,11 +613,8 @@ def flagActionStage (a : FlagArgs) (opts : Options) (ordinaryPath wholeStrings :
+       else pure (.registered none)
+     if let .registered (some source) := basis then
+       let before := ClassView.MappedPathSet.normalize source.meaning
+-      let expected ← IO.ofExcept (PathOccurrences.goal original source path opts.forceRpath)
+-      if wholeStrings then
+-        let counted := if path.data.contains 0 then
+-          fun target => PathOccurrences.checkCounted original source target path opts.forceRpath else fun _ => pure ()
+-        reached := some ⟨expected,counted⟩
++      let (expected,counted) ← IO.ofExcept (PathOccurrences.issue original source path opts.forceRpath)
++      if wholeStrings then reached := some ⟨expected,counted⟩
+       if before != expected || path.data.contains 0 then
+         let searchTexts := ClassView.MappedPathSet.mapStrings fun refs =>
+           (ClassView.MappedPathSet.paths refs).map fun (_,value) => (29,value)
+diff --git a/lean/Patchelf/CLI/PathOccurrences.lean b/lean/Patchelf/CLI/PathOccurrences.lean
+index f3929875f..94dd606df 100644
+--- a/lean/Patchelf/CLI/PathOccurrences.lean
++++ b/lean/Patchelf/CLI/PathOccurrences.lean
+@@ -47,48 +47,59 @@ def shared (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
+         if refs > 1 then return true
+   return false
+ 
+-def roleGoal (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
+-    (raw : ByteArray) (force : Bool) (written : ByteArray := InterpSection.visible raw) : Except String PathStrings := do
+-  let path := written
++def roleEdit (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
++    (raw : ByteArray) (force : Bool) : Except String (ByteArray → PathStrings) := do
+   let tag := if force then 15 else 29
+   let refs := r.strings
+   let (some i,other) := ShrinkPath.occurrences refs.zipIdx (·.1.1) Prod.snd (!force)
+-    | return if raw.isEmpty then refs else refs.push (tag,some path)
++    | return fun written => if raw.isEmpty then refs else refs.push (tag,some written)
+   let some (_,some old) := refs[i]? | throw "invalid selected path occurrence"
+-  let converted := refs.set! i (tag,some path)
+-  if old == raw then return converted
+-  let some j := other | return converted
+-  let some (_,index) := (r.rows.filter (fun row => pathStringTag row.1))[i]?
+-    | throw "missing selected path index"
+-  return if raw.size > old.size || (← shared src v r linked (index+old.size)) then
+-    converted.set! j (15,some path) else converted
+-
+-def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :
+-    Except String PathNameMeaning := do
+-  if !multiple s then
+-    return MappedPathSet.requestMeaning s.meaning (InterpSection.visible raw) force raw.isEmpty
+-  let linked ← s.linked.mapM fun r => roleGoal src s.view r true raw force
+-  let worlds ← s.worlds.mapM fun (page,roles) => do
+-    return (page, ← roles.mapM (fun r => roleGoal src s.view r false raw force))
+-  return MappedPathSet.normalize {s.meaning with linked,worlds}
++  let also ← changedSecondary other raw true <| pure (old,fun _ => do
++    let some (_,index) := (r.rows.filter (fun row => pathStringTag row.1))[i]?
++      | throw "missing selected path index"
++    shared src v r linked (index+old.size))
++  return fun written =>
++    let changed := refs.set! i (tag,some written)
++    also.elim changed fun j => changed.set! j (15,some written)
++
++def roleGoal (src : ByteArray) (v : View) (r : PathNameRole) (linked : Bool)
++    (raw : ByteArray) (force : Bool) (written := InterpSection.visible raw) : Except String PathStrings := do
++  return (← roleEdit src v r linked raw force) written
+ 
+ /-- Only the elected linked occurrences store the complete counted input.
+ C-string decoding cannot itself distinguish different bytes after a NUL. -/
+-def checkCounted (src : ByteArray) (s target : PathNameSource) (raw : ByteArray)
+-    (force : Bool) : Except String Unit := do
++def countedAt (s target : PathNameSource) (raw : ByteArray) (sources : Array α)
++    (rowsFor : α → Except String PathStrings) : Except String Unit := do
+   if !raw.data.contains 0 then return
+   if !multiple s then
+     return ← need (MappedPathSet.retainsCounted target raw) "section path does not retain full counted operand"
+   need (s.linked.size == target.linked.size) "counted path section count differs"
+-  for (before,after) in s.linked.zip target.linked do
++  for (before,after) in sources.zip target.linked do
+     -- Full raw is distinguishable from every original first-NUL spelling.
+-    let edited := MappedPathSet.paths (← roleGoal src s.view before true raw force raw)
++    let edited := MappedPathSet.paths (← rowsFor before)
+     let rows := after.rows.filter (fun r => pathTag r.1)
+     need (rows.size == edited.size) "counted path occurrence count differs"
+     for ((_,text),(_,index)) in edited.zip rows do
+       if text == some raw then
+         need (after.pool.extract index (index+raw.size+1) == raw.push 0) "counted path bytes differ"
+ 
++def checkCounted (src : ByteArray) (s target : PathNameSource) (raw : ByteArray) (force : Bool) :=
++  countedAt s target raw s.linked fun r => roleGoal src s.view r true raw force raw
++
++def issue (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :
++    Except String (PathNameMeaning × (PathNameSource → Except String Unit)) := do
++  if !multiple s then
++    return (MappedPathSet.requestMeaning s.meaning (InterpSection.visible raw) force raw.isEmpty,fun target => checkCounted src s target raw force)
++  let edits ← s.linked.mapM fun r => roleEdit src s.view r true raw force
++  let worlds ← s.worlds.mapM fun (page,roles) => do
++    return (page, ← roles.mapM (fun r => roleGoal src s.view r false raw force))
++  let linked := edits.map (· (InterpSection.visible raw))
++  return (MappedPathSet.normalize {s.meaning with linked,worlds},fun target =>
++    countedAt s target raw edits fun f => pure (f raw))
++
++def goal (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool) :=
++  Prod.fst <$> issue src s raw force
++
+ def check (src : ByteArray) (s : PathNameSource) (raw : ByteArray) (force : Bool)
+     (out : ByteArray) : Except String ByteArray := do
+   let some target ← pathNameSource out | throw "missing emitted path roles"
+diff --git a/lean/Patchelf/CLI/PathRows.lean b/lean/Patchelf/CLI/PathRows.lean
+index 76fd97a32..da9322fe4 100644
+--- a/lean/Patchelf/CLI/PathRows.lean
++++ b/lean/Patchelf/CLI/PathRows.lean
+@@ -33,13 +33,11 @@ def putDynamicRow (opts : Options) (input : ByteArray) (e : ElfFile) (idx : Opti
+ and upstream's source overwrite either grows or encounters a shared terminator. -/
+ def editPathRows (input : ByteArray) (e : ElfFile) (pool : StringTable) (rows : Array DynEntry)
+     (index : Nat) (other : Option Nat) (raw : ByteArray) (row : DynEntry) : Except CliError (Array DynEntry) := do
+-  let also ← other.filterM fun _ => do
++  let also ← changedSecondary other raw false do
+     let some source := rows[index]? | throw (Run.badPrecondition "replace path" "missing source path")
+     let start := source.value.toNat
+     let some old := pool.lookup start | throw (Run.badPrecondition "replace path" "invalid source path")
+-    if old == raw then return false
+-    if old.size < raw.size then return true
+-    upstreamPathShared input e pool (start + old.size)
++    return (old, fun _ => upstreamPathShared input e pool (start + old.size))
+   return rows.mapIdx fun n d =>
+     if n == index then row else if also == some n then { d with value := row.value } else d
+ 
+diff --git a/lean/Patchelf/CLI/PathSharing.lean b/lean/Patchelf/CLI/PathSharing.lean
+index c86753e33..00d5f0dfe 100644
+--- a/lean/Patchelf/CLI/PathSharing.lean
++++ b/lean/Patchelf/CLI/PathSharing.lean
+@@ -47,4 +47,15 @@ def upstreamPathShared (input : ByteArray) (e : ElfFile) (pool : StringTable) (s
+   if refs == 0 then throw (fail "selected path has no physical reference")
+   return refs > 1
+ 
++/-- Ordinals are in the caller's array. The two source readers differ on whether
++a growing request must still acquire a valid sharing observation. -/
++def changedSecondary [Monad m] (other : Option Nat) (raw : ByteArray) (inspectGrowth : Bool)
++    (source : m (ByteArray × (Unit → m Bool))) : m (Option Nat) :=
++  other.filterM fun _ => do
++    let (old, shared) ← source
++    if old == raw then return false
++    let grows := old.size < raw.size
++    if grows && !inspectGrowth then return true
++    return grows || (← shared ())
++
+ end Patchelf.CLI
