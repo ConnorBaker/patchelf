@@ -1,0 +1,137 @@
+--- a/Original.lean
++++ b/Original.lean
+@@ -17,6 +17,7 @@
+   first : PathIndex
+   head : p.sites[0]? = some first
+   code : Nat
++  selection : PathIndex.choose p.sites text first goals = some code
+   words : Words
+   origins : objectProtectionAt src sources (pure (words.map Prod.fst)) = .ok framedReads
+   realization : assignPathIndices p.format src text p.sites first.field first.old (fun _ => true)
+@@ -45,7 +46,7 @@
+     (s : PathNameSource) :
+     Except String ((framedReads : List Span) × Assignment src text p goals s framedReads) := do
+   let some ⟨first,hp⟩ := p.sites[0]?.attach | throw "missing first path field"
+-  let some i := PathIndex.choose p.sites text first goals | throw "no shared stored index"
++  let some ⟨i,hchoice⟩ := (PathIndex.choose p.sites text first goals).attach | throw "no shared stored index"
+   let picked := p.sites.toList.map fun r => (r,i)
+   let ⟨hg⟩ ← require (∀ r ∈ p.sites.toList, r.field = first.field ∧ i < 256^r.field.len ∧ PathIndex.Candidate p.sites text r i goals)
+     "different physical field or selected index"
+@@ -59,7 +60,7 @@
+   let ⟨chosen⟩ ← require (PathIndex.linkedIndex first.field first.old picked = i) "inconsistent linked index"
+   have emits : assignPathIndices p.format src text p.sites first.field first.old (fun _ => true) p.fixed p.reads goals =
+       .ok (some (emit src ws,PathIndex.linkedIndex first.field first.old picked)) := assignPathIndices_useful resources
+-  return ⟨here,first,hp,i,ws,origins,by simpa only [chosen] using emits,fun site mem => (hg site mem).2.1,fun site mem =>
++  return ⟨here,first,hp,i,hchoice,ws,origins,by simpa only [chosen] using emits,fun site mem => (hg site mem).2.1,fun site mem =>
+       assignPathIndices_word resources (List.mem_map.mpr ⟨site,mem,rfl⟩),fun _ h => emit_read hw h,fun _ h => emit_read hr h,by
+       intro k site goal area hs hn plain frame pool
+       have mem : site ∈ p.sites.toList := by simpa using (Array.mem_of_getElem? hs)
+--- a/Source.lean
++++ b/Source.lean
+@@ -37,12 +37,11 @@
+   let ⟨h⟩ ← require (goals[k]? = some (request arg r) ∧ site.counted = none ∧
+     site.field = field ∧ area.bytes src = site.pool.bytes ∧ site.pool.bytes = r.pool) "wrong original role or assignment"
+   return ⟨area,field,site,loc,num,h.2.2.1,frame,h.2.2.2.1.trans h.2.2.2.2,q.names k _ _ _ num h.1 h.2.1 frame h.2.2.2.1⟩
+-/-- The exact lower writer used by ordinary rolewise ADD; only relocation retention remains. -/
+-theorem stored_fromOriginal {src arg p goals s reads} (q : Assignment src arg p goals s reads)
+-    (prepared : prepare src s 29 true arg.isEmpty = .ok p)
++/-- Actual shared emitter with the ordinary class-aware relocation acceptance. -/
++theorem planFromOriginal {src arg p goals s reads} (q : Assignment src arg p goals s reads)
+     (number : goals.size = p.sites.size) :
+-    stored src s 29 arg (goals := goals) =
++    storedFromPlan src arg p goals =
+       (retainRuntimeRelocations src (emit src q.words) >>= fun _ => .ok (emit src q.words)) := by
+-  simp [MappedPathSet.stored,prepared,number,q.head,q.realization,need,Bind.bind,Except.bind,pure,Except.pure]
++  simp [storedFromPlan,number,q.head,q.realization,need,Bind.bind,Except.bind,pure,Except.pure]
+ 
+ end RoleAppend
+--- a/StoredSource.lean
++++ b/StoredSource.lean
+@@ -18,11 +18,28 @@
+   source : PathNameSource
+   elected : pathNameSource src = .ok (some source)
+   plan : Plan
+-  prepared : prepare src source 29 true arg.isEmpty = .ok plan
++  originalPlan : Plan
++  prepared : prepare src source 29 = .ok originalPlan
++  elf : ElfFile
++  parsed : (((parse src).map (·.elf)).mapError parseErrorMessage) = .ok elf
++  site : PathIndex
++  electedNamed : namedAppendIndex? elf source.view.format = some site
++  extended : plan = {originalPlan with sites := originalPlan.sites.push site}
++  sharedField : originalPlan.sites.any (fun r => r.field == site.field && r.old == site.old) = true
++  named : ByteArray
++  namedRequest : (do
++    let runpath ← Run.dynStrings elf .runpath
++    let rpath ← Run.dynStrings elf .rpath
++    return appendPathComponent ((runpath.getLast? <|> rpath.getLast?).getD {}) arg) = .ok named
+   code : Nat
+   words : Words
+   emitted : out = emit src words
+-  stored : MappedPathSet.stored src source 29 arg (goals := goalsFor source arg) = .ok out
++  stored : storedFromPlan src arg plan ((goalsFor source arg).push named) = .ok out
++  namedRead : ∃ area, (elf.dynstrIdx.bind (elf.sections[·]?)).map
++    (fun sec => (⟨sec.offset.val,sec.encodedSize⟩ : Span)) = some area ∧
++    site.field.bytes out = encode plan.format site.field.len code ∧
++    StoredNeeded.index plan.format (site.field.bytes out) = code ∧
++    area.bytes out = area.bytes src ∧ (StringTable.mk (area.bytes out)).lookup code = some named
+   kept : RetainedDirect.Kept src out
+   perRole : ∀ e ∈ (rolesOf source).zipIdx, Reading src out arg source plan.format code e
+   objects : ∃ areas, objectProtectionAt src source (pure (words.map Prod.fst)) = .ok areas ∧
+@@ -42,8 +59,21 @@
+ def fromOriginal (src arg : ByteArray) : Except String ((out : ByteArray) × Receipt src arg out) := do
+   let ⟨elected,he⟩ ← marked (pathNameSource src)
+   let some s := elected | throw "missing original ADD roles"
+-  let ⟨p,hp⟩ ← marked (prepare src s 29 true arg.isEmpty)
+-  let goals := goalsFor s arg
++  let ⟨e,hparse⟩ ← marked (((parse src).map (·.elf)).mapError parseErrorMessage)
++  let ⟨named,hn⟩ ← marked (do
++    let runpath ← Run.dynStrings e .runpath
++    let rpath ← Run.dynStrings e .rpath
++    return appendPathComponent ((runpath.getLast? <|> rpath.getLast?).getD {}) arg)
++  let some ⟨site,hs⟩ := (namedAppendIndex? e s.view.format).attach | throw "no named path"
++  let some ⟨area,ha⟩ := ((e.dynstrIdx.bind (e.sections[·]?)).map
++    (fun sec => (⟨sec.offset.val,sec.encodedSize⟩ : Span))).attach | throw "missing named pool"
++  let ⟨orig,hp⟩ ← marked (prepare src s 29)
++  let common := orig.sites.any fun r => r.field == site.field && r.old == site.old
++  let ⟨_,shared⟩ ← marked (need common "named field is independent")
++  have same : common = true := by
++    cases h : common <;> simp_all [need]
++  let p := {orig with sites := orig.sites.push site}
++  let goals := (goalsFor s arg).push named
+   let roles := rolesOf s
+   need (roles.all (fun r => (paths r.strings).size == 1 &&
+     (ShrinkPath.occurrences r.strings Prod.fst Prod.snd).1.join.isSome)) "requires one readable path per role"
+@@ -60,12 +90,25 @@
+       exact ⟨_,area,h,word,(congrArg (StoredNeeded.index p.format) word).trans
+         (StoredNeeded.index_encode (q.bounded site mem)),q.keepsPool area fr,before,named⟩⟩
+   if h : goals.size = p.sites.size then
+-    let ⟨f,hf⟩ ← marked (identify src)
+-    let ⟨v,hv⟩ ← marked (view src)
+-    if m : Licensed src q.words (DormantFrame.footprint src f) then
+-      let ⟨kept⟩ ← RetainedDirect.original src q.words v hv
+-        ((DormantFrame.view_emit_footprint _ _ _ hf m).trans hv)
+-      return ⟨out,s,he,p,hp,q.code,q.words,rfl,by rw [stored_fromOriginal q hp h,kept.1];rfl,kept,allReads,⟨_,q.origins,q.retains⟩⟩
+-    else throw "changed original file selectors"
++    have number : (goalsFor s arg).size = orig.sites.size := by simpa [goals,p] using h
++    have ix : p.sites[orig.sites.size]? = some site := by simp [p]
++    have goal : goals[orig.sites.size]? = some named := by simp [goals,← number]
++    have mem : site ∈ p.sites.toList := by simpa using (Array.mem_of_getElem? ix)
++    if hnread : site.field = q.first.field ∧ site.counted = none ∧
++        area.bytes src = site.pool.bytes ∧ Licensed src q.words [area] then
++      have before := nameAt q.selection ix goal hnread.1 hnread.2.1
++      have frame := emit_read hnread.2.2.2 (List.mem_singleton_self area)
++      let ⟨f,hf⟩ ← marked (identify src)
++      let ⟨v,hv⟩ ← marked (view src)
++      if m : Licensed src q.words (DormantFrame.footprint src f) then
++        let ⟨kept⟩ ← RetainedDirect.original src q.words v hv
++          ((DormantFrame.view_emit_footprint _ _ _ hf m).trans hv)
++        return ⟨out,s,he,p,orig,hp,e,hparse,site,hs,rfl,same,named,hn,q.code,q.words,rfl,
++          by rw [planFromOriginal q h,kept.1];rfl,
++          ⟨area,ha,q.assigns site mem,(congrArg (StoredNeeded.index p.format) (q.assigns site mem)).trans
++            (StoredNeeded.index_encode (q.bounded site mem)),frame,by rw [frame,hnread.2.2.1];exact before⟩,
++          kept,allReads,⟨_,q.origins,q.retains⟩⟩
++      else throw "changed original file selectors"
++    else throw "original named pool or field changed"
+   else throw "missing original per-role target"
+ end RoleAppend
