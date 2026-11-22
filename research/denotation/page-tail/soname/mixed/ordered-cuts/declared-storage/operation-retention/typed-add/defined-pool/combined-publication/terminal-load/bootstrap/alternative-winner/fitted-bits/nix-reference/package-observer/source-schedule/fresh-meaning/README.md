@@ -28,7 +28,7 @@ In the recorded VM, deciding the complete per-origin resources across ten roles 
 
 ## Replay
 
-On the pinned AArch64 GNU binutils and Lean 4.29.1 SDK, pass a verified 15113183 VM root, or pass `--warm` for the two changed 4ccd product interfaces. The runner creates a temporary flat import tree, verifies the original parent facets, recompiles only reached external evidence, checks source hashes, direct dependencies and interfaces, kernel-checks the endpoint, regenerates and hashes the four sources, and compares all 17 records. Both output and source hashes are checked. A flat 15113183 tier can be reconstructed using [ordinary-source/base.py](../../../../ordinary-source/base.py) with the repository's pinned CLI and SDK.
+On the pinned AArch64 GNU binutils and Lean 4.29.1 SDK, pass a verified 15113183 VM root, or pass `--warm` for the two changed 4ccd product interfaces. The runner creates a temporary flat import tree, verifies the original parent facets, recompiles only reached external evidence, checks source hashes, direct dependencies and interfaces, kernel-checks the endpoint, regenerates and hashes the four sources, and compares all 17 records. Both output and source hashes are checked. A fresh flat rebuild on the final shared source reproduced both proof roots, all import and interface bindings, and both sets of 17 schedules and 14 accepted outputs. A flat 15113183 tier can be reconstructed using [ordinary-source/base.py](../../../../ordinary-source/base.py) with the repository's pinned CLI and SDK.
 
 ```sh
 python3 replay.py /path/to/lean-4.29.1/bin /path/to/15113183/lib
