@@ -1,0 +1,27 @@
+{
+  "revision": "a83941395b9da480a9147e019b4c5cfbaa89b5f9",
+  "comparisonWith": "452d6798493bd84859a96dacbff1e9ace56ccc04",
+  "sdk": "4.29.1",
+  "invocation": "python3 -B cache-transport/replay.py \"$SDK_BIN\"",
+  "cold": true,
+  "sharedProduct": false,
+  "exit": 0,
+  "stdout": "[147, 34902, 345]\n",
+  "compiledProductModules": 147,
+  "compiledMigrationModulesIncludingBatteries": 2,
+  "previousFileCases": 7,
+  "cacheFileCases": 22,
+  "completeControlsLogLines": 26,
+  "detail": "The earlier line 55 compared a terminal space after an empty successful diagnostic. The current comparator strips only trailing U+0020 on each actual line before comparing the complete case log.",
+  "sha256": {
+    "replay.py": "65188cca30836ff579802bafbbcec5559c9bec5baf38cf0e4e006969b065ca48",
+    "controls.py": "358cf2485fdfdfff0a2fbf7f89c507770b9fa463d55866ba21979847e3420ad5",
+    "controls.log": "90d9a594485e5337c36f07b33c6793b45784593cdbeea37101c05b5640cedbb2",
+    "transport.patch": "0131b37c7e4370f49db7f33abe4e6cd4b82ba5240fd533f346d6efe1ee69a7c4",
+    "bindings-delta.json": "a109fe31edf391a3f3248bc522311d28f505567709940cf495f9604cab64c528"
+  },
+  "ownedScratch": "/dev/shm/elf-cache-cold-recheck.8vazG8in",
+  "createdBranchesOrWorktrees": 0,
+  "fixtureOrBuildLoans": 0,
+  "ownerDirectoryAndMarkerRemoved": true
+}
