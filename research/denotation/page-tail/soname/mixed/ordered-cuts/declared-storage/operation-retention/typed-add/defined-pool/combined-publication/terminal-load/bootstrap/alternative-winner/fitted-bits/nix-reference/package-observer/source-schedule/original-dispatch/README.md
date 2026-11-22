@@ -34,3 +34,16 @@ The raw comparison adds an extra source validity test, computes the conventional
 Run `python3 replay.py AUTHENTIC_4CCD_FLAT /path/to/lean /path/to/reference-patchelf` on AArch64 Linux with the installed zlib source in the Nix store and the system AArch64 assembler, linker and C compiler. The runner checks all parent facets, changes the two affected product modules, strictly re-elaborates actual application dependencies, and checks the resulting kernels. [Portable replay](replay.py)
 
 The original default continuation equals `commitPrepared` for every input, ready pair, option set and IO outcome by kernel reduction. The replay compares the complete remainder of the old and new ordinary source after substituting the four uses of that continuation. A separate monolithic comparison against both expanded 360-line definitions timed out at the standard 200,000 heartbeats. The whole-command equality with the prior product is established here by those source substitutions and finite ordinary executions, with the two local action equations kernel-checked.
+
+## When a second path already has an observable value
+
+On the same package, let index 8 spell `sampled` and 30 spell `original/long`. We varied only the original indices of the primary RUNPATH and secondary RPATH. Every row calls the two distinctive providers in separate glibc processes, reads the 96-byte exported object and runs the executable before and after pinned upstream SET to `sampled` with the no-clobber modifier. [Replay](occurrence-goal.py) · [Exact results, both path indices and object hashes](occurrence-goal.json).
+
+| Original indices (RUNPATH, RPATH) | Final upstream spellings | Provider before → after | Whole file and exported object |
+| --- | --- | --- | --- |
+| 30, 8 | sampled, sampled | 35 → 99 | Both change |
+| 8, 30 | sampled, original/long | 99 → 99 | Both identical |
+| 8, 8 | sampled, sampled | 99 → 99 | Both identical |
+| 30, 30 | sampled, sampled | 35 → 99 | Both change |
+
+The second row refutes defining ordinary SET on these files as overwriting every path occurrence. The primary already denotes the requested search path, so upstream returns with the other spelling intact. On the first row a single index update also preserves the registered object. Changing the secondary index in the source changes that object's original bytes. Any retention claim must use the appropriate original as its reference. [Upstream primary selection and early return](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1835-L1904).
