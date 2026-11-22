@@ -1,0 +1,908 @@
+{
+  "factsSHA": "967a022bc188fbfebe06a245560d7a10216ba900d3561a38cbc0c3787d7afc88",
+  "binaries": {
+    "selected": "d90c3369ad462f0039e070e06f583b048013151c24dee11e5adab1298004593c",
+    "native": "1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85"
+  },
+  "umask": "0o002",
+  "cases": {
+    "40": {
+      "old": {
+        "engine": "old",
+        "case": "40",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 1.98,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309773074480963,
+          "inode": 9840942
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309773074480963,
+          "inode": 9840942
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "40",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "size": 1103584,
+        "mode": "0o640",
+        "seconds": 3.0,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309775184831003,
+          "inode": 9840970
+        },
+        "afterOutput": {
+          "sha": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+          "size": 1103584,
+          "mode": 416,
+          "mtimeNs": 1795309778180118284,
+          "inode": 9840970
+        }
+      }
+    },
+    "43": {
+      "old": {
+        "engine": "old",
+        "case": "43",
+        "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+        "size": 1130984,
+        "mode": "0o640",
+        "seconds": 4.62,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309778242116014,
+          "inode": 9841319
+        },
+        "afterOutput": {
+          "sha": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+          "size": 1130984,
+          "mode": 416,
+          "mtimeNs": 1795309782818774126,
+          "inode": 9841319
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "43",
+        "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+        "size": 1130984,
+        "mode": "0o640",
+        "seconds": 0.48,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309783019778491,
+          "inode": 9841451
+        },
+        "afterOutput": {
+          "sha": "a4c11e9a1e32a5ab43e03de3d30650a44b8785890fc7c9a51ffba73b5bc4eebf",
+          "size": 1130984,
+          "mode": 416,
+          "mtimeNs": 1795309783491302209,
+          "inode": 9841451
+        }
+      }
+    },
+    "96": {
+      "old": {
+        "engine": "old",
+        "case": "96",
+        "original": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+        "size": 1130984,
+        "mode": "0o640",
+        "seconds": 1.14,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309783601237114,
+          "inode": 9841779
+        },
+        "afterOutput": {
+          "sha": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+          "size": 1130984,
+          "mode": 416,
+          "mtimeNs": 1795309784718797233,
+          "inode": 9841779
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "96",
+        "original": "50767d7834b594b92a7512e87d697de28efc91fad8c82608b84a88cb110d9681",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+        "size": 1130984,
+        "mode": "0o640",
+        "seconds": 1.04,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309784847745122,
+          "inode": 9841843
+        },
+        "afterOutput": {
+          "sha": "57775b56ca497eb87d398dee08073ebba2aed0693bc075580e64e1b76370aa33",
+          "size": 1130984,
+          "mode": 416,
+          "mtimeNs": 1795309785860138345,
+          "inode": 9841843
+        }
+      }
+    },
+    "both": {
+      "old": {
+        "engine": "old",
+        "case": "both",
+        "original": "84d9dee4de6db5afff71a2e9e68bcda87b0beded8cc67b6240341b298140267b",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 4.8,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309786030356240,
+          "inode": 9841890
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309786030356240,
+          "inode": 9841890
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "both",
+        "original": "84d9dee4de6db5afff71a2e9e68bcda87b0beded8cc67b6240341b298140267b",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 10.77,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309791408131634,
+          "inode": 9841896
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309791408131634,
+          "inode": 9841896
+        }
+      }
+    },
+    "full": {
+      "old": {
+        "engine": "old",
+        "case": "full",
+        "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: file too large (error code: 27)\n",
+        "out": "fdbb280a8b6e1cd9f500c5b3b1117a2dd9ced693b85850560c01e90d9ea92aa4",
+        "size": 8192,
+        "mode": "0o640",
+        "seconds": 4.43,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309802647238292,
+          "inode": 9841955
+        },
+        "afterOutput": {
+          "sha": "fdbb280a8b6e1cd9f500c5b3b1117a2dd9ced693b85850560c01e90d9ea92aa4",
+          "size": 8192,
+          "mode": 416,
+          "mtimeNs": 1795309807048068714,
+          "inode": 9841955
+        },
+        "writes": [
+          "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/old-full.out>"
+        ],
+        "deviceErrors": [
+          "EFBIG"
+        ],
+        "destinationOpenAttempts": 1
+      },
+      "final": {
+        "engine": "final",
+        "case": "full",
+        "original": "e93c765ed5b91e2d5e66ca5a1b4b96ff131990ed2e8463ba0ae29975c3d8c7ea",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: file too large (error code: 27)\n",
+        "out": "fdbb280a8b6e1cd9f500c5b3b1117a2dd9ced693b85850560c01e90d9ea92aa4",
+        "size": 8192,
+        "mode": "0o640",
+        "seconds": 3.89,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309807331528495,
+          "inode": 9842014
+        },
+        "afterOutput": {
+          "sha": "fdbb280a8b6e1cd9f500c5b3b1117a2dd9ced693b85850560c01e90d9ea92aa4",
+          "size": 8192,
+          "mode": 416,
+          "mtimeNs": 1795309811186224305,
+          "inode": 9842014
+        },
+        "writes": [
+          "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-full.out>"
+        ],
+        "deviceErrors": [
+          "EFBIG"
+        ],
+        "destinationOpenAttempts": 1
+      }
+    },
+    "io": {
+      "old": {
+        "engine": "old",
+        "case": "io",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "directory",
+        "size": 4096,
+        "mode": "0o775",
+        "seconds": 4.06,
+        "beforeOutput": null,
+        "afterOutput": null,
+        "writes": [],
+        "destinationOpenAttempts": 0
+      },
+      "final": {
+        "engine": "final",
+        "case": "io",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: inappropriate type (error code: 21, is a directory)\n  file: /tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-io.out\n",
+        "out": "directory",
+        "size": 4096,
+        "mode": "0o775",
+        "seconds": 6.99,
+        "beforeOutput": null,
+        "afterOutput": null,
+        "writes": [
+          "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)"
+        ],
+        "destinationOpenAttempts": 1
+      }
+    },
+    "chmod": {
+      "old": {
+        "engine": "old",
+        "case": "chmod",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "absent",
+        "size": 0,
+        "mode": null,
+        "seconds": 1.02,
+        "beforeOutput": null,
+        "afterOutput": null,
+        "writes": [],
+        "chmodAttempts": [],
+        "destinationOpenAttempts": 0
+      },
+      "final": {
+        "engine": "final",
+        "case": "chmod",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: denied-test-chmod\n\n",
+        "out": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+        "size": 1103584,
+        "mode": "0o664",
+        "seconds": 7.56,
+        "beforeOutput": null,
+        "afterOutput": {
+          "sha": "a2623160b4866425a23de82486a00da0737ce2f1ffd9d507c322c42b2ee0fbf8",
+          "size": 1103584,
+          "mode": 436,
+          "mtimeNs": 1795309831839996466,
+          "inode": 9842074
+        },
+        "writes": [
+          "WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out>"
+        ],
+        "chmodAttempts": [
+          "attempt"
+        ],
+        "destinationOpenAttempts": 1
+      }
+    },
+    "original": {
+      "old": {
+        "engine": "old",
+        "case": "original",
+        "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+        "size": 1103584,
+        "mode": "0o640",
+        "seconds": 5.96,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309831998943309,
+          "inode": 9842078
+        },
+        "afterOutput": {
+          "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+          "size": 1103584,
+          "mode": 416,
+          "mtimeNs": 1795309837914022985,
+          "inode": 9842078
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "original",
+        "original": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+        "size": 1103584,
+        "mode": "0o640",
+        "seconds": 5.58,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309838063567553,
+          "inode": 9842080
+        },
+        "afterOutput": {
+          "sha": "7cb3bc1b3985de149b016e8d6732fa12085b5ddd4c905a8439e820f6fe3362ee",
+          "size": 1103584,
+          "mode": 416,
+          "mtimeNs": 1795309843591512710,
+          "inode": 9842080
+        }
+      }
+    },
+    "plain": {
+      "old": {
+        "engine": "old",
+        "case": "plain",
+        "original": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+        "size": 5992,
+        "mode": "0o640",
+        "seconds": 0.15,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309843748631466,
+          "inode": 9842082
+        },
+        "afterOutput": {
+          "sha": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+          "size": 5992,
+          "mode": 416,
+          "mtimeNs": 1795309843889535017,
+          "inode": 9842082
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "plain",
+        "original": "11b46f7d7fce2c167ddaeb0a953d20da9992ceb6a9781a36e2c023e9e1809e41",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+        "size": 5992,
+        "mode": "0o640",
+        "seconds": 0.11,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309843970289230,
+          "inode": 9842084
+        },
+        "afterOutput": {
+          "sha": "c27f235d00341a5bdf6c7f3f1248ef488b8568d60ec3bc103f7f79bf5c1ea005",
+          "size": 5992,
+          "mode": 416,
+          "mtimeNs": 1795309844077345346,
+          "inode": 9842084
+        }
+      }
+    },
+    "adaptive": {
+      "old": {
+        "engine": "old",
+        "case": "adaptive",
+        "original": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+        "size": 5992,
+        "mode": "0o640",
+        "seconds": 0.18,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309844172519766,
+          "inode": 9842088
+        },
+        "afterOutput": {
+          "sha": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+          "size": 5992,
+          "mode": 416,
+          "mtimeNs": 1795309844344446958,
+          "inode": 9842088
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "adaptive",
+        "original": "41318a83edf6a3e8983dc79c6a2a3f5f1d8b79feb89582d13639454b0eece27d",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+        "size": 5992,
+        "mode": "0o640",
+        "seconds": 0.06,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309844529560886,
+          "inode": 9842095
+        },
+        "afterOutput": {
+          "sha": "da9e27ef2d482e42d5f3a53c763485dfa49df7386952a47ff356017f39a00e2e",
+          "size": 5992,
+          "mode": 416,
+          "mtimeNs": 1795309844583943419,
+          "inode": 9842095
+        }
+      }
+    },
+    "tight": {
+      "old": {
+        "engine": "old",
+        "case": "tight",
+        "original": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+        "size": 1103584,
+        "mode": "0o640",
+        "seconds": 5.44,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309844708859000,
+          "inode": 9842098
+        },
+        "afterOutput": {
+          "sha": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+          "size": 1103584,
+          "mode": 416,
+          "mtimeNs": 1795309850133902337,
+          "inode": 9842098
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "tight",
+        "original": "9607829cb0603617ca7985ea128f0f277bc707a76891f9a0ee439cac3b932547",
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 0,
+        "stdout": "",
+        "err": "",
+        "out": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+        "size": 1103584,
+        "mode": "0o640",
+        "seconds": 5.19,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309850186079339,
+          "inode": 9842100
+        },
+        "afterOutput": {
+          "sha": "7b931ac2dd009deae74064f0355e42ffac3ac01e7de0cf4af9a013c00b154c3c",
+          "size": 1103584,
+          "mode": 416,
+          "mtimeNs": 1795309855350320110,
+          "inode": 9842100
+        }
+      }
+    },
+    "keep": {
+      "old": {
+        "engine": "old",
+        "case": "keep",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--no-clobber-old-sections",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 0.61,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309855504975236,
+          "inode": 9842103
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309855504975236,
+          "inode": 9842103
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "keep",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--force-rpath",
+          "--no-clobber-old-sections",
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 0.96,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309856441774482,
+          "inode": 9842105
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309856441774482,
+          "inode": 9842105
+        }
+      }
+    },
+    "default": {
+      "old": {
+        "engine": "old",
+        "case": "default",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 0.48,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309857509888715,
+          "inode": 9842107
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309857509888715,
+          "inode": 9842107
+        }
+      },
+      "final": {
+        "engine": "final",
+        "case": "default",
+        "original": "436274cc00cf1f6d04a4106ee9abc809b64923259fd61083b525f6a72af4e879",
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/../lib",
+          "--output",
+          "DEST",
+          "SRC"
+        ],
+        "rc": 1,
+        "stdout": "",
+        "err": "patchelf: search-path edit changes an OS-specific program payload\n",
+        "out": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+        "size": 20,
+        "mode": "0o640",
+        "seconds": 0.54,
+        "beforeOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309858080011989,
+          "inode": 9842110
+        },
+        "afterOutput": {
+          "sha": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "size": 20,
+          "mode": 416,
+          "mtimeNs": 1795309858080011989,
+          "inode": 9842110
+        }
+      }
+    }
+  }
+}

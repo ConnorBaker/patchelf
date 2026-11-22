@@ -1,0 +1,19 @@
+old 40 1 758417d9129a189e 
+final 40 0 a2623160b4866425 
+old 43 0 a4c11e9a1e32a5ab 
+final 43 0 a4c11e9a1e32a5ab 
+old 96 0 57775b56ca497eb8 
+final 96 0 57775b56ca497eb8 
+old both 1 758417d9129a189e 
+final both 1 758417d9129a189e 
+old full 1 fdbb280a8b6e1cd9 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/old-full.out>']
+final full 1 fdbb280a8b6e1cd9 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-full.out>
+old io 1 directory []
+final io 1 directory ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)']
+old chmod 1 absent []
+final chmod 1 a2623160b4866425 ['WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out
+Traceback (most recent call last):
+  File "/tmp/patchelf-publisher-native-20261122/joint-3785/run-controls.py", line 20, in <module>
+    if case=='chmod':assert len(v['chmodAttempts'])==want['chmodAttempts']
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

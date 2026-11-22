@@ -1,0 +1,40 @@
+{
+  "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+  "base": "6873e3f040aa5ef8ba8137538be337e4e7ffcfdc",
+  "nativeSHA": "1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85",
+  "nativeBytes": 161690800,
+  "mainSHA": "5db404c6e1ff2579d5835124d8ef8d2a7eea092d070d68f56bb866f15c4c2a57",
+  "cost": {
+    "modules": 146,
+    "physical": 34364,
+    "nonblank": 30795,
+    "directEdges": 343,
+    "compilerBindings": 2834,
+    "objects": 148
+  },
+  "diff": {
+    "additions": 48,
+    "deletions": 46,
+    "net": 2,
+    "priorMainPhysical": 34362
+  },
+  "build": "one incremental normal lake build patchelf on completely authenticated 6873 closure; Flags and Main recompiled, Flags C object and executable rebuilt",
+  "completeUnchangedAncestry": 144,
+  "case75": {
+    "command": "PATCHELF_BIN=<native> sh lean/tests/cases/75-cli-rpath-os-payload.sh",
+    "exit": 0
+  },
+  "nameGapNativeComparisons": 4,
+  "warningNativeRecords": 20,
+  "sourceStudy": "6bbc0443b",
+  "noPromotion": true,
+  "matchedNativeControls": 26,
+  "harnessIncident": "Copied a previous chmod attempt log with input fixtures, causing an initial count assertion. Failed records retained; raw new trace has one exec. Removed copied attempt logs and reran all26 successfully.",
+  "auditIncident": "Inherited numstat parser rejected newly added binary test fixture. Preserved failed log; production cost now derived only from production Lean paths; complete source/facet/binding checks rerun.",
+  "suite": "0703a3778e71b4f51a619fb27937c126fcecd442",
+  "archive": {
+    "sha256": "6e2bf43c615d45a064593691b7ccfc554de48cbfacda5d29628243ad7b0ce509",
+    "bytes": 38578905,
+    "relativeCache": "verified-native/1c02bc1a2362f6d6af0de094bce1b7c07e9cd2b78dd2c7ce35f25ae788736f85/patchelf.zst"
+  }
+}

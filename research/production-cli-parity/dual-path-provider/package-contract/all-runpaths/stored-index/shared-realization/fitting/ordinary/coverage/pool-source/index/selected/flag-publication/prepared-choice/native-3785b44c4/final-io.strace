@@ -1,0 +1,18 @@
+1127022 execve("/tmp/patchelf-publisher-native-20261122/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-publisher-native-2"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-publisher-native-2"..., "/tmp/patchelf-publisher-native-2"...], 0xfffffc5510a0 /* 49 vars */) = 0
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+1127022 write(7<pipe:[777696627]>, "*", 1) = 1
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/choice-40.so>
+1127022 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-io.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = -1 EISDIR (Is a directory)
+1127022 write(2<pipe:[777693546]>, "patchelf: inappropriate type (er"..., 141) = 141
+1127057 +++ exited with 1 +++
+1127022 +++ exited with 1 +++

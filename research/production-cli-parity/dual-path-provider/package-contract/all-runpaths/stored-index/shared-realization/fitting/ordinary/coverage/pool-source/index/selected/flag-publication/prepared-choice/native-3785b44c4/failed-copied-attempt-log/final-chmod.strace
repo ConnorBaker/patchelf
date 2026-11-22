@@ -1,0 +1,32 @@
+1053514 execve("/tmp/patchelf-publisher-native-20261122/product/lean/.lake/build/bin/patchelf", ["/tmp/patchelf-publisher-native-2"..., "--force-rpath", "--set-rpath", "$ORIGIN/../lib", "--output", "/tmp/patchelf-publisher-native-2"..., "/tmp/patchelf-publisher-native-2"...], 0xfffff4e6b830 /* 49 vars */) = 0
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libpthread.so.0", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libpthread.so.0>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libdl.so.2", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libdl.so.2>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/librt.so.1", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/librt.so.1>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libm.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libm.so.6>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/sys/vm/overcommit_memory", O_RDONLY) = 3</proc/sys/vm/overcommit_memory>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/proc/version_signature", O_RDONLY|O_CLOEXEC) = 4</proc/version_signature>
+1053514 write(7<pipe:[777548071]>, "*", 1) = 1
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/urandom", O_RDONLY|O_CLOEXEC) = 11</dev/urandom>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/sys/devices/system/cpu/online", O_RDONLY|O_CLOEXEC) = 11</sys/devices/system/cpu/online>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/inputs/choice-40.so", O_RDONLY|O_CLOEXEC) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/choice-40.so>
+1053514 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out>
+1053514 write(11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out>, "\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\267\0\1\0\0\0\0\0\0\0\0\0\0\0"..., 1101824) = 1101824
+1053514 write(11</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.out>, "mic\0.got\0.data\0.bss\0.comment\0\0\0\0"..., 1760) = 1760
+1064827 write(7<pipe:[777578723]>, "*", 1) = 1
+1064827 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/dev/null", O_RDONLY) = 15</dev/null>
+1064827 execve("/tmp/patchelf-publisher-native-20261122/joint-3785/badchmod-final/chmod", ["chmod", "+x", "--", "/tmp/patchelf-publisher-native-2"...], 0xfffff6817a98 /* 49 vars */) = 0
+1064827 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/etc/ld.so.cache", O_RDONLY|O_CLOEXEC) = 3</etc/ld.so.cache>
+1064827 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/lib/aarch64-linux-gnu/libc.so.6", O_RDONLY|O_CLOEXEC) = 3</usr/lib/aarch64-linux-gnu/libc.so.6>
+1064827 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/badchmod-final/chmod", O_RDONLY) = 3</tmp/patchelf-publisher-native-20261122/joint-3785/badchmod-final/chmod>
+1064827 openat(AT_FDCWD</home/connorbaker/Packages/patchelf-lean-rebased>, "/tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.attempts", O_WRONLY|O_CREAT|O_APPEND, 0666) = 3</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.attempts>
+1064827 write(1</tmp/patchelf-publisher-native-20261122/joint-3785/inputs/final-chmod.attempts>, "attempt\n", 8) = 8
+1064827 write(1<pipe:[777569635]>, "denied-test-chmod\n", 18) = 18
+1064833 +++ exited with 0 +++
+1064827 +++ exited with 19 +++
+1053514 --- SIGCHLD {si_signo=SIGCHLD, si_code=CLD_EXITED, si_pid=1064827, si_uid=1000, si_status=19, si_utime=0, si_stime=0} ---
+1053514 write(2<pipe:[777548882]>, "patchelf: denied-test-chmod\n\n", 29) = 29
+1053619 +++ exited with 1 +++
+1053514 +++ exited with 1 +++

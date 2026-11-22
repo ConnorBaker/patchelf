@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/tmp/patchelf-publisher-native-20261122/bindings-3785.py", line 55, in <module>
+    added=sum(int(row.split('\t')[0])for row in numstat);deleted=sum(int(row.split('\t')[1])for row in numstat)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/patchelf-publisher-native-20261122/bindings-3785.py", line 55, in <genexpr>
+    added=sum(int(row.split('\t')[0])for row in numstat);deleted=sum(int(row.split('\t')[1])for row in numstat)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 10: '-'
