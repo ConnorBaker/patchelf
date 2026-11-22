@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-22 01:21 UTC",
+  "updated_utc": "2026-11-22 01:24 UTC",
   "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -373,7 +373,8 @@
       "tag_check": "All 49 stable and 89 release-candidate refs matched the earlier pinned commits on November 21. Provisional RC notes changed in the manual.",
       "evidence": "prior-art-and-library-reuse.md",
       "actual_comparison": "lean-api-audits/sdk-436-stable-437-rc1/README.md",
-      "fitting_wp": "lean-api-audits/vcgen-foreign-fitting-437rc1/README.md"
+      "fitting_wp": "lean-api-audits/vcgen-foreign-fitting-437rc1/README.md",
+      "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
     "upstream_ref_check": "2026-11-21 23:20 UTC: git ls-remote --refs https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and no unstable ref. The selected product src tree equals that upstream source tree."
