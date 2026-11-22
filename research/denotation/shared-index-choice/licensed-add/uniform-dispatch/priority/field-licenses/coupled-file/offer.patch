@@ -1,0 +1,71 @@
+--- a/File.lean
++++ b/File.lean
+@@ -12 +12 @@
+-    (uncoupled : coupledAdd? (args arg dest name) src=none) (enters : BootstrapPrefix.eligible src=true) (parsed : parse src=.ok before)
++    (empty : q.keep=[]) (uncoupled : coupledAdd? (args arg dest name) src=none) (enters : BootstrapPrefix.eligible src=true) (parsed : parse src=.ok before)
+@@ -26,0 +27,2 @@
++  have cut := q.written
++  rw [empty] at cut
+@@ -39 +41 @@
+-  simp only [r.read,q.written,IO.ofExcept,ioLeft,done]
++  simp only [r.read,cut,IO.ofExcept,ioLeft,done]
+--- a/FromOriginal.lean
++++ b/FromOriginal.lean
+@@ -14 +14,2 @@
+-  written : insert src text=.ok (emit src ws)
++  keep : List Span
++  written : insert src text [] keep=.ok (emit src ws)
+@@ -20,2 +21,2 @@
+-def offer (src text : ByteArray) : Except String (Offer src text) := do
+-  let ⟨p,chosen⟩ ← marked (prepare src text)
++def offer (src text : ByteArray) (keep : List Span := []) : Except String (Offer src text) := do
++  let ⟨p,chosen⟩ ← marked (prepare src text keep)
+@@ -30 +31 @@
+-  return ⟨p.words,by
++  return ⟨p.words,keep,by
+@@ -33,2 +34,2 @@
+-    change (prepare src text >>= fun a => a.finish src []) = _
+-    rw [show prepare src text = .ok p from chosen]
++    change (prepare src text keep >>= fun a => a.finish src []) = _
++    rw [show prepare src text keep = .ok p from chosen]
+--- a/PrefixOriginal.lean
++++ b/PrefixOriginal.lean
+@@ -10,6 +10,5 @@
+-  run : ∀ final, validateBytes (emit src q.ws)=.ok () → parse (emit src q.ws)=.ok final →
+-    Run.dynStrings final.elf .rpath=.ok [] → Run.dynStrings final.elf .runpath=.ok [text] →
+-    (∀ t ∈ [DynTag.needed,.soname], ∃ ls, Run.dynStrings parsed.elf t=.ok ls ∧ Run.dynStrings final.elf t=.ok ls) →
+-    retainRuntimeRelocations src (emit src q.ws)=.ok () → ∀ w w', IO.FS.readBinFile ⟨name⟩ w=.ok src w' →
+-    flagFile (args arg dest name) {outputPath:=some dest} ⟨name⟩ [] w =
+-      commitPrepared (args arg dest name) {outputPath:=some dest} ⟨name⟩ src (emit src q.ws,none) w'
++  set : FlagArgs
++  eligible : BootstrapPrefix.eligible src=true
++  request : addPathRequest? (args arg dest name) src parsed.elf=some (.uniform set)
++  ordinary : set.ordinaryPathSet=true
++  operand : set.pathValue "--set-rpath"=some text
+@@ -17 +16 @@
+-def original (src arg : ByteArray) (dest name : String) : Except String (Original src arg dest name) := do
++def original (src arg : ByteArray) (dest name : String) (keep : List Span := []) : Except String (Original src arg dest name) := do
+@@ -19 +17,0 @@
+-  let ⟨uncoupled⟩ ← needProof (coupledAdd? a src=none) "original path index belongs to a declared object"
+@@ -28 +26 @@
+-      let q ← offer src text
++      let q ← offer src text keep
+@@ -30 +28 @@
+-      return ⟨text,q,r,pe,h,fun _ => file q r pe _ derived uncoupled gate h req uniform rfl val⟩
++      return ⟨text,q,r,pe,h,derived,gate,req,uniform,val⟩
+--- a/PrefixPublication.lean
++++ b/PrefixPublication.lean
+@@ -33,0 +34,2 @@
++  let ⟨uncoupled⟩ ← needProof (coupledAdd? (args arg dest path) src=none) "coupled source"
++  let ⟨empty⟩ ← needProof (o.q.keep=[]) "initial placement"
+@@ -39 +41 @@
+-  return ⟨o,⟨a,b,h,k,operand⟩,m,n,wire n.isValid,rel,rs,n.commit (wire n.isValid) rel⟩
++  return ⟨o,⟨a,b,h,k,operand⟩,m,n,wire n.isValid,rel,rs,Named.commit uncoupled empty n (wire n.isValid) rel⟩
+--- a/TypedFile.lean
++++ b/TypedFile.lean
+@@ -15 +15 @@
+-    {m : Model o.q} (n : Named o m) (wire : validateBytes (emit src o.q.ws)=.ok ())
++    {m : Model o.q} (uncoupled : coupledAdd? (args arg dest path) src=none) (empty : o.q.keep=[]) (n : Named o m) (wire : validateBytes (emit src o.q.ws)=.ok ())
+@@ -20 +20 @@
+-  o.run ⟨m.elf,n.isValid⟩ wire (parsed m n.isValid) n.reads.rp n.reads.run n.reads.deps rel w w' input
++  file o.q o.r o.parsed ⟨m.elf,n.isValid⟩ o.set empty uncoupled o.eligible o.source o.request o.ordinary rfl o.operand wire (parsed m n.isValid) n.reads.rp n.reads.run n.reads.deps rel w w' input

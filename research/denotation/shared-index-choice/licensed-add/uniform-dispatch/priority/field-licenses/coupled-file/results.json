@@ -1,0 +1,54 @@
+{
+  "128-1": {
+    "source": "d02c7044b0f4dcce785c322bbae68bb648d704803225d3cb67ab9b951d99c976",
+    "qualifier": "published 11 20 3 (some $ORIGIN:x)",
+    "exit": 0,
+    "output": "aaa68d50b991b996e13ae2ba7fc0db53fd51bb02bb1301b473f19567b3d135c0",
+    "diagnostic": ""
+  },
+  "135-2": {
+    "source": "c98097f4e7efd22c9cb2850cda6d00e4a15b3f359b1ba86f19813928d95ec3b7",
+    "qualifier": "published 21 20 3 (some $ORIGIN:x)",
+    "exit": 0,
+    "output": "8142c31125f1780c4eefa0064a43c7ce017316398629eda16cf6e86e5bbe4728",
+    "diagnostic": ""
+  },
+  "135-3": {
+    "source": "2dc69bcbbb7a76a258e09377cdf4b90544595f7deb46d339177733e342afc27e",
+    "qualifier": "refused no vacant final writable LOAD tail",
+    "exit": 1,
+    "output": "c20dea4d876b5b8fb0a1814b43017030cea6d4ac30b2d9ae71b404d2faba49b5",
+    "diagnostic": "patchelf: ADD placements disagree with original package observations"
+  },
+  "136-1": {
+    "source": "eb983a1f4e63064ce9c40170be270ef0b74c81eba2949089803cd3eaeddea7fc",
+    "qualifier": "published 11 20 3 (some $ORIGIN:x)",
+    "exit": 0,
+    "output": "7592964d78c6c4a9b97fce8d8fef58567d74ab7b92b9ed149faf0ac9aee63e51",
+    "diagnostic": ""
+  },
+  "144-1": {
+    "source": "1f5b1665009cabddcd32efb257d74925dce78e05c6826c2a1d4bd151c5fd3730",
+    "qualifier": "published 11 20 3 (some $ORIGIN:x)",
+    "exit": 0,
+    "output": "c98f1e81b50f1159d11319bcc86f1d5dcfd58a194236714501527c46273386b1",
+    "diagnostic": ""
+  },
+  "135-1": {
+    "source": "1dc15631e2dda49a1ccea380a3435b902349399a2c640bbf734df5005138b7af",
+    "qualifier": "refused declared bytes agree",
+    "exit": 0,
+    "output": "953712c19623d9894592a651ff33ce101c7055cff70ed5ac8c7120005f844c1f",
+    "diagnostic": ""
+  },
+  "first": {
+    "source": "564e872167ba513129451a5b2d000fdd001c2db92cb9ddfd213473e2db5cc7e1",
+    "output": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "qualifier": "($ORIGIN/../lib, (2, (20, 10)))"
+  },
+  "repeat": {
+    "source": "b280fccf2514d42d90371d6f07fd6ed7d6d7221437e1b5b687b40b5a0406d241",
+    "output": "a74e2f35a91e98b86f74a127cd10a637dfb5e74073ed7ab03de0addbb64f389f",
+    "qualifier": "($ORIGIN/../lib:$ORIGIN/plugins, (2, (20, 20)))"
+  }
+}
