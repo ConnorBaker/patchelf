@@ -1,0 +1,87 @@
+namespace Editor.Header
+
+def Translates (δ floor : Nat) (a b : Entry) : Prop :=
+  (a.kind = 1 ↔ b.kind = 1) ∧ (a.kind = 1 →
+    (a.extent = 0 ∧ b.extent = 0) ∨ (a.info = b.info ∧
+      ((b.va = a.va ∧ b.file.pos = a.file.pos+δ ∧ b.file.len = a.file.len ∧ b.extent = a.extent) ∨
+       (b.va+δ = a.va ∧ b.file.pos = 0 ∧ a.file.pos = 0 ∧ b.file.len = a.file.len+δ ∧
+        b.extent = a.extent+δ ∧ a.va ≤ floor ∧ 0 < a.file.len ∧ 0 < a.extent))))
+
+private def owns (p : Entry) (page addr : Nat) := p.kind == 1 && p.extent > 0 &&
+  p.va/page ≤ addr/page && addr/page ≤ (p.va+p.extent-1)/page
+
+private theorem piece {a b : Entry} {δ floor q lo hi : Nat} (t : Translates δ floor a b)
+    (hp : 0 < q) (period : q ∣ δ) (start : floor ≤ lo) :
+    owns a q lo = owns b q lo ∧ (owns a q lo = true → a.info = b.info ∧
+      fileOrigin b q lo hi = (fileOrigin a q lo hi).map (·+δ)) := by
+  obtain ⟨tag,rest⟩ := t
+  by_cases k : a.kind = 1
+  case neg =>
+    have ko : (a.kind == 1) = false := by simpa using k
+    have kn : (b.kind == 1) = false := by simpa using mt tag.mpr k
+    simp [owns,ko,kn]
+  have k' := tag.mp k
+  rcases rest k with ⟨z,z'⟩ | ⟨flags,same|more⟩
+  · simp [owns,z,z']
+  all_goals
+    obtain ⟨n,rfl⟩ := period
+    have shift (x : Nat) : (x+q*n)/q*q = x/q*q+q*n := by
+      rw [Nat.add_mul_div_left _ _ hp,Nat.add_mul,Nat.mul_comm n q]
+  · obtain ⟨v,o,l,e⟩ := same
+    refine ⟨by simp [owns,k,k',e,v], fun _ => ⟨flags,?_⟩⟩
+    simp only [fileOrigin,o,l,e,v,shift,guard]
+    split <;> simp [bind,pure,Option.bind,Nat.add_right_comm]
+  · obtain ⟨v,o,o',l,e,before,len,size⟩ := more
+    have vb : b.va ≤ lo := by omega
+    have va : a.va ≤ lo := by omega
+    have vg : a.va/q*q = b.va/q*q+q*n := by rw [← v,shift]
+    have wm : b.va + b.extent = a.va + a.extent := by omega
+    refine ⟨by simp [owns,k,k',wm,size,show 0 < b.extent by omega,
+      Nat.div_le_div_right vb,Nat.div_le_div_right va], fun _ => ⟨flags,?_⟩⟩
+    have origin : lo-b.va/q*q = (lo-a.va/q*q)+q*n := by
+      have := Nat.le_trans (Nat.div_mul_le_self a.va q) va
+      omega
+    simp only [fileOrigin,o,o',l,e,Nat.zero_div,Nat.zero_mul,Nat.zero_add,guard]
+    simp [len,show 0 < a.file.len+q*n by omega,show b.va+(a.file.len+q*n) = a.va+a.file.len by omega]
+    split <;> simp [Option.bind,origin]
+
+/-- The elected LOAD's flags and its optional file origin on this part of the page. -/
+def pageSource (ps : Array Entry) (q lo hi : Nat) : Option (Nat × Option Nat) :=
+  (pageOwner ps q lo).map fun p => (p.info,fileOrigin p q lo hi)
+
+theorem pageSource_translate (xs : Array α) (a b : α → Entry) {δ floor q lo hi : Nat}
+    (rows : ∀ x, Translates δ floor (a x) (b x)) (hp : 0 < q) (period : q ∣ δ) (start : floor ≤ lo) :
+    pageSource (xs.map b) q lo hi = (pageSource (xs.map a) q lo hi).map
+      (fun (flags,off) => (flags,off.map (·+δ))) := by
+  have parts (x : α) := @piece _ _ _ _ _ lo hi (rows x) hp period start
+  have read (f : α → Entry) : pageOwner (xs.map f) q lo =
+      (xs.reverse.find? (fun x => owns (f x) q lo)).map f := by
+    simp only [pageOwner,Array.findRev?_eq_find?_reverse,← Array.map_reverse,Array.find?_map,owns,Function.comp_def]
+  have pred : (fun x => owns (b x) q lo) = (fun x => owns (a x) q lo) := funext fun x => (parts x).1.symm
+  unfold pageSource
+  rw [read b,read a,pred]
+  cases found : xs.reverse.find? (fun x => owns (a x) q lo) with
+  | none => rfl
+  | some x =>
+    obtain ⟨perm,origin⟩ := (parts x).2 (Array.find?_some (p := fun x => owns (a x) q lo) found)
+    simp [perm,origin]
+
+theorem filePagesWith_translate (xs : Array α) (a b : α → Entry) {δ floor q va : Nat}
+    (rows : ∀ x, Translates δ floor (a x) (b x)) (hp : 0 < q) (period : q ∣ δ)
+    (above : floor ≤ va) (flags : Nat → Bool) (pos len : Nat) :
+    filePagesWith (xs.map b) q flags (pos+δ) va len = filePagesWith (xs.map a) q flags pos va len := by
+  unfold filePagesWith
+  congr 4
+  funext i _
+  dsimp only
+  have source := @pageSource_translate _ xs a b δ floor q (max va (i*q)) (min (va+len) ((i+1)*q))
+    rows hp period (Nat.le_trans above (Nat.le_max_left ..))
+  unfold pageSource at source
+  cases old : pageOwner (xs.map a) q (max va (i*q)) <;>
+    cases new : pageOwner (xs.map b) q (max va (i*q)) <;> simp [old,new] at source
+  · rfl
+  · obtain ⟨f,o⟩ := source
+    simp only [f,o,Nat.add_right_comm pos δ]
+    cases fileOrigin _ _ _ _ <;> simp
+
+end Editor.Header

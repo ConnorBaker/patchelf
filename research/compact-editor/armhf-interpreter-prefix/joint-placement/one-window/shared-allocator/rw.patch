@@ -1,0 +1,111 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -659,6 +659,64 @@
+   let headerWrites := if together then [] else [(off,table)]
+   return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
+ 
++/-- Reuse the final writable LOAD at its original virtual addresses. A complete
++    copy of its old page prefix preserves the old shadow mapping. Zero backing
++    between the old file data and the end of its last page remains zero. -/
++private def reback? (src payload : ByteArray) (ps ss : Array Entry) (support : MemorySupport)
++    (spans : List Area) (alignment : Nat) (pageSize : Option Nat) : Option (Nat × Nat × Writes) := do
++  let load ← ps.findRev? (·.kind == 1)
++  let page ← Header.pageSizes.reverse.find? (Header.compatible ps)
++  let f := Header.format src
++  let q := max 1 alignment
++  let a := max page (max (pageSize.getD page) (max q load.alignment))
++  let up := fun (n k : Nat) => (n+k-1)/k*k
++  let original := load.file
++  let eof := original.stop == src.size && original.len == load.extent
++  guard (load.info == 6 && original.len > 0 && original.stop ≤ src.size &&
++    (eof || original.len < load.extent) && a ≤ 0x1000000 && a &&& (a-1) == 0 &&
++    q &&& (q-1) == 0 && (pageSize.all fun n => n > 0 && n &&& (n-1) == 0) &&
++    load.va % page == original.pos % page)
++  let endPage := up (load.va+load.extent) page
++  let va := up endPage q
++  let oldBase := original.pos/a*a
++  let delta := if eof then 0 else up src.size a-oldBase
++  let pos := original.pos + delta + (va-load.va)
++  let len := va + payload.size - load.va
++  let newPages : Area := ⟨endPage,up (va+payload.size) page-endPage⟩
++  guard (pos ≥ src.size && pos % q == 0 && va+payload.size < f.limit && pos+payload.size < f.limit &&
++    ps.all (fun r => r.kind != 1 || r.va+r.extent ≤ endPage) &&
++    support.ranges.all (!newPages.overlaps ·))
++  let moved := fun (r : Entry) => original.covers r.file && r.va == load.va+(r.file.pos-original.pos)
++  let mut fields := [f.putWord load.base (f.rowSize true) len, f.putWord load.base f.memorySize len]
++  if !eof then
++    fields := f.putWord load.base (f.rowOffset true) (original.pos+delta) :: fields
++    for r in ps do
++      if r.base != load.base && r.kind != 1 && r.file.overlaps original then
++        guard (moved r)
++        fields := f.putWord r.base (f.rowOffset true) (r.file.pos+delta) :: fields
++    for r in ss do
++      if r.va != 0 && ((r.kind != 8 && r.file.overlaps original) ||
++          (r.kind == 8 && (Area.mk load.va load.extent).covers ⟨r.va,r.extent⟩)) then
++        guard (r.kind == 8 || moved r)
++        fields := f.putWord r.base (f.rowOffset false) (r.file.pos+delta) :: fields
++  let zeros := fun n => ByteArray.mk (Array.replicate n 0)
++  let copied := if eof then ByteArray.empty else zeros (oldBase+delta-src.size) ++ src.extract oldBase original.stop
++  let ws := fields ++ [(src.size,copied ++ zeros (pos-src.size-copied.size) ++ payload)]
++  guard (Header.preserves src spans ws)
++  return (pos,va,ws)
++
++/-- Both clients first try the existing new-header placement. The old-header
++    alternative also identifies when the caller must re-elect moved file rows. -/
++def readablePlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area)
++    (support : MemorySupport) (spans : List Area) (alignment : Nat) (page : Option Nat) :
++    E (Bool × Nat × Nat × Writes) := do
++  let old := freshPlace src payload ps ss metadata support spans alignment page
++  if let .ok (pos,va,ws) := old then
++    if Header.preserves src spans ws then return (false,pos,va,ws)
++  if let some (pos,va,ws) := reback? src payload ps ss support spans alignment page then
++    return (true,pos,va,ws)
++  return (false,← old)
++
+ private def Image.placementReads (v : Image) (src : ByteArray) : E (MemorySupport × List Area) := do
+   let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
+   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
+@@ -681,7 +739,16 @@
+   if let some ws := tail v.load true then return ws
+   if let some ws := tail v.load false then return ws
+   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
+-  let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
++  let (moved,pos,va,plan) ← if reads.isSome then
++    pure (false,← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize)
++    else readablePlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
++  if moved then
++    let staged := emit src plan
++    let owner ← image staged
++    let (_,again) ← owner.placementReads staged
++    let fields := poolFields owner (Header.format staged) pos va pool.size
++    require (Header.preserves staged (Header.fileReaders owner.ps memory.ranges ++ again) fields) "pool placement changes observed storage"
++    return plan ++ fields
+   let ws := plan ++ poolFields v (Header.format src) pos va pool.size
+   require (keeps ws) "pool placement changes observed storage"
+   return ws
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -154,7 +154,7 @@
+       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
+       if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
+   try
+-    let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
++    let (moved,pos,va,writes) ← Dynamic.readablePlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
+     unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
+     let staged := Header.emit src writes
+     let after ← rows staged true
+@@ -162,7 +162,13 @@
+     let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
+       l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
+     unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
+-    resizedAt staged path s ph l pos va free storage claimed []
++    if moved then
++      let current ← site staged
++      let obs := Header.fileReaders after.2 memory
++      let live := metadata ++ owners current after ph obs false
++      resizedAt staged path current ph l pos va (privatePrefix current.entry.file live) live (owners current after ph obs true) []
++    else
++      resizedAt staged path s ph l pos va free storage claimed []
+   catch _ => throw "no private LOAD-backed interpreter range"
+ 
+ /-- Set the pathname jointly for the named section, the Linux kernel and the mapped

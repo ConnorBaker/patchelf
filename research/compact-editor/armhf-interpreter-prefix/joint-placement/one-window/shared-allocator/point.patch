@@ -1,0 +1,99 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -204,6 +204,15 @@
+     let lo := max pos a.pos
+     let hi := min (pos+raw.size) a.stop
+     lo ≥ hi || src.extract lo hi == raw.extract (lo-pos) (hi-pos)
++
++/-- At each position, a retained original byte overrides the requested byte. -/
++def retain (src : ByteArray) (pos : Nat) (raw : ByteArray) (spans : List Area) : ByteArray :=
++  ⟨raw.data.mapIdx fun j v => if spans.any (·.covers ⟨pos+j,1⟩) then src.data[pos+j]?.getD v else v⟩
++
++theorem retain_read (src raw : ByteArray) (pos j : Nat) (spans : List Area) :
++    (retain src pos raw spans).data[j]? = raw.data[j]?.map (fun v =>
++      if spans.any (·.covers ⟨pos+j,1⟩) then src.data[pos+j]?.getD v else v) := by
++  simp [retain]
+ 
+ structure Tail where
+   pos : Nat
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -369,12 +369,8 @@
+     let free := refs.foldl (init := r.name.size) fun n t =>
+       if t.offset != r.offset && t.index + t.name.size == stop then min n (t.index - r.index) else n
+     let start := v.strtab.file.pos+r.index
+-    let mut raw := StringPool.fillPath r.name new free
+-    for a in spans do
+-      let lo := max start a.pos
+-      let hi := min (start+raw.size) a.stop
+-      if lo < hi then raw := src.copySlice lo raw (lo-start) (hi-lo)
+-    ws := (r.index,raw) :: ws
++    let raw := StringPool.fillPath r.name new free
++    ws := (r.index,Header.retain src start raw spans) :: ws
+   return ws
+ 
+ private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) : E (ByteArray × Writes) := do
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -89,14 +89,10 @@
+     (ps.2.toList.filter (fun r => r.kind != 1 && (tableWord || r.base != p.base) &&
+       !(tableWord && r.kind == 6 && r.file == ps.1))).map (·.file)
+ 
+-/-- The earliest overlapping owner sets the first byte that must remain intact. -/
+-private def privatePrefix (old : Area) (claimed : List Area) : Nat :=
+-  claimed.foldl (fun n a => if old.overlaps a then min n (a.pos-old.pos) else n) old.len
+-
+ /-- Resize at the elected file/VA pair. Metadata describing the same bytes is
+     assigned together. Only changing fields consume permissions. -/
+ private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
+-    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++    (pos va : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
+   let raw := path.push 0
+   let q := s.entry
+   let old := q.file
+@@ -116,9 +112,8 @@
+     seg (f.rowSize true) raw.size, seg f.memorySize raw.size] ++ extension
+   let writes := fields.filter fun (i,v) => src.extract i (i+v.size) != v
+   unless Header.preserves src claimed writes do throw "interpreter metadata has another reader"
+-  let clear := if pos == old.pos then free-raw.size else free
+-  let start := if pos == old.pos then pos+raw.size else old.pos
+-  let body : Header.Writes := [(start,⟨Array.replicate clear 0⟩),(pos,raw)]
++  let dead := Header.retain src old.pos ⟨Array.replicate old.len 0⟩ (⟨pos,raw.size⟩ :: storage)
++  let body : Header.Writes := [(old.pos,dead),(pos,raw)]
+   unless Header.preserves src storage body do throw "interpreter storage has another reader"
+   let out := Header.emit src (writes ++ body)
+   validate out path
+@@ -136,14 +131,13 @@
+   let memory := support.ranges
+   let spans := Header.fileReaders ps.2 memory
+   let storage := metadata ++ owners s ps p spans false
+-  let free := privatePrefix old storage
+   let claimed := owners s ps p spans true
+   let load := ps.2.find? fun l => l.kind == 1 && l.info &&& 4 != 0 && l.va ≤ q.va &&
+     q.va+len ≤ l.va+l.file.len && l.file.pos+(q.va-l.va) == old.pos
+   if let some l := load then
+     -- Existing LOAD backing can include unused bytes after the old section.
+     if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
+-      if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
++      if let .ok b := resizedAt src path s p l old.pos q.va storage claimed [] then return b
+   for stay in [true,false] do
+     for l in ps.2 do
+       let minimum := if stay then 0 else
+@@ -152,7 +146,7 @@
+       let added := if stay then tail.memory else ⟨tail.va,len⟩
+       unless memory.all (!added.overlaps ·) do continue
+       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
+-      if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
++      if let .ok b := resizedAt src path s p l tail.pos tail.va storage claimed tail.writes then return b
+   try
+     let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
+     unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
+@@ -162,7 +156,7 @@
+     let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
+       l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
+     unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
+-    resizedAt staged path s ph l pos va free storage claimed []
++    resizedAt staged path s ph l pos va storage claimed []
+   catch _ => throw "no private LOAD-backed interpreter range"
+ 
+ /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
