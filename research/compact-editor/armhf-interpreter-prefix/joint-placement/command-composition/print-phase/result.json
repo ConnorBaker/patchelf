@@ -1,0 +1,83 @@
+{
+  "revision": "c8b905da8ac1dac9d56e61072c52fb2562213d92",
+  "source": "5f148dd732c841061c282ed91e4da3615e12781c4b8060294a0f64f123666387",
+  "base": "10298194e63749b5b5d197b87b43b1e38c26295b",
+  "binary": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+  "proof_olean": "027f2d77efc9556558989aabd1349682e1cfc5e6dd63e8a33515638874771abd",
+  "ordinary_source_lines": [
+    2403,
+    2414
+  ],
+  "matched_command_composition_lines": [
+    2508,
+    2519
+  ],
+  "axioms": "'CommandLaw.printBefore' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "rejected_patch": "78178b3a8af2a2609fabe628fdf0ce2d8785eb3c9133496a39b2d7708ede9469",
+  "rejected_error": "Main.lean:185:4: Type mismatch",
+  "controls": [
+    {
+      "case": "query-error",
+      "print": false,
+      "source": "69005f5ca37274ea3a732736340dbf3b8fd550acaec8e2939096120ae0620941",
+      "output": "2e35e0b9084fb3d828d53a59b8fa594ee73d6f43125339b055328dc084f4cf85",
+      "stdout": "System V\n",
+      "stderr": "",
+      "status": 0
+    },
+    {
+      "case": "query-error",
+      "print": true,
+      "source": "69005f5ca37274ea3a732736340dbf3b8fd550acaec8e2939096120ae0620941",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "stdout": "",
+      "stderr": "patchelf: cannot find section '.interp'\n",
+      "status": 1
+    },
+    {
+      "case": "later-error",
+      "print": false,
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "stdout": "",
+      "stderr": "patchelf: unsupported interpreter resize\n",
+      "status": 1
+    },
+    {
+      "case": "later-error",
+      "print": true,
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "stdout": "/lib/ld-linux-armhf.so.3\n",
+      "stderr": "patchelf: unsupported interpreter resize\n",
+      "status": 1
+    },
+    {
+      "case": "normal-write",
+      "print": false,
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "output": "cdd31189954718d4879a22d8b30080f5770f91c82c342c74549ac90722d11536",
+      "stdout": "System V\n",
+      "stderr": "",
+      "status": 0
+    },
+    {
+      "case": "normal-write",
+      "print": true,
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "output": "cdd31189954718d4879a22d8b30080f5770f91c82c342c74549ac90722d11536",
+      "stdout": "/lib/ld-linux-armhf.so.3\nSystem V\n",
+      "stderr": "",
+      "status": 0
+    }
+  ],
+  "proof_suite": {
+    "command_declarations": 38,
+    "command_axioms": [
+      "'CommandLaw.change_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CommandLaw.main_after_read' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'CommandLaw.printBefore' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "source_debug_spare_sha256": "32fb0587084222410c6585facbd1a9fa5cbd80e5db13d6cbd67c411bcd0c9d59"
+  }
+}

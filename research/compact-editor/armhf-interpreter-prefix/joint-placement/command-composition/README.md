@@ -22,3 +22,5 @@ From this directory, supply the Lean 4.29.1 SDK bin directory. With no other arg
 ```sh
 python3 -B replay.py "$SDK_BIN"
 ```
+
+The measured type-returning alternative removes the second in-memory header read with an all-argv IO equality. The maintained optional-print theorem instead enforces an existing observable order with an identical native executable. [Type-returning comparison](returned-kind/README.md) · [Maintained print law and counterexample](print-phase/README.md)
