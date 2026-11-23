@@ -103,6 +103,13 @@ def check(reference, compact, work, run):
         run([tool,'--page-size','4096','--set-interpreter',new,'--set-rpath',request,'--output',out,source])
         got,strings,_,_ = table(out)
         assert [t for t,_ in got] == [29]+[t for t,_ in oldrows] and strings == [(29,request),(1,name)]
+        for suffix,args,tag in [('no-path',['--remove-rpath'],29),
+                                ('no-needed',['--remove-needed',name],1)]:
+            stripped = bindir/(label+'-'+suffix)
+            run([tool,*args,'--output',stripped,out])
+            after,kept,_,_ = table(stripped)
+            assert [t for t,_ in after] == [t for t,_ in got if t!=tag]
+            assert kept == [(t,v) for t,v in strings if t!=tag]
 
     qemu = os.environ.get('QEMU_ARM') or shutil.which('qemu-arm')
     loader = Path(os.environ.get('ARMHF_LOADER','/usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3'))
@@ -114,11 +121,13 @@ def check(reference, compact, work, run):
     shutil.copy2(loader,root/new[1:])
     (root/old[1:]).symlink_to(Path(new).name)
     pkg = pkg.rename(where/'installed')
-    def launch(name, donor=False):
+    def launch(file, donor=False, preload=False):
         args = [qemu,'-L',root]
         if donor:
             args += ['-E',f'LD_LIBRARY_PATH={pkg}/lib']
-        return subprocess.run([*args,pkg/'bin'/name],cwd=work,env={'LC_ALL':'C'},capture_output=True)
+        if preload:
+            args += ['-E',f'LD_PRELOAD={pkg}/lib/{name}']
+        return subprocess.run([*args,pkg/'bin'/file],cwd=work,env={'LC_ALL':'C'},capture_output=True)
     assert launch('original',donor=True).returncode==47
     missing = launch('original')
     assert missing.returncode==127 and name.encode() in missing.stderr
@@ -127,6 +136,14 @@ def check(reference, compact, work, run):
     assert missing.returncode and old.encode() in missing.stderr
     for label in ['upstream','compact']:
         assert launch(label).returncode==47
+        no_path = label+'-no-path'
+        missing = launch(no_path)
+        assert missing.returncode==127 and name.encode() in missing.stderr
+        assert launch(no_path,donor=True).returncode==47
+        no_needed = label+'-no-needed'
+        unresolved = launch(no_needed,donor=True)
+        assert unresolved.returncode==127 and b'undefined symbol: package_value' in unresolved.stderr, unresolved
+        assert launch(no_needed,preload=True).returncode==47
     (pkg/'lib'/name).unlink()
     for label in ['upstream','compact']:
         missing = launch(label)
