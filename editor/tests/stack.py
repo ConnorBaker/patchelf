@@ -65,6 +65,17 @@ int main(void) {
         assert edit(tool,original,'--set-execstack','--clear-execstack') == raw
         assert run([tool,'--print-execstack','--set-execstack','--output',output,original]).stdout == 'execstack: -\n'
         assert output.read_bytes() == raw
+    # A stack query consumes only the program table. Make the section table
+    # unreadable while keeping the original stack declaration unchanged.
+    bad_section = bytearray(raw)
+    field, size = (40, 8) if raw[4] == 2 else (32, 4)
+    bad_section[field:field+size] = (len(raw)+17).to_bytes(size, order)
+    source(bad_section)
+    query(compact, choice, '-')
+    edit(compact, choice, '--set-execstack')
+    query(compact, output, 'X')
+    assert run([output]).stdout == 'X\n'
+    assert run([compact, '--print-interpreter', output], ok=False).returncode
     early = next(row for row in table if row[2] in (4,0x6474e550) and row[0]<base)
     data = bytearray(raw)
     data[early[0]:early[0]+4] = STACK.to_bytes(4,order)

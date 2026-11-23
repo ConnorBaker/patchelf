@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T20:23:00Z",
+  "updated_utc": "2026-11-23T20:40:10Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,10 +8,10 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "The compact command resizes interpreter text and edits the effective SONAME. Both use the same named section election, and both text placements share the geometry and byte authority of actual page mappings. Changed equal-width interpreter success follows from original ownership/resources. Successful resizes imply exact reread, and GNU/Nix/Conda programs exercise genuinely different widths. General changed-size and changed dynamic-name source sufficiency, complete parity and matched whole-editor concision remain open.",
-    "next_action": "Test one shared ELF field schema on the actual shorter-interpreter setter. Interpret updated section/program size fields from the original decoded rows, preserve the section-name election, and re-elect LOAD backing for the new length from the original LOADs. Compare against direct executable rereading at matched acceptance and include all proof, decoding and caller costs. An earlier shorter LOAD can become eligible only at the new width. Keep the positive in-place/source counterexample and the alternate-tail positive. The next cross-class use is explicit allocation page size and foreign row decoding: the 15 upstream scripts share a 4096 request; two ELF64 inputs already pass the text check without it, while eleven require ELF32. Measure requested geometry and loaded AT_PHDR in addition to the text.",
+    "status": "The shared field decoder reaches actual ELF32/64 and little-/big-endian queries. A stack edit uses those field coordinates for construction in all four formats. The public stack theorem derives fresh flag readback from a uniquely elected original marker. Explicit page size reaches RUNPATH and dependency allocation. The strict-shorter source theorem has a verified comparison on the previous revision. Its ordinary program plus proof grows by 381 lines. Whole-editor concision and parity remain open.",
+    "next_action": "Try deriving the interpreter field writes and their readback from the actual class/endian field schema, using the stack flag as the second caller. Use existing extract/set and disjoint-span laws to retain untouched rows as bytes. Compare against the current direct setters and the strict-shorter certificate at matched acceptance and proof conclusions. Exercise one previously refused changed foreign interpreter request through the command, then record where the real compound interpreter/RUNPATH command stops. Distinguish exact current byte retention from user meaning on the differing p_paddr pair. No Linux package consumer difference was established there. Keep the pair, a missing SHT on the stack command, first/last stack markers, the seven/eight-byte LOAD ambiguity and fallback success. Select shared code only if it removes maintained code or proofs at matching guarantees. Report any newly covered operation separately. If it only moves offsets or duplicates the full row traversal, discard that formulation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
-    "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
+    "work_selection": "Choose one public command interaction that distinguishes competing designs. Write its consumer equation, identify existing Lean/Mathlib definitions and the private code either design could retire, and test a case where the observations disagree. Compare the whole maintained command, proofs and adapters at matching acceptance, retained observations and guarantees. Record losses and discarded alternatives. Additional coverage and local line reductions each require their own accounting.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
     "design": "denotational-design-review.md#a-small-implementation-of-the-whole-editor",
     "first_interaction": "Upstream shrinks the original search path before replacing NEEDED. Exercise a source whose old and new dependencies live in different directories so reversing the order changes the retained search path.",
@@ -34,33 +34,37 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 826,
-        "Editor/Header.lean": 318,
-        "Editor/Interpreter.lean": 228,
+        "Editor/Dynamic.lean": 847,
+        "Editor/Header.lean": 344,
+        "Editor/Interpreter.lean": 229,
         "Editor/Output.lean": 7,
         "Editor/SearchPath.lean": 52,
         "Editor/Section.lean": 78,
+        "Editor/Stack.lean": 95,
         "Editor/StringPool.lean": 178,
         "Editor/Versions.lean": 43,
-        "Main.lean": 141
+        "Main.lean": 167
       },
       "native_c": 33,
       "lake_configuration": 16,
       "test_python": {
-        "comparison.py": 444,
+        "comparison.py": 450,
         "deletion.py": 167,
         "dynamic_objects.py": 89,
-        "interpreter.py": 330,
+        "foreign_formats.py": 57,
+        "interpreter.py": 342,
+        "page_size.py": 84,
         "prepend.py": 119,
         "program_headers.py": 91,
         "relocated_package.py": 61,
         "runtime_symbols.py": 155,
-        "soname.py": 136
+        "soname.py": 136,
+        "stack.py": 105
       },
       "imported_project_sources_from_older_command": 0,
       "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
-      "coverage": "Little-endian ELF64 interpreter, dynamic names for canonical AArch64/x86-64 files. Query/set ABI. Add/remove/replace direct dependencies, print/set/add/shrink/remove RPATH/RUNPATH and select path mode. SONAME uses the last active tag, or inserts into spare DYNAMIC capacity. Shared partial realization for interpreter and dynamic string storage. Four fresh interpreter observations, real program and loader runs on AArch64 Linux. GNU, Nix, Conda and actual NAR scanner scopes in the suite receipt.",
-      "limitations": "Source-to-success for private equal-width interpreter writes, ABI writes and absent deletions. Other interpreter resizes have successful-result readback and real ordinary successes; a general original-layout sufficiency theorem is open. Numeric field and payload alias protections are scoped to elected readers; arbitrary machine-code aliases and global ABI behavior are open. Absent DYNAMIC insertions require spare room; cache invalidation, full raw argv and embedded NUL policies, foreign schemas, page-size and remaining upstream commands are open.",
+      "coverage": "The class/endian schema reads ELF32 and ELF64 in both orders. GNU_STACK query/set/clear handles present markers and a qualified all-zero spare row. OSABI writes cover the four formats. Canonical little-endian ELF64 dynamic-name and interpreter operations remain supported. An explicit --page-size constrains fresh placement. The native and package controls exercise program-header backing, initial BSS, stack permissions, requested/interpreter readback and provider resolution.",
+      "limitations": "Eleven of fifteen foreign compound scripts stop at changed writes outside little-endian ELF64, and alpha/ia64 stop at uninspected interpreter memory readers. These fifteen scripts never launch the edited programs. Missing stack markers can require table growth. Duplicate first and last marker handling can intentionally differ from upstream. No general loader or IO refinement follows from a stack bit or pathname theorem. Changed dynamic-name source sufficiency, broader interpreter source sufficiency, cache invalidation, full tables, raw argv, remaining command families and matched whole-editor concision remain open.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
@@ -70,21 +74,24 @@
         "mapping": "A later LOAD can shadow a new pool from a different file origin even though section coverage agrees. Extending the final writable LOAD through EOF can break BSS and still print the expected ordinary result. Placing the table and pool together can waste over 2 MiB to preserve a relation that only the PHT needs.",
         "interpreter": "A named section can say A on a runnable original whose kernel interpreter is B. Equal-width SET to new B switches actual loaded inode on coherent originals. A later one-byte LOAD can additionally shadow the glibc name on the same page; moving it to the adjacent page restores admission. An unterminated last PT_INTERP byte prevents exec even if a shorter C string can be printed.",
         "placement": "An exported symbol can read pool payload through a second LOAD, or one byte within the first LOAD size field. Shifting two bytes, accepting an unchanged high byte, falling back to fresh backing or refusing can be correct depending on the original demands. Treating GNU_RELRO as opaque file contents regressed 18 earlier passing tests. The corrected policy preserves its protection meaning.",
-        "soname": "A real earlier section named .dynstr can make upstream print a different name from the linked table. The compact command declines on disagreement. For agreeing owners, two SONAME entries can share their old index yet only the final row changes. GNU ld writes the selected name to new NEEDED."
+        "soname": "A real earlier section named .dynstr can make upstream print a different name from the linked table. The compact command declines on disagreement. For agreeing owners, two SONAME entries can share their old index yet only the final row changes. GNU ld writes the selected name to new NEEDED.",
+        "stack": "A duplicate can make upstream print X while the kernel starts the main thread with a non-executable stack. The compact setter updates the first and last markers. Any other consumer of the changed flag byte can see it. A bad section table still permits public stack read and edit.",
+        "page_size": "A successful text query does not distinguish requested placement alignments. A real GNU PIE reopens with different new LOAD alignments and still finds provider 29 through AT_PHDR-checked mappings. On the x86 strip-gap scenario the compact constructor preserves equal biases, so the upstream test geometry fails despite a working final guest.",
+        "scalar_schema": "Two same-site shrinks retain distinct original PT_INTERP.p_paddr values even though the decoded Entry omits p_paddr. A seven-byte original LOAD from another backing can supersede the old interpreter selection only for the shorter pathname."
       },
-      "runtime_and_proof_physical_lean": 1871,
+      "runtime_and_proof_physical_lean": 2040,
       "previous_product": {
-        "commit": "806750943370f3ec6be9e4c4f200d71918e6da74",
-        "plan": "e271f6bea:research/current-plan.json",
-        "physical_lean": 1602,
-        "full_upstream_suite": "22 pass/43 fail/10 skip; both property 25 runnable passes at seed 2085591"
+        "commit": "95ebe14bf252314c4acd81690b6769db3a32c7ac",
+        "plan": "f35e776ae:research/current-plan.json",
+        "physical_lean": 1871,
+        "full_upstream_suite": "32 pass/33 fail/10 skip. Both pass 25 runnable property cases at seed 2085591."
       },
-      "source": "95ebe14bf252314c4acd81690b6769db3a32c7ac",
+      "source": "e2dcba356b1673fd27f0be7d1dbd8a32896bf375",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "passed": 32,
-          "failed": 33,
+          "passed": 36,
+          "failed": 29,
           "skipped": 10
         },
         "upstream": {
@@ -97,16 +104,28 @@
         "compact_property_attempts": 33,
         "actual_master_checked": "git ls-remote upstream refs/heads/master refs/heads/unstable on 2026-11-23 returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head.",
         "distinct_compact": {
-          "passed": 31,
-          "failed": 33,
+          "passed": 35,
+          "failed": 29,
           "skipped": 10
         }
       },
-      "verification": "Independent cold Lake build reproduced the recorded native digest. Fresh leanchecker Main and all modules with warnings as errors passed. Native comparison used the installed Nix NAR scanner; package and eligible-hash results are bound to this executable."
+      "verification": "Independent cold Lake build matched executable 2c6b22ebee9167f534e93a5712c397ee5c537eeaf05e9429665a3f5868e6d244. Fresh Main kernel and all project modules with warnings as errors passed. Full integrated comparison used the genuine Nix store scanner. Four installed Nix/Conda executions and six scans are recorded in the suite receipt. The independent strict-shorter replay checks the earlier comparator.",
+      "strict_shorter_comparator": {
+        "path": "compact-editor/strict-shorter/README.md",
+        "receipt": "4a8a082e9",
+        "base": "95ebe14bf",
+        "ordinary_lean": 1898,
+        "consumed_proof_lean": 354,
+        "total_lean": 2252,
+        "admitted": 10,
+        "requests": 12,
+        "successful_public_runs": 11,
+        "current_product_includes_comparator": false
+      }
     }
   },
   "continuation": {
-    "status": "The whole-editor thread goal is active.",
+    "status": "The replacement whole-editor goal was created on 2026-11-23 at 18:45:57 UTC and is active. The objective above matches the goal service.",
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {

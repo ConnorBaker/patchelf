@@ -4,22 +4,23 @@
     "upstream_version": "0.19.3",
     "compact_toolchain": "leanprover/lean4:v4.29.1",
     "compact_source_files_sha256": {
-      "editor/Editor/Dynamic.lean": "e169a668cc99e2db9babe32e3f2589da71300a18113638502e11cd05b2d424a5",
-      "editor/Editor/Header.lean": "14e4ee70d03e046eaed0e21c73d7d712d52b8aae80c557f310d9053e38697336",
-      "editor/Editor/Interpreter.lean": "eaa6abfe22f727a5c3cb831e7d0c2418b60a902a14273633c33a1e06aef54d6f",
+      "editor/Editor/Dynamic.lean": "cf225de5a86cc4527f4614d2f1129385a259b6f9b2a909755290e918a04e17ad",
+      "editor/Editor/Header.lean": "526448d44566a40a8d365256a1d3a0c9a8caea251ff1ba225ad3677ad7f4899b",
+      "editor/Editor/Interpreter.lean": "716a60b56dbff7903a65707d86ebe416d0004b4bd5265376b1c42bf3ff8a12ea",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
       "editor/Editor/SearchPath.lean": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
-      "editor/Editor/Section.lean": "08cbca4d09a27959b0f542f97a6031e08777cd7896347310543cf945ccdb2343",
+      "editor/Editor/Section.lean": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
+      "editor/Editor/Stack.lean": "4d278872707fd9710000620a20eb196568e351c4272955a05c962cead8882c6e",
       "editor/Editor/StringPool.lean": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
       "editor/Editor/Versions.lean": "1c2d8e51ed5be2f9285cd71cf969362372b1c4e6bba3697f8ba7b680f681653c",
       "editor/Editor/output.c": "ad9396615816598297871311ed0e9423c9d8f61762db163bfba6021476796c01",
-      "editor/Main.lean": "78c172992cb3659ea949aed4740d2e8b8de00d924e4ef4b97e0f03c93f580a52",
+      "editor/Main.lean": "9f474f6276ca4f62f5793e63e6d9de4b1bdaaaf8ab446e64d6e743e60270b3a5",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "f11e03dd4b815b72a88c0b596783726a84787b570a373290c05bd0f209cbc10b",
       "editor/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2"
     },
     "compact_identity": "Final compact executable supplied by the product owner; executable hash checked before and after the full official suite.",
-    "compact_source_commit": "95ebe14bf252314c4acd81690b6769db3a32c7ac"
+    "compact_source_commit": "e2dcba356b1673fd27f0be7d1dbd8a32896bf375"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -57,16 +58,16 @@
       "sha256sum src/patchelf"
     ],
     "notes": "Both serial runs used SEED=2085591. Both resolved ../src/patchelf inside the same configured source/build directory, using the same fixture build and untouched test scripts. The compact binary was installed there by value after the C++ suite. Both executable digests were checked before and after running make check. Build paths can affect C++ and fixture debug information.",
-    "observed_work": "/tmp/compact-resize-j2AYIFji/src"
+    "observed_work": "/tmp/compact-pagesize-GlckXEq4/src"
   },
   "executables": {
     "cpp": {
-      "sha256": "58564b89e73a77164ca23bb1ee427de9e42d7282e578ada710c30f422576574d",
-      "bytes": 4244424
+      "sha256": "49b7590c1549b907bdbdb36e3d99b696bef6cd4e63fb4bc8ab17e862d9a615fb",
+      "bytes": 4244432
     },
     "compact": {
-      "sha256": "599d3a12a8db531e0ed4b5a2a9490ae64ea4dedd35d09e9c66fb4b05e5b8dd63",
-      "bytes": 5452096
+      "sha256": "2c6b22ebee9167f534e93a5712c397ee5c537eeaf05e9429665a3f5868e6d244",
+      "bytes": 5517080
     }
   },
   "totals": {
@@ -79,8 +80,8 @@
         "make_exit": 0
       },
       "compact": {
-        "PASS": 32,
-        "FAIL": 33,
+        "PASS": 36,
+        "FAIL": 29,
         "SKIP": 10,
         "total": 75,
         "make_exit": 2
@@ -92,8 +93,8 @@
         "SKIP": 10
       },
       "compact": {
-        "FAIL": 33,
-        "PASS": 31,
+        "FAIL": 29,
+        "PASS": 35,
         "SKIP": 10
       }
     },
@@ -112,8 +113,7 @@
       "failed": 0,
       "skipped_before_edit": 8,
       "attempts": 33,
-      "seed": 2085591,
-      "failed_attempts": []
+      "seed": 2085591
     },
     "iteration_limit": 25,
     "linkers": [
@@ -129,520 +129,335 @@
     "compact",
     "first_compact_diagnostic_or_scope"
   ],
-  "baseline": {
-    "git_object": "e271f6beadda3fa81d67673e29392edee0228662:editor/tests/upstream-suite.json",
-    "sha256": "329ce8c8739eea3bb5cc1fbffea16d719192c52f2cc08e59dab5561be2bef916"
-  },
   "input_membership": {
     "checked_in_tests_tree": "2b4b49d36b62690860414dd127f567be4f1f3208:tests",
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "generated_fixture_sha256": {
-      "simple-pie": "67b12b97d00bc111a14bc012250522b772943049f28ced1f220487b89948ec34",
-      "simple": "dadaa1d198b3ce42eabf198f85390a8ea404b331630dca3a807c29888149d5bf",
-      "simple-execstack": "2db763224fe71cae041613b1fd118d99aa8e030421b24546f735c7629140a5da",
-      "main": "a3746635385e45f97eb26f2487d3c7e8842678205a8f1981241d6b70a9617d55",
-      "main-no-pie": "639bf5173ed09c47662fc2dcd4035e64d4dbf9c9a8bf7bb321f3d7ee1fa7a876",
-      "main-no-pie-rpath": "c210807a323c043c0335ec2ad0a0edad995455a302a5f9cd14356786889450db",
-      "main-emit-relocs": "99a71fbb5fe08bb8049ccf2baebb5e1540f9c9f0c8332e57ed29684550efc1d3",
-      "pad-to-page": "ac551ecbbb2eecbd5c674ac85520cf68bd03a2bb585be2b87dd3b8f8ffa66792",
-      "too-many-strtab": "9e864aa584d3b11a2777299d5f66710c924dcbf780cb9678b1017662de1f1fe5",
-      "main-scoped": "302bbcd565ec7f84395fb0f13faf8d7c98a64ba8165e6d423a179827327b69ae",
-      "big-dynstr": "8b756c8774ff8a8c72312a5a6164e8b2615bb2e7f4c97f21a5782690767fe1ac",
-      "no-rpath": "6870f7039e68431bca3dce575bae998bcc7a365aacf0c88b9b86fac0fa9408af",
+      "simple-pie": "41e07f4577f9169a58e4253057900b72d62ac8fdaeb59d1849ad9e7faab907be",
+      "simple": "a337c97bdaa4850211a72f3579ab286b5f761e1987da4e3217c64f18d8cc23f9",
+      "simple-execstack": "d5360d9e878bf448db476b429ac1c75fb24a2b7c3bd455e622fddde654174ec0",
+      "main": "d6f292cb179d867fc5dd56e5e87d5b84e4dc73b88a7f22098fc0a7c2e90c9d16",
+      "main-no-pie": "cfbf1723d9392709948bf055e25aabade8718b576a6d24fb0314f820fb7569e1",
+      "main-no-pie-rpath": "8207c368a0f100734f64f9c03d1b52cf9c5e6487689a328abc520fee6d54fe62",
+      "main-emit-relocs": "af046248f2f3e9de81b5a61c570610b33ad3e96f31f6019952ddb6a83f481e90",
+      "pad-to-page": "6e420e01d3e1d4685070cd7a344b92a81399cb48b55f9163c84a4aaa0edab558",
+      "too-many-strtab": "fc2bd58e7220e3cbf0bd461187adf6fbf24ae2aabd607a05f8d18ea162001c43",
+      "main-scoped": "b2f9e04f440bb694c40900160766ff9efbc0a64f97bbc6e7f438dababdfaee1a",
+      "big-dynstr": "170bde2dbc0e622a04f61cdc5cdc4c0214dba9d595d24790d185796a218c0c8d",
+      "no-rpath": "933da701618bc2975ef9d1f9d9833da735ad01b93b3ef4ce9a532222621ab294",
       "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "a08e030efa361b3abcc7d5f0bf644dc6f46aabb4025e1194ae74b25e31373430",
+      "large-page": "f67f48b42f8122b9811acb2291075f914d39231857c23e46788e1cf0d3c93187",
       "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "1d0ccfc33dd8606fe7f4c53b8271b0a04dc366825d9ae63228c1de164010ff96",
-      "libfoo-scoped.so": "ae2fcbdcdd81e6378e9410c606eec1121fda3140ad5ec718e8c481f124851fb9",
-      "libbar.so": "1d1db219b9dd140635dd9cc27be5719b66615fca05eeb8030e2896e717f8e99f",
-      "libbar-scoped.so": "863d88705e75d498aff8d91379021cb4ae0a7cd1f1ca80d29d1b32515b729f1f",
-      "libsimple.so": "b1e8e33aa126720ec118a921a8f1c23e092c7f41d938446292c3977ef3635b5f",
-      "libsimple-execstack.so": "4c9ddd50c1b9d43a5418ba9cff0af11bd04a9cb4bbc6cc81d81f50e1be94a6ea",
-      "libbuildid.so": "b1e8e33aa126720ec118a921a8f1c23e092c7f41d938446292c3977ef3635b5f",
-      "libtoomanystrtab.so": "60e19b7cf7e32a4d7c93469c897a60e7dc592fe1d23ce3d292738424c5a2ea14",
-      "many-syms-no-pie": "370a45437c183f0c9f6eed4f44836a8567e3971ed1386ee84d093496c2073d72",
-      "notes-after-interp": "b742d3a804fd08baaa4e394b33407bc60f4857dea1d5c54584063bc87933733e",
-      "phdr-corruption.so": "3e2c4d93ea0f7991e834a1e6cdbe4770ad1b9c64b8f3d5e6901fa06b5ac868a7",
-      "pht-collision.so": "9def0ea9c21bdcc255d3bb3ff5d7c18d84df57b8a6b80b36b68151bfa32e2db8",
-      "libcustom-init.so": "2668556e6e0f5a76d1dcf3b6dce3db173b61f495e6ee22f10bbe94d7b07c0bc5",
-      "many-syms-main": "99acddd74936300c29117a23bc653e808a927f11f87e2d63ef439602d9665e8c",
-      "libmany-syms.so": "c2fd4e9fafeb31fe04b56788299e8543d18fe04b5134df6aebcb82533e1ae320",
-      "liboveralign.so": "b1e8e33aa126720ec118a921a8f1c23e092c7f41d938446292c3977ef3635b5f",
-      "libshared-rpath.so": "11ac56c9252ab599cefad740f2e4021f720638973113eec11771921980c478cb"
+      "libfoo.so": "d884e59b181b9154cca5a788f8ef0b652fcf18329f317b06a282441ed3c40d05",
+      "libfoo-scoped.so": "50b23890706ec828c8a32e31d29fe81388a83ae3b734f0a06b4e572a15a7edba",
+      "libbar.so": "274b9d9e528513cae2c6744857a151eee482240280869694a0b4a5f3ac4f855f",
+      "libbar-scoped.so": "7c248a71ee783ba3cbea79a588cd960bda55983db8666a8091a78d8d9aebf213",
+      "libsimple.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
+      "libsimple-execstack.so": "1cd25dfeda2216f9d69b752c01518bfe9a797679c08d860c5f364607e8a7805a",
+      "libbuildid.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
+      "libtoomanystrtab.so": "cb8537cbc3c62da76d165f4c4dcf5642dbfd9e5dfd7386d18d7a3a9e8b8ac245",
+      "many-syms-no-pie": "a74b741c8e762d96de777d55e3d95904f3cd8ad88afc88fc7ebd564442c730fe",
+      "notes-after-interp": "13d0ea27b3bb79fddf0f9f094db8758ba805acebaa8a330e9c7bd0af23ce954d",
+      "phdr-corruption.so": "4d189ba492599c1845a3d925c268b6ac209a89b527c304058daf234a4fe6707a",
+      "pht-collision.so": "9400428a8b349d892ad8d3e7b44d63a2c767af7c033dc10d5e23632c3dfce0b9",
+      "libcustom-init.so": "4ee504783379f785fd0aa1625cdcccc8ef528d1b39b76d7d3ae00470825a65fd",
+      "many-syms-main": "09cb47b0f17d2ec77cecc6815af83bf4d1651ff0f3e5310881f5f4ca954d4b9c",
+      "libmany-syms.so": "fa9cd4482b50fa19c3ea0114ae3cfcd39e7c3b6fcfa57d29d4b3270fc0bfb716",
+      "liboveralign.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
+      "libshared-rpath.so": "f5bb7408e68d69d094dcb58a9c6a162071b8345959043ce89a2e54b4f01fcb11"
     },
     "arch_case_aliases": "Each of the 15 no-rpath architecture shell entries is a generated symlink to the checked-in no-rpath-prebuild.sh."
   },
+  "baseline": {
+    "git_object": "f35e776aeecaa9f16aa22b13886b5d8bb0214fa5:editor/tests/upstream-suite.json",
+    "sha256": "0b23e8572e2dae35a0ebf931d1dcdcf8235da09daf67e9c28b087ab4ce2ec6e9"
+  },
   "changes_from_baseline": {
     "named_verdicts": {
-      "contiguous-note-sections.sh": [
+      "modify-execstack.sh": [
         "FAIL",
         "PASS"
       ],
-      "empty-note.sh": [
+      "no-rpath-amd64.sh": [
         "FAIL",
         "PASS"
       ],
-      "no-gnu-hash.sh": [
+      "no-rpath-kfreebsd-amd64.sh": [
         "FAIL",
         "PASS"
       ],
-      "repeated-updates.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "replace-add-needed.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "set-interpreter-long.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "set-interpreter-same.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "set-interpreter-short.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "soname.sh": [
+      "print-execstack.sh": [
         "FAIL",
         "PASS"
       ]
     },
     "first_compact_diagnostic_changed_at_same_verdict": {
-      "build-resolution-cache-symtab.sh": [
-        "unsupported or incomplete option --build-resolution-cache",
-        "uninspected pool placement readers"
+      "no-rpath-alpha.sh": [
+        "unsupported or incomplete option --page-size",
+        "uninspected interpreter memory readers"
+      ],
+      "no-rpath-armel.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-armhf.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-hurd-i386.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-i386.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-ia64.sh": [
+        "unsupported or incomplete option --page-size",
+        "uninspected interpreter memory readers"
+      ],
+      "no-rpath-kfreebsd-i386.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-mips.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-mipsel.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-pie-powerpc.sh": [
+        "dynamic editing requires little-endian ELF64",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-powerpc.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-s390.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-sh4.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
+      ],
+      "no-rpath-sparc.sh": [
+        "unsupported or incomplete option --page-size",
+        "interpreter mutation requires little-endian ELF64"
       ]
     }
   },
-  "fixture_membership_note": "105 original test blobs checked against the pinned upstream tree; fixture hashes reflect this configured build path, which is present in compiler debug information.",
-  "three_interpreter_fixtures": {
-    "note": "The shell scripts only require a successful edit; none executes the output. File and section positions are decimal bytes. named and kernel arrays contain file position, extent, and hex bytes before the first NUL. On refusal the after-command observation reads the surviving in-place file.",
+  "warm_intermediate": {
+    "sha256": "b4edd31606963c39a65cbe34026f6aa3d99e7ec5487e43a5f27b52e548018856",
+    "reported": {
+      "PASS": 34,
+      "SKIP": 10,
+      "FAIL": 31
+    },
+    "unique": {
+      "PASS": 33,
+      "SKIP": 10,
+      "FAIL": 31
+    },
+    "property": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+    "outcomes_differing_from_final": {
+      "modify-execstack.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "print-execstack.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    }
+  },
+  "official_prebuilt_sources": {
+    "page_size": 4096,
+    "test_scope": "The script queries the original path, requests SET-interpreter plus SET-RPATH and reads back the resulting path. These scripts never execute the foreign outputs; the interpreter operand comes from the AArch64 host editor. An early refusal can stop later commands.",
     "cases": {
-      "empty-note": {
-        "source": {
-          "sha256": "18b8450ada57fff9ea31a0c85619b66c72ae71d77ef2c4b240d6d344e9c07074",
-          "machine": 62,
-          "named": [
-            496,
-            28,
-            "2f6c696236342f6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "kernel": [
-            496,
-            28,
-            "2f6c696236342f6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "section_notes": {
-            ".note.test": "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-          },
-          "program_notes": [
-            [
-              492,
-              4,
-              "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-            ],
-            [
-              456,
-              36,
-              "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-            ]
-          ]
-        },
-        "cpp": {
-          "sha256": "b8892c45b2affed57f3f3a7b859af09d2d6a87ba3becdd064ef5c6734a3f14b7",
-          "machine": 62,
-          "named": [
-            4520,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "kernel": [
-            4520,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "section_notes": {
-            ".note.test": "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-          },
-          "program_notes": [
-            [
-              492,
-              4,
-              "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-            ],
-            [
-              4480,
-              36,
-              "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-            ]
-          ]
-        },
-        "compact_after_command": {
-          "sha256": "5c096480e351966b7bd9e67c048b8cd7a0353bedd5c4a157a9dac0d3ed759e26",
-          "machine": 62,
-          "named": [
-            496,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "kernel": [
-            496,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "section_notes": {
-            ".note.test": "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-          },
-          "program_notes": [
-            [
-              492,
-              4,
-              "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
-            ],
-            [
-              456,
-              36,
-              "ac59a7c5fd89e8d0ce5b6fd2b789f4849ac191ebfdcb1ac7c689ca933c649963"
-            ]
-          ]
-        }
+      "no-rpath-alpha": {
+        "elf_class": 2,
+        "encoding": 1,
+        "machine": 36902,
+        "source_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+        "after_command_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-alpha/no-rpath",
+        "first_error": "uninspected interpreter memory readers"
       },
-      "contiguous-note-sections": {
-        "source": {
-          "sha256": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-          "machine": 183,
-          "named": [
-            596,
-            27,
-            "2f6c69622f6c642d6c696e75782d616172636836342e736f2e31"
-          ],
-          "kernel": [
-            560,
-            63,
-            "04"
-          ],
-          "section_notes": {
-            ".note.my-section0": "4c70ae2892edb1ce1adf868cf555191c3a858d5d0fd8e18cdd3c4b8bbd07d9a6",
-            ".note.my-section1": "9e26eb5ffc5ec7e779fbde340ca2cf13ed2195f1ba1d70033b0f74231ba9fbc6",
-            ".note.gnu.build-id": "50155cc5f6b5554a48c5fc3a190e0accf3c76d7e76685df173cb65867f084eb1"
-          },
-          "program_notes": [
-            [
-              400,
-              160,
-              "b7f05b698df84400a51e761ccdf5f5ebfe367c64870dd78ad6e074f7371671d2"
-            ]
-          ]
-        },
-        "cpp": {
-          "sha256": "fc934e09cf26c212240c0ee95476c6fb34a2c13b8b6958dfc87e16a2268c56ef",
-          "machine": 183,
-          "named": [
-            66568,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "kernel": [
-            66568,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "section_notes": {
-            ".note.my-section0": "4c70ae2892edb1ce1adf868cf555191c3a858d5d0fd8e18cdd3c4b8bbd07d9a6",
-            ".note.my-section1": "9e26eb5ffc5ec7e779fbde340ca2cf13ed2195f1ba1d70033b0f74231ba9fbc6",
-            ".note.gnu.build-id": "50155cc5f6b5554a48c5fc3a190e0accf3c76d7e76685df173cb65867f084eb1"
-          },
-          "program_notes": [
-            [
-              66432,
-              48,
-              "4c70ae2892edb1ce1adf868cf555191c3a858d5d0fd8e18cdd3c4b8bbd07d9a6"
-            ],
-            [
-              66480,
-              48,
-              "9e26eb5ffc5ec7e779fbde340ca2cf13ed2195f1ba1d70033b0f74231ba9fbc6"
-            ]
-          ]
-        },
-        "compact_after_command": {
-          "sha256": "ac20b6f345bd055a38ed153ed7f62702a782858272341886084cad4dedfab104",
-          "machine": 183,
-          "named": [
-            596,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "kernel": [
-            596,
-            21,
-            "6c642d6c696e75782d7838362d36342e736f2e32"
-          ],
-          "section_notes": {
-            ".note.my-section0": "4c70ae2892edb1ce1adf868cf555191c3a858d5d0fd8e18cdd3c4b8bbd07d9a6",
-            ".note.my-section1": "9e26eb5ffc5ec7e779fbde340ca2cf13ed2195f1ba1d70033b0f74231ba9fbc6",
-            ".note.gnu.build-id": "50155cc5f6b5554a48c5fc3a190e0accf3c76d7e76685df173cb65867f084eb1"
-          },
-          "program_notes": [
-            [
-              400,
-              160,
-              "b7f05b698df84400a51e761ccdf5f5ebfe367c64870dd78ad6e074f7371671d2"
-            ]
-          ]
-        }
+      "no-rpath-amd64": {
+        "elf_class": 2,
+        "encoding": 1,
+        "machine": 62,
+        "source_sha256": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
+        "after_command_sha256": "b8252d26b4b91a5613225adde1c05625b78da4697f91b25092b1db5653ab8b94",
+        "status": "PASS",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-amd64/no-rpath",
+        "printed_final_rpath": "/foo:/bar:/xxxxxxxxxxxxxxx"
       },
-      "no-gnu-hash": {
-        "source": {
-          "sha256": "606dea808eaf0bd3927affd468bf79c95c2469ce631c1d36236a16c56abf8f7b",
-          "machine": 183,
-          "named": [
-            568,
-            27,
-            "2f6c69622f6c642d6c696e75782d616172636836342e736f2e31"
-          ],
-          "kernel": [
-            568,
-            27,
-            "2f6c69622f6c642d6c696e75782d616172636836342e736f2e31"
-          ],
-          "section_notes": {
-            ".note.gnu.build-id": "31d686eba8dfa80c9c96a3c070ba8f321f24bb12f78c5a890a9a499f5f62054e",
-            ".note.ABI-tag": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
-          },
-          "program_notes": [
-            [
-              596,
-              68,
-              "aaecf27d5d690ab1235671e3a52cd51a708969a07f91d46e592b1a2178a0d0c4"
-            ]
-          ]
-        },
-        "cpp": {
-          "sha256": "ba75017e466c51d1872db5331c2a3b3d4bc75dd2eebeae2d7b31a49a39f0a1f7",
-          "machine": 183,
-          "named": [
-            132672,
-            6,
-            "2f6f6f7073"
-          ],
-          "kernel": [
-            132672,
-            6,
-            "2f6f6f7073"
-          ],
-          "section_notes": {
-            ".note.gnu.build-id": "31d686eba8dfa80c9c96a3c070ba8f321f24bb12f78c5a890a9a499f5f62054e",
-            ".note.ABI-tag": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
-          },
-          "program_notes": [
-            [
-              132680,
-              36,
-              "31d686eba8dfa80c9c96a3c070ba8f321f24bb12f78c5a890a9a499f5f62054e"
-            ],
-            [
-              132720,
-              32,
-              "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
-            ]
-          ]
-        },
-        "compact_after_command": {
-          "sha256": "1c7bc63977c2353370511336ac6ea3458bf4e932c4bb7afb4eb88a81a113bc23",
-          "machine": 183,
-          "named": [
-            568,
-            6,
-            "2f6f6f7073"
-          ],
-          "kernel": [
-            568,
-            6,
-            "2f6f6f7073"
-          ],
-          "section_notes": {
-            ".note.gnu.build-id": "31d686eba8dfa80c9c96a3c070ba8f321f24bb12f78c5a890a9a499f5f62054e",
-            ".note.ABI-tag": "247e0b50371ed3e46c7fec01f820b663267fd74f6fbb72222f09b1a5e34bb24b"
-          },
-          "program_notes": [
-            [
-              596,
-              68,
-              "aaecf27d5d690ab1235671e3a52cd51a708969a07f91d46e592b1a2178a0d0c4"
-            ]
-          ]
-        }
+      "no-rpath-armel": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 40,
+        "source_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
+        "after_command_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armel/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-armhf": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 40,
+        "source_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+        "after_command_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armhf/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-hurd-i386": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 3,
+        "source_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
+        "after_command_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-hurd-i386/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-i386": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 3,
+        "source_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+        "after_command_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-i386/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-ia64": {
+        "elf_class": 2,
+        "encoding": 1,
+        "machine": 50,
+        "source_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+        "after_command_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-ia64/no-rpath",
+        "first_error": "uninspected interpreter memory readers"
+      },
+      "no-rpath-kfreebsd-amd64": {
+        "elf_class": 2,
+        "encoding": 1,
+        "machine": 62,
+        "source_sha256": "a31bb55d7c5265599204d54e32e6dc5e25e37352808436be98f267e56db6b36b",
+        "after_command_sha256": "163dd1fadab68bf1bc6b78c1527b099d46dee5571fae54cccec2467c6e1b75a3",
+        "status": "PASS",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-amd64/no-rpath",
+        "printed_final_rpath": "/foo:/bar:/xxxxxxxxxxxxxxx"
+      },
+      "no-rpath-kfreebsd-i386": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 3,
+        "source_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
+        "after_command_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-i386/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-mips": {
+        "elf_class": 1,
+        "encoding": 2,
+        "machine": 8,
+        "source_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+        "after_command_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mips/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-mipsel": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 8,
+        "source_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+        "after_command_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mipsel/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-powerpc": {
+        "elf_class": 1,
+        "encoding": 2,
+        "machine": 20,
+        "source_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+        "after_command_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-powerpc/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-s390": {
+        "elf_class": 1,
+        "encoding": 2,
+        "machine": 22,
+        "source_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+        "after_command_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-s390/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-sh4": {
+        "elf_class": 1,
+        "encoding": 1,
+        "machine": 42,
+        "source_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+        "after_command_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sh4/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
+      },
+      "no-rpath-sparc": {
+        "elf_class": 1,
+        "encoding": 2,
+        "machine": 18,
+        "source_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+        "after_command_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+        "status": "FAIL",
+        "queried_original_rpath": "",
+        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sparc/no-rpath",
+        "first_error": "interpreter mutation requires little-endian ELF64"
       }
     }
   },
-  "intermediate_runs": [
-    {
-      "sha256": "f388f01b27b9cf55831739e0c7436112aad62b737c0e7efd00c10601fb31301f",
-      "bytes": 5439592,
-      "automake": {
-        "PASS": 32,
-        "SKIP": 10,
-        "FAIL": 33
-      },
-      "unique": {
-        "PASS": 31,
-        "SKIP": 10,
-        "FAIL": 33
-      },
-      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
-      "verdicts_differing_from_final": {}
-    },
-    {
-      "sha256": "f0c432b1857fdba461e479723e90c14df4fafaa01e105c2687d3b3db8d6d1c8c",
-      "bytes": 5451888,
-      "automake": {
-        "PASS": 32,
-        "SKIP": 10,
-        "FAIL": 33
-      },
-      "unique": {
-        "PASS": 31,
-        "SKIP": 10,
-        "FAIL": 33
-      },
-      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
-      "verdicts_differing_from_final": {}
-    },
-    {
-      "sha256": "bb1cbee7efa8d5148a83e6e6250ac1a4bd94f8967e9d255de0b81e06c8b233a4",
-      "bytes": 5451968,
-      "automake": {
-        "FAIL": 52,
-        "PASS": 14,
-        "SKIP": 9
-      },
-      "unique": {
-        "FAIL": 52,
-        "PASS": 13,
-        "SKIP": 9
-      },
-      "property_summary": "done: 8 passed, 17 failed, 6 skipped, 31 attempts (seed=2085591)",
-      "verdicts_differing_from_final": {
-        "add-rpath.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "args-from-file.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "big-dynstr.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "build-id.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "grow-file.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "no-rpath.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "output-flag.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "plain-needed.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "preserve-init.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "property-rewrite.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "repeated-updates.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "replace-add-needed.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "replace-needed.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "set-rpath-library.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "set-rpath.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "shrink-rpath-with-allowed-prefixes.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "soname.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "too-many-strtab.sh": [
-          "FAIL",
-          "PASS"
-        ],
-        "verdef-relocate.sh": [
-          "FAIL",
-          "SKIP"
-        ]
-      },
-      "failed_property_attempts": [
-        4,
-        6,
-        8,
-        9,
-        13,
-        15,
-        16,
-        18,
-        19,
-        20,
-        22,
-        24,
-        25,
-        26,
-        27,
-        28,
-        30
-      ],
-      "property_errors": {
-        "pool placement changes observed storage": 17
-      },
-      "first_editor_error_for_all_changed_scripts_except_property": "pool placement changes observed storage"
-    }
-  ],
   "installed_interpreter": {
-    "editor_sha256": "599d3a12a8db531e0ed4b5a2a9490ae64ea4dedd35d09e9c66fb4b05e5b8dd63",
-    "scanner_sha256": "d8b64e91b356c778080028ee8119fe69dd74f57a538af37ced1cbb38f1435f75",
-    "scanner_source_sha256": "32b96a338e7ef7b1521fd399d89012e854d15dd94e3ced86882bbcf5a7e6fd67",
+    "method": "Regular private executable copies. Both alternative paths are symbolic links to the original interpreter (samefile). Independently decoded final PT_INTERP and named .interp, exact counted bytes equal to requested pathname plus one NUL. Compare original and edited status, stdout and stderr under LC_ALL=C.",
     "scanner_version": "2.37.0pre20261122_7dc6d7f2",
     "libnixstore": "/nix/store/p430w6f9viqcikh3wj82j92kvmx6zjbb-nix-store-2.37.0pre20261122_7dc6d7f2/lib/libnixstore.so.2.37.0",
-    "method": "Regular private executable copies. Both alternative paths are symbolic links to the original interpreter (samefile). Independently decoded final PT_INTERP and named .interp, exact counted bytes equal to requested pathname plus one NUL. Compare original and edited status, stdout and stderr under LC_ALL=C.",
+    "editor_sha256": "2c6b22ebee9167f534e93a5712c397ee5c537eeaf05e9429665a3f5868e6d244",
+    "scanner_sha256": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1",
+    "scanner_source_sha256": "32b96a338e7ef7b1521fd399d89012e854d15dd94e3ced86882bbcf5a7e6fd67",
     "cases": [
       {
         "package": "nix",
         "original": "/nix/store/jsl3ik98vdv0ayfry24ijgsv3bgdwrby-hello-2.12.3/bin/hello",
-        "private_input": "/tmp/lscan.dCv2Vu/nix/bin/hello",
+        "private_input": "/tmp/lscan.AhHi8a/nix/bin/hello",
         "original_sha256": "a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a",
         "interpreter": "/nix/store/cjcj20n6xa0hs5cd0adwx47g058c6z72-glibc-2.42-67/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "801849323ed1abdfae50b4a1f060c8ba956646890a560befde0346a5e68eca23",
@@ -652,40 +467,40 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.dCv2Vu/nixl",
+            "request": "/tmp/lscan.AhHi8a/nixl",
             "original_bytes": 83,
             "requested_bytes": 22,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.dCv2Vu/nixl",
+              "/tmp/lscan.AhHi8a/nixl",
               "--output",
-              "/tmp/lscan.dCv2Vu/nix/bin/nixshort.out",
-              "/tmp/lscan.dCv2Vu/nix/bin/hello"
+              "/tmp/lscan.AhHi8a/nix/bin/nixshort.out",
+              "/tmp/lscan.AhHi8a/nix/bin/hello"
             ],
-            "output_sha256": "8b797bf6ebcaca1cc16782989edffe4ecf80b4e70e71f8696814958b1c93007e",
+            "output_sha256": "c791eb966f3ba683b5a9413fd1b3c09e6b71e413babbc470aac41ab5d64f8a4c",
             "exec_command": [
-              "/tmp/lscan.dCv2Vu/nix/bin/nixshort.out"
+              "/tmp/lscan.AhHi8a/nix/bin/nixshort.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
             ]
           },
           {
-            "request": "/tmp/lscan.dCv2Vu/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.AhHi8a/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 83,
             "requested_bytes": 104,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.dCv2Vu/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.AhHi8a/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.dCv2Vu/nix/bin/nixlong.out",
-              "/tmp/lscan.dCv2Vu/nix/bin/hello"
+              "/tmp/lscan.AhHi8a/nix/bin/nixlong.out",
+              "/tmp/lscan.AhHi8a/nix/bin/hello"
             ],
-            "output_sha256": "73e883f7c87e711e25447b2357e47edbd5f55c11ebd4b95b72e62abde46e3cfd",
+            "output_sha256": "0085734fc4a8dda14a430eba967012ac730d35ad7a244a990d6aae5e707c71a8",
             "exec_command": [
-              "/tmp/lscan.dCv2Vu/nix/bin/nixlong.out"
+              "/tmp/lscan.AhHi8a/nix/bin/nixlong.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
@@ -703,7 +518,7 @@
       {
         "package": "conda",
         "original": "/home/connorbaker/.mamba/envs/handheld/bin/zstd",
-        "private_input": "/tmp/lscan.dCv2Vu/conda/bin/zstd",
+        "private_input": "/tmp/lscan.AhHi8a/conda/bin/zstd",
         "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
         "interpreter": "/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
@@ -715,57 +530,57 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.dCv2Vu/condal",
+            "request": "/tmp/lscan.AhHi8a/condal",
             "original_bytes": 26,
             "requested_bytes": 24,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.dCv2Vu/condal",
+              "/tmp/lscan.AhHi8a/condal",
               "--output",
-              "/tmp/lscan.dCv2Vu/conda/bin/condashort.out",
-              "/tmp/lscan.dCv2Vu/conda/bin/zstd"
+              "/tmp/lscan.AhHi8a/conda/bin/condashort.out",
+              "/tmp/lscan.AhHi8a/conda/bin/zstd"
             ],
-            "output_sha256": "922de42b90b4c833ef4d5a550420d02a01ec7fcc47670a4702e4bf978bb2d885",
+            "output_sha256": "82b85e91f2d84cfeb71e0029b731ba52f66a9c97769e88f6663903f5281cb8c8",
             "exec_command": [
-              "/tmp/lscan.dCv2Vu/conda/bin/condashort.out",
+              "/tmp/lscan.AhHi8a/conda/bin/condashort.out",
               "--version"
             ],
             "nar_hash_parts": []
           },
           {
-            "request": "/tmp/lscan.dCv2Vu/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.AhHi8a/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 26,
             "requested_bytes": 49,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.dCv2Vu/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.AhHi8a/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.dCv2Vu/conda/bin/condalong.out",
-              "/tmp/lscan.dCv2Vu/conda/bin/zstd"
+              "/tmp/lscan.AhHi8a/conda/bin/condalong.out",
+              "/tmp/lscan.AhHi8a/conda/bin/zstd"
             ],
-            "output_sha256": "070c792f4e5a894f8e0a71d8fb01c42319a2f1c7c8a44362a85e9a25eade73fd",
+            "output_sha256": "097ad7b27bc7953560de9775df15a55c3c256be524d9501a734960bbf7334f5c",
             "exec_command": [
-              "/tmp/lscan.dCv2Vu/conda/bin/condalong.out",
+              "/tmp/lscan.AhHi8a/conda/bin/condalong.out",
               "--version"
             ],
             "nar_hash_parts": []
           }
         ],
-        "private_lib_symlink": {
-          "path": "/tmp/lscan.dCv2Vu/conda/lib",
-          "target": "/home/connorbaker/.mamba/envs/handheld/lib"
-        },
         "eligible_store_names": [
           "cjcj20n6xa0hs5cd0adwx47g058c6z72-glibc-2.42-67",
           "11111111111111111111111111111111-absent"
         ],
-        "original_nar_hash_parts": []
+        "original_nar_hash_parts": [],
+        "private_lib_symlink": {
+          "path": "/tmp/lscan.AhHi8a/conda/lib",
+          "target": "/home/connorbaker/.mamba/envs/handheld/lib"
+        }
       }
     ]
   },
-  "installed_interpreter_input_sha256": "9e31063f0f064f080b9e34bf89cfb95fd7a3ace7d50404993abae499a8713652",
+  "installed_interpreter_input_sha256": "3c7273277f78f61ab69f1d1f8f3abb2c1042ecd46a43738a4bd59a96bdb4bd5b",
   "cases": [
     ["add-debug-tag.sh", "PASS", "FAIL", "unsupported or incomplete option --add-debug-tag"],
     ["add-rpath.sh", "PASS", "PASS", ""],
@@ -790,25 +605,25 @@
     ["header-load-pht-growth.sh", "SKIP", "SKIP", "requires Linux x86-64"],
     ["invalid-elf.sh", "PASS", "FAIL", "diagnostic/exit assertions; compact log only identifies script exit 1"],
     ["large-page-dynamic.sh", "SKIP", "SKIP", "requires a 32-bit executable"],
-    ["modify-execstack.sh", "PASS", "FAIL", "unsupported or incomplete option --print-execstack"],
+    ["modify-execstack.sh", "PASS", "PASS", ""],
     ["no-dynamic-section.sh", "PASS", "FAIL", "ELF extent exceeds file"],
     ["no-gnu-hash.sh", "PASS", "PASS", ""],
-    ["no-rpath-alpha.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-amd64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-armel.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-armhf.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-hurd-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-ia64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-kfreebsd-amd64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-kfreebsd-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-mips.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-mipsel.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-pie-powerpc.sh", "PASS", "FAIL", "dynamic editing requires little-endian ELF64"],
-    ["no-rpath-powerpc.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-s390.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-sh4.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
-    ["no-rpath-sparc.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-alpha.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-amd64.sh", "PASS", "PASS", ""],
+    ["no-rpath-armel.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-armhf.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-hurd-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-ia64.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-kfreebsd-amd64.sh", "PASS", "PASS", ""],
+    ["no-rpath-kfreebsd-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-mips.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-mipsel.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-pie-powerpc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-powerpc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-s390.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-sh4.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-sparc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
     ["no-rpath.sh", "PASS", "PASS", ""],
     ["output-flag.sh", "PASS", "PASS", ""],
     ["overlapping-segments-after-rounding.sh", "PASS", "PASS", "test body guarded by Linux x86-64; exits 0 without invoking editor on this host"],
@@ -818,7 +633,7 @@
     ["plain-needed.sh", "PASS", "PASS", ""],
     ["plain-run.sh", "PASS", "PASS", "loader control; never invokes editor"],
     ["preserve-init.sh", "PASS", "PASS", ""],
-    ["print-execstack.sh", "PASS", "FAIL", "unsupported or incomplete option --print-execstack"],
+    ["print-execstack.sh", "PASS", "PASS", ""],
     ["property-rewrite.sh", "PASS", "PASS", ""],
     ["remove-rld-map-rel.sh", "SKIP", "SKIP", "linked fixture has no MIPS_RLD_MAP_REL entry"],
     ["rename-dynamic-symbols.sh", "PASS", "FAIL", "unsupported or incomplete option --rename-dynamic-symbols"],

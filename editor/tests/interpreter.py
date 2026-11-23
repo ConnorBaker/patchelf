@@ -66,6 +66,18 @@ def check(reference, compact, work, run, sections, scanner=None):
     old = os.fsencode(original) + b'\0'
     assert views(source)[:2] == (old, old)
     process(source, original)
+    # Entry omits p_paddr. Two otherwise identical inputs must retain distinct
+    # physical addresses when the interpreter shrinks at the original site.
+    physical, physical_out = where/'physical', where/'physical-out'
+    for address in (0x1234, 0x789a):
+        data = bytearray(initial)
+        struct.pack_into('<Q', data, views(source)[2]+24, address)
+        physical.write_bytes(data)
+        run([compact, '--set-interpreter', str(short), '--output', physical_out, physical])
+        counted, kernel, row = views(physical_out)
+        assert counted == kernel == os.fsencode(short)+b'\0'
+        assert struct.unpack_from('<Q', physical_out.read_bytes(), row+24)[0] == address
+        process(physical_out, short)
     split = where / 'split'
     data = bytearray(initial)
     alt = os.fsencode(equal) + b'\0'
