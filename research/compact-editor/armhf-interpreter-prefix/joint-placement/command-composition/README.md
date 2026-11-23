@@ -1,6 +1,6 @@
 # Command order for setting the interpreter and a previously absent RUNPATH
 
-On compact editor `10298194e`, the literal arguments are `--page-size 4096 --set-interpreter INTERP --set-rpath PATH [--output OUT] FILE`. Both setters take nonempty literal names rather than `@file` indirection, and the input filename begins with a character other than a dash or is empty. A successful input read supplies the original bytes. No assumption is made about destination writability. [Actual parser and effect](../../../../../../editor/Main.lean)
+On compact editor `10298194e`, the literal arguments are `--page-size 4096 --set-interpreter INTERP --set-rpath PATH [--output OUT] FILE`. Both setters take nonempty literal names rather than `@file` indirection, and the input filename begins with a character other than a dash or is empty. A successful input read supplies the original bytes. No assumption is made about destination writability. [Actual parser and effect](../../../../../editor/Main.lean)
 
 The actual command body is equal, as an `IO ByteArray` computation, to the following composition. Every pure stage is lifted with the ordinary `IO.ofExcept`, so its first error terminates the computation. [Checked equations](Command.suffix)
 
