@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-23T18:18:22Z",
-  "objective": "Design a concise executable denotation of ELF in Lean for relocatable packages. Derive transformations from their meaning to declared consumers, using established mathematics in Lean and Mathlib. Prove that useful conditions on the original file, request and resources imply successful construction and that the same executable interpretation of the emitted bytes establishes the requested and retained observations. Verify behavior against upstream patchelf including master and relevant package consumers. Existing implementations supply evidence and may be replaced in full. Assess concision across the complete design at matched coverage, independently challenge claims, and keep architecture, scope and evidence current.",
+  "updated_utc": "2026-11-23T18:40:11Z",
+  "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
     "status": "completed_recommendation_and_source_bound_research_deliverable",
@@ -9,15 +9,17 @@
   },
   "current_gate": {
     "status": "The small whole editor is unproved. The current package implementation is the comparison baseline.",
-    "next_action": "Implement the first executable comparison from the upstream operation inventory. Read/set the OS ABI, replace a dependency whose string grows, and shrink a search path using a supplied search environment. State the distinct equations for these three operations and put the ELF-specific representation choices where the executable interpretation actually needs them. Run the cases through a file entry point and identify the remaining command families.",
+    "next_action": "Write and run one Lean file editor using the same executable ELF interpretation for three operations. Read/set EI_OSABI, substitute ordered DT_NEEDED names including a longer spelling, and shrink the search path under explicit dependency lookup results. Check the emitted files with those readers and upstream, include a combined command that distinguishes operation order, and measure all maintained implementation, proof and adapter code at this coverage.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
-    "design": "denotational-design-review.md#a-small-implementation-of-the-whole-editor"
+    "design": "denotational-design-review.md#a-small-implementation-of-the-whole-editor",
+    "first_interaction": "Upstream shrinks the original search path before replacing NEEDED. Exercise a source whose old and new dependencies live in different directories so reversing the order changes the retained search path."
   },
   "continuation": {
     "status": "work resumed on user instruction to course correct",
-    "action_pointer": "/current_gate/next_action"
+    "action_pointer": "/current_gate/next_action",
+    "thread_goal_at_2026_11_23_1839_utc": "Previous objective paused. The goal API rejected replacement while the previous goal exists. The repository objective above contains the intended replacement text."
   },
   "production_current": {
     "branch": "integration/lean-elf",
