@@ -27,3 +27,5 @@ python3 research/compact-editor/debug-source/replay.py --editor editor/.lake/bui
 ```
 
 The optional `--editor` argument compares actual public file outputs and preexisting output sentinels. Use `--product HEAD` for the current Git revision or `--product WORKTREE` to rebuild the source files exactly as checked out. The verifier prints the bound revision and Dynamic source digest. The AArch64 GNU fixture uses GCC 13.3 and ld 2.42. Set `AARCH64_CC` for a cross compiler. The verifier checks the exact source and SDK, reconstructs the product imports, runs the kernel, verifies the proof's axiom dependencies and checks hashes of all seven original files and all four certified changed outputs. [Fixture](fixture.c) · [Axiom audit](Audit.lean)
+
+Revision `180ed9b8b` keeps that public source statement and all seven controls. Its ordinal scanner and proof total 19 fewer lines. All-input reader equivalence, complete source costs and real command timings are reproducible in the [scanner comparison](scan-comparison/README.md).

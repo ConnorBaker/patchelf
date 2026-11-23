@@ -11,8 +11,9 @@ import tempfile
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
-BASE = "7855b13f3ddab8ba5c7b3f57f70858f3743c79f7"
-PROOF = "a50405863ee81b4f22edc086d291f7f7199c4de4b840dcbe4ff4f8d418b0107e"
+BASE = "180ed9b8b5a6527217601eea9a3f1c13ed440940"
+PROOFS = {"f6e357bf09249d7ddf7c152bb4120277161f35ebcae55468c3ec77c4eb0b427f",
+          "a50405863ee81b4f22edc086d291f7f7199c4de4b840dcbe4ff4f8d418b0107e"}
 SDK = "f72c35b3f637c8c6571d353742168ab66cc22c00"
 DEPENDENCIES = ["Header", "StringPool", "Versions", "Section", "Dynamic"]
 
@@ -29,8 +30,12 @@ def replay(work, editor, product):
             ["git", "-C", ROOT, "show", f"{ref}:{source}"])
         (modules / (name + ".lean")).write_bytes(data)
     print("Product", ref or "WORKTREE", "Dynamic", hashlib.sha256((modules / "Dynamic.lean").read_bytes()).hexdigest(), flush=True)
-    proof = (ROOT / "editor/Editor/DynamicPrefixProof.lean").read_bytes()
-    assert hashlib.sha256(proof).hexdigest() == PROOF
+    source = "editor/Editor/DynamicPrefixProof.lean"
+    # The initial typed product predates its separately recorded public proof.
+    proof_ref = "bc89aae76" if ref == "7855b13f3ddab8ba5c7b3f57f70858f3743c79f7" else ref
+    proof = (ROOT / source).read_bytes() if proof_ref is None else subprocess.check_output(
+        ["git", "-C", ROOT, "show", f"{proof_ref}:{source}"])
+    assert hashlib.sha256(proof).hexdigest() in PROOFS
     (modules / "DynamicPrefixProof.lean").write_bytes(proof)
     env = dict(os.environ, LEAN_PATH=str(work))
     for name in DEPENDENCIES + ["DynamicPrefixProof"]:
