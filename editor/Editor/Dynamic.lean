@@ -25,14 +25,17 @@ private structure Row where
 
 abbrev WordRow := Nat × Nat
 
-/-- The first NULL owns its operand and terminates the active prefix. -/
+def cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow := do
+  let s := 2*f.width
+  let cell := bytes.extract (i*s) ((i+1)*s)
+  return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
+
 def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → E (List WordRow)
   | 0, _, _ => .error "unterminated DYNAMIC"
-  | remaining+1, i, acc => do
-    let tag ← f.read bytes i f.width
-    let row := (tag,← f.read bytes (i+f.width) f.width)
-    if tag == 0 then return (row :: acc).reverse
-    scanWords f bytes remaining (i+2*f.width) (row :: acc)
+  | n+1, i, acc => do
+    let r ← cellAt f bytes i
+    if r.1 == 0 then return (r::acc).reverse
+    scanWords f bytes n (i+1) (r::acc)
 
 def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
   let stride := 2*f.width
@@ -406,11 +409,41 @@ private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
 private def uninspectedRelocTag (machine t : Nat) :=
   (machine == 8 && (t == 3 || (0x70000000 ≤ t && t < 0x7fffffff))) ||
   (machine == 183 && [0x70000011,0x70000012,0x70000013].contains t) ||
-  [35,36,37,0x40000026,0x6000000f,0x60000010,0x60000011,0x60000012,0x6fffe000,0x6fffe001,0x6fffe003,
+  [0x40000026,0x6000000f,0x60000010,0x60000011,0x60000012,0x6fffe000,0x6fffe001,0x6fffe003,
    0x6ffffdf6,0x6ffffef8,0x6ffffefe].contains t
 
 private def uninspectedRelocSection (machine k : Nat) :=
-  (machine == 183 && k == 0x70000004) || [19,0x40000014,0x60000001,0x60000002,0x6fffff00,0x6ffffffa].contains k
+  (machine == 183 && k == 0x70000004) || [0x40000014,0x60000001,0x60000002,0x6fffff00,0x6ffffffa].contains k
+
+/-- RELR adds the load bias to the word at each selected address. Retain its
+    file-backed initial value and one byte at the address that value denotes. -/
+private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat) (table : Area) : E (List Area) := do
+  let f := Header.format src
+  let w := f.width
+  if table.len == 0 then return []
+  let origin := fun (a : Area) => do
+    let (_,off) ← mapped v.ps a
+    require (effectiveRead v.ps worlds off a.pos a.len) "ambiguous RELR bytes"
+    return off
+  let start ← origin table
+  let arm := (← f.read src 18 2) == 40
+  let mut reads := [table]
+  let mut next := 0
+  for i in [:table.len/w] do
+    let entry ← f.read src (start+i*w) w
+    let bitmap := entry.testBit 0
+    require (if bitmap then i != 0 else entry%w == 0 && entry ≥ next) "unqualified RELR address"
+    let base := if bitmap then next else entry
+    let slots := if bitmap then 8*w-1 else 1
+    for j in [:slots] do
+      if bitmap && !entry.testBit (j+1) then continue
+      let dest : Area := ⟨base+j*w,w⟩
+      require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
+      let initial ← f.read src (← origin dest) w
+      reads := dest :: ⟨initial,1⟩ :: reads
+      if arm then reads := ⟨initial/2*2,1⟩ :: reads
+    next := base+slots*w
+  return reads
 
 /-- Check the supported runtime relocations and require any section-declared
     relocation table to be covered by an inspected runtime table. -/
@@ -428,17 +461,23 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     if v.has ptr then
       let k ← if ptr == 23 then (fun t => if t == 7 then 4 else 9) <$> v.value 20 else pure kind
       tables := (k, Area.mk (← v.value ptr) (← v.value size)) :: tables
+  let mut packed := []
+  if [35,36,37].any v.has then
+    let a := Area.mk (← v.value 36) (← v.value 35)
+    require ((← v.value 37) == f.width && a.len%f.width == 0) "invalid RELR stride"
+    packed ← v.relativeReads src worlds a
+    tables := (19,a) :: tables
   for s in v.ss do
     if s.file.len == 0 then continue
-    if s.kind == 4 || s.kind == 9 then
+    if [4,9,19].contains s.kind then
       let _ ← backing v.ps s
-      let step := (if s.kind == 4 then 3 else 2)*f.width
-      require ((v.ss[s.info]?.map (·.base)) == some sym.base && (← f.read src (s.base+f.pick 36 56) f.width) == step &&
+      let step := (if s.kind == 4 then 3 else if s.kind == 9 then 2 else 1)*f.width
+      require ((s.kind == 19 || (v.ss[s.info]?.map (·.base)) == some sym.base) && (← f.read src (s.base+f.pick 36 56) f.width) == step &&
         s.file.len%step == 0 && tables.any (fun (k,a) => k == s.kind && (s.va-a.pos)%step == 0 && a.covers ⟨s.va,s.file.len⟩))
         "uninspected relocation section"
     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
-  return hashes ++ (← v.relocations src (sym.file.len/stride) true worlds)
+  return packed ++ hashes ++ (← v.relocations src (sym.file.len/stride) true worlds)
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
@@ -448,9 +487,9 @@ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Optio
   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
   let f := Header.format src
   let machine ← (f.read src 18 2).toOption
-  let demands := fun (r : Row) => [2,7,8,17,18,20,23,0x6ffffff9,0x6ffffffa].contains r.tag ||
+  let demands := fun (r : Row) => [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag ||
     uninspectedRelocTag machine r.tag
-  let mut relocs := ss.any (fun s => s.file.len > 0 && (s.kind == 4 || s.kind == 9 || uninspectedRelocSection machine s.kind))
+  let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind))
   for p in ps do
     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
     let _ ← (backing ps p).toOption

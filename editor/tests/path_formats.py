@@ -1,4 +1,5 @@
 """Check the actual loaded program directory and endian-sensitive dynamic path reads."""
+import ctypes
 import os
 import shutil
 import struct
@@ -7,6 +8,54 @@ from pathlib import Path
 
 def tool(env, name):
     return os.environ.get(env) or shutil.which(name)
+
+
+def relative_paths(compact, work, ld, run):
+    # The linker emits an explicit address followed by a bitmap selecting the
+    # other three pointer slots. dlopen relocates each pointer at its load bias.
+    src, obj = work/'packed.so', work/'packed.o'
+    run(['cc','-fPIC','-c','-x','c','-','-o',obj],data="""
+        static unsigned char value = 53;
+        static unsigned char *volatile ptrs[] = {&value, &value, &value, &value};
+        int observe(unsigned i) { return *ptrs[i]; }
+    """)
+    run([ld,'-shared','--pack-dyn-relocs=relr','--hash-style=gnu','-soname','watched',
+         '-rpath','/old',obj,'-o',src])
+    b = bytearray(src.read_bytes())
+    assert b[:6]==b'\x7fELF\x02\x01'
+    start = struct.unpack_from('<Q',b,40)[0]
+    n = struct.unpack_from('<H',b,60)[0]
+    ss = list(struct.iter_unpack('<IIQQQQIIQQ',b[start:start+64*n]))
+    st = ss[next(s for s in ss if s[1]==6)[6]]
+    rel = next(s for s in ss if s[1]==19)
+    first, bitmap = struct.unpack_from('<QQ',b,rel[4])
+    assert rel[5]==16 and bitmap==15
+    data = next(s for s in ss if s[1]==1 and s[2]&1 and s[3]<=first<s[3]+s[5])
+    slot = data[4]+first-data[3]
+    old = b.index(b'/old\0',st[4],st[4]+st[5])
+    for j in (None,0,3):
+        variant = work/f'packed-{j}.so'
+        out = work/f'packed-{j}-edited.so'
+        raw = b.copy()
+        if j is not None: struct.pack_into('<Q',raw,slot+8*j,st[3]+old-st[4]+1)
+        variant.write_bytes(raw)
+        expected = 53 if j is None else ord('o')
+        assert ctypes.CDLL(str(variant)).observe(j or 0)==expected
+        run([compact,'--set-rpath','watched','--output',out,variant])
+        assert run([compact,'--print-rpath',out]).stdout=='watched\n'
+        assert ctypes.CDLL(str(out)).observe(j or 0)==expected
+        if j is not None:
+            raw = bytearray(out.read_bytes())
+            assert raw[old:old+5]==b'XoXX\0'
+            raw[old+1]=ord('X')
+            damaged = work/f'packed-{j}-erased.so'
+            damaged.write_bytes(raw)
+            assert ctypes.CDLL(str(damaged)).observe(j)==ord('X')
+    struct.pack_into('<Q',b,rel[4],1)  # First bitmap has no preceding address.
+    malformed, output = work/'packed-bad.so', work/'packed-bad-output'
+    malformed.write_bytes(b); output.write_bytes(b'prior')
+    assert run([compact,'--set-rpath','watched','--output',output,malformed],ok=False).returncode
+    assert output.read_bytes()==b'prior'
 
 
 def check(compact, work, source, path, table, run):
@@ -38,6 +87,7 @@ def check(compact, work, source, path, table, run):
         assert sorted(table(out)[1])==sorted([(29,path),*names])
         assert run(['readelf','-WV',out]).stdout.count('Name: GLIBC_2.4')==1
     cc,ld = tool('CLANG','clang'),tool('LD_LLD','ld.lld')
+    if ld: relative_paths(compact,work,ld,run)
     if not (cc and ld): return
     qemu = tool('QEMU_ARM','qemu-arm')
     loader = Path(os.environ.get('ARMHF_LOADER','/usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3'))

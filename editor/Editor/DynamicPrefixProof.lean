@@ -2,58 +2,41 @@ import Editor.Dynamic
 open Editor Header
 namespace Editor.Dynamic
 
-/-- Source scalar reads through these original rows are supported at their new offsets. -/
-private def SameCells (f : Format) (a b : ByteArray) (i j count : Nat) : Prop :=
-  ∀ k, k+f.width ≤ count*(2*f.width) → f.read b (j+k) f.width = f.read a (i+k) f.width
-
 private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
-    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m) (reads : SameCells f a b i j n) :
+    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
+    (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
     scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
   induction n generalizing m i j acc got with
   | zero => simp [scanWords] at ok
   | succ n ih =>
     obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
-    have ht := reads 0 (by simp only [Nat.succ_mul]; omega)
-    have hv := reads f.width (by simp only [Nat.succ_mul]; omega)
-    simp only [Nat.add_zero] at ht
-    rw [scanWords,ht,hv]
-    rw [scanWords] at ok
-    cases tag : f.read a i f.width with
-    | error msg => simp [tag,bind,Except.bind] at ok
-    | ok t =>
-      cases val : f.read a (i+f.width) f.width with
-      | error msg => simp [tag,val,bind,Except.bind] at ok
-      | ok v =>
-        simp only [tag,val,bind,Except.bind] at ok ⊢
-        split at ok
-        · rename_i stop
-          simp only [stop,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
-          subst got; simp
-        · rename_i more
-          simp only [more]
-          apply ih _ _ _ ((t,v)::acc) _ ok (by omega)
-          intro k hk
-          simpa only [Nat.add_assoc] using reads (2*f.width+k) (by rw [Nat.succ_mul n (2*f.width)]; omega)
-private theorem word_window (src : ByteArray) (p w : Nat) (ok : p+w≤src.size) (be : Bool) :
-    Header.word src p w be = Header.word (src.extract p (p+w)) 0 w be := by
-  have sz : (src.extract p (p+w)).size = w := by simp [ByteArray.size_extract,Nat.min_eq_left ok]
-  simp [Header.word,sz,Nat.not_lt_of_ge ok]
-  rw [← List.foldl_attach (l := List.range' 0 w), ← List.foldl_attach (l := List.range' 0 w) (f := fun acc i => acc*256+(src.extract p (p+w))[if be = true then i else w-1-i]!.toNat)]
-  congr 2
-  funext _ i
-  have hi := (List.mem_range'_1.mp i.property).2
-  let k := if be then i.val else w-1-i.val
-  have hk : k < w := by dsimp [k]; split <;> omega
-  change _ + src[p+k]!.toNat = _ + (src.extract p (p+w))[k]!.toNat
-  rw [getElem!_pos src (p+k) (by omega),getElem!_pos _ k (by omega),ByteArray.getElem_extract]
+    have first := cells 0 (by omega)
+    simp only [Nat.add_zero] at first
+    rw [scanWords,first]; rw [scanWords] at ok
+    cases c : cellAt f a i with
+    | error e => simp [c,bind,Except.bind] at ok
+    | ok r =>
+      simp only [c,bind,Except.bind] at ok ⊢
+      split at ok
+      · rename_i h
+        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+        subst got; simp
+      · rename_i h
+        simp only [h]
+        apply ih _ _ _ (r::acc) _ ok (by omega)
+        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
 
-private theorem in_buffer (f : Format) (pre a post : ByteArray) (k : Nat) (fit : k+f.width ≤ a.size) :
-    f.read (pre++a++post) (pre.size+k) f.width = f.read a k f.width := by
-  have end_ : pre.size+k+f.width = pre.size+(k+f.width) := by omega
-  unfold Format.read
-  rw [word_window _ _ _ (by simp; omega),word_window a _ _ fit,end_,ByteArray.append_assoc,
-    ByteArray.extract_append_size_add,ByteArray.extract_append]
-  simp [Nat.sub_eq_zero_of_le fit,Nat.sub_eq_zero_of_le (show k ≤ a.size by omega)]
+private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
+    cellAt f (a++b) i = cellAt f a i := by
+  simp only [cellAt]
+  rw [ByteArray.extract_append,Nat.sub_eq_zero_of_le h]
+  have empty : b.extract (i*(2*f.width)-a.size) 0 = ByteArray.empty := ByteArray.extract_eq_empty_iff.mpr (by simp)
+  rw [empty,ByteArray.append_empty]
+
+private theorem cell_right (f : Format) (a b : ByteArray) (n k : Nat) (h : a.size = n*(2*f.width)) :
+    cellAt f (a++b) (n+k) = cellAt f b k := by
+  simp only [cellAt]
+  rw [Nat.add_assoc n k 1, Nat.add_mul, Nat.add_mul, ←h,ByteArray.extract_append_size_add]
 
 private def cell21 (f : Format) := f.encode 21 f.width ++ f.encode 0 f.width
 private instance (x : Except String Nat) (n : Nat) : Decidable (x = .ok n) :=
@@ -66,13 +49,6 @@ private theorem debug_cell (f : Format) : (cell21 f).size = 2*f.width ∧
 
 private theorem width_pos (f : Format) : 0 < 2*f.width := by
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
-
-private theorem scan_part (f : Format) (a pre post : ByteArray) (n m : Nat) (got extra : List WordRow)
-    (ok : scanWords f a n 0 [] = .ok got) (enough : n ≤ m) (fits : n*(2*f.width) ≤ a.size) :
-    scanWords f (pre++a++post) m pre.size extra = .ok (extra.reverse++got) := by
-  apply scan_frame f a _ n m 0 pre.size [] extra got ok enough
-  intro k hk
-  simpa only [Nat.zero_add] using in_buffer f pre a post k (by omega)
 
 private theorem words_of_scan (f : Format) (b : ByteArray) (n : Nat) (size : b.size = n*(2*f.width)) :
     wordsIn f b = scanWords f b n 0 [] := by
@@ -93,16 +69,18 @@ private theorem reparse (f : Format) (active spare rest : ByteArray) (old : List
   have b : (cell21 f++active++rest).size = (old.length+slots+1)*(2*f.width) := by
     simp only [ByteArray.size_append,cell,size,whole,Nat.succ_mul (old.length+slots),Nat.add_mul]; omega
   rw [words_of_scan f _ _ a,words_of_scan f _ _ b]
+  simp only [ByteArray.append_assoc] at *
   constructor
-  · simpa [ByteArray.append_assoc] using scan_part f active .empty (spare++rest) old.length (old.length+slots+1) old [] source (by omega) (Nat.le_of_eq size.symm)
-  · have r (k : Nat) (h : k+f.width ≤ (cell21 f).size) :
-        f.read (cell21 f++active++rest) k f.width = f.read (cell21 f) k f.width := by
-      simpa [ByteArray.append_assoc] using in_buffer f .empty (cell21 f) (active++rest) k h
-    rw [scanWords,r 0 (by rw [cell]; omega),tag]
-    simp only [bind,Except.bind,Nat.zero_add]
-    rw [r f.width (by rw [cell]; omega),value]
-    change scanWords f (cell21 f ++ active ++ rest) (old.length+slots) (2*f.width) [(21,0)] = _
-    simpa [cell] using scan_part f active (cell21 f) rest old.length (old.length+slots) old [(21,0)] source (by omega) (Nat.le_of_eq size.symm)
+  · apply (by simpa using scan_frame f active (active++(spare++rest)) old.length (old.length+slots+1) 0 0 [] [] old source (by omega) : _)
+    intro k hk; exact cell_left _ _ _ _ (size ▸ Nat.mul_le_mul_right _ hk)
+  · have first : cellAt f (cell21 f++(active++rest)) 0 = .ok (21,0) := by
+      rw [cell_left _ _ _ _ (by simpa using Nat.le_of_eq cell.symm)]
+      simp [cellAt,←cell,tag,value,bind,Except.bind,pure,Except.pure]
+    rw [scanWords,first]
+    change scanWords f (cell21 f++(active++rest)) (old.length+slots) 1 [(21,0)] = .ok ((21,0)::old)
+    apply (by simpa using scan_frame f active (cell21 f++(active++rest)) old.length (old.length+slots) 0 1 [] [(21,0)] old source (by omega) : _)
+    intro k hk
+    rw [cell_right f _ _ 1 k (by simpa using cell),cell_left f _ _ k (size ▸ Nat.mul_le_mul_right _ hk)]
 
 private theorem middle (pre a end_ : ByteArray) :
     (pre++a++end_).extract pre.size (pre.size+a.size) = a := by

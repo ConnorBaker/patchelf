@@ -1,6 +1,7 @@
 """Exercise actual GNU ELF32/ELF64, both byte orders, in the same public reader."""
 import os
 import platform
+import re
 import struct
 import shutil
 
@@ -72,6 +73,14 @@ def guest_readers(run, assembler, ld, case, names):
     return invoke
 
 
+def dynamic_roles(file, run):
+    result = run(['readelf','-dW',file])
+    assert not result.stderr, result.stderr
+    rows = re.findall(r'^\s*0x[0-9a-f]+ \(([^)]+)\)\s*(.*)$',result.stdout,re.MULTILINE)
+    return [(tag, text.split('[',1)[1].split(']',1)[0] if tag in ('RUNPATH','RPATH','SONAME','NEEDED') else None)
+            for tag,text in rows]
+
+
 def check(reference, compact, work, run):
     prefix = '' if platform.machine() in ('aarch64', 'arm64') else 'aarch64-linux-gnu-'
     assembler, linker = shutil.which(prefix+'as'), shutil.which(prefix+'ld')
@@ -101,10 +110,13 @@ def check(reference, compact, work, run):
         if guest:
             guest(src,old)
         observe(src, old)
+        roles = dynamic_roles(src,run)
+        assert [(t,v) for t,v in roles if v is not None] == [
+            ('NEEDED','libdep.so'),('SONAME','libtarget.so'),('RUNPATH','/read/test')]
         changed = [
-            ('--set-rpath','/other','--print-rpath'),
-            ('--set-soname','libchanged.so','--print-soname'),
-            ('--replace-needed',('libdep.so','libnew.so'),'--print-needed'),
+            ('RUNPATH',['--set-rpath','/other'],'--print-rpath'),
+            ('SONAME',['--set-soname','libchanged.so'],'--print-soname'),
+            ('NEEDED',['--replace-needed','libdep.so','libnew.so'],'--print-needed'),
         ]
         for label, tool in [('upstream',reference), ('compact',compact)]:
             out = case/label
@@ -121,16 +133,10 @@ def check(reference, compact, work, run):
                 assert run([tool,'--print-interpreter',out]).stdout == path+'\n'
                 if guest:
                     guest(out,path)
-            for opt, operand, query in changed:
-                args = operand if isinstance(operand,tuple) else (operand,)
-                out.write_bytes(b'previous bytes')
-                result = run([tool,opt,*args,'--output',out,src],ok=False)
-                if label == 'compact' and (abi,order) != ('lp64','EL'):
-                    assert result.returncode and not result.stdout and result.stderr, result
-                    assert out.read_bytes() == b'previous bytes'
-                else:
-                    assert (result.returncode,result.stdout,result.stderr) == (0,'',''), result
-                    assert run([tool,query,out]).stdout == args[-1]+'\n'
+            for target,args,query in changed:
+                run([tool,*args,'--output',out,src])
+                assert dynamic_roles(out,run) == [(t,args[-1] if t==target else v) for t,v in roles]
+                assert run([tool,query,out]).stdout == args[-1]+'\n'
                 assert src.read_bytes() == initial
 
         # Linux does not derive p_paddr from VA. Exercise an unequal declared
