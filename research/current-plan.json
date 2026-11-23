@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T19:22:00Z",
+  "updated_utc": "2026-11-23T19:53:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "The compact command now sets, appends to and shrinks a present RUNPATH and replaces versioned dependencies. Role-indexed lookup, a constructive fitting-slot law and public name composition are checked. A moved GNU package and Nix scanner comparison pass. Whole-file dynamic source sufficiency, full upstream parity and whole-editor concision remain open.",
-    "next_action": "Generalize the ordered DYNAMIC edit from fixed-cardinality name substitution to stable deletion, first removing paths and selected NEEDED entries. Derive those commands from List.filter on the same ordered entries, with parameterized retained-name and version/file observations. Use one structural read-preservation argument for both in-place row deletion and a fitting RUNPATH overwrite, starting with original, cache-free, canonical inputs. Check actual emitted readers and the official remove/property cases, including a still-required versioned provider. Compare the total maintained code and the domain of the original-source success theorem. Extend to earlier insertion only after testing the null-slot and growth distinction. Do not spend a separate campaign proving a private byte operation.",
+    "status": "The compact command implements ordered deletion, duplicate-preserving prefix insertion, search path mode/text, and versioned dependency edits. A fitting pool theorem, directory-write theorem, and whole-file absence and repeated-deletion laws are checked. Real programs use the new string pool and the re-elected PHT. Changed whole-file source sufficiency, command and ABI coverage, and matched whole-editor concision remain open.",
+    "next_action": "Use the kernel interpreter command as a second consumer of file-backed text. Read actual PT_INTERP and the section-linked .interp and distinguish their meanings on disagreeing inputs; run the upstream short/same/long cases. Compare using the same elected section/program-directory and text placement for PT_INTERP and DT_STRTAB against a dedicated writer. For a fitting, changed string on an ordinary original, prove actual whole-file success using the existing directory-write and fitting laws plus the actual reader support. The point of this choice is both an absent upstream command and a changed public source theorem; avoid another detached directory lemma. Keep --page-size/class/endianness, real cache invalidation/build, full DYNAMIC table rehome and the complete option inventory visible in the suite.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,49 +34,62 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 410,
-        "Editor/Header.lean": 68,
+        "Editor/Dynamic.lean": 791,
+        "Editor/Header.lean": 191,
         "Editor/Output.lean": 7,
         "Editor/SearchPath.lean": 52,
         "Editor/StringPool.lean": 178,
         "Editor/Versions.lean": 43,
-        "Main.lean": 92
+        "Main.lean": 119
       },
       "native_c": 33,
       "lake_configuration": 16,
       "test_python": {
-        "comparison.py": 420,
+        "comparison.py": 439,
+        "deletion.py": 167,
+        "dynamic_objects.py": 89,
+        "prepend.py": 119,
+        "program_headers.py": 91,
         "relocated_package.py": 61,
-        "runtime_symbols.py": 67
+        "runtime_symbols.py": 100
       },
       "imported_project_sources_from_older_command": 0,
       "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
-      "coverage": "Native AArch64 Linux, registered little-endian ELF64 x86-64/AArch64 GNU edit profile, matching section and mapped tables. Two PIE source variants and two editors; physically moved programs return 29 after removal of donor providers. Raw scanner uses two eligible tokens. NUL-free raw SET via @file. SET and ADD of nonempty paths require an existing RUNPATH.",
-      "limitations": "The public semantic theorem follows every successful edit and composes. The fitting overwrite has an original-source proof inside the actual pool. Neither proves whole-file edit success from original resources. The finite role roster omits general code/object/bootstrap and arbitrary loader behavior. GNU declaration and runtime admission may differ. Two independent malformed faults can yield a different first error. Many commands have no implementation in this editor.",
+      "coverage": "AArch64 Linux native checks. Canonical little-endian ELF64 AArch64/x86-64 dynamic editing. Direct dependencies add (sorted request / ordered existing occurrences), remove and replace; paths print/set/add/shrink/remove with optional force mode. Inserted rows use room in the common declared DYNAMIC; growing spelling can remain, move within a LOAD or use new read-only backing. On difficult layouts the PHT and pool have distinct address obligations. Program controls inspect AT_PHDR, dl_iterate_phdr, complete live-vs-disk PHT and zero-initialized BSS.",
+      "limitations": "Original-file absence implies actual successful byte identity. Successful removal implies repeated identity subject to the conservative path cache-marker check. Directory preservation for in-place overwrite and pool fitting separately have sufficient source conditions. Original-source success for a changed whole ELF still requires other actual reader/resource obligations. Observations do not encompass every machine-code reader or loader ABI. Cache identities/invalidation, no-spare DYNAMIC growth, independent table owners, interpreter/SONAME changes, other commands, and class/endian coverage are incomplete. Whole-editor concision remains unmeasured at matched full behavior.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
-        "store": "Both editors remove both obsolete candidate hashes on the private input. With a retained SONAME suffix, upstream preserves both original hashes and compact preserves only the live one, independently checked with installed Nix 2.36.0pre20261121_24282d2. Optional driver in editor README."
+        "store": "Both editors remove both obsolete candidate hashes on the private input. With a retained SONAME suffix, upstream preserves both original hashes and compact preserves only the live one, independently checked with installed Nix 2.36.0pre20261121_24282d2. Optional driver in editor README.",
+        "dynamic_table": "Stable compaction can silently change a relocated word from 24 to 1. A whole local hidden _DYNAMIC object bound to the actual section is the canonical table; changing only its name distinguishes an independent raw object. Positional flags stay attached to retained targets, including after an earlier row is removed.",
+        "versions": "An unchanged orphaned version filename fails to load in one context but the very same edited ELF runs when a retained dependency brings the same provider name back transitively.",
+        "mapping": "A later LOAD can shadow a new pool from a different file origin even though section coverage agrees. Extending the final writable LOAD through EOF can break BSS and still print the expected ordinary result. Placing the table and pool together can waste over 2 MiB to preserve a relation that only the PHT needs."
       },
-      "runtime_and_proof_physical_lean": 850,
-      "comparison_to_first": "850 physical Lean lines versus 505 at faf19f8e0 (+345). Includes the GNU name owners, runtime demand checks, SET/ADD and fitting-source proofs. This is an increase in both coverage and maintained size; no matched whole-editor concision credit.",
-      "verification": "Reproducible commands in editor/README.md. The installed libnixstore check used intermediate native 78a2d74cead22662e33ed08898a1789005b5874645d44108cd88d08c1b66e9a5; default tests check both eligible raw hashes on the final executable. All native controls are AArch64 Linux. Root rebuilt the frozen final file set in an empty Lake directory, freshly checked Main with leanchecker, elaborated each source with warnings as errors, ran comparison.py against that native binary and checked that the original source files still matched. The warm build produced the same executable hash.",
-      "verified_native_sha256": "2ab17890c1debd64950ed603b5d4c96eb9b1450312a9e7a463541b5b1692fb9d",
+      "runtime_and_proof_physical_lean": 1381,
+      "previous_product": {
+        "commit": "a2738ece8a41b9dcd781459dca3700cb627974f6",
+        "plan": "57a465bf960264c7320724ac85b682a05588fb77:research/current-plan.json",
+        "physical_lean": 850,
+        "full_upstream_suite": "5 pass/61 fail/9 skip; compact property 6/19"
+      },
+      "source": "8f9e251e0818ff9e7677fc60448adc2b092b3f7e",
       "upstream_suite": {
-        "record": "../editor/tests/upstream-suite.json",
-        "upstream_cpp": {
-          "pass": 65,
-          "fail": 0,
-          "skip": 10
-        },
+        "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "pass": 5,
-          "fail": 61,
-          "skip": 9
+          "passed": 21,
+          "failed": 44,
+          "skipped": 10
         },
-        "property_seed": 2085591,
-        "property_runs": "C++ 25/0, compact 6/19, eight generators skipped. Seventeen first failures involve removing NEEDED, removing paths, or adding NEEDED. Automake counts empty-note.sh twice. Only two compact passing scripts exercised the editor."
-      }
+        "upstream": {
+          "passed": 65,
+          "failed": 0,
+          "skipped": 10
+        },
+        "seed": 2085591,
+        "runnable_property_cases_passed_by_both": 25,
+        "compact_property_attempts": 33
+      },
+      "verification": "Independent clean Lake build reproduced the native SHA256 in the suite receipt. Fresh leanchecker Main, individual module elaboration with warnings as errors and the native comparison driver passed."
     }
   },
   "continuation": {
