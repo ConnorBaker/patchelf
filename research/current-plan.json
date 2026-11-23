@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T22:14:00Z",
+  "updated_utc": "2026-11-23T22:17:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Source-derived public interpreter resize now proved on the ARMhf profile. Ordinary product preserves an enrolled program-header byte and accounts for startup writes during removal, at four net additional maintained Lean lines and zero official pass delta. Source-only success for the whole compound request, whole parity and matched concision remain open. A subsequent real glibc 2.39 PIE disproves full post-startup byte retention at this product. Deleting RUNPATH can change a watched upper word of DT_STRTAB or DT_SYMTAB despite equal source and output file bytes.",
-    "next_action": "Derive a single realization for the joint interpreter and RUNPATH meaning on the original ARMhf and i386 upstream cases. On i386 the first edit alone has 20 bytes for a 27-byte interpreter; the second already moves the 74-byte original pool. Compare reusing freed storage against allocating the two new values together. Carry original live bytes, loader/page/permission and any printed intermediate observations explicitly, and distinguish a conflicting object from its disjoint neighbor. Use the existing encoders and actual readers, and price the maintained public caller and proof. Success requires deriving the selected plan and both edits from useful original resources and checking the issued public bytes, independently of candidate/target or writer-WP success. Keep any remaining final observer and source-applicability gaps explicit. The public prefix writer can also shift loader-adjusted operands. Include both the old and new loader expressions at original subscriber addresses. Distinguish raw words, bias plus the elected operand, and debugger writes. A PT_DYNAMIC read-only control and identical operands selected by different tags distinguish the sufficient rule from a blanket movement ban.",
+    "status": "Verified the ordinary shared allocator at 10298194e, 43/22/10 official and 42 distinct passes, and corrected two loader-visible failures beyond those tests. Maintained graph 2403 command +164 separate DEBUG proof = 2567 Lean lines. The completed executable examples do not establish original-source sufficiency for the full compound request, complete parity or concision at matched coverage.",
+    "next_action": "Derive a useful original-file success law for the one shared readable allocation consumed by the ordinary interpreter and RUNPATH commands. Start at the real i386 command and its ARMhf in-place counterpart. Express the requested mapped bytes and the retained source virtual reads and relocation destinations independently of a fresh segment, header count, and original storage layout. Factor one resource witness through the selected allocator, four interpreter readers and named dynamic reader. Use existing page mapping, StringPool.internAt and core array/list laws. Require success from original resources, including source page and write conditions, rather than a successful candidate/check or writer WP. Compare the whole maintained caller and proof against the source-window reader/schedule checks. Discriminate using a live earlier C-string, a zero-backed EOF byte and an actual write into an elected program header. Preserve or report stdout/phase effects. Verify the actual issued binary and measure any code it retires. Record the exact residual obligation if a sublaw only establishes readback.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Choose one public command interaction that distinguishes competing designs. Write its consumer equation, identify existing Lean/Mathlib definitions and the private code either design could retire, and test a case where the observations disagree. Compare the whole maintained command, proofs and adapters at matching acceptance, retained observations and guarantees. Record losses and discarded alternatives. Additional coverage and local line reductions each require their own accounting.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,10 +34,10 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 1102,
+        "Editor/Dynamic.lean": 1157,
         "Editor/DynamicPrefixProof.lean": 164,
         "Editor/Header.lean": 369,
-        "Editor/Interpreter.lean": 244,
+        "Editor/Interpreter.lean": 255,
         "Editor/Output.lean": 7,
         "Editor/SearchPath.lean": 52,
         "Editor/Section.lean": 78,
@@ -50,12 +50,13 @@
       "lake_configuration": 16,
       "test_python": {
         "armhf_prefix.py": 150,
-        "comparison.py": 509,
+        "comparison.py": 513,
         "debug_permissions.py": 186,
         "deletion.py": 167,
         "dynamic_objects.py": 91,
         "foreign_formats.py": 196,
-        "foreign_readers.py": 222,
+        "foreign_readers.py": 248,
+        "i386_paths.py": 60,
         "interpreter.py": 342,
         "page_size.py": 84,
         "path_formats.py": 214,
@@ -64,12 +65,13 @@
         "relocated_package.py": 61,
         "runtime_symbols.py": 223,
         "soname.py": 136,
-        "stack.py": 105
+        "stack.py": 105,
+        "startup_words.py": 156
       },
       "imported_project_sources_from_older_command": 0,
       "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
-      "coverage": "The same ELF-class/byte-order encoder and source reader permission serve numeric/ordered-name insertion and stable deletion. The placed ARMhf interpreter/RUNPATH and separately removed RUNPATH/NEEDED execute with distinguishable private-provider lookup outcomes. Source-qualified DEBUG insertion works on installed libraries. Full table reallocation and whole command parity remain open.",
-      "limitations": "Changed deletion supports only inspected relocation ABIs, table/section roles and source page worlds. Paired DEBUG occurrences and nominal bytes of an additional LOAD are conservative. Source-only success for the whole joint interpreter, RUNPATH and final retained observers remains open. Raw literal argv, cache commands, arbitrary position-relative tags, table reallocation and full parity remain open.",
+      "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open.",
+      "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. Cache creation/invalidation, general symbol renaming, literal raw argv and the remaining official interactions are open.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
@@ -92,23 +94,23 @@
         "armhf": "The original shoehorned static symbol kept an inconsistent section index. The successor uses SHN_ABS plus running Thumb code. For the file-header offset byte, original e_phoff=52 gives guest 52, e_phoff=65536 gives 0, new e_phoff=65588 gives 52. Keeping eight headers by moving a debug section permits the count watch that the added LOAD refuses. Registering all candidate donors plus the offset byte reverses which policy succeeds.",
         "deletion": "Deleting before DT_DEBUG changed the live old/new word although both serialized words were zero. One shared source rule now accounts for startup writes in insertion and removal. Stationary moves and unaffected neighbors are covered. An additional LOAD over dormantly retained bytes distinguishes equal from changed writes.",
         "loaders": "On AArch64 glibc 2.39 fills the last active DEBUG entry and musl 1.2.5 fills all. An earlier-only watch changes under musl and a shared-slot watch changes only under glibc. Both can remain equal on a third source that ordinal pairing conservatively refuses.",
-        "joint_i386": "The preceding interpreter and single RUNPATH edits cannot be sequenced in either order by the ordinary CLI on this file. Reusing the retired .dynstr bytes at file offset 548 gives a verified 8581-byte i386 output. With libc available only at /foo, original exits 127 and the constructed compound prints Hello world. An original fixed-address reader can still observe the changed byte. The standalone comparator leaves construction from general source resources open.",
-        "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention.",
-        "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract."
+        "joint_i386": "The preceding interpreter and single RUNPATH edits cannot be sequenced in either order by the ordinary CLI on this file. Reusing the retired .dynstr bytes at file offset 548 gives a verified 8581-byte i386 output. With libc available only at /foo, original exits 127 and the constructed compound prints Hello world. An original fixed-address reader can still observe the changed byte. The standalone comparator leaves construction from general source resources open. The repaired public command instead selects the shared readable allocator and emits separate interpreter and pool ranges in one R LOAD, 8608 bytes. The all-old-pool watcher succeeds.",
+        "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
+        "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 2501,
+      "runtime_and_proof_physical_lean": 2567,
       "previous_product": {
-        "commit": "915fcafb9329c138c173f923d177e923e5cfff4f",
-        "plan": "68c8ed6f4:research/current-plan.json",
-        "physical_lean": 2497,
+        "commit": "97205c5039a0f39f016ca8122f450bd96ed2afbb",
+        "plan": "d3c7b2b75:research/current-plan.json",
+        "physical_lean": 2501,
         "full_upstream_suite": "38/27/10, 37 distinct passing scripts; 25 property passes."
       },
-      "source": "97205c5039a0f39f016ca8122f450bd96ed2afbb",
+      "source": "10298194e63749b5b5d197b87b43b1e38c26295b",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "passed": 38,
-          "failed": 27,
+          "passed": 43,
+          "failed": 22,
           "skipped": 10
         },
         "upstream": {
@@ -121,15 +123,15 @@
         "compact_property_attempts": 33,
         "actual_master_checked": "git ls-remote upstream refs/heads/master refs/heads/unstable on 2026-11-23 returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head.",
         "distinct_compact": {
-          "passed": 37,
-          "failed": 27,
+          "passed": 42,
+          "failed": 22,
           "skipped": 10
         },
-        "receipt_sha256": "c7f1314d4f81765c7cbfd5170878e3753c1af7641c1580d9aaf0e7ee3051ecff",
-        "compact_native_sha256": "747a83358938c92bbc199f4bcec8c161d1701be2e43fbe222edefbab3f6fe727",
-        "source": "97205c5039a0f39f016ca8122f450bd96ed2afbb"
+        "receipt_sha256": "195fe755555e14935e5ed351ce863306c8e526fcd8379add87162a5ad7960e33",
+        "compact_native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+        "source": "10298194e63749b5b5d197b87b43b1e38c26295b"
       },
-      "verification": "Fresh archive rebuilt byte-identical native 747a8335. Root passed fresh Main and DynamicPrefixProof kernels, the complete maintained all-guest comparison with NAR, 47-declaration source replay and two installed original-source certificates. The final official receipt binds 15 product/configuration inputs. All 74 distinct script verdicts/diagnostics and 15 foreign records equal the preceding product. Installed Nix and Conda executions, six NAR scans and live libzstd DEBUG are bound to this product.",
+      "verification": "Fresh git archive reproduces the exact 19d131f2 native. Complete maintained comparison passes with cross tools, i386/ARMhf glibc, ARM big-endian guests and libnixstore. Strengthened i386 controls independently check default, unaligned and adjacent relocation destinations. The official receipt binds 15 build inputs, 74 distinct scripts and 15 foreign compound records. No official verdict or foreign hash changed in the a70b safety repair. Four installed Nix/Conda launches, six NAR scans and a live libzstd DSO check are bound to the new binary.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -186,19 +188,40 @@
           "measured_removal": "16384 extra rows, 21.42 ms to 35.50 ms in first paired run",
           "evidence": "compact-editor/filtered-rows/README.md",
           "alternative": "compact-editor/armhf-interpreter-prefix/fixed-table/README.md"
+        },
+        "joint_readable_storage": {
+          "parent_maintained_lean": 2501,
+          "startup_value_delta": 35,
+          "generic_placement_delta": 12,
+          "runtime_destination_guard_delta": 19,
+          "final_maintained_lean": 2567,
+          "special_command_candidates_delta": [
+            59,
+            62
+          ],
+          "output_bytes": {
+            "original_i386": 7328,
+            "standalone_interpreter": 8507,
+            "joint_released_pool_research": 8581,
+            "joint_two_loads_research": 12709,
+            "ordinary_accepted": 8608
+          },
+          "evidence": "compact-editor/armhf-interpreter-prefix/joint-placement/alternatives/README.md",
+          "startup_evidence": "compact-editor/filtered-rows/startup-words/README.md",
+          "pht_evidence": "../editor/tests/foreign_readers.py"
         }
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "97205c5039a0f39f016ca8122f450bd96ed2afbb",
+        "product": "10298194e63749b5b5d197b87b43b1e38c26295b",
         "physical_lean": 164,
-        "combined_physical_lean": 2501,
+        "combined_physical_lean": 2567,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity.",
         "part_of_maintained_total": true
       },
-      "ordinary_main_imports_physical_lean": 2337,
-      "test_python_source": "5ea196965",
+      "ordinary_main_imports_physical_lean": 2403,
+      "test_python_source": "10298194e63749b5b5d197b87b43b1e38c26295b",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
