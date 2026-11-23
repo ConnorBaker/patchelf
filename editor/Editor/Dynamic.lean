@@ -336,7 +336,7 @@ def replaceNeeded (pairs : List (ByteArray × ByteArray)) : Request := fun (role
 
 /-- Retire a path up to the first other reference sharing its terminator. A replacement
     can use the free prefix only if its own terminator also fits. -/
-private def retire (refs : List Reference) (request : Request) : Writes := Id.run do
+private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference) (request : Request) : Writes := Id.run do
   let mut ws := []
   for r in refs do
     if !r.role.isPath then continue
@@ -345,7 +345,13 @@ private def retire (refs : List Reference) (request : Request) : Writes := Id.ru
     let stop := r.index + r.name.size
     let free := refs.foldl (init := r.name.size) fun n t =>
       if t.offset != r.offset && t.index + t.name.size == stop then min n (t.index - r.index) else n
-    ws := (r.index,StringPool.fillPath r.name new free) :: ws
+    let start := v.strtab.file.pos+r.index
+    let mut raw := StringPool.fillPath r.name new free
+    for a in spans do
+      let lo := max start a.pos
+      let hi := min (start+raw.size) a.stop
+      if lo < hi then raw := src.copySlice lo raw (lo-start) (hi-lo)
+    ws := (r.index,raw) :: ws
   return ws
 
 private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) : E (ByteArray × Writes) := do
@@ -576,8 +582,7 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders : List 
   return headerWrites ++ [f.putWord 0 (f.pick 28 32) off,(f.pick 44 56,f.encode (v.ps.size+1) 2),(src.size,appended)] ++
     poolFields v f (segOff+delta) (segVa+delta) pool.size
 
-private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat) : E Writes := do
-  if pool.size == v.pool.size then return []
+private def Image.placementReads (v : Image) (src : ByteArray) : E (List Area × List Area) := do
   let some memory := protectedMemory src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
@@ -585,6 +590,12 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat) : E
   let spans := Header.fileReaders v.ps memory ++ (v.ps.toList.filterMap fun p =>
     if p.kind == 1 || p.kind == 0x6474e552 || (p.kind == 2 && p.file == v.dynamic.file) ||
        (p.kind == 6 && v.metadata[1]? == some p.file) then none else some p.file)
+  return (memory,spans)
+
+private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
+    (reads : Option (List Area × List Area) := none) : E Writes := do
+  if pool.size == v.pool.size then return []
+  let (memory,spans) ← match reads with | some r => pure r | none => v.placementReads src
   let keeps := Header.preserves src spans
   let tail := fun l stay => do
     let ws ← tailPool? v src pool memory spans l stay
@@ -618,12 +629,16 @@ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List P
     (expected,(Area.mk (old.strtab.file.pos+i) expected.size).bytes out,
               (Area.mk (fresh.strtab.file.pos+i) expected.size).bytes out)
 
+private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
+  if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure ([],[])
+
 /-- For each changed path return its expected terminated raw storage and the bytes
     at the old and newly elected file origins, including any preserved shared suffix. -/
 def pathWindows (src out : ByteArray) (request : Request) : E (List PathWindow) := do
   let v ← image src
   let refs ← v.references src
-  return windows v (← image out) out (retire refs request)
+  let rs ← v.editReads src refs request
+  return windows v (← image out) out (retire v src rs.2 refs request)
 
 def Realizes (src out : ByteArray) (request : Request) : Prop :=
   ∃ old, observe src = .ok old ∧ observe out = .ok (old.map request)
@@ -646,10 +661,12 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
   let wanted := old.map request
-  let clean := retire refs request
+  let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+  let clean := retire v src rs.2 refs request
   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
   require ((clean.isEmpty && indices.isEmpty) || !cacheMarker src) "cache-bearing ELF requires invalidation"
-  let placements ← place v src pool pageSize
+  require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+  let placements ← place v src pool pageSize (some rs)
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
@@ -659,8 +676,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
     return ⟨out,⟨old,by rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl,
       by rw [observe,hf]; change (do return readings (← fresh.references out)) = _; rw [ha]; exact congrArg Except.ok h.1⟩,
-      ws,by rw [pathWindows,hv]; change (do let rs ← v.references src; return windows v (← image out) out (retire rs request)) = _
-            rw [hr]; change (do return windows v (← image out) out clean) = _; rw [hf]; rfl,
+      ws,by simp only [pathWindows,hv,hr,hRs,hf,bind,Except.bind,pure,Except.pure]; rfl,
       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
   else throw "emitted ELF does not realize requested live names"
 
@@ -770,7 +786,7 @@ private def Image.shiftable (v : Image) (src : ByteArray) (start bytes : Nat) : 
     let a : Area := ⟨v.dynamic.va+start,bytes⟩
     require ((← v.relocations src (syms.file.len/24) true (sourcePages v.ps (some (v.strtab,v.load.info)))).all (!a.overlaps ·)) "relocation refers to compacted DYNAMIC storage"
 
-private theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
+theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
   cases h; rfl
 
 private theorem removeEntries_kept {p n es} (h : es.all (keepEntry p n)) : removeEntries p n es = es := by
@@ -912,8 +928,9 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   let stride := 2*f.width
   let size := (old.length+added.length)*stride
   let a := dyn.file
-  require (size ≤ a.len && a.stop ≤ src.size && Header.directoryFree src a.pos size &&
-    added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "no room for DYNAMIC prefix"
+  require (size ≤ a.len) "no spare DYNAMIC entries"
+  require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
+    added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
   require (!old.any (fun row => row.1 == 0x70000035))
     "position-relative DYNAMIC entry requires transport"
   let worlds := worlds?.getD (sourcePages ps none)
@@ -943,44 +960,32 @@ def insertPrefix (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   prefixPermission src ps ss dyn old added raw worlds?
   return raw.copySlice 0 src dyn.file.pos raw.size
 
-def addDebug (src : ByteArray) : E ByteArray := do
-  let (s,t) ← prefixSite src
-  let old ← wordsIn (Header.format src) (s.entry.file.bytes src)
-  if old.any (fun row => row.1 == 21) then return src
-  let out ← insertPrefix src t.2 s.table.2 s.entry old [(21,0)]
-  require ((← prefixWords out) == debugWords old) "emitted DEBUG prefix differs"
-  return out
+def checkedDebug (src : ByteArray) :
+    E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old)} := do
+  let ⟨st,hs⟩ ← witness (prefixSite src)
+  let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
+  have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
+  if h : old.any (fun row => row.1 == 21) then
+    return ⟨src,old,input,by simpa [debugWords,h] using input⟩
+  let out ← insertPrefix src st.2.2 st.1.table.2 st.1.entry old [(21,0)]
+  let ⟨fresh,hf⟩ ← witness (prefixWords out)
+  if h : fresh = debugWords old then return ⟨out,old,input,h ▸ hf⟩
+  else throw "emitted DEBUG prefix differs"
+
+def addDebug (src : ByteArray) : E ByteArray := Subtype.val <$> checkedDebug src
 
 theorem debug_present {src old} (input : prefixWords src = .ok old)
     (present : old.any (fun r => r.1 == 21) = true) : addDebug src = .ok src := by
   cases h : prefixSite src with
   | error e => simp [prefixWords,h,bind,Except.bind] at input
   | ok st =>
-    rcases st with ⟨s,t⟩
     simp [prefixWords,h,bind,Except.bind] at input
-    simp [addDebug,h,input,present,bind,Except.bind,pure,Except.pure]
+    simp [addDebug,checkedDebug,witness_ok h,witness_ok input,present,bind,Except.bind,pure,Except.pure]
+    rfl
 
-theorem addDebug_reads {src out old} (input : prefixWords src = .ok old)
-    (done_ : addDebug src = .ok out) : prefixWords out = .ok (debugWords old) := by
-  by_cases present : old.any (fun r => r.1 == 21) = true
-  · rw [debug_present input present] at done_
-    cases done_
-    simpa [debugWords,present] using input
-  cases h : prefixSite src with
-  | error e => simp [prefixWords,h,bind,Except.bind] at input
-  | ok st =>
-    rcases st with ⟨s,t⟩
-    simp [prefixWords,h,bind,Except.bind] at input
-    cases hm : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] with
-    | error e => simp [addDebug,h,input,present,hm,bind,Except.bind,pure,Except.pure] at done_
-    | ok b =>
-      cases hr : prefixWords b with
-      | error e => simp [addDebug,h,input,present,hm,hr,bind,Except.bind,pure,Except.pure] at done_
-      | ok ws =>
-        by_cases eq : ws = debugWords old
-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
-          simpa [← done_,eq] using hr
-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
+theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
+    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
+  checkedProperty (checkedDebug src) success
 
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
