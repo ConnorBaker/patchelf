@@ -1,0 +1,168 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -555,12 +555 @@
+-/-- The new pool needs a readable LOAD. The active PHT also needs its
+-    header-relative address. Share the allocation when inexpensive, or put just
+-    the PHT in unused bytes on the header LOAD's last file-backed page. -/
+-def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
+-    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
+-  let f := Header.format src
+-  let stride := f.stride true
+-  let loads := ps.toList.filter (·.kind == 1)
+-  let some first := loads.head? | throw "missing header LOAD"
+-  let some row := ps[0]? | throw "empty program table"
+-  let pht : Area := ⟨row.base,ps.size*stride⟩
+-  let size := pht.len+stride
++def originalLoads (loads : List Entry) (first : Entry) (f : Header.Format) (size : Nat) : Bool :=
+@@ -568 +557 @@
+-  require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
++  (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
+@@ -572,9 +561,3 @@
+-    "unsupported LOAD order, alignment or Linux program-table size"
+-  let base := first.va
+-  let some page := Header.pageSizes.reverse.find? (Header.compatible ps) | throw "no compatible Linux page size"
+-  let requested := pageSize.getD page
+-  require (pow2 requested && requested ≤ 0x1000000) "unsupported allocation page size"
+-  let loadAlign := if pageSize.isSome && (← f.read src 16 2) == 3 then
+-    ps.foldl (fun a p => max a p.alignment) requested else requested
+-  require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
+-  for area in [Area.mk 0 f.headerSize,pht] do
++
++def headerFrames (ps : Array Entry) (loads : List Entry) (base headerSize : Nat) (pht : Area) (page : Nat) : E Unit := do
++  for area in [Area.mk 0 headerSize,pht] do
+@@ -588,8 +571,5 @@
+-  let strAlign := max 1 alignment
+-  let align := max loadAlign (max page strAlign)
+-  require (pow2 strAlign && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
+-  let up := fun (n a : Nat) => (n+a-1)/a*a
+-  let endVA := loads.foldl (fun m p => max m (p.va+p.extent)) 0
+-  -- Keep the package's original page worlds. The first free affine range
+-  -- may occur between two old LOADs, including after an occupied first gap.
+-  let occupied := if pageSize.isNone then [] else Id.run do
++
++def roundUp (n a : Nat) := (n+a-1)/a*a
++
++def allocationOccupancy (ps ss : Array Entry) (support : MemorySupport) (page : Nat) (explicit : Bool) : List Area :=
++  if !explicit then [] else Id.run do
+@@ -600 +580 @@
+-        ranges := ⟨lo,up (p.va+p.extent) page-lo⟩ :: ranges
++        ranges := ⟨lo,roundUp (p.va+p.extent) page-lo⟩ :: ranges
+@@ -604,5 +584,2 @@
+-  let start := if pageSize.isSome then base+src.size else max (base+src.size) endVA
+-  -- At an aligned LOAD start, only the low observed bits of e_phoff constrain
+-  -- the PHT's offset within that allocation. Unobserved bits can stay zero.
+-  let field := f.pick 28 32
+-  let original := f.encode pht.pos f.width
++
++def offsetBits (f : Header.Format) (original : ByteArray) (field : Nat) (spans : List Area) : E Nat :=
+@@ -610,3 +587,29 @@
+-  let pad := (← f.read ⟨kept⟩ 0 f.width)%align
+-  let poolStart := up (pad+size) strAlign
+-  let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
++  f.read ⟨kept⟩ 0 f.width
++
++def shiftPhdr (f : Header.Format) (table : ByteArray) (i off va size : Nat) : ByteArray :=
++  emit table [f.putWord i (f.rowOffset true) off, f.putWord i (f.rowAddress true) va,
++      f.putWord i f.physical va, f.putWord i (f.rowSize true) size, f.putWord i f.memorySize size]
++
++def placedPayload (srcSize num : Nat) (loads : List Entry) (f : Header.Format)
++    (payload table : ByteArray) (root size field : Nat) (together : Bool)
++    (off pad segOff segVa delta bytes loadAlign : Nat) : Nat × Nat × Writes :=
++  let segment := emit ⟨Array.replicate (f.stride true) 0⟩ [(0,f.encode 1 4),(f.programFlags,f.encode 4 4),
++    f.putWord 0 (f.rowOffset true) segOff, f.putWord 0 (f.rowAddress true) segVa, f.putWord 0 f.physical segVa,
++    f.putWord 0 (f.rowSize true) bytes, f.putWord 0 f.memorySize bytes, f.putWord 0 (f.rowAlignment true) loadAlign]
++  let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-root)).getD table.size
++  let table := table.extract 0 cut ++ segment ++ table.extract cut table.size
++  let zeros := fun n => ByteArray.mk (Array.replicate n 0)
++  let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
++  let appended := zeros (segOff-srcSize) ++ lead ++ payload
++  let headerWrites := if together then [] else [(off,table)]
++  (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (num+1) 2),(srcSize,appended)])
++
++def finishAt (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport)
++    (f : Header.Format) (first : Entry) (pht : Area) (page loadAlign align pad poolStart jointOff endVA : Nat)
++    (occupied : List Area) : E (Nat × Nat × Writes) := do
++  let base := first.va
++  let loads := ps.toList.filter (·.kind == 1)
++  let size := pht.len+f.stride true
++  let field := f.pick 28 32
++  let up := roundUp
++  let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
+@@ -647,3 +650 @@
+-    let i := ph.base-pht.pos
+-    table := emit table [f.putWord i (f.rowOffset true) off, f.putWord i (f.rowAddress true) va,
+-      f.putWord i f.physical va, f.putWord i (f.rowSize true) size, f.putWord i f.memorySize size]
++    table := shiftPhdr f table (ph.base-pht.pos) off va size
+@@ -651,10 +652,62 @@
+-  let segment := emit ⟨Array.replicate stride 0⟩ [(0,f.encode 1 4),(f.programFlags,f.encode 4 4),
+-    f.putWord 0 (f.rowOffset true) segOff, f.putWord 0 (f.rowAddress true) segVa, f.putWord 0 f.physical segVa,
+-    f.putWord 0 (f.rowSize true) bytes, f.putWord 0 f.memorySize bytes, f.putWord 0 (f.rowAlignment true) loadAlign]
+-  let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-pht.pos)).getD table.size
+-  table := table.extract 0 cut ++ segment ++ table.extract cut table.size
+-  let zeros := fun n => ByteArray.mk (Array.replicate n 0)
+-  let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
+-  let appended := zeros (segOff-src.size) ++ lead ++ payload
+-  let headerWrites := if together then [] else [(off,table)]
+-  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
++  return placedPayload src.size ps.size loads f payload table pht.pos size field together off pad segOff segVa delta bytes loadAlign
++
++structure OriginalLayout where
++  first : Entry
++  pht : Area
++  page : Nat
++  requestedAlign : Nat
++  align : Nat
++
++def originalLayout (f : Header.Format) (type : E Nat) (ps : Array Entry) (alignment : Nat)
++    (pageSize : Option Nat) (done_ : OriginalLayout → E α) : E α := do
++  let stride := f.stride true
++  let loads := ps.toList.filter (·.kind == 1)
++  let some first := loads.head? | throw "missing header LOAD"
++  let some row := ps[0]? | throw "empty program table"
++  let pht : Area := ⟨row.base,ps.size*stride⟩
++  let size := pht.len+stride
++  let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
++  require (originalLoads loads first f size)
++    "unsupported LOAD order, alignment or Linux program-table size"
++  let base := first.va
++  let some page := Header.pageSizes.reverse.find? (Header.compatible ps) | throw "no compatible Linux page size"
++  let requested := pageSize.getD page
++  require (pow2 requested && requested ≤ 0x1000000) "unsupported allocation page size"
++  let loadAlign := if pageSize.isSome && (← type) == 3 then
++    ps.foldl (fun a p => max a p.alignment) requested else requested
++  require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
++  headerFrames ps loads base f.headerSize pht page
++  let strAlign := max 1 alignment
++  let align := max loadAlign (max page strAlign)
++  require (pow2 strAlign && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
++  done_ ⟨first,pht,page,loadAlign,align⟩
++
++def placeGroup (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area)
++    (support : MemorySupport) (srcSize rawSize : Nat) (bits : E Nat) (alignment : Nat) (pageSize : Option Nat)
++    (f : Header.Format) (layout : OriginalLayout) : E (Nat × Nat × Writes) := do
++  let ⟨first,pht,page,loadAlign,align⟩ := layout
++  let loads := ps.toList.filter (·.kind == 1)
++  let size := pht.len+f.stride true
++  let base := first.va
++  let strAlign := max 1 alignment
++  let up := roundUp
++  let endVA := loads.foldl (fun m p => max m (p.va+p.extent)) 0
++  -- Keep the package's original page worlds. The first free affine range
++  -- may occur between two old LOADs, including after an occupied first gap.
++  let occupied := allocationOccupancy ps ss support page pageSize.isSome
++  let start := if pageSize.isSome then base+srcSize else max (base+srcSize) endVA
++  -- At an aligned LOAD start, only the low observed bits of e_phoff constrain
++  -- the PHT's offset within that allocation. Unobserved bits can stay zero.
++  let pad := (← bits)%align
++  let poolStart := up (pad+size) strAlign
++  let jointOff := Header.firstFree occupied start align (poolStart+rawSize)-base
++  finishAt src payload ps ss metadata support f first pht page loadAlign align pad poolStart jointOff endVA occupied
++
++/-- The new pool needs a readable LOAD. The active PHT also needs its
++    header-relative address. Share the allocation when inexpensive, or put just
++    the PHT in unused bytes on the header LOAD's last file-backed page. -/
++def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
++    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
++  let f := Header.format src
++  originalLayout f (f.read src 16 2) ps alignment pageSize fun layout =>
++    placeGroup src payload ps ss metadata support src.size payload.size (offsetBits f (f.encode layout.pht.pos f.width) (f.pick 28 32) spans) alignment pageSize f layout

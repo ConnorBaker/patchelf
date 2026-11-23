@@ -1,0 +1,184 @@
+{
+  "original": {
+    "Editor.Header": {
+      "lines": 369,
+      "hash": "db16bbda6e018c56d541c08a080119a4b56f7f7fe0e068301914f18dba886cc5",
+      "imports": []
+    },
+    "Editor.StringPool": {
+      "lines": 178,
+      "hash": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+      "imports": []
+    },
+    "Editor.Section": {
+      "lines": 78,
+      "hash": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
+      "imports": [
+        "Editor.Header",
+        "Editor.StringPool"
+      ]
+    },
+    "Editor.Versions": {
+      "lines": 44,
+      "hash": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
+      "imports": [
+        "Editor.Header"
+      ]
+    },
+    "Editor.Dynamic": {
+      "lines": 1157,
+      "hash": "2da638885db6331fbdbd70fb67b1137f7737cbff496d48bccdcdf7a0337bfd29",
+      "imports": [
+        "Editor.Header",
+        "Editor.Section",
+        "Editor.StringPool",
+        "Editor.Versions"
+      ]
+    },
+    "Editor.Interpreter": {
+      "lines": 255,
+      "hash": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
+      "imports": [
+        "Editor.Dynamic",
+        "Editor.Section"
+      ]
+    },
+    "Editor.Stack": {
+      "lines": 93,
+      "hash": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
+      "imports": [
+        "Editor.Header"
+      ]
+    },
+    "Editor.SearchPath": {
+      "lines": 52,
+      "hash": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
+      "imports": []
+    },
+    "Editor.Output": {
+      "lines": 7,
+      "hash": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "imports": []
+    },
+    "Main": {
+      "lines": 170,
+      "hash": "802dc17a659dbc22e8defb0ab4d9e1f961ec2194af6c4b2d40e70a84ed84c775",
+      "imports": [
+        "Editor.Dynamic",
+        "Editor.Interpreter",
+        "Editor.Output",
+        "Editor.SearchPath",
+        "Editor.Stack"
+      ]
+    }
+  },
+  "factored_and_source_proof": {
+    "Editor.Header": {
+      "lines": 369,
+      "hash": "db16bbda6e018c56d541c08a080119a4b56f7f7fe0e068301914f18dba886cc5",
+      "imports": []
+    },
+    "Editor.StringPool": {
+      "lines": 178,
+      "hash": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+      "imports": []
+    },
+    "Editor.Section": {
+      "lines": 78,
+      "hash": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
+      "imports": [
+        "Editor.Header",
+        "Editor.StringPool"
+      ]
+    },
+    "Editor.Versions": {
+      "lines": 44,
+      "hash": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
+      "imports": [
+        "Editor.Header"
+      ]
+    },
+    "Editor.Dynamic": {
+      "lines": 1210,
+      "hash": "bf2f9aa242cc0eaaa5aff181c8277481f30ffa9d60ab7e3c4222877f848b9f36",
+      "imports": [
+        "Editor.Header",
+        "Editor.Section",
+        "Editor.StringPool",
+        "Editor.Versions"
+      ]
+    },
+    "Editor.Interpreter": {
+      "lines": 255,
+      "hash": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
+      "imports": [
+        "Editor.Dynamic",
+        "Editor.Section"
+      ]
+    },
+    "Editor.Stack": {
+      "lines": 93,
+      "hash": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
+      "imports": [
+        "Editor.Header"
+      ]
+    },
+    "Editor.SearchPath": {
+      "lines": 52,
+      "hash": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
+      "imports": []
+    },
+    "Editor.Output": {
+      "lines": 7,
+      "hash": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "imports": []
+    },
+    "Main": {
+      "lines": 170,
+      "hash": "802dc17a659dbc22e8defb0ab4d9e1f961ec2194af6c4b2d40e70a84ed84c775",
+      "imports": [
+        "Editor.Dynamic",
+        "Editor.Interpreter",
+        "Editor.Output",
+        "Editor.SearchPath",
+        "Editor.Stack"
+      ]
+    },
+    "Projection": {
+      "lines": 70,
+      "hash": "11a92dacfd1bda8463bcf6f13c10218a4d39ecb3e83098493265cbcb03e7fbc5",
+      "imports": [
+        "Editor.Header"
+      ]
+    },
+    "Installed": {
+      "lines": 38,
+      "hash": "0e819623f334ef4cebef4e89161663a20600d6acddfe5febf9d88061c51f2e3f",
+      "imports": [
+        "Projection"
+      ]
+    },
+    "Placement": {
+      "lines": 118,
+      "hash": "5131f750b50ebc7d941648e4192d4fb28cb511d7bac4cd4ca2ccde57ae8f645e",
+      "imports": [
+        "Editor.Dynamic"
+      ]
+    },
+    "Payload": {
+      "lines": 34,
+      "hash": "617945e8ed925f7da8e8b72e6f373cf8c5e5d0d21c405c40de3c768f75cd26f0",
+      "imports": [
+        "Installed",
+        "Placement"
+      ]
+    },
+    "CheckedGroup": {
+      "lines": 25,
+      "hash": "63178f8743d15739d592c967c08e94d4dc6be718a34c8b92a94297e2009031fe",
+      "imports": [
+        "Payload"
+      ]
+    }
+  }
+}

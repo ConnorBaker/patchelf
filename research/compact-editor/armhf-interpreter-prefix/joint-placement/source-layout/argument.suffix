@@ -1,0 +1,11 @@
+
+namespace Editor.Interpreter
+open Header (Area)
+def placementArguments (src : ByteArray) : E (Site × Table × List Area × Dynamic.MemorySupport × List Area) := do
+  let s ← site src
+  let ps ← rows src true
+  let p ← firstInterp ps
+  let some support := Dynamic.memorySupport src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+  return (s,ps,[⟨0,(Header.format src).headerSize⟩,ps.1,s.table.1],support,
+    owners s ps p (Header.fileReaders ps.2 support.ranges) true)
+end Editor.Interpreter

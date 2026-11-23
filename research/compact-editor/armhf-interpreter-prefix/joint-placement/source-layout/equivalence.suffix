@@ -1,0 +1,8 @@
+theorem frozen_place (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area)
+    (support : MemorySupport) (spans : List Area) (alignment : Nat) (pageSize : Option Nat) :
+    frozenPlace src payload ps ss metadata support spans alignment pageSize =
+      freshPlace src payload ps ss metadata support spans alignment pageSize := by
+  unfold frozenPlace freshPlace originalLayout headerFrames originalLoads placeGroup finishAt
+    allocationOccupancy offsetBits shiftPhdr placedPayload roundUp
+  dsimp only
+  simp only [pure_bind,bind_pure_comp,bind_map_left,Option.not_isSome,decide_eq_true_eq]
