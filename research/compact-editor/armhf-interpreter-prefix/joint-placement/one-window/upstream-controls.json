@@ -1,0 +1,93 @@
+{
+  "programs": {
+    "cpp": "1d9e7f130b7d3852f488812cc7dd04c2d02f168d4f81fe928e8f8431ef193b58",
+    "lean": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276"
+  },
+  "input": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+  "results": {
+    "cpp-short": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 11424,
+      "sentinel": false,
+      "nph": 10,
+      "sha": "2b9b45c4874216c492164470274c76a296cf467645610ec46342e7c48c535a51",
+      "whole_runpath_matches": true,
+      "guest": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "cpp-boundary": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 15520,
+      "sentinel": false,
+      "nph": 10,
+      "sha": "c39474c9987d52e859ca19acbf302224086994e8087aa16e589438bc978ae194",
+      "whole_runpath_matches": true,
+      "guest": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "cpp-cache": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 11430,
+      "sentinel": false,
+      "nph": 10,
+      "sha": "fe0e45557d2b4970e92733a9eee8caeed6d660b35934d2ab9cc2ee24a6a9c68b",
+      "whole_runpath_matches": true,
+      "guest": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "cpp-too-long": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 15520,
+      "sentinel": false,
+      "nph": 10,
+      "sha": "890224207250459818cb786d08926c628f3554e0487f4a788520aeafac2eddd4",
+      "whole_runpath_matches": true
+    },
+    "lean-short": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 8608,
+      "sentinel": false,
+      "nph": 9,
+      "sha": "35f849aa02959e1acd5c2c83179ed661fbaa416281c4e5f06403bb4956ef2771",
+      "whole_runpath_matches": true,
+      "guest": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "lean-boundary": {
+      "exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\nlibc.so.6\n",
+      "stderr": "",
+      "size": 16390,
+      "sentinel": false,
+      "nph": 10,
+      "sha": "91f38b8636e9b531d73494230e97e3a839c1f9a0b0efe224e412cacb059b53f9",
+      "whole_runpath_matches": true,
+      "guest": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "lean-cache": {
+      "exit": 1,
+      "stdout": "/lib/ld-linux.so.2\n\nexecstack: -\n",
+      "stderr": "patchelf: cache-bearing ELF requires invalidation\n",
+      "size": 5,
+      "sentinel": true
+    },
+    "lean-too-long": {
+      "exit": 1,
+      "stdout": "/lib/ld-linux.so.2\n",
+      "stderr": "patchelf: unsupported interpreter resize\n",
+      "size": 5,
+      "sentinel": true
+    }
+  }
+}
