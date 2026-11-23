@@ -1,0 +1,56 @@
+
+namespace Editor.Dynamic
+open Header
+private theorem snoc_write (src : ByteArray) (ws : Writes) (p : Nat) (raw : ByteArray) :
+    emit src (ws ++ [(p,raw)]) = raw.copySlice 0 (emit src ws) p raw.size := by
+  simp [emit,List.foldl_append]
+
+/-- Actual staged body, before any of the public post-write capture checks. -/
+def EOFPool.finish {src name : ByteArray} (q : EOFPool src name)
+    (page : Option Nat) : E { ws // prependBody q.v src 29 [name] page = .ok (emit src ws) } := do
+  let stage := emit src ((src.size,q.choice.bytes)::q.later)
+  let worlds := some (sourcePages q.v.ps (some (q.v.strtab,q.v.load.info)))
+  if absent : (!q.v.has 15 && !q.v.has 29) = true then
+    if clean : cacheMarker src = false then
+      let ⟨(s,t),hs⟩ ← witness (prefixSite stage worlds)
+      let ⟨old,ho⟩ ← witness (wordsIn (Header.format stage) (s.entry.file.bytes stage))
+      let raw := prefixPayload stage s.entry old [(29,q.choice.index)]
+      let ⟨u,perm⟩ ← witness (prefixPermission stage t.2 s.table.2 s.entry old [(29,q.choice.index)] raw worlds)
+      return ⟨((src.size,q.choice.bytes)::q.later) ++ [(s.entry.file.pos,raw)],by
+        rw [snoc_write]
+        cases u
+        have a := Bool.and_eq_true_iff.mp absent
+        simp [prependBody,require,a.1,a.2,clean,q.clean,←q.chosen,q.placed,stage,worlds,
+          insertPrefix,hs,ho,perm,raw,bind,Except.bind,pure,Except.pure]⟩
+    throw "source cache marker"
+  throw "source path exists"
+
+/-- The remaining public capture and retention checks are made explicit. -/
+def EOFPool.checked {src name : ByteArray} (q : EOFPool src name) (original : ByteArray) (page : Option Nat) :
+    E { ws // prependNames src 29 [name] page = .ok (emit src ws) ∧ Prepended original (emit src ws) 29 [name] } := do
+  let ⟨ws,hb⟩ ← q.finish page
+  let out := emit src ws
+  let ⟨rs,hr⟩ ← witness (q.v.references src)
+  let ⟨fresh,hf⟩ ← witness (image out)
+  let ⟨u,hk⟩ ← witness (keepDynamicObjects q.v fresh src out)
+  let ⟨again,ha⟩ ← witness (fresh.references out)
+  let ⟨originalNames,hn⟩ ← witness (observe original)
+  let ⟨originalOperands,ht⟩ ← witness (retainedOperands original)
+  if h : readings again = (.dynamic 29,name)::readings rs ∧
+      fresh.keptOperands 1 = q.v.keptOperands 0 then
+    if before : originalNames = readings rs ∧ originalOperands = q.v.keptOperands 0 then
+      return ⟨ws,by
+        change prependNames src 29 [name] page = .ok out
+        change prependBody q.v src 29 [name] page = .ok out at hb
+        cases u
+        simp [prependNames,prependChecked,witness_ok q.source,witness_ok hr,hb,witness_ok hf,
+          hk,witness_ok ha,h,bind,Except.bind,pure,Except.pure]
+        rfl,readings rs,q.v.keptOperands 0,hn.trans (congrArg Except.ok before.1),
+        (observedAt hf ha).trans (congrArg Except.ok (by simpa using h.1)),ht.trans (congrArg Except.ok before.2),by
+          change retainedOperands out 1 = _
+          rw [retainedOperands,hf]
+          exact congrArg Except.ok h.2⟩
+    throw "original roles or operands escaped during the interpreter edit"
+  throw "unmet public role or retained operand"
+
+end Editor.Dynamic

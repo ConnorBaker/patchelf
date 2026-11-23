@@ -1,0 +1,191 @@
+{
+  "base": "10298194e63749b5b5d197b87b43b1e38c26295b",
+  "binary": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+  "baseline": 2403,
+  "observations": {
+    "official": {
+      "original": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "mid": "c144b3d3151427f1ca85397bbd8f772b7f5733d31797d1161cfe9ecbe87c6025",
+      "out": "35f849aa02959e1acd5c2c83179ed661fbaa416281c4e5f06403bb4956ef2771"
+    },
+    "note": {
+      "original": "d9f02e1bdfd78a79aa4cbecb4efdbcf2b5accae7c31c4f19da2e7b9f9ff93d4a",
+      "mid": "c84714dc5371db14e243c975adab2a8c8073338218b989bc8d74ea2a09d1a831",
+      "out": "e459bff67af290ee12ff6a3c2f038d46fa97a58f753e16e6fcf154cb0f3b2a2b"
+    },
+    "alternate": {
+      "original": "c60303db244c91b6eb6b65f61f3c559c9be78b508863b87c088ed94623aee107",
+      "mid": "d911215bf53cfdf5fede46027adf7e624b4096da152b62e76b79abdafa4ba87c",
+      "out": "f5a0ec8e583dc4eaf90b0960ce2ba8ef61000cd2e6a781f4810e6dfbc7630af7"
+    }
+  },
+  "graph": {
+    "Editor/Header": {
+      "lines": 371,
+      "sha256": "51d323de613497a05ed5386250cea1f4705581a18fcc7e5a96e68160a46eac35",
+      "imports": []
+    },
+    "Editor/StringPool": {
+      "lines": 178,
+      "sha256": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+      "imports": []
+    },
+    "Editor/Versions": {
+      "lines": 44,
+      "sha256": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
+      "imports": [
+        "Editor/Header"
+      ]
+    },
+    "Editor/Section": {
+      "lines": 82,
+      "sha256": "c4705f2f5e448dc4348d84fb808c5b45eb8dd07ae975a3096f47dc0e1eb52fc6",
+      "imports": [
+        "Editor/Header",
+        "Editor/StringPool"
+      ]
+    },
+    "Projection": {
+      "lines": 70,
+      "sha256": "11a92dacfd1bda8463bcf6f13c10218a4d39ecb3e83098493265cbcb03e7fbc5",
+      "imports": [
+        "Editor/Header"
+      ]
+    },
+    "Installed": {
+      "lines": 32,
+      "sha256": "a9db084dabb1a51e5e6f274cac12c00bb64e3e541671a54f76c4974ad07ff503",
+      "imports": [
+        "Projection"
+      ]
+    },
+    "EOFBytes": {
+      "lines": 9,
+      "sha256": "838f273b746d0bd6457506f3aa6e71e5e4e473385d17c95e75c123680d103b5c",
+      "imports": [
+        "Installed"
+      ]
+    },
+    "Editor/Dynamic": {
+      "lines": 1378,
+      "sha256": "ca5e5e65427e778d9151296a77f12ecfd80799ed2c50365d0c24eaedaef84e67",
+      "imports": [
+        "EOFBytes",
+        "Editor/Header",
+        "Editor/StringPool",
+        "Editor/Section",
+        "Editor/Versions"
+      ]
+    },
+    "Placement": {
+      "lines": 118,
+      "sha256": "5131f750b50ebc7d941648e4192d4fb28cb511d7bac4cd4ca2ccde57ae8f645e",
+      "imports": [
+        "Editor/Dynamic"
+      ]
+    },
+    "Payload": {
+      "lines": 37,
+      "sha256": "25178a547e90e8f483241b64b5e542026e8c4f680421b94ab368de2c8846252a",
+      "imports": [
+        "Placement",
+        "Installed"
+      ]
+    },
+    "CheckedGroup": {
+      "lines": 25,
+      "sha256": "63178f8743d15739d592c967c08e94d4dc6be718a34c8b92a94297e2009031fe",
+      "imports": [
+        "Payload"
+      ]
+    },
+    "Editor/Interpreter": {
+      "lines": 333,
+      "sha256": "1a523479cd0736b96127cbd5567f79d28d38d38f18e4a962276d96612c943ce9",
+      "imports": [
+        "Editor/Dynamic",
+        "Editor/Section"
+      ]
+    },
+    "YieldList": {
+      "lines": 6,
+      "sha256": "7bcd8437dbe37efea4970909ca3d4545aa0a1a4c7075a4fe858266cdd7703963",
+      "imports": []
+    },
+    "Mapped": {
+      "lines": 71,
+      "sha256": "2a501580f39610b8ec9f7063c5ac82280a4f2f196434507715ccd10c98c3d2ba",
+      "imports": [
+        "YieldList",
+        "Editor/Header"
+      ]
+    },
+    "LastMapping": {
+      "lines": 75,
+      "sha256": "95e34763318e059922d8f03880d8054c7b3a74fa81defbff063a1f2581240867",
+      "imports": [
+        "Mapped",
+        "Editor/Interpreter"
+      ]
+    },
+    "Placed": {
+      "lines": 46,
+      "sha256": "4106ced3074fe8c9e450706beb197f299e7facc434601523645205ec9cd08c8c",
+      "imports": [
+        "Projection",
+        "LastMapping"
+      ]
+    },
+    "Fresh": {
+      "lines": 53,
+      "sha256": "ba14849ddc271b6d6c9aeb8a84a5d293299b2bac5c1e7c36a5bde9069a571131",
+      "imports": [
+        "Placed",
+        "CheckedGroup"
+      ]
+    },
+    "Exact": {
+      "lines": 58,
+      "sha256": "120ac68074ba7999f40fc54e1e2ed165ba0bce2765e2aab53e3e7ea45e06d3f1",
+      "imports": [
+        "YieldList",
+        "Fresh"
+      ]
+    },
+    "Editor/Stack": {
+      "lines": 93,
+      "sha256": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
+      "imports": [
+        "Editor/Header"
+      ]
+    },
+    "Editor/SearchPath": {
+      "lines": 52,
+      "sha256": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
+      "imports": []
+    },
+    "Editor/Output": {
+      "lines": 7,
+      "sha256": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "imports": []
+    },
+    "Digits4096": {
+      "lines": 16,
+      "sha256": "46ffe719c13e0123d087608b62b5b9c9d785c3e2a6ce2ccea1e25c950cdf5fff",
+      "imports": []
+    },
+    "Main": {
+      "lines": 320,
+      "sha256": "4453f069f690101ee2dbb8d3070e882c8899f4dbf3ca7135a157aab565802607",
+      "imports": [
+        "Exact",
+        "Digits4096",
+        "Editor/Dynamic",
+        "Editor/Interpreter",
+        "Editor/Stack",
+        "Editor/SearchPath",
+        "Editor/Output"
+      ]
+    }
+  }
+}

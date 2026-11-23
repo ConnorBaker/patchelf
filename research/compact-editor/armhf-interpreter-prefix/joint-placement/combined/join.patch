@@ -1,0 +1,114 @@
+--- a/Payload.lean
++++ b/Payload.lean
+@@ -23,8 +23,11 @@
+     simp only [head,zeros,ByteArray.copySlice_eq_append,ByteArray.size_append,ByteArray.size_extract,size_zeros,Array.size_replicate,ByteArray.size_data]
+     omega
+-  have law := WindowFile.installed_pool src head payload src.size
+-    [f.putWord 0 field off,(f.pick 44 56,f.encode (num+1) 2)] [] (Nat.le_refl _) (by simp)
+-  rw [len] at law
+-  exact law
++  let earlier := [f.putWord 0 field off,(f.pick 44 56,f.encode (num+1) 2)]
++  have fits : src.size ≤ (earlier.foldl WindowFile.put (WindowFile.original src)).len := by
++    simp [earlier,WindowFile.put,WindowFile.original,WindowFile.append,WindowFile.take]; omega
++  have installed := WindowFile.installedSlice src (head++payload) src.size head.size payload.size
++    earlier [] fits (by simp) (by simp)
++  rw [len] at installed
++  exact installed.trans (ByteArray.extract_append_eq_right rfl (by simp))
+ 
+ theorem afterGroup (src payload : ByteArray) (hs : src.size = 7328) :
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -179,12 +179,9 @@
+   otherwise ()
+ 
+-def freshPlan (src path : ByteArray) (s : Site) (ps : Table) (r : Room) (p : Entry)
+-    (pageSize : Option Nat) : E (Header.Writes × Header.Writes) := do
+-  let q := s.entry
++def afterAllocation (src path : ByteArray) (s : Site) (p : Entry) (r : Room)
++    (allocation : Nat × Nat × Header.Writes) : E (Header.Writes × Header.Writes) := do
++  let (pos,va,writes) := allocation
+   let len := path.size+1
+-  let metadata := r.metadata
+-  let support := r.support
+   let claimed := r.claimed
+-  let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
+   unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
+   let staged := Header.emit src writes
+@@ -196,4 +193,9 @@
+   let following ← resizeWrites staged path s ph l pos va r.free r.storage claimed []
+   return (writes,following)
++
++def freshPlan (src path : ByteArray) (s : Site) (ps : Table) (r : Room) (p : Entry)
++    (pageSize : Option Nat) : E (Header.Writes × Header.Writes) := do
++  afterAllocation src path s p r (← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2
++    r.metadata r.support r.claimed s.entry.alignment pageSize)
+ 
+ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
+--- a/Placed.lean
++++ b/Placed.lean
+@@ -1,3 +1,4 @@
+ import Projection
++import LastMapping
+ 
+ namespace WindowFile
+@@ -26,5 +27,5 @@
+   let ⟨t,ht⟩ ← captured (table true)
+   let ⟨p,hp⟩ ← captured (firstInterp t)
+-  if h : coherent s t p then
++  if let some ⟨h⟩ := coherentLast s t p then
+     have eq : f = original (emit src ws) := fold_original src ws
+     return ⟨s,t,p, by dsimp only [table] at hs; rwa [eq] at hs,
+--- a/Fresh.lean
++++ b/Fresh.lean
+@@ -1,3 +1,4 @@
+ import Placed
++import CheckedGroup
+ namespace WindowFile
+ open Editor Header Interpreter
+@@ -18,14 +19,4 @@
+   reads : Interpreter.Reads (emit src (ws++after)) path
+ 
+-private theorem wrote (src raw : ByteArray) (i : Nat) (bound : i ≤ src.size) :
+-    (Area.mk i raw.size).bytes (raw.copySlice 0 src i raw.size) = raw := by
+-  have mid (pre post : ByteArray) :
+-      (pre ++ raw ++ post).extract pre.size (pre.size+raw.size) = raw := by
+-    rw [←ByteArray.size_append,ByteArray.extract_append_size_left]
+-    exact ByteArray.extract_append_eq_right rfl (by simp)
+-  have h : (src.extract 0 i).size = i := by simp [ByteArray.size_extract,Nat.min_eq_left bound]
+-  simpa only [Area.bytes,Area.stop,ByteArray.copySlice_eq_append,Nat.zero_add,ByteArray.extract_zero_size,h]
+-    using mid (src.extract 0 i) (src.extract (i+min raw.size (raw.data.size-0)) src.data.size)
+-
+ def source (src path : ByteArray) (page : Option Nat) : Except String (Offered src path page) := do
+   let ⟨s,hs⟩ ← captured (Interpreter.site src)
+@@ -33,5 +24,10 @@
+   let ⟨p,hp⟩ ← captured (firstInterp ps)
+   let ⟨r,hr⟩ ← captured (room src path s ps p)
+-  let ⟨(ws,after),hw⟩ ← captured (freshPlan src path s ps r p page)
++  let ⟨placement⟩ ← I386Placement.fromOriginal src (path.push 0) ps.2 s.table.2 r.metadata r.support
++    r.claimed s.entry.alignment page
++  let ⟨(ws,after),hf⟩ ← captured (afterAllocation src path s p r (I386Placement.plan src (path.push 0)))
++  have hw : freshPlan src path s ps r p page = .ok (ws,after) := by
++    simp only [freshPlan, placement.1, bind, Except.bind]
++    exact hf
+   let g ← roots src (ws++after)
+   match h : (ws++after).reverse with
+@@ -48,10 +44,7 @@
+        have a : g.s.entry.file = ⟨i,raw.size⟩ := by
+          change Area.mk g.s.entry.file.pos g.s.entry.file.len = _; rw [pos,len]
+-       have b : i ≤ (emit src earlier.reverse).size := by
+-         change i ≤ (earlier.reverse.foldl put (original src)).len at bound
+-         rw [fold_original] at bound; exact bound
+        have field : g.s.entry.file.bytes (emit src (ws++after)) = raw := by
+          rw [a,steps,rv]
+-         simpa only [emit,List.foldl_append,List.foldl_cons,List.foldl_nil] using wrote _ raw i b
++         simpa using installedSlice src raw i 0 raw.size earlier.reverse [] bound (by simp) (by simp)
+        exact ⟨s,ps,p,r,ws,after,hs,ht,hp,diff,hr,hw,
+          reads_at g.selected g.programs g.first g.mapping field lo hi (by simpa using clean)⟩)
+--- a/Exact.lean
++++ b/Exact.lean
+@@ -1,4 +1,4 @@
+ import YieldList
+-import Publication
++import Fresh
+ open Editor Header Interpreter
+ 

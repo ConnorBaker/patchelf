@@ -1,0 +1,60 @@
+
+namespace CommandLaw
+open WindowFile
+private theorem ioOK (a : α) : IO.ofExcept (.ok a : Except String α) = pure a := rfl
+structure Joined (src interp path : ByteArray) where
+  mid : ByteArray
+  out : ByteArray
+  first : Interpreter.set src interp (some 4096) = .ok mid
+  second : Dynamic.prependNames mid 29 [path] (some 4096) = .ok out
+  noPath : ∀ b names, Interpreter.set src interp (some 4096) = .ok b → Dynamic.read b = .ok names →
+    missing names 15 ∧ missing names 29
+  operands : interp.isEmpty=false ∧ path.isEmpty=false
+  stages_run : stages src interp path = pure out
+  retained : Interpreter.Reads out interp
+  edited : Dynamic.Prepended src out 29 [path]
+
+def joined (src interp path : ByteArray) : Except String (Joined src interp path) := do
+  let g ← WindowFile.source src interp (some 4096)
+  if early : noEarlier src interp g.s g.ps g.r then
+    let mid := Header.emit src (g.ws++g.after)
+    let first : Interpreter.set src interp (some 4096) = .ok mid := g.exact early
+    let ⟨names,hn⟩ ← captured (Dynamic.read mid)
+    let _ (tag : Nat) : Decidable (missing names tag) := by unfold missing; infer_instance
+    if branch : missing names 15 ∧ missing names 29 then
+      let q ← Dynamic.eofPool mid path
+      let ⟨ws,he,compound⟩ ← q.checked src (some 4096)
+      let f ← atPlacement mid interp ws
+      let ⟨u,hh⟩ ← captured (Header.check src)
+      let ⟨_,hw⟩ ← captured (Header.word src 16 2 (src[5]! == 2))
+      if h : interp.isEmpty=false ∧ path.isEmpty=false ∧ 0<interp.size ∧ interp.size+1≤4096 ∧ 0∉interp.data then
+        return ⟨mid,Header.emit mid ws,first,he,by
+          intro b names winner decoded
+          rw [first] at winner
+          cases winner
+          rw [hn] at decoded
+          cases decoded
+          exact branch, ⟨h.1,h.2.1⟩,by
+          simp only [stages,hh,hw,first,hn,he,ioOK,returned],
+          Interpreter.reads_at f.selected f.programs f.first f.mapping f.bytes h.2.2.1 h.2.2.2.1 h.2.2.2.2,
+          compound⟩
+      throw "invalid literal operands"
+    throw "not an absent RUNPATH"
+  throw "earlier interpreter placement may win"
+
+theorem Joined.publication {src : ByteArray} {interp path : String}
+    (result : Joined src interp.toUTF8 path.toUTF8) (file dest : String)
+    (normal : file.startsWith "-" = false) (i : interp.startsWith "@" = false) (p : path.startsWith "@" = false)
+    (w w' : Void IO.RealWorld) (read : IO.FS.readBinFile file w = .ok src w') :
+    main (args file interp path (some dest)) w = (do try
+        let some actual := some file | throw (IO.userError "expected an ELF input")
+        if (some dest).isSome || result.out != src then Editor.writeOutput ((some dest).getD actual) result.out
+        return (0 : UInt32)
+      catch e =>
+        (← IO.getStderr).putStrLn s!"patchelf: {e}"
+        return (1 : UInt32) : IO UInt32) w' := by
+  rw [main_after_read file interp path (some dest) normal i p result.operands.1 result.operands.2 src w w' read result.noPath]
+  rw [result.stages_run]
+  rfl
+
+end CommandLaw
