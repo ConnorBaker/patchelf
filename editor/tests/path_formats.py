@@ -63,15 +63,41 @@ def check(compact, work, source, path, table, run):
     run([cc,'--target=armeb-linux-gnueabi','-march=armv5te','-ffreestanding','-fPIC','-O2','-x','c','-','-o',obj,'-c'],data=PATH_LOADER)
     run([ld,'-m','armelfb_linux_eabi','-shared','-e','_start','-o',root/'loader',obj])
     run([cc,'--target=armeb-linux-gnueabi','-march=armv5te','-x','assembler','-','-o',obj,'-c'],
-        data='.arm\n.global _start\n_start: mov r0,#88\n mov r7,#1\n svc #0\n')
+        data='.arm\n.global _start\n_start: mov r0,#88\n mov r7,#1\n svc #0\n'
+             '.data\n.global watched\n.type watched,%object\nwatched: .word 34\n.size watched,4\n')
     run([ld,'-m','armelfb_linux_eabi','-pie','-E','--hash-style=sysv','--dynamic-linker','/loader','-rpath','/old','-o',main,obj])
     out = work/'be-edited'
     run([compact,'--page-size','4096','--force-rpath','--set-rpath',path,'--output',out,main])
-    for file,tag,name in [(main,29,'/old'),(out,15,path)]:
+    def read_guest(file, tag, name, watched=0):
         value=tag
         for c in name.encode(): value=(value*3+c)%(2**32)
         guest=run([be,'-L',root,file],ok=False)
-        assert (guest.returncode,guest.stderr)==(1+value%190,''),guest
+        assert (guest.returncode,guest.stderr)==(1+((value+watched)%(2**32))%190,''),guest
+    read_guest(main,29,'/old')
+    read_guest(out,15,path)
+    # The exported object now points to the 'o' in /old. One requested name
+    # already exists in the pool; the longer spelling needs allocation.
+    b=bytearray(main.read_bytes())
+    def describe(b):
+        base=struct.unpack_from('>I',b,32)[0]
+        ss=list(struct.iter_unpack('>10I',b[base:base+40*struct.unpack_from('>H',b,48)[0]]))
+        sym=next(s for s in ss if s[1]==11)
+        return sym,ss[sym[6]]
+    sym,st=describe(b)
+    slot=next(i for i in range(sym[4],sym[4]+sym[5],16)
+              if b.startswith(b'watched\0',st[4]+struct.unpack_from('>I',b,i)[0]))
+    index=b.index(b'/old\0',st[4],st[4]+st[5])+1-st[4]
+    struct.pack_into('>II',b,slot+4,st[3]+index,1)
+    struct.pack_into('>H',b,slot+14,sym[6])
+    main.write_bytes(b)
+    read_guest(main,29,'/old',ord('o'))
+    for name in ('watched',path):
+        run([compact,'--force-rpath','--set-rpath',name,'--output',out,main])
+        raw=out.read_bytes()
+        _,fresh=describe(raw)
+        assert (fresh[3]==st[3])==(name=='watched')
+        assert raw[st[4]+index]==raw[fresh[4]+index]==ord('o')
+        read_guest(out,15,name,ord('o'))
 
 
 AUX = r"""
@@ -96,8 +122,13 @@ __attribute__((visibility("hidden"))) U paths(U *sp) {
     if (!ph) return 221;
     for (U i=0;i<n;i++) { p=ph+8*i; if (*p==6) base=(U)ph-p[2]; }
     for (U i=0;i<n;i++) { p=ph+8*i; if (*p==2) dyn=(U*)(base+p[2]); }
-    if (!dyn) return 222; unsigned char *s=0;
-    for (;*dyn;dyn+=2) { if (*dyn==5) s=(void*)(base+dyn[1]); if (*dyn==15||*dyn==29) {tag=*dyn;idx=dyn[1];} }
+    if (!dyn) return 222; unsigned char *s=0; U *syms=0,*hash=0;
+    for (;*dyn;dyn+=2) { if (*dyn==5) s=(void*)(base+dyn[1]); if (*dyn==6) syms=(U*)(base+dyn[1]);
+        if (*dyn==4) hash=(U*)(base+dyn[1]); if (*dyn==15||*dyn==29) {tag=*dyn;idx=dyn[1];} }
     if (!tag || !s) return 223;
-    for (s+=idx;*s;s++) tag=tag*3+*s; return 1+tag%190;
+    U watched=0; if (!hash || !syms) return 224;
+    for (U i=0;i<hash[1];i++) { U *r=syms+4*i; unsigned char *name=s+r[0];
+        if (r[2]==1 && name[0]=='w' && name[1]=='a' && name[2]=='t' && name[3]=='c' &&
+            name[4]=='h' && name[5]=='e' && name[6]=='d' && name[7]==0) watched=*(unsigned char*)(base+r[1]); }
+    for (s+=idx;*s;s++) tag=tag*3+*s; return 1+(tag+watched)%190;
 }"""

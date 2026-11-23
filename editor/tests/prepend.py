@@ -102,12 +102,12 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
             out.write_bytes(b'keep')
             result = cmd([binary, '--remove-needed', base, '--add-needed', base, '--output', out, source])
             assert source.read_bytes() == original
-            if label == 'compact' and value:
-                assert result.returncode and b'occupied trailing DYNAMIC' in result.stderr, result
-                assert out.read_bytes() == b'keep'
-            else:
-                assert (result.returncode, result.stdout, result.stderr) == (0, b'', b''), result
-                views(out, [tag for tag, _ in rows], [base], [], residual=(0, 0))
+            assert (result.returncode, result.stdout, result.stderr) == (0, b'', b''), result
+            # Upstream clears the terminator on removal. The compact table carries
+            # its operand through both edits, including across a nonzero spare.
+            residual = (0, value if label == 'compact' else 0)
+            views(out, [tag for tag, _ in rows], [base], [], residual=residual)
+            assert run([work/'load', out], env={'LD_LIBRARY_PATH':str(lib)}).stdout == '77\n'
 
     dest = work / 'moved-prepend'
     pkg.rename(dest)
