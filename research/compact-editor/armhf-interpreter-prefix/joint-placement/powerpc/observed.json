@@ -1,0 +1,432 @@
+{
+  "secure": {
+    "source": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+    "baseline": "patchelf: uninspected interpreter memory readers",
+    "upstream": "3da3d8cc8eda30e269d09869e8cc348bf526048a8737b1755c2bb5de14f4375b",
+    "upstream_guest": [
+      [
+        255,
+        ""
+      ],
+      [
+        255,
+        ""
+      ]
+    ],
+    "original_default": [
+      [
+        127,
+        ""
+      ],
+      [
+        127,
+        ""
+      ]
+    ],
+    "original_guest": [
+      [
+        0,
+        "Hello world"
+      ],
+      [
+        0,
+        "Hello world"
+      ]
+    ],
+    "output": "c9db27db59e31febd7dfd3e7778be75da3eefb5572623ca0c14e243e16a0ab4d",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        0,
+        "Hello world"
+      ],
+      [
+        0,
+        "Hello world"
+      ]
+    ]
+  },
+  "classic-pie": {
+    "source": "568f2ca54f06695973ec6114ba29a05e753eb28a663d5c3b5cdc344d3a27c303",
+    "baseline": "patchelf: uninspected interpreter memory readers",
+    "upstream": "40833eb41634f02e1f141fead2b3f0f2f3246beba3d179f9e9da4df72bc614a5",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "pht-destination": {
+    "source": "912a00bf93cb0d6c1a3e87ef23f51dc71df2d60467fe5c8e5e7b983ed1cb2214",
+    "original_guest": [
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ],
+    "ablated_guest": [
+      [
+        0,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ],
+    "refusal": "patchelf: no private LOAD-backed interpreter range"
+  },
+  "absent": {
+    "source": "98f8f34431ee91136a0aa59552da8119cd93760938c825c0095f4e1295151e18",
+    "old_guest": [
+      [
+        37,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "original_guest": [
+      [
+        37,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "output": "9cae58859322a01924c945a03f604123b1d9587739653420eaf035ef839d1533",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        37,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ]
+  },
+  "glob-only": {
+    "source": "02868ad9fea8996c7e5157c0c0c414b514f75d6e84ecfdf8d9a2cd5e5c8b137a",
+    "original_guest": [
+      [
+        37,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "output": "8ee1eae538fdfc00a6ff3011de132265e8b59b148e7b1612327f9b9495145a98",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        37,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ]
+  },
+  "empty-linked": {
+    "source": "e8bcb34ae320ec8a31e9b4a427152dac1aee162019cc3427d5b1397e30dae77b",
+    "old_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "original_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "output": "6a66f16f4a668e848b2345e9ddd6cc24469f901fcaafe4b765082e15683bac3e",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ]
+  },
+  "empty-opt": {
+    "source": "4c98677db613f8ec110fe258c098157b347e582fe222a28b25146ae43c2d403b",
+    "old_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "original_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ],
+    "output": "bd21dc84bbf89ad069c975e70413ab21d5a31042f55a1573202ff3e00613ea15",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        38,
+        ""
+      ],
+      [
+        37,
+        ""
+      ]
+    ]
+  },
+  "prelinked": {
+    "source": "f5185567954a7e2aa0dbd55a65c8d4a8940e07deb1abe46129497dd4a7c0ccc3",
+    "original_guest": [
+      [
+        0,
+        "Hello world"
+      ],
+      [
+        0,
+        "Hello world"
+      ]
+    ],
+    "output": "745c3bd74385823a84f1be3af1af87e4f3f19e5ece623ca0572a5012f263c1ed",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        0,
+        "Hello world"
+      ],
+      [
+        0,
+        "Hello world"
+      ]
+    ]
+  },
+  "bad-prelink": {
+    "source": "0df64599918028be66d54eb433b0e3b76e6497ccb10c6a1946ffbadbbe0fff10",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "unknown-relocation": {
+    "source": "9424dbe1215e87a6bb89bd85ae4aa13faba68077136ae38243d8537054649010",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "unlicensed-addend": {
+    "source": "1fc0290cc38a4f454b0f6122fc804a58ba95298b2fb2f51f756f6b6fbcd2eef8",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "wrong-jump-destination": {
+    "source": "6449212bcf477af2caad4a45d38dc4bb8ebe827234a40fd0bce9637fba222913",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "non-code-stub": {
+    "source": "8d731d9c3cbefdff560ffa5bb8b3623399144fc104ef59d3d880568ed33ad5b1",
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "implicit-got": {
+    "source": "667b177adf0fddba32a012325585d129b80a10f0060be6e95d41960cb69059b7",
+    "original_guest": [
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ],
+    "output": "3386d1fba776ef974d5908564b202cee37b5a5949e2014e85b4f3b19e3b25314",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        1,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ]
+  },
+  "branch-unregistered": {
+    "source": "1199cbf2749d0db11efacc6bd10b8926a60f1be746936172e797b3084dc62746",
+    "original_guest": [
+      [
+        52,
+        ""
+      ],
+      [
+        52,
+        ""
+      ]
+    ],
+    "output": "aabb242fd64d16361d6dfb82c7792a2d86af131b2205b4a36f14fd9931b92746",
+    "pht": 131072,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        0,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ]
+  },
+  "branch-registered": {
+    "source": "fdb2b00c08a4b677711656544d6a4b90543834e4683da5e32c4572a5f53e0ce2",
+    "original_guest": [
+      [
+        52,
+        ""
+      ],
+      [
+        52,
+        ""
+      ]
+    ],
+    "output": "4607f751cb3d08ee4d04dce6b3e4900b36c878945e5873ac5890da18c04fd44f",
+    "pht": 131124,
+    "readback": [
+      "/lib/ld-linux-aarch64.so.1",
+      "/foo:/bar:/xxxxxxxxxxxxxxx",
+      "libc.so.6"
+    ],
+    "output_guest": [
+      [
+        52,
+        ""
+      ],
+      [
+        52,
+        ""
+      ]
+    ]
+  },
+  "chain": {
+    "source": "7304ba376d5183cd3377281e73e5cfa8ad78595a784a9b49c409c64c6efbe50e",
+    "original_guest": [
+      [
+        0,
+        ""
+      ],
+      [
+        0,
+        ""
+      ]
+    ],
+    "ablated_guest": [
+      [
+        5,
+        ""
+      ],
+      [
+        5,
+        ""
+      ]
+    ],
+    "refusal": "patchelf: uninspected interpreter memory readers"
+  },
+  "control": {
+    "source": "873fb88c97cfe39d569e370903a21a8ed4df7883c1e48e2ecf7183dfc8f67859",
+    "original_guest": [
+      [
+        5,
+        ""
+      ],
+      [
+        5,
+        ""
+      ]
+    ],
+    "ablated_guest": [
+      [
+        5,
+        ""
+      ],
+      [
+        5,
+        ""
+      ]
+    ],
+    "output": "d1b17e35e17f63fb79c64f569a730dc18efe26dabc449e42fd3512ce9dd1a243",
+    "output_guest": [
+      [
+        5,
+        ""
+      ],
+      [
+        5,
+        ""
+      ]
+    ]
+  }
+}
