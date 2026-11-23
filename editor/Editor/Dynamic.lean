@@ -802,6 +802,32 @@ def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Pro
 def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
   added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
 
+private inductive StartupValue where
+  | raw
+  | debugger (selected : Bool)
+  | biased (operand : Nat)
+  deriving BEq
+
+/-- Last canonical tag determines glibc's adjusted operands. musl also publishes
+    the debugger pointer in earlier DEBUG rows of its main executable. -/
+private def startupValues (rows : List WordRow) (adjust : Bool) (machine : Nat) : Array StartupValue := Id.run do
+  let mut seen := []
+  let mut values := #[]
+  for (tag,operand) in rows.reverse do
+    let ptr := match tag with
+      | 3 | 4 | 5 | 6 | 36 | 23 | 0x6ffffff0 | 0x6ffffef5 => true
+      | 7 => [22,62,183].contains machine
+      | 17 => [3,40].contains machine
+      | _ => false
+    let mut effect := StartupValue.raw
+    if tag == 21 || (adjust && ptr) then
+      let last := !seen.contains tag
+      if last then seen := tag :: seen
+      if tag == 21 then effect := .debugger last
+      else if last && (!(tag == 7 || tag == 17) || operand != 0) then effect := .biased operand
+    values := values.push effect
+  return values.reverse
+
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     (old new : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
   require (!old.any (fun row => row.1 == 0x70000035))
@@ -817,14 +843,23 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     (ss.toList.filter (fun s => s.base != dyn.base && s.kind != 8)).map (·.file) ++
     (ps.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
   let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
-  let slots := fun (rs : List WordRow) => rs.zipIdx.filterMap fun ((t,_),i) =>
-    if t == 21 then some (i*stride+f.width) else none
-  for (was,now) in (slots old).zipWithAll Prod.mk (slots new) do
+  let runtime ← unique (ps.toList.filter (·.kind == 2)) "requires one PT_DYNAMIC"
+  let machine ← f.read src 18 2
+  let effects := fun rs => startupValues rs (runtime.info &&& 2 != 0 && ![8,243].contains machine) machine
+  let before := effects old
+  let after := effects new
+  for i in [:max before.size after.size] do
+    let was := before[i]?.getD .raw
+    let now := after[i]?.getD .raw
     if was != now then
-      require (was.all privateSlot) "retained reader observes original debugger slot"
-      require (now.all fun off => privateSlot off && worlds.contains 4096 &&
-        worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
-          (a.pos+off) (dyn.va+off) f.width)) "shared or read-only debugger slot"
+      let off := i*stride+f.width
+      require (privateSlot off) "retained reader observes changed startup value"
+      let needsWrite := match was, now with
+        | _, .raw | .biased _, .biased _ | .debugger true, .debugger _ => false
+        | _, _ => true
+      if needsWrite then
+        require (worlds.contains 4096 && worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
+          (a.pos+off) (dyn.va+off) f.width)) "read-only startup slot"
   require (Header.preserves src spans [(a.pos,raw)]) reason
 
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of

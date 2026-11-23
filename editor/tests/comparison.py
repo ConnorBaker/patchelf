@@ -10,6 +10,7 @@ import foreign_formats
 import foreign_readers
 import armhf_prefix
 import debug_permissions
+import startup_words
 import stack
 import relocated_package
 import program_headers
@@ -496,6 +497,7 @@ def main():
         foreign_readers.check(args.editor.resolve(), work)
         armhf_prefix.check(reference, args.editor.resolve(), work, run)
         debug_permissions.check(reference, args.editor.resolve(), work, run)
+        startup_words.check(args.editor.resolve(), work, run, sections)
         installed_foreign(reference, args.editor.resolve(), work)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
