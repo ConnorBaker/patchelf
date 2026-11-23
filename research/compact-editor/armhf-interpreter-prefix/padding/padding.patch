@@ -1,0 +1,68 @@
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -98,2 +98,2 @@
+-private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
+-    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++private def resizeWrites (src path : ByteArray) (s : Site) (p load : Entry)
++    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E Header.Writes := do
+@@ -123,2 +123 @@
+-  let out := Header.emit src (writes ++ body)
+-  validate out path
++  return writes ++ body
+@@ -126 +125,11 @@
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++private def checkedAt (src path : ByteArray) (plan : E Header.Writes) : E { b // Reads b path } := do
++  validate (Header.emit src (← plan)) path
++
++structure Room where
++  metadata : List Area
++  memory : List Area
++  storage : List Area
++  free : Nat
++  claimed : List Area
++
++def room (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E Room := do
+@@ -139,0 +149,7 @@
++  return ⟨metadata,memory,storage,free,claimed⟩
++
++/-- Plan the preferred extension from the original program headers and padding. -/
++def padded (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (r : Room) : E Header.Writes := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
+@@ -142,4 +158,9 @@
+-  if let some l := load then
+-    -- Existing LOAD backing can include unused bytes after the old section.
+-    if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
+-      if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
++  let some l := load | throw "no readable LOAD for the existing interpreter"
++  unless (src.extract old.stop (old.pos+len)).data.all (· == 0) do throw "interpreter padding occupied"
++  resizeWrites src path s p l old.pos q.va r.free r.storage r.claimed []
++
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++  let r ← room src path s ps p
++  if let .ok b := checkedAt src path (padded src path s ps p r) then return b
++  let q := s.entry
++  let len := path.size+1
+@@ -149,2 +170,2 @@
+-        l.file.pos+(Header.firstFree memory (l.va+l.extent) q.alignment len-l.va)
+-      let some tail := Header.readableTail? src ps.2 s.table.2 metadata q l len stay minimum | continue
++        l.file.pos+(Header.firstFree r.memory (l.va+l.extent) q.alignment len-l.va)
++      let some tail := Header.readableTail? src ps.2 s.table.2 r.metadata q l len stay minimum | continue
+@@ -152 +173 @@
+-      unless memory.all (!added.overlaps ·) do continue
++      unless r.memory.all (!added.overlaps ·) do continue
+@@ -154 +175 @@
+-      if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
++      if let .ok b := checkedAt src path (resizeWrites src path s p l tail.pos tail.va r.free r.storage r.claimed tail.writes) then return b
+@@ -171,0 +193,10 @@
++
++/-- The first eligible LOAD wins the ordinary changed-width setter. -/
++theorem chosen_padding {src path : ByteArray} {s : Site} {ps : Table} {p : Entry}
++    {r : Room} {ws : Header.Writes} (hs : site src = .ok s) (ht : rows src true = .ok ps)
++    (hp : firstInterp ps = .ok p) (different : s.entry.file.len ≠ path.size+1)
++    (hr : room src path s ps p = .ok r) (hw : padded src path s ps p r = .ok ws)
++    (value : Reads (Header.emit src ws) path) :
++    resize src path s ps p = .ok ⟨Header.emit src ws,value⟩ ∧ set src path = .ok (Header.emit src ws) := by
++  simp [set,hs,ht,hp,different,resize,hr,checkedAt,hw,validate,value,
++    bind,Except.bind,pure,Except.pure]

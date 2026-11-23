@@ -1,0 +1,42 @@
+--- a/Placed.lean
++++ b/Placed.lean
+@@ -1,0 +2 @@
++
+@@ -4 +5,2 @@
+-private abbrev captured (a : Except String α) : Except String {x // a = .ok x} :=
++
++abbrev captured (a : Except String α) : Except String {x // a = .ok x} :=
+@@ -7 +9 @@
+-structure Field (b path : ByteArray) where
++structure Roots (b : ByteArray) where
+@@ -14,0 +17,2 @@
++
++structure Field (b path : ByteArray) extends Roots b where
+@@ -17,4 +21 @@
+-/-- Re-elect both directories in the original scheduled windows. All field values
+-    come from an untouched interval in the input to the pool allocator. -/
+-def atPlacement (src path : ByteArray) (ws : Writes) :
+-    Except String (Field (emit src ws) path) := do
++def roots (src : ByteArray) (ws : Writes) : Except String (Roots (emit src ws)) := do
+@@ -27,2 +28,11 @@
+-  let field := s.entry.file
+-  if ok : coherent s t p && field.stop ≤ src.size && decide (field.bytes src = path.push 0) &&
++  if h : coherent s t p then
++    have eq : f = original (emit src ws) := fold_original src ws
++    return ⟨s,t,p, by dsimp only [table] at hs; rwa [eq] at hs,
++      by dsimp only [table] at ht; rwa [eq] at ht, hp,h⟩
++  throw "interpreter field has no common mapping"
++
++def atPlacement (src path : ByteArray) (ws : Writes) :
++    Except String (Field (emit src ws) path) := do
++  let r ← roots src ws
++  let field := r.s.entry.file
++  if ok : field.stop ≤ src.size && decide (field.bytes src = path.push 0) &&
+@@ -32,4 +42 @@
+-      have owned := (original_field ok.1.1.2 ok.2).trans ok.1.2
+-      have e : f = original (emit src ws) := fold_original src ws
+-      exact ⟨s,t,p,by dsimp only [table] at hs; rwa [e] at hs,by dsimp only [table] at ht; rwa [e] at ht,
+-        hp,ok.1.1.1,owned⟩)
++      exact ⟨r,(original_field ok.1.1 ok.2).trans ok.1.2⟩)
+@@ -36,0 +44 @@
++

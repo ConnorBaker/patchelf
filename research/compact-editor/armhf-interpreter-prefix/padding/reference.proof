@@ -1,0 +1,22 @@
+attribute [local irreducible] Header.format Header.emit Header.preserves Header.Format.putWord
+  Header.Format.read Header.Format.limit validate ByteArray.extract
+
+theorem legacy_at (src path : ByteArray) (s : Site) (p load : Entry) (pos va free : Nat)
+    (storage claimed : List Area) (extension : Header.Writes) :
+    legacyAt src path s p load pos va free storage claimed extension =
+      checkedAt src path (resizeWrites src path s p load pos va free storage claimed extension) := by
+  simp only [legacyAt,checkedAt,resizeWrites,bind,Except.bind,pure,Except.pure]
+  split <;> try simp_all only
+  all_goals try rfl
+  all_goals repeat' first | rfl | split <;> try simp_all only
+attribute [local irreducible] Dynamic.protectedMemory Header.fileReaders Header.readableTail?
+  resizeWrites privatePrefix owners Array.find? Header.firstFree
+
+theorem legacy_resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) :
+    legacyResize src path s ps p = resize src path s ps p := by
+  simp only [legacyResize,resize,room,padded,legacy_at,checkedAt,bind,Except.bind,pure,Except.pure]
+  repeat' first | rfl | split <;> try simp_all only
+
+
+theorem legacy_set (src path : ByteArray) : legacySet src path = set src path := by
+  simp only [legacySet,set,legacy_resize]

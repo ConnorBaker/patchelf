@@ -1,0 +1,15 @@
+--- a/Joint.lean
++++ b/Joint.lean
+@@ -1 +1 @@
+-import Placed
++import Padding
+@@ -13 +13 @@
+-  let ⟨s,ps,_,hs,hps,hp,cj,field⟩ := enrolled
++  let ⟨⟨s,ps,_,hs,hps,hp,cj⟩,field⟩ := enrolled
+@@ -35 +35,2 @@
+-  let mid ← IO.ofExcept (Interpreter.set src interp)
++  let first ← IO.ofExcept (WindowFile.fromPadding src interp)
++  let mid := Header.emit src first.writes
+@@ -40 +41 @@
+-  let writes ← IO.ofExcept ((hidden% Editor.Dynamic.place from Editor.Dynamic) v mid a.bytes (some 4096))
++  let writes ← IO.ofExcept ((hidden% Editor.Dynamic.place from Editor.Dynamic) v mid a.bytes (some 4096) none)
