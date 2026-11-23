@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T22:19:00Z",
+  "updated_utc": "2026-11-23T22:33:19Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -56,7 +56,7 @@
         "dynamic_objects.py": 91,
         "foreign_formats.py": 196,
         "foreign_readers.py": 248,
-        "i386_paths.py": 60,
+        "i386_paths.py": 75,
         "interpreter.py": 342,
         "page_size.py": 84,
         "path_formats.py": 245,
@@ -221,7 +221,7 @@
         "part_of_maintained_total": true
       },
       "ordinary_main_imports_physical_lean": 2403,
-      "test_python_source": "f83ec60b5",
+      "test_python_source": "c034721e5baca95e7ecae9fd695654f37486d1cc",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -253,6 +253,16 @@
           "standalone_interpreter_after_runpath_success": false,
           "root_checked": "Fresh hashes, QEMU libc only at /foo and invalid requested-loader withdrawal. Real original reader at former VA observes 0 to 47 on the unconditional staged layout."
         }
+      },
+      "compound_source_review": {
+        "product": "10298194e63749b5b5d197b87b43b1e38c26295b",
+        "native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+        "source_tests": "../editor/tests/i386_paths.py",
+        "guest_controls": "compact-editor/armhf-interpreter-prefix/joint-placement/page-alias/README.md",
+        "review_pin": "54c5e2990879c9b2c98f634fbb965ee956242917",
+        "root_replay": "The independent rerun matched the complete page-alias result JSON. The maintained i386 test exercised real QEMU and libc. It returned 0 for the combined program, intermediate program and watched source, and 88 after an unchecked append. Normal CLI bytes agreed with sequential operation bytes for two stored substrings, an equally long fresh name and both sides of the 3706-byte page limit.",
+        "formal_scope": "The exact interpreter selection comparison identifies the normal winner when both earlier geometric alternatives are absent. Its submitted source qualifier still uses the fresh allocation and projected output directory election. The original-only law for the compound and its source-selected runpath and interpreter observations remains open.",
+        "product_lean_retired": 0
       }
     }
   },
