@@ -168,3 +168,14 @@ def main (args : List String) : IO UInt32 := do
   catch e =>
     (← IO.getStderr).putStrLn s!"patchelf: {e}"
     return (1 : UInt32)
+
+/-- Printing the original interpreter precedes the same edit, including its later failures. -/
+theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+    change src {c with printInterpreter := true} = (do
+      IO.ofExcept (Header.check src)
+      line (← IO.ofExcept (Interpreter.printName src))
+      change src {c with printInterpreter := false}) := by
+  suffices ∀ (h : Except String Unit) (name : IO ByteArray) (next : IO ByteArray),
+      (do IO.ofExcept h; line (← name); next) = (do IO.ofExcept h; line (← name); IO.ofExcept h; next) from
+    this (Header.check src) (IO.ofExcept (Interpreter.printName src)) _
+  rintro (u | e) name next <;> rfl
