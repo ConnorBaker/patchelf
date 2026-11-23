@@ -1,0 +1,8 @@
+private theorem branch (c : Prop) [Decidable c] (x y : Except String α) (k : α → Except String β) :
+    ((if c then x else y) >>= k) = (if c then x >>= k else y >>= k) := by split <;> rfl
+
+theorem original_entries_eq (n : Nat) (p : Bool) (t : TableSpec) (b : ByteArray) :
+    originalEntries n p t b = entries n p t b := by
+  cases t
+  cases p <;> simp only [originalEntries,entries,entry,Bool.false_eq_true,↓reduceIte,bind_assoc,pure_bind,branch]
+end Editor.Header

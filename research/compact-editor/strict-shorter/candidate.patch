@@ -1,0 +1,109 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -218 +218,15 @@
+-private def entries (sizeOfFile : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
++abbrev EntryWord := Nat → Nat → (Entry → Nat) → Except String Nat
++
++def entry (fileSize : Nat) (program : Bool) (base : Nat) (field : EntryWord) : Except String Entry := do
++  let kind ← field (if program then 0 else 4) 4 (·.kind)
++  let atFile ← field (if program then 8 else 24) 8 (·.file.pos)
++  let size ← field 32 8 (·.file.len)
++  let va ← field 16 8 (·.va)
++  let extent ← if program then field 40 8 (·.extent) else pure size
++  let info ← field (if program then 4 else 40) 4 (·.info)
++  let alignment ← field 48 8 (·.alignment)
++  if !((!program && kind == 8) || atFile+size ≤ fileSize) then throw "ELF extent exceeds file"
++  let nameIndex ← if program then pure 0 else field 0 4 (·.nameIndex)
++  return ⟨base,kind,⟨atFile,size⟩,va,extent,info,alignment,nameIndex⟩
++
++def entries (fileSize : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
+@@ -220,2 +233,0 @@
+-  let ⟨pos,stride,count⟩ := spec
+-  let area : Area := ⟨pos,stride*count⟩
+@@ -223,14 +235,10 @@
+-  for i in [:count] do
+-    let base := i*stride
+-    let field := fun (offset width : Nat) => word bytes (base+offset) width
+-    let kind ← field (if program then 0 else 4) 4
+-    let atFile ← field (if program then 8 else 24) 8
+-    let size ← field 32 8
+-    let va ← field 16 8
+-    let extent ← if program then field 40 8 else pure size
+-    let info ← field (if program then 4 else 40) 4
+-    let alignment ← field 48 8
+-    if !((!program && kind == 8) || atFile+size ≤ sizeOfFile) then throw "ELF extent exceeds file"
+-    let nameIndex ← if program then pure 0 else field 0 4
+-    rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment,nameIndex⟩
+-  return (area,rows)
++  for i in [:spec.count] do
++    let r ← entry fileSize program (spec.pos+i*spec.stride) fun off w _ => word bytes (i*spec.stride+off) w
++    rows := rows.push r
++  return (⟨spec.pos,spec.stride*spec.count⟩,rows)
++
++theorem entries_mapped (size : Nat) (p : Bool) (s : TableSpec) (bytes : ByteArray) :
++    entries size p s bytes = (do
++      let rs ← (List.range s.count).mapM fun i => entry size p (s.pos+i*s.stride) fun off w _ => word bytes (i*s.stride+off) w
++      return (⟨s.pos,s.stride*s.count⟩,rs.toArray)) := by
++  simp [entries,List.range_eq_range',bind_pure_comp]
+--- a/editor/Editor/Section.lean
++++ b/editor/Editor/Section.lean
+@@ -18 +18 @@
+-private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
++def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+@@ -28 +28 @@
+-private def nameArea (head : ByteArray) (t : Table) : E Area := do
++def nameArea (head : ByteArray) (t : Table) : E Area := do
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -26 +26 @@
+-private def kernelPath (bytes : ByteArray) : E ByteArray := do
++def kernelPath (bytes : ByteArray) : E ByteArray := do
+@@ -79 +79 @@
+-private def validate (out path : ByteArray) : E { b // Reads b path } := do
++def validate (out path : ByteArray) : E { b // Reads b path } := do
+@@ -98,2 +98,2 @@
+-private def resizedAt (src path : ByteArray) (s : Site) (p : Entry)
+-    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++def resizeWrites (src path : ByteArray) (s : Site) (p : Entry)
++    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E Header.Writes := do
+@@ -112,4 +112,8 @@
+-  let out := Header.emit src (writes ++ body)
+-  validate out path
+-
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++  return writes ++ body
++
++def resizedAt (src path : ByteArray) (s : Site) (p : Entry)
++    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++  let ws ← resizeWrites src path s p pos va pa free spans claimed extension
++  validate (Header.emit src ws) path
++
++def resources (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E (List Area × List Area × Nat × List Area) := do
+@@ -127,4 +131,8 @@
+-  if len ≤ free then
+-    -- A split source can be repaired by rebinding PT_INTERP to the section's address.
+-    let pa ← if p.va == q.va then Header.word src (p.base+24) 8 else pure q.va
+-    if let .ok b := resizedAt src path s p old.pos q.va pa free spans claimed [] then return b
++  return (memory,spans,free,claimed)
++
++private def relocate (src path : ByteArray) (s : Site) (ps : Table) (p : Entry)
++    (memory spans : List Area) (free : Nat) (claimed : List Area) : E { b // Reads b path } := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
++  let metadata : List Area := [⟨0,64⟩,ps.1,s.table.1]
+@@ -141,0 +150,11 @@
++
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
++  let (memory,spans,free,claimed) ← resources src path s ps p
++  if len ≤ free then
++    -- A split source can be repaired by rebinding PT_INTERP to the section's address.
++    let pa ← if p.va == q.va then Header.word src (p.base+24) 8 else pure q.va
++    if let .ok b := resizedAt src path s p old.pos q.va pa free spans claimed [] then return b
++  relocate src path s ps p memory spans free claimed
+@@ -180 +199 @@
+-private theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by
++theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by

@@ -1,0 +1,24 @@
+guest /bin/x source admitted
+  public offset=456 size=7
+guest /bin/yy source admitted
+  public offset=456 size=8
+guest /bin/zzzzzz source admitted
+  public offset=456 size=12
+same-blocked /bin/x source admitted
+  public offset=456 size=7
+same-blocked /bin/yy source admitted
+  public offset=456 size=8
+same-blocked /bin/zzzzzz source admitted
+  public offset=456 size=12
+alias /bin/x source refused ambiguous interpreter page mapping
+  public offset=608 size=7
+alias /bin/yy source admitted
+  public offset=456 size=8
+alias /bin/zzzzzz source admitted
+  public offset=456 size=12
+alias-blocked /bin/x source refused ambiguous interpreter page mapping
+  public refused no private LOAD-backed interpreter range
+alias-blocked /bin/yy source admitted
+  public offset=456 size=8
+alias-blocked /bin/zzzzzz source admitted
+  public offset=456 size=12
