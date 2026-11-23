@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T22:41:10Z",
+  "updated_utc": "2026-11-23T22:47:28Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Verified the ordinary shared allocator at 10298194e, 43/22/10 official and 42 distinct passes, and corrected two loader-visible failures beyond those tests. Maintained graph 2403 command +164 separate DEBUG proof = 2567 Lean lines. The completed executable examples do not establish original-source sufficiency for the full compound request, complete parity or concision at matched coverage.",
-    "next_action": "Compare one reservation for both payloads against the existing sequential interpreter and absent RUNPATH command. Derive the requested four interpreter readings and the ordered dynamic names and retained operands from the ORIGINAL file. Reuse the existing string interner, fresh LOAD allocator, byte emission and consumer interpretation. Select the complete payload span against the original enrolled virtual reads and relocation destinations in each supported page geometry. Exercise the long name that crosses a page, a live next-page object, a shared old string and an earlier winning interpreter placement. Check ordinary stdout, refusal and publication when observable. Charge the complete public caller, shared proofs and preserved alternative paths. Stop extending the sequential projected-validator proof unless it removes one identified source-to-final obligation or maintained code. Record either a verified candidate suitable for the ordinary caller or the concrete price and counterexample that rule it out.",
+    "status": "Selected editor 10298194e has 43 passes, 22 failures and 10 skips on the pinned official suite (42 distinct passes), with 2403 command Lean lines and 164 separately maintained proof lines. The sequential exact-winner research proof now joins the original ELF through the public compound operation on the i386 fixture but still checks projected and emitted metadata. The additional one-window implementation is rejected as a default. A print altered a guest result and its source grew by 72 lines. The original-source sufficiency theorem, full upstream parity and matched whole-editor concision remain open.",
+    "next_action": "Derive one edit meaning and one placement decision for the successful interpreter/RUNPATH interaction with and without the optional interpreter query. The query must report the old spelling at its reached phase. Use the same mutation decision wherever the original observation succeeds. Run the original count-reading guest and the registered next-page read against both invocations. Test an early query failure and a later edit failure with already-visible stdout. Then compare a shared construction that accepts singleton and simultaneous name requests against the existing single-name writers. Identify an actual caller and code it replaces before expanding the proof. Reuse the original-site, string-index, mapped-byte and emission laws; require useful original resources to imply four final interpreter readings and dynamic effects relative to the original. Charge retained fallback paths and proof cost. The rejected bare-only branch and the +1071-line sequential comparison remain baselines for this decision.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Choose one public command interaction that distinguishes competing designs. Write its consumer equation, identify existing Lean/Mathlib definitions and the private code either design could retire, and test a case where the observations disagree. Compare the whole maintained command, proofs and adapters at matching acceptance, retained observations and guarantees. Record losses and discarded alternatives. Additional coverage and local line reductions each require their own accounting.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -56,7 +56,7 @@
         "dynamic_objects.py": 91,
         "foreign_formats.py": 196,
         "foreign_readers.py": 248,
-        "i386_paths.py": 75,
+        "i386_paths.py": 98,
         "interpreter.py": 342,
         "page_size.py": 84,
         "path_formats.py": 245,
@@ -221,7 +221,7 @@
         "part_of_maintained_total": true
       },
       "ordinary_main_imports_physical_lean": 2403,
-      "test_python_source": "c034721e5baca95e7ecae9fd695654f37486d1cc",
+      "test_python_source": "d2c9e07ec9b5d799a4a89dc096737035e7f836fb",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -266,7 +266,25 @@
         "one_window_comparison": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/README.md",
         "why_compare": "The actual i386 guest with a 3707-byte fresh name re-reads the full name. Original-source joint placement admits nine rows/12289 bytes and the sequential caller uses ten rows/16390. With one enrolled byte on the next virtual page, an unchecked joint proposal changes exit 0 to 120 despite reporting the correct names. The selection must reserve the complete payload against that reader. Printed flags and IO failures require separate phase evidence.",
         "command_composition": "compact-editor/armhf-interpreter-prefix/joint-placement/command-composition/README.md",
-        "finite_specialization": "compact-editor/partial-evaluation/README.md"
+        "finite_specialization": "compact-editor/partial-evaluation/README.md",
+        "sequential_join": "compact-editor/armhf-interpreter-prefix/joint-placement/combined/README.md",
+        "sequential_source": "1ff53e80e",
+        "sequential_cost": {
+          "ordinary_lean": 2403,
+          "with_research_theorem": 3474,
+          "delta": 1071,
+          "project_modules": 23
+        },
+        "one_window_lean": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/lean/README.md",
+        "one_window_cost": {
+          "ordinary_lean": 2403,
+          "candidate_lean": 2475,
+          "delta": 72,
+          "production_lines_retired": 0
+        },
+        "loop_library": "compact-editor/armhf-interpreter-prefix/joint-placement/loop-law/README.md",
+        "decision": "Reject the added bare-only optimization. The candidate matched the exact runtime names, including the second-page provider test, but adding a print changes a running count-reader from exit 1 to 0. Six native runs reproduced with pinned master, selected and candidate. Fresh independent source rebuild matched candidate b1d32ce0. The new maintained test passes selected and fails candidate on the guest rather than a required byte layout.",
+        "upstream_ref_check": "Remote master 2b4b49d36b62690860414dd127f567be4f1f3208. Remote staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c is its verified ancestor. No refs/heads/unstable returned."
       }
     }
   },
