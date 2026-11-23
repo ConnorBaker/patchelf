@@ -1,0 +1,144 @@
+{
+  "editor": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+  "ld": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "libc": "31f35ed4544db60e6d236b5a12ae4db9548c2d64be1bbd159ce7bba42b1f01aa",
+  "qemu_version": "qemu-i386 version 11.1.2",
+  "options": [
+    "--page-size",
+    "4096",
+    "--set-interpreter",
+    "/lib/ld-linux-aarch64.so.1",
+    "--set-rpath",
+    "/foo:/bar:/xxxxxxxxxxxxxxx"
+  ],
+  "i386": {
+    "input": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+    "output": "35f849aa02959e1acd5c2c83179ed661fbaa416281c4e5f06403bb4956ef2771",
+    "source_size": 7328,
+    "page_sizes": [
+      4096
+    ],
+    "new_load": 134520832,
+    "new_pht": 8192
+  },
+  "armhf": {
+    "input": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "output": "d815cfe18f740254ac7ff62c90e5ff9381a6ddb695d8a94118b4703eb6841f4d",
+    "source_size": 7451,
+    "page_sizes": [
+      4096,
+      8192,
+      16384,
+      32768
+    ],
+    "new_load": 98304,
+    "new_pht": 65536,
+    "old_0xa000": [
+      [
+        "absent",
+        null
+      ],
+      [
+        "absent",
+        null
+      ],
+      [
+        "eof-zero",
+        0
+      ],
+      [
+        "eof-zero",
+        0
+      ]
+    ]
+  },
+  "partial_eof_page": [
+    {
+      "enrolled": false,
+      "source": "132c29c7d18f0ab920b3f04a73d4f9f1fe4e0df0547b0bdaf4a6e058250a3c6f",
+      "source_exit": 0,
+      "nonzero_extension_exit": 85,
+      "result": "3491c87c44a06cce4520f849230e3cb1ee0e896a25edea7fa1543ac09919d240",
+      "result_exit": 0,
+      "phoff": 8192
+    },
+    {
+      "enrolled": true,
+      "source": "fb2836a51c5fea1e83f3378570e68109eae188b09aff48087025d9638733565b",
+      "source_exit": 0,
+      "nonzero_extension_exit": 85,
+      "refusal": "patchelf: no private LOAD-backed interpreter range",
+      "padded": "755bb739e90a97916a4e22303bb5113c01ce31614c56472532988697cf1ec8c6",
+      "result": "77e2f718cc0fe523853694df7e01bbe79bb9b3cdfca738e50646c1b366842dc2",
+      "result_exit": 0,
+      "phoff": 8192
+    }
+  ],
+  "cases": [
+    {
+      "va": "0x804901c",
+      "enrolled": false,
+      "source": "3f094838e0118a10eeebea97be0563e27d5b1f430edfc0b013e2da391a347754",
+      "source_exit": 52,
+      "result": "9bea1dd96e435b7f4562d6b7482949b27fedce0a4903218d44ed65639a767b2d",
+      "size": 8608,
+      "phoff": 8192,
+      "result_exit": 0
+    },
+    {
+      "va": "0x804901c",
+      "enrolled": true,
+      "source": "69224571287f35fe661ae71d8706e4c551adfb957cd94367d16ad3b501a27884",
+      "source_exit": 52,
+      "result": "b5d7393960a373c40b185007d17a955366505c4e8c7815ad2451d450e7014393",
+      "size": 8660,
+      "phoff": 8244,
+      "result_exit": 52
+    },
+    {
+      "va": "0x804901d",
+      "enrolled": false,
+      "source": "e933f9bdd0228adcbcfd0197fbd5a2550bf630f1868bcfb1d26cdda94f7c7fab",
+      "source_exit": 0,
+      "result": "2a86d53daee73839bba8006c8b3fdecc24f8310d1ba55d9f7483833bf5c065ba",
+      "size": 8608,
+      "phoff": 8192,
+      "result_exit": 32
+    },
+    {
+      "va": "0x804901d",
+      "enrolled": true,
+      "source": "244a58735de4f88d1a32836b8408719b321eccf67f541984c0e3f39ba31dfeac",
+      "source_exit": 0,
+      "refusal": "patchelf: no private LOAD-backed interpreter range",
+      "padded": "2c2002badf8c50ab71503ed7f78af9403f5e87267099e4a15ce91b6c82caff48",
+      "changed_old_page_bytes": 261,
+      "changed_outside_nominal_extents": 133,
+      "first_changed_outside_nominal": "0x8048544",
+      "result": "31d4adde7550deff9334d340ec0596a1e24aaaed9e3e9d46cdd165c82e5a95e0",
+      "size": 65952,
+      "phoff": 65536,
+      "result_exit": 0
+    },
+    {
+      "va": "0x804901e",
+      "enrolled": false,
+      "source": "5a236bace582fea7954193a80deb0b1855def6ee58187122dac7ac045212da69",
+      "source_exit": 0,
+      "result": "0b6e3761a6a9e7418cac34192f8e0342ed13d041df88781b2de269cf0205e1d1",
+      "size": 8608,
+      "phoff": 8192,
+      "result_exit": 0
+    },
+    {
+      "va": "0x804901e",
+      "enrolled": true,
+      "source": "49c068c1d340fb212a62cbe2a8ebb1a9130e464fb40e20f8a25365cbb0808571",
+      "source_exit": 0,
+      "result": "0a0a30098cb4d6d4a0b88d05c2651d63d07083626db559a307d0115e33f6903c",
+      "size": 8608,
+      "phoff": 8192,
+      "result_exit": 0
+    }
+  ]
+}
