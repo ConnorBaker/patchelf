@@ -1,0 +1,31 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -644,0 +645,25 @@
++/-- Move a non-allocated PROGBITS member while retaining its named bytes and the
++    original page permissions. Its former file window supplies the enlarged pool. -/
++private def reuseInactive? (v : Image) (src pool : ByteArray) (spans : List Area) (s : Entry) : Option Writes := do
++  let f := Header.format src
++  let l := v.load
++  let pos := s.file.pos
++  let va := l.va+(pos-l.file.pos)
++  let len := pos+pool.size-l.file.pos
++  let writesAt : Area := ⟨pos,pool.size⟩
++  guard (s.kind == 1 && (← (f.read src (s.base+8) f.width).toOption) &&& 2 == 0 &&
++    l.file.len > 0 && l.file.len == l.extent && l.file.stop ≤ pos && s.file.covers writesAt &&
++    s.file.stop ≤ src.size && src.size % max 1 s.alignment == 0 && src.size+s.file.len < f.limit &&
++    va % max 1 v.strtab.alignment == 0 && va+pool.size < f.limit)
++  guard (v.metadata.all (!·.overlaps writesAt) && v.ss.all (fun r =>
++    r.base == s.base || r.kind == 8 || !r.file.overlaps writesAt) && v.ps.all (fun p =>
++    p.base == l.base || p.kind != 1 || !(Area.mk p.va p.extent).overlaps ⟨l.va+l.extent,len-l.extent⟩))
++  let worlds := Header.pageSizes.filter (Header.compatible v.ps)
++  guard (worlds.contains 4096 && worlds.all (fun q =>
++    (l.va+l.extent-1)/q == (va+pool.size-1)/q && Header.filePages v.ps q l.info pos va pool.size))
++  let ws := [(src.size,s.file.bytes src),(pos,pool),f.putWord s.base (f.rowOffset false) src.size,
++    f.putWord l.base (f.rowSize true) len,f.putWord l.base f.memorySize len] ++
++    poolFields v f pos va pool.size
++  guard (Header.preserves src spans ws)
++  return ws
++
+@@ -656,0 +682,2 @@
++  let donors := v.ss.toList.mergeSort (fun a b => a.file.len ≤ b.file.len)
++  if let some ws := donors.findSome? (reuseInactive? v src pool spans) then return ws
