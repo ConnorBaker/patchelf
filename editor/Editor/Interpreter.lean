@@ -60,7 +60,7 @@ def coherent (s : Site) (progs : Table) (p : Entry) : Bool :=
 
 def available (src : ByteArray) (s : Site) (progs : Table) (path : ByteArray) : Bool :=
   let a := s.entry.file
-  Header.editFormat src && path.size > 0 && path.size+1 ≤ 4096 && a.len == path.size+1 &&
+  path.size > 0 && path.size+1 ≤ 4096 && a.len == path.size+1 &&
   a.stop ≤ src.size && !path.data.contains 0 &&
   Header.directoryFree src a.pos a.len && apart s.names a &&
   s.table.2.all (fun r => r.base == s.entry.base || r.kind == 8 || !r.file.overlaps a) &&
@@ -95,20 +95,31 @@ private def privatePrefix (old : Area) (claimed : List Area) : Nat :=
 
 /-- Resize at the elected file/VA pair. Metadata describing the same bytes is
     assigned together. Only changing fields consume permissions. -/
-private def resizedAt (src path : ByteArray) (s : Site) (p : Entry)
-    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
+private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
+    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
   let raw := path.push 0
   let q := s.entry
   let old := q.file
-  let fields : Header.Writes := [(q.base+16,Header.le va),(q.base+24,Header.le pos),
-    (q.base+32,Header.le raw.size),(p.base+8,Header.le pos),(p.base+16,Header.le va),
-    (p.base+24,Header.le pa),(p.base+32,Header.le raw.size),(p.base+40,Header.le raw.size)] ++ extension
+  let f := Header.format src
+  unless pos+raw.size ≤ f.limit && va+raw.size ≤ f.limit do
+    throw "interpreter address exceeds ELF word"
+  -- System V leaves p_paddr unspecified. Retain it when a move's physical
+  -- translation cannot be represented; the file and virtual ranges still must fit.
+  let owner := if va == p.va then p else load
+  let physical := fun (r : Entry) => f.read src (r.base+f.physical) f.width
+  let affine := (← physical owner)+(va-owner.va)
+  let pa ← if affine < f.limit then pure affine else physical p
+  let sec := f.putWord q.base
+  let seg := f.putWord p.base
+  let fields := [sec (f.rowAddress false) va, sec (f.rowOffset false) pos, sec (f.rowSize false) raw.size,
+    seg (f.rowOffset true) pos, seg (f.rowAddress true) va, seg f.physical pa,
+    seg (f.rowSize true) raw.size, seg f.memorySize raw.size] ++ extension
   let writes := fields.filter fun (i,v) => src.extract i (i+v.size) != v
   unless Header.preserves src claimed writes do throw "interpreter metadata has another reader"
   let clear := if pos == old.pos then free-raw.size else free
   let start := if pos == old.pos then pos+raw.size else old.pos
   let body : Header.Writes := [(start,⟨Array.replicate clear 0⟩),(pos,raw)]
-  unless Header.preserves src spans body do throw "interpreter storage has another reader"
+  unless Header.preserves src storage body do throw "interpreter storage has another reader"
   let out := Header.emit src (writes ++ body)
   validate out path
 
@@ -116,29 +127,31 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b //
   let q := s.entry
   let old := q.file
   let len := path.size+1
-  let metadata : List Area := [⟨0,64⟩,ps.1,s.table.1]
-  unless Header.editFormat src do throw "interpreter mutation requires little-endian ELF64"
+  let f := Header.format src
+  let metadata : List Area := [⟨0,f.headerSize⟩,ps.1,s.table.1]
   unless 0 < path.size && len ≤ 4096 && !path.data.contains 0 && q.kind == 1 &&
     old.len ≤ 4096 && ps.2.all (fun r => r.kind != 3 || r.base == p.base) &&
-    64 ≤ ps.1.pos && 64 ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
+    f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
   let some memory := Dynamic.protectedMemory src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
   let spans := Header.fileReaders ps.2 memory
-  let free := privatePrefix old (metadata ++ owners s ps p spans false)
+  let storage := metadata ++ owners s ps p spans false
+  let free := privatePrefix old storage
   let claimed := owners s ps p spans true
-  if len ≤ free then
-    -- A split source can be repaired by rebinding PT_INTERP to the section's address.
-    let pa ← if p.va == q.va then Header.word src (p.base+24) 8 else pure q.va
-    if let .ok b := resizedAt src path s p old.pos q.va pa free spans claimed [] then return b
+  let load := ps.2.find? fun l => l.kind == 1 && l.info &&& 4 != 0 && l.va ≤ q.va &&
+    q.va+len ≤ l.va+l.file.len && l.file.pos+(q.va-l.va) == old.pos
+  if let some l := load then
+    -- Existing LOAD backing can include unused bytes after the old section.
+    if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
+      if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
   for stay in [true,false] do
-    if stay && free != old.len then continue
     for l in ps.2 do
       let minimum := if stay then 0 else
         l.file.pos+(Header.firstFree memory (l.va+l.extent) q.alignment len-l.va)
       let some tail := Header.readableTail? src ps.2 s.table.2 metadata q l len stay minimum | continue
-      unless memory.all (!(Area.mk tail.va len).overlaps ·) do continue
-      let pa := (← Header.word src (l.base+24) 8)+(tail.va-l.va)
-      unless pa < 2^64 && tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
-      if let .ok b := resizedAt src path s p tail.pos tail.va pa free spans claimed tail.writes then return b
+      let added := if stay then tail.memory else ⟨tail.va,len⟩
+      unless memory.all (!added.overlaps ·) do continue
+      unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
+      if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
   throw "no private LOAD-backed interpreter range"
 
 /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
@@ -190,11 +203,12 @@ theorem changed_equal_width (src path : ByteArray) (s : Site) (t : Table) (p : E
     (first : firstInterp t = .ok p) (mapped : coherent s t p = true)
     (capacity : available src s t path = true) (changed : counted (s.entry.file.bytes src) ≠ path) :
     ∃ out, set src path = .ok out ∧ named out = .ok path ∧ printName out = .ok path ∧
-      runtime out = .ok path ∧ mappedName out = .ok path ∧ Header.directory out = Header.directory src := by
+      runtime out = .ok path ∧ mappedName out = .ok path ∧ Header.readDirectory out = Header.readDirectory src ∧
+      Header.directory out = Header.directory src := by
   have facts := capacity
   simp only [available,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,Bool.not_eq_true',
     apart,Bool.or_eq_true,and_assoc] at facts
-  obtain ⟨_,positive,limit,width,bound,noNul,free,names,_,_,_⟩ := facts
+  obtain ⟨positive,limit,width,bound,noNul,free,names,_,_,_⟩ := facts
   have clean : 0 ∉ path.data := by simpa using noNul
   have fit : s.entry.file.pos+(path.push 0).size ≤ src.size := by
     simpa [Area.stop,width,ByteArray.size_push] using bound
@@ -219,7 +233,8 @@ theorem changed_equal_width (src path : ByteArray) (s : Site) (t : Table) (p : E
   have kr : kernelPath (path.push 0) = .ok path := by
     have lo : 2 ≤ path.size+1 := by omega
     simp [kernelPath,ByteArray.size_push,lo,limit,zeroRead]
-  refine ⟨pre ++ path.push 0 ++ post, ?_, ?_, ?_, ?_, ?_, Header.directory_replace _ _ _ _ hold.symm free'⟩
+  refine ⟨pre ++ path.push 0 ++ post, ?_, ?_, ?_, ?_, ?_,
+    Header.directoryFrame false _ _ _ _ hold.symm free', Header.directory_replace _ _ _ _ hold.symm free'⟩
   · simp [set,selected,programs,first,width,mapped,changed,capacity,emitted,bind,Except.bind,pure,Except.pure]
   · simp [named,f,seg,counted_path,bind,Except.bind,pure,Except.pure]
   · simp [printName,named,f,seg,counted_path,zeroRead,bind,Except.bind,pure,Except.pure]

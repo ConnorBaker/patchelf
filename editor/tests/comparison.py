@@ -7,6 +7,7 @@ import interpreter
 import soname
 import page_size
 import foreign_formats
+import foreign_readers
 import stack
 import relocated_package
 import program_headers
@@ -401,6 +402,44 @@ def executable_output(editor, work):
         dest.unlink()
 
 
+def installed_foreign(reference, compact, work):
+    """Run upstream's prebuilt ELF using a supplied, ABI-matched guest libc."""
+    repo = Path(__file__).resolve().parents[2]
+    for arch, variable, qemu, loader in (
+        ('i386', 'I386_SYSROOT', 'QEMU_I386', 'ld-linux.so.2'),
+        ('armhf', 'ARMHF_SYSROOT', 'QEMU_ARM', 'ld-linux-armhf.so.3'),
+    ):
+        if not os.environ.get(variable) or not os.environ.get(qemu):
+            print(f'Skipping {arch} glibc guest. Set {variable} and {qemu} to run it.')
+            continue
+        root = work / ('guest-'+arch)
+        root.mkdir()
+        (root/'lib').mkdir()
+        for library in (loader, 'libc.so.6'):
+            (root/'lib'/library).symlink_to(Path(os.environ[variable]).resolve()/'lib'/library)
+            assert (root/'lib'/library).is_file()
+        original = root/'original'
+        data = subprocess.check_output(['git', '-C', repo, 'show', f'{UPSTREAM}:tests/no-rpath-prebuild/no-rpath-{arch}'])
+        original.write_bytes(data)
+        original.chmod(0o755)
+        launch = [os.environ[qemu], '-L', root]
+        assert run([*launch, original]).stdout == 'Hello world\n'
+        requests = ['/ld']
+        if arch == 'armhf':
+            requests.append('/lib/ld-linux-aarch64.so.1')  # Same spelling as the host operand in the official test.
+        for path in requests:
+            alias = root/path[1:]
+            for name, tool in [('reference',reference), ('compact',compact)]:
+                dest = root/name
+                alias.symlink_to(root/'lib'/loader)
+                run([tool, '--page-size', '4096', '--set-interpreter', path, '--output', dest, original])
+                assert run([tool,'--print-interpreter',dest]).stdout == path+'\n'
+                assert run([*launch, dest]).stdout == 'Hello world\n'
+                alias.unlink()
+                missing = run([*launch, dest], ok=False)
+                assert missing.returncode and original.read_bytes()==data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('editor', type=Path, help='executable compact editor')
@@ -438,6 +477,8 @@ def main():
         page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         foreign_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
+        foreign_readers.check(args.editor.resolve(), work)
+        installed_foreign(reference, args.editor.resolve(), work)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

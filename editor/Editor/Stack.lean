@@ -19,7 +19,7 @@ def layout (head : ByteArray) (size : Nat) : E (Format × List Nat) := do
 def withTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
   bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
 
-def byteOffset (f : Format) (base : Nat) := base + f.programFlags + (if f.big then 3 else 0)
+def byteOffset (f : Format) (base : Nat) := base + f.programFlags + f.lowByte 4
 def bit (x : UInt8) := x.toBitVec.getLsbD 0
 private def flagsByte (src : ByteArray) (i : Nat) := src.data[i]?.getD 0
 
@@ -40,10 +40,8 @@ private def fill (src : ByteArray) (f : Format) (base : Nat) (want : Bool) : E B
     s.2.all (fun r => r.kind == 8 || !row.overlaps r.file) &&
     p.2.all (fun r => r.kind == 1 || (r.kind == 6 && r.file == p.1) || !row.overlaps r.file)
     do throw "occupied spare program header"
-  let kind := Header.le tag 4
-  let raw := if f.big then ByteArray.mk kind.data.reverse else kind
-  let pos := base+f.pick 28 48+(if f.big then f.width-1 else 0)
-  return Header.emit src [(base,raw),(byteOffset f base,⟨#[if want then 7 else 6]⟩),(pos,⟨#[1]⟩)]
+  let pos := base+(f.rowAlignment true)+f.lowByte f.width
+  return Header.emit src [(base,f.encode tag 4),(byteOffset f base,⟨#[if want then 7 else 6]⟩),(pos,⟨#[1]⟩)]
 
 def set (src : ByteArray) (want : Bool) : E ByteArray := do
   let (f,bases) ← layout (src.extract 0 64) src.size

@@ -56,6 +56,15 @@ private def mapped (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
   require ((Area.mk p.va p.file.len).covers target && p.file.len ≤ p.extent) "unbacked runtime table"
   return (p,p.file.pos + (target.pos-p.va))
 
+/-- A declared file origin supplies this runtime read in every compatible page
+    world. The effective last LOAD can override the declared owner's page. -/
+private def sourcePages (ps : Array Entry) (pool : Option (Entry × Nat)) : List Nat :=
+  Header.pageSizes.filter fun q => Header.compatible ps q && pool.all fun (s,flags) =>
+    Header.filePages ps q flags s.file.pos s.va s.file.len
+
+private def effectiveRead (ps : Array Entry) (worlds : List Nat) (off va len : Nat) : Bool :=
+  worlds.contains 4096 && worlds.all (fun q => Header.filePagesWith ps q (fun flags => flags &&& 4 != 0) off va len)
+
 private def backing (ps : Array Entry) (sec : Entry) : E Entry := do
   let (p,off) ← mapped ps ⟨sec.va,sec.file.len⟩
   require (off == sec.file.pos) "runtime and section file origins differ"
@@ -118,15 +127,25 @@ private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
 
 /-- Bound symbol lookup through each runtime hash table and its canonical section.
     A terminal GNU chain word bounds every admitted bucket even on a hash collision. -/
-private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : Nat) : E Unit := do
+private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : Nat) (visible : Nat → Nat → Nat → Bool) : E (List Area) := do
+  let mut bounds := []
+  let f := Header.format b
   for (kind,tag) in [(5,4),(0x6ffffff6,0x6ffffef5)] do
     let secs := v.ss.toList.filter (·.kind == kind)
-    if secs.isEmpty && !v.has tag then continue
+    if secs.isEmpty then
+      unless v.has tag do continue
+      let va ← v.value tag
+      let n := if kind == 5 then 8 else 16
+      let (_,off) ← mapped v.ps ⟨va,n⟩
+      require (visible off va n && (← f.read b off 4) == 0) "unbounded runtime hash without section"
+      bounds := ⟨va,n⟩ :: bounds
+      continue
     let h ← unique secs "ambiguous hash owner"
     let _ ← backing v.ps h
-    require (h.va == (← v.value tag) && (v.ss[h.info]?.map (·.base)) == some sym.base) "hash owners differ"
+    require (visible h.file.pos h.va h.file.len && h.va == (← v.value tag) && (v.ss[h.info]?.map (·.base)) == some sym.base) "hash owners differ"
+    bounds := ⟨h.va,h.file.len⟩ :: bounds
     require (h.file.len ≥ (if kind == 5 then 8 else 16)) "truncated hash header"
-    let field := fun off => Header.word b (h.file.pos+off) 4
+    let field := fun off => f.read b (h.file.pos+off) 4
     let buckets ← field 0
     let n ← field 4
     require (buckets > 0) "invalid hash bounds"
@@ -135,7 +154,7 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
       for i in [:buckets+n] do require ((← field (8+4*i)) < count) "unbounded SysV hash index"
     else
       let bloom ← field 8
-      let bucketBase := 16+8*bloom
+      let bucketBase := 16+f.width*bloom
       let chainBase := bucketBase+4*buckets
       require (bloom > 0 && chainBase ≤ h.file.len) "truncated GNU hash buckets"
       let mut lastBucket := 0
@@ -153,51 +172,88 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
             break
         require stopped "GNU hash chain exceeds its symbol or file extent"
 
+  return bounds
+
+/-- The width of the *destination*, which may differ from the ELF word. The
+    32-bit cases admit ordinary pointer slots only; an instruction relocation
+    needs its own field and implicit-addend interpretation. -/
+private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat := do
+  if !f.wide then
+    require ((machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
+      (machine == 22 && [10,11].contains kind)) "unsupported ELF32 relocation"
+    return 4
+  require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
+  if kind == 5 || kind == 1024 then return symSize
+  if kind == 36 || kind == 1031 then return 16
+  if [14,15].contains kind then return 1
+  if [12,13,259,262].contains kind then return 2
+  if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then return 4
+  if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
+      1025,1026,1027,1028,1029,1030,1032].contains kind then return 8
+  throw "unknown relocation target width"
+
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
-private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) : E (List Area) := do
-  let visit := fun (va size step : Nat) (acc : List Area) => do
+private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat) : E (List Area) := do
+  let f := Header.format b
+  let w := f.width
+  let stride := f.pick 16 24
+  let machine ← f.read b 18 2
+  let origin := fun (va len : Nat) => do
+    let (_,off) ← mapped v.ps ⟨va,len⟩
+    if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
+    return off
+  let visit := fun (va size relatives : Nat) (rela : Bool) (acc : List Area) => do
+    let step := (if rela then 3 else 2)*w
     let mut occupied := acc
     require (size % step == 0) "partial relocation"
     if size > 0 then
-      let (_,off) ← mapped v.ps ⟨va,size⟩
-      if observe then
-        require (step == 24) "relocation uses implicit addends"
-        occupied := ⟨va,size⟩ :: occupied
+      let off ← origin va size
+      if observe then occupied := ⟨va,size⟩ :: occupied
       for i in [:size/step] do
         let atRel := off+step*i
-        let info ← Header.word b (atRel+8) 8
-        require (info / 2^32 < count) "relocation demands an undeclared symbol"
-        if observe then
-          let dest ← Header.word b atRel 8
-          let addend ← Header.word b (atRel+16) 8
-          let symVA := (← v.value 6) + 24*(info/2^32)
-          let (_,sym) ← mapped v.ps ⟨symVA,24⟩
-          let symbol ← Header.word b (sym+8) 8
-          let kind := info % 2^32
-          if kind == 0 then continue
-          require (((← Header.word b 18 2) == 62) == (kind < 256)) "unsupported architecture relocation"
-          let width ← if kind == 5 || kind == 1024 then Header.word b (sym+16) 8
-            else if kind == 36 || kind == 1031 then pure 16
-            else if [14,15].contains kind then pure 1
-            else if [12,13,259,262].contains kind then pure 2
-            else if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then pure 4
-            else if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
-                1025,1026,1027,1028,1029,1030,1032].contains kind then pure 8
-            else throw "unknown relocation target width"
-          occupied := ⟨dest,width⟩ :: ⟨addend,1⟩ :: ⟨(symbol+addend)%2^64,1⟩ :: occupied
+        let info ← f.read b (atRel+w) w
+        let split := f.pick 256 (2^32)
+        let index := info/split
+        let kind := info%split
+        let relative := ((machine == 3 || machine == 62) && kind == 8) || (machine == 40 && kind == 23) ||
+          (machine == 183 && kind == 1027)
+        require (i ≥ relatives || (relative && index == 0)) "uninspected relative relocation prefix"
+        require (f.wide || !relative || index == 0) "nonlocal ELF32 base-relative relocation"
+        require (index < count) "relocation demands an undeclared symbol"
+        if !observe || kind == 0 then continue
+        let dest ← f.read b atRel w
+        let sym ← origin ((← v.value 6)+stride*index) stride
+        let symbol ← f.read b (sym+f.pick 4 8) w
+        let width ← relocWidth f machine kind (← f.read b (sym+f.pick 8 16) w)
+        if !f.wide && machine == 40 then require (dest%4 == 0) "unaligned ARM relocation slot"
+        require ((if f.wide || machine == 22 then rela else !rela)) "unsupported relocation format"
+        let mut addend := 0
+        if rela then addend ← f.read b (atRel+2*w) w
+        if !f.wide && (relative || (machine == 3 && kind == 7) || machine == 40 || (machine == 22 && kind == 11)) then
+          -- Lazy JMP_SLOT holds a resolver address, independently of its zero REL
+          -- addend. ARM GLOB_DAT can use the word as an implicit address addend.
+          let initial ← f.read b (← origin dest w) w
+          occupied := ⟨initial,1⟩ :: occupied
+          if machine == 40 then occupied := ⟨initial/2*2,1⟩ :: occupied
+          if relative || (machine == 40 && kind == 21) then addend := initial
+        let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
+        occupied := ⟨dest,width⟩ :: ⟨addend,1⟩ :: ⟨target,1⟩ :: occupied
+        if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
     return occupied
   let mut all := []
-  for (ptr,sz,ent,n,step) in [(7,8,9,0x6ffffff9,24),(17,18,19,0x6ffffffa,16)] do
+  for (ptr,sz,ent,n,rela) in [(7,8,9,0x6ffffff9,true),(17,18,19,0x6ffffffa,false)] do
     if v.has ptr || v.has sz || v.has n then
       let size ← v.value sz
+      let step := (if rela then 3 else 2)*w
       require ((← v.value ent) == step) "invalid dynamic relocation stride"
-      if v.has n then require ((← v.value n)*step ≤ size) "relative relocation count exceeds table"
-      all ← visit (← v.value ptr) size step all
+      let relatives ← if v.has n then v.value n else pure 0
+      require (relatives*step ≤ size) "relative relocation count exceeds table"
+      all ← visit (← v.value ptr) size relatives rela all
   if v.has 23 || v.has 2 || v.has 20 then
     let ty ← v.value 20
     require (ty == 7 || ty == 17) "unknown PLT relocation format"
-    all ← visit (← v.value 23) (← v.value 2) (if ty == 7 then 24 else 16) all
+    all ← visit (← v.value 23) (← v.value 2) 0 (ty == 7) all
   return all
 
 private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
@@ -234,8 +290,8 @@ private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
     if kind == 11 then
       require (count == 24) "invalid DT_SYMENT"
       let symbols := sec.file.len/24
-      v.hashExtent b sec symbols
-      let _ ← v.relocations b symbols false
+      let _ ← v.hashExtent b sec symbols (fun _ _ _ => true)
+      let _ ← v.relocations b symbols false []
     else
       require ((← Header.word b (sec.base+44) 4) == count) "version record counts differ"
       let definition := kind == 0x6ffffffd
@@ -303,17 +359,19 @@ private def assign (original : ByteArray) (refs : List Reference) (request : Req
     can subscribe to its parsed table instead of all its representation bytes. -/
 private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
     (dynamicRoot : Option Entry) : E (List (Nat × Nat × Area)) := do
+  let f := Header.format b
+  let stride := f.pick 16 24
   let mut reads := []
   for s in ss do
     if s.kind != 2 && s.kind != 11 then continue
-    require ((← Header.word b (s.base+56) 8) == 24 && s.file.len % 24 == 0) "invalid symbol stride"
-    for i in [:s.file.len/24] do
-      let recPos := s.file.pos+24*i
-      let info ← Header.word b (recPos+4) 1
-      let owner ← Header.word b (recPos+6) 2
+    require ((← f.read b (s.base+f.pick 36 56) f.width) == stride && s.file.len % stride == 0) "invalid symbol stride"
+    for i in [:s.file.len/stride] do
+      let recPos := s.file.pos+stride*i
+      let info ← f.read b (recPos+f.pick 12 4) 1
+      let owner ← f.read b (recPos+f.pick 14 6) 2
       if info % 16 != 1 || owner == 0 then continue
-      let va ← Header.word b (recPos+8) 8
-      let size ← Header.word b (recPos+16) 8
+      let va ← f.read b (recPos+f.pick 4 8) f.width
+      let size ← f.read b (recPos+f.pick 8 16) f.width
       let lo := max va memory.pos
       let hi := min (va+size) memory.stop
       if lo < hi then
@@ -321,53 +379,75 @@ private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
         -- Its value is the interpreted table, including the requested edits.
         if let some d := dynamicRoot then
           if info == 1 && va == d.va && size == d.file.len && (ss[owner]?.map (·.base)) == some d.base &&
-              (← Header.word b (recPos+5) 1) % 4 == 2 then
+              (← f.read b (recPos+f.pick 13 5) 1) % 4 == 2 then
             if let some strings := ss[s.info]? then
               if strings.kind == 3 &&
-                  (StringPool.lookup (strings.file.bytes b) (← Header.word b recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
+                  (StringPool.lookup (strings.file.bytes b) (← f.read b recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
                 continue
         reads := (s.base,i,⟨lo-memory.pos,hi-lo⟩) :: reads
   return reads
 
+private def uninspectedRelocTag (machine t : Nat) :=
+  (machine == 8 && (t == 3 || (0x70000000 ≤ t && t < 0x7fffffff))) ||
+  (machine == 183 && [0x70000011,0x70000012,0x70000013].contains t) ||
+  [35,36,37,0x40000026,0x6000000f,0x60000010,0x60000011,0x60000012,0x6fffe000,0x6fffe001,0x6fffe003,
+   0x6ffffdf6,0x6ffffef8,0x6ffffefe].contains t
+
+private def uninspectedRelocSection (machine k : Nat) :=
+  (machine == 183 && k == 0x70000004) || [19,0x40000014,0x60000001,0x60000002,0x6fffff00,0x6ffffffa].contains k
+
 /-- Check the supported runtime relocations and require any section-declared
     relocation table to be covered by an inspected runtime table. -/
-private def Image.relocationReads (v : Image) (src : ByteArray) : E (List Area) := do
-  require (![35,36,37,0x6000000f,0x60000010,0x60000011,0x60000012].any v.has)
+private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) : E (List Area) := do
+  let f := Header.format src
+  let machine ← f.read src 18 2
+  require (!v.active.any (fun r => uninspectedRelocTag machine r.tag))
     "uninspected packed relocations"
-  let mut tables : List Area := []
-  for (ptr,size) in [(7,8),(17,18),(23,2)] do
-    if v.has ptr then tables := ⟨← v.value ptr,← v.value size⟩ :: tables
+  let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
+  let _ ← backing v.ps sym
+  let stride := f.pick 16 24
+  require (effectiveRead v.ps worlds sym.file.pos sym.va sym.file.len && (← v.value 6) == sym.va && (← v.value 11) == stride) "unsupported runtime symbol table"
+  let mut tables : List (Nat × Area) := []
+  for (ptr,size,kind) in [(7,8,4),(17,18,9),(23,2,0)] do
+    if v.has ptr then
+      let k ← if ptr == 23 then (fun t => if t == 7 then 4 else 9) <$> v.value 20 else pure kind
+      tables := (k, Area.mk (← v.value ptr) (← v.value size)) :: tables
   for s in v.ss do
     if s.file.len == 0 then continue
     if s.kind == 4 || s.kind == 9 then
       let _ ← backing v.ps s
-      require (tables.any (fun a => a.covers ⟨s.va,s.file.len⟩)) "uninspected relocation section"
-    require (![19,0x60000001,0x60000002,0x6fffff00].contains s.kind) "uninspected packed relocation section"
-  if tables.isEmpty && !v.has 6 then return []
-  let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
-  let _ ← backing v.ps sym
-  require ([62,183].contains (← Header.word src 18 2) && (← v.value 6) == sym.va &&
-    (← v.value 11) == 24) "unsupported runtime symbol table"
-  v.relocations src (sym.file.len/24) true
+      let step := (if s.kind == 4 then 3 else 2)*f.width
+      require ((v.ss[s.info]?.map (·.base)) == some sym.base && (← f.read src (s.base+f.pick 36 56) f.width) == step &&
+        s.file.len%step == 0 && tables.any (fun (k,a) => k == s.kind && (s.va-a.pos)%step == 0 && a.covers ⟨s.va,s.file.len⟩))
+        "uninspected relocation section"
+    require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
+  let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
+  return hashes ++ (← v.relocations src (sym.file.len/stride) true worlds)
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
-def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none) : Option (List Area) := do
+def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+    (pool : Option (Entry × Nat) := none) : Option (List Area) := do
+  let worlds := sourcePages ps pool
   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
-  let tags := [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa,0x6000000f,0x60000010,0x60000011,0x60000012]
-  let mut relocs := ss.any (fun s => s.file.len > 0 && [4,9,19,0x60000001,0x60000002,0x6fffff00].contains s.kind)
+  let f := Header.format src
+  let machine ← (f.read src 18 2).toOption
+  let demands := fun (r : Row) => [2,7,8,17,18,20,23,0x6ffffff9,0x6ffffffa].contains r.tag ||
+    uninspectedRelocTag machine r.tag
+  let mut relocs := ss.any (fun s => s.file.len > 0 && (s.kind == 4 || s.kind == 9 || uninspectedRelocSection machine s.kind))
   for p in ps do
     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
     let _ ← (backing ps p).toOption
     let r ← (rows src p.file).toOption
-    relocs := relocs || r.any (fun row => tags.contains row.tag)
+    guard (effectiveRead ps worlds p.file.pos p.va ((r.length+1)*2*f.width))
+    relocs := relocs || r.any (fun x => demands x || [4,6,11,0x6ffffef5].contains x.tag)
   for s in ss do
     if s.kind != 6 || s.file.len == 0 then continue
     let r ← (rows src s.file).toOption
-    relocs := relocs || r.any (fun row => tags.contains row.tag)
+    relocs := relocs || r.any demands
   let intervals ← if !relocs then pure objects else do
-    let v ← (image src).toOption
-    return objects ++ (← (v.relocationReads src).toOption)
+    let v ← (image src true).toOption
+    return objects ++ (← (v.relocationReads src worlds).toOption)
   return Header.unionAreas intervals
 
 private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
@@ -479,7 +559,7 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders : List 
 
 private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat) : E Writes := do
   if pool.size == v.pool.size then return []
-  let some memory := protectedMemory src v.ps v.ss (some v.dynamic) | throw "uninspected pool placement readers"
+  let some memory := protectedMemory src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
   -- retain their bytes, including aliases of these tables through other LOADs.
@@ -509,10 +589,8 @@ def cacheMarker (b : ByteArray) : Bool := Id.run do
        (c == 46 && b.extract i (i+named.size) == named) then return true
   return false
 
-private def witness (action : E α) : E { x // action = .ok x } :=
-  match action with
-  | .ok x => .ok ⟨x,rfl⟩
-  | .error e => .error e
+private abbrev witness (action : E α) : E { x // action = .ok x } :=
+  MonadAttach.attach (m := ExceptT String Id) action
 
 abbrev PathWindow := ByteArray × ByteArray × ByteArray
 
@@ -671,7 +749,7 @@ private def Image.shiftable (v : Image) (src : ByteArray) (start bytes : Nat) : 
   if v.has 6 then
     let syms ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
     let a : Area := ⟨v.dynamic.va+start,bytes⟩
-    require ((← v.relocations src (syms.file.len/24) true).all (!a.overlaps ·)) "relocation refers to compacted DYNAMIC storage"
+    require ((← v.relocations src (syms.file.len/24) true (sourcePages v.ps (some (v.strtab,v.load.info)))).all (!a.overlaps ·)) "relocation refers to compacted DYNAMIC storage"
 
 private theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
   cases h; rfl

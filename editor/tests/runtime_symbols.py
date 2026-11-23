@@ -19,6 +19,7 @@ def check(editor, work, library, sections, dynamic, run):
             assert run([editor, '--print-rpath', dst]).stdout == f'{old}\n'
             assert run([work/'load', dst]).stdout == '17\n'
 
+    runtime_dynsym(editor, work, sections, run)
     overlay_pages(editor, work, library, dynamic, run)
     pool_observers(editor, work, library, sections, dynamic, run)
     for style in ('gnu', 'sysv', 'both'):
@@ -153,3 +154,70 @@ def pool_observers(editor, work, library, sections, dynamic, run):
         else:
             assert not edit.returncode and run([sys.executable,'-c',sample,dst]).stdout == before, (case,edit)
             assert (origin(dst.read_bytes()) == normal) == (case in ('same-lane','other-page'))
+
+
+def runtime_dynsym(editor, work, sections, run):
+    """An exported object uses the loaded DT_SYMTAB even when no relocations exist."""
+    src, out = work/'symbol-pie', work/'edited-symbol-pie'
+    original, short = work/'original-ld.so.2', work/'ld'
+    loader = run([editor, '--print-interpreter', sys.executable]).stdout.rstrip()
+    for name in (original, short):
+        name.symlink_to(loader)
+    run(['cc','-fPIE','-ffreestanding','-fno-asynchronous-unwind-tables','-c','-x','c','-','-o',work/'sym.o'],
+        data='unsigned char watched=77; void _start(void){__builtin_trap();}')
+    run(['ld.bfd','-pie','-E','--hash-style=gnu','-z','max-page-size=65536','--section-start=.dynsym=0x150000',
+         '--dynamic-linker',original,'-o',src,work/'sym.o'])
+    inspector = work/'inspect-symbol.so'
+    run(['cc','-shared','-fPIC','-x','c','-','-o',inspector,'-ldl'], data=
+        '#define _GNU_SOURCE\n#include <dlfcn.h>\n#include <unistd.h>\n'
+        '__attribute__((constructor)) static void watch(void){ unsigned char *s=dlsym(RTLD_DEFAULT,"watched"); _exit(s?*s:222);}')
+    guest = lambda file: run([file],env={'LD_PRELOAD':str(inspector)},ok=False).returncode
+    assert guest(src)==77
+    data = src.read_bytes()
+    shoff, shent, ss = sections(data)
+    assert not any(s[1] in (4,9,19) and s[5] for s in ss)
+    syms, = [s for s in ss if s[1]==11]
+    pos, = [i for i in range(syms[4],syms[4]+syms[5],syms[9])
+            if data.startswith(b'watched\0',ss[syms[6]][4]+struct.unpack_from('<I',data,i)[0])]
+    start, = struct.unpack_from('<Q',data,32)
+    count, = struct.unpack_from('<H',data,56)
+    ph = [struct.unpack_from('<II6Q',data,start+i*56) for i in range(count)]
+    interp, = [p for p in ph if p[0]==3]
+    load, = [p for p in ph if p[0]==1 and p[3]<=syms[3]<p[3]+p[5]]
+    assert load[2]%65536==load[3]%65536==0 and load[5]<0xff0
+    spare = next(i for i,p in enumerate(ph) if p[0]==0x6474e552)
+    insert = ph.index(load)+1
+    for shadow in (False,True):
+        b = bytearray(data)
+        active = load[2]
+        if shadow:
+            active = (len(data)+65535)//65536*65536
+            b.extend(bytes(active-len(b))+data[load[2]:load[2]+65536].ljust(65536,b'\0'))
+        b[start+56*(insert+1):start+56*(spare+1)] = data[start+56*insert:start+56*spare]
+        struct.pack_into('<II6Q',b,start+56*insert,1,load[1],active+0xff0,load[3]+0xff0,load[3]+0xff0,1,1,65536)
+        struct.pack_into('<Q',b,active+pos-load[2]+8,interp[3]+interp[5]-4)
+        src.write_bytes(b)
+        assert guest(src)==ord('o')
+        out.write_bytes(b'sentinel'); out.chmod(0o755)
+        result = run([editor,'--set-interpreter',short,'--output',out,src],ok=False)
+        if shadow:
+            assert result.returncode and out.read_bytes()==b'sentinel', result
+        else:
+            assert not result.returncode and guest(out)==ord('o'), result
+
+    # glibc skips a map whose selected hash has zero buckets. Its independent
+    # DT pointer can survive removal of the GNU_HASH section declaration.
+    i, h = next((i,h) for i,h in enumerate(ss) if h[1]==0x6ffffff6)
+    for empty in (False,True):
+        b = bytearray(data)
+        struct.pack_into('<I',b,shoff+i*shent+4,1)
+        if empty:
+            struct.pack_into('<I',b,h[4],0)
+        src.write_bytes(b)
+        assert guest(src)==(222 if empty else 77)
+        out.write_bytes(b'sentinel')
+        result = run([editor,'--set-interpreter',short,'--output',out,src],ok=False)
+        if empty:
+            assert not result.returncode and guest(out)==222, result
+        else:
+            assert result.returncode and out.read_bytes()==b'sentinel', result

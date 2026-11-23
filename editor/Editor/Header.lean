@@ -147,10 +147,45 @@ def fileReaders (ps : Array Entry) (memory : List Area) : List Area := Id.run do
 def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool :=
   filePagesWith ps page (· == flags) pos va len
 
+/-- The ELF identification bytes select the gABI record layout and byte order. -/
+structure Format where
+  wide : Bool
+  big : Bool
+
+def format (head : ByteArray) : Format := ⟨head[4]? == some 2, head[5]? == some 2⟩
+
+def editFormat (head : ByteArray) : Bool := head[4]? == some 2 && head[5]? == some 1
+
+def Format.pick (f : Format) (elf32 elf64 : Nat) := if f.wide then elf64 else elf32
+def Format.width (f : Format) := f.pick 4 8
+def Format.read (f : Format) (b : ByteArray) (offset width : Nat) := word b offset width f.big
+def Format.headerSize (f : Format) := f.pick 52 64
+def Format.stride (f : Format) (program : Bool) := if program then f.pick 32 56 else f.pick 40 64
+
+/-- Wire offsets shared by program/section readers and metadata updates. -/
+def Format.rowOffset (f : Format) (program : Bool) := if program then f.pick 4 8 else f.pick 16 24
+def Format.rowAddress (f : Format) (program : Bool) := if program then f.pick 8 16 else f.pick 12 16
+def Format.rowSize (f : Format) (program : Bool) := f.pick (if program then 16 else 20) 32
+def Format.memorySize (f : Format) := f.pick 20 40
+def Format.rowInfo (f : Format) (program : Bool) := f.pick 24 (if program then 4 else 40)
+def Format.rowAlignment (f : Format) (program : Bool) := f.pick (if program then 28 else 32) 48
+def Format.programFlags (f : Format) := f.rowInfo true
+def Format.physical (f : Format) := f.pick 12 24
+def Format.lowByte (f : Format) (width : Nat) := if f.big then width-1 else 0
+def Format.limit (f : Format) := 256 ^ f.width
+
 abbrev Writes := List (Nat × ByteArray)
 
 def le (n : Nat) (width : Nat := 8) : ByteArray :=
   ⟨(Array.range width).map fun i => (n >>> (i*8)).toUInt8⟩
+
+/-- Encode the low width bytes of a representable scalar in the ELF's byte order. -/
+def Format.encode (f : Format) (value width : Nat) : ByteArray :=
+  let raw := le value width
+  if f.big then ⟨raw.data.reverse⟩ else raw
+
+def Format.putWord (f : Format) (base offset value : Nat) : Nat × ByteArray :=
+  (base+offset,f.encode value f.width)
 
 def emit (src : ByteArray) (ws : Writes) : ByteArray :=
   ws.foldl (fun b (i,raw) => raw.copySlice 0 b i raw.size) src
@@ -182,6 +217,7 @@ structure Tail where
 def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
     (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) : Option Tail := do
   guard (load.kind == 1 && load.file.len > 0 && load.file.len == load.extent && load.info &&& 4 != 0)
+  let f := format src
   let align := max 1 old.alignment
   let pos := if stay then old.file.pos else (max minimum load.file.stop+align-1)/align*align
   let va := load.va+(pos-load.file.pos)
@@ -190,8 +226,8 @@ def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
   let size := stop-load.file.pos
   let extra : Area := ⟨load.file.stop,stop-load.file.stop⟩
   let memory : Area := ⟨load.va+load.extent,extra.len⟩
-  guard (load.file.stop < stop && stop ≤ src.size && stop < 2^64 && va % align == 0 &&
-    load.va+size < 2^64 && (memory.pos-1)/4096 == (memory.stop-1)/4096 &&
+  guard (load.file.stop < stop && stop ≤ src.size && stop ≤ f.limit && size < f.limit && va % align == 0 &&
+    load.va+size ≤ f.limit && (memory.pos-1)/4096 == (memory.stop-1)/4096 &&
     (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
     ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
     ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)))
@@ -201,23 +237,7 @@ def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
   guard (pageSizes.all fun page =>
     let original := compatible ps page && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
     if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
-  return ⟨pos,va,memory,[(load.base+32,le size),(load.base+40,le size)]⟩
-
-/-- The ELF identification bytes select the gABI record layout and byte order. -/
-structure Format where
-  wide : Bool
-  big : Bool
-
-def format (head : ByteArray) : Format := ⟨head[4]? == some 2, head[5]? == some 2⟩
-
-def editFormat (head : ByteArray) : Bool := head[4]? == some 2 && head[5]? == some 1
-
-def Format.pick (f : Format) (elf32 elf64 : Nat) := if f.wide then elf64 else elf32
-def Format.width (f : Format) := f.pick 4 8
-def Format.read (f : Format) (b : ByteArray) (offset width : Nat) := word b offset width f.big
-def Format.programFlags (f : Format) := f.pick 24 4
-def Format.headerSize (f : Format) := f.pick 52 64
-def Format.stride (f : Format) (program : Bool) := if program then f.pick 32 56 else f.pick 40 64
+  return ⟨pos,va,memory,[f.putWord load.base (f.rowSize true) size, f.putWord load.base f.memorySize size]⟩
 
 structure TableSpec where
   pos : Nat
@@ -236,12 +256,12 @@ def tableSpec (head : ByteArray) (program : Bool) : Except String TableSpec := d
 def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
     (field : Nat → Nat → (Entry → Nat) → Except String Nat) : Except String Entry := do
   let kind ← field (if program then 0 else 4) 4 (·.kind)
-  let pos ← field (if program then f.pick 4 8 else f.pick 16 24) f.width (·.file.pos)
-  let size ← field (if program then f.pick 16 32 else f.pick 20 32) f.width (·.file.len)
-  let va ← field (if program then f.pick 8 16 else f.pick 12 16) f.width (·.va)
-  let extent ← if program then field (f.pick 20 40) f.width (·.extent) else pure size
-  let info ← field (if program then f.programFlags else f.pick 24 40) 4 (·.info)
-  let align ← field (if program then f.pick 28 48 else f.pick 32 48) f.width (·.alignment)
+  let pos ← field (f.rowOffset program) f.width (·.file.pos)
+  let size ← field (f.rowSize program) f.width (·.file.len)
+  let va ← field (f.rowAddress program) f.width (·.va)
+  let extent ← if program then field f.memorySize f.width (·.extent) else pure size
+  let info ← field (f.rowInfo program) 4 (·.info)
+  let align ← field (f.rowAlignment program) f.width (·.alignment)
   unless (!program && kind == 8) || pos+size ≤ fileSize do throw "ELF extent exceeds file"
   let name ← if program then pure 0 else field 0 4 (·.nameIndex)
   return ⟨base,kind,⟨pos,size⟩,va,extent,info,align,name⟩
@@ -315,14 +335,19 @@ theorem table_replace (pre old new post : ByteArray) (width : new.size = old.siz
     simp only [Area.bytes,Area.stop] at bytes
     simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
 
-theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : new.size = old.size)
     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
-    directory (pre ++ new ++ post) = directory (pre ++ old ++ post) := by
+    openDirectory (pre ++ new ++ post) editing = openDirectory (pre ++ old ++ post) editing := by
   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
-  simp only [directory,openDirectory,table_replace pre old new post width free]
+  simp only [openDirectory,table_replace pre old new post width free]
   rw [head]
+
+theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+    (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+    directory (pre ++ new ++ post) = directory (pre ++ old ++ post) :=
+  directoryFrame true pre old new post width free
 
 theorem splitWrite (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size) :
     ∃ pre old post : ByteArray, pre.size = i ∧ old.size = raw.size ∧
