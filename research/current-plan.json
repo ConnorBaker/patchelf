@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T18:41:00Z",
+  "updated_utc": "2026-11-23T19:02:52Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "The small whole editor is unproved. The current package implementation is the comparison baseline.",
-    "next_action": "Write and run one Lean file editor using the same executable ELF interpretation for three operations. Read/set EI_OSABI, substitute ordered DT_NEEDED names including a longer spelling, and shrink the search path under explicit dependency lookup results. Check the emitted files with those readers and upstream, include a combined command that distinguishes operation order, and measure all maintained implementation, proof and adapter code at this coverage.",
+    "status": "A first small executable now covers the scalar, growing-name and provider-sensitive comparison. Full command parity, whole-file source sufficiency and package-reference cleanup remain open.",
+    "next_action": "Use the actual upstream shrink and retained SONAME-suffix cases to derive which old name bytes may be erased. Compare a realization that keeps live references and removes obsolete-only package text with the append-only policy on the same inputs. Reuse its incidence of a reference into a string table for the version-provider filename as well as NEEDED. Check native loading, raw package references and useful original-source success; charge the full editor and avoid making preservation of unused indices a universal contract.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -21,12 +21,19 @@
       "combined": "--replace-needed libfirst.so libreplacement-long.so --shrink-rpath keeps old and emits NEEDED libreplacement-long.so.",
       "two_invocations": "Replacing first, then shrinking the intermediate file, keeps new and emits the same NEEDED name.",
       "verification": "Built the pinned upstream C++ sources and GNU fixtures, compared --print-rpath and --print-needed with readelf -d, and removed the temporary directory. This oracle concerns ELF metadata, not a claim that the combined result resolves the renamed library."
+    },
+    "first_implementation": {
+      "path": "../editor/README.md",
+      "runtime_and_proof_physical_lean": 505,
+      "native_c": 33,
+      "lake_configuration": 16,
+      "test_python": 315,
+      "imports_old_editor": false
     }
   },
   "continuation": {
-    "status": "work resumed on user instruction to course correct",
-    "action_pointer": "/current_gate/next_action",
-    "thread_goal_at_2026_11_23_1839_utc": "Previous objective paused. The goal API rejected replacement while the previous goal exists. The repository objective above contains the intended replacement text."
+    "status": "The whole-editor thread goal is active.",
+    "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
     "branch": "integration/lean-elf",
