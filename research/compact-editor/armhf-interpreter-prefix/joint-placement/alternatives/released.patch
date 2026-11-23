@@ -1,9 +1,6 @@
 --- a/editor/Editor/Dynamic.lean
 +++ b/editor/Editor/Dynamic.lean
-@@ -1099,4 +1099,36 @@
-     Prepended src out tag names :=
-   checkedProperty (prependChecked src tag names pageSize) h
- 
+@@ -1101,0 +1102,32 @@
 +/-- Keep each original LOAD and require any additional one to be page-disjoint.
 +    The same source-enrolled VAs then observe the same file coordinates. -/
 +private def keepsLoadOrigins (old fresh : Image) : Bool := Id.run do
@@ -36,32 +33,16 @@
 +      keepsLoadOrigins v final && Header.preserves src physical [(0,after)]) "joint reservation changed a reader"
 +    return (before,after)
 +
- end Editor.Dynamic
 --- a/editor/Editor/Interpreter.lean
 +++ b/editor/Editor/Interpreter.lean
-@@ -123,7 +123,8 @@
-   let out := Header.emit src (writes ++ body)
-   validate out path
- 
+@@ -126 +126,2 @@
 -def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
 +def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry)
 +    (lease : Option (Entry × List Area) := none) : E { b // Reads b path } := do
-   let q := s.entry
-   let old := q.file
-   let len := path.size+1
-@@ -133,7 +134,7 @@
-     old.len ≤ 4096 && ps.2.all (fun r => r.kind != 3 || r.base == p.base) &&
-     f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
-   let some memory := Dynamic.protectedMemory src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+@@ -136 +137 @@
 -  let spans := Header.fileReaders ps.2 memory
 +  let spans := Header.fileReaders ps.2 memory ++ (lease.map Prod.snd).getD []
-   let storage := metadata ++ owners s ps p spans false
-   let free := privatePrefix old storage
-   let claimed := owners s ps p spans true
-@@ -143,6 +144,14 @@
-     -- Existing LOAD backing can include unused bytes after the old section.
-     if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
-       if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
+@@ -145,0 +147,8 @@
 +  if let some (slot,_) := lease then
 +    for pos in [slot.file.pos,Header.firstFree (Header.unionAreas storage) slot.file.pos q.alignment len] do
 +      let va := slot.va+(pos-slot.file.pos)
@@ -70,13 +51,7 @@
 +      let some l := ps.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
 +        l.va+(pos-l.file.pos) == va && l.info &&& 4 != 0) | continue
 +      if let .ok b := resizedAt src path s p l pos va free storage claimed [] then return b
-   for stay in [true,false] do
-     for l in ps.2 do
-       let minimum := if stay then 0 else
-@@ -153,6 +162,13 @@
-       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
-       if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
-   throw "no private LOAD-backed interpreter range"
+@@ -155,0 +165,7 @@
 +
 +def withReleasedPath (src path name : ByteArray) (tag : Nat) (pageSize : Option Nat) : E (ByteArray × ByteArray) := do
 +  let (before,after) ← Dynamic.withReleasedPool src name tag pageSize fun staged slot orig => do
@@ -84,15 +59,9 @@
 +    let t ← rows staged true
 +    return (← resize staged path s t (← firstInterp t) (some (slot,orig))).val
 +  return (before,(← validate after path).val)
- 
- /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
-     loader name. An equal private field needs no table changes; other shapes use resize. -/
 --- a/editor/Main.lean
 +++ b/editor/Main.lean
-@@ -114,7 +114,17 @@
-         b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name] c.pageSize
-           else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
-         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+@@ -117 +117,11 @@
 -  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter)
 +  let mut joint := none
 +  if !c.interpreter.isEmpty then
@@ -105,16 +74,7 @@
 +        | throw (IO.userError reason)
 +      b := before
 +      joint := some after
-   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
-   let needsNames := c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
-     !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty
-@@ -131,7 +141,8 @@
-   else if let some executable := c.stack then
-     b ← IO.ofExcept (Stack.set b executable)
-   let mut edited := b
+@@ -134 +144,2 @@
 -  if c.removePath && !c.shrink then
 +  if let some ready := joint then edited := ready
 +  else if c.removePath && !c.shrink then
-     edited ← IO.ofExcept (Dynamic.remove b true [])
-   else if changePath then
-     if legacy.length + paths.length > 1 then
