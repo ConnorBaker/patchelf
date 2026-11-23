@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T20:04:00Z",
+  "updated_utc": "2026-11-23T20:23:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "The compact editor proves original-file success for a genuinely changed, equal-width ELF interpreter. Its actual emitted bytes reread through the named section, printable prefix, Linux PT_INTERP file string, bounded glibc mapped name and unchanged ELF directory. This supplements the original ABI and absent-deletion laws. Source sufficiency for changed dynamic names, general interpreter resizing and complete parity/concision remain open.",
-    "next_action": "Use the same three interpreter consumers for shorter and longer names. Compare an exact counted extent in the current slot and a new readable LOAD tail against the existing dynamic-pool placement. Keep numeric section and program-header owners, effective page backing, independent objects in .interp and repeated SET byte identity observable. Use the actual shorter/longer upstream scripts and direct loader withdrawal. Select a common placement calculation only if it removes maintained code across both live callers at matched observations. Broader flags, cache, ELF formats and DYNAMIC rehome remain visible in the suite.",
+    "status": "The compact command resizes interpreter text and edits the effective SONAME. Both use the same named section election, and both text placements share the geometry and byte authority of actual page mappings. Changed equal-width interpreter success follows from original ownership/resources. Successful resizes imply exact reread, and GNU/Nix/Conda programs exercise genuinely different widths. General changed-size and changed dynamic-name source sufficiency, complete parity and matched whole-editor concision remain open.",
+    "next_action": "Test one shared ELF field schema on the actual shorter-interpreter setter. Interpret updated section/program size fields from the original decoded rows, preserve the section-name election, and re-elect LOAD backing for the new length from the original LOADs. Compare against direct executable rereading at matched acceptance and include all proof, decoding and caller costs. An earlier shorter LOAD can become eligible only at the new width. Keep the positive in-place/source counterexample and the alternate-tail positive. The next cross-class use is explicit allocation page size and foreign row decoding: the 15 upstream scripts share a 4096 request; two ELF64 inputs already pass the text check without it, while eleven require ELF32. Measure requested geometry and loaded AT_PHDR in addition to the text.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,31 +34,33 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 778,
-        "Editor/Header.lean": 213,
-        "Editor/Interpreter.lean": 204,
+        "Editor/Dynamic.lean": 826,
+        "Editor/Header.lean": 318,
+        "Editor/Interpreter.lean": 228,
         "Editor/Output.lean": 7,
         "Editor/SearchPath.lean": 52,
+        "Editor/Section.lean": 78,
         "Editor/StringPool.lean": 178,
         "Editor/Versions.lean": 43,
-        "Main.lean": 127
+        "Main.lean": 141
       },
       "native_c": 33,
       "lake_configuration": 16,
       "test_python": {
-        "comparison.py": 441,
+        "comparison.py": 444,
         "deletion.py": 167,
         "dynamic_objects.py": 89,
-        "interpreter.py": 188,
+        "interpreter.py": 330,
         "prepend.py": 119,
         "program_headers.py": 91,
         "relocated_package.py": 61,
-        "runtime_symbols.py": 100
+        "runtime_symbols.py": 155,
+        "soname.py": 136
       },
       "imported_project_sources_from_older_command": 0,
       "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
-      "coverage": "AArch64 Linux native checks. Canonical little-endian ELF64 AArch64/x86-64 dynamic editing. Direct dependencies add (sorted request / ordered existing occurrences), remove and replace; paths print/set/add/shrink/remove with optional force mode. Inserted rows use room in the common declared DYNAMIC; growing spelling can remain, move within a LOAD or use new read-only backing. On difficult layouts the PHT and pool have distinct address obligations. Program controls inspect AT_PHDR, dl_iterate_phdr, complete live-vs-disk PHT and zero-initialized BSS. The separate interpreter interpretation supports printing the named ELF64 little-endian field and private equal-width SET with re-elected coherent kernel and mapped names. Native coverage AArch64 Linux/glibc.",
-      "limitations": "Original-file absence implies actual successful byte identity. Successful removal implies repeated identity subject to the conservative path cache-marker check. Directory preservation for in-place overwrite and pool fitting separately have sufficient source conditions. Original-source success for a changed whole ELF still requires other actual reader/resource obligations. Observations do not encompass every machine-code reader or loader ABI. Cache identities/invalidation, no-spare DYNAMIC growth, independent table owners, interpreter/SONAME changes, other commands, and class/endian coverage are incomplete. Whole-editor concision remains unmeasured at matched full behavior. For interpreter resizing exact counted sizes matter. Equal-width admission conservatively refuses different origins and shared declared ranges. General ELF and unregistered readers, including independent symbols defined inside the same section, have no blanket retention theorem.",
+      "coverage": "Little-endian ELF64 interpreter, dynamic names for canonical AArch64/x86-64 files. Query/set ABI. Add/remove/replace direct dependencies, print/set/add/shrink/remove RPATH/RUNPATH and select path mode. SONAME uses the last active tag, or inserts into spare DYNAMIC capacity. Shared partial realization for interpreter and dynamic string storage. Four fresh interpreter observations, real program and loader runs on AArch64 Linux. GNU, Nix, Conda and actual NAR scanner scopes in the suite receipt.",
+      "limitations": "Source-to-success for private equal-width interpreter writes, ABI writes and absent deletions. Other interpreter resizes have successful-result readback and real ordinary successes; a general original-layout sufficiency theorem is open. Numeric field and payload alias protections are scoped to elected readers; arbitrary machine-code aliases and global ABI behavior are open. Absent DYNAMIC insertions require spare room; cache invalidation, full raw argv and embedded NUL policies, foreign schemas, page-size and remaining upstream commands are open.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
@@ -66,21 +68,23 @@
         "dynamic_table": "Stable compaction can silently change a relocated word from 24 to 1. A whole local hidden _DYNAMIC object bound to the actual section is the canonical table; changing only its name distinguishes an independent raw object. Positional flags stay attached to retained targets, including after an earlier row is removed.",
         "versions": "An unchanged orphaned version filename fails to load in one context but the very same edited ELF runs when a retained dependency brings the same provider name back transitively.",
         "mapping": "A later LOAD can shadow a new pool from a different file origin even though section coverage agrees. Extending the final writable LOAD through EOF can break BSS and still print the expected ordinary result. Placing the table and pool together can waste over 2 MiB to preserve a relation that only the PHT needs.",
-        "interpreter": "A named section can say A on a runnable original whose kernel interpreter is B. Equal-width SET to new B switches actual loaded inode on coherent originals. A later one-byte LOAD can additionally shadow the glibc name on the same page; moving it to the adjacent page restores admission. An unterminated last PT_INTERP byte prevents exec even if a shorter C string can be printed."
+        "interpreter": "A named section can say A on a runnable original whose kernel interpreter is B. Equal-width SET to new B switches actual loaded inode on coherent originals. A later one-byte LOAD can additionally shadow the glibc name on the same page; moving it to the adjacent page restores admission. An unterminated last PT_INTERP byte prevents exec even if a shorter C string can be printed.",
+        "placement": "An exported symbol can read pool payload through a second LOAD, or one byte within the first LOAD size field. Shifting two bytes, accepting an unchanged high byte, falling back to fresh backing or refusing can be correct depending on the original demands. Treating GNU_RELRO as opaque file contents regressed 18 earlier passing tests. The corrected policy preserves its protection meaning.",
+        "soname": "A real earlier section named .dynstr can make upstream print a different name from the linked table. The compact command declines on disagreement. For agreeing owners, two SONAME entries can share their old index yet only the final row changes. GNU ld writes the selected name to new NEEDED."
       },
-      "runtime_and_proof_physical_lean": 1602,
+      "runtime_and_proof_physical_lean": 1871,
       "previous_product": {
-        "commit": "8f9e251e0818ff9e7677fc60448adc2b092b3f7e",
-        "plan": "275aa9309:research/current-plan.json",
-        "physical_lean": 1381,
-        "full_upstream_suite": "21 pass/44 fail/10 skip; both property 25 runnable passes at seed 2085591"
+        "commit": "806750943370f3ec6be9e4c4f200d71918e6da74",
+        "plan": "e271f6bea:research/current-plan.json",
+        "physical_lean": 1602,
+        "full_upstream_suite": "22 pass/43 fail/10 skip; both property 25 runnable passes at seed 2085591"
       },
-      "source": "806750943370f3ec6be9e4c4f200d71918e6da74",
+      "source": "95ebe14bf252314c4acd81690b6769db3a32c7ac",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "passed": 22,
-          "failed": 43,
+          "passed": 32,
+          "failed": 33,
           "skipped": 10
         },
         "upstream": {
@@ -91,9 +95,14 @@
         "seed": 2085591,
         "runnable_property_cases_passed_by_both": 25,
         "compact_property_attempts": 33,
-        "actual_master_checked": "git ls-remote upstream refs/heads/master refs/heads/unstable on 2026-11-23 returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head."
+        "actual_master_checked": "git ls-remote upstream refs/heads/master refs/heads/unstable on 2026-11-23 returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head.",
+        "distinct_compact": {
+          "passed": 31,
+          "failed": 33,
+          "skipped": 10
+        }
       },
-      "verification": "Independent clean Lake build reproduced the native SHA256 in the suite receipt. Fresh leanchecker Main, individual module elaboration with warnings as errors and the native comparison driver passed."
+      "verification": "Independent cold Lake build reproduced the recorded native digest. Fresh leanchecker Main and all modules with warnings as errors passed. Native comparison used the installed Nix NAR scanner; package and eligible-hash results are bound to this executable."
     }
   },
   "continuation": {
