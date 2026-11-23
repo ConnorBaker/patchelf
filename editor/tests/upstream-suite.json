@@ -1,0 +1,199 @@
+{
+  "source": {
+    "upstream_cpp_and_tests": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "upstream_version": "0.19.3",
+    "compact_product_commit": "a2738ece8a41b9dcd781459dca3700cb627974f6",
+    "compact_editor_tree_before_receipt": "6f271a7a983300279a9d46c2862ee56bb63c14ab",
+    "compact_toolchain": "leanprover/lean4:v4.29.1"
+  },
+  "host": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "Linux 7.0.0-1025-nvidia aarch64",
+    "page_bytes": 4096,
+    "libc": "glibc 2.39",
+    "tools": {
+      "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "g++": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+      "ld.gold": "GNU gold (GNU Binutils for Ubuntu 2.42) 1.16",
+      "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+      "automake": "automake (GNU automake) 1.16.5",
+      "autoconf": "autoconf (GNU Autoconf) 2.71",
+      "make": "GNU Make 4.3",
+      "tar": "tar (GNU tar) 1.35",
+      "gzip": "gzip 1.12",
+      "git": "git version 2.43.0"
+    },
+    "PATH": "/usr/bin:/bin",
+    "LC_ALL": "C",
+    "compiler_flags": "configure defaults: gcc / g++ -std=c++17, -g -O2",
+    "automake_environment": "PATCHELF_DEBUG=1; configured strip/nm/objdump/readelf/objcopy/strings"
+  },
+  "replay": {
+    "commands": [
+      "export LC_ALL=C PATH=/usr/bin:/bin",
+      "git archive 2b4b49d36b62690860414dd127f567be4f1f3208 | tar -x -C \"$WORK\"",
+      "cd \"$WORK\" && ./bootstrap.sh && ./configure && make -j4",
+      "sha256sum src/patchelf",
+      "SEED=2085591 make -j1 check",
+      "mkdir \"$RECORDS\" && mv tests/*.trs tests/*.log tests/scratch \"$RECORDS\"/",
+      "install -m755 \"$COMPACT\" src/patchelf && cmp src/patchelf \"$COMPACT\" && sha256sum src/patchelf",
+      "SEED=2085591 make -j1 check",
+      "sha256sum src/patchelf"
+    ],
+    "notes": "Use empty WORK and a new sibling RECORDS directory. The first run used the upstream default PID-derived seed 2085591, recorded and supplied for the second. Both suite runs were serial from the same source/build path, with the same compiled fixtures and unchanged test scripts. Each run hashed src/patchelf before and after; the compact copy replaced that file directly. C++ debug information embeds the temporary build path, so rebuilding elsewhere can change its hash.",
+    "observed_work": "/tmp/compact-upstream-T4LKG7Zc/src"
+  },
+  "executables": {
+    "cpp": {
+      "sha256": "3ee91e1f9b64734b84b2639ca16989583877c404c97b2feef6aa9f6bffeae0ac",
+      "bytes": 4244432
+    },
+    "compact": {
+      "sha256": "2ab17890c1debd64950ed603b5d4c96eb9b1450312a9e7a463541b5b1692fb9d",
+      "bytes": 4440960
+    }
+  },
+  "totals": {
+    "automake": {
+      "cpp": {
+        "PASS": 65,
+        "FAIL": 0,
+        "SKIP": 10,
+        "total": 75,
+        "make_exit": 0
+      },
+      "compact": {
+        "PASS": 5,
+        "FAIL": 61,
+        "SKIP": 9,
+        "total": 75,
+        "make_exit": 2
+      }
+    },
+    "distinct_scripts": {
+      "cpp": {
+        "PASS": 64,
+        "SKIP": 10
+      },
+      "compact": {
+        "FAIL": 60,
+        "PASS": 5,
+        "SKIP": 9
+      }
+    },
+    "note": "Automake lists empty-note.sh twice but executes it once. It counts the same result twice in test-suite.log. Neither run had ERROR, XFAIL or XPASS."
+  },
+  "property_rewrite": {
+    "cpp": {
+      "passed": 25,
+      "failed": 0,
+      "skipped_before_edit": 8,
+      "attempts": 33,
+      "seed": 2085591
+    },
+    "compact": {
+      "passed": 6,
+      "failed": 19,
+      "skipped_before_edit": 10,
+      "attempts": 35,
+      "seed": 2085591,
+      "first_failing_operation_counts": {
+        "--add-needed": 2,
+        "--remove-needed": 10,
+        "--remove-rpath": 5,
+        "--set-rpath": 1,
+        "--shrink-rpath": 1
+      }
+    },
+    "iteration_limit": 25,
+    "linkers": [
+      "default",
+      "bfd",
+      "gold"
+    ],
+    "comparison": "The seed matches. A refusal ends that generated case early, altering subsequent RNG consumption; the two runs need not generate the same sequence of later layouts."
+  },
+  "cases_columns": [
+    "test",
+    "cpp",
+    "compact",
+    "first_compact_diagnostic_or_scope"
+  ],
+  "cases": [
+    ["add-debug-tag.sh", "PASS", "FAIL", "unsupported or incomplete option --add-debug-tag"],
+    ["add-rpath.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["args-from-file.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["basic-flags.sh", "PASS", "FAIL", "unsupported or incomplete option --version"],
+    ["big-dynstr.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["build-id.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache-edits.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache-no-pie.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache-search-hint.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache-stale.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache-symtab.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["build-resolution-cache.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["change-abi.sh", "PASS", "PASS", ""],
+    ["contiguous-note-sections.sh", "PASS", "FAIL", "unsupported or incomplete option --set-interpreter"],
+    ["empty-note.sh", "PASS", "FAIL", "unsupported or incomplete option --set-interpreter"],
+    ["endianness.sh", "PASS", "FAIL", "dynamic editing requires little-endian ELF64"],
+    ["executable-header-rewrite.sh", "SKIP", "SKIP", "requires Linux x86-64"],
+    ["executable-page-growth.sh", "SKIP", "SKIP", "requires Linux x86-64"],
+    ["force-rpath.sh", "PASS", "FAIL", "unsupported or incomplete option --remove-rpath"],
+    ["grow-file.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["header-load-pht-growth.sh", "SKIP", "SKIP", "requires Linux x86-64"],
+    ["invalid-elf.sh", "PASS", "FAIL", "diagnostic/exit assertions; compact log only identifies script exit 1"],
+    ["large-page-dynamic.sh", "SKIP", "SKIP", "requires a 32-bit executable"],
+    ["modify-execstack.sh", "PASS", "FAIL", "unsupported or incomplete option --print-execstack"],
+    ["no-dynamic-section.sh", "PASS", "FAIL", "ELF extent exceeds file"],
+    ["no-gnu-hash.sh", "PASS", "FAIL", "unsupported or incomplete option --set-interpreter"],
+    ["no-rpath-alpha.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-amd64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-armel.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-armhf.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-hurd-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-ia64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-kfreebsd-amd64.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-kfreebsd-i386.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-mips.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-mipsel.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-pie-powerpc.sh", "PASS", "FAIL", "dynamic editing requires little-endian ELF64"],
+    ["no-rpath-powerpc.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-s390.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-sh4.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath-sparc.sh", "PASS", "FAIL", "unsupported or incomplete option --page-size"],
+    ["no-rpath.sh", "PASS", "FAIL", "unsupported or incomplete option --print-interpreter"],
+    ["output-flag.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["overlapping-segments-after-rounding.sh", "PASS", "PASS", "test body guarded by Linux x86-64; exits 0 without invoking editor on this host"],
+    ["phdr-corruption.sh", "PASS", "FAIL", "requires one PT_DYNAMIC"],
+    ["pht-collision.sh", "PASS", "FAIL", "unsupported or incomplete option --add-needed"],
+    ["plain-fail.sh", "PASS", "PASS", "loader control; never invokes editor"],
+    ["plain-needed.sh", "PASS", "FAIL", "unsupported or incomplete option --add-needed"],
+    ["plain-run.sh", "PASS", "PASS", "loader control; never invokes editor"],
+    ["preserve-init.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["print-execstack.sh", "PASS", "FAIL", "unsupported or incomplete option --print-execstack"],
+    ["property-rewrite.sh", "PASS", "FAIL", "see property_rewrite"],
+    ["remove-rld-map-rel.sh", "SKIP", "SKIP", "linked fixture has no MIPS_RLD_MAP_REL entry"],
+    ["rename-dynamic-symbols.sh", "PASS", "FAIL", "unsupported or incomplete option --rename-dynamic-symbols"],
+    ["repeated-updates.sh", "PASS", "FAIL", "unsupported or incomplete option --add-needed"],
+    ["replace-add-needed.sh", "PASS", "FAIL", "unsupported or incomplete option --set-soname"],
+    ["replace-needed.sh", "PASS", "PASS", ""],
+    ["set-empty-rpath.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["set-interpreter-long.sh", "PASS", "FAIL", "unsupported or incomplete option --print-interpreter"],
+    ["set-interpreter-same.sh", "PASS", "FAIL", "unsupported or incomplete option --print-interpreter"],
+    ["set-interpreter-short.sh", "PASS", "FAIL", "unsupported or incomplete option --print-interpreter"],
+    ["set-rpath-library.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["set-rpath-rel-map.sh", "SKIP", "SKIP", "linked fixture has no MIPS_RLD_MAP_REL entry"],
+    ["set-rpath.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["shared-rpath.sh", "PASS", "FAIL", "path editing requires a single RUNPATH"],
+    ["short-first-segment.sh", "SKIP", "SKIP", "requires Linux x86-64"],
+    ["shrink-rpath-with-allowed-prefixes.sh", "PASS", "FAIL", "unsupported or incomplete option --force-rpath"],
+    ["shrink-rpath.sh", "PASS", "FAIL", "path editing requires a single RUNPATH"],
+    ["soname.sh", "PASS", "FAIL", "unsupported or incomplete option --set-soname"],
+    ["strip-gap-rewrite.sh", "SKIP", "SKIP", "requires Linux x86-64"],
+    ["too-many-strtab.sh", "PASS", "FAIL", "inserting an absent RUNPATH is unsupported"],
+    ["verdef-relocate.sh", "SKIP", "FAIL", "inserting an absent RUNPATH is unsupported; available linkers did not relocate .gnu.version_d after the C++ edit; compact refused earlier"],
+    ["zsh-completion.sh", "SKIP", "SKIP", "zsh missing from /usr/bin:/bin"]
+  ]
+}

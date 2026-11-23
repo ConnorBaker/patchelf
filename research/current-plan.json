@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T19:16:00Z",
+  "updated_utc": "2026-11-23T19:22:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,7 +9,7 @@
   },
   "current_gate": {
     "status": "The compact command now sets, appends to and shrinks a present RUNPATH and replaces versioned dependencies. Role-indexed lookup, a constructive fitting-slot law and public name composition are checked. A moved GNU package and Nix scanner comparison pass. Whole-file dynamic source sufficiency, full upstream parity and whole-editor concision remain open.",
-    "next_action": "Derive successful actual Dynamic.edit on a present RUNPATH whose NUL-free replacement fits before the earliest retained suffix. Reuse StringPool.fitting and the existing numeric operand acquisition. Prove that original structural reads remain valid across the overwrite, including runtime-mapped relocation words, then reuse the real observed-name equation. Compare a reader with explicit byte supports against structural decomposition on the same ordinary ELF and one overlapping read. Avoid a second parser. If the proof representation expands across the full caller, change the representation. Once a composable source-to-file result is demonstrated, extend the same meaning to insertions/deletions that change the occurrence list.",
+    "next_action": "Generalize the ordered DYNAMIC edit from fixed-cardinality name substitution to stable deletion, first removing paths and selected NEEDED entries. Derive those commands from List.filter on the same ordered entries, with parameterized retained-name and version/file observations. Use one structural read-preservation argument for both in-place row deletion and a fitting RUNPATH overwrite, starting with original, cache-free, canonical inputs. Check actual emitted readers and the official remove/property cases, including a still-required versioned provider. Compare the total maintained code and the domain of the original-source success theorem. Extend to earlier insertion only after testing the null-slot and growth distinction. Do not spend a separate campaign proving a private byte operation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -61,7 +61,22 @@
       "runtime_and_proof_physical_lean": 850,
       "comparison_to_first": "850 physical Lean lines versus 505 at faf19f8e0 (+345). Includes the GNU name owners, runtime demand checks, SET/ADD and fitting-source proofs. This is an increase in both coverage and maintained size; no matched whole-editor concision credit.",
       "verification": "Reproducible commands in editor/README.md. The installed libnixstore check used intermediate native 78a2d74cead22662e33ed08898a1789005b5874645d44108cd88d08c1b66e9a5; default tests check both eligible raw hashes on the final executable. All native controls are AArch64 Linux. Root rebuilt the frozen final file set in an empty Lake directory, freshly checked Main with leanchecker, elaborated each source with warnings as errors, ran comparison.py against that native binary and checked that the original source files still matched. The warm build produced the same executable hash.",
-      "verified_native_sha256": "2ab17890c1debd64950ed603b5d4c96eb9b1450312a9e7a463541b5b1692fb9d"
+      "verified_native_sha256": "2ab17890c1debd64950ed603b5d4c96eb9b1450312a9e7a463541b5b1692fb9d",
+      "upstream_suite": {
+        "record": "../editor/tests/upstream-suite.json",
+        "upstream_cpp": {
+          "pass": 65,
+          "fail": 0,
+          "skip": 10
+        },
+        "compact": {
+          "pass": 5,
+          "fail": 61,
+          "skip": 9
+        },
+        "property_seed": 2085591,
+        "property_runs": "C++ 25/0, compact 6/19, eight generators skipped. Seventeen first failures involve removing NEEDED, removing paths, or adding NEEDED. Automake counts empty-note.sh twice. Only two compact passing scripts exercised the editor."
+      }
     }
   },
   "continuation": {
@@ -143,7 +158,7 @@
       "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-    "upstream_ref_check": "November 22: upstream master 2b4b49d36b62690860414dd127f567be4f1f3208, staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c, and no unstable head. The full 04:28 UTC query returned 14 heads. Staging is an ancestor of master. The selected integration has the same C++ src tree as upstream master. The local master checkout d0f70eea5 is 106 commits behind upstream."
+    "upstream_ref_check": "November 23: git ls-remote --heads upstream master staging unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. No unstable head was advertised. Staging is an ancestor of master."
   },
   "history": {
     "last_complete_plan": "plan-20261122-0442.json",
