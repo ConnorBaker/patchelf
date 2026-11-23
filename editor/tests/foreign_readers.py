@@ -8,6 +8,8 @@ import shutil
 import struct
 import subprocess
 
+from foreign_formats import observe
+
 
 LOADER = """.syntax unified
 .arm
@@ -43,12 +45,16 @@ _start:
  svc #0
 """
 I386 = """extern unsigned char dep, wet;
+extern unsigned char *const wet_address;
 extern const unsigned char __ehdr_start[] __attribute__((visibility("hidden")));
 unsigned char *unused(void) { return &wet; }
 void _start(void) {
  const unsigned *p=(const unsigned *)(__ehdr_start+*(const unsigned *)(__ehdr_start+28));
  while (p[0]!=3) p+=8;
- unsigned x=p[4], n=x>65535 ? *(const unsigned char *)x : dep;
+ unsigned unaligned; __builtin_memcpy(&unaligned,(const char *)p+14,sizeof unaligned);
+ unsigned x=p[4], n;
+ if (unaligned==(unsigned)wet_address) n=*wet_address;
+ else n=x>65535 ? *(const unsigned char *)x : dep;
  __asm__ volatile ("int $0x80" :: "a"(1),"b"(n)); __builtin_unreachable();
 }
 """
@@ -135,7 +141,7 @@ def check(editor, work):
         print('i386 raw tests enabled; glibc guest omitted: missing qemu-i386 or i386 ld-linux.so.2')
         q = None
     (d/'main.c').write_text(I386)
-    (d/'provider.c').write_text('unsigned char dep=73, wet=51;\n')
+    (d/'provider.c').write_text('unsigned char dep=73, wet=51; unsigned char *const wet_address=&wet;\n')
     build([cc,'--target=i386-linux-gnu','-O2','-fPIC','-ffreestanding','-fno-stack-protector','-c','main.c','provider.c'])
     build([ld,'-m','elf_i386','-shared','-soname','libcase.so','-o','libcase.so','provider.o'])
     build([ld,'-m','elf_i386','-pie','-dynamic-linker','/lib/ld-linux.so.2','--no-as-needed',
@@ -167,9 +173,14 @@ def check(editor, work):
         guest(q,src,exitcode)
         dest=edit(src,'/ldshort')
         assert (dest is not None)==accepted
-        if dest: guest(q,dest,exitcode)
+        if dest:
+            observe(dest,'/ldshort')
+            guest(q,dest,exitcode)
         return dest
-    for field,accepted,exitcode in [(interp+16,False,51),(interp+14,False,73),(interp+12,True,73),
+    # After GLOB_DAT, a libc process can read wet through the active PHT at
+    # either offset. The provider exports its pointer independently for the
+    # unaligned comparison; preserving four bytes in a retired PHT loses this read.
+    for field,accepted,exitcode in [(interp+16,False,51),(interp+14,False,51),(interp+12,True,73),
                                     (interp+28,True,73),(entry[1]+15,True,73)]:
         data=bytearray(raw)
         put(data,lead+24,p[6]|2)  # the dynamic linker legitimately writes this LOAD
@@ -179,6 +190,21 @@ def check(editor, work):
     dep,=[at for at in range(rel[4],rel[4]+rel[5],8) if symbol(at)==b'dep']
     got=read(raw,dep)
     slot=next(p[1]+got-p[2] for _,p in phs if p[0]==1 and p[2]<=got and got+4<=p[2]+p[4])
+    # A RELATIVE reads through a GOT pointer to the original PHT. Relocating
+    # the active PHT can preserve this read. A four-byte write starting exactly
+    # at the old table end is disjoint even though the original .interp starts there.
+    end = ph+len(phs)*32
+    assert end==entry[1]
+    for adjacent in [False,True]:
+        data=bytearray(raw)
+        put(data,slot,interp+16)
+        put(data,dep+4,8)
+        if adjacent:
+            put(data,lead+24,p[6]|2)
+            put(data,wet,end)
+        dest=check_case(data,True,entry[4])
+        actual=dest.read_bytes()
+        assert read(actual,28)!=ph and actual[interp+16:interp+20]==data[interp+16:interp+20]
     for relative in [False,True]:
         data=bytearray(raw)
         put(data,slot,entry[2]+16)  # original initializer points at '.' in the retired suffix

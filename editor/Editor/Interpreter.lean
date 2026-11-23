@@ -132,7 +132,8 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
   unless 0 < path.size && len ≤ 4096 && !path.data.contains 0 && q.kind == 1 &&
     old.len ≤ 4096 && ps.2.all (fun r => r.kind != 3 || r.base == p.base) &&
     f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
-  let some memory := Dynamic.protectedMemory src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+  let some support := Dynamic.memorySupport src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+  let memory := support.ranges
   let spans := Header.fileReaders ps.2 memory
   let storage := metadata ++ owners s ps p spans false
   let free := privatePrefix old storage
@@ -153,7 +154,7 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
       if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
   try
-    let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata memory claimed q.alignment pageSize
+    let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
     unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
     let staged := Header.emit src writes
     let after ← rows staged true

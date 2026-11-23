@@ -212,10 +212,16 @@ private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : 
   require (effectiveRead v.ps worlds (v.strtab.file.pos+i) va len) "ambiguous relocated string"
   return ⟨va,len⟩
 
+/-- All protected virtual byte ranges and the subset the dynamic linker writes. -/
+structure MemorySupport where
+  ranges : List Area := []
+  destinations : List Area := []
+  deriving Inhabited
+
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
 private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
-    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : E (List Area) := do
+    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : E MemorySupport := do
   let f := Header.format b
   let w := f.width
   let stride := f.pick 16 24
@@ -224,9 +230,10 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     let (_,off) ← mapped v.ps ⟨va,len⟩
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
-  let visit := fun (va size relatives : Nat) (rela : Bool) (acc : List Area) => do
+  let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
     let step := (if rela then 3 else 2)*w
-    let mut occupied := acc
+    let mut occupied := acc.ranges
+    let mut destinations := acc.destinations
     require (size % step == 0) "partial relocation"
     if size > 0 then
       let off ← origin va size
@@ -260,10 +267,12 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
           if relative || (machine == 40 && kind == 21) then addend := initial
         let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
         let ref ← if relative then referent addend else pure ⟨addend,1⟩
-        occupied := ⟨dest,width⟩ :: ref :: ⟨target,1⟩ :: occupied
+        let slot : Area := ⟨dest,width⟩
+        destinations := slot :: destinations
+        occupied := slot :: ref :: ⟨target,1⟩ :: occupied
         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
-    return occupied
-  let mut all := []
+    return MemorySupport.mk occupied destinations
+  let mut all := default
   for (ptr,sz,ent,n,rela) in [(7,8,9,0x6ffffff9,true),(17,18,19,0x6ffffffa,false)] do
     if v.has ptr || v.has sz || v.has n then
       let size ← v.value sz
@@ -428,10 +437,10 @@ private def uninspectedRelocSection (machine k : Nat) :=
 
 /-- RELR adds the load bias to the word at each selected address. Retain its
     file-backed initial value and the observation at the resulting pointer. -/
-private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat) (table : Area) : E (List Area) := do
+private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat) (table : Area) : E MemorySupport := do
   let f := Header.format src
   let w := f.width
-  if table.len == 0 then return []
+  if table.len == 0 then return default
   let origin := fun (a : Area) => do
     let (_,off) ← mapped v.ps a
     require (effectiveRead v.ps worlds off a.pos a.len) "ambiguous RELR bytes"
@@ -439,6 +448,7 @@ private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat
   let start ← origin table
   let arm := (← f.read src 18 2) == 40
   let mut reads := [table]
+  let mut destinations := []
   let mut next := 0
   for i in [:table.len/w] do
     let entry ← f.read src (start+i*w) w
@@ -451,14 +461,15 @@ private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat
       let dest : Area := ⟨base+j*w,w⟩
       require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
       let initial ← f.read src (← origin dest) w
+      destinations := dest :: destinations
       reads := dest :: (← v.relativeReferent worlds initial) :: reads
       if arm then reads := ⟨initial/2*2,1⟩ :: reads
     next := base+slots*w
-  return reads
+  return ⟨reads,destinations⟩
 
 /-- Check the supported runtime relocations and require any section-declared
     relocation table to be covered by an inspected runtime table. -/
-private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) : E (List Area) := do
+private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) : E MemorySupport := do
   let f := Header.format src
   let machine ← f.read src 18 2
   require (!v.active.any (fun r => uninspectedRelocTag machine r.tag))
@@ -472,7 +483,7 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     if v.has ptr then
       let k ← if ptr == 23 then (fun t => if t == 7 then 4 else 9) <$> v.value 20 else pure kind
       tables := (k, Area.mk (← v.value ptr) (← v.value size)) :: tables
-  let mut packed := []
+  let mut packed : MemorySupport := default
   if [35,36,37].any v.has then
     let a := Area.mk (← v.value 36) (← v.value 35)
     require ((← v.value 37) == f.width && a.len%f.width == 0) "invalid RELR stride"
@@ -488,12 +499,13 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
         "uninspected relocation section"
     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
-  return packed ++ hashes ++ (← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds))
+  let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds)
+  return ⟨packed.ranges ++ hashes ++ rel.ranges, packed.destinations ++ rel.destinations⟩
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
-def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
-    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) := do
+def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option MemorySupport := do
   let worlds := worlds?.getD (sourcePages ps pool)
   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
   let f := Header.format src
@@ -511,10 +523,14 @@ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Optio
     if s.kind != 6 || s.file.len == 0 then continue
     let r ← (rows src s.file).toOption
     relocs := relocs || r.any demands
-  let intervals ← if !relocs then pure objects else do
+  let support ← if !relocs then pure default else do
     let v ← (image src).toOption
-    return objects ++ (← (v.relocationReads src worlds).toOption)
-  return Header.unionAreas intervals
+    (v.relocationReads src worlds).toOption
+  return { support with ranges := Header.unionAreas (objects ++ support.ranges) }
+
+def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
+  MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
 
 private def poolFields (v : Image) (f : Header.Format) (pos va size : Nat) : Writes :=
   [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
@@ -539,7 +555,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
 /-- The new pool needs a readable LOAD. The active PHT also needs its
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
-def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryReaders spans : List Area)
+def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
     (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
   let f := Header.format src
   let stride := f.stride true
@@ -577,7 +593,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryR
   -- Keep the package's original page worlds. The first free affine range
   -- may occur between two old LOADs, including after an occupied first gap.
   let occupied := if pageSize.isNone then [] else Id.run do
-    let mut ranges := memoryReaders
+    let mut ranges := support.ranges
     for p in ps do
       if p.extent > 0 then
         let lo := p.va/page*page
@@ -598,6 +614,8 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryR
   let off := if together then jointOff+pad else up first.file.stop f.width
   require (off%f.width == 0) "unaligned active program table"
   let va := base+off
+  require (support.destinations.all fun d => !d.overlaps ⟨base+pht.pos,pht.len⟩ && !d.overlaps ⟨va,size⟩)
+    "a relocation writes the old or new active program table"
   let segOff := if together then jointOff else up src.size align
   let segVa := if together then base+segOff else Header.firstFree occupied endVA align payload.size
   let delta := if together then poolStart else 0
@@ -614,7 +632,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryR
       ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
       [4096,8192,16384,32768,65536].all (fun q => q > page || Header.filePages ps q first.info off va size))
       "no unowned affine program table on the header LOAD page"
-    require (memoryReaders.all (!memory.overlaps ·))
+    require (support.ranges.all (!memory.overlaps ·))
       "a defined object or relocation refers to the header LOAD gap"
     let i := first.base-pht.pos
     table := emit table [f.putWord i (f.rowSize true) extra.stop, f.putWord i f.memorySize extra.stop]
@@ -641,23 +659,23 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryR
   let headerWrites := if together then [] else [(off,table)]
   return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
 
-private def Image.placementReads (v : Image) (src : ByteArray) : E (List Area × List Area) := do
-  let some memory := protectedMemory src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
+private def Image.placementReads (v : Image) (src : ByteArray) : E (MemorySupport × List Area) := do
+  let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
   -- retain their bytes, including aliases of these tables through other LOADs.
-  let spans := Header.fileReaders v.ps memory ++ (v.ps.toList.filterMap fun p =>
+  let spans := Header.fileReaders v.ps memory.ranges ++ (v.ps.toList.filterMap fun p =>
     if p.kind == 1 || p.kind == 0x6474e552 || (p.kind == 2 && p.file == v.dynamic.file) ||
        (p.kind == 6 && v.metadata[1]? == some p.file) then none else some p.file)
   return (memory,spans)
 
 private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
-    (reads : Option (List Area × List Area) := none) : E Writes := do
+    (reads : Option (MemorySupport × List Area) := none) : E Writes := do
   if pool.size == v.pool.size then return []
   let (memory,spans) ← match reads with | some r => pure r | none => v.placementReads src
   let keeps := Header.preserves src spans
   let tail := fun l stay => do
-    let ws ← tailPool? v src pool memory spans l stay
+    let ws ← tailPool? v src pool memory.ranges spans l stay
     guard (keeps ws)
     return ws
   if let some ws := tail v.load true then return ws
@@ -690,7 +708,7 @@ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List P
               (Area.mk (fresh.strtab.file.pos+i) expected.size).bytes out)
 
 private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
-  if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure ([],[])
+  if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure (default,[])
 
 /-- For each changed path return its expected terminated raw storage and the bytes
     at the old and newly elected file origins, including any preserved shared suffix. -/
