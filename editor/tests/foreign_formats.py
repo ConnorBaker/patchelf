@@ -139,6 +139,13 @@ def check(reference, compact, work, run):
                 assert run([tool,query,out]).stdout == args[-1]+'\n'
                 assert src.read_bytes() == initial
 
+        removed, repeated = case/'removed', case/'repeated'
+        for args, omitted in [(['--remove-rpath'], 'RUNPATH'), (['--remove-needed','libdep.so'], 'NEEDED')]:
+            run([compact,*args,'--output',removed,src])
+            assert dynamic_roles(removed,run) == [(t,v) for t,v in roles if t != omitted]
+            run([compact,*args,'--output',repeated,removed])
+            assert repeated.read_bytes() == removed.read_bytes()
+
         # Linux does not derive p_paddr from VA. Exercise an unequal declared
         # physical base, including preservation in place and translation on move.
         modified, out = case/'physical', case/'physical-out'

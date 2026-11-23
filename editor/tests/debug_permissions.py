@@ -154,3 +154,33 @@ def check(reference, compact, work, run):
                 assert run([tool,'--print-rpath',out]).stdout=='probe\n'
                 actual = outcome(out)
                 assert actual==expected if name=='compact' else actual in (60,61,62)
+
+        # The two files can store exactly the same zero at watch while glibc's
+        # chosen DEBUG operand moves onto or off that fixed address.
+        for label, suffix in [
+            ('moving', [(29,probe),(16,0),(21,0)]),
+            ('duplicate', [(29,probe),(21,0),(21,0)]),
+            ('stationary', [(16,0),(21,0),(29,probe)]),
+        ]:
+            if label == "stationary" and step == 1:
+                continue  # This occurrence owns the nonzero RUNPATH operand itself.
+            data = bytearray(src.read_bytes())
+            # A nonzero terminal would itself change the initialized watched
+            # word in the moving-away case. Check that residual separately.
+            residual = 0x5a5a if step == 3 else 0
+            full = active + suffix + [(0,residual)]
+            data[row:row+16*len(full)] = b''.join(struct.pack('<QQ',*r) for r in full)
+            before, after = case/'remove-input',case/'remove-output'
+            before.write_bytes(data)
+            before.chmod(0o755)
+            active_watch = 0 if label == 'stationary' else 1
+            assert outcome(before) == 60 + (step == active_watch), (label,step,outcome(before),active_watch)
+            after.write_bytes(b'sentinel')
+            after.chmod(0o755)
+            edit = run([compact,'--remove-rpath','--output',after,before],ok=False)
+            if step < 2 and label != 'stationary':
+                assert edit.returncode and after.read_bytes() == b'sentinel', edit
+            else:
+                assert edit.returncode == 0 and outcome(after) == outcome(before), edit
+                kept = [pair for pair in full if pair[0]!=29]
+                assert after.read_bytes()[row:row+16*len(kept)] == b''.join(struct.pack('<QQ',*r) for r in kept)

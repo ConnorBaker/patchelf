@@ -538,7 +538,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
 /-- The new pool needs a readable LOAD. The active PHT also needs its
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
-private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders : List Area) (pageSize : Option Nat) : E Writes := do
+private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans : List Area) (pageSize : Option Nat) : E Writes := do
   let f := Header.format src
   let stride := f.stride true
   let loads := v.ps.toList.filter (·.kind == 1)
@@ -584,13 +584,21 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders : List 
       if s.va != 0 then ranges := ⟨s.va,s.extent⟩ :: ranges
     return Header.unionAreas ranges
   let start := if pageSize.isSome then base+src.size else max (base+src.size) endVA
-  let jointOff := Header.firstFree occupied start align (up size strAlign+pool.size)-base
-  let together := jointOff-src.size ≤ 4*1024*1024
-  let off := if together then jointOff else up first.file.stop f.width
+  -- At an aligned LOAD start, only the low observed bits of e_phoff constrain
+  -- the PHT's offset within that allocation. Unobserved bits can stay zero.
+  let field := f.pick 28 32
+  let original := f.encode pht.pos f.width
+  let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
+  let pad := (← f.read ⟨kept⟩ 0 f.width)%align
+  let poolStart := up (pad+size) strAlign
+  let jointOff := Header.firstFree occupied start align (poolStart+pool.size)-base
+  let together := jointOff+pad-src.size ≤ 4*1024*1024
+  let off := if together then jointOff+pad else up first.file.stop f.width
+  require (off%f.width == 0) "unaligned active program table"
   let va := base+off
-  let segOff := if together then off else up src.size align
-  let segVa := if together then va else Header.firstFree occupied endVA align pool.size
-  let delta := if together then up size strAlign else 0
+  let segOff := if together then jointOff else up src.size align
+  let segVa := if together then base+segOff else Header.firstFree occupied endVA align pool.size
+  let delta := if together then poolStart else 0
   let bytes := delta+pool.size
   require (segVa+bytes < f.limit && segOff+bytes < f.limit) "fresh segment overflows ELF address width"
   let mut table := pht.bytes src
@@ -626,10 +634,10 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders : List 
   let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-pht.pos)).getD table.size
   table := table.extract 0 cut ++ segment ++ table.extract cut table.size
   let zeros := fun n => ByteArray.mk (Array.replicate n 0)
-  let lead := if together then table ++ zeros (delta-size) else ByteArray.empty
+  let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
   let appended := zeros (segOff-src.size) ++ lead ++ pool
   let headerWrites := if together then [] else [(off,table)]
-  return headerWrites ++ [f.putWord 0 (f.pick 28 32) off,(f.pick 44 56,f.encode (v.ps.size+1) 2),(src.size,appended)] ++
+  return headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (v.ps.size+1) 2),(src.size,appended)] ++
     poolFields v f (segOff+delta) (segVa+delta) pool.size
 
 private def Image.placementReads (v : Image) (src : ByteArray) : E (List Area × List Area) := do
@@ -654,7 +662,7 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
   if let some ws := tail v.load true then return ws
   if let some ws := tail v.load false then return ws
   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
-  let ws ← freshPlace v src pool memory pageSize
+  let ws ← freshPlace v src pool memory spans pageSize
   require (keeps ws) "pool placement changes observed storage"
   return ws
 
@@ -789,52 +797,80 @@ def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Pro
   (∃ old, entryValues src = .ok old ∧ entryValues out = .ok (removeEntries paths needed old)) ∧
   (∃ old, observe src = .ok old ∧ observe out = .ok (old.filter (keepName paths needed)))
 
-private def cell (src : ByteArray) (base i : Nat) :=
-  src.extract (base+16*i) (base+16*i+16)
+/-- These are the only bytes needed to prepend rows and transport the original
+    terminator. Subsequent, inactive storage is left as it was. -/
+def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
+  added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
 
-private def payload (src : ByteArray) (base count : Nat) (kept : List (Fin count)) : ByteArray :=
-  kept.foldl (fun b (i : Fin count) => b ++ cell src base i.val) .empty ++ cell src base count ++
-    ⟨Array.replicate (16*(count-kept.length-1)) 0⟩
+private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
+    (old new : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
+  require (!old.any (fun row => row.1 == 0x70000035))
+    "position-relative DYNAMIC entry requires transport"
+  let f := Header.format src
+  let stride := 2*f.width
+  let a := dyn.file
+  let worlds := worlds?.getD (sourcePages ps none)
+  let some memory := protectedMemory src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
+  let owner ← backing ps dyn
+  let spans := Header.fileReaders ps memory ++
+    (ps.toList.filter (fun p => p.kind == 1 && p.base != owner.base)).map (·.file) ++
+    (ss.toList.filter (fun s => s.base != dyn.base && s.kind != 8)).map (·.file) ++
+    (ps.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
+  let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
+  let slots := fun (rs : List WordRow) => rs.zipIdx.filterMap fun ((t,_),i) =>
+    if t == 21 then some (i*stride+f.width) else none
+  for (was,now) in (slots old).zipWithAll Prod.mk (slots new) do
+    if was != now then
+      require (was.all privateSlot) "retained reader observes original debugger slot"
+      require (now.all fun off => privateSlot off && worlds.contains 4096 &&
+        worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
+          (a.pos+off) (dyn.va+off) f.width)) "shared or read-only debugger slot"
+  require (Header.preserves src spans [(a.pos,raw)]) reason
 
-def compactRows (src : ByteArray) (base count : Nat) (kept : List (Fin count)) : ByteArray :=
-  let raw := payload src base count kept
-  raw.copySlice 0 src base raw.size
+/-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
+    the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
+def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
+    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none) : E Unit := do
+  let f := Header.format src
+  let stride := 2*f.width
+  let size := (old.length+added.length)*stride
+  let a := dyn.file
+  require (size ≤ a.len) "no spare DYNAMIC entries"
+  require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
+    added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
+  rowPermission src ps ss dyn old (added++old) raw worlds? "DYNAMIC prefix changes a retained reader"
 
-private theorem cells_size (src : ByteArray) (base count : Nat) (kept : List (Fin count)) (acc : ByteArray)
-    (bound : base+16*count+16 ≤ src.size) :
-    (kept.foldl (fun b (i : Fin count) => b ++ cell src base i.val) acc).size = acc.size + 16*kept.length := by
-  induction kept generalizing acc with
-  | nil => simp
-  | cons i rest ih =>
-    have hi := i.isLt
-    rw [List.foldl_cons, ih]
-    simp only [cell,ByteArray.size_append,ByteArray.size_extract,List.length_cons]
-    omega
+/-- Deletion retains the original terminal value and clears the vacated rows
+    up to the original NULL. The old terminal itself is outside the write. -/
+def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
+  prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
 
-theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List (Fin count))
-    (bound : base+16*count+16 ≤ src.size)
-    (changed : kept.length < count) (free : Header.directoryFree src base (16*count)) :
-    Header.directory (compactRows src base count kept) = Header.directory src := by
-  have width : (payload src base count kept).size = 16*count := by
-    rw [payload,ByteArray.size_append,ByteArray.size_append,cells_size _ _ _ _ _ bound]
-    simp only [cell,ByteArray.size_extract,ByteArray.size_empty,Nat.zero_add]
-    change 16*kept.length + (min _ _ - _) + (Array.replicate _ (0 : UInt8)).size = _
-    rw [Array.size_replicate]
-    omega
-  apply Header.directory_write
-  · rw [width]; omega
-  · rw [width]; exact free
+private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
+    (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
+  have enc (k) : (f.encode k f.width).size = f.width := by
+    unfold Header.Format.encode Header.le
+    split <;> simp [ByteArray.size]
+  let put := fun (b : ByteArray) (r : WordRow) => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width
+  have size (acc : ByteArray) : (xs.foldl put acc).size = acc.size+xs.length*(2*f.width) := by
+    induction xs generalizing acc with
+    | nil => simp
+    | cons x xs ih => simp only [List.foldl_cons,ih,put,ByteArray.size_append,enc,List.length_cons,Nat.add_mul,Nat.one_mul]; omega
+  change (xs.foldl put .empty ++ tail).size = _
+  simp [size]
 
-private def Image.shiftable (v : Image) (src : ByteArray) (start bytes : Nat) : E Unit := do
-  require (!(v.has 0x70000035) && ![35,36,37].any v.has) "relative DYNAMIC movement requires transport"
-  let file : Area := ⟨v.dynamic.file.pos+start,bytes⟩
-  let owner ← backing v.ps v.dynamic
-  require (v.ps.all (fun p => p.kind != 1 || p.base == owner.base || !file.overlaps p.file))
-    "another LOAD aliases moved DYNAMIC storage"
-  if v.has 6 then
-    let syms ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
-    let a : Area := ⟨v.dynamic.va+start,bytes⟩
-    require ((← v.relocations src (syms.file.len/24) true (sourcePages v.ps (some (v.strtab,v.load.info)))).all (!a.overlaps ·)) "relocation refers to compacted DYNAMIC storage"
+theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List WordRow) (terminal : Nat)
+    (bound : base+count*(2*(Header.format src).width) ≤ src.size) (changed : kept.length < count)
+    (free : Header.directoryFree src base (count*(2*(Header.format src).width))) :
+    let raw := compactBytes (Header.format src) kept terminal count
+    Header.directory (raw.copySlice 0 src base raw.size) = Header.directory src := by
+  intro raw
+  have width : raw.size = count*(2*(Header.format src).width) := by
+    have eq : kept.length+1+(count-kept.length-1)=count := by omega
+    change (prefixBytes _ _ _).size = _
+    rw [prefix_size,List.length_append,List.length_singleton]
+    change (kept.length+1)*_ + (Array.replicate _ (0 : UInt8)).size = _
+    rw [Array.size_replicate,← Nat.add_mul,eq]
+  apply Header.directory_write <;> rwa [width]
 
 theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
   cases h; rfl
@@ -851,6 +887,21 @@ private theorem removeEntries_kept {p n es} (h : es.all (keepEntry p n)) : remov
       have ha := List.all_eq_true.mp ht a (by simp)
       simpa [removeEntries,decisions,he,ha] using ih ht
 
+private def compactFiltered (v : Image) (src : ByteArray) (count : Nat) (filtered : List EntryValue) :
+    E ((out : ByteArray) × { fresh : Image // image out = .ok fresh }) := do
+  require (!(v.active.zip v.active.tail).any (fun (a,b) => a.tag == 0x6ffffdfd && b.tag == 0x6ffffdfd))
+    "chained positional flags require explicit ownership"
+  let f := Header.format src
+  let terminal ← cellAt f (v.dynamic.file.bytes src) count
+  let kept := filtered.map fun (tag,value,_) => (tag,value)
+  let raw := compactBytes f kept terminal.2 count
+  let out := raw.copySlice 0 src v.dynamic.file.pos raw.size
+  let ⟨fresh,hf⟩ ← witness (image out)
+  keepDynamicObjects v fresh src out
+  rowPermission src v.ps v.ss v.dynamic (v.active.map fun r => (r.tag,r.value)) kept raw
+    (some (sourcePages v.ps (some (v.strtab,v.load.info)))) "relocation or retained reader refers to compacted DYNAMIC storage"
+  return ⟨out,fresh,hf⟩
+
 def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
     E { out // Removed src out paths needed } := do
   let ⟨v,hv⟩ ← witness (image src)
@@ -866,22 +917,10 @@ def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
       return ⟨src,⟨es,input,by rw [removeEntries_kept absent]; exact input⟩,
                   old,names,by rw [List.filter_eq_self.mpr (List.all_eq_true.mp held)]; exact names⟩
     else throw "compacted ELF does not realize the requested deletion"
-  require (Header.editFormat src) "dynamic deletion requires little-endian ELF64"
-  let slots := (List.finRange es.length).zip (decisions paths needed es)
+  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
   let filtered := removeEntries paths needed es
   let wanted := old.filter (keepName paths needed)
-  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
-  let out ← match slots.find? (!·.2) with
-    | none => pure src
-    | some (first,_) => do
-      require (!(v.active.zip v.active.tail).any (fun (a,b) => a.tag == 0x6ffffdfd && b.tag == 0x6ffffdfd))
-        "chained positional flags require explicit ownership"
-      let start := 16*first.val
-      v.shiftable src start (16*v.active.length-start)
-      let kept := (slots.filter Prod.snd).map Prod.fst
-      pure (compactRows src v.dynamic.file.pos es.length kept)
-  let ⟨fresh,hf⟩ ← witness (image out)
-  keepDynamicObjects v fresh src out
+  let ⟨out,fresh,hf⟩ ← compactFiltered v src es.length filtered
   let ⟨es',he'⟩ ← witness fresh.values
   let ⟨refs',hr'⟩ ← witness (fresh.references out)
   if h : es' = filtered ∧ readings refs' = wanted then
@@ -964,41 +1003,6 @@ def prefixWords (src : ByteArray) : E (List WordRow) := do
 
 def debugWords (old : List WordRow) : List WordRow :=
   if old.any (fun r => r.1 == 21) then old else (21,0) :: old
-
-/-- These are the only bytes needed to prepend rows and transport the original
-    terminator. Subsequent, inactive storage is left as it was. -/
-def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
-  added.foldr (fun (tag,value) b => f.encode tag f.width ++ f.encode value f.width ++ b) old
-
-/-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
-    the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
-def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none) : E Unit := do
-  let f := Header.format src
-  let stride := 2*f.width
-  let size := (old.length+added.length)*stride
-  let a := dyn.file
-  require (size ≤ a.len) "no spare DYNAMIC entries"
-  require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
-    added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
-  require (!old.any (fun row => row.1 == 0x70000035))
-    "position-relative DYNAMIC entry requires transport"
-  let worlds := worlds?.getD (sourcePages ps none)
-  let some memory := protectedMemory src ps ss (some dyn) none (some worlds) | throw "uninspected DYNAMIC readers"
-  let spans := Header.fileReaders ps memory ++
-    (ss.toList.filter (fun s => s.base != dyn.base && s.kind != 8)).map (·.file) ++
-    (ps.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
-  let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
-  for ((tag,_),i) in old.zipIdx do
-    if tag == 21 then
-      require (privateSlot (i*stride+f.width)) "retained reader observes original debugger slot"
-  for ((tag,_),i) in (added ++ old).zipIdx do
-    if tag == 21 then
-      let off := i*stride+f.width
-      require (worlds.contains 4096 && privateSlot off &&
-        worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
-          (a.pos+off) (dyn.va+off) f.width)) "shared or read-only debugger slot"
-  require (Header.preserves src spans [(a.pos,raw)]) "DYNAMIC prefix changes a retained reader"
 
 def prefixPayload (src : ByteArray) (dyn : Entry) (old added : List WordRow) : ByteArray :=
   let f := Header.format src

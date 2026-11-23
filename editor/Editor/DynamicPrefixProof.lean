@@ -140,7 +140,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
     rw [file]
     simpa only [ByteArray.append_assoc] using middle pre active (spare++(rest++post))
   have payload : prefixPayload src s.entry old [(21,0)] = raw := by
-    simp only [prefixPayload,area,←size,sourcePart,prefixBytes,List.foldr_cons,List.foldr_nil,raw,cell21,f]
+    simp only [prefixPayload,area,←size,sourcePart,prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,raw,cell21,f]
   have write : raw.copySlice 0 src pre.size raw.size = pre++raw++(rest++post) := by
     rw [file]; exact write_middle pre _ raw (rest++post) width
   have frame := prefix_frame pre (active++spare) raw (rest++post) s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
