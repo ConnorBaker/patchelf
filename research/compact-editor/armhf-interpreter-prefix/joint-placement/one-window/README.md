@@ -32,3 +32,35 @@ Run with the selected native, QEMU-i386, and the i386 loader and libc from the o
 ```sh
 python3 -B replay.py "$EDITOR" "$QEMU_I386" "$I386_SYSROOT/lib/ld-linux.so.2" "$I386_SYSROOT/lib/libc.so.6"
 ```
+
+## Keeping the original header count
+
+Bundling both payloads in a list does not determine what to do with the program table. Both singleton commands already call the same `freshPlace`, which accepts arbitrary bytes and appends one LOAD. On the i386 original, one call makes nine rows and the sequential command for a 3,708-byte path uses ten. A guest can demand the original count of eight. We tested a third layout on the same request. It extends the existing writable LOAD, materializes the original BSS as zeros, puts the two strings in this extent, and shifts the nonallocated file suffix and section directory. All four interpreter/role readings exercised by the public prints and independent ELF32 decoder agree on the requested pathnames. The stock executable runs with libc available only through the final RUNPATH component. The physical decoder is specific to this known little-endian i386 geometry. [Selected allocation](../../../../../editor/Editor/Dynamic.lean#L558) · [Interpreter caller](../../../../../editor/Editor/Interpreter.lean#L157) · [Layout and actual guest instructions](subscriptions.py) · [Exact files and statuses](subscriptions.json)
+
+| What the original guest reads | Original | Selected two allocations | One allocation | Eight rows, four BSS bytes | Eight rows, original page tail zeroed | Eight rows, page tail and offset congruence |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| File size | 7,328 | 16,391 | 12,290 | 11,144 | 13,612 | 13,728 |
+| Count, low byte | 8 | 10 | 9 | 8 | 8 | 8 |
+| Section-table offset, low byte | 188 | 188 | 188 | 164 | 72 | 188 |
+| First virtual byte after BSS | 0 | 0 | 0 | 47 | 0 | 0 |
+| All three required values together, guest exit | 0 | 1 | 1 | 1 | 1 | 0 |
+| Section-table offset, next byte | 15 | 15 | 15 | 30 | 40 | 40 |
+
+The original section table begins at `0xfbc`. The new page-backed string bytes use 3,810 bytes, and zeroing the original page tail consumes 2,472 bytes. Four-byte section alignment gives a first displacement of 6,284. Preserving the low byte of `e_shoff` requires a displacement divisible by 256. The first such displacement at or above 6,284 is 6,400, **116 additional bytes**. The real combined guest compares the *16-bit* header count with eight, the original low offset byte with 188, and the first byte just past BSS with zero. We also enrolled all three extents using two one-byte and one two-byte defined static object symbols. On that working original the selected editor refuses and preserves the output sentinel. The 13,728-byte construction keeps all three symbol values, sizes and SHN_ABS designations, reopens both requested names and returns exit 0. A neighboring guest reading the next offset byte returns 40 instead of 15. This result establishes feasibility for the named consumers. It supplies neither a general ELF safety proof nor an optimality result. [Enrolled original, printed names and live controls](subscriptions.py) · [Per-consumer hashes and outputs](subscriptions.json)
+
+For a fixed source and fixed set of enrolled file intervals, the existing `Header.preserves` distributes over concatenated writes. We compiled the following law against the unmodified selected Header with Lean 4.29.1 and fresh kernel rechecking. It uses Lean’s list law for `all`. This would let both callers share a final permission check if their enrolled intervals and coordinate-dependent writes already agree. Interpreter growth and pool growth still elect different original resources. A stored spelling can require no pool allocation, an absent interpreter has no program-row destination, and ARMhf can grow the string in existing backing. The source phases that print or fail also remain visible. No existing resource election or public operation disappeared in this comparison. The retained values and when they are observed have to parameterize the shared realization. [Selected file permission](../../../../../editor/Editor/Header.lean#L202) · [Source/print counterexample and measured trial](lean/README.md) · [ARMhf fixed-table comparison](../../fixed-table/README.md)
+
+```lean
+import Editor.Header
+open Editor.Header
+
+example (src : ByteArray) (kept : List Area) (a b : Writes) :
+    preserves src kept (a ++ b) = (preserves src kept a && preserves src kept b) := by
+  simp [preserves]
+```
+
+Replay the subscriber comparison with the pinned selected Lean binary, QEMU i386, loader and libc used above. Compare the generated JSON to `subscriptions.json`. Each invocation uses a private temporary guest and independently reads every emitted file.
+
+```sh
+python3 subscriptions.py "$selected" "$qemu_i386" "$i386_ld" "$i386_libc"
+```
