@@ -1,0 +1,80 @@
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -25,3 +25,3 @@
+ 
+-private def kernelPath (bytes : ByteArray) : E ByteArray := do
++def kernelPath (bytes : ByteArray) : E ByteArray := do
+   unless 2 ≤ bytes.size && bytes.size ≤ 4096 && bytes.data.back? == some 0 do
+@@ -78,3 +78,3 @@
+ 
+-private def validate (out path : ByteArray) : E { b // Reads b path } := do
++def validate (out path : ByteArray) : E { b // Reads b path } := do
+   letI : Decidable (Reads out path) := inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
+@@ -97,4 +97,4 @@
+     assigned together. Only changing fields consume permissions. -/
+-private def resizedAt (src path : ByteArray) (s : Site) (p : Entry)
+-    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++def resizeWrites (src path : ByteArray) (s : Site) (p : Entry)
++    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E Header.Writes := do
+   let raw := path.push 0
+@@ -111,6 +111,10 @@
+   unless Header.preserves src spans body do throw "interpreter storage has another reader"
+-  let out := Header.emit src (writes ++ body)
+-  validate out path
+-
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++  return writes ++ body
++
++def resizedAt (src path : ByteArray) (s : Site) (p : Entry)
++    (pos va pa free : Nat) (spans claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++  let ws ← resizeWrites src path s p pos va pa free spans claimed extension
++  validate (Header.emit src ws) path
++
++def resources (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E (List Area × List Area × Nat × List Area) := do
+   let q := s.entry
+@@ -127,6 +131,10 @@
+   let claimed := owners s ps p spans true
+-  if len ≤ free then
+-    -- A split source can be repaired by rebinding PT_INTERP to the section's address.
+-    let pa ← if p.va == q.va then Header.word src (p.base+24) 8 else pure q.va
+-    if let .ok b := resizedAt src path s p old.pos q.va pa free spans claimed [] then return b
++  return (memory,spans,free,claimed)
++
++private def relocate (src path : ByteArray) (s : Site) (ps : Table) (p : Entry)
++    (memory spans : List Area) (free : Nat) (claimed : List Area) : E { b // Reads b path } := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
++  let metadata : List Area := [⟨0,64⟩,ps.1,s.table.1]
+   for stay in [true,false] do
+@@ -142,2 +150,13 @@
+   throw "no private LOAD-backed interpreter range"
++
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
++  let (memory,spans,free,claimed) ← resources src path s ps p
++  if len ≤ free then
++    -- A split source can be repaired by rebinding PT_INTERP to the section's address.
++    let pa ← if p.va == q.va then Header.word src (p.base+24) 8 else pure q.va
++    if let .ok b := resizedAt src path s p old.pos q.va pa free spans claimed [] then return b
++  relocate src path s ps p memory spans free claimed
+ 
+@@ -180,3 +199,3 @@
+ 
+-private theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by
++theorem counted_path (path : ByteArray) : counted (path.push 0) = path := by
+   apply ByteArray.ext
+--- a/Editor/Section.lean
++++ b/Editor/Section.lean
+@@ -16,3 +16,3 @@
+ /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
+-private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
++def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+   for s in table.2[1:] do
+@@ -26,3 +26,3 @@
+ 
+-private def nameArea (head : ByteArray) (t : Table) : E Area := do
++def nameArea (head : ByteArray) (t : Table) : E Area := do
+   let f := Header.format head

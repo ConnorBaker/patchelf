@@ -1,0 +1,132 @@
+--- a/Rows.lean
++++ b/Rows.lean
+@@ -1,3 +1,3 @@
+ import Rights
+-import Win
++import SliceRow
+ open Editor Header
+--- a/Acquire.lean
++++ b/Acquire.lean
+@@ -8,3 +8,3 @@
+ 
+-def checkedRow (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (i : Nat) (e : Entry) :
++def rowFrame (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (i : Nat) :
+     Except String {r // readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride) = .ok r} := do
+@@ -12,2 +12,18 @@
+   let a : Area := ⟨t.pos+start,t.stride⟩
++  if bounds : t.pos+t.stride*t.count ≤ src.size ∧ start+t.stride ≤ t.stride*t.count ∧ t.stride = wideLE.stride p then
++    if let .ok ⟨none,⟨f⟩⟩ := rights src.size a ws then
++      let ⟨old,h⟩ ← observe (readEntry wideLE src.size p a.pos (a.bytes src))
++      return ⟨old,by
++        obtain ⟨same,protected_⟩ := f src rfl
++        rw [←readEntry_slice (fit := by
++          simp [tableBytes,ByteArray.size_extract,same,Nat.min_eq_left bounds.1,←bounds.2.2]; exact bounds.2.1)]
++        rw [←bounds.2.2,tableBytes,ByteArray.extract_extract,Nat.min_eq_left (by dsimp [start] at bounds; omega)]
++        change a.bytes (emit src ws) = a.bytes src at protected_
++        rw [←protected_] at h
++        simpa [a,Area.bytes,Area.stop,Nat.add_assoc,start] using h⟩
++  throw "row requires scalar permissions"
++
++def rowFields (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (i : Nat) (e : Entry) :
++    Except String {r // readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride) = .ok r} := do
++  let a : Area := ⟨t.pos+i*t.stride,t.stride⟩
+   let q := fun off w (get : Entry → Nat) => do
+@@ -23,7 +39,15 @@
+ 
+-def tableFacts (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (es : Array Entry) :
++def checkedRow (fast : Bool) (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (i : Nat) (e : Entry) :
++    Except String {r // readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride) = .ok r} := do
++  if fast then rowFrame src ws t p i <|> rowFields src ws t p i e
++  else rowFields src ws t p i e
++
++def rowAt (fast : Bool) (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (es : Array Entry)
++    (i : Nat) : Except String Entry := do
++  let some e := es[i]? | throw "original row missing"
++  return (← checkedRow fast src ws t p i e).val
++
++def tableFacts (fast : Bool) (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (es : Array Entry) :
+     Except String ((r : Area × Array Entry) × PLift (entries wideLE src.size p t (tableBytes (emit src ws) t) = .ok r)) := do
+-  let row (i : Nat) : Except String Entry := do
+-    let some e := es[i]? | throw "original row missing"
+-    return (← checkedRow src ws t p i e).val
++  let row := rowAt fast src ws t p es
+   let ⟨rs,hr⟩ ← observe ((List.range t.count).mapM (m := Except String) row)
+@@ -33,7 +57,7 @@
+       cases he : es[i]? with
+-      | none => simp [row,he] at hv
++      | none => simp [row,rowAt,he] at hv
+       | some e =>
+-        cases hc : checkedRow src ws t p i e with
+-        | error => simp [row,he,hc,bind,Except.bind] at hv
+-        | ok r => simp [row,he,hc,bind,Except.bind,pure,Except.pure] at hv; exact hv ▸ r.property)
++        cases hc : checkedRow fast src ws t p i e with
++        | error => simp [row,rowAt,he,hc,bind,Except.bind] at hv
++        | ok r => simp [row,rowAt,he,hc,bind,Except.bind,pure,Except.pure] at hv; exact hv ▸ r.property)
+     simp [entries,List.range_eq_range',bind_pure_comp] at ok ⊢
+--- a/Selections.lean
++++ b/Selections.lean
+@@ -16,3 +16,3 @@
+ 
+-def rows (src : ByteArray) (ws : Writes) (program : Bool) (pred : Section.Table) :
++def rows (fast : Bool) (src : ByteArray) (ws : Writes) (program : Bool) (pred : Section.Table) :
+     Except String (PLift (Section.rows (emit src ws) program = .ok pred)) := do
+@@ -24,3 +24,3 @@
+     if g : t.stride == wideLE.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ src.size then
+-      let ⟨r,⟨hr⟩⟩ ← tableFacts src ws t program pred.2
++      let ⟨r,⟨hr⟩⟩ ← tableFacts fast src ws t program pred.2
+       if eq : r = pred then
+--- a/Change.lean
++++ b/Change.lean
+@@ -12,3 +12,3 @@
+ The section name is elected using the original shstrtab; LOAD election uses that new length. -/
+-def reads (src path : ByteArray) (s : Section.Site) (t : Section.Table) (p : Entry) (ws : Writes) :
++def reads (fast : Bool) (src path : ByteArray) (s : Section.Site) (t : Section.Table) (p : Entry) (ws : Writes) :
+     Except String (PLift (Interpreter.Reads (emit src ws) path)) := do
+@@ -18,4 +18,4 @@
+   let ps : Section.Table := (t.1,resizedRows t.2 p len)
+-  let ⟨hs⟩ ← rows src ws false ss
+-  let ⟨hp⟩ ← rows src ws true ps
++  let ⟨hs⟩ ← rows fast src ws false ss
++  let ⟨hp⟩ ← rows fast src ws true ps
+   let ⟨hs'⟩ ← site src ws ss hs s.names q
+@@ -79,3 +79,3 @@
+ /-- The first public strict-shrink placement, from original header and file permissions. -/
+-def shorter (src path : ByteArray) : Except String ((out : ByteArray) ×
++def withRows (fast : Bool) (src path : ByteArray) : Except String ((out : ByteArray) ×
+     PLift (Interpreter.set src path = .ok out ∧ Interpreter.Reads out path)) := do
+@@ -90,3 +90,3 @@
+       (Interpreter.resizeWrites src path s p s.entry.file.pos s.entry.va pa free spans claimed [])
+-    let ⟨valid⟩ ← reads src path s t p ws
++    let ⟨valid⟩ ← reads fast src path s t p ws
+     have exec := realized src path s p pa free spans claimed ws hw valid
+@@ -95,2 +95,3 @@
+   throw "requires a strictly shorter name in its original private prefix"
++abbrev shorter := withRows true
+ end Editor.Source
+--- /dev/null
++++ b/SliceRow.lean
+@@ -0,0 +1,24 @@
++import Win
++open Editor Header
++namespace Editor.Source
++
++theorem subword (src : ByteArray) (start len off w : Nat) (be : Bool)
++    (bound : start+len ≤ src.size) (fit : off+w ≤ len) :
++    word (src.extract start (start+len)) off w be = word src (start+off) w be := by
++  have sz : (src.extract start (start+len)).size = len := by simp [ByteArray.size_extract,Nat.min_eq_left bound]
++  rw [word_window _ _ _ (by omega),word_window src _ _ (by omega),ByteArray.extract_extract]
++  congr 2
++  omega
++
++theorem readEntry_slice (f : Format) (size : Nat) (p : Bool) (base : Nat) (src : ByteArray)
++    (start : Nat) (fit : start+f.stride p ≤ src.size) :
++    readEntry f size p base (src.extract start (start+f.stride p)) =
++      readEntry f size p base src start := by
++  have fields (off w : Nat) (small : off+w ≤ f.stride p) :=
++    subword src start (f.stride p) off w f.big fit small
++  cases f with | mk wide be =>
++    cases wide <;> cases p <;>
++      simp [Format.stride,Format.pick] at fields <;>
++      simp (disch := decide) [readEntry,entryOf,Format.read,Format.pick,Format.programFlags,Format.stride,Format.width,fields]
++
++end Editor.Source

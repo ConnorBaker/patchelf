@@ -1,0 +1,285 @@
+--- a/Rights.lean
++++ b/Rights.lean
+@@ -2,3 +2,2 @@
+ open Editor Header
+-
+ namespace Editor.Source
+@@ -7,54 +6,33 @@
+     (pre ++ raw ++ post).extract pre.size (pre.size+raw.size) = raw := by
+-  rw [← ByteArray.size_append,ByteArray.extract_append_size_left]
++  rw [←ByteArray.size_append,ByteArray.extract_append_size_left]
+   exact ByteArray.extract_append_eq_right rfl (by simp)
+ 
+-def place (size : Nat) (a : Area) (w : Nat × ByteArray) (old : ByteArray) : Except String ByteArray :=
+-  if w.1+w.2.size > size then .error "write exceeds original file"
+-  else if a.stop ≤ w.1 || w.1+w.2.size ≤ a.pos then .ok old
+-  else if a.pos == w.1 && a.len == w.2.size then .ok w.2
+-  else .error "partially assigned field"
+-
+-private theorem place_ok (src old : ByteArray) (a : Area) (w : Nat × ByteArray) {raw}
+-    (original : a.bytes src = old) (h : place src.size a w old = .ok raw) :
+-    let out := w.2.copySlice 0 src w.1 w.2.size
+-    out.size = src.size ∧ a.bytes out = raw := by
+-  have bound : w.1+w.2.size ≤ src.size := by
+-    by_cases good : w.1+w.2.size ≤ src.size
+-    · exact good
+-    · simp [place, Nat.lt_of_not_ge good] at h
+-  obtain ⟨pre,was,post,start,width,hsrc,hw⟩ := splitWrite src w.2 w.1 bound
+-  have sz : (pre ++ w.2 ++ post).size = src.size := by rw [←hsrc]; simp [width]
+-  refine ⟨hw ▸ sz,?_⟩
+-  simp only [place,Nat.not_lt_of_ge bound,↓reduceIte] at h
+-  split at h
+-  · rename_i away
+-    simp [Bool.or_eq_true] at away
+-    have eq := a.bytes_replace pre was w.2 post width.symm (by simpa [start,width] using away)
+-    rw [hw,hsrc,original] at eq
+-    cases h; exact eq
+-  · split at h
+-    · rename_i assigned
+-      simp at assigned
+-      cases h
+-      rw [←hw]
+-      simpa [Area.bytes,Area.stop,assigned.1,assigned.2,start] using middle pre w.2 post
+-    · contradiction
+-
+-def span (src : ByteArray) (ws : Writes) (a : Area) : Except String ByteArray :=
+-  ws.foldlM (fun raw w => place src.size a w raw) (a.bytes src)
+-
+-theorem span_ok (src : ByteArray) (ws : Writes) (a : Area) {raw}
+-    (h : span src ws a = .ok raw) : (emit src ws).size = src.size ∧ a.bytes (emit src ws) = raw := by
+-  induction ws generalizing src with
+-  | nil => simpa [span,emit,pure,Except.pure] using h
+-  | cons w ws ih =>
+-    simp only [span,List.foldlM_cons] at h
+-    cases hp : place src.size a w (a.bytes src) with
+-    | error msg => simp [hp,bind,Except.bind] at h
+-    | ok old =>
+-      simp only [hp,bind,Except.bind] at h
+-      obtain ⟨size,at_⟩ := place_ok src _ a w rfl hp
+-      have ht := ih (w.2.copySlice 0 src w.1 w.2.size) (by simpa [span,size,at_] using h)
+-      exact ⟨ht.1.trans size,ht.2⟩
+-
++/-- A write either preserves the window or assigns it completely. -/
++def rights (size : Nat) (a : Area) (ws : Writes) :
++    Except String ((v : Option ByteArray) × PLift (∀ b : ByteArray, b.size = size →
++      (emit b ws).size = size ∧ a.bytes (emit b ws) = v.getD (a.bytes b))) := do
++  match ws with
++  | [] => return ⟨none,⟨fun b h => ⟨h,rfl⟩⟩⟩
++  | (i,w)::tail =>
++    if fit : i+w.size ≤ size then
++      let ⟨rest,⟨frame⟩⟩ ← rights size a tail
++      let extend (v : Option ByteArray) (val : ∀ p o z : ByteArray, p.size = i → o.size = w.size →
++          a.bytes (p ++ w ++ z) = v.getD (a.bytes (p ++ o ++ z))) :
++          ((v : Option ByteArray) × PLift (∀ b : ByteArray, b.size = size →
++            (emit b ((i,w)::tail)).size = size ∧ a.bytes (emit b ((i,w)::tail)) = v.getD (a.bytes b))) :=
++        ⟨rest <|> v,⟨by
++          intro b h
++          obtain ⟨p,o,z,start,len,old,new⟩ := splitWrite b w i (h ▸ fit)
++          have sz : (p ++ w ++ z).size = size := by rw [←h,←old]; simp [len]
++          have step := val p o z start len
++          rw [new,old] at step
++          obtain ⟨s,x⟩ := frame _ (new ▸ sz)
++          exact ⟨s,by cases rest <;> simp_all [emit]⟩⟩⟩
++      if away : a.stop ≤ i ∨ i+w.size ≤ a.pos then
++        return extend none fun p o z start len =>
++          a.bytes_replace p o w z len.symm (by simpa [start,len] using away)
++      if exact_ : a.pos = i ∧ a.len = w.size then
++        return extend (some w) fun p _ z start _ => by
++          simpa [Area.bytes,Area.stop,exact_.1,exact_.2,start] using middle p w z
++    throw "unlicensed field interval"
+ end Editor.Source
+--- a/Rows.lean
++++ b/Rows.lean
+@@ -1,2 +1,3 @@
+-import Window
++import Rights
++import Win
+ open Editor Header
+@@ -7,10 +8,10 @@
+     (k : ∀ x, f x = .ok r → g x = .ok r) : e₂ >>= g = .ok r := by
+-  cases he : e₁ with
+-  | error e => simp [he,bind,Except.bind] at h
+-  | ok x => exact (v x he) ▸ k x (by simpa [he,bind,Except.bind] using h)
++  cases e₁ <;> simp_all [bind,Except.bind] <;> grind
+ 
+-theorem entry_sim (a b : EntryWord) (size base : Nat) (p : Bool) (r : Entry)
+-    (hr : entry size p base a = .ok r) (map : ∀ o w q v, a o w q = .ok v → b o w q = .ok v) :
+-    entry size p base b = .ok r := by
+-  cases p <;> unfold entry at hr ⊢ <;> simp only [↓reduceIte,Bool.false_eq_true] at hr ⊢
++abbrev EntryWord := Nat → Nat → (Entry → Nat) → Except String Nat
++
++theorem entry_sim (f : Format) (a b : EntryWord) (size base : Nat) (p : Bool) (r : Entry)
++    (hr : entryOf f size p base a = .ok r) (map : ∀ o w q v, a o w q = .ok v → b o w q = .ok v) :
++    entryOf f size p base b = .ok r := by
++  cases p <;> unfold entryOf at hr ⊢ <;> simp only [↓reduceIte,Bool.false_eq_true] at hr ⊢
+   all_goals
+@@ -26,10 +27,3 @@
+     xs.mapM b = .ok out := by
+-  induction xs generalizing out with
+-  | nil => exact h
+-  | cons x xs ih =>
+-    rw [List.mapM_cons] at h ⊢
+-    apply bind_sim _ _ _ _ _ h (sim x (by simp))
+-    intro y h
+-    apply bind_sim _ _ _ _ _ h (fun _ hv => ih hv fun _ m => sim _ (by simp [m]))
+-    exact fun _ => id
++  induction xs generalizing out <;> simp_all [List.mapM_cons,bind,Except.bind,pure,Except.pure] <;> grind
+ end Editor.Source
+--- a/Field.lean
++++ b/Field.lean
+@@ -1,3 +1,2 @@
+ import Rows
+-import Win
+ open Editor Header
+@@ -24,7 +23,9 @@
+   if g : t.pos+t.stride*t.count ≤ src.size ∧ k+width ≤ t.stride*t.count then
+-    let ⟨raw,hr⟩ ← MonadAttach.attach (m := ExceptT String Id) (span src ws a)
++    let ⟨origin,⟨frame⟩⟩ ← rights src.size a ws
++    let raw := origin.getD (a.bytes src)
+     let yes (decode : word raw 0 width = .ok expect) : PLift _ := ⟨by
+-      obtain ⟨size,extract⟩ := span_ok _ _ _ hr
++      obtain ⟨size,extract⟩ := frame src rfl
+       rw [word_window _ _ _ (by simp [ByteArray.size_extract,size,Nat.min_eq_left g.1]; exact g.2)]
+       rw [ByteArray.extract_extract,Nat.min_eq_left (by dsimp [k] at g; omega)]
++      change word (origin.getD (a.bytes src)) 0 width = .ok expect at decode
+       rw [←extract] at decode
+--- a/Acquire.lean
++++ b/Acquire.lean
+@@ -4,31 +4,38 @@
+ 
+-def fields (src : ByteArray) (ws : Writes) (t : TableSpec) (i : Nat) (e : Entry) : EntryWord :=
+-  fun o w q => do
+-    let _ ← scalar src ws t i o w (q e)
+-    return q e
++abbrev wideLE : Format := ⟨true,false⟩
++abbrev observe (x : Except String α) : Except String {v // x = .ok v} := MonadAttach.attach (m := ExceptT String Id) x
++abbrev tableBytes (b : ByteArray) (t : TableSpec) := b.extract t.pos (t.pos+t.stride*t.count)
+ 
+-def tableFacts (src : ByteArray) (ws : Writes) (t : TableSpec) (program : Bool) (predicted : Array Entry) :
+-    Except String ((r : Area × Array Entry) × PLift (entries src.size program t
+-      ((emit src ws).extract t.pos (t.pos+t.stride*t.count)) = .ok r)) := do
+-  let checked : Nat → Except String Entry := fun i => do
+-    let some e := predicted[i]? | throw "original row missing"
+-    entry src.size program (t.pos+i*t.stride) (fields src ws t i e)
+-  let ⟨rs,h⟩ ← MonadAttach.attach (m := ExceptT String Id) ((List.range t.count).mapM (m := Except String) checked)
+-  return ⟨⟨⟨t.pos,t.stride*t.count⟩,rs.toArray⟩,⟨by
+-    change List.mapM (m := Except String) checked (List.range t.count) = .ok rs at h
+-    have ok := mapM_sim (List.range t.count) checked (fun i => entry src.size program (t.pos+i*t.stride)
+-      (fun off w _ => word ((emit src ws).extract t.pos (t.pos+t.stride*t.count)) (i*t.stride+off) w)) h (by
+-      intro i _ v good
+-      cases hp : predicted[i]? with
+-      | none => simp [checked,hp] at good
++def checkedRow (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (i : Nat) (e : Entry) :
++    Except String {r // readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride) = .ok r} := do
++  let start := i*t.stride
++  let a : Area := ⟨t.pos+start,t.stride⟩
++  let q := fun off w (get : Entry → Nat) => do
++    let _ ← scalar src ws t i off w (get e)
++    return get e
++  let ⟨r,hr⟩ ← observe (entryOf wideLE src.size p a.pos q)
++  return ⟨r,by
++    apply entry_sim _ _ _ _ _ _ _ hr
++    intro off w get n ran
++    cases hs : scalar src ws t i off w (get e) with
++    | error _ => simp [q,hs,bind,Except.bind] at ran
++    | ok hv => simp [q,hs,bind,Except.bind,pure,Except.pure] at ran; exact ran ▸ hv.down⟩
++
++def tableFacts (src : ByteArray) (ws : Writes) (t : TableSpec) (p : Bool) (es : Array Entry) :
++    Except String ((r : Area × Array Entry) × PLift (entries wideLE src.size p t (tableBytes (emit src ws) t) = .ok r)) := do
++  let row (i : Nat) : Except String Entry := do
++    let some e := es[i]? | throw "original row missing"
++    return (← checkedRow src ws t p i e).val
++  let ⟨rs,hr⟩ ← observe ((List.range t.count).mapM (m := Except String) row)
++  return ⟨(⟨t.pos,t.stride*t.count⟩,rs.toArray),⟨by
++    have ok := mapM_sim _ row (fun i => readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride)) hr (by
++      intro i _ v hv
++      cases he : es[i]? with
++      | none => simp [row,he] at hv
+       | some e =>
+-        simp only [checked,hp] at good
+-        apply entry_sim _ _ _ _ _ _ good
+-        intro off w q n ran
+-        cases hs : scalar src ws t i off w (q e) with
+-        | error _ => simp [fields,hs,bind,Except.bind] at ran
+-        | ok hv =>
+-          simp [fields,hs,bind,Except.bind,pure,Except.pure] at ran
+-          exact ran ▸ hv.down)
+-    simp [entries_mapped,ok,bind,Except.bind,pure,Except.pure]⟩⟩
++        cases hc : checkedRow src ws t p i e with
++        | error => simp [row,he,hc,bind,Except.bind] at hv
++        | ok r => simp [row,he,hc,bind,Except.bind,pure,Except.pure] at hv; exact hv ▸ r.property)
++    simp [entries,List.range_eq_range',bind_pure_comp] at ok ⊢
++    rw [ok]; rfl⟩⟩
+ end Editor.Source
+--- a/Selections.lean
++++ b/Selections.lean
+@@ -5,2 +5,3 @@
+ 
++deriving instance DecidableEq for Header.Format
+ deriving instance DecidableEq for Header.Area
+@@ -9,5 +10,5 @@
+     ((emit src ws).size = src.size ∧ a.bytes (emit src ws) = a.bytes src)) := do
+-  let ⟨raw,h⟩ ← MonadAttach.attach (m := ExceptT String Id) (span src ws a)
+-  if keep : raw = a.bytes src then
+-    have sr := span_ok _ _ _ h
++  let ⟨v,⟨frame⟩⟩ ← rights src.size a ws
++  if keep : v.getD (a.bytes src) = a.bytes src then
++    have sr := frame src rfl
+     return ⟨sr.1,sr.2.trans keep⟩
+@@ -19,6 +20,6 @@
+   let ⟨size,bytes⟩ ← frozen src ws ⟨0,64⟩
+-  let ⟨_,chk⟩ ← MonadAttach.attach (m := ExceptT String Id) (check head)
+-  if id : head[4]? == some 2 && head[5]? == some 1 then
+-    let ⟨t,ht⟩ ← MonadAttach.attach (m := ExceptT String Id) (tableSpec head program)
+-    if g : t.stride == (if program then 56 else 64) && t.count > 0 && t.pos+t.stride*t.count ≤ src.size then
++  let ⟨_,chk⟩ ← observe (check head)
++  if id : format head = wideLE then
++    let ⟨t,ht⟩ ← observe (tableSpec head program)
++    if g : t.stride == wideLE.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ src.size then
+       let ⟨r,⟨hr⟩⟩ ← tableFacts src ws t program pred.2
+@@ -27,4 +28,2 @@
+           change (emit src ws).extract 0 64 = head at bytes
+-          change check head = .ok () at chk
+-          change tableSpec head program = .ok t at ht
+           simp [Section.rows,bytes,chk,id,Header.table,ht,size,g,hr,eq,bind,Except.bind,pure,Except.pure]⟩
+@@ -36,4 +35,4 @@
+   let ⟨_,bytes⟩ ← frozen src ws names
+-  let ⟨n,hn⟩ ← MonadAttach.attach (m := ExceptT String Id) (Section.nameArea (src.extract 0 64) t)
+-  let ⟨s,hs⟩ ← MonadAttach.attach (m := ExceptT String Id) (Section.findNamed ".interp".toUTF8 t (names.bytes src))
++  let ⟨n,hn⟩ ← observe (Section.nameArea (src.extract 0 64) t)
++  let ⟨s,hs⟩ ← observe (Section.findNamed ".interp".toUTF8 t (names.bytes src))
+   if h : n = names ∧ s = wanted then
+@@ -41,4 +40,2 @@
+       change (emit src ws).extract 0 64 = src.extract 0 64 at head
+-      change Section.nameArea _ _ = .ok n at hn
+-      change Section.findNamed _ _ _ = .ok s at hs
+       simp only [Section.site,rows,head,hn,h.1,bytes,hs,h.2,bind,Except.bind,pure,Except.pure]⟩
+--- a/Change.lean
++++ b/Change.lean
+@@ -1,3 +1,2 @@
+ import Selections
+-import Payload
+ import Editor.Interpreter
+@@ -5,5 +4,2 @@
+ namespace Editor.Source
+-
+-private abbrev observe (x : Except String α) : Except String {v // x = .ok v} :=
+-  MonadAttach.attach (m := ExceptT String Id) x
+ 
+@@ -27,4 +23,4 @@
+   let ⟨off,ho⟩ ← observe (Interpreter.mappedOffset ps p')
+-  if bound : q.file.pos+(path.push 0).size ≤ src.size then
+-   if last : ws.getLast? = some (q.file.pos,path.push 0) then
++  let ⟨v,⟨frame⟩⟩ ← rights src.size q.file ws
++  if last : v = some (path.push 0) then
+     if g : p'.file = q.file ∧ off = q.file.pos ∧
+@@ -32,8 +28,3 @@
+      return ⟨by
+-       obtain ⟨pre,eq⟩ := List.getLast?_eq_some_iff.mp last
+-       have bytes : q.file.bytes (emit src ws) = path.push 0 := by
+-         rw [eq]
+-         simpa only [q,sized,len,ByteArray.size_push] using path_written src (path.push 0) pre bound
+-       change Interpreter.firstInterp ps = .ok p' at first
+-       change Interpreter.mappedOffset ps p' = .ok off at ho
++       have bytes : q.file.bytes (emit src ws) = path.push 0 := by simpa [last] using (frame src rfl).2
+        have read : StringPool.lookup (path.push 0) 0 = .ok path := by simpa using StringPool.allocated .empty path g.2.2.1

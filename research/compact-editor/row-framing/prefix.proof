@@ -1,0 +1,28 @@
+open Editor Header
+namespace Editor.Source
+
+private theorem kept (old : Area) (owners : List Area) (n : Nat) :
+    let f := fun n (a : Area) => if old.overlaps a then min n (a.pos-old.pos) else n
+    owners.foldl f n ≤ n ∧ ∀ a ∈ owners, old.overlaps a → owners.foldl f n ≤ a.pos-old.pos := by
+  induction owners generalizing n with
+  | nil => simp
+  | cons a as ih =>
+    let next := if old.overlaps a then min n (a.pos-old.pos) else n
+    have h := ih next
+    constructor
+    · apply Nat.le_trans h.1; dsimp [next]; split <;> omega
+    · intro x hx hx'
+      rcases List.mem_cons.mp hx with eq|rest
+      · subst x; simpa [next,hx'] using Nat.le_trans h.1 (show next ≤ a.pos-old.pos by simp [next,hx', Nat.min_le_right])
+      · exact h.2 x rest hx'
+
+theorem private_prefix_away (old : Area) (owners : List Area) {a} (ha : a ∈ owners) :
+    (Area.mk old.pos (Interpreter.privatePrefix old owners)).overlaps a = false := by
+  let h := kept old owners old.len
+  have b : Interpreter.privatePrefix old owners ≤ old.len := h.1
+  by_cases hx : old.overlaps a = true
+  · have l : Interpreter.privatePrefix old owners ≤ a.pos-old.pos := h.2 a ha hx
+    simp only [Area.overlaps,Area.stop,Bool.and_eq_true,decide_eq_true_eq] at hx
+    simp [Area.overlaps,Area.stop]; omega
+  · simp [Area.overlaps,Area.stop] at hx ⊢; omega
+end Editor.Source

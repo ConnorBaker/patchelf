@@ -1,0 +1,190 @@
+--- a/Rights.lean
++++ b/Rights.lean
+@@ -37,2 +37,10 @@
+     throw "unlicensed field interval"
++def frozen (src : ByteArray) (ws : Writes) (a : Area) : Except String (PLift
++    ((emit src ws).size = src.size ∧ a.bytes (emit src ws) = a.bytes src)) := do
++  let ⟨v,⟨frame⟩⟩ ← rights src.size a ws
++  if keep : v.getD (a.bytes src) = a.bytes src then
++    have sr := frame src rfl
++    return ⟨sr.1,sr.2.trans keep⟩
++  throw "original reader overlaps a changed field"
++
+ end Editor.Source
+--- /dev/null
++++ b/SliceRow.lean
+@@ -0,0 +1,26 @@
++import Win
++open Editor Header
++namespace Editor.Source
++
++theorem subword (src : ByteArray) (start len off w : Nat) (be : Bool)
++    (bound : start+len ≤ src.size) (fit : off+w ≤ len) :
++    word (src.extract start (start+len)) off w be = word src (start+off) w be := by
++  have sz : (src.extract start (start+len)).size = len := by simp [ByteArray.size_extract,Nat.min_eq_left bound]
++  rw [word_window _ _ _ (by omega),word_window src _ _ (by omega),ByteArray.extract_extract]
++  congr 2
++  omega
++
++theorem readEntry_window (f : Format) (size : Nat) (p : Bool) (base : Nat) (src : ByteArray)
++    (start len j : Nat) (bound : start+len ≤ src.size) (fit : j+f.stride p ≤ len) :
++    readEntry f size p base (src.extract start (start+len)) j = readEntry f size p base src (start+j) := by
++  have fields (off w : Nat) (small : off+w ≤ f.stride p) :=
++    subword src start len (j+off) w f.big bound (by omega)
++  cases f with | mk wide be =>
++    cases wide <;> cases p <;>
++      simp [Format.stride,Format.pick] at fields
++    all_goals
++      have zero := fields 0 4 (by decide)
++      simp only [Nat.add_zero] at zero
++      simp (disch := decide) [readEntry,entryOf,Format.read,Format.pick,Format.programFlags,Format.width,fields,zero,Nat.add_assoc]
++
++end Editor.Source
+--- /dev/null
++++ b/ResizeRow.lean
+@@ -0,0 +1,24 @@
++import SliceRow
++import Rights
++open Editor Header
++namespace Editor.Source
++abbrev le64 : Format := ⟨true,false⟩
++
++theorem resize_entry (a b : Nat → Nat → Except String Nat) (p : Bool) (size base n : Nat) (r : Entry)
++    (old : entryOf le64 size p base (fun o w _ => a o w) = .ok r)
++    (front : ∀ o w, o+w ≤ 32 → b o w = a o w)
++    (back : ∀ o w, (if p then 48 else 40) ≤ o → o+w ≤ le64.stride p → b o w = a o w)
++    (file : b 32 8 = .ok n) (mem : p = true → b 40 8 = .ok n) (fit : r.file.pos+n ≤ size) :
++    entryOf le64 size p base (fun o w _ => b o w) =
++      .ok {r with file := {r.file with len := n}, extent := n} := by
++  cases p <;> simp [entryOf,Format.pick,Format.width,Format.stride,Format.programFlags,
++    pure,Except.pure] at old back ⊢
++  all_goals
++    simp only [bind,Except.bind] at old ⊢
++    first | simp (disch := decide) only [front,back,file,mem rfl] | simp (disch := decide) only [front,back,file]
++    repeat' first
++      | contradiction
++      | split at old <;> rename_i h <;> try rw [h]
++      | simp_all
++    subst r; simp_all
++end Editor.Source
+--- /dev/null
++++ b/Fields.lean
+@@ -0,0 +1,38 @@
++import ResizeRow
++open Editor Header
++namespace Editor.Source
++theorem word8_small (n : Nat) (hn : n < 2^64) : word (le n) 0 8 = .ok n := by
++  have sz : (le n).size = 8 := by change (Array.map _ (Array.range 8)).size = 8; simp
++  have val (i : Nat) (hi : i < (le n).size) : (le n)[i] = (n >>> (i*8)).toUInt8 := by
++    change ((Array.range 8).map _)[i] = _
++    simp
++  simp [word,sz,List.range',val, Nat.shiftRight_eq_div_pow]
++  congr 1
++  omega
++
++def keptWords (src : ByteArray) (ws : Writes) (a : Area) : Except String (PLift (∀ o w,
++    a.pos ≤ o → o+w ≤ a.stop → word (emit src ws) o w = word src o w)) := do
++  let ⟨same,h⟩ ← frozen src ws a
++  if bound : a.stop ≤ src.size then
++    return ⟨by
++      intro o w lo hi
++      have eq (b : ByteArray) (s : a.stop ≤ b.size) : word (a.bytes b) (o-a.pos) w = word b o w := by
++        rw [Area.bytes,Area.stop,subword b a.pos a.len (o-a.pos) w false s (by simp [Area.stop] at hi; omega),
++          Nat.add_sub_of_le lo]
++      rw [←eq (emit src ws) (same ▸ bound),←eq src bound,h]⟩
++  throw "original interval outside file"
++
++def lengthAt (src : ByteArray) (ws : Writes) (pos n : Nat) : Except String (PLift (word (emit src ws) pos 8 = .ok n)) := do
++  let ⟨v,⟨frame⟩⟩ ← rights src.size ⟨pos,8⟩ ws
++  if fit : pos+8 ≤ src.size then
++    let ⟨size,h⟩ := frame src rfl
++    have eq : word (emit src ws) pos 8 = word (v.getD ((Area.mk pos 8).bytes src)) 0 8 := by
++      rw [word_window _ _ _ (size ▸ fit)]; exact congrArg (fun b => word b 0 8) h
++    match v with
++    | none =>
++      if hh : (word src pos 8).toOption = some n then return ⟨by
++        rw [eq]; cases old : word src pos 8 <;> simp_all [Except.toOption,word_window src pos 8 fit,Area.bytes,Area.stop]⟩
++    | some raw =>
++      if hh : n < 2^64 ∧ raw = le n then return ⟨by rw [eq]; simpa [hh.2] using word8_small n hh.1⟩
++  throw "original length not licensed"
++end Editor.Source
+--- a/Acquire.lean
++++ b/Acquire.lean
+@@ -1,2 +1,2 @@
+-import Field
++import Fields
+ open Editor Header
+@@ -4,3 +4,3 @@
+ 
+-abbrev wideLE : Format := ⟨true,false⟩
++abbrev wideLE := le64
+ abbrev observe (x : Except String α) : Except String {v // x = .ok v} := MonadAttach.attach (m := ExceptT String Id) x
+@@ -10,14 +10,35 @@
+     Except String {r // readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride) = .ok r} := do
+-  let start := i*t.stride
+-  let a : Area := ⟨t.pos+start,t.stride⟩
+-  let q := fun off w (get : Entry → Nat) => do
+-    let _ ← scalar src ws t i off w (get e)
+-    return get e
+-  let ⟨r,hr⟩ ← observe (entryOf wideLE src.size p a.pos q)
+-  return ⟨r,by
+-    apply entry_sim _ _ _ _ _ _ _ hr
+-    intro off w get n ran
+-    cases hs : scalar src ws t i off w (get e) with
+-    | error _ => simp [q,hs,bind,Except.bind] at ran
+-    | ok hv => simp [q,hs,bind,Except.bind,pure,Except.pure] at ran; exact ran ▸ hv.down⟩
++  let k := i*t.stride
++  let base := t.pos+k
++  let a : Area := ⟨base,t.stride⟩
++  let tail := if p then 48 else 40
++  if b : t.pos+t.stride*t.count ≤ src.size ∧ k+t.stride ≤ t.stride*t.count ∧ t.stride = le64.stride p then
++    let ⟨old,ho⟩ ← observe (readEntry le64 src.size p base src base)
++    let ⟨_,⟨bound⟩⟩ ← rights src.size ⟨0,0⟩ ws
++    let same := (bound src rfl).1
++    have global_ := readEntry_window le64 src.size p base (emit src ws) t.pos (t.stride*t.count) k
++      (same ▸ b.1) (b.2.2 ▸ b.2.1)
++    if let .ok ⟨_,f⟩ := frozen src ws a then
++      return ⟨old,by
++        rw [global_]
++        have v (bytes : ByteArray) (sz : bytes.size=src.size) :
++            readEntry le64 src.size p base (a.bytes bytes) = readEntry le64 src.size p base bytes base := by
++          simpa [a,Area.bytes,Area.stop] using readEntry_window le64 src.size p base bytes base t.stride 0
++            (by dsimp [base]; omega) (by simp [b.2.2])
++        rw [←v _ same,f,v _ rfl]; exact ho⟩
++    let ⟨pre⟩ ← keptWords src ws ⟨base,32⟩
++    let ⟨post⟩ ← keptWords src ws ⟨base+tail,t.stride-tail⟩
++    let ⟨f⟩ ← lengthAt src ws (base+32) e.file.len
++    let ⟨m⟩ ← if yes : p = true then do
++      let ⟨q⟩ ← lengthAt src ws (base+40) e.file.len
++      pure (PLift.up (fun (_ : p = true) => q))
++      else pure (PLift.up (fun h : p = true => False.elim (yes h)))
++    if grow : old.file.pos+e.file.len ≤ src.size then
++      return ⟨_,by
++        rw [global_]
++        apply resize_entry (fun o w => word src (base+o) w) (fun o w => word (emit src ws) (base+o) w)
++          p src.size base e.file.len old ho _ _ f m grow
++        · intro o w fits; apply pre <;> simp [Area.stop] <;> omega
++        · intro o w after fits; apply post <;> simp [Area.stop,tail] <;> omega⟩
++  throw "changed declaration cannot retain original row intervals"
+ 
+@@ -30,3 +51,6 @@
+   return ⟨(⟨t.pos,t.stride*t.count⟩,rs.toArray),⟨by
+-    have ok := mapM_sim _ row (fun i => readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride)) hr (by
++    have transfer {α β : Type} (xs : List α) (a b : α → Except String β) {out : List β} (h : xs.mapM a = .ok out)
++        (sim : ∀ i ∈ xs, ∀ v, a i = .ok v → b i = .ok v) : xs.mapM b = .ok out := by
++      induction xs generalizing out <;> simp_all [List.mapM_cons,bind,Except.bind,pure,Except.pure] <;> grind
++    have ok := transfer _ row (fun i => readEntry wideLE src.size p (t.pos+i*t.stride) (tableBytes (emit src ws) t) (i*t.stride)) hr (by
+       intro i _ v hv
+--- a/Selections.lean
++++ b/Selections.lean
+@@ -8,10 +8,2 @@
+ deriving instance DecidableEq for Header.Entry
+-def frozen (src : ByteArray) (ws : Writes) (a : Area) : Except String (PLift
+-    ((emit src ws).size = src.size ∧ a.bytes (emit src ws) = a.bytes src)) := do
+-  let ⟨v,⟨frame⟩⟩ ← rights src.size a ws
+-  if keep : v.getD (a.bytes src) = a.bytes src then
+-    have sr := frame src rfl
+-    return ⟨sr.1,sr.2.trans keep⟩
+-  throw "original reader overlaps a changed field"
+-
+ def rows (src : ByteArray) (ws : Writes) (program : Bool) (pred : Section.Table) :
