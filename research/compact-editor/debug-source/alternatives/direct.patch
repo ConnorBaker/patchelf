@@ -1,0 +1,37 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -963,21 +963,13 @@
+-theorem addDebug_reads {src out old} (input : prefixWords src = .ok old)
+-    (done_ : addDebug src = .ok out) : prefixWords out = .ok (debugWords old) := by
+-  by_cases present : old.any (fun r => r.1 == 21) = true
+-  · rw [debug_present input present] at done_
+-    cases done_
+-    simpa [debugWords,present] using input
+-  cases h : prefixSite src with
+-  | error e => simp [prefixWords,h,bind,Except.bind] at input
+-  | ok st =>
+-    rcases st with ⟨s,t⟩
+-    simp [prefixWords,h,bind,Except.bind] at input
+-    cases hm : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] with
+-    | error e => simp [addDebug,h,input,present,hm,bind,Except.bind,pure,Except.pure] at done_
+-    | ok b =>
+-      cases hr : prefixWords b with
+-      | error e => simp [addDebug,h,input,present,hm,hr,bind,Except.bind,pure,Except.pure] at done_
+-      | ok ws =>
+-        by_cases eq : ws = debugWords old
+-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
+-          simpa [← done_,eq] using hr
+-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
++theorem addDebug_reads {src out} (done_ : addDebug src = .ok out) :
++    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) := by
++  cases hs : prefixSite src <;> simp [addDebug,hs,bind,Except.bind,pure,Except.pure] at done_
++  rename_i st
++  cases ho : wordsIn (Header.format src) (st.1.entry.file.bytes src) <;> simp [ho] at done_
++  rename_i old
++  have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
++  refine ⟨old,input,?_⟩
++  split at done_
++  · rename_i hp
++    cases done_; simpa [debugWords,hp] using input
++  · simp [require,pure,Except.pure] at done_
++    repeat' split at done_ <;> simp_all

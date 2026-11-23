@@ -1,0 +1,69 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -773 +773 @@
+-private theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
++theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
+@@ -946,7 +946,13 @@
+-def addDebug (src : ByteArray) : E ByteArray := do
+-  let (s,t) ← prefixSite src
+-  let old ← wordsIn (Header.format src) (s.entry.file.bytes src)
+-  if old.any (fun row => row.1 == 21) then return src
+-  let out ← insertPrefix src t.2 s.table.2 s.entry old [(21,0)]
+-  require ((← prefixWords out) == debugWords old) "emitted DEBUG prefix differs"
+-  return out
++def checkedDebug (src : ByteArray) :
++    E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old)} := do
++  let ⟨st,hs⟩ ← witness (prefixSite src)
++  let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
++  have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
++  if h : old.any (fun row => row.1 == 21) then
++    return ⟨src,old,input,by simpa [debugWords,h] using input⟩
++  let out ← insertPrefix src st.2.2 st.1.table.2 st.1.entry old [(21,0)]
++  let ⟨fresh,hf⟩ ← witness (prefixWords out)
++  if h : fresh = debugWords old then return ⟨out,old,input,h ▸ hf⟩
++  else throw "emitted DEBUG prefix differs"
++
++def addDebug (src : ByteArray) : E ByteArray := Subtype.val <$> checkedDebug src
+@@ -959 +964,0 @@
+-    rcases st with ⟨s,t⟩
+@@ -961,23 +966,6 @@
+-    simp [addDebug,h,input,present,bind,Except.bind,pure,Except.pure]
+-
+-theorem addDebug_reads {src out old} (input : prefixWords src = .ok old)
+-    (done_ : addDebug src = .ok out) : prefixWords out = .ok (debugWords old) := by
+-  by_cases present : old.any (fun r => r.1 == 21) = true
+-  · rw [debug_present input present] at done_
+-    cases done_
+-    simpa [debugWords,present] using input
+-  cases h : prefixSite src with
+-  | error e => simp [prefixWords,h,bind,Except.bind] at input
+-  | ok st =>
+-    rcases st with ⟨s,t⟩
+-    simp [prefixWords,h,bind,Except.bind] at input
+-    cases hm : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] with
+-    | error e => simp [addDebug,h,input,present,hm,bind,Except.bind,pure,Except.pure] at done_
+-    | ok b =>
+-      cases hr : prefixWords b with
+-      | error e => simp [addDebug,h,input,present,hm,hr,bind,Except.bind,pure,Except.pure] at done_
+-      | ok ws =>
+-        by_cases eq : ws = debugWords old
+-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
+-          simpa [← done_,eq] using hr
+-        · simp [addDebug,h,input,present,hm,hr,eq,require,bind,Except.bind,pure,Except.pure] at done_
++    simp [addDebug,checkedDebug,witness_ok h,witness_ok input,present,bind,Except.bind,pure,Except.pure]
++    rfl
++
++theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
++    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
++  checkedProperty (checkedDebug src) success
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -176,2 +175,0 @@
+-  unfold addDebug
+-  simp only [site,bind,Except.bind,sourceBytes,oldRead,absent,Bool.false_eq_true,↓reduceIte,pure,Except.pure]
+@@ -181,2 +179,3 @@
+-  rw [insert]
+-  simp only [fresh,debugWords,absent,Bool.false_eq_true,↓reduceIte,BEq.rfl]
++  have full : wordsIn (format src) (s.entry.file.bytes src) = .ok old := sourceBytes ▸ oldRead
++  simp [addDebug,checkedDebug,witness_ok site,witness_ok full,absent,insert,witness_ok fresh,
++    debugWords,bind,Except.bind,pure,Except.pure]
