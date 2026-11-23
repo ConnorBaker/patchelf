@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory(prefix="mapped-translation-") as temp:
 
     (work / "Editor").mkdir()
     header = source("editor/Editor/Header.lean")
-    assert sha(header) == "11f3055950d4036d5a4dd5d748e59d210e992d7c01d8410cd1abe559f412502b"
+    assert sha(header) == "db16bbda6e018c56d541c08a080119a4b56f7f7fe0e068301914f18dba886cc5"
     (work / "Editor/Header.lean").write_bytes(header + (HERE / "Header.suffix").read_bytes()
         + b"\n#print axioms Editor.Header.filePagesWith_translate\n#print axioms Editor.Header.pageSource_translate\n")
     for name in ("Editor/Header", "Bound", "Cases"):
