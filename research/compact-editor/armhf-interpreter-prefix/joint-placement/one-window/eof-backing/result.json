@@ -1,0 +1,159 @@
+{
+  "stock": {
+    "ordinary": {
+      "status": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nlibc.so.6\n",
+      "stderr": "",
+      "destination": "498b8fa2bc67ff66097699f6d895eeae3af58d0590940b2d4975dcf26212994c"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+      "guest_exit": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "cb08013d69a7ac754c59f0a31710f56a5acb63c2306dbd834669135ba87057c9",
+      "guest_exit": 0,
+      "guest_stdout": "Hello world\n"
+    },
+    "move-comment": {
+      "size": 11194,
+      "sha256": "9bb513a68e2fd11dd94030b9ccdc151c02e4478ce71bee451ea02f2fb98cd340",
+      "guest_exit": 0,
+      "guest_stdout": "Hello world\n"
+    }
+  },
+  "three": {
+    "ordinary": {
+      "status": 1,
+      "stdout": "/lib/ld-linux.so.2\n",
+      "stderr": "patchelf: no private LOAD-backed interpreter range\n",
+      "destination": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "98ffca5526085187c91396d9a5fd926cbd53d61b73d1a0e8c9710659247260dc",
+      "guest_exit": 0,
+      "guest_stdout": ""
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "ffca364e6634fc6c1371bb5ba49a781204f411f5c26dd5454c040f5e15d11486",
+      "guest_exit": 1,
+      "guest_stdout": ""
+    },
+    "withdrawal_exit": 127,
+    "move-comment": {
+      "size": 11194,
+      "sha256": "7ddb4a54df4b8eb9fd29b6eeb7b4fc648c568f6241a48432f8d16b84d3467d07",
+      "guest_exit": 0,
+      "guest_stdout": ""
+    }
+  },
+  "four": {
+    "ordinary": {
+      "status": 1,
+      "stdout": "/lib/ld-linux.so.2\n",
+      "stderr": "patchelf: no private LOAD-backed interpreter range\n",
+      "destination": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "ce0f99b0e908ef5752f23001706a3764720ce1e34fafdfbdf43d438ac186e069",
+      "guest_exit": 0,
+      "guest_stdout": ""
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "494748d5406ea3a11c2d9e8fa706c965dc60dada77d5e99a6e60827759732916",
+      "guest_exit": 1,
+      "guest_stdout": ""
+    },
+    "move-comment": {
+      "size": 11194,
+      "sha256": "18ccb58a546d6e15b39f88667b6eca497cf2f30469ba206fba33f4cbe2cfb404",
+      "guest_exit": 1,
+      "guest_stdout": ""
+    }
+  },
+  "past-neighbor": {
+    "ordinary": {
+      "status": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nlibc.so.6\n",
+      "stderr": "",
+      "destination": "d2198c113e063347f1f5f4764295ef64020bbbe47490ef2e6c3bebd400fc989a"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "f86cfc4c94dc6f8b2f7e3ebd59320243d02c1e6991e4aae038c58cc9537cd218",
+      "guest_exit": 0,
+      "guest_stdout": ""
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "edf3f4f873ce3e402e39847f8295fb852ff243a6263f9241b81659725b965116",
+      "guest_exit": 40,
+      "guest_stdout": ""
+    },
+    "move-comment": {
+      "size": 11194,
+      "sha256": "273bb1b8db7a3c8f07521a6b68c0383b1509870a7b64f040688eca939e22782f",
+      "guest_exit": 40,
+      "guest_stdout": ""
+    }
+  },
+  "write": {
+    "ordinary": {
+      "status": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nlibc.so.6\n",
+      "stderr": "",
+      "destination": "46a0ecf5a40f2e693df0766c3098c352442297c0f8faa77e3542906f0c19671f"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "67a15ace70125d63e3061a38183f2e97d9c8deb4199562a9d795d84b8adf1666",
+      "guest_exit": -11,
+      "guest_stdout": ""
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "8392bb8b7324a0d9642a891f855803d5204101b195a1939ee697f19a126955d0",
+      "guest_exit": 77,
+      "guest_stdout": ""
+    },
+    "move-comment": {
+      "size": 11194,
+      "sha256": "0a2bf24d6c14462b9435465912bd847cf2ef1d4e422c4c2472df4610fee1c8cb",
+      "guest_exit": 77,
+      "guest_stdout": ""
+    }
+  },
+  "mprotect": {
+    "ordinary": {
+      "status": 0,
+      "stdout": "/lib/ld-linux.so.2\n\nlibc.so.6\n",
+      "stderr": "",
+      "destination": "40d7a23cd5fcbeb65ded27b873f5f8fffc0f3430c298ed9fcb2e068767d79df0"
+    },
+    "original": {
+      "size": 7328,
+      "sha256": "45f65e98b83cebc1135f6c9b89c7425556fb4d56e4a99e4a71408e830e8805c7",
+      "guest_exit": -11,
+      "guest_stdout": ""
+    },
+    "extend": {
+      "size": 11138,
+      "sha256": "10d52776f28832c608f56bab5f6c5a24ca66504d31e1c5dfc36501316f245186",
+      "guest_exit": -11,
+      "guest_stdout": ""
+    },
+    "move-comment": {
+      "size": 11194,
+      "sha256": "156edd69d113abeee44ef4dd4af7530ea0d9404a5ec1b5691a0e956d55ff8d0f",
+      "guest_exit": -11,
+      "guest_stdout": ""
+    }
+  }
+}
