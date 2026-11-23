@@ -1,0 +1,103 @@
+"""Check the actual loaded program directory and endian-sensitive dynamic path reads."""
+import os
+import shutil
+import struct
+from pathlib import Path
+
+
+def tool(env, name):
+    return os.environ.get(env) or shutil.which(name)
+
+
+def check(compact, work, source, path, table, run):
+    raw = source.read_bytes()
+    rows, names, base, _ = table(source)
+    sh = struct.unpack_from('<I',raw,32)[0]
+    n = struct.unpack_from('<H',raw,48)[0]
+    sym, = [s for s in struct.iter_unpack('<10I',raw[sh:sh+40*n]) if s[1]==2]
+    record = next(i for i in range(sym[4],sym[4]+sym[5],16)
+                  if raw[i+12]&15==1 and any(raw[i+14:i+16]) and any(raw[i+8:i+12]))
+    host = run([compact,'--print-interpreter',compact]).stdout.strip()
+    args = [compact,'--page-size','4096','--set-interpreter',host,'--set-rpath',path]
+    for case in ('phoff','ident','existing'):
+        b = bytearray(raw)
+        if case=='existing':
+            # The search path borrows ".so.6" inside the still-required libc name.
+            needed = next(v for t,v in rows if t==1)
+            struct.pack_into('<II',b,base+8*len(rows),15,needed+4)
+        else:
+            struct.pack_into('<II',b,record+4,0x8000+(28 if case=='phoff' else 5),1)
+        src,out = work/('source-'+case),work/('out-'+case)
+        src.write_bytes(b);src.chmod(0o755)
+        out.write_bytes(b'prior');out.chmod(0o755)
+        r = run([*args,'--output',out,src],ok=False)
+        if r.returncode:
+            assert case=='phoff' and out.read_bytes()==b'prior',r
+            continue
+        if case=='phoff': assert out.read_bytes()[28]==raw[28]
+        assert sorted(table(out)[1])==sorted([(29,path),*names])
+        assert run(['readelf','-WV',out]).stdout.count('Name: GLIBC_2.4')==1
+    cc,ld = tool('CLANG','clang'),tool('LD_LLD','ld.lld')
+    if not (cc and ld): return
+    qemu = tool('QEMU_ARM','qemu-arm')
+    loader = Path(os.environ.get('ARMHF_LOADER','/usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3'))
+    if qemu and loader.is_file() and (loader.parent/'libc.so.6').is_file():
+        root = work/'official-root'
+        lib = root/'lib'
+        lib.mkdir(parents=True)
+        for file in (loader,loader.parent/'libc.so.6'): shutil.copy2(file,lib/file.name)
+        alias = root/host.lstrip('/')
+        if not alias.exists():
+            alias.parent.mkdir(parents=True,exist_ok=True)
+            alias.symlink_to(os.path.relpath(lib/loader.name,alias.parent))
+        obj = work/'aux.o'
+        run([cc,'--target=arm-linux-gnueabihf','-march=armv7-a','-fPIC','-Os','-c','-x','c','-','-o',obj],data=AUX)
+        run([ld,'-shared','-o',lib/'aux.so',obj])
+        for file in (source,work/'out-ident',work/'out-existing'):
+            g = run([qemu,'-L',root,'-E','LD_PRELOAD=/lib/aux.so',file])
+            assert (g.stdout,g.stderr)==('Hello world\n','program headers agree\n')
+    be = tool('QEMU_ARMEB','qemu-armeb')
+    if not be or 'armeb' not in run([cc,'--print-targets']).stdout.split(): return
+    root = work/'be-root';root.mkdir()
+    obj,main = work/'be.o',work/'be-pie'
+    run([cc,'--target=armeb-linux-gnueabi','-march=armv5te','-ffreestanding','-fPIC','-O2','-x','c','-','-o',obj,'-c'],data=PATH_LOADER)
+    run([ld,'-m','armelfb_linux_eabi','-shared','-e','_start','-o',root/'loader',obj])
+    run([cc,'--target=armeb-linux-gnueabi','-march=armv5te','-x','assembler','-','-o',obj,'-c'],
+        data='.arm\n.global _start\n_start: mov r0,#88\n mov r7,#1\n svc #0\n')
+    run([ld,'-m','armelfb_linux_eabi','-pie','-E','--hash-style=sysv','--dynamic-linker','/loader','-rpath','/old','-o',main,obj])
+    out = work/'be-edited'
+    run([compact,'--page-size','4096','--force-rpath','--set-rpath',path,'--output',out,main])
+    for file,tag,name in [(main,29,'/old'),(out,15,path)]:
+        value=tag
+        for c in name.encode(): value=(value*3+c)%(2**32)
+        guest=run([be,'-L',root,file],ok=False)
+        assert (guest.returncode,guest.stderr)==(1+value%190,''),guest
+
+
+AUX = r"""
+extern unsigned long getauxval(unsigned long);
+extern int open(const char *,int), pread(int,void *,unsigned,int), memcmp(const void *,const void *,unsigned);
+extern int write(int,const void *,unsigned); extern void _exit(int);
+__attribute__((constructor)) static void check(void) {
+    unsigned char h[52], table[2048]; int fd=open("/proc/self/exe",0);
+    if (fd<0 || pread(fd,h,52,0)!=52) _exit(91);
+    unsigned n=h[44]+256*h[45],off=h[28]+256*h[29]+65536*h[30]+16777216u*h[31];
+    if (32*n>sizeof(table) || getauxval(4)!=32 || getauxval(5)!=n || pread(fd,table,32*n,off)!=(int)(32*n)) _exit(92);
+    void *live=(void*)getauxval(3); if (!live || memcmp(live,table,n*32)) _exit(93);
+    write(2,"program headers agree\n",22);
+}"""
+
+PATH_LOADER = r"""
+typedef unsigned U;
+__asm__(".arm\n.global _start\n_start: mov r0,sp\n bl paths\n mov r7,#1\n svc #0");
+__attribute__((visibility("hidden"))) U paths(U *sp) {
+    U *p=sp+*sp+2, *ph=0, *dyn=0, n=0, base=0, idx=0, tag=0;
+    while (*p++) {} for (;*p;p+=2) { if (*p==3) ph=(U*)p[1]; if (*p==5) n=p[1]; }
+    if (!ph) return 221;
+    for (U i=0;i<n;i++) { p=ph+8*i; if (*p==6) base=(U)ph-p[2]; }
+    for (U i=0;i<n;i++) { p=ph+8*i; if (*p==2) dyn=(U*)(base+p[2]); }
+    if (!dyn) return 222; unsigned char *s=0;
+    for (;*dyn;dyn+=2) { if (*dyn==5) s=(void*)(base+dyn[1]); if (*dyn==15||*dyn==29) {tag=*dyn;idx=dyn[1];} }
+    if (!tag || !s) return 223;
+    for (s+=idx;*s;s++) tag=tag*3+*s; return 1+tag%190;
+}"""

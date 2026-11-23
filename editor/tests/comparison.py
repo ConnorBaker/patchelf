@@ -8,6 +8,8 @@ import soname
 import page_size
 import foreign_formats
 import foreign_readers
+import armhf_prefix
+import debug_permissions
 import stack
 import relocated_package
 import program_headers
@@ -439,6 +441,20 @@ def installed_foreign(reference, compact, work):
                 missing = run([*launch, dest], ok=False)
                 assert missing.returncode and original.read_bytes()==data
 
+        if arch == 'armhf':
+            requested = '/foo:/bar:/xxxxxxxxxxxxxxx'
+            for name,tool in [('reference',reference),('compact',compact)]:
+                path = run([tool,'--print-interpreter',tool]).stdout.rstrip('\n')
+                alias = root/path.lstrip('/')
+                alias.parent.mkdir(parents=True,exist_ok=True)
+                if not alias.exists():
+                    alias.symlink_to(root/'lib'/loader)
+                dest = root/(name+'-combined')
+                run([tool,'--page-size','4096','--set-interpreter',path,'--set-rpath',requested,
+                     '--output',dest,original])
+                assert run([tool,'--print-interpreter','--print-rpath',dest]).stdout == path+'\n'+requested+'\n'
+                assert run([*launch,dest]).stdout == 'Hello world\n'
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -478,6 +494,8 @@ def main():
         foreign_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
         foreign_readers.check(args.editor.resolve(), work)
+        armhf_prefix.check(reference, args.editor.resolve(), work, run)
+        debug_permissions.check(reference, args.editor.resolve(), work, run)
         installed_foreign(reference, args.editor.resolve(), work)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
