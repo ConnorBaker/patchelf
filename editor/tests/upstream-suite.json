@@ -4,13 +4,13 @@
     "upstream_version": "0.19.3",
     "compact_toolchain": "leanprover/lean4:v4.29.1",
     "compact_source_files_sha256": {
-      "editor/Editor/Dynamic.lean": "cf225de5a86cc4527f4614d2f1129385a259b6f9b2a909755290e918a04e17ad",
-      "editor/Editor/Header.lean": "526448d44566a40a8d365256a1d3a0c9a8caea251ff1ba225ad3677ad7f4899b",
-      "editor/Editor/Interpreter.lean": "716a60b56dbff7903a65707d86ebe416d0004b4bd5265376b1c42bf3ff8a12ea",
+      "editor/Editor/Dynamic.lean": "bc3fc23db2d1b928d33b01943608e6ae33b10a0ca53af5ce76775efd3195ba15",
+      "editor/Editor/Header.lean": "ba3e8429f1f455e22a550804ed0370f317d68b009890cc67afdad18f9a6dada0",
+      "editor/Editor/Interpreter.lean": "bf8368110e796726c0440cda08eb79f2a7073385e640f33faf1ffa436098db5c",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
       "editor/Editor/SearchPath.lean": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
       "editor/Editor/Section.lean": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
-      "editor/Editor/Stack.lean": "4d278872707fd9710000620a20eb196568e351c4272955a05c962cead8882c6e",
+      "editor/Editor/Stack.lean": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
       "editor/Editor/StringPool.lean": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
       "editor/Editor/Versions.lean": "1c2d8e51ed5be2f9285cd71cf969362372b1c4e6bba3697f8ba7b680f681653c",
       "editor/Editor/output.c": "ad9396615816598297871311ed0e9423c9d8f61762db163bfba6021476796c01",
@@ -20,7 +20,7 @@
       "editor/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2"
     },
     "compact_identity": "Final compact executable supplied by the product owner; executable hash checked before and after the full official suite.",
-    "compact_source_commit": "e2dcba356b1673fd27f0be7d1dbd8a32896bf375"
+    "compact_source_commit": "d32a927c2683ef49900cbc06b79c9a767f39b3cc"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -58,16 +58,16 @@
       "sha256sum src/patchelf"
     ],
     "notes": "Both serial runs used SEED=2085591. Both resolved ../src/patchelf inside the same configured source/build directory, using the same fixture build and untouched test scripts. The compact binary was installed there by value after the C++ suite. Both executable digests were checked before and after running make check. Build paths can affect C++ and fixture debug information.",
-    "observed_work": "/tmp/compact-pagesize-GlckXEq4/src"
+    "observed_work": "/tmp/compact-foreign-51UCYd6H/src"
   },
   "executables": {
     "cpp": {
-      "sha256": "49b7590c1549b907bdbdb36e3d99b696bef6cd4e63fb4bc8ab17e862d9a615fb",
+      "sha256": "93957a76fa997d0dd6cec9b543d58700aad19e1c465e15e684f72f630e7c602e",
       "bytes": 4244432
     },
     "compact": {
-      "sha256": "2c6b22ebee9167f534e93a5712c397ee5c537eeaf05e9429665a3f5868e6d244",
-      "bytes": 5517080
+      "sha256": "c8f6d0e4df7d4d9615ec99a67a428f92e0114b225317c629161a35d43e5f2754",
+      "bytes": 5568832
     }
   },
   "totals": {
@@ -134,330 +134,662 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "generated_fixture_sha256": {
-      "simple-pie": "41e07f4577f9169a58e4253057900b72d62ac8fdaeb59d1849ad9e7faab907be",
-      "simple": "a337c97bdaa4850211a72f3579ab286b5f761e1987da4e3217c64f18d8cc23f9",
-      "simple-execstack": "d5360d9e878bf448db476b429ac1c75fb24a2b7c3bd455e622fddde654174ec0",
-      "main": "d6f292cb179d867fc5dd56e5e87d5b84e4dc73b88a7f22098fc0a7c2e90c9d16",
-      "main-no-pie": "cfbf1723d9392709948bf055e25aabade8718b576a6d24fb0314f820fb7569e1",
-      "main-no-pie-rpath": "8207c368a0f100734f64f9c03d1b52cf9c5e6487689a328abc520fee6d54fe62",
-      "main-emit-relocs": "af046248f2f3e9de81b5a61c570610b33ad3e96f31f6019952ddb6a83f481e90",
-      "pad-to-page": "6e420e01d3e1d4685070cd7a344b92a81399cb48b55f9163c84a4aaa0edab558",
-      "too-many-strtab": "fc2bd58e7220e3cbf0bd461187adf6fbf24ae2aabd607a05f8d18ea162001c43",
-      "main-scoped": "b2f9e04f440bb694c40900160766ff9efbc0a64f97bbc6e7f438dababdfaee1a",
-      "big-dynstr": "170bde2dbc0e622a04f61cdc5cdc4c0214dba9d595d24790d185796a218c0c8d",
-      "no-rpath": "933da701618bc2975ef9d1f9d9833da735ad01b93b3ef4ce9a532222621ab294",
+      "simple-pie": "3c72b0b1274b7beea9f1e6623320b7304b2d50951d7fa7b6232ac83ec17af349",
+      "simple": "38dc9535ce7b806fb928f5c18a792fe544371a011f35b9136114a5e9e1762b29",
+      "simple-execstack": "25a2da786fe9fa1ea664257ec20c2f42f6e3a515e25f586c434faeb2b80fbbf1",
+      "main": "8879702a9f6e3079d251d27657cf5c8a5142de54c4343c963ceefcfa2bd1c441",
+      "main-no-pie": "2d7b0c88ff6ba7e5827a0ca4c4461630dc406f7c55066595fa9777d354d4aff2",
+      "main-no-pie-rpath": "97bac741a590961946b19a10aaa847e68241e0cf3a2cde346a9b552e004e6c31",
+      "main-emit-relocs": "ed7bb71953801d4ab9922b11e11fba74bbcf3e755cc9c39384ac16689f9f1769",
+      "pad-to-page": "0fd6a8a8b21a9587db7cb9f6a91572d4e54d5165a1f3596ced9ea6177fccf762",
+      "too-many-strtab": "5afe806bbe1938a714a4be8502f9a24d56e944fa1c0885e8f542bce900804a4c",
+      "main-scoped": "983ec2e332d495cd781c2c9446a594525319f5ce0a80c97802373354da3644d3",
+      "big-dynstr": "2ce6aa2b01923772092db0b4ac2323832f60102e940353b8da384a0e495b2c6e",
+      "no-rpath": "a1e2147993d0fb8eafa8b2a408d83b08d891cbbd072d223e14e705023cecf6a8",
       "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "f67f48b42f8122b9811acb2291075f914d39231857c23e46788e1cf0d3c93187",
+      "large-page": "708545a7d53434b6863760d8ebd9d7c18984a7e4e340b1ce41153cf9b8c960c1",
       "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "d884e59b181b9154cca5a788f8ef0b652fcf18329f317b06a282441ed3c40d05",
-      "libfoo-scoped.so": "50b23890706ec828c8a32e31d29fe81388a83ae3b734f0a06b4e572a15a7edba",
-      "libbar.so": "274b9d9e528513cae2c6744857a151eee482240280869694a0b4a5f3ac4f855f",
-      "libbar-scoped.so": "7c248a71ee783ba3cbea79a588cd960bda55983db8666a8091a78d8d9aebf213",
-      "libsimple.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
-      "libsimple-execstack.so": "1cd25dfeda2216f9d69b752c01518bfe9a797679c08d860c5f364607e8a7805a",
-      "libbuildid.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
-      "libtoomanystrtab.so": "cb8537cbc3c62da76d165f4c4dcf5642dbfd9e5dfd7386d18d7a3a9e8b8ac245",
-      "many-syms-no-pie": "a74b741c8e762d96de777d55e3d95904f3cd8ad88afc88fc7ebd564442c730fe",
-      "notes-after-interp": "13d0ea27b3bb79fddf0f9f094db8758ba805acebaa8a330e9c7bd0af23ce954d",
-      "phdr-corruption.so": "4d189ba492599c1845a3d925c268b6ac209a89b527c304058daf234a4fe6707a",
-      "pht-collision.so": "9400428a8b349d892ad8d3e7b44d63a2c767af7c033dc10d5e23632c3dfce0b9",
-      "libcustom-init.so": "4ee504783379f785fd0aa1625cdcccc8ef528d1b39b76d7d3ae00470825a65fd",
-      "many-syms-main": "09cb47b0f17d2ec77cecc6815af83bf4d1651ff0f3e5310881f5f4ca954d4b9c",
-      "libmany-syms.so": "fa9cd4482b50fa19c3ea0114ae3cfcd39e7c3b6fcfa57d29d4b3270fc0bfb716",
-      "liboveralign.so": "a9c605320e5f7ae684713f58521705125dc8234e7f0befa03c96903e77e7ce51",
-      "libshared-rpath.so": "f5bb7408e68d69d094dcb58a9c6a162071b8345959043ce89a2e54b4f01fcb11"
+      "libfoo.so": "1dad5d3c4847d5a9113317e75a209916c5cfff51e1dffdbdb15e66feb8262a40",
+      "libfoo-scoped.so": "afaddb9f8fe446be03a79f2647e977483fc7912968025b397e21417054bc06f3",
+      "libbar.so": "f4065fb589f9e62deef48093af8f140d09749163987ee13cddf590bd2d5de266",
+      "libbar-scoped.so": "a135f0dcc66abc6ab75fe2509bc3136a3e8286787f48ce70d1da904bf2cadb46",
+      "libsimple.so": "273bf098038e9080f7b3ac3247f50813f00508ca68e9bec42c1585c04b500547",
+      "libsimple-execstack.so": "ee0654b91e3f6bb4d3f7042602b4ed09c23828164e75e9d0bd8ae9afaa9ee834",
+      "libbuildid.so": "273bf098038e9080f7b3ac3247f50813f00508ca68e9bec42c1585c04b500547",
+      "libtoomanystrtab.so": "0830cf9450e61ccecf1a31ff101d5115a2887221de37c7c20f1175fbc806ae6c",
+      "many-syms-no-pie": "0bab02eb577964ff63739f792cc16e9181b7d70e8ca32dc9b30dd8f96f88c67a",
+      "notes-after-interp": "3e6bf0fc755811d4ec264c6bbc47579bc1610e1761eb10c1b93e76445f0769bc",
+      "phdr-corruption.so": "7f29a2117055c542663e8c5864abebb8dc4eab0956805c3958de8c4984a2b872",
+      "pht-collision.so": "9bb8e51d820db4fba241bf16b79b1a5259738c83c4cb3909b6f707211be3dfdc",
+      "libcustom-init.so": "e399bdba77927f8966d7deacd90e7c903f6907595231fb0a3c1576da48fe931c",
+      "many-syms-main": "2c17443f382f4873854db8707c6a2bc98cb4bda45e6f869da91ac1f3ab2f8b7d",
+      "libmany-syms.so": "12f1776972bbd1e992fce0cd274a1fefd4ceb6fb36de0220166ad2507e2327f4",
+      "liboveralign.so": "273bf098038e9080f7b3ac3247f50813f00508ca68e9bec42c1585c04b500547",
+      "libshared-rpath.so": "5b6915ea0a7884851ce4ba7e518fcc95c69405686b9ec7f7484a0775a630cb92"
     },
     "arch_case_aliases": "Each of the 15 no-rpath architecture shell entries is a generated symlink to the checked-in no-rpath-prebuild.sh."
   },
   "baseline": {
-    "git_object": "f35e776aeecaa9f16aa22b13886b5d8bb0214fa5:editor/tests/upstream-suite.json",
-    "sha256": "0b23e8572e2dae35a0ebf931d1dcdcf8235da09daf67e9c28b087ab4ce2ec6e9"
+    "git_object": "38f2f16ec220face9630ad15ada2af64a7fb7426:editor/tests/upstream-suite.json",
+    "sha256": "1ba9da9ff88d295aa7b09931f477c11ce9f4367af1c11f3d276c7cc12dbce839"
   },
   "changes_from_baseline": {
-    "named_verdicts": {
-      "modify-execstack.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "no-rpath-amd64.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "no-rpath-kfreebsd-amd64.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "print-execstack.sh": [
-        "FAIL",
-        "PASS"
-      ]
-    },
+    "named_verdicts": {},
     "first_compact_diagnostic_changed_at_same_verdict": {
-      "no-rpath-alpha.sh": [
-        "unsupported or incomplete option --page-size",
-        "uninspected interpreter memory readers"
-      ],
       "no-rpath-armel.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "no private LOAD-backed interpreter range"
       ],
       "no-rpath-armhf.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "dynamic editing requires little-endian ELF64"
       ],
       "no-rpath-hurd-i386.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "no private LOAD-backed interpreter range"
       ],
       "no-rpath-i386.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
-      ],
-      "no-rpath-ia64.sh": [
-        "unsupported or incomplete option --page-size",
-        "uninspected interpreter memory readers"
+        "interpreter mutation requires little-endian ELF64",
+        "no private LOAD-backed interpreter range"
       ],
       "no-rpath-kfreebsd-i386.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "no private LOAD-backed interpreter range"
       ],
       "no-rpath-mips.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ],
       "no-rpath-mipsel.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ],
       "no-rpath-pie-powerpc.sh": [
-        "dynamic editing requires little-endian ELF64",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ],
       "no-rpath-powerpc.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ],
       "no-rpath-s390.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "no private LOAD-backed interpreter range"
       ],
       "no-rpath-sh4.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ],
       "no-rpath-sparc.sh": [
-        "unsupported or incomplete option --page-size",
-        "interpreter mutation requires little-endian ELF64"
-      ]
-    }
-  },
-  "warm_intermediate": {
-    "sha256": "b4edd31606963c39a65cbe34026f6aa3d99e7ec5487e43a5f27b52e548018856",
-    "reported": {
-      "PASS": 34,
-      "SKIP": 10,
-      "FAIL": 31
-    },
-    "unique": {
-      "PASS": 33,
-      "SKIP": 10,
-      "FAIL": 31
-    },
-    "property": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
-    "outcomes_differing_from_final": {
-      "modify-execstack.sh": [
-        "FAIL",
-        "PASS"
-      ],
-      "print-execstack.sh": [
-        "FAIL",
-        "PASS"
+        "interpreter mutation requires little-endian ELF64",
+        "uninspected interpreter memory readers"
       ]
     }
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
-    "test_scope": "The script queries the original path, requests SET-interpreter plus SET-RPATH and reads back the resulting path. These scripts never execute the foreign outputs; the interpreter operand comes from the AArch64 host editor. An early refusal can stop later commands.",
+    "interpreter_only_operand": "/lib/ld-linux-aarch64.so.1",
+    "scope": "Independent interpreter query and interpreter-only edit use a separate physical copy of each original. The official compound editing command uses the host editor interpreter operand and checks the printed path. No foreign executable is started in these 15 scripts.",
     "cases": {
       "no-rpath-alpha": {
         "elf_class": 2,
         "encoding": 1,
         "machine": 36902,
         "source_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
-        "after_command_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-alpha/no-rpath",
-        "first_error": "uninspected interpreter memory readers"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-alpha/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-amd64": {
         "elf_class": 2,
         "encoding": 1,
         "machine": 62,
         "source_sha256": "3ed3dff4c954840aa31df3d4432c49ca29504ac8bffc9f0e47f9f9f826ce8b07",
-        "after_command_sha256": "b8252d26b4b91a5613225adde1c05625b78da4697f91b25092b1db5653ab8b94",
-        "status": "PASS",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-amd64/no-rpath",
-        "printed_final_rpath": "/foo:/bar:/xxxxxxxxxxxxxxx"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib64/ld-linux-x86-64.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "after_interpreter_only_sha256": "5bdcb701caeee1dd12eb3f12ae1af2ac98bc871154552bb034f918a8ca07e7fd",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-aarch64.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "PASS",
+        "after_compound_sha256": "b8252d26b4b91a5613225adde1c05625b78da4697f91b25092b1db5653ab8b94",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-amd64/no-rpath",
+        "official_original_path": "",
+        "official_printed_path": "/foo:/bar:/xxxxxxxxxxxxxxx"
       },
       "no-rpath-armel": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 40,
         "source_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
-        "after_command_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armel/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.3\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+        },
+        "after_interpreter_only_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.3\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "669c151e81f616a16c005a3dcd23b3ee197e6c629a5330c0fdcf182c32c49222",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armel/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "no private LOAD-backed interpreter range"
       },
       "no-rpath-armhf": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 40,
         "source_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
-        "after_command_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armhf/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-armhf.so.3\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "after_interpreter_only_sha256": "fbee137905d391b616ab19700f73301461eaa6996d9d3f07bbe724a38eecfb1f",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-aarch64.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-armhf/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "dynamic editing requires little-endian ELF64"
       },
       "no-rpath-hurd-i386": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 3,
         "source_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
-        "after_command_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-hurd-i386/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+        },
+        "after_interpreter_only_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "e96d567aaf766f7becef444d153a385d2d45f94bd74782adc7e5dc7ca040d4c6",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-hurd-i386/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "no private LOAD-backed interpreter range"
       },
       "no-rpath-i386": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 3,
         "source_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
-        "after_command_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-i386/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+        },
+        "after_interpreter_only_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-i386/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "no private LOAD-backed interpreter range"
       },
       "no-rpath-ia64": {
         "elf_class": 2,
         "encoding": 1,
         "machine": 50,
         "source_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
-        "after_command_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-ia64/no-rpath",
-        "first_error": "uninspected interpreter memory readers"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-ia64.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-ia64.so.2\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-ia64/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-kfreebsd-amd64": {
         "elf_class": 2,
         "encoding": 1,
         "machine": 62,
         "source_sha256": "a31bb55d7c5265599204d54e32e6dc5e25e37352808436be98f267e56db6b36b",
-        "after_command_sha256": "163dd1fadab68bf1bc6b78c1527b099d46dee5571fae54cccec2467c6e1b75a3",
-        "status": "PASS",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-amd64/no-rpath",
-        "printed_final_rpath": "/foo:/bar:/xxxxxxxxxxxxxxx"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-kfreebsd-x86-64.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 0,
+          "stdout": "",
+          "stderr": ""
+        },
+        "after_interpreter_only_sha256": "7e86cc6216435e3e8a57f17852f4e79c4e513a3777a9ca4117b63b4807939270",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux-aarch64.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "PASS",
+        "after_compound_sha256": "163dd1fadab68bf1bc6b78c1527b099d46dee5571fae54cccec2467c6e1b75a3",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-amd64/no-rpath",
+        "official_original_path": "",
+        "official_printed_path": "/foo:/bar:/xxxxxxxxxxxxxxx"
       },
       "no-rpath-kfreebsd-i386": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 3,
         "source_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
-        "after_command_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-i386/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+        },
+        "after_interpreter_only_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "0d05153dd805d166a50f8c0dead093a8568de4f22711c049b1d614c4ec0215a5",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-kfreebsd-i386/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "no private LOAD-backed interpreter range"
       },
       "no-rpath-mips": {
         "elf_class": 1,
         "encoding": 2,
         "machine": 8,
         "source_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
-        "after_command_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mips/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mips/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-mipsel": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 8,
         "source_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
-        "after_command_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mipsel/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-mipsel/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-powerpc": {
         "elf_class": 1,
         "encoding": 2,
         "machine": 20,
         "source_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
-        "after_command_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-powerpc/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-powerpc/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-s390": {
         "elf_class": 1,
         "encoding": 2,
         "machine": 22,
         "source_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
-        "after_command_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-s390/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+        },
+        "after_interpreter_only_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld.so.1\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "352dd41a6a7460095402b2b2d9e3bae7ab8dba6619b37d3c218c50440572889c",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-s390/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "no private LOAD-backed interpreter range"
       },
       "no-rpath-sh4": {
         "elf_class": 1,
         "encoding": 1,
         "machine": 42,
         "source_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
-        "after_command_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sh4/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sh4/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       },
       "no-rpath-sparc": {
         "elf_class": 1,
         "encoding": 2,
         "machine": 18,
         "source_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
-        "after_command_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
-        "status": "FAIL",
-        "queried_original_rpath": "",
-        "attempted_edit": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sparc/no-rpath",
-        "first_error": "interpreter mutation requires little-endian ELF64"
+        "source_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "set_interpreter": {
+          "rc": 1,
+          "stdout": "",
+          "stderr": "patchelf: uninspected interpreter memory readers\n"
+        },
+        "after_interpreter_only_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+        "after_print_interpreter": {
+          "rc": 0,
+          "stdout": "/lib/ld-linux.so.2\n",
+          "stderr": ""
+        },
+        "official_status": "FAIL",
+        "after_compound_sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+        "compound": "../src/patchelf --page-size 4096 --set-interpreter /lib/ld-linux-aarch64.so.1 --set-rpath /foo:/bar:/xxxxxxxxxxxxxxx scratch/no-rpath-sparc/no-rpath",
+        "official_original_path": "",
+        "official_first_error": "uninspected interpreter memory readers"
       }
     }
+  },
+  "warm_intermediates": [
+    {
+      "sha256": "e6a39b9992c2f0d18e338d76c497146df9cf8e5248cd12e68f3e37fb56f50335",
+      "reported": {
+        "FAIL": 29,
+        "PASS": 36,
+        "SKIP": 10
+      },
+      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "outcomes_differing_from_final": {},
+      "armhf_interpreter_only": {
+        "rc": 1,
+        "stdout": "",
+        "stderr": "patchelf: no private LOAD-backed interpreter range\n"
+      }
+    },
+    {
+      "sha256": "198570f71d3c9fbecb85f42924f25acbc8b3b9f514c43d2ad4da11a49036ea72",
+      "reported": {
+        "FAIL": 29,
+        "PASS": 36,
+        "SKIP": 10
+      },
+      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "outcomes_differing_from_final": {},
+      "armhf_interpreter_only": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "sha256": "45e314c91e8c1ca991102049c16af979accffc2f04ef8b0efabab1ad5f5e3b17",
+      "reported": {
+        "FAIL": 30,
+        "PASS": 35,
+        "SKIP": 10
+      },
+      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "outcomes_differing_from_final": {
+        "no-gnu-hash.sh": [
+          "FAIL",
+          "PASS"
+        ]
+      },
+      "armhf_interpreter_only": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    {
+      "sha256": "d5baffab6f02d9b5ec6b77d16f15db1849aea1d5ba054f66f64adb1355bc814c",
+      "reported": {
+        "FAIL": 29,
+        "PASS": 36,
+        "SKIP": 10
+      },
+      "property_summary": "done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)",
+      "outcomes_differing_from_final": {},
+      "armhf_interpreter_only": {
+        "rc": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      "additional_scope": "The product owner separately observed a maintained dynamic-name readback failure after moving a string pool on this binary."
+    }
+  ],
+  "stripped_gnu_hash_control": {
+    "argv": [
+      "--set-interpreter",
+      "/oops",
+      "--output",
+      "DEST",
+      "ORIGINAL"
+    ],
+    "original_sha256": "4749990847cc26c80908800b4ec41f25afadc481d64c24ae62038cd7c176d774",
+    "original_size": 67424,
+    "original_explicit_loader": [
+      "/lib/ld-linux-aarch64.so.1",
+      "Hello World\n",
+      0
+    ],
+    "source_and_outputs_scope": "The separate explicit-loader invocation bypasses the kernel interpreter pathname /oops. The upstream case itself only checks that the edit succeeds.",
+    "outcomes": {
+      "198570f71d3c": {
+        "editor_sha256": "198570f71d3c9fbecb85f42924f25acbc8b3b9f514c43d2ad4da11a49036ea72",
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "destination_sha256": "debe8c8356a1b2f1c61675ec6d0b7229fd6147cfac82d386a7f712dce3c80197",
+        "mode": "0o640",
+        "same_mtime": false,
+        "explicit_loader": [
+          0,
+          "Hello World\n",
+          ""
+        ]
+      },
+      "45e314c91e8c": {
+        "editor_sha256": "45e314c91e8c1ca991102049c16af979accffc2f04ef8b0efabab1ad5f5e3b17",
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: uninspected interpreter memory readers\n",
+        "destination_sha256": "bd5fd236ba1e36d9584b207ca1073e19095ddb9cbc4cb2658991a54d9944915d",
+        "mode": "0o640",
+        "same_mtime": true,
+        "explicit_loader": null
+      },
+      "d5baffab6f02": {
+        "editor_sha256": "d5baffab6f02d9b5ec6b77d16f15db1849aea1d5ba054f66f64adb1355bc814c",
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "destination_sha256": "debe8c8356a1b2f1c61675ec6d0b7229fd6147cfac82d386a7f712dce3c80197",
+        "mode": "0o640",
+        "same_mtime": false,
+        "explicit_loader": [
+          0,
+          "Hello World\n",
+          ""
+        ]
+      },
+      "c8f6d0e4df7d": {
+        "editor_sha256": "c8f6d0e4df7d4d9615ec99a67a428f92e0114b225317c629161a35d43e5f2754",
+        "status": 0,
+        "stdout": "",
+        "stderr": "",
+        "destination_sha256": "debe8c8356a1b2f1c61675ec6d0b7229fd6147cfac82d386a7f712dce3c80197",
+        "mode": "0o640",
+        "same_mtime": false,
+        "explicit_loader": [
+          0,
+          "Hello World\n",
+          ""
+        ]
+      }
+    },
+    "prior_destination_bytes": "preserve destination\n"
   },
   "installed_interpreter": {
     "method": "Regular private executable copies. Both alternative paths are symbolic links to the original interpreter (samefile). Independently decoded final PT_INTERP and named .interp, exact counted bytes equal to requested pathname plus one NUL. Compare original and edited status, stdout and stderr under LC_ALL=C.",
     "scanner_version": "2.37.0pre20261122_7dc6d7f2",
     "libnixstore": "/nix/store/p430w6f9viqcikh3wj82j92kvmx6zjbb-nix-store-2.37.0pre20261122_7dc6d7f2/lib/libnixstore.so.2.37.0",
-    "editor_sha256": "2c6b22ebee9167f534e93a5712c397ee5c537eeaf05e9429665a3f5868e6d244",
+    "editor_sha256": "c8f6d0e4df7d4d9615ec99a67a428f92e0114b225317c629161a35d43e5f2754",
     "scanner_sha256": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1",
     "scanner_source_sha256": "32b96a338e7ef7b1521fd399d89012e854d15dd94e3ced86882bbcf5a7e6fd67",
     "cases": [
       {
         "package": "nix",
         "original": "/nix/store/jsl3ik98vdv0ayfry24ijgsv3bgdwrby-hello-2.12.3/bin/hello",
-        "private_input": "/tmp/lscan.AhHi8a/nix/bin/hello",
+        "private_input": "/tmp/lscan.tClPri/nix/bin/hello",
         "original_sha256": "a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a",
         "interpreter": "/nix/store/cjcj20n6xa0hs5cd0adwx47g058c6z72-glibc-2.42-67/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "801849323ed1abdfae50b4a1f060c8ba956646890a560befde0346a5e68eca23",
@@ -467,40 +799,40 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.AhHi8a/nixl",
+            "request": "/tmp/lscan.tClPri/nixl",
             "original_bytes": 83,
             "requested_bytes": 22,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.AhHi8a/nixl",
+              "/tmp/lscan.tClPri/nixl",
               "--output",
-              "/tmp/lscan.AhHi8a/nix/bin/nixshort.out",
-              "/tmp/lscan.AhHi8a/nix/bin/hello"
+              "/tmp/lscan.tClPri/nix/bin/nixshort.out",
+              "/tmp/lscan.tClPri/nix/bin/hello"
             ],
-            "output_sha256": "c791eb966f3ba683b5a9413fd1b3c09e6b71e413babbc470aac41ab5d64f8a4c",
+            "output_sha256": "e686a5193e0889bc5b9851e7a4db79f5880b5480e7affc0a385b1e6baa22381c",
             "exec_command": [
-              "/tmp/lscan.AhHi8a/nix/bin/nixshort.out"
+              "/tmp/lscan.tClPri/nix/bin/nixshort.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
             ]
           },
           {
-            "request": "/tmp/lscan.AhHi8a/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.tClPri/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 83,
             "requested_bytes": 104,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.AhHi8a/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.tClPri/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.AhHi8a/nix/bin/nixlong.out",
-              "/tmp/lscan.AhHi8a/nix/bin/hello"
+              "/tmp/lscan.tClPri/nix/bin/nixlong.out",
+              "/tmp/lscan.tClPri/nix/bin/hello"
             ],
-            "output_sha256": "0085734fc4a8dda14a430eba967012ac730d35ad7a244a990d6aae5e707c71a8",
+            "output_sha256": "0f9fb130cbe7a7fbedb5cde8ee69dd68c63425a0416ab3ed2dd60cc49ce58941",
             "exec_command": [
-              "/tmp/lscan.AhHi8a/nix/bin/nixlong.out"
+              "/tmp/lscan.tClPri/nix/bin/nixlong.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
@@ -518,7 +850,7 @@
       {
         "package": "conda",
         "original": "/home/connorbaker/.mamba/envs/handheld/bin/zstd",
-        "private_input": "/tmp/lscan.AhHi8a/conda/bin/zstd",
+        "private_input": "/tmp/lscan.tClPri/conda/bin/zstd",
         "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
         "interpreter": "/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
@@ -530,39 +862,39 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.AhHi8a/condal",
+            "request": "/tmp/lscan.tClPri/condal",
             "original_bytes": 26,
             "requested_bytes": 24,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.AhHi8a/condal",
+              "/tmp/lscan.tClPri/condal",
               "--output",
-              "/tmp/lscan.AhHi8a/conda/bin/condashort.out",
-              "/tmp/lscan.AhHi8a/conda/bin/zstd"
+              "/tmp/lscan.tClPri/conda/bin/condashort.out",
+              "/tmp/lscan.tClPri/conda/bin/zstd"
             ],
-            "output_sha256": "82b85e91f2d84cfeb71e0029b731ba52f66a9c97769e88f6663903f5281cb8c8",
+            "output_sha256": "a88cbc354b91e3ccb5a041604894b66746f23af05d81f081fd82a6acc9186438",
             "exec_command": [
-              "/tmp/lscan.AhHi8a/conda/bin/condashort.out",
+              "/tmp/lscan.tClPri/conda/bin/condashort.out",
               "--version"
             ],
             "nar_hash_parts": []
           },
           {
-            "request": "/tmp/lscan.AhHi8a/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.tClPri/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 26,
             "requested_bytes": 49,
             "edit_command": [
               "/home/connorbaker/Packages/patchelf-lean-rebased/editor/.lake/build/bin/patchelf",
               "--set-interpreter",
-              "/tmp/lscan.AhHi8a/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.tClPri/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.AhHi8a/conda/bin/condalong.out",
-              "/tmp/lscan.AhHi8a/conda/bin/zstd"
+              "/tmp/lscan.tClPri/conda/bin/condalong.out",
+              "/tmp/lscan.tClPri/conda/bin/zstd"
             ],
-            "output_sha256": "097ad7b27bc7953560de9775df15a55c3c256be524d9501a734960bbf7334f5c",
+            "output_sha256": "73f343820a5822062aefee7ccd9a1c68b07dcb308c529fe253cdd6c31ed17761",
             "exec_command": [
-              "/tmp/lscan.AhHi8a/conda/bin/condalong.out",
+              "/tmp/lscan.tClPri/conda/bin/condalong.out",
               "--version"
             ],
             "nar_hash_parts": []
@@ -574,13 +906,13 @@
         ],
         "original_nar_hash_parts": [],
         "private_lib_symlink": {
-          "path": "/tmp/lscan.AhHi8a/conda/lib",
+          "path": "/tmp/lscan.tClPri/conda/lib",
           "target": "/home/connorbaker/.mamba/envs/handheld/lib"
         }
       }
     ]
   },
-  "installed_interpreter_input_sha256": "3c7273277f78f61ab69f1d1f8f3abb2c1042ecd46a43738a4bd59a96bdb4bd5b",
+  "installed_interpreter_input_sha256": "dfb5278407f1756b5881e40c79f3b38956c8642f9b8b173d1f37dd77285f01a6",
   "cases": [
     ["add-debug-tag.sh", "PASS", "FAIL", "unsupported or incomplete option --add-debug-tag"],
     ["add-rpath.sh", "PASS", "PASS", ""],
@@ -610,20 +942,20 @@
     ["no-gnu-hash.sh", "PASS", "PASS", ""],
     ["no-rpath-alpha.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
     ["no-rpath-amd64.sh", "PASS", "PASS", ""],
-    ["no-rpath-armel.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-armhf.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-hurd-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-armel.sh", "PASS", "FAIL", "no private LOAD-backed interpreter range"],
+    ["no-rpath-armhf.sh", "PASS", "FAIL", "dynamic editing requires little-endian ELF64"],
+    ["no-rpath-hurd-i386.sh", "PASS", "FAIL", "no private LOAD-backed interpreter range"],
+    ["no-rpath-i386.sh", "PASS", "FAIL", "no private LOAD-backed interpreter range"],
     ["no-rpath-ia64.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
     ["no-rpath-kfreebsd-amd64.sh", "PASS", "PASS", ""],
-    ["no-rpath-kfreebsd-i386.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-mips.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-mipsel.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-pie-powerpc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-powerpc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-s390.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-sh4.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
-    ["no-rpath-sparc.sh", "PASS", "FAIL", "interpreter mutation requires little-endian ELF64"],
+    ["no-rpath-kfreebsd-i386.sh", "PASS", "FAIL", "no private LOAD-backed interpreter range"],
+    ["no-rpath-mips.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-mipsel.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-pie-powerpc.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-powerpc.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-s390.sh", "PASS", "FAIL", "no private LOAD-backed interpreter range"],
+    ["no-rpath-sh4.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
+    ["no-rpath-sparc.sh", "PASS", "FAIL", "uninspected interpreter memory readers"],
     ["no-rpath.sh", "PASS", "PASS", ""],
     ["output-flag.sh", "PASS", "PASS", ""],
     ["overlapping-segments-after-rounding.sh", "PASS", "PASS", "test body guarded by Linux x86-64; exits 0 without invoking editor on this host"],
