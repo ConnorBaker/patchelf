@@ -1,0 +1,8 @@
+
+private theorem same_tail (v src pool rs spans l stay) :
+    tailPool? v src pool rs spans l stay = oldTail v src pool rs spans l stay := by
+  unfold tailPool? tailSite? tailWrites oldTail
+  cases stay <;> simp [Function.comp_def]
+private theorem same_place (v src pool page reads) :
+    place v src pool page reads = oldPlace v src pool page reads := by
+  simp only [place,oldPlace,eligibleTail,same_tail]

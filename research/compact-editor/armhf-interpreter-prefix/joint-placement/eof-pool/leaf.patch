@@ -1,0 +1,23 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1 +0,0 @@
+-import EOFBytes
+@@ -1286,11 +1285,7 @@
+-theorem EOFPool.names (q : EOFPool src name) {ops rs}
+-    (inputs : q.v.operands src = .ok ops) (old : records q.v.pool ops = .ok rs)
+-    (later : Writes) (inside : ∀ w ∈ later, w.1+w.2.size ≤ src.size) :
+-    observe src = .ok (readings rs) ∧
+-    let out := emit src ((src.size,q.choice.bytes)::(q.later++later))
+-    let pool := (Area.mk src.size q.choice.bytes.size).bytes out
+-    StringPool.lookup pool q.choice.index = .ok name ∧ records pool ops = .ok rs := by
+-  have frame := Header.eof_bytes src q.choice.bytes (q.later++later)
+-    (fun w hw => (List.mem_append.mp hw).elim (q.bounds w) (inside w))
+-  refine ⟨by rw [observe,q.source]; simp [Image.references,inputs,old,bind,Except.bind,pure,Except.pure],?_⟩
+-  dsimp only; rw [frame]; refine ⟨q.choice.reads,?_⟩
++def EOFPool.Means (q : EOFPool src name) (pool : ByteArray) : Prop :=
++  ∀ {ops rs}, q.v.operands src = .ok ops → records q.v.pool ops = .ok rs →
++    observe src = .ok (readings rs) ∧ StringPool.lookup pool q.choice.index = .ok name ∧ records pool ops = .ok rs
++
++theorem EOFPool.resolved (q : EOFPool src name) : q.Means q.choice.bytes := by
++  intro ops rs inputs old
++  refine ⟨by rw [observe,q.source]; simp [Image.references,inputs,old,bind,Except.bind,pure,Except.pure],q.choice.reads,?_⟩

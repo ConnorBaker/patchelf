@@ -1,0 +1,51 @@
+--- a/PoolFile.lean
++++ b/PoolFile.lean
+@@ -1 +1,2 @@
+-import Projection
++import Installed
++import Editor.Section
+@@ -6,32 +6,0 @@
+-/-- Subsequent assignments cannot undo a new pool at the end of one assignment
+-    when they frame its actual bytes. Earlier assignments may grow the file. -/
+-theorem installed_pool (src lead pool : ByteArray) (pos : Nat) (before after : Writes)
+-    (fits : pos ≤ src.size)
+-    (apart : ∀ w ∈ after, pos+lead.size+pool.size ≤ w.1 ∨ w.1+w.2.size ≤ pos+lead.size) :
+-    (Area.mk (pos+lead.size) pool.size).bytes
+-      (emit src (before ++ (pos,lead++pool)::after)) = pool := by
+-  let staged := emit src before
+-  have grows (s : ByteArray) (ws : Writes) : s.size ≤ (emit s ws).size := by
+-    induction ws generalizing s with
+-    | nil => exact Nat.le_refl _
+-    | cons w ws ih =>
+-      refine Nat.le_trans ?_ (ih (w.2.copySlice 0 s w.1 w.2.size))
+-      simp [ByteArray.copySlice_eq_append]; omega
+-  let first := staged.extract 0 pos
+-  have start : first.size = pos := by
+-    simp only [first,ByteArray.size_extract,Nat.sub_zero]; exact Nat.min_eq_left (Nat.le_trans fits (grows src before))
+-  let out := (lead++pool).copySlice 0 staged pos (lead++pool).size
+-  let trail := staged.extract (pos+(lead++pool).size) staged.size
+-  have put : out = (first++lead)++pool++trail := by
+-    unfold out; rw [ByteArray.copySlice_eq_append]; change _ ++ (lead++pool).extract 0 (0+(lead++pool).size) ++ staged.extract (pos+min (lead++pool).size ((lead++pool).size-0)) staged.size = _
+-    simp only [first,trail,Nat.zero_add,Nat.sub_zero,Nat.min_self,ByteArray.extract_zero_size,ByteArray.append_assoc]
+-  have atPool : (Area.mk (pos+lead.size) pool.size).bytes out = pool := by
+-    rw [put,←start,←ByteArray.size_append]; unfold Area.bytes Area.stop
+-    dsimp; rw [←ByteArray.size_append,ByteArray.extract_append_size_left,
+-      ByteArray.extract_append_eq_right rfl (by simp)]
+-  have bound : (Area.mk (pos+lead.size) pool.size).stop ≤ out.size := by
+-    simp [put,start,Area.stop]
+-  change _ = _
+-  rw [emit,List.foldl_append,List.foldl_cons]
+-  exact (original_field (b := out) (ws := after) bound apart).trans atPool
+-
+@@ -56 +25 @@
+-  if h : pos ≤ src.size ∧ s.entry.file.pos = pos+lead.size ∧ s.entry.file.len = p.bytes.size ∧
++  if h : pos ≤ (before.foldl put (original src)).len ∧ s.entry.file.pos = pos+lead.size ∧ s.entry.file.len = p.bytes.size ∧
+@@ -58 +27 @@
+-    have pool := installed_pool src lead p.bytes pos before after h.1
++    have stored := installedSlice src (lead++p.bytes) pos lead.size p.bytes.size before after h.1 (by simp)
+@@ -59,0 +29 @@
++    have pool := stored.trans (ByteArray.extract_append_eq_right rfl (by simp))
+@@ -61 +31,2 @@
+-      cases he : s.entry.file with | mk i n => simp_all
++      have pos_ := h.2.1; have len_ := h.2.2.1
++      cases e : s.entry.file with | mk p n => rw [e] at pos_ len_; exact congr (congrArg Area.mk pos_) len_

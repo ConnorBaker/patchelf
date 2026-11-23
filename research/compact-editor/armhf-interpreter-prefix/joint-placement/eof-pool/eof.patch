@@ -1,0 +1,142 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -0,0 +1 @@
++import EOFBytes
+@@ -338,0 +340,3 @@
++private def records (pool : ByteArray) (ops : List Operand) : E (List Reference) :=
++  ops.mapM fun op => return ⟨op,← StringPool.lookup pool op.index⟩
++
+@@ -340 +344 @@
+-  (← v.operands b).mapM fun op => return ⟨op,← StringPool.lookup v.pool op.index⟩
++  records v.pool (← v.operands b)
+@@ -539 +543 @@
+-private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
++private def tailSite? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Header.Tail := do
+@@ -549,0 +554,4 @@
++  guard (t.pos+pool.size < (Header.format src).limit && t.va+pool.size < (Header.format src).limit)
++  return t
++
++private def tailWrites (v : Image) (src pool : ByteArray) (l : Entry) (stay : Bool) (t : Header.Tail) : Writes :=
+@@ -551,3 +559,4 @@
+-  let f := Header.format src
+-  guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
+-  return body :: t.writes ++ poolFields v f t.pos t.va pool.size
++  body :: t.writes ++ poolFields v (Header.format src) t.pos t.va pool.size
++
++private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes :=
++  tailWrites v src pool l stay <$> tailSite? v src pool rs spans l stay
+@@ -671,0 +681,6 @@
++private def eligibleTail (v : Image) (src pool : ByteArray) (mem : MemorySupport) (spans : List Area)
++    (l : Entry) (stay : Bool) : Option Writes := do
++  let ws ← tailPool? v src pool mem.ranges spans l stay
++  guard (Header.preserves src spans ws)
++  return ws
++
+@@ -677,4 +692 @@
+-  let tail := fun l stay => do
+-    let ws ← tailPool? v src pool memory.ranges spans l stay
+-    guard (keeps ws)
+-    return ws
++  let tail := eligibleTail v src pool memory spans
+@@ -688,0 +701,33 @@
++private theorem site_none {v src pool rs spans l stay}
++    (no : l.kind ≠ 1 ∨ l.info ≠ v.load.info ∧ l.info ≠ 4) :
++    tailSite? v src pool rs spans l stay = none := by
++  rcases no with kind | ⟨flags,append⟩
++  · unfold tailSite?; split <;> simp [guard,bind,Option.bind,Header.readableTail?,kind] <;> split <;> rfl
++  · simp [tailSite?,flags,append,guard,bind,Option.bind]
++
++/-- The last declared program owns the sole admissible new backing. The original
++    pool's LOAD has no geometric tail; prior rows have incompatible kind or flags. -/
++private theorem chooseEOF {v : Image} {src pool : ByteArray} {page : Option Nat} {mem : MemorySupport} {spans : List Area} {pre : Array Entry} {l : Entry} {t : Header.Tail}
++    (changed : pool.size ≠ v.pool.size) (readers : v.placementReads src = .ok (mem,spans))
++    (table : v.ps = pre.push l)
++    (earlier : ∀ p ∈ pre, p.base = v.load.base ∨ p.kind ≠ 1 ∨ p.info ≠ v.load.info ∧ p.info ≠ 4)
++    (stay : tailSite? v src pool mem.ranges spans v.load true = none)
++    (move : tailSite? v src pool mem.ranges spans v.load false = none)
++    (other : l.base ≠ v.load.base) (slot : tailSite? v src pool mem.ranges spans l false = some t)
++    (keep : Header.preserves src spans (tailWrites v src pool l false t)) :
++    place v src pool page = .ok (tailWrites v src pool l false t) := by
++  let tryTail := eligibleTail v src pool mem spans
++  let trial := fun p : Entry => if p.base == v.load.base then none else tryTail p false
++  have skip : pre.findSome? trial = none := Array.findSome?_eq_none_iff.mpr (by
++    intro p hp; rcases earlier p hp with base | skip
++    · simp [trial,base]
++    · simp [trial,tryTail,eligibleTail,tailPool?,site_none (l:=p) skip,Functor.map,bind,Option.bind])
++  have pick : v.ps.findSome? trial = some (tailWrites v src pool l false t) := by
++    rw [table,Array.findSome?_push,skip]
++    simp [trial,tryTail,eligibleTail,tailPool?,other,slot,keep,Functor.map,bind,Option.bind,guard]
++  have miss {s} (h : tailSite? v src pool mem.ranges spans v.load s = none) : tryTail v.load s = none := by
++    simp [tryTail,eligibleTail,tailPool?,h,Functor.map,bind,Option.bind]
++  dsimp only [tryTail,trial] at pick miss
++  simp only [beq_iff_eq] at pick
++  simp [place,changed,readers,bind,Except.bind,pure,Except.pure,miss stay,miss move,pick]
++
+@@ -1155,0 +1201,67 @@
++
++private theorem records_extend {old tail : ByteArray} {ops : List Operand} {got}
++    (read : records old ops = .ok got) : records (old++tail) ops = .ok got := by
++  induction ops generalizing got with
++  | nil => exact read
++  | cons a ops ih =>
++    cases h : StringPool.lookup old a.index with
++    | error e => simp [records,List.mapM_cons,h,bind,Except.bind] at read
++    | ok x =>
++      cases tr : records old ops with
++      | error e =>
++        simp only [records,List.mapM_cons,h,bind,Except.bind,pure,Except.pure] at read tr
++        rw [tr] at read; contradiction
++      | ok xs =>
++        have new := ih tr
++        simp only [records,List.mapM_cons,h,StringPool.retained _ tail h,bind,Except.bind,pure,Except.pure] at read tr new ⊢
++        rw [new]; rw [tr] at read; exact read
++
++structure EOFPool (src name : ByteArray) where
++  v : Image
++  source : image src = .ok v
++  clean : 0 ∉ name.data
++  choice : StringPool.Choice v.pool name
++  chosen : choice = StringPool.internAt v.pool 0 name clean
++  later : Writes
++  bounds : ∀ w ∈ later, w.1+w.2.size ≤ src.size
++  placed : ∀ page, place v src choice.bytes page = .ok ((src.size,choice.bytes)::later)
++
++def eofPool (src name : ByteArray) : E (EOFPool src name) := do
++  let ⟨v,hv⟩ ← witness (image src)
++  if clean : 0 ∉ name.data then
++    let p := StringPool.internAt v.pool 0 name clean
++    let ⟨(mem,spans),hr⟩ ← witness (v.placementReads src)
++    let pre := v.ps.pop
++    let some ⟨l,hl⟩ := v.ps.back?.attach | throw "missing final program row"
++    if h : p.bytes.size ≠ v.pool.size ∧ l.base ≠ v.load.base ∧
++        pre.toList.all (fun x => decide (x.base = v.load.base ∨ x.kind ≠ 1 ∨ x.info ≠ v.load.info ∧ x.info ≠ 4)) then
++      if stay : (tailSite? v src p.bytes mem.ranges spans v.load true).isNone then
++        if move : (tailSite? v src p.bytes mem.ranges spans v.load false).isNone then
++          let some ⟨t,ht⟩ := (tailSite? v src p.bytes mem.ranges spans l false).attach | throw "no tail on final program"
++          let later := t.writes ++ poolFields v (Header.format src) t.pos t.va p.bytes.size
++          if ok : t.pos = src.size ∧ Header.preserves src spans (tailWrites v src p.bytes l false t) ∧
++              later.all (fun w => decide (w.1+w.2.size ≤ src.size)) then
++            return ⟨v,hv,clean,p,rfl,later,fun w hw => of_decide_eq_true (List.all_eq_true.mp ok.2.2 w hw),by
++              intro page
++              have table : v.ps = pre.push l := by
++                obtain ⟨ys,hy⟩ := Array.back?_eq_some_iff.mp (Option.mem_def.mp hl)
++                simp [pre,hy]
++              have win := chooseEOF (page := page) h.1 hr table
++                (fun x hx => of_decide_eq_true (List.all_eq_true.mp h.2.2 x (by simpa using hx)))
++                (Option.isNone_iff_eq_none.mp stay) (Option.isNone_iff_eq_none.mp move) h.2.1 (Option.mem_def.mp ht) ok.2.1
++              simpa only [tailWrites, Bool.false_eq_true,↓reduceIte,ok.1,later] using win⟩
++  throw "original storage lacks the EOF pool resource"
++
++theorem EOFPool.names (q : EOFPool src name) {ops rs}
++    (inputs : q.v.operands src = .ok ops) (old : records q.v.pool ops = .ok rs)
++    (later : Writes) (inside : ∀ w ∈ later, w.1+w.2.size ≤ src.size) :
++    observe src = .ok (readings rs) ∧
++    let out := emit src ((src.size,q.choice.bytes)::(q.later++later))
++    let pool := (Area.mk src.size q.choice.bytes.size).bytes out
++    StringPool.lookup pool q.choice.index = .ok name ∧ records pool ops = .ok rs := by
++  have frame := Header.eof_bytes src q.choice.bytes (q.later++later)
++    (fun w hw => (List.mem_append.mp hw).elim (q.bounds w) (inside w))
++  refine ⟨by rw [observe,q.source]; simp [Image.references,inputs,old,bind,Except.bind,pure,Except.pure],?_⟩
++  dsimp only; rw [frame]; refine ⟨q.choice.reads,?_⟩
++  obtain ⟨suffix,eq⟩ := q.choice.grows
++  rw [eq]; exact records_extend old
