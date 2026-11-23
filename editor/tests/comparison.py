@@ -1,5 +1,7 @@
 """Compare the compact file editor with pinned upstream and the native ELF loader (Linux ELF64 LSB)."""
 import argparse
+import relocated_package
+import runtime_symbols
 import os
 from pathlib import Path
 import re
@@ -62,14 +64,19 @@ int main(int argc, char **argv) {
 }""")
 
 
-def dynamic(data):
-    """Locate the GNU fixture's section-linked string pool and live dynamic operands."""
+def sections(data):
     assert data[:6] == b'\x7fELF\x02\x01', 'test requires ELF64 little endian'
     shoff, = struct.unpack_from('<Q', data, 40)
     entsize, count = struct.unpack_from('<HH', data, 58)
     sections = [struct.unpack_from('<IIQQQQIIQQ', data, shoff+i*entsize) for i in range(count)]
-    table, = (s for s in sections if s[1] == 6)
-    linked = sections[table[6]]
+    return shoff, entsize, sections
+
+
+def dynamic(data):
+    """Locate the GNU fixture's section-linked string pool and live dynamic operands."""
+    shoff, entsize, rows = sections(data)
+    table, = (s for s in rows if s[1] == 6)
+    linked = rows[table[6]]
     words = {}
     for off in range(table[4], table[4]+table[5], table[9]):
         tag, = struct.unpack_from('<Q', data, off)
@@ -169,6 +176,33 @@ def exercise(binary, fixtures, work):
     view(prefix, [OLD], '')
     load(prefix, 17, old)
 
+    appended = edit('appended', original, ['--print-rpath', '--add-rpath', 'ignored', '--add-rpath', 'tail'], runpath+'\n')
+    view(appended, [OLD], runpath+':tail')
+    view(edit('empty-tail', original, ['--add-rpath', '']), [OLD], runpath+':')
+    empty = edit('empty-path', original, ['--set-rpath', ''])
+    for flag in ('--set-rpath', '--add-rpath'):
+        absent = edit('absent' + flag, old / 'libkeep.so', [flag, ''])
+        assert readelf(absent)[1] == []
+    restored = edit('from-empty', empty, ['--add-rpath', str(old)])
+    view(restored, [OLD], str(old))
+    load(restored, 17)
+    # No Unicode or line trimming at the @file boundary, including the final newline in the operand.
+    raw = os.fsencode(old) + b':/raw/\xff\n'
+    operand = work / 'operand'
+    operand.write_bytes(raw)
+    out = edit('raw-set', original, ['--print-rpath', '--set-rpath', '@'+str(operand)], runpath+'\n')
+    raw_print = subprocess.run([binary, '--print-rpath', out], env=ENV, capture_output=True, check=True)
+    pool, words, _ = dynamic(out.read_bytes())
+    at, = struct.unpack_from('<Q', out.read_bytes(), words[29][0])
+    assert (raw_print.stdout, raw_print.stderr) == (raw+b'\n', b'') and pool[at:at+len(raw)+1] == raw+b'\0'
+    load(out, 17)
+    mixed = edit('shrink-set', original, ['--set-rpath', 'ignored', '--shrink-rpath'])
+    view(mixed, [OLD], str(old))
+    conflict = run([binary, '--print-rpath', '--set-rpath', 'x', '--add-rpath', 'y',
+                    '--output', refused, original], ok=False)
+    assert (conflict.returncode, conflict.stdout, conflict.stderr) == (1, '', 'patchelf: --set-rpath option not allowed with --add-rpath\n')
+    assert refused.read_bytes() == b'keep' and original.read_bytes() == before
+
     # Queries run in upstream's fixed order. SHRINK sees the original NEEDED.
     combined = edit('combined', original, [*queries, *replace, '--shrink-rpath', '--set-os-abi', 'GNU'],
                     f'System V\n{runpath}\n{OLD}\n')
@@ -241,30 +275,94 @@ def versioned_replacement(reference, compact, work):
         library(where / name, f'int package_value(void) {{ return {value}; }}',
                 f'-Wl,-soname,{name},--version-script={script}')
         assert readelf(where / name)[2] == [name]
-    source, dest = where / 'original', where / 'output'
-    library(source, 'extern int package_value(void); int observe(void) { return package_value(); }',
-            '-Wl,-soname,libguest.so', f'-Wl,-rpath,{where}:/unused/{NEW}', '-L' + str(where), '-lfirst')
-    before = source.read_bytes()
-    assert NEW.encode()+b'\0' in dynamic(before)[0]
-
-    def view(file, provider, value):
-        needed, _, sonames, _ = readelf(file)
-        assert needed == [provider] and sonames == ['libguest.so']
+    def view(file, provider, path, version, expected):
+        needed, paths, sonames, _ = readelf(file)
+        assert (needed, paths, sonames) == ([provider], [path], ['libguest.so'])
         versions = run(['readelf', '-WV', file]).stdout
         assert re.findall(r'\bFile: (\S+)', versions) == [provider]
-        assert re.findall(r'\bName: (\S+)', versions) == ['CHECK_1']
-        assert run([work / 'load', file]).stdout == f'{value}\n'
+        assert re.findall(r'\bName: (\S+)', versions) == [version]
+        symbols = run(['readelf', '-W', '--dyn-syms', file]).stdout
+        assert re.search(r'\bUND\s+package_value@'+version+r'\s', symbols) and re.search(r'\bobserve$', symbols, re.M)
+        loaded = run([work / 'load', file], ok=False)
+        if expected is None:
+            assert loaded.returncode == 1 and version in loaded.stderr and not loaded.stdout, loaded
+        else:
+            assert (loaded.returncode, loaded.stdout, loaded.stderr) == (0, f'{expected}\n', ''), loaded
 
-    view(source, OLD, 17)
-    assert run([compact, '--print-needed', source]).stdout == OLD + '\n'
-    args = ['--replace-needed', OLD, NEW, '--output', dest, source]
-    run([reference, *args])
-    view(dest, NEW, 29)
-    dest.write_bytes(b'unchanged')
-    failed = run([compact, *args], ok=False)
-    assert failed.returncode != 0 and failed.stderr and not failed.stdout, failed
-    assert 'version-provider transport' in failed.stderr, failed
-    assert source.read_bytes() == before and dest.read_bytes() == b'unchanged'
+    for tail in (NEW, 'private_x', 'observe', 'CHECK_1'):
+        source = where / ('guest-' + tail)
+        path = f'{where}:/unused/{tail}'
+        library(source, 'extern int package_value(void); int observe(void) { return package_value(); }',
+                '-Wl,-soname,libguest.so', f'-Wl,-rpath,{path}', '-L' + str(where), '-lfirst')
+        before = source.read_bytes()
+        pool, words, header = dynamic(before)
+        start, = struct.unpack_from('<Q', before, words[29][0])
+        full = os.fsencode(path) + b'\0'
+        assert before.count(full) == 1 and pool[start:start+len(full)] == full
+        # GNU bfd merges suffixes. Check which real consumer shares the retiring terminator.
+        _, _, rows = sections(before)
+        syms, = (r for r in rows if r[1] == 11)
+        need, = (r[4] for r in rows if r[1] == 0x6ffffffe)
+        aux, = struct.unpack_from('<I', before, need+8)
+        version_idx, = struct.unpack_from('<I', before, need+aux+8)
+        symbol_indices = [struct.unpack_from('<I', before, i)[0] for i in range(syms[4], syms[4]+syms[5], syms[9])]
+        last = start + len(full) - 1 - len(tail)
+        assert (last in symbol_indices) == (tail == 'observe') and (version_idx == last) == (tail == 'CHECK_1')
+        stored = tail == NEW
+        assert (NEW.encode()+b'\0' in pool) == stored
+        view(source, OLD, path, 'CHECK_1', 17)
+        for label, binary in [('upstream', reference), ('compact', compact)]:
+            dest = where / (label + '.out')
+            flags = [] if stored else ['--shrink-rpath']
+            run([binary, *flags, '--replace-needed', OLD, NEW, '--output', dest, source])
+            broken = label == 'upstream' and tail == 'CHECK_1'
+            view(dest, NEW, path if stored else str(where), 'XXXXXXX' if broken else 'CHECK_1', None if broken else 29)
+            after = dest.read_bytes()
+            active, _, new_header = dynamic(after)
+            assert source.read_bytes() == before
+            if not stored:
+                assert struct.unpack_from('<Q', before, header+24) != struct.unpack_from('<Q', after, new_header+24)
+                retained = label == 'upstream' and tail == 'observe'
+                assert (full in after) == retained and (full in active) == retained, (label, tail)
+                if label == 'compact' and tail in ('observe', 'CHECK_1'):
+                    suffix = tail.encode() + b'\0'
+                    old_at = struct.unpack_from('<Q', before, header+24)[0] + last
+                    assert after[old_at:old_at+len(suffix)] == active[last:last+len(suffix)] == suffix
+
+
+def store_hashes(reference, compact, work, scanner):
+    # Nix detects an eligible store hash anywhere in the file, even without its directory name.
+    hashes = ['1'*31+'a', '2'*31+'b']
+    dead, live = (f'/nix/store/{h}-{name}' for h,name in zip(hashes, ['unused','live']))
+    def scan(file):
+        raw = file.read_bytes()
+        found = [h for h in hashes if h.encode() in raw]
+        if scanner is not None:
+            actual = run([scanner, file, Path(dead).name, Path(live).name]).stdout.splitlines()
+            assert sorted(actual) == sorted(found), (file, actual, found)
+        return found
+
+    path = f'{work}/old:{dead}:{live}'
+    source, dest = work/'hash-source', work/'hash-result'
+    library(source, 'extern int package_value(void); int observe(void) { return package_value(); }',
+            '-Wl,-soname,libguest.so', f'-Wl,-rpath,{path}', '-L'+str(work/'old'), '-lfirst')
+    private = source.read_bytes()
+    pool, words, _ = dynamic(private)
+    idx = struct.unpack_from('<Q', private, words[29][0])[0] + len(os.fsencode(path))-len(live)
+    assert pool[idx:idx+len(live)+1] == live.encode()+b'\0'
+    for shared in (False, True):
+        data = bytearray(private)
+        if shared:
+            struct.pack_into('<Q', data, words[14][0], idx)
+        source.write_bytes(data)
+        assert scan(source) == hashes
+        for binary in (reference, compact):
+            run([binary, '--shrink-rpath', '--output', dest, source])
+            assert readelf(dest)[:3] == ([OLD], [str(work/'old')], [live if shared else 'libguest.so'])
+            assert run([work/'load', dest]).stdout == '17\n'
+            found = scan(dest)
+            expected = (hashes if binary == reference else hashes[1:]) if shared else []
+            assert found == expected and source.read_bytes() == data, (binary, shared, found)
 
 
 def executable_output(editor, work):
@@ -286,11 +384,13 @@ def executable_output(editor, work):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('editor', type=Path, help='executable compact editor')
+    parser.add_argument('--nix-scanner', type=Path, help='optional installed libnixstore scanner driver (see README)')
     args = parser.parse_args()
     with tempfile.TemporaryDirectory(prefix='compact-editor-') as temp:
         work = Path(temp)
         reference = upstream(work)
         libraries(work)
+        runtime_symbols.check(args.editor.resolve(), work, library, sections, dynamic, run)
         cases = []
         for label, binary in [('upstream', reference), ('compact', args.editor.resolve())]:
             out = work / ('result-' + label)
@@ -301,13 +401,18 @@ def main():
         old_path = os.fsencode(f"{work / 'old'}:{work / 'new'}") + b'\0'
         counts = [(work / f'result-{name}' / 'shrunk').read_bytes().count(old_path)
                   for name in ('upstream', 'compact')]
-        assert (work / 'original').read_bytes().count(old_path) == 1 and counts[0] == 0
+        assert (work / 'original').read_bytes().count(old_path) == 1 and counts == [0, 0], counts
+        for name in ('upstream', 'compact'):
+            live = (work / f'result-{name}' / 'kept').read_bytes()
+            assert (old_path in dynamic(live)[0]) == (name == 'upstream'), 'shared SONAME suffix'
         print(f"Obsolete complete path copies after shrinking: upstream {counts[0]}, compact {counts[1]}")
+        store_hashes(reference, args.editor.resolve(), work, args.nix_scanner.resolve() if args.nix_scanner else None)
+        relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')
-        print('provider-sensitive SHRINK, allowed prefixes, command order, retained suffix, duplicate RUNPATHs and native loads.')
-        print('Versioned replacement: upstream updates the NEEDED and version filenames and loads the new provider; compact refuses before writing.')
+        print('byte-valued SET, ordered ADD, provider-sensitive SHRINK, command order, live aliases, duplicate RUNPATHs and native loads.')
+        print('Versioned replacement updates both filenames and loads provider 29. Compact retains a live CHECK_1 suffix that upstream overwrites.')
         print('Split-owner boundary: upstream rewrites the linked name and loads the new provider; compact preserves the refused destination.')
 
 

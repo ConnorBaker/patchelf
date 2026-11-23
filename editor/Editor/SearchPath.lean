@@ -11,6 +11,10 @@ def components (path : ByteArray) : List ByteArray := Id.run do
   if start < path.size then parts := parts.push (path.extract start path.size)
   return parts.toList
 
+/-- Append a path component, including an explicitly empty one. -/
+def append (path component : ByteArray) : ByteArray :=
+  if path.isEmpty then component else path.push 58 ++ component
+
 /-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
     Relative components pass through literally, and empty components probe "/". -/
 def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
@@ -25,7 +29,7 @@ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
       let rest ← pending.filterM fun name => return !(← probe (base ++ name))
       if rest.length == pending.length then continue
       pending := rest
-    result := if result.isEmpty then dir else result.push 58 ++ dir
+    result := append result dir
   return result
 
 /-- Look up a regular provider at a UTF-8 POSIX path using the original ELF's two e_machine bytes.

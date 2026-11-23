@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T19:02:52Z",
+  "updated_utc": "2026-11-23T19:16:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "A first small executable now covers the scalar, growing-name and provider-sensitive comparison. Full command parity, whole-file source sufficiency and package-reference cleanup remain open.",
-    "next_action": "Use the actual upstream shrink and retained SONAME-suffix cases to derive which old name bytes may be erased. Compare a realization that keeps live references and removes obsolete-only package text with the append-only policy on the same inputs. Reuse its incidence of a reference into a string table for the version-provider filename as well as NEEDED. Check native loading, raw package references and useful original-source success; charge the full editor and avoid making preservation of unused indices a universal contract.",
+    "status": "The compact command now sets, appends to and shrinks a present RUNPATH and replaces versioned dependencies. Role-indexed lookup, a constructive fitting-slot law and public name composition are checked. A moved GNU package and Nix scanner comparison pass. Whole-file dynamic source sufficiency, full upstream parity and whole-editor concision remain open.",
+    "next_action": "Derive successful actual Dynamic.edit on a present RUNPATH whose NUL-free replacement fits before the earliest retained suffix. Reuse StringPool.fitting and the existing numeric operand acquisition. Prove that original structural reads remain valid across the overwrite, including runtime-mapped relocation words, then reuse the real observed-name equation. Compare a reader with explicit byte supports against structural decomposition on the same ordinary ELF and one overlapping read. Avoid a second parser. If the proof representation expands across the full caller, change the representation. Once a composable source-to-file result is demonstrated, extend the same meaning to insertions/deletions that change the occurrence list.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -28,7 +28,40 @@
       "native_c": 33,
       "lake_configuration": 16,
       "test_python": 315,
-      "imports_old_editor": false
+      "imports_old_editor": false,
+      "source": "faf19f8e0e9c3ddeb5561b2a14403df9b05562cd"
+    },
+    "current_implementation": {
+      "path": "../editor/README.md",
+      "lean": {
+        "Editor/Dynamic.lean": 410,
+        "Editor/Header.lean": 68,
+        "Editor/Output.lean": 7,
+        "Editor/SearchPath.lean": 52,
+        "Editor/StringPool.lean": 178,
+        "Editor/Versions.lean": 43,
+        "Main.lean": 92
+      },
+      "native_c": 33,
+      "lake_configuration": 16,
+      "test_python": {
+        "comparison.py": 420,
+        "relocated_package.py": 61,
+        "runtime_symbols.py": 67
+      },
+      "imported_project_sources_from_older_command": 0,
+      "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
+      "coverage": "Native AArch64 Linux, registered little-endian ELF64 x86-64/AArch64 GNU edit profile, matching section and mapped tables. Two PIE source variants and two editors; physically moved programs return 29 after removal of donor providers. Raw scanner uses two eligible tokens. NUL-free raw SET via @file. SET and ADD of nonempty paths require an existing RUNPATH.",
+      "limitations": "The public semantic theorem follows every successful edit and composes. The fitting overwrite has an original-source proof inside the actual pool. Neither proves whole-file edit success from original resources. The finite role roster omits general code/object/bootstrap and arbitrary loader behavior. GNU declaration and runtime admission may differ. Two independent malformed faults can yield a different first error. Many commands have no implementation in this editor.",
+      "counterexamples": {
+        "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
+        "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
+        "store": "Both editors remove both obsolete candidate hashes on the private input. With a retained SONAME suffix, upstream preserves both original hashes and compact preserves only the live one, independently checked with installed Nix 2.36.0pre20261121_24282d2. Optional driver in editor README."
+      },
+      "runtime_and_proof_physical_lean": 850,
+      "comparison_to_first": "850 physical Lean lines versus 505 at faf19f8e0 (+345). Includes the GNU name owners, runtime demand checks, SET/ADD and fitting-source proofs. This is an increase in both coverage and maintained size; no matched whole-editor concision credit.",
+      "verification": "Reproducible commands in editor/README.md. The installed libnixstore check used intermediate native 78a2d74cead22662e33ed08898a1789005b5874645d44108cd88d08c1b66e9a5; default tests check both eligible raw hashes on the final executable. All native controls are AArch64 Linux. Root rebuilt the frozen final file set in an empty Lake directory, freshly checked Main with leanchecker, elaborated each source with warnings as errors, ran comparison.py against that native binary and checked that the original source files still matched. The warm build produced the same executable hash.",
+      "verified_native_sha256": "2ab17890c1debd64950ed603b5d4c96eb9b1450312a9e7a463541b5b1692fb9d"
     }
   },
   "continuation": {
