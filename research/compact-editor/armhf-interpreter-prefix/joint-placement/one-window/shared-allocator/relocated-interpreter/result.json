@@ -1,0 +1,200 @@
+{
+  "base": "8106c7aef547f1e7aa4043347393e6e16a1df46e3deb015b1ba068a6b35986ca",
+  "selected": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
+  "masked": "a5b2f247a4f578c54d5edeb6b4533aecabe0fe91f224e3b0f110e948542b6bbc",
+  "loader": "2475ee4a5f8337f1d64054826f7867725709aaf500a74c171ee5e084b8ce31bc",
+  "relocation": "0x32a0",
+  "cases": [
+    {
+      "index": 0,
+      "source": "4f1f7e02c77b88ac6efaadfbc2b3ddf88d5ab332635d078dbceec459ac0dd015",
+      "stdout": "/lib/ld-linux.so.2",
+      "exit": 18,
+      "/ldshort": [
+        {
+          "file": "5d439382a2bead40bc369fcd7990757aa2487623932d14627075e68ca29929f7",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "/ldshort",
+          "exit": 8
+        },
+        {
+          "file": "7b2f34e1aee1fa3ed2a111598ad54e3248f84f2abca4c79f5ddaa330b0b572d5",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "/ldshort",
+          "exit": 8
+        }
+      ],
+      "/lib/ld-linux-aarch64.so.1": [
+        {
+          "file": "c503a5db8eeff281be07450c9305dc47c27e67d9531c62098e6c2c3ce71d5f68",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "/lib/ld-linux.so.2",
+          "exit": 18
+        },
+        {
+          "file": "5342269c6fca441874da13bd6650d6a0b3664037ddd4bf28e0c3e945e2f49e20",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "/",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "source": "39789e59ccb10a9913a88bcf29f759de0c605fecc67f2e8047090584b9c606da",
+      "stdout": "linux.so.2",
+      "exit": 10,
+      "/ldshort": [
+        {
+          "file": "7d6e160f307bdebd88dde049405a865420ae9183e0fbd92a1854b8a4134185ab",
+          "size": 16713,
+          "interp_pos": 16704,
+          "stdout": "linux.so.2",
+          "exit": 10
+        },
+        {
+          "file": "afd802b3420f0f77966b8eaf6efe222a5570cd4020799735216ce1b8165e7e72",
+          "size": 16713,
+          "interp_pos": 16704,
+          "stdout": "l",
+          "exit": 1
+        }
+      ],
+      "/lib/ld-linux-aarch64.so.1": [
+        {
+          "file": "186188086acc7229d8f46a2c2bbd4a6dd016d12c5a641e8fc346a53e63e2fad5",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "linux.so.2",
+          "exit": 10
+        },
+        {
+          "file": "f34e8d05c922050b7ee03ed71bcbc0869d6a0ea6a06c34c9e73937b61f8e179f",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "l",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "source": "89084f29bf32f70706c1048adb52676ce5d0a9cd597b8003d3209c97810b0ec1",
+      "stdout": ".2",
+      "exit": 2,
+      "without_relocation_exit": -11,
+      "/ldshort": [
+        {
+          "file": "3e020895d7f00bcd721d7a5ad3f66f023f442c85388abd80c14d86dab6ce39e7",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": ".2",
+          "exit": 2
+        },
+        {
+          "file": "3fd3dba502fbc78028b36099a9110ae0621843c3db743b32844e517a9ca113e0",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": ".",
+          "exit": 1
+        }
+      ],
+      "/lib/ld-linux-aarch64.so.1": [
+        {
+          "file": "2c5628f59d240e07a1ac720bd63ddbce62242c0c08d0f259f152d5c2a4c70f85",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": ".2",
+          "exit": 2
+        },
+        {
+          "file": "82544977c9627911fb0c46fee68059e7dcd61c122917f37830ac64b7d067d57c",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": ".",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "source": "ae6a4d9f90413ba9eeff8ed94c213d074873eaad71e1ca26f4e24e32b8782980",
+      "stdout": "2",
+      "exit": 1,
+      "/ldshort": [
+        {
+          "file": "6283d43b658076ab71d88a30957bd4cfbdc95f5229aed444a508229d0a5caa64",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "2",
+          "exit": 1
+        },
+        {
+          "file": "6283d43b658076ab71d88a30957bd4cfbdc95f5229aed444a508229d0a5caa64",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "2",
+          "exit": 1
+        }
+      ],
+      "/lib/ld-linux-aarch64.so.1": [
+        {
+          "file": "8c55a2e6df3680b63670272d404c5e2322a1eacd41fbae48e58a2f3795711c12",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "2",
+          "exit": 1
+        },
+        {
+          "file": "8c55a2e6df3680b63670272d404c5e2322a1eacd41fbae48e58a2f3795711c12",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "2",
+          "exit": 1
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "source": "36c378dc9dcb2412674668e70eee43e3f012422762b202dcdb9988fd63f88f8c",
+      "stdout": "",
+      "exit": 0,
+      "/ldshort": [
+        {
+          "file": "29f390aa66f9925651f81f5d771f272303343ee0810006776a2f8e5c1b322251",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "",
+          "exit": 0
+        },
+        {
+          "file": "29f390aa66f9925651f81f5d771f272303343ee0810006776a2f8e5c1b322251",
+          "size": 1672,
+          "interp_pos": 340,
+          "stdout": "",
+          "exit": 0
+        }
+      ],
+      "/lib/ld-linux-aarch64.so.1": [
+        {
+          "file": "2a253267d08859160e805dab5213e64d85026a0de568fc7cf700d5184c99d19b",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "",
+          "exit": 0
+        },
+        {
+          "file": "2a253267d08859160e805dab5213e64d85026a0de568fc7cf700d5184c99d19b",
+          "size": 16731,
+          "interp_pos": 16704,
+          "stdout": "",
+          "exit": 0
+        }
+      ]
+    }
+  ]
+}
