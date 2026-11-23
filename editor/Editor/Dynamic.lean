@@ -521,14 +521,15 @@ private def poolFields (v : Image) (f : Header.Format) (pos va size : Nat) : Wri
    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
 
 private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
-  guard (l.info == v.load.info && (!stay || l.base == v.load.base))
+  let append := !stay && l.info == 4 && l.file.stop == src.size
+  guard ((l.info == v.load.info || append) && (!stay || l.base == v.load.base))
   let first := if stay then l.va+l.extent else Id.run do
     let aliases := spans.filterMap fun a =>
       let lo := max l.file.stop a.pos
       let hi := min (l.file.stop+4096) a.stop
       if lo < hi then some (Area.mk (l.va+(lo-l.file.pos)) (hi-lo)) else none
     return Header.firstFree (Header.unionAreas (aliases ++ rs)) (l.va+l.extent) v.strtab.alignment pool.size
-  let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true
+  let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true append
   if stay then guard (rs.all (!t.memory.overlaps ·))
   let body := if stay then (l.file.stop,pool.extract v.pool.size pool.size) else (t.pos,pool)
   let f := Header.format src
@@ -538,13 +539,14 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
 /-- The new pool needs a readable LOAD. The active PHT also needs its
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
-private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans : List Area) (pageSize : Option Nat) : E Writes := do
+def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata memoryReaders spans : List Area)
+    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
   let f := Header.format src
   let stride := f.stride true
-  let loads := v.ps.toList.filter (·.kind == 1)
+  let loads := ps.toList.filter (·.kind == 1)
   let some first := loads.head? | throw "missing header LOAD"
-  let some row := v.ps[0]? | throw "empty program table"
-  let pht : Area := ⟨row.base,v.ps.size*stride⟩
+  let some row := ps[0]? | throw "empty program table"
+  let pht : Area := ⟨row.base,ps.size*stride⟩
   let size := pht.len+stride
   let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
   require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
@@ -553,21 +555,21 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans :
       (p.alignment ≤ 1 || (pow2 p.alignment && p.va%p.alignment == p.file.pos%p.alignment))))
     "unsupported LOAD order, alignment or Linux program-table size"
   let base := first.va
-  let some page := Header.pageSizes.reverse.find? (Header.compatible v.ps) | throw "no compatible Linux page size"
+  let some page := Header.pageSizes.reverse.find? (Header.compatible ps) | throw "no compatible Linux page size"
   let requested := pageSize.getD page
   require (pow2 requested && requested ≤ 0x1000000) "unsupported allocation page size"
   let loadAlign := if pageSize.isSome && (← f.read src 16 2) == 3 then
-    v.ps.foldl (fun a p => max a p.alignment) requested else requested
+    ps.foldl (fun a p => max a p.alignment) requested else requested
   require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
   for area in [Area.mk 0 f.headerSize,pht] do
     let owner ← unique (loads.filter (fun p => p.file.overlaps area)) "ambiguous file header or PHT"
-    let (_,atFile) ← mapped v.ps ⟨base+area.pos,area.len⟩
+    let (_,atFile) ← mapped ps ⟨base+area.pos,area.len⟩
     let va := base+area.pos
     require (owner.file.covers area && owner.info &&& 4 != 0 && atFile == area.pos &&
       loads.all (fun p => p.base == owner.base || p.extent == 0 ||
         (p.va+p.extent-1)/page < va/page || (va+area.len-1)/page < p.va/page))
       "original mapped header and PHT disagree"
-  let strAlign := max 1 v.strtab.alignment
+  let strAlign := max 1 alignment
   let align := max loadAlign (max page strAlign)
   require (pow2 strAlign && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
   let up := fun (n a : Nat) => (n+a-1)/a*a
@@ -576,11 +578,11 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans :
   -- may occur between two old LOADs, including after an occupied first gap.
   let occupied := if pageSize.isNone then [] else Id.run do
     let mut ranges := memoryReaders
-    for p in v.ps do
+    for p in ps do
       if p.extent > 0 then
         let lo := p.va/page*page
         ranges := ⟨lo,up (p.va+p.extent) page-lo⟩ :: ranges
-    for s in v.ss do
+    for s in ss do
       if s.va != 0 then ranges := ⟨s.va,s.extent⟩ :: ranges
     return Header.unionAreas ranges
   let start := if pageSize.isSome then base+src.size else max (base+src.size) endVA
@@ -591,15 +593,15 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans :
   let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
   let pad := (← f.read ⟨kept⟩ 0 f.width)%align
   let poolStart := up (pad+size) strAlign
-  let jointOff := Header.firstFree occupied start align (poolStart+pool.size)-base
+  let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
   let together := jointOff+pad-src.size ≤ 4*1024*1024
   let off := if together then jointOff+pad else up first.file.stop f.width
   require (off%f.width == 0) "unaligned active program table"
   let va := base+off
   let segOff := if together then jointOff else up src.size align
-  let segVa := if together then base+segOff else Header.firstFree occupied endVA align pool.size
+  let segVa := if together then base+segOff else Header.firstFree occupied endVA align payload.size
   let delta := if together then poolStart else 0
-  let bytes := delta+pool.size
+  let bytes := delta+payload.size
   require (segVa+bytes < f.limit && segOff+bytes < f.limit) "fresh segment overflows ELF address width"
   let mut table := pht.bytes src
   if !together then
@@ -607,21 +609,21 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans :
     let memory : Area := ⟨base+extra.pos,extra.len⟩
     require (first.file.len == first.extent && first.file.len > 0 && extra.stop ≤ src.size &&
       (memory.pos-1)/4096 == (memory.stop-1)/4096 && va+size < segVa &&
-      (extra.bytes src).data.all (· == 0) && v.metadata.all (!·.overlaps extra) &&
-      v.ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
-      v.ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
-      [4096,8192,16384,32768,65536].all (fun q => q > page || Header.filePages v.ps q first.info off va size))
+      (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
+      ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+      ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
+      [4096,8192,16384,32768,65536].all (fun q => q > page || Header.filePages ps q first.info off va size))
       "no unowned affine program table on the header LOAD page"
     require (memoryReaders.all (!memory.overlaps ·))
       "a defined object or relocation refers to the header LOAD gap"
     let i := first.base-pht.pos
     table := emit table [f.putWord i (f.rowSize true) extra.stop, f.putWord i f.memorySize extra.stop]
-  match v.ps.toList.filter (·.kind == 6) with
+  match ps.toList.filter (·.kind == 6) with
   | [] =>
-    require ((← f.read src 16 2) == 2 || !(v.ps.any (·.kind == 3))) "PIE lacks explicit PT_PHDR"
+    require ((← f.read src 16 2) == 2 || !(ps.any (·.kind == 3))) "PIE lacks explicit PT_PHDR"
   | [ph] =>
     require (ph.base < first.base && ph.file == pht && ph.extent == pht.len && ph.va == base+pht.pos &&
-      ph.info &&& 4 != 0 && v.ps.all (fun p => p.kind != 2 || ph.base < p.base) &&
+      ph.info &&& 4 != 0 && ps.all (fun p => p.kind != 2 || ph.base < p.base) &&
       (ph.alignment ≤ 1 || (pow2 ph.alignment && va%ph.alignment == off%ph.alignment)))
       "original PT_PHDR does not describe the active table"
     let i := ph.base-pht.pos
@@ -635,10 +637,9 @@ private def freshPlace (v : Image) (src pool : ByteArray) (memoryReaders spans :
   table := table.extract 0 cut ++ segment ++ table.extract cut table.size
   let zeros := fun n => ByteArray.mk (Array.replicate n 0)
   let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
-  let appended := zeros (segOff-src.size) ++ lead ++ pool
+  let appended := zeros (segOff-src.size) ++ lead ++ payload
   let headerWrites := if together then [] else [(off,table)]
-  return headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (v.ps.size+1) 2),(src.size,appended)] ++
-    poolFields v f (segOff+delta) (segVa+delta) pool.size
+  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
 
 private def Image.placementReads (v : Image) (src : ByteArray) : E (List Area × List Area) := do
   let some memory := protectedMemory src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
@@ -662,7 +663,8 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
   if let some ws := tail v.load true then return ws
   if let some ws := tail v.load false then return ws
   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
-  let ws ← freshPlace v src pool memory spans pageSize
+  let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
+  let ws := plan ++ poolFields v (Header.format src) pos va pool.size
   require (keeps ws) "pool placement changes observed storage"
   return ws
 

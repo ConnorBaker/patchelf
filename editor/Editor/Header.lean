@@ -215,7 +215,7 @@ structure Tail where
     stay at its address if it ends at this LOAD's end. Every other placement copies
     the payload to aligned padding. The caller checks extra consumers of the bytes. -/
 def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
-    (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) : Option Tail := do
+    (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) (append : Bool := false) : Option Tail := do
   guard (load.kind == 1 && load.file.len > 0 && load.file.len == load.extent && load.info &&& 4 != 0)
   let f := format src
   let align := max 1 old.alignment
@@ -226,7 +226,7 @@ def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
   let size := stop-load.file.pos
   let extra : Area := ⟨load.file.stop,stop-load.file.stop⟩
   let memory : Area := ⟨load.va+load.extent,extra.len⟩
-  guard (load.file.stop < stop && stop ≤ src.size && stop ≤ f.limit && size < f.limit && va % align == 0 &&
+  guard (load.file.stop < stop && (stop ≤ src.size || (append && load.file.stop == src.size && pos == src.size)) && stop ≤ f.limit && size < f.limit && va % align == 0 &&
     load.va+size ≤ f.limit && (memory.pos-1)/4096 == (memory.stop-1)/4096 &&
     (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
     ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&

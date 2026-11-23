@@ -123,7 +123,7 @@ private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
   let out := Header.emit src (writes ++ body)
   validate out path
 
-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b // Reads b path } := do
+def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
   let q := s.entry
   let old := q.file
   let len := path.size+1
@@ -152,35 +152,45 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b //
       unless memory.all (!added.overlaps ·) do continue
       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
       if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
-  throw "no private LOAD-backed interpreter range"
+  try
+    let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata memory claimed q.alignment pageSize
+    unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
+    let staged := Header.emit src writes
+    let after ← rows staged true
+    let ph ← firstInterp after
+    let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
+      l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
+    unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
+    resizedAt staged path s ph l pos va free storage claimed []
+  catch _ => throw "no private LOAD-backed interpreter range"
 
 /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
     loader name. An equal private field needs no table changes; other shapes use resize. -/
-def set (src path : ByteArray) : E ByteArray := do
+def set (src path : ByteArray) (pageSize : Option Nat := none) : E ByteArray := do
   let s ← site src
   let t ← rows src true
   let p ← firstInterp t
-  if s.entry.file.len != path.size+1 then return (← resize src path s t p).val
+  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize).val
   unless coherent s t p do throw "inconsistent interpreter section, program, or LOAD mapping"
   let old := s.entry.file.bytes src
   if counted old = path then
     if (← kernelPath old) == path then return src
     throw "inconsistent Linux interpreter pathname"
-  unless available src s t path do return (← resize src path s t p).val
+  unless available src s t path do return (← resize src path s t p pageSize).val
   let raw := path.push 0
   return raw.copySlice 0 src s.entry.file.pos raw.size
 
 /-- A successful changed-size public SET re-elects all four requested observations. -/
-theorem changed_size_reads {src path out : ByteArray} {s : Site}
+theorem changed_size_reads {src path out : ByteArray} {s : Site} {pageSize : Option Nat}
     (selected : site src = .ok s) (width : s.entry.file.len ≠ path.size+1)
-    (done_ : set src path = .ok out) : Reads out path := by
+    (done_ : set src path pageSize = .ok out) : Reads out path := by
   cases ht : rows src true with
   | error => simp [set,selected,ht,bind,Except.bind] at done_
   | ok t =>
     cases hp : firstInterp t with
     | error => simp [set,selected,ht,hp,bind,Except.bind] at done_
     | ok p =>
-      cases hr : resize src path s t p with
+      cases hr : resize src path s t p pageSize with
       | error => simp [set,selected,ht,hp,width,hr,bind,Except.bind] at done_
       | ok b =>
         simp [set,selected,ht,hp,width,hr,bind,Except.bind,pure,Except.pure] at done_
@@ -201,8 +211,8 @@ private theorem counted_path (path : ByteArray) : counted (path.push 0) = path :
 theorem changed_equal_width (src path : ByteArray) (s : Site) (t : Table) (p : Entry)
     (selected : site src = .ok s) (programs : rows src true = .ok t)
     (first : firstInterp t = .ok p) (mapped : coherent s t p = true)
-    (capacity : available src s t path = true) (changed : counted (s.entry.file.bytes src) ≠ path) :
-    ∃ out, set src path = .ok out ∧ named out = .ok path ∧ printName out = .ok path ∧
+    (capacity : available src s t path = true) (changed : counted (s.entry.file.bytes src) ≠ path) (pageSize : Option Nat := none) :
+    ∃ out, set src path pageSize = .ok out ∧ named out = .ok path ∧ printName out = .ok path ∧
       runtime out = .ok path ∧ mappedName out = .ok path ∧ Header.readDirectory out = Header.readDirectory src ∧
       Header.directory out = Header.directory src := by
   have facts := capacity

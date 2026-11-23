@@ -114,7 +114,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
         b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name] c.pageSize
           else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
-  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter)
+  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let needsNames := c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
     !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty
