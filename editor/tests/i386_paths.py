@@ -17,8 +17,7 @@ def check(editor, work, run):
     mid, end, both = (w/name for name in ('interp','sequential','both'))
     for original, flags, dest in [(src,interp,mid),(mid,path,end),(src,interp+path,both)]:
         run([*args,*flags,'--output',dest,original])
-    assert end.read_bytes()==both.read_bytes()
-    for dest, name in [(mid,''),(both,path[1])]:
+    for dest, name in [(mid,''),(end,path[1]),(both,path[1])]:
         assert run([editor,'--print-interpreter','--print-rpath','--print-needed',dest]).stdout==f'{interp[1]}\n{name}\nlibc.so.6\n'
         for flags in ('-rW','-VW','-nW','--dyn-syms'):
             assert run(['readelf',flags,dest]).stdout==run(['readelf',flags,src]).stdout
@@ -33,10 +32,13 @@ def check(editor, work, run):
         flags = ['--set-rpath', request]
         run([*args, *interp, *flags, '--output', issued, src])
         run([*args, *flags, '--output', sequential, mid])
-        data = issued.read_bytes()
-        assert data == sequential.read_bytes()
+        # This exercises the tail allocator on the actual intermediate. The
+        # compound request may realize the same names with a different layout.
+        data = sequential.read_bytes()
         assert (struct.unpack_from('<H', data, 44)[0], len(data)) == (count, size)
-        assert run([editor, '--print-rpath', issued]).stdout == request+'\n'
+        for out in (sequential, issued):
+            readings = run([editor,'--print-interpreter','--print-rpath','--print-needed',out])
+            assert readings.stdout == f'{interp[1]}\n{request}\nlibc.so.6\n'
 
     # Change the sole original REL to a base-relative pointer. main loads that
     # pointer and returns its first byte on the final, partly backed LOAD page.
@@ -46,7 +48,7 @@ def check(editor, work, run):
         return list(struct.iter_unpack('<8I',raw[pos:pos+32*n]))
     b = bytearray(mid.read_bytes())
     last, = [p for p in headers(b) if p[0]==1 and p[6]==4 and p[1]+p[4]==len(b)]
-    assert last[4]==last[5] and len(headers(both.read_bytes()))==len(headers(b))
+    assert last[4]==last[5] and len(headers(end.read_bytes()))==len(headers(b))
     pos = last[2]+last[4]+1
     struct.pack_into('<II',b,0x298,0x08049650,8)
     struct.pack_into('<I',b,0x650,pos)
@@ -73,3 +75,24 @@ def check(editor, work, run):
     damaged = w/'unchecked'
     damaged.write_bytes(b+b'\0X'); damaged.chmod(0o755)
     assert run([q,'-L',guest,*env,damaged],ok=False).returncode==ord('X')
+
+    # This executable reads the low bit of e_phnum. Asking to print the old
+    # interpreter during a successful edit must preserve its observed result.
+    probe = bytearray(src.read_bytes())
+    entry = struct.unpack_from('<I',probe,24)[0]
+    loads = [p for p in headers(probe) if p[0] == 1]
+    owner, = [p for p in loads if p[2] <= entry < p[2]+p[4]]
+    head, = [p for p in loads if p[1] == 0 and p[4] >= 52]
+    pos = owner[1]+entry-owner[2]
+    code = b'\x0f\xb6\x1d'+struct.pack('<I',head[2]+44)+bytes.fromhex('83e301b801000000cd80')
+    probe[pos:pos+len(code)] = code
+    observed = w/'header-reader'
+    observed.write_bytes(probe)
+    observed.chmod(0o755)
+    (guest/'lib/ld-linux.so.2').symlink_to('ld-linux-aarch64.so.1')
+    source_exit = run([q,'-L',guest,*env,observed],ok=False).returncode
+    assert source_exit == 0
+    for flags in ([], ['--print-interpreter']):
+        result = run([*args,*flags,*interp,'--set-rpath','/foo:'+'x'*3702,'--output',issued,observed])
+        assert result.stdout == ('/lib/ld-linux.so.2\n' if flags else '')
+        assert run([q,'-L',guest,issued],ok=False).returncode == source_exit
