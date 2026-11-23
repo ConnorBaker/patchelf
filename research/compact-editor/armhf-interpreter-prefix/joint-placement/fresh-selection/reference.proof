@@ -1,0 +1,25 @@
+attribute [local irreducible] Header.format Header.emit Header.preserves Header.Format.putWord
+  Header.Format.read Header.Format.limit validate ByteArray.extract
+
+theorem sameAt (src path : ByteArray) (s : Site) (p load : Entry) (pos va free : Nat)
+    (storage claimed : List Area) (extension : Header.Writes) :
+    originalAt src path s p load pos va free storage claimed extension =
+      resizedAt src path s p load pos va free storage claimed extension := by
+  simp only [originalAt,resizedAt,resizeWrites,bind,Except.bind,pure,Except.pure]
+  repeat' first | rfl | split <;> try simp_all only
+
+attribute [local irreducible] Dynamic.memorySupport Header.fileReaders Header.readableTail?
+  resizeWrites privatePrefix owners Array.find? Header.firstFree Dynamic.freshPlace
+
+theorem sameResize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (page : Option Nat) :
+    originalResize src path s ps p page = resize src path s ps p page := by
+  simp only [originalResize,resize,room,choose,freshPlan,sameAt,bind,Except.bind,pure,Except.pure]
+  repeat' first | rfl | split <;> try simp_all only
+
+  all_goals simp only [resizedAt,bind,Except.bind]
+  all_goals split <;> simp_all only
+  all_goals first | rfl | contradiction | (rename_i eqPair _; cases eqPair; rfl)
+
+theorem sameSet (src path : ByteArray) (page : Option Nat) :
+    originalSet src path page = set src path page := by
+  simp only [originalSet,set,sameResize]

@@ -1,0 +1,141 @@
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -96,6 +96,6 @@
+ /-- Resize at the elected file/VA pair. Metadata describing the same bytes is
+     assigned together. Only changing fields consume permissions. -/
+-private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
+-    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++def resizeWrites (src path : ByteArray) (s : Site) (p load : Entry)
++    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E Header.Writes := do
+   let raw := path.push 0
+   let q := s.entry
+@@ -121,8 +121,19 @@
+   let body : Header.Writes := [(start,⟨Array.replicate clear 0⟩),(pos,raw)]
+   unless Header.preserves src storage body do throw "interpreter storage has another reader"
+-  let out := Header.emit src (writes ++ body)
+-  validate out path
+-
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
++  return writes ++ body
++
++
++private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
++    (pos va free : Nat) (storage claimed : List Area) (extension : Header.Writes) : E { b // Reads b path } := do
++  validate (Header.emit src (← resizeWrites src path s p load pos va free storage claimed extension)) path
++
++structure Room where
++  metadata : List Area
++  support : Dynamic.MemorySupport
++  storage : List Area
++  free : Nat
++  claimed : List Area
++
++def room (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E Room := do
+   let q := s.entry
+   let old := q.file
+@@ -139,4 +150,16 @@
+   let free := privatePrefix old storage
+   let claimed := owners s ps p spans true
++  return ⟨metadata,support,storage,free,claimed⟩
++
++def choose (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (r : Room)
++    (otherwise : Unit → E {b // Reads b path}) : E {b // Reads b path} := do
++  let q := s.entry
++  let old := q.file
++  let len := path.size+1
++  let memory := r.support.ranges
++  let metadata := r.metadata
++  let free := r.free
++  let storage := r.storage
++  let claimed := r.claimed
+   let load := ps.2.find? fun l => l.kind == 1 && l.info &&& 4 != 0 && l.va ≤ q.va &&
+     q.va+len ≤ l.va+l.file.len && l.file.pos+(q.va-l.va) == old.pos
+@@ -154,15 +177,31 @@
+       unless tail.va % (max 1 p.alignment) == tail.pos % (max 1 p.alignment) do continue
+       if let .ok b := resizedAt src path s p l tail.pos tail.va free storage claimed tail.writes then return b
+-  try
+-    let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
+-    unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
+-    let staged := Header.emit src writes
+-    let after ← rows staged true
+-    let ph ← firstInterp after
+-    let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
+-      l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
+-    unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
+-    resizedAt staged path s ph l pos va free storage claimed []
+-  catch _ => throw "no private LOAD-backed interpreter range"
++  otherwise ()
++
++def freshPlan (src path : ByteArray) (s : Site) (ps : Table) (r : Room) (p : Entry)
++    (pageSize : Option Nat) : E (Header.Writes × Header.Writes) := do
++  let q := s.entry
++  let len := path.size+1
++  let metadata := r.metadata
++  let support := r.support
++  let claimed := r.claimed
++  let (pos,va,writes) ← Dynamic.freshPlace src (path.push 0) ps.2 s.table.2 metadata support claimed q.alignment pageSize
++  unless Header.preserves src claimed writes do throw "interpreter placement changes observed storage"
++  let staged := Header.emit src writes
++  let after ← rows staged true
++  let ph ← firstInterp after
++  let some l := after.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
++    l.va+(pos-l.file.pos) == va) | throw "unbacked allocated interpreter"
++  unless va % (max 1 p.alignment) == pos % (max 1 p.alignment) do throw "unsupported interpreter alignment"
++  let following ← resizeWrites staged path s ph l pos va r.free r.storage claimed []
++  return (writes,following)
++
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
++  let r ← room src path s ps p
++  choose src path s ps p r fun _ => do
++    try
++      let (ws,after) ← freshPlan src path s ps r p pageSize
++      validate (Header.emit (Header.emit src ws) after) path
++    catch _ => throw "no private LOAD-backed interpreter range"
+ 
+ /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
+@@ -207,4 +246,26 @@
+   simp only [counted,ByteArray.data_extract,Array.size_push,Nat.add_sub_cancel,ByteArray.data_push,
+     ← ByteArray.size_data,Array.extract_push_of_le (Nat.le_refl _),Array.extract_size]
++
++/-- Recover all four pathname readings from an elected field with common backing. -/
++theorem reads_at {src path : ByteArray} {s : Site} {t : Table} {p : Entry}
++    (f : site src = .ok s) (g : rows src true = .ok t) (first : firstInterp t = .ok p)
++    (mapped : coherent s t p = true) (seg : s.entry.file.bytes src = path.push 0)
++    (positive : 0 < path.size) (limit : path.size+1 ≤ 4096) (clean : 0 ∉ path.data) :
++    Reads src path := by
++  have eqs := mapped
++  simp only [coherent,Bool.and_eq_true,beq_iff_eq,and_assoc] at eqs
++  obtain ⟨_,_,posEq,lenEq,offset,_⟩ := eqs
++  have ho : mappedOffset t p = .ok p.file.pos := by
++    cases e : mappedOffset t p <;> simp_all [Except.toOption]
++  have pseg : p.file.bytes src = path.push 0 := by
++    simpa only [Area.bytes,Area.stop,← posEq,← lenEq] using seg
++  have zeroRead : StringPool.lookup (path.push 0) 0 = .ok path := by
++    simpa using StringPool.allocated .empty path clean
++  have kr : kernelPath (path.push 0) = .ok path := by
++    have lo : 2 ≤ path.size+1 := by omega
++    simp [kernelPath,ByteArray.size_push,lo,limit,zeroRead]
++  simp [Reads,printName,named,runtime,mappedName,f,g,first,ho,seg,pseg,
++    kr,zeroRead,counted_path,bind,Except.bind,pure,Except.pure]
++
+ 
+ /-- Original-file election, capacity and ownership suffice for the actual public setter.
+@@ -253,3 +314,18 @@
+   · simp [mappedName,g,first,ho,pseg,zeroRead,bind,Except.bind]
+ 
++
++theorem fresh_eq {src path : ByteArray} {s : Site} {ps : Table} {p : Entry}
++    {r : Room} {page : Option Nat} {ws after : Header.Writes}
++    (plan : freshPlan src path s ps r p page = .ok (ws,after))
++    (val_ : Reads (Header.emit src (ws ++ after)) path) :
++    (do
++        try
++          let (w,a) ← freshPlan src path s ps r p page
++          validate (Header.emit (Header.emit src w) a) path
++        catch _ => throw "no private LOAD-backed interpreter range") = .ok ⟨Header.emit src (ws++after),val_⟩ := by
++  have v : Reads (Header.emit (Header.emit src ws) after) path := by
++    simpa [Header.emit,List.foldl_append] using val_
++  simp only [Header.emit,List.foldl_append] at *
++  simp [plan,validate,v,bind,Except.bind,pure,Except.pure] <;> rfl
++
+ end Editor.Interpreter
