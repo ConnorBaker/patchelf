@@ -13,6 +13,7 @@ The replay starts with upstream fixture SHA-256 `abdb6ce248db3287480d717f258fa27
 | New nine-character name, same width as `libc.so.6` | 8,591 / 8,591, identical | 0 / 0 |
 | `/foo:` followed by 3,702 x's | 16,390 / 12,289, ten vs nine program headers | 0 / 0 |
 | Same, plus a final `Y` on the second page | 16,391 / 12,290 | 0 / 0 |
+| The sole provider directory `/foo` ends at byte 12,288 of the joint file | 16,391 / 12,290 | 0 / 0; changing that last `o` to `p` makes the joint guest exit 127 |
 | Entry reads the parity of mapped `e_phnum`; 3,702 x's | 16,390 / 12,289 | 0 / 1, original 0 |
 | An original R LOAD and one-byte object on the next page; 3,740 x's | 20,524 / 20,519 | 0 / 0 |
 

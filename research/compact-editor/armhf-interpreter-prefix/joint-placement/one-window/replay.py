@@ -131,7 +131,7 @@ def replay(editor, qemu, loader, libc, d):
         ("live",comparators["source_variant"](source,"overlap"),PATH,81,81,True),
         ("stored",source,b"libc.so.6",0,0,True), ("suffix",source,b"bc.so.6",0,0,True),
         ("new-equal-width",source,b"x"*9,0,0,True), ("cross",source,long,0,0,False),
-        ("one-char-past",source,long+b"Y",0,0,False),
+        ("one-char-past",source,long+b"Y",0,0,False), ("late-provider",source,b"/"+3702*b"x"+b":/foo",0,0,False),
         ("parity",parity,long,0,1,False), ("occupied",held,over,0,0,False)]:
         put(orig, src)
         put(direct, joint(src, path))
@@ -143,9 +143,20 @@ def replay(editor, qemu, loader, libc, d):
             e = Elf(file.read_bytes())
             assert e.interp() == INTERP and e.strings()[1] == [(29, path.decode()), (1, "libc.so.6")]
             assert cmd(editor,*prints,file).stdout == INTERP+b"\n"+path+b"\nlibc.so.6\n"
-            result = execute(file, not path.startswith(b"/foo:"))
+            result = execute(file, b"/foo" not in path.split(b":"))
             assert result == (status, b"Hello world\n" if name not in ("live","parity","occupied") else b""), result
         print(name, len(ordinary.read_bytes()), len(direct.read_bytes()), digest(direct.read_bytes()), saved, changed)
+        if name == "late-provider":
+            # No LD_LIBRARY_PATH. The only provider directory ends on the next file page.
+            late = bytearray(direct.read_bytes())
+            (beg, size), _ = Elf(late).strings()
+            last = beg+size-2
+            assert last == 12288 and late[last-3:last+2] == b"/foo\0"
+            late[last] = ord("p")
+            put(direct, late)
+            bad = cmd(qemu, "-L", guest, direct)
+            assert bad.returncode == 127 and b"libc.so.6" in bad.stderr
+            print("provider-final-byte", last, bad.returncode)
         if name == "occupied":
             put(direct, joint(src, path, False))
             assert Elf(direct.read_bytes()).strings()[1][0][1].encode() == path
