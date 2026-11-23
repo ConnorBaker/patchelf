@@ -1,0 +1,56 @@
+--- a/Exact.lean
++++ b/Exact.lean
+@@ -1,3 +1,4 @@
++import YieldList
+ import Publication
+ open Editor Header Interpreter
+ 
+@@ -18,16 +19,9 @@
+   !inPlace src path s ps && ps.2.all fun l =>
+     (tailAt src path s ps r true l).isNone && (tailAt src path s ps r false l).isNone
+ 
+-private theorem forList (xs : List α) (b : β) (f : α → β → E (ForInStep β))
+-    (h : ∀ a ∈ xs, f a b = .ok (.yield b)) : forIn xs b f = .ok b := by
+-  induction xs with
+-  | nil => rfl
+-  | cons a as ih =>
+-    rw [List.forIn_cons,h a (.head _)]
+-    exact ih (fun x hx => h x (.tail _ hx))
+ private theorem forArray (xs : Array α) (b : β) (f : α → β → E (ForInStep β))
+     (h : ∀ a ∈ xs, f a b = .ok (.yield b)) : forIn xs b f = .ok b := by
+-  rw [←Array.forIn_toList]; apply forList; simpa using h
++  rw [←Array.forIn_toList]; apply forIn_yield_self; simpa using h
+ 
+ theorem choose_last {src path s ps p r} (fallback : Unit → Interpreter.E {b // Interpreter.Reads b path})
+     (early : noEarlier src path s ps r = true) :
+--- a/Mapped.lean
++++ b/Mapped.lean
+@@ -1,3 +1,4 @@
++import YieldList
+ 
+ import Editor.Header
+ import Init.Data.Range.Lemmas
+@@ -11,14 +12,6 @@
+   · simp only [Array.push_eq_append, Array.reverse_append, show (#[a].reverse) = #[a] by rfl, Array.append_assoc]
+   · simpa using no
+ 
+-private theorem yields {α β} (xs : List α) (b : β) (f : α → β → Id (ForInStep β))
+-    (ok : ∀ x ∈ xs, f x b = .yield b) : forIn xs b f = b := by
+-  induction xs with
+-  | nil => rfl
+-  | cons x xs ih =>
+-    rw [List.forIn_cons, ok x (by simp)]
+-    exact ih (fun y hy => ok y (by simp [hy]))
+-
+ theorem filePagesWith_insert (before after : Array Entry) (seg : Entry) (page d len : Nat)
+     (accept : Nat → Bool) (hp : 0 < page) (positive : 0 < len)
+     (load : seg.kind = 1) (readable : accept seg.info = true)
+@@ -29,7 +22,7 @@
+     filePagesWith (before.push seg ++ after) page accept (seg.file.pos+d) (seg.va+d) len = true := by
+   unfold filePagesWith
+   simp only [Std.Legacy.Range.forIn_eq_forIn_range']
+-  rw [yields]
++  rw [forIn_yield_self (m := Id)]
+   · rfl
+   · intro i h
+     simp [List.mem_range'_1, Std.Legacy.Range.size] at h

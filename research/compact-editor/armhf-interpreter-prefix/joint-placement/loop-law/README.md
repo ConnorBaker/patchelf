@@ -1,0 +1,17 @@
+# One law for two unchanged accumulators
+
+The interpreter placement proof and the page-mapping proof both establish that every visited element yields the original accumulator. Lean core proves the resulting loop equation once for every lawful monad. The membership hypothesis applies only to the elements of the actual list and the step equation applies only at the initial accumulator. [Shared direct law](YieldList.lean) · [Core list recursion for forIn](https://github.com/leanprover/lean4/blob/v4.29.1/src/Init/Data/List/Monadic.lean#L301)
+
+In `WindowFile.choose_last`, an array of program headers is viewed as a list. For each header the two earlier placement attempts have no candidate. Each pass therefore keeps its initial state in `Except String`. In `Editor.Header.filePagesWith_insert`, the index lies in the range of pages that cover the requested bytes. The chosen LOAD covers the required subrange of each such page, so the loop yields its initial accumulator in `Id`. The direct replacement retains both theorems and their existing hypotheses. [Interpreter caller](../fresh-selection/Exact.lean) · [Page reader](../mapped-allocation/Mapped.lean) · [Two-client substitution](direct.patch)
+
+The unprimed WP constant-invariant rule quantifies over every element, even elements outside the list. The WP comparison applies it to `xs.attach` and then uses the core list-map equation, so the step receives an actual membership proof. The invariant is equality with the initial accumulator. Its postcondition assigns false to exceptions. Recovering a computation equality is immediate for `Id`. For `Except`, the proof eliminates the error arm and recovers equality of the successful payload. The WP adapter instantiates the private array helper at the universe of these callers. The core induction retains its original universe generality. The primed SDK rule already passes membership explicitly. The example where only element 5 at accumulator 0 succeeds distinguishes the actual input hypothesis from requiring success on arbitrary elements or accumulators. [WP law and both adequacy proofs](WpList.lean) · [SDK rule](https://github.com/leanprover/lean4/blob/v4.29.1/src/Std/Do/Triple/SpecLemmas.lean#L785) · [Checked counterexample](Counter.lean)
+
+| Exact and Mapped imported together | Two client files plus shared law, physical lines | Complete project import, modules / physical lines | SDK modules |
+|---|---:|---:|---:|
+| Original private proofs | 142 | 13 / 2,529 | 554 |
+| Core list induction | 135 | 14 / 2,522 | 554 |
+| Shared WP invariant plus both result equalities | 155 | 14 / 2,542 | 569 |
+
+These counts cover the two proof roots and their transitive project imports on the matching placement branch. The full CLI and its other proof clients have separate costs. All three constructions use the same executable chooser and page reader. The six-line core module removes seven maintained lines across these two callers. The six-line graph tool, nine-line counterexample and comparison patches are replay fixtures outside the measured import. [WP client substitutions](wp.patch) · [Module inspection](Graph.lean)
+
+Run `python3 replay.py /path/to/lean-4.29.1/bin` from this directory. It uses the parent fixture's frozen-source materializer, compiles the shared lower graph once in a temporary directory, and strictly re-elaborates and kernel-checks the two actual clients for each comparison. An existing matching flat research prefix can be passed as `--lower PATH`. [Replay](replay.py)
