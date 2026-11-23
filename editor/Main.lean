@@ -1,7 +1,10 @@
 import Editor.Dynamic
 import Editor.SearchPath
 import Editor.Output
+import Std.Data.TreeSet
 open Editor
+
+private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.data)
 
 private structure Command where
   input : Option String := none
@@ -11,13 +14,22 @@ private structure Command where
   printPath : Bool := false
   printNeeded : Bool := false
   replacements : List (ByteArray × ByteArray) := []
+  removeNeeded : List ByteArray := []
+  addNeeded : NameSet := {}
   shrink : Bool := false
+  removePath : Bool := false
+  forceRpath : Bool := false
   setPath : Option ByteArray := none
   addPath : Option ByteArray := none
   prefixes : List ByteArray := []
 
-private def argument (s : String) : IO ByteArray :=
-  if s.startsWith "@" then IO.FS.readBinFile (s.drop 1).toString else pure s.toUTF8
+private def argument (s : String) : IO ByteArray := do
+  if !s.startsWith "@" then return s.toUTF8
+  let path := (s.drop 1).toString
+  try IO.FS.readBinFile path
+  catch
+    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{path}': No such file or directory")
+    | e => throw e
 
 private def options (c : Command) : List String → IO Command
   | [] => do
@@ -30,7 +42,13 @@ private def options (c : Command) : List String → IO Command
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
     options {c with replacements := (a.toUTF8,b.toUTF8) :: c.replacements} xs
+  | "--remove-needed" :: name :: xs => do
+    options {c with removeNeeded := (← argument name) :: c.removeNeeded} xs
+  | "--add-needed" :: name :: xs => do
+    options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
+  | "--remove-rpath" :: xs => options {c with removePath := true} xs
+  | "--force-rpath" :: xs => options {c with forceRpath := true} xs
   | "--set-rpath" :: path :: xs => do options {c with setPath := some (← argument path)} xs
   | "--add-rpath" :: path :: xs => do options {c with addPath := some (← argument path)} xs
   | "--allowed-rpath-prefixes" :: dirs :: xs =>
@@ -52,8 +70,9 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   let b ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
-  let changePath := c.shrink || c.setPath.isSome || c.addPath.isSome
-  if !(c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty) then return b
+  let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+  if !(c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
+       !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty) then return b
   let names ← IO.ofExcept (Dynamic.read b)
   let wanted tag := names.filterMap fun (t,s) => if t == tag then some s else none
   let needed := wanted 1
@@ -62,22 +81,30 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   let current := paths.getLast? <|> legacy.getLast?
   if c.printPath then line (current.getD .empty)
   let mut edited := b
-  if changePath then
-    if !legacy.isEmpty || paths.length > 1 then
-      throw (IO.userError "path editing requires a single RUNPATH")
+  if c.removePath && !c.shrink then
+    edited ← IO.ofExcept (Dynamic.remove b true [])
+  else if changePath then
+    if legacy.length + paths.length > 1 then
+      throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
     if let some old := current then
       let new ← if c.shrink then
         SearchPath.shrink (SearchPath.provider (b.extract 18 20)) old needed c.prefixes
       else if let some path := c.addPath then pure (SearchPath.append old path)
       else pure (c.setPath.getD old)
-      if old != new then
-        edited ← IO.ofExcept (Dynamic.edit b (Dynamic.setRunpath new))
-    else if !c.shrink && !((c.setPath <|> c.addPath).getD .empty).isEmpty then
-      throw (IO.userError "inserting an absent RUNPATH is unsupported")
-    else if Dynamic.cacheMarker b then throw (IO.userError "cache-bearing ELF requires invalidation")
+      if old != new || c.forceRpath != !legacy.isEmpty then
+        edited ← IO.ofExcept (Dynamic.edit b (Dynamic.setSearchPath c.forceRpath new))
+    else
+      let path := (c.setPath <|> c.addPath).getD .empty
+      if !c.shrink && !path.isEmpty then
+        edited ← IO.ofExcept (Dynamic.prependNames b (if c.forceRpath then 15 else 29) [path])
+      else if Dynamic.cacheMarker b then throw (IO.userError "cache-bearing ELF requires invalidation")
   if c.printNeeded then needed.forM line
-  if c.replacements.isEmpty then return edited
-  IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements))
+  if !c.removeNeeded.isEmpty then
+    edited ← IO.ofExcept (Dynamic.remove edited false c.removeNeeded)
+  if !c.replacements.isEmpty then
+    edited ← IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements))
+  if c.addNeeded.isEmpty then return edited
+  IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList)
 
 def main (args : List String) : IO UInt32 := do
   try

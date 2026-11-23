@@ -18,6 +18,7 @@ def check(editor, work, library, sections, dynamic, run):
             assert run([editor, '--print-rpath', dst]).stdout == f'{old}\n'
             assert run([work/'load', dst]).stdout == '17\n'
 
+    overlay_pages(editor, work, library, dynamic, run)
     for style in ('gnu', 'sysv', 'both'):
         for symbol in ('observe', 'package_value'):
             library(src, 'extern int package_value(void); int observe(void){return package_value();}',
@@ -65,3 +66,35 @@ def check(editor, work, library, sections, dynamic, run):
             assert operand(20) == 7 and operand(2) == 24 and info >> 32 == ordinal
             struct.pack_into('<Q',data,rela+8,((size//stride)<<32) | (info & 0xffffffff))
             publish(data, False)
+
+def overlay_pages(editor, work, library, dynamic, run):
+    """A one-byte later LOAD replaces the page containing the proposed pool."""
+    src, dst = work/'overlay-source', work/'overlay-output'
+    library(src, '__asm__(".text\\n.space 8192,0\\n"); extern int package_value(void); '
+            'int observe(void){return package_value();}', '-Wl,--hash-style=gnu',
+            '-Wl,-rpath,$ORIGIN/old:$ORIGIN/new', '-Wl,--no-as-needed', f'-L{work}/old', '-lfirst')
+    original = src.read_bytes()
+    base, = struct.unpack_from('<Q', original,32)
+    count, = struct.unpack_from('<H', original,56)
+    ph = [struct.unpack_from('<II6Q',original,base+56*i) for i in range(count)]
+    (rx_id,rx),(rw_id,rw) = [(i,p) for i,p in enumerate(ph) if p[0]==1]
+    stack = next(i for i,p in enumerate(ph) if p[0]==0x6474e551)
+    pool, _, _ = dynamic(original)
+    name = 'libreplacement-long.so'
+    end = rx[2]+rx[5]
+    marker = (end+len(pool)+len(name)+32)//16*16
+    page = marker//4096*4096
+    va = rx[3]+marker-rx[2]
+    assert rx_id+1==rw_id<=stack and va<rw[3] and page==(end-1)//4096*4096 and page>0
+    for clone in (False,True):
+        data = bytearray(original)
+        offset = marker
+        if clone:
+            offset = (len(data)+65535)//65536*65536+marker%65536
+            data.extend(bytes(offset//4096*4096-len(data))+original[page:page+4096])
+        data[base+56*(rw_id+1):base+56*(stack+1)] = original[base+56*rw_id:base+56*stack]
+        struct.pack_into('<II6Q',data,base+56*rw_id,1,rx[1],offset,va,va,1,1,65536)
+        src.write_bytes(data)
+        assert run([work/'load',src]).stdout=='17\n'
+        run([editor,'--replace-needed','libfirst.so',name,'--output',dst,src])
+        assert src.read_bytes()==data and run([work/'load',dst]).stdout=='29\n'

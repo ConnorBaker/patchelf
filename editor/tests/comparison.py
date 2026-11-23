@@ -1,6 +1,10 @@
 """Compare the compact file editor with pinned upstream and the native ELF loader (Linux ELF64 LSB)."""
 import argparse
+import deletion
+import prepend
+import dynamic_objects
 import relocated_package
+import program_headers
 import runtime_symbols
 import os
 from pathlib import Path
@@ -178,6 +182,17 @@ def exercise(binary, fixtures, work):
 
     appended = edit('appended', original, ['--print-rpath', '--add-rpath', 'ignored', '--add-rpath', 'tail'], runpath+'\n')
     view(appended, [OLD], runpath+':tail')
+    # A mode change can be requested while the path spelling stays the same.
+    legacy = edit('legacy', original, ['--force-rpath', '--set-rpath', runpath])
+    def path_mode(file, tag, text):
+        _, active, _ = dynamic(file.read_bytes())
+        assert len(active[tag]) == 1 and (15 if tag == 29 else 29) not in active
+        assert run([binary, '--print-rpath', file]).stdout == text+'\n'
+        load(file, 17)
+    path_mode(legacy, 15, runpath)
+    path_mode(edit('legacy-shrink', legacy, ['--force-rpath', '--shrink-rpath']), 15, str(old))
+    path_mode(edit('converted-shrink', legacy, ['--shrink-rpath']), 29, str(old))
+    path_mode(edit('converted-add', legacy, ['--add-rpath', 'tail']), 29, runpath+':tail')
     view(edit('empty-tail', original, ['--add-rpath', '']), [OLD], runpath+':')
     empty = edit('empty-path', original, ['--set-rpath', ''])
     for flag in ('--set-rpath', '--add-rpath'):
@@ -408,6 +423,10 @@ def main():
         print(f"Obsolete complete path copies after shrinking: upstream {counts[0]}, compact {counts[1]}")
         store_hashes(reference, args.editor.resolve(), work, args.nix_scanner.resolve() if args.nix_scanner else None)
         relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
+        program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
+        deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
+        prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
+        dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

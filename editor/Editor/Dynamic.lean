@@ -13,46 +13,7 @@ private def require (ok : Bool) (why : String) : E Unit :=
 private def unique (xs : List α) (why : String) : E α :=
   match xs with | [x] => .ok x | _ => .error why
 
-private structure Area where
-  pos : Nat
-  len : Nat
-  deriving BEq
-
-private def Area.stop (s : Area) := s.pos + s.len
-private def Area.bytes (s : Area) (b : ByteArray) := b.extract s.pos s.stop
-private def Area.overlaps (s t : Area) := s.len > 0 && t.len > 0 && s.pos < t.stop && t.pos < s.stop
-private def Area.covers (s t : Area) := s.pos ≤ t.pos && t.stop ≤ s.stop
-
-private structure Entry where
-  base : Nat
-  kind : Nat
-  file : Area
-  va : Nat
-  extent : Nat
-  info : Nat
-  alignment : Nat
-
-private def table (b : ByteArray) (program : Bool) : E (Area × Array Entry) := do
-  let w := Header.word b
-  let pos ← w (if program then 32 else 40) 8
-  let stride ← w (if program then 54 else 58) 2
-  let count ← w (if program then 56 else 60) 2
-  let area : Area := ⟨pos,stride*count⟩
-  require (stride == (if program then 56 else 64) && count > 0 && area.stop ≤ b.size) "unsupported ELF table"
-  let mut rows := #[]
-  for i in [:count] do
-    let base := pos + i*stride
-    let field := fun (offset width : Nat) => w (base+offset) width
-    let kind ← field (if program then 0 else 4) 4
-    let atFile ← field (if program then 8 else 24) 8
-    let size ← field 32 8
-    let va ← field 16 8
-    let extent ← if program then field 40 8 else pure size
-    let info ← field (if program then 4 else 40) 4
-    let alignment ← field 48 8
-    require (( !program && kind == 8) || atFile+size ≤ b.size) "ELF extent exceeds file"
-    rows := rows.push ⟨base,kind,⟨atFile,size⟩,va,extent,info,alignment⟩
-  return (area,rows)
+open Header (Area Entry)
 
 private structure Row where
   tag : Nat
@@ -95,10 +56,7 @@ private def backing (ps : Array Entry) (sec : Entry) : E Entry := do
   return p
 
 private def image (b : ByteArray) : E Image := do
-  Header.check b
-  require (b[4]? == some 2 && b[5]? == some 1) "dynamic editing requires little-endian ELF64"
-  let (pht,ps) ← table b true
-  let (sht,ss) ← table b false
+  let ((pht,ps),(sht,ss)) ← Header.directory b
   let metadata := [⟨0,64⟩,pht,sht]
   let pd ← unique (ps.toList.filter (·.kind == 2)) "requires one PT_DYNAMIC"
   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
@@ -182,13 +140,37 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
 
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
-private def Image.relocationExtent (v : Image) (b : ByteArray) (count : Nat) : E Unit := do
+private def Image.relocationExtent (v : Image) (b : ByteArray) (count : Nat)
+    (changing : Option Area := none) : E Unit := do
   let visit := fun (va size step : Nat) => do
     require (size % step == 0) "partial relocation"
     if size > 0 then
       let (_,off) ← mapped v.ps ⟨va,size⟩
+      if let some area := changing then
+        require (!area.overlaps ⟨va,size⟩ && step == 24) "relocation table aliases DYNAMIC or uses implicit addends"
       for i in [:size/step] do
-        require ((← Header.word b (off+step*i+8) 8) / 2^32 < count) "relocation demands an undeclared symbol"
+        let atRel := off+step*i
+        let info ← Header.word b (atRel+8) 8
+        require (info / 2^32 < count) "relocation demands an undeclared symbol"
+        if let some area := changing then
+          let dest ← Header.word b atRel 8
+          let addend ← Header.word b (atRel+16) 8
+          let symVA := (← v.value 6) + 24*(info/2^32)
+          let (_,sym) ← mapped v.ps ⟨symVA,24⟩
+          let symbol ← Header.word b (sym+8) 8
+          let kind := info % 2^32
+          if kind == 0 then continue
+          require (((← Header.word b 18 2) == 62) == (kind < 256)) "unsupported architecture relocation"
+          let width ← if kind == 5 || kind == 1024 then Header.word b (sym+16) 8
+            else if kind == 36 || kind == 1031 then pure 16
+            else if [14,15].contains kind then pure 1
+            else if [12,13,259,262].contains kind then pure 2
+            else if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then pure 4
+            else if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
+                1025,1026,1027,1028,1029,1030,1032].contains kind then pure 8
+            else throw "unknown relocation target width"
+          require (!area.overlaps ⟨dest,width⟩ && !area.covers ⟨addend,1⟩ &&
+            !area.covers ⟨(symbol+addend)%2^64,1⟩) "relocation refers to compacted DYNAMIC storage"
   for (ptr,sz,ent,n,step) in [(7,8,9,0x6ffffff9,24),(17,18,19,0x6ffffffa,16)] do
     if v.has ptr || v.has sz || v.has n then
       let size ← v.value sz
@@ -253,18 +235,17 @@ private def readings (rs : List Reference) : Observations := rs.map fun r => (r.
 def observe (b : ByteArray) : E Observations := do
   return readings (← (← image b).references b)
 
-abbrev Request := Role → ByteArray → ByteArray
+abbrev Request := Role × ByteArray → Role × ByteArray
 
-def setRunpath (path : ByteArray) : Request := fun role name =>
-  if role == .dynamic 29 then path else name
+private def Role.isPath (r : Role) := r == .dynamic 15 || r == .dynamic 29
 
-def replaceNeeded (pairs : List (ByteArray × ByteArray)) : Request := fun role name =>
+def setSearchPath (legacy : Bool) (path : ByteArray) : Request := fun reading =>
+  if reading.1.isPath then (.dynamic (if legacy then 15 else 29),path) else reading
+
+def replaceNeeded (pairs : List (ByteArray × ByteArray)) : Request := fun (role,name) =>
   match role with
-  | .dynamic 1 | .versionFile => (pairs.lookup name).getD name
-  | _ => name
-
-def applyRequest (f : Request) (names : Observations) : Observations :=
-  names.map fun (role,name) => (role,f role name)
+  | .dynamic 1 | .versionFile => (role,(pairs.lookup name).getD name)
+  | _ => (role,name)
 
 private abbrev Writes := List (Nat × ByteArray)
 
@@ -276,8 +257,8 @@ private def word (n : Nat) (width : Nat := 8) : ByteArray :=
 private def retire (refs : List Reference) (request : Request) : Writes := Id.run do
   let mut ws := []
   for r in refs do
-    if r.role != .dynamic 29 && r.role != .dynamic 15 then continue
-    let new := request r.role r.name
+    if !r.role.isPath then continue
+    let new := (request (r.role,r.name)).2
     if new == r.name then continue
     let stop := r.index + r.name.size
     let free := refs.foldl (init := r.name.size) fun n t =>
@@ -292,7 +273,10 @@ private def assign (original : ByteArray) (refs : List Reference) (request : Req
   let mut pool := original
   let mut writes := []
   for r in refs do
-    let name := request r.role r.name
+    let (role,name) := request (r.role,r.name)
+    if role != r.role then
+      require (r.role.isPath && role.isPath) "unsupported change of string reference role"
+      writes := (r.offset-8,word (if role == .dynamic 15 then 15 else 29)) :: writes
     if name == r.name then continue
     if clean : 0 ∉ name.data then
       let chosen := StringPool.internAt pool r.index name clean
@@ -302,28 +286,166 @@ private def assign (original : ByteArray) (refs : List Reference) (request : Req
     else throw "embedded NUL in dynamic name"
   return (pool,writes)
 
-/-- Move the prepared string table into disjoint zero padding on the final
-    file-backed page of its LOAD. Fitting edits keep the original placement. -/
-private def place (v : Image) (src pool : ByteArray) : E Writes := do
-  if pool.size == v.pool.size then return []
-  let l := v.load
-  require (l.file.len == l.extent && l.file.len > 0) "pool LOAD has a memory-only tail"
+/-- The last LOAD mapping a page supplies its file bytes and permissions.
+    A file-to-BSS transition can zero part of that final page. -/
+private def poolPages (ps : Array Entry) (page flags pos va len : Nat) : Bool := Id.run do
+  for i in [va/page:(va+len-1)/page+1] do
+    let some p := ps.findRev? (fun p => p.kind == 1 && p.extent > 0 &&
+      p.va/page ≤ i && i ≤ (p.va+p.extent-1)/page) | return false
+    let first := max va (i*page)
+    let stop := min (va+len) ((i+1)*page)
+    unless p.info == flags && p.file.len > 0 && p.file.len ≤ p.extent &&
+      p.file.pos/page*page + (first - p.va/page*page) == pos+(first-va) &&
+      (p.file.len == p.extent || stop ≤ p.va+p.file.len) do return false
+  return true
+
+private def clearPoolPages (v : Image) (pos va len : Nat) : Bool :=
+  [4096,8192,16384,32768,65536].all fun page =>
+    let original := v.ps.all (fun p => p.kind != 1 || p.va%page == p.file.pos%page) &&
+      poolPages v.ps page v.load.info v.strtab.file.pos v.strtab.va v.pool.size
+    if original then poolPages v.ps page v.load.info pos va len else page != 4096
+
+/-- Use zero bytes beyond a fully file-backed LOAD. At the original pool end
+    only the missing suffix needs backing. Otherwise copy the complete pool. -/
+private def tailPool? (v : Image) (src pool : ByteArray) (l : Entry) (stay : Bool) : Option Writes := do
+  guard (l.kind == 1 && l.file.len > 0 && l.file.len == l.extent && l.info == v.load.info)
   let align := max 1 v.strtab.alignment
-  let pos := (l.file.stop+align-1)/align*align
-  let dest : Area := ⟨pos,pool.size⟩
-  let extra : Area := ⟨l.file.stop,dest.stop-l.file.stop⟩
-  let size := dest.stop-l.file.pos
+  let pos := if stay then v.strtab.file.pos else (l.file.stop+align-1)/align*align
+  guard (!stay || (l.base == v.load.base && v.strtab.file.stop == l.file.stop))
+  let stop := pos+pool.size
+  let extra : Area := ⟨l.file.stop,stop-l.file.stop⟩
+  let size := stop-l.file.pos
   let va := l.va+(pos-l.file.pos)
-  let memory : Area := ⟨l.va+l.extent,extra.len⟩
-  require (dest.stop ≤ src.size && va % align == 0 && l.va+size < 2^64 &&
-    (l.va+l.extent-1)/4096 == (l.va+size-1)/4096 &&
+  let growth : Area := ⟨l.va+l.extent,extra.len⟩
+  guard (stop ≤ src.size && stop < 2^64 && va % align == 0 && l.va+size < 2^64 &&
+    (growth.pos-1)/4096 == (growth.stop-1)/4096 &&
+    (l.info &&& 4) != 0 && clearPoolPages v pos va pool.size &&
     (extra.bytes src).data.all (· == 0) && v.metadata.all (fun s => !s.overlaps extra) &&
     v.ss.all (fun s => s.kind == 8 || !s.file.overlaps extra) &&
     v.ps.all (fun p => p.base == l.base || (!p.file.overlaps extra &&
-      (p.kind != 1 || !memory.overlaps ⟨p.va,p.extent⟩)))) "no disjoint zero padding for a larger string table"
-  return [(pos,pool),(l.base+32,word size),(l.base+40,word size),(v.strtab.base+16,word va),
-    (v.strtab.base+24,word pos),(v.strtab.base+32,word pool.size),(v.pointer.operand,word va),
-    (v.length.operand,word pool.size)]
+      (p.kind != 1 || !growth.overlaps ⟨p.va,p.extent⟩))))
+  let body := if stay then [(l.file.stop,pool.extract v.pool.size pool.size)] else
+    [(pos,pool),(v.strtab.base+16,word va),(v.strtab.base+24,word pos),(v.pointer.operand,word va)]
+  return body ++ [(l.base+32,word size),(l.base+40,word size),
+    (v.strtab.base+32,word pool.size),(v.length.operand,word pool.size)]
+
+/-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+    can subscribe to its parsed table instead of all its representation bytes. -/
+private def Image.objectBytes (v : Image) (b : ByteArray) (memory : Area) (origin : Nat)
+    (dynamicRoot : Bool) : E (List (Nat × Nat × ByteArray)) := do
+  let d := v.dynamic
+  let mut reads := []
+  for s in v.ss do
+    if s.kind != 2 && s.kind != 11 then continue
+    require ((← Header.word b (s.base+56) 8) == 24 && s.file.len % 24 == 0) "invalid symbol stride"
+    for i in [:s.file.len/24] do
+      let recPos := s.file.pos+24*i
+      let info ← Header.word b (recPos+4) 1
+      let owner ← Header.word b (recPos+6) 2
+      if info % 16 != 1 || owner == 0 then continue
+      let va ← Header.word b (recPos+8) 8
+      let size ← Header.word b (recPos+16) 8
+      let lo := max va memory.pos
+      let hi := min (va+size) memory.stop
+      if lo < hi then
+        -- GNU gold declares the DYNAMIC root itself as a hidden local object.
+        -- Its value is the interpreted table, including the requested edits.
+        if dynamicRoot && info == 1 && va == d.va && size == d.file.len &&
+            (v.ss[owner]?.map (·.base)) == some d.base && (← Header.word b (recPos+5) 1) % 4 == 2 then
+          if let some strings := v.ss[s.info]? then
+            if strings.kind == 3 &&
+                (StringPool.lookup (strings.file.bytes b) (← Header.word b recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
+              continue
+        let pos := origin+(lo-memory.pos)
+        reads := (s.base,i,b.extract pos (pos+(hi-lo))) :: reads
+  return reads
+
+/-- The new pool needs a readable LOAD. The active PHT also needs its
+    header-relative address. Share the allocation when inexpensive, or put just
+    the PHT in unused bytes on the header LOAD's last file-backed page. -/
+private def freshPlace (v : Image) (src pool : ByteArray) : E Writes := do
+  let loads := v.ps.toList.filter (·.kind == 1)
+  let some first := loads.head? | throw "missing header LOAD"
+  let some row := v.ps[0]? | throw "empty program table"
+  let pht : Area := ⟨row.base,v.ps.size*56⟩
+  let size := pht.len+56
+  let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
+  require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,64⟩ &&
+    first.info &&& 4 != 0 && (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
+    loads.all (fun p => p.file.len ≤ p.extent && p.va+p.extent < 2^64 &&
+      (p.alignment ≤ 1 || (pow2 p.alignment && p.va%p.alignment == p.file.pos%p.alignment))))
+    "unsupported LOAD order, alignment or Linux program-table size"
+  let base := first.va
+  let some page := [65536,32768,16384,8192,4096].find? (fun k =>
+    loads.all (fun p => p.va%k == p.file.pos%k)) | throw "no compatible Linux page size"
+  for area in [Area.mk 0 64,pht] do
+    let owner ← unique (loads.filter (fun p => p.file.overlaps area)) "ambiguous file header or PHT"
+    let (_,atFile) ← mapped v.ps ⟨base+area.pos,area.len⟩
+    let va := base+area.pos
+    require (owner.file.covers area && owner.info &&& 4 != 0 && atFile == area.pos &&
+      loads.all (fun p => p.base == owner.base || p.extent == 0 ||
+        (p.va+p.extent-1)/page < va/page || (va+area.len-1)/page < p.va/page))
+      "original mapped header and PHT disagree"
+  let strAlign := max 1 v.strtab.alignment
+  let align := max page strAlign
+  require (pow2 strAlign && strAlign ≤ 65536 && base%align == 0) "unsupported pool alignment"
+  let up := fun (n a : Nat) => (n+a-1)/a*a
+  let endVA := loads.foldl (fun m p => max m (p.va+p.extent)) 0
+  let jointOff := up (max src.size (endVA-base)) align
+  let together := jointOff-src.size ≤ 4*1024*1024
+  let off := if together then jointOff else up first.file.stop 8
+  let va := base+off
+  let segOff := if together then off else up src.size align
+  let segVa := if together then va else up endVA align
+  let delta := if together then up size strAlign else 0
+  let bytes := delta+pool.size
+  require (segVa+bytes < 2^64 && segOff+bytes < 2^64) "fresh segment overflows ELF64"
+  let mut table := pht.bytes src
+  if !together then
+    let extra : Area := ⟨first.file.stop,off+size-first.file.stop⟩
+    let memory : Area := ⟨base+extra.pos,extra.len⟩
+    require (first.file.len == first.extent && first.file.len > 0 && extra.stop ≤ src.size &&
+      (memory.pos-1)/4096 == (memory.stop-1)/4096 && va+size < segVa &&
+      (extra.bytes src).data.all (· == 0) && v.metadata.all (!·.overlaps extra) &&
+      v.ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+      v.ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
+      [4096,8192,16384,32768,65536].all (fun q => q > page || poolPages v.ps q first.info off va size))
+      "no unowned affine program table on the header LOAD page"
+    require ((← v.objectBytes src memory extra.pos false).isEmpty && ![35,36,37].any v.has)
+      "a defined object or uninspected packed relocation can refer to the header LOAD gap"
+    if v.has 6 then
+      let syms ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
+      v.relocationExtent src (syms.file.len/24) (some memory)
+    let i := first.base-pht.pos
+    table := emit table [(i+32,word extra.stop),(i+40,word extra.stop)]
+  match v.ps.toList.filter (·.kind == 6) with
+  | [] =>
+    require ((← Header.word src 16 2) == 2 || !(v.ps.any (·.kind == 3))) "PIE lacks explicit PT_PHDR"
+  | [ph] =>
+    require (ph.base < first.base && ph.file == pht && ph.extent == pht.len && ph.va == base+pht.pos &&
+      ph.info &&& 4 != 0 && v.ps.all (fun p => p.kind != 2 || ph.base < p.base) &&
+      (ph.alignment ≤ 1 || (pow2 ph.alignment && va%ph.alignment == off%ph.alignment)))
+      "original PT_PHDR does not describe the active table"
+    let i := ph.base-pht.pos
+    table := emit table [(i+8,word off),(i+16,word va),(i+24,word va),(i+32,word size),(i+40,word size)]
+  | _ => throw "ambiguous PT_PHDR"
+  let segment := word 1 4 ++ word 4 4 ++ word segOff ++ word segVa ++ word segVa ++ word bytes ++ word bytes ++ word page
+  table := table ++ segment
+  let zeros := fun n => ByteArray.mk (Array.replicate n 0)
+  let lead := if together then table ++ zeros (delta-size) else ByteArray.empty
+  let appended := zeros (segOff-src.size) ++ lead ++ pool
+  let headerWrites := if together then [] else [(off,table)]
+  return headerWrites ++ [(32,word off),(56,word (v.ps.size+1) 2),(v.strtab.base+16,word (segVa+delta)),
+    (v.strtab.base+24,word (segOff+delta)),(v.strtab.base+32,word pool.size),
+    (v.pointer.operand,word (segVa+delta)),(v.length.operand,word pool.size),(src.size,appended)]
+
+private def place (v : Image) (src pool : ByteArray) : E Writes := do
+  if pool.size == v.pool.size then return []
+  if let some ws := tailPool? v src pool v.load true then return ws
+  if let some ws := tailPool? v src pool v.load false then return ws
+  if let some ws := v.ps.findSome? (fun l =>
+    if l.base == v.load.base then none else tailPool? v src pool l false) then return ws
+  freshPlace v src pool
 
 /-- Conservative marker check. Both the named section and a NixOS-owned NOTE
     can invalidate a resolution after an edit. A marker in ordinary data may refuse too. -/
@@ -356,17 +478,24 @@ def pathWindows (src out : ByteArray) (request : Request) : E (List PathWindow) 
   return windows v (← image out) out (retire refs request)
 
 def Realizes (src out : ByteArray) (request : Request) : Prop :=
-  ∃ old, observe src = .ok old ∧ observe out = .ok (applyRequest request old)
+  ∃ old, observe src = .ok old ∧ observe out = .ok (old.map request)
 
 def StoredPaths (src out : ByteArray) (request : Request) : Prop :=
   ∃ ws, pathWindows src out request = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
+
+private def Image.dynamicObjects (v : Image) (b : ByteArray) :=
+  v.objectBytes b ⟨v.dynamic.va,v.dynamic.file.len⟩ v.dynamic.file.pos true
+
+private def keepDynamicObjects (old fresh : Image) (src out : ByteArray) : E Unit := do
+  if src == out then return
+  require ((← old.dynamicObjects src) == (← fresh.dynamicObjects out)) "changed initialized DYNAMIC object"
 
 def realize (src : ByteArray) (request : Request) :
     E { out // Realizes src out request ∧ StoredPaths src out request } := do
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
-  let wanted := applyRequest request old
+  let wanted := old.map request
   let clean := retire refs request
   let (pool,indices) ← assign (emit v.pool clean) refs request
   require ((clean.isEmpty && indices.isEmpty) || !cacheMarker src) "cache-bearing ELF requires invalidation"
@@ -374,6 +503,7 @@ def realize (src : ByteArray) (request : Request) :
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
+  keepDynamicObjects v fresh src out
   let ⟨again,ha⟩ ← witness (fresh.references out)
   let ws := windows v fresh out clean
   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
@@ -387,24 +517,275 @@ def realize (src : ByteArray) (request : Request) :
 def edit (src : ByteArray) (request : Request) : E ByteArray :=
   Subtype.val <$> realize src request
 
+private theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
+    (success : Subtype.val <$> action = .ok out) : P out := by
+  cases action with
+  | error _ => contradiction
+  | ok r => cases Except.ok.inj success; exact r.property
+
 theorem edit_reads {src out request} (success : edit src request = .ok out) :
-    Realizes src out request ∧ StoredPaths src out request := by
-  unfold edit at success
-  cases h : realize src request <;> rw [h] at success
-  case error => contradiction
-  case ok result =>
-    change Except.ok result.val = Except.ok out at success
-    obtain rfl := Except.ok.inj success
-    exact result.property
+    Realizes src out request ∧ StoredPaths src out request :=
+  checkedProperty (realize src request) success
 
 /-- The observed names after two successful file edits obey ordinary function composition.
     Each intermediate reading comes from the actual bytes produced by the first edit. -/
 theorem edit_then_reads {src mid out first second}
     (h₁ : edit src first = .ok mid) (h₂ : edit mid second = .ok out) :
-    Realizes src out (fun r s => second r (first r s)) := by
+    Realizes src out (second ∘ first) := by
   obtain ⟨xs, original, afterFirst⟩ := (edit_reads h₁).1
   obtain ⟨ys, beforeSecond, final⟩ := (edit_reads h₂).1
   obtain rfl := Except.ok.inj (beforeSecond.symm.trans afterFirst)
-  exact ⟨xs, original, by simpa [applyRequest, List.map_map, Function.comp_def] using final⟩
+  exact ⟨xs, original, by simpa [List.map_map] using final⟩
+
+/-- Numeric dynamic entries carry the string needed to interpret the NEEDED selector. -/
+abbrev EntryValue := Nat × Nat × Option ByteArray
+
+private def Image.values (v : Image) : E (List EntryValue) :=
+  v.active.mapM fun r => do
+    let name ← if r.tag == 1 then some <$> StringPool.lookup v.pool r.value else pure none
+    return (r.tag,r.value,name)
+
+def entryValues (src : ByteArray) : E (List EntryValue) := do (← image src).values
+
+private def keep (paths : Bool) (needed : List ByteArray) (tag : Nat) (name : Option ByteArray) :=
+  !(paths && (tag == 15 || tag == 29) || tag == 1 && name.any needed.contains)
+
+def keepEntry (paths : Bool) (needed : List ByteArray) (e : EntryValue) :=
+  keep paths needed e.1 e.2.2
+
+/-- A positional flag belongs to its immediate successor, including when that
+    successor is deleted. A trailing flag keeps its pre-existing association with NULL. -/
+private def decisions (paths : Bool) (needed : List ByteArray) (es : List EntryValue) : List Bool :=
+  es.zipWith (fun e next => keepEntry paths needed e &&
+    (e.1 != 0x6ffffdfd || next.all (keepEntry paths needed))) (es.tail.map some ++ [none])
+
+def removeEntries (paths : Bool) (needed : List ByteArray) (es : List EntryValue) :=
+  ((es.zip (decisions paths needed es)).filter Prod.snd).map Prod.fst
+
+def keepName (paths : Bool) (needed : List ByteArray) (reading : Role × ByteArray) :=
+  match reading with
+  | (.dynamic tag,name) => keep paths needed tag (some name)
+  | _ => true
+
+/-- Active entries are a stable subsequence, including every retained numeric word.
+    Version filenames and symbols remain observable independently of direct NEEDED rows. -/
+def Removed (src out : ByteArray) (paths : Bool) (needed : List ByteArray) : Prop :=
+  (∃ old, entryValues src = .ok old ∧ entryValues out = .ok (removeEntries paths needed old)) ∧
+  (∃ old, observe src = .ok old ∧ observe out = .ok (old.filter (keepName paths needed)))
+
+private def cell (src : ByteArray) (base i : Nat) :=
+  src.extract (base+16*i) (base+16*i+16)
+
+private def payload (src : ByteArray) (base count : Nat) (kept : List (Fin count)) : ByteArray :=
+  kept.foldl (fun b (i : Fin count) => b ++ cell src base i.val) .empty ++ cell src base count ++
+    ⟨Array.replicate (16*(count-kept.length-1)) 0⟩
+
+def compactRows (src : ByteArray) (base count : Nat) (kept : List (Fin count)) : ByteArray :=
+  let raw := payload src base count kept
+  raw.copySlice 0 src base raw.size
+
+private theorem cells_size (src : ByteArray) (base count : Nat) (kept : List (Fin count)) (acc : ByteArray)
+    (bound : base+16*count+16 ≤ src.size) :
+    (kept.foldl (fun b (i : Fin count) => b ++ cell src base i.val) acc).size = acc.size + 16*kept.length := by
+  induction kept generalizing acc with
+  | nil => simp
+  | cons i rest ih =>
+    have hi := i.isLt
+    rw [List.foldl_cons, ih]
+    simp only [cell,ByteArray.size_append,ByteArray.size_extract,List.length_cons]
+    omega
+
+theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List (Fin count))
+    (bound : base+16*count+16 ≤ src.size)
+    (changed : kept.length < count) (free : Header.directoryFree src base (16*count)) :
+    Header.directory (compactRows src base count kept) = Header.directory src := by
+  have width : (payload src base count kept).size = 16*count := by
+    rw [payload,ByteArray.size_append,ByteArray.size_append,cells_size _ _ _ _ _ bound]
+    simp only [cell,ByteArray.size_extract,ByteArray.size_empty,Nat.zero_add]
+    change 16*kept.length + (min _ _ - _) + (Array.replicate _ (0 : UInt8)).size = _
+    rw [Array.size_replicate]
+    omega
+  apply Header.directory_write
+  · rw [width]; omega
+  · rw [width]; exact free
+
+private def Image.shiftable (v : Image) (src : ByteArray) (start bytes : Nat) : E Unit := do
+  require (!(v.has 0x70000035) && ![35,36,37].any v.has) "relative DYNAMIC movement requires transport"
+  let file : Area := ⟨v.dynamic.file.pos+start,bytes⟩
+  let owner ← backing v.ps v.dynamic
+  require (v.ps.all (fun p => p.kind != 1 || p.base == owner.base || !file.overlaps p.file))
+    "another LOAD aliases moved DYNAMIC storage"
+  if v.has 6 then
+    let syms ← unique (v.ss.toList.filter (·.kind == 11)) "missing dynamic symbols"
+    v.relocationExtent src (syms.file.len/24) (some ⟨v.dynamic.va+start,bytes⟩)
+
+private theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
+  cases h; rfl
+
+private theorem removeEntries_kept {p n es} (h : es.all (keepEntry p n)) : removeEntries p n es = es := by
+  induction es with
+  | nil => rfl
+  | cons e rest ih =>
+    simp only [List.all_cons,Bool.and_eq_true] at h
+    obtain ⟨he,ht⟩ := h
+    cases rest with
+    | nil => simp [removeEntries,decisions,he]
+    | cons a tl =>
+      have ha := List.all_eq_true.mp ht a (by simp)
+      simpa [removeEntries,decisions,he,ha] using ih ht
+
+def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
+    E { out // Removed src out paths needed } := do
+  let ⟨v,hv⟩ ← witness (image src)
+  let ⟨es,he⟩ ← witness v.values
+  let ⟨refs,hr⟩ ← witness (v.references src)
+  let old := readings refs
+  have input : entryValues src = .ok es := by rw [entryValues,hv]; exact he
+  have names : observe src = .ok old := by
+    rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+  if absent : es.all (keepEntry paths needed) then
+    require (!paths || !cacheMarker src) "cache-bearing ELF requires invalidation"
+    if held : old.all (keepName paths needed) then
+      return ⟨src,⟨es,input,by rw [removeEntries_kept absent]; exact input⟩,
+                  old,names,by rw [List.filter_eq_self.mpr (List.all_eq_true.mp held)]; exact names⟩
+    else throw "compacted ELF does not realize the requested deletion"
+  let slots := (List.finRange es.length).zip (decisions paths needed es)
+  let filtered := removeEntries paths needed es
+  let wanted := old.filter (keepName paths needed)
+  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
+  let out ← match slots.find? (!·.2) with
+    | none => pure src
+    | some (first,_) => do
+      require (!(v.active.zip v.active.tail).any (fun (a,b) => a.tag == 0x6ffffdfd && b.tag == 0x6ffffdfd))
+        "chained positional flags require explicit ownership"
+      let start := 16*first.val
+      v.shiftable src start (16*v.active.length-start)
+      let kept := (slots.filter Prod.snd).map Prod.fst
+      pure (compactRows src v.dynamic.file.pos es.length kept)
+  let ⟨fresh,hf⟩ ← witness (image out)
+  keepDynamicObjects v fresh src out
+  let ⟨es',he'⟩ ← witness fresh.values
+  let ⟨refs',hr'⟩ ← witness (fresh.references out)
+  if h : es' = filtered ∧ readings refs' = wanted then
+    return ⟨out,⟨es,input,by rw [entryValues,hf]; exact he'.trans (congrArg Except.ok h.1)⟩,
+      old,names,by rw [observe,hf]; change (do return readings (← fresh.references out)) = _
+                   rw [hr']; exact congrArg Except.ok h.2⟩
+  else throw "compacted ELF does not realize the requested deletion"
+
+def remove (src : ByteArray) (paths : Bool) (needed : List ByteArray) : E ByteArray :=
+  Subtype.val <$> removeChecked src paths needed
+
+theorem remove_reads {src out paths needed} (success : remove src paths needed = .ok out) :
+    Removed src out paths needed :=
+  checkedProperty (removeChecked src paths needed) success
+
+/-- An absent deletion is a byte identity on the original file. NEEDED absence
+    suffices even on marked sources; path removal retains its cache policy. -/
+theorem remove_absent {src paths needed es ns}
+    (entries : entryValues src = .ok es) (names : observe src = .ok ns)
+    (unchanged : ∀ e ∈ es, keepEntry paths needed e)
+    (retained : ∀ n ∈ ns, keepName paths needed n)
+    (cache : paths = false ∨ cacheMarker src = false) :
+    remove src paths needed = .ok src := by
+  cases hi : image src with
+  | error e => simp [entryValues,hi,bind,Except.bind] at entries
+  | ok v =>
+    have he : v.values = .ok es := by simpa [entryValues,hi,bind,Except.bind] using entries
+    cases hr : v.references src with
+    | error e => simp [observe,hi,hr,bind,Except.bind] at names
+    | ok rs =>
+      have hn : readings rs = ns := by simpa [observe,hi,hr,bind,Except.bind,pure,Except.pure] using names
+      have hc : (!paths || !cacheMarker src) = true := by cases cache <;> simp_all
+      have hs := List.all_eq_true.mpr unchanged
+      have hn' := List.all_eq_true.mpr retained
+      simp only [remove,removeChecked,witness_ok hi,witness_ok he,witness_ok hr,bind,Except.bind,hn,hs,hn',hc,require,↓reduceDIte,↓reduceIte,pure,Except.pure]; rfl
+
+private theorem removed_keep (p n es) : (removeEntries p n es).all (keepEntry p n) := by
+  induction es with
+  | nil => rfl
+  | cons a tail ih =>
+    cases tail with
+    | nil => cases h : keepEntry p n a <;> simp [removeEntries,decisions,h]
+    | cons b tl =>
+      cases h : (keepEntry p n a && (a.1 != 0x6ffffdfd || keepEntry p n b)) with
+      | false => simpa [removeEntries,decisions,h] using ih
+      | true =>
+        have ha : keepEntry p n a := by simp only [Bool.and_eq_true] at h; exact h.1
+        have yes : (a :: removeEntries p n (b :: tl)).all (keepEntry p n) := by simp [ha,ih]
+        simpa [removeEntries,decisions,h] using yes
+
+/-- After a successful removal there are no selected occurrences left. A second
+    removal returns the first file exactly, under the path-cache policy. -/
+theorem remove_repeat {src out p n} (first : remove src p n = .ok out)
+    (cache : p = false ∨ cacheMarker out = false) : remove out p n = .ok out := by
+  obtain ⟨⟨es,_,he⟩,ns,_,hn⟩ := remove_reads first
+  exact remove_absent he hn (List.all_eq_true.mp (removed_keep p n es))
+    (fun _ inList => (List.mem_filter.mp inList).2) cache
+
+end Editor.Dynamic
+
+namespace Editor.Dynamic
+
+/-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
+    shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
+private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) : E ByteArray := do
+  require (tag == 1 || ((tag == 15 || tag == 29) && names.length == 1 &&
+    !v.has 15 && !v.has 29)) "prepend requires NEEDED names or one absent search path"
+  if names.isEmpty then return src
+  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
+  let used := 16 * (v.active.length + 1)
+  let extra := 16 * names.length
+  let base := v.dynamic.file.pos
+  require (used + extra ≤ v.dynamic.file.len) "no spare DYNAMIC entries"
+  require ((src.extract (base+used) (base+used+extra)).data.all (· == 0))
+    "occupied trailing DYNAMIC entries"
+  v.shiftable src 0 (used+extra)
+  let mut pool := v.pool
+  let mut prefixRows := ByteArray.empty
+  for name in names do
+    if clean : 0 ∉ name.data then
+      let chosen := StringPool.internAt pool 0 name clean
+      pool := chosen.bytes
+      prefixRows := prefixRows ++ word tag ++ word chosen.index
+    else throw "embedded NUL in dynamic name"
+  let staged := emit src (← place v src pool)
+  return emit staged [(base,prefixRows ++ staged.extract base (base+used))]
+
+private def Image.keptOperands (v : Image) (skip : Nat) : List (Nat × Nat) :=
+  (v.active.drop skip).filterMap fun r => if r.tag == 5 || r.tag == 10 then none else some (r.tag,r.value)
+
+def retainedOperands (src : ByteArray) (skip : Nat := 0) : E (List (Nat × Nat)) := do
+  return (← image src).keptOperands skip
+
+def Prepended (src out : ByteArray) (tag : Nat) (names : List ByteArray) : Prop :=
+  ∃ old operands, observe src = .ok old ∧ observe out = .ok (names.map (Role.dynamic tag, ·) ++ old) ∧
+    retainedOperands src = .ok operands ∧ retainedOperands out names.length = .ok operands
+
+private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
+    observe src = .ok (readings rs) := by
+  rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+
+def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) :
+    E {out // Prepended src out tag names} := do
+  let ⟨v,hv⟩ ← witness (image src)
+  let ⟨rs,hr⟩ ← witness (v.references src)
+  let out ← prependBody v src tag names
+  let ⟨fresh,hf⟩ ← witness (image out)
+  keepDynamicObjects v fresh src out
+  let ⟨again,ha⟩ ← witness (fresh.references out)
+  if h : readings again = names.map (Role.dynamic tag, ·) ++ readings rs ∧
+      fresh.keptOperands names.length = v.keptOperands 0 then
+    return ⟨out,readings rs,v.keptOperands 0,observedAt hv hr,
+      (observedAt hf ha).trans (congrArg Except.ok h.1),
+      by rw [retainedOperands,hv]; rfl,
+      by rw [retainedOperands,hf]; exact congrArg Except.ok h.2⟩
+  else throw "inserted ELF does not realize the requested names and operands"
+
+def prependNames (src : ByteArray) (tag : Nat) (names : List ByteArray) : Except String ByteArray :=
+  Subtype.val <$> prependChecked src tag names
+
+theorem prepend_reads {src out tag names} (h : prependNames src tag names = .ok out) :
+    Prepended src out tag names :=
+  checkedProperty (prependChecked src tag names) h
 
 end Editor.Dynamic

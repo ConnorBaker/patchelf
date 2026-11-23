@@ -1,3 +1,5 @@
+import Init.Data.ByteArray.Lemmas
+
 namespace Editor.Header
 
 /-- Interpret an unsigned integer in file byte order with a whole-field bounds check. -/
@@ -64,5 +66,126 @@ def parseName (s : String) : Except String UInt8 :=
   match (aliases ++ names.map (fun row => (String.toLower row.2,row.1))).lookup key with
   | some n => .ok n
   | none => .error "unrecognized OS ABI"
+
+structure Area where
+  pos : Nat
+  len : Nat
+  deriving BEq
+
+def Area.stop (s : Area) := s.pos + s.len
+def Area.bytes (s : Area) (b : ByteArray) := b.extract s.pos s.stop
+def Area.overlaps (s t : Area) := s.len > 0 && t.len > 0 && s.pos < t.stop && t.pos < s.stop
+def Area.covers (s t : Area) := s.pos ≤ t.pos && t.stop ≤ s.stop
+
+structure Entry where
+  base : Nat
+  kind : Nat
+  file : Area
+  va : Nat
+  extent : Nat
+  info : Nat
+  alignment : Nat
+
+structure TableSpec where
+  pos : Nat
+  stride : Nat
+  count : Nat
+
+def tableSpec (head : ByteArray) (program : Bool) : Except String TableSpec := do
+  let w := word head
+  let pos ← w (if program then 32 else 40) 8
+  let stride ← w (if program then 54 else 58) 2
+  let count ← w (if program then 56 else 60) 2
+  return ⟨pos,stride,count⟩
+
+private def entries (sizeOfFile : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
+    Except String (Area × Array Entry) := do
+  let ⟨pos,stride,count⟩ := spec
+  let area : Area := ⟨pos,stride*count⟩
+  let mut rows := #[]
+  for i in [:count] do
+    let base := i*stride
+    let field := fun (offset width : Nat) => word bytes (base+offset) width
+    let kind ← field (if program then 0 else 4) 4
+    let atFile ← field (if program then 8 else 24) 8
+    let size ← field 32 8
+    let va ← field 16 8
+    let extent ← if program then field 40 8 else pure size
+    let info ← field (if program then 4 else 40) 4
+    let alignment ← field 48 8
+    if !((!program && kind == 8) || atFile+size ≤ sizeOfFile) then throw "ELF extent exceeds file"
+    rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment⟩
+  return (area,rows)
+
+private def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+  let t ← tableSpec head program
+  unless t.stride == (if program then 56 else 64) && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
+    throw "unsupported ELF table"
+  entries b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
+
+def directory (b : ByteArray) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+  let head := b.extract 0 64
+  check head
+  unless head[4]? == some 2 && head[5]? == some 1 do
+    throw "dynamic editing requires little-endian ELF64"
+  return (← table b head true, ← table b head false)
+
+/-- A field can be acquired without consulting any byte in the replaced window. -/
+theorem Area.bytes_replace (s : Area) (pre old new post : ByteArray) (width : new.size = old.size)
+    (away : s.stop ≤ pre.size ∨ pre.size+old.size ≤ s.pos) :
+    s.bytes (pre ++ new ++ post) = s.bytes (pre ++ old ++ post) := by
+  rcases away with h | h
+  · rw [ByteArray.append_assoc,ByteArray.append_assoc]
+    have zero (b : ByteArray) (i : Nat) : b.extract i 0 = ByteArray.empty := ByteArray.extract_eq_empty_iff.mpr (by simp)
+    simp [Area.bytes,ByteArray.extract_append,Nat.sub_eq_zero_of_le h,zero]
+  · have before (x : ByteArray) (same : x.size = old.size) :
+        (pre ++ x).extract s.pos s.stop = ByteArray.empty := by
+      apply ByteArray.extract_eq_empty_iff.mpr; simp [same]; omega
+    simp only [Area.bytes,ByteArray.extract_append (as := pre ++ new),
+      ByteArray.extract_append (as := pre ++ old),before new width,before old rfl,
+      ByteArray.size_append,width]
+
+/-- Both selectors are elected on the original header. No interpretation of the
+    replacement bytes enters this source condition. -/
+def directoryFree (b : ByteArray) (atFile length : Nat) : Bool :=
+  64 ≤ atFile && [true,false].all fun program =>
+    match tableSpec (b.extract 0 64) program with
+    | .error _ => false
+    | .ok t => t.pos+t.stride*t.count ≤ atFile || atFile+length ≤ t.pos
+
+theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+    (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+    directory (pre ++ new ++ post) = directory (pre ++ old ++ post) := by
+  simp only [directoryFree,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at free
+  have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl free.1)
+  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+  have tables (program : Bool) :
+      table (pre ++ new ++ post) ((pre ++ old ++ post).extract 0 64) program =
+      table (pre ++ old ++ post) ((pre ++ old ++ post).extract 0 64) program := by
+    unfold table
+    cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
+    | error => rfl
+    | ok t =>
+      have disjoint := free.2 program (by cases program <;> simp)
+      simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
+      have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
+      simp only [Area.bytes,Area.stop] at bytes
+      simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
+  simp only [directory,head,tables]
+
+/-- Any in-bounds fixed-width overwrite, using the actual file writer. -/
+theorem directory_write (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size)
+    (free : directoryFree src i raw.size = true) :
+    directory (raw.copySlice 0 src i raw.size) = directory src := by
+  let pre := src.extract 0 i
+  let old := src.extract i (i+raw.size)
+  let post := src.extract (i+raw.size) src.size
+  have pw : pre.size = i := by simp [pre,ByteArray.size_extract]; omega
+  have ow : old.size = raw.size := by simp [old,ByteArray.size_extract,Nat.min_eq_left bound]
+  have split : pre ++ old ++ post = src := by simp [pre,old,post,Nat.max_eq_right bound]
+  have eq := directory_replace pre old raw post ow.symm (by simpa [pw,ow,split] using free)
+  rw [ByteArray.copySlice_eq_append]
+  simpa only [ByteArray.size_data,Nat.sub_zero,Nat.min_self,Nat.zero_add,ByteArray.extract_zero_size,split]
+    using eq
 
 end Editor.Header
