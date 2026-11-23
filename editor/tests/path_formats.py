@@ -15,6 +15,15 @@ def relative_paths(compact, work, ld, run, reference=None):
     # word at its destination. RELA reads the explicit addend in the table.
     obj = work/'pointer.o'
     run(['cc','-fPIC','-ffreestanding','-c','-x','c','-','-o',obj],data="""
+        #include <elf.h>
+        extern const Elf64_Ehdr __ehdr_start __attribute__((visibility("hidden")));
+        int live_stack_address(void) {
+            const Elf64_Ehdr *h = &__ehdr_start;
+            const Elf64_Phdr *p = (const void *)((const char *)h + h->e_phoff);
+            for (unsigned i = 0; i < h->e_phnum; ++i)
+                if (p[i].p_type == PT_GNU_STACK) return p[i].p_paddr == (Elf64_Addr)h;
+            return -1;
+        }
         static unsigned char value[] = {53, 0};
         static unsigned char *volatile ptrs[] = {value, value, value, value};
         unsigned at(unsigned i, unsigned n) { return ptrs[i][n]; }
@@ -44,6 +53,28 @@ def relative_paths(compact, work, ld, run, reference=None):
             rel = next(s for s in ss if s[1]==19)
             first, bitmap = struct.unpack_from('<QQ',b,rel[4])
             assert rel[5]==16 and bitmap==15
+            # A RELR destination in the GNU_STACK address field makes its
+            # load bias visible through the active PHT. A moved copy loses it.
+            ph = struct.unpack_from('<Q',b,32)[0]
+            nph = struct.unpack_from('<H',b,56)[0]
+            ps = list(struct.iter_unpack('<IIQQQQQQ',b[ph:ph+56*nph]))
+            writable = ph+56*next(i for i,r in enumerate(ps) if r[0]==1 and r[2]==r[3]==0)+4
+            dest = ph+56*next(i for i,r in enumerate(ps) if r[0]==0x6474e551)+24
+            # e_shoff (40) is outside the ELF64 PHT. This bitmap selects dest.
+            bit = (dest-48)//8+1
+            assert dest%8==0 and 0<bit<64
+            for label,words in [('data',None),('direct',(dest,1)),('bitmap',(40,1|(1<<bit)))]:
+                raw = b.copy()
+                raw[writable] |= 2
+                if words: struct.pack_into('<QQ',raw,rel[4],*words)
+                sample,out = work/f'pht-{label}.so',work/f'pht-{label}-out.so'
+                sample.write_bytes(raw);out.write_bytes(b'prior')
+                assert ctypes.CDLL(str(sample)).live_stack_address()==int(bool(words))
+                edit = run([compact,'--set-rpath','/'+8192*'a','--output',out,sample],ok=False)
+                if words: assert edit.returncode and out.read_bytes()==b'prior'
+                else:
+                    assert not edit.returncode and struct.unpack_from('<Q',out.read_bytes(),32)[0]!=ph
+                    assert ctypes.CDLL(str(out)).live_stack_address()==0
             data = next(s for s in ss if s[1]==1 and s[2]&1 and s[3]<=first<s[3]+s[5])
             addends = [data[4]+first-data[3]+8*i for i in range(4)]
             # Outside the elected string pool the original contract is one byte.
