@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T22:47:28Z",
+  "updated_utc": "2026-11-23T22:53:33Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected editor 10298194e has 43 passes, 22 failures and 10 skips on the pinned official suite (42 distinct passes), with 2403 command Lean lines and 164 separately maintained proof lines. The sequential exact-winner research proof now joins the original ELF through the public compound operation on the i386 fixture but still checks projected and emitted metadata. The additional one-window implementation is rejected as a default. A print altered a guest result and its source grew by 72 lines. The original-source sufficiency theorem, full upstream parity and matched whole-editor concision remain open.",
-    "next_action": "Derive one edit meaning and one placement decision for the successful interpreter/RUNPATH interaction with and without the optional interpreter query. The query must report the old spelling at its reached phase. Use the same mutation decision wherever the original observation succeeds. Run the original count-reading guest and the registered next-page read against both invocations. Test an early query failure and a later edit failure with already-visible stdout. Then compare a shared construction that accepts singleton and simultaneous name requests against the existing single-name writers. Identify an actual caller and code it replaces before expanding the proof. Reuse the original-site, string-index, mapped-byte and emission laws; require useful original resources to imply four final interpreter readings and dynamic effects relative to the original. Charge retained fallback paths and proof cost. The rejected bare-only branch and the +1071-line sequential comparison remain baselines for this decision.",
+    "status": "Selected editor c8b905da8 (same issued executable as 10298194e) has 43 passes, 22 failures and 10 skips on the pinned official suite (42 distinct passes), with 2414 command Lean lines and 164 separately maintained proof lines. The ordinary source now proves the all-command interpreter-print equation. The sequential exact-winner research proof now joins the original ELF through the public compound operation on the i386 fixture but still checks projected and emitted metadata. The additional one-window implementation is rejected as a default. A print altered a guest result and its source grew by 72 lines. The original-source sufficiency theorem, full upstream parity and matched whole-editor concision remain open.",
+    "next_action": "Use the maintained all-command print equation as a constraint on the common construction for the interpreter/RUNPATH interaction. The observation is the original spelling at its reached phase. Both print settings must use the same mutation decision wherever that observation succeeds. Run the original count-reading guest and the registered next-page read against both invocations. Test an early query failure and a later edit failure with already-visible stdout. Then compare a shared construction that accepts singleton and simultaneous name requests against the existing single-name writers. Identify an actual caller and code it replaces before expanding the proof. Reuse the original-site, string-index, mapped-byte and emission laws; require useful original resources to imply four final interpreter readings and dynamic effects relative to the original. Charge retained fallback paths and proof cost. The rejected bare-only branch and the +1071-line sequential comparison remain baselines for this decision.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Choose one public command interaction that distinguishes competing designs. Write its consumer equation, identify existing Lean/Mathlib definitions and the private code either design could retire, and test a case where the observations disagree. Compare the whole maintained command, proofs and adapters at matching acceptance, retained observations and guarantees. Record losses and discarded alternatives. Additional coverage and local line reductions each require their own accounting.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -44,7 +44,7 @@
         "Editor/Stack.lean": 93,
         "Editor/StringPool.lean": 178,
         "Editor/Versions.lean": 44,
-        "Main.lean": 170
+        "Main.lean": 181
       },
       "native_c": 33,
       "lake_configuration": 16,
@@ -98,14 +98,14 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 2567,
+      "runtime_and_proof_physical_lean": 2578,
       "previous_product": {
-        "commit": "97205c5039a0f39f016ca8122f450bd96ed2afbb",
-        "plan": "d3c7b2b75:research/current-plan.json",
-        "physical_lean": 2501,
-        "full_upstream_suite": "38/27/10, 37 distinct passing scripts; 25 property passes."
+        "commit": "10298194e63749b5b5d197b87b43b1e38c26295b",
+        "plan": "889d65203:research/current-plan.json",
+        "physical_lean": 2567,
+        "full_upstream_suite": "Official suite on this earlier source, identical native bytes after adding the maintained query law."
       },
-      "source": "10298194e63749b5b5d197b87b43b1e38c26295b",
+      "source": "c8b905da8ac1dac9d56e61072c52fb2562213d92",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
@@ -131,7 +131,7 @@
         "compact_native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
         "source": "10298194e63749b5b5d197b87b43b1e38c26295b"
       },
-      "verification": "Fresh git archive reproduces the exact 19d131f2 native. Complete maintained comparison passes with cross tools, i386/ARMhf glibc, ARM big-endian guests and libnixstore. Strengthened i386 controls independently check default, unaligned and adjacent relocation destinations. The official receipt binds 15 build inputs, 74 distinct scripts and 15 foreign compound records. No official verdict or foreign hash changed in the a70b safety repair. Four installed Nix/Conda launches, six NAR scans and a live libzstd DSO check are bound to the new binary. Fresh kernel checks of Main and DynamicPrefixProof passed. Recompiling from the frozen original sources reproduced the 47-declaration DEBUG audit, seven controls, qualifying Ubuntu libz/libzstd and both complete installed output hashes. The added direct/bitmap RELR dlopen regression passes separately on the same byte-identical native. The reference DSO exposes the relocated active program-header word through its own code.",
+      "verification": "The fresh c8b905da8 AOT build has the same SHA-256 as the tested 10298194e binary, 19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276. Both ran the query success and early/late error controls. The official suite receipt retains its 10298194e source identity. The new i386 count-reader regression passed on the selected executable and failed on the separate one-window Lean trial.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -220,7 +220,7 @@
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity.",
         "part_of_maintained_total": true
       },
-      "ordinary_main_imports_physical_lean": 2403,
+      "ordinary_main_imports_physical_lean": 2414,
       "test_python_source": "d2c9e07ec9b5d799a4a89dc096737035e7f836fb",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
@@ -285,6 +285,15 @@
         "loop_library": "compact-editor/armhf-interpreter-prefix/joint-placement/loop-law/README.md",
         "decision": "Reject the added bare-only optimization. The candidate matched the exact runtime names, including the second-page provider test, but adding a print changes a running count-reader from exit 1 to 0. Six native runs reproduced with pinned master, selected and candidate. Fresh independent source rebuild matched candidate b1d32ce0. The new maintained test passes selected and fails candidate on the guest rather than a required byte layout.",
         "upstream_ref_check": "Remote master 2b4b49d36b62690860414dd127f567be4f1f3208. Remote staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c is its verified ancestor. No refs/heads/unstable returned."
+      },
+      "query_law": {
+        "source": "c8b905da8ac1dac9d56e61072c52fb2562213d92",
+        "theorem": "CommandLaw.printBefore",
+        "file": "../editor/Main.lean",
+        "scope": "Every source ByteArray and every parsed Command. Exact IO action equality, including errors and already-executed output. Header check, source interpreter print, then the identical ordinary edit with that print flag cleared.",
+        "cost": "11 additional Main lines, zero new runtime definitions. Fresh ordinary AOT SHA-256 equals the previous official-suite executable.",
+        "counterexample": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/lean/README.md",
+        "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/command-composition/print-phase/README.md"
       }
     }
   },
