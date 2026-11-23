@@ -1,0 +1,88 @@
+
+namespace CommandLaw
+private theorem returned (x : α) (k : α → IO β) : (pure x >>= k) = k x := rfl
+private theorem bindOk (q : Except String α) (f g : α → IO β)
+    (agree : ∀ x, q = .ok x → f x = g x) : (IO.ofExcept q >>= f) = (IO.ofExcept q >>= g) := by
+  cases q with
+  | ok x => exact agree x rfl
+  | error => rfl
+
+private abbrev request (file : String) (dest : Option String) (interp path : ByteArray) : Command :=
+  {input := some file, output := dest, pageSize := some 4096, interpreter := interp, setPath := some path}
+def body (file : String) (dest : Option String) (src interp path : ByteArray) : IO ByteArray :=
+  change src (request file dest interp path)
+
+def stages (src interp path : ByteArray) : IO ByteArray := do
+  IO.ofExcept (Header.check src)
+  let _ ← IO.ofExcept (Header.word src 16 2 (src[5]! == 2))
+  let mid ← IO.ofExcept (Interpreter.set src interp (some 4096))
+  let _ ← IO.ofExcept (Dynamic.read mid)
+  IO.ofExcept (Dynamic.prependNames mid 29 [path] (some 4096))
+
+def missing (rows : Dynamic.Names) (tag : Nat) :=
+  rows.filterMap (fun r => if r.1 = tag then some r.2 else none) = []
+
+/-- The zero-path command uses the public pure edits in order, including their original errors. -/
+theorem change_eq (file : String) (dest : Option String) (src interp path : ByteArray)
+    (i : interp.isEmpty = false) (p : path.isEmpty = false)
+    (absent : ∀ mid names, Interpreter.set src interp (some 4096) = .ok mid →
+      Dynamic.read mid = .ok names → missing names 15 ∧ missing names 29) :
+    body file dest src interp path = stages src interp path := by
+  simp [body,stages,change,request,i,p,returned,-List.getLast?_filterMap]
+  repeat first | apply bindOk; intro _ _ 
+  rename_i mid selected names decoded
+  obtain ⟨legacy,run⟩ := absent mid names selected decoded
+  unfold missing at legacy run
+  simp [legacy,run, -List.getLast?_filterMap]
+  cases Dynamic.prependNames mid 29 [path] (some 4096) <;> rfl
+private theorem size4096 : pageSize "4096" = .ok 4096 := by
+  have neg : "4096".toSlice.startsWith "-" = false := by decide +kernel
+  have pos : "4096".toSlice.startsWith "+" = false := by decide +kernel
+  simp only [pageSize,untrimmed,neg,pos,Bool.false_or,Bool.false_eq_true,↓reduceIte,String.Slice.foldl,
+    ← Std.Iter.foldl_toList,String.Slice.toList_chars,fourDigits]
+  rfl
+
+def args (file interp path : String) (dest : Option String) : List String :=
+  ["--page-size","4096","--set-interpreter",interp,"--set-rpath",path] ++
+    (dest.elim [] (fun out => ["--output",out])) ++ [file]
+
+private theorem literal (file interp path : String) (dest : Option String)
+    (normal : file.startsWith "-" = false)
+    (i : interp.startsWith "@" = false) (p : path.startsWith "@" = false) :
+    options {} (args file interp path dest) = pure (request file dest interp.toUTF8 path.toUTF8) := by
+  cases dest <;> simp [args,options,argument,i,p,size4096,IO.ofExcept,returned,request]
+  all_goals rw [options.eq_def]
+  all_goals split <;> simp_all [options,returned] <;> (exfalso; revert normal; decide +kernel)
+
+/-- A successful input read supplies the original to the same ordinary write and exception handler. -/
+theorem main_after_read (file interp path : String) (dest : Option String)
+    (normal : file.startsWith "-" = false) (i : interp.startsWith "@" = false) (p : path.startsWith "@" = false)
+    (ni : interp.toUTF8.isEmpty = false) (np : path.toUTF8.isEmpty = false)
+    (src : ByteArray) (w w' : Void IO.RealWorld) (read : IO.FS.readBinFile file w = .ok src w')
+    (absent : ∀ mid names, Interpreter.set src interp.toUTF8 (some 4096) = .ok mid →
+      Dynamic.read mid = .ok names → missing names 15 ∧ missing names 29) :
+    main (args file interp path dest) w = (do try
+        let some actual := some file | throw (IO.userError "expected an ELF input")
+        let out ← stages src interp.toUTF8 path.toUTF8
+        if dest.isSome || out != src then Editor.writeOutput (dest.getD actual) out
+        return (0 : UInt32)
+      catch e =>
+        (← IO.getStderr).putStrLn s!"patchelf: {e}"
+        return (1 : UInt32) : IO UInt32) w' := by
+  simp only [main, literal file interp path dest normal i p,returned]
+  have h := change_eq file dest src _ _ ni np absent
+  unfold body at h
+  have bindAt {α β : Type} (x : IO α) (f : α → IO β) (u : Void IO.RealWorld) :
+      (x >>= f : IO β) u = (match x u with | .ok a v => f a v | .error e v => .error e v) := by
+    change EST.bind x f u = _
+    unfold EST.bind
+    cases x u <;> rfl
+  have catchAt {α : Type} (x : IO α) (handler : IO.Error → IO α) (u : Void IO.RealWorld) :
+      (tryCatch x handler : IO α) u = (match x u with | .ok a v => .ok a v | .error e v => handler e v) := by
+    change EST.tryCatch x handler u = _
+    unfold EST.tryCatch
+    cases x u <;> rfl
+  dsimp only [request] at *
+  simp only [bindAt,catchAt,read,h]
+
+end CommandLaw
