@@ -203,9 +203,19 @@ private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat 
       1025,1026,1027,1028,1029,1030,1032].contains kind then return 8
   throw "unknown relocation target width"
 
+/-- A base-relative pointer into DT_STRTAB can denote any suffix, including
+    the empty suffix at a terminator. All other referents enroll one byte. -/
+private def Image.relativeReferent (v : Image) (worlds : List Nat) (va : Nat) : E Area := do
+  let i := va-v.strtab.va
+  if va < v.strtab.va || i ≥ v.pool.size then return ⟨va,1⟩
+  let len := (← StringPool.lookup v.pool i).size+1
+  require (effectiveRead v.ps worlds (v.strtab.file.pos+i) va len) "ambiguous relocated string"
+  return ⟨va,len⟩
+
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
-private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat) : E (List Area) := do
+private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
+    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : E (List Area) := do
   let f := Header.format b
   let w := f.width
   let stride := f.pick 16 24
@@ -249,7 +259,8 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
           if machine == 40 then occupied := ⟨initial/2*2,1⟩ :: occupied
           if relative || (machine == 40 && kind == 21) then addend := initial
         let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
-        occupied := ⟨dest,width⟩ :: ⟨addend,1⟩ :: ⟨target,1⟩ :: occupied
+        let ref ← if relative then referent addend else pure ⟨addend,1⟩
+        occupied := ⟨dest,width⟩ :: ref :: ⟨target,1⟩ :: occupied
         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
     return occupied
   let mut all := []
@@ -416,7 +427,7 @@ private def uninspectedRelocSection (machine k : Nat) :=
   (machine == 183 && k == 0x70000004) || [0x40000014,0x60000001,0x60000002,0x6fffff00,0x6ffffffa].contains k
 
 /-- RELR adds the load bias to the word at each selected address. Retain its
-    file-backed initial value and one byte at the address that value denotes. -/
+    file-backed initial value and the observation at the resulting pointer. -/
 private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat) (table : Area) : E (List Area) := do
   let f := Header.format src
   let w := f.width
@@ -440,7 +451,7 @@ private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat
       let dest : Area := ⟨base+j*w,w⟩
       require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
       let initial ← f.read src (← origin dest) w
-      reads := dest :: ⟨initial,1⟩ :: reads
+      reads := dest :: (← v.relativeReferent worlds initial) :: reads
       if arm then reads := ⟨initial/2*2,1⟩ :: reads
     next := base+slots*w
   return reads
@@ -477,7 +488,7 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
         "uninspected relocation section"
     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
-  return packed ++ hashes ++ (← v.relocations src (sym.file.len/stride) true worlds)
+  return packed ++ hashes ++ (← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds))
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
