@@ -1,5 +1,7 @@
-spare0 old=7 offer=source is outside one-spare changed case setter=false
+spare0 old=7 offer=source lacks a complete spare slot or original row permissions setter=false
 spare1 old=7 offer=yes setter=true new=8 terminal=(some (0, 0))
-spare2 old=7 offer=source is outside one-spare changed case setter=true
+spare2 old=7 offer=yes setter=true new=8 terminal=(some (0, 0))
 residual old=7 offer=yes setter=true new=8 terminal=(some (0, 23130))
-present old=7 offer=source is outside one-spare changed case setter=true
+present old=7 offer=source lacks a complete spare slot or original row permissions setter=true
+dormant old=7 offer=yes setter=true new=8 terminal=(some (0, 0))
+readonly old=7 offer=shared or read-only debugger slot setter=false

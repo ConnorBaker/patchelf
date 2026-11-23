@@ -81,25 +81,28 @@ private theorem words_of_scan (f : Format) (b : ByteArray) (n : Nat) (size : b.s
   rw [size,Nat.mul_mod_left,Nat.mul_div_left n (width_pos f)]
   rfl
 
-private theorem reparse (f : Format) (active spare : ByteArray) (old : List WordRow)
+private theorem reparse (f : Format) (active spare rest : ByteArray) (old : List WordRow) (slots : Nat)
     (size : active.size = old.length*(2*f.width)) (vacancy : spare.size = 2*f.width)
-    (source : wordsIn f active = .ok old) :
-    wordsIn f (active++spare) = .ok old ∧ wordsIn f (cell21 f ++ active) = .ok ((21,0)::old) := by
+    (whole : rest.size = slots*(2*f.width)) (source : wordsIn f active = .ok old) :
+    wordsIn f ((active++spare)++rest) = .ok old ∧
+    wordsIn f ((cell21 f ++ active)++rest) = .ok ((21,0)::old) := by
   rw [words_of_scan f _ _ size] at source
   have ⟨cell,tag,value⟩ := debug_cell f
-  have a : (active++spare).size = (old.length+1)*(2*f.width) := by simp only [ByteArray.size_append,size,vacancy,Nat.succ_mul old.length (2*f.width)]
-  have b : (cell21 f++active).size = (old.length+1)*(2*f.width) := by simp only [ByteArray.size_append,cell,size,Nat.succ_mul old.length (2*f.width)]; omega
+  have a : (active++spare++rest).size = (old.length+slots+1)*(2*f.width) := by
+    simp only [ByteArray.size_append,size,vacancy,whole,Nat.succ_mul (old.length+slots),Nat.add_mul]; omega
+  have b : (cell21 f++active++rest).size = (old.length+slots+1)*(2*f.width) := by
+    simp only [ByteArray.size_append,cell,size,whole,Nat.succ_mul (old.length+slots),Nat.add_mul]; omega
   rw [words_of_scan f _ _ a,words_of_scan f _ _ b]
   constructor
-  · simpa using scan_part f active .empty spare old.length (old.length+1) old [] source (by omega) (Nat.le_of_eq size.symm)
+  · simpa [ByteArray.append_assoc] using scan_part f active .empty (spare++rest) old.length (old.length+slots+1) old [] source (by omega) (Nat.le_of_eq size.symm)
   · have r (k : Nat) (h : k+f.width ≤ (cell21 f).size) :
-        f.read (cell21 f++active) k f.width = f.read (cell21 f) k f.width := by
-      simpa using in_buffer f .empty (cell21 f) active k h
+        f.read (cell21 f++active++rest) k f.width = f.read (cell21 f) k f.width := by
+      simpa [ByteArray.append_assoc] using in_buffer f .empty (cell21 f) (active++rest) k h
     rw [scanWords,r 0 (by rw [cell]; omega),tag]
     simp only [bind,Except.bind,Nat.zero_add]
     rw [r f.width (by rw [cell]; omega),value]
-    change scanWords f (cell21 f ++ active) old.length (2*f.width) [(21,0)] = _
-    simpa [cell] using scan_part f active (cell21 f) .empty old.length old.length old [(21,0)] source (by omega) (Nat.le_of_eq size.symm)
+    change scanWords f (cell21 f ++ active ++ rest) (old.length+slots) (2*f.width) [(21,0)] = _
+    simpa [cell] using scan_part f active (cell21 f) rest old.length (old.length+slots) old [(21,0)] source (by omega) (Nat.le_of_eq size.symm)
 
 private theorem middle (pre a end_ : ByteArray) :
     (pre++a++end_).extract pre.size (pre.size+a.size) = a := by
@@ -135,50 +138,49 @@ private theorem write_middle (pre old raw post : ByteArray) (h : raw.size=old.si
     (pre++old++post).extract (pre.size + min raw.size (raw.size-0)) (pre++old++post).size = _
   rw [hp,Nat.zero_add,Nat.sub_zero,Nat.min_self,ByteArray.extract_zero_size,h,hs]
 
-/-- In-place DEBUG insertion on a source with one whole spare row after its
+/-- In-place DEBUG insertion on a source with at least one whole spare row after its
     active table. The original first NULL's value and every earlier value survive. -/
-theorem addDebug_spare (pre active spare post : ByteArray) (s : Section.Site) (t : Section.Table)
+theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s : Section.Site) (t : Section.Table)
     (old : List WordRow)
-    (src : ByteArray) (file : src = pre++(active++spare)++post)
+    (src : ByteArray) (file : src = pre++(active++spare)++(rest++post))
     (source : wordsIn (format src) active = .ok old)
     (size : active.size = old.length*(2*(format src).width)) (vacancy : spare.size = 2*(format src).width)
-    (area : s.entry.file = ⟨pre.size,(active++spare).size⟩)
+    (whole : rest.size = slots*(2*(format src).width)) (area : s.entry.file = ⟨pre.size,(active++spare++rest).size⟩)
     (named : Section.site src ".dynamic".toUTF8 = .ok s) (site : prefixSite src = .ok (s,t))
     (apart : s.names.stop ≤ pre.size ∨ pre.size+(active++spare).size ≤ s.names.pos)
     (free : directoryFree src pre.size (active++spare).size)
     (permission : prefixPermission src t.2 s.table.2 s.entry old [(21,0)] (prefixPayload src s.entry old [(21,0)]) = .ok ())
     (absent : old.any (fun r => r.1 == 21) = false) :
-    let out := pre ++ prefixBytes (format src) [(21,0)] active ++ post
+    let out := pre ++ prefixBytes (format src) [(21,0)] active ++ (rest++post)
     prefixWords src = .ok old ∧ addDebug src = .ok out ∧ prefixWords out = .ok ((21,0)::old) := by
   let f := format src
   let raw := cell21 f ++ active
-  have sourceBytes : s.entry.file.bytes src = active++spare := by
-    rw [area,file]; exact middle pre (active++spare) post
+  have sourceBytes : s.entry.file.bytes src = active++spare++rest := by
+    rw [area,file]; simpa only [ByteArray.append_assoc] using middle pre ((active++spare)++rest) post
   have width : raw.size = (active++spare).size := by simp [raw,(debug_cell f).1,vacancy,Nat.add_comm,f]
   have sourcePart : src.extract pre.size (pre.size+active.size) = active := by
     rw [file]
-    simpa only [ByteArray.append_assoc] using middle pre active (spare++post)
+    simpa only [ByteArray.append_assoc] using middle pre active (spare++(rest++post))
   have payload : prefixPayload src s.entry old [(21,0)] = raw := by
     simp only [prefixPayload,area,←size,sourcePart,prefixBytes,List.foldr_cons,List.foldr_nil,raw,cell21,f]
-  have write : raw.copySlice 0 src pre.size raw.size = pre++raw++post := by
-    rw [file]; exact write_middle pre _ raw post width
-  have frame := prefix_frame pre (active++spare) raw post s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
+  have write : raw.copySlice 0 src pre.size raw.size = pre++raw++(rest++post) := by
+    rw [file]; exact write_middle pre _ raw (rest++post) width
+  have frame := prefix_frame pre (active++spare) raw (rest++post) s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
   rw [←file] at frame
-  have rawAt : s.entry.file.bytes (pre++raw++post) = raw := by
-    rw [area,←width]; exact middle pre raw post
-  obtain ⟨oldRead,newRead⟩ := reparse f active spare old size vacancy source
-  have fresh : prefixWords (pre++raw++post) = .ok ((21,0)::old) := by
+  have rawAt : s.entry.file.bytes (pre++raw++(rest++post)) = raw++rest := by
+    rw [area,ByteArray.size_append,←width,←ByteArray.size_append]; simpa only [ByteArray.append_assoc] using middle pre (raw++rest) post
+  obtain ⟨oldRead,newRead⟩ := reparse f active spare rest old slots size vacancy whole source
+  have fresh : prefixWords (pre++raw++(rest++post)) = .ok ((21,0)::old) := by
     simp only [prefixWords,frame.1,bind,Except.bind,frame.2,rawAt]
     exact newRead
   change wordsIn (format src) _ = _ at oldRead
   refine ⟨?_,?_,fresh⟩
   · simp only [prefixWords,site,bind,Except.bind,sourceBytes,oldRead]
-  unfold addDebug
-  simp only [site,bind,Except.bind,sourceBytes,oldRead,absent,Bool.false_eq_true,↓reduceIte,pure,Except.pure]
-  have insert : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] = .ok (pre++raw++post) := by
+  have insert : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] = .ok (pre++raw++(rest++post)) := by
     rw [insertPrefix,permission]
     simp only [bind,Except.bind,pure,Except.pure,payload,area,write]
-  rw [insert]
-  simp only [fresh,debugWords,absent,Bool.false_eq_true,↓reduceIte,BEq.rfl]
+  have input : wordsIn (format src) (s.entry.file.bytes src) = .ok old := sourceBytes ▸ oldRead
+  simp only [addDebug,checkedDebug,witness_ok site,bind,Except.bind,witness_ok input,absent,
+    Bool.false_eq_true,↓reduceDIte,insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]
   rfl
 end Editor.Dynamic

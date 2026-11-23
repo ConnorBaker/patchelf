@@ -16,19 +16,22 @@ def offer (src : ByteArray) : Except String ((out : ByteArray) × PLift
   let used := xs.length*(2*f.width)
   let pre := src.extract 0 a.pos
   let active := src.extract a.pos (a.pos+used)
-  let spare := src.extract (a.pos+used) a.stop
+  let endSlot := min a.stop (a.pos+used+2*f.width)
+  let spare := src.extract (a.pos+used) endSlot
+  let rest := src.extract endSlot a.stop
+  let slots := rest.size/(2*f.width)
   let post := src.extract a.stop src.size
   let ⟨old,source⟩ ← witnessed (wordsIn f active)
-  if h : src = pre++(active++spare)++post ∧ active.size=old.length*(2*f.width) ∧ spare.size=2*f.width ∧
-      a=⟨pre.size,(active++spare).size⟩ ∧ s'=s ∧
+  if h : src = pre++(active++spare)++(rest++post) ∧ active.size=old.length*(2*f.width) ∧ spare.size=2*f.width ∧
+      rest.size = slots*(2*f.width) ∧ a=⟨pre.size,(active++spare++rest).size⟩ ∧ s'=s ∧
       (s.names.stop ≤ pre.size ∨ pre.size+(active++spare).size ≤ s.names.pos) ∧
       directoryFree src pre.size (active++spare).size = true ∧ old.any (fun r => r.1 == 21) = false then
     let ⟨_,granted⟩ ← witnessed (prefixPermission src t.2 s.table.2 s.entry old [(21,0)] (prefixPayload src s.entry old [(21,0)]))
-    have ⟨file,size,vacancy,area,ns,apart,free,absent⟩ := h
-    have yes := addDebug_spare pre active spare post s t old src file source size vacancy area
+    have ⟨file,size,vacancy,whole,area,ns,apart,free,absent⟩ := h
+    have yes := addDebug_spare pre active spare rest post slots s t old src file source size vacancy whole area
       (ns ▸ named) site apart free granted absent
     return ⟨_,⟨yes.2.1,old,yes.2.2⟩⟩
-  throw "source is outside one-spare changed case"
+  throw "source lacks a complete spare slot or original row permissions"
 
 def main (args : List String) : IO Unit := do
   for file in args do
