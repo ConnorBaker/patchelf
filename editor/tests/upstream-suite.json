@@ -4,8 +4,8 @@
     "upstream_version": "0.19.3",
     "compact_toolchain": "leanprover/lean4:v4.29.1",
     "compact_source_files_sha256": {
-      "editor/Editor/Dynamic.lean": "fe7383fffcf45ab5f8af27ab369022c053e54999468bb467856c98b0758a70fb",
-      "editor/Editor/DynamicPrefixProof.lean": "f6e357bf09249d7ddf7c152bb4120277161f35ebcae55468c3ec77c4eb0b427f",
+      "editor/Editor/Dynamic.lean": "bbaf7f707d5c3f16570b67905740a4d1c05c5dc9c3ac31dd0ab60d7647067d09",
+      "editor/Editor/DynamicPrefixProof.lean": "32fb0587084222410c6585facbd1a9fa5cbd80e5db13d6cbd67c411bcd0c9d59",
       "editor/Editor/Header.lean": "ba3e8429f1f455e22a550804ed0370f317d68b009890cc67afdad18f9a6dada0",
       "editor/Editor/Interpreter.lean": "bf8368110e796726c0440cda08eb79f2a7073385e640f33faf1ffa436098db5c",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
@@ -21,7 +21,7 @@
       "editor/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2"
     },
     "compact_identity": "Final compact executable supplied by the product owner; executable hash checked before and after the full official suite.",
-    "compact_source_commit": "915fcafb9329c138c173f923d177e923e5cfff4f"
+    "compact_source_commit": "97205c5039a0f39f016ca8122f450bd96ed2afbb"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -59,16 +59,16 @@
       "sha256sum src/patchelf"
     ],
     "notes": "Both serial runs used SEED=2085591. Both resolved ../src/patchelf inside the same configured source/build directory, using the same fixture build and untouched test scripts. The compact binary was installed there by value after the C++ suite. Both executable digests were checked before and after running make check. Build paths can affect C++ and fixture debug information.",
-    "observed_work": "/tmp/compact-f85a-Ijh8JhB6/src"
+    "observed_work": "/tmp/compact-pin-ycERsEaZ/src"
   },
   "executables": {
     "cpp": {
-      "sha256": "3d914f3ff71aa28d21a2365f4a9e3b158ca24db5a6cdd17a14073f2e91b3111b",
+      "sha256": "9c8e00cf374fe25e230d4e711b2fb1a619f120d8e3cd50543d73d1cb7588b7b5",
       "bytes": 4244424
     },
     "compact": {
-      "sha256": "f85aacb377f2570f244350098ce81a43d2ec3b913a540e7174e99c1bbd7d4431",
-      "bytes": 5656720
+      "sha256": "747a83358938c92bbc199f4bcec8c161d1701be2e43fbe222edefbab3f6fe727",
+      "bytes": 5660080
     }
   },
   "totals": {
@@ -135,44 +135,44 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "generated_fixture_sha256": {
-      "simple-pie": "2a3d2c6288b0e23731746cda6b276f4f91120bf09f85de8223aa81b8f6f8a791",
-      "simple": "55ea7683c69a1fe7dd83dff50712b199823e17f8bd462c533540f6b9a42f5eae",
-      "simple-execstack": "87a34cecf924cd896c25f0b2af85160bd38152db0ecaea4d92e6ac2af2f2b2fe",
-      "main": "cb27ab6e652f5966ca9b80c385b28b3cd216d82df2fad2cc153e708a3ddf004d",
-      "main-no-pie": "cc0f88b735e0e6444c6676dcaabe2031ab0347a536b54d77db6a8205c5b29e4e",
-      "main-no-pie-rpath": "65b56d2db16917316fafee395e207beafadfbde358917747ad54ce7871f7088d",
-      "main-emit-relocs": "57dd221b4a3b6e5c6acc4addfe6f598de35ce9dd7302b90d360952e4cd5ecf1c",
-      "pad-to-page": "7c1ebd12c934536020f5585e38b8e7f02fab2132d2910fff57170aae25a6e7ba",
-      "too-many-strtab": "0d73a603ab9206ba2832f6fefe168377c561682eda50c5082357979068fcc4d2",
-      "main-scoped": "1e42be884f507cc3302588edb02fba45214d8116584db5475e446d0a5fdf0a4a",
-      "big-dynstr": "c30e53421e5c8f75b90559a1c5c698d38d47339a68ae9b49548bd72e11222b7f",
-      "no-rpath": "5290bec50d491c2ee9ffa6d3b8a6e243ae78c6dd8fe3f94f47eb142e43df2b39",
+      "simple-pie": "f44718d2c8a6ee472d3866417d6ab4a47b99e8e212ac3e9149205eaeb1710ae2",
+      "simple": "4be24ae920261582e12b0b02f1946b442e2c3e06f04fe0b2c3dd1a655446adfc",
+      "simple-execstack": "7526b35b4769c76f1d9078e34d7537c8b800a89d45ed7a2937f45a204a5c9dd7",
+      "main": "6ce9ea29edb1b26eb477d41b39e819e44e2b97a1e8e49a6f97e5e033f06d49cc",
+      "main-no-pie": "6a027e3a3459905e86414af1d1fc08f5c2e37067634ebd141099e67ee6190670",
+      "main-no-pie-rpath": "74f843ca1b24db5f0cbd960fd99096e43f7a60854f5a2c6fcec34af5a3c40c47",
+      "main-emit-relocs": "38dded6c2cf9cd1a455808df9b501803f688d0bb31abf7c137c3fa161ce9067a",
+      "pad-to-page": "039dc69822b16e840d1f8839a51d3ddb4208e6df08325240b0399b4cb3be8b54",
+      "too-many-strtab": "59ed3b9d30f42ed45c10644f0e6114ad3344614f6dfa79807d0e7001d499948e",
+      "main-scoped": "8bdc87942a2f1d0065028bb63b2faaf206b06e7498a40b03c969b83e627839ac",
+      "big-dynstr": "e886d1565eedfebd581f329b5b97921ae8029bd635924a02874dc98555244c1b",
+      "no-rpath": "e550393be9fe2a77b11b3f7711a8281a16c19c99cabac3165282d9a00beee4df",
       "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "d07a56d62149b831d0803dcc66a04011d1a527988c91f87510f5008f836d7f02",
+      "large-page": "ac638253bbae36bd34840ed35e1c12beab747272bc38efba0aa7aa8f6ce10a63",
       "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "1b3feb05b90fb06d667731fc84df7c9dfbeccfacfbc010550f0f3fe21369ed57",
-      "libfoo-scoped.so": "911541e0c8ebd6dcd6a1ba6cbdf15320d1ed2d8b4729e8200dfaa34af6318626",
-      "libbar.so": "cb3af12337d3bc83247b8a00675383e3d5bd8725bf1ec8f73288f14ae5f3434f",
-      "libbar-scoped.so": "3dd1fb8d6ab3590c38df1f9932df1ea482f7590eb1382d2b836205b974d75c28",
-      "libsimple.so": "f69cf16176e8ef07367ea7178a6fe170cd55e7cd30369116e5ffb600517c4048",
-      "libsimple-execstack.so": "80f6d292527693c0c9d46fa868de370800dd96db64caceb15f9e6ccba650b8ef",
-      "libbuildid.so": "f69cf16176e8ef07367ea7178a6fe170cd55e7cd30369116e5ffb600517c4048",
-      "libtoomanystrtab.so": "e0fa87d86c90156a3603b30efe59eb60c054df42a6cbd4a8ce9440eabacab869",
-      "many-syms-no-pie": "fbd11554a5ed433e5184f1628a502866b5fa916c65fa7170e117c0c5469bae52",
-      "notes-after-interp": "2c65689fc70635c48fee780e48a8308cad1925a60ec4673c16a2ce198bba3bb0",
-      "phdr-corruption.so": "0a8dd0952504b5dbccda0104c2f157f8de2f3ee9e282e031d17d0e91cc7b350d",
-      "pht-collision.so": "ea37c550e32f00992b68eb6bcc8eab3b8b608e1954df4dd8961013464f517645",
-      "libcustom-init.so": "704e31d9d8dc273bfa57ea45a5b3076de97b31b02158a8c72e2e0e427e3c2a48",
-      "many-syms-main": "28963b53a724f8b3d0fd3270895f371a1250ff1facbc1d33900254243c4dcbc5",
-      "libmany-syms.so": "378033063f7f6ebbb7b259f42f257df41a5ce3cad38da0d4fe13c69cb1d1254c",
-      "liboveralign.so": "f69cf16176e8ef07367ea7178a6fe170cd55e7cd30369116e5ffb600517c4048",
-      "libshared-rpath.so": "887c69a7701c0a281175266673dac35fed6494cf630ce64da74bb7d11ccb90a3"
+      "libfoo.so": "389ce3144a30c2b94ee2bcae911dea29a1b3cba81fc6fe2e56705b4cda108cd1",
+      "libfoo-scoped.so": "cba41c2a7483403780d553d476fc316b6fac9b8de00b56688727631be2cc08b5",
+      "libbar.so": "a0c69fa05d4b6006318559a8911e04d48a6a4934263af05598c9a57d3857c613",
+      "libbar-scoped.so": "ac64b9302128b31a5b773280fc2380aa29ce7a6b68aeccbdd5324b9c71215259",
+      "libsimple.so": "80c15c5e1ed7f7f6549c64fea38ee71f27ec3ca1c16b081c53e9bff7860c16ee",
+      "libsimple-execstack.so": "9943b3b103af9b785f19253169ca30413faf58601618c19c3e99581d64687257",
+      "libbuildid.so": "80c15c5e1ed7f7f6549c64fea38ee71f27ec3ca1c16b081c53e9bff7860c16ee",
+      "libtoomanystrtab.so": "0d4e6d4758ed87e6c203aacc0ea8af8b74284f85171596c21cd2d6661bb942be",
+      "many-syms-no-pie": "e24ab23ec1aecbb9f77be761f3dbb2a699e4cb65d2feb6345cfe63ae315af1e1",
+      "notes-after-interp": "2ed3e100e4e0da34042f7b26d4e43ec1b76b6aec3a6ef18b730b79e69031efd2",
+      "phdr-corruption.so": "c98958c88d90974b66e78a9fcbad5d67b85a7b00ceed88d339f9bc8e1007d142",
+      "pht-collision.so": "6d50110ac1e5bda6e9d9642a3ad1c4856692f684d0d7c979262092d0d0b9702e",
+      "libcustom-init.so": "d6373c22140d638855a14b5125b10db22bbca6439db8d361d9e003d9487c88d7",
+      "many-syms-main": "e402501d7d1adf502502d0351758b9a324a3e1852d2fbe8c35fde5f9b958882a",
+      "libmany-syms.so": "0b69b0f9aa7a577466c4c4f47c3ff84ca6fb73c52342c8c82085dac529fb86e9",
+      "liboveralign.so": "80c15c5e1ed7f7f6549c64fea38ee71f27ec3ca1c16b081c53e9bff7860c16ee",
+      "libshared-rpath.so": "21e651728d31129aac0e4f332ec91652deb032d98593a6d605ef56b78b4f6d71"
     },
     "arch_case_aliases": "Each of the 15 no-rpath architecture shell entries is a generated symlink to the checked-in no-rpath-prebuild.sh."
   },
   "baseline": {
-    "git_object": "24632c41c9321d52c9111e0ff6cb47feec855c17:editor/tests/upstream-suite.json",
-    "sha256": "c11a9f7c6a8492a02c776727135ccf36bae126b2c5676b33591f6309d11f8391"
+    "git_object": "91dafc0d9f92ba2a2c3479aa205a6ac8666746b7:editor/tests/upstream-suite.json",
+    "sha256": "fc14fbc23bacf069d2801974ec94f534d3b0f7ca64ef7f1d5a4fa67a1327deab"
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -594,14 +594,15 @@
     "method": "Regular private executable copies. Both alternative paths are symbolic links to the original interpreter (samefile). Independently decoded final PT_INTERP and named .interp, exact counted bytes equal to requested pathname plus one NUL. Compare original and edited status, stdout and stderr under LC_ALL=C.",
     "scanner_version": "2.37.0pre20261122_7dc6d7f2",
     "libnixstore": "/nix/store/p430w6f9viqcikh3wj82j92kvmx6zjbb-nix-store-2.37.0pre20261122_7dc6d7f2/lib/libnixstore.so.2.37.0",
-    "editor_sha256": "f85aacb377f2570f244350098ce81a43d2ec3b913a540e7174e99c1bbd7d4431",
+    "editor_sha256": "747a83358938c92bbc199f4bcec8c161d1701be2e43fbe222edefbab3f6fe727",
+    "editor_source": "97205c5039a0f39f016ca8122f450bd96ed2afbb",
     "scanner_sha256": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1",
     "scanner_source_sha256": "32b96a338e7ef7b1521fd399d89012e854d15dd94e3ced86882bbcf5a7e6fd67",
     "cases": [
       {
         "package": "nix",
         "original": "/nix/store/jsl3ik98vdv0ayfry24ijgsv3bgdwrby-hello-2.12.3/bin/hello",
-        "private_input": "/tmp/lscan.kdr2GI/nix/bin/hello",
+        "private_input": "/tmp/lscan.ZwhEKv/nix/bin/hello",
         "original_sha256": "a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a",
         "interpreter": "/nix/store/cjcj20n6xa0hs5cd0adwx47g058c6z72-glibc-2.42-67/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "801849323ed1abdfae50b4a1f060c8ba956646890a560befde0346a5e68eca23",
@@ -611,40 +612,40 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.kdr2GI/nixl",
+            "request": "/tmp/lscan.ZwhEKv/nixl",
             "original_bytes": 83,
             "requested_bytes": 22,
             "edit_command": [
-              "/tmp/patchelf-confirm-prefix-lhfaqoqk/f85a/patchelf",
+              "/tmp/lscan.ZwhEKv/verified",
               "--set-interpreter",
-              "/tmp/lscan.kdr2GI/nixl",
+              "/tmp/lscan.ZwhEKv/nixl",
               "--output",
-              "/tmp/lscan.kdr2GI/nix/bin/nixshort.out",
-              "/tmp/lscan.kdr2GI/nix/bin/hello"
+              "/tmp/lscan.ZwhEKv/nix/bin/nixshort.out",
+              "/tmp/lscan.ZwhEKv/nix/bin/hello"
             ],
-            "output_sha256": "99b5dd8b7a9cc83560d5651961fbf5752a59baa471f3cf64df818a904ed922b3",
+            "output_sha256": "3b2311e7535b523dec0ba801fe91964ce4ad9e8c96834ac98ecb018aba42bdb9",
             "exec_command": [
-              "/tmp/lscan.kdr2GI/nix/bin/nixshort.out"
+              "/tmp/lscan.ZwhEKv/nix/bin/nixshort.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
             ]
           },
           {
-            "request": "/tmp/lscan.kdr2GI/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.ZwhEKv/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 83,
             "requested_bytes": 104,
             "edit_command": [
-              "/tmp/patchelf-confirm-prefix-lhfaqoqk/f85a/patchelf",
+              "/tmp/lscan.ZwhEKv/verified",
               "--set-interpreter",
-              "/tmp/lscan.kdr2GI/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.ZwhEKv/nixxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.kdr2GI/nix/bin/nixlong.out",
-              "/tmp/lscan.kdr2GI/nix/bin/hello"
+              "/tmp/lscan.ZwhEKv/nix/bin/nixlong.out",
+              "/tmp/lscan.ZwhEKv/nix/bin/hello"
             ],
-            "output_sha256": "c255ca579fc70f5ec38abf733bd97c6b0e23d55485799efd993bf22fa094e1e2",
+            "output_sha256": "6dbc4344a97eb9001360863616de1c7308161d2cb949c64f9cb9985ffc6967d1",
             "exec_command": [
-              "/tmp/lscan.kdr2GI/nix/bin/nixlong.out"
+              "/tmp/lscan.ZwhEKv/nix/bin/nixlong.out"
             ],
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
@@ -662,7 +663,7 @@
       {
         "package": "conda",
         "original": "/home/connorbaker/.mamba/envs/handheld/bin/zstd",
-        "private_input": "/tmp/lscan.kdr2GI/conda/bin/zstd",
+        "private_input": "/tmp/lscan.ZwhEKv/conda/bin/zstd",
         "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
         "interpreter": "/lib/ld-linux-aarch64.so.1",
         "loader_sha256": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
@@ -674,39 +675,39 @@
         "expected_stderr": "",
         "changes": [
           {
-            "request": "/tmp/lscan.kdr2GI/condal",
+            "request": "/tmp/lscan.ZwhEKv/condal",
             "original_bytes": 26,
             "requested_bytes": 24,
             "edit_command": [
-              "/tmp/patchelf-confirm-prefix-lhfaqoqk/f85a/patchelf",
+              "/tmp/lscan.ZwhEKv/verified",
               "--set-interpreter",
-              "/tmp/lscan.kdr2GI/condal",
+              "/tmp/lscan.ZwhEKv/condal",
               "--output",
-              "/tmp/lscan.kdr2GI/conda/bin/condashort.out",
-              "/tmp/lscan.kdr2GI/conda/bin/zstd"
+              "/tmp/lscan.ZwhEKv/conda/bin/condashort.out",
+              "/tmp/lscan.ZwhEKv/conda/bin/zstd"
             ],
-            "output_sha256": "dcc29e72eb9044b11867473ad1400dfe8b414cef05b1050be28fc88fb1e61e8f",
+            "output_sha256": "bec0bd7119561023c1d0e1bb8e6729d27c899abc35d598d1e614eba16db6df95",
             "exec_command": [
-              "/tmp/lscan.kdr2GI/conda/bin/condashort.out",
+              "/tmp/lscan.ZwhEKv/conda/bin/condashort.out",
               "--version"
             ],
             "nar_hash_parts": []
           },
           {
-            "request": "/tmp/lscan.kdr2GI/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/lscan.ZwhEKv/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 26,
             "requested_bytes": 49,
             "edit_command": [
-              "/tmp/patchelf-confirm-prefix-lhfaqoqk/f85a/patchelf",
+              "/tmp/lscan.ZwhEKv/verified",
               "--set-interpreter",
-              "/tmp/lscan.kdr2GI/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "/tmp/lscan.ZwhEKv/condaxxxxxxxxxxxxxxxxxxxxxxxxxx",
               "--output",
-              "/tmp/lscan.kdr2GI/conda/bin/condalong.out",
-              "/tmp/lscan.kdr2GI/conda/bin/zstd"
+              "/tmp/lscan.ZwhEKv/conda/bin/condalong.out",
+              "/tmp/lscan.ZwhEKv/conda/bin/zstd"
             ],
-            "output_sha256": "933578e6f39b8164a2d2fc8d17ecbe4eb6f76b6dd660f24cb7f449ec92fa6df3",
+            "output_sha256": "4462e6b5d733d7bf16502bbb6a47300607377b1ca8f9c7ea128f8a495099aefe",
             "exec_command": [
-              "/tmp/lscan.kdr2GI/conda/bin/condalong.out",
+              "/tmp/lscan.ZwhEKv/conda/bin/condalong.out",
               "--version"
             ],
             "nar_hash_parts": []
@@ -718,16 +719,15 @@
         ],
         "original_nar_hash_parts": [],
         "private_lib_symlink": {
-          "path": "/tmp/lscan.kdr2GI/conda/lib",
+          "path": "/tmp/lscan.ZwhEKv/conda/lib",
           "target": "/home/connorbaker/.mamba/envs/handheld/lib"
         }
       }
-    ],
-    "editor_source": "915fcafb9329c138c173f923d177e923e5cfff4f"
+    ]
   },
-  "installed_interpreter_input_sha256": "ea7514cc489f0b7ffedf82ada504ef5620ab4d91d89942398c6b0bc00d957195",
+  "installed_interpreter_input_sha256": "27c5076b0de2521689d13441e66f9bf2c2f44b0bf529a3e89e69569508d4a735",
   "installed_debug": {
-    "editor_sha256": "f85aacb377f2570f244350098ce81a43d2ec3b913a540e7174e99c1bbd7d4431",
+    "editor_sha256": "747a83358938c92bbc199f4bcec8c161d1701be2e43fbe222edefbab3f6fe727",
     "source": "/home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7",
     "option": "--add-debug-tag",
     "reader": "ELF64 PT_DYNAMIC stopping at first DT_NULL and fresh host glibc RTLD_NOW|RTLD_LOCAL, dlinfo(RTLD_DI_LINKMAP) l_ld; dlopened path checked by samefile; ZSTD_compress level 3 then ZSTD_decompress on original payload",
@@ -1003,9 +1003,9 @@
       "compressed_bytes": 39,
       "compressed_sha256": "e1a9efd2fc2b9b4aebda780066b68b43bbc848aff9cb32f7a02061f169c2393c"
     },
-    "editor_source": "915fcafb9329c138c173f923d177e923e5cfff4f"
+    "editor_source": "97205c5039a0f39f016ca8122f450bd96ed2afbb"
   },
-  "installed_debug_input_sha256": "f7191ab0fdd21816ccd21eeab9e288453c6709cda6da6bab1c7a7f86ee040c5d",
+  "installed_debug_input_sha256": "b3b7260e4ee2c7e24bcd14ebed9f83f68793f386042807d32ef3109c1e66943a",
   "cases": [
     ["add-debug-tag.sh", "PASS", "PASS", ""],
     ["add-rpath.sh", "PASS", "PASS", ""],

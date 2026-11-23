@@ -13,6 +13,7 @@ PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 BASE = "180ed9b8b5a6527217601eea9a3f1c13ed440940"
 PROOFS = {"f6e357bf09249d7ddf7c152bb4120277161f35ebcae55468c3ec77c4eb0b427f",
+          "32fb0587084222410c6585facbd1a9fa5cbd80e5db13d6cbd67c411bcd0c9d59",
           "a50405863ee81b4f22edc086d291f7f7199c4de4b840dcbe4ff4f8d418b0107e"}
 SDK = "f72c35b3f637c8c6571d353742168ab66cc22c00"
 DEPENDENCIES = ["Header", "StringPool", "Versions", "Section", "Dynamic"]
