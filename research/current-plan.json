@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T18:40:11Z",
+  "updated_utc": "2026-11-23T18:41:00Z",
   "objective": "Build and verify a very small, usable Lean implementation of the full upstream patchelf command set and its observable command interactions for relocatable packages, including master/unstable functionality. Start from what the ELF file means to each relevant consumer. Express those meanings and edits directly with existing Lean and Mathlib structures, and derive the byte-producing operations from that executable interpretation. Prove that useful conditions on the original file, request and available resources imply successful construction and that the same readers on the emitted ELF establish validity, requested changes and retained observations. Verify parity against upstream and real package consumers. Demonstrate concision across the complete maintained editor, proofs and adapters at matched functionality, accounting separately for reused libraries. The existing C++ and Lean programs are evidence and may be replaced in full.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -14,7 +14,14 @@
     "work_selection": "Before assigning a task, say which whole-editor design choice its result changes. Reviews compare the proposed design against a simpler competing one. If a local subproblem can only validate the incumbent, retain its evidence and return to the cross-operation comparison. A local proof is appropriate when a named public behavior depends on it.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
     "design": "denotational-design-review.md#a-small-implementation-of-the-whole-editor",
-    "first_interaction": "Upstream shrinks the original search path before replacing NEEDED. Exercise a source whose old and new dependencies live in different directories so reversing the order changes the retained search path."
+    "first_interaction": "Upstream shrinks the original search path before replacing NEEDED. Exercise a source whose old and new dependencies live in different directories so reversing the order changes the retained search path.",
+    "first_interaction_oracle": {
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "input": "GNU shared object needs libfirst.so and has ordered RUNPATH old:new. Only old/libfirst.so and new/libreplacement-long.so exist among these lookup locations.",
+      "combined": "--replace-needed libfirst.so libreplacement-long.so --shrink-rpath keeps old and emits NEEDED libreplacement-long.so.",
+      "two_invocations": "Replacing first, then shrinking the intermediate file, keeps new and emits the same NEEDED name.",
+      "verification": "Built the pinned upstream C++ sources and GNU fixtures, compared --print-rpath and --print-needed with readelf -d, and removed the temporary directory. This oracle concerns ELF metadata, not a claim that the combined result resolves the renamed library."
+    }
   },
   "continuation": {
     "status": "work resumed on user instruction to course correct",
