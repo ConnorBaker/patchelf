@@ -1,0 +1,185 @@
+{
+  "revision": "10298194e63749b5b5d197b87b43b1e38c26295b",
+  "sdk": "Lean (version 4.29.1, aarch64-unknown-linux-gnu, commit f72c35b3f637c8c6571d353742168ab66cc22c00, Release)",
+  "normal": {
+    "Editor/Dynamic": "2da638885db6331fbdbd70fb67b1137f7737cbff496d48bccdcdf7a0337bfd29",
+    "Editor/Header": "ec9877b0918ba41eab3f10c6e79ddac3ac8a44ecc3ec0e62c9dd9284caf3aa8a",
+    "Editor/Interpreter": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
+    "Editor/Output": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+    "Editor/SearchPath": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
+    "Editor/Section": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
+    "Editor/Stack": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
+    "Editor/StringPool": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+    "Editor/Versions": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
+    "Main": "7970ee5cd32e2a5d7e1d49501eb98371e3329d56f2560666868380168f2d7e7d"
+  },
+  "lines": {
+    "previous_product": 2403,
+    "candidate_product": 2413,
+    "previous_matched": 2508,
+    "candidate_matched": 2517,
+    "coupled_migration": 2719
+  },
+  "bindings": {
+    "Digits4096": {
+      "source": "46ffe719c13e0123d087608b62b5b9c9d785c3e2a6ce2ccea1e25c950cdf5fff",
+      "imports": [],
+      "olean": "4dd3c998ccd24eca23ef4dbf5b4950a9dfb9d6c7cd2d984aadcf9c9b449b9ecf"
+    },
+    "Editor/Dynamic": {
+      "source": "2da638885db6331fbdbd70fb67b1137f7737cbff496d48bccdcdf7a0337bfd29",
+      "imports": [
+        "Editor/Header",
+        "Editor/StringPool",
+        "Editor/Section",
+        "Editor/Versions"
+      ],
+      "olean": "1b746fdcfb5dcec73f09faeba8549dd2579b9ee7c6cadbc4ade73f08eb48d54f"
+    },
+    "Editor/Header": {
+      "source": "4579a64bbc7bf097cc55ccf11c6315bba2e33f3234bf6b5205611c98242c2fe0",
+      "imports": [],
+      "olean": "dd829c01791e3ceeee3bedb1a0de14461a2508980bb4ebfba6f649616e444dfb"
+    },
+    "Editor/Interpreter": {
+      "source": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
+      "imports": [
+        "Editor/Dynamic",
+        "Editor/Section"
+      ],
+      "olean": "a7bc895a2f65df06f1e20875ef73d34e5b95b33c9ab929734b99d56bd0d3e40a"
+    },
+    "Editor/Output": {
+      "source": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "imports": [],
+      "olean": "fd4a940992ef4f308741bd3dc219dfc26c0f5b94ca3b40bcac6b550268b7913d"
+    },
+    "Editor/SearchPath": {
+      "source": "17e185a1463b6b2d2f5b824b084727b697ba08f979bd5860964204a36a0c45b7",
+      "imports": [],
+      "olean": "4d555d3c29b913edd17f02591da59afe028de04ea4d24f25cfdd41899b9bc3cb"
+    },
+    "Editor/Section": {
+      "source": "d3611f8205095aef39a0f13c7ec745f094a5a53697c1abdc0e5caef0e67ba77d",
+      "imports": [
+        "Editor/Header",
+        "Editor/StringPool"
+      ],
+      "olean": "a20d9ffb94588cc73a895b952108b6a7500a0493d158952e2094647a0e1d6370"
+    },
+    "Editor/Stack": {
+      "source": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
+      "imports": [
+        "Editor/Header"
+      ],
+      "olean": "c3a83296e978b0c0149efa182a9ca4f4a1955919e82f94e3302438a75e4fce08"
+    },
+    "Editor/StringPool": {
+      "source": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+      "imports": [],
+      "olean": "890d43fc95d0c06b4f3471d875227a672594bb95e26cd91e212b08fa76462eea"
+    },
+    "Editor/Versions": {
+      "source": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
+      "imports": [
+        "Editor/Header"
+      ],
+      "olean": "5b048ffaedaa7a983d7cc5719ff5284790f4aeb7a081afac7410637aa9a5a24c"
+    },
+    "Main": {
+      "source": "2f2f9ead7501682dd61a4c8c795a7c33c4284ec4c1a6cf9944d0608d983d6697",
+      "imports": [
+        "Digits4096",
+        "Editor/Dynamic",
+        "Editor/Interpreter",
+        "Editor/Stack",
+        "Editor/SearchPath",
+        "Editor/Output"
+      ],
+      "olean": "fa584c6e7130790e2ef9f4f5d2d90821bebff39b98b230e4841512c3569a465d"
+    }
+  },
+  "audit": [
+    "68 declarations",
+    "'Editor.Header.exact_check' does not depend on any axioms",
+    "'Editor.Header.kind_word' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Editor.Header.checkKind_set' depends on axioms: [propext]",
+    "'sameChange' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'all_commands' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CommandLaw.main_after_read' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "controls": [
+    {
+      "case": "kind-2-endian-1",
+      "source": "262d2be9c37a2ceb5823d64c17e38d3f9d85356162f675fd0435a4fc5326efb8",
+      "dest": "c1a0a35fbef5e07de5b1129fdbb318fab0b4900c92f724c4a2aebdd89b780a3d",
+      "status": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    {
+      "case": "kind-3-endian-1",
+      "source": "9c795c831ed6b02da5ea66b948e37c810e61f6deab803caa7b5c0583d3363355",
+      "dest": "64aa73233c375564fb7878b97f095a6af7070ed909cb1b4e90c02463e57d8498",
+      "status": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    {
+      "case": "kind-2-endian-2",
+      "source": "f57b59a24bd49b5080f87dbc68c87e03fbfa9e1a1b1bb9a386274bd26e10e787",
+      "dest": "9e2d752a690eafd0ff91a0be12c9afa5881055ca5a13343eb2974ea5c5b5ee86",
+      "status": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    {
+      "case": "kind-3-endian-2",
+      "source": "00c0d5e2c9f57740d48472e8ea6d248bc41f7f3d61103244e9bfbf1554427178",
+      "dest": "04ea7ead63c0055e91a8a35913da0bf3d697c3266f4a70e1237ca463b8489790",
+      "status": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    {
+      "case": "real-armhf-exec",
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "dest": "cdd31189954718d4879a22d8b30080f5770f91c82c342c74549ac90722d11536",
+      "status": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    {
+      "case": "ident",
+      "source": "706abe3c90152075e656b661079730facf323f3ebccda7547ee1935c90845a09",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: invalid ELF identification\n"
+    },
+    {
+      "case": "truncated",
+      "source": "fc1b5257fd3d14b7a1be0de4193c7c135d8e96f7a2c2434c75d306d365138dd4",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: truncated ELF header\n"
+    },
+    {
+      "case": "kind",
+      "source": "57eb75f7cf6f88a9ecbe77af6e479e196fc97aa98b2d46763dbbc8cdcc4dce39",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: expected an executable or shared object\n"
+    },
+    {
+      "case": "abi",
+      "source": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+      "dest": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+      "status": 1,
+      "stdout": "System V\n",
+      "stderr": "patchelf: unrecognized OS ABI\n"
+    }
+  ]
+}

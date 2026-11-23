@@ -1,0 +1,73 @@
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -18,13 +18,17 @@
+     (atByte 5 == some 1 || atByte 5 == some 2) && atByte 6 == some 1
+ 
+ /-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
+-def check (b : ByteArray) : Except String Unit :=
++private def onKind (b : ByteArray) (value : Bool → α) : Except String α :=
+   if !identified b then .error "invalid ELF identification"
+   else if b.size < (if b.data[4]? == some 1 then 52 else 64) then .error "truncated ELF header"
+   else
+     let (lo,hi) := if b.data[5]? == some 2 then (17,16) else (16,17)
+-    if b.data[hi]? == some 0 && (b.data[lo]? == some 2 || b.data[lo]? == some 3) then .ok ()
++    let kind := b.data[lo]?
++    if b.data[hi]? == some 0 && (kind == some 2 || kind == some 3) then .ok (value (kind == some 3))
+     else .error "expected an executable or shared object"
++
++def check (b : ByteArray) : Except String Unit := onKind b (fun _ => ())
++def checkKind (b : ByteArray) : Except String Bool := onKind b id
+ 
+ def osAbi (b : ByteArray) : Option UInt8 := b.data[7]?
+ 
+@@ -36,12 +40,18 @@
+ theorem retained (b : ByteArray) (abi : UInt8) {i : Nat} (h : 7 ≠ i) :
+     (setOsAbi b abi).data[i]? = b.data[i]? := Array.getElem?_setIfInBounds_ne h
+ 
+-theorem check_set (b : ByteArray) (abi : UInt8) :
+-    check (setOsAbi b abi) = check b := by
+-  unfold check identified
++private theorem onKind_set (b : ByteArray) (abi : UInt8) (f : Bool → α) :
++    onKind (setOsAbi b abi) f = onKind b f := by
++  unfold onKind identified
+   cases flag : (b.data[5]? == some 2) <;>
+     simp (disch := decide) only [setOsAbi, ByteArray.size, Array.size_setIfInBounds,
+       Array.getElem?_setIfInBounds_ne, flag, Bool.false_eq_true, ↓reduceIte]
++
++theorem check_set (b : ByteArray) (abi : UInt8) :
++    check (setOsAbi b abi) = check b := onKind_set ..
++
++theorem checkKind_set (b : ByteArray) (abi : UInt8) :
++    checkKind (setOsAbi b abi) = checkKind b := onKind_set ..
+ 
+ /-- The same public header check admits the result and its own ABI reader
+     returns the requested value for every admitted source. -/
+@@ -51,7 +61,7 @@
+   apply Classical.byContradiction
+   intro short
+   have small : src.size < (if src.data[4]? = some 1 then 52 else 64) := by split <;> omega
+-  cases id : identified src <;> simp [check, id, small] at valid
++  cases id : identified src <;> simp [check,onKind, id, small] at valid
+ 
+ private def names : List (UInt8 × String) :=
+   [(0,"System V"),(1,"HP-UX"),(2,"NetBSD"),(3,"Linux"),(4,"GNU Hurd"),(6,"Solaris"),
+--- a/Main.lean
++++ b/Main.lean
+@@ -96,7 +96,7 @@
+   (← IO.getStdout).write (value.push 10)
+ 
+ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+-  IO.ofExcept (Header.check src)
++  let dyn ← IO.ofExcept (Header.checkKind src)
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   if c.printAbi then
+     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
+@@ -105,7 +105,7 @@
+     | none => pure src
+     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+   let mut b := header
+-  if (c.printSoname || c.soname.isSome) && (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
++  if (c.printSoname || c.soname.isSome) && dyn then
+     let old ← IO.ofExcept (Dynamic.soname b)
+     if c.printSoname then
+       if let some name := old then unless name.isEmpty do line name

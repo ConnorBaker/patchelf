@@ -1,0 +1,32 @@
+theorem old_shape (src : ByteArray) (c : Command) :
+    previousChange src c = (do IO.ofExcept (Header.check src); withHeader src c fun b => do
+      let n ← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))
+      tail b c (n == 3)) := rfl
+
+theorem new_shape (src : ByteArray) (c : Command) :
+    change src c = (do let dyn ← IO.ofExcept (Header.checkKind src); withHeader src c fun b => tail b c dyn) := rfl
+private theorem admitted (src : ByteArray) (f : Unit → IO α) (g : Bool → IO α)
+    (next : ∀ k, Header.checkKind src = .ok k → f () = g k) :
+    (IO.ofExcept (Header.check src) >>= f) = (IO.ofExcept (Header.checkKind src) >>= g) := by
+  rw [Header.discard_kind]
+  cases h : Header.checkKind src with
+  | error e => rfl
+  | ok k => exact next k h
+
+theorem sameChange (src : ByteArray) (c : Command) :
+    previousChange src c = change src c := by
+  rw [old_shape,new_shape]
+  apply admitted
+  intro k h
+  have returned {α β : Type} (x : α) (f : α → IO β) : (pure x >>= f) = f x := rfl
+  have stopped {α β : Type} (e : IO.Error) (f : α → IO β) : ((throw e : IO α) >>= f) = throw e := rfl
+  have before := Header.kind_word src k h
+  have after_ (abi) := Header.kind_word _ k ((Header.checkKind_set src abi).trans h)
+  cases opt : c.abi with
+  | none => cases k <;> simp [withHeader,opt,before,IO.ofExcept,returned]
+  | some name =>
+    cases a : Header.parseName name <;> cases k <;>
+      simp [withHeader,opt,a,after_,IO.ofExcept,returned,stopped]
+
+theorem all_commands (args : List String) : previousMain args = main args := by
+  simp only [previousMain,main,sameChange]

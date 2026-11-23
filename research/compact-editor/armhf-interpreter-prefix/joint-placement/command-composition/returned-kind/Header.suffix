@@ -1,0 +1,35 @@
+namespace Editor.Header
+theorem kind_word (b : ByteArray) (k : Bool) (ok : checkKind b = .ok k) :
+    word b 16 2 (b[5]! == 2) = .ok (if k then 3 else 2) := by
+  have sized : ¬b.size < (if b.data[4]? == some 1 then 52 else 64) := by
+    intro short
+    unfold checkKind onKind at ok
+    split at ok <;> simp_all
+  have bound : 18 ≤ b.size := by split at sized <;> omega
+  unfold checkKind onKind at ok
+  split at ok <;> try contradiction
+  have atBig {i : Nat} (hi : i < b.size) : b.data[i]? = some b[i]! := by
+    rw [Array.getElem?_eq_getElem (by simpa using hi), getElem!_pos b i hi]; rfl
+  cases be : b[5]! == 2 <;>
+    simp [atBig (i := 5) (by omega),atBig (i := 16) (by omega),atBig (i := 17) (by omega),be] at ok
+  all_goals split at ok <;> try contradiction
+  all_goals rename_i admitted
+  all_goals obtain ⟨hi,lo|lo⟩ := admitted <;> simp_all [word, Nat.not_lt.mpr bound,
+    Std.Legacy.Range.forIn_eq_forIn_range',List.range'] <;> rfl
+theorem discard_kind (b : ByteArray) : check b = (checkKind b).map fun _ => () := by
+  unfold check checkKind onKind
+  repeat' first | rfl | split
+  all_goals dsimp only; split <;> rfl
+end Editor.Header
+
+namespace Editor.Header
+private def previousCheck (b : ByteArray) : Except String Unit :=
+  if !identified b then .error "invalid ELF identification"
+  else if b.size < (if b.data[4]? == some 1 then 52 else 64) then .error "truncated ELF header"
+  else
+    let (lo,hi) := if b.data[5]? == some 2 then (17,16) else (16,17)
+    if b.data[hi]? == some 0 && (b.data[lo]? == some 2 || b.data[lo]? == some 3) then .ok ()
+    else .error "expected an executable or shared object"
+
+theorem exact_check : previousCheck = check := rfl
+end Editor.Header
