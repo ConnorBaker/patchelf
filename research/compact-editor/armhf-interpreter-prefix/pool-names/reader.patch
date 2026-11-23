@@ -1,0 +1,58 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -45,3 +45,2 @@
+-private def rows (b : ByteArray) (area : Area) : E (List Row) := do
+-  let f := Header.format b
+-  let ws ← wordsIn f (area.bytes b)
++private def rowsOf (f : Header.Format) (area : Area) (bytes : ByteArray) : E (List Row) := do
++  let ws ← wordsIn f bytes
+@@ -49,0 +49,2 @@
++private abbrev rows (b : ByteArray) (a : Area) := rowsOf (Header.format b) a (a.bytes b)
++
+@@ -84,3 +85,5 @@
+-private def image (b : ByteArray) : E Image := do
+-  let ((pht,ps),(sht,ss)) ← Header.readDirectory b
+-  let header : Area := ⟨0,(Header.format b).headerSize⟩
++private def imageWith (f : Header.Format) (dir : E (Section.Table × Section.Table))
++    (fields : Area → E (List Row)) (get : Nat → Option UInt8) (bytes : Area → ByteArray) :
++    E {v : Image // v.pool = bytes v.strtab.file} := do
++  let ((pht,ps),(sht,ss)) ← dir
++  let header : Area := ⟨0,f.headerSize⟩
+@@ -92 +95 @@
+-  let active ← rows b pd.file
++  let active ← fields pd.file
+@@ -102 +105 @@
+-    b[st.file.pos]? == some 0 && b[st.file.stop-1]? == some 0 &&
++    get st.file.pos == some 0 && get (st.file.stop-1) == some 0 &&
+@@ -105 +108,18 @@
+-  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,st.file.bytes b⟩
++  return ⟨⟨ss,ps,metadata,st,load,dyn,ptr,len,active,bytes st.file⟩,rfl⟩
++
++private def fileImage (f : Header.Format) (size : Nat) (slice : Nat → Nat → ByteArray) (get : Nat → Option UInt8) :=
++  let head := slice 0 64
++  let dir := do Header.check head; return (← Header.tableUsing size slice head true,← Header.tableUsing size slice head false)
++  imageWith f dir (fun a => rowsOf f a (slice a.pos a.stop)) get (fun a => slice a.pos a.stop)
++
++private abbrev image (b : ByteArray) := Subtype.val <$> fileImage (Header.format b) b.size b.extract (b[·]?)
++
++private def Image.nameIndices (v : Image) := (v.active.filter (fun r => stringTag r.tag)).map fun r => (r.tag,r.value)
++
++def nameInputs (f : Header.Format) (size : Nat) (slice : Nat → Nat → ByteArray) (get : Nat → Option UInt8) :
++    E (Area × List WordRow) := do
++  let ⟨v,_⟩ ← fileImage f size slice get
++  return (v.strtab.file,v.nameIndices)
++
++def readIndices (pool : ByteArray) (keys : List WordRow) : E Names :=
++  keys.mapM fun (tag,i) => return (tag,← StringPool.lookup pool i)
+@@ -109,0 +130,11 @@
++
++theorem read_inputs (b : ByteArray) : read b = (do
++    let (a,keys) ← nameInputs (Header.format b) b.size b.extract (b[·]?)
++    readIndices (a.bytes b) keys) := by
++  cases h : fileImage (Header.format b) b.size b.extract (b[·]?) with
++  | error e => simp [read,image,nameInputs,h,bind,Except.bind]; rfl
++  | ok v =>
++    obtain ⟨v,hp⟩ := v
++    simp only [read,image,nameInputs,h,Functor.map,Except.map,bind,Except.bind,pure,Except.pure,
++      readIndices,Image.nameIndices,List.mapM_map,hp]
++    rfl

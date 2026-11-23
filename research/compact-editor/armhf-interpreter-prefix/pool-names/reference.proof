@@ -1,0 +1,13 @@
+theorem same_image (b : ByteArray) : image b = previousImage b := by
+  unfold image fileImage imageWith previousImage
+  simp only [map_bind]
+  congr 1
+  funext t
+  congr 1
+  funext pd
+  congr 1
+  funext dyn
+  split <;> (try simp only [map_bind,map_pure]) <;> rfl
+
+theorem same_read (b : ByteArray) : read b = previousRead b := by
+  simp only [read,previousRead,same_image]
