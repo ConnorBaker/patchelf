@@ -23,6 +23,21 @@ def check(editor, work, run):
         for flags in ('-rW','-VW','-nW','--dyn-syms'):
             assert run(['readelf',flags,dest]).stdout==run(['readelf',flags,src]).stdout
 
+    # An existing suffix can be selected without growing .dynstr. Fresh bytes
+    # use the final readable page until the next byte would cross its end.
+    issued, sequential = w/'family-issued', w/'family-sequential'
+    for request, count, size in [
+        ('libc.so.6', 9, 8507), ('bc.so.6', 9, 8507), ('x'*9, 9, 8591),
+        ('/'+'x'*3705, 9, 12288), ('/'+'x'*3706, 10, 16390),
+    ]:
+        flags = ['--set-rpath', request]
+        run([*args, *interp, *flags, '--output', issued, src])
+        run([*args, *flags, '--output', sequential, mid])
+        data = issued.read_bytes()
+        assert data == sequential.read_bytes()
+        assert (struct.unpack_from('<H', data, 44)[0], len(data)) == (count, size)
+        assert run([editor, '--print-rpath', issued]).stdout == request+'\n'
+
     # Change the sole original REL to a base-relative pointer. main loads that
     # pointer and returns its first byte on the final, partly backed LOAD page.
     def headers(raw):
