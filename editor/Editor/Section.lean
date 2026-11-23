@@ -11,7 +11,6 @@ abbrev E := Except String
 def rows (src : ByteArray) (program : Bool) : E Table := do
   let head := src.extract 0 64
   Header.check head
-  unless head[4]? == some 2 && head[5]? == some 1 do throw "section lookup requires little-endian ELF64"
   Header.table src head program
 
 /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
@@ -26,7 +25,8 @@ structure Site where
   entry : Entry
 
 private def nameArea (head : ByteArray) (t : Table) : E Area := do
-  let i ← Header.word head 62 2
+  let f := Header.format head
+  let i ← f.read head (f.pick 50 62) 2
   let some n := t.2[i]? | throw "invalid section name table index"
   unless n.kind == 3 do throw "invalid section name table"
   return n.file

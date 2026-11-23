@@ -60,7 +60,7 @@ def coherent (s : Site) (progs : Table) (p : Entry) : Bool :=
 
 def available (src : ByteArray) (s : Site) (progs : Table) (path : ByteArray) : Bool :=
   let a := s.entry.file
-  path.size > 0 && path.size+1 ≤ 4096 && a.len == path.size+1 &&
+  Header.editFormat src && path.size > 0 && path.size+1 ≤ 4096 && a.len == path.size+1 &&
   a.stop ≤ src.size && !path.data.contains 0 &&
   Header.directoryFree src a.pos a.len && apart s.names a &&
   s.table.2.all (fun r => r.base == s.entry.base || r.kind == 8 || !r.file.overlaps a) &&
@@ -117,6 +117,7 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) : E { b //
   let old := q.file
   let len := path.size+1
   let metadata : List Area := [⟨0,64⟩,ps.1,s.table.1]
+  unless Header.editFormat src do throw "interpreter mutation requires little-endian ELF64"
   unless 0 < path.size && len ≤ 4096 && !path.data.contains 0 && q.kind == 1 &&
     old.len ≤ 4096 && ps.2.all (fun r => r.kind != 3 || r.base == p.base) &&
     64 ≤ ps.1.pos && 64 ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
@@ -193,7 +194,7 @@ theorem changed_equal_width (src path : ByteArray) (s : Site) (t : Table) (p : E
   have facts := capacity
   simp only [available,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq,Bool.not_eq_true',
     apart,Bool.or_eq_true,and_assoc] at facts
-  obtain ⟨positive,limit,width,bound,noNul,free,names,_,_,_⟩ := facts
+  obtain ⟨_,positive,limit,width,bound,noNul,free,names,_,_,_⟩ := facts
   have clean : 0 ∉ path.data := by simpa using noNul
   have fit : s.entry.file.pos+(path.push 0).size ≤ src.size := by
     simpa [Area.stop,width,ByteArray.size_push] using bound

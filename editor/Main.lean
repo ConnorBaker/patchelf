@@ -1,5 +1,6 @@
 import Editor.Dynamic
 import Editor.Interpreter
+import Editor.Stack
 import Editor.SearchPath
 import Editor.Output
 import Std.Data.TreeSet
@@ -10,12 +11,15 @@ private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.dat
 private structure Command where
   input : Option String := none
   output : Option String := none
+  pageSize : Option Nat := none
   printInterpreter : Bool := false
   interpreter : ByteArray := .empty
   printAbi : Bool := false
   abi : Option String := none
   printSoname : Bool := false
   soname : Option ByteArray := none
+  printStack : Bool := false
+  stack : Option Bool := none
   printPath : Bool := false
   printNeeded : Bool := false
   replacements : List (ByteArray × ByteArray) := []
@@ -36,11 +40,25 @@ private def argument (s : String) : IO ByteArray := do
     | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{path}': No such file or directory")
     | e => throw e
 
+/-- Match the LP64 upstream CLI's decimal strtol prefix followed by a signed-int cast. -/
+private def pageSize (arg : String) : Except String Nat := do
+  let s := arg.dropWhile (fun c => c == ' ' || ('\t' ≤ c && c ≤ '\r'))
+  let neg := s.startsWith "-"
+  let digits := (if neg || s.startsWith "+" then s.drop 1 else s).takeWhile Char.isDigit
+  let bound := if neg then 2^63 else 2^63-1
+  let n := digits.foldl (fun n c => min (bound+1) (10*n + (c.toNat-48))) 0
+  if n > bound then throw "invalid argument to --page-size: Numerical result out of range"
+  let i := (Int32.ofInt (if neg then -(n : Int) else n)).toInt
+  if i ≤ 0 then throw "invalid argument to --page-size"
+  return i.toNat
+
 private def options (c : Command) : List String → IO Command
   | [] => do
     if c.setPath.isSome && c.addPath.isSome then
       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
     return c
+  | ["--page-size"] => throw (IO.userError "missing argument")
+  | "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize value))} xs
   | "--print-os-abi" :: xs => options {c with printAbi := true} xs
   | "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
   | "--set-interpreter" :: path :: xs | "--interpreter" :: path :: xs => do
@@ -48,6 +66,9 @@ private def options (c : Command) : List String → IO Command
   | "--set-os-abi" :: name :: xs => options {c with abi := some name} xs
   | "--print-soname" :: xs => options {c with printSoname := true} xs
   | "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
+  | "--print-execstack" :: xs => options {c with printStack := true} xs
+  | "--clear-execstack" :: xs => options {c with stack := some false} xs
+  | "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
@@ -88,20 +109,25 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       if let some name := old then unless name.isEmpty do line name
     if let some name := c.soname then
       if old != some name then
-        b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name]
-          else Dynamic.edit b fun r => if r.1 == .dynamic 14 then (r.1,name) else r
+        b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name] c.pageSize
+          else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
-  if !(c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
-       !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty) then return b
-  let names ← IO.ofExcept (Dynamic.read b)
+  let needsNames := c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
+    !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty
+  let names ← if needsNames then IO.ofExcept (Dynamic.read b) else pure []
   let wanted tag := names.filterMap fun (t,s) => if t == tag then some s else none
   let needed := wanted 1
   let paths := wanted 29
   let legacy := wanted 15
   let current := paths.getLast? <|> legacy.getLast?
   if c.printPath then line (current.getD .empty)
+  if c.printStack then
+    let value ← IO.ofExcept (Stack.read b)
+    IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+  else if let some executable := c.stack then
+    b ← IO.ofExcept (Stack.set b executable)
   let mut edited := b
   if c.removePath && !c.shrink then
     edited ← IO.ofExcept (Dynamic.remove b true [])
@@ -114,19 +140,19 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       else if let some path := c.addPath then pure (SearchPath.append old path)
       else pure (c.setPath.getD old)
       if old != new || c.forceRpath != !legacy.isEmpty then
-        edited ← IO.ofExcept (Dynamic.edit b (Dynamic.setSearchPath c.forceRpath new))
+        edited ← IO.ofExcept (Dynamic.edit b (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
     else
       let path := (c.setPath <|> c.addPath).getD .empty
       if !c.shrink && !path.isEmpty then
-        edited ← IO.ofExcept (Dynamic.prependNames b (if c.forceRpath then 15 else 29) [path])
+        edited ← IO.ofExcept (Dynamic.prependNames b (if c.forceRpath then 15 else 29) [path] c.pageSize)
       else if Dynamic.cacheMarker b then throw (IO.userError "cache-bearing ELF requires invalidation")
   if c.printNeeded then needed.forM line
   if !c.removeNeeded.isEmpty then
     edited ← IO.ofExcept (Dynamic.remove edited false c.removeNeeded)
   if !c.replacements.isEmpty then
-    edited ← IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements))
+    edited ← IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements) c.pageSize)
   if c.addNeeded.isEmpty then return edited
-  IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList)
+  IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList c.pageSize)
 
 def main (args : List String) : IO UInt32 := do
   try

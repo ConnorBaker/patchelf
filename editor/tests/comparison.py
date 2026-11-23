@@ -5,6 +5,9 @@ import prepend
 import dynamic_objects
 import interpreter
 import soname
+import page_size
+import foreign_formats
+import stack
 import relocated_package
 import program_headers
 import runtime_symbols
@@ -432,6 +435,9 @@ def main():
         dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
         interpreter.check(reference, args.editor.resolve(), work, run, sections, scanner)
         soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
+        page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
+        foreign_formats.check(reference, args.editor.resolve(), work, run)
+        stack.check(reference, args.editor.resolve(), work, run)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

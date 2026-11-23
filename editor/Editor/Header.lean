@@ -203,50 +203,76 @@ def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
     if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
   return ⟨pos,va,memory,[(load.base+32,le size),(load.base+40,le size)]⟩
 
+/-- The ELF identification bytes select the gABI record layout and byte order. -/
+structure Format where
+  wide : Bool
+  big : Bool
+
+def format (head : ByteArray) : Format := ⟨head[4]? == some 2, head[5]? == some 2⟩
+
+def editFormat (head : ByteArray) : Bool := head[4]? == some 2 && head[5]? == some 1
+
+def Format.pick (f : Format) (elf32 elf64 : Nat) := if f.wide then elf64 else elf32
+def Format.width (f : Format) := f.pick 4 8
+def Format.read (f : Format) (b : ByteArray) (offset width : Nat) := word b offset width f.big
+def Format.programFlags (f : Format) := f.pick 24 4
+def Format.headerSize (f : Format) := f.pick 52 64
+def Format.stride (f : Format) (program : Bool) := if program then f.pick 32 56 else f.pick 40 64
+
 structure TableSpec where
   pos : Nat
   stride : Nat
   count : Nat
 
 def tableSpec (head : ByteArray) (program : Bool) : Except String TableSpec := do
-  let w := word head
-  let pos ← w (if program then 32 else 40) 8
-  let stride ← w (if program then 54 else 58) 2
-  let count ← w (if program then 56 else 60) 2
-  return ⟨pos,stride,count⟩
+  let f := format head
+  let descriptor := if program then f.pick 42 54 else f.pick 46 58
+  let pos ← f.read head (if program then f.pick 28 32 else f.pick 32 40) f.width
+  return ⟨pos,← f.read head descriptor 2,← f.read head (descriptor+2) 2⟩
 
-private def entries (sizeOfFile : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
+/-- One field schema describes the representation of each observed row component.
+    A byte reader uses its offset and width; a field correspondence may also use
+    its projection from the interpreted row. -/
+def entryOf (f : Format) (fileSize : Nat) (program : Bool) (base : Nat)
+    (field : Nat → Nat → (Entry → Nat) → Except String Nat) : Except String Entry := do
+  let kind ← field (if program then 0 else 4) 4 (·.kind)
+  let pos ← field (if program then f.pick 4 8 else f.pick 16 24) f.width (·.file.pos)
+  let size ← field (if program then f.pick 16 32 else f.pick 20 32) f.width (·.file.len)
+  let va ← field (if program then f.pick 8 16 else f.pick 12 16) f.width (·.va)
+  let extent ← if program then field (f.pick 20 40) f.width (·.extent) else pure size
+  let info ← field (if program then f.programFlags else f.pick 24 40) 4 (·.info)
+  let align ← field (if program then f.pick 28 48 else f.pick 32 48) f.width (·.alignment)
+  unless (!program && kind == 8) || pos+size ≤ fileSize do throw "ELF extent exceeds file"
+  let name ← if program then pure 0 else field 0 4 (·.nameIndex)
+  return ⟨base,kind,⟨pos,size⟩,va,extent,info,align,name⟩
+
+def readEntry (f : Format) (fileSize : Nat) (program : Bool) (base : Nat) (bytes : ByteArray)
+    (rowStart : Nat := 0) : Except String Entry :=
+  entryOf f fileSize program base fun off width _ => f.read bytes (rowStart+off) width
+
+def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (bytes : ByteArray) :
     Except String (Area × Array Entry) := do
-  let ⟨pos,stride,count⟩ := spec
-  let area : Area := ⟨pos,stride*count⟩
   let mut rows := #[]
-  for i in [:count] do
-    let base := i*stride
-    let field := fun (offset width : Nat) => word bytes (base+offset) width
-    let kind ← field (if program then 0 else 4) 4
-    let atFile ← field (if program then 8 else 24) 8
-    let size ← field 32 8
-    let va ← field 16 8
-    let extent ← if program then field 40 8 else pure size
-    let info ← field (if program then 4 else 40) 4
-    let alignment ← field 48 8
-    if !((!program && kind == 8) || atFile+size ≤ sizeOfFile) then throw "ELF extent exceeds file"
-    let nameIndex ← if program then pure 0 else field 0 4
-    rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment,nameIndex⟩
-  return (area,rows)
+  for i in [:spec.count] do
+    let start := i*spec.stride
+    rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+  return (⟨spec.pos,spec.stride*spec.count⟩,rows)
 
 def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+  let f := format head
   let t ← tableSpec head program
-  unless t.stride == (if program then 56 else 64) && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
+  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
     throw "unsupported ELF table"
-  entries b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
+  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
 
-def directory (b : ByteArray) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
   let head := b.extract 0 64
   check head
-  unless head[4]? == some 2 && head[5]? == some 1 do
-    throw "dynamic editing requires little-endian ELF64"
+  if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
   return (← table b head true, ← table b head false)
+
+def readDirectory (b : ByteArray) := openDirectory b false
+def directory (b : ByteArray) := openDirectory b true
 
 /-- A field can be acquired without consulting any byte in the replaced window. -/
 theorem Area.bytes_replace (s : Area) (pre old new post : ByteArray) (width : new.size = old.size)
@@ -295,7 +321,7 @@ theorem directory_replace (pre old new post : ByteArray) (width : new.size = old
   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
-  simp only [directory, table_replace pre old new post width free]
+  simp only [directory,openDirectory,table_replace pre old new post width free]
   rw [head]
 
 theorem splitWrite (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size) :
