@@ -123,8 +123,13 @@ def run(sdk,w,shared,leaf):
     (reference/"Editor/Dynamic.lean").write_text((w/"Editor/Dynamic.lean").read_text()+
         "\nnamespace Editor.Dynamic\nopen Header\n"+tail+place+(HERE/"reference.proof").read_text()+"end Editor.Dynamic\n")
     subprocess.run([*lean,"-o","Editor/Dynamic.olean","Editor/Dynamic.lean"],cwd=reference,env=env,check=True)
+    for parent in (w, w/"Editor"):
+        for facet in parent.glob("*.olean*"):
+            dest = reference/facet.relative_to(w)
+            if not dest.exists():
+                os.link(facet,dest)
     subprocess.run([sdk/"leanchecker","--fresh","Editor.Dynamic"],cwd=reference,
-        env={**env,"LEAN_PATH":str(reference)+os.pathsep+str(w)},check=True)
+        env={**env,"LEAN_PATH":str(reference)},check=True)
 
 
 if __name__=="__main__":

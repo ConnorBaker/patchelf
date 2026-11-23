@@ -24,10 +24,12 @@ These include Main, both architecture comparisons, actual first-stage `Exact`, E
 
 ## Reproduction
 
-Use the repository checkout and a Lean 4.29.1 SDK bin directory. The verifier reconstructs pinned sources in a temporary directory, checks strict Lean elaboration at 200,000 heartbeats, runs the actual command and all controls, and invokes the fresh kernel checker on the union and the separate literal-reference equations. The harness also checks the prior three ARMhf cases (original, interior suffix and NUL) with their exact output SHA. No native compiler or QEMU is required for this particular proof replay.
+Use a checkout containing this packet and the first-stage materializer at `e18acb7dbb1bd25cafeabdac02c2c582d447d66a`, and a Lean 4.29.1 SDK bin directory. The verifier reconstructs pinned sources in a temporary directory, checks strict Lean elaboration at 200,000 heartbeats, runs the actual command and all controls, and invokes the fresh kernel checker on the union and the separate literal-reference equations. The harness also checks the prior three ARMhf cases (original, interior suffix and NUL) with their exact output SHA. No native compiler or QEMU is required for this particular proof replay.
 
 ```sh
 python3 -B research/compact-editor/armhf-interpreter-prefix/joint-placement/eof-pool/replay.py /path/to/lean-4.29.1/bin
 ```
+
+An initial reference-only kernel invocation selected a partial module namespace directory and failed to find the already-compiled Header. The final verifier binds its lower interfaces by file identity into the same temporary root as the historical comparator. The earlier combined kernel and observed file outputs were unaffected.
 
 Use `--unshared` or `--in-main` for the ablations. The i386 input SHA256 starts `abdb6ce248db`; the actual interpreter-set intermediate starts `c144b3d31514`. The 3,705- and 3,706-byte requests yield 12,287 and 12,288 bytes with nine program headers. At 3,707, ordinary placement succeeds with 16,390 bytes and ten program headers while the EOF source constructor declines. The original RELATIVE-loaded pointer into the proposed expansion causes an actual ordinary refusal. [Exact replay](replay.py) · [i386 results](cases.log) · [ARMhf results](arm.log) · [Original relocation control](../../../../../editor/tests/i386_paths.py)
