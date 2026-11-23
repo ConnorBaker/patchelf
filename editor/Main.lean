@@ -22,6 +22,7 @@ private structure Command where
   stack : Option Bool := none
   printPath : Bool := false
   printNeeded : Bool := false
+  addDebug : Bool := false
   replacements : List (ByteArray × ByteArray) := []
   removeNeeded : List ByteArray := []
   addNeeded : NameSet := {}
@@ -70,6 +71,7 @@ private def options (c : Command) : List String → IO Command
   | "--clear-execstack" :: xs => options {c with stack := some false} xs
   | "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
+  | "--add-debug-tag" :: xs => options {c with addDebug := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
     options {c with replacements := (a.toUTF8,b.toUTF8) :: c.replacements} xs
@@ -151,8 +153,9 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     edited ← IO.ofExcept (Dynamic.remove edited false c.removeNeeded)
   if !c.replacements.isEmpty then
     edited ← IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements) c.pageSize)
-  if c.addNeeded.isEmpty then return edited
-  IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList c.pageSize)
+  if !c.addNeeded.isEmpty then edited ← IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList c.pageSize)
+  if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
+  return edited
 
 def main (args : List String) : IO UInt32 := do
   try
