@@ -89,7 +89,7 @@
         "ownership": "A declared byte containing the unchanged dash in /ld-A permits /ld-B in place. The next declared byte changes; replacing it in place makes a big-endian guest return 66 instead of 65. A move retains 65. A zero-size declaration alone does not describe that machine-code read.",
         "debugger": "Two eight-byte words stayed zero in the output file. Before correcting both DEBUG slot locations, glibc changed a retained main-program object from pointer to zero or zero to pointer. An adjacent object remained zero. On a DSO, dlopen exposed the inserted zero operand without populating it.",
         "retired_path": "Existing-name assignment originally replaced a big-endian declared byte 111 inside /old with X (88). Preserving that byte fixed the one-byte STT_OBJECT. An implicit/explicit base-relative pointer into DT_STRTAB gave a separate counterexample: p[0] stayed equal while p[1] or strlen changed. At 915fcafb actual pointer reads preserve original full or interior NUL-terminated strings under direct and bitmap RELR, REL and RELA. For p=&old[1], old[0] can still change, as a real guest observed.",
-        "armhf": "The 7,451-byte official input has 24 active rows and a terminator plus five spare rows. Its 65-byte string table lacks the requested path. Upstream emitted 11,547 bytes, the shared Lean construction 65,916. Both ran under the ABI-matched ARM guest loader. A declared byte at e_phoff can preclude this placement."
+        "armhf": "The 7,451-byte official input has 24 active rows and a terminator plus five spare rows. Its 65-byte string table lacks the requested path. Upstream emitted 11,547 bytes, the shared Lean construction 65,916. Both ran under the ABI-matched ARM guest loader. A declared byte at e_phoff can preclude this placement. The current e_phoff control changes a local static symbol's VA while retaining its old .bss section index. Its refusal concerns this writer's enrolled address and chosen PHT coordinates."
       },
       "runtime_and_proof_physical_lean": 2497,
       "previous_product": {
@@ -170,7 +170,8 @@
           "old": 2538,
           "selected": 2519,
           "eager": 2510,
-          "timing": "Paired pinned full command at 65535 active rows: 55.32 vs 58.68 ms, about 6% slower. At seven rows in a 1 MiB table: 8.01 vs 7.87 ms."
+          "timing": "Paired pinned full command at 65535 active rows: 55.32 vs 58.68 ms, about 6% slower. At seven rows in a 1 MiB table: 8.01 vs 7.87 ms.",
+          "root_replay": "A second clean replay passed all three public proof variants and the all-input equality of the selected and preceding readers."
         }
       },
       "separate_source_proof": {
