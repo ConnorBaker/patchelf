@@ -19,7 +19,7 @@ def rounded(n, alignment):
     return (n + alignment - 1) // alignment * alignment
 
 
-def shift(src, name, pad_page=True, preserve_offset_byte=False):
+def shift(src, name, pad_page=True, preserve_offset_byte=False, payload_at=None):
     """Grow the final writable LOAD while retaining its original address and table row."""
     elf = E(src)
     (pool, size), _ = elf.strings()
@@ -30,6 +30,9 @@ def shift(src, name, pad_page=True, preserve_offset_byte=False):
     past_file = load[1]+load[4]
     past_memory = load[1]+load[5]
     pos = rounded(past_memory,4096) if pad_page else past_memory
+    if payload_at is not None:
+        assert past_memory <= payload_at
+        pos = payload_at
     va = load[2]+pos-load[1]
     assert all(r[3] == 0 or r[4]+r[5] <= past_file or r[1] == 8 for _,r in elf.sections)
     alignment = max(4,max(r[8] for _,r in elf.sections if r[4] >= past_file))
