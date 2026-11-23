@@ -131,7 +131,7 @@
         "compact_native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
         "source": "10298194e63749b5b5d197b87b43b1e38c26295b"
       },
-      "verification": "Fresh git archive reproduces the exact 19d131f2 native. Complete maintained comparison passes with cross tools, i386/ARMhf glibc, ARM big-endian guests and libnixstore. Strengthened i386 controls independently check default, unaligned and adjacent relocation destinations. The official receipt binds 15 build inputs, 74 distinct scripts and 15 foreign compound records. No official verdict or foreign hash changed in the a70b safety repair. Four installed Nix/Conda launches, six NAR scans and a live libzstd DSO check are bound to the new binary.",
+      "verification": "Fresh git archive reproduces the exact 19d131f2 native. Complete maintained comparison passes with cross tools, i386/ARMhf glibc, ARM big-endian guests and libnixstore. Strengthened i386 controls independently check default, unaligned and adjacent relocation destinations. The official receipt binds 15 build inputs, 74 distinct scripts and 15 foreign compound records. No official verdict or foreign hash changed in the a70b safety repair. Four installed Nix/Conda launches, six NAR scans and a live libzstd DSO check are bound to the new binary. Fresh kernel checks of Main and DynamicPrefixProof passed. Recompiling from the frozen original sources reproduced the 47-declaration DEBUG audit, seven controls, qualifying Ubuntu libz/libzstd and both complete installed output hashes.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
