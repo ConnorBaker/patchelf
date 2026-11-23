@@ -86,6 +86,19 @@ structure Entry where
   info : Nat
   alignment : Nat
 
+/-- The last LOAD mapping a page supplies its file bytes and permissions.
+    A file-to-BSS transition can zero part of that final page. -/
+def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool := Id.run do
+  for i in [va/page:(va+len-1)/page+1] do
+    let some p := ps.findRev? (fun p => p.kind == 1 && p.extent > 0 &&
+      p.va/page ≤ i && i ≤ (p.va+p.extent-1)/page) | return false
+    let first := max va (i*page)
+    let stop := min (va+len) ((i+1)*page)
+    unless p.info == flags && p.file.len > 0 && p.file.len ≤ p.extent &&
+      p.file.pos/page*page + (first - p.va/page*page) == pos+(first-va) &&
+      (p.file.len == p.extent || stop ≤ p.va+p.file.len) do return false
+  return true
+
 structure TableSpec where
   pos : Nat
   stride : Nat
@@ -117,7 +130,7 @@ private def entries (sizeOfFile : Nat) (program : Bool) (spec : TableSpec) (byte
     rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment⟩
   return (area,rows)
 
-private def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
   let t ← tableSpec head program
   unless t.stride == (if program then 56 else 64) && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
     throw "unsupported ELF table"
@@ -153,39 +166,48 @@ def directoryFree (b : ByteArray) (atFile length : Nat) : Bool :=
     | .error _ => false
     | .ok t => t.pos+t.stride*t.count ≤ atFile || atFile+length ≤ t.pos
 
-theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
-    (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
-    directory (pre ++ new ++ post) = directory (pre ++ old ++ post) := by
+theorem table_replace (pre old new post : ByteArray) (width : new.size = old.size)
+    (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) (program : Bool) :
+    table (pre ++ new ++ post) ((pre ++ new ++ post).extract 0 64) program =
+      table (pre ++ old ++ post) ((pre ++ old ++ post).extract 0 64) program := by
   simp only [directoryFree,Bool.and_eq_true,decide_eq_true_eq,List.all_eq_true] at free
   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl free.1)
   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
-  have tables (program : Bool) :
-      table (pre ++ new ++ post) ((pre ++ old ++ post).extract 0 64) program =
-      table (pre ++ old ++ post) ((pre ++ old ++ post).extract 0 64) program := by
-    unfold table
-    cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
-    | error => rfl
-    | ok t =>
-      have disjoint := free.2 program (by cases program <;> simp)
-      simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
-      have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
-      simp only [Area.bytes,Area.stop] at bytes
-      simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
-  simp only [directory,head,tables]
+  rw [head]
+  unfold table
+  cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
+  | error => rfl
+  | ok t =>
+    have disjoint := free.2 program (by cases program <;> simp)
+    simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
+    have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
+    simp only [Area.bytes,Area.stop] at bytes
+    simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
+
+theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+    (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+    directory (pre ++ new ++ post) = directory (pre ++ old ++ post) := by
+  have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
+  have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
+  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+  simp only [directory, table_replace pre old new post width free]
+  rw [head]
+
+theorem splitWrite (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size) :
+    ∃ pre old post : ByteArray, pre.size = i ∧ old.size = raw.size ∧
+      pre ++ old ++ post = src ∧ pre ++ raw ++ post = raw.copySlice 0 src i raw.size := by
+  refine ⟨src.extract 0 i, src.extract i (i+raw.size), src.extract (i+raw.size) src.size, ?_, ?_, ?_, ?_⟩
+  · simp [ByteArray.size_extract]; omega
+  · simp [ByteArray.size_extract,Nat.min_eq_left bound]
+  · simp [Nat.max_eq_right bound]
+  · simp [ByteArray.copySlice_eq_append]
 
 /-- Any in-bounds fixed-width overwrite, using the actual file writer. -/
 theorem directory_write (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size)
     (free : directoryFree src i raw.size = true) :
     directory (raw.copySlice 0 src i raw.size) = directory src := by
-  let pre := src.extract 0 i
-  let old := src.extract i (i+raw.size)
-  let post := src.extract (i+raw.size) src.size
-  have pw : pre.size = i := by simp [pre,ByteArray.size_extract]; omega
-  have ow : old.size = raw.size := by simp [old,ByteArray.size_extract,Nat.min_eq_left bound]
-  have split : pre ++ old ++ post = src := by simp [pre,old,post,Nat.max_eq_right bound]
-  have eq := directory_replace pre old raw post ow.symm (by simpa [pw,ow,split] using free)
-  rw [ByteArray.copySlice_eq_append]
-  simpa only [ByteArray.size_data,Nat.sub_zero,Nat.min_self,Nat.zero_add,ByteArray.extract_zero_size,split]
-    using eq
+  obtain ⟨pre,old,post,start,width,rfl,emitted⟩ := splitWrite src raw i bound
+  rw [← emitted]
+  exact directory_replace _ _ _ _ width.symm (by simpa only [start,width] using free)
 
 end Editor.Header

@@ -3,6 +3,7 @@ import argparse
 import deletion
 import prepend
 import dynamic_objects
+import interpreter
 import relocated_package
 import program_headers
 import runtime_symbols
@@ -427,6 +428,7 @@ def main():
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
+        interpreter.check(reference, args.editor.resolve(), work, run, sections)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

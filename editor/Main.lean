@@ -1,4 +1,5 @@
 import Editor.Dynamic
+import Editor.Interpreter
 import Editor.SearchPath
 import Editor.Output
 import Std.Data.TreeSet
@@ -9,6 +10,8 @@ private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.dat
 private structure Command where
   input : Option String := none
   output : Option String := none
+  printInterpreter : Bool := false
+  interpreter : ByteArray := .empty
   printAbi : Bool := false
   abi : Option String := none
   printPath : Bool := false
@@ -37,6 +40,9 @@ private def options (c : Command) : List String → IO Command
       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
     return c
   | "--print-os-abi" :: xs => options {c with printAbi := true} xs
+  | "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
+  | "--set-interpreter" :: path :: xs | "--interpreter" :: path :: xs => do
+    options {c with interpreter := ← argument path} xs
   | "--set-os-abi" :: name :: xs => options {c with abi := some name} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
@@ -64,12 +70,14 @@ private def line (value : ByteArray) : IO Unit := do
 
 private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   IO.ofExcept (Header.check src)
+  if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
   if c.printAbi then
     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
     IO.println (Header.display abi)
-  let b ← match c.abi with
+  let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+  let b ← if c.interpreter.isEmpty then pure header else IO.ofExcept (Interpreter.set header c.interpreter)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   if !(c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
        !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty) then return b

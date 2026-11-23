@@ -286,24 +286,11 @@ private def assign (original : ByteArray) (refs : List Reference) (request : Req
     else throw "embedded NUL in dynamic name"
   return (pool,writes)
 
-/-- The last LOAD mapping a page supplies its file bytes and permissions.
-    A file-to-BSS transition can zero part of that final page. -/
-private def poolPages (ps : Array Entry) (page flags pos va len : Nat) : Bool := Id.run do
-  for i in [va/page:(va+len-1)/page+1] do
-    let some p := ps.findRev? (fun p => p.kind == 1 && p.extent > 0 &&
-      p.va/page ≤ i && i ≤ (p.va+p.extent-1)/page) | return false
-    let first := max va (i*page)
-    let stop := min (va+len) ((i+1)*page)
-    unless p.info == flags && p.file.len > 0 && p.file.len ≤ p.extent &&
-      p.file.pos/page*page + (first - p.va/page*page) == pos+(first-va) &&
-      (p.file.len == p.extent || stop ≤ p.va+p.file.len) do return false
-  return true
-
 private def clearPoolPages (v : Image) (pos va len : Nat) : Bool :=
   [4096,8192,16384,32768,65536].all fun page =>
     let original := v.ps.all (fun p => p.kind != 1 || p.va%page == p.file.pos%page) &&
-      poolPages v.ps page v.load.info v.strtab.file.pos v.strtab.va v.pool.size
-    if original then poolPages v.ps page v.load.info pos va len else page != 4096
+      Header.filePages v.ps page v.load.info v.strtab.file.pos v.strtab.va v.pool.size
+    if original then Header.filePages v.ps page v.load.info pos va len else page != 4096
 
 /-- Use zero bytes beyond a fully file-backed LOAD. At the original pool end
     only the missing suffix needs backing. Otherwise copy the complete pool. -/
@@ -409,7 +396,7 @@ private def freshPlace (v : Image) (src pool : ByteArray) : E Writes := do
       (extra.bytes src).data.all (· == 0) && v.metadata.all (!·.overlaps extra) &&
       v.ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
       v.ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
-      [4096,8192,16384,32768,65536].all (fun q => q > page || poolPages v.ps q first.info off va size))
+      [4096,8192,16384,32768,65536].all (fun q => q > page || Header.filePages v.ps q first.info off va size))
       "no unowned affine program table on the header LOAD page"
     require ((← v.objectBytes src memory extra.pos false).isEmpty && ![35,36,37].any v.has)
       "a defined object or uninspected packed relocation can refer to the header LOAD gap"
