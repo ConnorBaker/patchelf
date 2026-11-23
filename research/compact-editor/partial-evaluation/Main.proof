@@ -1,0 +1,47 @@
+
+namespace PE
+def flags (r : ByteArray) : Command := { interpreter := path, setPath := some r, pageSize := some 4096 }
+
+theorem publicEffect {src mid out : ByteArray} (r : ByteArray)
+    (typ : Header.word src 16 2 (src[5]! == 2) = .ok 2)
+    (ok : Header.check src = .ok ()) (interp : Interpreter.set src path (some 4096) = .ok mid)
+    (names : Dynamic.read mid = .ok [(1,"libc.so.6".toUTF8)]) (nonempty : r.isEmpty = false)
+    (added : Dynamic.prependNames mid 29 [r] (some 4096) = .ok out) :
+    _root_.change src (flags r) = pure out := by
+  have pathne : path.isEmpty = false := by decide
+  have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+  simp [pb,typ,change, flags, ok, interp, names, nonempty, added, IO.ofExcept, pathne]
+end PE
+
+namespace PE
+def intermediate := (Interpreter.set original path (some 4096)).toOption.getD .empty
+def emitted (r : ByteArray) := (Dynamic.prependNames intermediate 29 [r] (some 4096)).toOption.getD .empty
+
+private theorem ok_iff {α} {x : Except String α} {a : α} : x.toOption = some a ↔ x = .ok a := by
+  cases x <;> simp [Except.toOption]
+
+private def checks (r : ByteArray) : Prop :=
+  (Header.word original 16 2 (original[5]! == 2)).toOption = some 2 ∧ (Header.check original).toOption = some () ∧
+  (Interpreter.set original path (some 4096)).toOption = some intermediate ∧
+  (Dynamic.read intermediate).toOption = some [(1,"libc.so.6".toUTF8)] ∧ r.isEmpty = false ∧
+  (Dynamic.prependNames intermediate 29 [r] (some 4096)).toOption = some (emitted r) ∧
+  (Interpreter.named (emitted r)).toOption = some path ∧ (Interpreter.printName (emitted r)).toOption = some path ∧
+  (Interpreter.runtime (emitted r)).toOption = some path ∧ (Interpreter.mappedName (emitted r)).toOption = some path ∧
+  (Dynamic.read (emitted r)).toOption = some [(29,r),(1,"libc.so.6".toUTF8)] ∧
+  (Dynamic.observe original).toOption = (Dynamic.observe intermediate).toOption ∧
+  (Dynamic.retainedOperands original).toOption = (Dynamic.retainedOperands intermediate).toOption
+
+theorem actualTwo (last : Bool) : ∃ out, _root_.change original (flags (request last)) = pure out ∧
+    Interpreter.Reads out path ∧ Dynamic.read out = .ok [(29,request last),(1,"libc.so.6".toUTF8)] ∧
+    Dynamic.Prepended original out 29 [request last] := by
+  have result : checks (request last) := by cases last <;> unfold checks <;> native_decide
+  simp only [checks,ok_iff] at result
+  obtain ⟨t,c,s,n,e,a,r,h,k,m,d,role,number⟩ := result
+  obtain ⟨old,ops,midRole,finalRole,midOps,finalOps⟩ := Dynamic.prepend_reads a
+  rw [midRole] at role
+  rw [midOps] at number
+  exact ⟨_,publicEffect _ t c s n e a,⟨r,h,k,m⟩,d,old,ops,ok_iff.mp role,finalRole,ok_iff.mp number,finalOps⟩
+
+#print axioms publicEffect
+#print axioms actualTwo
+end PE
