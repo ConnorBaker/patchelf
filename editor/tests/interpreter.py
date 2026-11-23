@@ -29,7 +29,7 @@ int main(void) {
 '''
 
 
-def check(reference, compact, work, run, sections, *, require_resize=False):
+def check(reference, compact, work, run, sections, scanner=None):
     where = work / 'interpreter'
     where.mkdir()
     original, equal, short, long = [where / name for name in ('loader-original', 'loader-equal-aa', 'ld', 'long-'+'i'*80)]
@@ -108,8 +108,6 @@ def check(reference, compact, work, run, sections, *, require_resize=False):
             result = edit(src, '--print-interpreter', *before, '--set-interpreter', str(request), ok=False)
             if result.returncode:
                 assert label == 'compact' and frontier and result.stderr and out.read_bytes() == sentinel, result
-                if frontier in ('shorter', 'longer'):
-                    assert not require_resize, result
                 print(f'Interpreter {frontier} remains outside compact admission: {result.stderr.strip()}')
                 return
             assert (result.stdout, result.stderr) == (str(previous)+'\n', ''), result
@@ -121,14 +119,16 @@ def check(reference, compact, work, run, sections, *, require_resize=False):
             run([editor, '--set-interpreter', str(request), '--output', repeated, out])
             assert repeated.read_bytes() == out.read_bytes()
             process(repeated, request)
+            saved = request.rename(where/'withdrawn')
+            try:
+                missing(repeated, errno.ENOENT)
+            finally:
+                saved.rename(request)
         changed(source, original, original)
         assert out.read_bytes() == initial
         changed(source, original, equal, '--set-interpreter', str(where/'missing'))
-        equal.rename(where/'withdrawn')
-        missing(out, errno.ENOENT)
-        (where/'withdrawn').rename(equal)
-        changed(out, equal, short, frontier='shorter')
-        changed(source, original, long, frontier='longer')
+        changed(out, equal, short)
+        changed(source, original, long)
         assert run([editor, '--print-interpreter', split]).stdout == str(original)+'\n'
         assert run([editor, '--print-interpreter', invalid]).stdout == str(short)+'\n'
         if label == 'upstream':
@@ -142,6 +142,7 @@ def check(reference, compact, work, run, sections, *, require_resize=False):
             changed(invalid, short, short, frontier='invalid final NUL')
         assert source.read_bytes() == initial
 
+    interpreter_objects(reference, compact, where, long, host[:-1], run, sections, views, scanner)
     if os.sysconf('SC_PAGE_SIZE') == 4096:
         shadowed_alias(compact, where, original, equal, run)
 
@@ -186,3 +187,144 @@ def shadowed_alias(editor, where, original, equal, run):
         assert run([editor, '--print-interpreter', out]).stdout == str(b)+'\n'
         aliases = run([out, a, b], env={'LC_ALL':'C'}).stdout.splitlines()
         assert aliases == (['loaded','absent'] if va == 4095 else ['absent','loaded'])
+
+
+def interpreter_objects(reference, compact, where, request, host, run, sections, views, scanner):
+    """An exported object in .interp retains its own address and byte value."""
+    import sys
+    def objects(file, n):
+        return symbol_bytes(file, '__invoke_dynamic_linker__', n, 'tail_probe', 1)
+    repo = Path(__file__).resolve().parents[2]
+    body = (repo/'tests/foo.c').read_text() + '\nint bar(void) { return 0; }\nunsigned char tail_probe;\n'
+    paths = ['/foo/bar']
+    tool = shutil.which('nix-store')
+    if tool and Path(tool).resolve().is_relative_to('/nix/store'):
+        package = Path('/nix/store')/Path(tool).resolve().parts[3]
+        refs = run([tool, '-qR', package], ok=False)
+        for row in refs.stdout.splitlines() if refs.returncode == 0 else []:
+            loader = Path(row)/'lib'/Path(os.fsdecode(host)).name
+            if loader.is_file():
+                paths.append(str(loader))
+                break
+    for no, path in enumerate(paths):
+        original = os.fsencode(path) + b'\0'
+        n = len(original)
+        src = where/f'package-object-{no}.so'
+        run(['cc', '-fuse-ld=bfd', '-shared', '-fPIC', '-Wl,--build-id=none', '-o', src, '-x', 'c', '-'],
+            data=body.replace('"/foo/bar"', json.dumps(path)))
+        assert views(src)[:2] == (original, original) and objects(src, n) == original+b'\0'
+        initial = src.read_bytes()
+        assert initial.count(original) == 1 and n < len(os.fsencode(request))+1
+        for label, editor, extra in [('upstream', reference, []), ('no-clobber', reference, ['--no-clobber-old-sections']),
+                                      ('compact', compact, [])]:
+            out = where/f'{label}-object-{no}.so'
+            run([editor, *extra, '--set-interpreter', request, '--output', out, src])
+            new = os.fsencode(request)+b'\0'
+            assert views(out)[:2] == (new, new)
+            observed = objects(out, n)
+            assert observed == (b'Z'*n if label == 'upstream' else original) + b'\0'
+            assert (original in out.read_bytes()) == (label != 'upstream')
+        if no:
+            # An actual store hash still occurs in the compact output because the exported object uses it.
+            key = Path(path).parts[3].split('-',1)[0].encode()
+            assert len(key) == 32 and key in out.read_bytes()
+            def reference_read(file, present):
+                if scanner:
+                    found = run([scanner, file, Path(path).parts[3]]).stdout.splitlines()
+                    assert found == ([key.decode()] if present else [])
+            reference_read(src, True)
+            reference_read(out, True)
+            # Unnamed assembly bytes in the same kind of section have no exported object.
+            assembly = where/'unowned.S'
+            assembly.write_text('.section .interp,"a"\n.asciz '+json.dumps(path)+'\n.section .note.GNU-stack,""\n')
+            unowned = where/'unowned.so'
+            run(['cc', '-fuse-ld=bfd', '-fPIC', '-shared', '-nostdlib', '-Wl,--build-id=none',
+                 '-x', 'c', '-', '-x', 'assembler', assembly, '-o', unowned], data='int answer(void){return 42;}')
+            assert views(unowned)[:2] == (original, original) and unowned.read_bytes().count(key) == 1
+            for editor in [reference, compact]:
+                run([editor, '--set-interpreter', request, '--output', out, unowned])
+                assert views(out)[:2] == (new, new) and key not in out.read_bytes()
+                reference_read(out, False)
+                run([sys.executable, '-c', 'import ctypes, sys; assert ctypes.CDLL(sys.argv[1]).answer() == 42', out])
+        else:
+            # Exercise the same owned source at two smaller widths as well.
+            for spelling in ['/bar/baz', '/ld']:
+                resized = where/'resized-object.so'
+                run([compact, '--set-interpreter', spelling, '--output', resized, src])
+                assert views(resized)[:2] == ((spelling.encode()+b'\0'),)*2
+                assert objects(resized, n) == original+b'\0'
+            pos = next(p[3] for p in headers(out)[1] if p[0] == 3)
+            alias = where/'tail-object.so'
+            alias.write_bytes(address_of_object(initial, b'tail_probe', pos, sections))
+            assert objects(alias, n) == original+b'\0'
+            unchecked = where/'unchecked-tail.so'
+            unchecked.write_bytes(address_of_object(out.read_bytes(), b'tail_probe', pos, sections))
+            assert objects(unchecked, n) == original+b'/'
+            upstream = where/'upstream-tail.so'
+            run([reference, '--set-interpreter', request, '--output', upstream, alias])
+            assert views(upstream)[:2] == (new, new) and objects(upstream, n) == b'Z'*n + b'\0'
+            run([compact, '--set-interpreter', request, '--output', out, alias])
+            assert views(out)[:2] == (new, new) and objects(out, n) == original+b'\0'
+
+    if os.sysconf('SC_PAGE_SIZE') == 4096:
+        object_page_alias(compact, where, run, sections, views)
+
+
+def symbol_bytes(file, *pairs):
+    import sys
+    read = """import ctypes, sys
+so = ctypes.CDLL(sys.argv[1])
+args = iter(sys.argv[2:])
+sys.stdout.buffer.write(b''.join(bytes((ctypes.c_ubyte * int(n)).in_dll(so, name)) for name,n in zip(args,args)))
+"""
+    return subprocess.check_output([sys.executable, '-c', read, file, *map(str,pairs)])
+
+
+def address_of_object(image, name, va, sections):
+    data = bytearray(image)
+    tables = sections(data)[2]
+    count = 0
+    for s in tables:
+        if s[1] not in (2, 11):
+            continue
+        names = tables[s[6]]
+        for at in range(s[4], s[4]+s[5], s[9]):
+            ix, = struct.unpack_from('<I', data, at)
+            if data[names[4]+ix:names[4]+ix+len(name)+1] == name+b'\0':
+                struct.pack_into('<Q', data, at+8, va)
+                count += 1
+    assert count == 2
+    return data
+
+
+def object_page_alias(editor, where, run, sections, views):
+    """A one-byte LOAD maps a whole file page; dlsym reaches the registered object in that page."""
+    src = where/'page-object.so'
+    run(['cc', '-fuse-ld=bfd', '-shared', '-fPIC', '-Wl,-z,max-page-size=65536,-z,noseparate-code',
+         '-o', src, '-x', 'c', '-'], data=r'''asm(".pushsection .interp,\"a\"\n.asciz \"/foo/bar\"\n.popsection");
+char watched[9] = "abcdefgh";''')
+    original = src.read_bytes()
+    phoff, rows = headers(src)
+    pi, = [i for i,r in enumerate(rows) if r[0] == 0x6474e551]  # PT_GNU_STACK slot
+    interp, = [r for r in rows if r[0] == 3]
+    at, n = interp[2], interp[5]
+    assert 1 < at and at+n <= 4096 and n == 9
+    # Separate virtual page, past every original LOAD. Both variants have
+    # identical virtual extents and symbol values; only the file offset differs.
+    end = max(r[3]+r[6] for r in rows if r[0] == 1)
+    base = (end//65536+2)*65536
+    image = address_of_object(original.ljust(65536+at+n,b'\0'), b'watched', base+at, sections)
+    for file_page in [0, 65536]:
+        struct.pack_into('<II6Q',image,phoff+56*pi,1,4,file_page+1,base+1,base+1,1,1,65536)
+        src.write_bytes(image)
+        registered = bytes(image[file_page+at:file_page+at+n])
+        assert (registered == b'/foo/bar\0') == (file_page == 0)
+        assert symbol_bytes(src,'watched',n) == registered
+        supplied = where/'page-object-inplace.so'
+        data = image.copy()
+        data[at:at+n] = b'/bar/baz\0'
+        supplied.write_bytes(data)
+        assert symbol_bytes(supplied,'watched',n) == (b'/bar/baz\0' if file_page == 0 else registered)
+        out = where/'page-object-edited.so'
+        run([editor,'--set-interpreter','/bar/baz','--output',out,src])
+        assert views(out)[:2] == (b'/bar/baz\0',)*2 and symbol_bytes(out,'watched',n) == registered

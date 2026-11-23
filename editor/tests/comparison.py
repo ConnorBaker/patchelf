@@ -4,6 +4,7 @@ import deletion
 import prepend
 import dynamic_objects
 import interpreter
+import soname
 import relocated_package
 import program_headers
 import runtime_symbols
@@ -422,13 +423,15 @@ def main():
             live = (work / f'result-{name}' / 'kept').read_bytes()
             assert (old_path in dynamic(live)[0]) == (name == 'upstream'), 'shared SONAME suffix'
         print(f"Obsolete complete path copies after shrinking: upstream {counts[0]}, compact {counts[1]}")
-        store_hashes(reference, args.editor.resolve(), work, args.nix_scanner.resolve() if args.nix_scanner else None)
+        scanner = args.nix_scanner.resolve() if args.nix_scanner else None
+        store_hashes(reference, args.editor.resolve(), work, scanner)
         relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
         program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
-        interpreter.check(reference, args.editor.resolve(), work, run, sections)
+        interpreter.check(reference, args.editor.resolve(), work, run, sections, scanner)
+        soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

@@ -1,0 +1,136 @@
+"""Observe the last active SONAME separately from a linker's recorded NEEDED name."""
+import os
+import struct
+import subprocess
+
+
+def check(reference, compact, work, library, run, dynamic, sections):
+    pkg = work / 'soname'
+    pkg.mkdir()
+    old, new = b'libold.so', b'libchosen-long.so'
+    provider, absent = pkg/'provider.so', pkg/'absent.so'
+    body = 'int soname_value(void) { return 37; }'
+    library(provider, body, '-Wl,-soname,libold.so,-rpath,libearlier.so')
+    library(absent, body, '-Wl,-rpath,libearlier.so')
+
+    def names(file, tag):
+        data = file.read_bytes()
+        pool, words, _ = dynamic(data)
+        return [pool[i:pool.index(0, i)] for pos in words.get(tag, [])
+                for i, in [struct.unpack_from('<Q', data, pos)]]
+
+    def duplicate(file, same):
+        data = bytearray(provider.read_bytes())
+        start, = [s[4] for s in sections(data)[2] if s[1] == 6]
+        pool, words, _ = dynamic(data)
+        slot = max(p for ps in words.values() for p in ps) + 8
+        assert slot >= start and data[slot:slot+32] == bytes(32)
+        struct.pack_into('<QQ', data, slot, 14, pool.index(old if same else b'libearlier.so'))
+        file.write_bytes(data)
+
+    duplicates = [pkg/'different', pkg/'same']
+    for i, file in enumerate(duplicates):
+        duplicate(file, bool(i))
+    etexec = pkg/'exec'
+    run(['cc', '-no-pie', '-x', 'c', '-', '-o', etexec], data='int main(void) { return 0; }')
+    assert struct.unpack_from('<H', etexec.read_bytes(), 16)[0] == 2
+    host_loader = subprocess.check_output([reference, '--print-interpreter', etexec]).rstrip(b'\n')
+    at = pkg/'raw-name'
+    at.write_bytes(b'@literal-\xff.so')
+    for label, editor in [('upstream', reference), ('compact', compact)]:
+        out = pkg/(label+'.so')
+        def invoke(file, *args):
+            result = subprocess.run([editor, *args, '--output', out, file], capture_output=True)
+            assert (result.returncode, result.stderr) == (0, b''), result
+            return result.stdout
+        for src, prev, retained in [(provider, old, []), (absent, None, []),
+                (duplicates[0], b'libearlier.so', [old]), (duplicates[1], old, [old])]:
+            assert invoke(src, '--set-soname', 'ignored', '--print-soname', '--set-soname', new) == (
+                prev+b'\n' if prev else b'')
+            assert names(out, 14) == retained+[new] and names(out, 29) == [b'libearlier.so']
+            if prev is None:
+                assert next(iter(dynamic(out.read_bytes())[1])) == 14
+            again = pkg/(label+'-copy')
+            run([editor, '--set-soname', new, '--output', again, out])
+            assert again.read_bytes() == out.read_bytes()
+            # GNU ld consumes the changed provider at static link time. Then glibc
+            # must resolve that new NEEDED through the recorded package-local RUNPATH.
+            guest = pkg/(label+'-app')
+            run(['cc', '-fuse-ld=bfd', '-x', 'c', '-', '-x', 'none', out, '-Wl,-rpath,$ORIGIN', '-o', guest],
+                data='extern int soname_value(void); int main(void) { return soname_value(); }')
+            assert new in names(guest, 1) and old not in names(guest, 1)
+            link = pkg/os.fsdecode(new)
+            link.symlink_to(out.name)
+            result = subprocess.run([guest], capture_output=True, env={'LC_ALL':'C'})
+            link.unlink()
+            assert (result.returncode, result.stdout, result.stderr) == (37,b'',b''), result
+            assert subprocess.run([guest], capture_output=True, env={'LC_ALL':'C'}).returncode != 37
+
+        assert invoke(absent, '--print-soname', '--set-soname', '') == b''
+        assert names(out, 14) == [b'']
+        assert subprocess.check_output([editor, '--print-soname', out]) == b''
+        assert invoke(provider, '--set-soname', '@'+str(at)) == b''
+        assert names(out, 14) == [at.read_bytes()]
+        assert subprocess.check_output([editor, '--print-soname', out]) == at.read_bytes()+b'\n'
+        for value in (b'name\n', b'name\0', b'name\0suffix'):
+            raw = pkg/'bytes'
+            raw.write_bytes(value)
+            out.write_bytes(b'untouched')
+            result = subprocess.run([editor, '--set-soname', '@'+str(raw), '--output', out, provider], capture_output=True)
+            if label == 'compact' and b'\0' in value:
+                assert result.returncode and b'embedded NUL' in result.stderr and out.read_bytes() == b'untouched'
+            else:
+                assert (result.returncode, result.stdout, result.stderr) == (0, b'', b''), result
+                assert subprocess.check_output([editor, '--print-soname', out]) == value.split(b'\0')[0]+b'\n'
+                if b'\0' in value:
+                    assert value+b'\0' in dynamic(out.read_bytes())[0]
+
+        renamed = pkg/'unnamed'
+        for kind in (6, 3):
+            data = bytearray(provider.read_bytes())
+            sh, stride, rows = sections(data)
+            ds, = [i for i, r in enumerate(rows) if r[1] == 6]
+            ordinal = ds if kind == 6 else rows[ds][6]
+            struct.pack_into('<I', data, sh+ordinal*stride, 0)
+            renamed.write_bytes(data)
+            out.write_bytes(b'untouched')
+            miss = subprocess.run([editor,'--print-soname','--set-soname',new,'--output',out,renamed], capture_output=True)
+            assert miss.returncode and not miss.stdout and miss.stderr and out.read_bytes() == b'untouched', miss
+
+        # The genuine linked owner keeps its .dynstr name. Earlier section-name
+        # election nevertheless reads a different string from an independent pool.
+        data = bytearray(provider.read_bytes())
+        sh, stride, rows = sections(data)
+        ds, = [r for r in rows if r[1] == 6]
+        original_pool = rows[ds[6]]
+        assert ds[6] > 1 and original_pool[1] == 3
+        alternate = dynamic(data)[0].replace(old, b'libalt.so')
+        struct.pack_into('<I', data, sh+stride, original_pool[0])
+        struct.pack_into('<QQ', data, sh+stride+24, len(data), len(alternate))
+        renamed.write_bytes(data+alternate)
+        out.write_bytes(b'untouched')
+        shadow = subprocess.run([editor, '--print-soname', '--output', out, renamed], capture_output=True)
+        if label == 'upstream':
+            assert (shadow.returncode, shadow.stdout, shadow.stderr) == (0,b'libalt.so\n',b''), shadow
+        else:
+            assert shadow.returncode and b'named SONAME owners differ' in shadow.stderr and not shadow.stdout
+            assert out.read_bytes() == b'untouched'
+
+        assert invoke(etexec, '--set-soname', new, '--print-soname') == b''
+        assert out.read_bytes() == etexec.read_bytes()
+
+        # A real PIE admits all three operations. Use its actual interpreter to combine
+        # the command actions; derive stdout order independently of literal flag order.
+        pie = pkg/(label+'-pie')
+        a, b = pkg/(label+'-ldA'), pkg/(label+'-ldB')
+        for loader in (a, b):
+            loader.symlink_to(os.fsdecode(host_loader))
+        run(['cc', '-fuse-ld=bfd', '-fPIE', '-pie', '-x', 'c', '-', '-Wl,-soname,libpie.so,-rpath,/old',
+             f'-Wl,--dynamic-linker={a}', '-o', pie],
+            data='int main(void) { return 23; }')
+        assert invoke(pie, '--print-rpath', '--set-rpath', '/new', '--set-interpreter', b,
+                      '--set-soname', new, '--print-soname', '--print-interpreter') == os.fsencode(a)+b'\nlibpie.so\n/old\n'
+        assert names(out, 14) == [new] and names(out, 29) == [b'/new']
+        assert subprocess.check_output([editor, '--print-interpreter', out]) == os.fsencode(b)+b'\n'
+        a.unlink()
+        assert subprocess.run([out], capture_output=True, env={'LC_ALL':'C'}).returncode == 23

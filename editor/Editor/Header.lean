@@ -85,19 +85,123 @@ structure Entry where
   extent : Nat
   info : Nat
   alignment : Nat
+  nameIndex : Nat
+
+def pageSizes := [4096,8192,16384,32768,65536]
+
+def compatible (ps : Array Entry) (page : Nat) : Bool :=
+  ps.all (fun p => p.kind != 1 || (p.extent == 0 && p.file.len == 0) || p.va % page == p.file.pos % page)
+
+private def pageOwner (ps : Array Entry) (page addr : Nat) :=
+  ps.findRev? fun p => p.kind == 1 && p.extent > 0 &&
+    p.va/page ≤ addr/page && addr/page ≤ (p.va+p.extent-1)/page
+
+private def fileOrigin (p : Entry) (page lo hi : Nat) : Option Nat := do
+  guard (p.file.len > 0 && p.file.len ≤ p.extent && (p.file.len == p.extent || hi ≤ p.va+p.file.len))
+  return p.file.pos/page*page + (lo - p.va/page*page)
 
 /-- The last LOAD mapping a page supplies its file bytes and permissions.
     A file-to-BSS transition can zero part of that final page. -/
-def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool := Id.run do
+def filePagesWith (ps : Array Entry) (page : Nat) (acceptFlags : Nat → Bool) (pos va len : Nat) : Bool := Id.run do
   for i in [va/page:(va+len-1)/page+1] do
-    let some p := ps.findRev? (fun p => p.kind == 1 && p.extent > 0 &&
-      p.va/page ≤ i && i ≤ (p.va+p.extent-1)/page) | return false
-    let first := max va (i*page)
-    let stop := min (va+len) ((i+1)*page)
-    unless p.info == flags && p.file.len > 0 && p.file.len ≤ p.extent &&
-      p.file.pos/page*page + (first - p.va/page*page) == pos+(first-va) &&
-      (p.file.len == p.extent || stop ≤ p.va+p.file.len) do return false
+    let lo := max va (i*page)
+    let hi := min (va+len) ((i+1)*page)
+    let some p := pageOwner ps page lo | return false
+    unless acceptFlags p.info && fileOrigin p page lo hi == some (pos+(lo-va)) do return false
   return true
+
+/-- Unite occupied byte intervals in ascending address order. -/
+def unionAreas (xs : List Area) : List Area := Id.run do
+  let mut result := []
+  for a in xs.mergeSort (fun a b => a.pos ≤ b.pos) do
+    if a.len == 0 then continue
+    match result with
+    | prev :: tail =>
+      if a.pos ≤ prev.stop then result := ⟨prev.pos,max prev.stop a.stop-prev.pos⟩ :: tail
+      else result := a :: result
+    | [] => result := [a]
+  return result.reverse
+
+/-- Project enrolled reads through the effective file mappings. A LOAD boundary
+    changes the winning segment. Its file-to-BSS boundary ends file-backed reads.
+    The traversal depends on the number of headers, including for very large BSS. -/
+def fileReaders (ps : Array Entry) (memory : List Area) : List Area := Id.run do
+  let mut spans := []
+  for page in pageSizes do
+    unless compatible ps page do continue
+    let cuts := (ps.foldl (init := []) fun cuts p =>
+      if p.kind == 1 && p.extent > 0 then
+        p.va/page*page :: ((p.va+p.extent+page-1)/page*page) :: cuts else cuts).mergeSort
+    for (a,b) in cuts.zip cuts.tail do
+      if a == b then continue
+      let some p := pageOwner ps page a | continue
+      let endFile := if p.extent == p.file.len then b else min b (p.va+p.file.len)
+      if endFile ≤ a then continue
+      let some off := fileOrigin p page a endFile | continue
+      for r in memory do
+        let lo := max r.pos a
+        let hi := min r.stop endFile
+        if lo < hi then spans := ⟨off+(lo-a),hi-lo⟩ :: spans
+  return unionAreas spans
+
+def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool :=
+  filePagesWith ps page (· == flags) pos va len
+
+abbrev Writes := List (Nat × ByteArray)
+
+def le (n : Nat) (width : Nat := 8) : ByteArray :=
+  ⟨(Array.range width).map fun i => (n >>> (i*8)).toUInt8⟩
+
+def emit (src : ByteArray) (ws : Writes) : ByteArray :=
+  ws.foldl (fun b (i,raw) => raw.copySlice 0 b i raw.size) src
+
+/-- First aligned start disjoint from the occupied intervals, in increasing
+    start order. Skipping to the end of an intersecting interval loses no fit. -/
+def firstFree (ranges : List Area) (start align len : Nat) : Nat :=
+  let align := max 1 align
+  let up := fun n => (n+align-1)/align*align
+  ranges.foldl (fun pos a => if a.overlaps ⟨pos,len⟩ then up a.stop else pos) (up start)
+
+/-- Every part of a proposed write seen by another file reader already has
+    the proposed value. Unchanged bytes within a changing field may be shared. -/
+def preserves (src : ByteArray) (spans : List Area) (ws : Writes) : Bool :=
+  ws.all fun (pos,raw) => spans.all fun a =>
+    let lo := max pos a.pos
+    let hi := min (pos+raw.size) a.stop
+    lo ≥ hi || src.extract lo hi == raw.extract (lo-pos) (hi-pos)
+
+structure Tail where
+  pos : Nat
+  va : Nat
+  memory : Area
+  writes : Writes
+
+/-- Extend a readable LOAD within its last file-backed page. The old section can
+    stay at its address if it ends at this LOAD's end. Every other placement copies
+    the payload to aligned padding. The caller checks extra consumers of the bytes. -/
+def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
+    (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) : Option Tail := do
+  guard (load.kind == 1 && load.file.len > 0 && load.file.len == load.extent && load.info &&& 4 != 0)
+  let align := max 1 old.alignment
+  let pos := if stay then old.file.pos else (max minimum load.file.stop+align-1)/align*align
+  let va := load.va+(pos-load.file.pos)
+  guard (!stay || (load.file.covers old.file && old.file.stop == load.file.stop && old.va == va))
+  let stop := pos+len
+  let size := stop-load.file.pos
+  let extra : Area := ⟨load.file.stop,stop-load.file.stop⟩
+  let memory : Area := ⟨load.va+load.extent,extra.len⟩
+  guard (load.file.stop < stop && stop ≤ src.size && stop < 2^64 && va % align == 0 &&
+    load.va+size < 2^64 && (memory.pos-1)/4096 == (memory.stop-1)/4096 &&
+    (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
+    ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+    ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)))
+  let fromLoad ← ps.find? fun p => p.kind == 1 && p.info &&& 4 != 0 && p.file.covers old.file &&
+    p.va+(old.file.pos-p.file.pos) == old.va
+  let accept := fun expected actual => if sameFlags then actual == expected else actual &&& 4 != 0
+  guard (pageSizes.all fun page =>
+    let original := compatible ps page && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
+    if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
+  return ⟨pos,va,memory,[(load.base+32,le size),(load.base+40,le size)]⟩
 
 structure TableSpec where
   pos : Nat
@@ -127,7 +231,8 @@ private def entries (sizeOfFile : Nat) (program : Bool) (spec : TableSpec) (byte
     let info ← field (if program then 4 else 40) 4
     let alignment ← field 48 8
     if !((!program && kind == 8) || atFile+size ≤ sizeOfFile) then throw "ELF extent exceeds file"
-    rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment⟩
+    let nameIndex ← if program then pure 0 else field 0 4
+    rows := rows.push ⟨pos+base,kind,⟨atFile,size⟩,va,extent,info,alignment,nameIndex⟩
   return (area,rows)
 
 def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do

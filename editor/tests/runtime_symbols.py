@@ -1,5 +1,6 @@
 """Keep hash-selected exports and relocation-selected imports live when shrinking a path."""
 import struct
+import sys
 
 
 def check(editor, work, library, sections, dynamic, run):
@@ -19,6 +20,7 @@ def check(editor, work, library, sections, dynamic, run):
             assert run([work/'load', dst]).stdout == '17\n'
 
     overlay_pages(editor, work, library, dynamic, run)
+    pool_observers(editor, work, library, sections, dynamic, run)
     for style in ('gnu', 'sysv', 'both'):
         for symbol in ('observe', 'package_value'):
             library(src, 'extern int package_value(void); int observe(void){return package_value();}',
@@ -98,3 +100,56 @@ def overlay_pages(editor, work, library, dynamic, run):
         assert run([work/'load',src]).stdout=='17\n'
         run([editor,'--replace-needed','libfirst.so',name,'--output',dst,src])
         assert src.read_bytes()==data and run([work/'load',dst]).stdout=='29\n'
+
+
+def pool_observers(editor, work, library, sections, dynamic, run):
+    """A declared object can read a changing LOAD field or the pool through another page mapping."""
+    src, dst = work/'pool-watch-source', work/'pool-watch-output'
+    library(src, 'unsigned char watch; static int x=44; void *held=&x; int observe(void){return 42;}',
+            '-Wl,-soname,libcandidate.so', '-Wl,-rpath,/old')
+    original = src.read_bytes()
+    phoff, = struct.unpack_from('<Q', original, 32)
+    phnum, = struct.unpack_from('<H', original, 56)
+    progs = [(off,struct.unpack_from('<II6Q', original, off)) for off in range(phoff,phoff+56*phnum,56)]
+    hdr, first = next((off,p) for off,p in progs if p[0] == 1 and p[2] == 0)
+    _, _, ss = sections(original)
+    symbol = {}
+    for s in ss:
+        if s[1] in (2, 11):
+            for pos in range(s[4],s[4]+s[5],s[9]):
+                idx = ss[s[6]][4] + struct.unpack_from('<I',original,pos)[0]
+                name = original[idx:original.index(0,idx)]
+                symbol.setdefault(name, []).append(pos)
+    sample = 'import ctypes as c,sys;print(c.c_ubyte.in_dll(c.CDLL(sys.argv[1]),"watch").value)'
+    needed = '/a/longer/relocated/provider'
+    def origin(b):
+        return struct.unpack_from('<Q', b, dynamic(b)[2]+24)[0]
+    run([editor, '--set-rpath', needed, '--output', dst, src])
+    normal = origin(dst.read_bytes())
+    assert first[3] == 0 and normal == first[5], 'the ordinary fixture must use its first LOAD tail'
+    for case in ('size', 'same-lane', 'both', 'same-page', 'other-page'):
+        b = bytearray(original)
+        field = hdr+32+(7 if case=='same-lane' else 0)
+        if case in ('same-page','other-page'):
+            stack = next(off for off,p in progs if p[0] == 0x6474e551)
+            va = ((max(p[3]+p[6] for _,p in progs)+65535)//65536 + 1)*65536
+            base = 0 if case=='same-page' else (len(b)+65535)//65536*65536
+            if base:
+                b.extend(bytes(base-len(b))+bytes([77])*65536)
+            struct.pack_into('<II6Q', b, stack, 1, 4, base+1, va+1, va+1, 1, 1, 65536)
+            field = va+normal+1
+        for pos in symbol[b'watch']:
+            struct.pack_into('<Q', b, pos+8, field)
+        if case=='both':
+            for pos in symbol[b'x']:
+                struct.pack_into('<Q', b, pos+8, 32)
+        src.write_bytes(b)
+        before = run([sys.executable,'-c',sample,src]).stdout
+        dst.write_bytes(b'previous')
+        edit = run([editor,'--set-rpath',needed,'--output',dst,src],ok=False)
+        assert src.read_bytes() == b
+        if case=='both':
+            assert edit.returncode and dst.read_bytes()==b'previous' and 'observed storage' in edit.stderr
+        else:
+            assert not edit.returncode and run([sys.executable,'-c',sample,dst]).stdout == before, (case,edit)
+            assert (origin(dst.read_bytes()) == normal) == (case in ('same-lane','other-page'))

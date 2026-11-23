@@ -14,6 +14,8 @@ private structure Command where
   interpreter : ByteArray := .empty
   printAbi : Bool := false
   abi : Option String := none
+  printSoname : Bool := false
+  soname : Option ByteArray := none
   printPath : Bool := false
   printNeeded : Bool := false
   replacements : List (ByteArray × ByteArray) := []
@@ -44,6 +46,8 @@ private def options (c : Command) : List String → IO Command
   | "--set-interpreter" :: path :: xs | "--interpreter" :: path :: xs => do
     options {c with interpreter := ← argument path} xs
   | "--set-os-abi" :: name :: xs => options {c with abi := some name} xs
+  | "--print-soname" :: xs => options {c with printSoname := true} xs
+  | "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
@@ -77,7 +81,17 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
-  let b ← if c.interpreter.isEmpty then pure header else IO.ofExcept (Interpreter.set header c.interpreter)
+  let mut b := header
+  if (c.printSoname || c.soname.isSome) && (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+    let old ← IO.ofExcept (Dynamic.soname b)
+    if c.printSoname then
+      if let some name := old then unless name.isEmpty do line name
+    if let some name := c.soname then
+      if old != some name then
+        b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name]
+          else Dynamic.edit b fun r => if r.1 == .dynamic 14 then (r.1,name) else r
+        unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   if !(c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
        !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty) then return b
