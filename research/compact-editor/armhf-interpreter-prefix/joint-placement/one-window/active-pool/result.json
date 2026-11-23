@@ -1,0 +1,98 @@
+{
+  "four": {
+    "input": "ce0f99b0e908ef5752f23001706a3764720ce1e34fafdfbdf43d438ac186e069",
+    "original_exit": 0,
+    "cpp": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "8f34749599d97500aa2aa715980fb8372b052bcc42359e7e083ac2ef8f9a6101",
+      "pt_dynamic": 134508852,
+      "headers": 10,
+      "exit": 1
+    },
+    "selected": {
+      "status": 1,
+      "diagnostic": "patchelf: no private LOAD-backed interpreter range"
+    },
+    "rw": {
+      "status": 0,
+      "size": 20167,
+      "sha256": "939cdbfce47f5dacea3e078e833c6b045466f8b62c346ed2672611a91d7e8400",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": 0
+    },
+    "rx": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "1a08c7de2d0d4af02ca99e98333e76bc10943b002f0ed37b34202913650b2886",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": 0
+    }
+  },
+  "load": {
+    "input": "aeda8b781036d9443a25a396508291192ce28cdf51dfa01c31c16c434342e7a5",
+    "original_exit": 77,
+    "cpp": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "31a11a6b3bb37cd56bb3ac24ce6c62d8584dd5d8e96ae25ef2d5bfd0bbae36f2",
+      "pt_dynamic": 134508852,
+      "headers": 10,
+      "exit": 77
+    },
+    "selected": {
+      "status": 1,
+      "diagnostic": "patchelf: no private LOAD-backed interpreter range"
+    },
+    "rw": {
+      "status": 0,
+      "size": 20167,
+      "sha256": "6a11b460b4ce22ce7f7e870c10bb2bf7e5fc92c02048727aa0d4beb024f92056",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": 77
+    },
+    "rx": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "c8d0e7b0e30efa4c0df2d9c7ad711e90c5ce3a74f4278406c25f97f26280afd8",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": 77
+    }
+  },
+  "store": {
+    "input": "1950222363749c3999fa4b79ded004ebbbcb4008c7ee6588ccea59be943db659",
+    "original_exit": -11,
+    "cpp": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "ce5161c6bb989a8d433bd4dec30cc085d2009d1b4187a3394b1634aa9bc5e74b",
+      "pt_dynamic": 134508852,
+      "headers": 10,
+      "exit": 77
+    },
+    "selected": {
+      "status": 1,
+      "diagnostic": "patchelf: no private LOAD-backed interpreter range"
+    },
+    "rw": {
+      "status": 0,
+      "size": 20167,
+      "sha256": "2fc550aa455001d3aeb22450d0fca08b8ce42a1c5f54b94488bc5cdf9b6fb6b4",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": 77
+    },
+    "rx": {
+      "status": 0,
+      "size": 15520,
+      "sha256": "0f8c207e2a68486f2d777590bd30d4138413fee494ceed74f11ae671b825be46",
+      "pt_dynamic": 134518084,
+      "headers": 8,
+      "exit": -11
+    }
+  }
+}
