@@ -1,0 +1,102 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1112,22 +1112,26 @@
+ 
+ /-- Reserve the upcoming absent path without activating its tag. Supply the
+     old pool only once its linked section and runtime pointer actually move. -/
+-def withReleasedPool (src name : ByteArray) (tag : Nat) (pageSize : Option Nat)
+-    (use : ByteArray → Entry → List Area → E ByteArray) : E (ByteArray × ByteArray) := do
++def withAdjacentPool (src name raw : ByteArray) (tag : Nat) (pageSize : Option Nat)
++    (use : ByteArray → Entry → E ByteArray) : E (ByteArray × ByteArray) := do
+   let v ← image src
+   require (!v.has 15 && !v.has 29 && !name.isEmpty && !cacheMarker src) "requires an absent search path"
+   if h : 0 ∈ name.data then throw "embedded NUL in dynamic name" else
+     let extra := StringPool.internAt v.pool 0 name h
+     let rs ← v.placementReads src
+-    let staged := emit src (← place v src extra.bytes pageSize (some rs))
+-    let w ← image staged
+-    require (!v.strtab.file.overlaps w.strtab.file && keepsLoadOrigins v w) "pool remains occupied"
++    let full := emit src (← place v src (extra.bytes ++ raw) pageSize (some rs))
++    let w ← image full
++    let n := extra.bytes.size
++    let f := Header.format src
++    let staged := emit full [f.putWord w.strtab.base (f.rowSize false) n,f.putWord w.length.operand 0 n]
++    let slot := {w.strtab with file := ⟨w.strtab.file.pos+n,raw.size⟩, va := w.strtab.va+n}
+     let physical := Header.fileReaders v.ps rs.1
+-    let before ← use staged v.strtab physical
++    let before ← use staged slot
+     let after ← prependNames before tag [name] pageSize
+     let final ← image after
+     keepDynamicObjects v final src after
+-    require ((← observe before) == (← observe src) && (← retainedOperands before) == (← retainedOperands src) &&
++    let interim ← image before
++    require (readings (← interim.references before) == readings (← v.references src) && interim.keptOperands 0 == v.keptOperands 0 &&
+       keepsLoadOrigins v final && Header.preserves src physical [(0,after)]) "joint reservation changed a reader"
+     return (before,after)
+ 
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -124,7 +124,7 @@
+   validate out path
+ 
+ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry)
+-    (lease : Option (Entry × List Area) := none) : E { b // Reads b path } := do
++    (lease : Option Entry := none) : E { b // Reads b path } := do
+   let q := s.entry
+   let old := q.file
+   let len := path.size+1
+@@ -134,7 +134,7 @@
+     old.len ≤ 4096 && ps.2.all (fun r => r.kind != 3 || r.base == p.base) &&
+     f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
+   let some memory := Dynamic.protectedMemory src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+-  let spans := Header.fileReaders ps.2 memory ++ (lease.map Prod.snd).getD []
++  let spans := Header.fileReaders ps.2 memory
+   let storage := metadata ++ owners s ps p spans false
+   let free := privatePrefix old storage
+   let claimed := owners s ps p spans true
+@@ -144,14 +144,13 @@
+     -- Existing LOAD backing can include unused bytes after the old section.
+     if (src.extract old.stop (old.pos+len)).data.all (· == 0) then
+       if let .ok b := resizedAt src path s p l old.pos q.va free storage claimed [] then return b
+-  if let some (slot,_) := lease then
+-    for pos in [slot.file.pos,Header.firstFree (Header.unionAreas storage) slot.file.pos q.alignment len] do
+-      let va := slot.va+(pos-slot.file.pos)
+-      unless slot.file.covers ⟨pos,len⟩ && va % max 1 q.alignment == 0 &&
+-        va % max 1 p.alignment == pos % max 1 p.alignment do continue
+-      let some l := ps.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
+-        l.va+(pos-l.file.pos) == va && l.info &&& 4 != 0) | continue
+-      if let .ok b := resizedAt src path s p l pos va free storage claimed [] then return b
++  if let some slot := lease then
++    let pos := slot.file.pos
++    let va := slot.va
++    if slot.file.len == len && va % max 1 q.alignment == 0 && va % max 1 p.alignment == pos % max 1 p.alignment then
++      if let some l := ps.2.find? (fun l => l.kind == 1 && l.file.covers ⟨pos,len⟩ &&
++        l.va+(pos-l.file.pos) == va && l.info &&& 4 != 0) then
++        if let .ok b := resizedAt src path s p l pos va free storage claimed [] then return b
+   for stay in [true,false] do
+     for l in ps.2 do
+       let minimum := if stay then 0 else
+@@ -164,10 +163,10 @@
+   throw "no private LOAD-backed interpreter range"
+ 
+ def withReleasedPath (src path name : ByteArray) (tag : Nat) (pageSize : Option Nat) : E (ByteArray × ByteArray) := do
+-  let (before,after) ← Dynamic.withReleasedPool src name tag pageSize fun staged slot orig => do
++  let (before,after) ← Dynamic.withAdjacentPool src name (path.push 0) tag pageSize fun staged slot => do
+     let s ← site staged
+     let t ← rows staged true
+-    return (← resize staged path s t (← firstInterp t) (some (slot,orig))).val
++    return (← resize staged path s t (← firstInterp t) (some slot)).val
+   return (before,(← validate after path).val)
+ 
+ /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -120,7 +120,7 @@
+     | .ok out => b := out
+     | .error reason =>
+       let some name := c.setPath | throw (IO.userError reason)
+-      if c.removePath || c.shrink || c.addPath.isSome || c.stack.isSome then throw (IO.userError reason)
++      if c.removePath || c.shrink || c.addPath.isSome || (c.stack.isSome && !c.printStack) then throw (IO.userError reason)
+       let .ok (before,after) := Interpreter.withReleasedPath b c.interpreter name (if c.forceRpath then 15 else 29) c.pageSize
+         | throw (IO.userError reason)
+       b := before
