@@ -1,0 +1,78 @@
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -198,0 +199,21 @@
++/-- Recover all four pathname readings from an elected field with common backing. -/
++theorem reads_at {src path : ByteArray} {s : Site} {t : Table} {p : Entry}
++    (f : site src = .ok s) (g : rows src true = .ok t) (first : firstInterp t = .ok p)
++    (mapped : coherent s t p = true) (seg : s.entry.file.bytes src = path.push 0)
++    (positive : 0 < path.size) (limit : path.size+1 ≤ 4096) (clean : 0 ∉ path.data) :
++    Reads src path := by
++  have eqs := mapped
++  simp only [coherent,Bool.and_eq_true,beq_iff_eq,and_assoc] at eqs
++  obtain ⟨_,_,posEq,lenEq,offset,_⟩ := eqs
++  have ho : mappedOffset t p = .ok p.file.pos := by
++    cases e : mappedOffset t p <;> simp_all [Except.toOption]
++  have pseg : p.file.bytes src = path.push 0 := by
++    simpa only [Area.bytes,Area.stop,← posEq,← lenEq] using seg
++  have zeroRead : StringPool.lookup (path.push 0) 0 = .ok path := by
++    simpa using StringPool.allocated .empty path clean
++  have kr : kernelPath (path.push 0) = .ok path := by
++    have lo : 2 ≤ path.size+1 := by omega
++    simp [kernelPath,ByteArray.size_push,lo,limit,zeroRead]
++  simp [Reads,printName,named,runtime,mappedName,f,g,first,ho,seg,pseg,
++    kr,zeroRead,counted_path,bind,Except.bind,pure,Except.pure]
++
+@@ -224,13 +245,4 @@
+-  have eqs := mapped
+-  simp only [coherent,Bool.and_eq_true,beq_iff_eq,and_assoc] at eqs
+-  obtain ⟨_,_,posEq,lenEq,offset,_⟩ := eqs
+-  have ho : mappedOffset t p = .ok p.file.pos := by
+-    cases e : mappedOffset t p <;> simp_all [Except.toOption]
+-  have pseg : p.file.bytes (pre ++ path.push 0 ++ post) = path.push 0 := by
+-    simpa only [Area.bytes,Area.stop,← posEq,← lenEq] using seg
+-  have zeroRead : StringPool.lookup (path.push 0) 0 = .ok path := by
+-    simpa using StringPool.allocated .empty path clean
+-  have kr : kernelPath (path.push 0) = .ok path := by
+-    have lo : 2 ≤ path.size+1 := by omega
+-    simp [kernelPath,ByteArray.size_push,lo,limit,zeroRead]
+-  refine ⟨pre ++ path.push 0 ++ post, ?_, ?_, ?_, ?_, ?_,
++  have values := reads_at f g first mapped seg positive limit clean
++  exact ⟨pre ++ path.push 0 ++ post, by
++    simp [set,selected,programs,first,width,mapped,changed,capacity,emitted,bind,Except.bind,pure,Except.pure],
++    values.1,values.2.1,values.2.2.1,values.2.2.2,
+@@ -238,5 +250,30 @@
+-  · simp [set,selected,programs,first,width,mapped,changed,capacity,emitted,bind,Except.bind,pure,Except.pure]
+-  · simp [named,f,seg,counted_path,bind,Except.bind,pure,Except.pure]
+-  · simp [printName,named,f,seg,counted_path,zeroRead,bind,Except.bind,pure,Except.pure]
+-  · simp [runtime,g,first,pseg,kr,bind,Except.bind]
+-  · simp [mappedName,g,first,ho,pseg,zeroRead,bind,Except.bind]
++
++/-- The named ELF section, Linux pathname and first-NUL mapped value all use
++the same reads after replacing a private, equal-sized DYNAMIC row window. -/
++theorem insert_reads {src path : ByteArray} {s : Site} {ps : Table} {p dyn : Entry}
++    {ss : Array Entry} {old added : List Dynamic.WordRow} {worlds : Option (List Nat)}
++    (selected : site src = .ok s) (programs : rows src true = .ok ps)
++    (first : firstInterp ps = .ok p) (joint : coherent s ps p = true)
++    (field : s.entry.file.bytes src = path.push 0) (positive : 0 < path.size)
++    (limit : path.size + 1 ≤ 4096) (clean : 0 ∉ path.data) :
++    let raw := Dynamic.prefixPayload src dyn old added
++    let out := raw.copySlice 0 src dyn.file.pos raw.size
++    dyn.file.pos + raw.size ≤ src.size →
++    Header.directoryFree src dyn.file.pos raw.size = true →
++    (∀ r ∈ [s.names,s.entry.file], r.stop ≤ dyn.file.pos ∨ dyn.file.pos + raw.size ≤ r.pos) →
++    Dynamic.prefixPermission src ps.2 ss dyn old added raw worlds = .ok () →
++    Dynamic.insertPrefix src ps.2 ss dyn old added worlds = .ok out ∧ Reads out path := by
++  intro raw out room free apart permit
++  obtain ⟨pre,was,post,start,wid,rfl,output⟩ := Header.splitWrite src raw dyn.file.pos room
++  have df := free
++  rw [←start,←wid] at df
++  have names := Section.site_frame ".interp".toUTF8 pre was raw post s wid.symm df selected
++    (by simpa only [start,wid] using apart s.names (by simp))
++  have table := (Section.rows_frame pre was raw post wid.symm df true).trans programs
++  have bytes := s.entry.file.bytes_replace pre was raw post wid.symm
++    (by simpa only [start,wid] using apart s.entry.file (by simp))
++  constructor
++  · dsimp only [raw] at permit
++    simp [Dynamic.insertPrefix,permit,bind,Except.bind,pure,Except.pure,out,raw]
++  · rw [show out = pre ++ raw ++ post from output.symm]
++    exact reads_at names table first joint (bytes.trans field) positive limit clean

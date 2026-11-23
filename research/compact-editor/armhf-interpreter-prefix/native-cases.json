@@ -1,0 +1,30 @@
+[
+  {
+    "case": "official",
+    "original_sha256": "9b0d968d8817de7f6cee8c541483edd42ff07ab58ee74b54a388a656a4c2d51c",
+    "destination_sha256": "d815cfe18f740254ac7ff62c90e5ff9381a6ddb695d8a94118b4703eb6841f4d",
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "case": "ignored-padding",
+    "original_sha256": "9096ca574c31bdd3f6eb7f733f513838ab13e74b3dafaabff14d369384c8ccf6",
+    "destination_sha256": "b09d5c9cd585aec26a4d969e11c6de515c269967fd0a36ffb1fd07c199bb8d79",
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "case": "old-path",
+    "original_sha256": "b897f48fc643daa0d75ac6b1e2794923d5e0a0731a78d2b1061c29e6e1f3e531",
+    "destination_sha256": "d815cfe18f740254ac7ff62c90e5ff9381a6ddb695d8a94118b4703eb6841f4d",
+    "exit": 0,
+    "stderr": ""
+  },
+  {
+    "case": "phoff-owner",
+    "original_sha256": "acf4233d888feb6450ef14762a9fea75b06a660b0e7506ff01bd5aee9ddf6cb7",
+    "destination_sha256": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453",
+    "exit": 1,
+    "stderr": "patchelf: pool placement changes observed storage\n"
+  }
+]

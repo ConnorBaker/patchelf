@@ -1,0 +1,58 @@
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -281 +281 @@
+-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
++def tableUsing (size : Nat) (read : Nat → Nat → ByteArray) (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+@@ -284 +284 @@
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
++  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ size do
+@@ -286 +286,3 @@
+-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
++  entries f size program t (read t.pos (t.pos+t.stride*t.count))
++
++abbrev table (b head : ByteArray) := tableUsing b.size b.extract head
+@@ -328 +330 @@
+-  unfold table
++  unfold table tableUsing
+--- a/Editor/Section.lean
++++ b/Editor/Section.lean
+@@ -11,2 +11,2 @@
+-def rows (src : ByteArray) (program : Bool) : E Table := do
+-  let head := src.extract 0 64
++def rowsUsing (size : Nat) (read : Nat → Nat → ByteArray) (program : Bool) : E Table := do
++  let head := read 0 64
+@@ -14 +14,3 @@
+-  Header.table src head program
++  Header.tableUsing size read head program
++
++abbrev rows (src : ByteArray) := rowsUsing src.size src.extract
+@@ -34,4 +36,4 @@
+-def site (src name : ByteArray) : E Site := do
+-  let t ← rows src false
+-  let n ← nameArea (src.extract 0 64) t
+-  let s ← findNamed name t (n.bytes src)
++def siteUsing (name head : ByteArray) (table : E Table) (bytes : Area → ByteArray) : E Site := do
++  let t ← table
++  let n ← nameArea head t
++  let s ← findNamed name t (bytes n)
+@@ -39,0 +42,2 @@
++abbrev site (src name : ByteArray) := siteUsing name (src.extract 0 64) (rows src false) (·.bytes src)
++
+@@ -52 +56 @@
+-  simp only [rows,head,tab]
++  simp only [rows,rowsUsing,head,tab]
+@@ -66 +70 @@
+-  | error e => simp [site,ht,bind,Except.bind] at selected
++  | error e => simp [site,siteUsing,ht,bind,Except.bind] at selected
+@@ -69 +73 @@
+-    | error e => simp [site,ht,hn,bind,Except.bind] at selected
++    | error e => simp [site,siteUsing,ht,hn,bind,Except.bind] at selected
+@@ -72 +76 @@
+-      | error e => simp [site,ht,hn,hs,bind,Except.bind] at selected
++      | error e => simp [site,siteUsing,ht,hn,hs,bind,Except.bind] at selected
+@@ -74 +78 @@
+-        simp [site,ht,hn,hs,bind,Except.bind,pure,Except.pure] at selected
++        simp [site,siteUsing,ht,hn,hs,bind,Except.bind,pure,Except.pure] at selected
+@@ -76 +80 @@
+-        simp [site,tab,head,ht,hn,n.bytes_replace pre old new post same coversNames,hs,bind,Except.bind,pure,Except.pure]
++        simp [site,siteUsing,tab,head,ht,hn,n.bytes_replace pre old new post same coversNames,hs,bind,Except.bind,pure,Except.pure]

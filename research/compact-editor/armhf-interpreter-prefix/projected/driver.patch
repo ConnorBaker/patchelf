@@ -1,0 +1,26 @@
+--- a/Case.lean
++++ b/Case.lean
+@@ -1 +1 @@
+-import Editor.Interpreter
++import Placed
+@@ -12,4 +12,2 @@
+-    (i : Nat) (worlds : List Nat) : Except String (ByteArray × Nat) := do
+-  let ⟨s,hs⟩ ← captured (Interpreter.site stage)
+-  let ⟨ps,hps⟩ ← captured (Interpreter.rows stage true)
+-  let ⟨p,hp⟩ ← captured (Interpreter.firstInterp ps)
++    (i : Nat) (worlds : List Nat) (enrolled : WindowFile.Field stage interp) : Except String (ByteArray × Nat) := do
++  let ⟨s,ps,_,hs,hps,hp,cj,field⟩ := enrolled
+@@ -18,2 +16 @@
+-  if cj : Interpreter.coherent s ps p then do
+-    if input : s.entry.file.bytes stage = interp.push 0 ∧ 0 < interp.size ∧ interp.size + 1 ≤ 4096 ∧ 0 ∉ interp.data then do
++  if input : 0 < interp.size ∧ interp.size + 1 ≤ 4096 ∧ 0 ∉ interp.data then do
+@@ -25 +22 @@
+-            let both := Interpreter.insert_reads hs hps hp cj input.1 input.2.1 input.2.2.1 input.2.2.2 room free
++            let both := Interpreter.insert_reads hs hps hp cj field input.1 input.2.1 input.2.2 room free
+@@ -51 +48,2 @@
+-  if (measured staged (interp.push 255) s old a.index worlds).isOk then
++  let enrolled ← IO.ofExcept (WindowFile.atPlacement mid interp writes)
++  if (WindowFile.atPlacement mid (interp.push 255) writes).isOk then
+@@ -53 +51 @@
+-  let (out,width) ← IO.ofExcept (measured staged interp s old a.index worlds)
++  let (out,width) ← IO.ofExcept (measured staged interp s old a.index worlds enrolled)
