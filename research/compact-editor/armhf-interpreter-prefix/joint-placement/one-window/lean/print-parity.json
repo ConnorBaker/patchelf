@@ -1,0 +1,50 @@
+{
+  "upstream": {
+    "bare": {
+      "bytes": 15520,
+      "sha256": "b7066d18d4e6d81c8acd95b211cd557f6259ebb1d2148bdea1ceeca34a957eb6",
+      "count": 10,
+      "guest_exit": 0,
+      "stdout": ""
+    },
+    "printed": {
+      "bytes": 15520,
+      "sha256": "b7066d18d4e6d81c8acd95b211cd557f6259ebb1d2148bdea1ceeca34a957eb6",
+      "count": 10,
+      "guest_exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n"
+    }
+  },
+  "selected": {
+    "bare": {
+      "bytes": 16390,
+      "sha256": "2df44ba4766b0127805d4ff143432446c0fd6cf4daf36c6fd653fdc8a64a710c",
+      "count": 10,
+      "guest_exit": 0,
+      "stdout": ""
+    },
+    "printed": {
+      "bytes": 16390,
+      "sha256": "2df44ba4766b0127805d4ff143432446c0fd6cf4daf36c6fd653fdc8a64a710c",
+      "count": 10,
+      "guest_exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n"
+    }
+  },
+  "joint": {
+    "bare": {
+      "bytes": 12289,
+      "sha256": "0bd1990500909df4584bf35f16889cd008baa6f30ff0f549bbfa16e567ab4882",
+      "count": 9,
+      "guest_exit": 1,
+      "stdout": ""
+    },
+    "printed": {
+      "bytes": 16390,
+      "sha256": "2df44ba4766b0127805d4ff143432446c0fd6cf4daf36c6fd653fdc8a64a710c",
+      "count": 10,
+      "guest_exit": 0,
+      "stdout": "/lib/ld-linux.so.2\n"
+    }
+  }
+}

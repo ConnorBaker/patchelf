@@ -1,0 +1,196 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -186,6 +186,13 @@
+ 
+ def Format.putWord (f : Format) (base offset value : Nat) : Nat × ByteArray :=
+   (base+offset,f.encode value f.width)
++
++def Format.location (f : Format) (base pos va len : Nat) (program : Bool) : Writes :=
++  [f.putWord base (f.rowOffset program) pos, f.putWord base (f.rowAddress program) va,
++   f.putWord base (f.rowSize program) len]
++
++def Format.segment (f : Format) (base pos va pa len : Nat) : Writes :=
++  f.location base pos va len true ++ [f.putWord base f.physical pa, f.putWord base f.memorySize len]
+ 
+ def emit (src : ByteArray) (ws : Writes) : ByteArray :=
+   ws.foldl (fun b (i,raw) => raw.copySlice 0 b i raw.size) src
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -533,8 +533,7 @@
+   MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
+ 
+ private def poolFields (v : Image) (f : Header.Format) (pos va size : Nat) : Writes :=
+-  [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
+-   f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
++  f.location v.strtab.base pos va size false ++ [f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+ 
+ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
+   let append := !stay && l.info == 4 && l.file.stop == src.size
+@@ -556,7 +555,7 @@
+     header-relative address. Share the allocation when inexpensive, or put just
+     the PHT in unused bytes on the header LOAD's last file-backed page. -/
+ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
+-    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
++    (alignment : Nat) (pageSize : Option Nat) (interp : Option (Nat × Nat) := none) : E (Nat × Nat × Writes) := do
+   let f := Header.format src
+   let stride := f.stride true
+   let loads := ps.toList.filter (·.kind == 1)
+@@ -645,9 +644,10 @@
+       (ph.alignment ≤ 1 || (pow2 ph.alignment && va%ph.alignment == off%ph.alignment)))
+       "original PT_PHDR does not describe the active table"
+     let i := ph.base-pht.pos
+-    table := emit table [f.putWord i (f.rowOffset true) off, f.putWord i (f.rowAddress true) va,
+-      f.putWord i f.physical va, f.putWord i (f.rowSize true) size, f.putWord i f.memorySize size]
++    table := emit table (f.segment i off va va size)
+   | _ => throw "ambiguous PT_PHDR"
++  if let some (rowBase,length) := interp then
++    table := emit table (f.segment (rowBase-pht.pos) (segOff+delta) (segVa+delta) (segVa+delta) length)
+   let segment := emit ⟨Array.replicate stride 0⟩ [(0,f.encode 1 4),(f.programFlags,f.encode 4 4),
+     f.putWord 0 (f.rowOffset true) segOff, f.putWord 0 (f.rowAddress true) segVa, f.putWord 0 f.physical segVa,
+     f.putWord 0 (f.rowSize true) bytes, f.putWord 0 f.memorySize bytes, f.putWord 0 (f.rowAlignment true) loadAlign]
+@@ -885,7 +885,8 @@
+ /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
+     the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
+ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
+-    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none) : E Unit := do
++    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none)
++    (relocated : Option (List WordRow) := none) : E Unit := do
+   let f := Header.format src
+   let stride := 2*f.width
+   let size := (old.length+added.length)*stride
+@@ -893,7 +894,7 @@
+   require (size ≤ a.len) "no spare DYNAMIC entries"
+   require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
+     added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
+-  rowPermission src ps ss dyn old (added++old) raw worlds? "DYNAMIC prefix changes a retained reader"
++  rowPermission src ps ss dyn old (added++relocated.getD old) raw worlds? "DYNAMIC prefix changes a retained reader"
+ 
+ /-- Deletion retains the original terminal value and clears the vacated rows
+     up to the original NULL. The old terminal itself is outside the write. -/
+@@ -1131,11 +1132,11 @@
+     observe src = .ok (readings rs) := by
+   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+ 
+-def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) :
++private def checkPrepend (src : ByteArray) (tag : Nat) (names : List ByteArray) (build : Image → E ByteArray) :
+     E {out // Prepended src out tag names} := do
+   let ⟨v,hv⟩ ← witness (image src)
+   let ⟨rs,hr⟩ ← witness (v.references src)
+-  let out ← prependBody v src tag names pageSize
++  let out ← build v
+   let ⟨fresh,hf⟩ ← witness (image out)
+   keepDynamicObjects v fresh src out
+   let ⟨again,ha⟩ ← witness (fresh.references out)
+@@ -1147,6 +1148,53 @@
+       by rw [retainedOperands,hf]; exact congrArg Except.ok h.2⟩
+   else throw "inserted ELF does not realize the requested names and operands"
+ 
++def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) :=
++  checkPrepend src tag names (fun v => prependBody v src tag names pageSize)
++
++/-- Reserve the interpreter and any new string pool together. Elect all changing
++    string and table coordinates from the original; emit a single file. -/
++def jointPath (src raw path : ByteArray) (interp seg : Entry) (clear : Nat)
++    (live claimed : List Area) (interpSupport : MemorySupport) (pageSize : Option Nat) : E {out // Prepended src out 29 [path]} :=
++  checkPrepend src 29 [path] fun v => do
++    require (!path.isEmpty && !v.has 15 && !v.has 29 && !cacheMarker src) "requires an absent path"
++    let f := Header.format src
++    let (poolSupport,spans) ← v.placementReads src
++    let support : MemorySupport := ⟨interpSupport.ranges ++ poolSupport.ranges, interpSupport.destinations ++ poolSupport.destinations⟩
++    let permitted := Header.preserves src
++    if h : 0 ∉ path.data then
++      let chosen := StringPool.internAt v.pool 0 path h
++      let move := chosen.bytes.size != v.pool.size
++      let extra := if move then chosen.bytes else ByteArray.empty
++      let align := max interp.alignment (max seg.alignment v.strtab.alignment)
++      let (pos,va,plan) ← freshPlace src (raw++extra) v.ps v.ss v.metadata support (claimed++spans)
++        align pageSize (some (seg.base,raw.size))
++      require (permitted (claimed++spans) plan && va % max 1 seg.alignment == pos % max 1 seg.alignment)
++        "reader observes new allocation"
++      let pp := pos+raw.size
++      let pv := va+raw.size
++      require (!move || (pp % max 1 v.strtab.alignment == 0 && pv % max 1 v.strtab.alignment == 0))
++        "string pool alignment"
++      let locations := f.location interp.base pos va raw.size false ++
++        (if move then f.location v.strtab.base pp pv chosen.bytes.size false else [])
++      let retire := [(interp.file.pos,⟨Array.replicate clear 0⟩)]
++      require (permitted (claimed++spans) locations && permitted live retire) "reader observes name fields"
++      let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
++      let (ds,_) ← prefixSite src worlds
++      require (ds.entry.base == v.dynamic.base) "named DYNAMIC differs"
++      let old ← wordsIn f (v.dynamic.file.bytes src)
++      let moved := old.map fun (tag,val) =>
++        (tag, if move && tag == 5 then pv else if move && tag == 10 then chosen.bytes.size else val)
++      let add := [(29,chosen.index)]
++      let bytes := prefixBytes f (add++moved) .empty
++      prefixPermission src v.ps v.ss v.dynamic old add bytes worlds (some moved)
++      let out := emit src (plan ++ locations ++ retire ++ [(v.dynamic.file.pos,bytes)])
++      let _ ← prefixSite out worlds
++      let final ← image out
++      require (effectiveRead final.ps worlds.get! final.strtab.file.pos final.strtab.va final.strtab.file.len)
++        "original pool reader cannot read the result"
++      return out
++    else throw "embedded NUL in path"
++
+ def prependNames (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) : Except String ByteArray :=
+   Subtype.val <$> prependChecked src tag names pageSize
+ 
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -109,11 +109,7 @@
+   let physical := fun (r : Entry) => f.read src (r.base+f.physical) f.width
+   let affine := (← physical owner)+(va-owner.va)
+   let pa ← if affine < f.limit then pure affine else physical p
+-  let sec := f.putWord q.base
+-  let seg := f.putWord p.base
+-  let fields := [sec (f.rowAddress false) va, sec (f.rowOffset false) pos, sec (f.rowSize false) raw.size,
+-    seg (f.rowOffset true) pos, seg (f.rowAddress true) va, seg f.physical pa,
+-    seg (f.rowSize true) raw.size, seg f.memorySize raw.size] ++ extension
++  let fields := f.location q.base pos va raw.size false ++ f.segment p.base pos va pa raw.size ++ extension
+   let writes := fields.filter fun (i,v) => src.extract i (i+v.size) != v
+   unless Header.preserves src claimed writes do throw "interpreter metadata has another reader"
+   let clear := if pos == old.pos then free-raw.size else free
+@@ -180,6 +176,22 @@
+   unless available src s t path do return (← resize src path s t p pageSize).val
+   let raw := path.push 0
+   return raw.copySlice 0 src s.entry.file.pos raw.size
++
++def joint (src interp path : ByteArray) (page : Option Nat) :
++    E {out // Reads out interp ∧ Dynamic.Prepended src out 29 [path]} := do
++  let s ← site src
++  let ps ← rows src true
++  let p ← firstInterp ps
++  unless coherent s ps p && s.entry.file.len < interp.size+1 && 0 < interp.size &&
++      interp.size+1 ≤ 4096 && !interp.data.contains 0 do throw "requires a growing interpreter"
++  let some rs := Dynamic.memorySupport src ps.2 s.table.2 | throw "uninspected interpreter consumers"
++  let observed := Header.fileReaders ps.2 rs.ranges
++  let live := [⟨0,(Header.format src).headerSize⟩,ps.1,s.table.1] ++ owners s ps p observed false
++  let changed ← Dynamic.jointPath src (interp.push 0) path s.entry p (privatePrefix s.entry.file live)
++    live (owners s ps p observed true) rs page
++  letI : Decidable (Reads changed.val interp) := inferInstanceAs (Decidable (_ ∧ _ ∧ _ ∧ _))
++  if h : Reads changed.val interp then return ⟨changed.val,h,changed.property⟩
++  else throw "inconsistent emitted interpreter readings"
+ 
+ /-- A successful changed-size public SET re-elects all four requested observations. -/
+ theorem changed_size_reads {src path out : ByteArray} {s : Site} {pageSize : Option Nat}
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -32,6 +32,7 @@
+   setPath : Option ByteArray := none
+   addPath : Option ByteArray := none
+   prefixes : List ByteArray := []
++  deriving BEq
+ 
+ private def argument (s : String) : IO ByteArray := do
+   if !s.startsWith "@" then return s.toUTF8
+@@ -97,6 +98,10 @@
+ 
+ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+   IO.ofExcept (Header.check src)
++  if let some path := c.setPath then
++    let bare : Command := { input := c.input, output := c.output, interpreter := c.interpreter, setPath := some path, pageSize := c.pageSize }
++    if c == bare then
++      if let .ok b := Interpreter.joint src c.interpreter path c.pageSize then return b.val
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   if c.printAbi then
+     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
