@@ -59,7 +59,7 @@ def check(reference, compact, work, run):
         run([tool,'--add-debug-tag','--output',edited,numeric])
         assert edited.read_bytes() == raw
 
-    path_formats.check(compact, where, original, path, table, run)
+    path_formats.check(compact, where, original, path, table, run, reference)
 
     asm = shutil.which('arm-linux-gnueabihf-as')
     ld = shutil.which('arm-linux-gnueabihf-ld.bfd')
