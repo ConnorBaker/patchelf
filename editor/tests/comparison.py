@@ -9,6 +9,7 @@ import page_size
 import foreign_formats
 import foreign_readers
 import armhf_prefix
+import i386_paths
 import debug_permissions
 import startup_words
 import stack
@@ -495,6 +496,7 @@ def main():
         foreign_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
         foreign_readers.check(args.editor.resolve(), work)
+        i386_paths.check(args.editor.resolve(), work, run)
         armhf_prefix.check(reference, args.editor.resolve(), work, run)
         debug_permissions.check(reference, args.editor.resolve(), work, run)
         startup_words.check(args.editor.resolve(), work, run, sections)

@@ -1,0 +1,60 @@
+"""Exercise the shared readable allocation via the official Linux i386 executable."""
+from hashlib import sha256
+import os
+from pathlib import Path
+import shutil
+import struct
+
+
+def check(editor, work, run):
+    w = work/'i386-paths'
+    w.mkdir()
+    src = Path(__file__).resolve().parents[2]/'tests/no-rpath-prebuild/no-rpath-i386'
+    assert sha256(src.read_bytes()).hexdigest()=='abdb6ce248db3287480d717f258fa270b4d3c4bf46754e0b2fa9a69c4f760f70'
+    interp = ['--set-interpreter','/lib/ld-linux-aarch64.so.1']
+    path = ['--set-rpath','/foo:/bar:/xxxxxxxxxxxxxxx']
+    args = [editor,'--page-size','4096']
+    mid, end, both = (w/name for name in ('interp','sequential','both'))
+    for original, flags, dest in [(src,interp,mid),(mid,path,end),(src,interp+path,both)]:
+        run([*args,*flags,'--output',dest,original])
+    assert end.read_bytes()==both.read_bytes()
+    for dest, name in [(mid,''),(both,path[1])]:
+        assert run([editor,'--print-interpreter','--print-rpath','--print-needed',dest]).stdout==f'{interp[1]}\n{name}\nlibc.so.6\n'
+        for flags in ('-rW','-VW','-nW','--dyn-syms'):
+            assert run(['readelf',flags,dest]).stdout==run(['readelf',flags,src]).stdout
+
+    # Change the sole original REL to a base-relative pointer. main loads that
+    # pointer and returns its first byte on the final, partly backed LOAD page.
+    def headers(raw):
+        pos = struct.unpack_from('<I',raw,28)[0]
+        n = struct.unpack_from('<H',raw,44)[0]
+        return list(struct.iter_unpack('<8I',raw[pos:pos+32*n]))
+    b = bytearray(mid.read_bytes())
+    last, = [p for p in headers(b) if p[0]==1 and p[6]==4 and p[1]+p[4]==len(b)]
+    assert last[4]==last[5] and len(headers(both.read_bytes()))==len(headers(b))
+    pos = last[2]+last[4]+1
+    struct.pack_into('<II',b,0x298,0x08049650,8)
+    struct.pack_into('<I',b,0x650,pos)
+    b[0x320:0x329] = bytes.fromhex('a1 50 96 04 08 0f b6 00 c3')
+    watched, refused = w/'watched', w/'refused'
+    watched.write_bytes(b); watched.chmod(0o755)
+    refused.write_bytes(b'prior')
+    result = run([*args,*path,'--output',refused,watched],ok=False)
+    assert result.returncode and refused.read_bytes()==b'prior'
+
+    q = os.getenv('QEMU_I386') or shutil.which('qemu-i386')
+    libs = Path(os.getenv('I386_SYSROOT','/usr/i686-linux-gnu'))/'lib'
+    if not q or not all((libs/s).is_file() for s in ('ld-linux.so.2','libc.so.6')): return
+    guest = w/'root'
+    (guest/'lib').mkdir(parents=True)
+    (guest/'foo').mkdir()
+    shutil.copy2(libs/'ld-linux.so.2',guest/'lib/ld-linux-aarch64.so.1')
+    shutil.copy2(libs/'libc.so.6',guest/'foo/libc.so.6')
+    assert run([q,'-L',guest,both]).stdout=='Hello world\n'
+    env = ['-E','LD_LIBRARY_PATH=/foo']
+    assert run([q,'-L',guest,*env,mid]).stdout=='Hello world\n'
+    assert run([q,'-L',guest,*env,watched]).stdout==''
+    # An unchecked append exposes nonzero data at the enrolled address.
+    damaged = w/'unchecked'
+    damaged.write_bytes(b+b'\0X'); damaged.chmod(0o755)
+    assert run([q,'-L',guest,*env,damaged],ok=False).returncode==ord('X')
