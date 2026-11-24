@@ -19,7 +19,7 @@ theorem Editor.ResolutionCache.build_same
     exact (logs l rfl _).bind (Observes.pure (a := src))
 
 private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
-    options (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
+    CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
   exact CommandLaw.lastFile file plain true false {} false none
 theorem CommandLaw.build_mode
     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
@@ -37,7 +37,7 @@ theorem CommandLaw.build_mode
     cases d <;> simp [trace,change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
   refine ⟨t,?_,ht⟩
   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
-  simp only [catchIO,bindIO,read,ac,he]
+  simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
   simp
   rfl
 

@@ -31,12 +31,15 @@ run_meta do
     ``CommandLaw.clear_fixed_mode,
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
-  let mut types := ""
-  for root in roots do
+  for root in roots ++ [``mainBytes_text] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
+  let mut types := ""
+  for root in roots do
     let info ← getConstInfo root
     types := types ++ s!"{root}: {repr info.type}\n"
   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
   unless digest.startsWith "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4 " do
     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+
+example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args

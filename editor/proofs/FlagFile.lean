@@ -8,7 +8,7 @@ def CommandLaw.flagArgs (file : String) (keep : Bool) :=
   (if keep then ["--no-clobber-old-sections"] else []) ++ ["--no-default-lib",file]
 
 private theorem parsedFlag (keep : Bool) (file : String) (plain : file.startsWith "-" = false) :
-    options start (flagArgs file keep) = pure (some (fileCommand (some file) false none true {} false keep)) := by
+    CommandLaw.textOptions start (flagArgs file keep) = pure (some (fileCommand (some file) false none true {} false keep)) := by
   cases keep <;> exact lastFile file plain false true {} _ none
 
 theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
@@ -30,14 +30,17 @@ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-
   have ac (d : Bool) : change src (fileCommand (some file) false none true {} d keep) = pure q.output := by
     cases d <;> cases keep <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
   rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
-  simp only [catchIO,bindIO]
+  simp only [fileErrors,fileAction,catchIO,bindIO]
   cases h : readFileMode file w with
-  | error => rfl
+  | error => simp only; fileResult
   | ok pair t =>
     obtain ⟨d,b⟩ := pair
     have := read d b t h
     subst b
     simp [ac,pureIO,changed,bne]
+    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
+    · cases writeOutput file q.output t <;> fileResult
+    · cases writeOutput file q.output (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
 
 theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())

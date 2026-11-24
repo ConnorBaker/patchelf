@@ -5,8 +5,9 @@ open Editor CommandLaw
 open private NameSet Command options argument change readInput debugLine from Main
 namespace CommandLaw
 
-private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : options start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
   unfold start
+  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
   rw [options]
   simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
   exact lastFile file plain false false _ false none
@@ -30,15 +31,18 @@ theorem clear_fixed_mode (file name : String) (plain : file.startsWith "-" = fal
   have ac (d : Bool) : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure src := by
     cases d <;> simp [change,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
   rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
-  simp only [catchIO,bindIO]
+  simp only [fileErrors,fileAction,catchIO,bindIO]
   cases h : readFileMode file w with
-  | error => rfl
+  | error => simp only; fileResult
   | ok pair t =>
     obtain ⟨d,b⟩ := pair
     have := read d b t h
     subst b
     simp only [ac,pureIO]
     simp [empty]
+    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
+    · cases writeOutput file src t <;> fileResult
+    · cases writeOutput file src (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
 /-- A fixed original symbol-version reading still reaches the normal in-place write.
     Its success, failure and effects occur in the world after the actual read. -/
 theorem clear_fixed (file name : String) (plain : file.startsWith "-" = false)

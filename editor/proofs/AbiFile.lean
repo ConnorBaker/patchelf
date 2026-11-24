@@ -8,13 +8,14 @@ def args (keep : Bool) (name file : String) :=
 
 private theorem parsed (keep : Bool) (file name : String) (plain : file.startsWith "-" = false)
     (literal : name.startsWith "@" = false) :
-    options start (args keep name file) =
+    CommandLaw.textOptions start (args keep name file) =
       pure (some (fileCommand (some file) false none false {} false keep (some name))) := by
-  suffices core : options (fileCommand none false none false {} false keep) ["--set-os-abi",name,file] =
+  suffices core : CommandLaw.textOptions (fileCommand none false none false {} false keep) ["--set-os-abi",name,file] =
       pure (some (fileCommand (some file) false none false {} false keep (some name))) by
     cases keep <;> exact core
   have utf : String.fromUTF8? name.toUTF8 = some name := by
     simp [String.fromUTF8?,String.toUTF8,name.isValidUTF8,String.fromUTF8]
+  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
   rw [options]
   simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind,utf,Option.getD_some]
   exact lastFile file plain false false {} keep (some name)
@@ -39,5 +40,7 @@ theorem changed (keep : Bool) (file name : String) (plain : file.startsWith "-" 
       pure (Header.setOsAbi src abi) := by
     cases keep <;> simp [change,fileCommand,head,parsedName,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
   rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
-  simp [catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,ne,bne]
+  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,ne,bne]
+  simp only [← bind_pure_comp,bindIO]
+  cases writeOutput file (Header.setOsAbi src abi) wr <;> fileResult
 end OSAbi
