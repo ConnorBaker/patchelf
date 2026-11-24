@@ -59,6 +59,7 @@ def pool_inventory(file):
     for row in range(sym[4],sym[4]+sym[5],sym[9]):
         index=struct.unpack_from('<I',b,row)[0]
         covered.update(range(index,extent.index(0,index)+1))
+    previous=max((s[4]+s[5] for s in ss if s[1]!=8 and s[5] and s[4]+s[5]<=st[4]),default=0)
     following=min((s[4] for s in ss if s[1]!=8 and s[5] and s[4]>=st[4]+st[5]),default=len(b))
     names=ss[struct.unpack_from('<H',b,62)[0]][4]
     sites={}
@@ -66,7 +67,7 @@ def pool_inventory(file):
         if b.startswith(NAME+b'\0',pos):
             sites[hex(pos)]=[b[names+s[0]:b.index(0,names+s[0])].decode() for s in ss
                              if s[1]!=8 and s[4]<=pos<s[4]+s[5]]
-    return st[5],len(covered),following-st[4]-st[5],sites
+    return st[5],len(covered),st[4]-previous,following-st[4]-st[5],sites
 
 
 def check(ref, compact, official, d):
@@ -95,8 +96,8 @@ def check(ref, compact, official, d):
         return sum(NAME in l for l in lines),sum(b'XXXXXXXX' in l for l in lines)
     n=inventory(src)[0]
     print('original',hashlib.sha256(src.read_bytes()).hexdigest(),inventory(src),pool_inventory(src))
-    width,used,gap,_=pool_inventory(src)
-    assert width==used and gap<len('shrt_rpth')+1
+    width,used,front,back,_=pool_inventory(src)
+    assert width==used and front+back<len('shrt_rpth')+1
     profiles=[(compact,()),(ref,()),(ref,('--no-sort',)),(ref,('--no-clobber-old-sections',)),(ref,('--no-sort','--no-clobber-old-sections'))]
     for tool,flags in profiles:
         inventory_rows=[]
