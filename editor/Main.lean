@@ -244,19 +244,20 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
-  let pathNames := fun bytes => do
-    let ns ← IO.ofExcept (Dynamic.pathNames? bytes)
+  let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
+    let ns ← IO.ofExcept reading
     if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
     return ns
   if c.printPath then
-    if let some ns ← pathNames b then line ((current ns).getD .empty)
+    if let some path ← logNoDynamic (Dynamic.printPath? b) then line path
   if c.printStack then
     let value ← IO.ofExcept (Stack.read b)
     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
   else if let some executable := c.stack then
     b ← IO.ofExcept (Stack.set b executable c.keepOld)
   let mut edited := b
-  let paths ← if changePath then pathNames b else pure none
+  let checkSet := c.setPath.isSome && !c.shrink && !c.removePath && c.addPath.isNone
+  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b checkSet) else pure none
   let names := paths.getD []
   let legacy := selected names 15
   if paths.isSome && c.removePath && !c.shrink then
@@ -325,6 +326,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
       throw (IO.userError "changed original interpreter storage")
+  if checkSet && paths.isSome then
+    unless (← IO.ofExcept (Dynamic.printPath? edited)) == c.setPath do throw (IO.userError "emitted named path differs")
   return edited
 
 private def change (src : ByteArray) (c : Command) : IO ByteArray := do

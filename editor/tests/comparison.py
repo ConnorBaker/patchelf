@@ -5,6 +5,7 @@ import resolution_note
 import rename
 import package_options
 import nodeflib_formats
+import named_paths
 import prepend
 import dynamic_objects
 import interpreter
@@ -305,23 +306,94 @@ def exercise(binary, fixtures, work):
     return snapshots
 
 
+def earlier_section(path, source, header, raw):
+    """Keep the linked and loaded inputs while placing an independently named header first."""
+    data = bytearray(source)
+    shoff, stride, rows = sections(data)
+    row = list(header)
+    data.extend(bytes(-len(data) % 8))
+    row[4:6] = len(data), len(raw)
+    data.extend(raw)
+    data.extend(bytes(-len(data) % 8))
+    table = bytearray(data[shoff:shoff+stride*len(rows)])
+    table.extend(table[stride:2*stride])
+    struct.pack_into('<IIQQQQIIQQ', table, stride, *row)
+    struct.pack_into('<Q', data, 40, len(data))
+    struct.pack_into('<H', data, 60, len(rows)+1)
+    path.write_bytes(data+table)
+    return path
+
+
+def path_listing(reference, compact, work):
+    data = (work/'original').read_bytes()
+    pool, words, _ = dynamic(data)
+    _, _, rows = sections(data)
+    dyn, = [s for s in rows if s[1] == 6]
+    strings = rows[dyn[6]]
+    names = rows[struct.unpack_from('<H',data,62)[0]]
+    dep, path = [struct.unpack_from('<Q',data,words[k][0])[0] for k in (1,29)]
+    old = pool[path:].split(b'\0',1)[0]
+    second = work/'path-provider'
+    second.mkdir()
+    library(second/OLD,'int package_value(void){return 77;}', '-Wl,-soname,'+OLD)
+    def renamed(row):
+        changed = bytearray(data)
+        changed[names[4]+row[0]+1] = ord('x')
+        return changed
+    def table(name, pairs, kind=1, source=data):
+        header = list(dyn)
+        header[1] = kind
+        return earlier_section(work/name,source,header,b''.join(struct.pack('<QQ',*r) for r in pairs))
+    mixed = table('mixed-paths',[(15,path),(29,path),(15,len(pool)),(14,len(pool)),(29,dep),(1,dep)])
+    bad = table('invalid-before-runpath',[(15,len(pool)),(29,path)])
+    silent = table('memory-without-pool',[(1,dep)],8,renamed(strings))
+    for name,raw in [('same',pool),('other',pool.replace(old,b'Q'*len(old)))]:
+        copy = earlier_section(work/('path-pool-'+name),data,strings,raw)
+        assert run([work/'load',copy]).stdout == '17\n'
+        expected = os.fsdecode(raw[path:].split(b'\0',1)[0])+'\n'
+        for tool in (reference,compact):
+            assert run([tool,'--print-rpath',copy]).stdout == expected
+            out = work/'path-owner-output'
+            for flags in ([],['--print-rpath']):
+                out.write_bytes(b'prior')
+                p = run([tool,*flags,'--set-rpath',second,'--output',out,copy],ok=False)
+                assert p.stdout == (expected if flags else '')
+                if tool == reference:
+                    assert not p.returncode and run([tool,'--print-rpath',out]).stdout == str(second)+'\n'
+                    assert run([work/'load',out]).stdout == '17\n'
+                else:
+                    assert p.returncode and out.read_bytes() == b'prior'
+    for tool in (reference,compact):
+        out = work/'named-path-output'
+        assert run([tool,'--print-rpath',mixed]).stdout == OLD+'\n'
+        failure = run([tool,'--print-os-abi','--print-rpath',bad],ok=False)
+        assert failure.returncode and failure.stdout == 'System V\n' and 'index out of bounds' in failure.stderr
+        for flags in ([],['--print-rpath'],['--print-rpath','--print-needed']):
+            for row in (dyn,strings):
+                missing = work/'unnamed-path-input'
+                missing.write_bytes(renamed(row))
+                out.write_bytes(b'prior')
+                p = run([tool,*flags,'--set-rpath',second,'--output',out,missing],ok=False)
+                assert p.returncode and not p.stdout and 'cannot find section' in p.stderr and out.read_bytes()==b'prior'
+        for flags in ([],['--print-rpath']):
+            assert run([tool,*flags,'--set-rpath',second,'--output',out,silent]).stdout == ''
+            assert out.read_bytes() == silent.read_bytes()
+            p = run([tool,*flags,'--set-rpath',second,'--output',out,work/'original'])
+            assert p.stdout == (os.fsdecode(old)+'\n' if flags else '')
+            assert run([work/'load',out]).stdout == '77\n'
+            if flags: assert out.read_bytes() == bare
+            else: bare = out.read_bytes()
+
+
 def needed_listing(reference, compact, work):
     original = (work / 'stored').read_bytes()
     pool, words, _ = dynamic(original)
     first, keep = [struct.unpack_from('<Q', original, off)[0] for off in words[1]]
-    shoff, stride, rows = sections(original)
+    _, _, rows = sections(original)
     table, = [s for s in rows if s[1] == 6]
 
     def shadow(name, header, raw):
-        # An earlier section with the same name wins the public query. SH_LINK and PT_DYNAMIC
-        # still designate the original buffers, and the unmodified loader can call observe().
-        image = bytearray(original)
-        pos = (len(image)+7) & ~7
-        row = list(header)
-        row[4:6] = pos, len(raw)
-        struct.pack_into('<IIQQQQIIQQ', image, shoff+stride, *row)
-        path = work / name
-        path.write_bytes(image + bytes(pos-len(image)) + raw)
+        path = earlier_section(work/name,original,header,raw)
         assert run([work / 'load', path]).stdout == '22\n'
         return path
 
@@ -597,6 +669,8 @@ def main():
         debug_permissions.check(reference, args.editor.resolve(), work, run)
         startup_words.check(args.editor.resolve(), work, run, sections)
         installed_foreign(reference, args.editor.resolve(), work)
+        path_listing(reference, args.editor.resolve(), work)
+        named_paths.check(reference, args.editor.resolve(), work, run, library, sections, dynamic)
         needed_listing(reference, args.editor.resolve(), work)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)

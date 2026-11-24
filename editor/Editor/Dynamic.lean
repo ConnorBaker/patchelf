@@ -1,3 +1,4 @@
+import Editor.AreaQuery
 import Editor.Header
 import Editor.StringPool
 import Editor.Section
@@ -5,6 +6,7 @@ import Editor.Versions
 import Editor.ResolutionView
 
 namespace Editor.Dynamic
+open Acquisition
 open Std.Rco.HasRcoIntersection (intersection)
 
 open Header (Writes emit)
@@ -44,37 +46,76 @@ def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
   scanWords f bytes (bytes.size/stride) 0 []
 
-/-- The query elects each section by name, independently of the section link and loader. -/
-def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
+/-- First named owners share a section directory and its section-name table. -/
+def namedScope (src : ByteArray) : E (Array Entry × ByteArray) := do
   let (_,ss) ← Section.rows src false
-  let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
-  let named (s : String) := do
-    let some e ← Section.findNamed? s.toUTF8 ss names
-      | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
-    return e.file
-  let dyn ← named ".dynamic"
-  let strings ← named ".dynstr"
+  return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
+
+def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
+  let some e ← Section.findNamed? s.toUTF8 scope.1 scope.2
+    | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+  return e
+
+private def withNamedInput (src : ByteArray) (noBits : Option α)
+    (read : Entry → Entry → ByteArray → E α) : E α := do
+  let scope ← namedScope src
+  let entry ← namedIn scope ".dynamic"
+  if entry.kind == 8 then
+    if let some result := noBits then return result
+  let dyn := entry.file
+  let str ← namedIn scope ".dynstr"
+  let strings := str.file
   require (strings.stop ≤ src.size) "data offset extends past file end"
   let pool := strings.bytes src
   require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"
   let f := Header.format src
   require (dyn.stop ≤ src.size) "data offset extends past file end"
   require (dyn.pos % f.width == 0) "section content is not naturally aligned"
-  return (f, dyn.bytes src, pool)
+  read entry str pool
+
+def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) :=
+  withNamedInput src none fun dyn _ pool => pure (Header.format src,dyn.file.bytes src,pool)
+
+abbrev queryWords (f : Header.Format) (dyn : ByteArray) :=
+  scanWords f dyn (dyn.size / (2*f.width)) 0 [] false
+
+private def queryName (pool : ByteArray) (i : Nat) :=
+  (StringPool.lookup pool i).mapError fun _ => "string table index out of bounds"
 
 /-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
 def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
   words.filterMap fun (tag,i) => if tag == 1 then
-    some ((StringPool.lookup pool i).mapError fun _ => "string table index out of bounds") else none
+    some (queryName pool i) else none
 
 def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
   let (f,dyn,pool) ← neededInput src
-  return neededNames pool (← scanWords f dyn (dyn.size / (2*f.width)) 0 [] false)
+  return neededNames pool (← queryWords f dyn)
 
-private def rows (b : ByteArray) (area : Area) : E (List Row) := do
-  let f := Header.format b
-  let ws ← wordsIn f (area.bytes b)
+/-- RPATH entries elect a name until the first RUNPATH. Every NEEDED must resolve. -/
+def pathRows (words : List WordRow) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
+
+private def readPath (pool : ByteArray) (words : List WordRow) : E ByteArray := do
+  let mut runpath := false
+  let mut path := ByteArray.empty
+  for (tag,i) in pathRows words do
+    if tag == 1 then discard <| queryName pool i
+    else if tag == 29 || !runpath then
+      path ← queryName pool i
+      runpath := tag == 29
+  return path
+
+private def withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
+  withNamedInput src (some none) fun dyn str pool => do
+    let path ← readPath pool (← queryWords (Header.format src) (dyn.file.bytes src))
+    return some (← use dyn str path)
+
+def printPath? (src : ByteArray) := withPath src fun _ _ path => pure path
+
+private def rowsAt (f : Header.Format) (area : Area) (bytes : ByteArray) : E (List Row) := do
+  let ws ← wordsIn f bytes
   return ws.dropLast.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩
+
+private def rows (b : ByteArray) (area : Area) := rowsAt (Header.format b) area (area.bytes b)
 
 private def stringTag (t : Nat) := t == 1 || t == 14 || t == 15 || t == 29
 
@@ -122,19 +163,20 @@ private def programFor (ps : Array Entry) (dyn : Entry) : E (Option Entry) := do
     return some p
   | _ => throw "requires one PT_DYNAMIC"
 
-private def image (b : ByteArray) : E Image := do
-  let ((pht,ps),(sht,ss)) ← Header.readDirectory b
-  let header : Area := ⟨0,(Header.format b).headerSize⟩
+private def geometryQuery (tables : Section.Table × Section.Table) : Acquisition.Reading Image := do
+  let ((pht,ps),(sht,ss)) := tables
+  let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
+  let header : Area := ⟨0,f.headerSize⟩
   let metadata := [header,pht,sht]
   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
   let some st := ss[dyn.info]? | throw "missing linked string table"
   if (← programFor ps dyn).isNone then
-    let names ← Section.stringTable (b.extract 0 64) ss
+    let names ← Section.stringTable (← Acquisition.fetch ⟨0,64⟩) ss
     for (name,entry) in [(".dynamic",dyn),(".dynstr",st)] do
-      let actual ← Section.findNamed name.toUTF8 (sht,ss) (names.file.bytes b)
+      let actual ← Section.findNamed name.toUTF8 (sht,ss) (← Acquisition.fetch names.file)
       require (actual.base == entry.base) "named DYNAMIC/string table owners differ"
   require (st.kind == 3) "DYNAMIC owners differ"
-  let active ← rows b dyn.file
+  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
   let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
   let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
   let load ← backing ps st
@@ -145,29 +187,27 @@ private def image (b : ByteArray) : E Image := do
       (s.base == dyn.base || !s.file.overlaps dyn.file) &&
       (s.base == st.base || !s.file.overlaps st.file)))) "overlapping ELF owners"
   require (st.va == ptr.value && st.file.len == len.value && st.file.len > 0 &&
-    b[st.file.pos]? == some 0 && b[st.file.stop-1]? == some 0 &&
+    (← Acquisition.fetch ⟨st.file.pos,1⟩)[0]? == some 0 && (← Acquisition.fetch ⟨st.file.stop-1,1⟩)[0]? == some 0 &&
     !(st.file.overlaps dyn.file) && metadata.all (fun a => !a.overlaps dyn.file && !a.overlaps st.file))
     "inconsistent dynamic string table"
-  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,st.file.bytes b⟩
+  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,.empty⟩
+
+private def image (b : ByteArray) : E Image := do
+  let tables ← Header.readDirectory b
+  let g ← (geometryQuery tables).run.run b
+  return {g with pool := g.strtab.file.bytes b}
 
 private def Image.names (v : Image) : E Names :=
   (v.active.filter (fun r => stringTag r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
 
 def read (b : ByteArray) : E Names := do (← image b).names
 
-/-- A split-debug companion has a named memory-only DYNAMIC and no active
-    section or program DYNAMIC payload. A path query then emits no line. -/
-def pathNames? (b : ByteArray) : E (Option Names) := do
-  match read b with
-  | .ok ns => return some ns
-  | .error why =>
-    let silent : Option Unit := do
-      let s ← (Section.site b ".dynamic".toUTF8).toOption
-      guard (s.entry.kind == 8 && !s.table.2.any (·.kind == 6))
-      let (f,ps) ← (Header.programRows (b.extract 0 64) b.size).toOption
-      guard ((Header.withProgramTag b f ps 2).all fun p =>
-        (f.read b (p+f.rowSize true) f.width).toOption == some 0)
-    if silent.isSome then return none else throw why
+/-- SET checks the final named pathname. Other path requests require both original owners. -/
+def pathNames? (b : ByteArray) (allowSet := false) : E (Option Names) :=
+  withPath b fun dyn str _ => do
+    let v ← image b
+    require (dyn.base == v.dynamic.base && (allowSet || str.base == v.strtab.base)) "named path owners differ"
+    v.names
 
 /-- The named inputs to cache resolution must agree with their runtime owners. -/
 def namedNames? (b : ByteArray) : E (Option Names) := do
@@ -209,9 +249,8 @@ private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
 
 /-- Bound symbol lookup through each runtime hash table and its canonical section.
     A terminal GNU chain word bounds every admitted bucket even on a hash collision. -/
-private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : Nat) (visible : Nat → Nat → Nat → Bool) : E (List Area) := do
+private def Image.hashQuery (v : Image) (f : Header.Format) (sym : Entry) (count : Nat) (visible : Nat → Nat → Nat → Bool) : Reading (List Area) := do
   let mut bounds := []
-  let f := Header.format b
   for (kind,tag) in [(5,4),(0x6ffffff6,0x6ffffef5)] do
     let secs := v.ss.toList.filter (·.kind == kind)
     if secs.isEmpty then
@@ -219,7 +258,7 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
       let va ← v.value tag
       let n := if kind == 5 then 8 else 16
       let (_,off) ← mapped v.ps ⟨va,n⟩
-      require (visible off va n && (← f.read b off 4) == 0) "unbounded runtime hash without section"
+      require (visible off va n && (← Acquisition.field f off 4) == 0) "unbounded runtime hash without section"
       bounds := ⟨va,n⟩ :: bounds
       continue
     let h ← unique secs "ambiguous hash owner"
@@ -227,7 +266,7 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
     require (visible h.file.pos h.va h.file.len && h.va == (← v.value tag) && (v.ss[h.info]?.map (·.base)) == some sym.base) "hash owners differ"
     bounds := ⟨h.va,h.file.len⟩ :: bounds
     require (h.file.len ≥ (if kind == 5 then 8 else 16)) "truncated hash header"
-    let field := fun off => f.read b (h.file.pos+off) 4
+    let field := fun off => Acquisition.field f (h.file.pos+off) 4
     let buckets ← field 0
     let n ← field 4
     require (buckets > 0) "invalid hash bounds"
@@ -255,6 +294,9 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
         require stopped "GNU hash chain exceeds its symbol or file extent"
 
   return bounds
+
+private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : Nat) (visible : Nat → Nat → Nat → Bool) :=
+  (v.hashQuery (Header.format b) sym count visible).run.run b
 
 /-- The width of the *destination*, which may differ from the ELF word. The
     SPARC32 lazy binding may change an entire three-word procedure entry.
@@ -304,9 +346,11 @@ private def Image.classicPPC (v : Image) (b : ByteArray) : Bool :=
     v.has 23 && v.has 0x6ffffff9 && ![17,18,19,35,36,37].any v.has && v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
 
 /-- The referent may outlive its section declaration after an earlier command. -/
-private def Image.classicReferent (v : Image) (src : ByteArray) (va : Nat) : E Area := do
-  let sections := v.ss.toList.filter fun s => [1,8].contains s.kind && (Area.mk s.va s.extent).covers ⟨va,1⟩ &&
-    ((Header.format src).read src (s.base+8) 4).toOption.any (fun flags => flags &&& 2 != 0)
+private def Image.classicReferent (v : Image) (f : Header.Format) (va : Nat) : Reading Area := do
+  let sections ← v.ss.toList.filterM fun s => do
+    unless [1,8].contains s.kind && (Area.mk s.va s.extent).covers ⟨va,1⟩ do return false
+    let bytes ← fetch ⟨s.base+8,4⟩
+    return (f.read bytes 0 4).toOption.any (fun flags => flags &&& 2 != 0)
   let owner ← if sections.isEmpty then Prod.fst <$> mapped v.ps ⟨va,1⟩ else unique sections "ambiguous PowerPC relative referent"
   return ⟨va,owner.va+owner.extent-va⟩
 
@@ -396,28 +440,28 @@ private def Image.mipsGOT (v : Image) (b : ByteArray) (sym : Entry) (worlds : Li
 
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
-private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
-    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : E MemorySupport := do
-  let f := Header.format b
+private def Image.relocationQuery (v : Image) (head : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
+    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) : Reading MemorySupport := do
+  let f := Header.format head
   let w := f.width
   let stride := f.pick 16 24
-  let machine ← f.read b 18 2
+  let machine ← field f 18 2
   let origin := fun (va len : Nat) => do
     let (_,off) ← mapped v.ps ⟨va,len⟩
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
   let alpha := machine == 0x9026
   let sh := machine == 42
-  let sparc := machine == 18 && v.classicPLT b true
-  if machine == 50 then require (v.itaniumPLT b) "unsupported IA-64 linkage"
-  if sh then require (v.classicPLT b false) "unsupported SH linkage"
-  if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
-  let secure := machine == 20 && v.ppc32ABI b
-  let classic := machine == 20 && v.classicPPC b
+  let sparc := machine == 18 && v.classicPLT head true
+  if machine == 50 then require (v.itaniumPLT head) "unsupported IA-64 linkage"
+  if sh then require (v.classicPLT head false) "unsupported SH linkage"
+  if alpha then require (v.alphaPLT head) "unsupported Alpha linkage"
+  let secure := machine == 20 && v.ppc32ABI head
+  let classic := machine == 20 && v.classicPPC head
   let words := v.linkageWords worlds
   let linkageCode := fun stub => do
     let code ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨stub,4⟩) "ambiguous linkage stub"
-    require ((← f.read b (code.base+8) f.width) &&& 6 == 6 && visibleWith 5 v.ps worlds code.file.pos code.va code.file.len) "unmapped linkage code"
+    require ((← field f (code.base+8) f.width) &&& 6 == 6 && visibleWith 5 v.ps worlds code.file.pos code.va code.file.len) "unmapped linkage code"
     return Area.mk code.va code.file.len
   let sparcTable ← if observe && machine == 18 && v.has 23 then do
     require sparc "unsupported SPARC32 linkage"
@@ -427,7 +471,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     let _ ← words va a.len
     pure (some a)
   else pure none
-  let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
+  let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => (do
     let step := (if rela then 3 else 2)*w
     let mut occupied := acc.ranges
     let mut destinations := acc.destinations
@@ -437,7 +481,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
       if observe then occupied := ⟨va,size⟩ :: occupied
       for i in [:size/step] do
         let atRel := off+step*i
-        let info ← f.read b (atRel+w) w
+        let info ← field f (atRel+w) w
         let split := f.pick 256 (2^32)
         let index := info/split
         let kind := info%split
@@ -449,21 +493,21 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         if classic then
           if va == (← v.value 23) then require (kind == 21) "non-jump in classic PLT table"
         if !observe || kind == 0 then continue
-        let dest ← f.read b atRel w
+        let dest ← field f atRel w
         let sym ← origin ((← v.value 6)+stride*index) stride
-        let symbol ← f.read b (sym+f.pick 4 8) w
-        let width ← if classic && [1,22].contains kind then pure w else relocWidth f machine kind (← f.read b (sym+f.pick 8 16) w)
+        let symbol ← field f (sym+f.pick 4 8) w
+        let width ← if classic && [1,22].contains kind then pure w else relocWidth f machine kind (← field f (sym+f.pick 8 16) w)
         if !f.wide && machine == 40 then require (dest%4 == 0) "unaligned ARM relocation slot"
         require ((if f.wide || machine == 22 || machine == 20 || sh || sparc then rela else !rela)) "unsupported relocation format"
         let mut addend := 0
-        if rela then addend ← f.read b (atRel+2*w) w
+        if rela then addend ← field f (atRel+2*w) w
         if machine == 50 then
           require (kind == 129 && va == (← v.value 23) && dest%16 == 0 &&
             !(Area.mk (← v.value 0x70000000) 24).overlaps ⟨dest,16⟩ && symbol == 0 && addend == 0 &&
-            (← f.read b (sym+4) 1) == 18 && (← f.read b (sym+6) 2) == 0) "unsupported IA-64 IPLT descriptor"
+            (← field f (sym+4) 1) == 18 && (← field f (sym+6) 2) == 0) "unsupported IA-64 IPLT descriptor"
           let off ← words dest 16
-          require ((← f.read b (off+8) 8) == (← v.value 3)) "noncanonical lazy global pointer"
-          occupied := (← linkageCode (← f.read b off 8)) :: occupied
+          require ((← field f (off+8) 8) == (← v.value 3)) "noncanonical lazy global pointer"
+          occupied := (← linkageCode (← field f off 8)) :: occupied
         if machine == 8 then
           let plt ← v.value 0x70000032
           require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
@@ -477,12 +521,12 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
             require ((kind == 22 && i < relatives) || kind == 1) "uninspected classic PowerPC relocation"
             let _ ← words dest w
           if !relative then
-            let info ← f.read b (sym+12) 1
-            require (index != 0 && addend == 0 && symbol == 0 && (← f.read b (sym+14) 2) == 0 &&
+            let info ← field f (sym+12) 1
+            require (index != 0 && addend == 0 && symbol == 0 && (← field f (sym+14) 2) == 0 &&
               [1,2].contains (info/16) && [0,2].contains (info%16)) "uninspected classic PowerPC import"
         if alpha || sh || machine == 18 || (machine == 20 && !classic) then
-          let info ← f.read b (sym+f.pick 12 4) 1
-          require ((alpha || sh || sparc || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2) || (sparc && kind == 21 && info%16 == 2 && symbol == dest)) && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
+          let info ← field f (sym+f.pick 12 4) 1
+          require ((alpha || sh || sparc || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2) || (sparc && kind == 21 && info%16 == 2 && symbol == dest)) && (← field f (sym+f.pick 14 6) 2) == 0 &&
             [1,2].contains (info/16) && ([0,2].contains (info%16) || (sh && kind == 163 && info%16 == 1))) "unsupported secure relocation operand"
           let slotOff ← words dest w
           if sh && symbol != 0 then occupied := (← linkageCode symbol) :: occupied
@@ -491,7 +535,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
               ((kind == 164) == (va == (← v.value 23)))) "unexpected SH linkage slot"
           if alpha || (sh && kind == 164) then
             if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← v.value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
-            let initial ← f.read b slotOff w
+            let initial ← field f slotOff w
             occupied := (← linkageCode initial) :: occupied
           if let some a := sparcTable then
             let rel := va+i*step
@@ -502,17 +546,17 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         if !f.wide && ((relative && !classic) || (machine == 3 && kind == 7) || machine == 40 || (machine == 22 && kind == 11)) then
           -- Lazy JMP_SLOT holds a resolver address, independently of its zero REL
           -- addend. ARM GLOB_DAT can use the word as an implicit address addend.
-          let initial ← f.read b (← origin dest w) w
+          let initial ← field f (← origin dest w) w
           occupied := ⟨initial,1⟩ :: occupied
           if machine == 40 then occupied := ⟨initial/2*2,1⟩ :: occupied
           if relative || (machine == 40 && kind == 21) then addend := initial
         let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
-        let ref ← if classic && relative then v.classicReferent b addend else if relative then referent addend else pure ⟨addend,1⟩
+        let ref ← if classic && relative then v.classicReferent f addend else if relative then referent addend else pure ⟨addend,1⟩
         let slot : Area := ⟨dest,width⟩
         destinations := slot :: destinations
         occupied := slot :: ref :: ⟨target,1⟩ :: occupied
         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
-    return MemorySupport.mk occupied destinations
+    return MemorySupport.mk occupied destinations : Reading MemorySupport)
   let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
   if observe && machine == 50 then
     let reserve : Area := ⟨← v.value 0x70000000,24⟩
@@ -524,7 +568,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     let hooks := if sh then got+w else got
     if alpha then require (got%8 == 0) "unaligned Alpha resolver pair"
     let off ← words got (hooks-got+2*w)
-    if sh then require ((← f.read b (off+w) w) == 0) "prelinked SH resolver"
+    if sh then require ((← field f (off+w) w) == 0) "prelinked SH resolver"
     let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
     all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
   if observe && classic then
@@ -550,10 +594,10 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     require (bytes%12 == 0) "invalid secure linkage array"
     let g ← words got 12
     let slots ← if n == 0 then pure 0 else words plt (4*n)
-    let glink ← f.read b (g+4) 4
+    let glink ← field f (g+4) 4
     all := ⟨[⟨got,12⟩,⟨plt,4*n⟩],[⟨got+4,8⟩,⟨plt,4*n⟩]⟩
     for i in [:n] do
-      let stub ← if glink == 0 then f.read b (slots+4*i) 4 else pure (glink+4*i)
+      let stub ← if glink == 0 then field f (slots+4*i) 4 else pure (glink+4*i)
       all := { all with ranges := (← linkageCode stub) :: all.ranges }
   for (ptr,sz,ent,n,rela) in [(7,8,9,0x6ffffff9,true),(17,18,19,0x6ffffffa,false)] do
     if v.has ptr || v.has sz || v.has n then
@@ -569,30 +613,35 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     all ← visit (← v.value 23) (← v.value 2) 0 (ty == 7) all
   return all
 
-private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
+private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
+    (referent : Nat → E Area := fun va => pure ⟨va,1⟩) :=
+  (v.relocationQuery (b.extract 0 64) count observe worlds referent).run.run b
+
+private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand) := do
   let v := {v with pool := .empty}
-  let f := Header.format b
+  let head ← fetch ⟨0,64⟩
+  let f := Header.format head
   let stride := f.pick 16 24
-  let machine ← f.read b 18 2
-  let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
+  let machine ← f.read head 18 2
+  let emptyPpc64 := f.wide && machine == 21 && (f.read head 48 4).toOption == some 2 && v.active.all fun r =>
     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
-  require (emptyPpc64 || (machine == 50 && v.itaniumPLT b) || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+  require (emptyPpc64 || (machine == 50 && v.itaniumPLT head) || ([18,42].contains machine && v.classicPLT head (machine == 18)) || (machine == 0x9026 && v.alphaPLT head) || (machine == 8 && v.mipsO32 head && v.has 3) || (machine == 20 && (v.ppc32ABI head || v.classicPPC head)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
   let mut refs := (v.active.filter (fun r => dynamicName r.tag)).reverse.map fun r =>
     let role := if r.tag == 14 && some r.operand != lastSoname then .earlierSoname else Role.dynamic r.tag
     Operand.mk role r.operand f.width r.value
-  require ((← f.read b (f.pick 50 62) 2) != v.dynamic.info) "shared section-name/dynamic string table"
+  require ((← f.read head (f.pick 50 62) 2) != v.dynamic.info) "shared section-name/dynamic string table"
   for sec in v.ss do
     if sec.info != v.dynamic.info || sec.base == v.dynamic.base then continue
     if sec.kind == 11 || sec.kind == 2 then
       require (v.ss.all (fun s => s.base == sec.base || s.kind == 8 || !s.file.overlaps sec.file)) "overlapping symbol owner"
-      require ((← f.read b (sec.base+f.pick 36 56) f.width) == stride && sec.file.len % stride == 0) "invalid symbol stride"
+      require ((← field f (sec.base+f.pick 36 56) f.width) == stride && sec.file.len % stride == 0) "invalid symbol stride"
       for i in [:sec.file.len/stride] do
         let off := sec.file.pos + stride*i
-        let index ← f.read b off 4
+        let index ← field f off 4
         refs := ⟨if index == 0 then .unnamedSymbol else .symbol,off,4,index⟩ :: refs
     else if sec.kind != 0x6ffffffd && sec.kind != 0x6ffffffe then
       throw "uninterpreted section linked to the dynamic string table"
@@ -610,15 +659,17 @@ private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
     if kind == 11 then
       require (count == stride) "invalid DT_SYMENT"
       let symbols := sec.file.len/stride
-      let _ ← v.hashExtent b sec symbols (fun _ _ _ => true)
-      let _ ← v.relocations b symbols false []
+      let _ ← v.hashQuery f sec symbols (fun _ _ _ => true)
+      let _ ← v.relocationQuery head symbols false []
     else
-      require ((← f.read b (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
+      require ((← field f (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
       let definition := kind == 0x6ffffffd
-      for (provider,off,index) in ← Versions.words b sec.file.pos sec.file.len count definition do
+      for (provider,off,index) in ← Versions.wordQuery f size sec.file.pos sec.file.len count definition do
         let role := if provider then .versionFile else if definition then .versionDef else .versionNeed
         refs := ⟨role,off,4,index⟩ :: refs
   return refs.reverse
+
+private def Image.operands (v : Image) (b : ByteArray) := (v.operandQuery b.size).run.run b
 
 private theorem Image.operands_pool (v : Image) (pool b : ByteArray) :
     ({v with pool := pool} : Image).operands b = v.operands b := by cases v; rfl
@@ -694,34 +745,45 @@ private def assign (f : Header.Format) (original : ByteArray) (refs : List Refer
 
 /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
     can subscribe to its parsed table instead of all its representation bytes. -/
-private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
-    (dynamicRoot : Option Entry) : E (List (Nat × Nat × Area)) := do
-  let f := Header.format b
+private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
+  let wanted := "_DYNAMIC".toUTF8.push 0
+  if i+wanted.size > area.len then return false
+  for c in wanted.data, p in [:wanted.size] do
+    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
+  return true
+
+private def objectQuery (ss : Array Entry) (memory : Area)
+    (dynamicRoot : Option Entry) : Acquisition.Reading (List (Nat × Nat × Area)) := do
+  let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
   let stride := f.pick 16 24
   let mut reads := []
   for s in ss do
     if s.kind != 2 && s.kind != 11 then continue
-    require ((← f.read b (s.base+f.pick 36 56) f.width) == stride && s.file.len % stride == 0) "invalid symbol stride"
+    liftExcept <| require ((← Acquisition.field f (s.base+f.pick 36 56) f.width) == stride && s.file.len % stride == 0) "invalid symbol stride"
     for i in [:s.file.len/stride] do
       let recPos := s.file.pos+stride*i
-      let info ← f.read b (recPos+f.pick 12 4) 1
-      let owner ← f.read b (recPos+f.pick 14 6) 2
+      let info ← Acquisition.field f (recPos+f.pick 12 4) 1
+      let owner ← Acquisition.field f (recPos+f.pick 14 6) 2
       if info % 16 != 1 || owner == 0 then continue
-      let va ← f.read b (recPos+f.pick 4 8) f.width
-      let size ← f.read b (recPos+f.pick 8 16) f.width
+      let va ← Acquisition.field f (recPos+f.pick 4 8) f.width
+      let size ← Acquisition.field f (recPos+f.pick 8 16) f.width
       let ⟨lo,hi⟩ := intersection (va...(va+size)) (memory.pos...memory.stop)
       if lo < hi then
         -- GNU gold declares the DYNAMIC root itself as a hidden local object.
         -- Its value is the interpreted table, including the requested edits.
         if let some d := dynamicRoot then
           if info == 1 && va == d.va && size == d.file.len && (ss[owner]?.map (·.base)) == some d.base &&
-              (← f.read b (recPos+f.pick 13 5) 1) % 4 == 2 then
+              (← Acquisition.field f (recPos+f.pick 13 5) 1) % 4 == 2 then
             if let some strings := ss[s.info]? then
-              if strings.kind == 3 &&
-                  (StringPool.lookup (strings.file.bytes b) (← f.read b recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
+              if strings.kind == 3 && (← dynamicName strings.file (← Acquisition.field f recPos 4)) then
                 continue
         reads := (s.base,i,⟨lo-memory.pos,hi-lo⟩) :: reads
   return reads
+
+
+private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
+    (dynamicRoot : Option Entry) : E (List (Nat × Nat × Area)) :=
+  (objectQuery ss memory dynamicRoot).run.run b
 
 private def uninspectedRelocTag (machine t : Nat) :=
   (machine == 183 && [0x70000011,0x70000012,0x70000013].contains t) ||
@@ -1189,10 +1251,13 @@ def Realizes (src out : ByteArray) (request : Request) : Prop :=
 def StoredPaths (src out : ByteArray) (request : Request) (keepPool : Bool := false) : Prop :=
   ∃ ws, pathWindows src out request keepPool = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
 
-private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) := do
+private def Image.objectValues (v : Image) : Acquisition.Reading (List (Nat × Nat × ByteArray)) := do
   let d := v.dynamic
-  return (← objectWindows v.ss b ⟨d.va,d.file.len⟩ (some d)).map fun (owner,i,w) =>
-    (owner,i,(Area.mk (d.file.pos+w.pos) w.len).bytes b)
+  (← objectQuery v.ss ⟨d.va,d.file.len⟩ (some d)).mapM fun (owner,i,w) => do
+    return (owner,i,← Acquisition.fetch ⟨d.file.pos+w.pos,w.len⟩)
+
+private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) :=
+  v.objectValues.run.run b
 
 private def keepDynamicObjects (old fresh : Image) (src out : ByteArray) : E Unit := do
   if src == out then return
