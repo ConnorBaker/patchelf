@@ -1,0 +1,40 @@
+reference 682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a
+selected 1003e2c8e33eec8597e09658ca26dc097b3283d629b5b223c14125d6c7fefba4
+filtered afd67c35bb575c8a9957667a2b122ba9209d97aac3a59522414ea61c52d68864
+unused     reference flagged=0 direct, guest (29, 74), section byte 74
+unused     reference flagged=1 direct, guest (29, 74), section byte 74
+unused     selected flagged=0 relocated, guest (29, 74), section byte 74
+unused     selected flagged=1 refused; destination intact
+unused     filtered flagged=0 direct, guest (29, 74), section byte 74
+unused     filtered flagged=1 direct, guest (29, 74), section byte 74
+live       reference flagged=0 direct, guest (29, 110), section byte 74
+live       reference flagged=1 direct, guest (29, 110), section byte 74
+live       selected flagged=0 relocated, guest (29, 111), section byte 74
+live       selected flagged=1 refused; destination intact
+live       filtered flagged=0 direct, guest (29, 110), section byte 74
+live       filtered flagged=1 direct, guest (29, 110), section byte 74
+allocated  reference flagged=0 direct, guest (29, 110), section byte 110
+allocated  reference flagged=1 direct, guest (29, 110), section byte 110
+allocated  selected flagged=0 relocated, guest (29, 111), section byte None
+allocated  selected flagged=1 refused; destination intact
+allocated  filtered flagged=0 relocated, guest (29, 111), section byte None
+allocated  filtered flagged=1 refused; destination intact
+equal      reference flagged=0 direct, guest (29, 36), section byte 74
+equal      reference flagged=1 direct, guest (29, 36), section byte 74
+equal      selected flagged=0 direct, guest (29, 36), section byte 74
+equal      selected flagged=1 direct, guest (29, 36), section byte 74
+equal      filtered flagged=0 direct, guest (29, 36), section byte 74
+equal      filtered flagged=1 direct, guest (29, 36), section byte 74
+exclusive  reference flagged=0 direct, guest (29, 0), section byte 74
+exclusive  reference flagged=1 direct, guest (29, 0), section byte 74
+exclusive  selected flagged=0 direct, guest (29, 0), section byte 74
+exclusive  selected flagged=1 direct, guest (29, 0), section byte 74
+exclusive  filtered flagged=0 direct, guest (29, 0), section byte 74
+exclusive  filtered flagged=1 direct, guest (29, 0), section byte 74
+12 distinguishing instruction bytes at file offsets [708, 709, 710, 711, 712, 713, 714, 715, 716, 717, 718, 719]
+export.so        reference dlsym byte 110; flagged published
+export.so        selected dlsym byte 111; flagged refused
+export.so        filtered dlsym byte 111; flagged refused
+export-debug.so  reference dlsym byte 110; flagged published
+export-debug.so  selected dlsym byte 111; flagged refused
+export-debug.so  filtered dlsym byte 111; flagged refused

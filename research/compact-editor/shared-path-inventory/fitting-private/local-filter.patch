@@ -1,0 +1,12 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -498,6 +498,9 @@
+       let info ← f.read b (recPos+f.pick 12 4) 1
+       let owner ← f.read b (recPos+f.pick 14 6) 2
+       if info % 16 != 1 || owner == 0 then continue
++      if s.kind == 2 && info == 1 then
++        if let some definition := ss[owner]? then
++          if (← f.read b (definition.base+8) f.width) &&& 2 == 0 then continue
+       let va ← f.read b (recPos+f.pick 4 8) f.width
+       let size ← f.read b (recPos+f.pick 8 16) f.width
+       let ⟨lo,hi⟩ := intersection (va...(va+size)) (memory.pos...memory.stop)
