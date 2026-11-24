@@ -1,0 +1,11 @@
+# Package processes on the joined release
+
+Git archive `37d4007d6d4108198e8bcec9aaabc22fa1ce98dd` built in 57 Lake jobs on AArch64 Linux. Its SHA-256 was `739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6`. Each test below used that executable. The receipt records the source and test hashes, fresh process results, and raw stdout/stderr in hex for the argv comparisons. [Receipt](packages.json.gz)
+
+| Consumer | Observed result |
+| --- | --- |
+| Unmodified auditwheel 6.8.2 | Repair completed. Independent file queries found the bundled provider's hashed SONAME in NEEDED and `$ORIGIN/../relocprobe.libs` in RPATH. After pip installation, moving the wheel contents and withdrawing the original provider, the module imported and returned 73. Withdrawing its bundled provider broke the import. Configured C++ matched, while the pre-version Lean binary failed the version gate. |
+| Unmodified conda-build and micromamba | Five actual archives, each installed twice. All fresh installs ran. Default and explicit patchelf each made two Lean queries and two Lean writes. Their moved installations returned 73. LIEF read paths with Lean but performed its own writes. Its GNU RUNPATH input and the relocation-disabled control failed after moving an existing installation. Switching the input to RPATH enabled LIEF to survive the move. Each withdrawn-provider check returned 127. |
+| Ordered filenames and publication | All 33 argument sequences ran on the release, configured C++, and prior Lean `5fa144a4a`. The release handled a dash-prefixed installed Conda zlib, literal `--`, and POSIX filenames with non-UTF-8 bytes. A later missing input preserved the earlier updated RPATH and SONAME stdout; the library still reported version 1.3.2. |
+
+Run the three linked programs using the prerequisites and argv documented by each. The earlier direct comparator for the wheel case is the pre-version Lean binary `a6708e53`; for filename handling it is `927aedf2`. A second traced wheel run reproduced the result and captured the four actual editor invocations. [Wheel replay](../../../version-interface/replay.py) · [Conda package replay](../../../version-interface/conda-post/replay.py) · [Filename replay](../../../argv-filenames/replay.py)
