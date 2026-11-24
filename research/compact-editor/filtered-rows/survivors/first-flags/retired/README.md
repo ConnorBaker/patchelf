@@ -22,6 +22,8 @@ A second GNU ld script gave the dynamic table's first index byte a global, size-
 | Low byte of first NEEDED index | Succeeds, exported byte changes 48 → 64 | Refuses at initialized-object check | Refuses at initialized-object check |
 | Adjacent byte of same word | Succeeds, exported byte stays 0 | Refuses at final changed-operation guard | Succeeds, exported byte stays 0 |
 
+The integrated candidate at `6e2c9c9f8` reproduced both neighboring-byte results with a fresh build of the comparator, the two earlier editors and a new linked package. Native `262628dd` returned 74 on the admitted package. [Independent joined run](joined-subscribers.json.gz)
+
 The candidate also passed the existing `comparison.libraries` and `deletion.check` fixture with the same C++ reference. The first isolated invocation omitted the fixture's loader setup and was discarded. The recorded run includes that setup. The experiment supports composing admitted operations in their actual phase order. Equivalence on arbitrary layouts, independently enrolled observers and other combinations remains open. [Maintained deletion cases](../../../../../../editor/tests/deletion.py) · [Bound sources and result](results.json.gz)
 
 For replay use the little-endian ELF64 Linux/glibc environment of the [parent experiment](../README.md). Build each patch separately on an archive of `6658adc34985872dab13803bcabe5ce8b6845590` with Lean `v4.36.0-rc2` and `lake build patchelf` in `editor`. Generate the moved package with the parent script. Then invoke these scripts with the resulting experiment directory.
