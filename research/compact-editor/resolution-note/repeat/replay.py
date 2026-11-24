@@ -46,6 +46,14 @@ def selected_status():
     if receipt != (ledger.parent / suite["supplementary_evidence"]["current_receipt"]).resolve():
         raise ValueError("plan and suite ledger refer to different package test receipts")
     package_tests = json.loads(gzip.decompress(checked(receipt, selected["suite_receipt_sha256"])))
+    if "link_inputs" in package_tests:
+        tested_source = package_tests["candidate"]
+        tested_upstream = package_tests["upstream"]
+        tested_binary = package_tests["native"]["candidate"]
+    else:
+        tested_source = package_tests["source_commit"]
+        tested_upstream = package_tests["upstream_cpp_and_tests"]
+        tested_binary = package_tests["native"]["release"]["sha256"]
     manifest = (research / selected["proof_release"]).resolve()
     if manifest.parent != HERE:
         raise ValueError(f"unrecognized proof release: {manifest}")
@@ -55,9 +63,9 @@ def selected_status():
     failures = [name for name, _, verdict, _ in suite["cases"] if verdict == "FAIL"]
     for key, actual in (("source", proof["commit"]), ("proof_distribution", proof.get("distribution", proof["commit"])),
                         ("source", suite["source"]["compact_source_commit"]),
-                        ("source", package_tests["source_commit"]), ("upstream", package_tests["upstream_cpp_and_tests"]),
+                        ("source", tested_source), ("upstream", tested_upstream),
                         ("binary", proof["editor_sha256"]), ("binary", suite["executables"]["compact"]["sha256"]),
-                        ("binary", package_tests["native"]["release"]["sha256"]),
+                        ("binary", tested_binary),
                         ("remaining_official_failures", failures)):
         if selected[key] != actual:
             raise ValueError(f"plan differs from receipt for {key}: {actual}")

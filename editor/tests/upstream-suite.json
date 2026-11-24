@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "e2a477f01f5b4640c2b80f75a73c661f4522256e0eacaefa33d5fd2705f8ed86",
+      "editor/Editor/Dynamic.lean": "f246fcb308a45f2720c921dba16605fea86043189538a8e8e8dcc270ba5079e8",
       "editor/Editor/DynamicPrefixProof.lean": "cc6c0cdf2df0b55dd78e6af8bf0e27a7a4c6029d79ab40bfcab78a97e43c414e",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -27,15 +27,15 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "ea763fbe1088cdc9c5f1f6fb79c147fe8d83627f1184f767e8bd97341228620d",
+      "editor/Main.lean": "fc1ba43bd42cf878e9efa6987197c01d570c8ba4ca454dae87d602c97d13325a",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The cold ordinary and proof builds produced the exact native used for stock, maintained and package comparisons. One source revision contains all three inputs.",
-    "compact_source_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f",
-    "compact_proof_distribution_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f",
-    "compact_maintained_tests_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f"
+    "compact_identity": "Cold native and proof builds use the joined revision. The fixed stock and maintained tests used identical ordinary source, driver inputs and native digest. The release matrix records the proof inputs that differed in that test staging.",
+    "compact_source_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
+    "compact_proof_distribution_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
+    "compact_maintained_tests_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -73,12 +73,12 @@
   },
   "executables": {
     "cpp": {
-      "sha256": "d3c61abd17d6a31bff4392528e91f906a5fd90564028ebb8ff109716d6dc82a2",
+      "sha256": "fa88d69bd65b2632503a622926e51a295cf00ebd07ba58203d6730e6b25600eb",
       "bytes": 4244432
     },
     "compact": {
-      "sha256": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
-      "bytes": 8831496
+      "sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+      "bytes": 8835608
     }
   },
   "totals": {
@@ -132,7 +132,7 @@
       "bfd",
       "gold"
     ],
-    "comparison": "Both runs used the same seed and restored pristine generated input kit. Each recorded 25 passes from 33 attempts."
+    "comparison": "The joined fixed run and all three zsh runs recorded 25 passes and eight skips in 33 seeded attempts. The preceding release also recorded this result for both fixed-profile editors."
   },
   "cases_columns": [
     "test",
@@ -145,13 +145,13 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size.",
-    "pristine_generated_tests_tar_sha256": "9a2806bcbfc2bf93561c1702bff3e8ef5388bc311fa5d1d8f9183e1040a703f3"
+    "pristine_generated_tests_tar_sha256": "6daa1c29e6b5efeb1772eeb3c853b087009e712c3eec6a50a85f3f0967dffc16"
   },
   "baseline": {
-    "git_object": "f888dd53449aeeb53c7c69984438d26eea67bc53:editor/tests/upstream-suite.json",
-    "sha256": "12ca1de3af4369f16cfd825c8602739121921d7bab9f6a09e3995135621aa819",
-    "native_sha256": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
-    "scope": "All 74 AArch64 script verdicts agree with the 6658 release in each of the two PATH profiles."
+    "git_object": "f8bfb933b53b84cd02d89b236c81e1c307df637b:editor/tests/upstream-suite.json",
+    "sha256": "92aed6e496b5c752448f264fc7d02ec691ad1705ab93250f5a6aca39c278ae43",
+    "native_sha256": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
+    "scope": "All 74 AArch64 script verdicts agree with the 6e2c9c9f8 release in each PATH profile."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1417,8 +1417,8 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
     "scope": "The selected release receipt binds complete fixed and true zsh-enriched stock profiles, the maintained four-architecture guest and NAR comparisons, four versioned and a three-editor auditwheel repair, and five real conda-build installations. Earlier separately identified targeted interpreter/debug measurements retain their historical source bindings.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
@@ -1449,7 +1449,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1460,6 +1460,7 @@
     "previous_c692_package_suite": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
     "previous_c653_package_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4.json.gz",
     "previous_5d9_package_argv_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4-package-argv.json.gz",
-    "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz"
+    "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
+    "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz"
   }
 }
