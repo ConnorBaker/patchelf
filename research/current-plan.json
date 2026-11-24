@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T09:53:23Z",
+  "updated_utc": "2026-11-24T10:03:04Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "ceb7cec4679214645e9fbfa018036f6705dd715d",
-    "binary": "5bbb6bd555a99897022cca8213a84936012b21f04891113d705023ab9c1eea54",
+    "source": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
+    "binary": "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-argv/whole-suite/README.md",
+    "suite_receipt": "compact-editor/raw-argv/except-transformer/whole-suite/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,29 +30,29 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3718,
-      "lean_with_registered_proofs": 4919,
-      "registered_names": 22,
-      "distinct_statements": 21,
+      "ordinary_lean": 3751,
+      "lean_with_registered_proofs": 4953,
+      "registered_names": 24,
+      "distinct_statements": 23,
       "native_c": 123,
       "lake": 17,
       "python_test_files": 23,
-      "maintained_python_test_lines": 3970,
-      "direct_proof_package_support": 101,
-      "total_editor_and_direct_proof_package": 5160,
+      "maintained_python_test_lines": 4025,
+      "direct_proof_package_support": 106,
+      "total_editor_and_direct_proof_package": 5199,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 5286,
+      "total_with_direct_release_authentication": 5325,
       "native_language": "C++"
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-raw-argv.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-named-needed.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release ceb7cec46 uses exact POSIX argument bytes and classifies GNU objects, archives and linker scripts at the public file entry. The direct proof package retains all 19 previous theorem types and adds three byte-entry laws. Ordinary Lean grew by 46 lines since 1f43e6e48 and 382 since 18b26c364. Ten upstream passes were gained across that interval. The current suite still has two failures and ten skips.",
-    "next_action": "Test the named dependency printer at its own public stage, including multiple names, bounded exhaustion and a later failure after earlier stdout. Compare core ExceptT with the adapted EIO file action at identical stream and package observations. Close the fitting RUNPATH constructor against original resources beyond public name readback, and compare both growth directions at matched old-address and active-index readings.",
+    "status": "Release dddfd3e8f emits the ordered, section-named NEEDED query and uses ExceptT ByteArray IO for byte errors alongside ordinary file IO. It supports partial stdout and bounded exhaustion. A runnable file with a renamed .dynamic now loses an earlier successful print, matching upstream. Over ceb7cec46 the typed file-action change saves seven fully accounted lines at matched behavior. The new query and source theorem cost 46. The whole ordinary closure grew by 415 lines over 18b26c364 while gaining ten upstream passes.",
+    "next_action": "Discharge the fitting RUNPATH constructor’s remaining numeric-operand and initialized-object frame premises from original source geometry through the current POSIX entry. Use the working changed-byte and neighbor packages to distinguish admissible layouts. On the shared-symbol regression compare the compiled old-index read and occupied original ranges before promoting any placement policy.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -119,6 +119,24 @@
         "revision": "a4782dfc2",
         "evidence": "compact-editor/header-diagnostics/README.md",
         "limit": "A total classifier preserves the previous Lean admission domain on every byte array. Independent GNU tests establish five packaging diagnostics and multi-file order. General diagnostic parity remains open."
+      },
+      "named_dependency_query": {
+        "source": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
+        "evidence": "compact-editor/needed-listing/README.md",
+        "limit": "The theorem derives ordered lookup effects from original cells up to stop or exhaustion. IO tests cover partial stdout, subsequent refusal, and a lost prior success when the named table is absent. On disagreeing owners the public printer and deletion can observe different spellings."
+      },
+      "except_transformer": {
+        "evidence": "compact-editor/raw-argv/except-transformer/README.md",
+        "limit": "21 of 22 previous named types are identical. An explicit theorem transports the literal action to the former combined EIO type with the same resulting world. Standalone change saves eleven materialized Lean lines and adds four Audit lines."
+      },
+      "predecessor_string_storage": {
+        "evidence": "compact-editor/shared-path-inventory/no-clobber/next-rela/predecessor/README.md",
+        "limit": "Backwards growth passes the stock script and breaks a running active DT_STRTAB + original index reader. A forward construction preserves it on a linked package with mapped padding after both relocation tables. Stock has zero bytes there."
+      },
+      "fitting_publication": {
+        "revision": "475c3f595",
+        "evidence": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/README.md",
+        "limit": "383 extra proof lines on 1f43e6e48 derive the single-write winner, ordered name roster and actual file action given numeric and initialized-object frame facts. Two of those still concern the emitted file. This is a research theorem."
       }
     }
   },
@@ -138,7 +156,7 @@
     "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. The old-section modifier has qualified coverage. Regular-file POSIX arguments are supported. The version/help text, some diagnostics and FIFO response semantics differ from upstream.",
     "Derive changed-file construction from affordable original resources. Interior tail placement preserves the GNU program table and a first NOTE can be built on tested packages. Successful checks, finite enrolled fixtures and the source-only no-work BUILD theorem each have a different proof scope.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Demonstrate a very small whole editor at matched behavior and guarantees. On 49fcd39bf the direct proof distribution saved 1,223 authenticated build-input lines at equal scope. Additional request and loader meanings have expanded the ordinary editor by 382 Lean lines since 18b26c364."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. The direct proof distribution saved 1,223 authenticated build-input lines on 49fcd39bf at equal scope. Additional request and loader meanings have expanded the ordinary editor by 415 Lean lines since 18b26c364."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
