@@ -2,7 +2,9 @@
 
 ## Which version records can share storage?
 
-LLD links each header separately to its successor and its auxiliary list. Following those links restored a real zlib relocation with four more ordinary lines. Requiring physically disjoint records then refused a GNU library whose two definitions agree on one parent. Six extra lines in total allow that shared definition and still reject a neighboring overlap. Test both consumers and report error precedence separately. For first RUNPATH, compare a program reading its compiled DYNAMIC address with the loader-selected table and price each promised read. [Candidate, laws and file executions](compact-editor/active-table-source/lld-first/README.md)
+LLD links each header separately to its successor and its auxiliary list. Following those links restored a real zlib relocation with four more ordinary lines. Requiring physically disjoint records then refused a GNU library whose two definitions agree on one parent. Six extra lines in total allow that shared definition and still reject a neighboring overlap. A five-child hierarchy then exposed a second restriction. A parent reference denotes an occurrence even when another child reads the same cell. Count distinct storage for physical overlap, preserve each parent occurrence in the returned observations, and state any independent work budget. The existing candidate counts occurrences against physical section size. Eight unreferenced bytes reversed its decision on the same nine working functions. [Nine-function replay](compact-editor/active-table-source/lld-first/version-law/shared-suffix.py)
+
+Test both consumers and report error precedence separately. For first RUNPATH, compare a program reading its compiled DYNAMIC address with the loader-selected table and price each promised read. [Candidate, laws and file executions](compact-editor/active-table-source/lld-first/README.md)
 
 ## Which inputs determine the write?
 
