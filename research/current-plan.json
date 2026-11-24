@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T16:53:29Z",
+  "updated_utc": "2026-11-24T17:04:16Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "893699da6315bca3a80541d4666bdade053f5b90",
-    "binary": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+    "source": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+    "binary": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -36,30 +36,30 @@
       "scope": "48 ordinary, seven placement and five additional packaging scripts on fixed PATH. The latter include a loader-only control. Automake lists unverified empty-note.sh twice."
     },
     "cost": {
-      "ordinary_lean": 4107,
-      "lean_with_registered_proofs": 7093,
+      "ordinary_lean": 4121,
+      "lean_with_registered_proofs": 7107,
       "registered_names": 33,
       "distinct_statements": 32,
-      "native_c": 101,
+      "native_c": 110,
       "lake": 18,
       "python_test_files": 25,
-      "maintained_python_test_lines": 4622,
+      "maintained_python_test_lines": 4649,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7331,
+      "total_editor_and_direct_proof_package": 7354,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7457,
+      "total_with_direct_release_authentication": 7480,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-preferred-dynamic.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-bounded-rename.json",
     "remaining_official_failures": [],
-    "proof_distribution": "893699da6315bca3a80541d4666bdade053f5b90",
-    "suite_receipt_sha256": "449f01c960b0fa1e16b3d56fc33054de8ad41c0896abcc84710bf99393d0854d",
-    "maintained_tests_commit": "893699da6315bca3a80541d4666bdade053f5b90"
+    "proof_distribution": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+    "suite_receipt_sha256": "58d4019a6a16c38da62b33ea73dec6b824de2b481a6cc18c7d26cc2a8ad37d6e",
+    "maintained_tests_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417"
   },
   "current_gate": {
-    "status": "893699da6 is selected. A first DEBUG or FLAGS₁ row and new names share an existing-page DYNAMIC placement. Twelve previously refused PIE edits now work. Installed Nix zlib keeps its post-startup read-only protection, old table bytes and compression behavior after a first flagged DEBUG insertion. This increased full Lean source by 24 lines.",
-    "next_action": "Compare the ordinary file action and its largest source constructors against a shared executable reading of original byte windows and assignments. Test whether core WP composition actually retires duplicate effect proofs across two public actions. Use a flagged symbol rename and its hash/old-section consumers as the missing public interaction. Compare whole costs with a control that takes any independent simplifications.",
+    "status": "78b0b97fa is selected. RUNPATH response operands and positional ELF inputs use their original stat size. A flagged symbol rename now retains original string-pool bytes and runs a renamed Nix zlib client. The integrated direct package grew by 23 lines. The loader can still distinguish upstream and Lean by the ordinal passed to an audit module.",
+    "next_action": "Eliminate reading a complete symbol map when its producer has supplied a terminating blank line. Compare the actual file action, shared ELF geometry and patch-origin interpretation against their full largest source constructors. Test whether one allocation resource discharges both fresh BUILD and RUNPATH observations. Count any independent proof simplifications on the previous implementation first.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -557,6 +557,17 @@
         "integrated": "893699da6315bca3a80541d4666bdade053f5b90",
         "integrated_result": "compact-editor/debug-source/first-move/shared/integrated.json",
         "scope": "All prior successful bare DEBUG files agree. FLAGS1 and name admission use original-capacity hypotheses. Twenty-four previously working DSO requests pass; eight fallback files agree with their previous outputs. The page law concerns the constructed mapping. General original-resource sufficiency across all final publications is open."
+      },
+      "response_and_rename": {
+        "revision": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+        "package": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/nix.md",
+        "cross_command": "compact-editor/raw-argv/response-size/map-stream/README.md",
+        "source_read": "compact-editor/raw-argv/response-size/current-reads/on-first-debug/README.md",
+        "scope": "The original stat, open, actual sized read and requested OS ABI constrain the public write. Six registered types have the revised read premise. Renamed lookup behavior and the original name pool agree on the verified packages. GNU hash rebuild can use different symbol ordinals. An open symbol-map producer exposes a completion difference after a blank line."
+      },
+      "ordinary_source_sharing": {
+        "evidence": "compact-editor/version-interface/source-domain/name-interpretation/ordinary-selection/README.md",
+        "result": "All-input equality and four actual wheel repairs on fd0e. Factoring the source calculation saves ten full Lean lines beyond a proof-only five-line control while adding nineteen ordinary lines. Eliminating two extra original reads ties the proof-only control."
       }
     }
   },
@@ -574,7 +585,7 @@
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
   "open": [
-    "Complete public command, diagnostic, platform, cache and multi-file parity. The new AArch64 binary has fresh verdicts on 60 distinct scripts and 14 unverified names. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
+    "Complete public command, diagnostic, platform, cache and multi-file parity. The new AArch64 binary has fresh verdicts on 60 distinct scripts and 14 unverified names. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, still-open symbol maps, some old-section operations and diagnostics retain coverage gaps.",
     "Extend original-file construction to fresh placements shared by first BUILD and path growth, additional dependency/name assignments, and composed commands beyond the admitted wheel and Nix cases. Use the resources and names returned by the preceding actual operation.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Demonstrate a very small whole editor at matched behavior and guarantees. The live maintained counts are in production_current.cost. Compare complete executable and proof distributions. Identify expansions in source admission and changes to published file effects or diagnostics. Count historical inclusion proofs separately."
