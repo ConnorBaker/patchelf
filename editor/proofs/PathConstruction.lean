@@ -14,18 +14,6 @@ open private refsIn graph from Roster
 open private role idx spelling from Resident
 
 namespace FitPath
-private def editedRef (req : Request) (r : Reference) : Reference :=
-  let op := Reference.toOperand r
-  let (target,name) := req (role r,spelling r)
-  Reference.mk (Operand.mk target (Operand.offset op) (Operand.width op) (idx r)) name
-
-private theorem names (req : Request) (rs : List Reference) :
-    readings (rs.map (editedRef req)) = (readings rs).map req := by
-  simp only [readings,List.map_map]
-  apply List.map_congr_left
-  intro r _
-  rfl
-
 def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
   (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
 
@@ -41,15 +29,13 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
   have sourcePool : Image.pool g.after = localPool := pool.trans (Fit.window src ws a bound)
   let q := (Image.operandQuery g.after src.size).run
   let ⟨nums,hn⟩ ← (witness (q.run src)).toOption
-  let rs := s.rs.map (editedRef req)
-  let ⟨held,elected⟩ ← verified (Fit.Local.permits q src ws = true ∧ nums = rs.map Reference.toOperand)
+  let ⟨held⟩ ← verified (Fit.Local.permits q src ws = true)
   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
     unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
-  let ⟨spells⟩ ← verified (∀ r ∈ rs, (StringPool.lookup localPool (idx r)).toOption = some (spelling r))
+  let ⟨rs,reading,wanted⟩ ← Fit.localRoster localPool nums ((readings s.rs).map req)
   have refs : Image.references g.after (emit src ws) = .ok rs := by
     change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _
-    simp only [numeric,sourcePool,bind,Except.bind]
-    exact (graph ..).mpr ⟨elected,fun r hr => okOfSome (spells r hr)⟩
+    simpa only [numeric,sourcePool,bind,Except.bind] using reading
   let ⟨obj,old⟩ ← (witness (Image.dynamicObjects s.v src)).toOption
   let ⟨free⟩ ← verified (Fit.Local.permits (Image.objectValues s.v).run src ws = true)
   have objectsSame : Image.objectValues g.after = Image.objectValues s.v := by
@@ -74,7 +60,7 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
   return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
-    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
 def certify (src : ByteArray) (req : Request) (tag : Nat) :
     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
   let s ← select src req

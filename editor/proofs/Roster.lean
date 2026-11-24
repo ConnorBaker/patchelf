@@ -33,6 +33,12 @@ private theorem graph (pool : ByteArray) (ops : List Operand) (rs : List Referen
       | nil => simp [bind,Except.bind,pure,Except.pure]
       | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
 
+/-- Interpret the original-derived numeric operands using the pool proposed for this phase. -/
+def localRoster (pool : ByteArray) (ops : List Operand) (want : Observations) :
+    Option {rs : List Reference // refsIn pool ops = .ok rs ∧ readings rs = want} := do
+  let ⟨rs,found⟩ ← (witness (refsIn pool ops)).toOption
+  if h : readings rs = want then some ⟨rs,found,h⟩ else none
+
 /-- Transport the complete role-indexed reference roster from an original terminated pool.
     Every hypothesis is about the original operands and strings or the requested edit. -/
 theorem fittingRoster {ops : List Operand} {rs : List Reference}
