@@ -1,0 +1,79 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -164,11 +164,8 @@
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)
+ 
+-private def debugLine (msg : ByteArray) : BaseIO Unit :=
+-  discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
+-
+ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+-  let trace : Option (ByteArray → IO Unit) := if c.debug then some (fun msg => liftM (debugLine msg)) else none
++  let trace := if c.debug then some (fun (msg : ByteArray) => do (← IO.getStderr).write (msg.push 10)) else none
+   IO.ofExcept (Header.check src)
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   if c.printAbi then
+@@ -183,31 +180,27 @@
+       let old ← IO.ofExcept (Dynamic.soname b)
+       if c.printSoname then
+         if let some name := old then
+-          if !name.isEmpty then line name else if c.debug then debugLine ("DT_SONAME is empty").toUTF8
+-        else if c.debug then debugLine ("no DT_SONAME found").toUTF8
++          if !name.isEmpty then line name else if c.debug then IO.eprintln "DT_SONAME is empty"
++        else if c.debug then IO.eprintln "no DT_SONAME found"
+       if let some name := c.soname then
+         if old != some name then
+           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
+           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+-    else if c.debug then debugLine ("this is not a dynamic library").toUTF8
++    else if c.debug then IO.eprintln "this is not a dynamic library"
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+-  let pathNames := fun bytes => do
+-    let ns ← IO.ofExcept (Dynamic.pathNames? bytes)
+-    if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
+-    return ns
+   if c.printPath then
+-    if let some ns ← pathNames b then line ((current ns).getD .empty)
++    if let some ns ← IO.ofExcept (Dynamic.pathNames? b) then line ((current ns).getD .empty)
+   if c.printStack then
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+     b ← IO.ofExcept (Stack.set b executable)
+   let mut edited := b
+-  let paths ← if changePath then pathNames b else pure none
++  let paths ← if changePath then IO.ofExcept (Dynamic.pathNames? b) else pure none
+   let names := paths.getD []
+   let legacy := selected names 15
+   if paths.isSome && c.removePath && !c.shrink then
+@@ -226,7 +219,7 @@
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+           (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
+     else
+-      if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
++      if c.debug && c.shrink then IO.eprintln "no RPATH to shrink"
+       let path := (c.setPath <|> c.addPath).getD .empty
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+@@ -259,14 +252,14 @@
+     let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+     for file in c.inputs do
+       if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
+-        debugLine (s!"patching ELF file '{file}'").toUTF8
++        IO.eprintln s!"patching ELF file '{file}'"
+       let src ← readInput file
+       let out ← change src c
+       if c.output.isSome || !c.clearVersions.isEmpty || out != src then
+         let dest := (c.output.filter (!·.isEmpty)).getD file
+         if c.debug then
+-          if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
+-          debugLine (s!"writing {dest}").toUTF8
++          if c.clearVersions.isEmpty && out == src then IO.eprintln "not modified, but alwaysWrite=true"
++          IO.eprintln s!"writing {dest}"
+         Editor.writeOutput dest out
+     return (0 : UInt32)
+   catch e =>
