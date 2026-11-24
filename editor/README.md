@@ -8,6 +8,8 @@ The [live plan](../research/current-plan.json) identifies the runnable binary, i
 
 The program-header table can lie inside a section that a running package reads. When a growing string pool fits within its original LOAD, the editor can keep that table at its original location and retain its relationship to the following buffer. An enrolled byte that would acquire a different value rules out the placement. The PowerPC implementation admits the relocation-free ELFv2 profile in either byte order and a GNU ELF32 executable with the inspected GOT and PLT. MIPS O32 uses the same width-aware word reader on both byte orders and separate readings for its primary GOT, PLT and debugger pointer. [Embedded program table](../research/compact-editor/program-header-owners/README.md) · [PowerPC package observations](../research/compact-editor/powerpc-linkage/README.md) · [MIPS package observations](../research/compact-editor/mips-linkage/README.md)
 
+On GNU Alpha executables with the supported procedure linkage table, the startup reader uses two resolver words and each relocation supplies its own destination. The editor retains the original aligned LOADs. The official package runs on an 8192-byte-page guest with the default page option and with an explicit request for 4096 or 8192. IA-64 unwind decoding still depends on a separate base-address constraint. [Source and running consumers](../research/compact-editor/foreign-path-inventory/alpha-ia64/README.md)
+
 From this directory on Linux with a C compiler and the pinned toolchain:
 
 ```sh
