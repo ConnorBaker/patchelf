@@ -1,0 +1,36 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -338,15 +338,18 @@
+-    if machine == 18 && kind == 21 then return 12
+-    require ((machine == 18 && kind == 20) || (machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
+-      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127) || (machine == 42 && [163,164].contains kind)) "unsupported ELF32 relocation"
+-    return 4
+-  if machine == 50 && kind == 129 then return 16
+-  if machine == 0x9026 && kind == 26 then return 8
+-  require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
+-  if kind == 5 || kind == 1024 then return symSize
+-  if kind == 36 || kind == 1031 then return 16
+-  if [14,15].contains kind then return 1
+-  if [12,13,259,262].contains kind then return 2
+-  if [2,3,4,9,10,11,19,20,21,22,23,26,32,34,35,41,42,258,261].contains kind then return 4
+-  if [1,6,7,8,16,17,18,24,25,27,28,29,30,31,33,37,38,257,260,
+-      1025,1026,1027,1028,1029,1030,1032].contains kind then return 8
+-  throw "unknown relocation target width"
++    match machine, kind with
++    | 18, 21 => return 12
++    | 18, 20 | 3, 6 | 3, 7 | 3, 8 | 40, 21 | 40, 22 | 40, 23 |
++      22, 10 | 22, 11 | 20, 20 | 20, 21 | 8, 127 | 42, 163 | 42, 164 => return 4
++    | _, _ => throw "unsupported ELF32 relocation"
++  else
++    if machine == 50 && kind == 129 then return 16
++    if machine == 0x9026 && kind == 26 then return 8
++    require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
++    match kind with
++    | 5 | 1024 => return symSize
++    | 36 | 1031 => return 16
++    | 14 | 15 => return 1
++    | 12 | 13 | 259 | 262 => return 2
++    | 2 | 3 | 4 | 9 | 10 | 11 | 19 | 20 | 21 | 22 | 23 | 26 | 32 | 34 | 35 | 41 | 42 | 258 | 261 => return 4
++    | 1 | 6 | 7 | 8 | 16 | 17 | 18 | 24 | 25 | 27 | 28 | 29 | 30 | 31 | 33 | 37 | 38 | 257 | 260 |
++      1025 | 1026 | 1027 | 1028 | 1029 | 1030 | 1032 => return 8
++    | _ => throw "unknown relocation target width"

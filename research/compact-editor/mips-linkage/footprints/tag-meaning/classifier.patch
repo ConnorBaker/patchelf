@@ -1,0 +1,70 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -389,2 +389,2 @@
+-/-- Secure, read-only Alpha PLT on a fixed-address executable with explicit RELA jump slots. -/
+-private def Image.alphaPLT (v : Image) (b : ByteArray) : Bool :=
++/-- Explicit-addend procedure linkage as declared by each supported ELF ABI. -/
++private def Image.explicitPLT (v : Image) (b : ByteArray) (machine : Nat) : Bool :=
+@@ -392,11 +392,9 @@
+-  f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 48 4).toOption == some 0 &&
+-    (v.value 0x70000000).toOption == some 1 && (v.value 20).toOption == some 7 &&
+-    ((v.value 8).toOption.getD 0) == 0 && ![17,18,19,35,36,37].any v.has &&
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
+-
+-/-- GNU SH and SPARC32PLUS executables use ordinary explicit-addend linkage. -/
+-private def Image.classicPLT (v : Image) (b : ByteArray) (sparc : Bool) : Bool :=
+-  let f := Header.format b
+-  let flags := (f.read b 36 4).toOption
+-  !f.wide && f.big == sparc && (f.read b 16 2).toOption == some 2 &&
+-    (if sparc then flags == some 0x100 && v.has 23 else flags.any ([2,9].contains ·)) &&
++  let wide := machine == 50 || machine == 0x9026
++  let flags := (f.read b (if wide then 48 else 36) 4).toOption
++  let qualified := match machine with
++    | 50 => flags == some 16 && (v.value 8).toOption == some 0
++    | 0x9026 => flags == some 0 && (v.value 0x70000000).toOption == some 1 && ((v.value 8).toOption.getD 0) == 0
++    | 18 => flags == some 0x100 && v.has 23
++    | 42 => flags.any ([2,9].contains ·)
++    | _ => false
++  f.wide == wide && f.big == (machine == 18) && (f.read b 16 2).toOption == some 2 && qualified &&
+@@ -404,7 +402 @@
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
+-
+-private def Image.itaniumPLT (v : Image) (b : ByteArray) : Bool :=
+-  let f := Header.format b
+-  f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 48 4).toOption == some 16 &&
+-    (v.value 20).toOption == some 7 && (v.value 8).toOption == some 0 && ![17,18,19,35,36,37].any v.has &&
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
++    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || (wide && r.tag == 0x70000000)
+@@ -487,4 +479,4 @@
+-  let sparc := machine == 18 && v.classicPLT head true
+-  if machine == 50 then require (v.itaniumPLT head) "unsupported IA-64 linkage"
+-  if sh then require (v.classicPLT head false) "unsupported SH linkage"
+-  if alpha then require (v.alphaPLT head) "unsupported Alpha linkage"
++  let sparc := machine == 18 && v.explicitPLT head machine
++  if machine == 50 then require (v.explicitPLT head machine) "unsupported IA-64 linkage"
++  if sh then require (v.explicitPLT head machine) "unsupported SH linkage"
++  if alpha then require (v.explicitPLT head machine) "unsupported Alpha linkage"
+@@ -513,0 +506 @@
++      let symtab := if observe then v.value 6 else pure 0
+@@ -529 +522 @@
+-        let sym ← origin ((← v.value 6)+stride*index) stride
++        let sym ← origin ((← symtab)+stride*index) stride
+@@ -591,0 +585,3 @@
++  let linkage (extent dest : Area) : MemorySupport :=
++    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
++    ⟨extent :: debug,[dest]⟩
+@@ -596,2 +592 @@
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨reserve :: debug,[reserve]⟩
++    all := linkage reserve reserve
+@@ -604,2 +599 @@
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
++    all := linkage ⟨got,hooks-got+2*w⟩ ⟨hooks,2*w⟩
+@@ -618,2 +612 @@
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨a :: debug,[a]⟩
++    all := linkage a a
+@@ -657 +650 @@
+-  require (emptyPpc64 || (machine == 50 && v.itaniumPLT head) || ([18,42].contains machine && v.classicPLT head (machine == 18)) || (machine == 0x9026 && v.alphaPLT head) || (machine == 8 && v.mipsO32 head && v.has 3) || (machine == 20 && (v.ppc32ABI head || v.classicPPC head)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
++  require (emptyPpc64 || ([18,42,50,0x9026].contains machine && v.explicitPLT head machine) || (machine == 8 && v.mipsO32 head && v.has 3) || (machine == 20 && (v.ppc32ABI head || v.classicPPC head)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"

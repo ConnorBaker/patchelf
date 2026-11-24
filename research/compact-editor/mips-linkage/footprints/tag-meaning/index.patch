@@ -1,0 +1,106 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -0,0 +1 @@
++import Std.Data.TreeMap.Basic
+@@ -476,0 +478,4 @@
++  let tags : Std.TreeMap Nat (Option Nat) := v.active.foldr (fun r t =>
++    t.insert r.tag (if t.contains r.tag then none else some r.value)) {}
++  let value : Nat → E Nat := fun k => (tags[k]?.join).elim (.error "missing or duplicate dynamic table tag") Except.ok
++  let has := fun (k : Nat) => tags.contains k
+@@ -498 +503 @@
+-  let sparcTable ← if observe && machine == 18 && v.has 23 then do
++  let sparcTable ← if observe && machine == 18 && has 23 then do
+@@ -500 +505 @@
+-    let va ← v.value 3
++    let va ← value 3
+@@ -502 +507 @@
+-    require (a.pos == va && a.len ≥ 48+(← v.value 2)+4) "incomplete SPARC procedure linkage table"
++    require (a.pos == va && a.len ≥ 48+(← value 2)+4) "incomplete SPARC procedure linkage table"
+@@ -526 +531 @@
+-          if va == (← v.value 23) then require (kind == 21) "non-jump in classic PLT table"
++          if va == (← value 23) then require (kind == 21) "non-jump in classic PLT table"
+@@ -529 +534 @@
+-        let sym ← origin ((← v.value 6)+stride*index) stride
++        let sym ← origin ((← value 6)+stride*index) stride
+@@ -537,2 +542,2 @@
+-          require (kind == 129 && va == (← v.value 23) && dest%16 == 0 &&
+-            !(Area.mk (← v.value 0x70000000) 24).overlaps ⟨dest,16⟩ && symbol == 0 && addend == 0 &&
++          require (kind == 129 && va == (← value 23) && dest%16 == 0 &&
++            !(Area.mk (← value 0x70000000) 24).overlaps ⟨dest,16⟩ && symbol == 0 && addend == 0 &&
+@@ -541 +546 @@
+-          require ((← field f (off+8) 8) == (← v.value 3)) "noncanonical lazy global pointer"
++          require ((← field f (off+8) 8) == (← value 3)) "noncanonical lazy global pointer"
+@@ -544,2 +549,2 @@
+-          let plt ← v.value 0x70000032
+-          require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
++          let plt ← value 0x70000032
++          require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
+@@ -547 +552 @@
+-          let jump ← v.value 23
++          let jump ← value 23
+@@ -550,2 +555,2 @@
+-            require (jump ≤ pos && pos < jump+(← v.value 2) && (pos-jump)%step == 0 &&
+-              dest == (← v.value 3)+72+8*((pos-jump)/step)) "unexpected classic PowerPC jump slot"
++            require (jump ≤ pos && pos < jump+(← value 2) && (pos-jump)%step == 0 &&
++              dest == (← value 3)+72+8*((pos-jump)/step)) "unexpected classic PowerPC jump slot"
+@@ -566,2 +571,2 @@
+-            require (!(Area.mk (← v.value 3) (3*w)).overlaps ⟨dest,w⟩ &&
+-              ((kind == 164) == (va == (← v.value 23)))) "unexpected SH linkage slot"
++            require (!(Area.mk (← value 3) (3*w)).overlaps ⟨dest,w⟩ &&
++              ((kind == 164) == (va == (← value 23)))) "unexpected SH linkage slot"
+@@ -569 +574 @@
+-            if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← v.value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
++            if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
+@@ -574 +579 @@
+-            let jmp : Area := ⟨← v.value 23,← v.value 2⟩
++            let jmp : Area := ⟨← value 23,← value 2⟩
+@@ -577 +582 @@
+-          if machine == 20 && kind == 21 then require (v.has 23 && (Area.mk (← v.value 3) (4*((← v.value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
++          if machine == 20 && kind == 21 then require (has 23 && (Area.mk (← value 3) (4*((← value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
+@@ -594 +599 @@
+-    let reserve : Area := ⟨← v.value 0x70000000,24⟩
++    let reserve : Area := ⟨← value 0x70000000,24⟩
+@@ -599 +604 @@
+-    let got ← v.value 3
++    let got ← value 3
+@@ -607,2 +612,2 @@
+-    let plt ← v.value 3
+-    let size ← v.value 2
++    let plt ← value 3
++    let size ← value 2
+@@ -613,2 +618,2 @@
+-    require ((← v.value 20) == 7 && (← v.value 7)+(← v.value 8) == (← v.value 23)+size &&
+-      (← v.value 7) ≤ (← v.value 23) && (← v.value 23)-(← v.value 7) ≥ 12*(← v.value 0x6ffffff9) &&
++    require ((← value 20) == 7 && (← value 7)+(← value 8) == (← value 23)+size &&
++      (← value 7) ≤ (← value 23) && (← value 23)-(← value 7) ≥ 12*(← value 0x6ffffff9) &&
+@@ -620,5 +625,5 @@
+-  if observe && machine == 20 && !classic && v.has 23 then
+-    require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
+-    let got := ← v.value 0x70000000
+-    let plt := ← v.value 3
+-    let bytes := ← v.value 2
++  if observe && machine == 20 && !classic && has 23 then
++    require (secure && (← value 20) == 7) "requires a secure PowerPC executable"
++    let got := ← value 0x70000000
++    let plt := ← value 3
++    let bytes := ← value 2
+@@ -635,2 +640,2 @@
+-    if v.has ptr || v.has sz || v.has n then
+-      let size ← v.value sz
++    if has ptr || has sz || has n then
++      let size ← value sz
+@@ -638,2 +643,2 @@
+-      require ((← v.value ent) == step) "invalid dynamic relocation stride"
+-      let relatives ← if v.has n then v.value n else pure 0
++      require ((← value ent) == step) "invalid dynamic relocation stride"
++      let relatives ← if has n then value n else pure 0
+@@ -641,3 +646,3 @@
+-      all ← visit (← v.value ptr) size relatives rela all
+-  if v.has 23 || v.has 2 || v.has 20 then
+-    let ty ← v.value 20
++      all ← visit (← value ptr) size relatives rela all
++  if has 23 || has 2 || has 20 then
++    let ty ← value 20
+@@ -645 +650 @@
+-    all ← visit (← v.value 23) (← v.value 2) 0 (ty == 7) all
++    all ← visit (← value 23) (← value 2) 0 (ty == 7) all
