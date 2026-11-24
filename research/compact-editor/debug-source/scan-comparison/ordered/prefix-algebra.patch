@@ -1,0 +1,80 @@
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -35,0 +36,19 @@
++private theorem read_append {cs zs : List Cell} {got : List WordRow} (ok : readCells cs = .ok got) :
++    readCells (cs ++ zs) = .ok got := by
++  have lengths := congrArg List.length (List.takeWhile_append_dropWhile (p := live) (l := cs))
++  simp only [List.length_append] at lengths
++  unfold readCells at *
++  generalize hd : cs.dropWhile live = rest at ok
++  cases rest with
++  | nil => simp at ok
++  | cons c rest =>
++    rw [hd] at lengths
++    have hlen : (cs.takeWhile live).length ≠ cs.length := by simp at lengths; omega
++    simpa [List.takeWhile_append,List.dropWhile_append,hd,hlen] using ok
++
++private theorem rows_add (f : Format) (b : ByteArray) (n m i : Nat) :
++    orderedCells f b (n+m) i = orderedCells f b n i ++ orderedCells f b m (i+n) := by
++  unfold orderedCells
++  rw [List.ofFn_add]
++  simp [Nat.add_assoc]
++
+@@ -40,19 +59,11 @@
+-  induction n generalizing m i j acc got with
+-  | zero => simp [orderedZero] at ok
+-  | succ n ih =>
+-    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+-    have first := cells 0 (by omega)
+-    simp only [Nat.add_zero] at first
+-    rw [orderedSucc,first]; rw [orderedSucc] at ok
+-    cases c : cellAt f a i with
+-    | error e => simp [c,bind,Except.bind] at ok
+-    | ok r =>
+-      simp only [c,bind,Except.bind] at ok ⊢
+-      split at ok
+-      · rename_i h
+-        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+-        subst got; simp
+-      · rename_i h
+-        simp only [h]
+-        apply ih _ _ _ (r::acc) _ ok (by omega)
+-        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
++  have prefixEq : orderedCells f b n j = orderedCells f a n i := by
++    unfold orderedCells
++    congr 1; funext k; exact cells k k.isLt
++  unfold scanWords at ok ⊢
++  rw [show m = n+(m-n) by omega,rows_add,prefixEq]
++  cases h : readCells (orderedCells f a n i) with
++  | error e => simp [h,Except.map] at ok
++  | ok rs =>
++    rw [read_append h]
++    have eq : acc.reverse ++ rs = got := by simpa [h,Except.map] using ok
++    simp [Except.map,← eq,List.append_assoc]
+@@ -91 +102 @@
+-    (live : ∀ r ∈ xs, r.1 ≠ 0)
++    (positive : ∀ r ∈ xs, r.1 ≠ 0)
+@@ -94,12 +105,11 @@
+-  induction xs generalizing i acc with
+-  | nil => simp
+-  | cons r xs ih =>
+-    have first := cells 0 (by simp)
+-    simp only [Nat.add_zero,List.getElem_cons_zero] at first
+-    rw [List.length_cons,Nat.succ_add,orderedSucc,first]
+-    simp only [bind,Except.bind,beq_iff_eq, live r (by simp),ite_false]
+-    rw [ih (i+1) (r::acc) (fun v hv => live v (by simp [hv]))]
+-    · simp [Nat.add_assoc,Nat.add_comm 1]
+-    · intro j hj
+-      have h := cells (j+1) (by simpa using hj)
+-      simpa [Nat.add_assoc,Nat.add_comm 1] using h
++  have prefixEq : orderedCells f b xs.length i = xs.map .ok := by
++    apply List.ext_getElem <;> simp [orderedCells,cells]
++  have allLive : ∀ c ∈ xs.map (Except.ok (ε := String)), live c := by
++    intro c hc
++    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hc
++    simp [live,positive r hr]
++  simp only [scanWords,rows_add,prefixEq,readCells,List.dropWhile_append_of_pos allLive,
++    List.takeWhile_append_of_pos allLive,List.filterMap_append]
++  cases (List.dropWhile live (orderedCells f b n (i+xs.length))).head? with
++  | none => rfl
++  | some v => cases v <;> simp [Except.map,List.append_assoc,List.filterMap_map,Function.comp_def,Except.toOption]

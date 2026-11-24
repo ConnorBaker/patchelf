@@ -1,0 +1,79 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -0,0 +1 @@
++import Init.Data.List.OfFn
+@@ -34,6 +35,17 @@
+-def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → E (List WordRow)
+-  | 0, _, _ => .error "unterminated DYNAMIC"
+-  | n+1, i, acc => do
+-    let r ← cellAt f bytes i
+-    if r.1 == 0 then return (r::acc).reverse
+-    scanWords f bytes n (i+1) (r::acc)
++abbrev Cell := Except String WordRow
++
++def orderedCells (f : Header.Format) (b : ByteArray) (n i : Nat) : List Cell :=
++  List.ofFn (fun j : Fin n => cellAt f b (i + j))
++
++def live : Cell → Bool
++  | .ok r => r.1 != 0
++  | .error _ => false
++
++def readCells (cells : List Cell) : Except String (List WordRow) :=
++  match (cells.dropWhile live).head? with
++  | none => .error "unterminated DYNAMIC"
++  | some (.error e) => .error e
++  | some (.ok r) => .ok ((cells.takeWhile live).filterMap Except.toOption ++ [r])
++
++def scanWords (f : Header.Format) (b : ByteArray) (n i : Nat) (acc : List WordRow) :=
++  (readCells (orderedCells f b n i)).map (acc.reverse ++ ·)
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -3,0 +4,31 @@
++
++private theorem cons_live {r : WordRow} (active : r.1 ≠ 0) (cs : List Cell) :
++    readCells (.ok r :: cs) = (readCells cs).map (r :: ·) := by
++  have yes : live (.ok r) = true := by simp [live, active]
++  simp only [readCells, List.dropWhile_cons, List.takeWhile_cons, yes, ite_true,
++    List.filterMap_cons, Except.toOption, List.cons_append]
++  cases (cs.dropWhile live).head? with
++  | none => rfl
++  | some v => cases v <;> rfl
++
++
++theorem orderedZero (f : Format) (b : ByteArray) (i : Nat) (acc : List WordRow) :
++    scanWords f b 0 i acc = .error "unterminated DYNAMIC" := rfl
++
++theorem orderedSucc (f : Format) (b : ByteArray) (n i : Nat) (acc : List WordRow) :
++    scanWords f b (n+1) i acc = (do
++      let r ← cellAt f b i
++      if r.1 == 0 then return (r::acc).reverse
++      scanWords f b n (i+1) (r::acc)) := by
++  have step : orderedCells f b (n+1) i = cellAt f b i :: orderedCells f b n (i+1) := by
++    simp [orderedCells, List.ofFn_succ, Nat.add_assoc, Nat.add_comm 1]
++  rw [scanWords,step]
++  cases h : cellAt f b i with
++  | error e => simp [readCells,live,Except.map]; rfl
++  | ok r =>
++    by_cases hz : r.1 = 0
++    · simp [readCells,live,hz,Except.map,bind,Except.bind]; rfl
++    · rw [cons_live hz]
++      simp only [bind,Except.bind,beq_iff_eq,hz,ite_false]
++      unfold scanWords
++      cases readCells (orderedCells f b n (i+1)) <;> simp [Except.map]
+@@ -10 +41 @@
+-  | zero => simp [scanWords] at ok
++  | zero => simp [orderedZero] at ok
+@@ -15 +46 @@
+-    rw [scanWords,first]; rw [scanWords] at ok
++    rw [orderedSucc,first]; rw [orderedSucc] at ok
+@@ -68 +99 @@
+-    rw [List.length_cons,Nat.succ_add,scanWords,first]
++    rw [List.length_cons,Nat.succ_add,orderedSucc,first]
+@@ -83 +114 @@
+-  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
++  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,orderedSucc,stop]
+--- a/Editor/TerminalRow.lean
++++ b/Editor/TerminalRow.lean
+@@ -59 +59 @@
+-    rw [words_of_scan f _ 1 (by simpa using width),scanWords,stop]; rfl
++    rw [words_of_scan f _ 1 (by simpa using width),orderedSucc,stop]; rfl

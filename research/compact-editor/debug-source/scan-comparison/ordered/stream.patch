@@ -1,0 +1,52 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -34,6 +34,7 @@
+-def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → E (List WordRow)
+-  | 0, _, _ => .error "unterminated DYNAMIC"
+-  | n+1, i, acc => do
+-    let r ← cellAt f bytes i
+-    if r.1 == 0 then return (r::acc).reverse
+-    scanWords f bytes n (i+1) (r::acc)
++def scanWords (f : Header.Format) (b : ByteArray) (n i : Nat) (acc : List WordRow) : Except String (List WordRow) := do
++  let mut before := acc
++  for j in [i:i+n] do
++    let r ← cellAt f b j
++    before := r :: before
++    if r.1 == 0 then return before.reverse
++  throw "unterminated DYNAMIC"
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -3,0 +4,16 @@
++
++theorem rangeZero (f : Format) (b : ByteArray) (i : Nat) (acc : List WordRow) :
++    scanWords f b 0 i acc = .error "unterminated DYNAMIC" := by
++  simp [scanWords,Std.Legacy.Range.size]
++  rfl
++
++theorem rangeSucc (f : Format) (b : ByteArray) (n i : Nat) (acc : List WordRow) :
++    scanWords f b (n+1) i acc = (do
++      let r ← cellAt f b i
++      if r.1 == 0 then return (r::acc).reverse
++      scanWords f b n (i+1) (r::acc)) := by
++  simp [scanWords,Std.Legacy.Range.size,List.range'_succ]
++  cases h : cellAt f b i with
++  | error e => rfl
++  | ok r =>
++    by_cases z : r.1 = 0 <;> simp [z,bind,Except.bind,pure,Except.pure]
+@@ -10 +26 @@
+-  | zero => simp [scanWords] at ok
++  | zero => simp [rangeZero] at ok
+@@ -15 +31 @@
+-    rw [scanWords,first]; rw [scanWords] at ok
++    rw [rangeSucc,first]; rw [rangeSucc] at ok
+@@ -68 +84 @@
+-    rw [List.length_cons,Nat.succ_add,scanWords,first]
++    rw [List.length_cons,Nat.succ_add,rangeSucc,first]
+@@ -83 +99 @@
+-  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
++  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,rangeSucc,stop]
+--- a/Editor/TerminalRow.lean
++++ b/Editor/TerminalRow.lean
+@@ -59 +59 @@
+-    rw [words_of_scan f _ 1 (by simpa using width),scanWords,stop]; rfl
++    rw [words_of_scan f _ 1 (by simpa using width),rangeSucc,stop]; rfl

@@ -1,0 +1,17 @@
+First comparison, independently linked named C source files
+app8 bytes 544 stop 26 changed False baseline 4.38ms 11064KiB dense 4.53ms 11060KiB stream 4.60ms 11060KiB
+app65536 bytes 1048992 stop 26 changed False baseline 12.29ms 19256KiB dense 32.27ms 19252KiB stream 11.92ms 19384KiB
+app262144 bytes 4194720 stop 26 changed False baseline 32.85ms 47932KiB dense 79.84ms 47920KiB stream 33.94ms 47948KiB
+lib8.so bytes 432 stop 19 changed True baseline 4.61ms 11252KiB dense 4.51ms 11252KiB stream 4.24ms 11256KiB
+lib65536.so bytes 1048880 stop 19 changed True baseline 9.78ms 19452KiB dense 51.18ms 19252KiB stream 12.74ms 19448KiB
+lib262144.so bytes 4194608 stop 19 changed True baseline 35.35ms 48124KiB dense 148.93ms 48120KiB stream 34.46ms 48124KiB
+app65536-late bytes 1048992 stop 65561 changed False baseline 33.09ms 19376KiB dense 37.84ms 29504KiB stream 34.34ms 19260KiB
+
+Cold archive replay, C sources from compiler stdin
+app8 bytes 544 stop 26 changed False baseline 4.11ms 11064KiB dense 4.07ms 11060KiB stream 3.93ms 11064KiB
+app65536 bytes 1048992 stop 26 changed False baseline 11.19ms 19272KiB dense 19.95ms 19252KiB stream 11.41ms 19260KiB
+app262144 bytes 4194720 stop 26 changed False baseline 33.28ms 47932KiB dense 77.58ms 47928KiB stream 33.88ms 47932KiB
+lib8.so bytes 432 stop 19 changed True baseline 3.86ms 11256KiB dense 3.61ms 11252KiB stream 4.39ms 11256KiB
+lib65536.so bytes 1048880 stop 19 changed True baseline 9.29ms 19448KiB dense 35.61ms 19440KiB stream 8.49ms 19448KiB
+lib262144.so bytes 4194608 stop 19 changed True baseline 34.34ms 48124KiB dense 145.52ms 48116KiB stream 34.01ms 48124KiB
+app65536-late bytes 1048992 stop 65561 changed False baseline 33.02ms 19256KiB dense 39.01ms 29496KiB stream 21.74ms 19256KiB
