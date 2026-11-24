@@ -1,0 +1,10 @@
+public file certificate matches every byte
+false $P/first/libbz2.so.1.0
+true $P/first/libbz2.so.1.0
+false $P/first/libc.so.6
+false $P/first/ld-linux-aarch64.so.1
+true $P/later/libbz2.so.1.0
+false $P/later/libc.so.6
+false $P/later/ld-linux-aarch64.so.1
+false $P/dead/libc.so.6
+false $P/dead/ld-linux-aarch64.so.1
