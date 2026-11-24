@@ -1,0 +1,34 @@
+{
+  "extends": "retained-soname",
+  "commit": "49fcd39bf49388925483e7f140830ed79557d69a",
+  "editor_sha256": "0b18c72336c405ec9f907a55503f42d0c19ff87dd5994edd86f63768dd6b44cc",
+  "final_client_patches": [
+    "../../layout-options/debug/package-search/proofs/modes.patch",
+    "../../shared-path-inventory/no-clobber/qualified/shared/abi/OneInput.patch",
+    "file-action-wp/retained-action.patch"
+  ],
+  "proof_sources": {
+    "OneInput": "dcd7d0dab65921a2f539beda0fca3d406e04712b0f9665b40f9017dcbdf27489",
+    "Published": "629a6768ae33ab8c02ea1b48b693ee4e3b20e5e6bde5b72cf407835d892b320a",
+    "FlagFile": "e2fc861c88d2c46e93e129ecbf14a92ba40d95c6501b3ef2aa03733bb8951008",
+    "ClearFile": "c456ad4571d4145ddcd01380878d14635a605b16caedd356b6ceb56d5d9b1940",
+    "AbiFile": "2eaba68f4d1c4434673f79057f9e8d8bab7161066971d1ff49db36108e014cbf"
+  },
+  "proof_lines": {
+    "OneInput": 68,
+    "Published": 80,
+    "FlagFile": 51,
+    "ClearFile": 56,
+    "AbiFile": 43
+  },
+  "proof_interfaces": {
+    "OneInput.olean": "2efb6301241f54f16900cc0095f1005567316e6ee2ca458c831051a87f5a5c64",
+    "Published.olean": "875db9023ccd6fd2fcdee46ec848c8e62892195dc9109d37fef88ebfcda39e91",
+    "FlagFile.olean": "3e89c2901d91efd9627f69775b36276d5fe708e0621de14d71c8d6d21d277adb",
+    "ClearFile.olean": "2222147b558d34f2baceadb4d46f72aad1c5aeb2bfa277fad878518553c75149",
+    "AbiFile.olean": "3b5b40cd7643deca54fdeb1206300c5742ecd170400d0d0e905926df476f428f"
+  },
+  "cost": {
+    "clients": 448
+  }
+}

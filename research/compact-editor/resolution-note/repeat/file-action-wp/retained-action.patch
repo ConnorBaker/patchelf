@@ -1,0 +1,99 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -10,6 +10,16 @@
+     [] [] {} false false false path none []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
++
++/-- The ordinary parser's final plain filename, independently of the chosen editing family. -/
++theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false)
++    (build flag : Bool) (versions : NameSet) (keep : Bool) (abi : Option String) :
++    options (fileCommand none build none flag versions false keep abi) [file] =
++      pure (some (fileCommand (some file) build none flag versions false keep abi)) := by
++  unfold fileCommand
++  rw [options]
++  · simp [options,Option.toArray,plain]
++  all_goals intros; subst file; revert plain; decide +kernel
+ 
+ theorem CommandLaw.bindIO {α β : Type} (x : IO α) (f : α → IO β) (w) :
+     (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
+--- Published.lean
++++ Published.lean
+@@ -20,10 +20,7 @@
+ 
+ private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
+     options (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
+-  unfold CommandLaw.fileCommand
+-  rw [options,options]
+-  · simp [options, Option.toArray, plain]
+-  all_goals intros; subst file; revert plain; decide +kernel
++  exact CommandLaw.lastFile file plain true false {} false none
+ theorem CommandLaw.build_mode
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+     (hr : resolve (m := Id) hint readable ns = .ok desc)
+--- FlagFile.lean
++++ FlagFile.lean
+@@ -6,10 +6,7 @@
+ 
+ private theorem flagArgs (file : String) (plain : file.startsWith "-" = false) :
+     options start ["--no-default-lib",file] = pure (some (fileCommand (some file) false none true)) := by
+-  unfold start fileCommand
+-  rw [options,options]
+-  · simp [options,Option.toArray,plain]
+-  all_goals intros; subst file; revert plain; decide +kernel
++  exact lastFile file plain false true {} false none
+ 
+ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+@@ -27,9 +24,6 @@
+   obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+-  have diff : (q.output == src) = false := by
+-    change (q.output.data == src.data) = false
+-    exact beq_eq_false_iff_ne.mpr (fun h => changed (ByteArray.ext h))
+   have ac (d : Bool) : change src (fileCommand (some file) false none true {} d) = pure q.output := by
+     cases d <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false true none {} (flagArgs file plain)]
+@@ -40,7 +34,7 @@
+     obtain ⟨d,b⟩ := pair
+     have := read d b t h
+     subst b
+-    simp [ac,pureIO,diff,bne]
++    simp [ac,pureIO,changed,bne]
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+--- ClearFile.lean
++++ ClearFile.lean
+@@ -6,12 +6,10 @@
+ namespace CommandLaw
+ 
+ private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : options start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+-  unfold start fileCommand
++  unfold start
+   rw [options]
+   simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
+-  rw [options]
+-  · simp [options,Option.toArray,plain]
+-  all_goals intros; subst file; revert plain; decide +kernel
++  exact lastFile file plain false false _ false none
+ 
+ /-- From every successful invocation read, the fixed clearing request writes the original
+     bytes. Includes the environment lookup, both diagnostics, and the actual error continuation. -/
+--- AbiFile.lean
++++ AbiFile.lean
+@@ -15,12 +15,9 @@
+     cases keep <;> exact core
+   have utf : String.fromUTF8? name.toUTF8 = some name := by
+     simp [String.fromUTF8?,String.toUTF8,name.isValidUTF8,String.fromUTF8]
+-  unfold fileCommand
+   rw [options]
+   simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind,utf,Option.getD_some]
+-  rw [options]
+-  · simp [options,Option.toArray,plain]
+-  all_goals intros; subst file; revert plain; decide +kernel
++  exact lastFile file plain false false {} keep (some name)
+ 
+ /-- For a changed original ABI the file action uses the actual post-read world and writer,
+     including its failure diagnostic. Both spellings of the modifier have the same action. -/

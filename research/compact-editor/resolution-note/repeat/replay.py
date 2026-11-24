@@ -118,7 +118,7 @@ def main(after=None):
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
-    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name", "package-debug", "named-path-cache", "covered-pht", "qualified-sections", "mips-linkage", "alpha-linkage", "fixed-sh-sparc", "retained-soname"]
+    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name", "package-debug", "named-path-cache", "covered-pht", "qualified-sections", "mips-linkage", "alpha-linkage", "fixed-sh-sparc", "retained-soname", "retained-soname-file-proofs"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
