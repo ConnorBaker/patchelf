@@ -182,9 +182,9 @@ private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) 
     simp only [Nat.add_zero,List.getElem_cons_zero] at front
     have hn := active row (by simp)
     rw [scanWords,front]
-    simp only [bind,Except.bind,beq_iff_eq, hn, if_false]
+    simp only [bind,Except.bind,beq_iff_eq, hn, ite_false]
     rw [ih n (i+1) (row::acc) (by simpa using room) (fun z hz => active z (by simp [hz]))]
-    · simp [pure,Except.pure]
+    · simp
     · intro j hj
       have h := cells (j+1) (by simpa using hj)
       change cellAt f b (i+(j+1)) = .ok rest[j] at h
@@ -327,7 +327,7 @@ theorem noDefaultLib_existing (q : ExistingFlag src) :
   have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
   have update : updateFlags src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
-    simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,if_false,permission,fmt,wrote]
+    simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
     rfl
   rw [wrote]
   refine ⟨?_, ?_,parsed⟩
