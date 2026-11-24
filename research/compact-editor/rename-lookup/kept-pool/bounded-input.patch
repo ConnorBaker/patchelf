@@ -1,0 +1,28 @@
+--- a/RenameFile.lean
++++ b/RenameFile.lean
+@@ -1,6 +1,6 @@
+ import OneInput
+ open Editor CommandLaw
+-open private CLI Word Word.text Word.write NameSet Command Command.mk Command.renames options readMap fileEdit readInput textInput Word.bytes debugLine processWords runWords from Main
++open private CLI Word Word.text Word.write NameSet Command Command.mk Command.renames options readMap fileEdit readInput Word.bytes debugLine processWords runWords from Main
+ namespace RenameFile
+ 
+ def cmd (file : String) (m : SymbolRename.NameMap) (keep : Bool) (debug := false) : Command :=
+@@ -64,7 +64,7 @@
+ theorem fixedArgs (mapfile file : String) (plain : file.startsWith "-" = false)
+     (mapRead : (readMap (Word.text mapfile) {}).run w = .ok (.ok m) wm)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) wm = .ok none we)
+-    (load : IO.FS.readBinFile file we = .ok src wf)
++    (load : SearchPath.readFile file we = .ok src wf)
+     (head : Header.check src = .ok ()) (source : SymbolRename.read src = .ok old)
+     (fixed : SymbolRename.renamed old m = old) :
+     main ["--no-clobber-old-sections","--rename-dynamic-symbols",mapfile,file] w =
+@@ -82,7 +82,7 @@
+ theorem changedArgs (mapfile file : String) (plain : file.startsWith "-" = false)
+     (mapRead : (readMap (Word.text mapfile) {}).run w = .ok (.ok m) wm)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) wm = .ok none we)
+-    (load : IO.FS.readBinFile file we = .ok src wf)
++    (load : SearchPath.readFile file we = .ok src wf)
+     (admitted : Header.check src = .ok ())
+     (plan : SymbolRename.publication src m none = .ok (out,matched))
+     (changed : out.val ≠ src) (named : Section.namedEntry src ".dynstr".toByteArray = .ok s)

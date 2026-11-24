@@ -32,6 +32,19 @@ def old_pool(src, out):
     newrows, newsyms = owner_rows(out)
     return pos, newrows[newsyms[6]][4], size
 
+def ordinal_rows(path):
+    b = path.read_bytes()
+    rows, sym = owner_rows(path)
+    vers = next(s[4] for s in rows if s[1] == 0x6fffffff)
+    symbols = []
+    for i, name in enumerate(symbol_names(path,sections)):
+        _, info, visibility, _, value, size = struct.unpack_from('<IBBHQQ',b,sym[4]+i*sym[9])
+        version, = struct.unpack_from('<H',b,vers+2*i)
+        symbols.append((target if name == 'vapi' else name, info, visibility, value, size, version))
+    rels = [(offset, info & 0xffffffff, addend, info >> 32) for s in rows if s[1] == 4 and s[6] == rows.index(sym)
+            for offset, info, addend in struct.iter_unpack('<QQq',b[s[4]:s[4]+s[5]])]
+    return symbols, rels
+
 def ordinal(style, d):
     src = d / (style + '.so')
     fixture(src, style, library)
@@ -47,6 +60,15 @@ def ordinal(style, d):
         assert len(seen) == 3
         return seen, values[4]
 
+    for key, hit in [('vapi', True), ('unused_map_entry', False)]:
+        original = src.read_bytes()
+        timestamp = 1_230_000_000_000_000_000
+        os.utime(src, ns=(timestamp, timestamp))
+        mapping.write_text(f'{key} {key}\n')
+        result = execute(chosen, *flags, mapping, src)
+        assert not result.stdout and src.read_bytes() == original
+        assert (src.stat().st_mtime_ns != timestamp) == hit
+    mapping.write_text(f'vapi {target}\n')
     initial = inspect(src, 'vapi', target)
     assert initial[1] == 'vapi'
     for label, tool in [('cpp', cpp), ('prior', prior), ('chosen', chosen)]:
@@ -59,6 +81,14 @@ def ordinal(style, d):
         assert change.returncode == 0, change.stderr
         actual = inspect(out, target, 'vapi')
         old_pool(src, out)
+        before, refs = ordinal_rows(src)
+        after, new_refs = ordinal_rows(out)
+        assert len(set(after)) == len(before) == len(after)
+        permutation = [after.index(row) for row in before]
+        assert sorted(permutation) == list(range(len(before)))
+        assert [(off,typ,add,permutation[sym]) for off,typ,add,sym in refs] == new_refs
+        assert actual[0] == [permutation[i] for i in initial[0]]
+        print(style,label,'relocation symbol ordinals',[(i[3],j[3]) for i,j in zip(refs,new_refs)])
         if label == 'chosen' or style == 'sysv':
             assert actual == (initial[0], target)
         print(style, label, 'caller ordinals', initial, actual)
