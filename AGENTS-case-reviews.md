@@ -1,5 +1,7 @@
 # Detailed ELF design and release cases
 
+For a release pipeline that strips a file after a path edit, run the package’s actual workload after GNU strip. On shipped amd64 gzip, the original and the Lean-edited file both compressed the test input, and the stripped copy still printed its version. Only compressing data exposed the lost behavior. A smaller alternative failed to start after stripping on both architectures. Keep file size, pre-strip execution, post-strip execution and the upstream layout assertions as independent measurements. [Ubuntu inputs, round trips and rejected placement](research/compact-editor/raw-argv/x86-host/upstream-scripts/strip-packages/README.md)
+
 These cases supply the evidence for the active [project guidance and failure register](AGENTS.md). The links identify the input, comparison, implementation and limits of each finding.
 
 Exercise a subsequent edit that can reuse the storage a command claims to have retired. On a GNU library with the requested dependency name already in its pool, the first flagged ADD passed its own readback and ran the right provider. The next SET overwrote the supposedly retired pool. Giving the new dependency fresh storage preserved both original windows through the second edit. Also vary an independently named pool at the prospective index. On disagreement, the current writer refuses and the destination survives. [Two-command package and competing name readers](research/compact-editor/shared-path-inventory/no-clobber/flagged-add-needed/README.md)
