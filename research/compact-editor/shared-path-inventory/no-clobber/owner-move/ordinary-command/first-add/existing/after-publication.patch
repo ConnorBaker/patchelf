@@ -1,0 +1,176 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -246,7 +246,6 @@
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+-  let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+   let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
+     let ns ← IO.ofExcept reading
+     if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
+@@ -260,39 +259,37 @@
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
+-  let set := if c.shrink || c.removePath || c.addPath.isSome then none else c.setPath
+-  let firstAdd := if c.keepOld && !c.shrink && !c.removePath then c.addPath else none
+-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b set.isSome firstAdd.isSome) else pure none
++  let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check) else pure none
+   let names := paths.getD []
+-  let expected := set <|> (if (current names).isNone then firstAdd else none)
++  let oldPath := names.lookup 29 <|> names.lookup 15
++  let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
+   let legacy := selected names 15
+   if paths.isSome && c.removePath && !c.shrink then
+     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
+   else if paths.isSome then
+     if legacy.length + (selected names 29).length > 1 then
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
+-    if let some old := current names then
++    if let some old := oldPath then
+       let new ← if c.shrink then
+         SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
+-      else if let some path := c.addPath then pure (SearchPath.append old path)
+-      else pure (c.setPath.getD old)
++      else pure (requested.getD old)
+       if c.shrink && old != new then
+         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+       if old != new || c.forceRpath != !legacy.isEmpty then
+-        if c.keepOld && Dynamic.cacheMarker b then throw (IO.userError "cannot retain a replaced resolution note")
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+           (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+-      let path := (c.setPath <|> c.addPath).getD .empty
++      let path := requested.getD .empty
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+         else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
+   if c.keepOld && edited != b then
+-    unless expected.isSome do
+-      throw (IO.userError "requires SET or a first ADD with --no-clobber-old-sections")
+-    if (current names).isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
++    unless check do
++      throw (IO.userError "requires SET or ADD with --no-clobber-old-sections")
++    if oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b edited) :: retired
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+@@ -332,8 +329,8 @@
+     let s ← IO.ofExcept (Interpreter.site src)
+     unless s.entry.file.bytes src == s.entry.file.bytes edited do
+       throw (IO.userError "changed original interpreter storage")
+-  if expected.isSome && paths.isSome then
+-    unless (← IO.ofExcept (Dynamic.printPath? edited)) == expected do throw (IO.userError "emitted named path differs")
++  if check && paths.isSome then
++    unless (← IO.ofExcept (Dynamic.printPath? edited)) == requested do throw (IO.userError "emitted named path differs")
+   return if publish || edited != src then some edited else none
+ 
+ @[simp] private def withHeader (src : ByteArray) (c : Command) (k : Command → IO α) : IO α := do
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -1,8 +1,8 @@
+ import OneInput
+ 
+ open Editor CommandLaw
+-open private Command change fileEdit options argument Word Word.text afterInterpreterPrint from Main
+-open private Image image Image.has withPath from Editor.Dynamic
++open private Command Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
++open private Image image Image.has withPath withNamedInput require from Editor.Dynamic
+ 
+ /-- The source may have distinct named and linked string pools. When neither path tag occurs,
+     ADD and SET elect the same original readers, including the same possible errors. -/
+@@ -18,17 +18,40 @@
+   CommandLaw.fileCommand (some file) false page (debug := debug) (keepOld := true) (force := force) (print := print)
+     (path := if add then none else some path) (addition := if add then some path else none)
+ 
+-/-- The ordinary edit run after argv parsing, including cache removal, storage selection,
+-    final fixed-offset retention, the named path check and all error outcomes. -/
++/-- Appending to the original elected search path has the same complete edit as setting its combined value. -/
++theorem appendPathCommand (file : String) (src component : ByteArray) (force print debug : Bool) (page : Option Nat) {names : Dynamic.Names}
++    (original : Dynamic.pathNames? src true = .ok (some names)) :
++    let path := SearchPath.append ((names.lookup 29 <|> names.lookup 15).getD .empty) component
++    fileEdit src (firstCommand file true force print debug page component) = fileEdit src (firstCommand file false force print debug page path) := by
++  simp [fileEdit,firstCommand,CommandLaw.fileCommand,original,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
++
++private theorem lookupAbsent (ns : Dynamic.Names) (k : Nat)
++    (h : ns.filterMap (fun x => if x.1 == k then some x.2 else none) = []) : ns.lookup k = none := by
++  simp at h ⊢
++  exact fun a b row eq => h a b row eq.symm
++
++private theorem weakenPath {src names} (original : Dynamic.pathNames? src false true = .ok (some names)) :
++    Dynamic.pathNames? src true false = .ok (some names) := by
++  unfold Dynamic.pathNames? withPath withNamedInput at *
++  simp only [bind, Except.bind, pure, Except.pure] at *
++  repeat' first | split at original <;> simp_all | contradiction
++  cases h : image src <;> simp_all [require, pure, Except.pure, throw]
++  repeat' split at * <;> simp_all
++
+ theorem firstPathCommand (file : String) (src path : ByteArray) (force print debug : Bool) (page : Option Nat) {v : Image} {names : Dynamic.Names}
+     (original : image src = .ok v) (noLegacy : Image.has v 15 = false) (noNew : Image.has v 29 = false)
+     (named : Dynamic.pathNames? src true false = .ok (some names))
+     (legacy : names.filterMap (fun x => if x.1 == 15 then some x.2 else none) = [])
+     (runpath : names.filterMap (fun x => if x.1 == 29 then some x.2 else none) = []) :
+     change src (firstCommand file true force print debug page path) = change src (firstCommand file false force print debug page path) := by
+-  have add := (firstPathReaders src original noLegacy noNew).trans named
+-  simp only [beq_iff_eq] at legacy runpath
+-  simp [-List.getLast?_filterMap,change,firstCommand,CommandLaw.fileCommand,named,add,legacy,runpath,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
++  have input := (firstPathReaders src original noLegacy noNew).trans named
++  have h₁ := lookupAbsent names 15 legacy
++  have h₂ := lookupAbsent names 29 runpath
++  have projected (c : Command) : change src c = (·.getD src) <$> fileEdit src c := by
++    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
++  have eq : fileEdit src (firstCommand file true force print debug page path) = fileEdit src (firstCommand file false force print debug page path) := by
++    simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (weakenPath input)
++  exact (projected _).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _).symm)
+ 
+ private def emptyCommand (file : String) (keep add : Bool) :=
+   fileCommand (some file) false none (keepOld := keep)
+@@ -62,9 +85,17 @@
+       try writeOutput file src; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+   have action : fileEdit src (emptyCommand file keep add) = pure (some src) := by
++    have absent15 := lookupAbsent ns 15 legacy
++    have absent29 := lookupAbsent ns 29 modern
+     simp only [beq_iff_eq] at legacy modern
+-    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.false_and,Bool.true_and] at names
+-    all_goals simp [-List.getLast?_filterMap,fileEdit,emptyCommand,fileCommand,head,names,legacy,modern,
++    have input : Dynamic.pathNames? src (!add || keep) = .ok (some ns) := by
++      cases keep <;> cases add
++      · exact names
++      · exact names
++      · exact names
++      · exact weakenPath names
++    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.true_or,Bool.false_or] at input
++    all_goals simp [fileEdit,emptyCommand,fileCommand,head,input,absent15,absent29,SearchPath.append,legacy,modern,
+       cache,shown,ResolutionCache.edit,IO.ofExcept,show (pure src : Except String ByteArray) = .ok src from rfl,
+       show ByteArray.empty.isEmpty = true from rfl]
+   rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -36,10 +36,10 @@
+   have action : fileEdit src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
+       pure (some out) := by
+     cases keep
+-    · simp [fileEdit,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
++    · simp [List.lookup,fileEdit,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+     · obtain ⟨_,owner⟩ := owner rfl
+-      simp [fileEdit,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
++      simp [List.lookup,fileEdit,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
+     (parsed keep file path plain literal)]
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -35,7 +35,7 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``Fit.qualify, ``Resident.sourceFile] do
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``appendPathCommand, ``firstEmptyFile, ``Fit.qualify, ``Resident.sourceFile] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
