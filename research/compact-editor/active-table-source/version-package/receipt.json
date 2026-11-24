@@ -1,0 +1,377 @@
+{
+  "additional_linker": {
+    "binary": "/nix/store/6i3iq0f0rmqjv0pav50hb17y2k4bjbsc-lld-22.1.8/bin/ld.lld",
+    "sha256": "de6369126fd5ab5535de695dff2a36ee5be4d267110fd63a55fbb6d7bad0be56",
+    "version": "LLD 22.1.8 (compatible with GNU linkers)"
+  },
+  "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "cpp_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+  "fixed_environment": {
+    "ITERS": "25",
+    "LC_ALL": "C",
+    "PATH": "/usr/bin:/bin",
+    "SEED": "2085591"
+  },
+  "lean_first_path_controls": {
+    "both": {
+      "flags": [
+        "-Wl,-rpath,/short",
+        "-Wl,-z,norelro"
+      ],
+      "published": {
+        "DT_VERDEF": 2098024,
+        "section_address": 2098024,
+        "sha256": "62de11824e658cfdec181c7585ccc30d6e76c8a9bcdb1adc7287acbe8696540a",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "requested_path": true,
+      "set_status": 0,
+      "source": {
+        "DT_VERDEF": 2098024,
+        "section_address": 2098024,
+        "sha256": "eb7dab510bc2f5a9c9f1742af5556fbaf538cfd0c26d3c954e5aa2794d7eb5cc",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "stderr": ""
+    },
+    "existing_runpath": {
+      "flags": [
+        "-Wl,-rpath,/short"
+      ],
+      "published": {
+        "DT_VERDEF": 2098136,
+        "section_address": 2098136,
+        "sha256": "768bc630ebe354edcd45549fddb82dd0728c81536897f83ef07c21fea539e4ae",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "requested_path": true,
+      "set_status": 0,
+      "source": {
+        "DT_VERDEF": 2098136,
+        "section_address": 2098136,
+        "sha256": "e960afb204276d39aaee588e7b1b0e8664bbb5fbede1ab090ac9526ba6bde0d6",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "stderr": ""
+    },
+    "no_relro": {
+      "flags": [
+        "-Wl,-z,norelro"
+      ],
+      "published": {
+        "DT_VERDEF": 2098024,
+        "section_address": 2098024,
+        "sha256": "b1dded4b6a573840085b9e046c3216c4362664bb816cdfc5fbab5d2747df23fb",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "requested_path": false,
+      "set_status": 1,
+      "source": {
+        "DT_VERDEF": 2098024,
+        "section_address": 2098024,
+        "sha256": "b1dded4b6a573840085b9e046c3216c4362664bb816cdfc5fbab5d2747df23fb",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n"
+    },
+    "unchanged_flags": {
+      "flags": [],
+      "published": {
+        "DT_VERDEF": 2098136,
+        "section_address": 2098136,
+        "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "requested_path": false,
+      "set_status": 1,
+      "source": {
+        "DT_VERDEF": 2098136,
+        "section_address": 2098136,
+        "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "stdout": "42",
+        "versioned_lookup": "exported_api@MYAPP_1.0=42"
+      },
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n"
+    }
+  },
+  "lean_sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "lean_source": "dcf73c108dd5898487b04e2fc040123352aae904",
+  "machine": "aarch64",
+  "profiles": {
+    "fixed-cpp": {
+      "linkers": {
+        "bfd": {
+          "edited": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "1488fc92e78c906dff5b56b5a85b2b759c99bd1d606c39a1ff6446288636938f",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "default": {
+          "edited": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "87403172b04956efdd7677dbb4bb7c8097d86374082d8634f137148126ec4b21",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "5414d18df419ac62576cc52ba530c8199bd23abbf12f40967a8b48d4d9a2a662",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "gold": {
+          "edited": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "f33a2ec979f18384db4396cb146d8595ab746571f1c0529ff7d2d386c4755f7d",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "e0d7bfa20dd1b70a42120bab00ab7eff2384408376add3241bd255526d7c7146",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        }
+      },
+      "make_status": 0,
+      "script_observations": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "no available linker relocates .gnu.version_d here; skipping",
+        "SKIP verdef-relocate.sh (exit status: 77)"
+      ],
+      "trs": ":test-result: SKIP\n:global-test-result: SKIP\n:recheck: no\n:copy-in-global-log: yes\n"
+    },
+    "fixed-lean": {
+      "linkers": {
+        "bfd": {
+          "edited": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "default": {
+          "edited": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "4e15a4a4b9ebf6af4b675c7e8b0eb94b07ca2059bab8b7d664fa04f59ba4e3e6",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "5414d18df419ac62576cc52ba530c8199bd23abbf12f40967a8b48d4d9a2a662",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "gold": {
+          "edited": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "aebb8d3124d71e3024647047921f29cf9aaf981037ccf24e2300543ed4e7a8c5",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "e0d7bfa20dd1b70a42120bab00ab7eff2384408376add3241bd255526d7c7146",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        }
+      },
+      "make_status": 0,
+      "script_observations": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "no available linker relocates .gnu.version_d here; skipping",
+        "SKIP verdef-relocate.sh (exit status: 77)"
+      ],
+      "trs": ":test-result: SKIP\n:global-test-result: SKIP\n:recheck: no\n:copy-in-global-log: yes\n"
+    },
+    "lld-cpp": {
+      "linkers": {
+        "bfd": {
+          "edited": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "1488fc92e78c906dff5b56b5a85b2b759c99bd1d606c39a1ff6446288636938f",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195408,
+            "section_address": 4195408,
+            "sha256": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "default": {
+          "edited": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "87403172b04956efdd7677dbb4bb7c8097d86374082d8634f137148126ec4b21",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "5414d18df419ac62576cc52ba530c8199bd23abbf12f40967a8b48d4d9a2a662",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "gold": {
+          "edited": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "f33a2ec979f18384db4396cb146d8595ab746571f1c0529ff7d2d386c4755f7d",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195436,
+            "section_address": 4195436,
+            "sha256": "e0d7bfa20dd1b70a42120bab00ab7eff2384408376add3241bd255526d7c7146",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "lld": {
+          "edited": {
+            "DT_VERDEF": 2032720,
+            "section_address": 2032720,
+            "sha256": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": true,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 2098136,
+            "section_address": 2098136,
+            "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        }
+      },
+      "make_status": 0,
+      "script_observations": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'lld': .gnu.version_d 0x00000000002003d8 -> 0x00000000001f0450, DT_VERDEF 0x1f0450",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "PASS verdef-relocate.sh (exit status: 0)"
+      ],
+      "trs": ":test-result: PASS\n:global-test-result: PASS\n:recheck: no\n:copy-in-global-log: no\n"
+    },
+    "lld-lean": {
+      "linkers": {
+        "default": {
+          "edited": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "4e15a4a4b9ebf6af4b675c7e8b0eb94b07ca2059bab8b7d664fa04f59ba4e3e6",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": true,
+          "source": {
+            "DT_VERDEF": 4195416,
+            "section_address": 4195416,
+            "sha256": "5414d18df419ac62576cc52ba530c8199bd23abbf12f40967a8b48d4d9a2a662",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        },
+        "lld": {
+          "edited": {
+            "DT_VERDEF": 2098136,
+            "section_address": 2098136,
+            "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          },
+          "moved": false,
+          "requested_path": false,
+          "source": {
+            "DT_VERDEF": 2098136,
+            "section_address": 2098136,
+            "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+            "stdout": "42",
+            "versioned_lookup": "exported_api@MYAPP_1.0=42"
+          }
+        }
+      },
+      "make_status": 2,
+      "script_observations": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "patchelf: no suitable startup DYNAMIC mapping",
+        "FAIL verdef-relocate.sh (exit status: 1)"
+      ],
+      "trs": ":test-result: FAIL\n:global-test-result: FAIL\n:recheck: yes\n:copy-in-global-log: yes\n"
+    }
+  },
+  "script_sha256": "121db7bfc4e706e9cf22d09c7be19aa234bc0d2c9319b9013aafd78b4c87ee79",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}
