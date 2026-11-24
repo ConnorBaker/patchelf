@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "929a628bd2ae00761fa60078fe97122ad5bfb82a92020d4934751055a70bf39d",
+      "editor/Editor/Dynamic.lean": "6d41a96824beddbab3aa478866892e9e9b2c9349906011245af0e1110878498b",
       "editor/Editor/DynamicPrefixProof.lean": "775ffc2c1ef03be064e851647bed51c3959171997afe9dbcc2c93d777ee28410",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -22,18 +22,18 @@
       "editor/Editor/Stack.lean": "2778e87410640d5aa7302e82eb7dffc038c01feac80692fa6fce0f8e5426010e",
       "editor/Editor/StringPool.lean": "534b4ff6e1a6e8049a30f8035392965d028a0f768cf76bfdaffcbd75f98735e7",
       "editor/Editor/SymbolHash.lean": "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
-      "editor/Editor/SymbolRename.lean": "7e767d983c744619028d07e00a0ea18f3041aca5475237095d76faea2c8802e5",
+      "editor/Editor/SymbolRename.lean": "a7453e6c840146ac59a5a1c09ae349206d0ae0ad545285a7955e09341d376188",
       "editor/Editor/SymbolVersion.lean": "a65663f77618c1a49c04839328c9d959cad8cd07c0c24a5ef8feeb4a024b48b3",
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "68bd5dda1dbc9b56281955694a7bd5c91d26a03f56d2d513cd25b9c60c97880b",
+      "editor/Main.lean": "68a64b254d610264e81fd7340115225ab4713a4c12cc9aecb8067c0df3bac4b6",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "ae555720000cc6298e91be8116ff1732ec99f15186003aeb32c3c516bf476efc",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The native cold-built from the selected Git archive matches the upstream, real wheel and Conda, and separately maintained suite runs. The release receipt binds their actual source profiles and outcomes.",
-    "compact_source_commit": "17a7758c6246e5c957ad0e0f6ba84891bc253aef"
+    "compact_identity": "All maintained editor inputs match the source-bound native. Both official profiles, four guest families, ten NAR scans, five Conda builds, four versioned wheel repairs and the three-editor wheel control were exercised on this release.",
+    "compact_source_commit": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -68,16 +68,16 @@
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
     "notes": "Fixed /usr/bin:/bin with SEED=2085591 and LC_ALL=C, using a fresh copy of the same pristine generated fixtures for every subject. A separate run also supplied zsh 5.9. The enriched results are in the linked release receipt.",
-    "observed_work": "/tmp/patchelf-first-add-release.FvN3J7mK/src"
+    "observed_work": "/tmp/patchelf-all-families-suite.MHuCfzLV/stock"
   },
   "executables": {
     "cpp": {
-      "sha256": "f8ee1e5a6b7836267b52ec1857577d0e27315b7c0f0ed17ff0d64e92984581f7",
+      "sha256": "15e432b4f64f8bee4d749ee77a4ad38fe624f1d997a0545c2f6e7d8c6d2b5f15",
       "bytes": 4244440
     },
     "compact": {
-      "sha256": "fc8e97d4261179ff620098d09e07fcb6f1aede71f72c0decdf1ec2fb193a0525",
-      "bytes": 8823880
+      "sha256": "c69216893cdc72af3cf86014f34c5cd26dc5eddf28e62c55b876773b246298dc",
+      "bytes": 8825384
     }
   },
   "totals": {
@@ -144,13 +144,13 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size.",
-    "pristine_generated_tests_tar_sha256": "1ceed9f37b6658e0f2bd9034f2fa995dfc4575a0ed515f6a5b96452cde728494"
+    "pristine_generated_tests_tar_sha256": "7c853c2116977a93c8715f81c69d78106047fed576b50957973745685c12d86e"
   },
   "baseline": {
-    "git_object": "be43b865c1b1d0245a0e640a5380986a924b23eb:editor/tests/upstream-suite.json",
-    "sha256": "97ef2447e904a4cff410438877f275b283f8a45ca879f37497fc3486f676220b",
-    "native_sha256": "307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc",
-    "scope": "The previous release ran on a separately configured archive of the same upstream commit and complete stock membership. Every fixed and zsh-profile per-test verdict agrees."
+    "git_object": "e9972277b39d9434b5449ececfc13ae9335f0477:editor/tests/upstream-suite.json",
+    "sha256": "8d39e34fdd63c66ee0664f9feb14e1f5d139d78be08bd5aa07dbe024bd6ecdf0",
+    "native_sha256": "fc8e97d4261179ff620098d09e07fcb6f1aede71f72c0decdf1ec2fb193a0525",
+    "scope": "All 74 distinct script verdicts match the previous first-ADD release in both PATH profiles."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1415,10 +1415,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz",
-    "current_receipt": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz",
+    "current_command": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
+    "current_receipt": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The selected receipt includes both fixed and zsh-enriched profiles, all maintained guest and Nix-reader checks, genuine auditwheel and conda-build calls. The original-section contract and its fresh source/build observations remain independently bound. Earlier targeted interpreter/debug measurements retain their recorded source identities.",
+    "scope": "The selected release receipt binds complete fixed and true zsh-enriched stock profiles, the maintained four-architecture guest and NAR comparisons, four versioned and a three-editor auditwheel repair, and five real conda-build installations. Earlier separately identified targeted interpreter/debug measurements retain their historical source bindings.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1447,11 +1447,13 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz",
+    "current_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
     "previous_retained_first_name_release": "be43b865c1b1d0245a0e640a5380986a924b23eb:editor/tests/upstream-suite.json",
-    "previous_retained_first_name_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz"
+    "previous_retained_first_name_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
+    "previous_first_add_release": "e9972277b39d9434b5449ececfc13ae9335f0477:editor/tests/upstream-suite.json",
+    "previous_first_add_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz"
   }
 }
