@@ -1,0 +1,138 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -238,6 +238,7 @@
+     require ((machine == 18 && kind == 20) || (machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
+       (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127) || (machine == 42 && [163,164].contains kind)) "unsupported ELF32 relocation"
+     return 4
++  if machine == 50 && kind == 129 then return 16
+   if machine == 0x9026 && kind == 26 then return 8
+   require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
+   if kind == 5 || kind == 1024 then return symSize
+@@ -299,6 +300,12 @@
+     (v.value 20).toOption == some 7 && ![17,18,19,35,36,37].any v.has &&
+     v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
+ 
++private def Image.itaniumPLT (v : Image) (b : ByteArray) : Bool :=
++  let f := Header.format b
++  f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 48 4).toOption == some 16 &&
++    (v.value 20).toOption == some 7 && (v.value 8).toOption == some 0 && ![17,18,19,35,36,37].any v.has &&
++    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
++
+ private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
+   let (_,off) ← mapped v.ps ⟨va,len⟩
+   require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
+@@ -375,6 +382,7 @@
+   let alpha := machine == 0x9026
+   let sh := machine == 42
+   let sparc := machine == 18 && v.classicPLT b true
++  if machine == 50 then require (v.itaniumPLT b) "unsupported IA-64 linkage"
+   if sh then require (v.classicPLT b false) "unsupported SH linkage"
+   if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
+   let secure := machine == 20 && v.ppc32ABI b
+@@ -422,6 +430,13 @@
+         require ((if f.wide || machine == 22 || machine == 20 || sh || sparc then rela else !rela)) "unsupported relocation format"
+         let mut addend := 0
+         if rela then addend ← f.read b (atRel+2*w) w
++        if machine == 50 then
++          require (kind == 129 && va == (← v.value 23) && dest%16 == 0 &&
++            !(Area.mk (← v.value 0x70000000) 24).overlaps ⟨dest,16⟩ && symbol == 0 && addend == 0 &&
++            (← f.read b (sym+4) 1) == 18 && (← f.read b (sym+6) 2) == 0) "unsupported IA-64 IPLT descriptor"
++          let off ← words dest 16
++          require ((← f.read b (off+8) 8) == (← v.value 3)) "noncanonical lazy global pointer"
++          occupied := (← linkageCode (← f.read b off 8)) :: occupied
+         if machine == 8 then
+           let plt ← v.value 0x70000032
+           require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
+@@ -472,6 +487,11 @@
+         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+     return MemorySupport.mk occupied destinations
+   let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
++  if observe && machine == 50 then
++    let reserve : Area := ⟨← v.value 0x70000000,24⟩
++    let _ ← words reserve.pos reserve.len
++    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
++    all := ⟨reserve :: debug,[reserve]⟩
+   if observe && (alpha || sh) then
+     let got ← v.value 3
+     let hooks := if sh then got+w else got
+@@ -530,7 +550,7 @@
+   let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
+     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
+     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
+-  require (emptyPpc64 || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
++  require (emptyPpc64 || (machine == 50 && v.itaniumPLT b) || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
+   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
+   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
+@@ -574,7 +594,7 @@
+   return refs.reverse
+ 
+ private theorem Image.operands_pool (v : Image) (pool b : ByteArray) :
+-    ({v with pool := pool} : Image).operands b = v.operands b := rfl
++    ({v with pool := pool} : Image).operands b = v.operands b := by cases v; rfl
+ 
+ private def Image.references (v : Image) (b : ByteArray) : E (List Reference) := do
+   (← v.operands b).mapM fun op => return ⟨op,← StringPool.lookup v.pool op.index⟩
+@@ -720,8 +740,35 @@
+   (s.kind == 4 || s.kind == 9) && (ss[s.info]?.map (·.kind)) == some 2 &&
+     (f.read src (s.base+8) f.width).toOption.any (fun flags => flags &&& 2 == 0)
+ 
++/-- IA-64 unwind offsets are relative to the lowest LOAD. Enroll each
++    version-one recipe and its instruction interval at those actual addresses. -/
++private def itaniumUnwind (b : ByteArray) (ps : Array Entry) (worlds : List Nat) : E (List Area) := do
++  let some base := ((ps.toList.filter (·.kind == 1)).map (·.va)).min? | throw "missing unwind base"
++  let u ← unique (ps.toList.filter (·.kind == 0x70000001)) "requires one IA-64 unwind table"
++  let read := fun (a : Area) flags => do
++    let (_,off) ← mapped ps a
++    require (visibleWith flags ps worlds off a.pos a.len) "unmapped unwind resource"
++    return off
++  let table : Area := ⟨u.va,u.extent⟩
++  require (u.extent == u.file.len && u.extent%24 == 0 && (← read table 4) == u.file.pos) "inconsistent unwind directory"
++  let f := Header.format b
++  let mut kept := [table]
++  for j in [:u.extent/24] do
++    let row := u.file.pos+24*j
++    let lo ← f.read b row 8
++    let hi ← f.read b (row+8) 8
++    let info := base+(← f.read b (row+16) 8)
++    let code : Area := ⟨base+lo,hi-lo⟩
++    let _ ← read code 5
++    let word ← f.read b (← read ⟨info,8⟩ 4) 8
++    require (lo < hi && word/2^32 == 65536) "unsupported unwind region or personality"
++    let recipe : Area := ⟨info,8+8*(word%2^32)⟩
++    let _ ← read recipe 4
++    kept := recipe :: code :: kept
++  return kept
++
+ /-- Check runtime relocation roots and their section-declared owners. -/
+-private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) (keepHashes : Bool) : E MemorySupport := do
++private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) (keepHashes : Bool) (unw : List Area) : E MemorySupport := do
+   let f := Header.format src
+   let machine ← f.read src 18 2
+   require (!v.active.any (fun r => uninspectedRelocTag machine r.tag))
+@@ -755,8 +802,8 @@
+   let cpu ← if machine == 8 && v.active.any (fun r => r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff))
+     then v.mipsGOT src sym worlds else pure (default : MemorySupport)
+   let writes := packed.destinations ++ rel.destinations ++ cpu.destinations
+-  if [8,18,20,42,0x9026].contains machine && !writes.isEmpty then
+-    let inputs := tables.map Prod.snd ++ hashes ++ (v.ss.toList.filter fun s =>
++  if [8,18,20,42,50,0x9026].contains machine && !writes.isEmpty then
++    let inputs := unw ++ tables.map Prod.snd ++ hashes ++ (v.ss.toList.filter fun s =>
+       s.kind != 1 && s.kind != 8).map fun s => Area.mk s.va s.file.len
+     require (packed.destinations.isEmpty && writes.all (fun d => inputs.all (!d.overlaps ·)))
+       "startup writes can redirect relocation or symbol inputs"
+@@ -786,11 +833,12 @@
+     if s.kind != 6 || s.file.len == 0 then continue
+     let r ← (rows src s.file).toOption
+     relocs := relocs || r.any demands
++  let unw ← if machine == 50 && ps.any (·.kind == 0x70000001) then (itaniumUnwind src ps worlds).toOption else pure []
+   let support ← if !relocs then pure default else do
+     guard (hasProgram ps)
+     let v ← (image src).toOption
+-    (v.relocationReads src worlds keepHashes).toOption
+-  return { support with ranges := Header.unionAreas (buffers ++ objects ++ support.ranges) }
++    (v.relocationReads src worlds keepHashes unw).toOption
++  return { support with ranges := Header.unionAreas (unw ++ buffers ++ objects ++ support.ranges) }
+ 
+ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
