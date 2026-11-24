@@ -1,0 +1,88 @@
+--- Editor/Dynamic.lean
++++ Editor/Dynamic.lean
+@@ -640,5 +640 @@
+-private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand) := do
+-  let v := {v with pool := .empty}
+-  let head ← fetch ⟨0,64⟩
+-  let f := Header.format head
+-  let stride := f.pick 16 24
++private def Image.operandAbi (v : Image) (head : ByteArray) (f : Header.Format) : Reading Unit := do
+@@ -650,0 +647,2 @@
++
++private def Image.dynamicOperands (v : Image) (f : Header.Format) : List Operand :=
+@@ -653 +651 @@
+-  let mut refs := (v.active.filter (fun r => dynamicName r.tag)).reverse.map fun r =>
++  (v.active.filter (fun r => dynamicName r.tag)).map fun r =>
+@@ -655,0 +654,4 @@
++
++private def Image.symbolOperands (v : Image) (head : ByteArray) (f : Header.Format) : Reading (List Operand) := do
++  let stride := f.pick 16 24
++  let mut refs := []
+@@ -668,22 +669,0 @@
+-  for (kind,ptr,num) in [(11,6,11),(0x6ffffffe,0x6ffffffe,0x6fffffff),(0x6ffffffd,0x6ffffffc,0x6ffffffd)] do
+-    let candidates := v.ss.toList.filter (·.kind == kind)
+-    if candidates.isEmpty && !(v.has ptr || v.has num) then
+-      if kind == 11 then require (![4,0x6ffffef5,7,8,17,18,23,2,20].any v.has) "runtime symbols lack a table"
+-      continue
+-    let sec ← unique candidates "ambiguous dynamic symbol or version owner"
+-    let _ ← backing v.ps sec
+-    require (sec.info == v.dynamic.info && sec.va == (← v.value ptr) &&
+-      v.ss.all (fun s => s.base == sec.base || s.kind == 8 || !s.file.overlaps sec.file))
+-      "version or dynamic symbol owners differ"
+-    let count ← v.value num
+-    if kind == 11 then
+-      require (count == stride) "invalid DT_SYMENT"
+-      let symbols := sec.file.len/stride
+-      let _ ← v.hashQuery f sec symbols (fun _ _ _ => true)
+-      let _ ← v.relocationQuery head symbols false []
+-    else
+-      require ((← field f (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
+-      let definition := kind == 0x6ffffffd
+-      for (provider,off,index) in ← Versions.wordQuery f size sec.file.pos sec.file.len count definition do
+-        let role := if provider then .versionFile else if definition then .versionDef else .versionNeed
+-        refs := ⟨role,off,4,index⟩ :: refs
+@@ -690,0 +671,44 @@
++
++private def Image.operandTable (v : Image) (head : ByteArray) (f : Header.Format)
++    (kind ptr num : Nat) : Reading (Option (Entry × Nat)) := do
++  let stride := f.pick 16 24
++  let candidates := v.ss.toList.filter (·.kind == kind)
++  if candidates.isEmpty && !(v.has ptr || v.has num) then
++    if kind == 11 then require (![4,0x6ffffef5,7,8,17,18,23,2,20].any v.has) "runtime symbols lack a table"
++    return none
++  let sec ← unique candidates "ambiguous dynamic symbol or version owner"
++  let _ ← backing v.ps sec
++  require (sec.info == v.dynamic.info && sec.va == (← v.value ptr) &&
++    v.ss.all (fun s => s.base == sec.base || s.kind == 8 || !s.file.overlaps sec.file))
++    "version or dynamic symbol owners differ"
++  let count ← v.value num
++  if kind == 11 then
++    require (count == stride) "invalid DT_SYMENT"
++    let symbols := sec.file.len/stride
++    let _ ← v.hashQuery f sec symbols (fun _ _ _ => true)
++    let _ ← v.relocationQuery head symbols false []
++    return none
++  else
++    require ((← field f (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
++    return some (sec,count)
++
++private def versionOperands (definition : Bool) (words : List (Bool × Nat × Nat)) : List Operand :=
++  words.map fun (provider,off,index) =>
++    ⟨if provider then .versionFile else if definition then .versionDef else .versionNeed,off,4,index⟩
++
++private def Image.versionOperandsAt (v : Image) (head : ByteArray) (size kind ptr num : Nat) : Reading (List Operand) := do
++  let f := Header.format head
++  let some (sec,count) ← v.operandTable head f kind ptr num | return []
++  let definition := kind == 0x6ffffffd
++  return versionOperands definition (← Versions.wordQuery f size sec.file.pos sec.file.len count definition)
++
++private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand) := do
++  let v := {v with pool := .empty}
++  let head ← fetch ⟨0,64⟩
++  let f := Header.format head
++  v.operandAbi head f
++  let syms ← v.symbolOperands head f
++  let _ ← v.operandTable head f 11 6 11
++  let needs ← v.versionOperandsAt head size 0x6ffffffe 0x6ffffffe 0x6fffffff
++  let defs ← v.versionOperandsAt head size 0x6ffffffd 0x6ffffffc 0x6ffffffd
++  return v.dynamicOperands f ++ syms ++ needs ++ defs

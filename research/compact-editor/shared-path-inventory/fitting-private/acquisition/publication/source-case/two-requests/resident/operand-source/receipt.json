@@ -1,0 +1,174 @@
+{
+  "release": "4d139b33c6c0ae8bd543bc525159c6a215110969",
+  "native_sha256": "0e8924c7cab4396b04919d430f43eeeb02f8fe138dde1716560ae1c0a0cece84",
+  "platform": "GNU/Linux AArch64",
+  "SDK": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "compiled_modules": [
+    "AbiFile",
+    "After",
+    "Audit",
+    "Changed",
+    "CheckTrace",
+    "ClearFile",
+    "ClearedWord",
+    "Compat",
+    "Complete",
+    "DynamicMapped",
+    "Editor.DynamicPrefixProof",
+    "Editor.DynamicWire",
+    "Editor.SearchPath.FirstProvider",
+    "Editor.SearchPath.Selection",
+    "Editor.TerminalRow",
+    "Evaluation",
+    "File",
+    "Finish",
+    "Finite",
+    "Fixture",
+    "FlagFile",
+    "Frame",
+    "GeneralNumeric",
+    "Geometry",
+    "Joined",
+    "Local",
+    "Map",
+    "MappedOperands",
+    "MappedVersions",
+    "Named",
+    "NoSort",
+    "NumericSource",
+    "OneInput",
+    "Optic",
+    "Original",
+    "Projected",
+    "Public",
+    "Published",
+    "Resident",
+    "Retirement",
+    "Roster",
+    "Rows",
+    "Sites",
+    "Slot",
+    "Snapshot",
+    "SourceFile",
+    "Support",
+    "VersionSurface",
+    "View",
+    "Warning",
+    "Winner"
+  ],
+  "compiled_proof_sources_sha256": "2e65ceb7f8485ca8853f13991c2d7b8c9c5877a4c76f9be669b400b07fe7f73e",
+  "materialized_product_lean_sha256": "0307b48e4b2168536611928efdb8488ca4be1c47bf967528b9f8d2dca412a82d",
+  "general_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "finite_extra": "Lean native_decide on quoted originals",
+  "cold_25_roots_and_general_and_finite": "leanchecker --fresh Joined passed",
+  "control_costs": {
+    "ordinary": 3908,
+    "all_product": 4576,
+    "file_law_with_25_roots": 7065,
+    "including_old_finite_client": 7076,
+    "also_trace": 7108,
+    "also_quoted_fixture": 7209,
+    "return_writes_delta": 5
+  },
+  "controls": {
+    "bfd": {
+      "input_sha256": "280cf65a4e4e9bc8bd58ed941867341df1ce507b42faaac00c69baeb0d012431",
+      "output_sha256": "fd5c21179e33aad80f1a9360eda1337b90dc974df53a3ffcbb6d7a7e505b4cd5",
+      "source_law": true,
+      "same_ordered_abi_and_runtime_symbol_reads": true,
+      "absent_resident_spelling_qualifies": false,
+      "bare_mtime_changed": true,
+      "quiet_streams": true,
+      "output_and_inplace_agree": true,
+      "original_provider": 31,
+      "edited_provider": 79,
+      "retained_marker": 107,
+      "withdrawn_provider": "load failed",
+      "old_needed_vn_file": [
+        22,
+        22
+      ],
+      "new_needed_vn_file": [
+        51,
+        51
+      ],
+      "certified_writes": "4 and 8 bytes, emit equals ordinary destination"
+    },
+    "bfd-stripped": {
+      "input_sha256": "33ce0560b5d947e3f547aae29d6de171bbc5dc8f1f0469f02107e6f71e252f4e",
+      "output_sha256": "91d50815af26ae00e6b31414f072bc439bbcdc848490fbf9ac661d3ecfe4dc78",
+      "source_law": true,
+      "same_ordered_abi_and_runtime_symbol_reads": true,
+      "absent_resident_spelling_qualifies": false,
+      "bare_mtime_changed": true,
+      "quiet_streams": true,
+      "output_and_inplace_agree": true,
+      "original_provider": 31,
+      "edited_provider": 79,
+      "retained_marker": 107,
+      "withdrawn_provider": "load failed",
+      "old_needed_vn_file": [
+        22,
+        22
+      ],
+      "new_needed_vn_file": [
+        51,
+        51
+      ],
+      "certified_writes": "4 and 8 bytes, emit equals ordinary destination"
+    },
+    "gold": {
+      "input_sha256": "2b4594c7896591728a33eb47818254f49b4b48458ec2bb15f7d8fc72e8b187d7",
+      "output_sha256": "bbbd635449d72625509ffc4f80b210d012d0c6b7cec03753a242113e1aa1bed4",
+      "source_law": true,
+      "same_ordered_abi_and_runtime_symbol_reads": true,
+      "absent_resident_spelling_qualifies": false,
+      "bare_mtime_changed": true,
+      "quiet_streams": true,
+      "output_and_inplace_agree": true,
+      "original_provider": 31,
+      "edited_provider": 79,
+      "retained_marker": 107,
+      "withdrawn_provider": "load failed",
+      "old_needed_vn_file": [
+        38,
+        38
+      ],
+      "new_needed_vn_file": [
+        118,
+        118
+      ],
+      "certified_writes": "4 and 8 bytes, emit equals ordinary destination"
+    },
+    "gold-stripped": {
+      "input_sha256": "a2a4ed2dbe3fff3f68cd371b1f9cf98a351f2e0af63091d596ba34989a5f7599",
+      "output_sha256": "d5a4136c4c2dffbc11e0ea989412d4b83d05a15bd53805d22a393679f9307225",
+      "source_law": true,
+      "same_ordered_abi_and_runtime_symbol_reads": true,
+      "absent_resident_spelling_qualifies": false,
+      "bare_mtime_changed": true,
+      "quiet_streams": true,
+      "output_and_inplace_agree": true,
+      "original_provider": 31,
+      "edited_provider": 79,
+      "retained_marker": 107,
+      "withdrawn_provider": "load failed",
+      "old_needed_vn_file": [
+        38,
+        38
+      ],
+      "new_needed_vn_file": [
+        118,
+        118
+      ],
+      "certified_writes": "4 and 8 bytes, emit equals ordinary destination"
+    }
+  },
+  "named_table_control_commit": "62d01a062",
+  "emitted_reading": "Dynamic.observe",
+  "file_args": "bare text --replace-needed OLD NEW FILE under quiet successful read"
+}

@@ -1,0 +1,17 @@
+--- SourceFile.lean
++++ SourceFile.lean
+@@ -28,2 +28,2 @@
+-def Result (src : ByteArray) (old new : String) : Prop :=
+-  ∃ ws, prediction src (replaceNeeded [(old.toUTF8,new.toUTF8)]) = .ok ws ∧ ws.length = 2 ∧
++def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
++  prediction src (replaceNeeded [(old.toUTF8,new.toUTF8)]) = .ok ws ∧ ws.length = 2 ∧
+@@ -41,0 +42,2 @@
++def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws
++
+@@ -44 +46 @@
+-def sourceFile (src : ByteArray) (old new : String) : Option (PLift (Result src old new)) := do
++def certifiedWrites (src : ByteArray) (old new : String) : Option {ws : Header.Writes // ResultAt src old new ws} := do
+@@ -91,0 +94,3 @@
++
++def sourceFile (src : ByteArray) (old new : String) : Option (PLift (Result src old new)) :=
++  (certifiedWrites src old new).map fun w => ⟨w.val,w.property⟩
