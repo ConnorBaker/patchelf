@@ -7,7 +7,6 @@ editor=$(CDPATH= cd -- "$editor" && pwd)
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 unset LEAN_PATH
-(cd "$editor" && lake build patchelf && lake -d proofs build)
 deps=$(cd "$editor/proofs" && lake env printenv LEAN_PATH)
 export LEAN_PATH="$tmp:$deps"
 cp "$here"/AssignmentChoice.lean "$here"/PublishedSet.lean "$here"/SetArea.lean "$tmp"
