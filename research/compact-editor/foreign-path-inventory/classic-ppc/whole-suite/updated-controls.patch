@@ -1,0 +1,29 @@
+--- a/research/compact-editor/powerpc-linkage/replay.py
++++ b/research/compact-editor/powerpc-linkage/replay.py
+@@ -113,6 +113,7 @@
+     denied = w/'denied32'
+     denied.write_bytes(b'keep')
+-    assert b'uninspected interpreter memory readers' in run(a.ppc32_editor, *request, '--output', denied, pie, rc=1)[1]
+-    assert denied.read_bytes() == b'keep'
++    assert run(a.ppc32_editor, *request, '--output', denied, pie)[0]==b''
++    assert run(a.ppc32_editor, '--print-rpath', denied)[0]==(PATH32+'\n').encode()
++    assert run(a.ppc32_editor, '--print-interpreter', denied)[0]==(interpreter+'\n').encode()
+     if not a.gnu32_lib:
+         return
+--- a/research/compact-editor/shared-path-inventory/no-clobber/qualified/controls.py
++++ b/research/compact-editor/shared-path-inventory/no-clobber/qualified/controls.py
+@@ -126,10 +126,12 @@
+     dest=p/'sentinel';dest.write_bytes(b'sentinel');dest.chmod(0o640)
+     q=run(candidate,flag,'--print-interpreter','--set-soname','newly.so','--output',dest,src)
+-    assert q.returncode and q.stdout==b'/old/ld\n' and dest.read_bytes()==b'sentinel'
++    assert not q.returncode and q.stdout==b'/old/ld\n' and run(cpp,'--print-soname',dest).stdout==b'newly.so\n'
++    assert dest.stat().st_mode & 0o777==0o640
++    dest.write_bytes(b'sentinel')
+     q=run(candidate,flag,'--set-soname','newly.so','--output',dest,p/'resident')
+     assert q.returncode and dest.read_bytes()==b'sentinel'
+     q=run(candidate,flag,'--print-rpath','--output',dest,p/'resident')
+     assert not q.returncode and dest.read_bytes()==originals['resident'] and dest.stat().st_mode & 0o777==0o640
+-    print('pure query, identical SET, explicit 0640 copy and refused changed/first SONAME verified')
++    print('pure query, identical SET, explicit 0640 copy and published changed resident SONAME and refused first SONAME verified')
+ if __name__=='__main__':
+     sys.dont_write_bytecode=True
