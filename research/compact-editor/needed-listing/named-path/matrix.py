@@ -7,6 +7,7 @@ parser.add_argument("editor", type=Path,help="editor directory with maintained c
 parser.add_argument("reference", type=Path)
 parser.add_argument("result", type=Path)
 parser.add_argument("tools", nargs="+",help="label=/absolute/path/to/patchelf")
+parser.add_argument("--identity", action="store_true", help="compare a request for the old spelling, including a forced tag change")
 args=parser.parse_args()
 sys.path.insert(0,str(args.editor.resolve()/'tests'))
 import comparison as c
@@ -50,11 +51,20 @@ def observe(tool,flags,src):
  rec=[res.returncode,res.stdout.decode().replace(str(w),'<pkg>'),res.stderr.decode().replace(str(w),'<pkg>'),'sentinel' if b==b'prior' else 'same' if b==src.read_bytes() else 'changed']
  if b!=b'prior':
   rec+=[c.run([w/'load',dest],ok=False).stdout.strip(),hashlib.sha256(b).hexdigest(),c.run([args.reference,'--print-rpath',dest],ok=False,text=False).stdout.decode().replace(str(w),'<pkg>')]
+  if args.identity:
+   _,tags,_=c.dynamic(b);rec.append([tag for tag in tags if tag in (15,29)])
  return rec
 request=str(w/'second')
 cases={'path':['--print-rpath'],'needed':['--print-needed'],'set':['--set-rpath',request],
        'path+set':['--print-rpath','--set-rpath',request],'path+needed+set':['--print-rpath','--print-needed','--set-rpath',request],
        'abi+path+needed':['--print-os-abi','--print-rpath','--print-needed']}
+if args.identity:
+ fixtures=[p for p in fixtures if p.name in ("original","same-pool","other-pool")]
+ cases={"same":["--set-rpath",old.decode()],
+        "printed":["--print-rpath","--set-rpath",old.decode()],
+        "kept":["--no-clobber-old-sections","--set-rpath",old.decode()],
+        "kept+printed":["--no-clobber-old-sections","--print-rpath","--set-rpath",old.decode()],
+        "force":["--force-rpath","--set-rpath",old.decode()]}
 tools={"upstream":args.reference,**{k:Path(v).resolve() for k,v in (pair.split("=",1) for pair in args.tools)}}
 out={};digests={}
 for name,t in tools.items():
