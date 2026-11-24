@@ -17,8 +17,8 @@ def searchHint (dir : ByteArray) : IO Bool := do
 
 /-- Each directory contributes its evidence to every searched NEEDED occurrence.
     The descriptor orders the resulting keys lexicographically by unsigned byte. -/
-def resolve [Monad m] (hint readable : ByteArray → m Bool) (names : List (Nat × ByteArray)) :
-    m (Except String ByteArray) := do
+def resolve [Monad m] (hint readable : ByteArray → m Bool) (names : List (Nat × ByteArray))
+    (trace : Option (ByteArray → m Unit) := none) : m (Except String ByteArray) := do
   let needed := names.filterMap fun (tag, lib) => if tag == 1 then some lib else none
   let path := (names.findRev? (·.1 == 29)).orElse fun _ => names.findRev? (·.1 == 15)
   let dirs := SearchPath.components (path.map Prod.snd |>.getD .empty) true
@@ -34,11 +34,13 @@ def resolve [Monad m] (hint readable : ByteArray → m Bool) (names : List (Nat 
         pure ("=".toUTF8 ++ file)
       cache := cache.alter lib.data fun prior => some (prior.elim entry (fun old => old.push 58 ++ entry))
   if cache.isEmpty then return .error "no libraries resolved against the run path"
-  let desc := cache.foldl (fun bytes lib paths => ((bytes ++ ⟨lib⟩).push 0 ++ paths).push 0)
+  let desc ← cache.foldlM (fun bytes lib paths => do
+    if let some log := trace then log ("resolved ".toUTF8 ++ ⟨lib⟩ ++ " to ".toUTF8 ++ paths)
+    return ((bytes ++ ⟨lib⟩).push 0 ++ paths).push 0)
     ByteArray.empty
   return .ok (desc.push 0)
 
-def descriptor (names : List (Nat × ByteArray)) : IO (Except String ByteArray) :=
-  resolve searchHint readableFile names
+def descriptor (names : List (Nat × ByteArray)) (trace : Option (ByteArray → IO Unit) := none) : IO (Except String ByteArray) :=
+  resolve searchHint readableFile names trace
 
 end Editor.ResolutionSearch

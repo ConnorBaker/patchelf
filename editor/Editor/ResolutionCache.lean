@@ -5,13 +5,17 @@ import Editor.ResolutionSearch
 namespace Editor.ResolutionCache
 
 /-- Resolve the names after all preceding path and dependency edits. -/
-def build (src : ByteArray) (pageSize : Option Nat) : IO ByteArray := do
+def build (src : ByteArray) (pageSize : Option Nat) (trace : Option (ByteArray → IO Unit) := none) : IO ByteArray := do
   let names ← IO.ofExcept (Dynamic.namedNames? src)
   let result ← match names with
     | none => pure (.error "no dynamic section (statically linked?)")
-    | some ns => ResolutionSearch.descriptor ns
+    | some ns => ResolutionSearch.descriptor ns trace
   match result with
-  | .ok desc => IO.ofExcept (ResolutionNote.publish src desc pageSize)
+  | .ok desc => do
+    let out ← IO.ofExcept (ResolutionNote.publish src desc pageSize)
+    if let some log := trace then
+      if out == src then log "resolution cache already up to date".toUTF8
+    return out
   | .error reason =>
     if Dynamic.cacheMarker src then
       throw (IO.userError ResolutionNote.stale)

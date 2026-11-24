@@ -16,17 +16,21 @@ def append (path component : ByteArray) : ByteArray :=
 /-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
     Without a prefix restriction, empty components depend on process cwd. -/
 def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
-    (needed prefixes : List ByteArray) : m ByteArray := do
+    (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray := do
   let mut pending := needed
   let mut result := #[]
   let unrestricted := prefixes.isEmpty
   for dir in components path unrestricted do
     let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
     if !relative then
-      unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do continue
+      unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
+        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
+        continue
       let base := dir.push 47
       let rest ← pending.filterM fun name => return !(← probe (base ++ name))
-      if rest.length == pending.length then continue
+      if rest.length == pending.length then
+        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
+        continue
       pending := rest
     result := result.push dir
   if !unrestricted then return result.foldl append ByteArray.empty
@@ -39,7 +43,7 @@ private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : 
 /-- Shrink accepts a readable provider with the requester's ELF class and machine.
     A malformed header always raises an error here. Upstream 2b4b49d
     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
-def provider (requester path : ByteArray) : IO Bool := do
+def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit) := none) : IO Bool := do
   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
   let name := (String.fromUTF8? path).getD (reprStr path.data)
   try
@@ -48,7 +52,10 @@ def provider (requester path : ByteArray) : IO Bool := do
     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
     unless header[4]! == 1 || header[4]! == 2 do throw (IO.userError s!"{name}: ELF executable is not 32 or 64 bit")
-    return header[4]? == requester[4]? && header.extract 18 20 == requester.extract 18 20
+    let machine := header.extract 18 20 == requester.extract 18 20
+    unless machine do
+      if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
+    return header[4]? == requester[4]? && machine
   catch
     | .noFileOrDirectory .. => return false
     | e => throw e
