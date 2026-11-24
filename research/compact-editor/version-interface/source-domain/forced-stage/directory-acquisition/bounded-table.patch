@@ -1,0 +1,72 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -289,12 +289,18 @@
+     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
+ 
+-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
++/-- Decode one elected table through a view of only in-file windows. -/
++def tableWith (size : Nat) (take : {a : Area // a.stop ≤ size} → ByteArray)
++    (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+   let f := format head
+   let t ← tableSpec head program
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
+-    throw "unsupported ELF table"
+-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
++  let a : Area := ⟨t.pos,t.stride*t.count⟩
++  if h : t.stride == f.stride program && t.count > 0 && a.stop ≤ size then
++    entries f size program t (take ⟨a,of_decide_eq_true (Bool.and_eq_true_iff.mp h).2⟩)
++  else throw "unsupported ELF table"
++
++def table (b head : ByteArray) (program : Bool) :=
++  tableWith b.size (fun a => a.val.bytes b) head program
+ 
+ private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+   let head := b.extract 0 64
+@@ -336,7 +342,7 @@
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl free.1)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+   rw [head]
+-  unfold table
++  unfold table tableWith
+   cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
+   | error => rfl
+   | ok t =>
+@@ -344,7 +350,7 @@
+     simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
+     have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
+     simp only [Area.bytes,Area.stop] at bytes
+-    simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
++    simp only [bind,Except.bind,ByteArray.size_append,width,Area.bytes,Area.stop,bytes]
+ 
+ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : new.size = old.size)
+     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -30,17 +30,15 @@
+ 
+ def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool)
+     (size : (emit src ws).size = src.size) : Option (Witness (table (emit src ws) head p)) := do
+-  let f := format head
+-  let ⟨t,spec⟩ ← acquire (tableSpec head p)
+-  let ⟨stride⟩ ← verified (t.stride == f.stride p)
+-  let ⟨nonempty⟩ ← verified (0 < t.count)
+-  let ⟨room⟩ ← verified (t.pos + t.stride*t.count ≤ src.size)
+-  let a : Area := ⟨t.pos,t.stride*t.count⟩
+-  let ⟨rows,found⟩ ← acquire (entries f src.size p t (Fit.projected src ws a))
+-  have win := Fit.window src ws a room
+-  have actual := win.symm ▸ found
+-  return ⟨rows,by
+-    simpa [table,spec,size,f,stride,nonempty,room,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
++  let take := fun (a : {a : Area // a.stop ≤ src.size}) => Fit.projected src ws a
++  have win : (fun (a : {a : Area // a.stop ≤ src.size}) => a.val.bytes (emit src ws)) = take :=
++    funext fun a => Fit.window src ws a.val a.property
++  have same : table (emit src ws) head p = tableWith src.size take head p := by
++    have rebase (n : Nat) (h : (emit src ws).size = n) :
++        table (emit src ws) head p = tableWith n (fun a => a.val.bytes (emit src ws)) head p := by subst n; rfl
++    rw [rebase _ size,win]
++  let ⟨t,ht⟩ ← acquire (tableWith src.size take head p)
++  return ⟨t,same.trans ht⟩
+ 
+ def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
+   let ⟨bounded⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)

@@ -1,0 +1,77 @@
+{
+  "selected": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+  "native": {
+    "selected": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+    "candidate": "29bd575992af54970f60615a29d39863c93ab37ed695572bd89154d7279ad7f1"
+  },
+  "candidate_patch_sha256": "5ff944e2185e64f1b196770ca1c1f1077d321558c730c62918cfcc215c5ea0f8",
+  "checked_scope_sha256": "a291ecb82a252f45216ae2af5e918f259b6d06e96eb8dfa16fa93a647365fa6f",
+  "editor_source_bound_by_patch_and_pin": true,
+  "physical_lean": {
+    "selected": [
+      4121,
+      7107
+    ],
+    "candidate": [
+      4161,
+      7104
+    ],
+    "external_all_input_comparison": 169
+  },
+  "registrations": 33,
+  "kernel": {
+    "Audit_fresh": 0,
+    "Scope_fresh": 0,
+    "replay_exit": 0
+  },
+  "cases": [
+    {
+      "case": "default-fresh",
+      "final_sha256_both_binaries_in_this_replay": "07d8f1d2ea8057cbac2769842c23ff977479b15260058e623369d6402e4cf2b9",
+      "ordered_writes": [
+        2,
+        11
+      ],
+      "print_rpath": "original",
+      "published_same_with_print": true,
+      "absent_provider": "missing",
+      "installed_provider": 73
+    },
+    {
+      "case": "default-resident",
+      "final_sha256_both_binaries_in_this_replay": "11d0e644c2c422eb464df71a59d0000bdb720ab1c94236df07894f89e1970690",
+      "ordered_writes": [
+        2,
+        2
+      ],
+      "print_rpath": "original",
+      "published_same_with_print": true,
+      "absent_provider": "missing",
+      "installed_provider": 73
+    },
+    {
+      "case": "single-fresh",
+      "final_sha256_both_binaries_in_this_replay": "2969ce27beca73833030af3080315f31f9864b1362513eed80267381d593be4d",
+      "ordered_writes": [
+        2,
+        11
+      ],
+      "print_rpath": "original",
+      "published_same_with_print": true,
+      "absent_provider": "missing",
+      "installed_provider": 73
+    },
+    {
+      "case": "single-resident",
+      "final_sha256_both_binaries_in_this_replay": "ae7bbcd602d335b899af31350ff96cf1f136c27fd38e677b66e474ec72be737e",
+      "ordered_writes": [
+        2,
+        2
+      ],
+      "print_rpath": "original",
+      "published_same_with_print": true,
+      "absent_provider": "missing",
+      "installed_provider": 73
+    }
+  ]
+}

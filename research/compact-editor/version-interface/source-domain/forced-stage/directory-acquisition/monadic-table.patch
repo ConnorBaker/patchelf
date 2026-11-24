@@ -1,0 +1,151 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -289,18 +289,29 @@
+     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
+ 
+-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
++abbrev Table := Area × Array Entry
++
++def tableRead [Monad m] [MonadLiftT (Except String) m] (take : Area → m ByteArray)
++    (size : Nat) (head : ByteArray) (program : Bool) : m Table := do
+   let f := format head
+-  let t ← tableSpec head program
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
+-    throw "unsupported ELF table"
+-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
+-
+-private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+-  let head := b.extract 0 64
+-  check head
+-  if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
+-  return (← table b head true, ← table b head false)
++  let t ← liftM (tableSpec head program)
++  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ size do
++    liftM (Except.error "unsupported ELF table" : Except String Unit)
++  let raw ← take ⟨t.pos,t.stride*t.count⟩
++  liftM (entries f size program t raw)
++
++def table (b head : ByteArray) (program : Bool) : Except String Table :=
++  tableRead (fun a => pure (a.bytes b)) b.size head program
++
++def openHead [Monad m] [MonadLiftT (Except String) m] (head : ByteArray) (editing : Bool)
++    (readTable : ByteArray → Bool → m Table) : m (Table × Table) := do
++  liftM (check head)
++  if editing && !editFormat head then
++    liftM (Except.error "dynamic editing requires little-endian ELF64" : Except String Unit)
++  return (← readTable head true, ← readTable head false)
++
++private def openDirectory (b : ByteArray) (editing : Bool) :=
++  openHead (b.extract 0 64) editing (table b)
+ 
+ def readDirectory (b : ByteArray) := openDirectory b false
+ def directory (b : ByteArray) := openDirectory b true
+@@ -336,7 +347,7 @@
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl free.1)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+   rw [head]
+-  unfold table
++  unfold table tableRead
+   cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
+   | error => rfl
+   | ok t =>
+@@ -344,7 +355,8 @@
+     simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
+     have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
+     simp only [Area.bytes,Area.stop] at bytes
+-    simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
++    dsimp [liftM,bind,Except.bind,pure,Except.pure]
++    simp only [ByteArray.size_append,width,Area.bytes,Area.stop,bytes]
+ 
+ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : new.size = old.size)
+     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+@@ -352,7 +364,7 @@
+   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+-  simp only [openDirectory,table_replace pre old new post width free]
++  simp only [openDirectory,openHead,table_replace pre old new post width free]
+   rw [head]
+ 
+ theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -28,40 +28,47 @@
+     let ⟨x,h⟩ ← sparse src ws (k (Fit.projected src ws a))
+     return ⟨x,by simpa only [Query.run,Fit.window src ws a fits] using h⟩
+ 
++@[simp] private theorem evalLift (b : ByteArray) (e : Except String α) :
++    eval b (liftM e : Reading α) = e := by cases e <;> rfl
++@[simp] private theorem evalFetch (b : ByteArray) (a : Area) : eval b (fetch a) = .ok (a.bytes b) := rfl
++
++private theorem tableRun (b : ByteArray) (n : Nat) (h : ByteArray) (p : Bool) :
++    eval b (tableRead fetch n h p) = tableRead (m := Except String) (fun a => pure (a.bytes b)) n h p := by
++  simp only [tableRead,evalBind,evalLift]
++  cases t : tableSpec h p with
++  | error => rfl
++  | ok t =>
++    dsimp [bind,Except.bind,pure,Except.pure,liftM]
++    split <;> rfl
++
++private def directoryQuery (n : Nat) : Reading (Header.Table × Header.Table) := do
++  openHead (← fetch ⟨0,64⟩) false (tableRead fetch n)
++
++private theorem directoryRun (b : ByteArray) : eval b (directoryQuery b.size) = readDirectory b := by
++  simp only [directoryQuery,evalBind,evalFetch,okBind,openHead,readDirectory,openDirectory,table,evalBind,evalLift,
++    Bool.false_and,Bool.false_eq_true,↓reduceIte,evalPure,tableRun]
++  rfl
++
++private def imageQuery (n : Nat) : Reading Image := do
++  let tabs ← directoryQuery n
++  let g ← geometryQuery tabs
++  let pool ← fetch (Image.strtab g).file
++  return Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g)
++    (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) pool
++
++private theorem imageRun (b : ByteArray) : eval b (imageQuery b.size) = image b := by
++  simp only [imageQuery,evalBind,directoryRun,evalFetch,okBind,evalPure,image]
++  rfl
++
+ def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool)
+     (size : (emit src ws).size = src.size) : Option (Witness (table (emit src ws) head p)) := do
+-  let f := format head
+-  let ⟨t,spec⟩ ← acquire (tableSpec head p)
+-  let ⟨stride⟩ ← verified (t.stride == f.stride p)
+-  let ⟨nonempty⟩ ← verified (0 < t.count)
+-  let ⟨room⟩ ← verified (t.pos + t.stride*t.count ≤ src.size)
+-  let a : Area := ⟨t.pos,t.stride*t.count⟩
+-  let ⟨rows,found⟩ ← acquire (entries f src.size p t (Fit.projected src ws a))
+-  have win := Fit.window src ws a room
+-  have actual := win.symm ▸ found
+-  return ⟨rows,by
+-    simpa [table,spec,size,f,stride,nonempty,room,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
++  let ⟨.ok t,ht⟩ ← sparse src ws (tableRead fetch src.size head p).run | none
++  return ⟨t,by rw [table,size,← tableRun]; exact ht⟩
+ 
+ def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
+   let ⟨bounded⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)
+-  have size := equalSize src ws bounded
+-  let head : Area := ⟨0,64⟩
+-  let ⟨room⟩ ← verified (64 ≤ src.size)
+-  let ⟨fixed⟩ ← verified (preserves src [head] ws = true)
+-  have hdr := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
+-  let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
+-  let ⟨ph,hp⟩ ← projectedTable src ws (head.bytes src) true size
+-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
+-  let tables := (ph,sh)
+-  have dir : readDirectory (emit src ws) = .ok tables := by
+-    change (emit src ws).extract 0 64 = head.bytes src at hdr
+-    simp [readDirectory,openDirectory,hdr,ok,hp,hs,bind,Except.bind,pure,Except.pure,tables]
+-  let ⟨.ok g,shape⟩ ← sparse src ws (geometryQuery tables).run | none
+-  let area := (Image.strtab g).file
+-  let ⟨fits⟩ ← verified (area.stop ≤ src.size)
+-  let proposed := Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g) (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) (Fit.projected src ws area)
+-  have geom : image (emit src ws) = .ok proposed := by
+-    simp only [image,dir,shape,Fit.window src ws area fits,bind,Except.bind,pure,Except.pure,proposed,area]
+-  return ⟨proposed,geom⟩
++  let ⟨_⟩ ← verified (64 ≤ src.size ∧ preserves src [⟨0,64⟩] ws = true)
++  let ⟨.ok g,hg⟩ ← sparse src ws (imageQuery src.size).run | none
++  return ⟨g,by rw [← imageRun,equalSize src ws bounded]; exact hg⟩
+ 
+ end Wheel
