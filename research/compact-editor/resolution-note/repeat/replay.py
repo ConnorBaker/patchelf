@@ -53,7 +53,8 @@ def selected_status():
     cost = proof["cost"]
     total = cost["main_closure"] + cost["product_proof_modules"] + cost["clients"]
     failures = [name for name, _, verdict, _ in suite["cases"] if verdict == "FAIL"]
-    for key, actual in (("source", proof["commit"]), ("source", suite["source"]["compact_source_commit"]),
+    for key, actual in (("source", proof["commit"]), ("proof_distribution", proof.get("distribution", proof["commit"])),
+                        ("source", suite["source"]["compact_source_commit"]),
                         ("source", package_tests["source_commit"]), ("upstream", package_tests["upstream_cpp_and_tests"]),
                         ("binary", proof["editor_sha256"]), ("binary", suite["executables"]["compact"]["sha256"]),
                         ("binary", package_tests["native"]["release"]["sha256"]),
