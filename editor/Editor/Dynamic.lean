@@ -427,21 +427,24 @@ private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : Lis
     ws := (r.index,raw) :: ws
   return ws
 
+/-- Interpret one changed or newly required name at its preferred original index. -/
+private def nameIndex (preferred : Nat) (name : ByteArray) : StateT ByteArray E Nat := fun pool =>
+  if clean : 0 ∉ name.data then
+    let chosen := StringPool.internAt pool preferred name clean
+    .ok (chosen.index,chosen.bytes)
+  else .error "embedded NUL in dynamic name"
+
 private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) : E (ByteArray × Writes) := do
-  let mut pool := original
-  let mut writes := []
-  for r in refs do
+  let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
     let (role,name) := request (r.role,r.name)
+    let mut ws := writes
     if role != r.role then
       require (r.role.isPath && role.isPath) "unsupported change of string reference role"
-      writes := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: writes
-    if name == r.name then continue
-    if clean : 0 ∉ name.data then
-      let chosen := StringPool.internAt pool r.index name clean
-      require (chosen.index < 256^r.width) "string index exceeds reference field"
-      pool := chosen.bytes
-      if chosen.index != r.index then writes := (r.offset,f.encode chosen.index r.width) :: writes
-    else throw "embedded NUL in dynamic name"
+      ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
+    if name == r.name then return ws
+    let index ← nameIndex r.index name
+    require (index < 256^r.width) "string index exceeds reference field"
+    return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
   return (pool,writes)
 
 /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
@@ -879,6 +882,10 @@ private def keepDynamicObjects (old fresh : Image) (src out : ByteArray) : E Uni
   if src == out then return
   require ((← old.dynamicObjects src) == (← fresh.dynamicObjects out)) "changed initialized DYNAMIC object"
 
+private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
+    observe src = .ok (readings rs) := by
+  rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+
 def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) :
     E { out // Realizes src out request ∧ StoredPaths src out request } := do
   let ⟨v,hv⟩ ← witness (image src)
@@ -899,8 +906,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let ⟨again,ha⟩ ← witness (fresh.references out)
   let ws := windows v fresh out clean
   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
-    return ⟨out,⟨old,by rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl,
-      by rw [observe,hf]; change (do return readings (← fresh.references out)) = _; rw [ha]; exact congrArg Except.ok h.1⟩,
+    return ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,
       ws,by simp only [pathWindows,hv,hr,hRs,hf,bind,Except.bind,pure,Except.pure]; rfl,
       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
   else throw "emitted ELF does not realize requested live names"
@@ -1291,24 +1297,17 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
     "section-only path insertion retains original ordinals"
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
-  let mut pool := v.pool
-  let mut added := []
-  for name in names do
-    if clean : 0 ∉ name.data then
-      let chosen := StringPool.internAt pool 0 name clean
-      pool := chosen.bytes
-      added := (tag,chosen.index) :: added
-    else throw "embedded NUL in dynamic name"
+  let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name)).run v.pool
   let staged := emit src (← place v src pool pageSize)
   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
   let cut := if terminal then old.length-1 else 0
-  let out ← insertPrefix staged t.2 s.table.2 s.entry old added.reverse worlds cut
+  let out ← insertPrefix staged t.2 s.table.2 s.entry old added worlds cut
   let (finalSite,_) ← prefixSite out worlds (tag == 15 || tag == 29)
   let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
   let originalStop ← cellAt (Header.format src) (v.dynamic.file.bytes src) v.active.length
-  require (words == old.take cut ++ added.reverse ++ old.drop cut && words.getLast? == some originalStop)
+  require (words == old.take cut ++ added ++ old.drop cut && words.getLast? == some originalStop)
     "emitted DYNAMIC prefix differs"
   return out
 
@@ -1329,10 +1328,6 @@ def insertedNames (terminal : Bool) (tag : Nat) (names : List ByteArray) (old : 
 def Prepended (src out : ByteArray) (tag : Nat) (names : List ByteArray) (terminal : Bool := false) : Prop :=
   ∃ old operands, observe src = .ok old ∧ observe out = .ok (insertedNames terminal tag names old) ∧
     retainedOperands src = .ok operands ∧ retainedOperands out names.length terminal = .ok operands
-
-private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
-    observe src = .ok (readings rs) := by
-  rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
 
 def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal : Bool := false) :
     E {out // Prepended src out tag names terminal} := do
