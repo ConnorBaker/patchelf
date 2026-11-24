@@ -1,0 +1,15 @@
+native sha256 947bea1cfce83bc6228669dc3dfd94feaa93ffdf237511e6f9d85db47375ce13
+first SONAME preserves compiled STRTAB operand, identifies loaded library, keeps provider 17
+needed input 70008 output 262144 old-table (64944, 496) new-table (196016, 496) active-va 0x1fdb0 protection r--p provider 61 loaded-by-soname False compiled-strtab -1 live [[1, 'libextra.so'], [1, 'libearlier.so'], [1, 'libc.so.6'], [1, 'ld-linux-aarch64.so.1'], [29, '$ORIGIN']]
+then-soname input 262144 output 393216 old-table (64944, 496) new-table (327088, 496) active-va 0x1fdb0 protection r--p provider 61 loaded-by-soname True compiled-strtab -1 live [[1, 'libextra.so'], [1, 'libearlier.so'], [1, 'libc.so.6'], [1, 'ld-linux-aarch64.so.1'], [29, '$ORIGIN'], [14, 'libnewname.so.1']]
+combined print and bare identical, same SONAME identity, changed current SONAME and unrelated path refusal
+RX declared False VA 0xb8 before 3536 after 11728
+RX declared True VA 0xb8 before 3536 after refusal
+RW declared False VA 0x10b8 before 3536 after 3536
+RW declared True VA 0x10b8 before 3536 after 3536
+BSS declared False VA 0x2028 before 0 after 0
+BSS declared True VA 0x2028 before 0 after 0
+after-BSS declared False VA 0x2048 before 3688764931084006448 after 3688764931084006448
+after-BSS declared True VA 0x2048 before 3688764931084006448 after 3688764931084006448
+old-EOF declared False VA 0x2ff8 before 0 after 0
+old-EOF declared True VA 0x2ff8 before 0 after 0

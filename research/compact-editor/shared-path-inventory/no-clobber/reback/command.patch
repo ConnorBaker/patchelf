@@ -1,0 +1,34 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -0,0 +1 @@
++import Reback
+@@ -15,0 +17 @@
++  keepSections : Bool := false
+@@ -147,0 +150 @@
++  | "--no-clobber-old-sections" :: xs => options {c with keepSections := true} xs
+@@ -170,0 +174,7 @@
++  if c.keepSections then
++    unless (c.soname.isSome || !c.addNeeded.isEmpty) && c.renames.isNone && !c.buildCache &&
++        c.interpreter.isEmpty && c.abi.isNone && c.stack.isNone && c.clearVersions.isEmpty &&
++        !c.noDefaultLib && !c.addDebug && c.replacements.isEmpty && c.removeNeeded.isEmpty &&
++        !c.shrink && !c.removePath && c.setPath.isNone && c.addPath.isNone &&
++        !Dynamic.cacheMarker src && (← IO.ofExcept (Header.word src 16 2 (src[5]! == 2))) == 3 do
++      throw (IO.userError "old-section trial requires an uncached shared object and a SONAME/NEEDED insertion")
+@@ -181 +191,2 @@
+-        b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
++        b ← IO.ofExcept <| if c.keepSections then Subtype.val <$> Reback.prependChecked b 14 [name] c.pageSize
++          else if old.isNone then Dynamic.insertName b 14 name c.pageSize
+@@ -229 +240,2 @@
+-      (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
++      (fun input => if c.keepSections then Subtype.val <$> Reback.prependChecked input 1 c.addNeeded.toList c.pageSize
++        else Dynamic.prependNames input 1 c.addNeeded.toList c.pageSize)
+@@ -235,0 +248,4 @@
++  if c.keepSections then
++    let (_,sections) ← IO.ofExcept (Section.rows src false)
++    unless sections.all (fun s => s.kind == 8 || s.file.bytes src == s.file.bytes edited) do
++      throw (IO.userError "changed a source section's file bytes")
+--- a/editor/lakefile.lean
++++ b/editor/lakefile.lean
+@@ -11,0 +12,2 @@
++lean_lib Reback
++
