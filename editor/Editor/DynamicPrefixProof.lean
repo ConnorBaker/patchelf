@@ -88,7 +88,7 @@ theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List Wo
   | succ n =>
     obtain ⟨v,h⟩ := stop.resolve_left (by omega)
     rw [scanWords,h]
-    simp [bind,Except.bind,pure,Except.pure,neededNames]
+    simp [bind,Except.bind,pure,Except.pure,neededNames,nameLines]
 
 private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
     (n i : Nat) (acc : List WordRow) (room : entries.length < n)

@@ -51,8 +51,11 @@ def namedScope (src : ByteArray) : E (Array Entry × ByteArray) := do
   let (_,ss) ← Section.rows src false
   return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
 
+private abbrev namedIn? (scope : Array Entry × ByteArray) (s : String) :=
+  Section.findNamed? s.toUTF8 scope.1 scope.2
+
 def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
-  let some e ← Section.findNamed? s.toUTF8 scope.1 scope.2
+  let some e ← namedIn? scope s
     | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
   return e
 
@@ -83,9 +86,11 @@ private def queryName (pool : ByteArray) (i : Nat) :=
   (StringPool.lookup pool i).mapError fun _ => "string table index out of bounds"
 
 /-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
-def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
-  words.filterMap fun (tag,i) => if tag == 1 then
+def nameLines (wanted : Nat) (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
+  words.filterMap fun (tag,i) => if tag == wanted then
     some (queryName pool i) else none
+
+abbrev neededNames := nameLines 1
 
 def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
   let (f,dyn,pool) ← neededInput src
@@ -197,8 +202,8 @@ private def image (b : ByteArray) : E Image := do
   let g ← (geometryQuery tables).run.run b
   return {g with pool := g.strtab.file.bytes b}
 
-private def Image.names (v : Image) : E Names :=
-  (v.active.filter (fun r => stringTag r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
+  (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
 
 def read (b : ByteArray) : E Names := do (← image b).names
 
@@ -211,21 +216,24 @@ def pathNames? (b : ByteArray) (allowSet := false) : E (Option Names) :=
 
 /-- The named inputs to cache resolution must agree with their runtime owners. -/
 def namedNames? (b : ByteArray) : E (Option Names) := do
-  let some dyn ← Section.named? b ".dynamic".toUTF8 | return none
-  let some pool ← Section.named? b ".dynstr".toUTF8 | return none
+  let scope ← namedScope b
+  let some dyn ← namedIn? scope ".dynamic" | return none
+  let some pool ← namedIn? scope ".dynstr" | return none
   let v ← image b
   let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
   require (dyn.base == v.dynamic.base && pool.base == v.strtab.base && [dyn,pool].all
     (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
-  return some (← v.names)
+  return some (← v.names fun tag => tag != 14 && stringTag tag)
 
-/-- Upstream selects the first sections with these names. Require its two owners
-    to agree with the declared and runtime views used by the shared editor. -/
-def soname (b : ByteArray) : E (Option ByteArray) := do
-  let v ← image b
-  require ((← Section.namedEntry b ".dynamic".toUTF8).base == v.dynamic.base &&
-    (← Section.namedEntry b ".dynstr".toUTF8).base == v.strtab.base) "named SONAME owners differ"
-  return (← (v.active.filter (·.tag == 14)).mapM (fun r => StringPool.lookup v.pool r.value)).getLast?
+/-- Lookup every SONAME before selecting the last. An editor also needs its two physical owners. -/
+def soname (b : ByteArray) (editing := false) : E (Option ByteArray) :=
+  withNamedInput b none fun dyn str pool => do
+    let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
+    let last := (← names.mapM id).getLast?
+    if editing then
+      let v ← image b
+      require (dyn.base == v.dynamic.base && str.base == v.strtab.base) "named SONAME owners differ"
+    return last
 
 inductive Role where
   | dynamic (tag : Nat) | earlierSoname | symbol | unnamedSymbol | versionFile | versionNeed | versionDef

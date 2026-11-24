@@ -2,6 +2,8 @@
 import os
 import struct
 import subprocess
+import sys
+from named_paths import independent_pool
 
 
 def check(reference, compact, work, library, run, dynamic, sections):
@@ -37,12 +39,94 @@ def check(reference, compact, work, library, run, dynamic, sections):
     host_loader = subprocess.check_output([reference, '--print-interpreter', etexec]).rstrip(b'\n')
     at = pkg/'raw-name'
     at.write_bytes(b'@literal-\xff.so')
+    # The GNU link editor and glibc use the resident SONAME when the named table disagrees.
+    original = (work/'original').read_bytes()
+    pool, words, _ = dynamic(original)
+    split = pkg/'two-owners.so'
+    split.write_bytes(independent_pool(original,pool.replace(b'libguest.so',b'libquery.so'),sections))
+    client = pkg/'resident-client.so'
+    library(client,'extern int observe(void); int call(void){return observe();}',str(split))
+    assert b'libguest.so' in names(client,1)
+    def resident(file):
+        return run([sys.executable,'-c',"""import ctypes as c,sys
+provider=c.CDLL(sys.argv[1])
+try: importer=c.CDLL(sys.argv[2])
+except OSError as e:
+    assert str(e).startswith("libguest.so:")
+    print("missing")
+else: print(importer.call())
+""",file,client],cwd=pkg).stdout.strip()
+    assert resident(split)=='17'
+    ds, = [row for row in sections(original)[2] if row[1]==6]
+    terminal=next(i for i in range(ds[4],ds[4]+ds[5],16) if struct.unpack_from('<Q',original,i)[0]==0)
+    assert original[terminal:terminal+32]==bytes(32)
+    earlier=bytearray(original)
+    struct.pack_into('<QQ',earlier,terminal,14,struct.unpack_from('<Q',original,words[14][0])[0])
+    struct.pack_into('<Q',earlier,words[14][0],len(pool))
+    stale=pkg/'stale-earlier-soname.so'
+    stale.write_bytes(earlier)
+    assert resident(stale)=='17'
+    dep=b'libfirst.so'
+    desc=dep+b'\0='+os.fsencode(work/'old'/os.fsdecode(dep))+b'\0\0'
+    record=struct.pack('<III6s2x',6,len(desc),0x63a86cb6,b'NixOS\0')+desc
+    record+=bytes(-len(record)%4)
+    def note(file):
+        data=file.read_bytes()
+        rows=sections(data)[2]
+        names_row=rows[struct.unpack_from('<H',data,62)[0]]
+        labels=data[names_row[4]:names_row[4]+names_row[5]]
+        owner,=[r for r in rows if labels[r[0]:].split(bytes(1),1)[0]==b'.note.nixos.ldcache']
+        assert data[owner[4]:owner[4]+owner[5]]==record
+        pos=struct.unpack_from('<Q',data,32)[0]
+        step,num=struct.unpack_from('<HH',data,54)
+        segments=(struct.unpack_from('<IIQQQQQQ',data,pos+i*step) for i in range(num))
+        assert any(r[0]==4 and record in data[r[2]:r[2]+r[5]] for r in segments)
     for label, editor in [('upstream', reference), ('compact', compact)]:
         out = pkg/(label+'.so')
         def invoke(file, *args):
             result = subprocess.run([editor, *args, '--output', out, file], capture_output=True)
             assert (result.returncode, result.stderr) == (0, b''), result
             return result.stdout
+        assert invoke(absent,'--print-soname')==b'' and out.read_bytes()==absent.read_bytes()
+        assert invoke(split,'--print-soname')==b'libquery.so\n' and out.read_bytes()==split.read_bytes()
+        assert resident(out)=='17'
+        for original_file in [work/'original',stale,split]:
+            for flags in [[],['--print-soname']]:
+                out.write_bytes(b'prior')
+                result=run([editor,*flags,'--build-resolution-cache','--output',out,original_file],ok=False)
+                if original_file==stale and flags:
+                    assert result.returncode and not result.stdout and 'index out of bounds' in result.stderr
+                    assert out.read_bytes()==b'prior'
+                    continue
+                want='libquery.so' if original_file==split else 'libguest.so'
+                assert result.stdout==(want+'\n' if flags else '')
+                if original_file==split and label=='compact':
+                    assert result.returncode and out.read_bytes()==b'prior'
+                    continue
+                assert result.returncode==0 and not result.stderr
+                note(out)
+                assert resident(out)==('missing' if original_file==split else '17')
+                if flags: assert out.read_bytes()==bare
+                else: bare=out.read_bytes()
+        for name in ('libquery.so','libguest.so'):
+            for flags in [[],['--no-clobber-old-sections']]:
+                out.write_bytes(b'prior')
+                result=run([editor,'--print-soname',*flags,'--set-soname',name,'--output',out,split],ok=False)
+                assert result.stdout=='libquery.so\n'
+                if label=='compact':
+                    assert result.returncode and 'named SONAME owners differ' in result.stderr
+                    assert out.read_bytes()==b'prior'
+                else:
+                    assert not result.returncode and not result.stderr and resident(out)=='17'
+                    assert subprocess.check_output([reference,'--print-soname',out])==name.encode()+b'\n'
+                inplace=pkg/'identity.so'
+                inplace.write_bytes(split.read_bytes())
+                os.utime(inplace,ns=(10**9,10**9))
+                before=run([editor,*flags,'--set-soname',name,inplace],ok=False)
+                assert before.returncode==result.returncode and not before.stdout
+                untouched=label=='compact' or name=='libquery.so'
+                assert (inplace.read_bytes()==split.read_bytes())==untouched
+                assert (inplace.stat().st_mtime_ns==10**9)==untouched
         for src, prev, retained in [(provider, old, []), (absent, None, []),
                 (duplicates[0], b'libearlier.so', [old]), (duplicates[1], old, [old])]:
             assert invoke(src, '--set-soname', 'ignored', '--print-soname', '--set-soname', new) == (
@@ -110,11 +194,8 @@ def check(reference, compact, work, library, run, dynamic, sections):
         renamed.write_bytes(data+alternate)
         out.write_bytes(b'untouched')
         shadow = subprocess.run([editor, '--print-soname', '--output', out, renamed], capture_output=True)
-        if label == 'upstream':
-            assert (shadow.returncode, shadow.stdout, shadow.stderr) == (0,b'libalt.so\n',b''), shadow
-        else:
-            assert shadow.returncode and b'named SONAME owners differ' in shadow.stderr and not shadow.stdout
-            assert out.read_bytes() == b'untouched'
+        assert (shadow.returncode, shadow.stdout, shadow.stderr) == (0,b'libalt.so\n',b''), shadow
+        assert out.read_bytes() == renamed.read_bytes()
 
         assert invoke(etexec, '--set-soname', new, '--print-soname') == b''
         assert out.read_bytes() == etexec.read_bytes()

@@ -224,18 +224,18 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let mut b := header
   if c.printSoname || c.soname.isSome then
     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
-      let old ← IO.ofExcept (Dynamic.soname b)
       if c.printSoname then
-        if let some name := old then
+        if let some name ← IO.ofExcept (Dynamic.soname b) then
           if !name.isEmpty then line name else if c.debug then debugLine ("DT_SONAME is empty").toUTF8
         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
       if let some name := c.soname then
+        let old ← IO.ofExcept (Dynamic.soname b true)
         if old != some name then
           if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
           if c.keepOld then sonamePool := some (← remember b b)
           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
-          unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+          unless (← IO.ofExcept (Dynamic.soname b true)) == some name do throw (IO.userError "emitted SONAME differs")
     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
   let mut retired : List (Header.Area × ByteArray) := []
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
@@ -318,7 +318,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
   if let some (pool,expected) := sonamePool then
-    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
+    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited true)) == c.soname do
       throw (IO.userError "changed original SONAME pool or elected name")
   if c.keepOld && !c.interpreter.isEmpty then
     let s ← IO.ofExcept (Interpreter.site src)

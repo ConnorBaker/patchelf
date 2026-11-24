@@ -3,6 +3,40 @@ import os
 import struct
 
 
+def independent_pool(original_bytes, raw, sections, memory_only=False):
+    """Replace the first named .dynstr independently of the original linked and mapped pool."""
+    shoff, stride, ss = sections(original_bytes)
+    ds, = [s for s in ss if s[1] == 6]
+    pool = ss[ds[6]]
+    names_idx, = struct.unpack_from('<H',original_bytes,62)
+    names = ss[names_idx]
+    phoff, = struct.unpack_from('<Q',original_bytes,32)
+    assert struct.unpack_from('<I',original_bytes,phoff)[0] == 1
+    start, = struct.unpack_from('<Q',original_bytes,phoff+32)
+    assert struct.unpack_from('<Q',original_bytes,phoff+40)[0] == start
+    payload_at = (start+7)&~7
+    data=bytearray(original_bytes)
+    table=bytearray(data[shoff:shoff+stride*len(ss)])
+    struct.pack_into('<I',table,ds[6]*stride,names[5])
+    strings=data[names[4]:names[4]+names[5]]+b'linked-dynamic-strings\0'
+    struct.pack_into('<QQ',table,names_idx*stride+24,len(data),len(strings))
+    data.extend(strings)
+    data.extend(bytes(-len(data)%8))
+    row=list(pool)
+    if memory_only:
+        row[1:4] = (8,0,0)
+    else:
+        end=payload_at+len(raw)
+        assert data[start:end] == bytes(end-start)
+        struct.pack_into('<QQ',data,phoff+32,end,end)
+        data[payload_at:end]=raw
+        row[3:6]=(payload_at,payload_at,len(raw))
+    table.extend(struct.pack('<II4QII2Q',*row))
+    struct.pack_into('<Q',data,40,len(data))
+    struct.pack_into('<H',data,60,len(ss)+1)
+    return data+table
+
+
 def check(reference, candidate, work, run, library, sections, dynamic):
     original = '$ORIGIN/owner-original-directory'
     short = '$ORIGIN/owner-new'
@@ -16,42 +50,13 @@ def check(reference, candidate, work, run, library, sections, dynamic):
     library(base, 'extern int answer(void);int observe(void){return answer();}',
             '-Wl,--enable-new-dtags,-rpath,'+original,'-L'+str(work/original.split('/')[1]),'-lowner')
     original_bytes = base.read_bytes()
-    shoff, stride, ss = sections(original_bytes)
-    ds, = [s for s in ss if s[1] == 6]
-    pool = ss[ds[6]]
-    names_idx, = struct.unpack_from('<H',original_bytes,62)
-    names = ss[names_idx]
-    phoff, = struct.unpack_from('<Q',original_bytes,32)
-    assert struct.unpack_from('<I',original_bytes,phoff)[0] == 1
-    start, = struct.unpack_from('<Q',original_bytes,phoff+32)
-    assert struct.unpack_from('<Q',original_bytes,phoff+40)[0] == start
-    payload_at = (start+7)&~7
     def image(future, old_named=original, memory_only=False):
         # Keep the original linked/runtime pool and give the name .dynstr its own entry.
-        data=bytearray(original_bytes)
-        raw=bytearray(data[pool[4]:pool[4]+pool[5]])
+        raw=bytearray(dynamic(original_bytes)[0])
         at=raw.index(original.encode()+bytes(1))
         raw[at:at+len(old_named)+1]=old_named.encode()+bytes(1)
         raw+=future.encode()+bytes(1)
-        table=bytearray(data[shoff:shoff+stride*len(ss)])
-        struct.pack_into('<I',table,ds[6]*stride,names[5])
-        strings=data[names[4]:names[4]+names[5]]+b'linked-dynamic-strings\0'
-        struct.pack_into('<QQ',table,names_idx*stride+24,len(data),len(strings))
-        data.extend(strings)
-        data.extend(bytes(-len(data)%8))
-        row=list(pool)
-        if memory_only:
-            row[1:4] = (8,0,0)
-        else:
-            end=payload_at+len(raw)
-            assert data[start:end] == bytes(end-start)
-            struct.pack_into('<QQ',data,phoff+32,end,end)
-            data[payload_at:end]=raw
-            row[3:6]=(payload_at,payload_at,len(raw))
-        table.extend(struct.pack('<II4QII2Q',*row))
-        struct.pack_into('<Q',data,40,len(data))
-        struct.pack_into('<H',data,60,len(ss)+1)
-        return data+table
+        return independent_pool(original_bytes,raw,sections,memory_only)
     src=work/'owner-input.so'
     out=work/'owner-output.so'
     def exercise(tool, text, expected, guest=None, flags=()):
