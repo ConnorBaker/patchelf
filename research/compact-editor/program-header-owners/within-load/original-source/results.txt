@@ -1,0 +1,17 @@
+'ExistingLoad.original_add_stage' depends on axioms: [propext, Classical.choice, Quot.sound]
+packages/official.so: 10 → 20 at 440; space=true, agree=true, all source facts=true
+packages/changed.so: 16 → 26 at 472; space=true, agree=false, all source facts=false
+packages/equal.so: 16 → 26 at 472; space=true, agree=true, all source facts=true
+packages/section.so: 16 → 26 at 472; space=false, agree=true, all source facts=false
+packages/no-row.so: 10 → 20 at 440; space=true, agree=true, all source facts=true
+packages/row-observer.so: 16 → 26 at 472; space=true, agree=true, all source facts=true
+official program table retained True provider 23
+official public default/4096/65536 agree
+changed program table retained False provider 23
+equal program table retained True provider 23
+equal public default/4096/65536 agree
+section program table retained False provider 23
+no-row patchelf: no spare DYNAMIC entries destination intact
+no-row public default/4096/65536 agree
+row-observer patchelf: DYNAMIC prefix changes a retained reader destination intact
+row-observer public default/4096/65536 agree
