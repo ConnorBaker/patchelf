@@ -1,4 +1,4 @@
-import WheelOperands
+import WheelDirectory
 import FileRealization
 import Roster
 open Editor Header Dynamic Acquisition FileReading
@@ -7,7 +7,7 @@ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.oper
   Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows
   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
 open private role idx spelling from Resident
-open private held from WheelOperands
+open private Image.operandQuery from Editor.Dynamic
 namespace Wheel
 deriving instance DecidableEq for Operand
 def Delivered (src out : ByteArray) (req : Request) : Prop :=
@@ -36,10 +36,15 @@ def withNames (src : ByteArray) (req : Request)
   let ws := ix ++ move
   let ⟨fresh,geom⟩ ← predicted src ws
   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
-  let ⟨ops,ho⟩ ← operands src ws fresh
+  let view := View.schedule src ws
+  let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
+  have ho : Image.operands fresh (emit src ws) = .ok ops := by
+    simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
   let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
-  let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
+  let ⟨after,hafter⟩ ← acquire (view.run (Image.objectValues fresh).run)
+  have freshObj : Image.dynamicObjects fresh (emit src ws) = .ok after := by
+    simpa only [view,View.schedule_eq,View.run_source,Image.dynamicObjects] using hafter
   let ⟨same⟩ ← verified (after = os)
   have obj : Image.dynamicObjects fresh (emit src ws) = .ok os := freshObj.trans (congrArg Except.ok same)
   have keeps : keepDynamicObjects v fresh src (emit src ws) = .ok () := by

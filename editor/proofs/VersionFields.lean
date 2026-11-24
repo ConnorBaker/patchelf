@@ -1,54 +1,16 @@
-import FileReading
+import Window
 
 /-! Compute each numeric field from source bytes and ordered writes. Version record links elect the four-byte fields. -/
 
 open Editor Header Versions Acquisition FileReading
-open private readWrite grows from Frame
+open private grows from Frame
 
 namespace Fit
-
-def paint (ws : Writes) (i : Nat) (old : UInt8) := ws.foldl (init := old) fun val (p,b) =>
-  if p ≤ i ∧ i < p+b.size then b[i-p]! else val
-
-private theorem entry (src : ByteArray) (ws : Writes) (i : Nat) (hi : i < src.size) :
-    (emit src ws)[i]! = paint ws i src[i]! := by
-  induction ws generalizing src with
-  | nil => rfl
-  | cons w rest ih =>
-    obtain ⟨p,raw⟩ := w
-    let b := raw.copySlice 0 src p raw.size
-    have fits : i < b.size := Nat.lt_of_lt_of_le hi (grows src raw p)
-    change (emit b rest)[i]! = _
-    rw [ih b fits]
-    simp only [paint,List.foldl_cons]
-    congr 1
-    rw [getElem!_pos b i fits,readWrite _ _ _ _ hi]
-    split
-    · rw [getElem!_pos raw (i-p) (by omega)]
-    · rw [getElem!_pos src i hi]
-
-def projected (src : ByteArray) (ws : Writes) (a : Area) : ByteArray :=
-  ⟨Array.ofFn fun j : Fin a.len => paint ws (a.pos+j) src[a.pos+j]!⟩
 
 theorem emit_grows (src : ByteArray) (ws : Writes) : src.size ≤ (emit src ws).size := by
   induction ws generalizing src with
   | nil => exact Nat.le_refl _
   | cons w ws ih => exact Nat.le_trans (grows src w.2 w.1) (ih _)
-
-theorem window (src : ByteArray) (ws : Writes) (a : Area) (room : a.stop ≤ src.size) :
-    a.bytes (emit src ws) = projected src ws a := by
-  have outRoom := Nat.le_trans room (emit_grows src ws)
-  change a.pos + a.len ≤ (emit src ws).size at outRoom
-  apply ByteArray.ext
-  apply Array.ext
-  · change (a.bytes _).size = _
-    simp [projected,Area.bytes,ByteArray.size_extract,Nat.min_eq_left outRoom,Area.stop]
-  · intro j hj hj'
-    have inwin : j < a.len := by simpa [projected] using hj'
-    have pos : a.pos+j < src.size := by unfold Area.stop at room; omega
-    have final := entry src ws (a.pos+j) pos
-    rw [getElem!_pos (emit src ws) (a.pos+j) (Nat.lt_of_lt_of_le pos (emit_grows src ws))] at final
-    simpa [projected,Area.bytes,ByteArray.getElem_eq_getElem_data] using final
 
 end Fit
 

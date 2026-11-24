@@ -1,3 +1,4 @@
+import VersionFields
 import Provider
 import RemoveFile
 import WheelFile
