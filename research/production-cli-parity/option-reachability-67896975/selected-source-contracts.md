@@ -1,6 +1,8 @@
 # Ordinary ELF transformations and their executable proof revisions
 
-The selected compact editor `d6a76f2b0` recognizes 31 of the 34 upstream option spellings. The outstanding spellings are `--no-clobber-old-sections`, `--no-sort`, and `--debug`. On each input the command clears versions by original symbol name, applies NODEFLIB, then DEBUG, resolution-cache construction and dynamic-symbol renaming. [File entry and parser](../../../editor/Main.lean) · [Upstream parser](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L3119-L3288)
+The selected compact editor `ce4c81d58` recognizes 31 of the 34 upstream option spellings. The outstanding spellings are `--no-clobber-old-sections`, `--no-sort`, and `--debug`. On each input the command clears versions by original symbol name, applies NODEFLIB, then DEBUG, resolution-cache construction and dynamic-symbol renaming. [File entry and parser](../../../editor/Main.lean) · [Upstream parser](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L3119-L3288)
+
+A first RUNPATH can now occupy the original terminator and one spare row if putting it first would violate a retained reading. The normal setter supplies the chosen result’s named-observation equation. The additional original-stage proof covers the numeric table write after string placement. The ordinary file-entry implication for this package remains open. [Actual command and versioned package](../../compact-editor/foreign-path-inventory/terminal-policy/README.md) · [Source proof](../../compact-editor/foreign-path-inventory/terminal-row/Terminal.lean)
 
 | Operation | Executable meaning and evidence |
 |---|---|
