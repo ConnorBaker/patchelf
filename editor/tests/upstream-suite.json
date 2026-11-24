@@ -13,7 +13,7 @@
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
       "editor/Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
       "editor/Editor/ResolutionNote.lean": "a55f48b5f667128f4118d4dc4c69d8ea2f4f37f274da286b8084d75af1f29986",
-      "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
+      "editor/Editor/ResolutionSearch.lean": "bc7cea4dbca877bc72704e719aa50d3d04dd1536b73e83196ae2a5cc14f37032",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
       "editor/Editor/SearchPath.lean": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
       "editor/Editor/SearchPath/FirstProvider.lean": "66e9eb4ce8cbd02a7697a0ca53a9afb43452bb25e7aab1ab161a9f5fe1e1ac35",
@@ -27,16 +27,16 @@
       "editor/Editor/TerminalRow.lean": "f8eed7e291f81d4bdc7eb89c1a6b533b7efd6ac0c7f655d5558c6ea2c7291318",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "4a4a6e5eeb2718d4f66e16632be4c4131eb54a8ae3c1c44aebae63e7dd2f9cae",
-      "editor/Main.lean": "cdb7e40eefaa946e8ed432d17eec17f000ad382fbfbd8e34387c80cff6fa92fc",
+      "editor/Main.lean": "8adb1db87815abae1b28facaf405c22d6d6b959df127e991c05ca1a46d06805a",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The cold package archive and independent proof build match the AArch64 command used by stock, maintained and installed-library profiles. Both new package regressions are in resolution_note.py at the selected source revision.",
-    "compact_source_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
-    "compact_proof_distribution_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
-    "compact_maintained_tests_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
-    "compact_maintained_tests_tree": "6cfc822ff503311a0fd3b6ac831f47e0951894b4"
+    "compact_identity": "The cold proof distribution and the executable used for stock, the four maintained package groups and installed Nix checks share the release digest. The two strengthened tests are in named_paths.py and resolution_note.py.",
+    "compact_source_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "compact_proof_distribution_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "compact_maintained_tests_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "compact_maintained_tests_tree": "30ce5b6012be3c0645298e6ef43845580779bf1e"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -76,11 +76,11 @@
   "executables": {
     "cpp": {
       "bytes": 4244440,
-      "sha256": "13d4448d08cffc5ce3fc4f7e2c50729f079444f205130227c04b30e84cc5eebd"
+      "sha256": "b6dddf51f38381db918f92380bff47349d834adbc1a5d73425057013b116ecc3"
     },
     "compact": {
-      "bytes": 8887176,
-      "sha256": "3ee20ed4b3d0e7ce6518666d61c26a3e2e681d819cd8858e33ff127c9099371a"
+      "bytes": 8889192,
+      "sha256": "56b4093d5941148241577a3866d540587e1a3b84fde3d9b2843ab823050a3407"
     }
   },
   "totals": {
@@ -275,17 +275,17 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The seven fixed-PATH placement scripts include the dedicated compound PowerPC PIE case.",
-    "pristine_generated_tests_tar_sha256": "6bd44e5bd8dcde763e1cb55f5ae82ce2e9dcc7649344c9f1fedb72e8a589032b"
+    "pristine_generated_tests_tar_sha256": "ae65d1e6b514f982be8a75d0f997416214b150c269bb0315605e0c13d09b62a2"
   },
   "baseline": {
-    "git_object": "d5735bea73004b1d00b9aa509a8cb107e715a7a5:editor/tests/upstream-suite.json",
-    "sha256": "cba08b60138dfbbb453ecdf168011705c292da42fab782906bb67ff2e8c9ea0d",
-    "native_sha256": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
-    "scope": "The preceding ledger selects 1621f48b8 and covers the same 62 fixed-PATH and 48 zsh scripts. Both releases were run against the same regenerated suite inputs within this comparison."
+    "git_object": "2f6d4b5e3fdb47bb6494d90753218c874b6c8528:editor/tests/upstream-suite.json",
+    "sha256": "a2dd5a3a0090267638756c1bb02c59bb3780af0356463beba509cd485b7e3c6e",
+    "native_sha256": "3ee20ed4b3d0e7ce6518666d61c26a3e2e681d819cd8858e33ff127c9099371a",
+    "scope": "The d19257ac5 ledger covers these same 62 fixed-PATH and 48 zsh scripts. The three executables operated on the same restored inputs in each current profile."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "All 62 fixed and 48 real-zsh script verdicts agree. The expanded maintained and Nix package controls separately distinguish kept SHRINK and REMOVE, and a subsequent cache BUILD from retained section-name storage."
+    "scope": "The 62 fixed and 48 real-zsh verdicts agree. On GNU and installed Nix packages, changed named SET now emits its diagnostic before cache resolution and the write. The two new maintained assertions fail on d19257ac5."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1546,10 +1546,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Compared all 62 fixed-PATH and 48 zsh observations on C++, 1621f48b8 and d19257ac5. The current maintained suite records 750 Lean calls, 504 C++ calls, 98 guest executions and ten NAR scans. Separate genuine Nix zlib and PNG tests exercise kept path edits, cache rebuild, historical writer state, stripped files and actual provider bindings. Wheel and Conda evidence retains its historical 70333467d binding.",
+    "scope": "AArch64 C++, d19257ac5 and 5738d9a6c were compared on 62 fixed and 48 genuine zsh scripts. Four current maintained package groups recorded 50 Lean calls, 47 C++ calls and six NAR scans. Automatic review declined the broader maintained assignment before execution. Other maintained groups and cross-architecture guest execution are unverified on this native. The last complete maintained profile is recorded on d19257ac5. Separate installed Nix zlib and libpng checks exercised provider withdrawal, resolution notes and named diagnostic order. Wheel and Conda evidence remains historical.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1578,7 +1578,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/nix.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/nix.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1592,9 +1592,9 @@
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-path-erasure.json",
-    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/maintained.json.gz",
-    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/nix.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-folded-resolver.json",
+    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/maintained.json.gz",
+    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/nix.json.gz",
     "previous_a85206f2_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_611caa82_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "previous_2b4cf743_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
@@ -1602,7 +1602,9 @@
     "previous_c6b73ae4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
     "previous_c0cd89c7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
     "previous_889928b7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
-    "current_old_writer_png": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/legacy-png.json.gz"
+    "previous_3ee20ed4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
+    "previous_3ee20ed4_full_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/maintained.json.gz",
+    "previous_3ee20ed4_old_writer_png": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/legacy-png.json.gz"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",
