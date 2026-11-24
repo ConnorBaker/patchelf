@@ -34,7 +34,10 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--nixpkgs', type=Path, default=Path.home() / 'Packages/nixpkgs')
 parser.add_argument('--nix-patchelf', type=Path, default=Path(DEFAULT_REF))
 parser.add_argument('--integrated', help='build an integrated revision with the same registered NixFixup.fromOriginal')
+parser.add_argument('--installed', action='store_true', help='also replay the pinned installed Nix outputs')
 args = parser.parse_args()
+if args.installed and not args.integrated:
+    parser.error('--installed uses the integrated NixFixup.fromOriginal source certificate')
 assert output(['lean','--version']) == receipt['sdk']
 with TemporaryDirectory(prefix='patchelf-nix-fixup-') as tmp:
     stage = Path(tmp)
@@ -91,3 +94,7 @@ with TemporaryDirectory(prefix='patchelf-nix-fixup-') as tmp:
     profile = 'variants' if args.integrated else 'pack'
     run(['lean', '--load-dynlib='+str(editor / '.lake/build/lib/libelf__editor_Editor.so'), HERE / example],
         cwd=stage, env=dict(env, NIX_SHRINK_PACKAGES=str(stage / profile)))
+    if args.installed:
+        run([sys.executable, HERE / 'inventory.py', stage])
+        run(['lean', '--load-dynlib='+str(editor / '.lake/build/lib/libelf__editor_Editor.so'), HERE / 'Inventory.lean'],
+            cwd=stage, env=dict(env, NIX_FIXUP_CASES=str(stage / 'inventory/cases')))
