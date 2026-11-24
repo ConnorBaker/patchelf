@@ -1,0 +1,219 @@
+{
+  "cases": {
+    "copied_dynamic": {
+      "actual": {
+        "diagnostic": "",
+        "reading": {
+          "debug": 2230120,
+          "live": 1,
+          "old_live": 0,
+          "old_writable": 0,
+          "page": 4096,
+          "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "phdr": 2362040,
+          "rows": 12,
+          "same_debug": 0,
+          "same_init": 1,
+          "value": 42,
+          "version": 2098136,
+          "writable": 0
+        },
+        "sha": "22342bb2932048858085829853eb8affd9a504b61432a5c0f159387487fbc5ab",
+        "status": 0
+      },
+      "prepared": {
+        "debug": 2230104,
+        "live": 1,
+        "old_live": 0,
+        "old_writable": 0,
+        "page": 4096,
+        "path": "",
+        "phdr": 2097216,
+        "rows": 11,
+        "same_debug": 0,
+        "same_init": 1,
+        "value": 42,
+        "version": 2098136,
+        "writable": 0
+      }
+    },
+    "selected": {
+      "actual": {
+        "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+        "status": 1
+      },
+      "prepared": {
+        "debug": 2230552,
+        "live": 1,
+        "old_live": 1,
+        "old_writable": 0,
+        "page": 4096,
+        "path": "",
+        "phdr": 2097216,
+        "rows": 11,
+        "same_debug": 1,
+        "same_init": 1,
+        "value": 42,
+        "version": 2098136,
+        "writable": 0
+      }
+    },
+    "shifted_arrays": {
+      "actual": {
+        "diagnostic": "",
+        "reading": {
+          "debug": 2230552,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "phdr": 2362040,
+          "rows": 12,
+          "same_debug": 1,
+          "same_init": 0,
+          "value": 42,
+          "version": 2098136,
+          "writable": 0
+        },
+        "sha": "adb2170b91e0e699f949efa3c60784e43625352de3f69fcf2d54186177f78137",
+        "status": 0
+      },
+      "prepared": {
+        "debug": 2230536,
+        "live": 1,
+        "old_live": 1,
+        "old_writable": 0,
+        "page": 4096,
+        "path": "",
+        "phdr": 2097216,
+        "rows": 11,
+        "same_debug": 0,
+        "same_init": 0,
+        "value": 42,
+        "version": 2098136,
+        "writable": 0
+      }
+    },
+    "upstream": {
+      "actual": {
+        "diagnostic": "",
+        "reading": {
+          "debug": 2033264,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "phdr": 2031680,
+          "rows": 13,
+          "same_debug": 0,
+          "same_init": 1,
+          "value": 42,
+          "version": 2032720,
+          "writable": 1
+        },
+        "sha": "085e8ed5ef8881f6a9dee22b76e3eab80228f5ea1313952f78cf3f343fb7de96",
+        "status": 0
+      },
+      "prepared": {
+        "debug": 2230552,
+        "live": 1,
+        "old_live": 1,
+        "old_writable": 0,
+        "page": 4096,
+        "path": "",
+        "phdr": 2097216,
+        "rows": 11,
+        "same_debug": 1,
+        "same_init": 1,
+        "value": 42,
+        "version": 2098136,
+        "writable": 0
+      }
+    }
+  },
+  "effective_relro": {
+    "4096": [
+      2228224,
+      2232320
+    ],
+    "8192": [
+      2228224,
+      2228224
+    ],
+    "16384": [
+      2228224,
+      2228224
+    ],
+    "32768": [
+      2228224,
+      2228224
+    ],
+    "65536": [
+      2228224,
+      2228224
+    ]
+  },
+  "norelro_control": "patchelf: no suitable startup DYNAMIC mapping",
+  "original": {
+    "debug": 2230552,
+    "live": 1,
+    "old_live": 1,
+    "old_writable": 0,
+    "page": 4096,
+    "path": "",
+    "phdr": 2097216,
+    "rows": 11,
+    "same_debug": 1,
+    "same_init": 1,
+    "value": 42,
+    "version": 2098136,
+    "writable": 0
+  },
+  "original_slots": {
+    "debug": 2230552,
+    "init": 2230520
+  },
+  "script_witnesses": {
+    "copied_dynamic": {
+      "status": 77,
+      "stdout": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'lld': .gnu.version_d not relocated, nothing to check",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "no available linker relocates .gnu.version_d here; skipping"
+      ]
+    },
+    "shifted_arrays": {
+      "status": 77,
+      "stdout": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'lld': .gnu.version_d not relocated, nothing to check",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "no available linker relocates .gnu.version_d here; skipping"
+      ]
+    }
+  },
+  "selected_sha": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "source_resources": {
+    "batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+    "results": [
+      "Except.ok ([4096, 8192, 16384, 32768, 65536],",
+      " false,",
+      " false,",
+      " false,",
+      " Except.error \"no unowned affine program table on the header LOAD page\")",
+      "Except.ok ([4096, 8192, 16384, 32768, 65536],",
+      " true,",
+      " false,",
+      " false,",
+      " Except.error \"no unowned affine program table on the header LOAD page\")"
+    ],
+    "source": "392703b1941fe471ac03553830d08214620cf00a"
+  },
+  "source_sha": "fe6d137fe2fd0610c3f2a41b5640d980c65cc21a1765ba65ed4cb6c38c2b1ae1",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}
