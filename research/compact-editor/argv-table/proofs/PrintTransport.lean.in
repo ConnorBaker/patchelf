@@ -1,0 +1,91 @@
+private theorem afterTransport (src : ByteArray) (c : Command) :
+    Legacy.afterInterpreterPrint src c.legacy = afterInterpreterPrint src c := by
+  unfold Legacy.afterInterpreterPrint afterInterpreterPrint
+  rewrite [show c.legacy.keepOld = c.keepOld from rfl]
+  rewrite [show c.legacy.renames = c.renames from rfl]
+  rewrite [show c.legacy.pageSize = c.pageSize from rfl]
+  rewrite [show c.legacy.debug = c.debug from rfl]
+  rewrite [show c.legacy.interpreter = c.interpreter from rfl]
+  rewrite [show c.legacy.printAbi = c.switches.contains "--print-os-abi" from rfl]
+  rewrite [show c.legacy.abi = c.abi from rfl]
+  rewrite [show c.legacy.printSoname = c.switches.contains "--print-soname" from rfl]
+  rewrite [show c.legacy.soname = c.soname from rfl]
+  rewrite [show c.legacy.printStack = c.switches.contains "--print-execstack" from rfl]
+  rewrite [show c.legacy.stack = c.stack from rfl]
+  rewrite [show c.legacy.printPath = c.printPath from rfl]
+  rewrite [show c.legacy.printNeeded = c.switches.contains "--print-needed" from rfl]
+  rewrite [show c.legacy.clearVersions = c.clearVersions from rfl]
+  rewrite [show c.legacy.noDefaultLib = c.noDefaultLib from rfl]
+  rewrite [show c.legacy.addDebug = c.switches.contains "--add-debug-tag" from rfl]
+  rewrite [show c.legacy.buildCache = c.buildCache from rfl]
+  rewrite [show c.legacy.replacements = c.replacements from rfl]
+  rewrite [show c.legacy.removeNeeded = c.removeNeeded from rfl]
+  rewrite [show c.legacy.addNeeded = c.addNeeded from rfl]
+  rewrite [show c.legacy.shrink = c.shrink from rfl]
+  rewrite [show c.legacy.removePath = c.switches.contains "--remove-rpath" from rfl]
+  rewrite [show c.legacy.forceRpath = c.forceRpath from rfl]
+  rewrite [show c.legacy.setPath = c.setPath from rfl]
+  rewrite [show c.legacy.addPath = c.addPath from rfl]
+  rewrite [show c.legacy.prefixes = c.prefixes from rfl]
+  rfl
+
+private theorem headerTransport {α} (src : ByteArray) (c : Command)
+    (old : Legacy.Command → IO α) (next : Command → IO α)
+    (same : ∀ cmd : Command, old cmd.legacy = next cmd) :
+    Legacy.withHeader src c.legacy old = withHeader src c next := by
+  dsimp only [Legacy.withHeader,withHeader]
+  have inherit : {c.legacy with printInterpreter := false} = ({c with printInterpreter := false} : Command).legacy := rfl
+  rw [inherit,same]
+  rfl
+
+theorem CommandLaw.fileEditTransport (src : ByteArray) (c : Command) :
+    Legacy.fileEdit src c.legacy = fileEdit src c :=
+  headerTransport src c _ _ (afterTransport src)
+
+theorem CommandLaw.changeTransport (src : ByteArray) (c : Command) :
+    Legacy.change src c.legacy = change src c :=
+  headerTransport src c _ _ fun cmd =>
+    congrArg (fun action : IO (Option ByteArray) => (·.getD src) <$> action) (afterTransport src cmd)
+
+theorem CommandLaw.printBeforeTransport (src : ByteArray) (c : Command) :
+    Legacy.change src {c.legacy with printInterpreter := true} = (do
+      IO.ofExcept (Header.check src)
+      line (← IO.ofExcept (Interpreter.printName src))
+      change src {c with printInterpreter := false}) :=
+  (CommandLaw.changeTransport src {c with printInterpreter := true}).trans (CommandLaw.printBefore src c)
+
+private theorem runParsed {α} (srcAction : CLI (Option Command)) {f g : Option Command → CLI α}
+    (each : ∀ c, f c = g c) : (srcAction >>= f) = (srcAction >>= g) :=
+  congrArg (srcAction >>= ·) (funext each)
+
+private abbrev ParserMeaning := ∀ {α : Type} (k : Option Legacy.Command → CLI α) (c : Command) (args : List Word),
+  (Legacy.options c.legacy args >>= k) = (options c args >>= fun o => k (o.map Command.legacy))
+
+theorem CommandLaw.processTransport (parser : ParserMeaning) (args : List Word) :
+    Legacy.processWords args = processWords args := by
+  unfold Legacy.processWords processWords
+  split
+  · rfl
+  · rw [show ({} : Legacy.Command) = ({} : Command).legacy from rfl, parser]
+    apply runParsed
+    intro o
+    cases o with
+    | none => rfl
+    | some c =>
+      have action : fileEdit = fun src cmd => Legacy.fileEdit src cmd.legacy :=
+        funext fun src => funext fun cmd => (CommandLaw.fileEditTransport src cmd).symm
+      rewrite [action]
+      simp only [Option.map_some, Command.legacy]
+
+theorem CommandLaw.runTransport (parser : ParserMeaning) (args : List Word) :
+    Legacy.runWords args = runWords args := by
+  unfold Legacy.runWords runWords
+  rw [CommandLaw.processTransport parser args]
+
+theorem CommandLaw.textTransport (parser : ParserMeaning) (args : List String) :
+    Legacy.main args = main args :=
+  CommandLaw.runTransport parser (args.map Word.text)
+
+theorem CommandLaw.bytesTransport (parser : ParserMeaning) (args : List ByteArray) :
+    Legacy.mainBytes args = mainBytes args :=
+  CommandLaw.runTransport parser (args.map Word.ofBytes)
