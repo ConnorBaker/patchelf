@@ -1,0 +1,137 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -1,4 +1,6 @@
+ import Editor.DynamicWire
++import Editor.FlagForecast
++open Fit
+ open Editor Header
+ namespace Editor.Dynamic
+ 
+@@ -250,46 +252,6 @@
+       rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,cell_right _ _ _ _ _ len]
+       congr 1; omega
+ 
+-/-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/
+-private theorem changed_table (f : Format) (left tag was raw tail : ByteArray)
+-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+-    (start : left.size = i*(2*f.width)) (tagSize : tag.size = f.width)
+-    (wasSize : was.size = f.width) (rawSize : raw.size = f.width)
+-    (whole : ((left++tag)++was++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (active : ∀ r ∈ xs, r.1 ≠ 0)
+-    (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f ((left++tag)++was++tail) j = .ok xs[j])
+-    (stop : cellAt f ((left++tag)++was++tail) xs.length = .ok (0,terminal))
+-    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, xs[i].2 ||| nodeflib)) :
+-    wordsIn f ((left++tag)++raw++tail) =
+-      .ok ((xs.modify i (fun r => (r.1,r.2 ||| nodeflib))) ++ [(0,terminal)]) := by
+-  let step (r : WordRow) := (r.1,r.2 ||| nodeflib)
+-  have selected (r : ByteArray) (size : r.size = f.width) (j : Nat) :=
+-    selected_cell f left (tag++r) tail i j start (by simp [tagSize,size]; omega)
+-  have neighbors (j : Nat) (h : j ≠ i) :
+-      cellAt f ((left++tag)++raw++tail) j = cellAt f ((left++tag)++was++tail) j := by
+-    simp only [@ByteArray.append_assoc left tag,selected raw rawSize,selected was wasSize,h,ite_false]
+-  have rightSize : ((left++tag)++raw++tail).size = n*(2*f.width) := by
+-    simp only [ByteArray.size_append,rawSize,wasSize] at whole ⊢
+-    exact whole
+-  rw [words_of_scan _ _ _ rightSize]
+-  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
+-  apply scan_list
+-  · simpa using room
+-  · intro r hr
+-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
+-    have hj' : j < xs.length := by simpa using hj
+-    rw [List.getElem_modify]
+-    split <;> exact active xs[j] (List.getElem_mem ..)
+-  · intro j hj
+-    rw [Nat.zero_add,List.getElem_modify]
+-    split
+-    · rename_i h; subst j
+-      simpa only [@ByteArray.append_assoc left tag,selected raw rawSize,Nat.lt_irrefl,ite_false,ite_true] using wire
+-    · rw [neighbors j (by omega)]
+-      exact cells j (by simpa using hj)
+-  · simp only [Nat.zero_add,List.length_modify]
+-    rw [neighbors _ (by omega),stop]
+-
+ private theorem modify_prefix (xs ys : List WordRow) (i : Nat) (h : i < xs.length)
+     (g : WordRow → WordRow) : (xs++ys).modify i g = xs.modify i g ++ ys := by
+   simp only [List.modify_eq_set,List.getElem?_append_left h,List.set_append_left _ _ h]
+@@ -321,9 +283,71 @@
+ def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+ 
++/-- Expected valuesof the prospective row interpreter on every originally
++    complete row. This includes neighbors after the first NULL as well. -/
++theorem flag_values (q : ExistingFlag src) (j : Nat) (hj : j < q.n) :
++    let old := (q.left++q.tag)++q.was++q.tail
++    let v := (q.xs[q.i]'q.inside).2 ||| nodeflib
++    let ws := [((q.left++q.tag).size,q.f.encode v q.f.width)]
++    forecast old ws (row q.f j) = some
++      (if j = q.i then .ok ((q.xs[q.i]'q.inside).1,v) else cellAt q.f old j) := by
++  let raw := q.f.encode ((q.xs[q.i]'q.inside).2 ||| nodeflib) q.f.width
++  have size : raw.size = q.f.width := encode_size ..
++  have wrote : emit ((q.left++q.tag)++q.was++q.tail) [((q.left++q.tag).size,raw)] =
++      (q.left++q.tag)++raw++q.tail := write_middle _ _ _ _ (size.trans q.wasSize.symm)
++  have select (r : ByteArray) (sz : r.size = q.f.width) :=
++    selected_cell q.f q.left (q.tag++r) q.tail q.i j q.start (by simp [sz,q.tagSize]; omega)
++  have room : (j+1)*(2*q.f.width) ≤ ((q.left++q.tag)++q.was++q.tail).size :=
++    q.whole ▸ Nat.mul_le_mul_right _ hj
++  dsimp only
++  rw [row_value _ _ _ _ room,wrote]
++  by_cases eq : j = q.i
++  · subst j
++    simpa only [ite_true,@ByteArray.append_assoc q.left q.tag,select raw size,Nat.lt_irrefl,ite_false]
++      using congrArg some q.wire
++  · simp only [eq,ite_false,@ByteArray.append_assoc q.left q.tag,select raw size,select q.was q.wasSize]
++
++private theorem changed_table (q : ExistingFlag src) :
++    let raw := q.f.encode ((q.xs[q.i]'q.inside).2 ||| nodeflib) q.f.width
++    wordsIn q.f ((q.left++q.tag)++raw++q.tail) =
++      .ok (q.xs.modify q.i (fun r => (r.1,r.2 ||| nodeflib)) ++ [(0,q.terminal)]) := by
++  let raw := q.f.encode ((q.xs[q.i]'q.inside).2 ||| nodeflib) q.f.width
++  let old := (q.left++q.tag)++q.was++q.tail
++  let fresh := (q.left++q.tag)++raw++q.tail
++  let step (r : WordRow) := (r.1,r.2 ||| nodeflib)
++  have size : raw.size = q.f.width := encode_size ..
++  have wrote : emit old [((q.left++q.tag).size,raw)] = fresh :=
++    write_middle _ _ _ _ (size.trans q.wasSize.symm)
++  have rightSize : fresh.size = q.n*(2*q.f.width) := by
++    simpa only [fresh,ByteArray.size_append,size,q.wasSize] using q.whole
++  have point (j : Nat) (inside : j < q.n) := forecast_sound (row q.f j) (flag_values q j inside)
++  change wordsIn q.f fresh = _
++  rw [words_of_scan _ _ _ rightSize]
++  change scanWords _ _ _ _ [] = .ok ([] ++ q.xs.modify q.i step ++ [(0,q.terminal)])
++  apply scan_list
++  · simpa using q.room
++  · intro r hr
++    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
++    rw [List.getElem_modify]
++    have bound : j < q.xs.length := by simpa using hj
++    split <;> exact q.active q.xs[j] (List.getElem_mem ..)
++  · intro j hj
++    have bounded : j < q.xs.length := by simpa using hj
++    have atRow := point j (Nat.lt_trans bounded q.room)
++    rw [row_run,wrote] at atRow
++    simp only [Nat.zero_add,atRow,List.getElem_modify,q.cells j bounded]
++    split <;> rename_i h
++    · subst j; simp [step]
++    · simp [Ne.symm h]
++  · simp only [Nat.zero_add,List.length_modify]
++    have atStop := point q.xs.length q.room
++    rw [row_run,wrote,ite_eq_right (Nat.ne_of_gt q.inside),q.stop] at atStop
++    exact atStop
++
+ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
+     noDefaultLib src existing = .ok q.output ∧ q.output ≠ src ∧
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
++  have table := changed_table q
+   rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+     tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
+   simp only [ExistingFlag.output]
+@@ -348,7 +372,7 @@
+   have parsed : prefixWords out = .ok (flagWords (xs++[(0,terminal)])) := by
+     simp only [prefixWords,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
+       show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
+-    exact changed_table f left tag was raw tail xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
++    exact table
+   have pos : s.entry.file.pos + (2*i+1)*f.width = (head++(left++tag)).size := by
+     simp [area,start,tagSize,Nat.add_mul,Nat.mul_comm,Nat.mul_assoc,Nat.add_assoc]
+   have wrote : emit src [flagWrite f s.entry i (xs[i].2 ||| nodeflib)] = out := by
