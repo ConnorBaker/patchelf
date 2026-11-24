@@ -1,21 +1,21 @@
 {
-  "updated_utc": "2026-11-24T15:59:48Z",
+  "updated_utc": "2026-11-24T16:19:31Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "510192a2d8c95c069348514caa1c2909c4867dd7",
-    "binary": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+    "source": "fd0e939c8d4937ed62097594a6cff262b8187935",
+    "binary": "611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
       "lean": [
-        63,
-        2,
+        64,
+        1,
         10
       ],
       "cpp": [
@@ -30,32 +30,32 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 4002,
-      "lean_with_registered_proofs": 7018,
+      "ordinary_lean": 4051,
+      "lean_with_registered_proofs": 7071,
       "registered_names": 33,
       "distinct_statements": 32,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4516,
+      "maintained_python_test_lines": 4547,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7256,
+      "total_editor_and_direct_proof_package": 7309,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7382,
+      "total_with_direct_release_authentication": 7435,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-elected-names.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-retired-extents.json",
     "remaining_official_failures": [
-      "invalid-elf.sh",
-      "shared-rpath.sh"
+      "invalid-elf.sh"
     ],
-    "proof_distribution": "a4d63af4339ca7c957d87c270c9964f266a4b0d9",
-    "suite_receipt_sha256": "8fbb6fa2fc26f569916dc4c7d772d7b230daa09dfde17b686ad0f028d62428d1"
+    "proof_distribution": "fd0e939c8d4937ed62097594a6cff262b8187935",
+    "suite_receipt_sha256": "b4631636f39d178a3b2ea0bdcfb4ad5bee7f13486e2e557055a8f345a284a5c4",
+    "maintained_tests_commit": "3e6a424f23d3d328efa7275c53efec1e51ac7f1a"
   },
   "current_gate": {
-    "status": "510192a2d is the selected command and test source. Distribution a4d63af43 interprets the original-derived numeric operands in the proposed pool, preserving all previous fitting, wheel and Nix source successes. The complete Lean distribution costs 7,018 lines, with the same native and stock outcomes.",
-    "next_action": "Compare the bare path retirement and the stronger flagged original-window law on the GNU shared-path script, retained ELF readers and Nix store scan. Derive strip-compatible fresh placement from the actual package and section relations. Price the shared original operand interpretation against fitting, Nix and wheel construction at preserved source admission. Compare the standard Lean WP and proof-carrying formulations of the cache section-window theorem.",
+    "status": "Selected fd0e939c8 retires a moved pathname through the extents its consumers retain. Shared-rpath.sh now passes. The complete Lean editor and its registered proofs grew from 7,018 to 7,071 lines.",
+    "next_action": "Test section-derived placement through GNU strip on the previously failing Ubuntu amd64 package. Check active pointer adjustments and final permissions across every DYNAMIC move. Compare replacing repeated section and row interpretations against the whole maintained editor and prior source domains.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -538,6 +538,17 @@
         "cost": "57 fewer maintained proof lines, ordinary source unchanged. Retaining the historical compatibility proof in the distribution would add 210 lines.",
         "evidence": "compact-editor/version-interface/source-domain/name-interpretation/README.md",
         "release": "compact-editor/resolution-note/repeat/direct-elected-names.json"
+      },
+      "retired_path_extents": {
+        "selected": "fd0e939c8d4937ed62097594a6cff262b8187935",
+        "evidence": "compact-editor/shared-path-inventory/source-capacity/retired-extents/README.md",
+        "limit": "Core success and errors agree on every request. Keep-mode outputs agree byte for byte. Bare detached storage can change. Both Lean editions already removed the obsolete store hash on the tested package."
+      },
+      "relocated_first_debug": {
+        "candidate": "f7763fd31721a74a294615d9f3f6bb98454c3d1c",
+        "evidence": "compact-editor/debug-source/first-move/README.md",
+        "combined": "compact-editor/debug-source/first-move/composition.py",
+        "limit": "On a GNU DSO with no spare row, SET, first DEBUG and first BUILD selected the new provider and emitted its mapped descriptor. An earlier candidate lost the active load-adjusted STRTAB pointer. This reader also distinguishes existing first FLAGS1 behavior. General source sufficiency for moved geometry remains open."
       }
     }
   },
@@ -555,7 +566,7 @@
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
   "open": [
-    "Complete public command, diagnostic, platform, cache and multi-file parity. The frozen AArch64 suite has two failures and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
+    "Complete public command, diagnostic, platform, cache and multi-file parity. The frozen AArch64 suite has one failure and ten skips on fd0e939c8. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
     "Extend original-file construction to fresh placements shared by first BUILD and path growth, additional dependency/name assignments, and composed commands beyond the admitted wheel and Nix cases. Use the resources and names returned by the preceding actual operation.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Demonstrate a very small whole editor at matched behavior and guarantees. The live maintained counts are in production_current.cost. Compare complete executable and proof distributions. Identify expansions in source admission and changes to published file effects or diagnostics. Count historical inclusion proofs separately."
