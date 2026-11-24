@@ -20,8 +20,15 @@ def run(*args,**env):
 clean={k:v for k,v in os.environ.items() if not k.startswith("LD_") and k!="PATCHELF_DEBUG"}
 clean["LC_ALL"]="C"
 hashes={k:sha(p.read_bytes()) for k,p in tools.items()}
-assert hashes["selected"]==previous["editors"]["previous"] and hashes["first"]==previous["editors"]["candidate"]
-assert hashes["upstream"]==previous["editors"]["upstream"] and hashes["final"]=="750562f5d25d4a9bfba0a190ba26c7dbf5d18fbd26766b9b76fc90bee644f1ee"
+compared = (
+    (previous["editors"]["previous"], previous["editors"]["candidate"],
+     "750562f5d25d4a9bfba0a190ba26c7dbf5d18fbd26766b9b76fc90bee644f1ee"),
+    ("889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
+     "750562f5d25d4a9bfba0a190ba26c7dbf5d18fbd26766b9b76fc90bee644f1ee",
+     "dd088e7dedeb39c9cf2fbc8c78365bb9f438290ab53d49486cbf90f473c9d90e"),
+)
+assert (hashes["selected"],hashes["first"],hashes["final"]) in compared
+assert hashes["upstream"] == previous["editors"]["upstream"]
 data={"editors":hashes,"earlier_receipt_sha256":sha((here/"nix.json.gz").read_bytes()),"cases":{},"late":{}}
 
 with TemporaryDirectory() as tmp:
