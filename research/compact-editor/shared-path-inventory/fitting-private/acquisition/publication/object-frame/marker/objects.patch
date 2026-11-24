@@ -1,0 +1,105 @@
+--- Objects.lean
++++ Objects.lean
+@@ -1,3 +1,5 @@
++import View
++import Token
+ import Equal
+ import Reader
+ import Batteries.Tactic.OpenPrivate
+@@ -10,6 +12,27 @@
+ private abbrev Sym (s : Entry) := s.kind = 2 ∨ s.kind = 11
+ private abbrev row (f : Format) (s : Entry) (i : Nat) := s.file.pos + f.pick 16 24 * i
+ 
++private abbrev gold := "_DYNAMIC".toUTF8
++private def token (b : ByteArray) (i : Nat) := (StringPool.lookup b i).toOption == some gold
++private def agrees (src : ByteArray) (ws : Writes) (a : Area) (i : Nat) :=
++  (projected src ws a i (gold.size+1) == gold.push 0) ==
++    ((a.bytes src).extract i (i+gold.size+1) == gold.push 0)
++private theorem marker {src ws a i} (room : a.stop ≤ src.size) (ok : agrees src ws a i = true) :
++    token (a.bytes (emit src ws)) i = token (a.bytes src) i := by
++  have view (p : ByteArray) : token p i = (p.extract i (i+gold.size+1) == gold.push 0) := by
++    apply Bool.eq_iff_iff.mpr
++    simpa only [token,beq_iff_eq] using Token.lookup_iff p i gold (by decide +kernel)
++  simp only [agrees,beq_iff_eq] at ok
++  simpa only [view,Nat.add_assoc,window _ _ _ _ _ room] using ok
++
++private def rootShape (ss : Array Entry) (d s : Entry) (src : ByteArray) (i : Nat) : Bool :=
++  let f := format src
++  let p := row f s i
++  (f.read src (p+f.pick 14 6) 2).toOption.any (fun owner => owner != 0 && (ss[owner]?.map (·.base)) == some d.base) &&
++    (f.read src (p+f.pick 4 8) f.width).toOption == some d.va &&
++    (f.read src (p+f.pick 8 16) f.width).toOption == some d.file.len &&
++    (f.read src (p+f.pick 13 5) 1).toOption.any (fun vis => vis%4 == 2)
++
+ private theorem windows_frame (ss : Array Entry) (src out : ByteArray) (d : Entry)
+     (sameFmt : format out = format src)
+     (strides : ∀ s ∈ ss, Sym s → let f := format src
+@@ -19,7 +42,8 @@
+         f.read out (row f s i+k) w = f.read src (row f s i+k) w)
+     (names : ∀ s ∈ ss, Sym s → ∀ i < s.file.len / (format src).pick 16 24,
+       let f := format src; f.read src (row f s i+f.pick 12 4) 1 = .ok 1 →
+-      ∀ strings, ss[s.info]? = some strings → strings.file.bytes out = strings.file.bytes src) :
++      ∀ strings, ss[s.info]? = some strings → strings.kind = 3 → rootShape ss d s src i = true → ∀ k, f.read src (row f s i) 4 = .ok k →
++        token (strings.file.bytes out) k = token (strings.file.bytes src) k) :
+     objectWindows ss out ⟨d.va,d.file.len⟩ (some d) = objectWindows ss src ⟨d.va,d.file.len⟩ (some d) := by
+   simp only [objectWindows,sameFmt]
+   congr 1
+@@ -47,7 +71,20 @@
+       · subst n
+         cases hx : ss[s.info]? with
+         | none => rfl
+-        | some str => simp only [names s hs sym i lt h str hx]
++        | some str =>
++          cases idx : (format src).read src (row (format src) s i) 4 with
++          | error => simp only [bind,Except.bind]
++          | ok k =>
++            by_cases strKind : str.kind = 3
++            · by_cases elected : rootShape ss d s src i = true
++              · have keep := names s hs sym i lt h str hx strKind elected k idx
++                simp only [token,gold] at keep
++                simp only [bind,Except.bind,keep]
++              · simp only [bind,Except.bind]
++                repeat' first | rfl | (split <;> rename_i e)
++                all_goals simp_all [rootShape,row,Except.toOption]
++                all_goals grind
++            · simp [bind,Except.bind,strKind]
+       · simp [one,bind,Except.bind]
+   · have no : (s.kind != 2 && s.kind != 11) = true := by simpa [Sym] using sym
+     simp only [no,ite_true]
+@@ -88,7 +125,8 @@
+   records : ∀ s ∈ Image.ss v, Sym s → Permit src ws s.file
+   locals : ∀ s ∈ Image.ss v, Sym s → ∀ i < s.file.len / (format src).pick 16 24,
+     let f := format src; f.read src (row f s i+f.pick 12 4) 1 = .ok 1 →
+-      ∀ strings, (Image.ss v)[s.info]? = some strings → Permit src ws strings.file
++      ∀ strings, (Image.ss v)[s.info]? = some strings → strings.kind = 3 → rootShape (Image.ss v) (Image.dynamic v) s src i = true →
++      ∀ k, f.read src (row f s i) 4 = .ok k → strings.file.stop ≤ src.size ∧ agrees src ws strings.file k
+   windows : List (Nat × Nat × Area)
+   observed : let d := Image.dynamic v
+     objectWindows (Image.ss v) src ⟨d.va,d.file.len⟩ (some d) = .ok windows
+@@ -113,7 +151,9 @@
+       change k+w ≤ n at hw
+       change s.file.pos + n*i + k + w ≤ s.file.pos + s.file.len
+       omega))
+-    (fun s hs kind i hi isLocal strings link => same (h.locals s hs kind i hi isLocal strings link))
++    (fun s hs kind i hi isLocal strings link typ shape k read => by
++      have accepted := h.locals s hs kind i hi isLocal strings link typ shape k read
++      exact marker accepted.1 accepted.2)
+   unfold Image.dynamicObjects
+   simp only [ss,dyn,win,h.observed,bind,Except.bind,pure,Except.pure,Except.ok.injEq,exists_eq_left']
+   exact List.map_congr_left fun r hr => by simpa [span] using congrArg (fun b => (r.1,r.2.1,b)) (same (h.kept r hr))
+@@ -136,10 +176,13 @@
+             let f := format src
+             Permit src ws ⟨s.base+f.pick 36 56,f.width⟩ ∧ Permit src ws s.file ∧
+             ∀ i < s.file.len / f.pick 16 24, (f.read src (row f s i+f.pick 12 4) 1).toOption = some 1 →
+-            ∀ strings ∈ ((Image.ss v)[s.info]?).toList, Permit src ws strings.file then
++            ∀ strings ∈ ((Image.ss v)[s.info]?).toList,
++            ∀ k ∈ (if strings.kind == 3 && rootShape (Image.ss v) d s src i then (f.read src (row f s i) 4).toOption else none).toList,
++              strings.file.stop ≤ src.size ∧ agrees src ws strings.file k then
+           return ⟨header,fun s hs sym => (geometry s (by simpa using hs) sym).1,
+             fun s hs sym => (geometry s (by simpa using hs) sym).2.1,
+-            fun s hs sym i lt localFlag strings found => (geometry s (by simpa using hs) sym).2.2 i lt (by simp [localFlag,Except.toOption]) strings (by simp [found]),
++            fun s hs sym i lt localFlag strings found typ shape k read => (geometry s (by simpa using hs) sym).2.2
++              i lt (by simp [localFlag,Except.toOption]) strings (by simp [found]) k (by simp [d,typ,shape,read,Except.toOption]),
+             windows,old,payload⟩
+     throw "write changes an original object reader input"
+ 
