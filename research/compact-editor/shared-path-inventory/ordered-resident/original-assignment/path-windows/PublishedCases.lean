@@ -24,7 +24,7 @@ def inspect (args : List String) : IO Unit := do
     IO.println s!"{label} rawExact={s.isSome} bare-SET-file=outside-mode"
   else
     let registered := (Fit.qualify src text).toOption
-    unless registered.isSome == (label.startsWith "fit-" || label.startsWith "grow-") do
+    unless registered.isSome == (label.startsWith "fit-" || label.startsWith "grow-" || label.startsWith "agree-") do
       throw (IO.userError s!"unexpected registered file admission {registered.isSome}")
     if let some selected := registered then
       unless selected.val == out do throw (IO.userError "registered selection differs from the file written")
