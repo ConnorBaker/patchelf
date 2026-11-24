@@ -1,0 +1,29 @@
+product dddfd3e8ff7a36963247fffe8920ee9b97792136
+normal native a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19
+Editor.Dynamic.olean e2b62b2cce2ff42926bc3d3af3f43c279b742a48da5b6db232702cf60693cdb0
+Retirement.lean 3ec9e2fa64f53f0f4041da4da5488a673f283a32cd039421b3c7b025421e9247
+leanchecker --fresh Audit: exit 0
+leanchecker --fresh Retirement: exit 0
+'Fit.winning' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fit.fittingRoster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fit.roster' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fit.complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Fit.publish' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DirectAcquisition.fittingRead' depends on axioms: [propext, Classical.choice, Quot.sound]
+read-only in-place SET returned 1 with the permission diagnostic and original file
+leading new operands=6 paths=1 original-index=37 physical-bytes=31 numeric/objects/roles=true retirement=true/true prediction=true/true
+ keep False publication e25aa919dc1a6de833e4de2e3bfb86b6bc1948a2914db450c15b6ba514783d66
+ keep True publication e25aa919dc1a6de833e4de2e3bfb86b6bc1948a2914db450c15b6ba514783d66
+directory new operands=6 paths=1 original-index=37 physical-bytes=31 numeric/objects/roles=true retirement=false/false prediction=false/false
+ keep False publication 9608f0bc009a385724828fe0809724c9b561a4cef8bb320d91853d46eb9e7459
+ keep True publication refused/sentinel
+directory other operands=6 paths=1 original-index=37 physical-bytes=31 numeric/objects/roles=true retirement=true/true prediction=true/true
+ keep False publication 471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c
+ keep True publication 471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c
+10 published files bound the moved provider and retained their original subscribed byte; withdrawal failed to load
+'Fit.retirement' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ORIGIN/new free=30 spans=7 agreed=true
+$ORIGIN/new free=30 spans=7 agreed=false
+$ORIGIN/other free=30 spans=7 agreed=true
+$ORIGIN/new free=17 spans=7 agreed=true
+Shared SONAME, NEEDED and original $ retained; exact ordinary output 9bb321adca55916fad572540f8487038afec2d0a26269154ddcc90929bd83110
