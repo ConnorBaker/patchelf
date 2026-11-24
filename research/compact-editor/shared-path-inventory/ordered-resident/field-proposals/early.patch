@@ -1,0 +1,91 @@
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -57,19 +57,20 @@
+   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
+   | .error _ => none
+ 
+-def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
++def stored (pool name : ByteArray) (added : Option Nat := none) (permit : Nat → Bool := fun _ => true) : Option { i // lookup pool i = .ok name } := Id.run do
+   let first := name[0]?.getD 0
+   for i in [added.getD 0:pool.size-name.size] do
+-    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
++    if permit i && added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
+         pool.extract i (i+name.size) == name then
+       if let some hit := atIndex pool name i then return some hit
+   return none
+ 
+ /-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
+-def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) : Choice pool name :=
++def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) (permit : Nat → Bool := fun _ => true) : Choice pool name :=
++  let preferred := if permit index then atIndex pool name index else none
+   match (if fresh then none else match added with
+-    | some _ => stored pool name added <|> atIndex pool name index
+-    | none => atIndex pool name index <|> stored pool name) with
++    | some _ => stored pool name added permit <|> preferred
++    | none => preferred <|> stored pool name none permit) with
+   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
+   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
+ 
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -775,13 +775,13 @@
+   return ws
+ 
+ /-- Interpret one changed or newly required name at its preferred original index. -/
+-private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) : StateT ByteArray E Nat := fun pool =>
++private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) (permit : Nat → Bool := fun _ => true) : StateT ByteArray E Nat := fun pool =>
+   if clean : 0 ∉ name.data then
+-    let chosen := StringPool.internAt pool preferred name clean fresh added
++    let chosen := StringPool.internAt pool preferred name clean fresh added permit
+     .ok (chosen.index,chosen.bytes)
+   else .error "embedded NUL in dynamic name"
+ 
+-private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
++private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) (permit : Reference → Nat → Bool := fun _ _ => true) : E (ByteArray × Writes) := do
+   let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
+     let (role,name) := request (r.role,r.name)
+     let mut ws := writes
+@@ -792,28 +792,10 @@
+     let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
+     let preferred := if !dependency then r.index else if r.role == .dynamic 1 && name.size ≤ r.name.size then
+       r.index+(r.name.size-name.size) else original.size
+-    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
++    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none) (permit r)
+     require (index < 256^r.width) "string index exceeds reference field"
+     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
+   return (pool,writes)
+-
+-/-- For a retained numeric field, choose a resident spelling whose encoded bytes preserve its readers. -/
+-private def licensedWord (src pool name : ByteArray) (spans : List Area) (pos width : Nat) : Option Nat :=
+-  (List.range pool.size).find? fun i => i < 256^width &&
+-    Header.preserves src spans [(pos,(Header.format src).encode i width)] &&
+-    pool[i]? == some (name[0]?.getD 0) && (StringPool.lookup pool i).toOption == some name
+-
+-private def retainIndices (src pool : ByteArray) (spans : List Area) (refs : List Reference)
+-    (request : Request) (keep : Bool) (ws : Writes) : E Writes := do
+-  if Header.preserves src spans ws then return ws
+-  let err := "name assignment changes observed storage"
+-  require (!keep) err
+-  ws.mapM fun w => do
+-    if Header.preserves src spans [w] then return w
+-    let some r := refs.find? (fun r => r.offset == w.1 && r.width == w.2.size &&
+-      (request (r.role,r.name)).2 != r.name) | throw err
+-    let some i := licensedWord src pool (request (r.role,r.name)).2 spans w.1 r.width | throw err
+-    return (w.1,(Header.format src).encode i r.width)
+ 
+ /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+     can subscribe to its parsed table instead of all its representation bytes. -/
+@@ -1385,9 +1367,11 @@
+   let wanted := old.map request
+   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
++  let f := Header.format src
++  let (pool,indices) ← assign f (emit v.pool clean) refs request keepPool fun r i =>
++    keepPool || (i < 256^r.width && Header.preserves src rs.2 [(r.offset,f.encode i r.width)])
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+-  let indices ← retainIndices src pool rs.2 refs request keepPool indices
++  require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+   let atSource := v.atPool clean
+   let out := emit src (indices ++ atSource ++ placements)

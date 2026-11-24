@@ -1,0 +1,43 @@
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -28,18 +28,4 @@
+   dsimp only [rest] at ge rf
+   simp only [witness_ok ge,objects,witness_ok rf,names,store,eq_self,and_self,dite_true]
+   rfl
+-theorem fileRealization {src req page v rs support clean pool indices moves fresh again ws}
+-    (input : image src = .ok v) (refs : Image.references v src = .ok rs) (program : hasProgram (Image.ps v) = true)
+-    (reads : Image.editReads v src rs req = .ok support) (retire : pathRetirement v src support.2 rs req false = .ok clean)
+-    (chosen : assign (format src) (emit (Image.pool v) clean) rs req false = .ok (pool,indices))
+-    (unmarked : cacheMarker src = false) (permitted : preserves src support.2 indices = true)
+-    (placed : place v src pool page (some support) false = .ok moves)
+-    (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
+-    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
+-    (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
+-    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+-    (fixed : (!clean.isEmpty && !moves.isEmpty) = false) :
+-    edit src req page = .ok (emit src ws) := by
+-  apply licensedRealization input refs program reads retire chosen unmarked _ placed ordered geom objects reference names store fixed
+-  simp [retainIndices,permitted]; rfl
+ end Fit
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -5,7 +5,7 @@
+ import SourceFile
+ 
+ open Editor Header Dynamic FileReading
+-open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
++open private retainIndices Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
+   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
+   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
+   geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
+@@ -62,8 +62,8 @@
+     fun w hw => of_decide_eq_true ((List.all_eq_true.mp windowsOk) w hw)⟩
+   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+-  return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+-    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
++  return ⟨(fun page => Fit.licensedRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
++    (by simp [retainIndices,s.permitted]; rfl) (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+ def certify (src : ByteArray) (req : Request) (tag : Nat) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
