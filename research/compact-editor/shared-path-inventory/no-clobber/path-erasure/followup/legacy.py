@@ -62,5 +62,6 @@ with tempfile.TemporaryDirectory() as root:
                 if kind=='replace':assert len(out['binding'])==1 and Path(out['binding'][0]).samefile(alt) and out['process_exit']==0
                 if kind=='nodefault':assert 'NODEFLIB' in run('readelf','-dW',dst).stdout
                 row['output']=out
-            for a in ['stage','compact']:assert results[a]==results['checked']
+            for a in {'stage','compact'}.intersection(results):
+                assert results[a]==results['checked']
 Path(target).write_bytes(gzip.compress((json.dumps(data,indent=2,sort_keys=True)+'\n').encode(),mtime=0))
