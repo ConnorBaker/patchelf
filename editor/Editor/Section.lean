@@ -13,15 +13,18 @@ def rows (src : ByteArray) (program : Bool) : E Table := do
   Header.check head
   Header.table src head program
 
+abbrev Scope := Array Entry × ByteArray
+
 /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
-def findNamed? (name : ByteArray) (entries : Array Entry) (names : ByteArray) : E (Option Entry) := do
-  for s in entries[1:] do
-    if (← StringPool.lookup names s.nameIndex) == name then return some s
+def Scope.lookup? (scope : Scope) (name : ByteArray) : E (Option Entry) := do
+  for s in scope.1[1:] do
+    if (← StringPool.lookup scope.2 s.nameIndex) == name then return some s
   return none
 
-def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
-  if let some s ← findNamed? name table.2 names then return s
-  throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
+def Scope.lookup (scope : Scope) (name : ByteArray)
+    (missing : Unit → String := fun _ => s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'") : E Entry := do
+  let some s ← scope.lookup? name | throw (missing ())
+  return s
 
 structure Site where
   table : Table
@@ -35,28 +38,30 @@ def stringTable (head : ByteArray) (sections : Array Entry) : E Entry := do
   unless n.kind == 3 do throw "invalid section name table"
   return n
 
-private def nameArea (head : ByteArray) (t : Table) : E Area := return (← stringTable head t.2).file
+/-- Use an SHT already selected on this file without reading its headers again. -/
+def inSections (src : ByteArray) (ss : Array Entry) : E Scope := do
+  return (ss,(← stringTable (src.extract 0 64) ss).file.bytes src)
 
-def named? (src name : ByteArray) : E (Option Entry) := do
-  let t ← rows src false
-  findNamed? name t.2 ((← nameArea src t).bytes src)
+def scope (src : ByteArray) : E Scope := do inSections src (← rows src false).2
+
+def named? (src name : ByteArray) : E (Option Entry) := do (← scope src).lookup? name
+def namedEntry (src name : ByteArray) : E Entry := do (← scope src).lookup name
 
 def site (src name : ByteArray) : E Site := do
   let t ← rows src false
-  let n ← nameArea (src.extract 0 64) t
-  let s ← findNamed name t (n.bytes src)
-  return ⟨t,n,s⟩
+  let ns := (← stringTable (src.extract 0 64) t.2).file
+  return ⟨t,ns,← Scope.lookup (t.2,ns.bytes src) name⟩
 
-def namedEntry (src name : ByteArray) : E Entry := do return (← site src name).entry
+private theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
+    (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+    (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 := by
+  have past : 64 ≤ pre.size := (by simpa only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] using free : _ ∧ _).1
+  exact (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
 
 theorem rows_frame (pre old new post : ByteArray) (same : new.size = old.size)
     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) (program : Bool) :
     rows (pre ++ new ++ post) program = rows (pre ++ old ++ post) program := by
-  have past : 64 ≤ pre.size := by
-    simp only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] at free
-    exact free.1
-  have head := (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
-  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+  have head := header_frame pre old new post same free
   have tab := Header.table_replace pre old new post same free program
   rw [head] at tab
   simp only [rows,head,tab]
@@ -66,23 +71,15 @@ theorem site_frame (name : ByteArray) (pre old new post : ByteArray) (s : Site) 
     (selected : site (pre ++ old ++ post) name = .ok s)
     (coversNames : s.names.stop ≤ pre.size ∨ pre.size+old.size ≤ s.names.pos) :
     site (pre ++ new ++ post) name = .ok s := by
-  have past : 64 ≤ pre.size := by
-    simp only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] at free
-    exact free.1
-  have head := (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
-  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
-  have tab := rows_frame pre old new post same free false
-  cases ht : rows (pre ++ old ++ post) false with
-  | error e => simp [site,ht,bind,Except.bind] at selected
-  | ok t =>
-    cases hn : nameArea ((pre ++ old ++ post).extract 0 64) t with
-    | error e => simp [site,ht,hn,bind,Except.bind] at selected
-    | ok n =>
-      cases hs : findNamed name t (n.bytes (pre ++ old ++ post)) with
-      | error e => simp [site,ht,hn,hs,bind,Except.bind] at selected
-      | ok e =>
-        simp [site,ht,hn,hs,bind,Except.bind,pure,Except.pure] at selected
-        subst s
-        simp [site,tab,head,ht,hn,n.bytes_replace pre old new post same coversNames,hs,bind,Except.bind,pure,Except.pure]
+  simp only [site,rows_frame pre old new post same free,header_frame pre old new post same free] at *
+  cases ht : rows (pre++old++post) false <;> simp [ht,bind,Except.bind] at selected ⊢
+  rename_i t
+  cases hn : stringTable ((pre++old++post).extract 0 64) t.2 <;> simp [hn] at selected ⊢
+  rename_i names
+  cases hs : Scope.lookup (t.2,names.file.bytes (pre++old++post)) name <;> simp [hs,pure,Except.pure] at selected
+  subst s
+  rw [names.file.bytes_replace pre old new post same coversNames,hs]
+  rfl
+
 
 end Editor.Section

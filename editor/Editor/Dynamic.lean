@@ -46,18 +46,10 @@ def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
   scanWords f bytes (bytes.size/stride) 0 []
 
-/-- First named owners share a section directory and its section-name table. -/
-def namedScope (src : ByteArray) : E (Array Entry × ByteArray) := do
-  let (_,ss) ← Section.rows src false
-  return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
-
-private abbrev namedIn? (scope : Array Entry × ByteArray) (s : String) :=
-  Section.findNamed? s.toUTF8 scope.1 scope.2
-
-def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
-  let some e ← namedIn? scope s
-    | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
-  return e
+abbrev namedScope := Section.scope
+private abbrev namedIn? (scope : Section.Scope) (s : String) := scope.lookup? s.toUTF8
+def namedIn (scope : Section.Scope) (s : String) :=
+  scope.lookup s.toUTF8 fun _ => s!"cannot find section '{s}'. The input file is most likely statically linked"
 
 private def withNamedInput (src : ByteArray) (noBits : Option α)
     (read : Entry → Entry → ByteArray → E α) : E α := do
@@ -171,14 +163,14 @@ private def programFor (ps : Array Entry) (dyn : Entry) : E (Option Entry) := do
   | _ => throw "requires one PT_DYNAMIC"
 
 private def geometryOwners (tables : Section.Table × Section.Table) : Reading (Header.Format × Entry × Entry) := do
-  let ((_,ps),(sht,ss)) := tables
+  let ((_,ps),(_,ss)) := tables
   let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
   let some st := ss[dyn.info]? | throw "missing linked string table"
   if (← programFor ps dyn).isNone then
     let names ← Section.stringTable (← Acquisition.fetch ⟨0,64⟩) ss
     for (name,entry) in [(".dynamic",dyn),(".dynstr",st)] do
-      let actual ← Section.findNamed name.toUTF8 (sht,ss) (← Acquisition.fetch names.file)
+      let actual ← Section.Scope.lookup (ss,← Acquisition.fetch names.file) name.toUTF8
       require (actual.base == entry.base) "named DYNAMIC/string table owners differ"
   require (st.kind == 3) "DYNAMIC owners differ"
   return (f,dyn,st)
@@ -218,6 +210,10 @@ private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Nam
   (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
 
 def read (b : ByteArray) : E Names := do (← image b).names
+
+/-- Public section names can elect rows independently of the linked DYNAMIC owners. -/
+private def namedPair (s : Section.Scope) : E (Entry × Entry) := do
+  return (← s.lookup ".dynamic".toUTF8, ← s.lookup ".dynstr".toUTF8)
 
 private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
 
@@ -1049,7 +1045,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
 def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
-    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) : E (Nat × Nat × Writes) := do
+    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) (keepSectionResidue := false) : E (Nat × Nat × Writes) := do
   let f := Header.format src
   let stride := f.stride true
   let loads := ps.toList.filter (·.kind == 1)
@@ -1103,7 +1099,16 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
   let pad := (← f.read ⟨kept⟩ 0 f.width)%align
   let poolStart := up (pad+size) strAlign
-  let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
+  let joint := Header.firstFree occupied start align (poolStart+payload.size)-base
+  -- BFD can place a separately loaded PHT just after the last copied allocated section.
+  let jointOff := if keepSectionResidue && pageSize.isNone && newHeader.isNone &&
+      !spans.any (·.overlaps ⟨field,f.width⟩) then Id.run do
+    let cursor := ss.foldl (init := 0) fun hi s =>
+      if s.kind != 8 && s.file.len > 0 && (f.read src (s.base+8) f.width).toOption.any (fun flags => flags &&& 2 != 0) &&
+        loads.any (fun l => l.file.covers s.file && l.va+(s.file.pos-l.file.pos) == s.va) then max hi s.file.stop else hi
+    let n := cursor%align
+    return if n%max f.width strAlign == 0 && joint+n+pad-src.size ≤ 4*1024*1024 then joint+n else joint
+  else joint
   let together := jointOff+pad-src.size ≤ 4*1024*1024
   let off := if together then jointOff+pad else up first.file.stop f.width
   require (off%f.width == 0) "unaligned active program table"
@@ -1188,8 +1193,8 @@ def symbolOwners (src : ByteArray) : E (Entry × Entry × Option Entry × List E
   let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing or ambiguous DYNSYM"
   require (sym.info == v.dynamic.info && !(v.ss.any fun s => s.kind == 2 && s.info == sym.info))
     "unsupported shared symbol-name pool"
-  let names := (← Section.stringTable src v.ss).file.bytes src
-  let named := fun (n : String) => (·.map Entry.base) <$> Section.findNamed? n.toUTF8 v.ss names
+  let scope ← Section.inSections src v.ss
+  let named := fun (n : String) => (·.map Entry.base) <$> scope.lookup? n.toUTF8
   require ((← named ".dynstr") == some v.strtab.base) "named and runtime string tables differ"
   let mut version := none
   let mut hashes := []
@@ -1237,10 +1242,12 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
     if let some ws := tail v.load true then return ws
   if let some ws := tail v.load false then return ws
   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
-  let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
-  let ws := plan ++ (← poolFields v src pos va pool.size)
-  require (keeps ws) "pool placement changes observed storage"
-  return ws
+  let attempt := fun useResidue => do
+    let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize (keepSectionResidue := useResidue)
+    let ws := plan ++ (← poolFields v src pos va pool.size)
+    require (keeps ws) "pool placement changes observed storage"
+    return ws
+  attempt true <|> attempt false
 
 /-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
 def cacheMarker (b : ByteArray) : Bool := Id.run do
@@ -1269,15 +1276,16 @@ private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (re
     (request : Request) (keepPool : Bool) : E Writes := do
   if !keepPool then return retire v src spans refs request
   if refs.all (fun r => request (r.role,r.name) == (r.role,r.name)) then return []
-  require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
-    (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
+  let scope ← Section.inSections src v.ss
+  let (dynamic,strings) ← namedPair scope
+  require (dynamic.base == v.dynamic.base && strings.base == v.strtab.base) "named old-path owners disagree"
   let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
   if paths.isEmpty then return []
   let [path] := paths | throw "old-section SET requires one pathname"
   let stop := path.index+path.name.size
   let mut sources : List Area := []
   for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
-    if let some s ← Section.named? src n.toUTF8 then
+    if let some s ← scope.lookup? n.toUTF8 then
       require (s.kind == k && (k != 11 || s.info == v.dynamic.info)) "named original string owners disagree"
       if s.info == v.dynamic.info then sources := s.file :: sources
   let mut shared := refs.any (fun r => r.index+r.name.size == stop &&
@@ -1325,35 +1333,30 @@ private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.reference
     observe src = .ok (readings rs) := by
   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
 
-private def detached (v fresh : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
-    (before : List Area) : Option Writes := do
+private abbrev Image.atPool (v : Image) (ws : Writes) : Writes :=
+  ws.map fun (i,b) => (v.strtab.file.pos+i,b)
+
+private def held (b : ByteArray) (ws : Writes) :=
+  ws.all fun (i,raw) => (Area.mk i raw.size).bytes b == raw
+
+/-- The source's changed pathname has one set of expected bytes in its detached
+    extent and another at its original index in the active pool. -/
+private def expected (v fresh : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
+    (before : List Area) (active : Writes) : Option (Writes × Writes) := do
   guard (!v.strtab.file.overlaps fresh.strtab.file)
   let (_,after) ← (fresh.placementReads file).toOption
-  let occupied := fresh.metadata ++ fresh.ss.toList.filterMap (fun s => if s.kind == 8 then none else some s.file)
-  let spans := before ++ after ++ occupied
-  let changes := retire v src spans rs request true
-  guard (Header.preserves file spans (changes.map fun (i,b) => (v.strtab.file.pos+i,b)))
-  return changes
+  let sections := fresh.ss.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+  let spans := before ++ after ++ fresh.metadata ++ sections
+  let old := v.atPool (retire v src spans rs request true)
+  guard (Header.preserves file spans old)
+  return (old,fresh.atPool active)
 
-private def finalViews (v : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
-    (before : List Area) : Option { ns // observe file = .ok ns } := do
-  let ⟨fresh,hf⟩ ← (witness (image file)).toOption
-  let check := fun (base : Nat) (ws : Writes) => ws.all fun (i,raw) => (Area.mk (base+i) raw.size).bytes file == raw
-  guard (check v.strtab.file.pos (← detached v fresh src file rs request before) &&
-    check fresh.strtab.file.pos (retire v src before rs request))
-  let ⟨next,hn⟩ ← (witness (fresh.references file)).toOption
-  return ⟨readings next,observedAt hf hn⟩
-
-/-- Check the source-computed bytes in both elected file windows.
-    Only the moved, formerly shared suffix outside retained extents is released. -/
-def releasedViews (src out : ByteArray) (request : Request) : Option Observations := do
-  let v ← (image src).toOption
-  let refs ← (v.references src).toOption
-  let support ← (v.editReads src refs request).toOption
-  return (← finalViews v src out refs request support.2).val
-
+/-- The selected original and final images determine both expected file extents. -/
 def PathEffect (src out : ByteArray) (request : Request) (keep : Bool) : Prop :=
-  StoredPaths src out request keep ∨ (keep = false ∧ (releasedViews src out request).isSome)
+  StoredPaths src out request keep ∨ (keep = false ∧ ∃ v refs rs fresh clean,
+    image src = .ok v ∧ v.references src = .ok refs ∧ v.editReads src refs request = .ok rs ∧
+    pathRetirement v src rs.2 refs request keep = .ok clean ∧ image out = .ok fresh ∧
+    (expected v fresh src out refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
 
 def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
     E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
@@ -1368,12 +1371,12 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
-  let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
+  let atSource := v.atPool clean
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
   if keepPool && wanted != old then
-    require ((← Section.namedEntry out ".dynamic".toUTF8).base == fresh.dynamic.base &&
-      (← Section.namedEntry out ".dynstr".toUTF8).base == fresh.strtab.base &&
+    let (dynamic,strings) ← namedPair (← Section.inSections out fresh.ss)
+    require (dynamic.base == fresh.dynamic.base && strings.base == fresh.strtab.base &&
       fresh.dynamic.file == v.dynamic.file) "changed retained DYNAMIC owners"
     let fields ← poolFields v src fresh.strtab.file.pos fresh.strtab.va fresh.strtab.file.len
     let staged := emit src (indices ++ fields)
@@ -1390,15 +1393,15 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
       ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,.inl stored⟩
     if kept : keepPool = false then
       if !clean.isEmpty && !placements.isEmpty then
-        if let some changes := detached v fresh src out refs request rs.2 then
-          let file := emit out (changes.map fun (i,b) => (v.strtab.file.pos+i,b))
-          if file == out then return original
-          match views : finalViews v src file refs request rs.2 with
-          | some ⟨names,found⟩ =>
-            if same : names = wanted then
-              return ⟨file,⟨old,observedAt hv hr,found.trans (congrArg Except.ok same)⟩,.inr ⟨kept,by
-                simp [releasedViews,hv,hr,hRs,Except.toOption,Option.bind,views]⟩⟩
-          | none => pure ()
+        if let some (oldWindow,_) := expected v fresh src out refs request rs.2 clean then
+          if held out oldWindow then return original
+          let file := emit out oldWindow
+          if let some ⟨f,geom⟩ := (witness (image file)).toOption then
+            if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
+              if let some ⟨r,hr'⟩ := (witness (f.references file)).toOption then
+                if same : readings r = wanted then
+                  return ⟨file,⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,
+                    .inr ⟨kept,v,refs,rs,f,clean,hv,hr,hRs,hClean,geom,yes⟩⟩
     return original
   else throw "emitted ELF does not realize requested live names"
 
@@ -1867,9 +1870,8 @@ theorem prepend_reads {src out tag names pageSize} (h : prependNames src tag nam
 /-- File consumers of the two sections replaced by a first dynamic name. -/
 def originalSections (src : ByteArray) : E (List (Area × ByteArray)) := do
   let v ← image src
-  let named ← [".dynamic", ".dynstr"].mapM fun name => do
-    return (← Section.namedEntry src name.toUTF8).file
-  return (v.dynamic.file :: v.strtab.file :: named).eraseDups.map fun a => (a,a.bytes src)
+  let (dynamic,strings) ← namedPair (← Section.inSections src v.ss)
+  return [v.dynamic.file,v.strtab.file,dynamic.file,strings.file].eraseDups.map fun a => (a,a.bytes src)
 
 def originalReads (src out : ByteArray) : Prop :=
   ∃ areas, originalSections src = .ok areas ∧ areas.all (fun (a,bytes) => a.bytes out == bytes) = true

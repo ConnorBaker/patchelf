@@ -8,9 +8,8 @@ abbrev Reading := Array (ByteArray × Nat)
 /-- First named section for each upstream input role. The version belongs to the
     dynamic-symbol ordinal, including undefined imports and hidden versions. -/
 def named (src : ByteArray) : E (Header.Entry × Reading) := do
-  let t ← Section.rows src false
-  let names := (← Section.stringTable src t.2).file.bytes src
-  let entry := fun (n : String) => Section.findNamed n.toUTF8 t names
+  let scope ← Section.scope src
+  let entry := fun (n : String) => scope.lookup n.toUTF8
   let str ← entry ".dynstr"
   let sym ← entry ".dynsym"
   let ver ← entry ".gnu.version"
