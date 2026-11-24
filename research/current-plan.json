@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T08:12:05Z",
+  "updated_utc": "2026-11-24T08:13:19Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -594,57 +594,20 @@
     "action_pointer": "/current_gate/next_action"
   },
   "production_current": {
-    "branch": "integration/lean-elf",
-    "source": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+    "branch": "audit/lean-rebased-upstream",
+    "source": "18b26c3642f3080770eb446515201fa425719737",
+    "binary": "b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a",
+    "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "upstream_ancestry": "0 upstream-only, 823 integration-only at verified master 2b4b49d36. The C++ src tree is identical. The upstream staging branch is an ancestor of master.",
-    "lean_tree": "31e689efd25c7f4eff81b3d8804a89b45fc1f32c",
-    "native_build_source": "92d3438f49baacc790ba956b413263961a70aa20",
-    "binary": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
-    "normal_test_source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
-    "entry": "denotation/page-tail/soname/mixed/ordered-cuts/README.md",
-    "suite": "denotation/page-tail/soname/mixed/ordered-cuts/normal-native-92d3438f4/suite/README.md",
-    "tests": {
-      "upstream": {
-        "pass": 65,
-        "fail": 0,
-        "skip": 9
-      },
-      "local": {
-        "pass": 90,
-        "fail": 0,
-        "skip": 1
-      },
-      "property": {
-        "pass": 25,
-        "fail": 0,
-        "skip": 6
-      },
-      "scope": "Native 92d on test child 7a53 passes all 29 registered compound commands. Of the previous 25 successes, 20 files are identical and five RUNPATH layouts change with the same enrolled observations. Additional grid 14/17, previously 8/17. Installed 42/42 outcomes match 75e, including 41 identical files and the same loader refusal. Twelve package self-reads, mapped/physical NOTE and nine Nix scanner controls retain their observations.",
-      "additional_local": {
-        "name": "75-cli-rpath-os-payload.sh",
-        "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
-        "pass": 1,
-        "scope": "Mandatory two-case GNU library, normal FORCE entry. OS low byte selects the admitted later layout; adjacent control retains the earlier one."
-      },
-      "matched_160": {
-        "upstream": {
-          "pass": 65,
-          "fail": 0,
-          "skip": 9
-        },
-        "local": {
-          "pass": 85,
-          "fail": 0,
-          "skip": 1
-        },
-        "source": "86f63c64f74427288d17b556f959b726cea8ddbc"
-      }
+    "suite": "../editor/tests/upstream-suite.json",
+    "proof_release": "compact-editor/resolution-note/repeat/named-path-cache.json",
+    "cost": {
+      "ordinary_lean": 3336,
+      "with_registered_proofs": 4403,
+      "native_c": 66,
+      "lake": 16
     },
-    "cost": "162 tracked Lean sources, 37,525 physical lines and 33,665 nonblank. Main has 146 modules, 34,613 physical lines and 31,021 nonblank, 343 direct project imports, 2,834 transitive compiler bindings and 148 native link inputs.",
-    "whole_port_comparison": "The 43-line increase over 75e admits additional original files. The complete inventory is 12,444 physical lines above the starting 25,081. Coverage differs and whole-design concision remains open.",
-    "previous_selected": "75042a33be65cd29a1a80974422e50c2a2e49f8a",
-    "selected_upper_proof_transport": "denotation/page-tail/soname/mixed/ordered-cuts/public-force/README.md"
+    "details": "current_gate.current_implementation"
   },
   "open": [
     "Extend the independently qualified i386 versioned pathless profile to broader sources, alternate layouts/pages and compound dependency edits. Same-ABI width-uniform and changing-ABI per-spelling theorems have distinct domains. Public argv and actual package loading carry separate conditions.",
@@ -725,6 +688,59 @@
       "sha256": "2510498c2f7c0f09bdef92229aef43e32d2081322c102e3bf2a50606a7e43122",
       "retrieval": "git show a07584884afec735b3b626c34f5abb7f835c91d9:research/current-plan.json",
       "contents": "Complete prior 709-line plan, including the selected package research product, its qualified public results, measured costs, counterexamples and all older evidence."
+    },
+    "production_comparator_before_compact_editor": {
+      "branch": "integration/lean-elf",
+      "source": "03b09da906d44a3eadba7d2dd90a16b68e1f7c63",
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "upstream_ancestry": "0 upstream-only, 823 integration-only at verified master 2b4b49d36. The C++ src tree is identical. The upstream staging branch is an ancestor of master.",
+      "lean_tree": "31e689efd25c7f4eff81b3d8804a89b45fc1f32c",
+      "native_build_source": "92d3438f49baacc790ba956b413263961a70aa20",
+      "binary": "9d860196efbcd414150386a64208036e785db3cc9db26f16c30c239bc9de7981",
+      "normal_test_source": "7a53c74723f3b0125bf7fb044e95654a0b43e1d4",
+      "entry": "denotation/page-tail/soname/mixed/ordered-cuts/README.md",
+      "suite": "denotation/page-tail/soname/mixed/ordered-cuts/normal-native-92d3438f4/suite/README.md",
+      "tests": {
+        "upstream": {
+          "pass": 65,
+          "fail": 0,
+          "skip": 9
+        },
+        "local": {
+          "pass": 90,
+          "fail": 0,
+          "skip": 1
+        },
+        "property": {
+          "pass": 25,
+          "fail": 0,
+          "skip": 6
+        },
+        "scope": "Native 92d on test child 7a53 passes all 29 registered compound commands. Of the previous 25 successes, 20 files are identical and five RUNPATH layouts change with the same enrolled observations. Additional grid 14/17, previously 8/17. Installed 42/42 outcomes match 75e, including 41 identical files and the same loader refusal. Twelve package self-reads, mapped/physical NOTE and nine Nix scanner controls retain their observations.",
+        "additional_local": {
+          "name": "75-cli-rpath-os-payload.sh",
+          "source": "3785b44c44e0c120ba7bfdfa451eff0ca2d25cad",
+          "pass": 1,
+          "scope": "Mandatory two-case GNU library, normal FORCE entry. OS low byte selects the admitted later layout; adjacent control retains the earlier one."
+        },
+        "matched_160": {
+          "upstream": {
+            "pass": 65,
+            "fail": 0,
+            "skip": 9
+          },
+          "local": {
+            "pass": 85,
+            "fail": 0,
+            "skip": 1
+          },
+          "source": "86f63c64f74427288d17b556f959b726cea8ddbc"
+        }
+      },
+      "cost": "162 tracked Lean sources, 37,525 physical lines and 33,665 nonblank. Main has 146 modules, 34,613 physical lines and 31,021 nonblank, 343 direct project imports, 2,834 transitive compiler bindings and 148 native link inputs.",
+      "whole_port_comparison": "The 43-line increase over 75e admits additional original files. The complete inventory is 12,444 physical lines above the starting 25,081. Coverage differs and whole-design concision remains open.",
+      "previous_selected": "75042a33be65cd29a1a80974422e50c2a2e49f8a",
+      "selected_upper_proof_transport": "denotation/page-tail/soname/mixed/ordered-cuts/public-force/README.md"
     }
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
