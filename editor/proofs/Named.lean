@@ -39,7 +39,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let scope := (sh.2,Fit.projected src ws names.file)
   have tableAt : table out (head.bytes src) false = .ok sh := hs
   have scopeAt : namedScope out = .ok scope := by
-    simp only [namedScope,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
+    simp only [namedScope,Section.scope,Section.inSections,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
     rw [show names.file.bytes out = _ from Fit.window src ws names.file bn]
   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
