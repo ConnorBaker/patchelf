@@ -67,7 +67,7 @@ def main():
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
-    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop"]
+    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
@@ -144,6 +144,9 @@ def main():
                 path = work / (module + ".lean")
                 text = path.read_text().replace("if_true", "ite_true").replace("if_false", "ite_false")
                 path.write_text(text)
+            for patch in release.get("client_patches", []):
+                subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "-p0", "-i", HERE / patch],
+                               cwd=work, check=True)
             for recipe in release.get("materializers", []):
                 runpy.run_path(str(HERE / recipe))["materialize"](work)
             for module, origin in release.get("additional_proofs", {}).items():

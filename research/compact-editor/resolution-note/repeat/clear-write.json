@@ -1,0 +1,43 @@
+{
+  "extends": "shared-stop",
+  "commit": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
+  "editor_sha256": "cfebf972d838291d233eb63db6b91ea798e5c78c8b617eca481c9b6c144e58db",
+  "sources": {
+    "Main.lean": "1e2623728bfac97f140f145c3acd903e0880fb7e97f7110ecd0c7f4bbc08c70e"
+  },
+  "interfaces": {
+    "Main.olean": "9f8eaec3527f0836d40829c0e4f9944b0203d84ee6467962e3661e479904c277"
+  },
+  "client_patches": [
+    "../../clear-version/publication/single-command.patch"
+  ],
+  "additional_proofs": {
+    "ClearFile": "../../clear-version/publication/ClearFile.lean"
+  },
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort",
+    "CommandLaw.clear_fixed"
+  ],
+  "audit_imports": [
+    "Editor.TerminalRow",
+    "NoSort",
+    "ClearFile"
+  ],
+  "proof_sources": {
+    "OneInput": "0ada6ed4c8fbb0d5dd88e7bed11d83a41d74f8bdba8c73459f22f8ba587132e1",
+    "ClearFile": "383a4e8b38e338587cfb55f172396360469acc8688dac9a95b32ef3d12addf85"
+  },
+  "proof_lines": {
+    "ClearFile": 35
+  },
+  "proof_interfaces": {
+    "Audit.olean": "48ebc148d27e96f8944c17e342931a16438688b9e153271c8839da3f445daf31",
+    "FlagFile.olean": "5afe25642975e08dc647553de0632f274d23b115fcd21e6c2b95ea3b0573a05e",
+    "OneInput.olean": "a90749c619424ab6de9a3b6e86eb222536b166c6a41afde91838bbe15d2d065d",
+    "Published.olean": "61686e3eca1b0fa40de93a47231f1ce5dbff7f49d0000d5a4d5a6a3739df1d09",
+    "ClearFile.olean": "42381131b6107ec4d2a1c34658928b85f0835c728ca9b08a1e0ba35b17ffb82a"
+  }
+}

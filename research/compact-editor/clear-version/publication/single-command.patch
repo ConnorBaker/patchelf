@@ -1,0 +1,10 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -5 +5 @@
+-open private Command Command.mk Command.inputs Command.output options change readInput from Main
++open private NameSet Command Command.mk Command.inputs Command.output options change readInput from Main
+@@ -7,2 +7,2 @@
+-def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) : Command :=
+-  Command.mk file.toArray none none page false .empty false none false none false none false false {} noDefault false build
++def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) : Command :=
++  Command.mk file.toArray none none page false .empty false none false none false none false false versions noDefault false build
