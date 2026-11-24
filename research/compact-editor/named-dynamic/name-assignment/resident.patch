@@ -1,20 +1,8 @@
 --- Page.lean
 +++ Page.lean
-@@ -1,7 +1,7 @@
- import Editor.Dynamic
- import Batteries.Tactic.OpenPrivate
- open Editor Header Dynamic
+@@ -4 +4 @@
 -open private Image Image.pool image Image.has Image.references prependBody place require from Editor.Dynamic
 +open private Image Image.pool image Image.has Image.references prependBody place require nameIndex from Editor.Dynamic
- open private atIndex stored from Editor.StringPool
- namespace StoredPath
- 
-@@ -25,7 +25,7 @@
-   obtain ⟨same,idx⟩ := resident stored clean
-   have b (t : Bool) : prependBody v src tag [path] pg t = prependBody v src tag [path] none t := by
-     cases t <;> simp [prependBody,absent,cache,clean,same,idx,place,emit,
+@@ -28 +28 @@
 -      require,List.forIn_cons,List.forIn_nil,bind,Except.bind,pure,Except.pure]
 +      require,nameIndex,StateT.run,StateT.bind,StateT.pure,List.mapM_cons,bind,Except.bind,pure,Except.pure]
-   have c (t : Bool) : prependChecked src tag [path] pg t = prependChecked src tag [path] none t := by
-     simp only [prependChecked,witness_ok source,bind,Except.bind,b]
-   simp only [insertName,insertNameChecked,c]
