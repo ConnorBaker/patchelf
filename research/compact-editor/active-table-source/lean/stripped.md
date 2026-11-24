@@ -1,0 +1,15 @@
+# Which placement supplies the second SET on stripped Nix patchelf?
+
+The length-only calculation predicts every byte of the second growing RUNPATH edit on a real Nix x86-64 patchelf executable. Its input length is the size of the assigned **whole dynamic string pool**. The public target pathname alone is 1,600 bytes. The name assignment grows the original 5,036-byte pool to 6,637 bytes, including the new NUL. All three earlier tail-placement policies decline. The first fresh policy constructs a pool at file offset 394056 and virtual address 4588360. Two scalar writes, an append at 311064 of 89629 bytes and five pool-field writes exactly match the ordinary winner. The source index and retirement writes combined with that schedule produce the complete published file. [Original name assignment and candidate probe](stripped.lean) · [Exact field writes and file hashes](stripped.json)
+
+| Second requested path length | Assigned pool length | Winning placement | Published program table offset | File length |
+| ---: | ---: | --- | ---: | ---: |
+| 799 | 5036 | No new space | 303104 | 311064 |
+| 801 | 5838 | Fresh LOAD | 393216 | 399894 |
+| 1600 | 6637 | Fresh LOAD | 393216 | 400693 |
+
+At 799, the entire assigned pool still fits the original slot. Both fresh policies would pass the retained-byte checks on all 16 spans. Their schedules would emit a different file. The actual SET returns before trying a tail or allocating a table. The recorded tail values on this row describe independent evaluations of the three alternatives. At 801 and 1600, both fresh policies return identical schedules. The selected caller tries section-residue placement first. These measurements distinguish a sufficient source geometry for one candidate from an assertion that the public command always uses that candidate. [Selected dispatch](../../../../editor/Editor/Dynamic.lean) · [Executable comparisons](stripped.py)
+
+Both the selected executable and the length-layout executable emitted identical bytes on all three requests. In each case the fresh RUNPATH read returned the requested bytes and the resulting packaged patchelf executed under QEMU. The 1,600-byte result itself edited Nix xz. Moving xz and liblzma together preserved compression and decompression. Withdrawing the moved library gave exit 127. The prediction here binds the actual assigned length, earlier placement outcomes and final bytes on these files. The complete first-cache source theorem concerns another public command. [Running package and source digests](stripped.json) · [Original package workload](../../raw-argv/x86-host/upstream-scripts/resident-7913/package.py) · [Length-only interface and all-payload proof](../client/LengthPlacement.lean)
+
+Run `python3 -B stripped.py /path/to/length-layout/patchelf` with the pinned Lean 4.36.0-rc2 SDK on PATH and LEAN_PATH from the matching length-layout proofs build. The runner pins both native digests and uses fresh private package copies. [Compared allocator source](../payload/layout.patch)
