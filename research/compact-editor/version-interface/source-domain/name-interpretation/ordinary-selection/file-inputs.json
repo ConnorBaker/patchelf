@@ -1,0 +1,154 @@
+{
+  "default-fresh": {
+    "options": [
+      "--replace-needed",
+      "librelocanswer.so.1",
+      "librelocanswer-b9b03f23.so.1",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../relocprobe.libs"
+    ],
+    "argument_file": "/tmp/tmp2zn1242_/relocprobe/engine.so",
+    "files": {
+      "original.so": "37723ee60b1b2c571078e39c6bf881a465bca099ed9db3286536c6fe22616cf6",
+      "mid.so": "51998a7f935bffb9ecdf59ec02a9d6365ebb902b4afffe2a4b59773c156e3ed1",
+      "seq.so": "f4534e44b039545fccf50f6d50e7e4f260855686129c6f230fc849111cb913e4"
+    }
+  },
+  "default-resident": {
+    "options": [
+      "--replace-needed",
+      "librelocanswer.so.1",
+      "librelocanswer-b9b03f23.so.1",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../relocprobe.libs"
+    ],
+    "argument_file": "/tmp/tmp433p399g/relocprobe/engine.so",
+    "files": {
+      "original.so": "154563b30cacee54557598585c0989368c928cb4b2bd690e5bc358923e5f41c1",
+      "mid.so": "4adbe570253db755936c252d0ba5963c3378bf255c0e3beb6daa2386918eff83",
+      "seq.so": "c3930ab42d20bf5dd83a0034c38543c3682a726056246fc3483809f1cb5c96c2"
+    }
+  },
+  "single-fresh": {
+    "options": [
+      "--replace-needed",
+      "librelocanswer.so.1",
+      "librelocanswer-b9b03f23.so.1",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../relocprobe.libs"
+    ],
+    "argument_file": "/tmp/tmpcxh8biok/relocprobe/engine.so",
+    "files": {
+      "original.so": "449c90cbe0f7d704815010661910022c34d37e3d17d11cd9d1d86abaa650086a",
+      "mid.so": "799f254065339d6a23841f3e1b0d703045fbf41e96dbefacb8aadb3b157a9584",
+      "seq.so": "b19a6602652bff110d659f49272d5171abc717871dfcdccaa56f2cd9d37c3962"
+    }
+  },
+  "single-resident": {
+    "options": [
+      "--replace-needed",
+      "librelocanswer.so.1",
+      "librelocanswer-b9b03f23.so.1",
+      "--force-rpath",
+      "--set-rpath",
+      "$ORIGIN/../relocprobe.libs"
+    ],
+    "argument_file": "/tmp/tmpyd8fs9mi/relocprobe/engine.so",
+    "files": {
+      "original.so": "80a83443ac7e31ff08ef27bb6e72938faa78fe6cd30a952b65ea8030d811946e",
+      "mid.so": "24a9c514005768ea63213c86329a1ecc88919d47e952fb5fb4c1b793878583c1",
+      "seq.so": "5d76319f8a7c8e65f3c24b82f8d4089dd9e557652e5f250deef0bfa1561881c6"
+    }
+  },
+  "fitting/bound": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "input": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "output": "765f7111a025a5446e56876508208b852a99b36df633549fb339004389f53015"
+  },
+  "fitting/early": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN"
+    ],
+    "input": "22247a2b3cc6a1380ec38318e7078bc640ecad57f679f44a97ebd5d9f82ae33f",
+    "output": "4a67ba3d531ef2981339a55c52445daff693ffd82897568509a362bc19ab6eae"
+  },
+  "fitting/first": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "input": "c230f53bfd2bba4f6dbd9cdbf16cd352e0644d2d6e1e4aec9aeb70aca44e6f4d",
+    "output": "e25aa919dc1a6de833e4de2e3bfb86b6bc1948a2914db450c15b6ba514783d66"
+  },
+  "fitting/subscribed": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "input": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "output": "9608f0bc009a385724828fe0809724c9b561a4cef8bb320d91853d46eb9e7459"
+  },
+  "fitting/equal-byte": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/other"
+    ],
+    "input": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "output": "471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c"
+  },
+  "fitting/suffix": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN"
+    ],
+    "input": "6ab1ddc8b0cc06abc7e1ffae0e1735674742e0dbf6e94d1d96ab014048e5c82a",
+    "output": "60081cbb7ae1b53825671eaf3d4d711179c4f24b9e180ef07ea8638a31cf21d1"
+  },
+  "fitting/occupied": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "input": "6ab1ddc8b0cc06abc7e1ffae0e1735674742e0dbf6e94d1d96ab014048e5c82a",
+    "output": null
+  },
+  "fitting/unchanged": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/original-long-provider"
+    ],
+    "input": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "output": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d"
+  },
+  "fitting/literal": {
+    "options": [
+      "--set-rpath",
+      "@file"
+    ],
+    "input": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "output": null
+  },
+  "fitting/oversize": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    ],
+    "input": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "output": null
+  },
+  "fitting/stripped": {
+    "options": [
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "input": "67763a87ea848d25a7dae2df014eae6c554a8645165919705b33927e6f81c8eb",
+    "output": "b284bc190240222873630eabdb7bf5706567f50aa309d3fb6f81d73ee355a572"
+  }
+}

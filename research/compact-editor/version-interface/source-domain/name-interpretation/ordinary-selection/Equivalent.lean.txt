@@ -1,0 +1,6 @@
+/-- Source factoring preserves the entire result, including diagnostics, for every original ordinary request. -/
+theorem allNameInputs (src : ByteArray) (req : Request) (page : Option Nat) (keep : Bool) :
+    realize src req page keep = previous src req page keep := by
+  unfold realize previous prepareNames
+  simp only [bind_assoc,pure_bind]
+#print axioms allNameInputs

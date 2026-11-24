@@ -1,0 +1,61 @@
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -18,11 +18,11 @@
+ 
+ /-- Predict the two phases from the input, including writes that relocate the
+     selected pool. The four-byte version sites are independent of the path tag. -/
+-def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
++def fromInput (p : NameInputs src (replaceNeeded [(old,new)]) false)
++    (ready : prepareNames src (replaceNeeded [(old,new)]) false = .ok p) : Option {p : Bool × Writes //
+     let req := replaceNeeded [(old,new)]
+     Delivered src (emit src p.2) req ∧ (p.1 = true → ∀ page, edit src req page = .ok (emit src p.2))} := do
+   let req := replaceNeeded [(old,new)]
+-  let ⟨p,ready⟩ ← acquire (prepareNames src req false)
+   let v := p.v
+   let rs := p.refs
+   let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
+@@ -61,6 +61,10 @@
+       change (pool.size == (Image.pool v).size) = true at same
+       exact execute page (by simpa only [place,same,ite_true] using placed)⟩
+ 
++def ticket (src old new : ByteArray) := do
++  let ⟨p,ready⟩ ← acquire (prepareNames src (replaceNeeded [(old,new)]) false)
++  fromInput p ready
++
+ def second (src old new : ByteArray) : Option {ws : Writes // Delivered src (emit src ws) (replaceNeeded [(old,new)])} :=
+   (ticket src old new).map fun t => ⟨t.val.2,t.property.1⟩
+ end Wheel
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -37,9 +37,12 @@
+   let i := Operand.index (Reference.toOperand r)
+   (firstStored pool i (req (Operand.role (Reference.toOperand r),Reference.name r)).2).getD i
+ 
++private def predict (src : ByteArray) (req : Request) (v : Image) (refs : List Reference) :=
++  refs.foldl (writes (Header.format src) req (winner (Image.pool v) req)) []
++
+ def prediction (src : ByteArray) (request : Request) : Except String Header.Writes := do
+   let v ← image src
+-  return (← Image.references v src).foldl (writes (Header.format src) request (winner (Image.pool v) request)) []
++  return predict src request v (← Image.references v src)
+ 
+ def tracked (rs : Observations) := rs.filter fun n => n.1 == .dynamic 1 || n.1 == .dynamic 29 || n.1 == .versionFile
+ def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
+@@ -59,11 +62,14 @@
+ /-- Returns the two computed assignments together with their public file and observation laws. -/
+ def certifiedWrites (src : ByteArray) (old new : String) : Option {ws : Header.Writes // ResultAt src old new ws} := do
+   let req := replaceNeeded [(old.toUTF8,new.toUTF8)]
+-  let ⟨(resident,ws),h⟩ ← Wheel.ticket src old.toUTF8 new.toUTF8
++  let ⟨p,ready⟩ ← Wheel.acquire (prepareNames src req false)
++  let ⟨(resident,ws),h⟩ ← Wheel.fromInput p ready
+   let ⟨fits⟩ ← verified (resident = true)
+-  let ⟨original,pr⟩ ← Wheel.acquire (prediction src req)
++  let original := predict src req p.v p.refs
++  have pr : prediction src req = .ok original := by simp only [prediction,p.input,p.references,bind,Except.bind];rfl
+   let ⟨expected,len⟩ ← verified (original = ws ∧ ws.length = 2)
+-  let ⟨before,obs⟩ ← Wheel.acquire (observe src)
++  let before := readings p.refs
++  have obs : observe src = .ok before := observedAt p.input p.references
+   let path ← (before.find? (fun n => n.1 == .dynamic 29)).map Prod.snd
+   let ⟨roster,diff⟩ ← verified (tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)] ∧ before.map req ≠ before)
+   let ⟨head⟩ ← verified ((Header.check src).toOption = some ())
