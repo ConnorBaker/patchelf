@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLIError CLI processWords Word.message runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -27,28 +27,6 @@ theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false
 theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
 
 namespace CommandLaw
-/-- Text filenames keep the original IO error and its post-read world. -/
-def textInput (file : String) : IO ByteArray := do
-  try IO.FS.readBinFile file
-  catch
-    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{file}': No such file or directory")
-    | e => throw e
-
-abbrev liftText (x : IO α) : CLI α := EIO.adapt Sum.inl x
-theorem liftBind {α β : Type} (x : IO α) (f : α → IO β) :
-    liftText (x >>= f) = (liftText x >>= fun a => liftText (f a)) := by
-  funext w
-  change EIO.adapt _ (EST.bind x f) w = EST.bind (EIO.adapt _ x) _ w
-  simp only [EIO.adapt,EST.bind]
-  cases x w <;> rfl
-theorem liftMap {α β : Type} (x : IO α) (f : α → β) :
-    liftText (f <$> x) = f <$> liftText x := by
-  rw [← bind_pure_comp, ← bind_pure_comp,liftBind]; rfl
-theorem liftBase (x : BaseIO α) : liftText (liftM x) = (liftM x : CLI α) := by
-  funext w
-  change EIO.adapt _ (BaseIO.toEIO x) w = BaseIO.toEIO x w
-  simp only [EIO.adapt,BaseIO.toEIO]
-theorem liftPure (x : α) : liftText (pure x) = pure x := rfl
 theorem bindIO {ε α β : Type} (x : EIO ε α) (f : α → EIO ε β) (w) :
     (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
   change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
@@ -58,12 +36,6 @@ theorem catchIO {ε α : Type} (x : EIO ε α) (f : ε → EIO ε α) (w) :
 theorem baseLift {ε α : Type} (x : BaseIO α) (w) :
     (liftM x : EIO ε α) w = (match x w with | .mk a t => .ok a t) := rfl
 
-theorem readText (file : String) : readInput (Word.text file) = liftText (textInput file) := by
-  funext w
-  simp only [readInput,Word.read,bindIO,baseLift,EIO.toBaseIO,liftText,EIO.adapt,textInput,catchIO]
-  cases IO.FS.readBinFile file w with
-  | ok => rfl
-  | error e s => cases e <;> rfl
 end CommandLaw
 
 macro "fileResult" : tactic => `(tactic|
@@ -101,21 +73,21 @@ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (fi
     (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path))) :
     main args = fileErrors (fileAction file build flag pg versions keepOld abi path) := by
   let action := fileAction file build flag pg versions keepOld abi path
-  have processed : processWords (args.map Word.text) = liftText action := by
+  have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
-      ← Array.forIn_toList,List.forIn_cons,bind_assoc,liftBind,liftBase,readText]
+      ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
     iterate 3 congr 1
     funext level
-    cases level <;> simp [← bind_pure_comp,liftBind,liftBase,liftPure]
+    cases level <;> simp [← bind_pure_comp]
     all_goals repeat' (congr 1; funext x)
-    all_goals first | rfl | split <;> simp_all [liftMap,liftPure]
-    all_goals first | rfl | split <;> simp_all [liftBind,liftMap,liftBase]
+    all_goals first | rfl | split <;> simp_all
+    all_goals first | rfl | split <;> simp_all
     all_goals rfl
   change runWords _ = fileErrors action
   simp only [runWords,processed,fileErrors]
   funext w
-  simp only [bindIO,catchIO,baseLift,EIO.toBaseIO,liftText,EIO.adapt]
+  simp only [bindIO,catchIO,baseLift,EIO.toBaseIO,ExceptT.run_liftM,← bind_pure_comp]
   cases action w <;> simp only [bindIO,baseLift] <;> rfl
 abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
@@ -141,3 +113,15 @@ theorem CommandLaw.argument_literal (b : ByteArray) (literal : b[0]? ≠ some 64
   · rename_i valid
     exact ite_eq_right (fun h => literal (first_at (String.fromUTF8 b valid) h))
   · simp [argument, literal]
+
+/-- The selected representation reports either IO failures or raw diagnostic bytes. -/
+def CommandLaw.joined (x : ExceptT ByteArray IO α) : EIO (Sum IO.Error ByteArray) α := fun w =>
+  match x.run w with
+  | .error e t => .error (.inl e) t
+  | .ok (.error b) t => .error (.inr b) t
+  | .ok (.ok a) t => .ok a t
+
+/-- Recover exactly the earlier error type, successful byte value and final world. -/
+theorem CommandLaw.literal_joined (b : ByteArray) (h : b[0]? ≠ some 64) :
+    joined (argument (Word.ofBytes b)) = (pure b : EIO (Sum IO.Error ByteArray) _) := by
+  rw [argument_literal b h]; rfl

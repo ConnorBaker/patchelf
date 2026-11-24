@@ -68,20 +68,25 @@ private structure Command where
   addPath : Option ByteArray := none
   prefixes : List ByteArray := []
 
-private abbrev CLIError := Sum IO.Error ByteArray
-private abbrev CLI := EIO CLIError
-private instance : MonadLift IO CLI where monadLift := EIO.adapt Sum.inl
+private abbrev CLI := ExceptT ByteArray IO
 
-private def Word.message (w : Word) (pre post : String) : CLIError := match w with
-  | .text s => .inl (IO.userError (pre ++ s ++ post))
-  | .raw b => .inr (pre.toUTF8 ++ b ++ post.toUTF8)
+private def Word.fail (w : Word) (pre post : String) : CLI α := match w with
+  | .text s => throwThe IO.Error (IO.userError (pre ++ s ++ post))
+  | .raw b => throw (pre.toUTF8 ++ b ++ post.toUTF8)
 
-private def readInput (path : Word) : CLI ByteArray := do
-  match ← path.read.toBaseIO with
-  | .ok b => return b
-  | .error (.noFileOrDirectory ..) =>
-    throw (path.message "getting info about '" "': No such file or directory")
-  | .error e => throw (match path with | .text _ => .inl e | .raw _ => path.message "" s!": {e}")
+private def textInput (file : String) : IO ByteArray := do
+  try IO.FS.readBinFile file
+  catch
+    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{file}': No such file or directory")
+    | e => throw e
+
+private def readInput : Word → CLI ByteArray
+  | .text file => liftM (textInput file)
+  | p@(.raw _) => do
+    match ← p.read.toBaseIO with
+    | .ok b => return b
+    | .error (.noFileOrDirectory ..) => p.fail "getting info about '" "': No such file or directory"
+    | .error e => p.fail "" s!": {e}"
 
 private def argument (w : Word) : CLI ByteArray := match w with
   | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
@@ -91,9 +96,9 @@ private def argument (w : Word) : CLI ByteArray := match w with
 private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRename.NameMap := do
   let bytes ← match ← path.read.toBaseIO with
     | .ok b => pure b
-    | .error (.noFileOrDirectory ..) => throw (path.message "Cannot open map file " ": No such file or directory")
-    | .error (.permissionDenied ..) => throw (path.message "Cannot open map file " ": Permission denied")
-    | .error e => if ← path.isDir then pure .empty else throw (.inl e)
+    | .error (.noFileOrDirectory ..) => path.fail "Cannot open map file " ": No such file or directory"
+    | .error (.permissionDenied ..) => path.fail "Cannot open map file " ": Permission denied"
+    | .error e => if ← path.isDir then pure .empty else throwThe IO.Error e
   let space (b : UInt8) := b == 32 || (9 ≤ b && b ≤ 13)
   let mut pairs := prior
   let mut start := 0
@@ -105,11 +110,11 @@ private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRen
     if source.isEmpty then break
     let from_ := ByteArray.mk source.toArray
     let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
-    let fail (msg : ByteArray) := (Word.ofBytes (path.bytes ++ s!":{number}: ".toUTF8 ++ msg)).message "" ""
-    if to.isEmpty then throw (fail "Map file line is missing the second element".toUTF8)
+    let fail (msg : ByteArray) : CLI Unit := (Word.ofBytes (path.bytes ++ s!":{number}: ".toUTF8 ++ msg)).fail "" ""
+    if to.isEmpty then fail "Map file line is missing the second element".toUTF8
     let (duplicate,next) := pairs.containsThenInsert from_ to
-    if duplicate then throw (fail ("Name '".toUTF8 ++ from_ ++ "' appears twice in the map file".toUTF8))
-    if from_.data.contains 64 || to.data.contains 64 then throw (fail ("Name pair contains version tag: ".toUTF8 ++ from_ ++ " ".toUTF8 ++ to))
+    if duplicate then fail ("Name '".toUTF8 ++ from_ ++ "' appears twice in the map file".toUTF8)
+    if from_.data.contains 64 || to.data.contains 64 then fail ("Name pair contains version tag: ".toUTF8 ++ from_ ++ " ".toUTF8 ++ to)
     pairs := next
     number := number + 1
     start := stop + 1
@@ -145,20 +150,20 @@ Print and edit in the same command. Inputs are processed in order.
 private def options (c : Command) : List Word → CLI (Option Command)
   | [] => do
     if let some flag := c.inputs.find? (·.startsDash) then
-      throw (flag.message "unsupported or incomplete option " "")
-    if c.inputs.isEmpty then throw (.inl (IO.userError "missing filename"))
+      flag.fail "unsupported or incomplete option " ""
+    if c.inputs.isEmpty then throwThe IO.Error (IO.userError "missing filename")
     if c.forceRpath && c.buildCache then
-      throw (.inl (IO.userError "--build-resolution-cache cannot be combined with --force-rpath"))
+      throwThe IO.Error (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
     if c.output.any (!·.isEmpty) && c.inputs.size != 1 then
-      throw (.inl (IO.userError "--output option only allowed with single input file"))
+      throwThe IO.Error (IO.userError "--output option only allowed with single input file")
     if c.setPath.isSome && c.addPath.isSome then
-      throw (.inl (IO.userError "--set-rpath option not allowed with --add-rpath"))
+      throwThe IO.Error (IO.userError "--set-rpath option not allowed with --add-rpath")
     return some c
   | .text "--help" :: _ | .text "-h" :: _ => do usage; return none
   | .text "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
-  | [.text "--replace-needed"] | [.text "--replace-needed", _] => throw (.inl (IO.userError "missing argument(s)"))
-  | [.text "--page-size"] | [.text "--rename-dynamic-symbols"] | [.text "--output"] | [.text "--clear-symbol-version"] => throw (.inl (IO.userError "missing argument"))
-  | .text "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)))} xs
+  | [.text "--replace-needed"] | [.text "--replace-needed", _] => throwThe IO.Error (IO.userError "missing argument(s)")
+  | [.text "--page-size"] | [.text "--rename-dynamic-symbols"] | [.text "--output"] | [.text "--clear-symbol-version"] => throwThe IO.Error (IO.userError "missing argument")
+  | .text "--page-size" :: value :: xs => do options {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))} xs
   | .text "--print-os-abi" :: xs => options {c with printAbi := true} xs
   | .text "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
   | .text "--set-interpreter" :: path :: xs | .text "--interpreter" :: path :: xs => do
@@ -344,10 +349,10 @@ private def processWords (args : List Word) : CLI UInt32 := do
   return (0 : UInt32)
 
 private def runWords (args : List Word) : IO UInt32 := do
-  match ← (processWords args).toBaseIO with
-  | .ok code => return code
-  | .error (.inl e) => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
-  | .error (.inr msg) => (← IO.getStderr).write (("patchelf: ".toUTF8 ++ msg).push 10); return 1
+  match ← (processWords args).run.toBaseIO with
+  | .ok (.ok code) => return code
+  | .error e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+  | .ok (.error msg) => (← IO.getStderr).write (("patchelf: ".toUTF8 ++ msg).push 10); return 1
 
 /-- Printing the original interpreter precedes the same edit, including its later failures. -/
 theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :

@@ -31,7 +31,7 @@ run_meta do
     ``CommandLaw.clear_fixed_mode,
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
-  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal] do
+  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
@@ -50,3 +50,7 @@ example (b : ByteArray) : (Word.ofBytes b).bytes = b := CommandLaw.bytes_ofBytes
 
 example (b : ByteArray) (h : b[0]? ≠ some 64) : argument (Word.ofBytes b) = pure b :=
   CommandLaw.argument_literal b h
+
+example (b : ByteArray) (h : b[0]? ≠ some 64) :
+    CommandLaw.joined (argument (Word.ofBytes b)) = (pure b : EIO (Sum IO.Error ByteArray) _) :=
+  CommandLaw.literal_joined b h
