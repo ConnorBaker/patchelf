@@ -1,0 +1,96 @@
+{
+  "source": "78a77c47e256da353a7ec5bf699680d4b7374237b633533dd052be1387b17e03",
+  "provider": "c8bb3d934863b8f60b6c6a21731e19188e125ec4c72f643bb04d5ab585e60752",
+  "products": {
+    "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6": [
+      {
+        "case": "success",
+        "code": 0,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "",
+        "file": "f9709a45e04d63bf505e286dc536478d67267d25f25342fc2055de20d30b0d51"
+      },
+      {
+        "case": "bad-abi",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: unrecognized OS ABI\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "writer-failure",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: inappropriate type (error code: 21, illegal operation on a directory)\n  file: <fixture>/moved\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "missing-interpreter",
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: cannot find section '.interp'\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    ],
+    "5782dd34a3f3a4dd76e6188ad000abd3d06894a3cbeda8689ea0bcd7d30de449": [
+      {
+        "case": "success",
+        "code": 0,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "",
+        "file": "f9709a45e04d63bf505e286dc536478d67267d25f25342fc2055de20d30b0d51"
+      },
+      {
+        "case": "bad-abi",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: unrecognized OS ABI\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "writer-failure",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: inappropriate type (error code: 21, illegal operation on a directory)\n  file: <fixture>/moved\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "missing-interpreter",
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: cannot find section '.interp'\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    ],
+    "797e913b61eb47806111e6436e094fe52d34246643fd20f24640c3caf5c743c8": [
+      {
+        "case": "success",
+        "code": 0,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "",
+        "file": "f9709a45e04d63bf505e286dc536478d67267d25f25342fc2055de20d30b0d51"
+      },
+      {
+        "case": "bad-abi",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: unrecognized OS ABI\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "writer-failure",
+        "code": 1,
+        "stdout": "/lib/ld-linux-aarch64.so.1\n",
+        "stderr": "patchelf: open: Is a directory\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      {
+        "case": "missing-interpreter",
+        "code": 1,
+        "stdout": "",
+        "stderr": "patchelf: cannot find section '.interp'. The input file is most likely statically linked\n",
+        "file": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    ]
+  }
+}
