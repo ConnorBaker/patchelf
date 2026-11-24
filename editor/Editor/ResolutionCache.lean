@@ -19,7 +19,7 @@ def build (src : ByteArray) (pageSize : Option Nat) (trace : Option (ByteArray â
   | .error reason =>
     if Dynamic.cacheMarker src then
       throw (IO.userError ResolutionNote.stale)
-    IO.eprintln s!"warning: --build-resolution-cache: {reason}; no cache written"
+    discard (IO.eprintln s!"warning: --build-resolution-cache: {reason}; no cache written").toBaseIO
     return src
 
 /-- Re-elect cache records on the file returned by the edit. -/

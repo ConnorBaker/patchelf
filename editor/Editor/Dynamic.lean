@@ -82,15 +82,29 @@ private def backing (ps : Array Entry) (sec : Entry) : E Entry := do
   require (off == sec.file.pos) "runtime and section file origins differ"
   return p
 
+private def hasProgram (ps : Array Entry) := ps.any (·.kind == 2)
+
+private def programFor (ps : Array Entry) (dyn : Entry) : E (Option Entry) := do
+  match ps.toList.filter (·.kind == 2) with
+  | [] => return none
+  | [p] =>
+    require (p.file == dyn.file && p.va == dyn.va) "DYNAMIC owners differ"
+    return some p
+  | _ => throw "requires one PT_DYNAMIC"
+
 private def image (b : ByteArray) : E Image := do
   let ((pht,ps),(sht,ss)) ← Header.readDirectory b
   let header : Area := ⟨0,(Header.format b).headerSize⟩
   let metadata := [header,pht,sht]
-  let pd ← unique (ps.toList.filter (·.kind == 2)) "requires one PT_DYNAMIC"
   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
   let some st := ss[dyn.info]? | throw "missing linked string table"
-  require (dyn.file == pd.file && dyn.va == pd.va && st.kind == 3) "DYNAMIC owners differ"
-  let active ← rows b pd.file
+  if (← programFor ps dyn).isNone then
+    let names ← Section.stringTable (b.extract 0 64) ss
+    for (name,entry) in [(".dynamic",dyn),(".dynstr",st)] do
+      let actual ← Section.findNamed name.toUTF8 (sht,ss) (names.file.bytes b)
+      require (actual.base == entry.base) "named DYNAMIC/string table owners differ"
+  require (st.kind == 3) "DYNAMIC owners differ"
+  let active ← rows b dyn.file
   let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
   let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
   let load ← backing ps st
@@ -562,6 +576,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
     let r ← (rows src s.file).toOption
     relocs := relocs || r.any demands
   let support ← if !relocs then pure default else do
+    guard (hasProgram ps)
     let v ← (image src).toOption
     (v.relocationReads src worlds keepHashes).toOption
   return { support with ranges := Header.unionAreas (objects ++ support.ranges) }
@@ -626,14 +641,15 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
 def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
-    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
+    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) : E (Nat × Nat × Writes) := do
   let f := Header.format src
   let stride := f.stride true
   let loads := ps.toList.filter (·.kind == 1)
   let some first := loads.head? | throw "missing header LOAD"
   let some row := ps[0]? | throw "empty program table"
   let pht : Area := ⟨row.base,ps.size*stride⟩
-  let size := pht.len+stride
+  let added := if newHeader.isSome then 2 else 1
+  let size := pht.len+added*stride
   let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
   require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
     first.info &&& 4 != 0 && (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
@@ -724,10 +740,12 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-pht.pos)).getD table.size
   table := table.extract 0 cut ++ segment ++ table.extract cut table.size
   let zeros := fun n => ByteArray.mk (Array.replicate n 0)
+  if let some kind := newHeader then
+    table := table ++ emit (zeros stride) [(0,f.encode kind 4),(f.programFlags,f.encode 4 4)]
   let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
   let appended := zeros (segOff-src.size) ++ lead ++ payload
   let headerWrites := if together then [] else [(off,table)]
-  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
+  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+added) 2),(src.size,appended)])
 
 private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) : E (MemorySupport × List Area) := do
   let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
@@ -864,6 +882,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
+  require (hasProgram v.ps || old.all (fun r => request r == r || (r.1.isPath && (request r).1.isPath))) "requires one PT_DYNAMIC"
   let wanted := old.map request
   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
   let clean := retire v src rs.2 refs request
@@ -989,9 +1008,9 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
     (ss.toList.filter (fun s => s.base != dyn.base && s.kind != 8)).map (·.file) ++
     (ps.toList.filter (fun p => ![1,2,0x6474e552].contains p.kind)).map (·.file)
   let privateSlot := fun off => spans.all (fun r => !r.overlaps ⟨a.pos+off,f.width⟩)
-  let runtime ← unique (ps.toList.filter (·.kind == 2)) "requires one PT_DYNAMIC"
+  let runtime ← programFor ps dyn
   let machine ← f.read src 18 2
-  let effects := fun rs => startupValues rs (runtime.info &&& 2 != 0 && ![8,243].contains machine) machine
+  let effects := fun rs => runtime.elim #[] fun p => startupValues rs (p.info &&& 2 != 0 && ![8,243].contains machine) machine
   let before := effects old
   let after := effects new
   for i in [:max before.size after.size] do
@@ -1101,6 +1120,7 @@ def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
                   old,names,by rw [List.filter_eq_self.mpr (List.all_eq_true.mp held)]; exact names⟩
     else throw "compacted ELF does not realize the requested deletion"
   require (!cacheMarker src) "cache-bearing ELF requires invalidation"
+  require (hasProgram v.ps) "requires one PT_DYNAMIC"
   let filtered := removeEntries paths needed es
   let wanted := old.filter (keepName paths needed)
   let ⟨out,fresh,hf⟩ ← compactFiltered v src es.length filtered
@@ -1169,13 +1189,13 @@ namespace Editor.Dynamic
 open Header (Writes emit le Area Entry)
 
 /-- The named section and the mapped program identify the same ordered DYNAMIC table. -/
-def prefixSite (src : ByteArray) (worlds? : Option (List Nat) := none) : E (Section.Site × Section.Table) := do
+def prefixSite (src : ByteArray) (worlds? : Option (List Nat) := none) (namedPath : Bool := false) : E (Section.Site × Section.Table) := do
   let s ← Section.site src ".dynamic".toUTF8
   let t ← Section.rows src true
-  let p ← unique (t.2.toList.filter (·.kind == 2)) "requires one PT_DYNAMIC"
   let q := s.entry
-  require (q.kind == 6 && p.file == q.file && p.va == q.va && p.file.len ≤ p.extent)
-    "named and runtime DYNAMIC differ"
+  let p ← programFor t.2 q
+  require (namedPath || p.isSome) "requires one PT_DYNAMIC"
+  require (q.kind == 6 && p.all fun owner => owner.file.len ≤ owner.extent) "named and runtime DYNAMIC differ"
   let _ ← backing t.2 q
   require (effectiveRead t.2 (worlds?.getD (sourcePages t.2 none)) q.file.pos q.va q.file.len) "unmapped DYNAMIC prefix"
   return (s,t)
@@ -1265,6 +1285,8 @@ theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
 private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal : Bool) : E ByteArray := do
   require ((!terminal && tag == 1) || (names.length == 1 && ((tag == 14 && !v.has 14) ||
     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
+  require (terminal || (tag != 15 && tag != 29) || hasProgram v.ps)
+    "section-only path insertion retains original ordinals"
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
   let mut pool := v.pool
@@ -1277,11 +1299,11 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
     else throw "embedded NUL in dynamic name"
   let staged := emit src (← place v src pool pageSize)
   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
-  let (s,t) ← prefixSite staged worlds
+  let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
   let cut := if terminal then old.length-1 else 0
   let out ← insertPrefix staged t.2 s.table.2 s.entry old added.reverse worlds cut
-  let (finalSite,_) ← prefixSite out worlds
+  let (finalSite,_) ← prefixSite out worlds (tag == 15 || tag == 29)
   let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
   let originalStop ← cellAt (Header.format src) (v.dynamic.file.bytes src) v.active.length
   require (words == old.take cut ++ added.reverse ++ old.drop cut && words.getLast? == some originalStop)

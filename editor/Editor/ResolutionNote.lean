@@ -21,20 +21,25 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let f := Header.format src
   let ((pt,ps),(st,ss)) ← Header.readDirectory src
   let names ← Section.stringTable src ss
-  let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
-    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
-  unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
+  let note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
+    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len)
+  unless note.isSome || !(ps.any (·.kind == 4)) do throw "no extensible PT_NOTE"
+  let retained ← note.mapM fun p => do
+    let b := p.file.bytes src
+    unless (← mappedNotes src ps p).all (· == b) do throw "shadowed retained NOTE contents"
+    return b
+  let prior := retained.getD ByteArray.empty
   unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
   let (support,observed) ← storage src ps ss
   let spans := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
   let record := encode f desc
-  let payload := note.file.bytes src ++ record
-  let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize
+  let payload := prior ++ record
+  let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize (if note.isNone then some 4 else none)
   unless Header.preserves src spans plan do throw "note placement changes observed storage"
   let staged := emit src plan
   let (_,after) ← Section.rows staged true
-  let some ph := after.find? (fun p => p.kind == 4 && p.file == note.file && p.va == note.va)
+  let some ph := after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
     | throw "lost original PT_NOTE"
   let field := f.putWord ph.base
   let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
@@ -45,8 +50,8 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
     f.putWord namesBase (f.rowSize false) nameBytes.size]
   let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+note.file.len),
-    f.putWord 0 (f.rowAddress false) (va+note.file.len),f.putWord 0 (f.rowSize false) record.size,
+    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
+    f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
     f.putWord 0 (f.rowAlignment false) 4]
   unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
   let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
