@@ -177,7 +177,10 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
-  let mut retired : Option Header.Area := none
+  let remember (before after : ByteArray) := do
+    let pool := (← IO.ofExcept (Section.namedEntry before ".dynstr".toUTF8)).file
+    return (pool,pool.bytes after)
+  let mut sonamePool : Option (Header.Area × ByteArray) := none
   let mut b := header
   if c.printSoname || c.soname.isSome then
     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
@@ -189,11 +192,12 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
       if let some name := c.soname then
         if old != some name then
           if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
-          if c.keepOld then retired := some (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
+          if c.keepOld then sonamePool := some (← remember b b)
           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
+  let mut retired : List (Header.Area × ByteArray) := []
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
@@ -238,26 +242,29 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if c.keepOld && edited != b then
     unless (current names).isSome && c.setPath.isSome && !c.shrink && !c.removePath do
       throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
+    retired := (← remember b edited) :: retired
   let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
   if !c.removeNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
       (Dynamic.remove · false c.removeNeeded)
+  let beforeReplace := edited
   if !c.replacements.isEmpty then
     let request := Dynamic.replaceNeeded c.replacements
     edited ← IO.ofExcept <| ResolutionCache.edit edited
       (fun _ => return (← Dynamic.observe edited).any (Dynamic.invalidatesName request))
-      (Dynamic.edit · request c.pageSize)
+      (Dynamic.edit · request c.pageSize c.keepOld)
+    if c.keepOld && edited != beforeReplace then retired := (← remember beforeReplace beforeReplace) :: retired
+  let replaced := edited
   if !c.addNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
   let dependencyOutput := edited
   if !c.clearVersions.isEmpty then
     let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
-    if c.keepOld && pathOutput != b && cleared != edited then
-      let pool := (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
-      unless pool.bytes cleared == pool.bytes edited do throw (IO.userError "changed former string table")
+    if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
+      unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
     edited := cleared
   let versionOutput := edited
   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
@@ -265,10 +272,11 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
   if let some names := c.renames then
     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
-  if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
+  if c.keepOld && (pathOutput != beforeReplace || replaced != dependencyOutput || versionOutput != edited) then
     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
-  if let some pool := retired then
-    unless pool.bytes header == pool.bytes edited && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
+  unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
+  if let some (pool,expected) := sonamePool then
+    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
       throw (IO.userError "changed original SONAME pool or elected name")
   if c.keepOld && !c.interpreter.isEmpty then
     let s ← IO.ofExcept (Interpreter.site src)

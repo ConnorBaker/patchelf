@@ -643,9 +643,9 @@ private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : Lis
   return ws
 
 /-- Interpret one changed or newly required name at its preferred original index. -/
-private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) : StateT ByteArray E Nat := fun pool =>
+private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) : StateT ByteArray E Nat := fun pool =>
   if clean : 0 ∉ name.data then
-    let chosen := StringPool.internAt pool preferred name clean fresh
+    let chosen := StringPool.internAt pool preferred name clean fresh added
     .ok (chosen.index,chosen.bytes)
   else .error "embedded NUL in dynamic name"
 
@@ -657,7 +657,10 @@ private def assign (f : Header.Format) (original : ByteArray) (refs : List Refer
       require (r.role.isPath && role.isPath) "unsupported change of string reference role"
       ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
     if name == r.name then return ws
-    let index ← nameIndex r.index name (keepPool && r.role == .dynamic 14)
+    let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
+    let preferred := if !dependency then r.index else if r.role == .dynamic 1 && name.size ≤ r.name.size then
+      r.index+(r.name.size-name.size) else original.size
+    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
     require (index < 256^r.width) "string index exceeds reference field"
     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
   return (pool,writes)
@@ -1118,6 +1121,7 @@ private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference
 private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
     (request : Request) (keepPool : Bool) : E Writes := do
   if !keepPool then return retire v src spans refs request
+  if refs.all (fun r => request (r.role,r.name) == (r.role,r.name)) then return []
   require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
     (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
   let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
@@ -1183,11 +1187,11 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
-  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => r.role == .dynamic 14 && (request (r.role,r.name)).2 != r.name)
+  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
-  if keepPool then
+  if keepPool && wanted != old then
     require ((← Section.namedEntry out ".dynamic".toUTF8).base == fresh.dynamic.base &&
       (← Section.namedEntry out ".dynstr".toUTF8).base == fresh.strtab.base &&
       fresh.dynamic.file == v.dynamic.file) "changed retained DYNAMIC owners"

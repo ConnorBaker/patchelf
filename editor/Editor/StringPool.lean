@@ -59,17 +59,19 @@ private def atIndex (pool name : ByteArray) (i : Nat) : Option { k // lookup poo
   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
   | .error _ => none
 
-private def stored (pool name : ByteArray) : Option { i // lookup pool i = .ok name } := Id.run do
+private def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
   let first := name[0]?.getD 0
-  for i in [:pool.size-name.size] do
-    if pool[i]? == some first && pool[i+name.size]? == some 0 &&
+  for i in [added.getD 0:pool.size-name.size] do
+    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
         pool.extract i (i+name.size) == name then
       if let some hit := atIndex pool name i then return some hit
   return none
 
 /-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
-def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) : Choice pool name :=
-  match (if fresh then none else atIndex pool name index <|> stored pool name) with
+def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) : Choice pool name :=
+  match (if fresh then none else match added with
+    | some _ => stored pool name added <|> atIndex pool name index
+    | none => atIndex pool name index <|> stored pool name) with
   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
 
