@@ -1,3 +1,4 @@
+import RemoveFile
 import WheelFile
 import FirstPath
 import NixPackage
@@ -35,9 +36,10 @@ run_meta do
     ``CommandLaw.noDefaultLib_mode,
     ``CommandLaw.clear_fixed_mode,
     ``CommandLaw.build_no_search,
-    ``OSAbi.changed]
-  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
+    ``OSAbi.changed,
+    ``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct, ``PathRemoval.fromOriginal]
+  for root in roots do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
@@ -45,7 +47,7 @@ run_meta do
     let info ← getConstInfo root
     types := types ++ s!"{root}: {repr info.type}\n"
   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
-  unless digest.startsWith "4d7031d0c965becea36a3d385ddd82577110d525220e11b5266dc3c4af24f53f " do
+  unless digest.startsWith "12fae773f18b7c9e2c7e42b054477da044a19fc281f9e04491daf5ee422c04a2 " do
     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
 
 example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
