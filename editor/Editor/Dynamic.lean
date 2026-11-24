@@ -1263,8 +1263,7 @@ theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
 private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal : Bool) : E ByteArray := do
-  require (!terminal || tag == 15 || tag == 29) "terminal insertion requires one absent search path"
-  require (tag == 1 || (names.length == 1 && ((tag == 14 && !v.has 14) ||
+  require ((!terminal && tag == 1) || (names.length == 1 && ((tag == 14 && !v.has 14) ||
     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
@@ -1334,20 +1333,24 @@ theorem prepend_reads {src out tag names pageSize} (h : prependNames src tag nam
     Prepended src out tag names terminal :=
   checkedProperty (prependChecked src tag names pageSize terminal) h
 
-/-- Keep a successful head insertion. A missing path can also use the old terminator. -/
-def insertPathChecked (src : ByteArray) (tag : Nat) (path : ByteArray) (page : Option Nat) :
-    E {out // ∃ terminal, Prepended src out tag [path] terminal} := do
-  let choose := fun terminal => (prependChecked src tag [path] page terminal).map fun out =>
-    (⟨out.val, terminal, out.property⟩ : {b // ∃ t, Prepended src b tag [path] t})
+/-- Insert one dynamic name, reusing the old terminator if the head placement fails. -/
+def insertNameChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
+    E {out // ∃ terminal, Prepended src out tag [name] terminal} := do
+  let choose := fun terminal => (prependChecked src tag [name] page terminal).map fun out =>
+    (⟨out.val, terminal, out.property⟩ : {b // ∃ t, Prepended src b tag [name] t})
   match choose false with
   | .ok out => return out
   | .error err => choose true <|> .error err
 
-def insertPath (src : ByteArray) (tag : Nat) (path : ByteArray) (page : Option Nat) : E ByteArray :=
-  Subtype.val <$> insertPathChecked src tag path page
+def insertName (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray :=
+  Subtype.val <$> insertNameChecked src tag name page
 
-theorem insertPath_reads {src out tag path page} (h : insertPath src tag path page = .ok out) :
-    ∃ terminal, Prepended src out tag [path] terminal :=
-  checkedProperty (insertPathChecked src tag path page) h
+theorem insertName_reads {src out tag name page} (h : insertName src tag name page = .ok out) :
+    ∃ terminal, Prepended src out tag [name] terminal :=
+  checkedProperty (insertNameChecked src tag name page) h
+
+abbrev insertPathChecked := insertNameChecked
+abbrev insertPath := insertName
+abbrev insertPath_reads {src out tag path page} := @insertName_reads src out tag path page
 
 end Editor.Dynamic

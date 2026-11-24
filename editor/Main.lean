@@ -178,7 +178,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       if let some name := old then unless name.isEmpty do line name
     if let some name := c.soname then
       if old != some name then
-        b ← IO.ofExcept <| if old.isNone then Dynamic.prependNames b 14 [name] c.pageSize
+        b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
           else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
@@ -213,7 +213,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       let path := (c.setPath <|> c.addPath).getD .empty
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
-        else Dynamic.insertPath input (if c.forceRpath then 15 else 29) path c.pageSize
+        else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
   if !c.removeNeeded.isEmpty then

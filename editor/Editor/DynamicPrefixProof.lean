@@ -39,7 +39,7 @@ private theorem cell_right (f : Format) (a b : ByteArray) (n k : Nat) (h : a.siz
   rw [Nat.add_assoc n k 1, Nat.add_mul, Nat.add_mul, ←h,ByteArray.extract_append_size_add]
 
 private def cell21 (f : Format) := f.encode 21 f.width ++ f.encode 0 f.width
-private theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
+theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
 
 theorem wireFits (f : Format) (a b : Nat) (tag : a < 2^32) (value : b < 256^f.width) :
