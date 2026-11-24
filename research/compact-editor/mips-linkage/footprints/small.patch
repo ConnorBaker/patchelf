@@ -1,0 +1,55 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -274,0 +275,3 @@
++private def Image.linkageSection (v : Image) (target : Area) (msg : String) : E Entry :=
++  unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers target) msg
++
+@@ -301,4 +304,4 @@
+-  let mut writes := [primary,rdebug]
+-  let mut roots := []
+-  for i in [2:entries] do roots := (← f.read b (g+4*i) 4) :: roots
+-  for i in [first:total] do
++  let base := [primary,rdebug]
++  let words := fun (off count : Nat) => (List.range count).mapM fun i => f.read b (off+4*i) 4
++  let localRoots ← words (g+8) (entries-2)
++  let symbols ← (List.range' first (total-first)).mapM fun i => do
+@@ -308,2 +311,2 @@
+-    roots := (← f.read b (pos+4) 4) :: roots
+-  if v.has 23 then
++    f.read b (pos+4) 4
++  let (writes,stubs) ← if v.has 23 then do
+@@ -315,8 +318,7 @@
+-    require (writes.all (!table.overlaps ·) && (← f.read b off 8) == 0) "overlapping or prelinked MIPS PLT"
+-    writes := table :: writes
+-    for i in [:size/8] do roots := (← f.read b (off+8+4*i) 4) :: roots
+-  let mut reads := writes
+-  for va in roots.mergeSort |>.eraseReps do
+-    if va == 0 then continue
+-    let sec ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨va,1⟩) "unowned MIPS GOT referent"
+-    let a : Area := ⟨sec.va,sec.file.len⟩
++    require (base.all (!table.overlaps ·) && (← f.read b off 8) == 0) "overlapping or prelinked MIPS PLT"
++    pure (table :: base, ← words (off+8) (size/8))
++  else pure (base,[])
++  let roots := (localRoots ++ symbols ++ stubs).mergeSort.eraseReps.filter (· != 0)
++  let sections ← roots.mapM fun va => do
++    let s ← v.linkageSection ⟨va,1⟩ "unowned MIPS GOT referent"
++    let a : Area := ⟨s.va,s.file.len⟩
+@@ -324,6 +326,4 @@
+-    if reads.contains a then continue
+-    let _ ← backing v.ps sec
+-    require ((← f.read b (sec.base+8) 4) &&& 2 != 0 &&
+-      effectiveRead v.ps worlds sec.file.pos sec.va sec.file.len) "unmapped MIPS GOT referent"
+-    reads := a :: reads
+-  return ⟨reads,writes⟩
++    let _ ← backing v.ps s
++    require ((← f.read b (s.base+8) 4) &&& 2 != 0 && effectiveRead v.ps worlds s.file.pos s.va s.file.len) "unmapped MIPS GOT referent"
++    return a
++  return ⟨sections.eraseDups.reverse ++ writes,writes⟩
+@@ -410,4 +410,3 @@
+-      let code ← unique (v.ss.toList.filter (fun s => s.kind == 1 &&
+-        (Area.mk s.va s.file.len).covers ⟨stub,4⟩)) "ambiguous linkage stub"
+-      require ((← f.read b (code.base+8) 4) &&& 6 == 6 && visibleWith 5 v.ps worlds code.file.pos code.va code.file.len) "unmapped linkage code"
+-      all := { all with ranges := ⟨code.va,code.file.len⟩ :: all.ranges }
++      let s ← v.linkageSection ⟨stub,4⟩ "ambiguous linkage stub"
++      require ((← f.read b (s.base+8) 4) &&& 6 == 6 && visibleWith 5 v.ps worlds s.file.pos s.va s.file.len) "unmapped linkage code"
++      all := {all with ranges := ⟨s.va,s.file.len⟩ :: all.ranges}
