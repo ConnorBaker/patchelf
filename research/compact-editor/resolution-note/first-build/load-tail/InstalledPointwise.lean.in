@@ -1,0 +1,26 @@
+import INSTALLED_READER
+import Batteries.Data.List.Lemmas
+
+open Editor Editor.Header Editor.ResolutionNote
+namespace CacheRows
+
+/-- Each eligible carrier contributes its decoded list at its own ordinal. -/
+theorem inventory {src : ByteArray} {site : Option Entry} {pt : Area} {ps : Array Entry} {parts : List (List ByteArray)}
+    (named : Section.named? src sectionName = .ok site) (programs : Section.rows src true = .ok (pt,ps))
+    (entries : List.Forall₂ (fun p ds => row src ps p = .ok ds) ps.toList parts) :
+    inspect src = if parts.flatten.head?.any (!validDescriptor ·) then
+      .error "a resolution cache note is already present with an invalid descriptor"
+    else .ok ⟨site.map (fun s => (scan (format src) (s.file.bytes src) 4 true).1.head?), parts.flatten⟩ := by
+  have elected := List.mapM_eq_ok_iff_forall₂.mpr entries
+  simp [inspect,named,programs,elected,bind,Except.bind,pure,Except.pure,Functor.map,Except.map]
+  split <;> rfl
+
+/-- The first failing row wins even if values already collected have malformed terminators. -/
+theorem firstError {src : ByteArray} {site : Option Entry} {pt : Area} {ps : Array Entry} {e : String}
+    (named : Section.named? src sectionName = .ok site) (programs : Section.rows src true = .ok (pt,ps))
+    (rows : ∃ pre p post, ps.toList = pre ++ p :: post ∧
+      (∀ x ∈ pre, ∃ ds, row src ps x = .ok ds) ∧ row src ps p = .error e) : inspect src = .error e := by
+  have failed := List.mapM_eq_error_iff.mpr rows
+  simp [inspect,named,programs,failed,bind,Except.bind,Functor.map,Except.map]
+
+end CacheRows

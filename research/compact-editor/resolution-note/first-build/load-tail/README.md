@@ -70,3 +70,20 @@ C
 done
 lean -R "$packet" --run "$packet/CarrierRowsProbe.lean" "$z/libz.so.1" property.so property.out buildid.so buildid.out mixed.so mixed.out
 ```
+
+### Cost when the executable reader uses the row interpretation
+
+Keeping the released implementation and its migration proof priced a different distribution. Installing the row interpretation produces a 70-line ordinary module and removes the need to ship a second reader or its equivalence proof. The price replay compiles the installed version, then compiles its exact function body under another namespace against the released reader. The previously checked all-input equation applies by definitional equality, including malformed inputs and the first error. [Installed comparison](price-installed-rows.py)
+
+| Guarantees compiled against the installed reader | Project-owned Lean lines beyond the 7,302-line selected distribution | Total Lean / direct before registration |
+|---|---:|---:|
+| Ordered singleton with neutral prefix and suffix, append including errors, and per-page mapped records | 43 | 7,345 / 7,608 |
+| Ordered per-row success for arbitrary records, final first-descriptor validity, and the exact first failing row, using Batteries | 26 | 7,328 / 7,591 |
+
+The two rows have different theorem interfaces. The 26-line module applies the pinned Batteries `List.mapM_eq_ok_iff_forall₂` and `List.mapM_eq_error_iff` directly. The already-pinned dependency supplies both laws. Relative to the imports of the selected proof sources, this proof-only import adds six Batteries modules. Their public compiled interfaces occupy 2,936,608 bytes in the pinned local checkout; this count excludes private interfaces and transitive Lean SDK files. The executable keeps its original imports. Lean also provides `List.flatMapM` with a compiler replacement in `Init.Data.List.ControlImpl`; this trial prices `mapM` followed by `flatten` and makes no performance comparison. [Pointwise proof](InstalledPointwise.lean.in) · [Batteries success and error laws](https://github.com/leanprover-community/batteries/blob/4af7237d146261353907b06a01b6f3fc06cfa067/Batteries/Data/List/Lemmas.lean#L277) · [Lean compiler substitution](https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/lean/Init/Data/List/ControlImpl.lean#L29)
+
+Keeping the historical `Joint.singleRead` statement as well takes 74 lines in the same module as the 43-line laws. In a graph already shipping the historical optional client, removing its 17-line declaration, adding one import and qualifying its sole use gives a net **58-line increase**. All 142 comparison lines remain research evidence. This replay compiles the exact historical theorem statement against the installed reader; it does not rebuild the historical file constructor or the full production reverse closure.
+
+On the actual Nix libpng the final program table has eleven entries. Its sole PT_NOTE is the last entry. The earlier six-row theorem's final carrier-order condition already fits this part of the package. The hard obligations in this case are deriving cache erasure, stored-name reuse and the actual winning writes from the original cached request. The GNU property case above exercises the generalization to a preceding, neutral PT_NOTE. The deployed reader is unchanged. [Compound command and reader contrasts](../../../shared-path-inventory/no-clobber/path-erasure/package/late/README.md)
+
+Run `python3 -B price-installed-rows.py /path/to/pinned/batteries` here with the pinned compiler and checker on PATH and the compiled `Batteries.Data.List.Lemmas` interface in that checkout. The replay uses uniquely named files and removes them. During verification the first checker invocation inherited all of `/tmp` on LEAN_PATH and failed on an unrelated unreadable file. The script puts only the owned facets in the packet’s existing module root.
