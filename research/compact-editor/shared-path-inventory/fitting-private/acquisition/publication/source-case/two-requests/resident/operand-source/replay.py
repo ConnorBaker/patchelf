@@ -13,7 +13,7 @@ from data import quote
 independent = runpy.run_path(str(res/'independent.py'))
 def run(argv, **kw):
     return subprocess.run(argv, check=True, **kw)
-def replay(w, batteries, returns):
+def replay(w, batteries, returns, compare=None):
     for name,wanted in json.loads((here/'inputs.json').read_text()).items():
         assert hashlib.sha256((repo/name).read_bytes()).hexdigest()==wanted,name
     archive=run(['git','-C',repo,'archive',release,'editor'],capture_output=True).stdout
@@ -65,12 +65,13 @@ def replay(w, batteries, returns):
                 for dep in line.split()[1:]:build(dep)
         run(['lean','-DwarningAsError=true','-DmaxHeartbeats=1500000','-o',f.with_suffix('.olean').relative_to(root),f.relative_to(root)],cwd=root,env=env)
         done.add(name)
+    delta = compare(root) if compare else 0
     build('Joined')
     lines=lambda files:sum(len(f.read_bytes().splitlines()) for f in files)
     product=lines([ed/'Main.lean',*(ed/'Editor').rglob('*.lean')])
     retained=[root/(n+'.lean') for n in done if '.' not in n and n not in {'Joined','Audit','Fixture','CheckTrace'}]
     total=product+lines(retained)
-    assert (product,total)==(4576,7081 if returns else 7076)
+    assert (product,total)==(4576,(7081 if returns else 7076)+delta)
     print('product and registered source closure',product,total,flush=True)
     run(['leanchecker','--fresh','Joined'],cwd=root,env=env)
     pkgs=w/'independent';pkgs.mkdir();list(independent['prepare'](pkgs))

@@ -1,0 +1,15 @@
+--- Projected.lean
++++ Projected.lean
+@@ -7 +7 @@
+-open private refsIn refsCons from Roster
++open private refsIn graph from Roster
+@@ -29,8 +29 @@
+-  induction rs with
+-  | nil => rfl
+-  | cons r rs ih =>
+-    cases r with | mk op n =>
+-      simp only [List.map_cons,refsCons,ih (fun t ht => each t (List.mem_cons_of_mem _ ht))]
+-      have head := each _ List.mem_cons_self
+-      change StringPool.lookup p (Operand.index op) = .ok n at head
+-      rw [head]; rfl
++  exact (graph p (rs.map Reference.toOperand) rs).2 ⟨rfl,each⟩

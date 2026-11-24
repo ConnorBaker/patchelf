@@ -1,0 +1,185 @@
+--- Roster.lean
++++ Roster.lean
+@@ -11,2 +11,4 @@
+-private def rewritten (path : ByteArray) (r : Reference) :=
+-  Reference.mk (Reference.toOperand r) ((setSearchPath false path) ((Operand.role (Reference.toOperand r)),Reference.name r)).2
++def atLocation (req : Request) (loc : Reference → Operand) (r : Reference) :=
++  Reference.mk (loc r) (req (Operand.role (Reference.toOperand r),Reference.name r)).2
++
++private abbrev rewritten (path : ByteArray) := atLocation (setSearchPath false path) Reference.toOperand
+@@ -22,2 +24,2 @@
+-private theorem graph (pool : ByteArray) (ops : List Operand) (rs : List Reference) :
+-    refsIn pool ops = .ok rs ↔ ops = rs.map Reference.toOperand ∧
++theorem graph (pool : ByteArray) (acquire : Except String (List Operand)) (rs : List Reference) :
++    (acquire >>= refsIn pool) = .ok rs ↔ acquire = .ok (rs.map Reference.toOperand) ∧
+@@ -25,10 +27,25 @@
+-  induction ops generalizing rs with
+-  | nil => cases rs <;> simp [refsIn,pure,Except.pure]
+-  | cons o os ih =>
+-    simp only [refsIn,List.mapM_cons,bind_assoc,pure_bind]
+-    change (do let n ← StringPool.lookup pool (Operand.index o); let t ← refsIn pool os
+-               pure (Reference.mk o n :: t)) = _ ↔ _
+-    cases head : StringPool.lookup pool (Operand.index o) <;> cases tail : refsIn pool os <;>
+-      cases rs with
+-      | nil => simp [bind,Except.bind,pure,Except.pure]
+-      | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
++  cases acquire with
++  | error e => simp [bind,Except.bind]
++  | ok ops =>
++    simp only [bind,Except.bind,Except.ok.injEq]
++    induction ops generalizing rs with
++    | nil => cases rs <;> simp [refsIn,pure,Except.pure]
++    | cons o os ih =>
++      simp only [refsIn,List.mapM_cons,bind_assoc,pure_bind]
++      change (do let n ← StringPool.lookup pool (Operand.index o); let t ← refsIn pool os
++                 pure (Reference.mk o n :: t)) = _ ↔ _
++      cases head : StringPool.lookup pool (Operand.index o) <;> cases tail : refsIn pool os <;>
++        cases rs with
++        | nil => simp [bind,Except.bind,pure,Except.pure]
++        | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
++
++/-- Reconstruct a role-indexed reading from the elected physical sites and the names they yield. -/
++theorem reconstruct (pool : ByteArray) (rs : List Reference) (req : Request) (loc : Reference → Operand)
++    (spell : ∀ r ∈ rs, StringPool.lookup pool (Operand.index (loc r)) = .ok (Reference.name (atLocation req loc r)))
++    (role : ∀ r ∈ rs, Operand.role (loc r) = (req (Operand.role (Reference.toOperand r),Reference.name r)).1) :
++    refsIn pool (rs.map loc) = .ok (rs.map (atLocation req loc)) ∧
++    readings (rs.map (atLocation req loc)) = (readings rs).map req := by
++  refine ⟨(graph pool (.ok (rs.map loc)) _).2 ⟨by simp [List.map_map,atLocation,Function.comp_def],?_⟩,?_⟩
++  · intro x hx; obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hx; exact spell r hr
++  · simp only [readings,List.map_map]
++    exact List.map_congr_left fun r hr => Prod.ext (role r hr) rfl
+@@ -48,6 +65,4 @@
+-  obtain ⟨rfl,look⟩ := (graph ..).mp original
+-  constructor
+-  · apply (graph ..).mpr
+-    refine ⟨by simp [List.map_map,Function.comp_def,rewritten],?_⟩
+-    intro q hq
+-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hq
++  obtain ⟨keys,look⟩ := (graph _ (.ok ops) rs).mp original
++  obtain rfl := Except.ok.inj keys
++  apply reconstruct _ rs (setSearchPath false path) Reference.toOperand
++  · intro r hr
+@@ -71,5 +86 @@
+-  · simp only [readings,List.map_map]
+-    apply List.map_congr_left
+-    intro r hr
+-    -- Every reference inherits its role from the operand list. In particular, RPATH
+-    -- cannot be present when the original source profile elects only RUNPATH.
++  · intro r hr
+@@ -80 +91 @@
+-      simp [Function.comp_def,rewritten,setSearchPath,yes,cov.1]
++      simp [setSearchPath,yes,cov.1]
+@@ -82 +93 @@
+-    · simp [Function.comp_def,rewritten,setSearchPath,yes]
++    · simp [setSearchPath,yes]
+--- Complete.lean
++++ Complete.lean
+@@ -7 +7 @@
+-open private refsIn graph rewritten from Roster
++open private refsIn rewritten from Roster
+@@ -46,3 +46 @@
+-  have orig : refsIn (Image.pool v) ops = .ok rs := by
+-    change (do refsIn (Image.pool v) (← Image.operands v src)) = _ at original
+-    simpa only [numeric,bind,Except.bind] using original
++  have keys := Except.ok.inj (numeric.symm.trans ((graph (Image.pool v) (Image.operands v src) rs).mp original).1)
+@@ -55 +53 @@
+-    have mem : Reference.toOperand r ∈ ops := ((graph ..).mp orig).1 ▸ List.mem_map_of_mem hr
++    have mem : Reference.toOperand r ∈ ops := keys ▸ List.mem_map_of_mem hr
+--- Slot.lean
++++ Slot.lean
+@@ -119,5 +119,2 @@
+-  let ⟨ops,operands⟩ ← witness (Image.operands v src)
+-  let ⟨rs,spellings⟩ ← witness (refsIn (Image.pool v) ops)
+-  have references : Image.references v src = .ok rs := by
+-    change ((Image.operands v src).bind (refsIn _)) = _
+-    rw [operands]; exact spellings
++  let ⟨rs,references⟩ ← witness (Image.references v src)
++  have operands := ((graph (Image.pool v) (Image.operands v src) rs).mp references).1
+@@ -158,3 +155,3 @@
+-  let ⟨cover⟩ ← need "original name aliases the writable prefix" (∀ op ∈ ops, Covered pre (min capacity old.size) op)
+-  let ⟨width⟩ ← need "source index exceeds its operand" (∀ op ∈ ops,
+-      Role.isPath (Operand.role op) = true → pre.size < 256^Operand.width op)
++  let ⟨cover⟩ ← need "original name aliases the writable prefix" (∀ r ∈ rs, Covered pre (min capacity old.size) (Reference.toOperand r))
++  let ⟨width⟩ ← need "source index exceeds its operand" (∀ r ∈ rs,
++      Role.isPath (role r) = true → pre.size < 256^Operand.width (Reference.toOperand r))
+@@ -204 +201 @@
+-      program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
++      program cache operands references sourceReads (by simpa using cover) (by simpa [role] using width) retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
+--- Projected.lean
++++ Projected.lean
+@@ -7 +7 @@
+-open private refsIn refsCons from Roster
++open private refsIn from Roster
+@@ -20 +20 @@
+-def rewrite (p : ByteArray) (req : Request) (r : Reference) : Reference :=
++private def location (p : ByteArray) (req : Request) (r : Reference) : Operand :=
+@@ -23,2 +23 @@
+-  let k := if n = spelling r then idx r else winner p req r
+-  Reference.mk (Operand.mk (role r) (Operand.offset op) (Operand.width op) k) n
++  Operand.mk (role r) (Operand.offset op) (Operand.width op) (if n = spelling r then idx r else winner p req r)
+@@ -26,11 +25 @@
+-private theorem decode (rs : List Reference) (p : ByteArray)
+-    (each : ∀ r ∈ rs, StringPool.lookup p (idx r) = .ok (spelling r)) :
+-    refsIn p (rs.map Reference.toOperand) = .ok rs := by
+-  induction rs with
+-  | nil => rfl
+-  | cons r rs ih =>
+-    cases r with | mk op n =>
+-      simp only [List.map_cons,refsCons,ih (fun t ht => each t (List.mem_cons_of_mem _ ht))]
+-      have head := each _ List.mem_cons_self
+-      change StringPool.lookup p (Operand.index op) = .ok n at head
+-      rw [head]; rfl
++def rewrite (p : ByteArray) (req : Request) := Fit.atLocation req (location p req)
+@@ -45,6 +34,4 @@
+-  constructor
+-  · change (do refsIn (Image.pool v) (← Image.operands v b)) = _
+-    simp only [numeric,pool,bind,Except.bind]
+-    apply decode
+-    intro ref mem
+-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp mem
++  change (do refsIn (Image.pool v) (← Image.operands v b)) = _ ∧ _
++  simp only [numeric,pool,bind,Except.bind,List.map_map]
++  apply Fit.reconstruct p rs req (location p req)
++  · intro r hr
+@@ -53,2 +40,2 @@
+-      simpa only [rewrite,role,idx,spelling,eq,ite_true] using old r hr
+-    · have h := lookupStored (changed r hr eq)
++      simpa only [location,Fit.atLocation,role,spelling,idx,eq,ite_true] using old r hr
++    · have name := lookupStored (changed r hr eq)
+@@ -56,5 +43,2 @@
+-      simpa only [rewrite,role,idx,spelling,eq,ite_false] using h
+-  · simp only [readings,List.map_map]
+-    apply List.map_congr_left
+-    intro r hr
+-    exact Prod.ext (roles r hr).symm rfl
++      simpa only [location,Fit.atLocation,role,spelling,idx,eq,ite_false] using name
++  · exact fun r hr => (roles r hr).symm
+--- Original.lean
++++ Original.lean
+@@ -46,0 +47,3 @@
++  refs : List Reference
++  readRefs : Image.references (Fit.Local.inFile (shape tables f dyn str load p l (q.active q.old)) src) src = .ok refs
++  only : ∀ r ∈ q.before++q.after, r.1 ≠ 1
+@@ -55 +58 @@
+-  guard (old != desired && (q.before++q.after).all (fun r => r.1 != 1))
++  let ⟨_,only⟩ ← test (old ≠ desired ∧ ∀ r ∈ q.before++q.after, r.1 ≠ 1)
+@@ -61 +64 @@
+-  let refs ← (Image.references orig src).toOption
++  let ⟨refs,readRefs⟩ ← (witness (Image.references orig src)).toOption
+@@ -72 +75 @@
+-  return ⟨tabs,f,dyn,str,load,p,l,q,pos,v,n,hd,ho,hp,hl,hload,bounds.1,bounds.2.1,bounds.2.2,free.1,free.2,keep.1,keep.2.1,keep.2.2,traces.1,traces.2⟩
++  return ⟨tabs,f,dyn,str,load,p,l,q,pos,v,n,refs,readRefs,only,hd,ho,hp,hl,hload,bounds.1,bounds.2.1,bounds.2.2,free.1,free.2,keep.1,keep.2.1,keep.2.2,traces.1,traces.2⟩
+--- SourceFile.lean
++++ SourceFile.lean
+@@ -52,2 +52,2 @@
+-  let ⟨single⟩ ← test (∀ r ∈ e.q.before ++ e.q.after, r.1 ≠ 1)
+-  let ⟨rs,hr⟩ ← (witness (Image.references v src)).toOption
++  let rs := e.refs
++  have hr : Image.references v src = .ok rs := e.readRefs
+@@ -77,2 +77 @@
+-  let ⟨prior⟩ ← test (∀ r ∈ rs, (StringPool.lookup (Image.pool v) (Operand.index (Reference.toOperand r))).toOption = some (Reference.name r))
+-  let ⟨numbers⟩ ← PackageOperands.mapped src ws v fresh e.n rs req (e.q.mapNeeded e.n single) rfl rfl
++  let ⟨numbers⟩ ← PackageOperands.mapped src ws v fresh e.n rs req (e.q.mapNeeded e.n e.only) rfl rfl
+@@ -80 +79 @@
+-  let ⟨ha,names⟩ := projected (v := fresh) (p := Image.pool v) rfl numbers (fun r hr => ok (prior r hr)) roles (fun r hr diff => (changed r hr diff).2.1)
++  let ⟨ha,names⟩ := projected (v := fresh) (p := Image.pool v) rfl numbers ((Fit.graph (Image.pool v) (Image.operands v src) rs).mp hr).2 roles (fun r hr diff => (changed r hr diff).2.1)
