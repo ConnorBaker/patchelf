@@ -1,0 +1,43 @@
+{
+  "base": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "host": "aarch64",
+  "lean": "4.36.0-rc2",
+  "variants": {
+    "selected": {
+      "sha256": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
+      "bytes": 8829848,
+      "text": 5457123,
+      "data": 207480,
+      "bss": 184280
+    },
+    "quiet-only": {
+      "patch_sha256": "eddd3e674a9f0ac9222d12e1e99f006c7c702081f28d95a78af00f6b95c3e6f3",
+      "net_maintained_lines": 40,
+      "source_sha256": {
+        "editor/Main.lean": "7a1b34594941f5d85408aa02d55dcb855d4dd939bd3b0891ba3ce0f7ed1a4c94",
+        "editor/Editor/Copy.lean": "1850756ec1cbad8feb0594e2fe77d82860f03560c49d601666425b9078956096",
+        "editor/proofs/FirstPath.lean": "c2ef6132bd1468bd146ce68228923dca576da8243702295ccf46d3e8f255e90b"
+      },
+      "sha256": "e9f4113284291ba357a922f89c57899e1c942591010eeb10bcb20901ed9676c2",
+      "bytes": 8888456,
+      "text": 5508691,
+      "data": 207680,
+      "bss": 181680
+    },
+    "explicit-output": {
+      "patch_sha256": "466f680451fec4525b7c639f9c70d5ffcc344e4598e0283cacb61d859e755429",
+      "net_maintained_lines": 31,
+      "source_sha256": {
+        "editor/Main.lean": "121e57e4009a91d58dd8312b4d6d6e89487bb498c217baeffd42c77b5524992a",
+        "editor/Editor/Copy.lean": "1850756ec1cbad8feb0594e2fe77d82860f03560c49d601666425b9078956096",
+        "editor/proofs/FirstPath.lean": "c2ef6132bd1468bd146ce68228923dca576da8243702295ccf46d3e8f255e90b"
+      },
+      "sha256": "7965235cfd089f1b39b56064a78203a2987a88c0e25eff082f90bd527d33aeae",
+      "bytes": 8843296,
+      "text": 5467119,
+      "data": 207656,
+      "bss": 182280
+    }
+  }
+}

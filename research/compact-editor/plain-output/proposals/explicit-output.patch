@@ -1,0 +1,85 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -2,6 +2,7 @@
+ import Editor.SymbolVersion
+ import Editor.SymbolRename
+ import Editor.Interpreter
++import Editor.Copy
+ import Editor.Stack
+ import Editor.SearchPath
+ import Editor.Output
+@@ -336,13 +337,14 @@
+     unless (← IO.ofExcept (Dynamic.printPath? edited)) == requested do throw (IO.userError "emitted named path differs")
+   return if publish || edited != src then some edited else none
+ 
+-@[simp] private def withHeader (src : ByteArray) (c : Command) (k : Command → IO α) : IO α := do
++@[simp] private def withHeader (src : ByteArray) (c : Command) (k : Command → IO α) (output := false) : IO α := do
+   IO.ofExcept (Header.check src)
++  if output then IO.ofExcept (Header.copyAdmission src)
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   k {c with printInterpreter := false}
+ 
+ private def fileEdit (src : ByteArray) (c : Command) :=
+-  withHeader src c (afterInterpreterPrint src)
++  withHeader src c (afterInterpreterPrint src) c.output.isSome
+ 
+ private def change (src : ByteArray) (c : Command) : IO ByteArray :=
+   withHeader src c fun cmd => (·.getD src) <$> afterInterpreterPrint src cmd
+--- /dev/null
++++ b/editor/Editor/Copy.lean
+@@ -0,0 +1,29 @@
++import Editor.Header
++
++namespace Editor.Header
++
++/-- Original directory observations required to publish an unchanged file after header admission. -/
++def copyAdmission (src : ByteArray) : Except String Unit := do
++  let f := format src
++  let p ← tableSpec src true
++  unless p.pos + p.count * p.stride ≤ src.size do throw "program header table out of bounds"
++  let s ← tableSpec src false
++  unless s.count != 0 do
++    throw "no section headers. The input file is probably a statically linked, self-decompressing binary"
++  unless s.pos + s.count * s.stride ≤ src.size do throw "section header table out of bounds"
++  unless p.stride == f.stride true do throw "program headers have wrong size"
++  unless s.stride == f.stride false do throw "section headers have wrong size"
++  let k ← f.read src (f.pick 50 62) 2
++  unless k < s.count do throw "string table index out of bounds"
++  let base := s.pos + k * s.stride
++  let off ← f.read src (base + f.rowOffset false) f.width
++  let len ← f.read src (base + f.rowSize false) f.width
++  unless off ≤ src.size do throw "string table offset out of bounds"
++  unless off + len ≤ src.size do throw "data region extends past file end"
++  unless len != 0 do throw "string table size is zero"
++  unless src[off + len - 1]? == some 0 do throw "string table is not zero terminated"
++  unless ∀ i, i < s.count - 1 →
++      ((f.read src (s.pos + (i+1)*s.stride) 4).toOption.getD len) < len do
++    throw "section name offset out of bounds"
++
++end Editor.Header
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ 
+ open Editor CommandLaw
+-open private Command Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
++open private Command Command.output Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
+ open private Image image Image.has withPath withNamedInput require from Editor.Dynamic
+ 
+ /-- The source may have distinct named and linked string pools. When neither path tag occurs,
+@@ -53,11 +53,11 @@
+   have h₁ := lookupAbsent names 15 legacy
+   have h₂ := lookupAbsent names 29 runpath
+   have agreed : ∀ p, (names.lookup 29 <|> names.lookup 15) = some p → Dynamic.printPath? src = .ok (some p) := by simp [h₁,h₂]
+-  have projected (c : Command) : change src c = (·.getD src) <$> fileEdit src c := by
+-    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
++  have projected (c : Command) (inplace : Command.output c = none) : change src c = (·.getD src) <$> fileEdit src c := by
++    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,inplace,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
+   have eq : fileEdit src (firstCommand file true force print debug page path) = fileEdit src (firstCommand file false force print debug page path) := by
+     simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (prepareInput input agreed).2 agreed
+-  exact (projected _).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _).symm)
++  exact (projected _ rfl).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _ rfl).symm)
+ 
+ private def emptyCommand (file : String) (keep add : Bool) :=
+   fileCommand (some file) false none (keepOld := keep)
