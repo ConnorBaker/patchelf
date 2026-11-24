@@ -6,6 +6,8 @@ namespace Numeric
 set_option maxHeartbeats 1500000
 set_option maxRecDepth 8000
 
+/-- Both GNU-linked directories have the same runtime tables. The longer debug section
+    shifts the ordinary symbol/section-name tables and section records by eight bytes. -/
 private def fixture (neighbor : Bool) : Image :=
   let pad := if neighbor then 8 else 0
   Image.mk
@@ -53,9 +55,19 @@ private def fixture (neighbor : Bool) : Image :=
 (Row.mk 23 608 65400)]
   .empty
 
-private def expected (nameAt : Nat → Nat) : List Operand := [(Operand.mk (.dynamic 1) 65240 8 27),(Operand.mk (.dynamic 29) 65256 8 37),(Operand.mk (if nameAt 440 == 0 then .unnamedSymbol else .symbol) 440 4 (nameAt 440)),(Operand.mk (if nameAt 464 == 0 then .unnamedSymbol else .symbol) 464 4 (nameAt 464)),(Operand.mk (if nameAt 488 == 0 then .unnamedSymbol else .symbol) 488 4 (nameAt 488)),(Operand.mk (if nameAt 512 == 0 then .unnamedSymbol else .symbol) 512 4 (nameAt 512))]
+private def expected (nameAt : Nat → Nat) : List Operand :=
+  let symbol offset := Operand.mk (if nameAt offset == 0 then .unnamedSymbol else .symbol) offset 4 (nameAt offset)
+  [Operand.mk (.dynamic 1) 65240 8 27, Operand.mk (.dynamic 29) 65256 8 37,
+   symbol 440, symbol 464, symbol 488, symbol 512]
 
-private def fields (neighbor : Bool) (nameAt : Nat → Nat) : List ((Nat × Nat) × Nat) := [((18,2),183), ((62,2),16), ((400,4),2), ((404,4),2), ((408,4),1), ((424,4),2), ((428,4),3), ((436,4),254492637), ((440,4),nameAt 440), ((464,4),nameAt 464), ((488,4),nameAt 488), ((512,4),nameAt 512), ((if neighbor then 67304 else 67296,8),24), ((616,8),4294968322)]
+/-- Machine, section-name index, GNU hash bounds, symbol-name operands, entry size
+    and the mapped RELA info word. Version tables are absent from these two shapes. -/
+private def fields (neighbor : Bool) (nameAt : Nat → Nat) : List ((Nat × Nat) × Nat) :=
+  [((18,2),183), ((62,2),16), ((400,4),2), ((404,4),2), ((408,4),1),
+   ((424,4),2), ((428,4),3), ((436,4),254492637),
+   ((440,4),nameAt 440), ((464,4),nameAt 464), ((488,4),nameAt 488), ((512,4),nameAt 512),
+   ((if neighbor then 67304 else 67296,8),24), ((616,8),4294968322)]
+
 private abbrev little := Format.mk true false
 private structure Snapshot (neighbor : Bool) (nameAt : Nat → Nat) where
   bytes : ByteArray
@@ -63,7 +75,6 @@ private structure Snapshot (neighbor : Bool) (nameAt : Nat → Nat) where
   numbers : ∀ p w n, (fields neighbor nameAt).lookup (p,w) = some n → little.read bytes p w = .ok n
 
 @[cbv_opaque] private def disk {neighbor : Bool} {nameAt : Nat → Nat} (s : Snapshot neighbor nameAt) := s.bytes
-attribute [local cbv_opaque] format Format.read
 
 @[local cbv_eval] private theorem diskFormat {neighbor : Bool} {nameAt : Nat → Nat} (s : Snapshot neighbor nameAt) : format (disk s) = little := s.layout
 
@@ -148,4 +159,3 @@ theorem transport {neighbor : Bool} {nameAt : Nat → Nat} {v : Image} {src : By
     _ = Image.operands (fixture neighbor) src := (frozen _ words).symm
     _ = Image.operands v src := by rw [← shape,reset]
 end Numeric
-
