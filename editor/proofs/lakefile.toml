@@ -1,0 +1,19 @@
+name = "patchelf_proofs"
+defaultTargets = ["Audit"]
+
+[leanOptions]
+warningAsError = true
+maxHeartbeats = 200000
+
+[[require]]
+name = "elf_editor"
+path = ".."
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "4af7237d146261353907b06a01b6f3fc06cfa067"
+
+[[lean_lib]]
+name = "Audit"
+roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot"]

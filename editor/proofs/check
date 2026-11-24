@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+lake build +Main:olean
+lake -d proofs build
+lake -d proofs env leanchecker --fresh Audit

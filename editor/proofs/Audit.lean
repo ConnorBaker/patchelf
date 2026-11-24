@@ -1,0 +1,42 @@
+import Lean
+import Published
+import FlagFile
+import ClearedWord
+import Editor.SearchPath.FirstProvider
+import Editor.TerminalRow
+import NoSort
+import ClearFile
+import Warning
+import AbiFile
+
+open Lean in
+run_meta do
+  let roots := [
+    ``CommandLaw.build_same,
+    ``CommandLaw.build_deferred,
+    ``CommandLaw.noDefaultLib_existing,
+    ``CommandLaw.printBefore,
+    ``selected_word,
+    ``FirstProvider.first_shrink,
+    ``Editor.Dynamic.insertPath_reads,
+    ``TerminalRow.insert,
+    ``TerminalRow.atStop,
+    ``CommandLaw.noSort,
+    ``CommandLaw.clear_fixed,
+    ``Editor.Dynamic.insertName_reads,
+    ``TerminalRow.write_away,
+    ``CommandLaw.build_mode,
+    ``CommandLaw.build_deferred_mode,
+    ``CommandLaw.noDefaultLib_mode,
+    ``CommandLaw.clear_fixed_mode,
+    ``CommandLaw.build_no_search,
+    ``OSAbi.changed]
+  let mut types := ""
+  for root in roots do
+    unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+      throwError "registered axioms changed for {root}"
+    let info ← getConstInfo root
+    types := types ++ s!"{root}: {repr info.type}\n"
+  let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+  unless digest.startsWith "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4 " do
+    throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
