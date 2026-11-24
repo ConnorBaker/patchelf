@@ -1,0 +1,60 @@
+--- a/editor/tests/program_headers.py
++++ b/editor/tests/program_headers.py
+@@ -46,7 +46,57 @@
+     return start, [struct.unpack_from('<IIQQQQQQ', data, start+i*stride) for i in range(count)]
+ 
+ 
++def readable_header(editor, work, run):
++    # At 8 KiB the RX segment supplies the old header page. At 16–64 KiB
++    # the RW segment does. All three segments map the same byte origins.
++    script = work / 'readable-header.ld'
++    script.write_text("""PHDRS {
++      head PT_LOAD FILEHDR PHDRS FLAGS(4); code PT_LOAD FLAGS(5);
++      data PT_LOAD FLAGS(6); dyn PT_DYNAMIC FLAGS(6);
++    }
++    SECTIONS {
++      . = SIZEOF_HEADERS;
++      .gnu.hash : { *(.gnu.hash) } :head
++      .dynsym : { *(.dynsym) } :head
++      .dynstr : { *(.dynstr) } :head
++      .pad : { . = ALIGN(4096); } :head
++      .text : { *(.text*) } :code
++      .eh_frame : { *(.eh_frame) } :code
++      .pad2 : { . = ALIGN(4096); } :code
++      .dynamic : { *(.dynamic) } :data :dyn
++    }""")
++    src = work / 'readable-header.so'
++    run(['cc', '-shared', '-nostdlib', '-fPIC', '-fuse-ld=bfd', '-x', 'c', '-',
++         f'-Wl,-T,{script},-z,max-page-size=4096,--build-id=none', '-o', src],
++        data='int linked_value(void) { return 31; }')
++    pos, rows = headers(src)
++    assert [(r[2], r[3]) for r in rows if r[0] == 1] == [(0,0),(4096,4096),(8192,8192)]
++    edited = work / 'with-runpath.so'
++    run([editor, '--set-rpath', '$ORIGIN', '--output', edited, src])
++    assert run([editor, '--print-rpath', edited]).stdout == '$ORIGIN\n'
++    for lib in (src, edited):
++        assert run(['python3', '-c', 'import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).linked_value())', lib]).stdout == '31\n'
++    code = next(i for i,r in enumerate(rows) if r[:2] == (1,5))
++    other = work / 'different-header.so'
++    original = src.read_bytes()
++    for mode in ('different origin', 'unreadable'):
++        b = bytearray(original)
++        if mode == 'unreadable':
++            struct.pack_into('<I', b, pos+56*code+4, 1)
++        else:
++            start = rows[code][2]
++            shifted = 65536+start
++            b.extend(bytes(shifted-len(b)) + original[start:start+rows[code][5]])
++            struct.pack_into('<Q', b, pos+56*code+8, shifted)
++        other.write_bytes(b)
++        edited.write_bytes(b'sentinel')
++        error = run([editor, '--set-rpath', '$ORIGIN', '--output', edited, other], ok=False)
++        assert error.returncode == 1 and 'original mapped header and PHT disagree' in error.stderr
++        assert edited.read_bytes() == b'sentinel'
++
++
+ def check(editor, work, run, readelf, dynamic, old, new):
++    readable_header(editor, work, run)
+     path = '$ORIGIN/../lib' + ':/unused/pht' * 350
+     for name, flags, omit_phdr in [('pie', ['-fPIE', '-pie'], False), ('exec', ['-no-pie'], True)]:
+         package = work / ('pht-' + name)

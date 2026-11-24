@@ -1,0 +1,13 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1074,8 +1074,8 @@
+     let (_,atFile) ← mapped ps ⟨base+area.pos,area.len⟩
+     let va := base+area.pos
+     require (owner.file.covers area && owner.info &&& 4 != 0 && atFile == area.pos &&
+-      loads.all (fun p => p.base == owner.base || p.extent == 0 ||
+-        (p.va+p.extent-1)/page < va/page || (va+area.len-1)/page < p.va/page))
++      Header.pageSizes.all (fun q => !Header.compatible ps q ||
++        Header.filePagesWith ps q (fun flags => flags &&& 4 != 0) area.pos va area.len))
+       "original mapped header and PHT disagree"
+   let strAlign := max 1 alignment
+   let align := max loadAlign (max page strAlign)
