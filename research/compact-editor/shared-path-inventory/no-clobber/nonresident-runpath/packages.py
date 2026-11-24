@@ -29,6 +29,12 @@ def parse(b):
 
 def section(b,row): return b[row[4]:row[4]+row[5]]
 
+def section_symbol(b, rows, name):
+    index=list(rows).index(name)
+    symbols=struct.iter_unpack('<IBBHQQ',section(b,rows['.symtab']))
+    [value]=[value for _,info,_,sec,value,_ in symbols if info & 15 == 3 and sec == index]
+    return value
+
 def stopped(b,q):
     rows=[]
     for row in struct.iter_unpack('<QQ',section(b,q)):
@@ -117,6 +123,11 @@ def checks(root, lean, cpp):
                     assert result==(0 if guest else 'unresolved')
                     print(name,'ordinary edit followed by restoring old table',result,'fresh query refused')
                 if label=='lean-flag':
+                    if guest:
+                        assert section_symbol(b,src,'.dynamic')==q[3]==section_symbol(new,dst,'.dynamic')
+                        assert dst['.dynamic'][3]!=q[3]
+                        assert section_symbol(b,src,'.dynstr')==pool[3]
+                        assert section_symbol(new,dst,'.dynstr')==dst['.dynstr'][3]!=pool[3]
                     assert old_pool and changed==['.symtab']
                     assert stopped(new,dst['.dynamic'])[-2][0]==29
                     assert section(new,q)[len(stopped(b,q))*16:][:16]==struct.pack('<QQ',77,99)

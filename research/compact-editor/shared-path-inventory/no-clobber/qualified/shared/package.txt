@@ -1,0 +1,37 @@
+upstream interp running 0 old ('6c6962737461626c652e736f00', '2f6f6c642f73656172636800', '5a5a5a5a5a5a5a5a') source/elected interp 2597 133200
+upstream short running 1 old ('6c6962737461626c652e736f00', '2f7100585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+upstream growth running 0 old ('5a5a5a5a5a5a5a5a5a5a5a5a5a', '5a5a5a5a5a5a5a5a5a5a5a5a', '2f6f6c642f6c6400') source/elected interp 2597 2597
+upstream joint running 0 old ('5a5a5a5a5a5a5a5a5a5a5a5a5a', '5a5a5a5a5a5a5a5a5a5a5a5a', '5a5a5a5a5a5a5a5a') source/elected interp 2597 133200
+upstream-flag interp running 1 old ('6c6962737461626c652e736f00', '2f6f6c642f73656172636800', '2f6f6c642f6c6400') source/elected interp 2597 133200
+upstream-flag short running 1 old ('6c6962737461626c652e736f00', '2f7100585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+upstream-flag growth running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+upstream-flag joint running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 133200
+selected interp running 0 old ('6c6962737461626c652e736f00', '2f6f6c642f73656172636800', '2f6e65772f6c6400') source/elected interp 2597 2597
+selected short running 1 old ('6c6962737461626c652e736f00', '2f7100585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+selected growth running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+selected joint running 0 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6e65772f6c6400') source/elected interp 2597 2597
+candidate interp running 0 old ('6c6962737461626c652e736f00', '2f6f6c642f73656172636800', '2f6e65772f6c6400') source/elected interp 2597 2597
+candidate short running 1 old ('6c6962737461626c652e736f00', '2f7100585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+candidate growth running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+candidate joint running 0 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6e65772f6c6400') source/elected interp 2597 2597
+candidate-flag interp running 1 old ('6c6962737461626c652e736f00', '2f6f6c642f73656172636800', '2f6f6c642f6c6400') source/elected interp 2597 2876
+candidate-flag short running 1 old ('6c6962737461626c652e736f00', '2f7100585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+candidate-flag growth running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2597
+candidate-flag joint running 1 old ('6c6962737461626c652e736f00', '585858585858585858585800', '2f6f6c642f6c6400') source/elected interp 2597 2876
+active C++ published; original path 2f6f6c642f73656172636800
+active candidate published; original path 2f6f6c642f73656172636800
+dormant C++ published; original path 2f6f6c642f73656172636800
+dormant candidate published; original path 2f6f6c642f73656172636800
+unrelated C++ published; original path 585858585858585858585800
+unrelated candidate published; original path 585858585858585858585800
+late changed DEBUG refused after both earlier prints; destination bytes, mode and time retained
+ABI+query published exactly byte 7 on both commands; original package readings survived
+upstream ('resident', 'absent') rc 0 printed ['$ORIGIN/very-long-original-provider', ''] called [29, 29]
+upstream ('absent', 'resident') rc 0 printed ['', '$ORIGIN/very-long-original-provider'] called [29, 29]
+candidate ('resident', 'absent') rc 1 printed ['$ORIGIN/very-long-original-provider', ''] called [29, 17]
+candidate ('absent', 'resident') rc 1 printed [''] called [17, 17]
+pure query, identical SET, explicit 0640 copy and refused changed/first SONAME verified
+active upstream joint ABI, interpreter and growing path; three fresh names; three old offsets; called 1
+active candidate joint ABI, interpreter and growing path; three fresh names; three old offsets; called 1
+dormant upstream joint ABI, interpreter and growing path; three fresh names; three old offsets; called 1
+dormant candidate joint ABI, interpreter and growing path; three fresh names; three old offsets; called 1

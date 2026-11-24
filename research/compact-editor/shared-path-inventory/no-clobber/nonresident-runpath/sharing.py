@@ -17,7 +17,7 @@ KEYS=[A+'-dead',B+'-live',ABSENT+'-absent']
 def scan(tool,f):
     return sorted(run(tool,f,*KEYS).stdout.decode().splitlines())
 
-def checks(d,cpp,lean,scanner,previous=None):
+def checks(d,cpp,lean,scanner,previous=None,ordinary=False):
     build(d)
     run('cc','-shared','-fPIC','-O2','-DFROZEN=10',d/'importer.c','-L'+str(d/'providers'),
         '-lretention-provider','-ldl','-Wl,--build-id=none,-soname,placeholder,-rpath,'+OLD,'-o',d/'link')
@@ -34,13 +34,14 @@ def checks(d,cpp,lean,scanner,previous=None):
             struct.pack_into('<QQ',raw,dy[4]+len(vals)*16,1,suffix)
         src.write_bytes(raw)
         assert scan(scanner,src)==[A,B]
-        for label,tool in [('upstream',cpp),('candidate',lean)]+([('previous',previous)] if previous else []):
-            out=d/'out.so';p=run(tool,FLAG,'--print-rpath','--set-rpath','providers','--output',out,src)
+        tools=[('upstream',cpp),('candidate',lean)]+([('previous',previous)] if previous else [])
+        for label,tool in tools+([('ordinary',lean)] if ordinary else []):
+            out=d/'out.so';p=run(tool,*([FLAG] if label!='ordinary' else []),'--print-rpath','--set-rpath','providers','--output',out,src)
             assert p.stdout==OLD.encode()+b'\n'
             assert run(tool,'--print-rpath',out).stdout==b'providers\n'
             new=out.read_bytes();old_window=section(new,st)
             seen=scan(scanner,out)
-            positive=sharing!='private' and label!='previous'
+            positive=sharing!='private' and label not in ('previous','ordinary')
             assert seen==([A,B] if positive else ([B] if sharing=='SONAME suffix' else [])), (sharing,label,seen)
             wanted=bytes0 if positive else None
             if sharing=='private':
@@ -59,7 +60,8 @@ if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     for k in ['upstream','candidate','scanner']:p.add_argument(k,type=Path)
     p.add_argument('--previous',type=Path)
+    p.add_argument('--compare-ordinary',action='store_true',help='also measure the same candidate with the switch omitted')
     a=p.parse_args()
     with TemporaryDirectory(prefix='patchelf-path-nar-') as temp:
         checks(Path(temp),a.upstream.resolve(),a.candidate.resolve(),a.scanner.resolve(),
-               a.previous.resolve() if a.previous else None)
+               a.previous.resolve() if a.previous else None,a.compare_ordinary)
