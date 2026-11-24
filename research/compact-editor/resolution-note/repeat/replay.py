@@ -54,6 +54,25 @@ def current_library(lib, work, release):
         if source != original:
             raise ValueError(f"ordinary checkout differs from the pinned source: {name}")
     checked(lib.parents[1]/"bin/patchelf", release["editor_sha256"])
+    if "cost" in release:
+        lengths = {p: len((editor / p).read_bytes().splitlines()) for p in release["sources"]}
+        ordinary = set()
+        pending = {Path("Main.lean")}
+        while pending:
+            source = pending.pop()
+            ordinary.add(source)
+            imports = subprocess.check_output(["lean", "--deps", source], cwd=editor,
+                                               env=dict(os.environ, LEAN_PATH=str(lib)), text=True)
+            direct = {p.relative_to(lib).with_suffix(".lean") for p in map(Path, imports.splitlines())
+                      if p.is_relative_to(lib)}
+            pending.update(direct - ordinary)
+        main_lines = sum(lengths[str(p)] for p in ordinary)
+        product_lines = sum(n for p, n in lengths.items() if p.endswith(".lean") and p != "lakefile.lean")
+        cost = dict(main_closure=main_lines, product_proof_modules=product_lines - main_lines,
+                    clients=sum(release["proof_lines"].values()), C=lengths["Editor/output.c"],
+                    Lake=lengths["lakefile.lean"])
+        if cost != release["cost"]:
+            raise ValueError(f"release source counts differ: {cost}")
     return lib
 
 def main(after=None):
@@ -67,7 +86,7 @@ def main(after=None):
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
-    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name", "package-debug", "named-path-cache"]
+    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name", "package-debug", "named-path-cache", "covered-pht"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
