@@ -1,0 +1,1941 @@
+{
+  "original": "23ac8a636906302ebc9ca9542e321f782f502891",
+  "selected": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
+  "patch": "91b7d9f9ceb2b048c25eb75c78331172839bf5ebef201de653a47399cabba05e",
+  "native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "roots": 37,
+  "types": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+  "ordinary": 4142,
+  "matched_lean": [
+    7416,
+    7389
+  ],
+  "matched_direct": [
+    7676,
+    7650
+  ],
+  "delta_inserted": 126,
+  "delta_deleted": 152,
+  "migration_lines": {
+    "ComparisonModel": 326,
+    "Inclusion": 146,
+    "Coverage": 46,
+    "OlderFitting": 141,
+    "OlderRemoves": 76,
+    "FittingInclusion": 93
+  },
+  "charges": "Each full maintained source file, including original-source version law (58 lines). Extra historical comparators and controls are separate.",
+  "gnu": {
+    "grown": "0f7fce55705934cbd774bf1d45781b2616beaf117543f531b7da5e074e190214",
+    "grown-out": "bfe7903f939b25a4643940be6eff2c3a35e6fa1628ddd34403fea283756da7c5",
+    "short": "7dcff9f9a75f944c4e7812d64c2ab04f8a25f06f1965ac282da78051fe2f3a3a",
+    "short-out": "00bee797830d8853a8ce5e58275bfff03c5dfd8323338df6f0dad6f5109ea7e4"
+  },
+  "window_observations": {
+    "grown": {
+      "size": 10392,
+      "queries": {
+        "directory": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              336
+            ],
+            [
+              9176,
+              1216
+            ]
+          ],
+          "bytes_requested": 1616,
+          "distinct_bytes": 1616
+        },
+        "geometry": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              7840,
+              320
+            ],
+            [
+              512,
+              1
+            ],
+            [
+              550,
+              1
+            ]
+          ],
+          "bytes_requested": 328,
+          "distinct_bytes": 328
+        },
+        "linked-pool": {
+          "ranges": [
+            [
+              512,
+              39
+            ]
+          ],
+          "bytes_requested": 39,
+          "distinct_bytes": 39
+        },
+        "operands": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              9360,
+              8
+            ],
+            [
+              440,
+              4
+            ],
+            [
+              464,
+              4
+            ],
+            [
+              488,
+              4
+            ],
+            [
+              400,
+              4
+            ],
+            [
+              404,
+              4
+            ],
+            [
+              408,
+              4
+            ],
+            [
+              424,
+              4
+            ],
+            [
+              428,
+              4
+            ],
+            [
+              432,
+              4
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              600,
+              8
+            ],
+            [
+              9540,
+              4
+            ],
+            [
+              572,
+              4
+            ],
+            [
+              560,
+              2
+            ],
+            [
+              562,
+              2
+            ],
+            [
+              568,
+              4
+            ],
+            [
+              588,
+              4
+            ],
+            [
+              564,
+              4
+            ],
+            [
+              584,
+              4
+            ]
+          ],
+          "bytes_requested": 146,
+          "distinct_bytes": 144
+        },
+        "objects": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              9360,
+              8
+            ],
+            [
+              444,
+              1
+            ],
+            [
+              446,
+              2
+            ],
+            [
+              468,
+              1
+            ],
+            [
+              470,
+              2
+            ],
+            [
+              492,
+              1
+            ],
+            [
+              494,
+              2
+            ],
+            [
+              10256,
+              8
+            ],
+            [
+              8252,
+              1
+            ],
+            [
+              8254,
+              2
+            ],
+            [
+              8276,
+              1
+            ],
+            [
+              8278,
+              2
+            ],
+            [
+              8300,
+              1
+            ],
+            [
+              8302,
+              2
+            ],
+            [
+              8324,
+              1
+            ],
+            [
+              8326,
+              2
+            ],
+            [
+              8348,
+              1
+            ],
+            [
+              8350,
+              2
+            ],
+            [
+              8372,
+              1
+            ],
+            [
+              8374,
+              2
+            ],
+            [
+              8396,
+              1
+            ],
+            [
+              8398,
+              2
+            ],
+            [
+              8420,
+              1
+            ],
+            [
+              8422,
+              2
+            ],
+            [
+              8444,
+              1
+            ],
+            [
+              8446,
+              2
+            ],
+            [
+              8468,
+              1
+            ],
+            [
+              8470,
+              2
+            ],
+            [
+              8492,
+              1
+            ],
+            [
+              8494,
+              2
+            ],
+            [
+              8516,
+              1
+            ],
+            [
+              8518,
+              2
+            ],
+            [
+              8540,
+              1
+            ],
+            [
+              8542,
+              2
+            ],
+            [
+              8564,
+              1
+            ],
+            [
+              8566,
+              2
+            ],
+            [
+              8588,
+              1
+            ],
+            [
+              8590,
+              2
+            ],
+            [
+              8612,
+              1
+            ],
+            [
+              8614,
+              2
+            ],
+            [
+              8636,
+              1
+            ],
+            [
+              8638,
+              2
+            ],
+            [
+              8660,
+              1
+            ],
+            [
+              8662,
+              2
+            ],
+            [
+              8684,
+              1
+            ],
+            [
+              8686,
+              2
+            ],
+            [
+              8688,
+              8
+            ],
+            [
+              8696,
+              8
+            ],
+            [
+              8708,
+              1
+            ],
+            [
+              8710,
+              2
+            ],
+            [
+              8732,
+              1
+            ],
+            [
+              8734,
+              2
+            ],
+            [
+              8756,
+              1
+            ],
+            [
+              8758,
+              2
+            ],
+            [
+              8780,
+              1
+            ],
+            [
+              8782,
+              2
+            ],
+            [
+              8784,
+              8
+            ],
+            [
+              8792,
+              8
+            ],
+            [
+              8804,
+              1
+            ],
+            [
+              8806,
+              2
+            ],
+            [
+              8828,
+              1
+            ],
+            [
+              8830,
+              2
+            ],
+            [
+              8832,
+              8
+            ],
+            [
+              8840,
+              8
+            ],
+            [
+              8852,
+              1
+            ],
+            [
+              8854,
+              2
+            ],
+            [
+              8876,
+              1
+            ],
+            [
+              8878,
+              2
+            ],
+            [
+              8900,
+              1
+            ],
+            [
+              8902,
+              2
+            ]
+          ],
+          "bytes_requested": 163,
+          "distinct_bytes": 163
+        }
+      }
+    },
+    "grown-out": {
+      "size": 74374,
+      "queries": {
+        "directory": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              73736,
+              392
+            ],
+            [
+              9176,
+              1216
+            ]
+          ],
+          "bytes_requested": 1672,
+          "distinct_bytes": 1672
+        },
+        "geometry": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              7840,
+              320
+            ],
+            [
+              74128,
+              1
+            ],
+            [
+              74373,
+              1
+            ]
+          ],
+          "bytes_requested": 328,
+          "distinct_bytes": 328
+        },
+        "linked-pool": {
+          "ranges": [
+            [
+              74128,
+              246
+            ]
+          ],
+          "bytes_requested": 246,
+          "distinct_bytes": 246
+        },
+        "operands": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              9360,
+              8
+            ],
+            [
+              440,
+              4
+            ],
+            [
+              464,
+              4
+            ],
+            [
+              488,
+              4
+            ],
+            [
+              400,
+              4
+            ],
+            [
+              404,
+              4
+            ],
+            [
+              408,
+              4
+            ],
+            [
+              424,
+              4
+            ],
+            [
+              428,
+              4
+            ],
+            [
+              432,
+              4
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              600,
+              8
+            ],
+            [
+              9540,
+              4
+            ],
+            [
+              572,
+              4
+            ],
+            [
+              560,
+              2
+            ],
+            [
+              562,
+              2
+            ],
+            [
+              568,
+              4
+            ],
+            [
+              588,
+              4
+            ],
+            [
+              564,
+              4
+            ],
+            [
+              584,
+              4
+            ]
+          ],
+          "bytes_requested": 146,
+          "distinct_bytes": 144
+        },
+        "objects": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              9360,
+              8
+            ],
+            [
+              444,
+              1
+            ],
+            [
+              446,
+              2
+            ],
+            [
+              468,
+              1
+            ],
+            [
+              470,
+              2
+            ],
+            [
+              492,
+              1
+            ],
+            [
+              494,
+              2
+            ],
+            [
+              10256,
+              8
+            ],
+            [
+              8252,
+              1
+            ],
+            [
+              8254,
+              2
+            ],
+            [
+              8276,
+              1
+            ],
+            [
+              8278,
+              2
+            ],
+            [
+              8300,
+              1
+            ],
+            [
+              8302,
+              2
+            ],
+            [
+              8324,
+              1
+            ],
+            [
+              8326,
+              2
+            ],
+            [
+              8348,
+              1
+            ],
+            [
+              8350,
+              2
+            ],
+            [
+              8372,
+              1
+            ],
+            [
+              8374,
+              2
+            ],
+            [
+              8396,
+              1
+            ],
+            [
+              8398,
+              2
+            ],
+            [
+              8420,
+              1
+            ],
+            [
+              8422,
+              2
+            ],
+            [
+              8444,
+              1
+            ],
+            [
+              8446,
+              2
+            ],
+            [
+              8468,
+              1
+            ],
+            [
+              8470,
+              2
+            ],
+            [
+              8492,
+              1
+            ],
+            [
+              8494,
+              2
+            ],
+            [
+              8516,
+              1
+            ],
+            [
+              8518,
+              2
+            ],
+            [
+              8540,
+              1
+            ],
+            [
+              8542,
+              2
+            ],
+            [
+              8564,
+              1
+            ],
+            [
+              8566,
+              2
+            ],
+            [
+              8588,
+              1
+            ],
+            [
+              8590,
+              2
+            ],
+            [
+              8612,
+              1
+            ],
+            [
+              8614,
+              2
+            ],
+            [
+              8636,
+              1
+            ],
+            [
+              8638,
+              2
+            ],
+            [
+              8660,
+              1
+            ],
+            [
+              8662,
+              2
+            ],
+            [
+              8684,
+              1
+            ],
+            [
+              8686,
+              2
+            ],
+            [
+              8688,
+              8
+            ],
+            [
+              8696,
+              8
+            ],
+            [
+              8708,
+              1
+            ],
+            [
+              8710,
+              2
+            ],
+            [
+              8732,
+              1
+            ],
+            [
+              8734,
+              2
+            ],
+            [
+              8756,
+              1
+            ],
+            [
+              8758,
+              2
+            ],
+            [
+              8780,
+              1
+            ],
+            [
+              8782,
+              2
+            ],
+            [
+              8784,
+              8
+            ],
+            [
+              8792,
+              8
+            ],
+            [
+              8804,
+              1
+            ],
+            [
+              8806,
+              2
+            ],
+            [
+              8828,
+              1
+            ],
+            [
+              8830,
+              2
+            ],
+            [
+              8832,
+              8
+            ],
+            [
+              8840,
+              8
+            ],
+            [
+              8852,
+              1
+            ],
+            [
+              8854,
+              2
+            ],
+            [
+              8876,
+              1
+            ],
+            [
+              8878,
+              2
+            ],
+            [
+              8900,
+              1
+            ],
+            [
+              8902,
+              2
+            ]
+          ],
+          "bytes_requested": 163,
+          "distinct_bytes": 163
+        }
+      }
+    },
+    "short": {
+      "size": 6296,
+      "queries": {
+        "directory": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              336
+            ],
+            [
+              5080,
+              1216
+            ]
+          ],
+          "bytes_requested": 1616,
+          "distinct_bytes": 1616
+        },
+        "geometry": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              3744,
+              320
+            ],
+            [
+              512,
+              1
+            ],
+            [
+              550,
+              1
+            ]
+          ],
+          "bytes_requested": 328,
+          "distinct_bytes": 328
+        },
+        "linked-pool": {
+          "ranges": [
+            [
+              512,
+              39
+            ]
+          ],
+          "bytes_requested": 39,
+          "distinct_bytes": 39
+        },
+        "operands": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              5264,
+              8
+            ],
+            [
+              440,
+              4
+            ],
+            [
+              464,
+              4
+            ],
+            [
+              488,
+              4
+            ],
+            [
+              400,
+              4
+            ],
+            [
+              404,
+              4
+            ],
+            [
+              408,
+              4
+            ],
+            [
+              424,
+              4
+            ],
+            [
+              428,
+              4
+            ],
+            [
+              432,
+              4
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              600,
+              8
+            ],
+            [
+              5444,
+              4
+            ],
+            [
+              572,
+              4
+            ],
+            [
+              560,
+              2
+            ],
+            [
+              562,
+              2
+            ],
+            [
+              568,
+              4
+            ],
+            [
+              588,
+              4
+            ],
+            [
+              564,
+              4
+            ],
+            [
+              584,
+              4
+            ]
+          ],
+          "bytes_requested": 146,
+          "distinct_bytes": 144
+        },
+        "objects": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              5264,
+              8
+            ],
+            [
+              444,
+              1
+            ],
+            [
+              446,
+              2
+            ],
+            [
+              468,
+              1
+            ],
+            [
+              470,
+              2
+            ],
+            [
+              492,
+              1
+            ],
+            [
+              494,
+              2
+            ],
+            [
+              6160,
+              8
+            ],
+            [
+              4156,
+              1
+            ],
+            [
+              4158,
+              2
+            ],
+            [
+              4180,
+              1
+            ],
+            [
+              4182,
+              2
+            ],
+            [
+              4204,
+              1
+            ],
+            [
+              4206,
+              2
+            ],
+            [
+              4228,
+              1
+            ],
+            [
+              4230,
+              2
+            ],
+            [
+              4252,
+              1
+            ],
+            [
+              4254,
+              2
+            ],
+            [
+              4276,
+              1
+            ],
+            [
+              4278,
+              2
+            ],
+            [
+              4300,
+              1
+            ],
+            [
+              4302,
+              2
+            ],
+            [
+              4324,
+              1
+            ],
+            [
+              4326,
+              2
+            ],
+            [
+              4348,
+              1
+            ],
+            [
+              4350,
+              2
+            ],
+            [
+              4372,
+              1
+            ],
+            [
+              4374,
+              2
+            ],
+            [
+              4396,
+              1
+            ],
+            [
+              4398,
+              2
+            ],
+            [
+              4420,
+              1
+            ],
+            [
+              4422,
+              2
+            ],
+            [
+              4444,
+              1
+            ],
+            [
+              4446,
+              2
+            ],
+            [
+              4468,
+              1
+            ],
+            [
+              4470,
+              2
+            ],
+            [
+              4492,
+              1
+            ],
+            [
+              4494,
+              2
+            ],
+            [
+              4516,
+              1
+            ],
+            [
+              4518,
+              2
+            ],
+            [
+              4540,
+              1
+            ],
+            [
+              4542,
+              2
+            ],
+            [
+              4564,
+              1
+            ],
+            [
+              4566,
+              2
+            ],
+            [
+              4588,
+              1
+            ],
+            [
+              4590,
+              2
+            ],
+            [
+              4592,
+              8
+            ],
+            [
+              4600,
+              8
+            ],
+            [
+              4612,
+              1
+            ],
+            [
+              4614,
+              2
+            ],
+            [
+              4636,
+              1
+            ],
+            [
+              4638,
+              2
+            ],
+            [
+              4660,
+              1
+            ],
+            [
+              4662,
+              2
+            ],
+            [
+              4684,
+              1
+            ],
+            [
+              4686,
+              2
+            ],
+            [
+              4688,
+              8
+            ],
+            [
+              4696,
+              8
+            ],
+            [
+              4708,
+              1
+            ],
+            [
+              4710,
+              2
+            ],
+            [
+              4732,
+              1
+            ],
+            [
+              4734,
+              2
+            ],
+            [
+              4736,
+              8
+            ],
+            [
+              4744,
+              8
+            ],
+            [
+              4756,
+              1
+            ],
+            [
+              4758,
+              2
+            ],
+            [
+              4780,
+              1
+            ],
+            [
+              4782,
+              2
+            ],
+            [
+              4804,
+              1
+            ],
+            [
+              4806,
+              2
+            ]
+          ],
+          "bytes_requested": 163,
+          "distinct_bytes": 163
+        }
+      }
+    },
+    "short-out": {
+      "size": 6296,
+      "queries": {
+        "directory": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              64,
+              336
+            ],
+            [
+              5080,
+              1216
+            ]
+          ],
+          "bytes_requested": 1616,
+          "distinct_bytes": 1616
+        },
+        "geometry": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              3744,
+              320
+            ],
+            [
+              780,
+              1
+            ],
+            [
+              1025,
+              1
+            ]
+          ],
+          "bytes_requested": 328,
+          "distinct_bytes": 328
+        },
+        "linked-pool": {
+          "ranges": [
+            [
+              780,
+              246
+            ]
+          ],
+          "bytes_requested": 246,
+          "distinct_bytes": 246
+        },
+        "operands": {
+          "ranges": [
+            [
+              0,
+              64
+            ],
+            [
+              5264,
+              8
+            ],
+            [
+              440,
+              4
+            ],
+            [
+              464,
+              4
+            ],
+            [
+              488,
+              4
+            ],
+            [
+              400,
+              4
+            ],
+            [
+              404,
+              4
+            ],
+            [
+              408,
+              4
+            ],
+            [
+              424,
+              4
+            ],
+            [
+              428,
+              4
+            ],
+            [
+              432,
+              4
+            ],
+            [
+              18,
+              2
+            ],
+            [
+              600,
+              8
+            ],
+            [
+              5444,
+              4
+            ],
+            [
+              572,
+              4
+            ],
+            [
+              560,
+              2
+            ],
+            [
+              562,
+              2
+            ],
+            [
+              568,
+              4
+            ],
+            [
+              588,
+              4
+            ],
+            [
+              564,
+              4
+            ],
+            [
+              584,
+              4
+            ]
+          ],
+          "bytes_requested": 146,
+          "distinct_bytes": 144
+        },
+        "objects": {
+          "ranges": [
+            [
+              0,
+              6
+            ],
+            [
+              5264,
+              8
+            ],
+            [
+              444,
+              1
+            ],
+            [
+              446,
+              2
+            ],
+            [
+              468,
+              1
+            ],
+            [
+              470,
+              2
+            ],
+            [
+              492,
+              1
+            ],
+            [
+              494,
+              2
+            ],
+            [
+              6160,
+              8
+            ],
+            [
+              4156,
+              1
+            ],
+            [
+              4158,
+              2
+            ],
+            [
+              4180,
+              1
+            ],
+            [
+              4182,
+              2
+            ],
+            [
+              4204,
+              1
+            ],
+            [
+              4206,
+              2
+            ],
+            [
+              4228,
+              1
+            ],
+            [
+              4230,
+              2
+            ],
+            [
+              4252,
+              1
+            ],
+            [
+              4254,
+              2
+            ],
+            [
+              4276,
+              1
+            ],
+            [
+              4278,
+              2
+            ],
+            [
+              4300,
+              1
+            ],
+            [
+              4302,
+              2
+            ],
+            [
+              4324,
+              1
+            ],
+            [
+              4326,
+              2
+            ],
+            [
+              4348,
+              1
+            ],
+            [
+              4350,
+              2
+            ],
+            [
+              4372,
+              1
+            ],
+            [
+              4374,
+              2
+            ],
+            [
+              4396,
+              1
+            ],
+            [
+              4398,
+              2
+            ],
+            [
+              4420,
+              1
+            ],
+            [
+              4422,
+              2
+            ],
+            [
+              4444,
+              1
+            ],
+            [
+              4446,
+              2
+            ],
+            [
+              4468,
+              1
+            ],
+            [
+              4470,
+              2
+            ],
+            [
+              4492,
+              1
+            ],
+            [
+              4494,
+              2
+            ],
+            [
+              4516,
+              1
+            ],
+            [
+              4518,
+              2
+            ],
+            [
+              4540,
+              1
+            ],
+            [
+              4542,
+              2
+            ],
+            [
+              4564,
+              1
+            ],
+            [
+              4566,
+              2
+            ],
+            [
+              4588,
+              1
+            ],
+            [
+              4590,
+              2
+            ],
+            [
+              4592,
+              8
+            ],
+            [
+              4600,
+              8
+            ],
+            [
+              4612,
+              1
+            ],
+            [
+              4614,
+              2
+            ],
+            [
+              4636,
+              1
+            ],
+            [
+              4638,
+              2
+            ],
+            [
+              4660,
+              1
+            ],
+            [
+              4662,
+              2
+            ],
+            [
+              4684,
+              1
+            ],
+            [
+              4686,
+              2
+            ],
+            [
+              4688,
+              8
+            ],
+            [
+              4696,
+              8
+            ],
+            [
+              4708,
+              1
+            ],
+            [
+              4710,
+              2
+            ],
+            [
+              4732,
+              1
+            ],
+            [
+              4734,
+              2
+            ],
+            [
+              4736,
+              8
+            ],
+            [
+              4744,
+              8
+            ],
+            [
+              4756,
+              1
+            ],
+            [
+              4758,
+              2
+            ],
+            [
+              4780,
+              1
+            ],
+            [
+              4782,
+              2
+            ],
+            [
+              4804,
+              1
+            ],
+            [
+              4806,
+              2
+            ]
+          ],
+          "bytes_requested": 163,
+          "distinct_bytes": 163
+        }
+      }
+    }
+  },
+  "ordinary_and_source_writes": [
+    "grown 10392 -> 74374 [(564, 4), (7848, 8), (32, 8), (56, 2), (10392, 63982), (8328, 8), (9392, 8), (9384, 8), (9400, 8), (7896, 8), (7928, 8)]",
+    "short 6296 -> 6296 [(564, 4), (3752, 8), (780, 246), (96, 8), (104, 8), (4232, 8), (5296, 8), (5288, 8), (5304, 8), (3800, 8), (3832, 8)]"
+  ],
+  "old_admission": [
+    "short: earlier=true new=true",
+    "grown: earlier=false new=true"
+  ],
+  "window_controls": [
+    "71442 concrete window comparisons",
+    "32 ordered disjoint writes, 100 one-byte prefix reads: 1326703 ns",
+    "128 ordered disjoint writes, 100 one-byte prefix reads: 5241293 ns",
+    "512 ordered disjoint writes, 100 one-byte prefix reads: 21854240 ns",
+    "2048 ordered disjoint writes, 100 one-byte prefix reads: 91671982 ns"
+  ],
+  "nix": {
+    "patchelf": {
+      "size": 266328,
+      "writes": [
+        [
+          265435,
+          155
+        ]
+      ],
+      "elapsed_ns": [
+        5547618,
+        4350627,
+        4259283,
+        4201618,
+        4201906,
+        4222803,
+        4131953
+      ],
+      "source": "bcba7a57f3301f83bd848d3bed48766fbe0588f0f25d6c13263fe4fc60540e32",
+      "published": "f0dc24f8d34741eb7cf09e7a8f989f0bbd3517f28e6911199cab8a6252bd6c55"
+    },
+    "zlib": {
+      "size": 199560,
+      "writes": [
+        [
+          198387,
+          92
+        ]
+      ],
+      "elapsed_ns": [
+        3501401,
+        3362120,
+        3346440,
+        3347160,
+        3349944,
+        3359688,
+        3332024
+      ],
+      "source": "d201fa3e1db568f20ab2bd81e4642b27196edc25075a0436014cd6b22cf1e074",
+      "published": "6b0d73bf9feeb6cbc4865176b6074e442274f1527db1f427c1fe6640a0133410"
+    },
+    "sqlite": {
+      "size": 1912904,
+      "writes": [
+        [
+          1909791,
+          151
+        ]
+      ],
+      "elapsed_ns": [
+        33164202,
+        33092233,
+        33030552,
+        32715540,
+        33104457,
+        33001464,
+        33156026
+      ],
+      "source": "1ffaa02f05d427c940bf838bcd6a8f2e630744f6d08b95351a7a40b23b381b5b",
+      "published": "aec36db060980dbb785fd8698b159a32fba939fb8dec7a93dd5617d88e41a099"
+    }
+  },
+  "remove": [
+    "DYNAMIC 129976+496, retained pool 196608+1871",
+    "d201fa3e1db568f20ab2bd81e4642b27196edc25075a0436014cd6b22cf1e074  ../nix/zlib",
+    "649657db891e6760c0cb14f598cfb010e83f00cdbf7ffd6f7ee8c137336beba2  predicted",
+    "649657db891e6760c0cb14f598cfb010e83f00cdbf7ffd6f7ee8c137336beba2  normal.so"
+  ],
+  "wheel_provider": {
+    "native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+    "provider_argv": [
+      "--set-soname",
+      "librelocanswer-b9b03f23.so.1",
+      "--remove-rpath"
+    ],
+    "cases": {
+      "actual": [
+        "b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8",
+        "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+        "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+        "73",
+        "[(65032, 8), (1624, 154), (96, 8), (104, 8), (65688, 8), (67992, 8), (67984, 8), (68000, 8), (65160, 8), (65192, 8)] then []"
+      ],
+      "with-runpath": [
+        "2a7e83b0bdfe9619726d02ab2b400dfee1408a1c48862237e8a3965a56f4f44f",
+        "c7190019cf4a753c8d61165dc8ed02e7c44935decca7a3b7340105d1ca995aa3",
+        "98883b3323433759299990ae9500f0bf08c01f41630040592ee1d4017b0f246a",
+        "73",
+        "[(65048, 8), (1765, 29), (96, 8), (104, 8), (67992, 8), (67984, 8), (68000, 8), (65176, 8), (65208, 8)] then [(65024, 384)]"
+      ],
+      "subscriber": [
+        "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+        "d0b0560a1add285ed42dbd9a45087089357aca5b21c73e7d583ecec216c25b46",
+        "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+        "73 29",
+        "SONAME admitted, composite refused"
+      ]
+    },
+    "relocated": 73,
+    "graft_withdrawn": 1
+  },
+  "wheel_importer": [
+    "2 first writes; 2 second writes; both files match relocated=73 provider-withdrawn=1",
+    "original b53da95d0fd3c3bb59307ae5c583bbf9f71ac536397acb69b628315468c58793",
+    "mid d5c86ce89b377f83e33eab875953297fa9d22621d5e278bafd82764247a78453",
+    "published 8880c9175a46bcdc6ef852948857029e5ebf45bed6e9f11d9078c78c4f10579d"
+  ],
+  "axioms": [
+    "Wheel.View.schedule_eq: [propext, Classical.choice, Quot.sound]",
+    "Wheel.View.run_source: []",
+    "Comparison.sourceInclusion: [propext, Classical.choice, Quot.sound]",
+    "Comparison.boundedWindow: [propext, Classical.choice, Quot.sound]",
+    "Comparison.retainedFromSites: [propext, Classical.choice, Quot.sound]",
+    "Comparison.namedInclusion: [propext, Classical.choice, Quot.sound]",
+    "Comparison.removeFile: [propext, Classical.choice, Quot.sound]",
+    "Comparison.fittingPositive: [propext, Classical.choice, Quot.sound]",
+    "Comparison.nixFile: [propext, Classical.choice, Quot.sound]"
+  ],
+  "cold_replay": {
+    "exit": 0,
+    "ordinary_rebuilt": true,
+    "source": "fresh 23ac8a636 archive plus the exact windows.patch; all patched proof source bytes compared to 30327376f",
+    "strict_kernel": "Audit and FittingInclusion",
+    "comparison_source_hashes": {
+      "Axioms.lean": "66db2f6b8a5514606f4db67a2519f9196bb7ce1dd10a438920b8a9d15e4cdb04",
+      "BeforeCases.lean": "8ed98063a4feb6734cd5ec67f5da59ca65cadd530ed04c19ab216bcf987d286a",
+      "ComparisonModel.lean": "e08c900fe6030b87a634e9ffb58575864ae76f471a7b15e073412f3db0c01565",
+      "Coverage.lean": "2adea053e2952c2ac03331279a2624551c34c4589c5c27b0668b4d9e8ee1682f",
+      "FittingInclusion.lean": "3cee4181d299410b0336baa338be09a19db408815cc0106938e9aec6c961a859",
+      "Growing.lean": "8205b1de201a12025c8fac5d3664517dd78e0e20e1a4dc084ad15b36038ff410",
+      "Inclusion.lean": "4ea05b9b668f61b2fdd439d3dde8291cfeb10f4b1e8c5edb55b2561188dc0a45",
+      "OlderFitting.lean": "f344442dffda4adaaa8dd4f7eba6c3c92b72cdfac1614f25ae1fb559bb72f3f9",
+      "OlderRemoves.lean": "94ea034dca84b4e8f6969b120be8e534cf2f4ed298afeea1560395af6f3a8f10",
+      "Spans.lean": "17aa5853a0746f0054f7f36dbb5136bc285ba2707ff33f208ab71e80fcb6522c",
+      "WheelOperands.lean": "30d80432c5970eebfa973e59b6b77d639d492e20e09fb92a1233337be581a8ac",
+      "WindowsControls.lean": "7b32a3e8adb87f0aa9047d0eb1bfee513c7092fd08949c534e1f1f6aabd4729a"
+    },
+    "real_package_checks": "both rebuilt auditwheel file actions, positive and refusal, three Nix packages, changed zlib RPATH remove",
+    "gnu": [
+      "short 6296 6296 7dcff9f9a75f944c4e7812d64c2ab04f8a25f06f1965ac282da78051fe2f3a3a 00bee797830d8853a8ce5e58275bfff03c5dfd8323338df6f0dad6f5109ea7e4",
+      "grown 10392 74374 0f7fce55705934cbd774bf1d45781b2616beaf117543f531b7da5e074e190214 bfe7903f939b25a4643940be6eff2c3a35e6fa1628ddd34403fea283756da7c5"
+    ],
+    "repeat_importer": [
+      "2 first writes; 2 second writes; both files match relocated=73 provider-withdrawn=1",
+      "original 02116360da401187d5830295f0e66b2232a7f0ff86d67fd43c92afe2a9bdbbef",
+      "mid 21fff783e349367fa71b5cf247f8de60a98ea0c04310bcee22f7f251eb1668d1",
+      "published 0488f2a71caac571cf361c4018683c892586c38872045aafe7eba154b31f16dd"
+    ],
+    "fixture_hash_note": "The auditwheel importer RUNPATH includes its generated temporary donor location. Each independent fixture compares the exact captured source/midpoint/final for that complete invocation."
+  }
+}
