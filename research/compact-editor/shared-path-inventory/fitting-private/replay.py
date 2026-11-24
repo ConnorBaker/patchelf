@@ -1,5 +1,6 @@
 """Build the pinned public tools from source in a disposable archive and replay the comparison."""
 import hashlib
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,6 +28,12 @@ with tempfile.TemporaryDirectory(prefix="patchelf-private-runpath-build-") as tm
     subprocess.run(["lake", "build", "patchelf"], cwd=editor, check=True)
     assert hashlib.sha256(native.read_bytes()).hexdigest() == expected
     shutil.copy2(native, w / "selected")
+    shutil.copyfile(HERE/"Incompatible.lean",w/"Incompatible.lean")
+    env = dict(os.environ, LEAN_PATH=str(w)+os.pathsep+str(editor/".lake/build/lib/lean"))
+    axioms = subprocess.check_output(["lean","-DwarningAsError=true","-o","Incompatible.olean","Incompatible.lean"],
+                                    cwd=w,env=env,text=True).strip()
+    assert axioms == "'fixedIndexConflict' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    subprocess.run(["leanchecker","--fresh","Incompatible"],cwd=w,env=env,check=True)
     subprocess.run(["git", "apply", HERE / "local-filter.patch"], cwd=w, check=True)
     subprocess.run(["lake", "build", "patchelf"], cwd=editor, check=True)
     for file in ["elf.h", "patchelf.h", "patchelf.cc"]:
