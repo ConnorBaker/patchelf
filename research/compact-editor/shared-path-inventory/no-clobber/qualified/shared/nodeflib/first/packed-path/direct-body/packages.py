@@ -105,10 +105,14 @@ int main(int argc,char**argv){
             assert finalIndex==(idx+len(path)+1 if dormant else idx)
             print(label,'dormant',dormant, 'old/new index',idx,finalIndex,
                   'retired bytes',slot,'provides',73,37,flush=True)
+        (w/f'{label}-mid.so').write_bytes(mid.read_bytes())
+        (w/f'{label}-end.so').write_bytes(end.read_bytes())
     oldpath=w
     w=w.with_name('relocated')
     oldpath.rename(w)
-    assert loaded(w/'moved.so').stdout==b'37 1\n' and loaded(w/'elected.so').stdout==b'73 1\n'
+    for label,_ in [*editors,('upstream',reference)]:
+        assert loaded(w/f'{label}-end.so').stdout==b'37 1\n'
+        assert loaded(w/f'{label}-mid.so').stdout==b'73 1\n'
     for k in (False,True):
         src=w/'libapp-1.so';out=w/'upstream-needed.so'
         flags=['--no-clobber-old-sections'] if k else []
