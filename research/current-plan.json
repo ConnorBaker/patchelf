@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T01:55:12Z",
+  "updated_utc": "2026-11-24T01:59:36Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -490,7 +490,7 @@
       "evidence": "prior-art-and-library-reuse.md",
       "actual_comparison": "lean-api-audits/sdk-436-stable-437-rc1/README.md",
       "fitting_wp": "lean-api-audits/vcgen-foreign-fitting-437rc1/README.md",
-      "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
+      "current_ref_check": "On November 24, git ls-remote --refs against leanprover/lean4 returned 49 stable and 89 RC tags in the reviewed 4.x series. Highest stable v4.36.0 (611c117b) and highest RC v4.37.0-rc1 (0b77e129) match the reviewed pins. Mathlib 31ce06ea still has the fixed-digit inverse in Mathlib/Data/Nat/Digits/Lemmas.lean. The compiled three-way word comparison used matching Lean/Mathlib 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
     "upstream_ref_check": "November 23: git ls-remote --heads upstream master staging unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. No unstable head was advertised. Staging is an ancestor of master.",
