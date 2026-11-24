@@ -89,10 +89,19 @@ def verify(cpp,selected,candidate,p,profile="first"):
     pool=bytes.fromhex(a['old_pool'])
     assert b'libselected.so\0' in pool and b'X'*len(OLD) in pool and set(bytes.fromhex(b['old_pool']))=={ord('Z')}
     assert a['old_pool']==result['candidate']['off-large']['files']['out']['old_pool'] and original['old_table']!=a['old_table']
-    if profile in ('fitting','growing'):
+    if profile in ('fitting','growing','resident'):
         cases=result['candidate']
         for key,rec in cases.items():
             if not key.startswith('on-'):
+                continue
+            if profile=='resident' and ('absent-resident' in key or 'resident-absent' in key):
+                resident_first='resident-absent' in key
+                assert rec['rc']==1 and 'requires an existing-path SET' in rec['stderr']
+                assert rec['stdout']==(OLD+'\n\n' if resident_first else '\n')
+                for name,f in rec['files'].items():
+                    committed=(resident_first and name=='resident')
+                    assert f['changed_time']==committed and f['provider']==(29 if committed else 17)
+                    assert (f['sha256']!=result['originals'][name]['sha256'])==committed
                 continue
             assert rec['stdout']==result['cpp'][key]['stdout']
             refused=(profile=='fitting' and key=='on-large')
@@ -122,7 +131,7 @@ def verify(cpp,selected,candidate,p,profile="first"):
 if __name__=='__main__':
     import argparse
     parser=argparse.ArgumentParser()
-    parser.add_argument("--profile", choices=("first","fitting","growing"), default="first")
+    parser.add_argument("--profile", choices=("first","fitting","growing","resident"), default="first")
     parser.add_argument("tools", nargs=3, type=Path)
     args=parser.parse_args()
     tools=[a.resolve() for a in args.tools]
