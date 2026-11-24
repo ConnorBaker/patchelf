@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T11:23:18Z",
+  "updated_utc": "2026-11-24T11:33:12Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -9,7 +9,7 @@
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/README.md",
+    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/main-root.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -53,7 +53,7 @@
     "proof_distribution": "1ae46bcf2f335c254c1cd1c8b84d6ca23b58046a"
   },
   "current_gate": {
-    "status": "4d139b33c consumes the named SONAME rows for PRINT and the dependency and path rows for cache BUILD. The proposed Nix loader used its note on a working package. SET refuses a feasible equal-name identity on distinct owners. The fitting RUNPATH constructor remains shipped. Against 37d4007d6 the change costs eight ordinary and proof-inclusive lines, with the same 63 passes, two failures and ten skips.",
+    "status": "1ae46bcf2 rebuilds proofs after Main changes and reproduces the native from 4d139b33c. That executable consumes the named SONAME rows for PRINT and the dependency and path rows for cache BUILD. The proposed Nix loader used its note on a working package. SET refuses a feasible equal-name identity on distinct owners. The fitting RUNPATH constructor remains shipped. Against 37d4007d6 the change costs eight ordinary and proof-inclusive lines, with the same 63 passes, two failures and ten skips.",
     "next_action": "Derive the numeric fields of a resident dependency replacement from the source. Separate the structures which elect a version filename or a DYNAMIC row from the fields whose values a request changes. Price the complete command proof against fitting SET. On shared-rpath require the relocated package, original subscribers and original loader requirements to hold together before selecting a new placement.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
@@ -229,7 +229,16 @@
         "source": "compact-editor/needed-listing/named-soname/README.md",
         "resolver_law": "compact-editor/needed-listing/named-soname/CacheRoles.lean",
         "consumer": "compact-editor/needed-listing/named-soname/proposed-loader/README.md",
-        "false_refusal": "compact-editor/needed-listing/named-soname/identity.py"
+        "false_refusal": "compact-editor/needed-listing/named-soname/identity.py",
+        "library_build": {
+          "revision": "457689ba3",
+          "evidence": "compact-editor/needed-listing/named-soname/verification/main-root.md",
+          "result": "The actual library, executable and imported proof target build with the explicit Editor submodule glob and Main; native digest agrees with the selected release."
+        }
+      },
+      "shared_rpath_and_relocations": {
+        "evidence": "compact-editor/shared-path-inventory/no-clobber/next-rela/relative-prefix/README.md",
+        "result": "On 37d4007d6, two private policies pass all three official shared-path edits. Moving RELA adds 56 ordinary lines and changes one of five live original-address reads after replacing a provider. Re-encoding relative relocations adds 102, changes two of five, and can require a newer loader ABI. Neither is selected."
       }
     }
   },
