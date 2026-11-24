@@ -3,6 +3,8 @@ import argparse
 import deletion
 import resolution_note
 import rename
+import package_options
+import nodeflib_formats
 import prepend
 import dynamic_objects
 import interpreter
@@ -490,6 +492,7 @@ def main():
         relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
         program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         resolution_note.check(reference, args.editor.resolve(), work, run, sections)
+        package_options.check(reference, args.editor.resolve(), work, library, sections, run)
         rename.check(reference, args.editor.resolve(), work, library, sections, run)
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
@@ -498,6 +501,7 @@ def main():
         soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
         page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         foreign_formats.check(reference, args.editor.resolve(), work, run)
+        nodeflib_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
         foreign_readers.check(args.editor.resolve(), work)
         i386_paths.check(args.editor.resolve(), work, run)
