@@ -29,6 +29,17 @@ Each reopened RUNPATH contained only the glibc directory. The named section and 
 
 On that same package, the pristine file has six program headers and no PT_NOTE. The cached input has nine headers; its only PT_NOTE is row 7, at file offset 327680 with length 376. Standalone restricted SHRINK clears that row and leaves nine headers. In the final compound output row 7 remains PT_NULL; the only PT_NOTE is row 10 of 11, at offset 524904 with length 296. Indices are zero-based. The existing `Joint.singleRead` requirement that the active carrier come last with no earlier PT_NOTE already fits this final program table. Proving its projected bytes, the reused named section and the actual winning layout from the source remains necessary. [Earlier runtime and named-section laws](../../../../../resolution-note/first-build/affine-resource/ReadNote.lean) · [More general inventory on other package layouts](../../../../../resolution-note/first-build/load-tail/README.md)
 
+## Predicting the complete file from the original package
+
+The replay now computes the expected intermediate and final ELF using only the original cached bytes, the allowed prefix and the installed directory contents. It clears the elected cache section, body and carrier, and fits the new path in the original string slot. It builds the descriptor from the readable providers in the retained directory. On this geometry it rounds the new LOAD start above both the original file and LOAD memory ends, lays out the two added program rows and payload, and copies the old section directory with one cache row using the already-stored name. It gives the predicted files to the comparison only after construction. Changing the permitted directory changes the descriptor, section-table offset and published size.
+
+| Allowed directory | Predicted and published byte length | SHA-256 of the published file | Provider called by libpng |
+| --- | ---: | --- | --- |
+| Nix glibc | 527,184 | `84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4` | System zlib |
+| Nix zlib | 526,992 | `0be7f4e27ad2df89c92e042aa8a6651e3133b00008b0e3f51bbf14c416b50e59` | Nix zlib 1.3.2 |
+
+Both intermediate predictions matched restricted SHRINK byte for byte. Both final predictions matched the compound command byte for byte, agreed with the named and mapped descriptors, and decoded pixel `112233ff`. This independent Python calculation is scoped to these ELF64 little-endian packages with one retained absolute directory and the observed layout. It provides a check on a future Lean derivation. The original-source erasure law already reaches the actual continuation and its cache-absence check. The variable final construction still needs to reach ordinary Lean publication. [Prediction and running consumer](publication.py) · [Original-source erasure theorem and its limits](../cached-source/drop-original.md)
+
 ## What the ordered reader distinguishes
 
 On four GNU-linked AArch64 files the first section named `.note.nixos.ldcache` always returned A. Two allocated four-aligned note sections had distinct program headers. Both used owner `NixOS\0` and a four-byte descriptor, either `41 00 00 00` (A) or `42 00 00 00` (B). The first section used type `0x63a86cb6`. Changing only the second type and the program-header declaration order gave these results with the selected `ResolutionNote.inspect`.

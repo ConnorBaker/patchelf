@@ -45,6 +45,85 @@ def publications():
                   sha("\0".join(descriptor).encode()), observed["pixel"], observed["inflate"])
     assert len(outputs) == 1
 
+def predicted_files(source, allowed):
+    """Predict the two files for the observed middle cache row and one allowed directory."""
+    header, programs, named = directory(source)
+    program_table, section_table = header[4:6]
+    program_count, section_count, string_index = header[9], header[11], header[12]
+    section_name = b".note.nixos.ldcache"
+    _, note_header, note = named[section_name]
+    offset, length = note[4:6]
+    [(carrier_header, carrier)] = [(at, row) for at, row in programs if row[0] == 4]
+    assert carrier[2] == offset and carrier[5] == length
+    assert note_header != section_table + 64*(section_count-1)
+    shrunk = bytearray(source)
+    for start, size in [(carrier_header, 56), (offset, length), (note_header, 64)]:
+        shrunk[start:start+size] = bytes(size)
+
+    dyn = named[b".dynamic"][2]
+    pool = named[b".dynstr"][2][4]
+    rows = []
+    for tag, index in struct.iter_unpack("<qQ", source[dyn[4]:dyn[4]+dyn[5]]):
+        if tag == 0:
+            break
+        if tag in (1, 29):
+            value = source[pool+index:].split(b"\0", 1)[0]
+            rows.append((tag, index, value))
+    [(path_index, old)] = [(idx, value) for tag, idx, value in rows if tag == 29]
+    [target] = [part for part in old.split(b":") if part.startswith(allowed)]
+    needed = [value for tag, _, value in rows if tag == 1]
+    assert len(needed) == len(set(needed)) and os.access(target, os.X_OK)
+    assert not os.path.exists(target+b"/glibc-hwcaps") and len(target) < len(old)
+    candidates = [(name, target+b"/"+name) for name in sorted(needed) if os.access(target+b"/"+name, os.R_OK)]
+    headers = []
+    for _, path in candidates:
+        with open(path, "rb") as library:
+            headers.append(library.read(52))
+    assert any(h[:5] == source[:5] and h[18:20] == source[18:20] for h in headers)
+    shrunk[pool+path_index:pool+path_index+len(old)] = (target+b"\0").ljust(len(old), b"X")
+    desc = b"".join(name+b"\0="+path+b"\0" for name, path in candidates)+b"\0"
+
+    def aligned(n, alignment):
+        return (n+alignment-1)//alignment*alignment
+
+    payload = struct.pack("<III", 6, len(desc), 0x63a86cb6)+b"NixOS\0\0\0"+desc.ljust(aligned(len(desc), 4), b"\0")
+    loads = [row for _, row in programs if row[0] == 1]
+    assert loads[0][2:4] == (0, 0) and all(row[0] != 6 for _, row in programs)
+    page = max(size for size in (4096, 8192, 16384, 32768, 65536)
+               if all(row[2] % size == row[3] % size for row in loads))
+    start = aligned(max(len(source), *(row[3]+row[6] for row in loads)), page)
+    body = start+56*(program_count+2)
+    extent = body-start+len(payload)
+    program = struct.Struct("<II6Q").pack
+    table = shrunk[program_table:program_table+56*program_count]
+    table += program(1, 4, start, start, start, extent, extent, page)
+    table += program(4, 4, body, body, body, len(payload), len(payload), 4)
+    final = shrunk.ljust(start, b"\0")+table+payload
+
+    strings = struct.unpack_from("<II4QII2Q", shrunk, section_table+64*string_index)
+    spelling = shrunk[strings[4]:strings[4]+strings[5]].index(section_name+b"\0")
+    new_directory = aligned(len(final), 8)
+    final.extend(bytes(new_directory-len(final))+shrunk[section_table:section_table+64*section_count])
+    final.extend(struct.pack("<II4QII2Q", spelling, 7, 2, body, body, len(payload), 0, 0, 4, 0))
+    struct.pack_into("<QQ", final, 32, start, new_directory)
+    struct.pack_into("<H", final, 56, program_count+2)
+    struct.pack_into("<H", final, 60, section_count+1)
+    return shrunk, final
+
+
+def check_predictions():
+    for allowed, provider in [(glibc, system), (libdir, first)]:
+        shrunk, final = predicted_files(cached.read_bytes(), os.fsencode(allowed))
+        flags = ["--no-clobber-old-sections", "--allowed-rpath-prefixes", allowed, "--shrink-rpath"]
+        out = w/"forecast-check.so"
+        run(native, *flags, "--output", out, cached)
+        assert out.read_bytes() == shrunk
+        run(native, *flags, "--build-resolution-cache", "--output", out, cached)
+        assert out.read_bytes() == final
+        observed = observe(out, provider)
+        print("forecast", allowed, sha(shrunk), sha(final), observed["pixel"])
+
+
 def mixed_architecture():
     mixed, compatible, empty = (w/name for name in ("mixed", "compatible", "empty"))
     for path in (mixed, compatible, empty):
@@ -92,4 +171,4 @@ int main(void) {
 prep = here.parent/"nix.py"
 source = prep.read_text().split("    requests=",1)[0]
 sys.argv = [str(prep),str(native),str(native),str(cpp),str(here),str(root)]
-exec(compile(source+"    publications()\n    mixed_architecture()\n", str(prep), "exec"), globals())
+exec(compile(source+"    publications()\n    mixed_architecture()\n    check_predictions()\n", str(prep), "exec"), globals())
