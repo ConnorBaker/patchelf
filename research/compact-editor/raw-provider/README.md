@@ -2,6 +2,24 @@
 
 Keep the two provider queries distinct. An absolute raw-byte path with a readable, wrong-machine first library and a usable second library distinguishes them in a running process. Both editors' shrinks retain the second directory alone, and the guest prints `provider 31`. Both cache builders record both readable candidates in order, and the guest reads that descriptor from its own PT_NOTE. Replacing the shrink query with the cache's first readable match would retain only the wrong library. A real file set to that path failed to start with status 127. [Replay](replay.py) · [Native program](../../../editor/tests/resolution_note.py)
 
+A genuine x32 DSO gives the same class distinction. Both it and native x86-64 liblzma use machine 62. Nix x86-64 XZ Utils 5.8.4 ran with the x32 directory first and the native liblzma second. Upstream master SHRINK retained the x32 and glibc directories. The edited guest exited 127 with “wrong ELF class: ELFCLASS32”. Lean retained the native liblzma and glibc directories. The guest printed both version lines and exited 0. [Selected provider reader](../../../editor/Editor/SearchPath.lean) · [Upstream machine comparison](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L1748-L1766)
+
+To replay in a temporary directory, use the installed `XZ` and `Q` from the [Nix package runner](../raw-argv/x86-host/upstream-scripts/resident-7913/package.py), editor `dcf73c108`, upstream `2b4b49d36` and the Lean 4.36.0-rc2 SDK bin directory.
+
+```sh
+set -eu
+mkdir x32
+echo 'unsigned int lzma_version_number(void) { return 50080042U; }' > version.c
+"$sdk/clang" --target=x86_64-linux-gnux32 -ffreestanding -fPIC -c version.c -o version.o
+"$sdk/ld.lld" -m elf32_x86_64 -shared -soname liblzma.so.5 -o x32/liblzma.so.5 version.o
+"$cpp" --set-rpath "$PWD/x32:$("$lean" --print-rpath "$XZ")" --output original "$XZ"
+"$Q" ./original --version
+"$lean" --shrink-rpath --output lean-xz original
+"$cpp" --shrink-rpath --output upstream-xz original
+"$Q" ./lean-xz --version
+"$Q" ./upstream-xz --version
+```
+
 | First search position | Shrink at upstream 2b4b49d | Shrink at compact e9b1ef486 | Cache at both |
 |---|---|---|---|
 | A working library in a directory containing byte 0xff | Keeps the raw directory, guest returns 31 | UTF-8 conversion fails and the original destination survives | Records the raw candidate and the next candidate, guest returns 31 |
