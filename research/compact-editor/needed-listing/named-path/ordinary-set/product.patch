@@ -1,0 +1,26 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -195,7 +195,7 @@
+ 
+-/-- An edit must cover the same physical section entries the named operation selects. -/
+-def pathNames? (b : ByteArray) : E (Option Names) :=
++/-- SET checks the final named pathname. Other path requests require both original owners. -/
++def pathNames? (b : ByteArray) (allowSet := false) : E (Option Names) :=
+   withPath b fun dyn str _ => do
+     let v ← image b
+-    require (dyn.base == v.dynamic.base && str.base == v.strtab.base) "named path owners differ"
++    require (dyn.base == v.dynamic.base && (allowSet || str.base == v.strtab.base)) "named path owners differ"
+     v.names
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -258,3 +258,4 @@
+   let mut edited := b
+-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b) else pure none
++  let checkSet := c.setPath.isSome && !c.shrink && !c.removePath && c.addPath.isNone
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b checkSet) else pure none
+   let names := paths.getD []
+@@ -327,2 +328,4 @@
+       throw (IO.userError "changed original interpreter storage")
++  if checkSet && paths.isSome then
++    unless (← IO.ofExcept (Dynamic.printPath? edited)) == c.setPath do throw (IO.userError "emitted named path differs")
+   return edited
