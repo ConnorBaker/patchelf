@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "e66751d4e89ce6ddbd2ac7b4061bc34a7230d85918d59c4f522f90ab6e225d8f",
+      "editor/Editor/Dynamic.lean": "506624f8e3c54bd149ae35c7850ec04d093947c9d23ca83dc2eec0c71e0de3a1",
       "editor/Editor/DynamicPrefixProof.lean": "2051bd392ef24a6bdf0f3bb2fc023a9437ffe03f873bdd273055910a3ab9cc3c",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -27,14 +27,13 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "8a45af46deb9eb74bc126c1f580bebe5e269515b7d477457b3a2f5f32a5b09c0",
       "editor/Editor/output.cpp": "2c1996afc2d308c15d9e63318844892b338173c5e5e252c54c2b82f6e50884c7",
-      "editor/Main.lean": "eb33bd29c6467ef72ac40960c43fd70492194cc940d2dc3c300264ef45974878",
+      "editor/Main.lean": "72bab799448399eab61f889911937fe2fb83105aca618e12a3bf3609e6b081fa",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "ae555720000cc6298e91be8116ff1732ec99f15186003aeb32c3c516bf476efc",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Independently built and ran the ordinary command from pristine 7088f4f21 and 1ae46bcf2 Git archives. Their native executable bytes match.",
-    "compact_source_commit": "7088f4f21b3d8bd15f540ae855eb7881fc45392e",
-    "proof_only_build_note": "The selected source changes the fitting pathname proof and uses the corrected Lake library membership. Proof and kernel authentication have their own release. This receipt covers exact-source AOT builds and the stock upstream suite."
+    "compact_identity": "A clean build from the release Git archive produced the independently tested candidate executable byte for byte. All 27 build inputs and 25 maintained test sources match the records in the linked receipt.",
+    "compact_source_commit": "7b4c151868039630a07ecb40a892a10b69038cb4"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -68,17 +67,17 @@
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
-    "notes": "Freshly configured single upstream kit. Before each subject restore all original tests and modes from a tar archive, install a by-value executable and run make -j1 check. Compare executable bytes afterwards. Local debug build paths affect generated fixture hashes.",
-    "observed_work": "/tmp/patchelf-source-laws.ce2bO7TS/up"
+    "notes": "All three subjects used the same configured kit and a fresh extraction of the pristine tests archive. Each by-value binary was compared after the run. See the independent suite receipt for the archive digest and per-subject logs.",
+    "observed_work": "/tmp/patchelf-soname-independent.OLlaJlSL/official"
   },
   "executables": {
     "cpp": {
-      "sha256": "1d44c9e03340922886ccab411abaa36352a69b64a8a32c60eeb4e1791d92d63e",
-      "bytes": 4244432
+      "sha256": "81cf1321844ea212561a8d24d1f04767d7e27116ffda4912c495d5271a61fb0f",
+      "bytes": 4244448
     },
     "compact": {
-      "sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
-      "bytes": 8813984
+      "sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+      "bytes": 8817552
     }
   },
   "totals": {
@@ -144,47 +143,14 @@
     "checked_in_tests_tree": "2b4b49d36b62690860414dd127f567be4f1f3208:tests",
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
-    "generated_fixture_sha256": {
-      "simple-pie": "afbb7538f47d2e1f1fcdc2342c820cd1cfa14ca8baf04f4fa69931f30984e7b0",
-      "simple": "3a8e9c86239b46c7ff1873df2e8843f31c89cecc5553aff6727441027f9fe92c",
-      "simple-execstack": "d2918cbe6fc7ba773aebff49c163b7325c146d3bc875ac09619c940761113e25",
-      "main": "42ab41547f859ff9a98d699b235371dfec2fb060c2c16bf75d5c0725c668e584",
-      "main-no-pie": "7d0eb332537ec5b6b486bba168cfd6f89ac3e1b09ada234f2399ce8c71ec9148",
-      "main-no-pie-rpath": "d8a1acee11b87b642bcda3cf4271dab780328c383d4b5990a92a02ed66ac86be",
-      "main-emit-relocs": "d2dc26c61039d7981b7b58977498176419cd3c0c6b39fc9cba315fab3bdcf0d3",
-      "pad-to-page": "8870e6afadba796ea0d475441ec1a4522fe937b97cd8a258350df17073dfca0e",
-      "too-many-strtab": "49004d9ba825fd163746f2cf7d299bfcd595be89d861b1c82a1f277578b619f5",
-      "main-scoped": "179997928b5c0a13d20672fd04852e0c3e0a873d395e5ad0dfd671a2f13f8e92",
-      "big-dynstr": "6d71b5311034d553e1cd14d12dacdc20b839224ecbd9aaaef163aec387b10f06",
-      "no-rpath": "9c3907c1b5268503b1282c133a340d10b1452afdfce870d30e4143ea195af306",
-      "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "6057a50aa2e435a23c919056beb196b5a2cc5b1082292c94c1f150be76d5cef1",
-      "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "1fcf519a0b1703838a8c4ee0f1f65b1fa6618b9a224b9ec9fd0b4475d97b28f0",
-      "libfoo-scoped.so": "58425ccf762461db05d3f0b2c342a0d6db31357b167b9f4d05371178c7c67f24",
-      "libbar.so": "f8c1cb9d424701adb960bc77a3f2ff36d559e124e9175757839c3bf54080ac52",
-      "libbar-scoped.so": "0ccd39f34ec32a4b1f73a22c5581d61e59161662117a00e34ae38fd3702e96e8",
-      "libsimple.so": "5d3c9a1d8024dcdb29f87ff958d8d218d62aaa65f3805b692426c16acda29f1a",
-      "libsimple-execstack.so": "11d72665b6b2db2ba02898b78e1416a99cfd86534201e6fb2bc4a632226f440a",
-      "libbuildid.so": "5d3c9a1d8024dcdb29f87ff958d8d218d62aaa65f3805b692426c16acda29f1a",
-      "libtoomanystrtab.so": "11b4ad6877485e3cba832bfa531b17674260ece036f695c30a61e1e9b850cad4",
-      "many-syms-no-pie": "2576a84c37c26f02052eba2628e53cb60ad08aca13f6a0c47654e27d7684d07c",
-      "notes-after-interp": "40f7327466df094ea39fba5362a46b0d9a5ffedd902e108cc41d92db10c6be38",
-      "phdr-corruption.so": "eb0b99cea070b3adde7990beb2e95bc6ecb56847cb8ebe6ac8ff70b187c147df",
-      "pht-collision.so": "7281e4b84df718598cdfa5136fa1fce592d345aab46bf3f5b5f3e065e3fcf870",
-      "libcustom-init.so": "316c34fbeb4ede31cc6f35ca9f634bf973812bfc50a060041edd9b19d2b8a259",
-      "many-syms-main": "7285b0f8579917c56da5d9648e2b336fa5cd11b8d5b4201d8714c29a544d1a57",
-      "libmany-syms.so": "3878908483ce888ebd5350e33717202ed880d6bd145d7511c12afae80e6bf712",
-      "liboveralign.so": "5d3c9a1d8024dcdb29f87ff958d8d218d62aaa65f3805b692426c16acda29f1a",
-      "libshared-rpath.so": "862901837bcbdf5c5909db0f3fdfb2f75b2622822597beee4314c6b78a8865e3"
-    },
-    "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size."
+    "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size.",
+    "pristine_generated_tests_tar_sha256": "16b556004a18dd51955b2098788841e33f1308b4e0fc6e97848b857701a6c25e"
   },
   "baseline": {
-    "git_object": "8a2986a779197d3842c6a479b4e15b2ef0e35941:editor/tests/upstream-suite.json",
-    "sha256": "d9780dac262224bf8afa3057b8b1b55244eba1aef4174e99a13c39c5045cbe84",
+    "git_object": "74f50ee606c7b2001dacf06542e287ede2ff7830:editor/tests/upstream-suite.json",
+    "sha256": "ca7cea4e924a1bec63bb5f7dd1587de13fa272c1c52b516b482d4491a7c6077d",
     "native_sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
-    "scope": "Previous native rerun against identical upstream fixture restores in this kit."
+    "scope": "The previous release also ran against the same restored fixtures as the selected release and configured C++."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -193,7 +159,7 @@
   "official_prebuilt_sources": {
     "page_size": 4096,
     "interpreter_only_operand": "/lib/ld-linux-aarch64.so.1",
-    "scope": "Standalone interpreter checks and complete output hashes retain the recorded 4d139b33c source. The ordinary native is byte-identical on 1ae46bcf2 and 7088f4f21. All official compound prebuilt scripts ran again in the current suite.",
+    "scope": "Standalone interpreter measurements and output hashes below belong to 4d139b33c. The selected executable ran the official compound prebuilt scripts in this release.",
     "cases": {
       "no-rpath-alpha": {
         "elf_class": 2,
@@ -1449,10 +1415,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.md",
-    "current_receipt": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.json.gz",
+    "current_command": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
+    "current_receipt": "../../research/compact-editor/needed-listing/named-soname/two-readers/independent-suite.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The selected 7088f4f21 receipt covers fresh AOT builds and the complete official suite. The earlier named SONAME release contains maintained, installed and matched-operation results for the identical native. The registered Main release retains the 1ae46bcf2 dependency traces and independent stock suite.",
+    "scope": "Source-pinned stock and maintained suites cover the selected SONAME executable. The standalone prebuilt, installed interpreter and installed debug measurements retain their recorded source and native hashes.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1476,6 +1442,7 @@
     "previous_package_interface_suite": "../../research/compact-editor/package-interface/whole-suite/README.md",
     "previous_named_path_suite": "../../research/compact-editor/needed-listing/named-path/release/README.md",
     "previous_named_soname_suite": "../../research/compact-editor/needed-listing/named-soname/verification/README.md",
-    "previous_registered_main_suite": "../../research/compact-editor/needed-listing/named-soname/verification/main-root.md"
+    "previous_registered_main_suite": "../../research/compact-editor/needed-listing/named-soname/verification/main-root.md",
+    "previous_proof_refactor": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.json.gz"
   }
 }

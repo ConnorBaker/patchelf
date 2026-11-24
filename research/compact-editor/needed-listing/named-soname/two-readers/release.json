@@ -1,0 +1,82 @@
+{
+  "release_source": "7b4c151868039630a07ecb40a892a10b69038cb4",
+  "release_editor_tree": "47b36ce01a4c6bb585ba7e03000d22fd78553c36",
+  "upstream_cpp_tests": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "previous_release_source": "7088f4f21b3d8bd15f540ae855eb7881fc45392e",
+  "prospective_suite_receipt": "independent-suite.json.gz",
+  "prospective_suite_sha256": "5144280f2c6f4da2b7a5889394fcab395b7789c6d9180fbbe136c7c1ddc20466",
+  "native": {
+    "sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+    "bytes": 8817552
+  },
+  "rebuild": {
+    "command": "git archive 7b4c151868039630a07ecb40a892a10b69038cb4 editor | tar -x in a fresh directory; cd editor && lake build patchelf",
+    "toolchain": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+    "log_tail": [
+      "\u2714 [57/57] Built patchelf:exe (165ms)",
+      "Build completed successfully (57 jobs)."
+    ]
+  },
+  "compared": {
+    "compile_and_build_inputs": 27,
+    "maintained_test_sources": 25,
+    "complete_inventory": "All tracked non-proof Lean and C++ editor sources, Lake configuration, toolchain selection and every maintained Python/C test match the byte hashes in independent-suite.json.gz. The check compared both file set and content.",
+    "research_harness_hashes": {
+      "research/compact-editor/raw-provider/component-split/whole-suite/maintained.py": "12077e465b0c8355bde138ffda0f7daf414943bfa2507b5dfcf2508339e2a670",
+      "research/compact-editor/needed-listing/named-soname/compare.py": "6c18495d406715748fd0420c46850ce677cc89ae41fa06aca70c52ab740d703f"
+    },
+    "supplementary_test_tree": "93ce92edcc26c3ece6f0fb6ec61e318ea13ed8b7",
+    "supplementary_lookup_c_sha256": "4b45e4438842d28227fbaf708ef57e8d95d8d4451cf9fc00827da9fdbe8efd56",
+    "candidate_patch_hashes": {
+      "direct.patch": "693f75d59d3b683d0615269cbb3624c2bc20b04978b0e99eac7011b35ceee7e4",
+      "visible.patch": "0129ea59d8bdf6d74bead39a70b652d8bf29cf33f811edea133a684a3ff61a5e",
+      "diagnostics.patch": "d0c5d41d900b0c9d7fdbd2996daef2d700b0d4aca44e71f2a1eeb5d4386bd44e"
+    }
+  },
+  "tests": {
+    "stock_distinct_scripts": 74,
+    "automake": {
+      "cpp": {
+        "TOTAL": 75,
+        "PASS": 65,
+        "SKIP": 10,
+        "XFAIL": 0,
+        "FAIL": 0,
+        "XPASS": 0,
+        "ERROR": 0
+      },
+      "base": {
+        "TOTAL": 75,
+        "PASS": 63,
+        "SKIP": 10,
+        "XFAIL": 0,
+        "FAIL": 2,
+        "XPASS": 0,
+        "ERROR": 0
+      },
+      "candidate": {
+        "TOTAL": 75,
+        "PASS": 63,
+        "SKIP": 10,
+        "XFAIL": 0,
+        "FAIL": 2,
+        "XPASS": 0,
+        "ERROR": 0
+      }
+    },
+    "maintained_subprocesses": {
+      "cpp": 443,
+      "editor": 676,
+      "other": 826,
+      "qemu-aarch64_be": 16,
+      "qemu-arm": 29,
+      "qemu-armeb": 20,
+      "qemu-i386": 33,
+      "readelf": 236,
+      "scanner": 10
+    },
+    "prior_soname_observations": 55,
+    "prior_soname_changed_stderr_only": 12,
+    "separate_in_place_changed_stderr_only": 4
+  }
+}
