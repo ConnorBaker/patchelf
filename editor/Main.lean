@@ -242,7 +242,7 @@ def main (args : List String) : IO UInt32 := do
     for file in c.inputs do
       let src ← readInput file
       let out ← change src c
-      if c.output.isSome || out != src then
+      if c.output.isSome || !c.clearVersions.isEmpty || out != src then
         Editor.writeOutput ((c.output.filter (!·.isEmpty)).getD file) out
     return (0 : UInt32)
   catch e =>

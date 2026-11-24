@@ -72,11 +72,16 @@ def versions(reference, compact, d, library, sections, run):
                 assert run([probe,dst,'fresh_api',ordinal,'vapi','unversioned']).stdout.split()[:4] == ['11','-1','-1','11']
         no_change = d/'absent'
         shutil.copy2(provider,no_change)
-        os.utime(no_change, ns=(123456789,123456789))
-        run([tool,'--clear-symbol-version','unused_name',no_change])
-        assert no_change.read_bytes() == provider.read_bytes()
-        if tool == compact:
-            assert no_change.stat().st_mtime_ns == 123456789
+        no_change.chmod(0o751)
+        for file,args,rewrites in ((no_change,[],False),
+                                   (no_change,['--clear-symbol-version','unused_name'],True),
+                                   (lib,clear+clear,True)):
+            before = file.read_bytes()
+            os.utime(file,ns=(123456789,123456789))
+            mode = file.stat().st_mode
+            run([tool,*args,file])
+            assert file.read_bytes() == before and file.stat().st_mode == mode
+            assert (file.stat().st_mtime_ns != 123456789) == rewrites
         bad = d/'invalid'
         bad.write_bytes(b'not ELF')
         partial = d/'partial.so'
