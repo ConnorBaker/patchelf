@@ -80,10 +80,10 @@ def selected_status():
     if receipt != (ledger.parent / suite["supplementary_evidence"]["current_receipt"]).resolve():
         raise ValueError("plan and suite ledger refer to different package test receipts")
     package_tests = json.loads(gzip.decompress(checked(receipt, selected["suite_receipt_sha256"])))
-    measured = None
+    executed_fixed = None
     if package_tests.get("schema") == "source-bound-automake-v1":
         verifier = research / "compact-editor/active-table-source/lld-first/release-ledger/verify.py"
-        measured = runpy.run_path(str(verifier))["verify"](package_tests, suite, selected, research)
+        executed_fixed = runpy.run_path(str(verifier))["verify"](package_tests, suite, selected, research)
         tested_source = package_tests["source"]
         tested_upstream = package_tests["upstream"]
         tested_binary = package_tests["binary"]
@@ -127,12 +127,12 @@ def selected_status():
                               ("total_with_direct_release_authentication", authenticated)):
             if selected["cost"][key] != measured:
                 raise ValueError(f"plan differs from release inputs for {key}: {measured}")
-    version = version_verdicts(selected, suite, research, ledger) if measured is None and "version_definitions" in selected["upstream_tests"] else {}
+    version = version_verdicts(selected, suite, research, ledger) if executed_fixed is None and "version_definitions" in selected["upstream_tests"] else {}
     for name, tool in (("lean", "compact"), ("cpp", "cpp")):
         totals = suite["totals"]
         if "combined_fixed_automake_entries" in totals:
             role = "candidate" if name == "lean" else "reference"
-            tested = dict(measured[role] if measured is not None else package_tests["stock"]["profiles"]["fixed"][role]["tests"])
+            tested = dict(executed_fixed[role] if executed_fixed is not None else package_tests["stock"]["profiles"]["fixed"][role]["tests"])
             for group in ("placement", "additional_packaging", "legacy_note_packages"):
                 if group in package_tests:
                     cases = package_tests[group]["profiles"][role]["tests"]
