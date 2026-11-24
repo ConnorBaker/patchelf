@@ -1,6 +1,6 @@
 # From the original cached package to the quiet in-place writer
 
-The original Nix libpng admits the complete flagged command for two different allowed prefixes. The source constructor computes the removed cache, the shortened search path, the later descriptor and the exact final file. Both predictions agreed with the selected executable, including the bytes of every retained string-table window. A PNG decoder independently read pixel `112233ff` in both outputs. Which zlib satisfied `inflate` depended on the selected prefix. [Public constructor](Connect.lean) · [File and process comparisons](compound-original.py)
+The original Nix libpng admits the complete flagged command for two different allowed prefixes. The source constructor computes the removed cache, the shortened search path, the later descriptor and the exact final file. Both predictions agreed with the selected executable, including the bytes of every retained string-table window. A PNG decoder independently read pixel `112233ff` in both outputs. Which zlib satisfied `inflate` depended on the selected prefix. [Importable package constructor](PngPackage.lean) · [Compositional law](Connect.lean) · [File and process comparisons](compound-original.py)
 
 | Allowed original directory | Four SHRINK results in NEEDED order | Descriptor | Final SHA-256 | Running inflate |
 | --- | --- | --- | --- | --- |
@@ -8,6 +8,8 @@ The original Nix libpng admits the complete flagged command for two different al
 | Nix zlib | hit, miss, miss, miss | 81 bytes, 1 entry | 0be7f4e27ad2df89c92e042aa8a6651e3133b00008b0e3f51bbf14c416b50e59 | Nix zlib 1.3.2 |
 
 ## What the caller supplies
+
+Importing `PngPackage` exposes `CachedSource.png` and runs no fixture. Its three byte-keyed classifiers describe the stable snapshot used by these installations. A four-line standalone client checks the exported type; the more general `connect` also accepts stateful initial provider readings. [Independent import](PngClient.lean)
 
 The pure inputs are the original file, prefix spelling, a stateful classifier for SHRINK's candidate providers, its initial state, and two separate classifications for BUILD's directory-hint and file-readability observations. A source construction for first placement supplies the two independent Nix instances. In particular, the chosen placement follows from the original header layout and occupied ranges. The caller supplies neither a successful edit nor an equation for the desired output. The result exposes the chosen target, the original role roster, all four ordered write lists, BUILD's elected names and descriptor, the final strict named/linked path readings, the named and runtime cache descriptors, and the former string-table bytes actually protected by the file operation. [Placement and first-write permissions](../../../../../resolution-note/first-build/affine-resource/ordered-programs/PngPlacement.lean) · [Original three-write erasure](drop-original.md) · [Final insertion](ReusedCacheConstruction.lean)
 
@@ -33,11 +35,11 @@ On each real command, strace saw the input open, the four candidate opens/misses
 | Final reusable cache insertion and views | 200 |
 | Kept fitting edit, quiet command and composition | 196 (65 + 64 + 67) |
 | Concrete source condition for this GNU package's original placement | 113 |
-| Placement specialization, including its imports | 7 |
+| Importable package constructor and placement adapter, including imports | 11 |
 
-The 712-line increment gives 8,014 Lean lines beside the selected 7,302 at its 37 registered entries. The ordinary command remains at 4,179. Including the existing support would give 8,277, and the existing authentication would give 8,403. These comparisons price the complete research construction up to the callable source function, before any new registration or release verifier. The kernel tests, system-call driver and counterfactuals are separate. The additional scope is a public source implication for this compound family with an original placement condition on these two real profiles. This measurement supplies no size reduction for the production command.
+The 716-line increment gives 8,018 Lean lines beside the selected 7,302 at its 37 registered entries. The ordinary command remains at 4,179. Including the existing support would give 8,281, and the existing authentication would give 8,407. These comparisons price the complete research construction up to the callable source function, before any new registration or release verifier. The kernel tests, system-call driver and counterfactuals are separate. The additional scope is a public source implication for this compound family with an original placement condition on these two real profiles. This measurement supplies no size reduction for the production command.
 
-With the selected native and SDK on PATH, run the following from the rebased repository. The script takes a clean 392703b19 archive, pins Batteries from the existing clone, builds the 87-job proof closure and discards its private stage at the end.
+With the selected native and SDK on PATH, run the following from the rebased repository. The script checks the independent import in the fresh kernel and runs the package examples separately. It takes a clean 392703b19 archive, pins Batteries from the existing clone, builds the 87-job proof closure and discards its private stage at the end.
 
 ```sh
 python3 research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/drop-original.py --compound

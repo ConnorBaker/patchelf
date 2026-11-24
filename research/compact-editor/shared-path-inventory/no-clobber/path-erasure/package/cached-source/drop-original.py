@@ -108,14 +108,14 @@ with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     lean_env = os.environ|{"LEAN_PATH":str(stage)+":"+lean_path}
     modules = ["Dropped","Marker","Original"]
     if compound:
-        modules.extend(["FittingFlag","Restricted","ReusedCacheViews","ReusedCacheConstruction","Connect","PngPlacement"])
+        modules.extend(["FittingFlag","Restricted","ReusedCacheViews","ReusedCacheConstruction","Connect","PngPlacement","PngPackage","PngClient"])
     for module in modules:
         name = module+".lean"
         source = (repo/"research/compact-editor/resolution-note/first-build/affine-resource/ordered-programs"/name
                   if module == "PngPlacement" else here/name)
         shutil.copyfile(source,stage/name)
         subprocess.run(["lean","-DwarningAsError=true","-o",module+".olean",name],cwd=stage,env=lean_env,check=True)
-    for root_module in (["Connect","PngPlacement"] if compound else ["Original"]):
+    for root_module in (["PngClient"] if compound else ["Original"]):
         subprocess.run(["leanchecker","--fresh",root_module],cwd=stage,env=lean_env,check=True)
     def prepared(g):
         if compound:
