@@ -1,0 +1,100 @@
+{
+  "editor": "dcf73c108dd5898487b04e2fc040123352aae904",
+  "native": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "argv": [
+    "--print-soname",
+    "--set-soname",
+    "librelocanswer-b9b03f23.so.1",
+    "--remove-rpath"
+  ],
+  "original": "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+  "compound": {
+    "status": 1,
+    "stdout": "librelocanswer.so.1\n",
+    "stderr": "patchelf: changed initialized DYNAMIC object\n",
+    "digest": "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+    "name": "librelocanswer.so.1",
+    "originalMtime": true
+  },
+  "separate": [
+    {
+      "status": 0,
+      "stdout": "librelocanswer.so.1\n",
+      "stderr": "",
+      "digest": "d0b0560a1add285ed42dbd9a45087089357aca5b21c73e7d583ecec216c25b46",
+      "name": "librelocanswer-b9b03f23.so.1",
+      "originalMtime": false
+    },
+    {
+      "status": 1,
+      "stdout": "",
+      "stderr": "patchelf: changed initialized DYNAMIC object\n",
+      "digest": "d0b0560a1add285ed42dbd9a45087089357aca5b21c73e7d583ecec216c25b46",
+      "name": "librelocanswer-b9b03f23.so.1",
+      "originalMtime": false
+    }
+  ],
+  "fileEditMentions": {
+    "AbiFile": [
+      33,
+      35
+    ],
+    "ClearFile": [
+      21,
+      22
+    ],
+    "Compound": [
+      31,
+      34,
+      42
+    ],
+    "FirstPath": [
+      38,
+      39,
+      57,
+      58,
+      59,
+      83,
+      94
+    ],
+    "FlagFile": [
+      24,
+      25
+    ],
+    "NixFixup": [
+      35,
+      38,
+      40,
+      43
+    ],
+    "OneInput": [
+      86,
+      137,
+      175
+    ],
+    "Public": [
+      28,
+      31,
+      34
+    ],
+    "Published": [
+      35,
+      38
+    ],
+    "RemoveFile": [
+      30
+    ],
+    "SonameFile": [
+      77,
+      83
+    ],
+    "SourceFile": [
+      26,
+      27
+    ],
+    "Warning": [
+      22,
+      24
+    ]
+  }
+}
