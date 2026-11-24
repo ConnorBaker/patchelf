@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T15:46:00Z",
+  "updated_utc": "2026-11-24T15:53:00Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -55,7 +55,7 @@
   },
   "current_gate": {
     "status": "17b7f02a6 is the selected ordinary command, proof distribution and maintained test revision. It adds flagged dependency insertion that retains the original storage through a subsequent SET. The wheel constructor shares its stopped-row projection with the byte reader. The complete Lean distribution is 7,098 lines, 56 fewer than 6e2c9c9f8, and all AArch64 stock verdicts agree.",
-    "next_action": "Compare original-resource geometry for first cache BUILD on both Nix zlib and GNU hello. Check the old-section modifier across actual BUILD, DEBUG and rename changes. Separate documented bare SET cleanup from callers that explicitly retain former section contents, then test shared-path behavior on the emitted GNU package. Compare the common name assignment, row proof and argv alternatives against the full command and original-source guarantees.",
+    "next_action": "Compare original-resource geometry for first cache BUILD on both Nix zlib and GNU hello. Check the old-section modifier across actual BUILD, DEBUG and rename changes. Separate documented bare SET cleanup from callers that explicitly retain former section contents, then test shared-path behavior on the emitted GNU package. Compare the common name assignment, row proof and argv alternatives against the full command and original-source guarantees. Include downstream GNU strip and a compression round trip when comparing fresh placement on Ubuntu gzip.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -522,6 +522,12 @@
         "proof_review": "compact-editor/argv-table/proofs/selected/README.md",
         "parser_experiment": "compact-editor/argv-table/interpretation/README.md",
         "scope": "The shared final-filename equation drops 25 proof lines on unchanged 17b7 ordinary sources. The grouped parser separately preserves the complete public IO action for every raw argument list on 6e2c9c9f8 and saves five more whole lines than the equally proof-shared comparator. That grouped replacement is experimental."
+      },
+      "downstream_strip": {
+        "source": "17b7f02a6",
+        "comparison": "compact-editor/raw-argv/x86-host/upstream-scripts/strip-packages/README.md",
+        "scope": "After an 8,201-byte RUNPATH edit every tested gzip compresses data that decompresses to its original 163,840 bytes. After GNU strip the selected amd64 output still prints the version but misses the compression round trip under QEMU. The selected arm64 output works natively. Upstream retains both. A separate placement costs fewer bytes but fails to start after stripping on both architectures. The stock fixture still executes after stripping and re-editing.",
+        "next": "Derive a stable program-header and string-pool placement from original file and mapped space; verify GNU tooling preserves that relation, then rerun an installed package workload."
       }
     }
   },
