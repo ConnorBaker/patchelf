@@ -1,0 +1,169 @@
+{
+  "date": "2026-11-24",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "native_linux": "AArch64 glibc",
+  "old": "70333467d10fb93de6a7c44b5224e742ad4e18c4",
+  "integrated": "893699da6315bca3a80541d4666bdade053f5b90",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "kernels": [
+    {
+      "graph": "prior",
+      "native": "2b4cf74384d035b066496ce7152c73070d53161aba7ce47286083f69e80722ca",
+      "33types": "af2cf00d776f02c716ca64ec4b1e9796c33abd159afccb65840133b313c63215",
+      "fresh": true
+    },
+    {
+      "graph": "subject",
+      "native": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+      "33types": "a72121a1bc7671c138407a4a40d5d18fb71f3b3b32a02e13bc8f1b0600edf7e7",
+      "fresh": true
+    }
+  ],
+  "package": {
+    "flags": [
+      "norelro-first-none candidate 0 moved -1 1 1",
+      "norelro-first-none candidate 1 moved -1 1 1",
+      "norelro-first-debug candidate 0 moved 0 1 1",
+      "norelro-first-debug candidate 1 moved 0 1 1",
+      "norelro-existing-none candidate 0 fixed -1 1 1",
+      "norelro-existing-none candidate 1 fixed -1 1 1",
+      "norelro-existing-debug candidate 0 fixed 0 1 1",
+      "norelro-existing-debug candidate 1 fixed 0 1 1",
+      "relro-first-none candidate 0 moved -1 0 1",
+      "relro-first-none candidate 1 moved -1 0 1",
+      "relro-first-debug candidate 0 moved 0 0 1",
+      "relro-first-debug candidate 1 moved 0 0 1",
+      "relro-existing-none candidate 0 fixed -1 0 1",
+      "relro-existing-none candidate 1 fixed -1 0 1",
+      "relro-existing-debug candidate 0 fixed 0 0 1",
+      "relro-existing-debug candidate 1 fixed 0 0 1"
+    ],
+    "first_flags_reference_and_prior": [
+      "norelro-first-none reference 0 moved -1 1 1",
+      "norelro-first-none joined 0 moved -1 0 0",
+      "norelro-first-debug reference 0 moved 0 1 1",
+      "norelro-first-debug joined 0 moved 0 0 0",
+      "relro-first-none reference 0 moved -1 1 1",
+      "relro-first-none joined 0 moved -1 0 0",
+      "relro-first-debug reference 0 moved 0 1 1",
+      "relro-first-debug joined 0 moved 0 0 0"
+    ],
+    "cpp_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "cpp_native": "682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a",
+    "old_name_successes": 24,
+    "new_name_successes": 24,
+    "source_sha256": "580ab60d66ec103c092907f677bea64c76349a76f9bf3fb8cc796cf47e90fb1d",
+    "byte_identical_fallbacks": [
+      {
+        "keep": false,
+        "argv": [
+          "--add-needed",
+          "provider.so"
+        ],
+        "bytes": 328480,
+        "sha256": "6addfcdaf7a6a01b7d9f86af3a68f3099fc561f61e1743e45248db670d59f6cc"
+      },
+      {
+        "keep": false,
+        "argv": [
+          "--set-soname",
+          "libdemo.so"
+        ],
+        "bytes": 328480,
+        "sha256": "3585670a45e624a94298a8f338d9a151827448c13c3e3926624b9c5331294672"
+      },
+      {
+        "keep": false,
+        "argv": [
+          "--add-needed",
+          "provider.so",
+          "--no-default-lib"
+        ],
+        "bytes": 394088,
+        "sha256": "ea66963566526bb10a3f575eb7f1e264de775a96b81696f6bfc35198d3887b1d"
+      },
+      {
+        "keep": false,
+        "argv": [
+          "--no-default-lib"
+        ],
+        "bytes": 328480,
+        "sha256": "0e9752ffdf3022fd0b2364377c4460895c8a93193d24a97323cfc5cb5647c27e"
+      },
+      {
+        "keep": true,
+        "argv": [
+          "--add-needed",
+          "provider.so"
+        ],
+        "bytes": 328480,
+        "sha256": "a06c66a02a891c0a90e35c565e68142a17771cb23e768bb30e19314473642c48"
+      },
+      {
+        "keep": true,
+        "argv": [
+          "--set-soname",
+          "libdemo.so"
+        ],
+        "bytes": 328480,
+        "sha256": "f7cbfaf5a66956320dbb53f633a5c9853aa8a952146eaec942d45fcf5430d489"
+      },
+      {
+        "keep": true,
+        "argv": [
+          "--add-needed",
+          "provider.so",
+          "--no-default-lib"
+        ],
+        "bytes": 394088,
+        "sha256": "d83874b854a4435f3e36eec950766b9027fb52e0c9917446646b8b65865fa2b1"
+      },
+      {
+        "keep": true,
+        "argv": [
+          "--no-default-lib"
+        ],
+        "bytes": 328480,
+        "sha256": "0e9752ffdf3022fd0b2364377c4460895c8a93193d24a97323cfc5cb5647c27e"
+      }
+    ],
+    "prior_pie_refusals": 12,
+    "published_pies": [
+      "relro candidate False ['--add-needed', 'libextra.so'] extra1 1 0 1",
+      "relro candidate False ['--set-soname', 'librenamed.so'] extra0 1 0 1",
+      "relro candidate False ['--add-needed', 'libextra.so', '--no-default-lib'] extra1 1 0 1",
+      "relro candidate True ['--add-needed', 'libextra.so'] extra1 1 0 1",
+      "relro candidate True ['--set-soname', 'librenamed.so'] extra0 1 0 1",
+      "relro candidate True ['--add-needed', 'libextra.so', '--no-default-lib'] extra1 1 0 1",
+      "norelro candidate False ['--add-needed', 'libextra.so'] extra1 1 1 1",
+      "norelro candidate False ['--set-soname', 'librenamed.so'] extra0 1 1 1",
+      "norelro candidate False ['--add-needed', 'libextra.so', '--no-default-lib'] extra1 1 1 1",
+      "norelro candidate True ['--add-needed', 'libextra.so'] extra1 1 1 1",
+      "norelro candidate True ['--set-soname', 'librenamed.so'] extra0 1 1 1",
+      "norelro candidate True ['--add-needed', 'libextra.so', '--no-default-lib'] extra1 1 1 1"
+    ],
+    "source_readback": [
+      [
+        "relro-first-none.so",
+        "flag",
+        "source predicts all 9 ordered rows, identical mapped reads on [4096, 8192, 16384, 32768, 65536]"
+      ],
+      [
+        "relro-first-debug.so",
+        "flag",
+        "source predicts all 9 ordered rows, identical mapped reads on [4096, 8192, 16384, 32768, 65536]"
+      ],
+      [
+        "file-before.so",
+        "flag",
+        "source predicts all 9 ordered rows, identical mapped reads on [4096, 8192, 16384, 32768, 65536]"
+      ],
+      [
+        "relro-first-none.so",
+        "debug",
+        "source predicts all 9 ordered rows, identical mapped reads on [4096, 8192, 16384, 32768, 65536]"
+      ]
+    ],
+    "maintained": "debug_permissions and strengthened first DEBUG DSO/main control passed"
+  }
+}
