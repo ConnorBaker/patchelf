@@ -1,0 +1,36 @@
+source bfb2742116f67b71ee1ecbbcd1af9902220736dc4584e39096ed37125a330e13 (3, 0) [b'', b'_ITM_deregisterTMCloneTable', b'_ITM_registerTMCloneTable', b'__cxa_finalize', b'__gmon_start__', b'a_symbol_name', b'foo']
+stock reference-patchelf a_very_big_rpath_that_is_larger_than_original minimum 149 origin 0x208a8 (3, 0) 5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+stock reference-patchelf shrt_rpth minimum 113 origin 0x208a8 (3, 0) 5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+stock reference-patchelf a_very_big_rpath_that_is_larger_than_original__even_larger minimum 162 origin 0x30780 (3, 1) 5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+stock reference-patchelf mbol_name minimum 103 origin 0x208a8 (3, 0) 5a5a5a5a5a5a5a5a5a5a5a5a5a5a
+stock current a_very_big_rpath_that_is_larger_than_original minimum 149 origin 0x678 (4, 0) 615f73796d626f6c5f6e616d6500
+stock current shrt_rpth minimum 113 origin 0x678 (4, 0) 615f73796d626f6c5f6e616d6500
+stock current a_very_big_rpath_that_is_larger_than_original__even_larger minimum 162 origin 0x678 (4, 1) 615f73796d626f6c5f6e616d6500
+stock current mbol_name minimum 103 origin 0x2f0 (3, 0) 615f73796d626f6c5f6e616d6500
+compressed after SET a_very_big_rpath_that_is_larger_than_original GNU counts 3 0 DWARF and old VA preserved
+compressed after SET a_very_big_rpath_that_is_larger_than_original__even_larger GNU counts 3 1 DWARF and old VA preserved
+compressed after SET shrt_rpth GNU counts 3 0 DWARF and old VA preserved
+already compressed 2 to 3
+stripped 1 to 2
+linked False pool 0x278 54 headroom 2 selected 0x35c 47
+linked True pool 0x278 54 headroom 338 selected 0x278 47
+bounds False False reference-patchelf guest 47 print/set 1 1 patchelf: string table index out of bounds
+bounds False False current guest 47 print/set 1 1 patchelf: string table index out of bounds
+bounds False True reference-patchelf guest 47 print/set 1 1 patchelf: string table index out of bounds
+bounds False True current guest 47 print/set 1 1 patchelf: string table index out of bounds
+bounds True False reference-patchelf guest 47 print/set 0 0 ok
+bounds True False current guest 47 print/set 0 1 patchelf: inconsistent dynamic string table
+bounds True True reference-patchelf guest 47 print/set 0 0 ok
+bounds True True current guest 47 print/set 0 0 ok
+zlib False reference-patchelf 0 raw/NAR 1 True provider 1.3.1
+zlib False reference-patchelf 1 raw/NAR 0 False provider provider-0
+zlib False reference-patchelf 2 raw/NAR 0 False provider provider-1
+zlib False current 0 raw/NAR 1 True provider 1.3.1
+zlib False current 1 raw/NAR 0 False provider provider-0
+zlib False current 2 raw/NAR 0 False provider provider-1
+zlib True reference-patchelf 0 raw/NAR 1 True provider 1.3.1
+zlib True reference-patchelf 1 raw/NAR 1 True provider provider-0
+zlib True reference-patchelf 2 raw/NAR 1 True provider provider-1
+zlib True current 0 raw/NAR 1 True provider 1.3.1
+zlib True current 1 raw/NAR 0 False provider provider-0
+zlib True current 2 raw/NAR 0 False provider provider-1
