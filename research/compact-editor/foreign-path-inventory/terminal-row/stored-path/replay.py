@@ -38,6 +38,32 @@ def fixture(path, output):
     output.write_text('\n'.join(lines)+'\n')
 
 
+def singleton(work, args):
+    registry = runpy.run_path(str(HERE.parents[2]/'resolution-note/repeat/replay.py'))
+    release = registry['read_release']('singleton-name')
+    lib = registry['current_library'](args.library and args.library.resolve(), work, release)
+    for name, digest in release['interfaces'].items():
+        registry['checked'](lib/name, digest)
+    env = dict(os.environ, LEAN_PATH=os.pathsep.join(map(str, [work, lib])))
+    tool = 'Batteries/Tactic/OpenPrivate'
+    source = subprocess.check_output(['git', '-C', args.batteries, 'show', release['batteries']+':'+tool+'.lean'])
+    (work/tool).parent.mkdir(parents=True)
+    (work/(tool+'.lean')).write_bytes(source)
+    for name in ['Page.lean', 'Stored.lean']:
+        shutil.copyfile(HERE/name, work/name)
+    subprocess.run(['patch', '--batch', '--fuzz=0', '-p0', '-i', HERE/'singleton.patch'], cwd=work, check=True)
+    roots = ['StoredPath.residentPage', 'StoredPath.Original.bodies', 'StoredPath.Original.winner']
+    (work/'Audit.lean').write_text('import Stored\n'+''.join('#print axioms '+root+'\n' for root in roots))
+    for name in [tool, 'Page', 'Stored']:
+        subprocess.run(['lean', '-DwarningAsError=true', '-o', name+'.olean', name+'.lean'], cwd=work, env=env, check=True)
+    audit = subprocess.check_output(['lean', '-DwarningAsError=true', '-o', 'Audit.olean', 'Audit.lean'],
+                                    cwd=work, env=env, text=True)
+    assert audit.splitlines() == [f"'{r}' depends on axioms: [propext, Classical.choice, Quot.sound]" for r in roots]
+    print(audit, end='', flush=True)
+    if args.kernel:
+        subprocess.run(['leanchecker', '--fresh', 'Audit'], cwd=work, env=env, check=True)
+
+
 def replay(work, args):
     parent = runpy.run_path(str(HERE.parent / 'replay.py'))
     parent['run'](work, SimpleNamespace(batteries=args.batteries,kernel=False,library=args.library,cases=False))
@@ -84,4 +110,7 @@ if __name__ == '__main__':
     p.add_argument('--native',type=Path)
     p.add_argument('--kernel',action='store_true')
     p.add_argument('--kernel-control',action='store_true')
-    with tempfile.TemporaryDirectory(prefix='stored-path-replay-') as tmp: replay(Path(tmp),p.parse_args())
+    p.add_argument('--singleton',action='store_true',help='verify the reusable resident-name proof against 5badb5b09')
+    args = p.parse_args()
+    with tempfile.TemporaryDirectory(prefix='stored-path-replay-') as tmp:
+        (singleton if args.singleton else replay)(Path(tmp), args)
