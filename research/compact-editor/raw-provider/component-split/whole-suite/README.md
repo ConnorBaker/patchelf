@@ -23,3 +23,5 @@ python3 -B maintained.py /path/to/candidate /path/to/nar-scanner counts.json
 python3 -B installed.py /path/to/candidate /path/to/nar-scanner
 python3 -B limits.py /path/to/cpp /path/to/selected /path/to/candidate
 ```
+
+For this historical pure-split run use the maintained entry from 4bfac0f9f. The subsequent raw-byte release added a non-UTF-8 package to the maintained entry. That new case distinguishes the two executables. [Expanded maintained suite](../../raw-open/whole-suite/README.md)
