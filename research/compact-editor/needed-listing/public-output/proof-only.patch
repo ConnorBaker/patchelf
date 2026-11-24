@@ -1,0 +1,80 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -207,10 +207,6 @@
+ 
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)
+-
+-/-- Print ordered raw names. A lookup or stdout failure stops at its own position. -/
+-def CommandLaw.writeLines (lines : List (Except String ByteArray)) : IO Unit :=
+-  lines.forM fun name => do line (← IO.ofExcept name)
+ 
+ private def debugLine (msg : ByteArray) : BaseIO Unit :=
+   discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
+@@ -292,7 +288,7 @@
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+   if c.printNeeded then
+-    CommandLaw.writeLines (← IO.ofExcept (Dynamic.neededLines edited))
++    for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
+   if !c.removeNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+       (Dynamic.remove · false c.removeNeeded)
+--- a/editor/proofs/Needed.lean
++++ b/editor/proofs/Needed.lean
+@@ -32,6 +32,12 @@
+   | raw b =>
+     simp [readInput,bindIO,ExceptT.run_bind,lifted,EIO.toBaseIO,h]; rfl
+ 
++/-- The file's elected names are printed one result at a time, through the actual stdout stream. -/
++def CommandLaw.writeLines (lines : List (Except String ByteArray)) : IO Unit := do
++  for value in lines do
++    let name ← IO.ofExcept value
++    (← IO.getStdout).write (name.push 10)
++
+ theorem CommandLaw.needed_file {file src dyn pool : ByteArray} (f : Header.Format) (xs : List Dynamic.WordRow) (n : Nat)
+     (plain : Word.startsDash (Word.ofBytes file) = false)
+     (env : IO.getEnv "PATCHELF_DEBUG" w = ⟨mode,v⟩)
+@@ -46,7 +52,7 @@
+   have ac (d : Bool) : change src (cfg (some p) d) = (do
+       writeLines (Dynamic.neededNames pool xs)
+       pure src) := by
+-    cases d <;> simp [change,cfg,head,rows,IO.ofExcept,ByteArray.isEmpty]
++    cases d <;> simp [change,cfg,head,rows,IO.ofExcept,ByteArray.isEmpty,writeLines,line]
+   simp only [cfg,Option.toArray] at ac
+   change runWords [Word.text "--print-needed",p] w = _
+   have opts := parsed p plain
+@@ -56,16 +62,22 @@
+       ExceptT.run_bind,ExceptT.run_liftM,lifted,EIO.toBaseIO,env,acquired,ac,action,fileErrors,catchIO,pureIO]
+ 
+ namespace CommandLaw
++private theorem consLine (r : Except String ByteArray) (rs : List (Except String ByteArray)) :
++    writeLines (r :: rs) = (do line (← IO.ofExcept r); writeLines rs) := by
++  simp [writeLines,List.forIn_cons,line,bind_assoc]
++
+ theorem writeLines_append (left right : List (Except String ByteArray)) :
+     writeLines (left ++ right) = (do writeLines left; writeLines right) := by
+-  simp [writeLines]
++  induction left with
++  | nil => simp [writeLines]
++  | cons r rs ih => simp [consLine,ih,bind_assoc]
+ 
+ theorem writeLines_bad (earlier tail : List (Except String ByteArray))
+     (emitted : writeLines earlier w = .ok () t) :
+     writeLines (earlier ++ .error msg :: tail) w = .error (IO.userError msg) t := by
+   rw [writeLines_append]
+   simp only [bindIO,emitted]
+-  simp [bindIO,writeLines,IO.ofExcept]; rfl
++  simp [consLine,bindIO,IO.ofExcept]; rfl
+ 
+ theorem writeLines_failed (earlier tail : List (Except String ByteArray))
+     (emitted : writeLines earlier w = .ok () t) (stream : IO.getStdout t = ⟨s,u⟩)
+@@ -73,6 +85,6 @@
+     writeLines (earlier ++ .ok name :: tail) w = .error e v := by
+   rw [writeLines_append]
+   simp only [bindIO,emitted]
+-  simp [bindIO,writeLines,line,IO.ofExcept,
+-    baseLift,stream,failed]
++  simp [consLine,bindIO,line,IO.ofExcept,
++    pureIO,baseLift,stream,failed]
+ end CommandLaw

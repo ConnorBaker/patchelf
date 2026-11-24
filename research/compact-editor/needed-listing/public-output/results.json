@@ -1,0 +1,131 @@
+{
+  "native": {
+    "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19": {
+      "named_package_suite": "pass",
+      "raw_filename": "ff",
+      "result": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "source_identical": true
+    },
+    "dcdd99af4b42fe8491b1dbb0826e68b69a5cdc562f0a54b23bd825da8332bd63": {
+      "named_package_suite": "pass",
+      "raw_filename": "ff",
+      "result": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "source_identical": true
+    },
+    "fe5b867fa55f829bde050f29a144d59d70708ef087ed3f91a6a5290e0f586337": {
+      "named_package_suite": "pass",
+      "raw_filename": "ff",
+      "result": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "source_identical": true
+    }
+  },
+  "redirected": {
+    "1": {
+      "reference": {
+        "binary": "2300ce84cceef324a9c22e565f2561442c93ac53da5efbfa40e4a0ebaa2ead4d",
+        "stdout_regular_bytes": 12,
+        "redirected_status": 0,
+        "redirected_stderr": ""
+      },
+      "baseline": {
+        "binary": "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19",
+        "stdout_regular_bytes": 12,
+        "redirected_status": 0,
+        "redirected_stderr": ""
+      },
+      "shared": {
+        "binary": "dcdd99af4b42fe8491b1dbb0826e68b69a5cdc562f0a54b23bd825da8332bd63",
+        "stdout_regular_bytes": 12,
+        "redirected_status": 0,
+        "redirected_stderr": ""
+      },
+      "compact": {
+        "binary": "fe5b867fa55f829bde050f29a144d59d70708ef087ed3f91a6a5290e0f586337",
+        "stdout_regular_bytes": 12,
+        "redirected_status": 0,
+        "redirected_stderr": ""
+      }
+    },
+    "1024": {
+      "reference": {
+        "binary": "2300ce84cceef324a9c22e565f2561442c93ac53da5efbfa40e4a0ebaa2ead4d",
+        "stdout_regular_bytes": 12288,
+        "redirected_status": 0,
+        "redirected_stderr": ""
+      },
+      "baseline": {
+        "binary": "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19",
+        "stdout_regular_bytes": 12288,
+        "redirected_status": 1,
+        "redirected_stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n"
+      },
+      "shared": {
+        "binary": "dcdd99af4b42fe8491b1dbb0826e68b69a5cdc562f0a54b23bd825da8332bd63",
+        "stdout_regular_bytes": 12288,
+        "redirected_status": 1,
+        "redirected_stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n"
+      },
+      "compact": {
+        "binary": "fe5b867fa55f829bde050f29a144d59d70708ef087ed3f91a6a5290e0f586337",
+        "stdout_regular_bytes": 12288,
+        "redirected_status": 1,
+        "redirected_stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n"
+      }
+    }
+  },
+  "lean_streams": [
+    "all, stdout limit none, status 0, 3 lines",
+    "late, stdout limit none, status 1, 2 lines",
+    "all, stdout limit (some 0), status 1, 0 lines",
+    "late, stdout limit (some 1), status 1, 1 lines",
+    "late, stdout limit (some 2), status 1, 2 lines"
+  ],
+  "product_commit": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
+  "proof_distribution": "dc1c50fbd",
+  "cost": {
+    "base": {
+      "ordinary": 3751,
+      "product_proofs": 682,
+      "clients": 520,
+      "lean_union": 4953,
+      "proof_support": 106,
+      "distribution": 5199
+    },
+    "compact": {
+      "ordinary": 3755,
+      "product_proofs": 682,
+      "clients": 598,
+      "lean_union": 5035,
+      "proof_support": 109,
+      "distribution": 5284
+    },
+    "shared": {
+      "ordinary": 3762,
+      "product_proofs": 682,
+      "clients": 596,
+      "lean_union": 5040,
+      "proof_support": 109,
+      "distribution": 5289
+    },
+    "proof_only": {
+      "ordinary": 3751,
+      "product_proofs": 682,
+      "clients": 610,
+      "lean_union": 5043,
+      "proof_support": 109,
+      "distribution": 5292
+    }
+  }
+}

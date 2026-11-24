@@ -1,0 +1,132 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -207,6 +207,10 @@
+ 
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)
++
++/-- Print ordered raw names. A lookup or stdout failure stops at its own position. -/
++def CommandLaw.writeLines (lines : List (Except String ByteArray)) : IO Unit :=
++  lines.forM fun name => do line (← IO.ofExcept name)
+ 
+ private def debugLine (msg : ByteArray) : BaseIO Unit :=
+   discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
+@@ -288,7 +292,7 @@
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+   if c.printNeeded then
+-    for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
++    CommandLaw.writeLines (← IO.ofExcept (Dynamic.neededLines edited))
+   if !c.removeNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+       (Dynamic.remove · false c.removeNeeded)
+--- /dev/null
++++ b/editor/proofs/Needed.lean
+@@ -0,0 +1,78 @@
++import OneInput
++import Editor.DynamicPrefixProof
++
++open Editor CommandLaw
++open private CLI Word Word.text Word.raw Word.ofBytes Word.read Word.startsDash Word.bytes
++  Command Command.mk options processWords runWords readInput textInput change line from Main
++
++private def cfg (file : Option Word) (debug := false) : Command :=
++  Command.mk false file.toArray none none none debug false .empty false none false none false none false true {} false false false
++    [] [] {} false false false none none []
++
++private theorem parsed (file : Word) (plain : Word.startsDash file = false) :
++    options start [Word.text "--print-needed",file] = pure (some (cfg (some file))) := by
++  change options (cfg none) [file] = _
++  cases file with
++  | text s =>
++    rw [options]
++    · simp [options,cfg,Option.toArray,plain]
++    all_goals intros; cases (by assumption : Word.text s = _); revert plain; decide +kernel
++  | raw b => simp [options,cfg,Option.toArray,plain]
++
++private theorem lifted (x : BaseIO α) (w) :
++    (liftM x : CLI α).run w = .ok (.ok (x w).val) (x w).state := rfl
++
++private theorem readOk (file : Word) (h : Word.read file w = .ok src v) :
++    (readInput file).run w = .ok (.ok src) v := by
++  cases file with
++  | text s =>
++    simp only [Word.read] at h
++    simp [readInput,ExceptT.run_liftM, textInput,← bind_pure_comp,bindIO,catchIO,h]
++    rfl
++  | raw b =>
++    simp [readInput,bindIO,ExceptT.run_bind,lifted,EIO.toBaseIO,h]; rfl
++
++theorem CommandLaw.needed_file {file src dyn pool : ByteArray} (f : Header.Format) (xs : List Dynamic.WordRow) (n : Nat)
++    (plain : Word.startsDash (Word.ofBytes file) = false)
++    (env : IO.getEnv "PATCHELF_DEBUG" w = ⟨mode,v⟩)
++    (read : Word.read (Word.ofBytes file) v = .ok src wr) (head : Header.check src = .ok ())
++    (input : Dynamic.neededInput src = .ok (f,dyn,pool)) (extent : dyn.size / (2*f.width) = xs.length+n)
++    (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), Dynamic.cellAt f dyn j = .ok xs[j])
++    (stop : n = 0 ∨ ∃ value, Dynamic.cellAt f dyn xs.length = .ok (0,value)) :
++    mainBytes ["--print-needed".toUTF8,file] w = fileErrors (do writeLines (Dynamic.neededNames pool xs); return 0) wr := by
++  let p := Word.ofBytes file
++  have acquired := readOk p read
++  have rows := Dynamic.neededLines_source _ _ _ _ _ _ input extent live cells stop
++  have ac (d : Bool) : change src (cfg (some p) d) = (do
++      writeLines (Dynamic.neededNames pool xs)
++      pure src) := by
++    cases d <;> simp [change,cfg,head,rows,IO.ofExcept,ByteArray.isEmpty]
++  simp only [cfg,Option.toArray] at ac
++  change runWords [Word.text "--print-needed",p] w = _
++  have opts := parsed p plain
++  simp only [start,fileCommand,Option.map_none,Option.toArray] at opts
++  cases action : writeLines (Dynamic.neededNames pool xs) wr <;>
++    simp [runWords,processWords,opts,cfg,← Array.forIn_toList,List.forIn_cons,← bind_pure_comp,bindIO,baseLift,
++      ExceptT.run_bind,ExceptT.run_liftM,lifted,EIO.toBaseIO,env,acquired,ac,action,fileErrors,catchIO,pureIO]
++
++namespace CommandLaw
++theorem writeLines_append (left right : List (Except String ByteArray)) :
++    writeLines (left ++ right) = (do writeLines left; writeLines right) := by
++  simp [writeLines]
++
++theorem writeLines_bad (earlier tail : List (Except String ByteArray))
++    (emitted : writeLines earlier w = .ok () t) :
++    writeLines (earlier ++ .error msg :: tail) w = .error (IO.userError msg) t := by
++  rw [writeLines_append]
++  simp only [bindIO,emitted]
++  simp [bindIO,writeLines,IO.ofExcept]; rfl
++
++theorem writeLines_failed (earlier tail : List (Except String ByteArray))
++    (emitted : writeLines earlier w = .ok () t) (stream : IO.getStdout t = ⟨s,u⟩)
++    (failed : s.write (name.push 10) u = .error e v) :
++    writeLines (earlier ++ .ok name :: tail) w = .error e v := by
++  rw [writeLines_append]
++  simp only [bindIO,emitted]
++  simp [bindIO,writeLines,line,IO.ofExcept,
++    baseLift,stream,failed]
++end CommandLaw
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,4 +1,5 @@
+ import Lean
++import Needed
+ import Published
+ import FlagFile
+ import ClearedWord
+@@ -32,9 +33,11 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source] do
++      ``Editor.Dynamic.neededLines_source, ``CommandLaw.needed_file] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
++  for root in [``CommandLaw.writeLines_bad, ``CommandLaw.writeLines_failed] do
++    unless (← collectAxioms root) == #[``propext, ``Quot.sound] do throwError "line action axioms changed for {root}"
+   let mut types := ""
+   for root in roots do
+     let info ← getConstInfo root
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -16,4 +16,4 @@
+ 
+ [[lean_lib]]
+ name = "Audit"
+-roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot"]
++roots = ["Audit", "Needed", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot"]

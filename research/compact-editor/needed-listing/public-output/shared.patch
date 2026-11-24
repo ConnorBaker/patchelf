@@ -1,0 +1,242 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -336,21 +336,28 @@
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   afterInterpreterPrint src {c with printInterpreter := false}
+ 
++private def applyFile (c : Command) (file : Word) (src : ByteArray) : IO Unit := do
++  let out ← change src c
++  if c.output.isSome || !c.clearVersions.isEmpty || out != src then
++    let dest := (c.output.filter (!·.isEmpty)).getD file
++    if c.debug then
++      if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
++      debugLine ("writing ".toUTF8 ++ dest.bytes)
++    dest.write out
++
++private def processFile (c : Command) (file : Word) : CLI Unit := do
++  if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
++    debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
++  applyFile c file (← readInput file)
++
++private def withDebug (c : Command) : IO Command := do
++  return {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
++
+ private def processWords (args : List Word) : CLI UInt32 := do
+   if args.isEmpty then usage; return 1
+   let some c ← options {} args | return 0
+-  let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+-  for file in c.inputs do
+-    if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
+-      debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+-    let src ← readInput file
+-    let out ← change src c
+-    if c.output.isSome || !c.clearVersions.isEmpty || out != src then
+-      let dest := (c.output.filter (!·.isEmpty)).getD file
+-      if c.debug then
+-        if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
+-        debugLine ("writing ".toUTF8 ++ dest.bytes)
+-      dest.write out
++  let active ← withDebug c
++  for file in c.inputs do processFile active file
+   return (0 : UInt32)
+ 
+ private def runWords (args : List Word) : IO UInt32 := do
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
++open private CLI applyFile withDebug processFile processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+@@ -55,17 +55,20 @@
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+     (keepOld : Bool) (abi : Option String) (path : Option ByteArray) : IO UInt32 := do
+     let (d,b) ← readFileMode file
+-    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path)
+-    if !versions.isEmpty || out != b then
+-      if d then
+-        if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
+-        debugLine (s!"writing {file}").toUTF8
+-      writeOutput file out
++    applyFile (fileCommand (some file) build pg flag versions d keepOld abi path) (Word.text file) b
+     return 0
+ 
+ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+   (← IO.getStderr).putStrLn s!"patchelf: {e}"
+   return 1
++
++theorem processedOne {args : List Word} {c : Command} {file : Word} (nonempty : args.isEmpty = false)
++    (opts : options start args = pure (some c)) (inputs : Command.inputs c = #[file]) :
++    processWords args = (do
++      processFile (← withDebug c) file
++      return 0) := by
++  simp only [start,fileCommand,Option.map_none,Option.toArray] at opts
++  simp [processWords,nonempty,opts,inputs,← Array.forIn_toList]
+ 
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+@@ -74,15 +77,11 @@
+     main args = fileErrors (fileAction file build flag pg versions keepOld abi path) := by
+   let action := fileAction file build flag pg versions keepOld abi path
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+-    simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+-    simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+-      ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
++    rw [processedOne (args := args.map Word.text) (file := Word.text file) (by simpa using nonempty) opts rfl]
++    simp [processFile,withDebug,action,fileAction,readFileMode,Word.bytes,fileCommand,bind_assoc,readInput]
+     iterate 3 congr 1
+     funext level
+     cases level <;> simp [← bind_pure_comp]
+-    all_goals repeat' (congr 1; funext x)
+-    all_goals first | rfl | split <;> simp_all
+-    all_goals first | rfl | split <;> simp_all
+     all_goals rfl
+   change runWords _ = fileErrors action
+   simp only [runWords,processed,fileErrors]
+--- a/editor/proofs/Needed.lean
++++ b/editor/proofs/Needed.lean
+@@ -3,7 +3,7 @@
+ 
+ open Editor CommandLaw
+ open private CLI Word Word.text Word.raw Word.ofBytes Word.read Word.startsDash Word.bytes
+-  Command Command.mk options processWords runWords readInput textInput change line from Main
++  Command Command.mk options applyFile withDebug processFile processWords runWords readInput textInput change line from Main
+ 
+ private def cfg (file : Option Word) (debug := false) : Command :=
+   Command.mk false file.toArray none none none debug false .empty false none false none false none false true {} false false false
+@@ -49,11 +49,10 @@
+     cases d <;> simp [change,cfg,head,rows,IO.ofExcept,ByteArray.isEmpty]
+   simp only [cfg,Option.toArray] at ac
+   change runWords [Word.text "--print-needed",p] w = _
+-  have opts := parsed p plain
+-  simp only [start,fileCommand,Option.map_none,Option.toArray] at opts
++  simp only [runWords,processedOne rfl (parsed p plain) rfl]
+   cases action : writeLines (Dynamic.neededNames pool xs) wr <;>
+-    simp [runWords,processWords,opts,cfg,← Array.forIn_toList,List.forIn_cons,← bind_pure_comp,bindIO,baseLift,
+-      ExceptT.run_bind,ExceptT.run_liftM,lifted,EIO.toBaseIO,env,acquired,ac,action,fileErrors,catchIO,pureIO]
++    simp [processFile,applyFile,withDebug,cfg,← bind_pure_comp,bindIO,baseLift,ExceptT.run_bind,
++    ExceptT.run_liftM,EIO.toBaseIO,env,acquired,ac,action,fileErrors,catchIO,pureIO]
+ 
+ namespace CommandLaw
+ theorem writeLines_append (left right : List (Except String ByteArray)) :
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Tactic.OpenPrivate
+ import Batteries.Lean.LawfulMonad
+ open Editor CommandLaw
+-open private NameSet Command options argument change readInput debugLine from Main
++open private applyFile Word.write Word.bytes NameSet Command options argument change readInput debugLine from Main
+ namespace CommandLaw
+ 
+ private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+@@ -31,7 +31,7 @@
+   have ac (d : Bool) : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure src := by
+     cases d <;> simp [change,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO]
++  simp only [fileErrors,fileAction,applyFile,catchIO,bindIO]
+   cases h : readFileMode file w with
+   | error => simp only; fileResult
+   | ok pair t =>
+@@ -39,8 +39,7 @@
+     have := read d b t h
+     subst b
+     simp only [ac,pureIO]
+-    simp [empty]
+-    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
++    cases d <;> simp [fileCommand,Word.write,Word.bytes,empty,bindIO,baseLift]
+     · cases writeOutput file src t <;> fileResult
+     · cases writeOutput file src (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
+ /-- A fixed original symbol-version reading still reaches the normal in-place write.
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -2,7 +2,7 @@
+ import Editor.DynamicPrefixProof
+ import Batteries.Tactic.OpenPrivate
+ open Editor CommandLaw
+-open private Command options change readInput debugLine from Main
++open private applyFile Word.write Word.bytes Command options change readInput debugLine from Main
+ 
+ def CommandLaw.flagArgs (file : String) (keep : Bool) :=
+   (if keep then ["--no-clobber-old-sections"] else []) ++ ["--no-default-lib",file]
+@@ -30,7 +30,7 @@
+   have ac (d : Bool) : change src (fileCommand (some file) false none true {} d keep) = pure q.output := by
+     cases d <;> cases keep <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO]
++  simp only [fileErrors,fileAction,applyFile,catchIO,bindIO]
+   cases h : readFileMode file w with
+   | error => simp only; fileResult
+   | ok pair t =>
+@@ -38,7 +38,7 @@
+     have := read d b t h
+     subst b
+     simp [ac,pureIO,changed,bne]
+-    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
++    cases d <;> simp [fileCommand,Word.write,Word.bytes,bindIO,baseLift]
+     · cases writeOutput file q.output t <;> fileResult
+     · cases writeOutput file q.output (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
+ 
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ import Snapshot
+ open Editor Editor.ResolutionSearch
+-open private Command Command.mk options change readInput debugLine from Main
++open private applyFile Word.write Word.bytes Command Command.mk options change readInput debugLine from Main
+ 
+ theorem Editor.ResolutionCache.build_same
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+@@ -37,7 +37,7 @@
+     cases d <;> simp [trace,change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
+   refine ⟨t,?_,ht⟩
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
++  simp only [fileErrors,fileAction,applyFile,catchIO,bindIO,read,ac,he]
+   simp
+   rfl
+ 
+--- a/editor/proofs/Warning.lean
++++ b/editor/proofs/Warning.lean
+@@ -1,6 +1,6 @@
+ import Published
+ open Editor Editor.ResolutionSearch CommandLaw
+-open private change from Main
++open private applyFile Word.write Word.bytes change from Main
+ open private optsCache from Published
+ 
+ /-- Without libraries or a run path and with no existing note, the whole invocation exits successfully
+@@ -26,6 +26,6 @@
+     change (match warn.toBaseIO w' with | ⟨_,s⟩ => EST.Out.ok (ε := IO.Error) () s) = _
+     cases warn.toBaseIO w'; rfl
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO,read,act,reported,pureIO]
++  simp only [fileErrors,fileAction,applyFile,catchIO,bindIO,read,act,reported,pureIO]
+   simp
+   rfl
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -1,6 +1,6 @@
+ import OneInput
+ open Editor CommandLaw
+-open private Command options argument change from Main
++open private applyFile Word.write Word.bytes Command options argument change from Main
+ namespace OSAbi
+ 
+ def args (keep : Bool) (name file : String) :=
+@@ -40,7 +40,8 @@
+       pure (Header.setOsAbi src abi) := by
+     cases keep <;> simp [change,fileCommand,head,parsedName,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+   rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
+-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,ne,bne]
++  simp [fileErrors,fileAction,applyFile,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,ne,bne]
++  simp [fileCommand,Word.write]
+   simp only [← bind_pure_comp,bindIO]
+   cases writeOutput file (Header.setOsAbi src abi) wr <;> fileResult
+ end OSAbi
