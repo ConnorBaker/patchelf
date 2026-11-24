@@ -1,0 +1,249 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -771,8 +771,8 @@
+     .ok (chosen.index,chosen.bytes)
+   else .error "embedded NUL in dynamic name"
+ 
+-private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
+-  let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
++private def assignGrowing (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) (pending : Writes) : E (ByteArray × Writes) := do
++  let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := pending) fun (writes : Writes) (r : Reference) => do
+     let (role,name) := request (r.role,r.name)
+     let mut ws := writes
+     if role != r.role then
+@@ -786,6 +786,24 @@
+     require (index < 256^r.width) "string index exceeds reference field"
+     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
+   return (pool,writes)
++
++private def residentStep (f : Header.Format) (pool : ByteArray) (request : Request) (keep : Bool)
++    (ws : Writes) (r : Reference) : Option Writes := do
++  let (role,name) := request (r.role,r.name)
++  guard (role = r.role)
++  if name = r.name then return ws
++  guard (!keep || r.role.isPath)
++  let hit ← StringPool.resident pool name r.index
++  guard (hit.val < 256^r.width)
++  return if hit.val = r.index then ws else (r.offset,f.encode hit.val r.width) :: ws
++
++private def assign (f : Header.Format) (pool : ByteArray) (refs : List Reference) (request : Request) (keep : Bool) :
++    E (ByteArray × Writes) := loop [] refs where
++  loop (ws : Writes) : List Reference → E (ByteArray × Writes)
++    | [] => .ok (pool,ws)
++    | r :: rs => match residentStep f pool request keep ws r with
++      | some next => loop next rs
++      | none => assignGrowing f pool (r :: rs) request keep ws
+ 
+ /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+     can subscribe to its parsed table instead of all its representation bytes. -/
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -67,22 +67,29 @@
+       if let some hit := atIndex pool name i then return some hit
+   return none
+ 
++def resident (pool name : ByteArray) (i : Nat) :=
++  atIndex pool name i <|> stored pool name
++
+ /-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
+ def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) : Choice pool name :=
+   match (if fresh then none else match added with
+     | some _ => stored pool name added <|> atIndex pool name index
+-    | none => atIndex pool name index <|> stored pool name) with
++    | none => resident pool name index) with
+   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
+   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
+ 
+-theorem internAt_of_read {pool index name} (clean : 0 ∉ name.data) (old : lookup pool index = .ok name) :
+-    internAt pool index name clean = ⟨pool,index,⟨.empty,ByteArray.append_empty.symm⟩,old⟩ := by
++theorem resident_of_read {pool index name} (old : lookup pool index = .ok name) :
++    resident pool name index = some ⟨index,old⟩ := by
+   have hit : atIndex pool name index = some ⟨index,old⟩ := by
+     unfold atIndex
+     split <;> rename_i h <;> rw [old] at h
+     · cases h; simp
+     · contradiction
+-  simp [internAt,hit]
++  simp [resident,hit]
++
++theorem internAt_of_read {pool index name} (clean : 0 ∉ name.data) (old : lookup pool index = .ok name) :
++    internAt pool index name clean = ⟨pool,index,⟨.empty,ByteArray.append_empty.symm⟩,old⟩ := by
++  simp [internAt,resident_of_read old]
+ 
+ /-- Physical bytes before the first protected suffix. The old NUL is supplied
+     by the suffix; it may serve an equal-length replacement of a private slot. -/
+--- a/editor/proofs/Winner.lean
++++ b/editor/proofs/Winner.lean
+@@ -1,35 +1,36 @@
+-import Resident
++import Editor.Dynamic
++import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Dynamic
+-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath assign from Editor.Dynamic
+-open private spelling role idx from Resident
++open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.width Operand.index Role.isPath
++  residentStep assign assign.loop from Editor.Dynamic
++set_option linter.unusedSimpArgs false
+ namespace Fit
+-/-- A fitting edit with unchanged first-choice indices traverses the real assignment fold without writing a word. -/
++
++theorem fromRows (pool : ByteArray) (f : Header.Format) (rs : List Reference) (req : Request) (keep : Bool)
++    (step : Header.Writes → Reference → Header.Writes)
++    (each : ∀ r ∈ rs, ∀ ws, residentStep f pool req keep ws r = some (step ws r)) :
++    assign f pool rs req keep = .ok (pool,rs.foldl step []) := by
++  have fold (acc : Header.Writes) : assign.loop f pool req keep acc rs = .ok (pool,rs.foldl step acc) := by
++    induction rs generalizing acc with
++    | nil => rfl
++    | cons x xs ih => simp [assign.loop,each x List.mem_cons_self,ih (fun r hr => each r (List.mem_cons_of_mem _ hr))]
++  exact fold []
++
+ theorem assignSame (pool : ByteArray) (f : Header.Format) (refs : List Reference) (path : ByteArray) (keep : Bool)
+-    (clean : 0 ∉ path.data)
++    (_clean : 0 ∉ path.data)
+     (rows : ∀ r ∈ refs, Role.isPath (Operand.role (Reference.toOperand r)) = true → Operand.role (Reference.toOperand r) = .dynamic 29 ∧
+       StringPool.lookup pool (Operand.index (Reference.toOperand r)) = .ok path ∧ (Operand.index (Reference.toOperand r)) < 256^(Operand.width (Reference.toOperand r))) :
+     assign f pool refs (setSearchPath false path) keep = .ok (pool,[]) := by
+-  let i := fun r : Reference => Operand.index (Reference.toOperand r)
+-  have result := Resident.assignResident (rs := refs) (request := setSearchPath false path)
+-    (pool := pool) (f := f) i keep (by
+-      intro r hr different
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · exact Or.inr (rows r hr yes).1
+-      · simp [setSearchPath,role,spelling,yes] at different) (by
+-      intro r hr
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · simp only [setSearchPath,role,spelling,yes,ite_true]; exact (rows r hr yes).1.symm
+-      · simp [setSearchPath,role,spelling,yes]) (by
+-      intro r hr
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · obtain ⟨rr,rd,lt⟩ := rows r hr yes
+-        simp only [setSearchPath,role,idx,spelling,yes,ite_true]
+-        exact fun _ => ⟨clean,Resident.firstStored_of_read rd,lt⟩
+-      · simp [setSearchPath,role,spelling,yes])
+-  have stay (acc : Header.Writes) : refs.foldl (Resident.writes f (setSearchPath false path) i) acc = acc := by
+-    clear result rows
+-    induction refs generalizing acc with
+-    | nil => rfl
+-    | cons _ _ ih => simp [List.foldl_cons,ih,Resident.writes,i,idx]
+-  exact (stay [] ▸ result)
++  have h := fromRows pool f refs (setSearchPath false path) keep (fun ws _ => ws) (by
++    intro r hr ws
++    by_cases hp : Role.isPath (Operand.role (Reference.toOperand r))
++    · obtain ⟨role,lookup,bound⟩ := rows r hr hp
++      have req : setSearchPath false path (Operand.role (Reference.toOperand r),Reference.name r) = (.dynamic 29,path) := by simp [setSearchPath,hp]
++      have yes : Role.isPath (.dynamic 29) = true := rfl
++      simp only [residentStep,req,Prod.fst,Prod.snd]
++      by_cases eq : path = Reference.name r <;> simp [role,yes,eq,StringPool.resident_of_read lookup,bound,guard]
++      rw [req]; simp [StringPool.resident_of_read lookup,bound]
++    · simp [residentStep,setSearchPath,hp,guard])
++  have unchanged (rs : List Reference) : rs.foldl (fun ws _ => ws) ([] : Header.Writes) = [] := by induction rs <;> simp_all
++  simpa [unchanged] using h
+ end Fit
+--- a/editor/proofs/Resident.lean
++++ b/editor/proofs/Resident.lean
+@@ -1,23 +1,13 @@
+-import Editor.Dynamic
++import Winner
+ import Batteries.Tactic.OpenPrivate
+ set_option linter.unusedSimpArgs false
+ open Editor Editor.Dynamic
+-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
++open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width Role.isPath residentStep assign from Editor.Dynamic
+ open private atIndex stored from Editor.StringPool
+ namespace Resident
+ 
+ def firstStored (pool : ByteArray) (i : Nat) (name : ByteArray) : Option Nat :=
+   ((atIndex pool name i) <|> stored pool name).map Subtype.val
+-
+-private theorem chosen {pool name : ByteArray} {i k : Nat} (clean : 0 ∉ name.data)
+-    (h : firstStored pool i name = some k) :
+-    (nameIndex i name).run pool = .ok (k,pool) := by
+-  unfold firstStored at h
+-  cases hit : atIndex pool name i <|> stored pool name with
+-  | none => simp [hit] at h
+-  | some x =>
+-    obtain rfl : x.val = k := by simpa [hit] using h
+-    simp [nameIndex,StateT.run,clean,StringPool.internAt,hit]
+ 
+ private def role (r : Reference) := Operand.role (Reference.toOperand r)
+ private def idx (r : Reference) := Operand.index (Reference.toOperand r)
+@@ -28,18 +18,6 @@
+   if (request (role r,spelling r)).2 == spelling r || winner r == idx r then ws else
+     (Operand.offset (Reference.toOperand r), f.encode (winner r) (Operand.width (Reference.toOperand r))) :: ws
+ 
+-private theorem fixedFold {σ α β ε : Type} (s : σ) (xs : List α)
+-    (step : β → α → StateT σ (Except ε) β) (update : β → α → β)
+-    (same : ∀ x ∈ xs, ∀ acc, (step acc x).run s = .ok (update acc x,s)) (acc : β) :
+-    (xs.foldlM step acc).run s = .ok (xs.foldl update acc,s) := by
+-  induction xs generalizing acc with
+-  | nil => rfl
+-  | cons x xs ih =>
+-    rw [List.foldlM_cons,List.foldl_cons]
+-    show (do let (acc,s') ← (step acc x).run s; (xs.foldlM step acc).run s') = _
+-    rw [same x List.mem_cons_self]
+-    exact ih (fun a ha => same a (List.mem_cons_of_mem _ ha)) _
+-
+ /-- Resident requests keep this pool and produce only the elected encoded-word assignments. -/
+ theorem assignResident {f : Header.Format} {pool : ByteArray} {rs : List Reference} {request : Request}
+     (winner : Reference → Nat) (keep : Bool)
+@@ -49,45 +27,19 @@
+       n ≠ spelling r → 0 ∉ n.data ∧ firstStored pool (idx r) n = some (winner r) ∧
+         winner r < 256^(Operand.width (Reference.toOperand r))) :
+     assign f pool rs request keep = .ok (pool, rs.foldl (writes f request winner) []) := by
+-  unfold assign
+-  generalize h : StateT.run (m := Except String) (σ := ByteArray) (α := Header.Writes) (List.foldlM _ _ rs) pool = result
+-  have loop : result = .ok (rs.foldl (writes f request winner) [],pool) := by
+-    rw [←h]
+-    apply fixedFold
+-    intro r hr acc
+-    have hr' := roles r hr
+-    have hc := changed r hr
+-    have reflRole : (role r != role r) = false := by
+-      cases role r <;> first | rfl | change (!( _ == (_ : Nat))) = false; simp
+-    by_cases hs : (request (role r,spelling r)).2 = spelling r
+-    · simp only [role,idx,spelling] at *
+-      simp [writes,role,idx,spelling,hr',reflRole,hs,StateT.run,StateT.pure]
+-      rfl
+-    · obtain ⟨clean,hit,bound⟩ := hc hs
+-      obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
+-          (keep && role r == .dynamic 14) = false := by
+-        rcases plain r hr hs with h|h
+-        · simp [h]
+-        · rw [h]; cases keep <;> decide
+-      have choice := chosen clean hit
+-      have hn := beq_eq_false_iff_ne.mpr hs
+-      simp only [role,idx,spelling] at *
+-      simp only [writes,role,idx,spelling,hr',reflRole,hn,Bool.false_eq_true,ite_false,Bool.false_and,
+-        Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
+-      change (do let (k,st) ← (nameIndex _ _).run pool
+-                 let (_,st') ← (liftM (require (k < 256^_) _) : StateT ByteArray (Except String) Unit).run st
+-                 return ((if k == _ then acc else _),st')) = _
+-      rw [choice]
+-      simp [bind,Except.bind,StateT.run,require,bound]
+-      rfl
+-  rw [loop]
+-  rfl
+-
+-
+-theorem firstStored_of_read {pool : ByteArray} {i : Nat} {name : ByteArray}
+-    (h : StringPool.lookup pool i = .ok name) : firstStored pool i name = some i := by
+-  unfold firstStored atIndex
+-  split <;> rename_i eq <;> rw [h] at eq
+-  · cases eq; simp
+-  · contradiction
++  apply Fit.fromRows
++  intro r hr ws
++  have same := roles r hr
++  by_cases eq : (request (role r,spelling r)).2 = spelling r
++  · dsimp only [role,spelling] at same eq
++    simp [residentStep,writes,role,spelling,same,eq,guard]
++  · obtain ⟨_,hit,bound⟩ := changed r hr eq
++    obtain ⟨k,hk,number⟩ := Option.map_eq_some_iff.mp hit
++    have stored : StringPool.resident pool (request (role r,spelling r)).2 (idx r) = some k := hk
++    have permitted : (!keep || Role.isPath (role r)) = true := by
++      rcases plain r hr eq with no|path
++      · simp [no]
++      · simp [path,show Role.isPath (.dynamic 29) = true from rfl]
++    dsimp only [role,idx,spelling] at same eq permitted stored
++    simp [residentStep,writes,role,idx,spelling,same,eq,permitted,stored,number,bound,guard,Option.bind]
+ end Resident
