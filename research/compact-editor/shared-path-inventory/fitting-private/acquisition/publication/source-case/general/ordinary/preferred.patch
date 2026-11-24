@@ -1,0 +1,25 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -689,6 +689,11 @@
+     ws := (r.index,raw) :: ws
+   return ws
+ 
++private def fixedIndices (pool : ByteArray) (refs : List Reference) (request : Request) := refs.all fun r =>
++  let (role,name) := request (r.role,r.name)
++  role == r.role && (name == r.name || (role == .dynamic 29 && !name.data.contains 0 &&
++    r.index < 256^r.width && (StringPool.lookup pool r.index).toOption == some name))
++
+ /-- Interpret one changed or newly required name at its preferred original index. -/
+ private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) : StateT ByteArray E Nat := fun pool =>
+   if clean : 0 ∉ name.data then
+@@ -1245,7 +1250,9 @@
+   let wanted := old.map request
+   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
++  let initial := emit v.pool clean
++  let (pool,indices) ← if !clean.isEmpty && fixedIndices initial refs request then pure (initial,[])
++    else assign (Header.format src) initial refs request keepPool
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)

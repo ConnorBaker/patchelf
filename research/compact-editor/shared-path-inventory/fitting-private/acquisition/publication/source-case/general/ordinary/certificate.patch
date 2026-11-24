@@ -1,0 +1,74 @@
+--- a/Roster.lean
++++ b/Roster.lean
+@@ -1,4 +1,5 @@
+-import Source
++import Editor.Dynamic
++import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Dynamic
+ open private Operand Operand.mk Operand.role Operand.width Operand.index Reference Reference.mk Reference.toOperand Reference.name
+   Image Image.pool Image.operands Image.references Role.isPath readings from Editor.Dynamic
+--- a/Complete.lean
++++ b/Complete.lean
+@@ -1,15 +1,14 @@
+ import Roster
++import FittingGuard
+ import Public
+ open Editor Editor.Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.dynamicObjects Image.editReads Image.references Image.operands
+   Reference Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath readings
+-  image hasProgram pathRetirement require assign place keepDynamicObjects windows from Editor.Dynamic
++  image hasProgram pathRetirement require fixedIndices place keepDynamicObjects windows from Editor.Dynamic
+ open private refsIn origins rewritten from Roster
+-open private att okBind from Source
+ set_option linter.unusedSimpArgs false
+ set_option maxHeartbeats 1200000
+ namespace Fit
+-
+ private theorem installed (b raw : ByteArray) (pos : Nat) (within : pos ≤ b.size) :
+     (Header.Area.mk pos raw.size).bytes (Header.emit b [(pos,raw)]) = raw := by
+   change (raw.copySlice 0 b pos raw.size).extract pos (pos+raw.size) = _
+@@ -46,12 +45,12 @@
+   have named := roster pre old path post free fits clean prior freshPool numeric transport covered original
+   have orig : refsIn (Image.pool v) ops = .ok rs := by
+     change (do refsIn (Image.pool v) (← Image.operands v src)) = _ at original
+-    simpa only [numeric,okBind] using original
++    simpa only [numeric,bind,Except.bind] using original
+   let w := [(pre.size,raw)]
+   have p : Header.emit (Image.pool v) w = pre ++ raw ++ post := by
+     rw [prior]; exact StringPool.fillPath_copy pre old path post free
+   have changedPoolSize : (Header.emit (Image.pool v) w).size = (Image.pool v).size := by rw [p,prior]; simp [raw]
+-  have asgn := assignSame (Header.emit (Image.pool v) w) (Header.format src) rs path false clean (by
++  have fixed := fittingIndices (Header.emit (Image.pool v) w) rs path clean (by
+     intro r hr yes
+     have mem : Reference.toOperand r ∈ ops := origins _ _ orig ▸ List.mem_map_of_mem hr
+     have h := covered _ mem
+@@ -64,7 +63,7 @@
+     unfold keepDynamicObjects
+     split
+     · rfl
+-    · simp only [a,b,okBind,beq_self_eq_true]; rfl
++    · simp only [a,b,bind,Except.bind,beq_self_eq_true]; rfl
+   have window : (Header.Area.mk pos raw.size).bytes out = raw := installed src raw pos room
+   have win : (windows v fresh out w).all (fun x => decide (x.2.1 = x.1 ∧ x.2.2 = x.1)) = true := by
+     change decide (((Header.Area.mk pos raw.size).bytes out = raw) ∧ (_ = raw)) && true = true
+@@ -73,15 +72,15 @@
+     rw [window]; simp 
+   have yes (msg : String) : require true msg = .ok () := rfl
+   have preserve : Header.preserves src support.2 [] = true := by simp [Header.preserves]
+-  dsimp only [out,pos,w] at reopened keeps win named placement asgn ⊢
++  dsimp only [out,pos,w] at reopened keeps win named placement fixed ⊢
+   have edited : edit src (setSearchPath false path) pg = .ok out := by
+-    simp only [edit,realize,att imageSrc,okBind,att original,program,Bool.true_or,yes,
+-      att sourceReads,att retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
++    simp only [edit,realize,witness_ok imageSrc,bind,Except.bind,witness_ok original,program,Bool.true_or,yes,
++      witness_ok sourceReads,witness_ok retire,fixed,List.isEmpty_cons,Bool.not_false,Bool.true_and,ite_true,pure,Except.pure,cache,Bool.not_false,Bool.or_true,preserve,
+       placement,List.nil_append,List.map_cons,List.map_nil,List.append_nil,Bool.false_and,Bool.false_eq_true,
+-      ite_false,att reopened,keeps,att named.1,named.2,win,true_and,eq_self,dite_true]
++      ite_false,witness_ok reopened,keeps,witness_ok named.1,named.2,win,true_and,eq_self,dite_true]
+     have fEq : image (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok fresh := reopened
+     have nEq : Image.references fresh (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok (rs.map (rewritten path)) := named.1
+-    simp only [att fEq,okBind,keeps,att nEq,named.2,win,and_self,eq_self,dite_true]
++    simp only [witness_ok fEq,bind,Except.bind,keeps,witness_ok nEq,named.2,win,and_self,eq_self,dite_true]
+     rfl
+   refine ⟨edited,?_⟩
+   intro page different oldClean file text provider w env wr plain literal spelling head names quiet read
