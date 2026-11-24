@@ -43,11 +43,21 @@ def renamed (r : Reading) (renames : NameMap) : Reading :=
 
 private def separated (f : Header.Format) (src wanted : Reading) : E Unit := do
   let mut origins : NameMap := ∅
-  for ((name,body),target) in (src.names.zip src.descriptors).zip wanted.names do
+  let mut versions : Std.HashMap (ByteArray × Nat) Unit := ∅
+  for (((name,body),target),i) in ((src.names.zip src.descriptors).zip wanted.names).zipIdx do
     unless (← f.read body (f.pick 10 2) 2) != 0 do continue
     if let some prev := origins[target]? then
       unless prev == name do throw "distinct symbol definitions would acquire the same name"
     origins := origins.insert target name
+    if name == target || (← f.read body (f.pick 8 0) 1)/16 == 0 ||
+        [1,2].contains ((← f.read body (f.pick 9 1) 1)%4) then continue
+    let v ← src.versions.elim (pure 1) fun vs => f.read vs (2*i) 2
+    -- The low bits elect a versioned lookup. A clear high bit also
+    -- offers the definition to an unversioned lookup.
+    for key in (v%32768 :: (if v < 32768 then [32768] else [])) do
+      let (already,updated) := versions.containsThenInsert (target,key) ()
+      if already then throw "renamed symbol has competing version or default definitions"
+      versions := updated
 
 def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :
     E {out // ∃ old, read src = .ok old ∧ read out = .ok (renamed old renames)} := do
