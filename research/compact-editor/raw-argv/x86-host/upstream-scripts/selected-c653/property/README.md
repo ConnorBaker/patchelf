@@ -18,3 +18,17 @@ x86_64-linux-gnu-ld.bfd -shared --build-id=none -z ibt -z nodefaultlib \
   --enable-new-dtags -rpath '$ORIGIN/lib' request.o libz.so.1.3 -o request.so
 /distribution/probe.sh /src/lean /src/cpp
 ```
+
+## Replaying a candidate
+
+Supply an editor, the pinned Ubuntu package or library, an amd64 guest root with its loader and libc, a QEMU x86-64 executable, and an output receipt. The process observer is compiled with an x86-64 C compiler or supplied with `--observer`. The common preconditioned source comes from upstream `--set-rpath /lib/x86_64-linux-gnu --output conditioned.so libz.so.1.3`. Its digest is `b0a94de860d8189289c28aeabe085e578cc8df7fd50a4b5291cbbdfd8e35a256`. [Runner](user_mode.py) · [Measured comparisons](candidate.json.gz)
+
+```sh
+python3 user_mode.py "$editor" zlib.deb "$amd64_root" "$qemu_x86_64" result.json \
+  --prepared conditioned.so --cc x86_64-linux-gnu-gcc \
+  --require compound --require sequential --require conditioned
+```
+
+The runner compares every live GNU property and build-ID reading, checks the cache descriptor, rereads the emitted RUNPATH, and calls the published library. Its sequential test uses the actual first SET output. It records refusals and file disposition. Each `--require` makes that case mandatory. Pass `--cc-arg=--sysroot=/path/to/compiler-root` for a separate cross-compiler root. The editor needs to see a readable amd64 libc at the recorded absolute path. Use `--editor-prefix` for a different native filesystem and `--work-parent` for a visible test directory. The tested AArch64 launcher used an existing local image, disabled networking, dropped all capabilities and mounted the guest libraries read-only. The AArch64 QEMU-user control returned success for a directory stat and ENOENT for its execute-access check, yielding a deferred `?` descriptor. [Launcher and observations](candidate.json.gz)
+
+The header-mapping trial `821fc2da` and the integrated source `6658adc34`, native `a26e7d09`, passed five file actions. Compound SET and BUILD, BUILD following the candidate’s own SET, and BUILD on the common C++ source all published an exact libc descriptor. Each output retained its full IBT/SHSTK reading and build ID and returned 1.3. Upstream passed the same five cases. The earlier shipping x86 editor refused SET, the compound edit and conditioned BUILD. Its SET refusal produced no input for the sequential check. [Actual retest](candidate.json.gz)
