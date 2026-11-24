@@ -4,7 +4,7 @@ Deliver a very small, usable Lean patchelf for relocatable packages, covering up
 
 ## Current state
 
-The selected editor at `c8b905da8` has 2,414 Lean lines in the ordinary command plus 164 in the separate DEBUG proof. The pinned executable passes 43 upstream entries, fails 22 and skips 10. It proves that printing the original interpreter precedes the same remaining command. Source-qualified success for the whole editor and matched whole-program concision remain open. The next implementation family is the persistent NixOS resolution note, including its interaction with path and dependency edits. The search-order oracle runs on the pinned C++ master. [Command and proof](../editor/Main.lean) · [Suite receipt](../editor/tests/upstream-suite.json) · [Decision and replay](denotational-design-review.md#which-provider-searches-does-a-persistent-note-denote) · [Live plan](current-plan.json)
+The compact editor at `e8465c6c1` passes **49 upstream entries, with 16 failures and 10 skips**. The six new passes cover creating, reusing and invalidating persistent dependency-resolution notes. On eligible searches the cache-aware Nixpkgs loader used the compact writer’s bytes and skipped the earlier directory. A complete native package comparison also passed on the same executable. The ordinary command is 2,771 Lean lines and its separate DEBUG proof is 164, for 2,935 maintained product lines. The live plan records additional proof costs, supported sources and open work. [Editor](../editor/README.md) · [Official and package results](compact-editor/resolution-note/official-suite/README.md) · [Actual loader](compact-editor/resolution-note/proposed-loader/results.json) · [Live plan](current-plan.json)
 
 ### Earlier results
 

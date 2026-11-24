@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-23T23:24:59Z",
+  "updated_utc": "2026-11-24T01:01:11Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected c8b905da8 has 2,414 command Lean lines plus 164 separate proof lines. The exact native passes 43 official entries, fails 22 and skips 10. The compound i386 interpreter and RUNPATH command already passes the ordinary upstream test. Subsequent placement proofs and trials established differences in permissions, live names and source resources. They retire zero selected code. A three-line saving passed the maintained suite and removed a dead Nix store reference, but shortened a genuine relocated C string from .2 to . in a running guest. The complete source-success theorem, feature parity and whole-editor concision are open.",
-    "next_action": "Implement the persistent resolution-note family at the compact public entry. From the current command-phase file, interpret ordered dependencies, effective run path and filesystem probes as a finite map to ordered exact candidates and deferred directories. Use an actual ELF note reader for the old and published files. Compute build, identical rebuild, stale failure and edit-triggered invalidation under their sourced rules. Compare against the old Lean resolver and its realized outputs. Start with the two executable search-order and removal cases in compact-editor/resolution-note/check.py, then run the six upstream scripts and existing package regressions. Count the whole editor and any old code imported. Generalize allocation only when an actual public source in this family requires it.",
+    "status": "Compact editor e8465c6c1 implements the public resolution-note family. The six official cache scripts and expanded package suite pass. The official result is 49 passed, 16 failed and 10 skipped. The ordinary command has 2771 Lean lines plus a 164-line DEBUG proof. The 159-line public repeated-build proof brings the combined figure to 3094. General fresh-note source success, full upstream parity and matched whole-editor concision remain open.",
+    "next_action": "Implement the missing dynamic-symbol rename family from simultaneous substitution and ordered version-qualified lookup. On a GNU DSO, a fresh rename preserved version selection and the relocated call with stable ordinals. Redirecting to an existing default definition returned 10 on that layout and 22 on upstream. Handle or explicitly refuse that ambiguity. Preserve the existing GNU bucket count where compatible and measure chain work when fewer buckets are needed. Verify SysV as well as GNU readers, linked and runtime names, actual multi-file publication, longer names and the official rename-dynamic-symbols.sh. Independently track useful original-source sufficiency for fresh note allocation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,25 +34,29 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 1157,
+        "Editor/Dynamic.lean": 1210,
         "Editor/DynamicPrefixProof.lean": 164,
         "Editor/Header.lean": 369,
         "Editor/Interpreter.lean": 255,
         "Editor/Output.lean": 7,
-        "Editor/SearchPath.lean": 52,
-        "Editor/Section.lean": 78,
+        "Editor/ResolutionCache.lean": 33,
+        "Editor/ResolutionNote.lean": 135,
+        "Editor/ResolutionSearch.lean": 44,
+        "Editor/ResolutionView.lean": 70,
+        "Editor/SearchPath.lean": 53,
+        "Editor/Section.lean": 88,
         "Editor/Stack.lean": 93,
         "Editor/StringPool.lean": 178,
         "Editor/Versions.lean": 44,
-        "Main.lean": 181
+        "Main.lean": 192
       },
-      "native_c": 33,
+      "native_c": 43,
       "lake_configuration": 16,
       "test_python": {
         "armhf_prefix.py": 150,
-        "comparison.py": 513,
+        "comparison.py": 515,
         "debug_permissions.py": 186,
-        "deletion.py": 167,
+        "deletion.py": 160,
         "dynamic_objects.py": 91,
         "foreign_formats.py": 196,
         "foreign_readers.py": 248,
@@ -63,15 +67,16 @@
         "prepend.py": 119,
         "program_headers.py": 91,
         "relocated_package.py": 61,
+        "resolution_note.py": 154,
         "runtime_symbols.py": 223,
         "soname.py": 136,
         "stack.py": 105,
         "startup_words.py": 156
       },
       "imported_project_sources_from_older_command": 0,
-      "external_libraries": "Lean 4.29.1 core and standard library, Linux POSIX file output via libc. No Mathlib dependency.",
-      "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open.",
-      "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. Cache creation/invalidation, general symbol renaming, literal raw argv and the remaining official interactions are open.",
+      "external_libraries": "Lean 4.29.1 core and Std including TreeMap, Array and Monad. POSIX access/stat and output via libc. No Mathlib runtime dependency.",
+      "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open. Persistent resolution-note creation, identical rebuild, stale refusal and invalidation now pass all six pinned upstream scripts. A successful publication yields a proof about the named and mapped note readers.",
+      "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. General source sufficiency for fresh note placement and invalidation, dynamic symbol renaming, literal raw argv and the remaining official interactions are open.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
@@ -98,19 +103,19 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 2578,
+      "runtime_and_proof_physical_lean": 2935,
       "previous_product": {
-        "commit": "10298194e63749b5b5d197b87b43b1e38c26295b",
-        "plan": "889d65203:research/current-plan.json",
-        "physical_lean": 2567,
-        "full_upstream_suite": "Official suite on this earlier source, identical native bytes after adding the maintained query law."
+        "commit": "c8b905da8ac1dac9d56e61072c52fb2562213d92",
+        "plan": "0b10b2fa0:research/current-plan.json",
+        "physical_lean": 2578,
+        "full_upstream_suite": "43 passes, 22 failures, 10 skips. Same native checked again in the new official receipt."
       },
-      "source": "c8b905da8ac1dac9d56e61072c52fb2562213d92",
+      "source": "e8465c6c1659137cc1720aa28d5beb486b870019",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "passed": 43,
-          "failed": 22,
+          "passed": 49,
+          "failed": 16,
           "skipped": 10
         },
         "upstream": {
@@ -123,15 +128,15 @@
         "compact_property_attempts": 33,
         "actual_master_checked": "git ls-remote upstream refs/heads/master refs/heads/unstable on 2026-11-23 returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head.",
         "distinct_compact": {
-          "passed": 42,
-          "failed": 22,
+          "passed": 48,
+          "failed": 16,
           "skipped": 10
         },
-        "receipt_sha256": "195fe755555e14935e5ed351ce863306c8e526fcd8379add87162a5ad7960e33",
-        "compact_native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
-        "source": "10298194e63749b5b5d197b87b43b1e38c26295b"
+        "receipt_sha256": "f8ecd53cf13930e984d6440b106787c72b09121cfd4b754b4dc993fbac3a2761",
+        "compact_native_sha256": "add0dd106e7f6b4a04ace92f11de15a97720896049c55f35376699424bc7ebd5",
+        "source": "e8465c6c1659137cc1720aa28d5beb486b870019"
       },
-      "verification": "The fresh c8b905da8 AOT build has the same SHA-256 as the tested 10298194e binary, 19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276. Both ran the query success and early/late error controls. The official suite receipt retains its 10298194e source identity. The new i386 count-reader regression passed on the selected executable and failed on the separate one-window Lean trial.",
+      "verification": "The ordinary source e8465c6c1 produced add0dd10. Its six cache scripts pass and all other official verdicts match the old product. The complete expanded maintained suite passed, including ten NAR scans and 98 QEMU guest runs. Both reviewer and root separately ran the cache-consuming loader matrix on the corrected native.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -213,15 +218,15 @@
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "10298194e63749b5b5d197b87b43b1e38c26295b",
+        "product": "e8465c6c1659137cc1720aa28d5beb486b870019",
         "physical_lean": 164,
-        "combined_physical_lean": 2567,
+        "combined_physical_lean": 2935,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity.",
         "part_of_maintained_total": true
       },
-      "ordinary_main_imports_physical_lean": 2414,
-      "test_python_source": "d2c9e07ec9b5d799a4a89dc096737035e7f836fb",
+      "ordinary_main_imports_physical_lean": 2771,
+      "test_python_source": "ab54e30930967e9cace122af035506863154d8b6",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -300,7 +305,27 @@
         "cost": "11 additional Main lines, zero new runtime definitions. Fresh ordinary AOT SHA-256 equals the previous official-suite executable.",
         "counterexample": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/lean/README.md",
         "replay": "compact-editor/armhf-interpreter-prefix/joint-placement/command-composition/print-phase/README.md"
+      },
+      "resolution_note": {
+        "first_six_passes_with_lost_big_endian_object": "51a0f1cc7",
+        "corrected_product": "e8465c6c1659137cc1720aa28d5beb486b870019",
+        "source_success": "publish_same on a matching named and mapped note. The separate original-file, command and filesystem theorem is in compact-editor/resolution-note/repeat. General useful original sufficiency for fresh allocation and removal remains open.",
+        "consumer": "Genuine cache-consuming Nixpkgs loader on three requester paths with and without environment override, compared against no-note and C++ products. 36 rows total, 12 compact.",
+        "cost": "2771 ordinary Lean + 164 DEBUG proof + 159 original-file public repeat proof = 3094. Resolution-note support adds 357 ordinary/maintained Lean lines and ten C lines versus the former command with its DEBUG proof. The new source theorem is additional to that 357.",
+        "repeat_source_proof": {
+          "evidence": "compact-editor/resolution-note/repeat/README.md",
+          "source": "1f8904bdd",
+          "external": "Batteries OpenPrivate, proof-only",
+          "scope": "Kernel checked against the selected Main. A matching deferred descriptor on the original $ORIGIN/lib guest preserves bytes and mtime with libfoo present (process exit 46) and absent (loader exit 127)."
+        }
       }
+    },
+    "rename_comparison": {
+      "source": "aec5e1af2",
+      "evidence": "compact-editor/rename-lookup/README.md",
+      "meaning": "The ordered eligible definition and relocation target matter. Both V2 implementations share the requested spelling, yet a called function returns 10 on the ordinal-preserving collision and 22 on upstream.",
+      "cost": "One successful lookup in libstdc++.so.6.0.33 required 6074 chain-word reads after one-bucket reconstruction, versus 4 on the original 2044 buckets.",
+      "status": "Replayed against pinned native C++ and both glibc consumers. Product implementation and source theorem pending."
     }
   },
   "continuation": {
@@ -434,6 +459,9 @@
     "retained_source_proofs": "production-cli-parity/cli-completeness-5df/effective-nodeflib-laws/shared-command/joined-027bebb8545b/README.md",
     "prior_design_and_package_experiments": "git show c85c6454e57094ed2136c8e648727f9cafdf045f:research/current-plan.json",
     "resolution_note_oracle": "denotational-design-review.md#which-provider-searches-does-a-persistent-note-denote",
-    "retirement_regression": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/shared-allocator/relocated-interpreter/README.md"
+    "retirement_regression": "compact-editor/armhf-interpreter-prefix/joint-placement/one-window/shared-allocator/relocated-interpreter/README.md",
+    "resolution_note_official": "compact-editor/resolution-note/official-suite/README.md",
+    "resolution_note_consumer": "compact-editor/resolution-note/proposed-loader/README.md",
+    "resolution_note_source": "compact-editor/resolution-note/repeat/README.md"
   }
 }
