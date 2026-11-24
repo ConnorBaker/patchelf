@@ -1,0 +1,106 @@
+--- DirectFrame.lean
++++ Shape.lean
+@@ -1,10 +1,11 @@
+ import Editor.Dynamic
++import Plan
+ import Frame
+ import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Header Editor.Dynamic
+ open private Image Image.mk Image.ps Image.ss Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.pool Image.strtab Image.active Image.names Row image rows programFor unique stringTag Row.tag Row.value from Editor.Dynamic
+ open private nameArea from Editor.Section
+-namespace DirectAcquisition
++namespace Acquisition
+ 
+ abbrev Directory := Section.Table × Section.Table
+ 
+@@ -28,24 +29,26 @@
+   all_goals cases original; rfl
+ 
+ 
+-private def namedAreas (src : ByteArray) (t : Section.Table) : List Area :=
+-  ⟨0,64⟩ :: ((Section.stringTable (src.extract 0 64) t.2).toOption.map Entry.file).toList
+-
+-private def fieldAreas (d st : Entry) : List Area :=
+-  [d.file,⟨st.file.pos,1⟩,⟨st.file.stop-1,1⟩]
+-
+-private theorem named_same {src out t} (name : ByteArray) (hs : Section.rows src false = .ok t)
+-    (ho : Section.rows out false = .ok t)
+-    (hold : ∀ a ∈ namedAreas src t, a.bytes out = a.bytes src) :
+-    Section.site out name = Section.site src name := by
+-  have head := hold ⟨0,64⟩ (by simp [namedAreas])
+-  change out.extract 0 64 = src.extract 0 64 at head
+-  simp only [Section.site,hs,ho,head,bind,Except.bind,nameArea]
+-  cases h : Section.stringTable (src.extract 0 64) t.2 with
+-  | error => rfl
+-  | ok n =>
+-    have equal := hold n.file (by simp [namedAreas,h,Except.toOption])
+-    simp only [pure,Except.pure,equal]
++private theorem checked (q : Query α) (src : ByteArray) (ws : Writes)
++    (keeps : preserves src (q.spans src) ws) (bound : ∀ a ∈ q.spans src, a.stop ≤ src.size) :
++    q.run (emit src ws) = q.run src :=
++  q.locality _ _ fun _ h => OldStorage.emit_keeps _ _ _ _ keeps h (bound _ h)
++
++private def namedQ (name : ByteArray) (t : Section.Table) : Query (Except String Section.Site) :=
++  .bytes ⟨0,64⟩ fun head => match Section.stringTable head t.2 with
++    | .error e => .done (.error e)
++    | .ok names => .bytes names.file fun payload => .done do
++        return ⟨t,names.file,← Section.findNamed name t payload⟩
++
++private theorem named_run {b t} (ht : Section.rows b false = .ok t) (name : ByteArray) :
++    (namedQ name t).run b = Section.site b name := by
++  simp only [Section.site,ht,bind,Except.bind,namedQ,Query.run,Area.bytes,Area.stop,Nat.zero_add]
++  unfold nameArea
++  split <;> rename_i h <;> simp only [h,bind,Except.bind,pure,Except.pure] <;> rfl
++
++private def fields (d st : Entry) : Query (ByteArray × ByteArray × ByteArray) :=
++  .bytes d.file fun rs => .bytes ⟨st.file.pos,1⟩ fun first =>
++    .bytes ⟨st.file.stop-1,1⟩ fun last => .done (rs,first,last)
+ 
+ private theorem singleton (file : ByteArray) (i : Nat) :
+     ((Area.mk i 1).bytes file)[0]? = file[i]? := by
+@@ -59,11 +62,8 @@
+     rw [getElem?_neg ((Area.mk i 1).bytes file) 0 room,getElem?_neg file i h]
+ 
+ 
+-private def Licensed (areas : List Area) (b : ByteArray) (ws : Writes) : Prop :=
+-  preserves b areas ws ∧ ∀ a ∈ areas, a.stop ≤ b.size
+-
+-private theorem keeps {areas b ws} (h : Licensed areas b ws) (a : Area) (mem : a ∈ areas) :
+-    a.bytes (emit b ws) = a.bytes b := OldStorage.emit_keeps _ _ _ _ h.1 mem (h.2 _ mem)
++private def Licensed (q : Query α) (b : ByteArray) (ws : Writes) : Prop :=
++  preserves b (q.spans b) ws ∧ ∀ a ∈ q.spans b, a.stop ≤ b.size
+ 
+ private theorem unchangedFormat (pre old new tail : ByteArray) (width : new.size = old.size)
+     (before : 64 ≤ pre.size) : format (pre++new++tail) = format (pre++old++tail) := by
+@@ -107,7 +107,7 @@
+     image src = .ok v →
+     st.file = ⟨lead.size,(pre++old.push 0++post).size⟩ →
+     directoryFree src filePre.size (old.push 0).size →
+-    Licensed (namedAreas src d.2) src ws → Licensed (fieldAreas dyn st) src ws →
++    Licensed (namedQ sectionName d.2) src ws → Licensed (fields dyn st) src ws →
+     (∀ r ∈ rs, (Row.tag r = 29 ∧ Row.value r = pre.size ∧ wanted r = name) ∨
+       (Row.tag r ≠ 29 ∧ StringPool.lookup pre (Row.value r) = .ok (wanted r))) →
+     Section.site out sectionName = Section.site src sectionName ∧
+@@ -122,9 +122,9 @@
+     rw [written]; exact (Section.rows_frame _ _ _ _ width free false).trans ht
+   have fmt : format out = format src := by
+     rw [written]; exact unchangedFormat _ _ _ _ width (of_decide_eq_true (Bool.and_eq_true_iff.mp free).1)
+-  have wire := keeps hg dyn.file (by simp [fieldAreas])
+-  have first := keeps hg ⟨st.file.pos,1⟩ (by simp [fieldAreas])
+-  have last := keeps hg ⟨st.file.stop-1,1⟩ (by simp [fieldAreas])
++  have eqn := checked _ _ _ hg.1 hg.2
++  change (_, _, _) = (_, _, _) at eqn
++  obtain ⟨wire,first,last⟩ := Prod.mk.inj eqn |>.imp_right Prod.mk.inj
+   have first := congrArg (fun b : ByteArray => b[0]?) first
+   have last := congrArg (fun b : ByteArray => b[0]?) last
+   simp only [singleton] at first last
+@@ -142,7 +142,7 @@
+     · rw [index,text]
+       exact StringPool.fillPath_reads _ _ _ _ _ (by simpa using fits) clean
+     · exact StringPool.retained _ _ (StringPool.retained _ _ prior)
+-  refine ⟨named_same sectionName ht table (keeps hn),want,?_⟩
++  refine ⟨(named_run table sectionName).symm.trans ((checked _ _ _ hn.1 hn.2).trans (named_run ht sectionName)),want,?_⟩
+   simp [Dynamic.pathNames?,want,pure,Except.pure]
+ 
+-end DirectAcquisition
++end Acquisition
