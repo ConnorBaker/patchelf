@@ -4,12 +4,12 @@
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "1ae46bcf2f335c254c1cd1c8b84d6ca23b58046a",
+    "source": "7088f4f21b3d8bd15f540ae855eb7881fc45392e",
     "binary": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/main-root.md",
+    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/proof-refactor.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -31,7 +31,7 @@
     },
     "cost": {
       "ordinary_lean": 3872,
-      "lean_with_registered_proofs": 5895,
+      "lean_with_registered_proofs": 5878,
       "registered_names": 25,
       "distinct_statements": 24,
       "native_c": 123,
@@ -39,18 +39,18 @@
       "python_test_files": 24,
       "maintained_python_test_lines": 4297,
       "direct_proof_package_support": 106,
-      "total_editor_and_direct_proof_package": 6142,
+      "total_editor_and_direct_proof_package": 6125,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 6268,
+      "total_with_direct_release_authentication": 6251,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-editable-names.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-ordered-set.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "1ae46bcf2f335c254c1cd1c8b84d6ca23b58046a"
+    "proof_distribution": "7088f4f21b3d8bd15f540ae855eb7881fc45392e"
   },
   "current_gate": {
     "status": "1ae46bcf2 rebuilds proofs after Main changes and reproduces the native from 4d139b33c. That executable consumes the named SONAME rows for PRINT and the dependency and path rows for cache BUILD. The proposed Nix loader used its note on a working package. SET refuses a feasible equal-name identity on distinct owners. The fitting RUNPATH constructor remains shipped. Against 37d4007d6 the change costs eight ordinary and proof-inclusive lines, with the same 63 passes, two failures and ten skips.",
