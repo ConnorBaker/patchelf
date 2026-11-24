@@ -1,0 +1,59 @@
+{
+  "source": "457689ba3da30affd8bfd69c326f28e859d7c796",
+  "native": {
+    "baseline": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
+    "nominal": "77974f0fbc9c1d0d60d88cdb6a96f44629c02b2664505ed24736269001ed35ae",
+    "visible": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb"
+  },
+  "source_digests": {
+    "direct.patch": "693f75d59d3b683d0615269cbb3624c2bc20b04978b0e99eac7011b35ceee7e4",
+    "visible.patch": "0129ea59d8bdf6d74bead39a70b652d8bf29cf33f811edea133a684a3ff61a5e",
+    "diagnostics.patch": "d0c5d41d900b0c9d7fdbd2996daef2d700b0d4aca44e71f2a1eeb5d4386bd44e",
+    "File.lean": "2bb695658dacd153a35f63976e9f85207c3f17e1d9fedb84e71e61348236e05e",
+    "visible-proof.patch": "2864109c2e31e6187a3d6e72b3b5a9e19637ac9fca48b2485a34ba75719b901d",
+    "replay.sh": "2c58d4b904c8b99a4410b5d4680f9c3a8d3d6e7f3bd2034999824d4624707642",
+    "cases.py": "855901a39ee8d26c36b6856bb52985217e112ab6b647d49716cf48ea6f528c50"
+  },
+  "ordinary_lines": [
+    3872,
+    3881,
+    3887
+  ],
+  "ordinary_and_existing_roots": [
+    5953,
+    5962,
+    5968
+  ],
+  "optional_accepted_proof_files": {
+    "nominal": {
+      "lines": 100,
+      "compiled": "dcc884df0521698ed54b911c2afd00af12a30ed3ba1b1a01a484ec3d17df9d42",
+      "fresh_exit": 0
+    },
+    "visible": {
+      "lines": 104,
+      "compiled": "b36d8c46dd0209e1b8084e456c2c650a4ed3743176ebb4f617b920bcc87e6d6d",
+      "fresh_exit": 0
+    }
+  },
+  "older_nominal_audit": {
+    "exit": 0,
+    "targets": 94
+  },
+  "maintained_test": {
+    "path": "editor/tests/soname.py",
+    "lines_added": 34,
+    "source": "26819ca477084f03a33e5241242723c9dfc95c18142caf1d893e95a634b57cbb",
+    "isolated_complete_exit": 0
+  },
+  "actual_matrix_counts": {
+    "in_new_soname_package": 38,
+    "original_soname_argv": 55,
+    "path_only": 87
+  },
+  "observed_basis": {
+    "ordinary": "Main import closure",
+    "existing": "union(Main,Audit) on exact 457689ba3",
+    "support": "No C++ or Lake edits"
+  }
+}

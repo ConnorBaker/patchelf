@@ -1,0 +1,30 @@
+--- File.lean
++++ File.lean
+@@ -1,6 +1,6 @@
+ import OneInput
+ open Editor Editor.Header Editor.Dynamic
+-open private image Image Image.pool Image.active Row Row.tag Row.value withNamedInput require from Editor.Dynamic
++open private image Image Image.pool Image.active Image.ps Image.dynamic Image.strtab hasProgram effectiveRead sourcePages Row Row.tag Row.value withNamedInput require from Editor.Dynamic
+ open private Word Word.text Word.write Word.bytes Command Command.mk change options argument CLI processWords readInput runWords debugLine from Main
+ open CommandLaw
+ 
+@@ -16,13 +16,17 @@
+     (names : (nameLines 14 (str.file.bytes src) rs).mapM id = .ok seen)
+     (last : seen.getLast? = some name) (geometry : image src = .ok v)
+     (elected : (Image.active v).findRev? (fun r => Row.tag r == 14) = some row)
+-    (linked : StringPool.lookup (Image.pool v) (Row.value row) = .ok name) :
++    (linked : StringPool.lookup (Image.pool v) (Row.value row) = .ok name)
++    (table : (!hasProgram (Image.ps v) || effectiveRead (Image.ps v) (sourcePages (Image.ps v) none)
++      (Image.dynamic v).file.pos (Image.dynamic v).va (2*(format src).width*((Image.active v).length+1))) = true)
++    (spelling : (!hasProgram (Image.ps v) || effectiveRead (Image.ps v) (sourcePages (Image.ps v) none)
++      ((Image.strtab v).file.pos+Row.value row) ((Image.strtab v).va+Row.value row) (name.size+1)) = true) :
+     Dynamic.soname src = .ok (some name) ∧ Dynamic.soname src true = .ok (some name) := by
+   constructor
+   · simp [Dynamic.soname,withNamedInput,scopeEq,dynamic,strings,strBound,endByte,dynBound,
+       aligned,words,names,last,require,bind,Except.bind,pure,Except.pure]
+   · have h : (Image.active v).reverse.find? (fun r => Row.tag r == 14) = some row := by simpa using elected
+-    simp [Dynamic.soname,geometry,h,linked,Option.mapM,bind,Except.bind]; rfl
++    simp [Dynamic.soname,geometry,h,linked,table,spelling,require,Option.mapM,bind,Except.bind,pure,Except.pure]; rfl
+ 
+ def command (file : String) (keep : Bool) (name : ByteArray) (debug := false) : Command :=
+   Command.mk keep #[Word.text file] none none none debug false .empty false none false (some name)

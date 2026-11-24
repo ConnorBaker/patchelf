@@ -1,0 +1,17 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -229,7 +229,13 @@
+ def soname (b : ByteArray) (linked := false) : E (Option ByteArray) := do
+   if linked then
+     let v ← image b
+-    return ← (v.active.findRev? (·.tag == 14)).mapM fun r => StringPool.lookup v.pool r.value
++    let visible (s : Entry) (start len : Nat) := !hasProgram v.ps ||
++      effectiveRead v.ps (sourcePages v.ps none) (s.file.pos+start) (s.va+start) len
++    require (visible v.dynamic 0 (2*(Header.format b).width*(v.active.length+1))) "ambiguous runtime DYNAMIC rows"
++    return ← (v.active.findRev? (·.tag == 14)).mapM fun r => do
++      let name ← StringPool.lookup v.pool r.value
++      require (visible v.strtab r.value (name.size+1)) "ambiguous runtime SONAME"
++      return name
+   withNamedInput b none fun dyn _ pool => do
+     let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
+     return (← names.mapM id).getLast?

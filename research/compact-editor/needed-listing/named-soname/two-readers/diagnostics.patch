@@ -1,0 +1,64 @@
+--- a/editor/tests/soname.py
++++ b/editor/tests/soname.py
+@@ -47,7 +47,7 @@
+     client = pkg/'resident-client.so'
+     library(client,'extern int observe(void); int call(void){return observe();}',str(split))
+     assert b'libguest.so' in names(client,1)
+-    def resident(file):
++    def resident(file, importer=client):
+         return run([sys.executable,'-c',"""import ctypes as c,sys
+ provider=c.CDLL(sys.argv[1])
+ try: importer=c.CDLL(sys.argv[2])
+@@ -55,8 +55,40 @@
+     assert str(e).startswith("libguest.so:")
+     print("missing")
+ else: print(importer.call())
+-""",file,client],cwd=pkg).stdout.strip()
++""",file,importer],cwd=pkg).stdout.strip()
+     assert resident(split)=='17'
++    equal = pkg/'equal-owners.so'
++    equal.write_bytes(independent_pool(original,pool,sections))
++    for keep in ([],['--no-clobber-old-sections']):
++        os.utime(equal,ns=(10**9,10**9))
++        before = equal.read_bytes()
++        assert run([compact,*keep,'--set-soname','libguest.so',equal]).stdout==''
++        assert equal.read_bytes()==before and equal.stat().st_mtime_ns==10**9
++        copied=pkg/'identity-output.so'
++        result=run([compact,'--print-soname',*keep,'--set-soname','libguest.so','--output',copied,equal])
++        assert result.stdout=='libguest.so\n' and copied.read_bytes()==before and resident(copied)=='17'
++
++    future=b'libfuture-owner.so'
++    for advertised in (future,b'x'+future[1:]):
++        source=pkg/'future-index.so'
++        source.write_bytes(independent_pool(original,pool.replace(b'libguest.so',b'libquery.so')+advertised+bytes(1),sections))
++        output=pkg/'future-output.so'
++        for flags in ([],['--print-soname']):
++            output.write_bytes(b'prior')
++            result=run([compact,*flags,'--set-soname',future,'--output',output,source],ok=False)
++            assert result.stdout==('libquery.so\n' if flags else '')
++            if advertised!=future:
++                assert result.returncode and output.read_bytes()==b'prior'
++                continue
++            assert not result.returncode and not result.stderr and names(output,14)==[future]
++            assert run([reference,'--print-soname',output]).stdout==os.fsdecode(future)+'\n'
++            if flags: assert output.read_bytes()==prior
++            else: prior=output.read_bytes()
++        if advertised==future:
++            fresh_client=pkg/'future-client.so'
++            library(fresh_client,'extern int observe(void); int call(void){return observe();}',str(output))
++            assert names(fresh_client,1)==[future] and resident(output,fresh_client)=='17'
++
+     ds, = [row for row in sections(original)[2] if row[1]==6]
+     terminal=next(i for i in range(ds[4],ds[4]+ds[5],16) if struct.unpack_from('<Q',original,i)[0]==0)
+     assert original[terminal:terminal+32]==bytes(32)
+@@ -114,7 +146,9 @@
+                 result=run([editor,'--print-soname',*flags,'--set-soname',name,'--output',out,split],ok=False)
+                 assert result.stdout=='libquery.so\n'
+                 if label=='compact':
+-                    assert result.returncode and 'named SONAME owners differ' in result.stderr
++                    why = ('emitted SONAME differs' if name=='libguest.so' else
++                           'named old-path owners disagree' if flags else 'string table index out of bounds')
++                    assert result.returncode and result.stderr==f'patchelf: {why}\n'
+                     assert out.read_bytes()==b'prior'
+                 else:
+                     assert not result.returncode and not result.stderr and resident(out)=='17'
