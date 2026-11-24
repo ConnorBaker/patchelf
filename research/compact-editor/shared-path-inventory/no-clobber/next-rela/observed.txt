@@ -1,0 +1,49 @@
+cpp [(3, 0), (3, 0), (3, 1)] ['5a5a5a5a5a5a5a5a5a5a5a5a5a5a', '5a5a5a5a5a5a5a5a5a5a5a5a5a5a']
+cppkeep [(4, 0), (4, 0), (5, 2)] ['615f73796d626f6c5f6e616d6500', '615f73796d626f6c5f6e616d6500']
+selected [(4, 0), (4, 0), (4, 1)] ['615f73796d626f6c5f6e616d6500', '615f73796d626f6c5f6e616d6500']
+candidate [(3, 0), (3, 0), (3, 1)] ['615f73796d626f6c5f6e616d6500', '5a5a5a5a5a5a5a5a5a5a5a5a5a5a']
+candkeep [(4, 0), (4, 0), (4, 1)] ['615f73796d626f6c5f6e616d6500', '615f73796d626f6c5f6e616d6500']
+neighbor [(3, 0), (3, 0), (3, 1)] ['615f73796d626f6c5f6e616d6500', '615f73796d626f6c5f6e616d6500']
+unmodified script upstream 0 
+unmodified script chosen 1 
+unmodified script erase 0 
+unmodified script trial 0 
+fresh roles and print byte identity upstream 4/4
+fresh roles and print byte identity upstream-keep 4/4
+fresh roles and print byte identity selected 4/4
+fresh roles and print byte identity erase 4/4
+fresh roles and print byte identity erase-keep 4/4
+fresh roles and print byte identity neighbor 4/4
+fixed official long 51461d9d6ce2658a488d36dab787819d926d835b1b6eb299df9899b1900a822a 3 0 b'a_very_big_rpath_that_is_larger_than_original'
+fixed official short 16fc552e1e45d171a0e6633486bee7bc592bf335da7c77b3c4440bef41edef01 3 0 b'shrt_rpth'
+fixed official again 81c04c0b34bbd2a5fc35768546d985dd7a90b286a770ed97b79427a07a009017 3 1 b'a_very_big_rpath_that_is_larger_than_original__even_larger'
+same package two addresses original 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+same package two addresses new 615f73796d626f6c5f6e616d6500 6269675f72706174685f74686174
+address source both.so 0x330 0x3b8 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses both.so upstream 0x30888 0x3b8 True 5a5a5a5a5a5a5a5a5a5a5a5a5a5a 18fe010000000000030400000000
+addresses both.so upstream-keep 0x30888 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses both.so selected 0x6e8 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses both.so erase 0x6e8 0x3b8 True 5a5a5a5a5a5a5a5a5a5a5a5a5a5a 18fe010000000000030400000000
+addresses both.so erase-keep 0x6e8 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses both.so neighbor 0x330 0x6e8 True 615f73796d626f6c5f6e616d6500 6269675f72706174685f74686174
+address source enrolled.so 0x330 0x3b8 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses enrolled.so upstream 0x30888 0x3b8 True 5a5a5a5a5a5a5a5a5a5a5a5a5a5a 18fe010000000000030400000000
+addresses enrolled.so upstream-keep 0x30888 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses enrolled.so selected 0x6e8 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses enrolled.so erase 0x6e8 0x3b8 True 5a5a5a5a5a5a5a5a5a5a5a5a5a5a 18fe010000000000030400000000
+addresses enrolled.so erase-keep 0x6e8 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+addresses enrolled.so neighbor 0x6e8 0x3b8 True 615f73796d626f6c5f6e616d6500 18fe010000000000030400000000
+nix False source eligible [818] NAR 046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm provider 1.3.1
+nix False upstream eligible [] NAR - provider relocated-61
+nix False upstream-keep eligible [] NAR - provider relocated-61
+nix False selected eligible [] NAR - provider relocated-61
+nix False erase eligible [] NAR - provider relocated-61
+nix False erase-keep eligible [] NAR - provider relocated-61
+nix False neighbor eligible [] NAR - provider relocated-61
+nix True source eligible [804] NAR 046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm provider 1.3.1
+nix True upstream eligible [132948] NAR 046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm provider relocated-61
+nix True upstream-keep eligible [804, 132948] NAR 046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm provider relocated-61
+nix True selected eligible [] NAR - provider relocated-61
+nix True erase eligible [] NAR - provider relocated-61
+nix True erase-keep eligible [] NAR - provider relocated-61
+nix True neighbor eligible [] NAR - provider relocated-61

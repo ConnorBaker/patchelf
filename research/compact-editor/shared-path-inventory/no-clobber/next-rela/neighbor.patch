@@ -1,0 +1,95 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -585,11 +585,11 @@
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
+   MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
+ 
+-private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Writes := do
++private def ownerFields (v : Image) (src : ByteArray) (ownerEntry : Entry) (index : Nat) (pointer length : Row) (pos va size : Nat) : E Writes := do
+   let f := Header.format src
+-  let mut fields := [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
+-    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+-  if va == v.strtab.va then return fields
++  let mut fields := [f.putWord ownerEntry.base (f.rowOffset false) pos, f.putWord ownerEntry.base (f.rowAddress false) va,
++    f.putWord ownerEntry.base (f.rowSize false) size, f.putWord pointer.operand 0 va, f.putWord length.operand 0 size]
++  if va == ownerEntry.va then return fields
+   -- A section symbol denotes a position in its defining section. Preserve that
+   -- displacement. A link-editor relocation using it would also need transport.
+   let mut changed : List (Nat × Nat) := []
+@@ -601,18 +601,18 @@
+       if (← f.read src (sym+f.pick 12 4) 1)%16 != 3 then continue
+       let owner ← f.read src (sym+f.pick 14 6) 2
+       require (owner != 0xffff) "extended section symbol owner during pool move"
+-      if owner != v.dynamic.info then continue
++      if owner != index then continue
+       require (s.kind == 2) "untransported dynamic section symbol in moved pool"
+       let field := sym+f.pick 4 8
+       let old ← f.read src field f.width
+-      require (v.strtab.va ≤ old && old ≤ v.strtab.va+v.strtab.file.len) "section symbol outside its pool"
+-      let w := f.putWord field 0 (va+(old-v.strtab.va))
++      require (ownerEntry.va ≤ old && old ≤ ownerEntry.va+ownerEntry.file.len) "section symbol outside its pool"
++      let w := f.putWord field 0 (va+(old-ownerEntry.va))
+       require (v.ss.all fun r => r.base == s.base || r.kind == 8 || Header.preserves src [r.file] [w]) "section symbol has another file owner"
+       changed := (table,i) :: changed
+       fields := w :: fields
+   for r in v.ss do
+     if r.file.len == 0 || (r.kind != 4 && r.kind != 9) then continue
+-    require ((← f.read src (r.base+f.pick 28 44) 4) != v.dynamic.info) "relocation applies to moved pool"
++    require ((← f.read src (r.base+f.pick 28 44) 4) != index) "relocation applies to moved pool"
+     unless changed.any (·.1 == r.info) do continue
+     let stride := (if r.kind == 4 then 3 else 2)*f.width
+     require ((← f.read src (r.base+f.pick 36 56) f.width) == stride && r.file.len%stride == 0) "invalid static relocation stride"
+@@ -621,6 +621,9 @@
+       require (!changed.contains (r.info,info/f.pick 256 (2^32))) "relocation uses moved section symbol"
+   return fields
+ 
++private abbrev poolFields (v : Image) (src : ByteArray) :=
++  ownerFields v src v.strtab v.dynamic.info v.pointer v.length
++
+ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
+   let append := !stay && l.info == 4 && l.file.stop == src.size
+   guard ((l.info == v.load.info || append) && (!stay || l.base == v.load.base))
+@@ -816,6 +819,35 @@
+ 
+ abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
+ 
++/-- Keep the string pool in place. Where the added bytes occupy the active RELA table,
++    rebind that table first and re-elect independent original-address readers. -/
++private def adjoiningRela? (v : Image) (src pool : ByteArray) (spans : List Area) : Option Writes := do
++  let s := v.strtab
++  let extra : Area := ⟨s.file.stop,pool.size-s.file.len⟩
++  guard (extra.len > 0 && v.load.file.covers extra && v.metadata.all (!·.overlaps extra))
++  let neighbors := v.ss.toList.zipIdx.filter fun (r,_) => r.kind != 8 && r.file.overlaps extra
++  let (pre,fresh) ← match neighbors with
++    | [] => pure ([],v)
++    | [(r,i)] => do
++      guard (r.kind == 4 && s.file.stop ≤ r.file.pos && extra.stop ≤ r.file.stop && hasProgram v.ps)
++      let ptr ← (unique (v.active.filter (·.tag == 7)) "DT_RELA").toOption
++      let len ← (unique (v.active.filter (·.tag == 8)) "DT_RELASZ").toOption
++      guard (r.va == ptr.value && r.file.len == len.value)
++      let t ← Header.readableTail? src v.ps v.ss v.metadata r v.load r.file.len false 0 true
++      let fields ← (ownerFields v src r i ptr len t.pos t.va r.file.len).toOption
++      let ws := t.writes ++ fields ++ [(t.pos,r.file.bytes src)]
++      guard (Header.preserves src spans ws)
++      let staged := emit src ws
++      let view ← (image staged).toOption
++      guard ((Area.mk t.pos r.file.len).bytes staged == r.file.bytes src)
++      pure (ws,view)
++    | _ => none
++  let staged := emit src pre
++  let (_,limits) ← (fresh.placementReads staged).toOption
++  let ws := (← (poolFields fresh staged s.file.pos s.va pool.size).toOption) ++ [(s.file.pos,pool)]
++  guard (Header.preserves staged limits ws)
++  return pre ++ ws
++
+ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
+     (reads : Option (MemorySupport × List Area) := none) : E Writes := do
+   if pool.size == v.pool.size then return []
+@@ -825,6 +857,7 @@
+     let ws ← tailPool? v src pool memory.ranges spans l stay
+     guard (keeps ws)
+     return ws
++  if let some ws := adjoiningRela? v src pool spans then return ws
+   if let some ws := tail v.load true then return ws
+   if let some ws := tail v.load false then return ws
+   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws

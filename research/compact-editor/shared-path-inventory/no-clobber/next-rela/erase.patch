@@ -1,0 +1,51 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -906,6 +906,19 @@
+ def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) : E ByteArray :=
+   Subtype.val <$> realize src request pageSize
+ 
++/-- Trial: optional cleanup of a physically vacated pool, after active names have been installed. -/
++def cleanOldPool (src out : ByteArray) : ByteArray := Id.run do
++  let .ok old := image src | return out
++  let .ok fresh := image out | return out
++  let area := old.strtab.file
++  if area.overlaps fresh.strtab.file then return out
++  let .ok (_,originalReaders) := old.placementReads src | return out
++  let .ok (_,finalReaders) := fresh.placementReads out | return out
++  let keep := fresh.metadata ++ fresh.ss.toList.filterMap (fun s => if s.kind == 8 then none else some s.file)
++  let ws := [(area.pos,ByteArray.mk (Array.replicate area.len 90))]
++  if Header.preserves out (originalReaders ++ finalReaders ++ keep) ws then return emit out ws
++  return out
++
+ theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
+     (success : Subtype.val <$> action = .ok out) : P out := by
+   cases action with
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -16,6 +16,7 @@
+   output : Option String := none
+   pageSize : Option Nat := none
+   debug : Bool := false
++  keepOld : Bool := false
+   printInterpreter : Bool := false
+   interpreter : ByteArray := .empty
+   printAbi : Bool := false
+@@ -147,6 +148,7 @@
+     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
+   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
+   | "--debug" :: xs => options {c with debug := true} xs
++  | "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
+   | "--no-sort" :: xs => options c xs
+   | "--remove-rpath" :: xs => options {c with removePath := true} xs
+   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
+@@ -224,7 +226,9 @@
+         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+       if old != new || c.forceRpath != !legacy.isEmpty then
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+-          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
++          (fun input => do
++            let out ← Dynamic.edit input (Dynamic.setSearchPath c.forceRpath new) c.pageSize
++            return if c.keepOld then out else Dynamic.cleanOldPool input out)
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+       let path := (c.setPath <|> c.addPath).getD .empty
