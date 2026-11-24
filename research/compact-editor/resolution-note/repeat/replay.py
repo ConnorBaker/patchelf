@@ -88,7 +88,7 @@ def selected_status():
         if "combined_fixed_automake_entries" in totals:
             role = "candidate" if name == "lean" else "reference"
             tested = dict(package_tests["stock"]["profiles"]["fixed"][role]["tests"])
-            for group in ("placement", "additional_packaging"):
+            for group in ("placement", "additional_packaging", "legacy_note_packages"):
                 if group in package_tests:
                     cases = package_tests[group]["profiles"][role]["tests"]
                     if tested.keys() & cases.keys():
@@ -96,6 +96,9 @@ def selected_status():
                     tested.update(cases)
             column = 2 if name == "lean" else 1
             ledger = {row[0]: row[column] for row in suite["cases"]}
+            scope = selected["upstream_tests"]
+            if (len(ledger), len(tested)) != (scope["distinct_script_names"], scope["distinct_tested"]):
+                raise ValueError(f"distinct script counts differ from the source-bound runs for {name}")
             if tested.keys() - ledger.keys() or any(
                     verdict != tested.get(script, "UNVERIFIED") for script, verdict in ledger.items()):
                 raise ValueError(f"fixed verdicts differ from the executed scripts for {name}")
