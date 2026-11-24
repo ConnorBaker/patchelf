@@ -56,6 +56,16 @@ def selected_status():
                         ("native_c", cost["C"]), ("lake", cost["Lake"])):
         if selected["cost"][key] != actual:
             raise ValueError(f"plan differs from release cost for {key}: {actual}")
+    if "release_support" in proof:
+        support = proof["release_support"]
+        package = total + cost["C"] + cost["Lake"] + support["proof_package"]
+        authenticated = package + support["product_pins"] + support["verifier"] + support["receipt"]
+        for key, measured in (("direct_proof_package_support", support["proof_package"]),
+                              ("total_editor_and_direct_proof_package", package),
+                              ("ordinary_toolchain_and_lock", support["product_pins"]),
+                              ("total_with_direct_release_authentication", authenticated)):
+            if selected["cost"][key] != measured:
+                raise ValueError(f"plan differs from release inputs for {key}: {measured}")
     for name, tool in (("lean", "compact"), ("cpp", "cpp")):
         counts = suite["totals"]["automake"][tool]
         verdicts = [counts[label.upper()] for label in selected["upstream_tests"]["order"]]
