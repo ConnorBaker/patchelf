@@ -36,19 +36,31 @@ def historical(folder):
     old = old[:old.index("deriving instance")] + "namespace PriorNix\nopen FitPath\n" + old[old.index("/-- Frame"):]
     save("OriginalNix", old.replace("Fit.Named.frames", "LegacyFrame.frames").replace("end FitPath", "end PriorNix"))
 
-    # Check each generalized client against the entire pinned body, after restoring
-    # its single parameterized call. Proof-carrying records are compared as returned.
-    lifted = (HERE / "Clients.lean").read_text()
-    for module, original, new, end, arg, callee in [
-        ("WheelFile", "construct", "usingPath", "end Wheel", "read", "retainedPath"),
-        ("PathConstruction", "fitting", "usingNames", "end FitPath", "read", "fittingNames"),
-        ("NixPackage", "planM", "usingFitting", "/-- Every unchanged", "fit", "FitPath.fitting"),
+    # Recover the full returning client from Git, abstracting only its one changed call.
+    clients = """import WheelInclusion
+import WheelFile
+import NixPackage
+open Editor Header Dynamic FileReading CommandLaw
+open private Image Image.objectValues geometryQuery image from Editor.Dynamic
+open private finish from PathConstruction
+open private wanted from NixPackage
+namespace Comparison
+"""
+    for module, namespace, opened, original, new, end, arg, callee, signature in [
+        ("WheelFile", "WheelCall", "Wheel", "construct", "usingPath", "end Wheel", "read", "retainedPath", "Wheel.retainedPath"),
+        ("PathConstruction", "FitCall", "FitPath", "fitting", "usingNames", "end FitPath", "read", "fittingNames", "FitPath.fittingNames"),
+        ("NixPackage", "NixCall", "NixFixup", "planM", "usingFitting", "/-- Every unchanged", "fit", "FitPath.fitting", "FitPath.fitting"),
     ]:
-        assert previous(module) == previous(module, BASE)
-        body = previous(module).split("def " + original + " ", 1)[1].split(end, 1)[0]
-        candidate = lifted.split("def " + new + " ", 1)[1].split(") (src", 1)[1].split("\nend ", 1)[0]
-        candidate = "(src" + candidate
-        assert candidate.replace("← " + arg + " ", "← " + callee + " ").strip() == body.strip(), module
+        source = previous(module)
+        assert source == previous(module, BASE)
+        body = source.split("def " + original + " ", 1)[1].split(end, 1)[0]
+        assert body.count("← " + callee + " ") == 1
+        clients += f"namespace {namespace}\nopen {opened}\n"
+        if module == "NixPackage":
+            clients += next(line for line in source.splitlines() if line.startswith("variable ")) + "\n"
+        clients += f"def {new} ({arg} : type_of% @{signature}) " + body.replace("← " + callee + " ", "← " + arg + " ")
+        clients += f"end {namespace}\n"
+    save("Clients", clients + "end Comparison\n")
     actual = previous("NixPackage").split("def construct ", 1)[1].split("end NixFixup", 1)[0]
     lifted = (HERE / "WholeNix.lean").read_text().split("def nixBefore ", 1)[1].split("theorem nix ", 1)[0]
     assert (lifted.replace("NixFixup.PlanM", "PlanM")
