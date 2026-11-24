@@ -10,7 +10,7 @@ target output.o pkg : FilePath := do
     #["-I", (← getLeanIncludeDir).toString] #["-fPIC"] "c++" getLeanTrace
 
 lean_lib Editor where
-  roots := #[`Editor, `Main]
+  globs := #[.submodules `Editor, .one `Main]
   moreLinkObjs := #[output.o]
 
 @[default_target] lean_exe patchelf where
