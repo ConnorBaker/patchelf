@@ -1011,7 +1011,7 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
     the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
 def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none) : E Unit := do
+    (old added : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat) := none) (cut : Nat := 0) : E Unit := do
   let f := Header.format src
   let stride := 2*f.width
   let size := (old.length+added.length)*stride
@@ -1019,7 +1019,9 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   require (size ≤ a.len) "no spare DYNAMIC entries"
   require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
     added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
-  rowPermission src ps ss dyn old (added++old) [(a.pos,raw)] worlds? "DYNAMIC prefix changes a retained reader"
+  require (cut < old.length && (old.take cut).getLast?.all (fun row => row.1 != 0x6ffffdfd))
+    "DYNAMIC insertion splits a positional flag"
+  rowPermission src ps ss dyn old (old.take cut ++ added ++ old.drop cut) [(a.pos+cut*stride,raw)] worlds? "DYNAMIC prefix changes a retained reader"
 
 /-- Deletion retains the original terminal value and clears the vacated rows
     up to the original NULL. The old terminal itself is outside the write. -/
@@ -1185,15 +1187,15 @@ def prefixWords (src : ByteArray) : E (List WordRow) := do
 def debugWords (old : List WordRow) : List WordRow :=
   if old.any (fun r => r.1 == 21) then old else (21,0) :: old
 
-def prefixPayload (src : ByteArray) (dyn : Entry) (old added : List WordRow) : ByteArray :=
+def prefixPayload (src : ByteArray) (dyn : Entry) (old added : List WordRow) (cut : Nat := 0) : ByteArray :=
   let f := Header.format src
-  prefixBytes f added (src.extract dyn.file.pos (dyn.file.pos+old.length*(2*f.width)))
+  prefixBytes f added (src.extract (dyn.file.pos+cut*(2*f.width)) (dyn.file.pos+old.length*(2*f.width)))
 
 def insertPrefix (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old added : List WordRow) (worlds? : Option (List Nat) := none) : E ByteArray := do
-  let raw := prefixPayload src dyn old added
-  prefixPermission src ps ss dyn old added raw worlds?
-  return raw.copySlice 0 src dyn.file.pos raw.size
+    (old added : List WordRow) (worlds? : Option (List Nat) := none) (cut : Nat := 0) : E ByteArray := do
+  let raw := prefixPayload src dyn old added cut
+  prefixPermission src ps ss dyn old added raw worlds? cut
+  return raw.copySlice 0 src (dyn.file.pos+cut*(2*(Header.format src).width)) raw.size
 
 abbrev NumericWriter := ByteArray → Array Entry → Array Entry → Entry → List WordRow → E ByteArray
 
@@ -1260,7 +1262,8 @@ theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
 
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
-private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) : E ByteArray := do
+private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal : Bool) : E ByteArray := do
+  require (!terminal || tag == 15 || tag == 29) "terminal insertion requires one absent search path"
   require (tag == 1 || (names.length == 1 && ((tag == 14 && !v.has 14) ||
     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
   if names.isEmpty then return src
@@ -1277,43 +1280,74 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
   let (s,t) ← prefixSite staged worlds
   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
-  insertPrefix staged t.2 s.table.2 s.entry old added.reverse worlds
+  let cut := if terminal then old.length-1 else 0
+  let out ← insertPrefix staged t.2 s.table.2 s.entry old added.reverse worlds cut
+  let (finalSite,_) ← prefixSite out worlds
+  let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
+  let originalStop ← cellAt (Header.format src) (v.dynamic.file.bytes src) v.active.length
+  require (words == old.take cut ++ added.reverse ++ old.drop cut && words.getLast? == some originalStop)
+    "emitted DYNAMIC prefix differs"
+  return out
 
-private def Image.keptOperands (v : Image) (skip : Nat) : List (Nat × Nat) :=
-  (v.active.drop skip).filterMap fun r => if r.tag == 5 || r.tag == 10 then none else some (r.tag,r.value)
+private def Image.keptOperands (v : Image) (skip : Nat) (terminal : Bool) : List WordRow :=
+  (if terminal then v.active.take (v.active.length-skip) else v.active.drop skip).filterMap fun r =>
+    if r.tag == 5 || r.tag == 10 then none else some (r.tag,r.value)
 
-def retainedOperands (src : ByteArray) (skip : Nat := 0) : E (List (Nat × Nat)) := do
-  return (← image src).keptOperands skip
+def retainedOperands (src : ByteArray) (skip : Nat := 0) (terminal : Bool := false) : E (List WordRow) := do
+  return (← image src).keptOperands skip terminal
 
-def Prepended (src out : ByteArray) (tag : Nat) (names : List ByteArray) : Prop :=
-  ∃ old operands, observe src = .ok old ∧ observe out = .ok (names.map (Role.dynamic tag, ·) ++ old) ∧
-    retainedOperands src = .ok operands ∧ retainedOperands out names.length = .ok operands
+def insertedNames (terminal : Bool) (tag : Nat) (names : List ByteArray) (old : Observations) : Observations :=
+  let added := names.map (Role.dynamic tag, ·)
+  if terminal then
+    let (rows,other) := old.span fun r => match r.1 with | .dynamic _ | .earlierSoname => true | _ => false
+    rows ++ added ++ other
+  else added ++ old
+
+def Prepended (src out : ByteArray) (tag : Nat) (names : List ByteArray) (terminal : Bool := false) : Prop :=
+  ∃ old operands, observe src = .ok old ∧ observe out = .ok (insertedNames terminal tag names old) ∧
+    retainedOperands src = .ok operands ∧ retainedOperands out names.length terminal = .ok operands
 
 private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
     observe src = .ok (readings rs) := by
   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
 
-def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) :
-    E {out // Prepended src out tag names} := do
+def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal : Bool := false) :
+    E {out // Prepended src out tag names terminal} := do
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨rs,hr⟩ ← witness (v.references src)
-  let out ← prependBody v src tag names pageSize
+  let out ← prependBody v src tag names pageSize terminal
   let ⟨fresh,hf⟩ ← witness (image out)
   keepDynamicObjects v fresh src out
   let ⟨again,ha⟩ ← witness (fresh.references out)
-  if h : readings again = names.map (Role.dynamic tag, ·) ++ readings rs ∧
-      fresh.keptOperands names.length = v.keptOperands 0 then
-    return ⟨out,readings rs,v.keptOperands 0,observedAt hv hr,
+  if h : readings again = insertedNames terminal tag names (readings rs) ∧
+      fresh.keptOperands names.length terminal = v.keptOperands 0 false then
+    return ⟨out,readings rs,v.keptOperands 0 false,observedAt hv hr,
       (observedAt hf ha).trans (congrArg Except.ok h.1),
       by rw [retainedOperands,hv]; rfl,
       by rw [retainedOperands,hf]; exact congrArg Except.ok h.2⟩
   else throw "inserted ELF does not realize the requested names and operands"
 
-def prependNames (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) : Except String ByteArray :=
-  Subtype.val <$> prependChecked src tag names pageSize
+def prependNames (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal : Bool := false) : Except String ByteArray :=
+  Subtype.val <$> prependChecked src tag names pageSize terminal
 
-theorem prepend_reads {src out tag names pageSize} (h : prependNames src tag names pageSize = .ok out) :
-    Prepended src out tag names :=
-  checkedProperty (prependChecked src tag names pageSize) h
+theorem prepend_reads {src out tag names pageSize} (h : prependNames src tag names pageSize terminal = .ok out) :
+    Prepended src out tag names terminal :=
+  checkedProperty (prependChecked src tag names pageSize terminal) h
+
+/-- Keep a successful head insertion. A missing path can also use the old terminator. -/
+def insertPathChecked (src : ByteArray) (tag : Nat) (path : ByteArray) (page : Option Nat) :
+    E {out // ∃ terminal, Prepended src out tag [path] terminal} := do
+  let choose := fun terminal => (prependChecked src tag [path] page terminal).map fun out =>
+    (⟨out.val, terminal, out.property⟩ : {b // ∃ t, Prepended src b tag [path] t})
+  match choose false with
+  | .ok out => return out
+  | .error err => choose true <|> .error err
+
+def insertPath (src : ByteArray) (tag : Nat) (path : ByteArray) (page : Option Nat) : E ByteArray :=
+  Subtype.val <$> insertPathChecked src tag path page
+
+theorem insertPath_reads {src out tag path page} (h : insertPath src tag path page = .ok out) :
+    ∃ terminal, Prepended src out tag [path] terminal :=
+  checkedProperty (insertPathChecked src tag path page) h
 
 end Editor.Dynamic

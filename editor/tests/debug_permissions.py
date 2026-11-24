@@ -149,7 +149,7 @@ def check(reference, compact, work, run):
             out.chmod(0o755)
             edit = run([tool,'--set-rpath','probe','--output',out,src],ok=False)
             if edit.returncode:
-                assert name=='compact' and step<2 and edit.stderr and out.read_bytes()==b'sentinel', edit
+                assert name=='compact' and step==1 and edit.stderr and out.read_bytes()==b'sentinel', edit
             else:
                 assert run([tool,'--print-rpath',out]).stdout=='probe\n'
                 actual = outcome(out)

@@ -140,7 +140,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
     rw [file]
     simpa only [ByteArray.append_assoc] using middle pre active (spare++(rest++post))
   have payload : prefixPayload src s.entry old [(21,0)] = raw := by
-    simp only [prefixPayload,area,←size,sourcePart,prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,raw,cell21,f]
+    simp only [prefixPayload,Nat.zero_mul,Nat.add_zero,area,←size,sourcePart,prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,raw,cell21,f]
   have write : raw.copySlice 0 src pre.size raw.size = pre++raw++(rest++post) := by
     rw [file]; exact write_middle pre _ raw (rest++post) width
   have frame := prefix_frame pre (active++spare) raw (rest++post) s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
@@ -156,7 +156,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
   · simp only [prefixWords,site,bind,Except.bind,sourceBytes,oldRead]
   have insert : insertPrefix src t.2 s.table.2 s.entry old [(21,0)] = .ok (pre++raw++(rest++post)) := by
     rw [insertPrefix,permission]
-    simp only [bind,Except.bind,pure,Except.pure,payload,area,write]
+    simp only [bind,Except.bind,pure,Except.pure,payload,area,Nat.zero_mul,Nat.add_zero,write]
   have input : wordsIn (format src) (s.entry.file.bytes src) = .ok old := sourceBytes ▸ oldRead
   simp only [addDebug,checkedDebug,checkedWords,witness_ok site,bind,Except.bind,witness_ok input,absent,
     Bool.false_eq_true,↓reduceDIte,insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]

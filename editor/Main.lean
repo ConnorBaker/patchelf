@@ -212,7 +212,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       let path := (c.setPath <|> c.addPath).getD .empty
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
-        else Dynamic.prependNames input (if c.forceRpath then 15 else 29) [path] c.pageSize
+        else Dynamic.insertPath input (if c.forceRpath then 15 else 29) path c.pageSize
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
   if !c.removeNeeded.isEmpty then
