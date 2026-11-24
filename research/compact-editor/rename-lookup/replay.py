@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(HERE.parents[2] / 'editor/tests'))
 from comparison import library, sections, upstream
+from rename import fixture
 
 
 def hash32(name):
@@ -68,15 +69,9 @@ def one_bucket(src, dst, rename=None):
 
 def run(d, reference):
     source = d / 'lib.so'
-    script = d / 'versions'
-    script.write_text('V1 { global: vapi; }; V2 { global: vapi; stored; padding_export_*; local: *; } V1;')
-    body = """int older(void){return 11;} int latest(void){return 22;}
-__asm__(".symver older,vapi@V1"); __asm__(".symver latest,vapi@@V2");
-extern int vapi(void); int (*stored)(void) = vapi;
-""" + ''.join(f'int padding_export_{i}(void){{return {i};}}\n' for i in range(10, 40))
-    library(source, body, '-Wl,--hash-style=gnu,--version-script=' + str(script))
+    fixture(source, 'gnu', library)
     probe = d / 'lookup'
-    subprocess.run(['cc', '-Wall', '-Werror', HERE / 'lookup.c', '-ldl', '-o', probe], check=True)
+    subprocess.run(['cc', '-Wall', '-Werror', HERE.parents[2] / 'editor/tests/rename_lookup.c', '-ldl', '-o', probe], check=True)
     for new in [b'zzzz', b'padding_export_10']:
         one, cpp, remap = d / 'one.so', d / 'upstream.so', d / 'map'
         old_names, *_ = one_bucket(source, one, new)

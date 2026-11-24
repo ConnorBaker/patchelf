@@ -2,6 +2,7 @@
 import argparse
 import deletion
 import resolution_note
+import rename
 import prepend
 import dynamic_objects
 import interpreter
@@ -489,6 +490,7 @@ def main():
         relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
         program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         resolution_note.check(reference, args.editor.resolve(), work, run, sections)
+        rename.check(reference, args.editor.resolve(), work, library, sections, run)
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         dynamic_objects.check(args.editor.resolve(), work, library, run, sections)

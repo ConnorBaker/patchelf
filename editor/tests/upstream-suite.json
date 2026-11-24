@@ -4,7 +4,7 @@
     "upstream_version": "0.19.3",
     "compact_toolchain": "leanprover/lean4:v4.29.1",
     "compact_source_files_sha256": {
-      "editor/Editor/Dynamic.lean": "7654919c74508b4a6e064286c5e43c5039f60f7771dc0508646e6f484987a29b",
+      "editor/Editor/Dynamic.lean": "9d1bf26c051fa16f7be92f112d1004787fcf0fd441a5e3cb27590c1a01efe2bc",
       "editor/Editor/DynamicPrefixProof.lean": "32fb0587084222410c6585facbd1a9fa5cbd80e5db13d6cbd67c411bcd0c9d59",
       "editor/Editor/Header.lean": "db16bbda6e018c56d541c08a080119a4b56f7f7fe0e068301914f18dba886cc5",
       "editor/Editor/Interpreter.lean": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
@@ -14,18 +14,20 @@
       "editor/Editor/ResolutionSearch.lean": "7ebbaf3cc1497569013246f0d7da2f74975449b4c3d33686fc9dc3c4d850069e",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
       "editor/Editor/SearchPath.lean": "07875a4d10e8f59722f130c4bfae69404f25376e4f6ac362b1c4ddfa09772c83",
-      "editor/Editor/Section.lean": "e5facbe4e0385e5b58d97b4b4280f0167048d15420d3af9f3090456d4a41cac5",
+      "editor/Editor/Section.lean": "77400547be645e9272ea13ad97651868476b61dac55dba32d3244e2289448391",
       "editor/Editor/Stack.lean": "e838efdb94546df7a429e922ccc07b98da4b6df1723fc4189847841f5b9a897c",
       "editor/Editor/StringPool.lean": "ea9e49b950dbaec6c292be1409f464d9e7d45e186a32ed905d1c03839f2a59a2",
+      "editor/Editor/SymbolHash.lean": "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
+      "editor/Editor/SymbolRename.lean": "76ac16684d204bcf8378339067945abcefb172c07e9887e75843b8ca7bd9a81a",
       "editor/Editor/Versions.lean": "7eba776cf13ecc41c5dcafa0caa54024a7af43ccf2a636e0c0767f5fe9b5b0cf",
       "editor/Editor/output.c": "468bbb65476173f5bee48212f82c6c77e9c0196cdf21156b310cfcb96265a2ac",
-      "editor/Main.lean": "fccb0397e6c492e09e3b13b2fbc62359ed1bedb4b5bb14196b88c19376c99e40",
+      "editor/Main.lean": "a9a7670f18f9c3a667f2b598090655484e50085bb106747265fa22d42c00dd62",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "f11e03dd4b815b72a88c0b596783726a84787b570a373290c05bd0f209cbc10b",
       "editor/lean-toolchain": "7dc000621e0046d1aada809e2b7177e64454645cf4c741e9daaf79c99ec2e7a2"
     },
     "compact_identity": "Product owner pinned the native and committed source. The frozen executable was copied by value and rehashed before and after Automake; the maintained and package checks used that same private copy.",
-    "compact_source_commit": "e8465c6c1659137cc1720aa28d5beb486b870019"
+    "compact_source_commit": "d1d50fec35fac9015f0fbab81b95b48d32518863"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -57,19 +59,19 @@
       "cd \"$WORK\" && ./bootstrap.sh && ./configure && make -j4",
       "printf 'originals: $(check_PROGRAMS) $(check_DATA) $(check_SCRIPTS)\\n' > \"$FIXTURES_MK\"",
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
-      "For each frozen binary restore the original fixtures, remove test logs and results, install it by value as src/patchelf, verify digest, run SEED=2085591 make -j1 check, then re-check digest. The six-script runs also passed TESTS as the list of build-resolution-cache*.sh basenames."
+      "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
-    "notes": "Both complete suites and each six-script subset restored unchanged source, generated fixtures and paths. The test driver restored modified fixture bytes and removed all prior .trs/.log files before make check. The source and generated fixture manifests are in the linked receipt. C++ and fixtures include this temporary build path in debug data.",
-    "observed_work": "/tmp/patchelf-note-suite.K2USn456/src"
+    "notes": "One freshly configured pinned upstream kit for reference and compact. Restore all original test fixture bytes, remove preceding test logs/results and install each executable by value before the serial run. The final compact run also restores file modes. C++ and compiled fixture digests depend on the recorded build directory.",
+    "observed_work": "/tmp/patchelf-symbol-suite.SxMAkfN2/src"
   },
   "executables": {
-    "cpp": {
-      "sha256": "08d35eb39537818ca649d4e4290abf3e263e9cd58c8877989129a9f7877971d5",
-      "bytes": 4244432
-    },
     "compact": {
-      "sha256": "add0dd106e7f6b4a04ace92f11de15a97720896049c55f35376699424bc7ebd5",
-      "bytes": 5978432
+      "sha256": "597c4320161a44091abe67925c0f7aed6bda3e8880ae7a8d2f4039ab67ffdcb8",
+      "bytes": 6698816
+    },
+    "cpp": {
+      "sha256": "ab12298cac87f02c53d153d19514f013483c6d92bea955897e54d7b35f6d634e",
+      "bytes": 4244432
     }
   },
   "totals": {
@@ -82,8 +84,8 @@
         "make_exit": 0
       },
       "compact": {
-        "PASS": 49,
-        "FAIL": 16,
+        "PASS": 50,
+        "FAIL": 15,
         "SKIP": 10,
         "total": 75,
         "make_exit": 2
@@ -95,8 +97,8 @@
         "SKIP": 10
       },
       "compact": {
-        "FAIL": 16,
-        "PASS": 48,
+        "PASS": 49,
+        "FAIL": 15,
         "SKIP": 10
       }
     },
@@ -136,83 +138,53 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "generated_fixture_sha256": {
-      "simple-pie": "c30e975b5daf1e7b057203e70bc245f42617af0787ab26bd123365d70435c797",
-      "simple": "a137a6cdb091b28afde3b94b81f335db6808faf589e9c6bd57a38a5c94330dd2",
-      "simple-execstack": "9aa2a1e95b50cbb50b55149a3e02a93e7873bf201a646e271b5d2a86c2493bf1",
-      "main": "e5c13965ef451af0c2d39c242f497b6e9b2812743fc9fe028f31e3f69a449d93",
-      "main-no-pie": "fbb1ef7c303251b71817564fd8cdc40d96090fbfd7b622c688c3a7fe38068fc9",
-      "main-no-pie-rpath": "cc6540e0e2b4b99fd0221e46df959aeeb56581428922c63469e6590da3b61a15",
-      "main-emit-relocs": "53e2e9f34f95b0f86190abf4aed60864918f4d7223d7b0f1180ce7cf47264d6e",
-      "pad-to-page": "99ae8e469f0fd8fb1fcf90825b6a52f4151d4aedcf8ba263dfc201ab165c40a9",
-      "too-many-strtab": "cca6778b663df407d8306dff2228557e5f37ea3bba9c8012f8668a60b12e86aa",
-      "main-scoped": "59c6c1ea2f47b8b09731e2a1d9873f9196fef7e46694e10ac95c5c1058df401c",
-      "big-dynstr": "e0334bfc456552283130529c5435a8d2fc13bb2b5d406d2e71675f959921615a",
-      "no-rpath": "f1595d99010facfe8ba6845da5f756a45776089d0adb70a5ee19e351efbeace9",
+      "simple-pie": "05afa457962ba0fc854d7a9ce8bf2dad50cf365e43da49d4e18886e8d0f5a831",
+      "simple": "9fdaf9ce05860777ab1d967e09ef8e10d1a685ee11a6fe0393990ed1459b864d",
+      "simple-execstack": "d93a1db3b77da6378656db3b2e2c9696868a7925602da840d5c2fad325e669c0",
+      "main": "d8027359f784f2cbf1e5edfb2ec724b7edad4722b3bd7f6f06613d6299f36c1c",
+      "main-no-pie": "32ed782fc0e7c1d0c1c2b8f02f9087213af53d1701be014d8bbcfbc3baaaf888",
+      "main-no-pie-rpath": "9ec1789566c61eaa7399ee4d6ba4e000d07c087fc792c137e1a6f3407a84c288",
+      "main-emit-relocs": "c7ff93b35d15eb16d71c7052ef7d23572e66b6b6fe881575a2543ca196cbffe2",
+      "pad-to-page": "f636a2584e1a16c8851c0b1578f85e584526fd47ff99b0a22c5c5f3f1c4eef6f",
+      "too-many-strtab": "6bfd9844c228f3890c12119712277dbc267fbbf61271fc40a2f22355cf16315d",
+      "main-scoped": "d26503c030049f3c242169d8e54237656da1550fc08d50dc82ff1586c96eccfa",
+      "big-dynstr": "cb7004b8f539299371f0b8b4ce3f1e7e9bf284ad133ecd91e25fecbdb1304d82",
+      "no-rpath": "622022d53c142bf8ac5f320d6de062a77abcca344f8af1b3e6086cf69e1d5a4b",
       "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "59251fa5a13bb6b13bc146272941e5c36c796a6a628ca83136c8c76ea177c246",
+      "large-page": "b2eb4e2bb31d81d27c6b4f69727ab0308938980e3832597386ed90d8919301e7",
       "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "9436e9d40dc8b60531d6dceb074bb9ad6d74ba95877867586ea29696d4187e50",
-      "libfoo-scoped.so": "334d96d7bfbb639adb45dcebd8a521201b9434fca953d7ce4cb1d6d6ace6f8f5",
-      "libbar.so": "08133b9b5d0c9afad8246b68f29edc6b44bab1d0aa05adbce53330c4e3bda843",
-      "libbar-scoped.so": "babc22593719429a7aa01fcc1b64740f152ae788321ef71aa51161da363a5bc7",
-      "libsimple.so": "96a97458521201d05abb4efad5e0ace83872ed706c852be8e36b9cbd4575442d",
-      "libsimple-execstack.so": "5499f05797539422fe6e2101e05f5a2e25cd1c140920ea1e27b13ad47ccc0f8b",
-      "libbuildid.so": "96a97458521201d05abb4efad5e0ace83872ed706c852be8e36b9cbd4575442d",
-      "libtoomanystrtab.so": "4bc5d02a52bdc4cd8b668cedd98904aa05cba3bf54bc3d9d9348c85963970efd",
-      "many-syms-no-pie": "aac18c56193b7466598420e7497541383b5f01c793f9ada02358ebc1f1648f93",
-      "notes-after-interp": "bc6a45c69d3201bfed237a8a42647b7e4fd4cfbd36c2ee5da2fc9bc28a629980",
-      "phdr-corruption.so": "efe8dbd8c764b9f6f6b56e9f6028d2b58c918797a9aecedd7360d54bb58be64f",
-      "pht-collision.so": "4b1768afde75636de385c4dc24861d0cfeab8c902b8843735380ae478e3c386d",
-      "libcustom-init.so": "0aabccb372e192396f18be6ebdf68ca73bfcf71ef407d583e32bd5edf7869c1b",
-      "many-syms-main": "16c277b5684c4031f54fc28bc9bd2d00e925dff8b4e66e96fa32b34e99dea51c",
-      "libmany-syms.so": "9c0ac038c68ebc657ef8dde4cd0a0e784e9554ad285ed50dd5718e13b150509a",
-      "liboveralign.so": "96a97458521201d05abb4efad5e0ace83872ed706c852be8e36b9cbd4575442d",
-      "libshared-rpath.so": "dd5ba4c0f6152fad37ca598d7f912768dd1abdd8f4666b8a6d81f13de6b3c26f"
+      "libfoo.so": "025b3948910c970579ed1cfe27edf80a923b15d17e83d5c85bfab4586f59bebb",
+      "libfoo-scoped.so": "c889ccd5378f72ae49a27f771fd9e62a5f89c8d387cd35acbf9b13cb5cf9f7cd",
+      "libbar.so": "972eb5e6e805986c1c19d1fba2d0ac6c8583e0008f7c936f448562783bac3ce1",
+      "libbar-scoped.so": "f79637807972e22077a9aca05f326a336668d82f490c9d2fab6a14b68eb1392a",
+      "libsimple.so": "8ee8c1a88e0aa3e6e9261200d7389b942d68a217b3d26d8d1b3ce75b3f4093ed",
+      "libsimple-execstack.so": "f7fb9e7a46e1567c4af2a32e8e2c4607df6d1198aa8800817cf4879b8db465f8",
+      "libbuildid.so": "8ee8c1a88e0aa3e6e9261200d7389b942d68a217b3d26d8d1b3ce75b3f4093ed",
+      "libtoomanystrtab.so": "167f1da66322d41c5cdb59c918bfa8fc218d6e12432281240e75ac57bf6425c1",
+      "many-syms-no-pie": "77fc9fd3daefce311c158ae1740a1143f9516b331687bd4ff4ef47b4706d0079",
+      "notes-after-interp": "658cef79f79e664b6ab6116a297861fa3163e840cea466c84776132620a70d0e",
+      "phdr-corruption.so": "b1dace4e6c65aed0981e72e314417dbb21da24099448d4c5c75f336c0d11e94f",
+      "pht-collision.so": "b735ca64c36e130831af4acd4f7d335224d4bd71f1065a12dd1e1f9fd88e6fc5",
+      "libcustom-init.so": "2f5d35856c89b49a907f3a00958aa0d38f24b59ddaa6998c45af218e5e2d859d",
+      "many-syms-main": "b45150d53c77603effbf0e6710936d2c79191fd37e4fafe3bd18e78c563db3ea",
+      "libmany-syms.so": "ffaf3e3b3a1d7407547b8669266341cab40cacdecd4276963257f15115703b5b",
+      "liboveralign.so": "8ee8c1a88e0aa3e6e9261200d7389b942d68a217b3d26d8d1b3ce75b3f4093ed",
+      "libshared-rpath.so": "1c81c36c7d07d454f30bfec491f22cf6f50c14dccaca39a0d840c386feab6d6f"
     },
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size."
   },
   "baseline": {
-    "git_object": "6fa40a4d96563ac95a65be951e98a29549856679:editor/tests/upstream-suite.json",
-    "sha256": "195fe755555e14935e5ed351ce863306c8e526fcd8379add87162a5ad7960e33",
-    "native_sha256": "19d131f2c6fe680714cd17bff5c567dad9bad2585b31f5b1b39769657d2dc276",
-    "rerun": "Same kit and host before the cache implementation, see linked supplementary receipt."
+    "git_object": "889fa13429f069000ec98eb895ab882d92946fc3:editor/tests/upstream-suite.json",
+    "sha256": "f8ecd53cf13930e984d6440b106787c72b09121cfd4b754b4dc993fbac3a2761",
+    "native_sha256": "add0dd106e7f6b4a04ace92f11de15a97720896049c55f35376699424bc7ebd5",
+    "scope": "Earlier official and maintained runs on accepted cache editor; current reference and final subjects replayed on a freshly built shared kit."
   },
   "changes_from_baseline": {
     "named_verdicts": {
-      "build-resolution-cache-edits.sh": {
+      "rename-dynamic-symbols.sh": {
         "from": "FAIL",
         "to": "PASS",
-        "previous_diagnostic": "unsupported or incomplete option --build-resolution-cache",
-        "current_diagnostic": ""
-      },
-      "build-resolution-cache-no-pie.sh": {
-        "from": "FAIL",
-        "to": "PASS",
-        "previous_diagnostic": "unsupported or incomplete option --build-resolution-cache",
-        "current_diagnostic": ""
-      },
-      "build-resolution-cache-search-hint.sh": {
-        "from": "FAIL",
-        "to": "PASS",
-        "previous_diagnostic": "unsupported or incomplete option --build-resolution-cache",
-        "current_diagnostic": ""
-      },
-      "build-resolution-cache-stale.sh": {
-        "from": "FAIL",
-        "to": "PASS",
-        "previous_diagnostic": "unsupported or incomplete option --build-resolution-cache",
-        "current_diagnostic": ""
-      },
-      "build-resolution-cache-symtab.sh": {
-        "from": "FAIL",
-        "to": "PASS",
-        "previous_diagnostic": "uninspected pool placement readers",
-        "current_diagnostic": ""
-      },
-      "build-resolution-cache.sh": {
-        "from": "FAIL",
-        "to": "PASS",
-        "previous_diagnostic": "unsupported or incomplete option --build-resolution-cache",
+        "previous_diagnostic": "unsupported or incomplete option --rename-dynamic-symbols",
         "current_diagnostic": ""
       }
     },
@@ -655,7 +627,8 @@
         "official_original_path": "",
         "official_first_error": "uninspected interpreter memory readers"
       }
-    }
+    },
+    "editor_sha256": "597c4320161a44091abe67925c0f7aed6bda3e8880ae7a8d2f4039ab67ffdcb8"
   },
   "installed_interpreter": {
     "method": "Private Nix hello and Conda zstd, short and long symlinks to the genuine interpreter, actual GNU objcopy .interp and independent PT_INTERP extraction, full command outputs, scanner. The Conda bin uses a sibling lib symlink to its installed package libraries.",
@@ -1348,8 +1321,8 @@
     [
       "rename-dynamic-symbols.sh",
       "PASS",
-      "FAIL",
-      "unsupported or incomplete option --rename-dynamic-symbols"
+      "PASS",
+      ""
     ],
     [
       "repeated-updates.sh",
@@ -1467,8 +1440,9 @@
     ]
   ],
   "supplementary_evidence": {
-    "official_subsets_and_logs": "../../research/compact-editor/resolution-note/official-suite/receipt.json.gz",
-    "native_and_package_comparison": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Separate old supplemental property seed and x86-64 strip/regrowth run remain attached to their own subjects in readonly-prefix/maintained-suite, not claimed for this build."
+    "current_command": "../../research/compact-editor/rename-lookup/public-command/README.md",
+    "current_receipt": "../../research/compact-editor/rename-lookup/public-command/receipt.json.gz",
+    "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
+    "scope": "Sixteen foreign standalone interpreter edits and official compound outcomes were rerun on the final editor. The installed_interpreter and installed_debug supplements remain historical e8465c6c1/add0dd10 observations. The current maintained suite includes its own genuine NAR, relocated GNU packages, and foreign guests."
   }
 }
