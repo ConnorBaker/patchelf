@@ -1,0 +1,66 @@
+{
+  "extends": "covered-pht",
+  "commit": "54af80cb008dadea9e2b17fc88c7e63c80b13f9b",
+  "editor_sha256": "2115ebeef91b323b67e70ea7eaa4de3a2960974e2267038a5b77065b31c19e15",
+  "sources": {
+    "Editor/Dynamic.lean": "38fb5f68468225d4e58a6091053176742cdf9e36c12ff1660b3e2f1889f5fa11",
+    "Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
+    "Main.lean": "3b61ad3f8839b16e1547d2dfed5f09554e1fc8303754c9b8ad4cd17f384d4d96"
+  },
+  "interfaces": {
+    "Main.olean": "092d8560a7471d530d135d9204f95eb2fb75b0bcb4e9349c2e6ba41f0b311f29",
+    "Editor/Dynamic.olean": "58dccc958d8c43785f448f86b38bdaed60f1ec0864b9a4a1fbda9ce0ccc2a1aa",
+    "Editor/Interpreter.olean": "7806e63933268e0f755d9699741553c1eb016bcb5e29453e2af43ef6c9564c29",
+    "Editor/SymbolRename.olean": "6b9a5e5a4b977d6dded6f10e161d5639dc80f85a85f9b1c18c5a66dfbe74e980"
+  },
+  "proof_sources": {
+    "OneInput": "0d0fb68b7b69f2885966c80996076a79e562bca0ffdba16a4de9db607f54e34f",
+    "AbiFile": "115544d82939dfd850d6a9e7f1d9bf4e449144ffa4f01f0fed829ad0922aba42"
+  },
+  "proof_lines": {
+    "OneInput": 58,
+    "AbiFile": 46
+  },
+  "proof_interfaces": {
+    "Audit.olean": "743471c8173043e4eab10f3d3a3e8f95f68d4aa51eda36d5c39304e95f6ad2a3",
+    "FlagFile.olean": "47bfb5c7a63bcaa332a6c5ffcdb88f7a1ff6db53abc10e0b54b4a4f81e8f4278",
+    "OneInput.olean": "b45fd65ee3b78f591c9f805595ac88c070612b24ea7980c417f050c5efa92180",
+    "Published.olean": "1d729422fc94c681dd03d97c80fe89f5a8ecfc1978cd865f02c2c2492f9ae6da",
+    "ClearFile.olean": "dde7c81808a6793d8c051bf4ec5323cfa7e0e49ec8fb49c16b188c9b14d08694",
+    "Warning.olean": "b6b1d80c92aa947ccac65ceda36790c6bd9d8a3bae163df71d3eab5b306b48a6",
+    "AbiFile.olean": "cc1d342f8a43cf24c43c812897a39b006a55979921ee28f8f81f9a25bb95f2a9"
+  },
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort",
+    "CommandLaw.clear_fixed",
+    "Editor.Dynamic.insertName_reads",
+    "TerminalRow.write_away",
+    "CommandLaw.build_mode",
+    "CommandLaw.build_deferred_mode",
+    "CommandLaw.noDefaultLib_mode",
+    "CommandLaw.clear_fixed_mode",
+    "CommandLaw.build_no_search",
+    "OSAbi.changed"
+  ],
+  "additional_proofs": {
+    "AbiFile": "../../shared-path-inventory/no-clobber/qualified/shared/abi/AbiFile.lean"
+  },
+  "audit_imports": [
+    "Editor.TerminalRow",
+    "NoSort",
+    "ClearFile",
+    "Warning",
+    "AbiFile"
+  ],
+  "final_client_patches": [
+    "../../layout-options/debug/package-search/proofs/modes.patch",
+    "../../shared-path-inventory/no-clobber/qualified/shared/abi/OneInput.patch"
+  ],
+  "cost": {
+    "main_closure": 3436,
+    "clients": 452
+  }
+}
