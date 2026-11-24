@@ -1,0 +1,48 @@
+--- Complete.lean
++++ Complete.lean
+@@ -1,3 +1,5 @@
++import Reader
++import Objects
+ import Roster
+ import Public
+ open Editor Editor.Dynamic
+@@ -8,6 +10,7 @@
+ open private att okBind from Source
+ set_option linter.unusedSimpArgs false
+ set_option maxHeartbeats 1200000
++open private withPool from Reader
+ namespace Fit
+ 
+ private theorem installed (b raw : ByteArray) (pos : Nat) (within : pos ≤ b.size) :
+@@ -23,7 +26,7 @@
+ 
+ /-- Exact ordinary success for one fitting write given geometric and numeric-reader transport.
+     All actual resulting name, storage, interning and placement checks follow. -/
+-theorem complete {src : ByteArray} {v fresh : Image} {ops : List Operand} {rs : List Reference} {support}
++theorem complete {src : ByteArray} {v : Image} {ops : List Operand} {rs : List Reference} {support}
+     (pre old path post : ByteArray) (free : Nat) (pg : Option Nat)
+     (fits : path.size < min free old.size ∨ old.size ≤ free ∧ path.size = old.size) (clean : 0 ∉ path.data)
+     (prior : Image.pool v = pre ++ old.push 0 ++ post)
+@@ -35,14 +38,18 @@
+     let raw := StringPool.fillPath old path free
+     let pos := (Image.strtab v).file.pos + pre.size
+     let out := Header.emit src [(pos,raw)]
++    let fresh := withPool v (pre ++ raw ++ post)
+     pathRetirement v src support.2 rs (setSearchPath false path) false = .ok [(pre.size,raw)] →
+     pos ≤ src.size →
+-    image out = .ok fresh → (Image.strtab fresh).file.pos = (Image.strtab v).file.pos →
+-    Image.pool fresh = pre ++ raw ++ post → Image.operands fresh out = .ok ops →
+-    (∃ objects, Image.dynamicObjects v src = .ok objects ∧ Image.dynamicObjects fresh out = .ok objects) →
++    image out = .ok fresh → Image.operands fresh out = .ok ops →
++    ObjectLicense v src [(pos,raw)] →
+     edit src (setSearchPath false path) pg = .ok out ∧
+     (pg = none → old ≠ path → 0 ∉ old.data → FileEffect src out path old) := by
+-  intro raw pos out retire room reopened samePos freshPool transport objects
++  intro raw pos out fresh retire room reopened transport license
++  have freshPool : Image.pool fresh = pre ++ raw ++ post := rfl
++  have samePos : (Image.strtab fresh).file.pos = (Image.strtab v).file.pos := rfl
++  have objects : ∃ objs, Image.dynamicObjects v src = .ok objs ∧ Image.dynamicObjects fresh out = .ok objs :=
++    objects_frame license rfl rfl
+   have named := roster pre old path post free fits clean prior freshPool numeric transport covered original
+   have orig : refsIn (Image.pool v) ops = .ok rs := by
+     change (do refsIn (Image.pool v) (← Image.operands v src)) = _ at original
