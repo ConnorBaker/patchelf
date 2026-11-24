@@ -1,0 +1,45 @@
+import SourceInclusion
+import WheelFile
+open Editor Header Dynamic FileReading CommandLaw
+open private finish from PathConstruction
+namespace Refined
+open FitPath in
+def fitUsing (geom : type_of% @ForcedGeometry.certify) (src@FIT@
+open Wheel in
+def firstUsing (fit : type_of% @FitPath.certify) (src@WHEEL@
+open Wheel in
+def wheelUsing (firstStage : type_of% @Wheel.first) (src@FILE@
+def Preserves (prior current : Option α) := ∀ v, prior = some v → current = some v
+theorem binding {a b : Option α} {f g : α → Option β} (first : Preserves a b)
+    (next : ∀ x, Preserves (f x) (g x)) : Preserves (a >>= f) (b >>= g) := by
+  intro v h
+  cases eq : a with
+  | none => simp [eq] at h
+  | some x => rw [first x eq]; exact next x v (by simpa [eq] using h)
+theorem identical (a : Option α) : Preserves a a := fun _ h => h
+
+theorem fitted {src req tag} : Preserves (fitUsing PriorGeometry.certify src req tag) (FitPath.certify src req tag) := by
+  change Preserves _ (fitUsing ForcedGeometry.certify src req tag)
+  unfold fitUsing
+  apply binding (identical _); intro s
+  split
+  · apply binding (fun _ h => PriorGeometry.retained h); intro g
+    exact identical _
+  · exact identical _
+
+theorem first {src file old new path} :
+    Preserves (firstUsing (fitUsing PriorGeometry.certify) src file old new path) (Wheel.first src file old new path) := by
+  change Preserves _ (firstUsing FitPath.certify src file old new path)
+  unfold firstUsing
+  apply binding fitted; intro stage
+  exact identical _
+
+theorem wheel {src file old new path} :
+    Preserves (wheelUsing (firstUsing (fitUsing PriorGeometry.certify)) src file old new path)
+      (Wheel.construct src file old new path) := by
+  change Preserves _ (wheelUsing Wheel.first src file old new path)
+  unfold wheelUsing
+  apply binding first; intro stage
+  exact identical _
+end Refined
+#print axioms Refined.wheel

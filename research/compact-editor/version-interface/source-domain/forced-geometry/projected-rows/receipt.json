@@ -1,0 +1,202 @@
+{
+  "source": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+  "ordinary_sha256": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "types": "33 844561 a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+  "ordinary_lines": 3994,
+  "product_proof_lines": 680,
+  "clients": {
+    "prior": 2480,
+    "rows": 2418,
+    "file_continuation": 2490
+  },
+  "proof_before_after": {
+    "ForcedGeometry": {
+      "prior": {
+        "lines": 99,
+        "sha256": "2df45f7fe204aee2bbf49be86dab20d517a4d10d2a138acc67dc5a4776439e34"
+      },
+      "rows": {
+        "lines": 72,
+        "sha256": "28dd5a5fcdf38095131ca3c9fdf4a68e90d41a5db2ad926079a09405020c3bf8"
+      }
+    },
+    "NeededGeometry": {
+      "prior": {
+        "lines": 74,
+        "sha256": "eaa32aeffd722725f72a49393b8b90982b7962ae233699a3241650806e00d4fa"
+      },
+      "rows": {
+        "lines": 51,
+        "sha256": "5aa373e7c0e7ac413745ac9e8462e274f59c0dc1a5383d58264b3e6d9dfe22e6"
+      }
+    },
+    "PathConstruction": {
+      "prior": {
+        "lines": 120,
+        "sha256": "e9bd944dd112d2b88fa188890e66a43996a05db0e39a2f3e9da9e811e7c54dc7"
+      },
+      "rows": {
+        "lines": 108,
+        "sha256": "9bd1888800353d359ffe22d8fb76e0ecbbd882e44536aa8e2326c3da33200ede"
+      }
+    }
+  },
+  "patches": {
+    "rows.patch": "91adf83e4d4a10c2bb5e8029f40dcbb0f4a443da1db0eb75125307be0c62c776",
+    "file-continuation.patch": "95a36e8a3dbed40fe11319e6c7ea2fc84c0bea1e366328dc82a2fdb99996a37a"
+  },
+  "comparison_lean": {
+    "SourceBefore": {
+      "lines": 101,
+      "source": "e52c0a2b504e625e8f642b433a38a129719d5283a2fa0cd629046ac800c1159d",
+      "interface": "e12ce3087109826f32f1105f7b232f1924779e508b50e99fd167c94118ba4215"
+    },
+    "SourceInclusion": {
+      "lines": 113,
+      "source": "e5a3b14fc2486dd029249152216d3eb8948dcfacd8154ce5ac43ca9160d065d7",
+      "interface": "6159d2d9f5395857828c658923440a50d82344096f1db5eddb5f76d5ed09aaba"
+    },
+    "SourceClients": {
+      "lines": 94,
+      "source": "18a67ac275e9111f6c5eb54fafe6d0d306731729393565d19071517f7e55e7bf",
+      "interface": "8fca13596ff5c234af73c9a75c008ee79c0aa2992dff255ae51a020d60ecc9be"
+    }
+  },
+  "wheel_cases": {
+    "default-fresh": {
+      "original": "a7457c312c3c36b5871dcca3fd51bd4c22e69114b9f9cea88775d7d8769a00c5",
+      "published": "3e592a26d56c824efba75c53d3ddeb5949319d30f424f2ba2338c3259ff1fd18",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp4q5gunu2/relocprobe/engine.so"
+      ],
+      "mid": "18720982c96db7ea5d8bd29cefa097603c6c635e2bbd54d4d4cad367962a21a2"
+    },
+    "default-fresh-swap": {
+      "original": "610e0e3a3539eed55a519b86e86f864d81deae3004838aeac80b3162e90371a2",
+      "published": "0dd2d3c333fe811e7101a34bf4dac52f8760ed29be9ce2ddff21cd2261edf53e",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp4q5gunu2/relocprobe/engine.so"
+      ],
+      "mid": "f18c48e6354c3eb8fad3bbde384ba663d68ee505a69e8506fbba43af98926703"
+    },
+    "default-resident": {
+      "original": "3a644836d70b6b51fb581caa99a805ff390b3fb9329e61c319cd03e78b3e8ca5",
+      "published": "4c759b3a000c4a7f6a8b67b8c68a8c2fe1814f1439fb19ecaad3bc885ef0ab16",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp3owlr9a0/relocprobe/engine.so"
+      ],
+      "mid": "135656fccda965ec3d07cf3efb216195a30c424f13cc1a8f0e1a9a5a07c0bb5f"
+    },
+    "default-resident-swap": {
+      "original": "d09df0e72dd0f50ec17babb10f56ac8affe4fabfe3f594660dfe0eebd4f7a0d9",
+      "published": "bb3f7bd8a4e1ee7833ac27b51f7763a8c7134fc7916dab0e8a6f81757e9a4d67",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp3owlr9a0/relocprobe/engine.so"
+      ],
+      "mid": "9203c53aee167f4df4b5642e2aa686dbcf6a81489f15437e56e07dc849a3bc81"
+    },
+    "single-fresh": {
+      "original": "724b060591146651beaef74fd600923f6b9861dd3d39de142565ca0c0db4d58c",
+      "published": "ac2daa7ef7aab2bc60eb3ebc68480c4bfb7da851faef4f3ce9a636aa39ee3eda",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp6bvavh_x/relocprobe/engine.so"
+      ],
+      "mid": "702dce8c928bc5335a78e02cb063d2edd01b6122bea1ac84df6e4a2572a4dd55"
+    },
+    "single-fresh-swap": {
+      "original": "c234beff69f3303188d0e14d819d94c927df3271aaf8a50689e353f872756eac",
+      "published": "1040a9b482e79595ec31124aefcad33c94603f6054fab5ed10e73ad5736760e2",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmp6bvavh_x/relocprobe/engine.so"
+      ],
+      "mid": "6b9f56feaa147320a8fcc73afe431fb5f1368a901ba5ce7198553975e6ca4332"
+    },
+    "single-resident": {
+      "original": "59080bfee76ba78f658dc3bcc915c569231c1f3ad4a6d7a86ede7679faf1a892",
+      "published": "19e45b5dbae12ee210b3767808e3199a2548d39bcf55ce3b023b431a079ae32c",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmprie1a0yl/relocprobe/engine.so"
+      ],
+      "mid": "9e0e28073165b692567c74b2325ab3721656550909270a2e5c3c788c13926174"
+    },
+    "single-resident-swap": {
+      "original": "8afd000dcea3ef26e3fa8774d5ff401015ee41693c3f72ca6f55fdb4ba192bed",
+      "published": "36fb0cd303f958c5a990d1c3bc66e03d783e50d200200a1d8a427e4af4c63390",
+      "args": [
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-b9b03f23.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "/tmp/tmprie1a0yl/relocprobe/engine.so"
+      ],
+      "mid": "646598e440175e29c46c23a9b120b8f07c1fd0602136e51b10561ef0eaf614e9"
+    }
+  },
+  "file_constructors": [
+    "bound\tqualified",
+    "early\tqualified",
+    "first\tqualified",
+    "subscribed\tdeclined\trequires a fitting private RUNPATH",
+    "equal-byte\tqualified",
+    "suffix\tqualified",
+    "occupied\tdeclined\trequires a fitting private RUNPATH",
+    "unchanged\tdeclined\trequires a fitting private RUNPATH",
+    "literal\tdeclined\trequires a fitting private RUNPATH",
+    "oversize\tdeclined\trequires a fitting private RUNPATH",
+    "stripped\tqualified",
+    "qualified",
+    "shared suffix (20, 45, 45) provider 17 -> 29",
+    "debug companion has no qualified path input"
+  ],
+  "bounded_overlap": [
+    "a7457c312c3c36b5871dcca3fd51bd4c22e69114b9f9cea88775d7d8769a00c5 65024 65032 146",
+    "same false true",
+    "changed false false"
+  ],
+  "timings_sha256": "4df58f69515d88f9690dece9a4e0ec14f9e344b1a8610fae8f48b02936e0d5df"
+}
