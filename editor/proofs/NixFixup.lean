@@ -31,21 +31,19 @@ theorem publishWith (file : String)
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
   have active := Wheel.selected_runpath single
   dsimp only [Wheel.selected] at single legacy search
-  rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
-  · subst out target
-    have step : fileEdit src (cmd (some file)) wr = .ok none next := by
+  rw [fileAction,atRead _ (readFileMode_quiet quiet read)]
+  have step : fileEdit src (cmd (some file)) wr = .ok (if out == src then none else some out) next := by
+    rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
+    · subst out target
       simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
         -bind_pure_comp,bindIO,pureIO,search,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
-    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok none next at step
-    simp [-bind_pure_comp,fileResultAt,fileErrors,catchIO,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
-  · have step : fileEdit src (cmd (some file)) wr = .ok (some out) next := by
-      simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
+    · simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
         -bind_pure_comp,bindIO,pureIO,search,diff,cache,edited,ResolutionCache.edit,IO.ofExcept,bne,different,
-        show ByteArray.empty.isEmpty = true from rfl]
-    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok (some out) next at step
-    rw [fileResultAt,ite_eq_right (by simpa using different)]
-    apply writeResult_of
-    simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
+        beq_eq_false_iff_ne.mpr different,show ByteArray.empty.isEmpty = true from rfl]
+  change publication file (fileEdit src (cmd (some file))) wr = _
+  by_cases equal : out == src
+  · simp [-bind_pure_comp,fileResultAt,publication,fileErrors,catchIO,bindIO,step,equal,pureIO]
+  · simpa [fileResultAt,equal] using publishWrite (file := file) _ (by simpa [equal] using step)
 
 theorem publish (file text : String) (plain : file.startsWith "-" = false)
     (head : Header.check src = .ok ()) (names : Dynamic.pathNames? src = .ok (some (Fit.ordered rev dep old)))

@@ -37,8 +37,15 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
   let record := encode f desc
   let payload := prior ++ record
-  let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize (if note.isNone then some 4 else none)
-  unless Header.preserves src spans plan do throw "note placement changes observed storage"
+  let metadata := [Area.mk 0 f.headerSize,pt,st]
+  let placed ← Dynamic.freshPlace src payload ps ss metadata support spans 4 pageSize (if note.isNone then some 4 else none)
+  let (pos,va,plan) ← if Header.preserves src spans placed.2.2 then pure placed else do
+    let some alternative := note.bind (fun carrier => ps.findSome? (fun load => do
+      let t ← Header.readableTail? src ps ss metadata carrier load payload.size false
+      let ws := (t.pos,payload) :: t.writes
+      guard (t.pos%4 == 0 && t.va%4 == 0 && support.ranges.all (!t.memory.overlaps ·) && Header.preserves src spans ws)
+      return (t.pos,t.va,ws))) | throw "note placement changes observed storage"
+    pure alternative
   let staged := emit src plan
   let (_,after) ← Section.rows staged true
   let some ph := if separate then after.back?.filter (·.kind == 4) else

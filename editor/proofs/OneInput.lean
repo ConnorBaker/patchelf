@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -70,14 +70,19 @@ theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" 
     (read : Editor.SearchPath.readFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,read]
 
+@[simp] def storeEdit (file : String) (debug : Bool) (remaining : IO (Option ByteArray)) : IO UInt32 := do
+  if let some out ← remaining then
+    if debug then debugLine (s!"writing {file}").toUTF8
+    writeOutput file out
+  return 0
+
+@[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
+  let (debug,src) ← readFileMode file
+  storeEdit file debug (edit debug src)
+
 def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 := do
-    let (d,b) ← readFileMode file
-    let out ← fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
-    if let some out := out then
-      if d then debugLine (s!"writing {file}").toUTF8
-      writeOutput file out
-    return 0
+    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 :=
+  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
 
 def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
   (← IO.getStderr).putStrLn s!"patchelf: {e}"
@@ -93,6 +98,35 @@ theorem writeResult_of {file : String} {action : IO UInt32}
     fileErrors action w = writeResult file out next := by
   simp only [writeResult,fileErrors,catchIO,same,bindIO]
   cases writeOutput file out next <;> fileResult
+
+abbrev writeMode (file : String) (out : ByteArray) :=
+  fileErrors (withEdit file fun _ _ => pure (some out))
+
+/-- Reading selects both the actual bytes and diagnostic mode before the common write. -/
+theorem withWrite (file : String) (edit : Bool → ByteArray → IO (Option ByteArray))
+    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src)
+    (act : ∀ d, edit d src = pure (some out)) :
+    fileErrors (withEdit file edit) w = writeMode file out w := by
+  simp only [writeMode,fileErrors,withEdit,catchIO,bindIO]
+  cases h : readFileMode file w with
+  | error => rfl
+  | ok pair t =>
+    obtain ⟨d,b⟩ := pair
+    cases read d b t h; simp [act]
+
+/-- The same residual action also covers errors and debugging after an observed read. -/
+def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 :=
+  fileErrors (storeEdit file false remaining)
+
+theorem atRead (edit : Bool → ByteArray → IO (Option ByteArray))
+    (read : readFileMode file w = .ok (debug,src) t) :
+    fileErrors (withEdit file edit) w = fileErrors (storeEdit file debug (edit debug src)) t := by
+  simp only [withEdit,fileErrors,catchIO,bindIO,read]
+
+theorem publishWrite (remaining : IO (Option ByteArray))
+    (step : remaining w = .ok (some out) t) : publication file remaining w = writeResult file out t := by
+  apply writeResult_of
+  simp [-bind_pure_comp,bindIO,step,pureIO]
 
 /-- Exact one-file action for the ordinary parser result, including both output modes. -/
 theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)

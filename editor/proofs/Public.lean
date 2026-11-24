@@ -35,8 +35,7 @@ theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : fi
         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
     (parsed keep file path plain literal)]
-  apply writeResult_of
-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
+  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
 /-- Any reported write error still follows the actual CLI handler at the post-read world. -/
 def FileEffect (src out path old : ByteArray) : Prop :=
   ∀ (file text : String) (provider : ByteArray) w env wr, file.startsWith "-" = false →

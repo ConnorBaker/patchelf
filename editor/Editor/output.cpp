@@ -4,6 +4,7 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
@@ -59,10 +60,6 @@ LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg
 LEAN_EXPORT lean_obj_res editor_write_raw(b_lean_obj_arg path, b_lean_obj_arg bytes) {
     return write_name((const char *)lean_sarray_cptr(path), lean_sarray_size(path)-1, NULL, bytes);
 }
-LEAN_EXPORT uint8_t editor_is_dir_raw(b_lean_obj_arg path) {
-    struct stat st;
-    return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
-}
 
 LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
     const char *name = (const char *)lean_sarray_cptr(path);
@@ -86,6 +83,19 @@ LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path, b_lean_obj_arg lab
         errno = error;
     }
     return lean_io_result_mk_error(lean_decode_io_error(errno, lean_is_scalar(label) ? NULL : lean_ctor_get(label, 0)));
+}
+
+/* The raw opener wraps this FILE in Lean's Handle. A read failure ends the map. */
+LEAN_EXPORT lean_obj_res editor_read_map_line(b_lean_obj_arg input) {
+    FILE *file = static_cast<FILE *>(lean_get_external_data(input));
+    char *line = nullptr;
+    size_t capacity = 0;
+    ssize_t count = getline(&line, &capacity, file);
+    size_t size = count < 0 || ferror(file) ? 0 : static_cast<size_t>(count);
+    lean_object *bytes = lean_alloc_sarray(1, size, size);
+    if (size) memcpy(lean_sarray_cptr(bytes), line, size);
+    free(line);
+    return bytes;
 }
 
 extern lean_obj_res editor_from_argv(lean_obj_arg words);
