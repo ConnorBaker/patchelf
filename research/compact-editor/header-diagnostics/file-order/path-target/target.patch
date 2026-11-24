@@ -1,0 +1,21 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -255,12 +255,14 @@
+   else if paths.isSome then
+     if legacy.length + (selected names 29).length > 1 then
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
++    if c.shrink then
++      requested ← oldPath.mapM fun old => SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
++    if let some new := requested then
++      if let some log := trace then
++        let visible ← if oldPath.isSome then IO.ofExcept (Dynamic.printPath? b) else pure none
++        if visible != some new then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+     if let some old := oldPath then
+-      if c.shrink then
+-        requested := some (← SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace)
+       let new := requested.getD old
+-      if c.shrink && old != new then
+-        if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+       if old != new || c.forceRpath != !legacy.isEmpty then
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+           (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)

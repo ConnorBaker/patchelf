@@ -1,0 +1,13 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -22,9 +22,7 @@
+ 
+ @[extern "editor_write_raw"]
+ private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+-private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+-  | .text s => Editor.writeOutput s data
+-  | .raw b => writeRaw (b.push 0) data
++private def Word.write (p : Word) (data : ByteArray) : IO Unit := writeRaw (p.bytes.push 0) data
+ 
+ private structure Command where
+   keepOld : Bool := false

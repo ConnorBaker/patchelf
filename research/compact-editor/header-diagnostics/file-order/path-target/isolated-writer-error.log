@@ -1,0 +1,5 @@
+error: OneInput.lean:147:37: Tactic `rfl` failed: The left-hand side
+  ((fun a => 0) <$> liftM (writeRaw✝ (file.toByteArray.push 0) val✝)) x
+is not definitionally equal to the right-hand side
+  ((fun a => 0) <$> liftM (writeOutput { toString := file } val✝)) x
+

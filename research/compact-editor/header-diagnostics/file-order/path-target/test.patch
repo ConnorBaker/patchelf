@@ -1,0 +1,14 @@
+--- a/editor/tests/named_paths.py
++++ b/editor/tests/named_paths.py
+@@ -88,6 +88,11 @@
+         exercise(candidate,short,original)
+         exercise(reference,short,original,17)
+     src.write_bytes(image(long, short))
++    for tool in (reference,candidate):
++        for request, events in [(short,[]),(original,[f"new rpath is '{original}'"])]:
++            p=run([tool,'--debug','--print-rpath','--set-rpath',request,'--output',out,src],ok=False)
++            assert p.stdout==short+'\n'
++            assert [s for s in p.stderr.splitlines() if s.startswith("new rpath is '")]==events
+     exercise(candidate,short,short,29)
+     exercise(candidate,original,short)
+     exercise(candidate,long,short,47)

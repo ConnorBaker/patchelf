@@ -1,0 +1,30 @@
+{
+  "open": {
+    "text": {
+      "upstream": "patchelf: open: No such file or directory\n",
+      "selected": "patchelf: no such file or directory (error code: 2)\n  file: $WORK/destination/missing/out\n",
+      "path-only": "patchelf: no such file or directory (error code: 2)\n  file: $WORK/destination/missing/out\n",
+      "cli-only-writer": "patchelf: open: No such file or directory\n"
+    },
+    "raw": {
+      "upstream": "patchelf: open: No such file or directory\n",
+      "selected": "patchelf: open: No such file or directory\n",
+      "path-only": "patchelf: open: No such file or directory\n",
+      "cli-only-writer": "patchelf: open: No such file or directory\n"
+    }
+  },
+  "write": {
+    "text": {
+      "upstream": "patchelf: write: No space left on device\n",
+      "selected": "patchelf: resource exhausted (error code: 28, no space left on device)\n  file: $WORK/destination\n",
+      "path-only": "patchelf: resource exhausted (error code: 28, no space left on device)\n  file: $WORK/destination\n",
+      "cli-only-writer": "patchelf: write: No space left on device\n"
+    },
+    "raw": {
+      "upstream": "patchelf: write: No space left on device\n",
+      "selected": "patchelf: write: No space left on device\n",
+      "path-only": "patchelf: write: No space left on device\n",
+      "cli-only-writer": "patchelf: write: No space left on device\n"
+    }
+  }
+}
