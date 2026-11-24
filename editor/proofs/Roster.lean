@@ -8,10 +8,6 @@ namespace Fit
 private def refsIn (pool : ByteArray) (ops : List Operand) :=
   ops.mapM (m := Except String) fun op => return Reference.mk op (← StringPool.lookup pool (Operand.index op))
 
-private theorem refsCons (p : ByteArray) (a : Operand) (as : List Operand) :
-    refsIn p (a :: as) = (do let n ← StringPool.lookup p (Operand.index a); let rs ← refsIn p as; pure (Reference.mk a n :: rs)) := by
-  simp only [refsIn,List.mapM_cons,bind_assoc,pure_bind]
-
 private def rewritten (path : ByteArray) (r : Reference) :=
   Reference.mk (Reference.toOperand r) ((setSearchPath false path) ((Operand.role (Reference.toOperand r)),Reference.name r)).2
 
@@ -22,36 +18,20 @@ def Covered (pre : ByteArray) (free : Nat) (op : Operand) : Prop :=
     Operand.role op = .dynamic 29 ∧ Operand.index op = pre.size
   else (∃ name, StringPool.lookup pre (Operand.index op) = .ok name) ∨ pre.size + free ≤ Operand.index op
 
-private theorem mapReferences (before after : ByteArray) (path : ByteArray) (ops : List Operand)
-    (names : ∀ op ∈ ops, ∀ n, StringPool.lookup before (Operand.index op) = .ok n →
-      StringPool.lookup after (Operand.index op) = .ok ((setSearchPath false path) (Operand.role op,n)).2)
-    (old : refsIn before ops = .ok rs) : refsIn after ops = .ok (rs.map (rewritten path)) := by
+/-- Successful ordered lookup is its original operand projection plus one name fact per occurrence. -/
+private theorem graph (pool : ByteArray) (ops : List Operand) (rs : List Reference) :
+    refsIn pool ops = .ok rs ↔ ops = rs.map Reference.toOperand ∧
+      ∀ r ∈ rs, StringPool.lookup pool (Operand.index (Reference.toOperand r)) = .ok (Reference.name r) := by
   induction ops generalizing rs with
-  | nil => cases old; rfl
-  | cons op ops ih =>
-    rw [refsCons] at old ⊢
-    cases h : StringPool.lookup before (Operand.index op) with
-    | error => simp [h,bind,Except.bind] at old
-    | ok n =>
-      have ns := names op List.mem_cons_self n h
-      cases tail : refsIn before ops with
-      | error => simp [h,tail,bind,Except.bind,pure,Except.pure] at old
-      | ok more =>
-        have rest := ih (fun a ha => names a (List.mem_cons_of_mem op ha)) tail
-        simp [h,tail,bind,Except.bind,pure,Except.pure] at old
-        cases old
-        simp [ns,rest,bind,Except.bind,pure,Except.pure,rewritten]
-
-private theorem origins (pool : ByteArray) (ops : List Operand) (read : refsIn pool ops = .ok rs) :
-    rs.map Reference.toOperand = ops := by
-  induction ops generalizing rs with
-  | nil => cases read; rfl
-  | cons op ops ih =>
-    rw [refsCons] at read
-    cases h : StringPool.lookup pool (Operand.index op) <;> cases tail : refsIn pool ops <;>
-      simp [h,tail,bind,Except.bind,pure,Except.pure] at read
-    cases read
-    simp [ih tail]
+  | nil => cases rs <;> simp [refsIn,pure,Except.pure]
+  | cons o os ih =>
+    simp only [refsIn,List.mapM_cons,bind_assoc,pure_bind]
+    change (do let n ← StringPool.lookup pool (Operand.index o); let t ← refsIn pool os
+               pure (Reference.mk o n :: t)) = _ ↔ _
+    cases head : StringPool.lookup pool (Operand.index o) <;> cases tail : refsIn pool os <;>
+      cases rs with
+      | nil => simp [bind,Except.bind,pure,Except.pure]
+      | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
 
 /-- Transport the complete role-indexed reference roster from an original terminated pool.
     Every hypothesis is about the original operands and strings or the requested edit. -/
@@ -65,10 +45,16 @@ theorem fittingRoster {ops : List Operand} {rs : List Reference}
   have ff := StringPool.fitting pre old path post free fits clean
   dsimp only at ff
   rw [StringPool.fillPath_copy] at ff
+  obtain ⟨rfl,look⟩ := (graph ..).mp original
   constructor
-  · apply mapReferences _ _ _ _ _ original
-    intro op member n atOld
-    have cov := covered op member
+  · apply (graph ..).mpr
+    refine ⟨by simp [List.map_map,Function.comp_def,rewritten],?_⟩
+    intro q hq
+    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hq
+    let op := Reference.toOperand r
+    have atOld := look r hr
+    have cov := covered op (List.mem_map_of_mem hr)
+    change StringPool.lookup _ (Operand.index op) = .ok ((setSearchPath false path) (Operand.role op,Reference.name r)).2
     unfold Covered at cov
     by_cases hp : Role.isPath (Operand.role op)
     · simp only [hp,ite_true] at cov
@@ -87,8 +73,7 @@ theorem fittingRoster {ops : List Operand} {rs : List Reference}
     intro r hr
     -- Every reference inherits its role from the operand list. In particular, RPATH
     -- cannot be present when the original source profile elects only RUNPATH.
-    have mem : Reference.toOperand r ∈ ops := origins _ _ original ▸ List.mem_map_of_mem hr
-    have cov := covered _ mem
+    have cov := covered _ (List.mem_map_of_mem hr)
     unfold Covered at cov
     by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
     · simp only [yes,ite_true] at cov

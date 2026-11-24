@@ -4,7 +4,7 @@ open Editor Editor.Dynamic
 open private Image Image.ps Image.pool Image.strtab Image.dynamicObjects Image.editReads Image.references Image.operands
   Reference Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath readings
   image hasProgram pathRetirement require assign place keepDynamicObjects windows from Editor.Dynamic
-open private refsIn origins rewritten from Roster
+open private refsIn graph rewritten from Roster
 set_option linter.unusedSimpArgs false
 set_option maxHeartbeats 1200000
 namespace Fit
@@ -52,7 +52,7 @@ theorem complete {src : ByteArray} {v fresh : Image} {ops : List Operand} {rs : 
   have changedPoolSize : (Header.emit (Image.pool v) w).size = (Image.pool v).size := by rw [p,prior]; simp [raw]
   have asgn := assignSame (Header.emit (Image.pool v) w) (Header.format src) rs path false clean (by
     intro r hr yes
-    have mem : Reference.toOperand r ∈ ops := origins _ _ orig ▸ List.mem_map_of_mem hr
+    have mem : Reference.toOperand r ∈ ops := ((graph ..).mp orig).1 ▸ List.mem_map_of_mem hr
     have h := covered _ mem
     simp only [Covered,yes,ite_true] at h
     rw [p,h.2]; exact ⟨h.1,StringPool.fillPath_reads _ _ _ _ _ fits clean,width _ mem yes⟩)

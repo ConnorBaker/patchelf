@@ -8,6 +8,7 @@ open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.p
   Operand Operand.role Operand.index Operand.width Reference Reference.toOperand Reference.name Row Row.tag Row.value
   pathRetirement withPath require image hasProgram unique programFor stringTag Role.isPath from Editor.Dynamic
 deriving instance DecidableEq for Area, Entry
+open private refsIn from Roster
 namespace Fit
 /-- The public edit and its retained observations on the bytes passed to the actual writer. -/
 def Published (src out : ByteArray) (text : String) : Prop := Realizes src out (setSearchPath false text.toUTF8) ∧
@@ -45,18 +46,15 @@ private instance (pre : ByteArray) (free : Nat) (op : Operand) : Decidable (Cove
 private theorem optionEq {a : Except String α} (h : a.toOption = some v) : a = .ok v := by
   cases a <;> simp_all [Except.toOption]
 
-private def mappedNames (rs : List Row) (wanted : Row → ByteArray) :=
-  rs.map fun r => (Row.tag r,wanted r)
-
-private theorem mapNames (pool : ByteArray) (rs : List Row) (wanted : Row → ByteArray)
-    (views : ∀ r ∈ rs, StringPool.lookup pool (Row.value r) = .ok (wanted r)) :
-    (rs.mapM (m := Except String) fun r => do return (Row.tag r,← StringPool.lookup pool (Row.value r))) =
-      .ok (mappedNames rs wanted) := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih =>
-    simp only [List.mapM_cons,views r List.mem_cons_self,ih (fun x hx => views x (List.mem_cons_of_mem r hx))]
-    rfl
+/-- Both source views demand one dependency and one RUNPATH. Each retains its own elected indices. -/
+private def pathPair (rows : List WordRow) (pre provider : ByteArray) (shape field empty : String) :
+    Except String { dep // rows = [(1,dep),(29,pre.size)] ∧ StringPool.lookup pre dep = .ok provider } :=
+  match rows with
+  | [(1,dep),(29,i)] => do
+    let ⟨slot,name⟩ ← need field (i = pre.size ∧ (StringPool.lookup pre dep).toOption = some provider)
+    return ⟨dep,by rw [slot],optionEq name⟩
+  | [] => .error empty
+  | _ => .error shape
 
 private theorem inside (lead part tail : ByteArray) :
     (Area.mk lead.size part.size).bytes (lead++part++tail) = part := by
@@ -87,10 +85,9 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
   let ⟨keep⟩ ← need "section names or named DYNAMIC bytes change"
     (preserves src [shstr.file,dyn.file] ws = true)
   let ⟨words,wordRead⟩ ← witness (queryWords (format src) (dyn.file.bytes src))
-  let ⟨(_,dep),_⟩ ← present (pathRows words).head?
-  let ⟨roster,depName,last⟩ ← need "requires named NEEDED then RUNPATH in fitting string pool"
-    (pathRows words = [(1,dep),(29,pre.size)] ∧ (StringPool.lookup pre dep).toOption = some provider ∧
-      (pre++raw++post)[(pre++raw++post).size-1]? = some 0)
+  let why := "requires named NEEDED then RUNPATH in fitting string pool"
+  let ⟨dep,roster,depName⟩ ← pathPair (pathRows words) pre provider why why "missing original selection"
+  let ⟨last⟩ ← need why ((pre++raw++post)[(pre++raw++post).size-1]? = some 0)
   return ⟨by
     intro _ out bytes geom named
     have preserve (a) (h : a ∈ [shstr.file,dyn.file]) (b : a.stop ≤ src.size) :=
@@ -104,7 +101,7 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
     exact Named.fromRows (dyn := dyn) (str := st) scopeEq namedDyn backed namedStr
       (by rw [length]; exact strRoom) (by rw [bytes]; exact last) (by rw [length]; exact dynRoom)
       (by rw [fmt]; exact aligned) wire roster (provider := provider)
-      (by rw [bytes]; exact StringPool.retained _ post (StringPool.retained _ raw (optionEq depName)))
+      (by rw [bytes]; exact StringPool.retained _ post (StringPool.retained _ raw depName))
       (by rw [bytes]; exact StringPool.fillPath_reads pre old path post capacity fits requestClean) use
   ⟩
 
@@ -120,7 +117,10 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
   let ⟨program⟩ ← need "requires original PT_DYNAMIC" (hasProgram (Image.ps v) = true)
   let ⟨cache⟩ ← need "requires a cache-free original" (cacheMarker src = false)
   let ⟨ops,operands⟩ ← witness (Image.operands v src)
-  let ⟨rs,references⟩ ← witness (Image.references v src)
+  let ⟨rs,spellings⟩ ← witness (refsIn (Image.pool v) ops)
+  have references : Image.references v src = .ok rs := by
+    change ((Image.operands v src).bind (refsIn _)) = _
+    rw [operands]; exact spellings
   let ⟨support,sourceReads⟩ ← witness (Image.editReads v src rs (setSearchPath false path))
   let split := rs.findIdx (fun r => Role.isPath (role r))
   let ⟨r,atRow⟩ ← present rs[split]?
@@ -165,10 +165,9 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
   let ⟨obs,observed⟩ ← witness ((Image.objectValues g).run.run src)
   let ⟨num⟩ ← need "original numeric selection changes" (numericPermission v src pos raw = true)
   let rows := (Image.active v).filter (fun q => stringTag (Row.tag q))
-  let wanted (q : Row) := if Row.tag q = 29 then path else provider
-  let ⟨order⟩ ← need "requires NEEDED then RUNPATH" (mappedNames rows wanted = [(1,provider),(29,path)])
-  let ⟨originalRows⟩ ← need "different named dependency/path roster" (∀ q ∈ rows,
-    if Row.tag q = 29 then Row.value q = pre.size else (StringPool.lookup pre (Row.value q)).toOption = some provider)
+  let tags := rows.map fun q => (Row.tag q,Row.value q)
+  let shape := "requires NEEDED then RUNPATH"
+  let ⟨dep,order,providerAt⟩ ← pathPair tags pre provider shape "different named dependency/path roster" shape
   let ⟨namedFile⟩ ← qualifyNamed src g pos pre old path post provider capacity fits requestClean room free
   return ⟨emit src ws,by
     let out := emit src ws
@@ -184,15 +183,14 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
       simpa only [ByteArray.append_assoc] using inside lead (pre++raw++post) trail
     have named : Dynamic.read out = .ok [(1,provider),(29,path)] := by
       have imageOut : image out = .ok fresh := geom
-      have values (q) (hq : q ∈ rows) : StringPool.lookup (pre++raw++post) (Row.value q) = .ok (wanted q) := by
-        have h := originalRows q hq
-        by_cases tag : Row.tag q = 29
-        · rw [show Row.value q = pre.size by simpa only [tag,ite_true] using h]
-          simpa only [wanted,tag,ite_true] using StringPool.fillPath_reads pre old path post capacity fits requestClean
-        · simp only [wanted,tag,ite_false]
-          exact StringPool.retained _ _ (StringPool.retained _ _ (optionEq (by simpa only [tag,ite_false] using h)))
+      let decode (r : WordRow) := do return (r.1,← StringPool.lookup (pre++raw++post) r.2)
+      have reads : tags.mapM decode = .ok [(1,provider),(29,path)] := by
+        rw [order]
+        simp [decode,StringPool.retained _ post (StringPool.retained _ raw providerAt),
+          StringPool.fillPath_reads pre old path post capacity fits requestClean,raw]; rfl
       simp only [Dynamic.read,imageOut,bind,Except.bind,Image.names,pool]
-      exact (mapNames (pre ++ raw ++ post) rows wanted values).trans (congrArg Except.ok order)
+      rw [show Image.active fresh = Image.active v from rfl]
+      simpa only [tags,rows,List.mapM_map,Function.comp_def,decode,bind,Except.bind,pure,Except.pure] using reads
     have retired : pathRetirement v src support.2 rs (setSearchPath false path) false = .ok [(pre.size,raw)] := by
       rw [rosterEq]
       have h := retirement (v := v) (src := src) (spans := support.2) elected (Ne.symm changed) (fun t ht => Or.inl (others t ht))
