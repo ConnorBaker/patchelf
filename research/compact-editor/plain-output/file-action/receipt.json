@@ -1,0 +1,107 @@
+{
+  "baseline_product": "6658adc34985872dab13803bcabe5ce8b6845590",
+  "proof_distribution": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
+  "lean": "4.36.0-rc2 aarch64-unknown-linux-gnu b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "comparisons": {
+    "baseline": {
+      "physical_lines": {
+        "main": 3993,
+        "product_proof": 680,
+        "registered_clients": 2480,
+        "native_support": 101,
+        "lake": 18,
+        "registered_lean": 7153
+      },
+      "main_sha256": "5729b5aeaa8afe26f74aa30d744cd6542720d298a75dbf4ce2889def8545d363",
+      "first_path_sha256": "28e060a722568b56b03debd070db6e8eb884c1417a54795ad78093c1e405d87f",
+      "signature_summary": "33 public roots, 844561 type bytes, a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+      "lake_build": "Build completed successfully (128 jobs)."
+    },
+    "quiet-only": {
+      "physical_lines": {
+        "main": 4033,
+        "product_proof": 680,
+        "registered_clients": 2480,
+        "native_support": 101,
+        "lake": 18,
+        "registered_lean": 7193,
+        "with_plain_copy_laws": 7352
+      },
+      "main_sha256": "7a1b34594941f5d85408aa02d55dcb855d4dd939bd3b0891ba3ce0f7ed1a4c94",
+      "first_path_sha256": "c2ef6132bd1468bd146ce68228923dca576da8243702295ccf46d3e8f255e90b",
+      "signature_summary": "33 public roots, 844561 type bytes, a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+      "native_sha256": "e9f4113284291ba357a922f89c57899e1c942591010eeb10bcb20901ed9676c2",
+      "public_client_olean_sha256": "ee89e611c7431aeb2bce0b7ee2659034bcbe044fbe2d517f3bc51eff25d6671a",
+      "lake_build": "Build completed successfully (130 jobs).",
+      "kernel_checks": [
+        {
+          "fresh_imports": [
+            "Audit",
+            "PlainFile"
+          ],
+          "exit": 0,
+          "diagnostics": ""
+        }
+      ]
+    },
+    "explicit-output": {
+      "physical_lines": {
+        "main": 4024,
+        "product_proof": 680,
+        "registered_clients": 2480,
+        "native_support": 101,
+        "lake": 18,
+        "registered_lean": 7184,
+        "with_plain_copy_laws": 7343
+      },
+      "main_sha256": "121e57e4009a91d58dd8312b4d6d6e89487bb498c217baeffd42c77b5524992a",
+      "first_path_sha256": "c2ef6132bd1468bd146ce68228923dca576da8243702295ccf46d3e8f255e90b",
+      "signature_summary": "33 public roots, 844561 type bytes, a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+      "native_sha256": "7965235cfd089f1b39b56064a78203a2987a88c0e25eff082f90bd527d33aeae",
+      "public_client_olean_sha256": "54e08bc780dbd1d12473ab08016bb71e3390b484411c19257078f8347ae16e24",
+      "lake_build": "Build completed successfully (130 jobs).",
+      "kernel_checks": [
+        {
+          "fresh_imports": [
+            "Audit"
+          ],
+          "exit": 0,
+          "diagnostics": "",
+          "elapsed_seconds": 231.267
+        },
+        {
+          "fresh_imports": [
+            "PlainFile"
+          ],
+          "exit": 0,
+          "diagnostics": "",
+          "elapsed_seconds": 160.416
+        }
+      ]
+    }
+  },
+  "included_client_source": {
+    "PlainFile.lean": {
+      "lines": 120,
+      "sha256": "19883dfbc17232a6a98eaf904e182b696b9ca05bce2c06fd1aee95ec867e1bc1"
+    },
+    "CopySource.lean": {
+      "lines": 30,
+      "sha256": "f0939fcbfdd07a82329696d84533cc9e953c66f8bbfd4f2c128f7e65d2156549"
+    },
+    "Refusal.lean": {
+      "lines": 9,
+      "sha256": "f3967315420aa0eca9910942b9a0029a6e782237911a7f483c4bc1161f63c04e"
+    }
+  },
+  "axiom_list": [
+    "'PlainOutput.fromSource' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PlainOutput.emptySections' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "comparison_only": {
+    "signature_driver_lines": 32,
+    "signature_driver_sha256": "e1725b0bc5bbf455679eea6d12ad2e1dccb156e3c97a1b457370f8a5d152de41",
+    "patch_sha256": "2840479f5fceeca278ed46e246a46b2aea07fa0788454516b5b5a2347f106137"
+  },
+  "pristine_candidate_failure": "FirstPath.lean:56:83: unsolved goals (local unrestricted projected lemma)"
+}

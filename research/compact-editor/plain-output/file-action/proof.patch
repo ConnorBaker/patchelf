@@ -1,0 +1,26 @@
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ 
+ open Editor CommandLaw
+-open private Command Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
++open private Command Command.output Command.printInterpreter change withHeader fileEdit options argument Word Word.text afterInterpreterPrint from Main
+ open private Image image Image.has withPath withNamedInput require from Editor.Dynamic
+ 
+ /-- The source may have distinct named and linked string pools. When neither path tag occurs,
+@@ -53,11 +53,11 @@
+   have h₁ := lookupAbsent names 15 legacy
+   have h₂ := lookupAbsent names 29 runpath
+   have agreed : ∀ p, (names.lookup 29 <|> names.lookup 15) = some p → Dynamic.printPath? src = .ok (some p) := by simp [h₁,h₂]
+-  have projected (c : Command) : change src c = (·.getD src) <$> fileEdit src c := by
+-    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
++  have projected (c : Command) (inplace : Command.output c = none) : change src c = (·.getD src) <$> fileEdit src c := by
++    cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,inplace,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
+   have eq : fileEdit src (firstCommand file true force print debug page path) = fileEdit src (firstCommand file false force print debug page path) := by
+     simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (prepareInput input agreed).2 agreed
+-  exact (projected _).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _).symm)
++  exact (projected _ rfl).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _ rfl).symm)
+ 
+ private def emptyCommand (file : String) (keep add : Bool) :=
+   fileCommand (some file) false none (keepOld := keep)
