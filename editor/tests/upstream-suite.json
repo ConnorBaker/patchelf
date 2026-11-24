@@ -12,7 +12,7 @@
       "editor/Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
       "editor/Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
-      "editor/Editor/ResolutionNote.lean": "cb336a93d7bc2eddff5c6ec6e6f3653d2b3d9e1c41b16da374df9a58181ff3ae",
+      "editor/Editor/ResolutionNote.lean": "98b2d10a150df8a3406d4a719b7f98d240582c0b5f02fb6d9f575d51140b2b9e",
       "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
       "editor/Editor/SearchPath.lean": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
@@ -26,17 +26,17 @@
       "editor/Editor/SymbolVersion.lean": "18a9a97fb4325a4de5a520ed8ddfb2b3e560ab9372a3c7e5997fbf58f7e06e59",
       "editor/Editor/TerminalRow.lean": "f8eed7e291f81d4bdc7eb89c1a6b533b7efd6ac0c7f655d5558c6ea2c7291318",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
-      "editor/Editor/output.cpp": "2b2683861374b9f4e11917f41cd0abfe67df03118c90d1a936a210c39392a9e0",
-      "editor/Main.lean": "13d81ab1f6823879aea21fe5b8cad0d03e3a0dd79f0f5213eb4d82c57b575952",
+      "editor/Editor/output.cpp": "4a4a6e5eeb2718d4f66e16632be4c4131eb54a8ae3c1c44aebae63e7dd2f9cae",
+      "editor/Main.lean": "c0948e8de08e4fdb12fbcf9786fbb6dac754792de826669e89e6e8e8b3bf0000",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "A clean ordinary build and the independent cold proof build of 78b0b97fa reproduce the tested AArch64 native. Both changed maintained programs and their callers came from this same commit.",
-    "compact_source_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
-    "compact_proof_distribution_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
-    "compact_maintained_tests_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
-    "compact_maintained_tests_tree": "bf6aa948579f5e89794fabb4a821a9c9f1028425"
+    "compact_identity": "The cold archive and proof distribution match the AArch64 executable used by the stock groups, maintained command and installed-library controls. Both changed maintained modules came from this revision.",
+    "compact_source_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
+    "compact_proof_distribution_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
+    "compact_maintained_tests_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
+    "compact_maintained_tests_tree": "6e4d3e6c1ff42334856d44400c91da00566941f8"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -68,18 +68,19 @@
       "cd \"$WORK\" && ./bootstrap.sh && ./configure && make -j4",
       "printf 'originals: $(check_PROGRAMS) $(check_DATA) $(check_SCRIPTS)\\n' > \"$FIXTURES_MK\"",
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
-      "Restore all fixtures per subject, install the digest-verified native, then run make -j1 check with TESTS set to each explicit list. Run the 48 ordinary scripts on fixed and zsh PATHs. Run the seven placement scripts and the five additional packaging scripts separately on fixed PATH. Use LC_ALL=C, SEED=2085591 and ITERS=25; verify the native again after each run."
+      "Restore all fixtures per subject, install the digest-verified native, then run make -j1 check with TESTS set to each explicit list. Run the 48 ordinary scripts on fixed and zsh PATHs. Run the seven placement scripts and the five additional packaging scripts separately on fixed PATH. Use LC_ALL=C, SEED=2085591 and ITERS=25; verify the native again after each run.",
+      "Run the separate fixed-PATH profile for contiguous-note-sections.sh and empty-note.sh on the stated packaging inputs. See legacy_note_packages for its native and fixture identities."
     ],
-    "notes": "The selected matrix binds 12 individual Automake reports for three binaries on the same regenerated fixtures. The 60 fixed-PATH observations per editor combine three disjoint groups."
+    "notes": "The original 60 fixed-PATH and 48 zsh comparisons produced 12 Automake reports on the same regenerated fixtures. The additional fixed-PATH NOTE pair ran separately on the three editors, as recorded with its inputs and C++ build."
   },
   "executables": {
     "cpp": {
-      "bytes": 4244440,
-      "sha256": "16472cf314b09a0c4851cbea29480702b9dd5a9da3ea649908ec2f08d4949137"
+      "bytes": 4244432,
+      "sha256": "199016f603e4506020892f17c209799364c271c046f561e75bf4dd903a08446a"
     },
     "compact": {
-      "bytes": 8890008,
-      "sha256": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a"
+      "bytes": 8897424,
+      "sha256": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b"
     }
   },
   "totals": {
@@ -91,37 +92,37 @@
     ],
     "combined_fixed_automake_entries": {
       "cpp": {
-        "PASS": 57,
+        "PASS": 60,
         "FAIL": 0,
         "SKIP": 3,
-        "UNVERIFIED": 15,
+        "UNVERIFIED": 12,
         "total": 75
       },
       "compact": {
-        "PASS": 57,
+        "PASS": 60,
         "FAIL": 0,
         "SKIP": 3,
-        "UNVERIFIED": 15,
+        "UNVERIFIED": 12,
         "total": 75
       }
     },
     "distinct_scripts": {
       "cpp": {
-        "PASS": 57,
+        "PASS": 59,
         "FAIL": 0,
         "SKIP": 3,
-        "UNVERIFIED": 14,
+        "UNVERIFIED": 12,
         "total": 74
       },
       "compact": {
-        "PASS": 57,
+        "PASS": 59,
         "FAIL": 0,
         "SKIP": 3,
-        "UNVERIFIED": 14,
+        "UNVERIFIED": 12,
         "total": 74
       }
     },
-    "scope": "Three disjoint fixed-PATH groups observed 60 of 74 distinct script names. The 75 listed Automake entries include empty-note.sh twice; both occurrences are unverified. The combined counts have no single make exit status. The separate 48-script zsh profile has its own actual results.",
+    "scope": "Four disjoint fixed-PATH groups observed 62 of 74 distinct script names. The 75-entry aggregate counts empty-note.sh twice from the same observation. It combines separate runs. The 48-script zsh group has its own results.",
     "actual_automake_runs": {
       "packaging_fixed": {
         "candidate": {
@@ -214,6 +215,29 @@
           "total": 48,
           "make_exit": 0
         }
+      },
+      "legacy_note_fixed": {
+        "candidate": {
+          "PASS": 2,
+          "FAIL": 0,
+          "SKIP": 0,
+          "total": 2,
+          "make_exit": 0
+        },
+        "previous": {
+          "PASS": 2,
+          "FAIL": 0,
+          "SKIP": 0,
+          "total": 2,
+          "make_exit": 0
+        },
+        "reference": {
+          "PASS": 2,
+          "FAIL": 0,
+          "SKIP": 0,
+          "total": 2,
+          "make_exit": 0
+        }
       }
     }
   },
@@ -251,17 +275,21 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The seven fixed-PATH placement scripts include the dedicated compound PowerPC PIE case.",
-    "pristine_generated_tests_tar_sha256": "3ae9be3552d079d92b7b4f8d918bcb0de31394baefc8e8b90084eb084699fec0"
+    "pristine_generated_tests_tar_sha256": "4d475ca07398295588c6a3f06c8e893243ddfaaa8bbd77cdc66e0d0ec54efd83"
   },
   "baseline": {
-    "git_object": "d645689996b8e646f18587146c86d2ef9ff13e7b:editor/tests/upstream-suite.json",
-    "sha256": "339cd9adebcbf82af5b7a42356a3a2aa7b8c949357611b6cc7414fc2db3d877e",
-    "native_sha256": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
-    "scope": "The baseline selects 893699da6 and records the same 60 fixed-PATH scripts and 48-script zsh group. Its c6b73ae4 native was cold-rebuilt and compared on the same regenerated fixture archive as the candidate."
+    "git_object": "032c3313279f2e075a87d3bac3310eebccdde058:editor/tests/upstream-suite.json",
+    "sha256": "ec11f2ff1855fa6ae41b5abf9f699f6fa4485f8b5551d02df53273680ada2bb2",
+    "native_sha256": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+    "scope": "Both 78b0b97fa and 1621f48b8 ran the original 60 fixed-PATH scripts, 48-script zsh profile and newly audited pair of legacy NOTE scripts. The published 78b0 ledger had recorded the first two groups."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "All fixed and zsh script observations agree between the 893699da6 and 78b0b97fa executables. The changed maintained tests separately expose bounded response-file reads and acceptance of a flagged rename."
+    "newly_observed": [
+      "contiguous-note-sections.sh",
+      "empty-note.sh"
+    ],
+    "scope": "Common fixed and zsh observations agree. Two newly audited NOTE scripts have a separate three-binary comparison. Two maintained modules exercise raw symbol-map reads and first cache note placement."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1156,15 +1184,15 @@
     ],
     [
       "contiguous-note-sections.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "PASS",
+      "PASS",
+      "Observed separately on the two-script legacy NOTE profile."
     ],
     [
       "empty-note.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "PASS",
+      "PASS",
+      "Observed separately on the two-script legacy NOTE profile."
     ],
     [
       "endianness.sh",
@@ -1176,7 +1204,7 @@
       "executable-header-rewrite.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "executable-page-growth.sh",
@@ -1200,19 +1228,19 @@
       "header-load-pht-growth.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "invalid-elf.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "large-page-dynamic.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "modify-execstack.sh",
@@ -1344,19 +1372,19 @@
       "overlapping-segments-after-rounding.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "phdr-corruption.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "pht-collision.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "plain-fail.sh",
@@ -1398,7 +1426,7 @@
       "remove-rld-map-rel.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "rename-dynamic-symbols.sh",
@@ -1458,7 +1486,7 @@
       "set-rpath-rel-map.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "set-rpath.sh",
@@ -1476,7 +1504,7 @@
       "short-first-segment.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "shrink-rpath-with-allowed-prefixes.sh",
@@ -1506,13 +1534,13 @@
       "too-many-strtab.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "verdef-relocate.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all three fixed-PATH lists."
+      "Outside all four fixed-PATH lists."
     ],
     [
       "zsh-completion.sh",
@@ -1522,10 +1550,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The 60 fixed-PATH and 48 zsh profiles are the same as on the 893699da6 release. The maintained run covers 740 Lean calls, 498 C++ calls, 98 guest runs and ten NAR scans. The installed-library release also checks a flagged Nix zlib rename, GNU strip, first DEBUG, and cache invalidation and rebuild with a running PNG reader. Wheel and Conda evidence retains its historical 70333467d native binding.",
+    "scope": "The maintained suite observed 744 Lean calls, 500 C++ calls, 98 guest runs and 10 NAR scans. Separate Nix zlib and PNG tests exercise flagged rename, strip, DEBUG, cache and loader bindings. Wheel and Conda evidence retains its historical 70333467d native binding.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1554,7 +1582,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/nix.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/nix.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1568,14 +1596,15 @@
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-bounded-rename.json",
-    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/maintained.json.gz",
-    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/nix.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-tail-file-action.json",
+    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/maintained.json.gz",
+    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/nix.json.gz",
     "previous_a85206f2_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_611caa82_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "previous_2b4cf743_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
     "previous_2b4cf743_wheel_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/strip-70333467d/ecosystem.json.gz",
-    "previous_c6b73ae4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz"
+    "previous_c6b73ae4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
+    "previous_c0cd89c7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",
