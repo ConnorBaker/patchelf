@@ -1,0 +1,26 @@
+--- a/editor/tests/resolution_note.py
++++ b/editor/tests/resolution_note.py
+@@ -153,6 +153,23 @@
+         run([tool,'--build-resolution-cache',file])
+         raw=file.read_bytes()
+         observe(file,descriptor(a),31)
++        if tool == reference:
++            cleared, rebuilt = d/'old-note-name', d/'reuse-note-name'
++            run([compact,'--allowed-rpath-prefixes',str(a),'--shrink-rpath','--output',cleared,file])
++            observe(cleared,None,31)
++            before = cleared.read_bytes()
++            _,_,rows = sections(before)
++            idx, = struct.unpack_from('<H',before,62)
++            names = rows[idx]
++            assert names[3] and not names[2] & 2
++            run([compact,'--build-resolution-cache','--output',rebuilt,cleared])
++            observe(rebuilt,descriptor(a),31)
++            after = rebuilt.read_bytes()
++            _,_,result = sections(after)
++            assert after[62:64] == before[62:64] and result[:-1] == rows
++            pos,size = names[4:6]
++            assert after[pos:pos+size] == before[pos:pos+size]
++            assert before[pos+result[-1][0]:pos+size].split(b'\0',1)[0] == b'.note.nixos.ldcache'
+         # The kernel/guest still see the descriptor if the ELF no longer advertises an SHT.
+         no_sht=bytearray(raw)
+         struct.pack_into('<Q',no_sht,40,0)
