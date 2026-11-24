@@ -43,6 +43,19 @@ def check(work, stage, baseline, candidate):
                         "import ctypes,sys; lib=ctypes.CDLL(sys.argv[1]); print(getattr(lib,sys.argv[2])())",
                         file, fc],work).stdout.strip()
 
+    def version_values(file):
+        probe = """
+import ctypes as c, sys
+h = c.CDLL(sys.argv[1])
+lookup = c.CDLL(None).dlvsym
+lookup.argtypes = [c.c_void_p, c.c_char_p, c.c_char_p]
+lookup.restype = c.c_void_p
+for name, tag in [(b'answer', b'FIT_1'), (b'nswer', b'FIT_2'), (b'answer', b'FIT_2')]:
+    addr = lookup(h._handle, name, tag)
+    print(c.CFUNCTYPE(c.c_int)(addr)() if addr else 'missing')
+"""
+        return pkg.run([sys.executable, "-B", "-c", probe,file], work).stdout.strip()
+
     for name, directory, func, old, new in (
         ("leading.so","new","bound",17,29),("directory.so","other","bound",17,29),
         ("stripped.so","new","bound",17,29),("suffix.so","new","bound",41,43),
@@ -64,6 +77,8 @@ def check(work, stage, baseline, candidate):
             assert value(out,func)==str(new).encode()
             if name in ("leading.so","stripped.so","suffix.so","directory.so"):
                 assert value(out,"runtime_byte")==value(src,"runtime_byte")
+            if func == "answer":
+                assert version_values(src) == version_values(out) == b"17\n41\nmissing"
             results.append(out.read_bytes())
         assert results[0]==results[1]
         print(name,cert,"loader",old,new)
