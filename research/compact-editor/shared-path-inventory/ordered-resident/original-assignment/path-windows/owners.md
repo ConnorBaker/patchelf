@@ -1,0 +1,16 @@
+# Named and linked RUNPATH sections
+
+In `392703b194`, ordinary SET elects the named DYNAMIC and string sections on the scheduled bytes. The linked-image reader independently decodes the resulting dynamic names. The named printer must read the requested bytes through its own pool. SET permits that pool to come from a different section. SHRINK requires the named and linked string section headers to have the same base. Each client uses the corresponding mode of the ordinary reader `pathNames?`. The byte assignments, geometry checks and ordinary executable are those of `0294d753d`. [Named selection](../../../../../../editor/proofs/Named.lean) · [Joint interpretation](../../../../../../editor/proofs/FittingNames.lean) · [Ordinary SET](../../../../../../editor/proofs/Slot.lean) · [SHRINK](../../../../../../editor/proofs/NixPackage.lean)
+
+The all-input inclusion starts with the former full section-header equalities. Those imply both modes’ required base comparisons. It transports the previous scheduled-write result through the public constructions, including their proof fields by proof irrelevance. Every previous successful ordinary SET (both orders), stateful Nix SHRINK and singleton Nix construction returns exactly its previous value. The original equal-header geometry theorem and stronger all-page singleton fitter are covered separately. This is a positive-admission law. The ordinary qualifier still requires one dependency and one changed RUNPATH. [Earlier result and current construction proof](OwnerAdmission.lean) · [Pinned reconstruction](owner-admission.py)
+
+| GNU package and SET | Earlier qualifier | Current qualifier equals the ordinary file | Nix constructor on original |
+| --- | --- | --- | --- |
+| Original RUNPATH, fitting request | admitted | yes | admitted |
+| Same original, growing request | admitted | yes | admitted |
+| Independent named pool spells the target | refused | yes | refused |
+| Independent named pool starts with x | refused | refused | refused |
+
+The Nix run uses a stateful oracle returning true. Its request is SHRINK even in rows labeled by the corresponding SET operation. In the last row the raw linked image succeeds and the named printer spells the target with a leading x. The ordinary command refuses and preserves the prior output file. Across the GNU cases the existing package script also checks the original provider result of 31, the changed provider result of 79 and withdrawal of the new provider. [Exact runner](OwnerCases.lean) · [Ordinary files and processes](published-packages.py)
+
+Run `python3 owner-admission.py /path/to/392703b194/editor --packages` with the pinned SDK on PATH. The script checks the editor sources against Git, runs the registered fresh kernel check, typechecks the historical comparison at 200,000 heartbeats, rechecks that comparison in a fresh kernel, and uses the existing package generator. The five changed proof modules replace 21 lines with 16. The historical comparison adds 162 lines of research-only Lean, 27 lines of package checks and 90 lines of Python replay outside the maintained editor. The cold-built native SHA-256 is `291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa`. The existing deprecation warnings in `Editor.StringPool` and `Editor.Stack` also appear on the cold build.
