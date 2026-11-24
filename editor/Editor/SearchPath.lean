@@ -37,8 +37,11 @@ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
 
-@[extern "editor_provider_header"]
-private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
+@[extern "editor_open_raw"]
+private opaque openTerminated (terminated : @& ByteArray) (label : @& Option String) : IO IO.FS.Handle
+
+def openBytes (path : ByteArray) (label : Option String := none) : IO IO.FS.Handle :=
+  openTerminated (path.push 0) label
 
 /-- Shrink accepts a readable provider with the requester's ELF class and machine.
     A malformed header always raises an error here. Upstream 2b4b49d
@@ -47,7 +50,7 @@ def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit
   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
   let name := (String.fromUTF8? path).getD (reprStr path.data)
   try
-    let header ← providerHeader (path.push 0) name
+    let header ← (← openBytes path (some name)).read 52
     if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")

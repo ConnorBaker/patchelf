@@ -20,15 +20,13 @@ private def Word.ofBytes (b : ByteArray) : Word :=
 private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
 private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
 
-@[extern "editor_open_raw"]
-private opaque openRaw (terminated : @& ByteArray) : IO IO.FS.Handle
 @[extern "editor_write_raw"]
 private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
 @[extern "editor_is_dir_raw"]
 private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
 private def Word.read : Word → IO ByteArray
   | .text s => IO.FS.readBinFile s
-  | .raw b => do (← openRaw (b.push 0)).readBinToEnd
+  | .raw b => do (← SearchPath.openBytes b).readBinToEnd
 private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
   | .text s => Editor.writeOutput s data
   | .raw b => writeRaw (b.push 0) data

@@ -20,34 +20,6 @@ LEAN_EXPORT uint8_t editor_path_test(b_lean_obj_arg path, uint8_t test) {
                      : access(name, F_OK) == 0;
 }
 
-static FILE *open_read(const char *name) {
-    int fd = open(name, O_RDONLY | O_CLOEXEC);
-    if (fd < 0) return NULL;
-    FILE *file = fdopen(fd, "rb");
-    if (!file) {
-        int error = errno;
-        close(fd);
-        errno = error;
-    }
-    return file;
-}
-
-/* Read an Elf32_Ehdr-sized prefix. The caller rejects embedded NUL and appends one. */
-LEAN_EXPORT lean_obj_res editor_provider_header(b_lean_obj_arg path, b_lean_obj_arg label) {
-    FILE *file = open_read((const char *)lean_sarray_cptr(path));
-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, label));
-    lean_object *bytes = lean_alloc_sarray(1, 0, 52);
-    size_t count = fread(lean_sarray_cptr(bytes), 1, 52, file);
-    int error = count == 0 && ferror(file) ? errno : 0;
-    fclose(file);
-    if (error) {
-        lean_dec(bytes);
-        return lean_io_result_mk_error(lean_decode_io_error(error, NULL));
-    }
-    lean_sarray_set_size(bytes, count);
-    return lean_io_result_mk_ok(bytes);
-}
-
 static lean_obj_res write_error(int error, b_lean_obj_arg label, const char *operation) {
     if (label) return lean_io_result_mk_error(lean_decode_io_error(error, label));
     lean_object *detail = lean_mk_string(strerror(error));
@@ -92,13 +64,19 @@ LEAN_EXPORT uint8_t editor_is_dir_raw(b_lean_obj_arg path) {
     return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path) {
+LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path, b_lean_obj_arg label) {
     const char *name = (const char *)lean_sarray_cptr(path);
     if (strlen(name) + 1 != lean_sarray_size(path))
         return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
-    FILE *file = open_read(name);
-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
-    return lean_io_result_mk_ok(lean::io_wrap_handle(file));
+    int fd = open(name, O_RDONLY | O_CLOEXEC);
+    if (fd >= 0) {
+        if (FILE *file = fdopen(fd, "rb"))
+            return lean_io_result_mk_ok(lean::io_wrap_handle(file));
+        int error = errno;
+        close(fd);
+        errno = error;
+    }
+    return lean_io_result_mk_error(lean_decode_io_error(errno, lean_is_scalar(label) ? NULL : lean_ctor_get(label, 0)));
 }
 
 extern lean_obj_res editor_from_argv(lean_obj_arg words);
