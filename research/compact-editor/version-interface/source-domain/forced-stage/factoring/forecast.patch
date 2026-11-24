@@ -1,0 +1,482 @@
+--- /dev/null
++++ b/FileRealization.lean
+@@ -0,0 +1,30 @@
++import FileReading
++open Editor Header Dynamic
++open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
++  image keepDynamicObjects windows require hasProgram assign pathRetirement place from Editor.Dynamic
++namespace Fit
++/-- Interpret the source's ordered name assignments, retired string bytes and elected placement
++    as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
++theorem fileRealization {src req page v rs support clean pool indices moves fresh again ws}
++    (input : image src = .ok v) (refs : Image.references v src = .ok rs) (program : hasProgram (Image.ps v) = true)
++    (reads : Image.editReads v src rs req = .ok support) (retire : pathRetirement v src support.2 rs req false = .ok clean)
++    (chosen : assign (format src) (emit (Image.pool v) clean) rs req false = .ok (pool,indices))
++    (unmarked : cacheMarker src = false) (permitted : preserves src support.2 indices = true)
++    (placed : place v src pool page (some support) false = .ok moves)
++    (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
++    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
++    (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
++    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true) :
++    edit src req page = .ok (emit src ws) := by
++  have yes (msg : String) : require true msg = .ok () := rfl
++  set_option linter.unusedSimpArgs false in
++    simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
++      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
++      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true]
++  let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
++  have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom
++  have rf : Image.references fresh (emit src rest) = .ok again := (show rest = ws from ordered).symm ▸ reference
++  dsimp only [rest] at ge rf
++  simp only [witness_ok ge,objects,witness_ok rf,names,store,eq_self,and_self,dite_true]
++  rfl
++end Fit
+--- a/Complete.lean
++++ b/Complete.lean
+@@ -1,5 +1,6 @@
+ import Roster
+ import Public
++import FileRealization
+ open Editor Editor.Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.dynamicObjects Image.editReads Image.references Image.operands
+   Reference Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath readings
+@@ -70,18 +71,9 @@
+     simp only [samePos]
+     change decide ((Header.Area.mk pos raw.size).bytes out = raw ∧ (Header.Area.mk pos raw.size).bytes out = raw) && true = true
+     rw [window]; simp
+-  have yes (msg : String) : require true msg = .ok () := rfl
+   have preserve : Header.preserves src support.2 [] = true := by simp [Header.preserves]
+-  dsimp only [out,pos,w] at reopened keeps win named placement asgn ⊢
+-  have edited : edit src (setSearchPath false path) pg = .ok out := by
+-    simp only [edit,realize,witness_ok imageSrc,bind,Except.bind,witness_ok original,program,Bool.true_or,yes,
+-      witness_ok sourceReads,witness_ok retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
+-      placement,List.nil_append,List.map_cons,List.map_nil,List.append_nil,Bool.false_and,Bool.false_eq_true,
+-      ite_false,witness_ok reopened,keeps,witness_ok named.1,named.2,win,true_and,eq_self,dite_true]
+-    have fEq : image (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok fresh := reopened
+-    have nEq : Image.references fresh (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok (rs.map (rewritten path)) := named.1
+-    simp only [witness_ok fEq,bind,Except.bind,keeps,witness_ok nEq,named.2,win,and_self,eq_self,dite_true]
+-    rfl
++  have edited := fileRealization imageSrc original program sourceReads retire asgn cache preserve placement
++    (ws := [(pos,raw)]) rfl reopened keeps named.1 named.2 win
+   refine ⟨edited,?_⟩
+   intro page different oldClean file text provider w env wr plain literal spelling head names printed quiet read
+   subst pg
+--- a/ResidentNames.lean
++++ b/ResidentNames.lean
+@@ -1,4 +1,5 @@
+ import Roster
++import FileRealization
+ 
+ /-! Resident pool election, reconstruction of requested references, and completion of the ordinary edit. -/
+ 
+@@ -35,19 +36,9 @@
+     split
+     · rfl
+     · simp only [h,k,bind,Except.bind,beq_self_eq_true]; rfl
+-  have yes (msg : String) : require true msg = .ok () := rfl
+   have stay : place v src (Image.pool v) page (some support) false = .ok [] := by simp [place]; rfl
+-  simp only [edit,realize,witness_ok srcImage,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+-    witness_ok original,witness_ok noPath,show Header.emit (Image.pool v) [] = Image.pool v from rfl,
+-    indices,uncached,Bool.not_false,Bool.or_true,permit,stay,List.map_nil,List.append_nil,
+-    Bool.false_and,Bool.false_eq_true,ite_false,witness_ok geom,keeps,witness_ok reread,requested,
+-    windows,List.all_nil,eq_self,and_self,dite_true]
+-  let rest := ws ++ List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [] ++ []
+-  have ge : image (Header.emit src rest) = .ok fresh := by simpa [rest] using geom
+-  have rf : Image.references fresh (Header.emit src rest) = .ok again := by simpa [rest] using reread
+-  dsimp only [rest] at ge rf
+-  simp only [witness_ok ge,keeps,witness_ok rf,requested,eq_self,and_self,dite_true]
+-  rfl
++  exact Fit.fileRealization srcImage refs program original noPath indices uncached permit stay
++    (by simp) geom keeps reread requested rfl
+ 
+ private theorem lookupStored {pool n : ByteArray} {i k : Nat} (hit : firstStored pool i n = some k) :
+     StringPool.lookup pool k = .ok n := by
+--- a/ForceStage.lean
++++ b/ForceStage.lean
+@@ -1,10 +1,8 @@
+-import ResidentNames
+ import FileReading
+ open Editor Header Dynamic FileReading
+ open private Image Image.ps Image.strtab Image.pool Image.dynamic Image.references Image.editReads
+   image hasProgram pathRetirement assign place require Reference Reference.name Reference.toOperand
+   Operand Operand.role Operand.offset Operand.index Operand.width Role.isPath readings windows keepDynamicObjects from Editor.Dynamic
+-open private role idx spelling from Resident
+ 
+ namespace FitPath
+ 
+--- a/CompleteStage.lean
++++ /dev/null
+@@ -1,28 +0,0 @@
+-import ForceStage
+-open Editor Header Dynamic
+-open private Image Image.ps Image.pool Image.strtab Image.references Reference readings
+-  image keepDynamicObjects windows require assign place from Editor.Dynamic
+-namespace FitPath
+-theorem Stage.complete (s : Stage src req) {fresh again} (page : Option Nat)
+-    (geom : image (emit src s.writes) = .ok fresh)
+-    (objects : keepDynamicObjects s.v fresh src (emit src s.writes) = .ok ())
+-    (numbers : Image.references fresh (emit src s.writes) = .ok again)
+-    (names : readings again = (readings s.rs).map req)
+-    (window : (windows s.v fresh (emit src s.writes) s.clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true) :
+-    edit src req page = .ok (emit src s.writes) := by
+-  have yes (msg : String) : require true msg = .ok () := rfl
+-  have stay : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+-    simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+-  set_option linter.unusedSimpArgs false in
+-    simp only [edit,realize,witness_ok s.input,bind,Except.bind,witness_ok s.references,s.program,Bool.true_or,yes,
+-      witness_ok s.reads,witness_ok s.retired,s.indexes,s.uncached,Bool.not_false,Bool.or_true,s.permitted,stay,
+-      List.append_nil,Bool.false_and,Bool.false_eq_true,ite_false]
+-  let ws := s.writes ++ []
+-  have ge : image (emit src ws) = .ok fresh := by simpa [ws] using geom
+-  have rf : Image.references fresh (emit src ws) = .ok again := by simpa [ws] using numbers
+-  dsimp only [ws,Stage.writes] at ge rf
+-  dsimp only [Stage.writes] at objects window
+-  set_option linter.unusedSimpArgs false in
+-    simp only [witness_ok ge,objects,bind,Except.bind,witness_ok rf,names,window,eq_self,and_self,dite_true]
+-  rfl
+-end FitPath
+--- a/ForcedGeometry.lean
++++ /dev/null
+@@ -1,129 +0,0 @@
+-import NeededGeometry
+-
+-open Editor Header Dynamic Acquisition FileReading
+-open private selected_cell scan_list from Editor.DynamicPrefixProof
+-open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
+-  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery image from Editor.Dynamic
+-
+-namespace ForcedGeometry
+-
+-/-- Change a complete live row without changing the first stop or the other rows. -/
+-theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step : WordRow → WordRow)
+-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+-    (start : left.size = i*(2*f.width)) (oldSize : old.size = 2*f.width) (newSize : new.size = 2*f.width)
+-    (whole : (left++old++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (active : ∀ r ∈ xs, r.1 ≠ 0) (live : (step xs[i]).1 ≠ 0)
+-    (cells : ∀ j (hj : j < xs.length), cellAt f (left++old++tail) j = .ok xs[j])
+-    (stop : cellAt f (left++old++tail) xs.length = .ok (0,terminal))
+-    (wire : cellAt f new 0 = .ok (step xs[i])) :
+-    wordsIn f (left++new++tail) = .ok (xs.modify i step ++ [(0,terminal)]) := by
+-  have neighbors (j : Nat) (h : j ≠ i) :
+-      cellAt f (left++new++tail) j = cellAt f (left++old++tail) j := by
+-    simp only [selected_cell f left new tail i j start newSize,
+-      selected_cell f left old tail i j start oldSize,h,ite_false]
+-  have size : (left++new++tail).size = n*(2*f.width) := by simpa [ByteArray.size_append,oldSize,newSize] using whole
+-  rw [words_of_scan _ _ _ size]
+-  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
+-  apply scan_list
+-  · simpa using room
+-  · intro r hr
+-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
+-    rw [List.getElem_modify]
+-    split
+-    · rename_i h; subst j; exact live
+-    · exact active _ (List.getElem_mem ..)
+-  · intro j hj
+-    rw [Nat.zero_add,List.getElem_modify]
+-    split
+-    · rename_i h; subst j
+-      simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
+-    · rw [neighbors j (by omega)]
+-      exact cells j (by simpa using hj)
+-  · simp only [Nat.zero_add,List.length_modify]
+-    rw [neighbors _ (by omega),stop]
+-
+-def writes (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) : Writes :=
+-  [(tagPos,(format src).encode newTag (format src).width),(poolPos,raw)]
+-
+-structure Changed (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) where
+-  (before after : Image)
+-  original : image src = .ok before
+-  updated : image (emit src (writes src tagPos newTag poolPos raw)) = .ok after
+-  sections : Image.ss after = Image.ss before
+-  owner : Image.dynamic after = Image.dynamic before
+-  strtab : Image.strtab after = Image.strtab before
+-  pool : Image.pool after = (Image.strtab before).file.bytes (emit src (writes src tagPos newTag poolPos raw))
+-
+-private theorem away (b raw : ByteArray) (pos : Nat) (a : Area) (room : pos+raw.size ≤ b.size)
+-    (apart : a.stop ≤ pos ∨ pos+raw.size ≤ a.pos) :
+-    a.bytes (raw.copySlice 0 b pos raw.size) = a.bytes b := by
+-  obtain ⟨pre,old,post,start,width,source,emitted⟩ := splitWrite b raw pos room
+-  rw [←emitted,←source]
+-  exact a.bytes_replace pre old raw post width.symm (by simpa only [start,width] using apart)
+-
+-deriving instance DecidableEq for Row
+-
+-/-- The only new cell consulted is the proposed tag paired with its original operand. -/
+-def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
+-    Option (Changed src tagPos newTag poolPos raw) := do
+-  let ⟨tabs,hd⟩ ← (witness (readDirectory src)).toOption
+-  let ⟨(f,dyn,str),ho⟩ ← (witness ((geometryOwners tabs).run.run src)).toOption
+-  let a := dyn.file
+-  let b := a.bytes src
+-  let ⟨ws,hw⟩ ← (witness (wordsIn f b)).toOption
+-  let xs := ws.dropLast
+-  let (_,term) ← ws.getLast?
+-  let i := (tagPos-a.pos)/(2*f.width)
+-  let ⟨inside⟩ ← verified (i < xs.length)
+-  let left := b.extract 0 (i*(2*f.width))
+-  let tag := b.extract left.size (left.size+f.width)
+-  let val := b.extract (left.size+f.width) (left.size+2*f.width)
+-  let tail := b.extract (left.size+2*f.width) b.size
+-  let new := (format src).encode newTag (format src).width
+-  let n := b.size/(2*f.width)
+-  let ⟨body,start,oldSize,newSize,whole,room⟩ ← verified (b = left++(tag++val)++tail ∧
+-    left.size = i*(2*f.width) ∧ (tag++val).size = 2*f.width ∧ (new++val).size = 2*f.width ∧
+-    b.size = n*(2*f.width) ∧ xs.length < n)
+-  let ⟨active,live,cells,stop,wire⟩ ← verified ((∀ r ∈ xs, r.1 ≠ 0) ∧ newTag ≠ 0 ∧
+-    (∀ j ∈ List.range xs.length, (cellAt f b j).toOption = xs[j]?) ∧
+-    (cellAt f b xs.length).toOption = some (0,term) ∧ (cellAt f (new++val) 0).toOption = some (newTag,xs[i].2))
+-  let step (r : WordRow) := (newTag,r.2)
+-  have change := changedLiveRowTable f left (tag++val) (new++val) tail step xs term n i inside start
+-    oldSize newSize (body ▸ whole) room active live (body ▸ fun j hj =>
+-      okOfSome ((cells j (List.mem_range.mpr hj)).trans (List.getElem?_eq_getElem hj))) (body ▸ okOfSome stop) (okOfSome wire)
+-  let was := locatedRows f a xs
+-  let now := locatedRows f a (xs.modify i step)
+-  let ⟨p,hp⟩ ← (witness (unique (was.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB")).toOption
+-  let ⟨l,hl⟩ ← (witness (unique (was.filter (fun r => Row.tag r == 10)) "requires one DT_STRSZ")).toOption
+-  let ⟨ptr,len⟩ ← verified (now.filter (fun r => Row.tag r == 5) = was.filter (fun r => Row.tag r == 5) ∧
+-    now.filter (fun r => Row.tag r == 10) = was.filter (fun r => Row.tag r == 10))
+-  let ⟨load,hload⟩ ← (witness ((geometryLoad tabs ⟨0,f.headerSize⟩ dyn str p l).run.run src)).toOption
+-  let puts := writes src tagPos newTag poolPos raw
+-  let ⟨place,width,bounds,bp,bq,separate⟩ ← verified (tagPos = a.pos+left.size ∧ new.size = tag.size ∧
+-    a.stop ≤ src.size ∧ tagPos+new.size ≤ src.size ∧ poolPos+raw.size ≤ src.size ∧
+-    (a.stop ≤ poolPos ∨ poolPos+raw.size ≤ a.pos))
+-  let ⟨free,free',ownerTrace,loadTrace⟩ ← verified (directoryFree src tagPos new.size ∧ directoryFree src poolPos raw.size ∧
+-    Fit.Local.permits (geometryOwners tabs).run src puts ∧ Fit.Local.permits (geometryLoad tabs ⟨0,f.headerSize⟩ dyn str p l).run src puts)
+-  let mid := new.copySlice 0 src tagPos new.size
+-  have sameSize : mid.size = src.size := by simp [mid,ByteArray.copySlice_eq_append,ByteArray.size_extract];omega
+-  have tagUpdate := NeededGeometry.tableWrite src a left tag (val++tail) new bounds
+-    (by simpa only [ByteArray.append_assoc] using body) width
+-  have finalTable : a.bytes (emit src puts) = left++(new++val)++tail := by
+-    change a.bytes (raw.copySlice 0 mid poolPos raw.size) = _
+-    rw [away _ _ _ _ (sameSize ▸ bq) separate]
+-    simpa only [mid,place,ByteArray.append_assoc] using tagUpdate
+-  have oldRows : rowsAt f a b = Except.ok was := by simp only [rowsAt,hw,bind,Except.bind]; rfl
+-  have newRows : rowsAt f a (a.bytes (emit src puts)) = Except.ok now := by
+-    simp only [rowsAt,finalTable,change,bind,Except.bind,List.dropLast_concat]; rfl
+-  have hdir := (NeededGeometry.dirs tagPos poolPos new raw bp bq free free').trans hd
+-  have oldGeometry := NeededGeometry.fromStages ho oldRows hp hl hload
+-  have newGeometry := NeededGeometry.fromStages ((Fit.Local.same _ _ _ ownerTrace).trans ho)
+-    newRows (ptr ▸ hp) (len ▸ hl) ((Fit.Local.same _ _ _ loadTrace).trans hload)
+-  let orig := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l was) src
+-  let fresh := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l now) (emit src puts)
+-  return ⟨orig,fresh,by simp only [image,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
+-    change readDirectory (emit src puts) = _ at hdir
+-    change image (emit src puts) = _
+-    simp only [image,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
+-
+-end ForcedGeometry
+--- a/WheelStage.lean
++++ b/WheelStage.lean
+@@ -1,4 +1,5 @@
+ import WheelOperands
++import FileRealization
+ open Editor Header Dynamic Acquisition FileReading
+ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
+   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
+@@ -89,22 +90,11 @@
+     split
+     · rfl
+     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
+-  have yes (msg : String) : require true msg = .ok () := rfl
+   return ⟨ws,by
+     refine ⟨?_,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
+       os,?_,?_⟩
+-    · let rest := ix ++ List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [] ++ move
+-      have hx : rest = ws := by simp [rest,ws]
+-      have ge : image (emit src rest) = .ok fresh := hx.symm ▸ geom
+-      have re : Image.references fresh (emit src rest) = _ := hx.symm ▸ reread
+-      dsimp only [rest] at ge re
+-      change edit src req none = .ok (emit src ws)
+-      dsimp only [ws] at geom keeps reread
+-      simp only [edit,realize,witness_ok hv,bind,Except.bind,witness_ok hr,program,Bool.true_or,yes,witness_ok orig,
+-        witness_ok retire,show emit (Image.pool v) [] = Image.pool v from rfl,picked,absent,Bool.not_false,Bool.or_true,
+-        permit,Bool.false_and,placed,List.map_nil,List.append_nil,witness_ok ge,keeps,witness_ok re,
+-        wanted,windows,List.all_nil,eq_self,and_self,dite_true,Bool.false_eq_true,ite_false]
+-      rfl
++    · exact Fit.fileRealization hv hr program orig retire picked absent permit placed
++        (by simp [ws]) geom keeps reread wanted rfl
+     · simp [hv,oldObj,bind,Except.bind]
+     · simp [geom,obj,bind,Except.bind]⟩
+ end Wheel
+--- a/PathConstruction.lean
++++ b/PathConstruction.lean
+@@ -1,14 +1,15 @@
+-import CompleteStage
+-import ForcedGeometry
+-import SourceFile
++import ForceStage
++import FileRealization
++import WheelDirectory
+ 
+ open Editor Header Dynamic FileReading
+ open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
+   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
+   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
+-  windows keepDynamicObjects require from Editor.Dynamic
++  windows keepDynamicObjects require Image.mk geometryQuery place from Editor.Dynamic
+ open private refsIn graph from Roster
+ open private objectsAfter from SourceFile
++open private equalSize from WheelDirectory
+ open private role idx spelling from Resident
+ 
+ namespace FitPath
+@@ -24,61 +25,58 @@
+   intro r _
+   rfl
+ 
+-private theorem sizeAfter (src : ByteArray) (ws : Writes)
+-    (room : ∀ w ∈ ws, w.1+w.2.size ≤ src.size) : (emit src ws).size = src.size := by
+-  induction ws generalizing src with
+-  | nil => rfl
+-  | cons w ws ih =>
+-    obtain ⟨p,b⟩ := w
+-    have h : p+b.size ≤ src.size := room (p,b) List.mem_cons_self
+-    have size : (b.copySlice 0 src p b.size).size = src.size := by
+-      simp [ByteArray.copySlice_eq_append,ByteArray.size_extract];omega
+-    change (emit _ ws).size = _
+-    rw [ih, size]
+-    simpa only [size] using fun w hw => room w (List.mem_cons_of_mem _ hw)
++private theorem poolFrom {b v} (success : image b = .ok v) :
++    Image.pool v = (Image.strtab v).file.bytes b := by
++  unfold image at success
++  cases d : Header.readDirectory b with
++  | error e => simp [d,bind,Except.bind] at success
++  | ok tables =>
++    cases g : (geometryQuery tables).run.run b with
++    | error e => simp [d,g,bind,Except.bind] at success
++    | ok shape => simp [d,g,bind,Except.bind,pure,Except.pure] at success;subst v;rfl
+ 
+-def certify (src : ByteArray) (req : Request) (tag : Nat) :
++def certify (src : ByteArray) (req : Request) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
+-  let [(tagPos,_),(poolPos,raw)] := s.writes | none
+-  let g ← ForcedGeometry.certify src tagPos tag poolPos raw
+   let ws := s.writes
+-  let ⟨put⟩ ← verified (ws = ForcedGeometry.writes src tagPos tag poolPos raw)
+-  have prior : g.before = s.v := Except.ok.inj (g.original.symm.trans s.input)
+-  have geom : image (emit src ws) = .ok g.after := put ▸ g.updated
+-  have pool : Image.pool g.after = (Image.strtab s.v).file.bytes (emit src ws) := by rw [put,← prior]; exact g.pool
++  let ⟨fresh,geom⟩ ← Wheel.predicted src ws
++  let ⟨sections,owner,st⟩ ← verified (Image.ss fresh = Image.ss s.v ∧ Image.dynamic fresh = Image.dynamic s.v ∧
++    Image.strtab fresh = Image.strtab s.v)
++  have pool : Image.pool fresh = (Image.strtab s.v).file.bytes (emit src ws) := st ▸ poolFrom geom
+   let a := (Image.strtab s.v).file
+   let localPool := Fit.projected src ws a
+   let ⟨bound,room⟩ ← verified (a.stop ≤ src.size ∧ ∀ w ∈ ws, w.1+w.2.size ≤ src.size)
+-  have sourcePool : Image.pool g.after = localPool := pool.trans (Fit.window src ws a bound)
+-  let q := (Image.operandQuery g.after src.size).run
++  have sourcePool : Image.pool fresh = localPool := pool.trans (Fit.window src ws a bound)
++  let q := (Image.operandQuery fresh src.size).run
+   let ⟨nums,hn⟩ ← (witness (q.run src)).toOption
+   let rs := s.rs.map (editedRef req)
+   let ⟨held,elected⟩ ← verified (Fit.Local.permits q src ws = true ∧ nums = rs.map Reference.toOperand)
+-  have numeric : Image.operands g.after (emit src ws) = .ok nums := by
+-    unfold Image.operands; rw [sizeAfter src ws room];exact (Fit.Local.same q src ws held).trans hn
++  have numeric : Image.operands fresh (emit src ws) = .ok nums := by
++    unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
+   let ⟨spells⟩ ← verified (∀ r ∈ rs, (StringPool.lookup localPool (idx r)).toOption = some (spelling r))
+-  have refs : Image.references g.after (emit src ws) = .ok rs := by
+-    change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _
++  have refs : Image.references fresh (emit src ws) = .ok rs := by
++    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
+     simp only [numeric,sourcePool,bind,Except.bind]
+     exact (graph ..).mpr ⟨elected,fun r hr => okOfSome (spells r hr)⟩
+   let ⟨obj,old⟩ ← (witness (Image.dynamicObjects s.v src)).toOption
+   let ⟨free⟩ ← verified (Fit.Local.permits (Image.objectValues s.v).run src ws = true)
+-  have new := objectsAfter (fresh := g.after) (g.sections.trans (congrArg Image.ss prior))
+-    (g.owner.trans (congrArg Image.dynamic prior)) free old
+-  have objects : keepDynamicObjects s.v g.after src (emit src ws) = .ok () := by
++  have new := objectsAfter (fresh := fresh) sections owner free old
++  have objects : keepDynamicObjects s.v fresh src (emit src ws) = .ok () := by
+     unfold keepDynamicObjects;split
+     · rfl
+     · simp only [old,new,bind,Except.bind,beq_self_eq_true];rfl
+   let ⟨storage⟩ ← verified (∀ x ∈ s.clean, let w := Area.mk (a.pos+x.1) x.2.size
+     w.stop ≤ src.size ∧ Fit.projected src ws w = x.2)
+-  have windowsOk : (windows s.v g.after (emit src ws) s.clean).all
++  have windowsOk : (windows s.v fresh (emit src ws) s.clean).all
+       (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true := by
+     apply List.all_eq_true.mpr
+     intro w hw
+     obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hw
+     have read := (Fit.window src ws _ (storage x hx).1).trans (storage x hx).2
+-    simp only [g.strtab,prior]
++    simp only [st]
+     exact decide_eq_true ⟨read,read⟩
+-  return ⟨ws,fun page => s.complete page geom objects refs (names req s.rs) windowsOk⟩
++  have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
++    simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
++  return ⟨ws,fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
++    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk⟩
+ end FitPath
+--- a/Compound.lean
++++ b/Compound.lean
+@@ -62,7 +62,7 @@
+       (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
+       mainBytes ((args file old new path).map String.toUTF8) w =
+         publication file src (afterPath (emit src ws) old.toUTF8 new.toUTF8 path.toUTF8) wr} := do
+-  let ⟨ws,stage⟩ ← FitPath.certify src (setSearchPath true path.toUTF8) 15
++  let ⟨ws,stage⟩ ← FitPath.certify src (setSearchPath true path.toUTF8)
+   let ⟨some ns,root⟩ ← (witness (pathNames? src true)).toOption | none
+   let [original] := selected ns 29 | none
+   let ⟨run,legacy⟩ ← verified (selected ns 29 = [original] ∧ selected ns 15 = [])
+--- a/ProjectedPath.lean
++++ b/ProjectedPath.lean
+@@ -3,16 +3,27 @@
+ open private withPath withNamedInput readPath queryName require from Editor.Dynamic
+ open private equalSize from WheelDirectory
+ namespace Wheel
+-/-- NEEDED lookups can fail before the path is returned. Any number may precede the one RPATH. -/
+-private theorem readForced (pool path : ByteArray) (needed : List Nat) (i : Nat) (rows : List WordRow)
+-    (order : pathRows rows = needed.map (1,·) ++ [(15,i)])
++/-- NEEDED lookups can fail before the path is returned. Their relative position around the unique RPATH is immaterial. -/
++private theorem readForced (pool path : ByteArray) (needed later : List Nat) (i : Nat) (rows : List WordRow)
++    (order : pathRows rows = needed.map (1,·) ++ (15,i) :: later.map (1,·))
+     (found : ∀ n ∈ needed, ∃ s, StringPool.lookup pool n = .ok s)
++    (after : ∀ n ∈ later, ∃ s, StringPool.lookup pool n = .ok s)
+     (value : StringPool.lookup pool i = .ok path) : readPath pool rows = .ok path := by
+   unfold readPath
+   rw [order]
+   clear order
+   induction needed with
+-  | nil => simp [queryName,value,Except.mapError,bind,Except.bind,pure,Except.pure]
++  | nil =>
++    simp only [List.map_nil,List.nil_append,List.forIn_cons,show ((15:Nat) == 1) = false from rfl,
++      show ((15:Nat) == 29) = false from rfl,Bool.false_eq_true,ite_false,Bool.not_false,Bool.or_true,ite_true,
++      queryName,value,Except.mapError,bind,Except.bind,pure,Except.pure]
++    induction later with
++    | nil => rfl
++    | cons n ns ih =>
++      obtain ⟨s,ok⟩ := after n List.mem_cons_self
++      have tail := ih fun n hn => after n (List.mem_cons_of_mem _ hn)
++      simpa only [Function.comp_apply,Function.const_apply,Functor.mapConst,Functor.map,Except.map,List.map_cons,
++        List.forIn_cons,beq_self_eq_true,ite_true,ok,discard,bind,Except.bind,pure,Except.pure] using tail
+   | cons n ns ih =>
+     obtain ⟨s,ok⟩ := found n List.mem_cons_self
+     have tail := ih fun n hn => found n (List.mem_cons_of_mem _ hn)
+@@ -56,13 +67,17 @@
+     simp only [fmt,← hdr,format,byte 4 (by decide),byte 5 (by decide)]
+   let ⟨aligned⟩ ← verified (dyn.file.pos % fmt.width = 0)
+   let ⟨rs,hrows⟩ ← acquire (queryWords fmt (Fit.projected src ws dyn.file))
+-  let dependencies := (pathRows rs).filterMap fun (tag,n) => if tag == 1 then some n else none
+-  let ⟨order,valid⟩ ← verified (pathRows rs = dependencies.map (1,·) ++ [(15,i)] ∧
+-    ∀ n ∈ dependencies, (StringPool.lookup large n).toOption.isSome = true)
+-  have seen : readPath large rs = .ok path := readForced large path dependencies i rs order (fun n h => by
++  let (leading,suffixRows) := (pathRows rs).span (fun r => r.1 == 1)
++  let before := leading.map Prod.snd
++  let after := suffixRows.drop 1 |>.map Prod.snd
++  let ⟨order,valid⟩ ← verified (pathRows rs = before.map (1,·) ++ (15,i) :: after.map (1,·) ∧
++    ∀ n ∈ before ++ after, (StringPool.lookup large n).toOption.isSome = true)
++  have found (n : Nat) (h : n ∈ before ++ after) : ∃ s, StringPool.lookup large n = .ok s := by
+     cases e : StringPool.lookup large n with
+     | ok s => exact ⟨s,rfl⟩
+-    | error err => have hv := valid n h; simp [e,Except.toOption] at hv) (grow ▸ StringPool.retained pool suffix (okOfSome old))
++    | error err => have hv := valid n h; simp [e,Except.toOption] at hv
++  have seen := readForced large path before after i rs order (fun n h => found n (List.mem_append_left _ h))
++    (fun n h => found n (List.mem_append_right _ h)) (grow ▸ StringPool.retained pool suffix (okOfSome old))
+   have dp : dyn.file.bytes out = Fit.projected src ws dyn.file := Fit.window src ws dyn.file db
+   have sp : str.file.bytes out = large := Fit.window src ws str.file sb
+   have db' : dyn.file.stop ≤ out.size := size ▸ db

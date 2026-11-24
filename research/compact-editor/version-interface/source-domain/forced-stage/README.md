@@ -18,3 +18,5 @@ Use the stock Lean toolchain and a built editor and proof package. The fixture r
 python prepare.py "$capture" "$editor/.lake/build/bin/patchelf"
 python replay.py "$editor" "$capture"
 ```
+
+The [whole-editor comparison](factoring/README.md) admits NEEDED before or after the path on eight actual package configurations. It measures the shared constructor against separate resident and growing implementations, and carries the complete distribution patch on the first-ADD release.
