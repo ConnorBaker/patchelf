@@ -1,0 +1,68 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -7,2 +7,2 @@
+-def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) : Command :=
+-  Command.mk file.toArray none none page false .empty false none false none false none false false versions noDefault false build
++def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false) : Command :=
++  Command.mk file.toArray none none page debug false .empty false none false none false none false false versions noDefault false build
+--- Snapshot.lean
++++ Snapshot.lean
+@@ -1,0 +2,2 @@
++import Std.Data.TreeMap.Lemmas
++import Batteries.Lean.LawfulMonad
+@@ -68 +70,4 @@
+-    · split <;> exact .pure
++    · split
++      · exact .pure
++      · simp [Std.TreeMap.foldlM_eq_foldlM_toList]
++        exact .pure
+--- Published.lean
++++ Published.lean
+@@ -14,2 +14 @@
+-  change Observes P (IO.ofExcept (ResolutionNote.publish src desc pg)) src
+-  rw [ResolutionNote.publish_same pg hi]
++  simp only [ResolutionNote.publish_same pg hi,pure_bind]
+@@ -19 +18 @@
+-    (head : Header.check src = .ok ()) (word : Header.word src 16 2 (src[5]! == 2) = .ok et) :
++    (head : Header.check src = .ok ()) (_word : Header.word src 16 2 (src[5]! == 2) = .ok et) :
+@@ -25 +24 @@
+-  simp [change,CommandLaw.fileCommand,head,word,IO.ofExcept,pb,bp,ByteArray.isEmpty]
++  simp [change,CommandLaw.fileCommand,head,IO.ofExcept,pb,bp,ByteArray.isEmpty]
+@@ -36 +35 @@
+-    (file : String) (plain : file.startsWith "-" = false) (read : IO.FS.readBinFile file w = .ok src w')
++    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w')
+@@ -46 +45 @@
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,CommandLaw.bindIO,CommandLaw.catchIO,CommandLaw.pureIO,read,action,he,same]
++  simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,CommandLaw.bindIO,CommandLaw.catchIO,CommandLaw.pureIO,quiet,Option.isSome_none,Bool.or_false,Bool.false_and,read,action,he,same]
+@@ -55 +54 @@
+-    (read : IO.FS.readBinFile file w = .ok src w') (head : Header.check src = .ok ()) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w') (head : Header.check src = .ok ()) :
+@@ -58 +57 @@
+-    hn hr hi file plain read rfl head
++    hn hr hi file plain quiet read rfl head
+--- FlagFile.lean
++++ FlagFile.lean
+@@ -16 +16 @@
+-    (read : IO.FS.readBinFile file w = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) :
+@@ -22 +21,0 @@
+-  obtain ⟨et,ty⟩ := typeWord head
+@@ -25 +24 @@
+-    simp [change,fileCommand,head,ty,IO.ofExcept,flag,pb,ByteArray.isEmpty]
++    simp [change,fileCommand,head,IO.ofExcept,flag,pb,ByteArray.isEmpty]
+@@ -35 +34 @@
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,diff,Bool.or_true,ite_true,Option.filter_none,Option.getD_none,saved]
++    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,quiet,Option.isSome_none,Bool.or_false,Bool.false_and,read,action,diff,Bool.or_true,ite_true,Option.filter_none,Option.getD_none,saved]
+--- ClearFile.lean
++++ ClearFile.lean
+@@ -12 +12 @@
+-    (read : IO.FS.readBinFile file w = .ok src wr) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
+@@ -24 +23,0 @@
+-  obtain ⟨et,ty⟩ := typeWord head
+@@ -29 +28 @@
+-    simp [change,fileCommand,head,ty,empty,cleared,IO.ofExcept,pb,ByteArray.isEmpty]
++    simp [change,fileCommand,head,empty,cleared,IO.ofExcept,pb,ByteArray.isEmpty]
+@@ -32 +31 @@
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,ac]
++    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,quiet,Option.isSome_none,Bool.or_false,Bool.false_and,read,ac]

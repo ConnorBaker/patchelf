@@ -1,0 +1,321 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -2 +2 @@
+-import Init.Data.Range.Lemmas
++import Batteries.Lean.LawfulMonad
+@@ -5 +5 @@
+-open private NameSet Command Command.mk Command.inputs Command.output options change readInput from Main
++open private NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+@@ -7,2 +7,2 @@
+-def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) : Command :=
+-  Command.mk file.toArray none none page false .empty false none false none false none false false versions noDefault false build
++def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false) : Command :=
++  Command.mk file.toArray none none page debug false .empty false none false none false none false false versions noDefault false build
+@@ -13,13 +12,0 @@
+-theorem CommandLaw.typeWord (head : Header.check src = .ok ()) :
+-    ∃ et, Header.word src 16 2 (src[5]! == 2) = .ok et := by
+-  have hs : 18 ≤ src.size := by
+-    by_cases tooShort : 18 ≤ src.size
+-    · exact tooShort
+-    have lt : src.size < (if src.data[4]? == some 1 then 52 else 64) := by split <;> omega
+-    unfold Header.check at head
+-    split at head <;> simp_all
+-  unfold Header.word
+-  simp only [show ¬16+2 > src.size from by omega, ite_false]
+-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
+-  exact ⟨_,rfl⟩
+-
+@@ -32,0 +20,35 @@
++
++namespace CommandLaw
++def readFileMode (file : String) : IO (Bool × ByteArray) := do
++  let debug := (← IO.getEnv "PATCHELF_DEBUG").isSome
++  if debug then debugLine (s!"patching ELF file '{file}'").toUTF8
++  return (debug, ← readInput file)
++
++theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
++    (read : IO.FS.readBinFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
++  simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,readInput,catchIO,read]
++
++/-- Exact one-file action for the ordinary parser result, including both output modes. -/
++theorem singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
++    (build flag : Bool) (pg : Option Nat) (versions : NameSet)
++    (opts : options start args = pure (some (fileCommand (some file) build pg flag versions))) :
++    main args = (do
++      try
++        let (d,b) ← readFileMode file
++        let out ← change b (fileCommand (some file) build pg flag versions d)
++        if !versions.isEmpty || out != b then
++          if d then
++            if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
++            debugLine (s!"writing {file}").toUTF8
++          writeOutput file out
++        return 0
++      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1) := by
++  simp only [start,fileCommand,Option.toArray] at opts
++  simp [main,nonempty,opts,readFileMode,fileCommand,← Array.forIn_toList,List.forIn_cons,bind_assoc]
++  iterate 3 congr 1
++  funext level
++  cases level <;> simp [← bind_pure_comp]
++  all_goals repeat' (congr 1; funext x)
++  all_goals split <;> simp_all
++  all_goals split <;> simp_all
++end CommandLaw
+--- Snapshot.lean
++++ Snapshot.lean
+@@ -1,0 +2,2 @@
++import Std.Data.TreeMap.Lemmas
++import Batteries.Lean.LawfulMonad
+@@ -46,2 +48,9 @@
+-theorem Snapshot.observed (snap : Snapshot P names hint readable) :
+-    Observes P (descriptor names) (resolve (m:=Id) hint readable names) := by
++private theorem foldObserved {f : β → α → IO β} {g : β → α → β} (xs : List α) (b : β)
++    (h : ∀ a x, Observes P (f a x) (g a x)) : Observes P (xs.foldlM f b) (xs.foldl g b) := by
++  induction xs generalizing b with
++  | nil => exact .pure
++  | cons x xs ih => exact (h b x).bind (ih _)
++
++theorem Snapshot.observed (snap : Snapshot P names hint readable) (trace : Option (ByteArray → IO Unit) := none)
++    (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
++    Observes P (descriptor names trace) (resolve (m:=Id) hint readable names) := by
+@@ -68 +77,10 @@
+-    · split <;> exact .pure
++    · split
++      · exact .pure
++      · rw [Std.TreeMap.foldlM_eq_foldlM_toList,Std.TreeMap.foldlM_eq_foldlM_toList]
++        apply Observes.bind (foldObserved (g := fun (b : ByteArray) (x : Array UInt8 × ByteArray) => ((b ++ ⟨x.1⟩).push 0 ++ x.2).push 0) _ _ ?_)
++        · simp only [List.foldlM_pure,pure_bind]
++          exact .pure
++        · intro a row
++          cases trace with
++          | none => exact .pure
++          | some l => exact (logs l rfl _).bind (Observes.pure (a := _))
+--- Published.lean
++++ Published.lean
+@@ -4 +4 @@
+-open private Command Command.mk options change readInput from Main
++open private Command Command.mk options change readInput debugLine from Main
+@@ -9,2 +9,3 @@
+-    (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat) :
+-    Observes P (build src pg) src := by
++    (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat)
++    (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
++    Observes P (build src pg trace) src := by
+@@ -13,4 +14,6 @@
+-  apply Observes.bind (hr ▸ sn.observed)
+-  change Observes P (IO.ofExcept (ResolutionNote.publish src desc pg)) src
+-  rw [ResolutionNote.publish_same pg hi]
+-  exact .pure
++  apply Observes.bind (hr ▸ sn.observed trace logs)
++  cases trace with
++  | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure
++  | some l =>
++    simp [ResolutionNote.publish_same pg hi]
++    exact (logs l rfl _).bind (Observes.pure (a := src))
+@@ -18,8 +20,0 @@
+-theorem CommandLaw.cacheOn (src : ByteArray) (file : String) (pg : Option Nat)
+-    (head : Header.check src = .ok ()) (word : Header.word src 16 2 (src[5]! == 2) = .ok et) :
+-    change src (CommandLaw.fileCommand (some file) true pg) =
+-      ResolutionCache.build src pg := by
+-  have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+-  have bp {α : Type} (x : IO α) : (x >>= pure) = x := by
+-    funext w; change EST.bind x pure w = _; unfold EST.bind; cases x w <;> rfl
+-  simp [change,CommandLaw.fileCommand,head,word,IO.ofExcept,pb,bp,ByteArray.isEmpty]
+@@ -31,0 +27,20 @@
++theorem CommandLaw.build_mode
++    (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
++    (hr : resolve (m := Id) hint readable ns = .ok desc)
++    (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
++    (file : String) (plain : file.startsWith "-" = false)
++    (read : readFileMode file w = .ok (d,src) w') (hw : P w') (head : Header.check src = .ok ())
++    (log : d = true → ∀ b, Observes P (liftM (debugLine b)) ()) :
++    ∃ t, main ["--build-resolution-cache",file] w = .ok 0 t ∧ P t := by
++  let trace : Option (ByteArray → IO Unit) := if d then some (fun b => liftM (debugLine b)) else none
++  have logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by
++    cases d <;> simp_all [trace]
++  obtain ⟨t,he,ht⟩ := ResolutionCache.build_same sn hn hr hi none trace logs w' hw
++  have ac : change src (fileCommand (some file) true none false {} d) = ResolutionCache.build src none trace := by
++    cases d <;> simp [trace,change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
++  refine ⟨t,?_,ht⟩
++  rw [singleMode _ rfl file true false none {} (optsCache file plain)]
++  simp only [catchIO,bindIO,read,ac,he]
++  simp
++  rfl
++
+@@ -36 +51 @@
+-    (file : String) (plain : file.startsWith "-" = false) (read : IO.FS.readBinFile file w = .ok src w')
++    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w')
+@@ -39,9 +54 @@
+-  obtain ⟨et, word⟩ := CommandLaw.typeWord head
+-  obtain ⟨t, he, ht⟩ := ResolutionCache.build_same sn hn hr hi none w' hw
+-  refine ⟨t, ?_, ht⟩
+-  have same : (src != src) = false := by change (!(src.data == src.data)) = false; simp
+-  have opts := optsCache file plain
+-  have action := CommandLaw.cacheOn src file none head word
+-  simp only [CommandLaw.fileCommand,Option.toArray] at opts action
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,CommandLaw.bindIO,CommandLaw.catchIO,CommandLaw.pureIO,read,action,he,same]
+-  rfl
++  exact build_mode sn hn hr hi file plain (readFileMode_quiet quiet read) hw head (by intro h; contradiction)
+@@ -55 +62 @@
+-    (read : IO.FS.readBinFile file w = .ok src w') (head : Header.check src = .ok ()) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w') (head : Header.check src = .ok ()) :
+@@ -58 +65 @@
+-    hn hr hi file plain read rfl head
++    hn hr hi file plain quiet read rfl head
+@@ -59,0 +67,17 @@
++
++/-- A never-failing diagnostic may advance the IO world. The cache command still
++    succeeds in either environment when each source directory defers at runtime. -/
++theorem CommandLaw.build_deferred_mode
++    (dirs : ∀ d ∈ directories ns, d[0]? != some 47 || d.data.contains 36)
++    (hn : Dynamic.namedNames? src = .ok (some ns))
++    (hr : resolve (m := Id) (fun _ => true) (fun _ => false) ns = .ok desc)
++    (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
++    (file : String) (plain : file.startsWith "-" = false)
++    (read : readFileMode file w = .ok (d,src) w') (head : Header.check src = .ok ()) :
++    ∃ t, main ["--build-resolution-cache",file] w = .ok 0 t := by
++  obtain ⟨t,done,_⟩ := build_mode (Snapshot.deferred (P := fun _ => True) dirs) hn hr hi file plain read trivial head (by
++    intro _ b s _
++    change ∃ t, BaseIO.toEIO (debugLine b) s = .ok () t ∧ True
++    unfold BaseIO.toEIO
++    cases debugLine b s with | mk u t => cases u; exact ⟨t,rfl,trivial⟩)
++  exact ⟨t,done⟩
+--- FlagFile.lean
++++ FlagFile.lean
+@@ -5 +5 @@
+-open private Command options change readInput from Main
++open private Command options change readInput debugLine from Main
+@@ -14 +14 @@
+-theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
++theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+@@ -16,2 +16,8 @@
+-    (read : IO.FS.readBinFile file w = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) :
+-    main ["--no-default-lib",file] w = .ok 0 t ∧
++    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src) :
++    main ["--no-default-lib",file] w = (do
++      try
++        let (d,_) ← readFileMode file
++        if d then debugLine (s!"writing {file}").toUTF8
++        writeOutput file q.output
++        return 0
++      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) w ∧
+@@ -21,11 +27 @@
+-  have ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q
+-  obtain ⟨et,ty⟩ := typeWord head
+-  have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+-  have action : change src (fileCommand (some file) false none true) = pure q.output := by
+-    simp [change,fileCommand,head,ty,IO.ofExcept,flag,pb,ByteArray.isEmpty]
+-  have diff : (q.output != src) = true := by
+-    change (!(q.output.data == src.data)) = true
+-    simp only [Bool.not_eq_true',beq_eq_false_iff_ne]
+-    exact fun h => changed (ByteArray.ext h)
+-  have opts := flagArgs file plain
+-  simp only [start,fileCommand,Option.toArray] at opts action
++  obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q
+@@ -34,2 +30,27 @@
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,diff,Bool.or_true,ite_true,Option.filter_none,Option.getD_none,saved]
++  have diff : (q.output == src) = false := by
++    change (q.output.data == src.data) = false
++    exact beq_eq_false_iff_ne.mpr (fun h => changed (ByteArray.ext h))
++  have ac (d : Bool) : change src (fileCommand (some file) false none true {} d) = pure q.output := by
++    cases d <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
++  rw [singleMode _ rfl file false true none {} (flagArgs file plain)]
++  simp only [catchIO,bindIO]
++  cases h : readFileMode file w with
++  | error => rfl
++  | ok pair t =>
++    obtain ⟨d,b⟩ := pair
++    have := read d b t h
++    subst b
++    simp [ac,pureIO,diff,bne]
++
++theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
++    (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) :
++    main ["--no-default-lib",file] w = .ok 0 t ∧
++    Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
++    (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
++      (fun r => r.2 &&& Dynamic.nodeflib != 0)) = .ok true := by
++  have opened := readFileMode_quiet quiet read
++  obtain ⟨act,rest⟩ := noDefaultLib_mode file plain q head (w := w) (by
++    intro d b t h; rw [opened] at h; cases h; rfl)
++  refine ⟨act.trans ?_,rest⟩
++  simp only [catchIO,bindIO,opened,Bool.false_eq_true,ite_false,saved]
+--- ClearFile.lean
++++ ClearFile.lean
+@@ -2,0 +3 @@
++import Batteries.Lean.LawfulMonad
+@@ -4 +5,2 @@
+-open private NameSet options argument change readInput from Main
++open private NameSet Command options argument change readInput debugLine from Main
++namespace CommandLaw
+@@ -5,0 +8,36 @@
++private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : options start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
++  unfold start fileCommand
++  rw [options]
++  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
++  rw [options]
++  · simp [options,Option.toArray,plain]
++  all_goals intros; subst file; revert plain; decide +kernel
++
++/-- From every successful invocation read, the fixed clearing request writes the original
++    bytes. Includes the environment lookup, both diagnostics, and the actual error continuation. -/
++theorem clear_fixed_mode (file name : String) (plain : file.startsWith "-" = false)
++    (literal : name.startsWith "@" = false) (head : Header.check src = .ok ())
++    (version : SymbolVersion.named src = .ok (ver,rs)) (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
++    (read : ∀ debug b t, readFileMode file w = .ok (debug,b) t → b = src) :
++    main ["--clear-symbol-version",name,file] w = (do
++      try
++        let (debug,_) ← readFileMode file
++        if debug then debugLine (s!"writing {file}").toUTF8
++        writeOutput file src
++        return 0
++      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) w := by
++  have empty : (({} : NameSet).insert name.toByteArray).isEmpty = false := rfl
++  have cleared : SymbolVersion.clear src (({} : NameSet).insert name.toByteArray).toList = .ok src :=
++    SymbolVersion.clear_unchanged version fixed
++  have ac (d : Bool) : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure src := by
++    cases d <;> simp [change,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
++  rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
++  simp only [catchIO,bindIO]
++  cases h : readFileMode file w with
++  | error => rfl
++  | ok pair t =>
++    obtain ⟨d,b⟩ := pair
++    have := read d b t h
++    subst b
++    simp only [ac,pureIO]
++    simp [empty]
+@@ -8 +46 @@
+-theorem CommandLaw.clear_fixed (file name : String) (plain : file.startsWith "-" = false)
++theorem clear_fixed (file name : String) (plain : file.startsWith "-" = false)
+@@ -12 +50 @@
+-    (read : IO.FS.readBinFile file w = .ok src wr) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
+@@ -16,20 +54,5 @@
+-  have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+-  have opts : options start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+-    unfold start fileCommand
+-    rw [options]
+-    simp only [argument,literal,Bool.false_eq_true,ite_false,pb]
+-    rw [options]
+-    · simp [options,Option.toArray,plain]
+-    all_goals intros; subst file; revert plain; decide +kernel
+-  obtain ⟨et,ty⟩ := typeWord head
+-  have empty : (({} : NameSet).insert name.toByteArray).isEmpty = false := rfl
+-  have cleared : SymbolVersion.clear src (({} : NameSet).insert name.toByteArray).toList = .ok src :=
+-    SymbolVersion.clear_unchanged version fixed
+-  have ac : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8)) = pure src := by
+-    simp [change,fileCommand,head,ty,empty,cleared,IO.ofExcept,pb,ByteArray.isEmpty]
+-  simp only [start,fileCommand,Option.toArray] at opts ac
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,ac]
+-  simp only [show (({} : NameSet).insert name.toUTF8).isEmpty = false from rfl,
+-    Bool.not_false,Bool.or_true,Bool.true_or,ite_true,Option.filter_none,Option.getD_none,bindIO,pureIO]
+-  cases writeOutput file src wr <;> rfl
++  have opened := readFileMode_quiet quiet read
++  rw [clear_fixed_mode file name plain literal head version fixed (by
++    intro d b t h; rw [opened] at h; cases h; rfl)]
++  simp only [catchIO,bindIO,opened,Bool.false_eq_true,ite_false]
++end CommandLaw

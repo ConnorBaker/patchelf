@@ -1,0 +1,60 @@
+{
+  "extends": "singleton-name",
+  "commit": "4af40f904ded9f03e7926164f15e5b4669915807",
+  "editor_sha256": "35c01572a11d37ecb8dc72247d354b0cab4382fa22bb36f5caa307f7b0a12d57",
+  "sources": {
+    "Editor/ResolutionCache.lean": "5ec42d2ea781fad7f76891670e7db8204f1348a0ffc9b20ca949f92ca003bbec",
+    "Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
+    "Editor/SearchPath.lean": "9939d80981724231ae02fc44a2e967568d6224da7557b74e08856fdc49530838",
+    "Main.lean": "e46cc46195486146538a051c55565b365b9a6af535a4c547af0b75b891cc7fde"
+  },
+  "interfaces": {
+    "Editor/ResolutionCache.olean": "d58035cf976b463580ef39a5404f1ef20fd9cd4c4856a4e35fb4a6b302d82d32",
+    "Editor/ResolutionSearch.olean": "0737a8120f17acd321e37026495ec6074d46a7b29e10c5413c1e58374b3857f9",
+    "Editor/SearchPath/FirstProvider.olean": "cb53b15fb58784bb089c94279d84653dce4f6176096f807e464944782883357d",
+    "Editor/SearchPath/Selection.olean": "506d0b77f6f297a6602723d03b71a71c258f3dae16068ecb8168947ddcb616f7",
+    "Editor/SearchPath.olean": "2a799dc0c7e2278550c41bb45464316667ebe84d469053505446cf3fd5d9621f",
+    "Main.olean": "53911764412a0eb47606e975e530e0c498419263fb322b9afe3e3745ba8413a1"
+  },
+  "proof_tools": [
+    "Batteries/Lean/LawfulMonad"
+  ],
+  "final_client_patches": [
+    "../../layout-options/debug/package-search/proofs/modes.patch"
+  ],
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort",
+    "CommandLaw.clear_fixed",
+    "Editor.Dynamic.insertName_reads",
+    "TerminalRow.write_away",
+    "CommandLaw.build_mode",
+    "CommandLaw.build_deferred_mode",
+    "CommandLaw.noDefaultLib_mode",
+    "CommandLaw.clear_fixed_mode"
+  ],
+  "proof_sources": {
+    "OneInput": "617a503c42c7d3bbc0fde8308f98322418842391e1507b8cafbacbcbd807f98c",
+    "Snapshot": "1049ba51722b23b22352af2adc81a56e6b65362b0519c31871dc254cad21d48a",
+    "Published": "47f7ae144d57832241c1d0205a69a700bd321927caabc9e5ac8aaac731819510",
+    "ClearFile": "004fea35fbfde7803d376967409de22ee096047a43ecba7e1f92ec5ade942773",
+    "FlagFile": "fc16b5adc8b7dd7bf348df26e99dbcaa040bb800226a74379c18830ee7c1e263"
+  },
+  "proof_lines": {
+    "OneInput": 54,
+    "Snapshot": 94,
+    "Published": 83,
+    "ClearFile": 58,
+    "FlagFile": 57
+  },
+  "proof_interfaces": {
+    "Batteries/Lean/LawfulMonad.olean": "569c0a0fa33e1ecd9d56799befc411e4c2337545617ab7aac50c5ca04eea4173",
+    "FlagFile.olean": "de35712825db7390324c307766dcc3b403eac58eef77b07538899189c4964efe",
+    "OneInput.olean": "25f57c8260b6705182fbc5df2b985546944c0f477b348e7ac73acc01542e5502",
+    "Published.olean": "bc8a48bfa7c6bd42edf413867b78e07e8d096e5c0e911c94c925227dbdfb4fe1",
+    "Snapshot.olean": "6860755384cea7ef14438dfdbbe806635dde4c1e287fd103a08aaa0c04da1cb2",
+    "ClearFile.olean": "2acc908e9a77cb6ecdf4c9758419dde9da671d76b4b07c49a08226bd11da1202"
+  }
+}

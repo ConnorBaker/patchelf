@@ -67,7 +67,7 @@ def main():
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
-    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name"]
+    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop", "clear-write", "singleton-name", "package-debug"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
@@ -105,11 +105,12 @@ def main():
             contents = checked(lib / filename, digest)
             (work / filename).parent.mkdir(parents=True, exist_ok=True)
             (work / filename).write_bytes(contents)
-        tool = "Batteries/Tactic/OpenPrivate"
-        source = subprocess.check_output(["git", "-C", args.batteries, "show",
-                                          data["batteries"] + ":" + tool + ".lean"])
-        (work / tool).parent.mkdir(parents=True)
-        (work / (tool + ".lean")).write_bytes(source)
+        proof_tools = ["Batteries/Tactic/OpenPrivate", *(release.get("proof_tools", []) if current else [])]
+        for tool in proof_tools:
+            source = subprocess.check_output(["git", "-C", args.batteries, "show",
+                                              data["batteries"] + ":" + tool + ".lean"])
+            (work / tool).parent.mkdir(parents=True, exist_ok=True)
+            (work / (tool + ".lean")).write_bytes(source)
         modules = (["OneInput"] if paired else []) + ["Snapshot", "Published"]
         for module in modules:
             shutil.copyfile(HERE / (module + ".lean"), work / (module + ".lean"))
@@ -153,12 +154,15 @@ def main():
                 if origin:
                     shutil.copyfile(HERE / origin, work / (module + ".lean"))
                 modules.append(module)
+            for patch in release.get("final_client_patches", []):
+                subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "-p0", "-i", HERE / patch],
+                               cwd=work, check=True)
             for module in modules:
                 path = work / (module + ".lean")
                 checked(path, release["proof_sources"][module])
                 if len(path.read_bytes().splitlines()) != release["proof_lines"][module]:
                     raise ValueError(f"proof source line count changed: {module}")
-        for module in [tool, *modules]:
+        for module in [*proof_tools, *modules]:
             subprocess.run(["lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000",
                             *(["-Dcbv.warning=false"] if module == "ClearedWord" and not current else []),
                             "-o", module + ".olean", module + ".lean"], check=True, cwd=work, env=env)
