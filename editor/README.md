@@ -16,7 +16,7 @@ For the classic PowerPC32 PIE, the loader initializes a writable procedure table
 
 The supported SH4 and SPARC32PLUS executables both use explicit relocation addends. Their loader observations differ. On SH4 the lazy resolver reads a stored trampoline address. On SPARC32PLUS the resolver can update a three-word procedure entry. The editor retains the complete elected procedure table for that profile. Reopening its tables and running the edited applications with their providers tests both roles. [SH4 package](../research/compact-editor/foreign-path-inventory/sh4/README.md) · [SPARC32PLUS package](../research/compact-editor/sparc-linkage/README.md)
 
-From this directory on Linux with a C compiler and the pinned toolchain:
+Build on Linux with a C++ compiler and the pinned Lean toolchain.
 
 ```sh
 lake build patchelf Editor.TerminalRow Editor.SearchPath.FirstProvider
@@ -27,6 +27,8 @@ python3 -B tests/comparison.py .lake/build/bin/patchelf
 ```
 
 ## What the executable means
+
+On POSIX, an option operand or filename is a sequence of bytes. The native entry passes those bytes to `mainBytes` before any Unicode decoding. One parser recognizes the ASCII option names and passes ordinary ELF names and paths to their byte readers. On UTF-8 arguments, `mainBytes_text` identifies the complete IO action with the Lean `main` entry. A separate native test edits RUNPATH in two directories whose names end in byte FF and the UTF-8 encoding of U+FFFD. The moved package selects providers returning 37 and 53 respectively. The raw file-handle adapter uses a symbol exported by the pinned Lean runtime. [Argument interpretation](Main.lean) · [Native file boundary](Editor/output.cpp) · [GNU package and runtime sources](../research/compact-editor/raw-argv/README.md)
 
 A file supplies several readings. A dependency name belongs to an ordered DYNAMIC occurrence, a symbol version belongs to an ordinal, and a provider belongs to the loader’s search environment. Each operation specifies which of these readings should change and which must survive. For name edits, `Dynamic.edit_reads` says that reading the emitted bytes yields the request mapped over the original readings. `Dynamic.edit_then_reads` composes two successful edits through the bytes the first one actually returned. These are executable readers used by the ordinary command. [Name interpretation and composition](Editor/Dynamic.lean)
 
