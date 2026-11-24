@@ -15,3 +15,5 @@ import Origin
   let read := Fit.Origin.select dir.toUTF8 (fun p => p == candidate && present)
   unless (← IO.ofExcept (read rs)) == (← IO.ofExcept (read paths)) do throw (IO.userError "reader disagreement")
   IO.println s!"{String.fromUTF8! rel} {present}"
+
+example : (Fit.Origin.relative [(1,"libfit.so".toUTF8),(29,"${ORIGIN}/void".toUTF8)]).isOk = false := by decide +kernel

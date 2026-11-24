@@ -70,6 +70,13 @@ def check(work, editor, env, fixture, probe):
         shutil.copy(pkg/'new/libfit.so', dest/'libfit.so')
         observe('installed', f'29 36 {dest}/libfit.so', True)
         observe('LD_LIBRARY_PATH', f'17 36 {old}/libfit.so', True, override=old)
+        braces = pkg/'braces.so'
+        request = '$' + '{ORIGIN}/void'
+        assert probe(src, request, predicted) == 'qualified'
+        shutil.copy(src, braces)
+        assert run(tool, '--set-rpath', request, braces) == ''
+        assert braces.read_bytes() == predicted.read_bytes()
+        observe('braced spelling', f'29 36 {dest}/libfit.so', True, shared=braces)
         (dest/'libfit.so').unlink()
         observe('withdrawn', 'missing', False)
         moved = pkg/'moved'
