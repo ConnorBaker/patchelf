@@ -39,6 +39,13 @@ private def flag (src : ByteArray) : Option (PredictedFlag src) := do
   return ⟨xs,term.2,i,s,index,effective,change,win,elected,hr.trans (congrArg Except.ok same),okOfSome permit,okOfSome seen,different⟩
 
 def main (args : List String) : IO Unit := do
+  if let [option,file,published] := args then
+    let old ← IO.ofExcept (prefixWords (← IO.FS.readBinFile file))
+    let actual ← IO.ofExcept (prefixWords (← IO.FS.readBinFile published))
+    let expected := if option == "--add-debug-tag" then debugWords old else flagWords old
+    unless actual == expected do throw (IO.userError "published numeric prefix differs")
+    IO.println s!"published words {actual.length}; terminal {repr actual.getLast?}"
+    return
   let [file] := args | throw (IO.userError "one file required")
   let src ← IO.FS.readBinFile file
   let old ← IO.ofExcept (prefixWords src)

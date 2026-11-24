@@ -69,6 +69,7 @@ def packages(editor, work, env):
         run('cc','-fuse-ld=bfd','-shared','-nostdlib','-fPIC','-x','c','-','-x','none',*args,'-o',path,cwd=so,data=body.encode())
     cc('libprovider.so','int provided(void){return 42;}','-Wl,-soname,libprovider.so')
     exe = editor/'.lake/build/bin/patchelf'
+    print(run('cc','--version').decode().splitlines()[0],run('ld.bfd','--version').decode().splitlines()[0])
     for spare,protection,code in ((0,"relro","noseparate-code"),(0,"norelro","noseparate-code"),
                                  (0,"norelro","separate-code"),(4,"relro","noseparate-code")):
         file = so/f'input-{spare}-{protection}-{code}.so'
@@ -83,6 +84,7 @@ def packages(editor, work, env):
         assert len(rows)-stop-1 == spare
         struct.pack_into('<Q',data,sh[4]+16*stop+8,133)
         file.write_bytes(data)
+        print(file.name,hashlib.sha256(data).hexdigest())
         def lean(main,*args):
             return run('lean','-DwarningAsError=true','-DmaxHeartbeats=200000','--run',HERE/main,*args,cwd=so,env=env).decode()
         observed = lean('Probe.lean',file)
@@ -103,7 +105,9 @@ def packages(editor, work, env):
             run(exe,option,'--output',target,file)
             assert run(exe,'--print-needed',target) == b'libprovider.so\n'
             assert run(exe,'--print-soname',target) == b'AXX.so\n'
-            print(f'{option} ordinary success')
+            reread = lean('Probe.lean',option,file,target).strip()
+            assert reread.endswith('some (0, 133)')
+            print(f'{option} ordinary success',hashlib.sha256(target.read_bytes()).hexdigest(),reread)
         if spare:
             changed = so/'changed.so'
             msg = lean('Names.lean',file,changed,str(data.index(b'AXX.so\0')))
