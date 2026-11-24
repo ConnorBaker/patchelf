@@ -235,7 +235,7 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
 private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat := do
   if !f.wide then
     require ((machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
-      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127)) "unsupported ELF32 relocation"
+      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127) || (machine == 42 && [163,164].contains kind)) "unsupported ELF32 relocation"
     return 4
   if machine == 0x9026 && kind == 26 then return 8
   require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
@@ -275,6 +275,13 @@ private def Image.alphaPLT (v : Image) (b : ByteArray) : Bool :=
     (v.value 0x70000000).toOption == some 1 && (v.value 20).toOption == some 7 &&
     ((v.value 8).toOption.getD 0) == 0 && ![17,18,19,35,36,37].any v.has &&
     v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
+
+/-- Classic little-endian GNU SH executable with RELA linkage (not FDPIC). -/
+private def Image.shPLT (v : Image) (b : ByteArray) : Bool :=
+  let f := Header.format b
+  !f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption.any ([2,9].contains ·) &&
+    (v.value 20).toOption == some 7 && ![17,18,19,35,36,37].any v.has &&
+    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
 
 private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
   let (_,off) ← mapped v.ps ⟨va,len⟩
@@ -350,6 +357,8 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
   let alpha := machine == 0x9026
+  let sh := machine == 42
+  if sh then require (v.shPLT b) "unsupported SH linkage"
   if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
   let secure := machine == 20 && v.ppc32ABI b
   let words := v.linkageWords worlds
@@ -382,20 +391,23 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         let symbol ← f.read b (sym+f.pick 4 8) w
         let width ← relocWidth f machine kind (← f.read b (sym+f.pick 8 16) w)
         if !f.wide && machine == 40 then require (dest%4 == 0) "unaligned ARM relocation slot"
-        require ((if f.wide || machine == 22 || machine == 20 then rela else !rela)) "unsupported relocation format"
+        require ((if f.wide || machine == 22 || machine == 20 || sh then rela else !rela)) "unsupported relocation format"
         let mut addend := 0
         if rela then addend ← f.read b (atRel+2*w) w
         if machine == 8 then
           let plt ← v.value 0x70000032
           require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
-        if alpha || machine == 20 then
+        if alpha || sh || machine == 20 then
           let info ← f.read b (sym+f.pick 12 4) 1
-          require ((alpha || secure) && addend == 0 && symbol == 0 && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
-            [1,2].contains (info/16) && [0,2].contains (info%16)) "unsupported secure relocation operand"
+          require ((alpha || sh || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2)) && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
+            [1,2].contains (info/16) && ([0,2].contains (info%16) || (sh && kind == 163 && info%16 == 1))) "unsupported secure relocation operand"
           let slotOff ← words dest w
-          if alpha then
-            let got ← v.value 3
-            require (dest%8 == 0 && kind == 26 && !(Area.mk got 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
+          if sh && symbol != 0 then occupied := (← linkageCode symbol) :: occupied
+          if sh then
+            require (!(Area.mk (← v.value 3) (3*w)).overlaps ⟨dest,w⟩ &&
+              ((kind == 164) == (va == (← v.value 23)))) "unexpected SH linkage slot"
+          if alpha || (sh && kind == 164) then
+            if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← v.value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
             let initial ← f.read b slotOff w
             occupied := (← linkageCode initial) :: occupied
           if kind == 21 then require (v.has 23 && (Area.mk (← v.value 3) (4*((← v.value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
@@ -414,12 +426,14 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
     return MemorySupport.mk occupied destinations
   let mut all : MemorySupport := default
-  if observe && alpha then
+  if observe && (alpha || sh) then
     let got ← v.value 3
-    require (got%8 == 0) "unaligned Alpha resolver pair"
-    let _ ← words got 16
+    let hooks := if sh then got+w else got
+    if alpha then require (got%8 == 0) "unaligned Alpha resolver pair"
+    let off ← words got (hooks-got+2*w)
+    if sh then require ((← f.read b (off+w) w) == 0) "prelinked SH resolver"
     let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
-    all := ⟨⟨got,16⟩ :: debug,[⟨got,16⟩]⟩
+    all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
   if observe && machine == 20 && v.has 23 then
     require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
     let got := ← v.value 0x70000000
@@ -455,7 +469,7 @@ private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
   let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
-  require (emptyPpc64 || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && v.ppc32ABI b) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+  require (emptyPpc64 || (machine == 42 && v.shPLT b) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && v.ppc32ABI b) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
@@ -680,7 +694,7 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
   let cpu ← if machine == 8 && v.active.any (fun r => r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff))
     then v.mipsGOT src sym worlds else pure (default : MemorySupport)
   let writes := packed.destinations ++ rel.destinations ++ cpu.destinations
-  if (machine == 20 || machine == 8 || machine == 0x9026) && !writes.isEmpty then
+  if (machine == 20 || machine == 8 || machine == 0x9026 || machine == 42) && !writes.isEmpty then
     let inputs := tables.map Prod.snd ++ hashes ++ (v.ss.toList.filter fun s =>
       s.kind != 1 && s.kind != 8).map fun s => Area.mk s.va s.file.len
     require (packed.destinations.isEmpty && writes.all (fun d => inputs.all (!d.overlaps ·)))
