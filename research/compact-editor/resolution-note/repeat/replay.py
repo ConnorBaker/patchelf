@@ -56,7 +56,7 @@ def current_library(lib, work, release):
     checked(lib.parents[1]/"bin/patchelf", release["editor_sha256"])
     return lib
 
-def main():
+def main(after=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, nargs="?", help="pinned editor/.lake/build/lib/lean (portable releases build if omitted)")
     parser.add_argument("batteries", type=Path, nargs="?", default=Path.home()/"Packages/mathlib4/.lake/packages/batteries", help="checkout containing the pinned Batteries source")
@@ -194,6 +194,9 @@ def main():
                            check=True, cwd=work, env=env)
         if args.kernel:
             subprocess.run(["leanchecker", "--fresh", "Audit"], check=True, cwd=work, env=env)
+
+        if after is not None:
+            after(work, env, lib)
 
 if __name__ == "__main__":
     main()
