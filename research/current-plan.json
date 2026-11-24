@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T02:08:15Z",
+  "updated_utc": "2026-11-24T02:19:56Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected 7dbec484b passes 52 of 75 official entries, with 13 failures and 10 skips (C++ 65/0/10). It recognizes 31 of the 34 upstream option spellings. The ordinary closure is 3234 physical Lean lines; adding the registered field and public source proofs gives 3809. Full parity, a small complete editor and general source-to-file guarantees remain open.",
-    "next_action": "Prove the stable first-provider law for the selected path transformation on original basename requests, an ordered search scope, and total provider evidence. Carry the same phase and source conditions through the actual file setter on a qualified fitting original. Test one source where restrictions intentionally change the winner and one where default search or a loader error makes the pure relation insufficient. Compare the full caller and its proof with the current residual-list implementation, and charge a saving only at the same behavior. The eight pending foreign compound requests require a separate admissible backing construction.",
+    "status": "Selected 7dbec484b passes 52 of 75 official entries, with 13 failures and 10 skips (C++ 65/0/10). It recognizes 31 of the 34 upstream option spellings. The ordinary closure is 3234 physical Lean lines; the field and argv laws give a subtotal of 3809. The first-provider proof on the actual pure SHRINK adds 183, for 3992 maintained physical Lean lines. Full parity, a small complete editor and general source-to-file guarantees remain open.",
+    "next_action": "Connect first-provider preservation to successful publication from an original fitting ELF and resource conditions on the actual file and filesystem. The pure proof already covers the bytes returned by unrestricted SHRINK. The source must distinguish search restricted to RUNPATH, default lookup, and a fatal provider error. Compare that obligation with the eight missing compound operations in the whole command inventory. Those require a feasible allocation and the relevant ABI observations. For any replacement, identify which whole caller or proof it retires and compare complete costs at matched coverage.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -81,7 +81,7 @@
         "startup_words.py": 156
       },
       "imported_project_sources_from_older_command": 0,
-      "external_libraries": "Lean 4.29.1 core and Std. TreeMap orders cache keys and HashMap applies a simultaneous byte-string substitution. The repeat proof uses Batteries OpenPrivate. The ordinary executable uses POSIX access/stat and file publication via libc. No Mathlib runtime dependency.",
+      "external_libraries": "Lean 4.29.1 core and Std. TreeMap orders cache keys and HashMap applies a simultaneous byte-string substitution. The repeat proof uses Batteries OpenPrivate. The first-provider proof uses Mathlib.Data.List.SplitOn at 4.29.1 and can use Lean core at 4.36.0-rc2. The ordinary executable uses POSIX access/stat and file publication via libc. No Mathlib runtime dependency.",
       "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open. Persistent resolution-note creation, identical rebuild, stale refusal and invalidation now pass all six pinned upstream scripts. A successful publication yields a proof about the named and mapped note readers. Symbol renaming, versioned forward lookup and multi-file publication are exercised through the ordinary entry. The ordinary command clears symbol versions, disables default library search and handles help and version. Effective last FLAGS_1 and explicit-directory provider were tested on a relocated package. The combined clear and NODEFLIB agreed in both argv orders. Split-debug path queries distinguish absent bytes to print from an empty pathname line. Path mutation reads the post-stack file, dependency printing reads the post-path file. Class-aware shrinking preserves a genuine AArch64 provider after an incompatible first library.",
       "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. General source sufficiency for fresh note placement and invalidation, successful changed-file symbol renaming, literal raw argv and the remaining official interactions are open. Changed clear has an ordinal construction law and conditional output equation. Existing and inserted FLAGS_1 have distinct source obligations. Preserving GNU ordinals can make a lookup traverse 6074 chain entries. Three upstream spellings remain unrecognized. The supported SHRINK probe can encounter an additional ENOTDIR after skipping an incompatible library. On that input the command refuses and retains the destination.",
       "counterexamples": {
@@ -378,13 +378,17 @@
         "debug_and_existing_flags_lean": 352,
         "paired_public_lean": 202,
         "clear_encoded_halfword_lean": 21,
-        "total_lean": 3809,
+        "total_lean": 3992,
         "native_c": 43,
         "lake_lean": 16,
         "generic_pair_at_same_public_statements": 209,
         "public_file_proofs": "compact-editor/resolution-note/repeat/file-clients.json",
         "scope": "Physical project source for the selected ordinary executable and proof set. Inline theorems included once. Publication requires success of actual IO primitives. Comparators, test harnesses and external libraries tracked separately.",
-        "paired_replay": "compact-editor/resolution-note/repeat/empty-elements.json"
+        "paired_replay": "compact-editor/resolution-note/repeat/empty-elements.json",
+        "field_and_public_proof_subtotal": 3809,
+        "first_provider_lean": 183,
+        "first_provider_proof": "compact-editor/raw-provider/first-selection/Read.lean",
+        "first_provider_dependencies": "At the selected 4.29.1 SDK Mathlib.Data.List.SplitOn supplies the inverse used by the proof. The executable remains core and Std."
       },
       "package_path_review": {
         "product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
@@ -406,6 +410,15 @@
         "scope": "Unrestricted SHRINK retains unknown working-directory positions and chooses a colon for a sole empty survivor. On three cwd values the selected provider returns 17/41/29; old command and pinned C++ yielded 29/29/29. Nonempty normalized prefix filters retain original behavior. A subsequent cache build may contain two deferred entries from the colon. No general source-qualified first-provider/file publication theorem yet.",
         "receipt": "compact-editor/raw-provider/component-suite/README.md",
         "suite_source": "56e1770216163a1ca9db1e10acbf304ce0f5e59c"
+      },
+      "first_provider": {
+        "proof": "compact-editor/raw-provider/first-selection/Read.lean",
+        "source": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
+        "law": "For every original NEEDED name, List.find? over the directories decoded from the actual unrestricted pure SHRINK result equals that same search over the original bytes. The absolute-directory oracle must agree with the stable environment for this name; on the selected scanner the original directory decoders must agree. Empty/relative positions, duplicate names, duplicate directories and misses are admitted.",
+        "native": "Two linked dependencies returned 17/31 or 17/43 on the original and on both printed and bare edits. Restricting the allowed prefix selected 29/43. On the original finite directory/name domain the real ELF-header probe reproduces the pure result, including the unresolved system libc name.",
+        "scope": "Pure path bytes only. The ELF file setter, actual IO errors and the operating system loader need their own source and resource implications.",
+        "proof_revision": "78e58e84780c32a5cf23d226a601c97b7ec69a16",
+        "independent_replay": "Selected 4.29.1 and newer core split 4.36.0-rc2 both passed fresh Lean kernel checks. Both native two-library source families were rebuilt independently."
       }
     },
     "rename_comparison": {
