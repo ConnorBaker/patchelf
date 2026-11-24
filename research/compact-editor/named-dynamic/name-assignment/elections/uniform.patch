@@ -1,0 +1,9 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -104 +104,2 @@
+-  if (← programFor ps dyn).isNone then
++  let _ ← programFor ps dyn
++  if true then
+@@ -469 +470 @@
+-      let _ ← v.relocations b symbols false []
++      let _ ← v.relocations b symbols true (sourcePages v.ps (some (v.strtab,v.load.info)))
