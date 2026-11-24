@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T10:50:12Z",
+  "updated_utc": "2026-11-24T10:52:38Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -141,7 +141,8 @@
       },
       "predecessor_string_storage": {
         "evidence": "compact-editor/shared-path-inventory/no-clobber/next-rela/predecessor/README.md",
-        "limit": "Backwards growth passes the stock script and breaks a running active DT_STRTAB + original index reader. A forward construction preserves it on a linked package with mapped padding after both relocation tables. Stock has zero bytes there."
+        "limit": "Backwards growth passes the stock script and breaks a running active DT_STRTAB + original index reader. A forward construction preserves it on a linked package with mapped padding after both relocation tables. Stock has zero bytes there.",
+        "same_page": "compact-editor/shared-path-inventory/no-clobber/next-rela/same-page/README.md"
       },
       "fitting_publication": {
         "revision": "475c3f595",
@@ -188,6 +189,10 @@
         "guarded_chooser": {
           "evidence": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/general/ordinary/README.md",
           "decision": "Keep the ordinary interner. The current-index shortcut refused a genuine working package. Its guarded version added seven ordinary lines, still called the full existing assignment, and cost 5809 lines versus 5763 when charged the all-input chooser agreement."
+        },
+        "second_role": {
+          "evidence": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/README.md",
+          "finding": "SET and REPLACE share a role/spelling equation. Keeping original numeric indices for a changed NEEDED and its independently linked version filename can overwrite a RUNPATH suffix. Moving the two indices instead preserved the original pool and selected the requested provider."
         }
       },
       "package_version": {
@@ -195,7 +200,11 @@
         "binary": "927aedf2eef7020bb6d553a0c8c1033293a5bf91fe8cb2b7cfe367ee57fe8f47",
         "proofs": "compact-editor/resolution-note/repeat/direct-package-version.json",
         "evidence": "compact-editor/version-interface/README.md",
-        "scope": "Unmodified auditwheel 6.8.2 repaired a GNU/Linux AArch64 wheel that the previous banner excluded. A fresh import after moving the package and withdrawing its original provider returned 73. Removing its bundled provider then prevented import. The target interface is 0.19.3 and the implementation version is 0.1.0. No source line increase."
+        "scope": "Unmodified auditwheel 6.8.2 repaired a GNU/Linux AArch64 wheel that the previous banner excluded. A fresh import after moving the package and withdrawing its original provider returned 73. Removing its bundled provider then prevented import. The target interface is 0.19.3 and the implementation version is 0.1.0. No source line increase.",
+        "conda_build": {
+          "evidence": "compact-editor/version-interface/conda-post/README.md",
+          "scope": "Five actual conda-build packages. The default Linux caller asked the Lean editor to read and set paths on both ELF files. Fresh installation and moving the installation retained the package result 73. The explicit LIEF writer on an original DT_RUNPATH left an install-prefix dependency and failed after moving. Its earlier Lean queries do not make that LIEF write a Lean result."
+        }
       },
       "named_path_election": {
         "evidence": "compact-editor/needed-listing/named-path/README.md",
