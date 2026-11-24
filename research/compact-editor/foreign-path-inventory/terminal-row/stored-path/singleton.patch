@@ -1,95 +1,76 @@
 --- Page.lean
 +++ Page.lean
-@@ -15,2 +15,6 @@
- 
+@@ -15,0 +16,4 @@
 +/-- Which original singleton role can be created for this tag. -/
 +abbrev Fresh (v : Image) (tag : Nat) : Prop :=
 +  ((tag == 14 && !Image.has v 14) || ((tag == 15 || tag == 29) && !Image.has v 15 && !Image.has v 29)) = true
 +
- /-- For one originally resident string, the constructor never consults the page-size argument. -/
-@@ -18,11 +22,11 @@
-     (clean : 0 ∉ path.data) (stored : elected (Image.pool v) path index)
+@@ -19,2 +23,2 @@
 -    (absent : Image.has v 15 = false ∧ Image.has v 29 = false) (cache : cacheMarker src = false)
 -    (pg : Option Nat) : insertPath src 29 path pg = insertPath src 29 path none := by
 +    (absent : Fresh v tag) (cache : (tag == 14 || !cacheMarker src) = true)
 +    (pg : Option Nat) : insertName src tag path pg = insertName src tag path none := by
-   obtain ⟨same,idx⟩ := resident stored clean
+@@ -22,2 +26,2 @@
 -  have b (t : Bool) : prependBody v src 29 [path] pg t = prependBody v src 29 [path] none t := by
 -    cases t <;> simp [prependBody,absent.1,absent.2,cache,clean,same,idx,place,emit,
 +  have b (t : Bool) : prependBody v src tag [path] pg t = prependBody v src tag [path] none t := by
 +    cases t <;> simp [prependBody,absent,cache,clean,same,idx,place,emit,
-       require,List.forIn_cons,List.forIn_nil,bind,Except.bind,pure,Except.pure]
+@@ -25 +29 @@
 -  have c (t : Bool) : prependChecked src 29 [path] pg t = prependChecked src 29 [path] none t := by
 +  have c (t : Bool) : prependChecked src tag [path] pg t = prependChecked src tag [path] none t := by
-     simp only [prependChecked,witness_ok source,bind,Except.bind,b]
+@@ -27 +31 @@
 -  simp only [insertPath,insertPathChecked,c]
 +  simp only [insertName,insertNameChecked,c]
- end StoredPath
 --- Stored.lean
 +++ Stored.lean
-@@ -1,2 +1,2 @@
+@@ -1 +1 @@
 -import Terminal
 +import Editor.TerminalRow
- import Page
-@@ -38,17 +38,16 @@
- 
+@@ -39,2 +39,2 @@
 -abbrev Original.output (q : Original src v s t xs term index) :=
 -  TerminalRow.write src (q.pre++q.left).size index
 +abbrev Original.output (q : Original src v s t xs term index) (tag : Nat) :=
 +  TerminalRow.write src (q.pre++q.left).size index tag
- 
- /-- A single source byte frame transports the named, mapped table under every admitted selection of pages. -/
+@@ -43,2 +43,2 @@
 -theorem Original.frame (q : Original src v s t xs term index) (ws : Option (List Nat)) :
 -    prefixSite q.output ws = prefixSite src ws := by
 +theorem Original.frame (q : Original src v s t xs term index) (tag : Nat) (ws : Option (List Nat)) :
 +    prefixSite (q.output tag) ws = prefixSite src ws := by
-   rcases q with ⟨pre,left,slot,spare,tail,post,n,file,start,width,space,whole,room,area,named,site,mapped,apart,free,fits,active,cells,stop,stopped⟩
+@@ -46 +46 @@
 -  change prefixSite (TerminalRow.write src (pre++left).size index) ws = _
 +  change prefixSite (TerminalRow.write src (pre++left).size index tag) ws = _
-   let f := format src
+@@ -48,3 +48,2 @@
 -  let bytes := f.encode 29 f.width ++ f.encode index f.width ++ slot
 -  have enc (i : Nat) : (f.encode i f.width).size = f.width := by simp [Format.encode,le]; split <;> simp [ByteArray.size]
 -  have same : bytes.size = (slot++spare).size := by simp [bytes,enc,space,width,Nat.two_mul,f]
 +  let bytes := f.encode tag f.width ++ f.encode index f.width ++ slot
 +  have same : bytes.size = (slot++spare).size := by simp [bytes,encode_size,space,width,Nat.two_mul,f]
-   have h : src.extract (pre++left).size ((pre++left).size+2*f.width) = slot := by
-     rw [←width,file]; simpa only [ByteArray.append_assoc] using middle (pre++left) slot (spare++(tail++post))
+@@ -53 +52 @@
 -  have wrote : TerminalRow.write src (pre++left).size index = (pre++left)++bytes++(tail++post) := by
 +  have wrote : TerminalRow.write src (pre++left).size index tag = (pre++left)++bytes++(tail++post) := by
-     rw [TerminalRow.write,h]; change bytes.copySlice 0 src (pre++left).size bytes.size = _
-@@ -60,5 +59,5 @@
- 
+@@ -61,3 +60,3 @@
 -abbrev Original.permission (_q : Original src v s t xs term index) (cut : Nat) :=
 -  prefixPermission src t.2 s.table.2 s.entry (xs++[(0,term)]) [(29,index)]
 -    (prefixPayload src s.entry (xs++[(0,term)]) [(29,index)] cut) (worlds v) cut
 +abbrev Original.permission (_q : Original src v s t xs term index) (tag cut : Nat) :=
 +  prefixPermission src t.2 s.table.2 s.entry (xs++[(0,term)]) [(tag,index)]
 +    (prefixPayload src s.entry (xs++[(0,term)]) [(tag,index)] cut) (worlds v) cut
- 
-@@ -66,8 +65,8 @@
-     (clean : 0 ∉ path.data) (stored : elected (Image.pool v) path index)
+@@ -67 +66 @@
 -    (absent : Image.has v 15 = false ∧ Image.has v 29 = false) (cache : cacheMarker src = false)
 +    (absent : Fresh v tag) (cache : (tag == 14 || !cacheMarker src) = true)
-     (site : prefixSite src (worlds v) = .ok (s,t))
-     (scan : wordsIn (format src) (s.entry.file.bytes src) = .ok old) :
+@@ -70 +69 @@
 -    prependBody v src 29 [path] pg terminal = (do
 +    prependBody v src tag [path] pg terminal = (do
-       let cut := if terminal then old.length-1 else 0
+@@ -72 +71 @@
 -      let out ← insertPrefix src t.2 s.table.2 s.entry old [(29,index)] (worlds v) cut
 +      let out ← insertPrefix src t.2 s.table.2 s.entry old [(tag,index)] (worlds v) cut
-       let (next,_) ← prefixSite out (worlds v)
-@@ -75,3 +74,3 @@
-       let stop ← cellAt (format src) ((Image.dynamic v).file.bytes src) (Image.active v).length
+@@ -76 +75 @@
 -      require (words == old.take cut ++ [(29,index)] ++ old.drop cut && words.getLast? == some stop)
 +      require (words == old.take cut ++ [(tag,index)] ++ old.drop cut && words.getLast? == some stop)
-         "emitted DYNAMIC prefix differs"
-@@ -79,3 +78,3 @@
-   obtain ⟨same,idx⟩ := resident stored clean
+@@ -80 +79 @@
 -  cases terminal <;> simp [prependBody,absent.1,absent.2,cache,clean,same,idx,place,emit,worlds,
 +  cases terminal <;> simp [prependBody,absent,cache,clean,same,idx,place,emit,worlds,
-     require,List.forIn_cons,List.forIn_nil,bind,Except.bind,pure,Except.pure] at site ⊢
-@@ -86,16 +85,18 @@
-     (clean : 0 ∉ path.data) (stored : elected (Image.pool v) path index)
+@@ -87,4 +86,5 @@
 -    (absent : Image.has v 15 = false ∧ Image.has v 29 = false) (cache : cacheMarker src = false)
 -    (head : q.permission 0 = .error err) (last : q.permission xs.length = .ok ()) :
 -    prependBody v src 29 [path] pg false = .error err ∧
@@ -99,42 +80,37 @@
 +    prependBody v src tag [path] pg false = .error err ∧
 +    prependBody v src tag [path] pg true = .ok (q.output tag) := by
 +  have roles : tag = 14 ∨ tag = 15 ∨ tag = 29 := by grind
-   obtain ⟨oldRead,newRead,ins⟩ := TerminalRow.insert q.pre q.left q.slot q.spare q.tail q.post s t xs term q.n index src q.file
+@@ -92 +92,2 @@
 -    (format src) rfl q.start q.width q.space q.whole q.room q.area q.named q.site q.apart q.free q.fits q.active q.cells q.stop
 +    (format src) rfl q.start q.width q.space q.whole q.room q.area q.named q.site q.apart q.free q.fits q.active q.cells q.stop tag
 +    (by omega) (by have := word_bound (format src); omega)
-   have orig := q.site
+@@ -94,2 +95,2 @@
 -  have after := q.frame none |>.trans orig
 -  have mapped := q.frame (worlds v) |>.trans q.mapped
 +  have after := q.frame tag none |>.trans orig
 +  have mapped := q.frame tag (worlds v) |>.trans q.mapped
-   simp only [prefixWords,orig,bind,Except.bind] at oldRead
+@@ -97 +98 @@
 -  change prefixWords q.output = _ at newRead
 +  change prefixWords (q.output tag) = _ at newRead
-   simp only [prefixWords,after,bind,Except.bind] at newRead
-   have step := ins (worlds v) last
+@@ -100 +101 @@
 -  change insertPrefix src t.2 s.table.2 s.entry (xs++[(0,term)]) [(29,index)] (worlds v) xs.length = .ok q.output at step
 +  change insertPrefix src t.2 s.table.2 s.entry (xs++[(0,term)]) [(tag,index)] (worlds v) xs.length = .ok (q.output tag) at step
-   constructor
-@@ -110,14 +111,14 @@
-     (clean : 0 ∉ path.data) (stored : elected (Image.pool v) path index)
+@@ -111,2 +112,2 @@
 -    (absent : Image.has v 15 = false ∧ Image.has v 29 = false) (cache : cacheMarker src = false)
 -    (head : q.permission 0 = .error err) (last : q.permission xs.length = .ok ())
 +    (absent : Fresh v tag) (cache : (tag == 14 || !cacheMarker src) = true)
 +    (head : q.permission tag 0 = .error err) (last : q.permission tag xs.length = .ok ())
-     (source : image src = .ok v) (refs : Image.references v src = .ok rs) (pg : Option Nat) :
+@@ -114,2 +115,2 @@
 -    insertPath src 29 path pg = insertPath src 29 path none ∧
 -    ∀ b, insertPath src 29 path pg = .ok b → b = q.output ∧ Prepended src b 29 [path] true := by
 +    insertName src tag path pg = insertName src tag path none ∧
 +    ∀ b, insertName src tag path pg = .ok b → b = q.output tag ∧ Prepended src b tag [path] true := by
-   refine ⟨residentPage src path v source clean stored absent cache pg,fun b ok => ?_⟩
-   obtain ⟨headResult,tailResult⟩ := q.bodies path pg clean stored absent cache head last
+@@ -118 +119 @@
 -  have fails : prependChecked src 29 [path] pg false = .error err := by
 +  have fails : prependChecked src tag [path] pg false = .error err := by
-     simp [prependChecked,witness_ok source,witness_ok refs,headResult,bind,Except.bind]
+@@ -120 +121 @@
 -  unfold insertPath insertPathChecked at ok
 +  unfold insertName insertNameChecked at ok
-   simp only [fails] at ok
+@@ -122 +123 @@
 -  cases ht : prependChecked src 29 [path] pg true with
 +  cases ht : prependChecked src tag [path] pg true with
-   | error e => simp only [ht] at ok; cases ok

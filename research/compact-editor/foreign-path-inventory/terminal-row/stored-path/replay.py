@@ -52,6 +52,8 @@ def singleton(work, args):
     for name in ['Page.lean', 'Stored.lean']:
         shutil.copyfile(HERE/name, work/name)
     subprocess.run(['patch', '--batch', '--fuzz=0', '-p0', '-i', HERE/'singleton.patch'], cwd=work, check=True)
+    registry['checked'](work/'Page.lean', 'c9fca95a3c8c91441b4877b3481d77caaf71efe73402dce06b25016ff55616a9')
+    registry['checked'](work/'Stored.lean', '7606a9fe4a3c3f4a50eea4e8577cc8c464e4b7c1c2a6f07975fe8dd2f40a32b5')
     roots = ['StoredPath.residentPage', 'StoredPath.Original.bodies', 'StoredPath.Original.winner']
     (work/'Audit.lean').write_text('import Stored\n'+''.join('#print axioms '+root+'\n' for root in roots))
     for name in [tool, 'Page', 'Stored']:
