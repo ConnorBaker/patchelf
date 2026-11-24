@@ -21,3 +21,7 @@ The candidate b0aad57c accepted all 16 requests on the same inputs. Earlier Lean
 Both Lean commands refused an ordinary cache rebuild on their byte-identical restricted SHRINK result (SHA-256 78a620b1125585b6a38b12e146f144c2440f4146afdc5ffe5548d0bb668f0962), reporting `unsupported cache section directory` and preserving the destination. This also occurred through the previous bare command; admitting the flag exposes the same output. The receipt records all three builders on each producer's result.
 
 Run `python3 nix.py PREVIOUS CANDIDATE UPSTREAM receipt.json.gz REPO_ROOT`. The pinned C++ executable was compiled with `c++ -O2 -std=c++17 src/patchelf.cc` from upstream 2b4b49d36b62690860414dd127f567be4f1f3208. [Replay](nix.py) · [Machine results](nix.json.gz)
+
+## Final conditional check
+
+On all 16 requests, frozen candidate 750562f5 matched b0aad57c's files, streams, original byte windows, provider choices and cache rebuild outcomes. Two additional flagged commands started with a no-change SHRINK on pristine Nix libpng. A later REPLACE switched inflate to Nix zlib 1.3.1. A later first BUILD kept Nix zlib 1.3.2 and published one mapped descriptor. All four editors decoded pixel 112233ff and retained the complete original string pool. Each additional command emitted byte-identical results across c0cd89c7, b0aad57c and 750562f5. Two fresh runs reproduced the final receipt. [Final comparison](final.json.gz) · [Replay](final.py)
