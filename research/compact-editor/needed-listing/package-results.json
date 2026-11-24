@@ -1,0 +1,340 @@
+{
+  "editors": {
+    "upstream": "2300ce84cceef324a9c22e565f2561442c93ac53da5efbfa40e4a0ebaa2ead4d",
+    "base": "5bbb6bd555a99897022cca8213a84936012b21f04891113d705023ab9c1eea54",
+    "proposed": "f9ac0f5357a7e131cc088f6d11fa35f9e4e13c810a0998e5c03202203c86c8ca",
+    "wrong_query_for_invalidation": "4ee4605821eae9e68c29661200ef8569d6a2007b4f0f13bde1fa77bbfcccb70a",
+    "shared": "48f797ee69784c9902a758940131aec76733599240dfa56d0e9b75a9eb700cb9"
+  },
+  "packages": {
+    "stored": {
+      "upstream": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "base": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "proposed": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "wrong_query_for_invalidation": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "native_call": [
+        0,
+        "22\n",
+        ""
+      ]
+    },
+    "needed-names": {
+      "upstream": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "base": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "proposed": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "wrong_query_for_invalidation": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "native_call": [
+        0,
+        "22\n",
+        ""
+      ]
+    },
+    "needed-stopped": {
+      "upstream": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "base": [
+        1,
+        "",
+        "patchelf: requires one SHT_DYNAMIC\n"
+      ],
+      "proposed": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "wrong_query_for_invalidation": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "native_call": [
+        0,
+        "22\n",
+        ""
+      ]
+    },
+    "needed-exhausted": {
+      "upstream": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "base": [
+        1,
+        "",
+        "patchelf: requires one SHT_DYNAMIC\n"
+      ],
+      "proposed": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "wrong_query_for_invalidation": [
+        0,
+        "libkeep.so\nlibfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "native_call": [
+        0,
+        "22\n",
+        ""
+      ]
+    },
+    "needed-late-error": {
+      "upstream": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "base": [
+        1,
+        "",
+        "patchelf: requires one SHT_DYNAMIC\n"
+      ],
+      "proposed": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "wrong_query_for_invalidation": [
+        1,
+        "\nlibfirst.so\n",
+        "patchelf: string table index out of bounds\n"
+      ],
+      "native_call": [
+        0,
+        "22\n",
+        ""
+      ]
+    },
+    "cached-upstream": {
+      "q": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "print_remove": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "same": false,
+      "bytes": 199632,
+      "final_needed": [
+        0,
+        "libkeep.so\n",
+        ""
+      ],
+      "final_call": [
+        1,
+        "",
+        "<work>/cm-upstream: undefined symbol: package_value\n"
+      ],
+      "final_note": "absent"
+    },
+    "cached-base": {
+      "q": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "print_remove": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "same": true,
+      "bytes": 199632,
+      "final_needed": [
+        0,
+        "libfirst.so\nlibkeep.so\n",
+        ""
+      ],
+      "final_call": [
+        0,
+        "22\n",
+        ""
+      ],
+      "final_note": "NixOS"
+    },
+    "cached-proposed": {
+      "q": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "print_remove": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "same": true,
+      "bytes": 199632,
+      "final_needed": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "final_call": [
+        0,
+        "22\n",
+        ""
+      ],
+      "final_note": "NixOS"
+    },
+    "cached-wrong_query_for_invalidation": {
+      "q": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "print_remove": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "same": false,
+      "bytes": 199632,
+      "final_needed": [
+        0,
+        "libother.so\nlibkeep.so\n",
+        ""
+      ],
+      "final_call": [
+        0,
+        "22\n",
+        ""
+      ],
+      "final_note": "absent"
+    },
+    "cache-split-call": [
+      0,
+      "22\n",
+      ""
+    ]
+  },
+  "string_tables": {
+    "split-debug": {
+      ".dynstr": {
+        "type": 8,
+        "offset": 400,
+        "size": 151,
+        "last": 4
+      },
+      ".dynamic": {
+        "type": 8,
+        "offset": 65216,
+        "size": 288,
+        "last": null
+      },
+      "upstream": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated\n"
+      ],
+      "base": [
+        1,
+        "",
+        "patchelf: ELF extent exceeds file\n"
+      ],
+      "proposed": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated\n"
+      ]
+    },
+    "zero-size": {
+      ".dynstr": {
+        "type": 3,
+        "offset": 512,
+        "size": 0,
+        "last": null
+      },
+      ".dynamic": {
+        "type": 6,
+        "offset": 65216,
+        "size": 288,
+        "last": 0
+      },
+      "upstream": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated\n"
+      ],
+      "base": [
+        1,
+        "",
+        "patchelf: missing or ambiguous runtime LOAD\n"
+      ],
+      "proposed": [
+        1,
+        "",
+        "patchelf: string table is not NUL-terminated\n"
+      ]
+    },
+    "zero-data": {
+      ".dynstr": {
+        "type": 3,
+        "offset": 512,
+        "size": 151,
+        "last": 0
+      },
+      ".dynamic": {
+        "type": 6,
+        "offset": 65216,
+        "size": 288,
+        "last": 0
+      },
+      "upstream": [
+        0,
+        "\n",
+        ""
+      ],
+      "base": [
+        0,
+        "\n",
+        ""
+      ],
+      "proposed": [
+        0,
+        "\n",
+        ""
+      ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+--- a/editor/Editor/Section.lean
++++ b/editor/Editor/Section.lean
+@@ -19,9 +19,9 @@
+     if (← StringPool.lookup names s.nameIndex) == name then return some s
+   return none
+ 
+-def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
++def findNamed (name : ByteArray) (table : Table) (names : ByteArray) (suffix := "") : E Entry := do
+   if let some s ← findNamed? name table.2 names then return s
+-  throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
++  throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'{suffix}"
+ 
+ structure Site where
+   table : Table
+@@ -36,6 +36,11 @@
+   return n
+ 
+ private def nameArea (head : ByteArray) (t : Table) : E Area := return (← stringTable head t.2).file
++
++def namedReader (src : ByteArray) (missing := "") : E (String → E Entry) := do
++  let t ← rows src false
++  let names := (← nameArea src t).bytes src
++  return fun n => findNamed n.toUTF8 t names missing
+ 
+ def named? (src name : ByteArray) : E (Option Entry) := do
+   let t ← rows src false
+--- a/editor/Editor/SymbolVersion.lean
++++ b/editor/Editor/SymbolVersion.lean
+@@ -8,9 +8,7 @@
+ /-- First named section for each upstream input role. The version belongs to the
+     dynamic-symbol ordinal, including undefined imports and hidden versions. -/
+ def named (src : ByteArray) : E (Header.Entry × Reading) := do
+-  let t ← Section.rows src false
+-  let names := (← Section.stringTable src t.2).file.bytes src
+-  let entry := fun (n : String) => Section.findNamed n.toUTF8 t names
++  let entry ← Section.namedReader src
+   let str ← entry ".dynstr"
+   let sym ← entry ".dynsym"
+   let ver ← entry ".gnu.version"
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -46,14 +46,9 @@
+ 
+ /-- The query elects each section by name, independently of the section link and loader. -/
+ def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
+-  let (_,ss) ← Section.rows src false
+-  let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
+-  let named (s : String) := do
+-    let some e ← Section.findNamed? s.toUTF8 ss names
+-      | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+-    return e.file
+-  let dyn ← named ".dynamic"
+-  let strings ← named ".dynstr"
++  let named ← Section.namedReader src ". The input file is most likely statically linked"
++  let dyn := (← named ".dynamic").file
++  let strings := (← named ".dynstr").file
+   require (strings.stop ≤ src.size) "data offset extends past file end"
+   let pool := strings.bytes src
+   require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"

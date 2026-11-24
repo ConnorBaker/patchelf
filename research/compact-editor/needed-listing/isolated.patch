@@ -1,0 +1,182 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -32,17 +32,44 @@
+   let cell := bytes.extract (i*s) ((i+1)*s)
+   return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
+ 
+-def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → E (List WordRow)
+-  | 0, _, _ => .error "unterminated DYNAMIC"
+-  | n+1, i, acc => do
++def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → (requireNull : Bool := true) → E (List WordRow)
++  | 0, _, acc, strict => if strict then .error "unterminated DYNAMIC" else .ok acc.reverse
++  | n+1, i, acc, strict => do
+     let r ← cellAt f bytes i
+     if r.1 == 0 then return (r::acc).reverse
+-    scanWords f bytes n (i+1) (r::acc)
++    scanWords f bytes n (i+1) (r::acc) strict
+ 
+ def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
+   let stride := 2*f.width
+   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
+   scanWords f bytes (bytes.size/stride) 0 []
++
++/-- The query elects each section by name, independently of the section link and loader. -/
++def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
++  let (_,ss) ← Section.rows src false
++  let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
++  let named (s : String) := do
++    let some e ← Section.findNamed? s.toUTF8 ss names
++      | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
++    return e.file
++  let dyn ← named ".dynamic"
++  let strings ← named ".dynstr"
++  require (strings.stop ≤ src.size) "data offset extends past file end"
++  let pool := strings.bytes src
++  require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"
++  let f := Header.format src
++  require (dyn.stop ≤ src.size) "data offset extends past file end"
++  require (dyn.pos % f.width == 0) "section content is not naturally aligned"
++  return (f, dyn.bytes src, pool)
++
++/-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
++def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
++  words.filterMap fun (tag,i) => if tag == 1 then
++    some ((StringPool.lookup pool i).mapError fun _ => "string table index out of bounds") else none
++
++def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
++  let (f,dyn,pool) ← neededInput src
++  return neededNames pool (← scanWords f dyn (dyn.size / (2*f.width)) 0 [] false)
+ 
+ private def rows (b : ByteArray) (area : Area) : E (List Row) := do
+   let f := Header.format b
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -282,7 +282,8 @@
+     retired := (← remember b edited) :: retired
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+-  if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
++  if c.printNeeded then
++    for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
+   if !c.removeNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+       (Dynamic.remove · false c.removeNeeded)
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -58,8 +58,8 @@
+ 
+ private theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i : Nat) (acc : List WordRow)
+     (live : ∀ r ∈ xs, r.1 ≠ 0)
+-    (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) :
+-    scanWords f b (xs.length+n) i acc = scanWords f b n (i+xs.length) (xs.reverse++acc) := by
++    (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) (strict : Bool := true) :
++    scanWords f b (xs.length+n) i acc strict = scanWords f b n (i+xs.length) (xs.reverse++acc) strict := by
+   induction xs generalizing i acc with
+   | nil => simp
+   | cons r xs ih =>
+@@ -72,6 +72,23 @@
+     · intro j hj
+       have h := cells (j+1) (by simpa using hj)
+       simpa [Nat.add_assoc,Nat.add_comm 1] using h
++
++/-- The original named rows determine the ordered line results up to the first NULL or
++the last complete row, even if the section ends in a partial row. -/
++theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List WordRow) (n : Nat)
++    (input : neededInput src = .ok (f,dyn,pool)) (extent : dyn.size / (2*f.width) = xs.length+n)
++    (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
++    (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
++    neededLines src = .ok (neededNames pool xs) := by
++  simp only [neededLines,input,bind,Except.bind,extent]
++  rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
++  simp only [Nat.zero_add,List.append_nil]
++  cases n with
++  | zero => simp [scanWords,pure,Except.pure]
++  | succ n =>
++    obtain ⟨v,h⟩ := stop.resolve_left (by omega)
++    rw [scanWords,h]
++    simp [bind,Except.bind,pure,Except.pure,neededNames]
+ 
+ private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
+     (n i : Nat) (acc : List WordRow) (room : entries.length < n)
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -31,7 +31,7 @@
+     ``CommandLaw.clear_fixed_mode,
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+-  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal] do
++  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``Editor.Dynamic.neededLines_source] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
+--- a/editor/tests/comparison.py
++++ b/editor/tests/comparison.py
+@@ -303,6 +303,60 @@
+     assert run([binary, '--print-rpath', changed]).stdout == runpath + '\n'
+     load(changed, 29)
+     return snapshots
++
++
++def needed_listing(reference, compact, work):
++    original = (work / 'stored').read_bytes()
++    pool, words, _ = dynamic(original)
++    first, keep = [struct.unpack_from('<Q', original, off)[0] for off in words[1]]
++    shoff, stride, rows = sections(original)
++    table, = [s for s in rows if s[1] == 6]
++
++    def shadow(name, header, raw):
++        # An earlier section with the same name wins the public query. SH_LINK and PT_DYNAMIC
++        # still designate the original buffers, and the unmodified loader can call observe().
++        image = bytearray(original)
++        pos = (len(image)+7) & ~7
++        row = list(header)
++        row[4:6] = pos, len(raw)
++        struct.pack_into('<IIQQQQIIQQ', image, shoff+stride, *row)
++        path = work / name
++        path.write_bytes(image + bytes(pos-len(image)) + raw)
++        assert run([work / 'load', path]).stdout == '22\n'
++        return path
++
++    def cells(*pairs):
++        return b''.join(struct.pack('<QQ', *row) for row in pairs)
++
++    alt = shadow('needed-names', rows[table[6]], pool.replace(OLD.encode(), b'libother.so'))
++    ordered = cells((1,keep),(15,len(pool)),(1,first),(1,keep))
++    exhausted = shadow('needed-exhausted', table, ordered+b'partial!')
++    stopped = shadow('needed-stopped', table, ordered+cells((0,123),(1,len(pool))))
++    invalid = shadow('needed-late-error', table, cells((1,0),(1,first),(1,len(pool))))
++    normal = OLD+'\nlibkeep.so\n'
++    repeated = 'libkeep.so\n'+normal
++    for label, tool in [('reference', reference), ('compact', compact)]:
++        for source, expected in [(alt,'libother.so\nlibkeep.so\n'),(exhausted,repeated),(stopped,repeated)]:
++            before = source.read_bytes(), source.stat().st_mtime_ns
++            assert run([tool,'--print-needed',source]).stdout == expected
++            assert (source.read_bytes(), source.stat().st_mtime_ns) == before
++        dest = work / ('needed-changed-'+label)
++        result = run([tool,'--print-needed','--replace-needed', OLD, NEW, '--output',dest,work/'stored'])
++        assert result.stdout == normal
++        assert run([tool,'--print-needed',dest]).stdout == NEW+'\nlibkeep.so\n'
++        assert run([work/'load',dest]).stdout == '34\n'
++        first_file = work / ('needed-first-'+label)
++        first_file.write_bytes(original)
++        before = invalid.read_bytes(), invalid.stat().st_mtime_ns
++        result = run([tool,'--print-needed','--set-os-abi','Linux',first_file,invalid],ok=False)
++        assert result.returncode and result.stdout == normal+'\n'+OLD+'\n', result
++        assert 'string table index out of bounds' in result.stderr
++        assert first_file.read_bytes()[7] == 3 and original[7] != 3
++        assert (invalid.read_bytes(), invalid.stat().st_mtime_ns) == before
++        dest.write_bytes(b'already published')
++        result = run([tool,'--print-needed','--output',dest,invalid],ok=False)
++        assert result.returncode and result.stdout == '\n'+OLD+'\n'
++        assert dest.read_bytes() == b'already published'
+ 
+ 
+ def split_owners(upstream_editor, compact, work):
+@@ -543,6 +597,7 @@
+         debug_permissions.check(reference, args.editor.resolve(), work, run)
+         startup_words.check(args.editor.resolve(), work, run, sections)
+         installed_foreign(reference, args.editor.resolve(), work)
++        needed_listing(reference, args.editor.resolve(), work)
+         split_owners(reference, args.editor.resolve(), work)
+         versioned_replacement(reference, args.editor.resolve(), work)
+         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')
