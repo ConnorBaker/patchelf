@@ -1,0 +1,19 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1101,7 +1101,15 @@
+   let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
+   let pad := (← f.read ⟨kept⟩ 0 f.width)%align
+   let poolStart := up (pad+size) strAlign
+-  let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
++  let joint := Header.firstFree occupied start align (poolStart+payload.size)-base
++  let bias := Id.run do
++    if pageSize.isSome || newHeader.isSome || spans.any (·.overlaps ⟨field,f.width⟩) then return 0
++    let cursor := ss.foldl (init := 0) fun hi s =>
++      if s.kind != 8 && s.file.len > 0 && ((f.read src (s.base+8) f.width).toOption.any (fun flags => flags &&& 2 != 0)) &&
++        loads.any (fun l => l.file.covers s.file && l.va+(s.file.pos-l.file.pos) == s.va) then max hi s.file.stop else hi
++    let n := cursor%align
++    return if n%max f.width strAlign == 0 then n else 0
++  let jointOff := joint+bias
+   let together := jointOff+pad-src.size ≤ 4*1024*1024
+   let off := if together then jointOff+pad else up first.file.stop f.width
+   require (off%f.width == 0) "unaligned active program table"

@@ -1,0 +1,19 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1246,12 +1246,10 @@
+     if let some ws := tail v.load true then return ws
+   if let some ws := tail v.load false then return ws
+   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
+-  let attempt := fun useResidue => do
+-    let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize (keepSectionResidue := useResidue)
+-    let ws := plan ++ (← poolFields v src pos va pool.size)
+-    require (keeps ws) "pool placement changes observed storage"
+-    return ws
+-  attempt true <|> attempt false
++  let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize (keepSectionResidue := true)
++  let ws := plan ++ (← poolFields v src pos va pool.size)
++  require (keeps ws) "pool placement changes observed storage"
++  return ws
+ 
+ /-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
+ def cacheMarker (b : ByteArray) : Bool := Id.run do
