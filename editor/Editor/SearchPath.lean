@@ -47,6 +47,29 @@ private opaque openTerminated (terminated : @& ByteArray) (label : @& Option Str
 def openBytes (path : ByteArray) (label : Option String := none) : IO IO.FS.Handle :=
   openTerminated (path.push 0) label
 
+@[extern "editor_file_size"]
+private opaque fileSize (terminated : @& ByteArray) : IO USize
+
+def bounded (path : ByteArray) : EIO (String × IO.Error) ByteArray := do
+  let name := path.push 0
+  let n ← EIO.adapt ("getting info about", ·) (fileSize name)
+  let h ← EIO.adapt ("opening", ·) (openTerminated name none)
+  let b ← EIO.adapt ("reading", ·) (h.read n)
+  unless b.size == n.toNat do throw ("reading", .unexpectedEof)
+  return b
+
+def reason : IO.Error → String
+  | .noFileOrDirectory _ _ s | .permissionDenied _ _ s | .inappropriateType _ _ s
+  | .invalidArgument _ _ s | .resourceExhausted _ _ s | .alreadyExists _ _ s | .noSuchThing _ _ s
+  | .resourceBusy _ s | .resourceVanished _ s | .unsupportedOperation _ s | .hardwareFault _ s
+  | .unsatisfiedConstraints _ s | .illegalOperation _ s | .protocolError _ s | .timeExpired _ s
+  | .interrupted _ _ s | .otherError _ s => s.capitalize
+  | .unexpectedEof => "Success"
+  | .userError s => s
+
+def readFile (file : String) : IO ByteArray :=
+  EIO.adapt (fun (op,e) => IO.userError s!"{op} '{file}': {SearchPath.reason e}") (SearchPath.bounded file.toUTF8)
+
 /-- Shrink accepts a readable provider with the requester's ELF class and machine.
     A malformed header always raises an error here. Upstream 2b4b49d
     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/

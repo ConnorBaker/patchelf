@@ -662,6 +662,18 @@ def installed_foreign(reference, compact, work):
                 assert run([*launch,dest]).stdout == 'Hello world\n'
 
 
+def response_extent(reference, compact, work):
+    source, response, out = (work / n for n in ('original', 'path-operand', 'from-operand.so'))
+    payload = b'$ORIGIN/old'
+    response.write_bytes(payload)
+    for tool in (reference, compact):
+        for operand, data, path in [(f'@{response}', None, payload), ('@/dev/stdin', payload, b'')]:
+            run([tool, '--set-rpath', operand, '--output', out, source], data=data, text=False)
+            assert run([tool, '--print-rpath', out], text=False).stdout == path + b'\n'
+            call = run([work / 'load', out], ok=False)
+            assert (call.returncode, call.stdout) == ((0, '17\n') if path else (1, ''))
+
+
 def identity_publication(reference, compact, work):
     source, file, mapping = (work / n for n in ('original', 'identity.so', 'identity.map'))
     old = 10**9
@@ -690,6 +702,7 @@ def main():
         work = Path(temp)
         reference = upstream(work)
         libraries(work)
+        response_extent(reference, args.editor.resolve(), work)
         identity_publication(reference, args.editor.resolve(), work)
         retired_object(reference, args.editor.resolve(), work)
         dash_filenames(reference, args.editor.resolve(), work)

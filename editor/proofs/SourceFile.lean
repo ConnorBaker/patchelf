@@ -21,7 +21,7 @@ theorem parsed (file old new : String) (plain : file.startsWith "-" = false) :
 theorem file {src out : ByteArray} (file old new : String) (plain : file.startsWith "-" = false)
     (header : Header.check src = .ok ()) (cache : Dynamic.cacheMarker src = false) (changed : out ≠ src)
     (edited : Dynamic.edit src (Dynamic.replaceNeeded [(old.toByteArray,new.toByteArray)]) = .ok out)
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
     mainBytes ((args file old new).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
   have act : fileEdit src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure (some out) := by
     simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
@@ -51,7 +51,7 @@ def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
       observe out = .ok (before.map request)) ∧
     (∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧ (image out >>= (Image.dynamicObjects · out)) = .ok os) ∧
     (∀ (name : String) w env wr, name.startsWith "-" = false →
-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
+      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
       mainBytes ((args name old new).map String.toUTF8) w = CommandLaw.writeResult name out wr)
 
 def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws

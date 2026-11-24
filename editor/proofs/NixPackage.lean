@@ -55,7 +55,7 @@ theorem Assignment.observations (a : Assignment src old target names) : a.Facts 
 
 def PlanM.Published {eligible : ByteArray → m Bool} {state : σ} (p : PlanM src eligible state) : Prop := ∀ (file : String) w env wr next,
   file.startsWith "-" = false → (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env →
-  IO.FS.readBinFile file env = .ok src wr →
+  Editor.SearchPath.readFile file env = .ok src wr →
   Recorded.Opened src (Recorded.answerM eligible state p.old (Wheel.selected p.names 1) []).2.2 wr next →
   mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src p.assignment.bytes next
 

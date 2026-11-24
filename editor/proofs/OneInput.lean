@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -64,11 +64,11 @@ namespace CommandLaw
 def readFileMode (file : String) : IO (Bool × ByteArray) := do
   let debug := (← IO.getEnv "PATCHELF_DEBUG").isSome
   if debug then debugLine (s!"patching ELF file '{file}'").toUTF8
-  return (debug, ← textInput file)
+  return (debug, ← Editor.SearchPath.readFile file)
 
 theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
-    (read : IO.FS.readBinFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
-  simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,textInput,catchIO,read]
+    (read : Editor.SearchPath.readFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
+  simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,read]
 
 def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
     (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 := do

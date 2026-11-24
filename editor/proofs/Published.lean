@@ -47,7 +47,7 @@ theorem CommandLaw.build_same
     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
     (hr : resolve (m := Id) hint readable ns = .ok desc)
     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
-    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w')
+    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src w')
     (hw : P w') (head : Header.check src = .ok ()) :
     ∃ t, main ["--build-resolution-cache",file] w = .ok 0 t ∧ P t := by
   exact build_mode sn hn hr hi file plain (readFileMode_quiet quiet read) hw head (by intro h; contradiction)
@@ -58,7 +58,7 @@ theorem CommandLaw.build_deferred
     (hr : resolve (m := Id) (fun _ => true) (fun _ => false) ns = .ok desc)
     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
     (file : String) (plain : file.startsWith "-" = false)
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w') (head : Header.check src = .ok ()) :
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src w') (head : Header.check src = .ok ()) :
     main ["--build-resolution-cache",file] w = .ok 0 w' := by
   obtain ⟨_, h, rfl⟩ := CommandLaw.build_same (Snapshot.deferred (P := (· = w')) dirs)
     hn hr hi file plain quiet read rfl head

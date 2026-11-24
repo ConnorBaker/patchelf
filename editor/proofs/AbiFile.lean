@@ -20,7 +20,7 @@ theorem changed (keep : Bool) (file name : String) (plain : file.startsWith "-" 
     (literal : name.startsWith "@" = false) (parsedName : Header.parseName name = .ok abi)
     (head : Header.check src = .ok ()) (different : Header.osAbi src ≠ some abi)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
-    (read : IO.FS.readBinFile file env = .ok src wr) :
+    (read : Editor.SearchPath.readFile file env = .ok src wr) :
     let out := Header.setOsAbi src abi
     Header.check out = .ok () ∧ Header.osAbi out = some abi ∧
     (∀ i, 7 ≠ i → out.data[i]? = src.data[i]?) ∧

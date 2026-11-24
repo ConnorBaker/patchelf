@@ -25,7 +25,7 @@ theorem publishWith (file : String)
     (legacy : Wheel.selected ns 15 = [])
     (result : (old = target ∧ out = src) ∨
       (old ≠ target ∧ cacheMarker src = false ∧ Dynamic.edit src (Dynamic.setSearchPath false target) = .ok out ∧ out ≠ src))
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
     (search : SearchPath.shrink (fun p => SearchPath.provider src p none) old (Wheel.selected ns 1) [] none wr =
       .ok target next) : mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src out next := by
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
@@ -52,7 +52,7 @@ theorem publish (file text : String) (plain : file.startsWith "-" = false)
     (different : old ≠ text.toUTF8) (uncached : Dynamic.cacheMarker src = false)
     (edited : Dynamic.edit src (Dynamic.setSearchPath false text.toUTF8) none = .ok out) (changed : out ≠ src)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
-    (read : IO.FS.readBinFile file env = .ok src wr)
+    (read : Editor.SearchPath.readFile file env = .ok src wr)
     (selected : probe src old dep wr = .ok text.toUTF8 next) :
     mainBytes (["--shrink-rpath",file].map String.toUTF8) w = CommandLaw.writeResult file out next := by
   have dependency : Wheel.selected (Fit.ordered rev dep old) 1 = [dep] := by cases rev <;> rfl
@@ -80,7 +80,7 @@ structure Publication (src : ByteArray) (eligible : ByteArray → Bool) where
   path : target.toUTF8 = SearchPath.shrink (m := Id) eligible originalPath [dependency] []
   retained : Fit.OrderedPublished reversed src output target
   file : ∀ (name : String) w env wr next, name.startsWith "-" = false →
-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
+    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
     Opened src (probes eligible dependency true (SearchPath.components originalPath true)) wr next →
     mainBytes (["--shrink-rpath",name].map String.toUTF8) w = CommandLaw.writeResult name output next
 
