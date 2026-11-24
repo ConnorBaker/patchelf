@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T15:53:00Z",
+  "updated_utc": "2026-11-24T15:54:45Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
-    "binary": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+    "source": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "binary": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,32 +30,32 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 4000,
-      "lean_with_registered_proofs": 7098,
+      "ordinary_lean": 4002,
+      "lean_with_registered_proofs": 7075,
       "registered_names": 33,
       "distinct_statements": 32,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4507,
+      "maintained_python_test_lines": 4516,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7336,
+      "total_editor_and_direct_proof_package": 7313,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7462,
+      "total_with_direct_release_authentication": 7439,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-retained-needed.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-guarded-cache.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
-    "suite_receipt_sha256": "d75c310f9360ce65c578b5fdd967d5a5c3586a99371e5985f43ccfffe5993a56"
+    "proof_distribution": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "suite_receipt_sha256": "8fbb6fa2fc26f569916dc4c7d772d7b230daa09dfde17b686ad0f028d62428d1"
   },
   "current_gate": {
-    "status": "17b7f02a6 is the selected ordinary command, proof distribution and maintained test revision. It adds flagged dependency insertion that retains the original storage through a subsequent SET. The wheel constructor shares its stopped-row projection with the byte reader. The complete Lean distribution is 7,098 lines, 56 fewer than 6e2c9c9f8, and all AArch64 stock verdicts agree.",
-    "next_action": "Compare original-resource geometry for first cache BUILD on both Nix zlib and GNU hello. Check the old-section modifier across actual BUILD, DEBUG and rename changes. Separate documented bare SET cleanup from callers that explicitly retain former section contents, then test shared-path behavior on the emitted GNU package. Compare the common name assignment, row proof and argv alternatives against the full command and original-source guarantees. Include downstream GNU strip and a compression round trip when comparing fresh placement on Ubuntu gzip.",
+    "status": "510192a2d is the selected ordinary command, proof distribution and test revision. Flagged first BUILD publishes a named and mapped resolution note. Ubuntu libpng and Nix zlib distinguish it from the previous refusal. The two official AArch64 verdicts still failing are unchanged. The complete registered Lean distribution is 7,075 lines.",
+    "next_action": "Compare the bare path retirement and the stronger flagged original-window law on the GNU shared-path script, retained ELF readers and Nix store scan. Derive strip-compatible fresh placement from the actual package and section relations. Price the shared original operand interpretation against fitting, Nix and wheel construction at preserved source admission. Compare the standard Lean WP and proof-carrying formulations of the cache section-window theorem.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -486,7 +486,7 @@
         "prior_public_row_inclusion": "compact-editor/version-interface/source-domain/forced-geometry/projected-rows/README.md",
         "added_reader": "compact-editor/shared-path-inventory/no-clobber/flagged-add-needed/seq.patch",
         "copy_comparison": "compact-editor/plain-output/proposals/README.md",
-        "status": "Selected. The joined proof and native passed independent clean checks. Four repaired wheels, five Conda profiles and the x86 Ubuntu zlib dependency addition ran against the exact ordinary release.",
+        "status": "Preceding ordinary release. The joined proof and native passed independent clean checks. Four repaired wheels, five Conda profiles and the x86 Ubuntu zlib dependency addition ran against the exact ordinary release.",
         "proof_only_distribution": "compact-editor/resolution-note/repeat/direct-projected-rows.json",
         "proof_only_source": "6aae7ef6c821c7073870b73fdc1c283ee4294e64",
         "prior_domain": "The predecessor Wheel.construct succeeds with the same full Publication wherever it previously returned one. A write overlapping an operand with its existing value now qualifies; changing that byte refuses.",
@@ -514,7 +514,9 @@
         "source_contract": "Every successful cache publication leaves the original window of each in-bounds file-backed section intact at its original offset. The separately measured six-row zlib resource reaches actual flagged file publication. A general source condition for the subsequent cache on the actual result of an arbitrary prior SET remains open.",
         "comparison": "compact-editor/resolution-note/first-build/kept/README.md",
         "regression": "../editor/tests/resolution_note.py",
-        "status": "Integrated for cold release verification. The guarded branch adds two ordinary lines. The two genuine Nix packages and independent GNU provider distinguish admission and phase boundaries. The selected release in production_current still refers to its own completed evidence."
+        "status": "Selected after independent cold verification, both stock profiles, maintained readers, twelve auditwheel repairs and thirty offline Conda installs.",
+        "release": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
+        "proof_release": "compact-editor/resolution-note/repeat/direct-guarded-cache.json"
       },
       "argv_proof_and_interpretation": {
         "integrated_proofs": "d237472b8",

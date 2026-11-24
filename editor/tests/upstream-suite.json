@@ -27,15 +27,15 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "fc1ba43bd42cf878e9efa6987197c01d570c8ba4ca454dae87d602c97d13325a",
+      "editor/Main.lean": "8e17dcd7dbf273b67d1e7379392d391c061be3cce54c2f925aff4902098e45e9",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Cold native and proof builds use the joined revision. The fixed stock and maintained tests used identical ordinary source, driver inputs and native digest. The release matrix records the proof inputs that differed in that test staging.",
-    "compact_source_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
-    "compact_proof_distribution_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
-    "compact_maintained_tests_commit": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a"
+    "compact_identity": "A verified cold archive and the maintained driver use the same joined ordinary, proof and test source. The preceding editor ran its own test driver.",
+    "compact_source_commit": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "compact_proof_distribution_commit": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "compact_maintained_tests_commit": "510192a2d8c95c069348514caa1c2909c4867dd7"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -77,8 +77,8 @@
       "bytes": 4244432
     },
     "compact": {
-      "sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
-      "bytes": 8835608
+      "bytes": 8837016,
+      "sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0"
     }
   },
   "totals": {
@@ -132,7 +132,7 @@
       "bfd",
       "gold"
     ],
-    "comparison": "The joined fixed run and all three zsh runs recorded 25 passes and eight skips in 33 seeded attempts. The preceding release also recorded this result for both fixed-profile editors."
+    "comparison": "All six fixed and zsh-profile runs reported 25 passes and eight skips in 33 seeded attempts."
   },
   "cases_columns": [
     "test",
@@ -148,10 +148,10 @@
     "pristine_generated_tests_tar_sha256": "6daa1c29e6b5efeb1772eeb3c853b087009e712c3eec6a50a85f3f0967dffc16"
   },
   "baseline": {
-    "git_object": "f8bfb933b53b84cd02d89b236c81e1c307df637b:editor/tests/upstream-suite.json",
-    "sha256": "92aed6e496b5c752448f264fc7d02ec691ad1705ab93250f5a6aca39c278ae43",
-    "native_sha256": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
-    "scope": "All 74 AArch64 script verdicts agree with the 6e2c9c9f8 release in each PATH profile."
+    "git_object": "6aa1637c7ab02b3171cde5e1f44693a9257ef69e:editor/tests/upstream-suite.json",
+    "sha256": "dd33f55cfd536aa68eeb43a3728e87539231c7987d1584748e70a091629819a2",
+    "native_sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+    "scope": "All 74 AArch64 script verdicts agree with 17b7f02a6 in each PATH profile."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1417,8 +1417,8 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
     "scope": "The selected release receipt binds complete fixed and true zsh-enriched stock profiles, the maintained four-architecture guest and NAR comparisons, four versioned and a three-editor auditwheel repair, and five real conda-build installations. Earlier separately identified targeted interpreter/debug measurements retain their historical source bindings.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
@@ -1449,7 +1449,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1461,6 +1461,7 @@
     "previous_c653_package_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4.json.gz",
     "previous_5d9_package_argv_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4-package-argv.json.gz",
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
-    "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz"
+    "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
+    "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz"
   }
 }
