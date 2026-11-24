@@ -1,0 +1,29 @@
+import Published
+open Editor Editor.ResolutionSearch
+
+private def AtWorld (P : Void IO.RealWorld → Prop) (x : IO α) (a : α) :=
+  ∀ w, P w → ∃ t, x w = .ok a t ∧ P t
+
+private theorem runs {x : IO α} : Observes P x a ↔ AtWorld P x a := by
+  BRIDGE
+
+theorem sameSnapshot : Snapshot P names hint readable ↔
+    (∀ dir ∈ directories names, AtWorld P (searchHint dir) (hint dir)) ∧
+    (∀ dir ∈ directories names, hint dir = false → ∀ lib, (1,lib) ∈ names →
+      lib.data.contains 47 = false →
+      AtWorld P (readableFile (dir.push 47 ++ lib)) (readable (dir.push 47 ++ lib))) := by
+  constructor
+  · intro s; exact ⟨fun d h => runs.mp (s.directory d h),
+                    fun d h v l m n => runs.mp (s.library d h v l m n)⟩
+  · rintro ⟨d,l⟩; exact ⟨fun a m => runs.mpr (d a m),
+                          fun a m v b n f => runs.mpr (l a m v b n f)⟩
+
+theorem sameTrace (trace : Option (ByteArray → IO Unit)) :
+    (∀ l ∈ trace, ∀ b, Observes P (l b) ()) ↔ ∀ l ∈ trace, ∀ b, AtWorld P (l b) () := by
+  simp only [runs]
+
+example (x : IO α) (f : α → IO β) (a : α) (b : β)
+    (h : Observes P x a) (k : Observes P (f a) b) : Observes P (x >>= f) b :=
+  BIND (g := fun _ => b) h k
+#print axioms sameSnapshot
+#print axioms sameTrace

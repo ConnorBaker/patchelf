@@ -1,0 +1,189 @@
+--- /dev/null
++++ b/editor/proofs/IOMeaning.lean
+@@ -0,0 +1,32 @@
++import Batteries.Lean.LawfulMonad
++namespace IOMeaning
++abbrev World := Void IO.RealWorld
++
++def wp (x : IO α) (ok : α → World → Prop) (err : IO.Error → World → Prop) (w : World) :=
++  match x w with
++  | .ok a t => ok a t
++  | .error e t => err e t
++
++theorem bindIO {ε α β : Type} (x : EIO ε α) (f : α → EIO ε β) (w) :
++    (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
++  change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
++
++def ensures (P : World → Prop) (x : IO α) (a : α) :=
++  ∀ w, P w → wp x (fun b t => a = b ∧ P t) (fun _ _ => False) w
++
++theorem ensures.iff_run : ensures P x a ↔ ∀ w, P w → ∃ t, x w = .ok a t ∧ P t := by
++  apply forall_congr'; intro w; apply imp_congr_right; intro _
++  cases h : x w <;> simp [wp,h,eq_comm] <;> grind
++
++theorem ensures.pure : ensures P (pure a) a := fun _ h => ⟨rfl,h⟩
++theorem ensures.bind {x : IO α} {a : Id α} {f : α → IO β} {g : α → Id β}
++    (h : ensures P x a) (k : ensures P (f a) (g a)) : ensures P (x >>= f) (a >>= g) := by
++  intro w hw
++  obtain ⟨t,hx,ht⟩ := iff_run.mp h w hw
++  simpa only [wp,bindIO,hx,show (a >>= g) = g a from rfl] using k t ht
++
++theorem agree (x y : IO α) (w t : World) (h : ∀ ok err, wp x ok err w ↔ wp y ok err t) :
++    x w = y t := by
++  have pick := h (fun a s => x w = .ok a s) (fun e s => x w = .error e s)
++  cases hx : x w <;> cases hy : y t <;> simp_all [wp]
++end IOMeaning
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -1,5 +1,5 @@
+ import Main
+-import Batteries.Lean.LawfulMonad
++import IOMeaning
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+ open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+@@ -45,9 +45,7 @@
+ theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
+ 
+ namespace CommandLaw
+-theorem bindIO {ε α β : Type} (x : EIO ε α) (f : α → EIO ε β) (w) :
+-    (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
+-  change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
++export IOMeaning (bindIO)
+ theorem catchIO {ε α : Type} (x : EIO ε α) (f : ε → EIO ε α) (w) :
+     (tryCatch x f) w = (match x w with | .ok a s => .ok a s | .error e s => f e s) := by
+   change EST.tryCatch x f w = _; unfold EST.tryCatch; cases x w <;> rfl
+@@ -107,7 +105,9 @@
+     (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src)
+     (act : ∀ d, edit d src = pure (some out)) :
+     fileErrors (withEdit file edit) w = writeMode file out w := by
+-  simp only [writeMode,fileErrors,withEdit,catchIO,bindIO]
++  apply IOMeaning.agree
++  intro ok err
++  simp only [IOMeaning.wp,writeMode,fileErrors,withEdit,catchIO,bindIO]
+   cases h : readFileMode file w with
+   | error => rfl
+   | ok pair t =>
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -1,6 +1,6 @@
+ import OneInput
+ import Snapshot
+-open Editor Editor.ResolutionSearch
++open Editor Editor.ResolutionSearch IOMeaning
+ open private Command Command.mk options fileEdit readInput debugLine from Main
+ 
+ theorem Editor.ResolutionCache.build_same
+@@ -10,12 +10,12 @@
+     (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
+     Observes P (build src pg trace) src := by
+   simp only [build, hn, IO.ofExcept,pure_bind]
+-  apply Observes.bind (g := fun _ => src) (hr ▸ sn.observed trace logs)
++  apply ensures.bind (g := fun _ => src) (hr ▸ sn.observed trace logs)
+   cases trace with
+   | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure
+   | some l =>
+     simp [ResolutionNote.publish_same pg hi]
+-    exact (logs l rfl _).bind (g := fun _ => src) (Observes.pure (a := src))
++    exact (logs l rfl _).bind (g := fun _ => src) (ensures.pure (a := src))
+ 
+ private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
+     CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
+@@ -31,7 +31,7 @@
+   let trace : Option (ByteArray → IO Unit) := if d then some (fun b => liftM (debugLine b)) else none
+   have logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by
+     cases d <;> simp_all [trace]
+-  obtain ⟨t,he,ht⟩ := ResolutionCache.build_same sn hn hr hi none trace logs w' hw
++  obtain ⟨t,he,ht⟩ := ensures.iff_run.mp (ResolutionCache.build_same sn hn hr hi none trace logs) w' hw
+   have ac : fileEdit src (fileCommand (some file) true none false {} d) = (do
+       let out ← ResolutionCache.build src none trace
+       return if out != src then some out else none) := by
+@@ -74,7 +74,9 @@
+     (read : readFileMode file w = .ok (d,src) w') (head : Header.check src = .ok ()) :
+     ∃ t, main ["--build-resolution-cache",file] w = .ok 0 t := by
+   obtain ⟨t,done,_⟩ := build_mode (Snapshot.deferred (P := fun _ => True) dirs) hn hr hi file plain read trivial head (by
+-    intro _ b s _
++    intro _ b
++    apply ensures.iff_run.mpr
++    intro s _
+     change ∃ t, BaseIO.toEIO (debugLine b) s = .ok () t ∧ True
+     unfold BaseIO.toEIO
+     cases debugLine b s with | mk u t => cases u; exact ⟨t,rfl,trivial⟩)
+--- a/editor/proofs/Snapshot.lean
++++ b/editor/proofs/Snapshot.lean
+@@ -1,29 +1,19 @@
+ import Editor.ResolutionSearch
+ import Std.Data.TreeMap.Lemmas
+-import Batteries.Lean.LawfulMonad
++import IOMeaning
++open IOMeaning
+ 
+ namespace Editor.ResolutionSearch
+ 
+ /-- The primitive produces the specified observation and preserves the filesystem assumptions. -/
+-def Observes (P : Void IO.RealWorld → Prop) (action : IO α) (value : α) : Prop :=
+-  ∀ w, P w → ∃ w', action w = .ok value w' ∧ P w'
+-
+-theorem Observes.pure : Observes P (pure a) a := fun w hw => ⟨w, rfl, hw⟩
+-
+-theorem Observes.bind {x : IO α} {a : Id α} {f : α → IO β} {g : α → Id β} (hx : Observes P x a)
+-    (hf : Observes P (f a) (g a)) : Observes P (x >>= f) (a >>= g) := by
+-  intro w hw
+-  obtain ⟨w', h, h'⟩ := hx w hw
+-  change ∃ t, EST.bind x f w = .ok (g a) t ∧ P t
+-  simp only [EST.bind, h]
+-  exact hf w' h'
++abbrev Observes {α : Type} (P : World → Prop) (action : IO α) (value : α) := ensures P action value
+ 
+ private theorem foldObserved {f : β → α → IO β} {g : β → α → Id β} {xs : List α} {b : β}
+     (h : ∀ a ∈ xs, ∀ x, Observes P (f x a) (g x a)) :
+     Observes P (xs.foldlM f b) (xs.foldlM g b) := by
+   induction xs generalizing b with
+   | nil => exact .pure
+-  | cons a xs ih => exact Observes.bind (h a (by simp) b) (ih (fun l m => h l (by simp [m])))
++  | cons a xs ih => exact ensures.bind (h a (by simp) b) (ih (fun l m => h l (by simp [m])))
+ 
+ abbrev directories (names : List (Nat × ByteArray)) :=
+   SearchPath.components (((names.findRev? (·.1 == 29)).orElse
+@@ -43,9 +33,9 @@
+   dsimp only
+   split
+   · exact .pure
+-  · refine Observes.bind (foldObserved ?_) ?_
++  · refine ensures.bind (foldObserved ?_) ?_
+     · intro d hm b
+-      apply Observes.bind (snap.directory d hm)
++      apply ensures.bind (snap.directory d hm)
+       apply foldObserved
+       intro l hl c
+       split
+@@ -54,16 +44,16 @@
+         obtain ⟨⟨t,n⟩, hn, eq⟩ := List.mem_filterMap.mp hl'.1
+         dsimp at eq
+         split at eq <;> simp_all only [Option.some.injEq, reduceCtorEq, Bool.not_eq_true', beq_iff_eq]
+-        apply Observes.bind (snap.library d hm (by simp_all) l hn (by simpa using hl'.2))
++        apply ensures.bind (snap.library d hm (by simp_all) l hn (by simpa using hl'.2))
+         split <;> exact .pure
+     · split
+       · exact .pure
+       · rw [Std.TreeMap.foldlM_eq_foldlM_toList,Std.TreeMap.foldlM_eq_foldlM_toList]
+-        refine Observes.bind (foldObserved ?_) .pure
++        refine ensures.bind (foldObserved ?_) .pure
+         intro row _ b
+         cases trace with
+         | none => exact .pure
+-        | some l => exact (logs l rfl _).bind (g := fun _ => _) (Observes.pure (a := _))
++        | some l => exact (logs l rfl _).bind (g := fun _ => _) (ensures.pure (a := _))
+ 
+ /-- Relative components and names containing '$' defer before any filesystem probe. -/
+ theorem Snapshot.deferred (h : ∀ d ∈ directories names, d[0]? != some 47 || d.data.contains 36) :
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -16,6 +16,6 @@
+ 
+ [[lean_lib]]
+ name = "Audit"
+-roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
++roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "IOMeaning", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+   "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage"]

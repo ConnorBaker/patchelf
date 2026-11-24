@@ -1,0 +1,110 @@
+--- a/editor/proofs/Snapshot.lean
++++ b/editor/proofs/Snapshot.lean
+@@ -22,17 +22,12 @@
+     (hx : Observes P x a) (hf : Observes P (f a) (g a)) :
+     Observes P (x >>= f) (a >>= g) := hx.bind hf
+ 
+-private theorem each {xs : List α} {f : α → β → IO (ForInStep β)} {g : α → β → Id (ForInStep β)}
+-    (h : ∀ i ∈ xs, ∀ b, Observes P (f i b) (g i b)) (b : β) :
+-    Observes P (forIn xs b f) (forIn (m := Id) xs b g) := by
++private theorem foldObserved {f : β → α → IO β} {g : β → α → Id β} {xs : List α} {b : β}
++    (h : ∀ a ∈ xs, ∀ x, Observes P (f x a) (g x a)) :
++    Observes P (xs.foldlM f b) (xs.foldlM g b) := by
+   induction xs generalizing b with
+   | nil => exact .pure
+-  | cons i xs ih =>
+-    rw [List.forIn_cons, List.forIn_cons]
+-    apply Observes.bind (h i (by simp) b)
+-    cases hh : g i b with
+-    | done z => simpa [bind,hh,pure] using (Observes.pure (P := P) (a := z))
+-    | yield z => simpa [bind, hh] using ih (fun a ha => h a (by simp [ha])) z
++  | cons a xs ih => exact seqId (h a (by simp) b) (ih (fun l m => h l (by simp [m])))
+ 
+ abbrev directories (names : List (Nat × ByteArray)) :=
+   SearchPath.components (((names.findRev? (·.1 == 29)).orElse
+@@ -45,12 +40,6 @@
+   library : ∀ d ∈ directories names, hint d = false → ∀ l, (1,l) ∈ names →
+     l.data.contains 47 = false → Observes P (readableFile (d.push 47 ++ l)) (readable (d.push 47 ++ l))
+ 
+-private theorem foldObserved {f : β → α → IO β} {g : β → α → β} (xs : List α) (b : β)
+-    (h : ∀ a x, Observes P (f a x) (g a x)) : Observes P (xs.foldlM f b) (xs.foldl g b) := by
+-  induction xs generalizing b with
+-  | nil => exact .pure
+-  | cons x xs ih => exact (h b x).bind (ih _)
+-
+ theorem Snapshot.observed (snap : Snapshot P names hint readable) (trace : Option (ByteArray → IO Unit) := none)
+     (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
+     Observes P (descriptor names trace) (resolve (m:=Id) hint readable names) := by
+@@ -58,32 +47,27 @@
+   dsimp only
+   split
+   · exact .pure
+-  · simp only [pure_bind]
+-    refine seqId (each ?_ _) ?_
++  · refine seqId (foldObserved ?_) ?_
+     · intro d hm b
+       apply seqId (snap.directory d hm)
+-      refine seqId (each ?_ _) ?_
+-      · intro l hl c
+-        split
+-        · exact .pure
+-        · have hl' := List.mem_filter.mp hl
+-          obtain ⟨⟨t,n⟩, hn, eq⟩ := List.mem_filterMap.mp hl'.1
+-          dsimp at eq
+-          split at eq <;> simp_all only [Option.some.injEq, reduceCtorEq, Bool.not_eq_true', beq_iff_eq]
+-          have h := snap.library d hm (by simp_all) l hn (by simpa using hl'.2)
+-          apply seqId h
+-          split <;> exact .pure
++      apply foldObserved
++      intro l hl c
++      split
+       · exact .pure
++      · have hl' := List.mem_filter.mp hl
++        obtain ⟨⟨t,n⟩, hn, eq⟩ := List.mem_filterMap.mp hl'.1
++        dsimp at eq
++        split at eq <;> simp_all only [Option.some.injEq, reduceCtorEq, Bool.not_eq_true', beq_iff_eq]
++        apply seqId (snap.library d hm (by simp_all) l hn (by simpa using hl'.2))
++        split <;> exact .pure
+     · split
+       · exact .pure
+       · rw [Std.TreeMap.foldlM_eq_foldlM_toList,Std.TreeMap.foldlM_eq_foldlM_toList]
+-        apply Observes.bind (foldObserved (g := fun (b : ByteArray) (x : Array UInt8 × ByteArray) => ((b ++ ⟨x.1⟩).push 0 ++ x.2).push 0) _ _ ?_)
+-        · simp only [List.foldlM_pure,pure_bind]
+-          exact .pure
+-        · intro a row
+-          cases trace with
+-          | none => exact .pure
+-          | some l => exact (logs l rfl _).bind (Observes.pure (a := _))
++        refine seqId (foldObserved ?_) .pure
++        intro row _ b
++        cases trace with
++        | none => exact .pure
++        | some l => exact (logs l rfl _).bind (Observes.pure (a := _))
+ 
+ /-- Relative components and names containing '$' defer before any filesystem probe. -/
+ theorem Snapshot.deferred (h : ∀ d ∈ directories names, d[0]? != some 47 || d.data.contains 36) :
+--- a/editor/Editor/ResolutionSearch.lean
++++ b/editor/Editor/ResolutionSearch.lean
+@@ -24,15 +24,14 @@
+   let dirs := SearchPath.components (path.map Prod.snd |>.getD .empty) true
+   if needed.isEmpty || dirs.isEmpty then return .error "no DT_NEEDED entries or run path to resolve"
+   let searched := needed.filter fun lib => !lib.data.contains 47
+-  let mut cache : Std.TreeMap (Array UInt8) ByteArray := ∅
+-  for dir in dirs do
++  let cache ← dirs.foldlM (init := (∅ : Std.TreeMap (Array UInt8) ByteArray)) fun cache dir => do
+     let deferred ← hint dir
+-    for lib in searched do
+-      let entry ← if deferred then pure ("?".toUTF8 ++ dir) else do
+-        let file := dir.push 47 ++ lib
+-        unless ← readable file do continue
+-        pure ("=".toUTF8 ++ file)
+-      cache := cache.alter lib.data fun prior => some (prior.elim entry (fun old => old.push 58 ++ entry))
++    searched.foldlM (init := cache) fun cache lib => do
++      let store entry := cache.alter lib.data fun prior => some (prior.elim entry (fun old => old.push 58 ++ entry))
++      if deferred then return store ("?".toUTF8 ++ dir)
++      let file := dir.push 47 ++ lib
++      if ← readable file then return store ("=".toUTF8 ++ file)
++      return cache
+   if cache.isEmpty then return .error "no libraries resolved against the run path"
+   let desc ← cache.foldlM (fun bytes lib paths => do
+     if let some log := trace then log ("resolved ".toUTF8 ++ ⟨lib⟩ ++ " to ".toUTF8 ++ paths)
