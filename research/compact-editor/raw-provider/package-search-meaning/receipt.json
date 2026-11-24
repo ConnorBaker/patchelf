@@ -1,0 +1,85 @@
+{
+  "source": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
+  "native": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+  "lean": "4.36.0-rc2",
+  "proof_only_batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+  "proof_modules": {
+    "SearchPlan": {
+      "lines": 66,
+      "sha256": "a6cec819c532256e22de3696b9fa2595dacad7dad1a9271064e8b4cbba2ecdb5"
+    },
+    "Actual": {
+      "lines": 68,
+      "sha256": "bab18dec14e28af6cb209ea02d1606b3674b3cca186adb27b6f3ab6142ceada0"
+    },
+    "Build": {
+      "lines": 53,
+      "sha256": "9b75e2b2d0ba78579c8d4fdaace034bea7bb466007cfc871a79f2fe2fded756d"
+    },
+    "Sources": {
+      "lines": 55,
+      "sha256": "1fc529062e1dc39058ca078fb2a565090ad6496c2364b0e09d13512324f4eaf7"
+    }
+  },
+  "ordinary_sources": {
+    "Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
+    "Editor/SearchPath.lean": "96635a5bf369a1063ae79036824eb1914ee1b7faf753baf7329a536c48572971",
+    "Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
+    "Main.lean": "fc1ba43bd42cf878e9efa6987197c01d570c8ba4ca454dae87d602c97d13325a"
+  },
+  "cost": {
+    "ordinary_lean": 4000,
+    "selected_registered_names": 33,
+    "original_reachable_lean": 7098,
+    "with_proof_only_search_laws": 7340,
+    "retired_at_matched_domain": 0,
+    "selected_recorded_snapshot_lines": 202,
+    "scope": "Excludes the Audit entry and verification drivers in both graphs."
+  },
+  "installed_samples": {
+    "/usr/lib/aarch64-linux-gnu/libzstd.so.1": "fe726238b170b83aa83bf1f8a79109b8b61b9eb45234304511d093bbe5f5fb20",
+    "/nix/store/046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm-zlib-1.3.1/lib/libz.so.1.3.1": "35fdab7e22bb69b92d62f390a28b2c13c64b6500527a0eeba701a7e0c101e246"
+  },
+  "observations": {
+    "multiarch": {
+      "input": "AArch64 GNU-linked PIE, i386 and AArch64 versionless SONAME matches",
+      "original_guest": 73,
+      "shrink_guest": 73,
+      "cache_guest": 73,
+      "after_withdrawal": [
+        127,
+        127,
+        127
+      ],
+      "fresh_shrink": "native provider directory only",
+      "named_and_mapped_cache": "both provider filenames, i386 first, separated by colon",
+      "shrink_debug_messages": 2,
+      "build_debug_messages": 1,
+      "repeat_build": {
+        "same_bytes": true,
+        "mtime_before_and_after": 123456789
+      }
+    },
+    "installed_nix_zlib": {
+      "needed": 2,
+      "directories": 1,
+      "shrink_bytes": 62,
+      "descriptor_bytes": 193,
+      "debug_messages": [
+        0,
+        2
+      ]
+    },
+    "installed_ubuntu_zstd": {
+      "needed": 2,
+      "directories": 0,
+      "shrink_bytes": 0,
+      "build_search": "error",
+      "debug_messages": [
+        0,
+        0
+      ]
+    }
+  },
+  "scope": "Order and full effect transport for lawful handlers, positive IO implications from exact primitive prefix, repeat BUILD on matching named and mapped original notes. No claim of first BUILD accommodation or shrinking a fresh path at arbitrary layouts."
+}
