@@ -1,0 +1,15 @@
+# Package interface release
+
+Lean revision `5fa144a4a31efdc625329a2fb58ee780eca35e11` reports `patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)` on stdout and exits 0. A clean archive built with Lean 4.36.0-rc2 produced native SHA-256 `927aedf2eef7020bb6d553a0c8c1033293a5bf91fe8cb2b7cfe367ee57fe8f47`. The independently rebuilt parent `dddfd3e8f` reported `patchelf (Lean ELF editor) 0.1.0`. The configured upstream reference `2b4b49d36` reported `patchelf 0.19.3`. [Source, version streams and executable identities](result.json.gz) · [Public version action](../../../../editor/Main.lean)
+
+| Automake on AArch64 Linux, seed 2085591 | Passed | Failed | Skipped |
+|---|---:|---:|---:|
+| Configured upstream C++ | 65 | 0 | 10 |
+| Parent Lean | 63 | 2 | 10 |
+| Selected Lean | 63 | 2 | 10 |
+
+All three used the same restored fixtures. Automake counts one script twice, giving 75 entries from 74 distinct scripts. In the first case of `invalid-elf.sh`, both Lean releases returned 0 with empty stderr for a copy with an invalid section-name string-table index. Upstream returned 1 with the diagnostic the script requires. In `shared-rpath.sh`, the symbol and fill checks passed but the output retained four copies of the symbol name. The script expects three. The 16 foreign prebuilt inputs reproduced the earlier standalone and compound file hashes. The interpreter-only comparison specifies a 4,096-byte page size. [Per-script inventory, fixture hashes and replay commands](../../../../editor/tests/upstream-suite.json) · [Pinned upstream tests](https://github.com/NixOS/patchelf/tree/2b4b49d36b62690860414dd127f567be4f1f3208/tests)
+
+On 147 generated operations over identical files, parent and selected Lean agreed on exit status, both output streams, file mode and complete resulting bytes. On each side the 97 successful editing invocations yielded programs that printed 42. The maintained suite passed with 611 Lean invocations, 373 C++ invocations, 236 readelf calls, ten Nix NAR scans and 98 QEMU runs across four guest architectures. Its harness builds its own C++ comparison executable. Both C++ digests and the actual QEMU and scanner digests are in the receipt. [Generated pairs and tool identities](result.json.gz) · [Maintained harness](../../raw-provider/component-split/whole-suite/maintained.py)
+
+Private copies of installed Nix Hello and Conda zstd ran before and after moving the package with a changed RUNPATH. Both also ran with shorter and longer replacement interpreter names. The published PT_INTERP, named section, printed name and NAR references agreed in all four cases. Adding a debugger tag to the installed Conda libzstd preserved its 15,000-byte native compression round trip. Separate real-provider checks covered versioned dependencies, SONAME and NODEFLIB. The earlier detailed debug record in the inventory retains its own source revision and payload. [Current package observations](result.json.gz) · [Installed reader and package replay](../../raw-provider/component-split/whole-suite/installed.py)
