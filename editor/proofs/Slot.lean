@@ -11,11 +11,11 @@ deriving instance DecidableEq for Area, Entry
 open private refsIn from Roster
 namespace Fit
 /-- The public edit and its retained observations on the bytes passed to the actual writer. -/
-def Published (src out : ByteArray) (text : String) : Prop := Realizes src out (setSearchPath false text.toUTF8) ∧
+def OrderedPublished (reversed : Bool) (src out : ByteArray) (text : String) : Prop := Realizes src out (setSearchPath false text.toUTF8) ∧
     StoredPaths src out (setSearchPath false text.toUTF8) false ∧
-    (∃ old provider, pathNames? src true = .ok (some [(1,provider),(29,old)]) ∧
-      Dynamic.read out = .ok [(1,provider),(29,text.toUTF8)] ∧
-      pathNames? out true = .ok (some [(1,provider),(29,text.toUTF8)]) ∧ printPath? out = .ok (some text.toUTF8)) ∧
+    (∃ old provider, pathNames? src true = .ok (some (ordered reversed provider old)) ∧
+      Dynamic.read out = .ok (ordered reversed provider text.toUTF8) ∧
+      pathNames? out true = .ok (some (ordered reversed provider text.toUTF8)) ∧ printPath? out = .ok (some text.toUTF8)) ∧
     (∃ objects, ((image src).bind (Image.dynamicObjects · src)) = .ok objects ∧
       ((image out).bind (Image.dynamicObjects · out)) = .ok objects) ∧
     ∀ (file : String) w env wr, file.startsWith "-" = false →
@@ -23,6 +23,8 @@ def Published (src out : ByteArray) (text : String) : Prop := Realizes src out (
       mainBytes ((argv false file text).map String.toUTF8) w = (do
         try writeOutput file out; return 0
         catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr
+
+abbrev Published := OrderedPublished false
 
 private def need (why : String) (p : Prop) [Decidable p] : Except String (PLift p) :=
   if h : p then .ok ⟨h⟩ else .error why
@@ -47,12 +49,13 @@ private theorem optionEq {a : Except String α} (h : a.toOption = some v) : a = 
   cases a <;> simp_all [Except.toOption]
 
 /-- Both source views demand one dependency and one RUNPATH. Each retains its own elected indices. -/
-private def pathPair (rows : List WordRow) (pre provider : ByteArray) (shape field empty : String) :
-    Except String { dep // rows = [(1,dep),(29,pre.size)] ∧ StringPool.lookup pre dep = .ok provider } :=
-  match rows with
+private def pathPair (reversed : Bool) (rows : List WordRow) (pre provider : ByteArray) (shape field empty : String) :
+    Except String { dep // rows = (ordered reversed dep pre.size) ∧ StringPool.lookup pre dep = .ok provider } :=
+  match h : (if reversed then rows.reverse else rows) with
   | [(1,dep),(29,i)] => do
     let ⟨slot,name⟩ ← need field (i = pre.size ∧ (StringPool.lookup pre dep).toOption = some provider)
-    return ⟨dep,by rw [slot],optionEq name⟩
+    return ⟨dep,by
+      cases reversed <;> simp_all [ordered, List.reverse_eq_iff],optionEq name⟩
   | [] => .error empty
   | _ => .error shape
 
@@ -61,15 +64,15 @@ private theorem inside (lead part tail : ByteArray) :
   simp only [Area.bytes,Area.stop,←ByteArray.size_append,ByteArray.extract_append_size_left]
   exact ByteArray.extract_append_eq_right rfl (by simp)
 
-private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
+private def qualifyNamed (reversed : Bool) (src : ByteArray) (g : Image) (pos : Nat)
     (pre old path post provider : ByteArray) (capacity : Nat)
     (fits : path.size < min capacity old.size ∨ old.size ≤ capacity ∧ path.size = old.size)
     (requestClean : 0 ∉ path.data) (room : pos+(StringPool.fillPath old path capacity).size ≤ src.size)
     (free : directoryFree src pos (StringPool.fillPath old path capacity).size = true) :
     Except String (PLift (let raw := StringPool.fillPath old path capacity; let out := emit src [(pos,raw)]
       (Image.strtab g).file.bytes out = pre++raw++post → image out = .ok (inFile g out) →
-      Dynamic.read out = .ok [(1,provider),(29,path)] →
-      pathNames? out true = .ok (some [(1,provider),(29,path)]) ∧ printPath? out = .ok (some path))) := do
+      Dynamic.read out = .ok (ordered reversed provider path) →
+      pathNames? out true = .ok (some (ordered reversed provider path)) ∧ printPath? out = .ok (some path))) := do
   let raw := StringPool.fillPath old path capacity
   let ws : Writes := [(pos,raw)]
   let st := Image.strtab g
@@ -86,7 +89,7 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
     (preserves src [shstr.file,dyn.file] ws = true)
   let ⟨words,wordRead⟩ ← witness (queryWords (format src) (dyn.file.bytes src))
   let why := "requires named NEEDED then RUNPATH in fitting string pool"
-  let ⟨dep,roster,depName⟩ ← pathPair (pathRows words) pre provider why why "missing original selection"
+  let ⟨dep,roster,depName⟩ ← pathPair reversed (pathRows words) pre provider why why "missing original selection"
   let ⟨last⟩ ← need why ((pre++raw++post)[(pre++raw++post).size-1]? = some 0)
   return ⟨by
     intro _ out bytes geom named
@@ -98,7 +101,7 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
       rw [fmt,preserve _ (by simp) dynRoom]; exact wordRead
     apply Named.both true out (inFile g out) path _ geom named
     intro α use
-    exact Named.fromRows (dyn := dyn) (str := st) scopeEq namedDyn backed namedStr
+    exact Named.fromRows (reversed := reversed) (dyn := dyn) (str := st) scopeEq namedDyn backed namedStr
       (by rw [length]; exact strRoom) (by rw [bytes]; exact last) (by rw [length]; exact dynRoom)
       (by rw [fmt]; exact aligned) wire roster (provider := provider)
       (by rw [bytes]; exact StringPool.retained _ post (StringPool.retained _ raw depName))
@@ -106,7 +109,11 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
   ⟩
 
 /-- Source admission computes the proposed write and inspects the original ELF. -/
-def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } := do
+def WriteFact (reversed : Bool) (src out : ByteArray) (text : String) : Prop :=
+  Header.check src = .ok () ∧ cacheMarker src = false ∧ edit src (setSearchPath false text.toUTF8) none = .ok out ∧ out ≠ src ∧
+  ∃ old provider, pathNames? src true = .ok (some (ordered reversed provider old)) ∧ old ≠ text.toUTF8
+
+def qualifiedAction (reversed : Bool) (src : ByteArray) (text : String) : Except String { out // WriteFact reversed src out text ∧ OrderedPublished reversed src out text } := do
   let path := text.toUTF8
   let ⟨literal⟩ ← need "requires literal SET" (text.startsWith "@" = false)
   let ⟨head⟩ ← checked (Header.check src) ()
@@ -135,7 +142,7 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
     0 ∉ old.data ∧ 0 ∉ path.data)
   let p := (rs.find? fun x => role x == .dynamic 1).map Reference.name
   let ⟨provider,_⟩ ← present p
-  let ⟨pathNames⟩ ← checked (pathNames? src true) (some [(1,provider),(29,old)])
+  let ⟨pathNames⟩ ← checked (pathNames? src true) (some (ordered reversed provider old))
   let st := Image.strtab v
   let pre := (Image.pool v).extract 0 (idx r)
   let post := (Image.pool v).extract (idx r+old.size+1) (Image.pool v).size
@@ -167,8 +174,8 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
   let rows := (Image.active v).filter (fun q => stringTag (Row.tag q))
   let tags := rows.map fun q => (Row.tag q,Row.value q)
   let shape := "requires NEEDED then RUNPATH"
-  let ⟨dep,order,providerAt⟩ ← pathPair tags pre provider shape "different named dependency/path roster" shape
-  let ⟨namedFile⟩ ← qualifyNamed src g pos pre old path post provider capacity fits requestClean room free
+  let ⟨dep,order,providerAt⟩ ← pathPair reversed tags pre provider shape "different named dependency/path roster" shape
+  let ⟨namedFile⟩ ← qualifyNamed reversed src g pos pre old path post provider capacity fits requestClean room free
   return ⟨emit src ws,by
     let out := emit src ws
     let fresh := inFile g out
@@ -181,13 +188,13 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
       change (Image.strtab v).file.bytes out = _
       rw [written,extent,show (pre++old.push 0++post).size=(pre++raw++post).size by simp [raw]]
       simpa only [ByteArray.append_assoc] using inside lead (pre++raw++post) trail
-    have named : Dynamic.read out = .ok [(1,provider),(29,path)] := by
+    have named : Dynamic.read out = .ok (ordered reversed provider path) := by
       have imageOut : image out = .ok fresh := geom
       let decode (r : WordRow) := do return (r.1,← StringPool.lookup (pre++raw++post) r.2)
-      have reads : tags.mapM decode = .ok [(1,provider),(29,path)] := by
+      have reads : tags.mapM decode = .ok (ordered reversed provider path) := by
         rw [order]
-        simp [decode,StringPool.retained _ post (StringPool.retained _ raw providerAt),
-          StringPool.fillPath_reads pre old path post capacity fits requestClean,raw]; rfl
+        cases reversed <;> simp [ordered,decode,StringPool.retained _ post (StringPool.retained _ raw providerAt),
+          StringPool.fillPath_reads pre old path post capacity fits requestClean,raw] <;> rfl
       simp only [Dynamic.read,imageOut,bind,Except.bind,Image.names,pool]
       rw [show Image.active fresh = Image.active v from rfl]
       simpa only [tags,rows,List.mapM_map,Function.comp_def,decode,bind,Except.bind,pure,Except.pure] using reads
@@ -200,12 +207,19 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
       have retiredAt := h agree
       change _ = Except.ok (ε := String) [(idx r, raw)] at retiredAt
       simpa only [index] using retiredAt
-    have ⟨edited,action⟩ := complete (fresh := fresh) pre old path post capacity none fits requestClean prior imageSrc
+    have ⟨edited,_⟩ := complete (fresh := fresh) pre old path post capacity none fits requestClean prior imageSrc
       program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
       ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
     obtain ⟨roles,store⟩ := edit_reads edited
     have final := namedFile pool geom named
+    have different : out ≠ src := by
+      intro eq; have last : pathNames? out true = .ok (some (ordered reversed provider path)) := final.1
+      rw [eq, pathNames] at last
+      cases reversed <;> simp [ordered] at last <;> exact changed last
+    refine ⟨⟨head,cache,edited,different,old,provider,pathNames,changed⟩,?_⟩
     exact ⟨roles,store,⟨old,provider,pathNames,named,final⟩,
       ⟨obs,by rw [imageSrc]; exact objectSrc,by rw [geom]; exact objectOut⟩,fun file w env wr plain quiet read =>
-      action rfl changed oldClean file text provider w env wr plain literal rfl head pathNames final.2 quiet read⟩⟩
+      publish (reversed := reversed) false file text plain literal head pathNames changed cache (by simp) final.2 edited different quiet read⟩⟩
+def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } :=
+  (qualifiedAction false src text).map fun w => ⟨w.val,w.property.2⟩
 end Fit

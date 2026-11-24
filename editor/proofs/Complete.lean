@@ -89,5 +89,5 @@ theorem complete {src : ByteArray} {v fresh : Image} {ops : List Operand} {rs : 
     rw [← both] at readNew
     exact different (Except.ok.inj (readOld.symm.trans readNew))
   rw [← spelling] at different edited printed
-  exact publish false file text plain literal head names different cache (by simp) printed edited changed quiet read
+  exact publish (reversed := false) false file text plain literal head names different cache (by simp) printed edited changed quiet read
 end Fit

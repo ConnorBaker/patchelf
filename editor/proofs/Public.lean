@@ -4,6 +4,9 @@ open private options argument change Word Word.text from Main
 set_option linter.unusedSimpArgs false
 namespace Fit
 
+abbrev ordered (reversed : Bool) (dependency path : α) : List (Nat × α) :=
+  if reversed then [(29,path),(1,dependency)] else [(1,dependency),(29,path)]
+
 def argv (keep : Bool) (file path : String) :=
   (if keep then ["--no-clobber-old-sections"] else []) ++ ["--set-rpath",path,file]
 
@@ -22,9 +25,9 @@ private theorem parsed (keep : Bool) (file path : String) (plain : file.startsWi
   · simp [options,Option.toArray]
   all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
 
-theorem publish (keep : Bool) (file path : String) (plain : file.startsWith "-" = false)
+theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : file.startsWith "-" = false)
     (literal : path.startsWith "@" = false) (head : Header.check src = .ok ())
-    (names : Dynamic.pathNames? src true = .ok (some [(1,provider),(29,old)])) (newName : old ≠ path.toByteArray)
+    (names : Dynamic.pathNames? src true = .ok (some (ordered reversed provider old))) (newName : old ≠ path.toByteArray)
     (uncached : Dynamic.cacheMarker src = false) (owner : keep = true → ∃ strtab, Section.namedEntry src ".dynstr".toByteArray = .ok strtab)
     (printed : Dynamic.printPath? out = .ok (some path.toUTF8))
     (set : Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none keep = .ok out) (changed : out ≠ src)
@@ -36,10 +39,10 @@ theorem publish (keep : Bool) (file path : String) (plain : file.startsWith "-" 
   have action : change src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
       pure out := by
     cases keep
-    · simp [change,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
+    · cases reversed <;> simp [change,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
     · obtain ⟨_,owner⟩ := owner rfl
-      simp [change,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
+      cases reversed <;> simp [change,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
     (parsed keep file path plain literal)]
