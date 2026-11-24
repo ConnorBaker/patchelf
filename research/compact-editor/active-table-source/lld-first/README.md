@@ -6,6 +6,8 @@ On the 312-byte library the compiler’s nine versioned functions still return 0
 
 The separate first-RUNPATH operation still refuses the upstream LLD executable. When the compiled reader starts later within the active table and both reach the same terminator and pool, their common suffix must resolve the requested nonempty path. Backward prepending kept the initializer and debugger on a tested layout but put RUNPATH before the compiled root. The fresh process saw an empty compiled path and the requested active path. [Suffix theorem and live observations](root-suffix/README.md)
 
+A GNU linker control distinguishes a second failure. With zero spare entries the ordinary command succeeds and its active table contains the request. The edited process still reads an empty path at its disjoint compiled root and exits 1. With one, two or five spare entries the roots coincide and the guest sees the request at both. For those sources, applying the existing row construction after the selected string-pool placement predicts the exact final file. [Ordinary first SET and source conditions](root-suffix/spare/README.md)
+
 The release and upstream each passed 59 fixed-PATH scripts and skipped four. Eleven distinct scripts remain unverified on this release. With zsh present, all 48 ordinary packaging scripts passed. Conda-build also performed its default fixup with both editors and the preceding Lean binary. They produced identical installed executables and libraries, and the relocated program selected the requested symbol version. [Pinned suite](release-ledger/README.md) · [Conda package and process](conda-release/README.md)
 
 ## Comparison history
