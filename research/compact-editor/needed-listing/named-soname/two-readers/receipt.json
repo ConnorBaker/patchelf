@@ -55,5 +55,24 @@
     "ordinary": "Main import closure",
     "existing": "union(Main,Audit) on exact 457689ba3",
     "support": "No C++ or Lake edits"
+  },
+  "integrated_ordinary_source": "7b4c151868039630a07ecb40a892a10b69038cb4",
+  "integrated_equal_files": [
+    "editor/Main.lean",
+    "editor/Editor/Dynamic.lean",
+    "editor/tests/soname.py"
+  ],
+  "cold_combined_replay": {
+    "command": "./replay.sh visible",
+    "exit": 0,
+    "log_sha256": "ec8f835e20f418633efb81becc4a79214cb911acdaa2f8eb344166363b9ca5c4",
+    "host": "aarch64-linux-gnu / glibc 2.39",
+    "gcc": "13.3.0",
+    "lake_targets": 94,
+    "fresh_modules": [
+      "Audit",
+      "File"
+    ],
+    "package_cases": 38
   }
 }
