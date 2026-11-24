@@ -1,0 +1,52 @@
+installed upstream 0 b'STORE/lib -> 1.3.1'
+installed previous 0 b'STORE/lib -> 1.3.1'
+fd installed opened 1 closed 1
+installed reuse 0 b'STORE/lib -> 1.3.1'
+installed shared 0 b'STORE/lib -> 1.3.1'
+short upstream 1 b'patchelf: missing ELF header'
+short previous 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+fd short opened 1 closed 1
+short reuse 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+short shared 1 b'patchelf: missing ELF header'
+bad-magic upstream 1 b'patchelf: not an ELF executable'
+bad-magic previous 1 b'patchelf: TEMP/candidate/libz.so.1: not an ELF executable'
+bad-magic reuse 1 b'patchelf: TEMP/candidate/libz.so.1: not an ELF executable'
+bad-magic shared 1 b'patchelf: not an ELF executable'
+directory upstream 1 b"patchelf: reading 'TEMP/candidate/libz.so.1': Is a directory"
+directory previous 1 b'patchelf: inappropriate type (error code: 21, illegal operation on a directory)'
+fd directory opened 1 closed 1
+directory reuse 1 b'patchelf: inappropriate type (error code: 21, illegal operation on a directory)'
+directory shared 1 b"patchelf: reading 'TEMP/candidate/libz.so.1': Is a directory"
+denied upstream 1 b"patchelf: opening 'TEMP/candidate/libz.so.1': Permission denied"
+denied previous 1 b'patchelf: permission denied (error code: 13)\n  file: TEMP/candidate/libz.so.1'
+fd denied opened 0 closed 0
+denied reuse 1 b'patchelf: permission denied (error code: 13)\n  file: TEMP/candidate/libz.so.1'
+denied shared 1 b"patchelf: opening 'TEMP/candidate/libz.so.1': Permission denied"
+not-dir upstream 1 b"patchelf: getting info about 'TEMP/regular-prefix/libz.so.1': Not a directory"
+not-dir previous 1 b'patchelf: inappropriate type (error code: 20, not a directory)\n  file: TEMP/regular-prefix/libz.so.1'
+not-dir reuse 1 b'patchelf: inappropriate type (error code: 20, not a directory)\n  file: TEMP/regular-prefix/libz.so.1'
+not-dir shared 1 b"patchelf: getting info about 'TEMP/regular-prefix/libz.so.1': Not a directory"
+sysfs upstream 1 b"patchelf: reading 'TEMP/candidate/libz.so.1': Success"
+sysfs previous 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+sysfs reuse 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+sysfs shared 1 b"patchelf: reading 'TEMP/candidate/libz.so.1': Success"
+fifo upstream 1 b'patchelf: missing ELF header'
+fifo previous 0 b'TEMP/candidate -> 1.3.1'
+fifo reuse 0 b'TEMP/candidate -> 1.3.1'
+fifo shared 1 b'patchelf: missing ELF header'
+miss-short upstream 0 b'TEMP/fallback -> fallback-61'
+miss-short previous 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+miss-short reuse 1 b'patchelf: TEMP/candidate/libz.so.1: missing ELF header'
+miss-short shared 1 b'patchelf: missing ELF header'
+miss-fifo upstream 0 b'TEMP/fallback -> fallback-61'
+miss-fifo previous 0 b'TEMP/candidate -> 1.3.1'
+miss-fifo reuse 0 b'TEMP/candidate -> 1.3.1'
+miss-fifo shared 1 b'patchelf: missing ELF header'
+positional-pipe upstream 1 b'patchelf: missing ELF header'
+map-fifo upstream renamed
+positional-pipe previous 0 b'libz.so.1'
+map-fifo previous renamed
+positional-pipe reuse 0 b'libz.so.1'
+map-fifo reuse renamed
+positional-pipe shared 0 b'libz.so.1'
+map-fifo shared renamed

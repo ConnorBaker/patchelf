@@ -1,5 +1,7 @@
 # Which bytes does an option's response file supply?
 
+The pinned source also uses this read for positional ELF inputs and for SHRINK with a 52-byte cutoff. Rename maps have their own line reader. Testing each role revealed a smaller independent change and a provider-selection difference that reaches a running package. [Provider, input and map comparisons](providers.md)
+
 On an AArch64 GNU package, setting RUNPATH from a named FIFO or piped `@/dev/stdin` leaves an empty RUNPATH upstream. After moving the package, its executable loses the provider and exits 127. The selected Lean editor takes the payload from the stream, finds the provider in the relocated directory whose name ends with byte FF, and exits 37. Our size-bounded candidate matches upstream on both. With a pipe, the parent can still read all twelve payload bytes after the bounded commands exit. The selected command consumes them. [Original package](../replay.py) · [Assertions, including remaining stdin](replay.py) · [Recorded observations](observed.txt)
 
 | Response to `--set-rpath` | Upstream 2b4b49d36 | Selected Lean | Bounded Lean candidate |

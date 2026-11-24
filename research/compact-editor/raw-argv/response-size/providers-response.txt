@@ -1,0 +1,32 @@
+upstream b'file-\\udcff' 12 37
+upstream b'empty' 0 127
+upstream b'large' 92012 37
+upstream b'fifo' 0 127
+upstream b'pipe' 0 127
+upstream b'regular-stdin' 12 37
+upstream error b'TEMP/missing-\xff' b"patchelf: getting info about 'TEMP/missing-\xff': No such file or directory\n"
+upstream error b'TEMP' b"patchelf: reading 'TEMP': Is a directory\n"
+upstream error b'TEMP/denied-\xff' b"patchelf: opening 'TEMP/denied-\xff': Permission denied\n"
+upstream error b'/sys/devices/system/cpu/online' b"patchelf: reading '/sys/devices/system/cpu/online': Success\n"
+upstream short read after directory map b"patchelf: reading '/sys/devices/system/cpu/online': Is a directory\n"
+previous b'file-\\udcff' 12 37
+previous b'empty' 0 127
+previous b'large' 92012 37
+previous b'fifo' 12 37
+previous b'pipe' 12 37
+previous b'regular-stdin' 12 37
+previous error b'TEMP/missing-\xff' b"patchelf: getting info about 'TEMP/missing-\xff': No such file or directory\n"
+previous error b'TEMP' b'patchelf: inappropriate type (error code: 21, illegal operation on a directory)\n'
+previous error b'TEMP/denied-\xff' b'patchelf: TEMP/denied-\xff: permission denied (error code: 13)\n'
+candidate b'file-\\udcff' 12 37
+candidate b'empty' 0 127
+candidate b'large' 92012 37
+candidate b'fifo' 0 127
+candidate b'pipe' 0 127
+candidate b'regular-stdin' 12 37
+candidate error b'TEMP/missing-\xff' b"patchelf: getting info about 'TEMP/missing-\xff': No such file or directory\n"
+candidate error b'TEMP' b"patchelf: reading 'TEMP': Is a directory\n"
+candidate error b'TEMP/denied-\xff' b"patchelf: opening 'TEMP/denied-\xff': Permission denied\n"
+candidate error b'/sys/devices/system/cpu/online' b"patchelf: reading '/sys/devices/system/cpu/online': Success\n"
+candidate short read after directory map b"patchelf: reading '/sys/devices/system/cpu/online': Success\n"
+moved: 18 actual package executions

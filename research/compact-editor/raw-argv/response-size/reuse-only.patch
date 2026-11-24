@@ -1,0 +1,105 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -20,15 +20,13 @@
+ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+
+-@[extern "editor_open_raw"]
+-private opaque openRaw (terminated : @& ByteArray) : IO IO.FS.Handle
+ @[extern "editor_write_raw"]
+ private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+ @[extern "editor_is_dir_raw"]
+ private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
+ private def Word.read : Word → IO ByteArray
+   | .text s => IO.FS.readBinFile s
+-  | .raw b => do (← openRaw (b.push 0)).readBinToEnd
++  | .raw b => do (← SearchPath.openBytes b).readBinToEnd
+ private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+   | .text s => Editor.writeOutput s data
+   | .raw b => writeRaw (b.push 0) data
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -37,8 +37,11 @@
+   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
+   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+
+-@[extern "editor_provider_header"]
+-private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
++@[extern "editor_open_raw"]
++private opaque openTerminated (terminated : @& ByteArray) (label : @& Option String) : IO IO.FS.Handle
++
++def openBytes (path : ByteArray) (label : Option String := none) : IO IO.FS.Handle :=
++  openTerminated (path.push 0) label
+
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+     A malformed header always raises an error here. Upstream 2b4b49d
+@@ -47,7 +50,7 @@
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+   let name := (String.fromUTF8? path).getD (reprStr path.data)
+   try
+-    let header ← providerHeader (path.push 0) name
++    let header ← (← openBytes path (some name)).read 52
+     if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
+     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
+     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -18,34 +18,6 @@
+     return test == 0 ? access(name, R_OK) == 0
+          : test == 1 ? stat(name, &st) == 0 && S_ISDIR(st.st_mode) && access(name, X_OK) == 0
+                      : access(name, F_OK) == 0;
+-}
+-
+-static FILE *open_read(const char *name) {
+-    int fd = open(name, O_RDONLY | O_CLOEXEC);
+-    if (fd < 0) return NULL;
+-    FILE *file = fdopen(fd, "rb");
+-    if (!file) {
+-        int error = errno;
+-        close(fd);
+-        errno = error;
+-    }
+-    return file;
+-}
+-
+-/* Read an Elf32_Ehdr-sized prefix. The caller rejects embedded NUL and appends one. */
+-LEAN_EXPORT lean_obj_res editor_provider_header(b_lean_obj_arg path, b_lean_obj_arg label) {
+-    FILE *file = open_read((const char *)lean_sarray_cptr(path));
+-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, label));
+-    lean_object *bytes = lean_alloc_sarray(1, 0, 52);
+-    size_t count = fread(lean_sarray_cptr(bytes), 1, 52, file);
+-    int error = count == 0 && ferror(file) ? errno : 0;
+-    fclose(file);
+-    if (error) {
+-        lean_dec(bytes);
+-        return lean_io_result_mk_error(lean_decode_io_error(error, NULL));
+-    }
+-    lean_sarray_set_size(bytes, count);
+-    return lean_io_result_mk_ok(bytes);
+ }
+
+ static lean_obj_res write_error(int error, b_lean_obj_arg label, const char *operation) {
+@@ -92,13 +64,19 @@
+     return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
+ }
+
+-LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path) {
++LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path, b_lean_obj_arg label) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+     if (strlen(name) + 1 != lean_sarray_size(path))
+         return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
+-    FILE *file = open_read(name);
+-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
+-    return lean_io_result_mk_ok(lean::io_wrap_handle(file));
++    int fd = open(name, O_RDONLY | O_CLOEXEC);
++    if (fd >= 0) {
++        if (FILE *file = fdopen(fd, "rb"))
++            return lean_io_result_mk_ok(lean::io_wrap_handle(file));
++        int error = errno;
++        close(fd);
++        errno = error;
++    }
++    return lean_io_result_mk_error(lean_decode_io_error(errno, lean_is_scalar(label) ? NULL : lean_ctor_get(label, 0)));
+ }
+
+ extern lean_obj_res editor_from_argv(lean_obj_arg words);

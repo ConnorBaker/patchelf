@@ -1,0 +1,224 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -20,15 +20,13 @@
+ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+
+-@[extern "editor_open_raw"]
+-private opaque openRaw (terminated : @& ByteArray) : IO IO.FS.Handle
+ @[extern "editor_write_raw"]
+ private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+ @[extern "editor_is_dir_raw"]
+ private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
+ private def Word.read : Word → IO ByteArray
+   | .text s => IO.FS.readBinFile s
+-  | .raw b => do (← openRaw (b.push 0)).readBinToEnd
++  | .raw b => do (← Input.openBytes b).readBinToEnd
+ private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+   | .text s => Editor.writeOutput s data
+   | .raw b => writeRaw (b.push 0) data
+@@ -87,9 +85,14 @@
+     | .error (.noFileOrDirectory ..) => p.fail "getting info about '" "': No such file or directory"
+     | .error e => p.fail "" s!": {e}"
+
++private def responseFile (p : Word) : CLI ByteArray := do
++  match ← (Input.readBounded p.bytes (USize.ofNat (USize.size-1))).toBaseIO with
++  | .ok b => return b
++  | .error (op,e) => p.fail (op ++ " '") ("': " ++ Input.detail e)
++
+ private def argument (w : Word) : CLI ByteArray := match w with
+-  | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
+-  | .raw b => if b[0]? == some 64 then readInput (.ofBytes (b.extract 1 b.size)) else pure b
++  | .text s => if s.startsWith "@" then responseFile (.text (s.drop 1).toString) else pure s.toUTF8
++  | .raw b => if b[0]? == some 64 then responseFile (.ofBytes (b.extract 1 b.size)) else pure b
+
+ /-- The map is byte-oriented. A blank line ends this file, and only the first two words matter. -/
+ private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRename.NameMap := do
+--- /dev/null
++++ b/editor/Editor/Input.lean
+@@ -0,0 +1,30 @@
++namespace Editor.Input
++
++@[extern "editor_open_raw"]
++private opaque openTerminated (terminated : @& ByteArray) : IO IO.FS.Handle
++
++def openBytes (path : ByteArray) : IO IO.FS.Handle := openTerminated (path.push 0)
++
++@[extern "editor_file_size"]
++private opaque fileSize (terminated : @& ByteArray) : IO USize
++@[extern "editor_strerror"]
++private opaque errorMessage (code : UInt32) : String
++
++/-- The original pathname's size determines how many bytes the consumer requests. -/
++def readBounded (path : ByteArray) (cutoff : USize) : EIO (String × IO.Error) ByteArray := do
++  if path.data.contains 0 then throw ("getting info about", IO.userError "NUL in filename")
++  let name := path.push 0
++  let size := min cutoff (← EIO.adapt ("getting info about", ·) (fileSize name))
++  let handle ← EIO.adapt ("opening", ·) (openTerminated name)
++  let bytes ← EIO.adapt ("reading", ·) (handle.read size)
++  unless bytes.size == size.toNat do throw ("reading", .unexpectedEof)
++  return bytes
++
++def detail : IO.Error → String
++  | .noFileOrDirectory _ code _ | .permissionDenied _ code _ | .inappropriateType _ code _
++  | .resourceExhausted _ code _ | .resourceBusy code _ | .invalidArgument _ code _
++  | .hardwareFault code _ | .unsupportedOperation code _ | .otherError code _ => errorMessage code
++  | .unexpectedEof => errorMessage 0
++  | e => toString e
++
++end Editor.Input
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -12,15 +12,21 @@
+     value := value * 256 + b[offset + j]!.toNat
+   return value
+
+-/-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
+-def check (b : ByteArray) : Except String Unit :=
++/-- The identification fields read by both the editor and the SHRINK provider probe. -/
++def checkPrefix (b : ByteArray) : Except String Unit :=
+   let byte := fun i : Nat => b.data[i]?
+-  let (lo,hi) := if byte 5 == some 2 then (17,16) else (16,17)
+   if b.size < 52 then .error "missing ELF header"
+   else if !(byte 0 == some 127 && byte 1 == some 69 && byte 2 == some 76 && byte 3 == some 70) then .error "not an ELF executable"
+   else if byte 6 != some 1 then .error "unsupported ELF version"
+   else if !(byte 4 == some 1 || byte 4 == some 2) then .error "ELF executable is not 32 or 64 bit"
+-  else if !(byte 5 == some 1 || byte 5 == some 2) then .error "unsupported ELF byte order"
++  else .ok ()
++
++/-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
++def check (b : ByteArray) : Except String Unit := do
++  checkPrefix b
++  let byte := fun i : Nat => b.data[i]?
++  let (lo,hi) := if byte 5 == some 2 then (17,16) else (16,17)
++  if !(byte 5 == some 1 || byte 5 == some 2) then .error "unsupported ELF byte order"
+   else if byte 4 == some 2 && b.size < 64 then .error "missing ELF header"
+   else if byte hi == some 0 && (byte lo == some 2 || byte lo == some 3) then .ok ()
+   else .error "wrong ELF type"
+@@ -37,7 +43,7 @@
+
+ theorem check_set (b : ByteArray) (abi : UInt8) :
+     check (setOsAbi b abi) = check b := by
+-  unfold check
++  unfold check checkPrefix
+   cases flag : (b.data[5]? == some 2) <;>
+     simp (disch := decide) only [setOsAbi, ByteArray.size, Array.size_setIfInBounds,
+       Array.getElem?_setIfInBounds_ne, flag, Bool.false_eq_true, ↓reduceIte]
+@@ -48,7 +54,8 @@
+     check (setOsAbi src abi) = .ok () ∧ osAbi (setOsAbi src abi) = some abi := by
+   refine ⟨(check_set ..).trans valid, read_set _ _ ?_⟩
+   by_cases small : src.size < 52
+-  · simp [check, small] at valid
++  · simp [check, checkPrefix, small] at valid
++    cases valid
+   · omega
+
+ private def names : List (UInt8 × String) :=
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -1,3 +1,5 @@
++import Editor.Header
++import Editor.Input
+ import Init.Data.List.SplitOn.Basic
+
+ namespace Editor.SearchPath
+@@ -37,27 +39,20 @@
+   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
+   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+
+-@[extern "editor_provider_header"]
+-private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
+-
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+     A malformed header always raises an error here. Upstream 2b4b49d
+     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
+ def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit) := none) : IO Bool := do
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+   let name := (String.fromUTF8? path).getD (reprStr path.data)
+-  try
+-    let header ← providerHeader (path.push 0) name
+-    if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
+-    unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
+-    unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
+-    unless header[4]! == 1 || header[4]! == 2 do throw (IO.userError s!"{name}: ELF executable is not 32 or 64 bit")
+-    let machine := header.extract 18 20 == requester.extract 18 20
+-    unless machine do
+-      if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
+-    return header[4]? == requester[4]? && machine
+-  catch
+-    | .noFileOrDirectory .. => return false
+-    | e => throw e
++  let header ← match ← (Input.readBounded path 52).toBaseIO with
++    | .ok h => pure h
++    | .error (_, .noFileOrDirectory ..) => return false
++    | .error (op, e) => throw (IO.userError s!"{op} '{name}': {Input.detail e}")
++  IO.ofExcept (Header.checkPrefix header)
++  let machine := header.extract 18 20 == requester.extract 18 20
++  unless machine do
++    if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
++  return header[4]? == requester[4]? && machine
+
+ end Editor.SearchPath
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -20,32 +20,17 @@
+                      : access(name, F_OK) == 0;
+ }
+
+-static FILE *open_read(const char *name) {
+-    int fd = open(name, O_RDONLY | O_CLOEXEC);
+-    if (fd < 0) return NULL;
+-    FILE *file = fdopen(fd, "rb");
+-    if (!file) {
+-        int error = errno;
+-        close(fd);
+-        errno = error;
+-    }
+-    return file;
++LEAN_EXPORT lean_obj_res editor_strerror(uint32_t code) {
++    return lean_mk_string(strerror((int)code));
+ }
+
+-/* Read an Elf32_Ehdr-sized prefix. The caller rejects embedded NUL and appends one. */
+-LEAN_EXPORT lean_obj_res editor_provider_header(b_lean_obj_arg path, b_lean_obj_arg label) {
+-    FILE *file = open_read((const char *)lean_sarray_cptr(path));
+-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, label));
+-    lean_object *bytes = lean_alloc_sarray(1, 0, 52);
+-    size_t count = fread(lean_sarray_cptr(bytes), 1, 52, file);
+-    int error = count == 0 && ferror(file) ? errno : 0;
+-    fclose(file);
+-    if (error) {
+-        lean_dec(bytes);
+-        return lean_io_result_mk_error(lean_decode_io_error(error, NULL));
+-    }
+-    lean_sarray_set_size(bytes, count);
+-    return lean_io_result_mk_ok(bytes);
++LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
++    struct stat st;
++    if (stat((const char *)lean_sarray_cptr(path), &st) != 0)
++        return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
++    if (st.st_size < 0 || (uintmax_t)st.st_size > SIZE_MAX)
++        return lean_io_result_mk_error(lean_decode_io_error(EOVERFLOW, NULL));
++    return lean_io_result_mk_ok(lean_box_usize((size_t)st.st_size));
+ }
+
+ static lean_obj_res write_error(int error, b_lean_obj_arg label, const char *operation) {
+@@ -96,9 +81,15 @@
+     const char *name = (const char *)lean_sarray_cptr(path);
+     if (strlen(name) + 1 != lean_sarray_size(path))
+         return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
+-    FILE *file = open_read(name);
+-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
+-    return lean_io_result_mk_ok(lean::io_wrap_handle(file));
++    int fd = open(name, O_RDONLY | O_CLOEXEC);
++    if (fd >= 0) {
++        if (FILE *file = fdopen(fd, "rb"))
++            return lean_io_result_mk_ok(lean::io_wrap_handle(file));
++        int error = errno;
++        close(fd);
++        errno = error;
++    }
++    return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
+ }
+
+ extern lean_obj_res editor_from_argv(lean_obj_arg words);
