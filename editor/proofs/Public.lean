@@ -14,16 +14,7 @@ private theorem parsed (keep : Bool) (file path : String) (plain : file.startsWi
     (literal : path.startsWith "@" = false) :
     textOptions start (argv keep file path) =
       pure (some (fileCommand (some file) false none false {} false keep none (some path.toByteArray))) := by
-  suffices textOptions (fileCommand none false none false {} false keep) ["--set-rpath",path,file] =
-      pure (some (fileCommand (some file) false none false {} false keep none (some path.toByteArray))) by
-    cases keep <;> exact this
-  simp only [textOptions,List.map_cons,List.map_nil]
-  unfold fileCommand
-  rw [options]
-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
-  rw [options]
-  · simp [options,Option.toArray]
-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  cases keep <;> parseFileOptions plain [argv,literal]
 
 theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : file.startsWith "-" = false)
     (literal : path.startsWith "@" = false) (head : Header.check src = .ok ())

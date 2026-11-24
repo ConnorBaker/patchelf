@@ -14,16 +14,33 @@ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option 
 
 abbrev CommandLaw.start := CommandLaw.fileCommand none false none
 
+abbrev CommandLaw.appendInput (w : Word) : Command → Command
+  | Command.mk keepOld inputs renames output pageSize debug printInterpreter interpreter printAbi abi
+      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
+      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes =>
+    Command.mk keepOld (inputs.push w) renames output pageSize debug printInterpreter interpreter printAbi abi
+      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
+      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes
+
+theorem CommandLaw.plainInput (c : Command) (file : String) (plain : file.startsWith "-" = false) (rest : List Word) :
+    options c (Word.text file :: rest) = options (appendInput (Word.text file) c) rest := by
+  cases c
+  rw [options]
+  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+
+open Lean.Parser.Tactic in
+macro "parseFileOptions " plain:ident " [" extra:simpLemma,* "]" : tactic => `(tactic|
+  simp [CommandLaw.textOptions,CommandLaw.start,CommandLaw.fileCommand,options,
+    CommandLaw.plainInput _ _ $plain,CommandLaw.appendInput,argument,Word.bytes,Option.toArray,$extra,*])
+
 /-- The ordinary parser's final plain filename, independently of the chosen editing family. -/
 theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false)
     (build flag : Bool) (versions : NameSet) (keep : Bool) (abi : Option String) :
     CommandLaw.textOptions (fileCommand none build none flag versions false keep abi) [file] =
       pure (some (fileCommand (some file) build none flag versions false keep abi)) := by
-  unfold fileCommand
-  simp only [textOptions,List.map_cons,List.map_nil]
-  rw [options]
-  · simp [options,Option.toArray]
-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  unfold textOptions
+  rw [List.map_cons,plainInput _ file plain]
+  simp [options,fileCommand,appendInput,Option.toArray]
 
 theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
 

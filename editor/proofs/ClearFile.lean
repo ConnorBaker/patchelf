@@ -6,11 +6,7 @@ open private NameSet Command options argument fileEdit readInput debugLine from 
 namespace CommandLaw
 
 private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
-  unfold start
-  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
-  rw [options]
-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
-  exact lastFile file plain false false _ false none
+  parseFileOptions plain [literal]
 
 /-- From every successful invocation read, the fixed clearing request writes the original
     bytes. Includes the environment lookup, both diagnostics, and the actual error continuation. -/

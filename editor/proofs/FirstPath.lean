@@ -68,16 +68,7 @@ private def emptyArgs (file : String) (keep add : Bool) :=
 
 private theorem emptyParsed (file : String) (keep add : Bool) (plain : file.startsWith "-" = false) :
     textOptions start (emptyArgs file keep add) = pure (some (emptyCommand file keep add)) := by
-  suffices h : textOptions (fileCommand none false none (keepOld := keep))
-      [if add then "--add-rpath" else "--set-rpath","",file] = pure (some (emptyCommand file keep add)) by cases keep <;> exact h
-  cases add <;> simp only [Bool.false_eq_true,ite_false,ite_true,textOptions,List.map_cons,List.map_nil]
-  all_goals
-    unfold emptyCommand fileCommand
-    rw [options]
-    simp only [argument,show "".startsWith "@" = false from rfl,Bool.false_eq_true,ite_false,pure_bind,ite_true]
-    rw [options]
-    · simp [options,Option.toArray]
-    all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  cases keep <;> cases add <;> parseFileOptions plain [emptyArgs,emptyCommand,show "".startsWith "@" = false from rfl]
 
 /-- An absent path and first empty request publish the original bytes, including write failures. -/
 theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWith "-" = false)

@@ -16,11 +16,7 @@ def args (file old new : String) := ["--replace-needed",old,new,file]
 theorem parsed (file old new : String) (plain : file.startsWith "-" = false) :
     textOptions start (args file old new) =
       pure (some (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)])) := by
-  simp only [args,textOptions,List.map_cons,List.map_nil]
-  unfold start fileCommand
-  rw [options,options]
-  · simp [options,Option.toArray,Word.bytes]
-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  parseFileOptions plain [args]
 
 theorem file {src out : ByteArray} (file old new : String) (plain : file.startsWith "-" = false)
     (header : Header.check src = .ok ()) (cache : Dynamic.cacheMarker src = false) (changed : out ≠ src)

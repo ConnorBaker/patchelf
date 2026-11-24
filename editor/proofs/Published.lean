@@ -20,7 +20,7 @@ theorem Editor.ResolutionCache.build_same
 
 private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
     CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
-  exact CommandLaw.lastFile file plain true false {} false none
+  parseFileOptions plain []
 theorem CommandLaw.build_mode
     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
     (hr : resolve (m := Id) hint readable ns = .ok desc)

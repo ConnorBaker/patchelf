@@ -11,11 +11,7 @@ private abbrev cmd (file : Option String) := fileCommand file false none false {
 
 private theorem parsed (file : String) (plain : file.startsWith "-" = false) :
     textOptions start ["--shrink-rpath",file] = pure (some (cmd (some file))) := by
-  unfold textOptions start cmd fileCommand
-  simp only [List.map_cons,List.map_nil]
-  rw [options]; simp only; rw [options]
-  · simp [options,Option.toArray]
-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  parseFileOptions plain [cmd]
 
 def probe (src old dep : ByteArray) :=
   SearchPath.shrink (fun p => SearchPath.provider src p none) old [dep] [] none

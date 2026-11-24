@@ -10,13 +10,7 @@ def config (file : String) (old new path : ByteArray) (debug := false) :=
 
 theorem parsed (file old new path : String) (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false) :
     textOptions start (args file old new path) = pure (some (config file old.toUTF8 new.toUTF8 path.toUTF8)) := by
-  simp only [textOptions,args,List.map_cons,List.map_nil]
-  unfold start config fileCommand
-  rw [options,options,options]
-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
-  rw [options]
-  · simp [options,Option.toArray,Word.bytes]
-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
+  parseFileOptions plain [args,config,literal]
 
 def selected (ns : Dynamic.Names) (tag : Nat) := ns.filterMap fun (t,s) => if t == tag then some s else none
 theorem selected_runpath (runpath : selected ns 29 = [original]) : ns.lookup 29 = some original := by

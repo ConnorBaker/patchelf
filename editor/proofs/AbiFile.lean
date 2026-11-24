@@ -10,15 +10,9 @@ private theorem parsed (keep : Bool) (file name : String) (plain : file.startsWi
     (literal : name.startsWith "@" = false) :
     CommandLaw.textOptions start (args keep name file) =
       pure (some (fileCommand (some file) false none false {} false keep (some name))) := by
-  suffices core : CommandLaw.textOptions (fileCommand none false none false {} false keep) ["--set-os-abi",name,file] =
-      pure (some (fileCommand (some file) false none false {} false keep (some name))) by
-    cases keep <;> exact core
-  have utf : String.fromUTF8? name.toUTF8 = some name := by
-    simp [String.fromUTF8?,String.toUTF8,name.isValidUTF8,String.fromUTF8]
-  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
-  rw [options]
-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind,utf,Option.getD_some]
-  exact lastFile file plain false false {} keep (some name)
+  have utf : String.fromUTF8? name.toByteArray = some name := by
+    simp [String.fromUTF8?,name.isValidUTF8,String.fromUTF8]
+  cases keep <;> parseFileOptions plain [args,literal,utf]
 
 /-- For a changed original ABI the file action uses the actual post-read world and writer,
     including its failure diagnostic. Both spellings of the modifier have the same action. -/

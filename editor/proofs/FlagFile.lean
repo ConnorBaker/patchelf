@@ -9,7 +9,7 @@ def CommandLaw.flagArgs (file : String) (keep : Bool) :=
 
 private theorem parsedFlag (keep : Bool) (file : String) (plain : file.startsWith "-" = false) :
     CommandLaw.textOptions start (flagArgs file keep) = pure (some (fileCommand (some file) false none true {} false keep)) := by
-  cases keep <;> exact lastFile file plain false true {} _ none
+  cases keep <;> parseFileOptions plain [flagArgs]
 
 theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
