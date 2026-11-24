@@ -58,6 +58,20 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
         assert 'File: libbase.so' in versions and 'Name: ADD_1' in versions
 
     cases = [(fixture(n), n) for n in (0, 1, 6)]
+    # The old section ranges include the dormant records after the first NULL.
+    source = cases[-1][0]
+    before = source.read_bytes()
+    entries = sections(before)[2]
+    owner, = (s for s in entries if s[1] == 6)
+    kept = app / 'fixed-first-path.so'
+    result = cmd([compact, '--no-clobber-old-sections', '--print-rpath', '--set-rpath', path, '--output', kept, source])
+    assert (result.returncode, result.stdout, result.stderr) == (0, b'\n', b''), result
+    after = kept.read_bytes()
+    for section in (owner, entries[owner[6]]):
+        start, size = section[4:6]
+        assert before[start:start+size] == after[start:start+size]
+    assert cmd([compact, '--print-rpath', kept]).stdout == path + b'\n'
+    assert run([work / 'load', kept]).stdout == '77\n'
     queries = ['--print-needed', '--print-rpath']
     moved = []
     for label, binary in [('upstream', reference), ('compact', compact)]:

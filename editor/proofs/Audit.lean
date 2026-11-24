@@ -34,7 +34,7 @@ run_meta do
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
-      ``Editor.Dynamic.neededLines_source, ``Fit.qualify, ``Resident.sourceFile] do
+      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``Fit.qualify, ``Resident.sourceFile] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
@@ -57,3 +57,7 @@ example (b : ByteArray) (h : b[0]? ≠ some 64) : argument (Word.ofBytes b) = pu
 example (b : ByteArray) (h : b[0]? ≠ some 64) :
     CommandLaw.joined (argument (Word.ofBytes b)) = (pure b : EIO (Sum IO.Error ByteArray) _) :=
   CommandLaw.literal_joined b h
+
+open Editor.Dynamic in
+example (h : insertKept src tag name page = .ok out) :
+    Prepended src out tag [name] true ∧ originalReads src out := insertKept_reads h

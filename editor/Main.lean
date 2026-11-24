@@ -218,6 +218,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let remember (before after : ByteArray) := do
     let pool := (← IO.ofExcept (Section.namedEntry before ".dynstr".toUTF8)).file
     return (pool,pool.bytes after)
+  let mut retired : List (Header.Area × ByteArray) := []
   let mut finishName : ByteArray → IO Unit := fun _ => pure ()
   let mut b := header
   if c.printSoname || c.soname.isSome then
@@ -232,8 +233,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
         let changed := old != some name || named != some name
         let pool ← if changed && c.keepOld && old.isSome then some <$> remember b b else pure none
         if changed then
-          if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
-          b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+          if c.keepOld && old.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+          b ← IO.ofExcept <| if old.isNone then (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) b 14 name c.pageSize
             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
           IO.ofExcept (Dynamic.confirmSoname b name)
         let phase := b
@@ -242,7 +243,6 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
             throw (IO.userError "changed original SONAME pool or elected name")
           if phase != final then IO.ofExcept (Dynamic.confirmSoname final name)
     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
-  let mut retired : List (Header.Area × ByteArray) := []
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
@@ -284,11 +284,12 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
       let path := (c.setPath <|> c.addPath).getD .empty
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
-        else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
+        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
   if c.keepOld && edited != b then
-    unless (current names).isSome && c.setPath.isSome && !c.shrink && !c.removePath do
+    unless c.setPath.isSome && !c.shrink && !c.removePath && ((current names).isSome || c.addPath.isNone) do
       throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
-    retired := (← remember b edited) :: retired
+    if (current names).isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+    else retired := (← remember b edited) :: retired
   let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then

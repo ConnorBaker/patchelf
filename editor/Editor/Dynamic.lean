@@ -1733,9 +1733,36 @@ theorem noDefaultLib_reads {src out existing} (success : noDefaultLib src existi
     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
   checkedProperty (checkedWords src flagWords (updateFlags existing)) success
 
+/-- Re-elect the active table while preserving the old section's fixed file window. -/
+private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) : E ByteArray := do
+  let f := Header.format src
+  let d := v.dynamic
+  if hasProgram v.ps && v.has 21 then
+    require ((← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3)))
+      "main program debugger slot needs its startup mapping"
+  let body := d.file.bytes src
+  let old ← wordsIn f body
+  rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+  let (support,observed) ← v.placementReads src
+  let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+  let (pos,va,plan) ← freshPlace src body v.ps v.ss v.metadata support spans d.alignment page
+  require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
+  let staged := emit src plan
+  let (_,ps) ← Section.rows staged true
+  let sec := f.putWord d.base
+  let flags ← f.read src (d.base+8) f.width
+  let mut ws := [sec 8 (flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+  if let some p ← programFor ps d then
+    let ph := f.putWord p.base
+    ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
+      (p.base+f.programFlags,f.encode 4 4)]
+  require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
+    "new DYNAMIC fields change a retained reading"
+  return emit staged ws
+
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
-private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal : Bool) : E ByteArray := do
+private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal keep : Bool) : E ByteArray := do
   require ((!terminal && tag == 1) || (names.length == 1 && ((tag == 14 && !v.has 14) ||
     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
   require (terminal || (tag != 15 && tag != 29) || hasProgram v.ps)
@@ -1743,7 +1770,12 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
   let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name)).run v.pool
-  let staged := emit src (← place v src pool pageSize)
+  let staged ← if keep then do
+    let base ← moveTable v src pageSize
+    if pool == v.pool then pure base else do
+      let active ← image base
+      pure (emit base (← place active base pool pageSize))
+  else pure (emit src (← place v src pool pageSize))
   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
@@ -1774,11 +1806,11 @@ def Prepended (src out : ByteArray) (tag : Nat) (names : List ByteArray) (termin
   ∃ old operands, observe src = .ok old ∧ observe out = .ok (insertedNames terminal tag names old) ∧
     retainedOperands src = .ok operands ∧ retainedOperands out names.length terminal = .ok operands
 
-def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal : Bool := false) :
+def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal keep : Bool := false) :
     E {out // Prepended src out tag names terminal} := do
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨rs,hr⟩ ← witness (v.references src)
-  let out ← prependBody v src tag names pageSize terminal
+  let out ← prependBody v src tag names pageSize terminal keep
   let ⟨fresh,hf⟩ ← witness (image out)
   keepDynamicObjects v fresh src out
   let ⟨again,ha⟩ ← witness (fresh.references out)
@@ -1796,6 +1828,30 @@ def prependNames (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSiz
 theorem prepend_reads {src out tag names pageSize} (h : prependNames src tag names pageSize terminal = .ok out) :
     Prepended src out tag names terminal :=
   checkedProperty (prependChecked src tag names pageSize terminal) h
+
+/-- File consumers of the two sections replaced by a first dynamic name. -/
+def originalSections (src : ByteArray) : E (List (Area × ByteArray)) := do
+  let v ← image src
+  let named ← [".dynamic", ".dynstr"].mapM fun name => do
+    return (← Section.namedEntry src name.toUTF8).file
+  return (v.dynamic.file :: v.strtab.file :: named).eraseDups.map fun a => (a,a.bytes src)
+
+def originalReads (src out : ByteArray) : Prop :=
+  ∃ areas, originalSections src = .ok areas ∧ areas.all (fun (a,bytes) => a.bytes out == bytes) = true
+
+def insertKeptChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
+    E {out // Prepended src out tag [name] true ∧ originalReads src out} := do
+  let ⟨areas,h⟩ ← witness (originalSections src)
+  let ⟨out,kept⟩ ← prependChecked src tag [name] page true true
+  if same : areas.all (fun (a,bytes) => a.bytes out == bytes) then
+    return ⟨out,kept,areas,h,same⟩
+  throw "changed original DYNAMIC or string table"
+
+def insertKept (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray :=
+  Subtype.val <$> insertKeptChecked src tag name page
+
+theorem insertKept_reads {src tag name page out} (h : insertKept src tag name page = .ok out) :
+    Prepended src out tag [name] true ∧ originalReads src out := checkedProperty (insertKeptChecked src tag name page) h
 
 /-- Insert one dynamic name, reusing the old terminator if the head placement fails. -/
 def insertNameChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
