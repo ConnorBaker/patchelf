@@ -4,7 +4,7 @@ import Roster
 open Editor Header Dynamic Acquisition FileReading
 open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
-  Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows
+  Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows expected held
   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
 open private role idx spelling from Resident
 open private Image.operandQuery from Editor.Dynamic
@@ -26,9 +26,10 @@ def withWrites (src : ByteArray) (req : Request)
   let ⟨absent⟩ ← verified (cacheMarker src = false)
   let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
-  let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false)
   let ws := ix ++ retired.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ move
   let ⟨fresh,geom⟩ ← predicted src ws
+  let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false ∨
+    (expected v fresh src (emit src ws) rs req support.2 retired).all (fun pair => held (emit src ws) pair.1))
   let view := View.schedule src ws
   let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
   have ho : Image.operands fresh (emit src ws) = .ok ops := by

@@ -38,8 +38,14 @@ def planM (src : ByteArray) (eligible : ByteArray → m Bool) (state : σ) : Opt
     return ⟨ns,old,head,found,single,noLegacy,.keep same ⟨FileReading.okOfSome linked,found,FileReading.okOfSome named⟩⟩
   else
     let ⟨cache⟩ ← FileReading.verified (cacheMarker src = false)
-    let ⟨ws,changed,named,success,store,objects⟩ ← FitPath.fitting src path ns
-    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed store objects (success none)⟩
+    let ⟨(_,ws),named,success,_,store⟩ ← FitPath.assignment src path ns
+    have changed : emit src ws ≠ src := by
+      intro eq
+      have names := Option.some.inj (Except.ok.inj (found.symm.trans (eq ▸ named.2.1)))
+      obtain ⟨pre,post,rows,_⟩ := List.lookup_eq_some_iff.mp (Wheel.selected_runpath single)
+      have roles := List.map_eq_map_iff.mp ((List.map_id ns).trans names) (29,old) (by simp [rows])
+      exact same (Prod.mk.inj roles).2
+    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed store success.2.2 success.1⟩
 
 /-- Every unchanged input preserves every file reading by identity. A changed assignment
     publishes the mapped roles and the exact original/final stored comparison windows. -/
