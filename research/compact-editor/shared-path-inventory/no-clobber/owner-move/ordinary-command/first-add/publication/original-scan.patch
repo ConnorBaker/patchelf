@@ -1,0 +1,253 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -339,6 +339,11 @@
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   afterInterpreterPrint src {c with printInterpreter := false}
+ 
++private def writesEqual (src : ByteArray) (c : Command) : Bool :=
++  !c.clearVersions.isEmpty || (!c.shrink && !c.removePath && (c.setPath <|> c.addPath) == some .empty &&
++    ((Dynamic.pathNames? src c.setPath.isSome (c.keepOld && c.addPath.isSome)).toOption.join.any fun ns =>
++      !ns.any (fun p => p.1 == 15 || p.1 == 29)))
++
+ private def processWords (args : List Word) : CLI UInt32 := do
+   if args.isEmpty then usage; return 1
+   let some c ← options {} args | return 0
+@@ -348,10 +353,11 @@
+       debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+     let src ← readInput file
+     let out ← change src c
+-    if c.output.isSome || !c.clearVersions.isEmpty || out != src then
++    let intent := out != src || writesEqual src c
++    if c.output.isSome || intent then
+       let dest := (c.output.filter (!·.isEmpty)).getD file
+       if c.debug then
+-        if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
++        if !intent then debugLine ("not modified, but alwaysWrite=true").toUTF8
+         debugLine ("writing ".toUTF8 ++ dest.bytes)
+       dest.write out
+   return (0 : UInt32)
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -35,7 +35,7 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``Fit.qualify, ``Resident.sourceFile] do
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``Fit.qualify, ``Resident.sourceFile] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Tactic.OpenPrivate
+ import Batteries.Lean.LawfulMonad
+ open Editor CommandLaw
+-open private NameSet Command options argument change readInput debugLine from Main
++open private writesEqual NameSet Command options argument change readInput debugLine from Main
+ namespace CommandLaw
+ 
+ private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+@@ -39,7 +39,7 @@
+     have := read d b t h
+     subst b
+     simp only [ac,pureIO]
+-    simp [empty]
++    simp [writesEqual,fileCommand,empty]
+     cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
+     · cases writeOutput file src t <;> fileResult
+     · cases writeOutput file src (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ 
+-open Editor
+-open private Command change afterInterpreterPrint from Main
++open Editor CommandLaw
++open private Command change writesEqual options argument Word Word.text afterInterpreterPrint from Main
+ open private Image image Image.has withPath from Editor.Dynamic
+ 
+ /-- The source may have distinct named and linked string pools. When neither path tag occurs,
+@@ -29,3 +29,56 @@
+   have add := (firstPathReaders src original noLegacy noNew).trans named
+   simp only [beq_iff_eq] at legacy runpath
+   simp [-List.getLast?_filterMap,change,firstCommand,CommandLaw.fileCommand,named,add,legacy,runpath,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
++
++private def emptyCommand (file : String) (keep add : Bool) :=
++  fileCommand (some file) false none (keepOld := keep)
++    (path := if add then none else some ByteArray.empty) (addition := if add then some .empty else none)
++
++private def emptyArgs (file : String) (keep add : Bool) :=
++  (if keep then ["--no-clobber-old-sections"] else []) ++ [if add then "--add-rpath" else "--set-rpath","",file]
++
++private theorem emptyParsed (file : String) (keep add : Bool) (plain : file.startsWith "-" = false) :
++    textOptions start (emptyArgs file keep add) = pure (some (emptyCommand file keep add)) := by
++  suffices h : textOptions (fileCommand none false none (keepOld := keep))
++      [if add then "--add-rpath" else "--set-rpath","",file] = pure (some (emptyCommand file keep add)) by cases keep <;> exact h
++  cases add <;> simp only [Bool.false_eq_true,ite_false,ite_true,textOptions,List.map_cons,List.map_nil]
++  all_goals
++    unfold emptyCommand fileCommand
++    rw [options]
++    simp only [argument,show "".startsWith "@" = false from rfl,Bool.false_eq_true,ite_false,pure_bind,ite_true]
++    rw [options]
++    · simp [options,Option.toArray]
++    all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++
++/-- An absent path and first empty request publish the original bytes, including write failures. -/
++theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWith "-" = false)
++    (head : Header.check src = .ok ()) (names : Dynamic.pathNames? src (!add) (keep && add) = .ok (some ns))
++    (legacy : ns.filterMap (fun p => if p.1 == 15 then some p.2 else none) = [])
++    (modern : ns.filterMap (fun p => if p.1 == 29 then some p.2 else none) = [])
++    (cache : Dynamic.cacheMarker src = false) (shown : Dynamic.printPath? src = .ok (some .empty))
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
++    (read : IO.FS.readBinFile file env = .ok src wr) :
++    mainBytes ((emptyArgs file keep add).map String.toUTF8) w = (do
++      try writeOutput file src; return 0
++      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
++  have action : change src (emptyCommand file keep add) = pure src := by
++    simp only [beq_iff_eq] at legacy modern
++    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.false_and,Bool.true_and] at names
++    all_goals simp [-List.getLast?_filterMap,change,emptyCommand,fileCommand,head,names,legacy,modern,
++      cache,shown,ResolutionCache.edit,IO.ofExcept,show (pure src : Except String ByteArray) = .ok src from rfl,
++      show ByteArray.empty.isEmpty = true from rfl]
++  have writes : writesEqual src (emptyCommand file keep add) = true := by
++    have noTags : (ns.any fun p => p.1 == 15 || p.1 == 29) = false := by
++      rw [List.any_eq_false]
++      intro p hp
++      have l := List.filterMap_eq_nil_iff.mp legacy p hp
++      have r := List.filterMap_eq_nil_iff.mp modern p hp
++      simpa using And.intro (show p.1 ≠ 15 by simpa using l) (show p.1 ≠ 29 by simpa using r)
++    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.false_and,Bool.true_and] at names
++    all_goals simp [writesEqual,emptyCommand,fileCommand,names,noTags,Except.toOption]
++  rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
++    (emptyParsed file keep add plain)]
++  unfold emptyCommand at action writes
++  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,writes,pureIO]
++  simp only [← bind_pure_comp,bindIO]
++  cases writeOutput file src wr <;> fileResult
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
++open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options change writesEqual readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+@@ -54,13 +54,12 @@
+   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,textInput,catchIO,read]
+ 
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) : IO UInt32 := do
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (addition : Option ByteArray := none) : IO UInt32 := do
+     let (d,b) ← readFileMode file
+-    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path replacements)
+-    if !versions.isEmpty || out != b then
+-      if d then
+-        if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
+-        debugLine (s!"writing {file}").toUTF8
++    let c := fileCommand (some file) build pg flag versions d keepOld abi path replacements (addition := addition)
++    let out ← change b c
++    if out != b || writesEqual b c then
++      if d then debugLine (s!"writing {file}").toUTF8
+       writeOutput file out
+     return 0
+ 
+@@ -71,10 +70,10 @@
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+-    {replacements : List (ByteArray × ByteArray)}
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements) := by
+-  let action := fileAction file build flag pg versions keepOld abi path replacements
++    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray}
++    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (addition := addition)))) :
++    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements addition) := by
++  let action := fileAction file build flag pg versions keepOld abi path replacements addition
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+@@ -93,7 +92,7 @@
+   cases action w <;> simp only [bindIO,baseLift] <;> rfl
+ abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
+-  singleCommand (replacements := []) args nonempty file build flag pg versions false none none
++  singleCommand (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
+ end CommandLaw
+ 
+ /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ import Snapshot
+ open Editor Editor.ResolutionSearch
+-open private Command Command.mk options change readInput debugLine from Main
++open private writesEqual Command Command.mk options change readInput debugLine from Main
+ 
+ theorem Editor.ResolutionCache.build_same
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+@@ -38,7 +38,7 @@
+   refine ⟨t,?_,ht⟩
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+   simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
+-  simp
++  simp [writesEqual,fileCommand]
+   rfl
+ 
+ theorem CommandLaw.build_same
+--- a/editor/proofs/Warning.lean
++++ b/editor/proofs/Warning.lean
+@@ -1,6 +1,6 @@
+ import Published
+ open Editor Editor.ResolutionSearch CommandLaw
+-open private change from Main
++open private writesEqual change from Main
+ open private optsCache from Published
+ 
+ /-- Without libraries or a run path and with no existing note, the whole invocation exits successfully
+@@ -27,5 +27,5 @@
+     cases warn.toBaseIO w'; rfl
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+   simp only [fileErrors,fileAction,catchIO,bindIO,read,act,reported,pureIO]
+-  simp
++  simp [writesEqual,fileCommand]
+   rfl
+--- a/editor/tests/path_consumers.py
++++ b/editor/tests/path_consumers.py
+@@ -6,6 +6,7 @@
+ def check(reference, compact, work, run, name, library):
+     d = work/'path-consumers'
+     d.mkdir()
++    empty_publication(reference, compact, d, run, library)
+     current_directory(reference, compact, work, d, run, name, library)
+     raw_directory(reference, compact, work, d, run, name, library)
+     debug, src, out = (d/n for n in ('companion.debug','client.so','output'))
+@@ -117,3 +118,23 @@
+             assert run([work/'load', output]).stdout == f'{value}\n'
+         if winner == first:
+             (first/name).unlink()
++
++
++def empty_publication(reference, compact, directory, run, library):
++    old = 10**9
++    for present in (False, True):
++        source = directory / ('present.so' if present else 'absent.so')
++        library(source, 'int answer(void){return 42;}', *(['-Wl,-rpath,'] if present else []))
++        assert ('(RUNPATH)' in run(['readelf', '-Wd', source]).stdout) == present
++        data = source.read_bytes()
++        for tool in (reference, compact):
++            for flag in ('--set-rpath', '--add-rpath'):
++                args = [tool, '--no-clobber-old-sections', flag, '', source]
++                os.utime(source, ns=(old, old))
++                run(args)
++                assert source.read_bytes() == data
++                assert (source.stat().st_mtime_ns == old) == present
++                source.chmod(0o444)
++                if not os.access(source, os.W_OK):
++                    assert (run(args, ok=False).returncode == 0) == present
++                source.chmod(0o644)
