@@ -943,7 +943,7 @@ private def startupValues (rows : List WordRow) (adjust : Bool) (machine : Nat) 
   return values.reverse
 
 private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
-    (old new : List WordRow) (raw : ByteArray) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
+    (old new : List WordRow) (writes : Writes) (worlds? : Option (List Nat)) (reason : String) : E Unit := do
   require (!old.any (fun row => row.1 == 0x70000035))
     "position-relative DYNAMIC entry requires transport"
   let f := Header.format src
@@ -974,7 +974,7 @@ private def rowPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
       if needsWrite then
         require (worlds.contains 4096 && worlds.all (fun page => Header.filePagesWith ps page (fun flags => flags &&& 2 != 0)
           (a.pos+off) (dyn.va+off) f.width)) "read-only startup slot"
-  require (Header.preserves src spans [(a.pos,raw)]) reason
+  require (Header.preserves src spans writes) reason
 
 /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
     the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
@@ -987,7 +987,7 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   require (size ≤ a.len) "no spare DYNAMIC entries"
   require (a.stop ≤ src.size && Header.directoryFree src a.pos size &&
     added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
-  rowPermission src ps ss dyn old (added++old) raw worlds? "DYNAMIC prefix changes a retained reader"
+  rowPermission src ps ss dyn old (added++old) [(a.pos,raw)] worlds? "DYNAMIC prefix changes a retained reader"
 
 /-- Deletion retains the original terminal value and clears the vacated rows
     up to the original NULL. The old terminal itself is outside the write. -/
@@ -1047,7 +1047,7 @@ private def compactFiltered (v : Image) (src : ByteArray) (count : Nat) (filtere
   let out := raw.copySlice 0 src v.dynamic.file.pos raw.size
   let ⟨fresh,hf⟩ ← witness (image out)
   keepDynamicObjects v fresh src out
-  rowPermission src v.ps v.ss v.dynamic (v.active.map fun r => (r.tag,r.value)) kept raw
+  rowPermission src v.ps v.ss v.dynamic (v.active.map fun r => (r.tag,r.value)) kept [(v.dynamic.file.pos,raw)]
     (some (sourcePages v.ps (some (v.strtab,v.load.info)))) "relocation or retained reader refers to compacted DYNAMIC storage"
   return ⟨out,fresh,hf⟩
 
@@ -1163,17 +1163,20 @@ def insertPrefix (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
   prefixPermission src ps ss dyn old added raw worlds?
   return raw.copySlice 0 src dyn.file.pos raw.size
 
-def checkedDebug (src : ByteArray) :
-    E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old)} := do
+abbrev NumericWriter := ByteArray → Array Entry → Array Entry → Entry → List WordRow → E ByteArray
+
+def checkedWords (src : ByteArray) (wanted : List WordRow → List WordRow) (write : NumericWriter) :
+    E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (wanted old)} := do
   let ⟨st,hs⟩ ← witness (prefixSite src)
   let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
   have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
-  if h : old.any (fun row => row.1 == 21) then
-    return ⟨src,old,input,by simpa [debugWords,h] using input⟩
-  let out ← insertPrefix src st.2.2 st.1.table.2 st.1.entry old [(21,0)]
+  let out ← write src st.2.2 st.1.table.2 st.1.entry old
   let ⟨fresh,hf⟩ ← witness (prefixWords out)
-  if h : fresh = debugWords old then return ⟨out,old,input,h ▸ hf⟩
-  else throw "emitted DEBUG prefix differs"
+  if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
+  else throw "emitted DYNAMIC words differ"
+
+def checkedDebug (src : ByteArray) := checkedWords src debugWords fun b ps ss dyn old =>
+  if old.any (fun r => r.1 == 21) then pure b else insertPrefix b ps ss dyn old [(21,0)]
 
 def addDebug (src : ByteArray) : E ByteArray := Subtype.val <$> checkedDebug src
 
@@ -1183,12 +1186,45 @@ theorem debug_present {src old} (input : prefixWords src = .ok old)
   | error e => simp [prefixWords,h,bind,Except.bind] at input
   | ok st =>
     simp [prefixWords,h,bind,Except.bind] at input
-    simp [addDebug,checkedDebug,witness_ok h,witness_ok input,present,bind,Except.bind,pure,Except.pure]
+    have site : prefixWords src = .ok old := by simp [prefixWords,h,input,bind,Except.bind]
+    simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
+      debugWords,bind,Except.bind,pure,Except.pure]
     rfl
 
 theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
   checkedProperty (checkedDebug src) success
+
+def flags1 := 0x6ffffffb
+def nodeflib := 2048
+
+def flagWords (old : List WordRow) : List WordRow :=
+  match old.findIdx? (·.1 == flags1) with
+  | none => (flags1,nodeflib) :: old
+  | some i => old.modify i fun r => (r.1,r.2 ||| nodeflib)
+
+def flagWrite (f : Header.Format) (dyn : Entry) (i value : Nat) : Nat × ByteArray :=
+  (dyn.file.pos+(2*i+1)*f.width,f.encode value f.width)
+
+def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : List WordRow) (i value : Nat) : E Unit := do
+  let w := flagWrite (Header.format src) dyn i value
+  require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
+  rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
+
+def updateFlags : NumericWriter := fun src ps ss dyn old => do
+  let some i := old.findIdx? (·.1 == flags1) | insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+  require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+    "first FLAGS_1 update does not enable the effective last FLAGS_1"
+  let value := old[i]!.2 ||| nodeflib
+  if value == old[i]!.2 then return src
+  flagPermission src ps ss dyn old i value
+  return emit src [flagWrite (Header.format src) dyn i value]
+
+def noDefaultLib (src : ByteArray) : E ByteArray := Subtype.val <$> checkedWords src flagWords updateFlags
+
+theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
+    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
+  checkedProperty (checkedWords src flagWords updateFlags) success
 
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/

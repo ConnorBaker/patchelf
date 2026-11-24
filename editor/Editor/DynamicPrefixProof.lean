@@ -158,7 +158,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
     rw [insertPrefix,permission]
     simp only [bind,Except.bind,pure,Except.pure,payload,area,write]
   have input : wordsIn (format src) (s.entry.file.bytes src) = .ok old := sourceBytes ▸ oldRead
-  simp only [addDebug,checkedDebug,witness_ok site,bind,Except.bind,witness_ok input,absent,
+  simp only [addDebug,checkedDebug,checkedWords,witness_ok site,bind,Except.bind,witness_ok input,absent,
     Bool.false_eq_true,↓reduceDIte,insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]
   rfl
 end Editor.Dynamic
