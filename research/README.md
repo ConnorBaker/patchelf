@@ -8,6 +8,8 @@ The [live plan](current-plan.json) identifies the selected editor, the executabl
 
 Run `python3 -B research/compact-editor/resolution-note/repeat/replay.py --status` from the repository root to compare the selected source, executable digest, verdicts and source costs across those records. It also checks the digest of the installed editor when present.
 
+At `5fa144a4a`, unmodified auditwheel 6.8.2 can repair a wheel using the ordinary Lean executable. After moving the installation and withdrawing the original library, its extension loaded the provider with the newly assigned SONAME. The editor has 3,751 ordinary Lean lines, 4,953 including registered proofs, and 5,325 across authenticated project inputs. It passes 63 upstream tests, fails two, and skips ten. The wider, source-qualified fitting RUNPATH constructor is a separate measured implementation. [Package result](compact-editor/version-interface/README.md) · [Upstream and installed packages](compact-editor/package-interface/whole-suite/README.md) · [Proof receipt](compact-editor/resolution-note/repeat/direct-package-version.json) · [Compared constructors](compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/general/whole-review/README.md)
+
 ### Which branch contains which implementation?
 
 | Ref | What the code does |

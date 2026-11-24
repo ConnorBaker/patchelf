@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T10:48:45Z",
+  "updated_utc": "2026-11-24T10:50:12Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
-    "binary": "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19",
+    "source": "5fa144a4a31efdc625329a2fb58ee780eca35e11",
+    "binary": "927aedf2eef7020bb6d553a0c8c1033293a5bf91fe8cb2b7cfe367ee57fe8f47",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-argv/except-transformer/whole-suite/README.md",
+    "suite_receipt": "compact-editor/package-interface/whole-suite/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -45,14 +45,14 @@
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-named-needed.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-package-version.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release dddfd3e8f emits the ordered, section-named NEEDED query and uses ExceptT ByteArray IO for byte errors alongside ordinary file IO. It supports partial stdout and bounded exhaustion. A runnable file with a renamed .dynamic now loses an earlier successful print, matching upstream. Over ceb7cec46 the typed file-action change saves seven fully accounted lines at matched behavior. The new query and source theorem cost 46. The whole ordinary closure grew by 415 lines over 18b26c364 while gaining ten upstream passes.",
+    "status": "Selected 5fa144a4a enables unmodified auditwheel 6.8.2 to produce a movable GNU/Linux wheel. Both its named dependency and effective provider were checked after relocation and withdrawal. The same 3751 ordinary Lean lines and 5325 authenticated project-input lines deliver the previous 24 proof roots, 63 upstream passes, two failures and ten skips. The ordinary command grew 415 lines and gained ten official passes relative to 18b26c364. Larger source-directed fitting constructors have separately measured scope.",
     "next_action": "Compare the fresh named path query and the runtime path on the same ordinary SET result, including separately backed string tables for which both readings can already agree. Rebind the fitting-file theorem to the chosen public interpretation. Check the result on the actual auditwheel and Conda post-link callers, rerun the upstream suite, and price every reachable proof, adapter and editor input. Shared strings and diagnostic parity remain open.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
