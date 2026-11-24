@@ -1,0 +1,69 @@
+--- Recorded.lean
++++ Recorded.lean
+@@ -1,15 +1,12 @@
+ import Editor.SearchPath
+ open Editor.SearchPath
+-namespace NixFixup
+-abbrev Probe := ByteArray × Bool
+-inductive Opened (src : ByteArray) : List Probe → Void IO.RealWorld → Void IO.RealWorld → Prop
++namespace Recorded
++
++abbrev Log := List (ByteArray × Bool)
++abbrev M := StateM Log
++inductive Opened (src : ByteArray) : Log → Void IO.RealWorld → Void IO.RealWorld → Prop
+   | nil : Opened src [] w w
+   | cons : provider src p none w = .ok b mid → Opened src ps mid next → Opened src ((p,b)::ps) w next
+-end NixFixup
+-namespace Recorded
+-export NixFixup (Opened)
+-abbrev Log := List NixFixup.Probe
+-abbrev M := StateM Log
+ 
+ def ask (eligible : ByteArray → Bool) (p : ByteArray) : M Bool := fun pre =>
+   (eligible p, (p,eligible p) :: pre)
+@@ -54,34 +51,32 @@
+     simp only [List.forIn_cons]
+     exact seq (h a s) fun | .done _ => ret _ | .yield _ => ih _
+ 
+-private theorem shrinkR (src : ByteArray) (dirs : List ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray) :
+-    R src (shrinkDirs (ask eligible) dirs ns prefixes) (shrinkDirs (fun p => provider src p none) dirs ns prefixes)
+-      (shrinkDirs (m := Id) eligible dirs ns prefixes) := by
+-  unfold shrinkDirs
++private theorem shrinkR (src path : ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray) :
++    R src (shrink (ask eligible) path ns prefixes) (shrink (fun p => provider src p none) path ns prefixes)
++      (shrink (m := Id) eligible path ns prefixes) := by
++  unfold shrink
+   refine seq (loop ?_ _ _) ?_
+   · intro d s
+     dsimp only
+     repeat' first | split | apply ret | apply seq (filt ?_ _) | apply seq (get _ _) | intro
+   · intro a; dsimp only; repeat' first | split | apply ret
+ 
+-def answerDirs (eligible : ByteArray → Bool) (dirs : List ByteArray) (ns prefixes : List ByteArray) : ByteArray × Log :=
+-  let (target, rev) := (shrinkDirs (ask eligible) dirs ns prefixes).run []
++
++def answer (eligible : ByteArray → Bool) (path : ByteArray) (ns prefixes : List ByteArray) : ByteArray × Log :=
++  let (target, rev) := (shrink (ask eligible) path ns prefixes).run []
+   (target, rev.reverse)
+-
+-def answer (eligible : ByteArray → Bool) (path : ByteArray) (ns prefixes : List ByteArray) :=
+-  answerDirs eligible (components path prefixes.isEmpty) ns prefixes
+ 
+ theorem selected (src path : ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray)
+     (h : Opened src (answer eligible path ns prefixes).2 w next) :
+     shrink (fun p => provider src p none) path ns prefixes none w = .ok (shrink (m := Id) eligible path ns prefixes) next := by
+-  obtain ⟨ps, eq, run⟩ := shrinkR src (components path prefixes.isEmpty) eligible ns prefixes []
+-  simp [answer,answerDirs,StateT.run,eq] at h
++  obtain ⟨ps, eq, run⟩ := shrinkR src path eligible ns prefixes []
++  simp [answer,StateT.run,eq] at h
+   obtain ⟨_,head,tail⟩ := run w next [] (by simpa using h)
+   cases tail; exact head
+ 
+ theorem target (path : ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray) :
+     (answer eligible path ns prefixes).1 = shrink (m := Id) eligible path ns prefixes := by
+-  obtain ⟨_,eq,_⟩ := shrinkR path (components path prefixes.isEmpty) eligible ns prefixes []
+-  simp [answer,answerDirs,StateT.run,eq,shrink]
++  obtain ⟨_,eq,_⟩ := shrinkR path path eligible ns prefixes []
++  simp [answer,StateT.run,eq]
+ 
+ end Recorded

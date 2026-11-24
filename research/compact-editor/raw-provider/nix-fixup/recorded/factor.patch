@@ -1,0 +1,120 @@
+--- Editor/SearchPath.lean
++++ Editor/SearchPath.lean
+@@ -15,12 +15,12 @@
+ 
+ /-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
+     Without a prefix restriction, empty components depend on process cwd. -/
+-def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
++def shrinkDirs [Monad m] (probe : ByteArray → m Bool) (dirs : List ByteArray)
+     (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray := do
+   let mut pending := needed
+   let mut result := #[]
+   let unrestricted := prefixes.isEmpty
+-  for dir in components path unrestricted do
++  for dir in dirs do
+     let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
+     if !relative then
+       unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
+@@ -36,6 +36,10 @@
+   if !unrestricted then return result.foldl append ByteArray.empty
+   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
+   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
++
++def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
++    (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray :=
++  shrinkDirs probe (components path prefixes.isEmpty) needed prefixes trace
+ 
+ @[extern "editor_open_raw"]
+ private opaque openTerminated (terminated : @& ByteArray) (label : @& Option String) : IO IO.FS.Handle
+--- Editor/SearchPath/Selection.lean
++++ Editor/SearchPath/Selection.lean
+@@ -23,7 +23,7 @@
+ theorem calculation (p : ByteArray → Bool) (path : ByteArray) (ns : List ByteArray) :
+     shrink (m := Id) p path ns [] =
+       render (((components path true).foldl (step p) ⟨ns,#[]⟩).2) := by
+-  simp only [shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
++  simp only [shrink,shrinkDirs,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
+     Bool.true_and,ite_true]
+   generalize components path true = ds
+   generalize (⟨ns,#[]⟩ : State) = s
+--- proofs/NixFixup.lean
++++ proofs/NixFixup.lean
+@@ -1,3 +1,4 @@
++import Recorded
+ import Slot
+ open Editor CommandLaw
+ open private Command Word Word.text options change from Main
+@@ -41,60 +42,14 @@
+   simp only [← bind_pure_comp,bindIO]
+   cases writeOutput file out next <;> fileResult
+ 
+-abbrev Probe := ByteArray × Bool
+-
+-/-- Predict just the provider calls made for the outstanding dependency. -/
+-def probes (eligible : ByteArray → Bool) (name : ByteArray) : Bool → List ByteArray → List Probe
+-  | false, _ | _, [] => []
+-  | true, d :: ds =>
+-    if d[0]? = some 47 then
+-      let path := d.push 47 ++ name
+-      (path, eligible path) :: probes eligible name (!(eligible path)) ds
+-    else probes eligible name true ds
+-
+-/-- The predicted values must be supplied by real provider reads, in order. -/
+-inductive Opened (src : ByteArray) : List Probe → Void IO.RealWorld → Void IO.RealWorld → Prop
+-  | nil : Opened src [] w w
+-  | cons : SearchPath.provider src p none w = .ok value one → Opened src qs one next →
+-      Opened src ((p,value)::qs) w next
+-
+-private theorem idBind (a : Id α) (f : α → Id β) : a >>= f = f a := rfl
+-private theorem idPure (a : α) : (pure a : Id α) = a := rfl
++def probes (eligible : ByteArray → Bool) (name : ByteArray) (pending : Bool) (dirs : List ByteArray) : List Probe :=
++  (Recorded.answerDirs eligible dirs (if pending then [name] else []) []).2
+ 
+ theorem selected (src old dep : ByteArray) (eligible : ByteArray → Bool) {w next}
+     (reads : Opened src (probes eligible dep true (SearchPath.components old true)) w next) :
+-    probe src old dep w = .ok (SearchPath.shrink (m := Id) eligible old [dep] []) next := by
+-  simp only [probe,SearchPath.shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
+-    Bool.true_and,ite_true]
+-  generalize hds : SearchPath.components old true = ds at *
+-  generalize hc : (#[] : Array ByteArray) = kept
+-  clear hds hc
+-  generalize h : [dep] = ns
+-  have admissible : ns = [] ∨ ns = [dep] := .inr h.symm
+-  have original : Opened src (probes eligible dep (!ns.isEmpty) ds) w next := by simpa [←h] using reads
+-  clear h reads
+-  induction ds generalizing ns kept w with
+-  | nil =>
+-    rcases admissible with rfl | rfl <;> simp [probes] at original <;> cases original <;>
+-      simp [List.forIn_nil,-bind_pure_comp,bindIO,pureIO] <;> split <;> rfl
+-  | cons d ds ih =>
+-    rw [List.forIn_cons,List.forIn_cons]
+-    rcases admissible with rfl | rfl
+-    · have remains : Opened src [] w next := by simpa [probes] using original
+-      by_cases hd : d[0]? = some 47
+-      · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,probes,idBind,idPure] using (ih kept [] (.inl rfl) (by simpa [probes] using remains))
+-      · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,probes,idBind,idPure] using (ih (kept.push d) [] (.inl rfl) (by simpa [probes] using remains))
+-    · by_cases hd : d[0]? = some 47
+-      · simp [probes,hd] at original
+-        cases original with
+-        | cons opened more =>
+-          cases hv : eligible (d.push 47 ++ dep) <;>
+-            simp only [hv] at opened more
+-          · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,-bind_pure_comp,bindIO,pureIO,opened,hv,idBind,idPure] using
+-              (ih kept [dep] (.inr rfl) (by simpa using more))
+-          · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,-bind_pure_comp,bindIO,pureIO,opened,hv,idBind,idPure] using
+-              (ih (kept.push d) [] (.inl rfl) (by simpa using more))
+-      · simpa [hd,bind_assoc,probes] using (ih (kept.push d) [dep] (.inr rfl) (by simpa [probes,hd] using original))
++    probe src old dep w = .ok (SearchPath.shrink (m := Id) eligible old [dep] []) next :=
++  Recorded.selected src old eligible [dep] [] reads
++
+ structure Publication (src : ByteArray) (eligible : ByteArray → Bool) where
+   reversed : Bool
+   dependency : ByteArray
+--- proofs/lakefile.toml
++++ proofs/lakefile.toml
+@@ -18,4 +18,4 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Complete", "Retirement", "Local", "GeneralNumeric", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup"]
++  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded"]
