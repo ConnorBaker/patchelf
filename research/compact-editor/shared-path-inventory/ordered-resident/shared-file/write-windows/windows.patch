@@ -1,0 +1,395 @@
+diff --git a/editor/proofs/Audit.lean b/editor/proofs/Audit.lean
+index 4a4c6a7..6397f23 100644
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import VersionFields
+ import Provider
+ import RemoveFile
+ import WheelFile
+diff --git a/editor/proofs/FittingNames.lean b/editor/proofs/FittingNames.lean
+index 8173cc6..4700bd2 100644
+--- a/editor/proofs/FittingNames.lean
++++ b/editor/proofs/FittingNames.lean
+@@ -1,5 +1,5 @@
+ import Named
+-import VersionFields
++import Window
+ open Editor Header Dynamic FileReading
+ open private Image Image.names Image.dynamic Image.strtab Image.active Image.pool image stringTag Row.tag Row.value
+   withPath withNamedInput readPath require from Editor.Dynamic
+diff --git a/editor/proofs/ForcedGeometry.lean b/editor/proofs/ForcedGeometry.lean
+index e60f17d..024e01c 100644
+--- a/editor/proofs/ForcedGeometry.lean
++++ b/editor/proofs/ForcedGeometry.lean
+@@ -1,5 +1,5 @@
+ import NeededGeometry
+-import VersionFields
++import Window
+ 
+ open Editor Header Dynamic Acquisition FileReading
+ open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
+diff --git a/editor/proofs/Named.lean b/editor/proofs/Named.lean
+index d40b8b1..22f189e 100644
+--- a/editor/proofs/Named.lean
++++ b/editor/proofs/Named.lean
+@@ -42,7 +42,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
+   have size := equalSize src ws bounded
+   have hdr : out.extract 0 64 = head.bytes src := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
+   let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
+-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
++  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false
+   let ⟨names,hn⟩ ← acquire (Section.stringTable (head.bytes src) sh.2)
+   let ⟨bn⟩ ← verified (names.file.stop ≤ src.size)
+   let scope := (sh.2,Fit.projected src ws names.file)
+diff --git a/editor/proofs/VersionFields.lean b/editor/proofs/VersionFields.lean
+index cc5026a..cc5509d 100644
+--- a/editor/proofs/VersionFields.lean
++++ b/editor/proofs/VersionFields.lean
+@@ -1,55 +1,17 @@
+-import FileReading
++import Window
+ 
+ /-! Compute each numeric field from source bytes and ordered writes. Version record links elect the four-byte fields. -/
+ 
+ open Editor Header Versions Acquisition FileReading
+-open private readWrite grows from Frame
++open private grows from Frame
+ 
+ namespace Fit
+ 
+-def paint (ws : Writes) (i : Nat) (old : UInt8) := ws.foldl (init := old) fun val (p,b) =>
+-  if p ≤ i ∧ i < p+b.size then b[i-p]! else val
+-
+-private theorem entry (src : ByteArray) (ws : Writes) (i : Nat) (hi : i < src.size) :
+-    (emit src ws)[i]! = paint ws i src[i]! := by
+-  induction ws generalizing src with
+-  | nil => rfl
+-  | cons w rest ih =>
+-    obtain ⟨p,raw⟩ := w
+-    let b := raw.copySlice 0 src p raw.size
+-    have fits : i < b.size := Nat.lt_of_lt_of_le hi (grows src raw p)
+-    change (emit b rest)[i]! = _
+-    rw [ih b fits]
+-    simp only [paint,List.foldl_cons]
+-    congr 1
+-    rw [getElem!_pos b i fits,readWrite _ _ _ _ hi]
+-    split
+-    · rw [getElem!_pos raw (i-p) (by omega)]
+-    · rw [getElem!_pos src i hi]
+-
+-def projected (src : ByteArray) (ws : Writes) (a : Area) : ByteArray :=
+-  ⟨Array.ofFn fun j : Fin a.len => paint ws (a.pos+j) src[a.pos+j]!⟩
+-
+ theorem emit_grows (src : ByteArray) (ws : Writes) : src.size ≤ (emit src ws).size := by
+   induction ws generalizing src with
+   | nil => exact Nat.le_refl _
+   | cons w ws ih => exact Nat.le_trans (grows src w.2 w.1) (ih _)
+ 
+-theorem window (src : ByteArray) (ws : Writes) (a : Area) (room : a.stop ≤ src.size) :
+-    a.bytes (emit src ws) = projected src ws a := by
+-  have outRoom := Nat.le_trans room (emit_grows src ws)
+-  change a.pos + a.len ≤ (emit src ws).size at outRoom
+-  apply ByteArray.ext
+-  apply Array.ext
+-  · change (a.bytes _).size = _
+-    simp [projected,Area.bytes,ByteArray.size_extract,Nat.min_eq_left outRoom,Area.stop]
+-  · intro j hj hj'
+-    have inwin : j < a.len := by simpa [projected] using hj'
+-    have pos : a.pos+j < src.size := by unfold Area.stop at room; omega
+-    have final := entry src ws (a.pos+j) pos
+-    rw [getElem!_pos (emit src ws) (a.pos+j) (Nat.lt_of_lt_of_le pos (emit_grows src ws))] at final
+-    simpa [projected,Area.bytes,ByteArray.getElem_eq_getElem_data] using final
+-
+ end Fit
+ 
+ namespace VersionFields
+diff --git a/editor/proofs/WheelDirectory.lean b/editor/proofs/WheelDirectory.lean
+index 985056f..ce0683d 100644
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -1,4 +1,4 @@
+-import VersionFields
++import Window
+ open Editor Header Dynamic Acquisition FileReading
+ open private openDirectory from Editor.Header
+ open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image from Editor.Dynamic
+@@ -20,48 +20,41 @@ private theorem equalSize (src : ByteArray) (ws : Writes)
+     change (emit _ rest).size = _
+     rw [ih _ (by rw [eq]; exact fun w h => bounded w (List.mem_cons_of_mem _ h)),eq]
+ 
+-/-- Interpret each requested window using the ordered writes at its original offsets. -/
+-def sparse (src : ByteArray) (ws : Writes) : (q : Query α) → Option {v // q.run (emit src ws) = v}
+-  | .done x => some ⟨x,rfl⟩
+-  | .bytes a k => do
+-    let ⟨fits⟩ ← verified (a.stop ≤ src.size)
+-    let ⟨x,h⟩ ← sparse src ws (k (Fit.projected src ws a))
+-    return ⟨x,by simpa only [Query.run,Fit.window src ws a fits] using h⟩
+-
+-def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool)
+-    (size : (emit src ws).size = src.size) : Option (Witness (table (emit src ws) head p)) := do
++/-- Interpret the ordinary table specification using only the chosen physical window. -/
++private def View.tableAt (v : View) (head : ByteArray) (program : Bool) := do
+   let f := format head
+-  let ⟨t,spec⟩ ← acquire (tableSpec head p)
+-  let ⟨stride⟩ ← verified (t.stride == f.stride p)
+-  let ⟨nonempty⟩ ← verified (0 < t.count)
+-  let ⟨room⟩ ← verified (t.pos + t.stride*t.count ≤ src.size)
+-  let a : Area := ⟨t.pos,t.stride*t.count⟩
+-  let ⟨rows,found⟩ ← acquire (entries f src.size p t (Fit.projected src ws a))
+-  have win := Fit.window src ws a room
+-  have actual := win.symm ▸ found
+-  return ⟨rows,by
+-    simpa [table,spec,size,f,stride,nonempty,room,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
++  let t ← tableSpec head program
++  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ v.size do
++    throw "unsupported ELF table"
++  entries f v.size program t (v.read t.pos (t.pos+t.stride*t.count))
++
++private theorem View.table_source (b head : ByteArray) (p : Bool) :
++    (View.source b).tableAt head p = table b head p := rfl
++
++def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool) :
++    Option (Witness (table (emit src ws) head p)) :=
++  (acquire ((View.schedule src ws).tableAt head p)).map fun v =>
++    ⟨v.val,by simpa only [View.schedule_eq,View.table_source] using v.property⟩
++
++private def View.tables (v : View) := do
++  let head := v.read 0 64
++  Header.check head
++  return (← v.tableAt head true,← v.tableAt head false)
++
++private theorem View.tables_source (b : ByteArray) : (View.source b).tables = readDirectory b := rfl
++
++private def View.imageAt (v : View) : Except String Image := do
++  let tables ← v.tables
++  let g ← v.run (geometryQuery tables).run
++  let a := (Image.strtab g).file
++  return Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g)
++    (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) (v.read a.pos a.stop)
++
++private theorem View.image_source (b : ByteArray) : (View.source b).imageAt = image b := by
++  simp only [imageAt,View.tables_source,View.run_source]; rfl
+ 
+-def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
+-  let ⟨bounded⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)
+-  have size := equalSize src ws bounded
+-  let head : Area := ⟨0,64⟩
+-  let ⟨room⟩ ← verified (64 ≤ src.size)
+-  let ⟨fixed⟩ ← verified (preserves src [head] ws = true)
+-  have hdr := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
+-  let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
+-  let ⟨ph,hp⟩ ← projectedTable src ws (head.bytes src) true size
+-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
+-  let tables := (ph,sh)
+-  have dir : readDirectory (emit src ws) = .ok tables := by
+-    change (emit src ws).extract 0 64 = head.bytes src at hdr
+-    simp [readDirectory,openDirectory,hdr,ok,hp,hs,bind,Except.bind,pure,Except.pure,tables]
+-  let ⟨.ok g,shape⟩ ← sparse src ws (geometryQuery tables).run | none
+-  let area := (Image.strtab g).file
+-  let ⟨fits⟩ ← verified (area.stop ≤ src.size)
+-  let proposed := Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g) (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) (Fit.projected src ws area)
+-  have geom : image (emit src ws) = .ok proposed := by
+-    simp only [image,dir,shape,Fit.window src ws area fits,bind,Except.bind,pure,Except.pure,proposed,area]
+-  return ⟨proposed,geom⟩
++def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) :=
++  (acquire ((View.schedule src ws).imageAt)).map fun v =>
++    ⟨v.val,by simpa only [View.schedule_eq,View.image_source] using v.property⟩
+ 
+ end Wheel
+diff --git a/editor/proofs/WheelOperands.lean b/editor/proofs/WheelOperands.lean
+deleted file mode 100644
+index f8c2efb..0000000
+--- a/editor/proofs/WheelOperands.lean
++++ /dev/null
+@@ -1,61 +0,0 @@
+-import WheelDirectory
+-open Editor Header Dynamic Acquisition FileReading
+-open private Image Image.mk Image.active Image.ps Image.ss Image.dynamic Image.load Image.metadata
+-  Image.pool Image.pointer Image.length Image.strtab Image.operandTable Image.operandAbi
+-  Image.symbolOperands Image.versionOperandsAt versionOperands Image.operandQuery Image.dynamicOperands
+-  Image.operands Image.dynamicObjects Operand Operand.mk from Editor.Dynamic
+-
+-namespace Wheel
+-private def emptyPool (v : Image) :=
+-  Image.mk (Image.ss v) (Image.ps v) (Image.metadata v) (Image.strtab v) (Image.load v)
+-    (Image.dynamic v) (Image.pointer v) (Image.length v) (Image.active v) .empty
+-
+-private def held (src : ByteArray) (ws : Writes) (q : Reading α) :
+-    Option {x : α // eval src q = .ok x ∧ eval (emit src ws) q = .ok x} := do
+-  let ⟨x,eq⟩ ← (witness (eval src q)).toOption
+-  let ⟨safe⟩ ← verified (Fit.Local.permits q.run src ws = true)
+-  return ⟨x,eq,(Fit.Local.same _ _ _ safe).trans eq⟩
+-
+-
+-
+-/-- Original record links elect the four-byte fields of every provider and auxiliary. -/
+-def versions (src : ByteArray) (ws : Writes) (v : Image) (head : ByteArray) (kind ptr num : Nat) :
+-    Option (Witness (eval (emit src ws) (Image.versionOperandsAt v head (emit src ws).size kind ptr num))) := do
+-  let f := format head
+-  let ⟨choice,_,sel⟩ ← held src ws (Image.operandTable v head f kind ptr num)
+-  match hc : choice with
+-  | none => return ⟨[],by
+-      simp only [hc] at sel; dsimp only [f] at sel
+-      simp only [Image.versionOperandsAt,evalBind,sel,okBind,evalPure]⟩
+-  | some (sec,k) =>
+-    let defn := kind == 0x6ffffffd
+-    let q := Versions.sites f src.size sec.file.pos sec.file.len k defn
+-    let ⟨ss,orig⟩ ← acquire (eval src q)
+-    let ⟨room⟩ ← verified (sec.file.pos+sec.file.len ≤ src.size)
+-    let ⟨fits⟩ ← verified (∀ s ∈ ss, s.2.1+4 ≤ src.size)
+-    let ⟨stable⟩ ← verified (Fit.Local.permits q.run src ws = true)
+-    let ⟨values,projected⟩ ← acquire (VersionFields.filled src ws f ss)
+-    have found := (VersionFields.fromSites src ws f sec.file.pos sec.file.len k defn ss orig room stable fits).trans projected
+-    return ⟨versionOperands defn values,by
+-      simp only [hc] at sel; dsimp only [f] at sel
+-      simp only [Image.versionOperandsAt,evalBind,sel,okBind]
+-      change (eval _ (Versions.wordQuery ..) >>= _) = _
+-      rw [found]; rfl⟩
+-
+-def operands (src : ByteArray) (ws : Writes) (fresh : Image) :
+-    Option (Witness (Image.operands fresh (emit src ws))) := do
+-  let v := emptyPool fresh
+-  let ⟨head,_,h⟩ ← held src ws (fetch ⟨0,64⟩)
+-  let f := format head
+-  let ⟨(),_,abi⟩ ← held src ws (Image.operandAbi v head f)
+-  let ⟨syms,_,hs⟩ ← held src ws (Image.symbolOperands v head f)
+-  let ⟨_,_,runtime⟩ ← held src ws (Image.operandTable v head f 11 6 11)
+-  let ⟨vn,hn⟩ ← versions src ws v head 0x6ffffffe 0x6ffffffe 0x6fffffff
+-  let ⟨vd,hd⟩ ← versions src ws v head 0x6ffffffd 0x6ffffffc 0x6ffffffd
+-  return ⟨Image.dynamicOperands v f ++ syms ++ vn ++ vd,by
+-    change eval _ (Image.operandQuery fresh _) = _
+-    unfold Image.operandQuery
+-    dsimp only [v,emptyPool,f] at h abi hs runtime hn hd ⊢
+-    simp only [evalBind,h,okBind,abi,hs,runtime,hn,hd,evalPure]⟩
+-
+-end Wheel
+diff --git a/editor/proofs/WheelStage.lean b/editor/proofs/WheelStage.lean
+index 0fd57c8..dbddb0c 100644
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -1,4 +1,4 @@
+-import WheelOperands
++import WheelDirectory
+ import FileRealization
+ import Roster
+ open Editor Header Dynamic Acquisition FileReading
+@@ -7,7 +7,7 @@ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.oper
+   Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows
+   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+ open private role idx spelling from Resident
+-open private held from WheelOperands
++open private Image.operandQuery from Editor.Dynamic
+ namespace Wheel
+ deriving instance DecidableEq for Operand
+ def Delivered (src out : ByteArray) (req : Request) : Prop :=
+@@ -36,10 +36,15 @@ def withNames (src : ByteArray) (req : Request)
+   let ws := ix ++ move
+   let ⟨fresh,geom⟩ ← predicted src ws
+   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
+-  let ⟨ops,ho⟩ ← operands src ws fresh
++  let view := View.schedule src ws
++  let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
++  have ho : Image.operands fresh (emit src ws) = .ok ops := by
++    simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
+   let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
+   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
+-  let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
++  let ⟨after,hafter⟩ ← acquire (view.run (Image.objectValues fresh).run)
++  have freshObj : Image.dynamicObjects fresh (emit src ws) = .ok after := by
++    simpa only [view,View.schedule_eq,View.run_source,Image.dynamicObjects] using hafter
+   let ⟨same⟩ ← verified (after = os)
+   have obj : Image.dynamicObjects fresh (emit src ws) = .ok os := freshObj.trans (congrArg Except.ok same)
+   have keeps : keepDynamicObjects v fresh src (emit src ws) = .ok () := by
+diff --git a/editor/proofs/Window.lean b/editor/proofs/Window.lean
+new file mode 100644
+index 0000000..eee6736
+--- /dev/null
++++ b/editor/proofs/Window.lean
+@@ -0,0 +1,74 @@
++import FileReading
++open Editor.Header Acquisition
++namespace Wheel
++/-- A read-only byte sequence observed by its extent and half-open windows. -/
++@[ext] structure View where
++  size : Nat
++  read : Nat → Nat → ByteArray
++
++namespace View
++def source (b : ByteArray) : View := ⟨b.size,b.extract⟩
++theorem source_size (b : ByteArray) : (source b).size = b.size := rfl
++
++def cut (v : View) (start stop : Nat) : View :=
++  ⟨min stop v.size - start, fun i j => v.read (start+i) (min (start+j) stop)⟩
++
++def join (x y : View) : View := ⟨x.size+y.size,fun i j =>
++  if j ≤ x.size then x.read i j else if x.size ≤ i then y.read (i-x.size) (j-x.size)
++  else x.read i j ++ y.read (i-x.size) (j-x.size)⟩
++
++def write (v : View) (w : Nat × ByteArray) :=
++  ((v.cut 0 w.1).join (source w.2)).join (v.cut (w.1+w.2.size) v.size)
++
++theorem cut_source (b : ByteArray) (i j : Nat) : (source b).cut i j = source (b.extract i j) := by
++  ext : 1
++  · exact ByteArray.size_extract.symm
++  · funext k l; exact ByteArray.extract_extract.symm
++
++theorem join_source (a b : ByteArray) : (source a).join (source b) = source (a++b) := by
++  ext : 1
++  · exact ByteArray.size_append.symm
++  · funext i j
++    change (if j ≤ a.size then a.extract i j else if a.size ≤ i then b.extract (i-a.size) (j-a.size)
++      else a.extract i j ++ b.extract (i-a.size) (j-a.size)) = (a++b).extract i j
++    rw [ByteArray.extract_append]
++    by_cases left : j ≤ a.size
++    · rw [ite_eq_left left,ByteArray.extract_eq_empty_iff.mpr (show min (j-a.size) b.size ≤ i-a.size by omega),ByteArray.append_empty]
++    · rw [ite_eq_right left]
++      by_cases right : a.size ≤ i
++      · rw [ite_eq_left right,ByteArray.extract_eq_empty_iff.mpr (show min j a.size ≤ i by omega),ByteArray.empty_append]
++      · rw [ite_eq_right right]
++
++theorem write_source (b : ByteArray) (w : Nat × ByteArray) :
++    (source b).write w = source (w.2.copySlice 0 b w.1 w.2.size) := by
++  change ((source b).cut 0 w.1 |>.join (source w.2) |>.join ((source b).cut (w.1+w.2.size) b.size)) = _
++  simp only [cut_source,join_source,ByteArray.copySlice_eq_append,Nat.zero_add,
++    Nat.sub_zero,ByteArray.extract_zero_size,Std.min_self,ByteArray.size_data]
++
++def schedule (b : ByteArray) (ws : Writes) := ws.foldl write (source b)
++
++theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) := by
++  induction ws generalizing b with
++  | nil => rfl
++  | cons w ws ih => simpa only [schedule,List.foldl_cons,write_source,emit] using ih (w.2.copySlice 0 b w.1 w.2.size)
++
++def run (v : View) : Query α → α
++  | .done a => a
++  | .bytes a k => v.run (k (v.read a.pos a.stop))
++
++theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := by
++  induction q with
++  | done => rfl
++  | bytes a k ih => exact ih _
++
++end View
++end Wheel
++
++namespace Fit
++open Wheel
++def projected (src : ByteArray) (ws : Writes) (a : Area) :=
++  (View.schedule src ws).read a.pos a.stop
++
++theorem window (src : ByteArray) (ws : Writes) (a : Area) (_room : a.stop ≤ src.size) :
++    a.bytes (emit src ws) = projected src ws a := by rw [projected,View.schedule_eq]; rfl
++end Fit
+diff --git a/editor/proofs/lakefile.toml b/editor/proofs/lakefile.toml
+index b47a039..e353425 100644
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -17,5 +17,5 @@ rev = "4af7237d146261353907b06a01b6f3fc06cfa067"
+ [[lean_lib]]
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+-  "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile", "Provider"]
++  "Resident", "FileReading", "NeededGeometry", "Window", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
++  "Compound", "WheelDirectory",  "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile", "Provider"]
