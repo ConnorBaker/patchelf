@@ -1,0 +1,52 @@
+--- Slot.lean
++++ Slot.lean
+@@ -10 +10 @@
+-deriving instance DecidableEq for Area, Entry, Operand, Reference
++deriving instance DecidableEq for Area, Entry
+@@ -38,18 +38,6 @@
+-private theorem got {a : Except String α} (h : a.isOk = true) : ∃ value, a = .ok value := by
+-  cases a with
+-  | ok v => exact ⟨v,rfl⟩
+-  | error => contradiction
+-
+-private def covered (pre : ByteArray) (free : Nat) (ops : List Operand) :
+-    Except String (PLift (∀ op ∈ ops, Covered pre free op)) := do
+-  let ⟨h⟩ ← need "original name aliases the writable prefix" (∀ op ∈ ops,
+-    if Role.isPath (Operand.role op) then Operand.role op = .dynamic 29 ∧ Operand.index op = pre.size
+-    else (StringPool.lookup pre (Operand.index op)).isOk = true ∨ pre.size+free ≤ Operand.index op)
+-  return ⟨by
+-    intro op mem
+-    specialize h op mem
+-    simp only [Covered]
+-    split at h <;> rename_i yes
+-    · simpa only [yes,ite_true] using h
+-    · rw [ite_eq_right yes]
+-      exact h.imp (fun ok => got ok) id⟩
++private instance {ε α} (x : Except ε α) : Decidable (∃ a, x = .ok a) :=
++  decidable_of_iff (x.isOk = true) (by cases x <;> simp [Except.isOk, Except.toBool])
++
++private instance (pre : ByteArray) (free : Nat) (op : Operand) : Decidable (Covered pre free op) := by
++  unfold Covered
++  infer_instance
+@@ -138 +126 @@
+-  let ⟨r,_⟩ ← present rs[split]?
++  let ⟨r,atRow⟩ ← present rs[split]?
+@@ -141 +129,2 @@
+-  let ⟨rosterEq⟩ ← need "pathname has no source row" (rs = left ++ r :: right)
++  have rosterEq : rs = left ++ r :: right :=
++    (List.take_append_drop split rs).symm.trans (by rw [List.drop_eq_getElem?_toList_append, atRow]; rfl)
+@@ -155,3 +144,8 @@
+-  let ⟨index,prior,extent,splitSrc⟩ ← need "original pool or file partition disagrees" (idx r = pre.size ∧
+-    Image.pool v = pre ++ old.push 0 ++ post ∧ st.file = ⟨lead.size,(pre ++ old.push 0 ++ post).size⟩ ∧
+-    (lead ++ pre) ++ old.push 0 ++ (post ++ trail) = src)
++  let ⟨index,prior,extent⟩ ← need "original pool or file partition disagrees" (idx r = pre.size ∧
++    Image.pool v = pre ++ old.push 0 ++ post ∧ st.file = ⟨lead.size,(pre ++ old.push 0 ++ post).size⟩)
++  have splitSrc : (lead ++ pre) ++ old.push 0 ++ (post ++ trail) = src := by
++    calc
++      _ = lead ++ Image.pool v ++ trail := by simp [prior, ByteArray.append_assoc]
++      _ = src := by
++        change src.extract 0 st.file.pos ++ st.file.bytes src ++ src.extract st.file.stop src.size = src
++        simp [Area.bytes, Nat.max_eq_right (show st.file.pos ≤ st.file.stop from Nat.le_add_right _ _)]
+@@ -164 +158 @@
+-  let ⟨cover⟩ ← covered pre (min capacity old.size) ops
++  let ⟨cover⟩ ← need "original name aliases the writable prefix" (∀ op ∈ ops, Covered pre (min capacity old.size) op)
