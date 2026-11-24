@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T02:36:13Z",
+  "updated_utc": "2026-11-24T02:40:55Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected d6a76f2b0 on Lean 4.36.0-rc2 passes 52 of 75 official entries on the pinned seed, with 13 failures and ten skips. C++ passes 65 with ten skips. Lean recognizes 31 of 34 option spellings. The 3234-line ordinary executable and maintained proofs total 3993 Lean lines plus 66 C and 16 Lake lines. Full parity, whole-editor concision at equal coverage and general original-source publication remain open.",
-    "next_action": "For the eight remaining foreign interpreter/RUNPATH requests, derive a public construction from original ordered dynamic names, active program headers and enrolled runtime storage. Reuse the existing virtual-translation law and compare placing the sole RUNPATH first or last against the ordinary cache resolver, active PHDR-byte reader and debugger-slot subscriber. The public pathname, order among NEEDED entries and exact head-insertion theorem have different consumers. State which original resources imply the actual public edit and identify which previous placement or ABI logic can retire. Two property-seed SET/ADD refusals on normal AArch64 files provide independent acceptance controls. The pure first-provider law is closed. Its extension through the actual file setter and a stable filesystem remains open.",
+    "status": "Selected 1dd9b310f (ordinary binary tested on d6a76f2b0) on Lean 4.36.0-rc2 passes 52 of 75 official entries on the pinned seed, with 13 failures and ten skips. C++ passes 65 with ten skips. Lean recognizes 31 of 34 option spellings. The 3234-line ordinary executable and maintained proofs total 3993 Lean lines plus 66 C and 16 Lake lines. Full parity, whole-editor concision at equal coverage and general original-source publication remain open.",
+    "next_action": "For the eight remaining foreign interpreter/RUNPATH requests, derive a public construction from original ordered dynamic names, active program headers and enrolled runtime storage. Reuse the existing virtual-translation law and use the proved first/last equivalence for the actual cache resolver on originals without RUNPATH. Derive source conditions for placement and publication that satisfy the active PHDR-byte and debugger-slot subscribers. The public pathname, order among NEEDED entries and exact head-insertion theorem have different consumers. State which original resources imply the actual public edit and identify which previous placement or ABI logic can retire. Two property-seed SET/ADD refusals on normal AArch64 files provide independent acceptance controls. The pure first-provider law is closed. Its extension through the actual file setter and a stable filesystem remains open.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -122,7 +122,7 @@
         "full_upstream_suite": "52 passed, 13 failed, 10 skipped",
         "receipt_source": "56e177021:editor/tests/upstream-suite.json"
       },
-      "source": "d6a76f2b0acf78313552074a72ced8f3043f470d",
+      "source": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
@@ -232,13 +232,13 @@
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "d6a76f2b0acf78313552074a72ced8f3043f470d",
+        "product": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
         "physical_lean": 353,
         "combined_physical_lean": 3587,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity. Existing FLAGS_1 with a changing operand, effective last row, disjoint directories, original subscriber permission and local encoded-cell condition yields a specific different file and its complete fresh prefix.",
         "part_of_maintained_total": true,
-        "proof_commit": "b3f84950ab5f9c909f84acd6a64df2c8cbf2cff2",
+        "proof_commit": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
         "flags_evidence": "compact-editor/package-options/flags-proof.md"
       },
       "ordinary_main_imports_physical_lean": 3234,
@@ -374,8 +374,8 @@
         "existing_flags_source": "ExistingFlag implies the ordinary setter returns a specific changed file with the requested full fresh prefix. Literal main under positional argv and successful read/write returns 0 and supplies a prefix whose last FLAGS_1 has bit 0x800. Four GNU format pairs, two admitted byte neighbors and one refused changed-byte observer. Installed /usr/bin/true qualifies at ordinal 22; actual edit changes byte 64969 and disables default libc search."
       },
       "maintained_union": {
-        "ordinary_product": "d6a76f2b0acf78313552074a72ced8f3043f470d",
-        "original_file_proof_commit": "b3f84950ab5f9c909f84acd6a64df2c8cbf2cff2",
+        "ordinary_product": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
+        "original_file_proof_commit": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
         "ordinary_lean": 3234,
         "debug_and_existing_flags_lean": 353,
         "paired_public_lean": 203,
@@ -391,7 +391,8 @@
         "first_provider_proof": "../editor/Editor/SearchPath/FirstProvider.lean",
         "first_provider_dependencies": "Init.Data.List.SplitOn.Lemmas on selected 4.36.0-rc2. Batteries supplies the independent argv proofs with access to private declarations.",
         "previous_paired_file_proof_commit": "feacb925e4af0d5478e33ad4396045d74c6d803b",
-        "historical_file_client_costs": "compact-editor/resolution-note/repeat/file-clients.json"
+        "historical_file_client_costs": "compact-editor/resolution-note/repeat/file-clients.json",
+        "paired_file_proof_commit": "37f17a9dd0acd4c3209604f415e86246225133ba"
       },
       "package_path_review": {
         "product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
@@ -416,7 +417,7 @@
       },
       "first_provider": {
         "proof": "../editor/Editor/SearchPath/FirstProvider.lean",
-        "source": "d6a76f2b0acf78313552074a72ced8f3043f470d",
+        "source": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
         "law": "For every requested NEEDED name, List.find? over the standard directory reading of the bytes actually returned by unrestricted pure SHRINK equals that same search on the original bytes. Absolute-directory probes must agree with the stable environment on the original directories for the given name. Duplicate, relative and empty positions and complete misses are admitted.",
         "native": "Two linked dependencies returned 17/31 or 17/43 on the original and on both printed and bare edits. Restricting the allowed prefix selected 29/43. On the original finite directory/name domain the real ELF-header probe reproduces the pure result, including the unresolved system libc name.",
         "scope": "Pure path bytes only. The ELF file setter, actual IO errors and the operating system loader need their own source and resource implications.",
@@ -429,6 +430,16 @@
         "construction": "compact-editor/raw-provider/raw-open/README.md",
         "compiler_comparison": "compact-editor/raw-provider/component-split/README.md",
         "cost": "3234 ordinary after moving to core split and raw opens. Compared with the preceding 4.29 scanner, complete proof-inclusive Lean grew one line and the native bridge grew 23. Compared with 4.36 core split alone, raw opens add three ordinary Lean and 23 C lines."
+      },
+      "proof_only_successor": {
+        "commit": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
+        "tested_executable_source": "d6a76f2b0acf78313552074a72ced8f3043f470d",
+        "changed_file": "editor/Editor/DynamicPrefixProof.lean",
+        "source_sha256": "86238664fa325d34970a8dfe37abb0663068555a154309f81b507d1377ca7c3e",
+        "interface_sha256": "48f92dcb1563377a5494be71a4aecf2a6915e4618d92e88a6d9b6130eabc7c52",
+        "rationale": "Cold Git replay found the sole mismatched interface serialized the absolute source path in an unused simp diagnostic. The proof cleanup removes it. Same native, 23 other product inputs and all test sources unchanged. Official and package results remain attributed to d6a76f2b0.",
+        "independent_cold_replay": "The root verifier rebuilt 60 targets from a fresh Git archive, matched the registered interfaces and exact native, and fresh-kernel-checked all six declarations. Each uses propext, Classical.choice and Quot.sound.",
+        "binding_commit": "37f17a9dd0acd4c3209604f415e86246225133ba"
       }
     },
     "rename_comparison": {
@@ -446,7 +457,9 @@
       "foreign_backing": "compact-editor/foreign-path-inventory/README.md",
       "foreign_result": "All 8 foreign requests have at least 4 spare DYNAMIC entries but no disjoint original nominal LOAD span large enough for the minimally suffix-packed new pool. Actual local native DSO changes permitted placement when an observed relative referent moves by one byte.",
       "active_storage": "compact-editor/foreign-path-inventory/active-storage/README.md",
-      "active_storage_result": "Six originals admit the translated file with both requested paths. Ordinary PowerPC ran against its loader. An enrolled active header byte changed 0 to 1. With the requested insertion order a debugger slot changed 64 to 0. No additional production passes or general retirement of ABI observations."
+      "active_storage_result": "Six originals admit the translated file with both requested paths. Ordinary PowerPC ran against its loader. An enrolled active header byte changed 0 to 1. With the requested insertion order a debugger slot changed 64 to 0. No additional production passes or general retirement of ABI observations.",
+      "resolver_order": "compact-editor/foreign-path-inventory/active-storage/ResolverOrder.lean",
+      "resolver_order_result": "With no original RUNPATH, placing the new tag first or last preserves ordered NEEDED and the actual cache resolver action for any monad and probes. With an earlier RUNPATH the elected value can differ. Both public BUILD attempts on the PowerPC files refused at note publication."
     }
   },
   "continuation": {

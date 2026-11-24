@@ -15,3 +15,6 @@ Use the shared official, maintained, installed, and two saved refusal checks wit
 ```sh
 python3 -B ../replay.py /path/to/upstream /path/to/pure-rc /path/to/raw-429 /path/to/raw-436
 ```
+
+
+The proof-only successor `1dd9b310f` changes three tactic lines in DynamicPrefixProof. This module contributes no ordinary executable import. Independent checks matched the 23 other product inputs, every maintained test source and the complete native SHA-256. The official suite in this receipt ran on `d6a76f2b0`. The joint proof replay authenticates its successor from a fresh archive. [Release manifest](../../../resolution-note/repeat/raw-open-core.json)
