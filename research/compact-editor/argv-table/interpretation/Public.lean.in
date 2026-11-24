@@ -1,0 +1,12 @@
+/-- Complete IO, before knowing which arguments are filenames or which file reads succeed. -/
+theorem CommandLaw.rawArgvAgreement (args : List ByteArray) :
+    Legacy.mainBytes args = mainBytes args :=
+  CommandLaw.bytesTransport (@argvMeaning) args
+
+theorem CommandLaw.textArgvAgreement (args : List String) :
+    Legacy.main args = main args :=
+  CommandLaw.textTransport (@argvMeaning) args
+
+#print axioms CommandLaw.rawArgvAgreement
+#print axioms CommandLaw.textArgvAgreement
+#print axioms CommandLaw.printBeforeTransport

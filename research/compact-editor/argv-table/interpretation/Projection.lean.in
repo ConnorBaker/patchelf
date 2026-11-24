@@ -1,0 +1,16 @@
+private theorem sameInput {α β} (action : CLI α) {f g : α → CLI β} (each : ∀ a, f a = g a) :
+    (action >>= f) = action >>= g := congrArg (action >>= ·) (funext each)
+
+set_option maxHeartbeats 1600000 in
+private theorem projectParser {α : Type} (k : Option Legacy.Command → CLI α)
+    (c : Command) (ws : List Word) :
+    (Legacy.options c.legacy ws >>= k) =
+      (lifted c ws >>= fun x => k (x.map Command.legacy)) := by
+  induction c, ws using lifted.induct <;>
+    (try rw [Legacy.options, lifted]) <;>
+    (try simp only [bind_assoc, pure_bind, Option.map_none] at *) <;>
+    (try simp only [legacy_printAbi, legacy_printSoname, legacy_printStack, legacy_printNeeded,
+      legacy_addDebug, legacy_removePath] at *) <;> (try assumption) <;> (try rfl)
+  all_goals try (apply sameInput; intro v; solve_by_elim)
+  all_goals try (simp only [Command.legacy] at *; repeat' first | rfl | split <;> simp_all only [ite_true,ite_false,pure_bind])
+  all_goals simp_all <;> repeat' first | rfl | split <;> simp_all

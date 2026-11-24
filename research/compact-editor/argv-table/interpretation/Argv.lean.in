@@ -1,0 +1,12 @@
+/-- Raw words, arbitrary prior command and arbitrary effectful continuation. -/
+private theorem argvMeaning {α : Type} (k : Option Legacy.Command → CLI α)
+    (c : Command) (ws : List Word) :
+    (Legacy.options c.legacy ws >>= k) =
+      (options c ws >>= fun x => k (x.map Command.legacy)) := by
+  simpa only [flow] using projectParser k c ws
+
+private theorem argvFromEveryLegacyCommand {α : Type} (k : Option Legacy.Command → CLI α)
+    (c : Legacy.Command) (ws : List Word) :
+    (Legacy.options c ws >>= k) =
+      (options (represent c) ws >>= fun x => k (x.map Command.legacy)) := by
+  simpa only [legacy_represent] using argvMeaning k (represent c) ws
