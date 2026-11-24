@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T04:25:00Z",
+  "updated_utc": "2026-11-24T06:58:42Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected 98216382a recognizes 32/34 option spellings. A first RUNPATH preserves a live debugger reading; --no-sort keeps original header order. Nonempty successful version-clearing requests publish even on a miss. Seed 2085591 gives Lean 52 passes, 13 failures and ten skips vs C++ 65 passes and ten skips. Cost is 3269 ordinary Lean or 4182 with eleven proof roots, plus 66 C and 16 Lake. General original-source publication, full parity and whole-editor concision remain open.",
-    "next_action": "Derive the missing --no-clobber-old-sections meaning across both the old file-origin reader and active table after SONAME/NEEDED insertions. Use the already working upstream and supplied terminal SONAME layouts and the original tag, operand and terminator subscribers to test the candidate. General first-RUNPATH source success still needs the real name/object/relocation validators and publication. --debug still needs operation-specific trace events. The foreign loader families remain tracked by their actual official refusals.",
+    "status": "Selected 5badb5b09 recognizes 32/34 upstream spellings. Missing SONAME and search paths share a constructor. A library can acquire its requested loader alias while retaining an old DYNAMIC record. Official 52 passes, 13 failures, ten skips on seed 2085591 vs C++ 65/0/10. Command 3272 Lean, 4200 with 12 distinct registered statements, plus 66 C and 16 Lake. General source-to-publication, full parity and whole-editor concision remain open.",
+    "next_action": "Test the missing --debug switch on ordinary query, SHRINK and cache BUILD at the actual search, output and failure phases, including PATCHELF_DEBUG and multiple files. For --no-clobber-old-sections, retain specified physical ranges, observable row ordinals after startup, NEEDED order and final Nix references. Whole-table placement alternatives and the shorter dedicated-cache-note writer each fail a real previously working consumer. Select a public construction only with source conditions, independent package readings and full matched cost. General first-name source-to-file publication and foreign-family parity remain open.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,7 +34,7 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 1353,
+        "Editor/Dynamic.lean": 1356,
         "Editor/DynamicPrefixProof.lean": 382,
         "Editor/Header.lean": 381,
         "Editor/Interpreter.lean": 255,
@@ -55,7 +55,7 @@
         "Editor/Versions.lean": 44,
         "Main.lean": 262,
         "Editor/DynamicWire.lean": 32,
-        "Editor/TerminalRow.lean": 54
+        "Editor/TerminalRow.lean": 69
       },
       "native_c": 66,
       "lake_configuration": 16,
@@ -64,7 +64,7 @@
         "comparison.py": 555,
         "debug_permissions.py": 186,
         "deletion.py": 160,
-        "dynamic_objects.py": 108,
+        "dynamic_objects.py": 170,
         "foreign_formats.py": 196,
         "foreign_readers.py": 248,
         "i386_paths.py": 98,
@@ -115,16 +115,15 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 3919,
+      "runtime_and_proof_physical_lean": 3937,
       "previous_product": {
-        "commit": "0e9bd9620e7e8ce01b9d6e62d521e5f19f2470fd",
+        "commit": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
+        "plan": "6df890184:research/current-plan.json",
         "ordinary_physical_lean": 3269,
-        "with_registered_proofs": 4147,
-        "registered_roots": 10,
-        "tests_source": "1c88b14c7cec93b97b34cf4491a84e659164c026",
-        "plan": "8e1f3521f:research/current-plan.json"
+        "with_registered_proofs": 4182,
+        "registered_roots": 11
       },
-      "source": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
+      "source": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
@@ -146,13 +145,13 @@
           "failed": 13,
           "skipped": 10
         },
-        "receipt_sha256": "7661f55272f98ae4b4f8788db27c994297e0da91a15ea9406cdfd7102eb1345f",
-        "compact_native_sha256": "cfebf972d838291d233eb63db6b91ea798e5c78c8b617eca481c9b6c144e58db",
-        "source": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
-        "package_receipt_sha256": "7c7d3fc315739f8386673f87df60efa834d65709f10e8a1b7f2191f51ea8b3a4",
-        "suite_source": "252c3688ace2fbf5700173a75a279c10a60280d2"
+        "receipt_sha256": "43130be83aa294b4516c471010d36e5130cdedee4ff82220899abf5644f0d354",
+        "compact_native_sha256": "5adb124afdfe1e9b4afbe4175744665dd86005413ddd37c99c78d66be934f916",
+        "source": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
+        "package_receipt_sha256": "eddaebea87c491a3cb72d29aec57b77f22df255596a29b439f251c792596e35c",
+        "suite_source": "5430b9796b51cc3709dac4831940dd31c3bd0fa0"
       },
-      "verification": "Root independently rebuilt cfebf972, confirmed clear/miss/current/no-request/missing-table file effects, and checked the 26 product/build/proof and 24 test source hashes. Final run: 590 Lean and 353 C++ invocations, 98 QEMU processes, ten NAR scans and 236 readelf calls. All 147 seeded pairs matched; 97 successful edits returned 42. Nix and Conda consumers, copied installed libz and retained hardlink observations are in the suite receipt.",
+      "verification": "Independent native rebuild matched 5adb124a. Root checked 26 code/proof/build and 24 test hashes. Final suite ran 596 Lean and 358 C++ calls, 98 QEMU, 10 NAR, 236 readelf. All 147 paired property calls matched and 97 running guests returned 42. Fresh archive kernel checked 13 declaration names. Root reopened rows and ran a GNU DSO on nonempty and empty new SONAMEs. Separate loader client confirms provider 37 and original file bytes.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -234,18 +233,18 @@
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "0e9bd9620e7e8ce01b9d6e62d521e5f19f2470fd",
+        "product": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
         "physical_lean": 382,
-        "combined_physical_lean": 3683,
+        "combined_physical_lean": 3686,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity. Existing FLAGS_1 with a changing operand, effective last row, disjoint directories, original subscriber permission and local encoded-cell condition yields a specific different file and its complete fresh prefix.",
         "part_of_maintained_total": true,
-        "proof_commit": "0e9bd9620e7e8ce01b9d6e62d521e5f19f2470fd",
+        "proof_commit": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
         "flags_evidence": "compact-editor/package-options/flags-proof.md",
         "shared_wire_lean": 32
       },
-      "ordinary_main_imports_physical_lean": 3269,
-      "test_python_source": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
+      "ordinary_main_imports_physical_lean": 3272,
+      "test_python_source": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -376,27 +375,27 @@
         "existing_flags_source": "ExistingFlag implies the ordinary setter returns a specific changed file with the requested full fresh prefix. Literal main under positional argv and successful read/write returns 0 and supplies a prefix whose last FLAGS_1 has bit 0x800. Four GNU format pairs, two admitted byte neighbors and one refused changed-byte observer. Installed /usr/bin/true qualifies at ordinal 22; actual edit changes byte 64969 and disables default libc search."
       },
       "maintained_union": {
-        "ordinary_product": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
-        "original_file_proof_commit": "0e9bd9620e7e8ce01b9d6e62d521e5f19f2470fd",
-        "ordinary_lean": 3269,
+        "ordinary_product": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
+        "original_file_proof_commit": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
+        "ordinary_lean": 3272,
         "debug_and_existing_flags_lean": 382,
         "paired_public_lean": 203,
         "clear_encoded_halfword_lean": 21,
-        "total_lean": 4182,
+        "total_lean": 4200,
         "native_c": 66,
         "lake_lean": 16,
         "generic_pair_at_same_public_statements": 209,
-        "scope": "Eleven roots on 98216382a: 3269 ordinary Lean + 382 shared stopped-table/DEBUG/FLAGS + 32 wire + 54 terminal + 182 first-provider + 203 paired file + 21 ordinal + 4 no-sort + 35 clear publication. The same ten previous roots cost 4147; the comparison with separate head/terminal proofs was 4164. Also 66 C and 16 Lake. Dependencies and test drivers are priced separately in the registry.",
-        "paired_replay": "compact-editor/resolution-note/repeat/clear-write.json",
-        "field_and_public_proof_subtotal": 4000,
+        "scope": "13 named roots, 12 distinct statements. insertPath_reads aliases insertName_reads. 3272 ordinary Lean + 382 stopped-table/FLAGS + 32 wire + 69 terminal + 182 first-provider + 203 file + 21 ordinal + 4 no-sort + 35 clear publication. Plus 66 C and 16 Lake. Separate from research-only constructions.",
+        "paired_replay": "compact-editor/resolution-note/repeat/singleton-name.json",
+        "field_and_public_proof_subtotal": 4018,
         "first_provider_lean": 182,
         "first_provider_proof": "../editor/Editor/SearchPath/FirstProvider.lean",
         "first_provider_dependencies": "Init.Data.List.SplitOn.Lemmas on selected 4.36.0-rc2. Batteries supplies the independent argv proofs with access to private declarations.",
         "previous_paired_file_proof_commit": "feacb925e4af0d5478e33ad4396045d74c6d803b",
         "historical_file_client_costs": "compact-editor/resolution-note/repeat/file-clients.json",
         "paired_file_proof_commit": "37f17a9dd0acd4c3209604f415e86246225133ba",
-        "registered_proof_total": 4182,
-        "terminal_stage_proof_lean": 54,
+        "registered_proof_total": 4200,
+        "terminal_stage_proof_lean": 69,
         "terminal_stage_evidence": "../editor/Editor/TerminalRow.lean",
         "no_sort_file_law_lean": 4,
         "shared_dynamic_wire_lean": 32,
@@ -495,6 +494,15 @@
         "proof_lines": 35,
         "ordinary_delta_lines": 0,
         "scope": "For an original version reading fixed by a literal request, a supported header and a successful real input read, the whole argv action equals invoking the in-place write with the original bytes in the post-read world, including stderr and failure handling. A miss republishes an original whose bytes stay fixed. An allowed query preserves mtime. A read-only destination can now cause an observable write error."
+      },
+      "first_soname": {
+        "source": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
+        "scope": "Missing SONAME, RPATH and RUNPATH share a typed result and retain head priority. Each returned file reopens with the chosen name, original ordered readings and retained operands. Numeric source and disjoint byte frame apply at the terminal-write stage after pool placement. Selecting provider 37 also requires the namespace in the tested invocation.",
+        "package": "compact-editor/shared-path-inventory/no-clobber/first-soname/loader/README.md",
+        "cache": "compact-editor/shared-path-inventory/no-clobber/first-soname/README.md",
+        "suite": "compact-editor/shared-path-inventory/no-clobber/first-soname/whole-suite/README.md",
+        "normal_lean_delta": 3,
+        "proof_lines_delta": 15
       }
     },
     "rename_comparison": {
@@ -528,7 +536,22 @@
       "debug_trace": "compact-editor/layout-options/debug/README.md",
       "debug_trace_result": "Equal file bytes can have different write effects. C++ rewrites a versioned original and advances its mtime after a successful nonempty clear request, even with an absent symbol. An identity OSABI edit leaves mtime alone. Three file-boundary diagnostics lose operation-specific events.",
       "no_clobber_trial": "compact-editor/shared-path-inventory/no-clobber/trial/README.md",
-      "no_clobber_result": "A two-line interpreter protection passed nine package edits, but a missing-SONAME insertion published the wrong tag at a fixed old DYNAMIC offset. The requested active name was correct and the package changed status 1 to 0. ADD-NEEDED leaves tag 1 but changes its operand. Candidate excluded."
+      "no_clobber_result": "A two-line interpreter protection passed nine package edits, but a missing-SONAME insertion published the wrong tag at a fixed old DYNAMIC offset. The requested active name was correct and the package changed status 1 to 0. ADD-NEEDED leaves tag 1 but changes its operand. Candidate excluded.",
+      "fixed_origin": "compact-editor/shared-path-inventory/no-clobber/fixed-origin/README.md",
+      "copied_load": "compact-editor/shared-path-inventory/no-clobber/reback/README.md",
+      "ordered_needed_readers": "compact-editor/shared-path-inventory/no-clobber/whole-table/README.md",
+      "copied_load_nix_references": "compact-editor/shared-path-inventory/no-clobber/reback/store-references/README.md",
+      "ordered_lean_reader": "compact-editor/debug-source/scan-comparison/ordered/README.md",
+      "dedicated_note_coverage": "compact-editor/resolution-note/section-owners/whole-suite/README.md",
+      "dedicated_note_result": "596 maintained Lean calls passed and downstream C++ can reuse the new note. The path-change cache rebuild on main-stale loses one official pass, and a program-header count changes in a running consumer. Rebinding old SHT_NOTE coordinates instead changes a native section reader from 0 to 1."
+    },
+    "source_selection_review": {
+      "baseline": "98216382abaaaabcbb7040f9e73c85c4b45e5ca0",
+      "consumer": "A library reopened by pathname reads bytes at its original file offset; the dynamic loader selects the active SONAME and uses it to satisfy a later DT_NEEDED.",
+      "discriminator": "Vary the observed old range from a preceding row to the original terminator and operand. Reopen the same output through its own headers and run an independent client with no on-disk library under the requested SONAME.",
+      "ordinary_candidate": "Share the checked insertion of a missing singleton name across first SONAME, RPATH and RUNPATH. Preserve head priority and refusals when both placements conflict. Compare public reads, the source theorem, proof list and full cost.",
+      "flag_candidate": "Compare moving the writable DYNAMIC backing with changing the old terminator. The former must preserve retained file-origin bytes and actual virtual reads and startup writes, including RELRO. An unflagged singleton improvement cannot establish the full switch.",
+      "evidence": "compact-editor/shared-path-inventory/no-clobber/trial/README.md"
     }
   },
   "continuation": {
@@ -685,6 +708,9 @@
     "resolution_note_source": "compact-editor/resolution-note/repeat/README.md",
     "symbol_package": "compact-editor/rename-lookup/public-command/README.md",
     "symbol_lookup": "compact-editor/rename-lookup/hash-format/README.md",
-    "clear_version": "compact-editor/clear-version/README.md"
+    "clear_version": "compact-editor/clear-version/README.md",
+    "first_soname": "compact-editor/shared-path-inventory/no-clobber/first-soname/whole-suite/README.md",
+    "original_and_live_dynamic": "compact-editor/shared-path-inventory/no-clobber/whole-table/README.md",
+    "cache_owner_comparison": "compact-editor/resolution-note/section-owners/README.md"
   }
 }
