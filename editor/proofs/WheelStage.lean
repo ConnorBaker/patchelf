@@ -4,7 +4,7 @@ import Roster
 open Editor Header Dynamic Acquisition FileReading
 open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
-  Operand.width image readings pathRetirement assign hasProgram place keepDynamicObjects windows
+  Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows
   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
 open private refsIn graph from Roster
 open private role idx spelling from Resident
@@ -30,9 +30,9 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
   let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
   let ⟨empty⟩ ← verified (retired = [])
   have retire := ret.trans (congrArg Except.ok empty)
-  let ⟨(pool,ix),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
+  let ⟨(pool,original),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
   let ⟨absent⟩ ← verified (cacheMarker src = false)
-  let ⟨permit⟩ ← verified (preserves src support.2 ix = true)
+  let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
   let ws := ix ++ move
   let ⟨fresh,geom⟩ ← predicted src ws
@@ -53,7 +53,7 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
       edit src req page = .ok (emit src ws) := by
-    exact Fit.fileRealization hv hr program orig retire picked absent permit placement
+    exact Fit.licensedRealization hv hr program orig retire picked absent permit placement
       (by simp [ws]) geom keeps reread wanted rfl (by simp)
   return ⟨(pool.size == (Image.pool v).size,ws),by
     constructor

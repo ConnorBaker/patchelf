@@ -5,6 +5,7 @@ open Editor Editor.Dynamic
 open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
 open private atIndex from Editor.StringPool
 namespace Resident
+deriving instance ReflBEq for Role
 
 def firstStored (pool : ByteArray) (i : Nat) (name : ByteArray) : Option Nat :=
   ((atIndex pool name i) <|> StringPool.stored pool name).map Subtype.val
@@ -29,15 +30,13 @@ def writes (f : Header.Format) (request : Request) (winner : Reference → Nat)
     (Operand.offset (Reference.toOperand r), f.encode (winner r) (Operand.width (Reference.toOperand r))) :: ws
 
 private theorem fixedFold {σ α β ε : Type} (s : σ) (xs : List α)
-    (step : β → α → StateT σ (Except ε) β) (update : β → α → β)
-    (same : ∀ x ∈ xs, ∀ acc, (step acc x).run s = .ok (update acc x,s)) (acc : β) :
-    (xs.foldlM step acc).run s = .ok (xs.foldl update acc,s) := by
+    (step : σ × β → α → Except ε (σ × β)) (update : β → α → β)
+    (same : ∀ x ∈ xs, ∀ acc, step (s,acc) x = .ok (s,update acc x)) (acc : β) :
+    xs.foldlM step (s,acc) = .ok (s,xs.foldl update acc) := by
   induction xs generalizing acc with
   | nil => rfl
   | cons x xs ih =>
-    rw [List.foldlM_cons,List.foldl_cons]
-    show (do let (acc,s') ← (step acc x).run s; (xs.foldlM step acc).run s') = _
-    rw [same x List.mem_cons_self]
+    rw [List.foldlM_cons,List.foldl_cons,same x List.mem_cons_self]
     exact ih (fun a ha => same a (List.mem_cons_of_mem _ ha)) _
 
 /-- Resident requests keep this pool and produce only the elected encoded-word assignments. -/
@@ -50,38 +49,25 @@ theorem assignResident {f : Header.Format} {pool : ByteArray} {rs : List Referen
         winner r < 256^(Operand.width (Reference.toOperand r))) :
     assign f pool rs request keep = .ok (pool, rs.foldl (writes f request winner) []) := by
   unfold assign
-  generalize h : StateT.run (m := Except String) (σ := ByteArray) (α := Header.Writes) (List.foldlM _ _ rs) pool = result
-  have loop : result = .ok (rs.foldl (writes f request winner) [],pool) := by
-    rw [←h]
-    apply fixedFold
-    intro r hr acc
-    have hr' := roles r hr
-    have hc := changed r hr
-    have reflRole : (role r != role r) = false := by
-      cases role r <;> first | rfl | change (!( _ == (_ : Nat))) = false; simp
-    by_cases hs : (request (role r,spelling r)).2 = spelling r
-    · simp only [role,idx,spelling] at *
-      simp [writes,role,idx,spelling,hr',reflRole,hs,StateT.run,StateT.pure]
-      rfl
-    · obtain ⟨clean,hit,bound⟩ := hc hs
-      obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
-          (keep && role r == .dynamic 14) = false := by
-        rcases plain r hr hs with h|h
-        · simp [h]
-        · rw [h]; cases keep <;> decide
-      have choice := chosen clean hit
-      have hn := beq_eq_false_iff_ne.mpr hs
-      simp only [role,idx,spelling] at *
-      simp only [writes,role,idx,spelling,hr',reflRole,hn,Bool.false_eq_true,ite_false,Bool.false_and,
-        Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
-      change (do let (k,st) ← (nameIndex _ _).run pool
-                 let (_,st') ← (liftM (require (k < 256^_) _) : StateT ByteArray (Except String) Unit).run st
-                 return ((if k == _ then acc else _),st')) = _
-      rw [choice]
-      simp [bind,Except.bind,StateT.run,require,bound]
-      rfl
-  rw [loop]
-  rfl
+  apply fixedFold
+  intro r hr acc
+  have hr' := roles r hr
+  have hc := changed r hr
+  by_cases hs : (request (role r,spelling r)).2 = spelling r
+  · simp only [role,idx,spelling] at *
+    simp [writes,role,idx,spelling,hr',beq_self_eq_true,bne,hs,pure,Except.pure]
+  · obtain ⟨clean,hit,bound⟩ := hc hs
+    obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
+        (keep && role r == .dynamic 14) = false := by
+      rcases plain r hr hs with h|h
+      · simp [h]
+      · rw [h]; cases keep <;> decide
+    have choice := chosen clean hit
+    have hn := beq_eq_false_iff_ne.mpr hs
+    simp only [role,idx,spelling] at *
+    simp only [writes,role,idx,spelling,hr',beq_self_eq_true,bne,hn,Bool.false_eq_true,ite_false,Bool.false_and,
+      Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
+    simp [choice,bind,Except.bind,pure,Except.pure,require,bound]
 
 
 theorem firstStored_of_read {pool : ByteArray} {i : Nat} {name : ByteArray}

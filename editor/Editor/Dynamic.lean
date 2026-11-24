@@ -1,3 +1,4 @@
+import Std.Data.Iterators.Producers.Range
 import Editor.AreaQuery
 import Editor.Header
 import Editor.StringPool
@@ -782,20 +783,35 @@ private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (add
   else .error "embedded NUL in dynamic name"
 
 private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
-  let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
+  refs.foldlM (init := (original,[])) fun (pool,words) r => do
     let (role,name) := request (r.role,r.name)
-    let mut ws := writes
-    if role != r.role then
-      require (r.role.isPath && role.isPath) "unsupported change of string reference role"
-      ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
-    if name == r.name then return ws
+    if role != r.role then require (r.role.isPath && role.isPath) "unsupported change of string reference role"
+    let words := if role == r.role then words else (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: words
+    if name == r.name then return (pool,words)
     let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
     let preferred := if !dependency then r.index else if r.role == .dynamic 1 && name.size ≤ r.name.size then
       r.index+(r.name.size-name.size) else original.size
-    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
+    let (index,next) ← (nameIndex preferred name (keepPool && r.role == .dynamic 14)
+      (if dependency then some original.size else none)).run pool
     require (index < 256^r.width) "string index exceeds reference field"
-    return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
-  return (pool,writes)
+    return (next,if index == r.index then words else (r.offset,f.encode index r.width) :: words)
+
+/-- For a retained numeric field, choose a resident spelling whose encoded bytes preserve its readers. -/
+private def licensedWord (src pool name : ByteArray) (spans : List Area) (pos width : Nat) : Option Nat :=
+  (0...pool.size).iter.find? fun i => pool[i]? == some (name[0]?.getD 0) && i < 256^width &&
+    Header.preserves src spans [(pos,(Header.format src).encode i width)] && (StringPool.lookup pool i).toOption == some name
+
+private def retainIndices (src pool : ByteArray) (spans : List Area) (refs : List Reference)
+    (request : Request) (keep : Bool) (ws : Writes) : E Writes := do
+  if Header.preserves src spans ws then return ws
+  let err := "name assignment changes observed storage"
+  require (!keep) err
+  ws.mapM fun w => do
+    if Header.preserves src spans [w] then return w
+    let some r := refs.find? (fun r => r.offset == w.1 && r.width == w.2.size &&
+      (request (r.role,r.name)).2 != r.name) | throw err
+    let some i := licensedWord src pool (request (r.role,r.name)).2 spans w.1 r.width | throw err
+    return (w.1,(Header.format src).encode i r.width)
 
 /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
     can subscribe to its parsed table instead of all its representation bytes. -/
@@ -1369,7 +1385,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
-  require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+  let indices ← retainIndices src pool rs.2 refs request keepPool indices
   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
   let atSource := v.atPool clean
   let out := emit src (indices ++ atSource ++ placements)
