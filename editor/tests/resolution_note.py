@@ -119,6 +119,26 @@ int main(int argc,char **argv) {
             out=d/'property-out.so'
             run([tool,'--build-resolution-cache','--output',out,request])
             observe(out,descriptor(a),31,probe)
+        # The existing NOTE can grow on the original LOAD page while a package
+        # reads its program-header count. The new named section changes e_shnum.
+        from interpreter import address_of_object, symbol_bytes
+        run(['cc','-fuse-ld=bfd','-fPIC','-shared','-nostdlib','-Wl,--build-id=sha1',
+             f'-Wl,-rpath,{a}','-x','c','-','-x','none',a/lib,'-o',request],
+            data='char header_byte; extern int package_version(void); int probe(void) { return package_version(); }')
+        source=request.read_bytes()
+        for offset in (56,60):
+            request.write_bytes(address_of_object(source,b'header_byte',offset,sections))
+            before=symbol_bytes(request,'header_byte',1)
+            observe(request,None,31,probe)
+            out.write_bytes(b'untouched')
+            result=run([compact,'--build-resolution-cache','--output',out,request],ok=False)
+            if offset==56:
+                assert result.returncode==0 and not result.stdout
+                assert symbol_bytes(out,'header_byte',1)==before
+                observe(out,descriptor(a),31,probe)
+            else:
+                assert result.returncode==1 and 'cache metadata has another reader' in result.stderr
+                assert out.read_bytes()==b'untouched'
     # Grow the pool across a cache edit. Comparing only SECTION symbol names
     # misses a stale st_value when its defining section retains the same index.
     empty = d / ('unused-' + 'x'*230)

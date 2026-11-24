@@ -34,10 +34,7 @@ theorem changed (file : String) (old new path : ByteArray) {src mid original ns}
   simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,withHeader,config,fileCommand,afterInterpreterPrint,header,roots,active,runpath,noLegacy,stage,afterPath,
     ResolutionCache.edit,cache,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
 
-def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 :=
-  fileErrors do
-    if let some out ← remaining then writeOutput file out
-    return 0
+abbrev publication (file : String) (remaining : IO (Option ByteArray)) := CommandLaw.publication file remaining
 
 theorem file (file old new path : String) (src mid : ByteArray)
     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false)
@@ -46,13 +43,7 @@ theorem file (file old new path : String) (src mid : ByteArray)
     mainBytes ((args file old new path).map String.toUTF8) w =
       publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none (some path.toUTF8) (parsed file old new path plain literal)]
-  unfold config at changeAt
-  simp only [String.toUTF8] at changeAt
-  simp [fileAction,fileErrors,publication,bindIO,catchIO,readFileMode_quiet quiet read,changeAt]
-
-  cases afterPath src mid old.toByteArray new.toByteArray path.toByteArray wr with
-  | error => rfl
-  | ok value state => cases value <;> rfl
+  exact (atRead _ (readFileMode_quiet quiet read)).trans (congrArg (fun act => publication file act wr) changeAt)
 
 def first (src : ByteArray) (file old new path : String) :
     Option {ws : Header.Writes // (∀ page, edit src (setSearchPath true path.toUTF8) page = .ok (emit src ws)) ∧

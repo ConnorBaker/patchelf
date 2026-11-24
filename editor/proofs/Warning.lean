@@ -26,6 +26,6 @@ theorem CommandLaw.build_no_search (file : String) (plain : file.startsWith "-" 
     change (match warn.toBaseIO w' with | ⟨_,s⟩ => EST.Out.ok (ε := IO.Error) () s) = _
     cases warn.toBaseIO w'; rfl
   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
-  simp only [fileErrors,fileAction,catchIO,bindIO,read,act,reported,pureIO]
+  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,act,reported,pureIO]
   simp
   rfl

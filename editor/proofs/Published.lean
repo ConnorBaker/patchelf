@@ -39,7 +39,7 @@ theorem CommandLaw.build_mode
     cases d <;> simp [trace,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
   refine ⟨t,?_,ht⟩
   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
-  simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
+  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,ac,he]
   simp
   rfl
 

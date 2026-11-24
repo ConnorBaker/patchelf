@@ -39,6 +39,5 @@ def construct (src : ByteArray) (file old new path : String) : Option (Publicati
   return ⟨firstWrites,secondWrites,stage,dependencies,named,different,by
     intro w env wr plain literal quiet read
     rw [finish w env wr plain literal quiet read,remaining]
-    apply writeResult_of
-    rfl⟩
+    exact publishWrite _ rfl⟩
 end Wheel

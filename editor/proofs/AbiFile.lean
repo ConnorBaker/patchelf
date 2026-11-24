@@ -34,6 +34,5 @@ theorem changed (keep : Bool) (file name : String) (plain : file.startsWith "-" 
       pure (some (Header.setOsAbi src abi)) := by
     cases keep <;> simp [fileEdit,fileCommand,head,parsedName,ne,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
   rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
-  apply writeResult_of
-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO]
+  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
 end OSAbi

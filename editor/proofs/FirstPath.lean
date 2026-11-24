@@ -96,5 +96,4 @@ theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWit
   rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
     (emptyParsed file keep add plain)]
   unfold emptyCommand at action
-  apply writeResult_of
-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO]
+  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))

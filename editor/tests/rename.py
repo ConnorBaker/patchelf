@@ -2,6 +2,7 @@
 from pathlib import Path
 import os
 import struct
+import subprocess
 
 
 def fixture(output, style, library):
@@ -38,6 +39,7 @@ def check(reference, compact, work, library, sections, run):
             assert (result.returncode, result.stdout, result.stderr) == (1, b'', b'patchelf: ' + os.fsencode(mapping) + error + b'\n')
     probe = d / 'lookup'
     run(['cc', '-Wall', '-Werror', Path(__file__).with_name('rename_lookup.c'), '-ldl', '-o', probe])
+    streamed_map(reference, compact, d, library, probe, run)
     for style in ('gnu', 'sysv', 'both'):
         original = d / (style+'.so')
         fixture(original, style, library)
@@ -87,6 +89,32 @@ def check(reference, compact, work, library, sections, run):
         cleared_versions(reference, compact, original, probe, style, index, run)
     empty_buckets(compact, d, probe, library, sections, run)
     watched_hash_bytes(compact, d, library, sections, run)
+
+
+def streamed_map(reference, compact, work, library, probe, run):
+    original = work / 'stream.so'
+    output = work / 'stream-edited.so'
+    library(original, 'int old_api(void){return 73;}', '-Wl,--hash-style=both')
+    row = b'old_api new_api\n'
+    for tool in (reference, compact):
+        for body, error in ((row + b' \t\n', b''), (row + b'missing\n',
+                b'patchelf: /dev/stdin:2: Map file line is missing the second element\n')):
+            output.write_bytes(b'prior')
+            args = [tool, '--rename-dynamic-symbols', '/dev/stdin', '--output', output, original]
+            with subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+                proc.stdin.write(body)
+                proc.stdin.flush()
+                try:
+                    status = proc.wait(timeout=5)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                assert (status, proc.stdout.read(), proc.stderr.read()) == (int(bool(error)), b'', error)
+            if error:
+                assert output.read_bytes() == b'prior'
+            else:
+                assert run([probe, output, 'old_api']).stdout == 'absent\n'
+                assert run([probe, output, 'new_api']).stdout == '73\n'
 
 
 def cleared_versions(reference, compact, original, probe, style, index, run):

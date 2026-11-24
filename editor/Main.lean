@@ -22,17 +22,9 @@ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.is
 
 @[extern "editor_write_raw"]
 private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
-@[extern "editor_is_dir_raw"]
-private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
-private def Word.read : Word → IO ByteArray
-  | .text s => IO.FS.readBinFile s
-  | .raw b => do (← SearchPath.openBytes b).readBinToEnd
 private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
   | .text s => Editor.writeOutput s data
   | .raw b => writeRaw (b.push 0) data
-private def Word.isDir : Word → IO Bool
-  | .text s => (System.FilePath.mk s).isDir
-  | .raw b => isDirRaw (b.push 0)
 
 private structure Command where
   keepOld : Bool := false
@@ -82,21 +74,22 @@ private def argument (w : Word) : CLI ByteArray := match w with
   | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
   | .raw b => if b[0]? == some 64 then readInput (.ofBytes (b.extract 1 b.size)) else pure b
 
+@[extern "editor_read_map_line"]
+private opaque readMapLine (input : @& IO.FS.Handle) : BaseIO ByteArray
+
 /-- The map is byte-oriented. A blank line ends this file, and only the first two words matter. -/
 private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRename.NameMap := do
-  let bytes ← match ← path.read.toBaseIO with
-    | .ok b => pure b
+  let input ← match ← (SearchPath.openBytes path.bytes).toBaseIO with
+    | .ok h => pure h
     | .error (.noFileOrDirectory ..) => path.fail "Cannot open map file " ": No such file or directory"
     | .error (.permissionDenied ..) => path.fail "Cannot open map file " ": Permission denied"
-    | .error e => if ← path.isDir then pure .empty else throwThe IO.Error e
+    | .error e => throwThe IO.Error e
   let space (b : UInt8) := b == 32 || (9 ≤ b && b ≤ 13)
   let mut pairs := prior
-  let mut start := 0
   let mut number := 1
-  for stop in [:bytes.size+1] do
-    if stop < bytes.size && bytes[stop]! != 10 then continue
-    let chars := (bytes.extract start stop).toList
-    let (source,rest) := (chars.dropWhile space).span (!space ·)
+  repeat
+    let line ← readMapLine input
+    let (source,rest) := (line.toList.dropWhile space).span (!space ·)
     if source.isEmpty then break
     let from_ := ByteArray.mk source.toArray
     let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
@@ -107,7 +100,6 @@ private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRen
     if from_.data.contains 64 || to.data.contains 64 then fail ("Name pair contains version tag: ".toUTF8 ++ from_ ++ " ".toUTF8 ++ to)
     pairs := next
     number := number + 1
-    start := stop + 1
   return pairs
 
 /-- Match the LP64 upstream CLI's decimal strtol prefix followed by a signed-int cast. -/
