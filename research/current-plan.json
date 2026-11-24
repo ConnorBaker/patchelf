@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T01:42:13Z",
+  "updated_utc": "2026-11-24T01:48:27Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -9,7 +9,7 @@
   },
   "current_gate": {
     "status": "The selected command e9b1ef486 recognizes 31 of 34 upstream spellings and passes 51 official entries, with 14 failures and 10 skips. The ordinary closure is 3215 physical Lean lines. The maintained union with its selected field and source proofs is 3790, plus 43 C and 16 build lines. The existing FLAGS_1 source-to-command theorem covers a genuinely changed file. Whole-product parity and small total size at matched guarantees remain open.",
-    "next_action": "Use shared-rpath.sh to decide which old pool bytes can retire after a move. Compare the default and --no-clobber-old-sections on sources differing in independent ownership. Read the actual mapped path and exported value, count remaining strings and test a local program reading the previous location. Price a standard byte-window/digits bridge on both existing FLAGS_1 and version halfword proofs. Recheck source sufficiency, publication and total size before adoption.",
+    "next_action": "Decide two ordinary command corrections with the whole suite: path behavior on actual split-debug companions by operation and phase, and the provider qualification needed to keep a working fallback during SHRINK. Compare stdout before errors, both files and process results. The measured old-pool and eight-ABI cases require a different realization or source contract; removing protection or using an unclaimed gap has been refuted. Compare unchanged-runtime proof-only fixed-width laws against measured digit implementations before selecting another codec.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -394,7 +394,9 @@
       "old_pool": "compact-editor/shared-path-inventory/README.md",
       "old_pool_result": "Clean original has 103 bytes of dynamic names, 0 free before and 1 after. Long SET produces 4 copies vs upstream 3. A linked private reader observes the previous spelling even after stripping the linker symbol. Blind cleanup changes it. --no-sort leaves counts fixed. --no-clobber gives 5 copies vs compact 4 on long to longer.",
       "provider": "compact-editor/raw-provider/README.md",
-      "provider_result": "Readable wrong-machine provider qualifies for cache; using readability for shrink loses the usable provider. On a raw 0xff directory cache works, compact shrink refuses. Both actual shrink tools can lose a working fallback on same-machine EI_CLASS change."
+      "provider_result": "Readable wrong-machine provider qualifies for cache; using readability for shrink loses the usable provider. On a raw 0xff directory cache works, compact shrink refuses. Both actual shrink tools can lose a working fallback on same-machine EI_CLASS change.",
+      "foreign_backing": "compact-editor/foreign-path-inventory/README.md",
+      "foreign_result": "All 8 foreign requests have at least 4 spare DYNAMIC entries but no disjoint original nominal LOAD span large enough for the minimally suffix-packed new pool. Actual local native DSO changes permitted placement when an observed relative referent moves by one byte."
     }
   },
   "continuation": {
@@ -480,8 +482,17 @@
     "same_version_mathlib_codec": {
       "commit": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
       "declaration": "Nat.setInvOn_digitsAppend_ofDigits",
-      "status": "Source checked for 4.29.1. Core ByteArray framing compiled. Bridge to actual emitter and matched complete proof cost remain open.",
-      "review": "denotational-design-review.md"
+      "status": "Compiled the fixed-width bijection on both real callers with ordinary Mathlib and with proof-only Mathlib linked to a core candidate. All prior registered command proofs compile on all three. The ordinary runtime stays on the selected existing encoder.",
+      "review": "compact-editor/field-codec/README.md",
+      "selected_total_lean": 3790,
+      "core_total_lean": 3828,
+      "core_with_mathlib_proof_lean": 3859,
+      "direct_mathlib_total_lean": 3820,
+      "native_bytes": [
+        6745200,
+        6740848,
+        174181904
+      ]
     }
   },
   "history": {
