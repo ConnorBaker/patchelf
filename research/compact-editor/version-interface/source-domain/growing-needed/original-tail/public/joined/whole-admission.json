@@ -1,0 +1,71 @@
+{
+  "additional_imported_modules": {
+    "GeometryInclusion": {
+      "lines": 77,
+      "olean_sha256": "6a7bd939a9e1491f72c20526e53cb3f08e053b2e9fc2c0e978d27f55047b425a",
+      "source_sha256": "aba678a7707da9efff4993e734efbc6e138345458dbfc88317d25405a9d50c41"
+    },
+    "GrowthAdmission": {
+      "lines": 122,
+      "olean_sha256": "4088e4cb01719fac85e1edba63b1c034bb8dd0e11e70b1c4dc338ddf6bc2267a",
+      "source_sha256": "cd57c0a01a2ae2f2c7a9e5fbd5bf6742175546b312a360a390b3f4e7a7987910"
+    },
+    "NamedAdmission": {
+      "lines": 178,
+      "olean_sha256": "898bc9950dbcbf18424306b99deb012c79d1f791147f6d242494509a27a06971",
+      "source_sha256": "83b548488662efba3e2d068ddd61b513a3260e66f5e5a590ee612b9ca9cc2544"
+    },
+    "NamedOriginal": {
+      "lines": 66,
+      "olean_sha256": "e14d736ec5b68ac75d1df70d769d9af3f702142bb30cc0e38292092ee6f68a9f",
+      "source_sha256": "1185f9697554870ac45c560e290e0d587763af1206b9957af8906b655132b29c"
+    },
+    "NumericAdmission": {
+      "lines": 81,
+      "olean_sha256": "1aa65c95a58c245a99d44635f166d38e41c6a2852f01f240539d00e275e681a1",
+      "source_sha256": "0a6bf743f8b13c4a5f0cf9995d805ef35db1dbb721ab613b6c268a35e326ee75"
+    },
+    "ObjectAdmission": {
+      "lines": 30,
+      "olean_sha256": "e194048b5a30f90dd80f69dbbc80a680d8db459da7d97afd965eb20327f1bf83",
+      "source_sha256": "cf924a309448732e5dfff3683ca0184f1f46a6bcef773150ddfa14434850275f"
+    },
+    "PublicCarry": {
+      "lines": 86,
+      "olean_sha256": "2ec7f315ee064955571e4a99189a406b3b5acf6a880de3aa5eddf539f5445239",
+      "source_sha256": "dcee95abc7b51fe12ac05c98df1171932967f7d19835bc32651aa86488ee7bb4"
+    },
+    "TraceResources": {
+      "lines": 53,
+      "olean_sha256": "7205a27ae296fa47d2bc721e961b354a69b4b3cd038a348f6df5c6dbcadc33ad",
+      "source_sha256": "6407c7d910b26774d4b004ab3be93639177543eb930c65dab93ce90ab82255bd"
+    }
+  },
+  "directory_receipt_sha256": "d70eeec58ff586f0cb5f092f6997adfbbff5c75ffd0169de89b823e2d5d81832",
+  "full_lean": 9361,
+  "geometry": "765f7a4bec3392bb624cd2cdc828e5be94750e54",
+  "joined_receipt_sha256": "606db456a3c123de03a2f701a7ebe675fd4ea934911c1b6f4c1fefc50b2fdb0f",
+  "joined_source_proof": "6c18fbd067fa39b01143c6299a58bd87a8e129da",
+  "kernel": {
+    "api": [
+      "'Wheel.carriesFile' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "Wheel.carriesFile {src : ByteArray} {file old new path : String} (x : Wheel.Publication src file old new path) :",
+      "  Wheel.fromSource src file old new path = some x \u2192 Wheel.construct src file old new path = some x"
+    ],
+    "checker_client": "import PublicCarry\n#print axioms Wheel.carriesFile\n#check Wheel.carriesFile\n",
+    "command": "leanchecker --fresh SourceAll",
+    "cone": "e9afa42bece9773de503fbedc86dbd26540b9ddda465648f8f5842a678125175",
+    "result": 0
+  },
+  "new_source_qualification_lean": 1295,
+  "numeric_object": "4d8e34a04",
+  "ordinary_executable_lean": 4004,
+  "ordinary_extra_executable_modules": 0,
+  "ordinary_native": "c69216893cdc72af3cf86014f34c5cd26dc5eddf28e62c55b876773b246298dc",
+  "registered_release_lean": 7373,
+  "replayed_four_real_inputs": true,
+  "scope": "\u2200 src file old new path, \u2200 x, Wheel.fromSource src file old new path = some x \u2192 Wheel.construct src file old new path = some x",
+  "selected_qualifier": "Wheel.construct",
+  "source_release": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74",
+  "unchanged_c_lake": 119
+}
