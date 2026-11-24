@@ -1,0 +1,161 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -169,16 +169,15 @@
+ private def debugLine (msg : ByteArray) : BaseIO Unit :=
+   discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
+ 
+-private def change (src : ByteArray) (c : Command) : IO ByteArray := do
++@[simp] private def afterInterpreterPrint (src : ByteArray) (c : Command) : IO ByteArray := do
+   let trace : Option (ByteArray → IO Unit) := if c.debug then some (fun msg => liftM (debugLine msg)) else none
+-  IO.ofExcept (Header.check src)
+-  if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   if c.printAbi then
+     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
+     IO.println (Header.display abi)
+   let header ← match c.abi with
+     | none => pure src
+     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
++  let mut retired : Option Header.Area := none
+   let mut b := header
+   if c.printSoname || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+@@ -189,9 +188,10 @@
+         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
+       if let some name := c.soname then
+         if old != some name then
+-          if c.keepOld then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
++          if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
++          if c.keepOld then retired := some (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
+           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+-            else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
++            else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
+           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+@@ -267,11 +267,19 @@
+     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+   if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
+     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
++  if let some pool := retired then
++    unless pool.bytes header == pool.bytes edited && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
++      throw (IO.userError "changed original SONAME pool or elected name")
+   if c.keepOld && !c.interpreter.isEmpty then
+     let s ← IO.ofExcept (Interpreter.site src)
+     unless s.entry.file.bytes src == s.entry.file.bytes edited do
+       throw (IO.userError "changed original interpreter storage")
+   return edited
++
++private def change (src : ByteArray) (c : Command) : IO ByteArray := do
++  IO.ofExcept (Header.check src)
++  if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
++  afterInterpreterPrint src {c with printInterpreter := false}
+ 
+ def main (args : List String) : IO UInt32 := do
+   try
+@@ -294,7 +302,6 @@
+     (← IO.getStderr).putStrLn s!"patchelf: {e}"
+     return (1 : UInt32)
+ 
+-set_option maxHeartbeats 1000000 in
+ /-- Printing the original interpreter precedes the same edit, including its later failures. -/
+ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+     change src {c with printInterpreter := true} = (do
+@@ -302,7 +309,4 @@
+       line (← IO.ofExcept (Interpreter.printName src))
+       change src {c with printInterpreter := false}) := by
+   dsimp only [change]
+-  suffices ∀ (h : Except String Unit) (name : IO ByteArray) (next : IO ByteArray),
+-      (do IO.ofExcept h; line (← name); next) = (do IO.ofExcept h; line (← name); IO.ofExcept h; next) from
+-    this (Header.check src) (IO.ofExcept (Interpreter.printName src)) _
+-  rintro (u | e) name next <;> rfl
++  cases Header.check src <;> rfl
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -562,13 +562,13 @@
+   return ws
+ 
+ /-- Interpret one changed or newly required name at its preferred original index. -/
+-private def nameIndex (preferred : Nat) (name : ByteArray) : StateT ByteArray E Nat := fun pool =>
++private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) : StateT ByteArray E Nat := fun pool =>
+   if clean : 0 ∉ name.data then
+-    let chosen := StringPool.internAt pool preferred name clean
++    let chosen := StringPool.internAt pool preferred name clean fresh
+     .ok (chosen.index,chosen.bytes)
+   else .error "embedded NUL in dynamic name"
+ 
+-private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) : E (ByteArray × Writes) := do
++private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
+   let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
+     let (role,name) := request (r.role,r.name)
+     let mut ws := writes
+@@ -576,7 +576,7 @@
+       require (r.role.isPath && role.isPath) "unsupported change of string reference role"
+       ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
+     if name == r.name then return ws
+-    let index ← nameIndex r.index name
++    let index ← nameIndex r.index name (keepPool && r.role == .dynamic 14)
+     require (index < 256^r.width) "string index exceeds reference field"
+     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
+   return (pool,writes)
+@@ -966,7 +966,7 @@
+ abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
+ 
+ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
+-    (reads : Option (MemorySupport × List Area) := none) : E Writes := do
++    (reads : Option (MemorySupport × List Area) := none) (movePool := false) : E Writes := do
+   if pool.size == v.pool.size then return []
+   let (memory,spans) ← match reads with | some r => pure r | none => v.placementReads src
+   let keeps := Header.preserves src spans
+@@ -974,7 +974,8 @@
+     let ws ← tailPool? v src pool memory.ranges spans l stay
+     guard (keeps ws)
+     return ws
+-  if let some ws := tail v.load true then return ws
++  if !movePool then
++    if let some ws := tail v.load true then return ws
+   if let some ws := tail v.load false then return ws
+   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
+   let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
+@@ -1008,10 +1009,12 @@
+ private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
+     (request : Request) (keepPool : Bool) : E Writes := do
+   if !keepPool then return retire v src spans refs request
+-  let [path] := refs.filter (·.role.isPath) | throw "old-section SET requires one pathname"
+-  let stop := path.index+path.name.size
+   require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
+     (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
++  let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
++  if paths.isEmpty then return []
++  let [path] := paths | throw "old-section SET requires one pathname"
++  let stop := path.index+path.name.size
+   let mut sources : List Area := []
+   for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
+     if let some s ← Section.named? src n.toUTF8 then
+@@ -1068,10 +1071,10 @@
+   let wanted := old.map request
+   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
++  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+-  let placements ← place v src pool pageSize (some rs)
++  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => r.role == .dynamic 14 && (request (r.role,r.name)).2 != r.name)
+   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
+   let out := emit src (indices ++ atSource ++ placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -67,9 +67,9 @@
+       if let some hit := atIndex pool name i then return some hit
+   return none
+ 
+-/-- Prefer the current index, then an existing spelling or suffix, then append. -/
+-def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) : Choice pool name :=
+-  match atIndex pool name index <|> stored pool name with
++/-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
++def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) : Choice pool name :=
++  match (if fresh then none else atIndex pool name index <|> stored pool name) with
+   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
+   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
+ 
