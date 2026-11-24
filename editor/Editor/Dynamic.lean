@@ -569,10 +569,11 @@ private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Wri
     let stride := f.pick 16 24
     for i in [:s.file.len/stride] do
       let sym := s.file.pos+i*stride
+      if (← f.read src (sym+f.pick 12 4) 1)%16 != 3 then continue
       let owner ← f.read src (sym+f.pick 14 6) 2
-      require (owner != 0xffff) "extended symbol owner during pool move"
+      require (owner != 0xffff) "extended section symbol owner during pool move"
       if owner != v.dynamic.info then continue
-      require (s.kind == 2 && (← f.read src (sym+f.pick 12 4) 1)%16 == 3) "untransported symbol in moved pool"
+      require (s.kind == 2) "untransported dynamic section symbol in moved pool"
       let field := sym+f.pick 4 8
       let old ← f.read src field f.width
       require (v.strtab.va ≤ old && old ≤ v.strtab.va+v.strtab.file.len) "section symbol outside its pool"
