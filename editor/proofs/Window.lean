@@ -47,10 +47,8 @@ theorem write_source (b : ByteArray) (w : Nat × ByteArray) :
 
 def schedule (b : ByteArray) (ws : Writes) := ws.foldl write (source b)
 
-theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) := by
-  induction ws generalizing b with
-  | nil => rfl
-  | cons w ws ih => simpa only [schedule,List.foldl_cons,write_source,emit] using ih (w.2.copySlice 0 b w.1 w.2.size)
+theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) :=
+  List.foldl_hom source write_source
 
 def run (v : View) : Query α → α
   | .done a => a
