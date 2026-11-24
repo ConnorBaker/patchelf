@@ -1049,7 +1049,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
     header-relative address. Share the allocation when inexpensive, or put just
     the PHT in unused bytes on the header LOAD's last file-backed page. -/
 def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
-    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) (writable := false) : E (Nat × Nat × Writes) := do
+    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) : E (Nat × Nat × Writes) := do
   let f := Header.format src
   let stride := f.stride true
   let loads := ps.toList.filter (·.kind == 1)
@@ -1104,7 +1104,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let pad := (← f.read ⟨kept⟩ 0 f.width)%align
   let poolStart := up (pad+size) strAlign
   let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
-  let together := !writable && jointOff+pad-src.size ≤ 4*1024*1024
+  let together := jointOff+pad-src.size ≤ 4*1024*1024
   let off := if together then jointOff+pad else up first.file.stop f.width
   require (off%f.width == 0) "unaligned active program table"
   let va := base+off
@@ -1142,7 +1142,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
     table := emit table [f.putWord i (f.rowOffset true) off, f.putWord i (f.rowAddress true) va,
       f.putWord i f.physical va, f.putWord i (f.rowSize true) size, f.putWord i f.memorySize size]
   | _ => throw "ambiguous PT_PHDR"
-  let segment := emit ⟨Array.replicate stride 0⟩ [(0,f.encode 1 4),(f.programFlags,f.encode (if writable then 6 else 4) 4),
+  let segment := emit ⟨Array.replicate stride 0⟩ [(0,f.encode 1 4),(f.programFlags,f.encode 4 4),
     f.putWord 0 (f.rowOffset true) segOff, f.putWord 0 (f.rowAddress true) segVa, f.putWord 0 f.physical segVa,
     f.putWord 0 (f.rowSize true) bytes, f.putWord 0 f.memorySize bytes, f.putWord 0 (f.rowAlignment true) loadAlign]
   let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-pht.pos)).getD table.size
@@ -1707,67 +1707,10 @@ def checkedWords (src : ByteArray) (wanted : List WordRow → List WordRow) (wri
   if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
   else throw "emitted DYNAMIC words differ"
 
-/-- Uniform write access after the loader protects complete GNU_RELRO pages. -/
-private def finalWriteAccess (ps : Array Entry) (worlds : List Nat) (pos : Nat) (table : Area) (writable : Bool) :=
-  let protections := ps.filter (·.kind == 0x6474e552)
-  protections.size ≤ 1 && worlds.contains 4096 && worlds.all fun q =>
-    let range := fun (p : Entry) => let lo := p.va/q*q; Area.mk lo ((p.va+p.extent)/q*q-lo)
-    let mapped := fun (accept : Nat → Bool) => Header.filePagesWith ps q accept pos table.pos table.len
-    if writable then mapped (fun flags => flags &&& 6 == 6) && protections.all (fun p => !(range p).overlaps table)
-    else mapped (fun flags => flags &&& 2 == 0) || protections.any (fun p => (range p).covers table)
+def checkedDebug (src : ByteArray) := checkedWords src debugWords fun b ps ss dyn old =>
+  if old.any (fun r => r.1 == 21) then pure b else insertPrefix b ps ss dyn old [(21,0)]
 
-/-- Re-elect the active table while preserving the old section's fixed file window. -/
-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do
-  let f := Header.format src
-  let d := v.dynamic
-  let worlds := sourcePages v.ps none
-  let mut writable := false
-  if hasProgram v.ps && (addsDebug || v.has 21) then
-    let passive := (← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3))
-    if addsDebug then
-      let table := Area.mk d.va d.file.len
-      writable := finalWriteAccess v.ps worlds d.file.pos table true
-      require (writable || (passive && v.ps.all (fun p => p.kind != 2 || p.info &&& 2 == 0) && finalWriteAccess v.ps worlds d.file.pos table false))
-        "changed post-startup DYNAMIC permissions"
-    else require passive "main program debugger slot needs its startup mapping"
-  let body := d.file.bytes src
-  let old ← wordsIn f body
-  rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
-  let (support,observed) ← v.placementReads src
-  let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
-  let payload := contents body
-  let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page none writable
-  require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
-  let staged := emit src plan
-  let (_,ps) ← Section.rows staged true
-  if addsDebug then
-    require (finalWriteAccess ps worlds pos ⟨va,payload.size⟩ writable) "changed emitted DYNAMIC permissions"
-  let sec := f.putWord d.base
-  let flags ← f.read src (d.base+8) f.width
-  let mut ws := [sec 8 (if addsDebug then flags else flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
-  if payload.size != body.size then ws := sec (f.rowSize false) payload.size :: ws
-  if let some p ← programFor ps d then
-    let ph := f.putWord p.base
-    ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
-      (p.base+f.programFlags,f.encode (if addsDebug then p.info else 4) 4)]
-    if payload.size != body.size then
-      require (p.extent == body.size) "partially file-backed original DYNAMIC"
-      ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
-  require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
-    "new DYNAMIC fields change a retained reading"
-  return emit staged ws
-
-/-- Insert the first numeric row. A full table or a retained original chooses fresh backing. -/
-def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
-  let f := Header.format src
-  if keep || (old.length+1)*(2*f.width) > dyn.file.len then
-    moveTable (← image src) src page (prefixBytes f [row]) (row.1 == 21)
-  else insertPrefix src ps ss dyn old [row]
-
-def checkedDebug (src : ByteArray) (keep := false) (page : Option Nat := none) := checkedWords src debugWords fun b ps ss dyn old =>
-  if old.any (fun r => r.1 == 21) then pure b else firstNumeric (21,0) keep page b ps ss dyn old
-
-def addDebug (src : ByteArray) (keep := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedDebug src keep page
+def addDebug (src : ByteArray) : E ByteArray := Subtype.val <$> checkedDebug src
 
 theorem debug_present {src old} (input : prefixWords src = .ok old)
     (present : old.any (fun r => r.1 == 21) = true) : addDebug src = .ok src := by
@@ -1780,9 +1723,9 @@ theorem debug_present {src old} (input : prefixWords src = .ok old)
       debugWords,bind,Except.bind,pure,Except.pure]
     rfl
 
-theorem addDebug_reads {src out keep page} (success : addDebug src keep page = .ok out) :
+theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
-  checkedProperty (checkedDebug src keep page) success
+  checkedProperty (checkedDebug src) success
 
 def flags1 := 0x6ffffffb
 def nodeflib := 2048
@@ -1800,9 +1743,43 @@ def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : 
   require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
 
+/-- Re-elect the active table while preserving the old section's fixed file window. -/
+private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) : E ByteArray := do
+  let f := Header.format src
+  let d := v.dynamic
+  if hasProgram v.ps && v.has 21 then
+    require ((← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3)))
+      "main program debugger slot needs its startup mapping"
+  let body := d.file.bytes src
+  let old ← wordsIn f body
+  rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+  let (support,observed) ← v.placementReads src
+  let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+  let payload := contents body
+  let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page
+  require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
+  let staged := emit src plan
+  let (_,ps) ← Section.rows staged true
+  let sec := f.putWord d.base
+  let flags ← f.read src (d.base+8) f.width
+  let mut ws := [sec 8 (flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+  if payload.size != body.size then ws := sec (f.rowSize false) payload.size :: ws
+  if let some p ← programFor ps d then
+    let ph := f.putWord p.base
+    ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
+      (p.base+f.programFlags,f.encode 4 4)]
+    if payload.size != body.size then
+      require (p.extent == body.size) "partially file-backed original DYNAMIC"
+      ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
+  require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
+    "new DYNAMIC fields change a retained reading"
+  return emit staged ws
+
 def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
   let some i := old.findIdx? (·.1 == flags1) |
-    firstNumeric (flags1,nodeflib) existing page src ps ss dyn old
+    if existing || (old.length+1)*(2*(Header.format src).width) > dyn.file.len then
+      moveTable (← image src) src page (prefixBytes (Header.format src) [(flags1,nodeflib)])
+    else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
     "first FLAGS_1 update does not enable the effective last FLAGS_1"
   let value := old[i]!.2 ||| nodeflib

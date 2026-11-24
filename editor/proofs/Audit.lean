@@ -24,7 +24,7 @@ run_meta do
     ``selected_word,
     ``FirstProvider.first_shrink,
     ``Editor.Dynamic.insertPath_reads,
-    ``Editor.Dynamic.SourceCut.insert,
+    ``TerminalRow.insert,
     ``TerminalRow.atStop,
     ``CommandLaw.noSort,
     ``CommandLaw.clear_fixed,
@@ -45,7 +45,7 @@ run_meta do
     let info ← getConstInfo root
     types := types ++ s!"{root}: {repr info.type}\n"
   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
-  unless digest.startsWith "d2e8b1ca09cea2071398ba2015e9ed649c16d2fdc1d83f998b078d8244217697 " do
+  unless digest.startsWith "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4 " do
     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
 
 example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
