@@ -4,12 +4,12 @@
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "7088f4f21b3d8bd15f540ae855eb7881fc45392e",
-    "binary": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
+    "source": "7b4c151868039630a07ecb40a892a10b69038cb4",
+    "binary": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/proof-refactor.md",
+    "suite_receipt": "compact-editor/needed-listing/named-soname/two-readers/release.json",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,27 +30,27 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3872,
-      "lean_with_registered_proofs": 5878,
+      "ordinary_lean": 3887,
+      "lean_with_registered_proofs": 5893,
       "registered_names": 25,
       "distinct_statements": 24,
       "native_c": 123,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4297,
+      "maintained_python_test_lines": 4331,
       "direct_proof_package_support": 106,
-      "total_editor_and_direct_proof_package": 6125,
+      "total_editor_and_direct_proof_package": 6140,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 6251,
+      "total_with_direct_release_authentication": 6266,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-ordered-set.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-soname-set.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "7088f4f21b3d8bd15f540ae855eb7881fc45392e"
+    "proof_distribution": "7b4c151868039630a07ecb40a892a10b69038cb4"
   },
   "current_gate": {
     "status": "7088f4f21 reuses the ordered numeric operands in the fitting RUNPATH source constructor. Its ordinary native is byte-identical to 4d139b33c. All 25 registered roots rebuild and pass a fresh kernel. It costs 3,872 ordinary Lean lines and 5,878 with the proofs. Upstream suite results are 63 passes, two failures and ten skips. The proposed Nix loader consumed the emitted resolution note. SET still refuses a genuine SONAME identity on separate owners. A research constructor now predicts two writes for qualifying versioned dependencies from the original ELF. It adds 1,170 Lean lines including the source proof relative to the 4d139b33c release. The selected proofs still cover fitting RUNPATH.",
