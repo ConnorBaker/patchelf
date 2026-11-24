@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+packet=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+project=$(git -C "$packet" rev-parse --show-toplevel)
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+export GIT_INDEX_FILE="$scratch/index"
+git -C "$project" read-tree a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c
+git -C "$project" apply --cached "$packet/../direct.patch"
+git -C "$project" apply --cached "$packet/grouped.patch"
+test "$(git -C "$project" write-tree)" = "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["distribution"])' "$packet/release.json")"
+unset GIT_INDEX_FILE
+python3 -B "$project/research/compact-editor/resolution-note/repeat/direct_release.py" "$packet/release.json"
