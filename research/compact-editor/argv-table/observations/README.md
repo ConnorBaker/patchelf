@@ -1,12 +1,13 @@
 # What a caller sees while patchelf consumes its arguments
 
-Two alternative interpretations of options gave exactly the selected command's observed results on 68 invocations of one relocatable GNU package. A table with explicit steps and a table of continuations both preserved where a command stops, which earlier effects are visible, what the running package loads and what bytes it leaves on disk. These are finite observations. They cover nine watched paths and one Linux/glibc architecture. [Per-field comparison](comparison.json) · [All selected observations](selected.json.gz) · [Executed controls](matrix.py)
+Three alternative interpretations of options gave exactly the selected command's observed results on 68 invocations of one relocatable GNU package. A table with explicit steps, a table of continuations and a variant sharing six flags all preserved where a command stops, which earlier effects are visible, what the running package loads and what bytes it leaves on disk. These are finite observations. They cover nine watched paths and one Linux/glibc architecture. [Per-field comparison](comparison.json) · [All selected observations](selected.json.gz) · [Executed controls](matrix.py)
 
 | AArch64 command | Main.lean SHA-256 prefix | Native SHA-256 prefix | Exact rows against selected |
 | --- | --- | --- | --- |
 | Selected at `6e2c9c9f8` | `ea763fbe1088` | `262628ddedc5` | 68 |
 | Step table | `c99929cc8de3` | `f32bab5071f6` | 68 |
 | Continuation table | `c3be08b78f61` | `e79c7da1d4cf` | 68 |
+| Grouped flags | `5f2871dafc34` | `7800fde13c52` | 68 |
 | C++ at `2b4b49d36` | upstream source below | `797e913b61eb` | 43 |
 
 The C++ comparator agreed on status, reopened metadata and process results in all 68 cases. Its complete status and output streams matched in 55. Eleven help, no-argument or version rows exposed the different built-in banners. The other two used the denied writer. C++ printed `patchelf: open: Permission denied`, while Lean also identified errno 13 and the filename. Twelve successful edits gave different file digests. Both editors agreed in every row on existence, mode, inode retention and whether the file was created or its mtime changed. The standalone C++ compile below uses the source's fallback version banner `patchelf`. [Complete upstream observations](cpp.json.gz) · [Upstream option interpretation and completion guards](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L3113-L3294)
