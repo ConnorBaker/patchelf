@@ -51,7 +51,18 @@ def predicted_files(source, allowed):
     program_table, section_table = header[4:6]
     program_count, section_count, string_index = header[9], header[11], header[12]
     section_name = b".note.nixos.ldcache"
+    strings = struct.unpack_from("<II4QII2Q", source, section_table+64*string_index)
+    name_pool = source[strings[4]:strings[4]+strings[5]]
+    elected = []
+    for at in range(section_table, section_table+64*section_count, 64):
+        index, = struct.unpack_from("<I", source, at)
+        assert index < len(name_pool)
+        if name_pool[index:].split(b"\0", 1)[0] == section_name:
+            elected.append(at)
+    if len(elected) != 1:
+        raise ValueError("expected one named cache section")
     _, note_header, note = named[section_name]
+    assert elected[0] == note_header
     offset, length = note[4:6]
     [(carrier_header, carrier)] = [(at, row) for at, row in programs if row[0] == 4]
     assert carrier[2] == offset and carrier[5] == length
@@ -100,8 +111,7 @@ def predicted_files(source, allowed):
     table += program(4, 4, body, body, body, len(payload), len(payload), 4)
     final = shrunk.ljust(start, b"\0")+table+payload
 
-    strings = struct.unpack_from("<II4QII2Q", shrunk, section_table+64*string_index)
-    spelling = shrunk[strings[4]:strings[4]+strings[5]].index(section_name+b"\0")
+    spelling = name_pool.index(section_name+b"\0")
     new_directory = aligned(len(final), 8)
     final.extend(bytes(new_directory-len(final))+shrunk[section_table:section_table+64*section_count])
     final.extend(struct.pack("<II4QII2Q", spelling, 7, 2, body, body, len(payload), 0, 0, 4, 0))
@@ -122,6 +132,36 @@ def check_predictions():
         assert out.read_bytes() == final
         observed = observe(out, provider)
         print("forecast", allowed, sha(shrunk), sha(final), observed["pixel"])
+
+
+def check_name_election():
+    source = cached.read_bytes()
+    sections = directory(source)[2]
+    comment_header = sections[b".comment"][1]
+    cache_spelling = sections[b".note.nixos.ldcache"][2][0]
+    case, output = w/"reindexed.so", w/"reindexed-output.so"
+    for index in [cache_spelling+1, cache_spelling]:
+        changed = bytearray(source)
+        struct.pack_into("<I", changed, comment_header, index)
+        case.write_bytes(changed)
+        output.write_bytes(b"sentinel")
+        result = run(native, "--print-rpath", "--shrink-rpath", "--allowed-rpath-prefixes", glibc,
+                     "--no-clobber-old-sections", "--build-resolution-cache", "--output", output, case, check=False)
+        assert result.stdout == (original+"\n").encode() and case.read_bytes() == changed
+        if index == cache_spelling:
+            assert result.returncode == 1 and result.stderr == b"patchelf: cache section has another owner\n"
+            assert output.read_bytes() == b"sentinel"
+            try:
+                predicted_files(bytes(changed), os.fsencode(glibc))
+            except ValueError as error:
+                assert str(error) == "expected one named cache section"
+            else:
+                raise AssertionError("forecast admitted competing named owners")
+        else:
+            assert result.returncode == 0 and not result.stderr
+            _, predicted = predicted_files(bytes(changed), os.fsencode(glibc))
+            assert output.read_bytes() == predicted
+            assert observe(output, system)["pixel"] == "112233ff"
 
 
 def mixed_architecture():
@@ -171,4 +211,4 @@ int main(void) {
 prep = here.parent/"nix.py"
 source = prep.read_text().split("    requests=",1)[0]
 sys.argv = [str(prep),str(native),str(native),str(cpp),str(here),str(root)]
-exec(compile(source+"    publications()\n    mixed_architecture()\n    check_predictions()\n", str(prep), "exec"), globals())
+exec(compile(source+"    publications()\n    mixed_architecture()\n    check_predictions()\n    check_name_election()\n", str(prep), "exec"), globals())
