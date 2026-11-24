@@ -1,0 +1,22 @@
+private theorem sameArgvBind {α β} (action : CLI α) {f g : α → CLI β} (each : ∀ v, f v = g v) :
+    (action >>= f) = action >>= g := congrArg (action >>= ·) (funext each)
+
+set_option maxHeartbeats 4000000 in
+private theorem flow (c : Command) (xs : List Word) : lifted c xs = options c xs := by
+  induction c, xs using lifted.induct
+  case case52 =>
+    expose_names
+    have notReplace : path ≠ Word.text "--replace-needed" := by
+      intro h
+      cases xs with
+      | nil => solve_by_elim
+      | cons x xs => cases xs <;> solve_by_elim
+    rw [lifted] <;> try assumption
+    cases path with
+    | raw b =>
+      rw [options.eq_38] <;> first | assumption | simp
+    | text s =>
+      rw [options.eq_37] <;> simp_all
+  all_goals rw [lifted,options] <;> (try simp) <;> (try assumption) <;> (try rfl)
+  all_goals try (apply sameArgvBind; intro v; solve_by_elim)
+  all_goals try (simp_all)
