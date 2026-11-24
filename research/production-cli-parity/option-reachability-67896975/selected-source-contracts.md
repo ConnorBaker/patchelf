@@ -1,5 +1,17 @@
 # Ordinary ELF transformations and their executable proof revisions
 
+## Current executable
+
+The command consumes operands and response files, then processes inputs in order. Interpreter printing and ABI changes precede SONAME and interpreter updates. It prints the original named path before stack and path edits. Dependency printing sees the path-stage result. Removal, replacement and addition precede version clearing, NODEFLIB, DEBUG, cache construction and symbol renaming. The writer sees the resulting file and the selected destination. Help and version return at their position during parsing. [Public command](../../../editor/Main.lean) · [Registered guarantees](../../../editor/proofs/Audit.lean)
+
+| Current family | Executable interpretation |
+| --- | --- |
+| ABI, interpreter, stack | [ABI file law](../../../editor/proofs/AbiFile.lean) · [Four interpreter readings](../../../editor/Editor/Interpreter.lean) · [Stack flags](../../../editor/Editor/Stack.lean) |
+| SONAME, paths, NEEDED, NODEFLIB, DEBUG | [Row and name meanings](../../../editor/Editor/Dynamic.lean) · [Search paths](../../../editor/Editor/SearchPath.lean) · [Nix file action](../../../editor/proofs/NixPackage.lean) · [Wheel composition](../../../editor/proofs/WheelFile.lean) |
+| Versions, cache, symbols | [Version ordinals](../../../editor/Editor/SymbolVersion.lean) · [Resolver](../../../editor/Editor/ResolutionSearch.lean) · [Named and mapped note](../../../editor/Editor/ResolutionNote.lean) · [Symbol/hash readings](../../../editor/Editor/SymbolRename.lean) |
+
+## Revision-specific results
+
 At `d19257ac5` the normal file action admits changing flagged SHRINK and REMOVE, including pathless cache invalidation followed by dependency replacement. One optional target records the surviving path. The final check distinguishes zero entries from a single empty entry and checks the requested tag. A nonallocated section-name table with a nonzero address can supply a stored, NUL-terminated name to a later first BUILD. The existing string reader supplies its index and equality. General source sufficiency for the entire combined command remains open. [Original and final path readings](../../compact-editor/shared-path-inventory/no-clobber/path-erasure/followup/README.md) · [Changed path and recovered cache](../../compact-editor/shared-path-inventory/no-clobber/path-erasure/package/late/README.md)
 
 At `1621f48b8` first BUILD can use the same readable LOAD tail as growing RUNPATH. All earlier successful cache publications keep their exact files. On qualifying originals, the original LOAD rows, assignments and a fixed in-file window determine the mapped carrier bytes. The later SHT update has its own consumers. On a library that reads its header count the new command can publish the first cache and rename an export while preserving seven program headers. Holding the same consumer at the section-header count requires refusal. The map reader can finish on a blank line with its producer open. Reopening the same pipe twice can still distinguish the host buffering libraries. [LOAD construction and theorem](../../compact-editor/resolution-note/first-build/load-tail/README.md) · [Combined public actions](../../compact-editor/resolution-note/first-build/load-tail/map-package.txt) · [Stream schedules](../../compact-editor/raw-argv/response-size/map-stream/line-reader/README.md)
