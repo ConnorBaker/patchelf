@@ -1,0 +1,106 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1719,24 +1719,8 @@
+   require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
+   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
+ 
+-def updateFlags (existing : Bool) : NumericWriter := fun src ps ss dyn old => do
+-  let some i := old.findIdx? (·.1 == flags1) |
+-    if existing then throw "unsupported changed operation with --no-clobber-old-sections" else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+-  require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+-    "first FLAGS_1 update does not enable the effective last FLAGS_1"
+-  let value := old[i]!.2 ||| nodeflib
+-  if value == old[i]!.2 then return src
+-  flagPermission src ps ss dyn old i value
+-  return emit src [flagWrite (Header.format src) dyn i value]
+-
+-def noDefaultLib (src : ByteArray) (existing := false) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing)
+-
+-theorem noDefaultLib_reads {src out existing} (success : noDefaultLib src existing = .ok out) :
+-    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
+-  checkedProperty (checkedWords src flagWords (updateFlags existing)) success
+-
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) : E ByteArray := do
++private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (extra : List WordRow := []) : E ByteArray := do
+   let f := Header.format src
+   let d := v.dynamic
+   if hasProgram v.ps && v.has 21 then
+@@ -1747,20 +1731,43 @@
+   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+   let (support,observed) ← v.placementReads src
+   let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+-  let (pos,va,plan) ← freshPlace src body v.ps v.ss v.metadata support spans d.alignment page
++  let payload := prefixBytes f extra body
++  let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page
+   require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
+   let staged := emit src plan
+   let (_,ps) ← Section.rows staged true
+   let sec := f.putWord d.base
+   let flags ← f.read src (d.base+8) f.width
+   let mut ws := [sec 8 (flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
++  if !extra.isEmpty then ws := sec (f.rowSize false) payload.size :: ws
+   if let some p ← programFor ps d then
+     let ph := f.putWord p.base
+     ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
+       (p.base+f.programFlags,f.encode 4 4)]
++    if !extra.isEmpty then
++      require (p.extent == body.size) "partially file-backed original DYNAMIC"
++      ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
+   require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
+     "new DYNAMIC fields change a retained reading"
+   return emit staged ws
++
++def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
++  let some i := old.findIdx? (·.1 == flags1) |
++    if existing || (old.length+1)*(2*(Header.format src).width) > dyn.file.len then
++      moveTable (← image src) src page [(flags1,nodeflib)]
++    else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
++  require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
++    "first FLAGS_1 update does not enable the effective last FLAGS_1"
++  let value := old[i]!.2 ||| nodeflib
++  if value == old[i]!.2 then return src
++  flagPermission src ps ss dyn old i value
++  return emit src [flagWrite (Header.format src) dyn i value]
++
++def noDefaultLib (src : ByteArray) (existing := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing page)
++
++theorem noDefaultLib_reads {src out existing page} (success : noDefaultLib src existing page = .ok out) :
++    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
++  checkedProperty (checkedWords src flagWords (updateFlags existing page)) success
+ 
+ /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
+     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -333,8 +333,8 @@
+ def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+ 
+-theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
+-    noDefaultLib src existing = .ok q.output ∧ q.output ≠ src ∧
++theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) :
++    noDefaultLib src existing page = .ok q.output ∧ q.output ≠ src ∧
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+   rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+     tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
+@@ -369,7 +369,7 @@
+       write_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
+   have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
+     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
+-  have update : updateFlags existing src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
++  have update : updateFlags existing page src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
+     simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
+     rfl
+   rw [wrote]
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -316,7 +316,7 @@
+     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
+       unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
+     edited := cleared
+-  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld)
++  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld c.pageSize)
+   let versionOutput := edited
+   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace

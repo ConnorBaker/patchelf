@@ -1,0 +1,41 @@
+--- a/editor/tests/package_options.py
++++ b/editor/tests/package_options.py
+@@ -126,7 +126,6 @@
+         for off in range(tab[4],tab[4]+tab[5],tab[9]):
+             tag, value = struct.unpack_from('<QQ',b,off)
+             if not tag:
+-                assert off+32 <= tab[4]+tab[5]
+                 return words, off
+             if tag == flags:
+                 words.append(value)
+@@ -142,6 +141,8 @@
+             row = next(i for i in range(tab[4],end,16) if struct.unpack_from('<Q',b,i)[0] == flags)
+             struct.pack_into('<QQ',b,row,24,0)  # DT_BIND_NOW
+         elif last is not None:
++            dynamic=next(s for s in sections(b)[2] if s[1]==6)
++            assert end+32 <= dynamic[4]+dynamic[5]
+             struct.pack_into('<QQ',b,end,flags,last)
+         original.write_bytes(b)
+         providers(original,last == 2048)
+@@ -159,3 +160,21 @@
+             os.utime(out, ns=(123456789,123456789))
+             run([tool,'--no-default-lib',out])
+             assert out.stat().st_mtime_ns == 123456789
++
++    for spare in (0,5):
++        packed=d/f'first-flags-{spare}.so'
++        library(packed,'extern const char *zlibVersion(void); const char *answer(void){return zlibVersion();}',
++                f'-Wl,-z,lazy,--spare-dynamic-tags={spare},--no-as-needed','-L'+str(private),'-l:libz.so.1')
++        src=packed.read_bytes()
++        entries,end=cells(src)
++        owner=next(s for s in sections(src)[2] if s[1]==6)
++        assert not entries and owner[4]+owner[5]==end+16*(spare+1)
++        providers(packed,False)
++        for tool in (reference,compact):
++            out=d/'first-flags-out.so'
++            args=['--no-clobber-old-sections','--no-default-lib','--output',out,packed]
++            run([tool,*args])
++            data=out.read_bytes()
++            assert cells(data)[0]==[2048] and data[owner[4]:owner[4]+owner[5]]==src[owner[4]:owner[4]+owner[5]]
++            providers(out,True)
++            assert run([tool,'--print-needed',*args]).stdout=='libz.so.1\n' and out.read_bytes()==data

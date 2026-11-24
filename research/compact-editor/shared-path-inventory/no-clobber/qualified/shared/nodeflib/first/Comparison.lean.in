@@ -1,0 +1,44 @@
+import Prefix
+open Editor Editor.Header
+namespace Editor.Dynamic
+open private Image Image.has Image.ss Image.ps Image.metadata Image.dynamic hasProgram E require rowPermission Image.placementReads programFor moveTable from Editor.Dynamic
+-- PREVIOUS WRITER
+theorem originalMove (v : Image) (src : ByteArray) (page : Option Nat) :
+    moveTable v src page = previousMove v src page := by
+  simp [moveTable,previousMove,prefixBytes,bind,Except.bind,pure,Except.pure]
+  rfl
+  
+private theorem previousFlagsWrite (src : ByteArray) (ps ss : Array Entry) (d : Entry) (old : List WordRow)
+    (keep : Bool) (page : Option Nat) (h : previousUpdate keep src ps ss d old = .ok out) :
+    updateFlags keep page src ps ss d old = .ok out := by
+  cases first : old.findIdx? (·.1 == flags1) with
+  | some i => simpa only [updateFlags,previousUpdate,first] using h
+  | none =>
+    cases keep with
+    | true => simp [previousUpdate,first] at h
+    | false =>
+      have room : (old.length+1)*(2*(Header.format src).width) ≤ d.file.len := by
+        by_cases hr : (old.length+1)*(2*(Header.format src).width) ≤ d.file.len
+        · exact hr
+        · simp [previousUpdate,first,insertPrefix,prefixPermission,require,hr,bind,Except.bind] at h
+      simpa [updateFlags,previousUpdate,first,Nat.not_lt.mpr room] using h
+
+private theorem witnessError {q : E α} (h : q = .error e) : witness q = .error e := by subst q; rfl
+
+theorem previouslySuccessful (src out : ByteArray) (keep : Bool) (page : Option Nat)
+    (prior : previousFlags src keep = .ok out) : noDefaultLib src keep page = .ok out := by
+  cases st : prefixSite src with
+  | error e => simp [previousFlags,checkedWords,witnessError st,bind,Except.bind,Functor.map,Except.map] at prior
+  | ok pair =>
+    cases read : wordsIn (Header.format src) (pair.1.entry.file.bytes src) with
+    | error e =>
+      simp [previousFlags,checkedWords,witness_ok st,witnessError read,bind,Except.bind,Functor.map,Except.map] at prior
+    | ok old =>
+      cases wrote : previousUpdate keep src pair.2.2 pair.1.table.2 pair.1.entry old with
+      | error e =>
+        simp [previousFlags,checkedWords,witness_ok st,witness_ok read,wrote,bind,Except.bind,Functor.map,Except.map] at prior
+      | ok b =>
+        have now := previousFlagsWrite src _ _ _ old keep page wrote
+        simpa only [noDefaultLib,previousFlags,checkedWords,witness_ok st,witness_ok read,wrote,now,
+          bind,Except.bind] using prior
+end Editor.Dynamic
