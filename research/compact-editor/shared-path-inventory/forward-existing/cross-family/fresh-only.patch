@@ -1,0 +1,60 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1025,21 +1025,6 @@
+       require (!changed.contains (r.info,info/f.pick 256 (2^32))) "relocation uses moved section symbol"
+   return fields
+ 
+-private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
+-  let append := !stay && l.info == 4 && l.file.stop == src.size
+-  guard ((l.info == v.load.info || append) && (!stay || l.base == v.load.base))
+-  let first := if stay then l.va+l.extent else Id.run do
+-    let aliases := spans.filterMap fun a =>
+-      let ⟨lo,hi⟩ := intersection (l.file.stop...(l.file.stop+4096)) (a.pos...a.stop)
+-      if lo < hi then some (Area.mk (l.va+(lo-l.file.pos)) (hi-lo)) else none
+-    return Header.firstFree (Header.unionAreas (aliases ++ rs)) (l.va+l.extent) v.strtab.alignment pool.size
+-  let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true append true
+-  if stay then guard (rs.all (!t.memory.overlaps ·))
+-  let body := if stay then (v.strtab.file.stop,pool.extract v.pool.size pool.size) else (t.pos,pool)
+-  let f := Header.format src
+-  guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
+-  return body :: t.writes ++ (← (poolFields v src t.pos t.va pool.size).toOption)
+-
+ /-- The new pool needs a readable LOAD. The active PHT also needs its
+     header-relative address. Share the allocation when inexpensive, or put just
+     the PHT in unused bytes on the header LOAD's last file-backed page. -/
+@@ -1229,21 +1214,13 @@
+ abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
+ 
+ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
+-    (reads : Option (MemorySupport × List Area) := none) (movePool := false) : E Writes := do
++    (reads : Option (MemorySupport × List Area) := none) (_movePool := false) : E Writes := do
+   if pool.size == v.pool.size then return []
+   let (memory,spans) ← match reads with | some r => pure r | none => v.placementReads src
+-  let elsewhere := v.ps.toList.filterMap fun l => if l.base == v.load.base then none else some (l,false)
+-  let fitting :=  if movePool then [(v.load,false)] else [(v.load,true),(v.load,false)]
+-  if let some ws := (fitting ++ elsewhere).findSome? (fun (l,stay) => do
+-      let ws ← tailPool? v src pool memory.ranges spans l stay
+-      guard (Header.preserves src spans ws)
+-      return ws) then return ws
+-  let fresh := fun residue => do
+-    let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize (keepSectionResidue := residue)
+-    let ws := plan ++ (← poolFields v src pos va pool.size)
+-    require (Header.preserves src spans ws) "pool placement changes observed storage"
+-    return ws
+-  fresh true <|> fresh false
++  let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
++  let ws := plan ++ (← poolFields v src pos va pool.size)
++  require (Header.preserves src spans ws) "pool placement changes observed storage"
++  return ws
+ 
+ /-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
+ def cacheMarker (b : ByteArray) : Bool := Id.run do
+@@ -1864,7 +1841,7 @@
+     let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
+     if pool == v.pool then pure base else do
+       let active ← image base
+-      pure (emit base (← place active base pool pageSize (movePool := movePool)))
++      pure (emit base (← place active base pool pageSize (_movePool := movePool)))
+   else pure (emit src (← place v src pool pageSize))
+   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
+   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
