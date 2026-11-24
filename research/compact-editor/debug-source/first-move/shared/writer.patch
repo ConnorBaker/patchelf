@@ -1,0 +1,86 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1716,40 +1716,69 @@
+     if writable then mapped (fun flags => flags &&& 6 == 6) && protections.all (fun p => !(range p).overlaps table)
+     else mapped (fun flags => flags &&& 2 == 0) || protections.any (fun p => (range p).covers table)
+ 
++/-- Back a replacement table by bytes on the same already mapped page, directly
++    below its declared LOAD. Both rounded endpoints and the original affine map stay fixed. -/
++private def beforeLoad (v : Image) (src payload : ByteArray) (spans : List Area)
++    (worlds : List Nat) : Option (Nat × Nat × Writes) := do
++  let d := v.dynamic
++  let l ← (backing v.ps d).toOption
++  let f := Header.format src
++  let a := max 1 d.alignment
++  let nearest := (l.file.pos-payload.size)/a*a
++  let endPos := nearest+payload.size
++  let reversed := (v.metadata ++ spans).map fun s => Area.mk (endPos-s.stop) ((endPos-s.pos)-(endPos-s.stop))
++  let skip := Header.firstFree (Header.unionAreas reversed) 0 a payload.size
++  guard (skip ≤ nearest)
++  let pos := nearest-skip
++  let gap := l.file.pos-pos
++  guard (payload.size ≤ gap && gap ≤ l.va && (gap+l.extent < f.limit))
++  let va := l.va-gap
++  let physical ← (f.read src (l.base+f.physical) f.width).toOption
++  guard (gap ≤ physical && va%a == 0 && worlds.contains 4096 &&
++    worlds.all (fun q => va/q == l.va/q && pos/q == l.file.pos/q &&
++      Header.filePagesWith v.ps q (fun flags => flags &&& 4 != 0) pos va payload.size))
++  guard (v.ps.all (fun p => p.kind != 1 || p.base == l.base ||
++      !(p.file.overlaps ⟨pos,gap⟩ || (Area.mk p.va p.extent).overlaps ⟨va,gap⟩)))
++  let ph := f.putWord l.base
++  return (pos,va,[(pos,payload),ph (f.rowOffset true) pos,ph (f.rowAddress true) va,
++    ph f.physical (physical-gap),ph (f.rowSize true) (l.file.len+gap),ph f.memorySize (l.extent+gap)])
++
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do
+   let f := Header.format src
+   let d := v.dynamic
+   let worlds := sourcePages v.ps none
+-  let mut writable := false
+-  if hasProgram v.ps && (addsDebug || v.has 21) then
+-    let passive := (← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3))
+-    if addsDebug then
+-      let table := Area.mk d.va d.file.len
+-      writable := finalWriteAccess v.ps worlds d.file.pos table true
+-      require (writable || (passive && v.ps.all (fun p => p.kind != 2 || p.info &&& 2 == 0) && finalWriteAccess v.ps worlds d.file.pos table false))
+-        "changed post-startup DYNAMIC permissions"
+-    else require passive "main program debugger slot needs its startup mapping"
++  let runtime ← programFor v.ps d
++  let table := Area.mk d.va d.file.len
++  let writable := finalWriteAccess v.ps worlds d.file.pos table true
++  let passive := (← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3))
++  let startup := runtime.any (fun p => p.info &&& 2 != 0 || (!passive && (addsDebug || v.has 21)))
++  if runtime.isSome then
++    require (writable || finalWriteAccess v.ps worlds d.file.pos table false) "nonuniform original DYNAMIC permissions"
+   let body := d.file.bytes src
+   let old ← wordsIn f body
+   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+   let (support,observed) ← v.placementReads src
+   let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+   let payload := contents body
+-  let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page none writable
++  let placed := if runtime.isSome then beforeLoad v src payload spans worlds else none
++  let (pos,va,plan) ← match placed with
++    | some loc => pure loc
++    | none => freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page none writable
+   require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
+   let staged := emit src plan
+   let (_,ps) ← Section.rows staged true
+-  if addsDebug then
+-    require (finalWriteAccess ps worlds pos ⟨va,payload.size⟩ writable) "changed emitted DYNAMIC permissions"
++  if runtime.isSome then
++    require (finalWriteAccess ps worlds pos ⟨va,payload.size⟩ writable &&
++      (!startup || visibleWith 6 ps worlds pos va payload.size)) "changed DYNAMIC startup/post-startup permissions"
+   let sec := f.putWord d.base
+   let flags ← f.read src (d.base+8) f.width
+-  let mut ws := [sec 8 (if addsDebug then flags else flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
++  let mut ws := [sec 8 flags,sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+   if payload.size != body.size then ws := sec (f.rowSize false) payload.size :: ws
+   if let some p ← programFor ps d then
+     let ph := f.putWord p.base
+     ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
+-      (p.base+f.programFlags,f.encode (if addsDebug then p.info else 4) 4)]
++      (p.base+f.programFlags,f.encode p.info 4)]
+     if payload.size != body.size then
+       require (p.extent == body.size) "partially file-backed original DYNAMIC"
+       ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws

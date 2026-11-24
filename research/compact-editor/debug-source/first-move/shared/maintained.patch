@@ -1,0 +1,14 @@
+--- a/editor/tests/debug_move.py
++++ b/editor/tests/debug_move.py
+@@ -67,9 +67,5 @@
+                     out=location/'output';out.write_bytes(b'sentinel');out.chmod(0o755)
+                     cmd=[tool,*(['--no-clobber-old-sections'] if keep else []),'--add-debug-tag','--output',out,src]
+                     event=run(cmd,ok=False)
+-                    if relro and tool==editor and event.returncode:
+-                        assert out.read_bytes()==b'sentinel'
+-                    else:
+-                        assert event.returncode==0
+-                        writable = int(tool == reference or not relro)
+-                        assert observe(out)==f'{int(executable)} {writable} 1'
++                    assert event.returncode==0
++                    assert observe(out)==f'{int(executable)} {int(tool==reference or not relro)} 1'
