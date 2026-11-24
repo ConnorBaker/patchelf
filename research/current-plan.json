@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T15:59:15Z",
+  "updated_utc": "2026-11-24T15:59:48Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -605,6 +605,11 @@
       "comparison": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/query-locality/library/README.md",
       "actual_readers": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/query-locality/README.md",
       "checked": "Core equation-defined fold, ReaderM record, and Mathlib WType at matching SDK. The first two retained all 24 roots and ran normally. WType ran the edits in the VM; the strict complete native build was not demonstrated."
+    },
+    "cache_wp": {
+      "sdk": "leanprover/lean4:v4.36.0-rc2",
+      "evidence": "compact-editor/resolution-note/first-build/kept/wp/README.md",
+      "result": "The same two optional original-window theorems take 62 lines using Std.WP and vcgen, versus 106 by direct bind and guard inversion. Dropping either physical write guard independently removes the needed premise. The short wheel client costs 14 more lines with WP. Shipping proof costs are separate."
     }
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
