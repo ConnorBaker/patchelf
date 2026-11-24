@@ -45,8 +45,51 @@ def publications():
                   sha("\0".join(descriptor).encode()), observed["pixel"], observed["inflate"])
     assert len(outputs) == 1
 
+def mixed_architecture():
+    mixed, compatible, empty = (w/name for name in ("mixed", "compatible", "empty"))
+    for path in (mixed, compatible, empty):
+        path.mkdir()
+    for directory_path, name, value in [(mixed, "helper", 31), (compatible, "test", 48)]:
+        c_file = w/(name+".c")
+        c_file.write_text(f"int {name}(void) {{ return {value}; }}")
+        library = "lib"+name+".so"
+        run("cc", "-shared", "-fPIC", c_file, "-Wl,-soname,"+library, "-o", directory_path/library)
+
+    main, original_file, cached_file, result = (w/name for name in ("search.c", "program", "initial", "result"))
+    main.write_text("int helper(void); int test(void);\n" + notes + """
+int main(void) {
+    dl_iterate_phdr(notes, "");
+    printf("result %d\\n", helper()+test());
+    return 0;
+}
+""")
+    original_path = ":".join(map(str, (mixed, compatible, empty)))
+    run("cc", main, "-L"+str(mixed), "-L"+str(compatible), "-lhelper", "-ltest", "-ldl",
+        "-Wl,-rpath,"+original_path, "-o", original_file)
+    run(cpp, "--build-resolution-cache", "--output", cached_file, original_file)
+    source_bytes = cached_file.read_bytes()
+    for foreign_present in (False, True):
+        if foreign_present:
+            (mixed/"libtest.so").symlink_to(root/"tests/endianness/ppc64le/libtest.so")
+        run(native, "--shrink-rpath", "--build-resolution-cache", "--allowed-rpath-prefixes", w,
+            "--output", result, cached_file)
+        assert cached_file.read_bytes() == source_bytes
+        assert run(native, "--print-rpath", result).stdout == f"{mixed}:{compatible}\n".encode()
+        raw = result.read_bytes()
+        offset = directory(raw)[2][b".note.nixos.ldcache"][2][4]
+        namesz, size, kind = struct.unpack_from("<III", raw, offset)
+        assert (namesz, kind) == (6, 0x63a86cb6)
+        desc = raw[offset+20:offset+20+size]
+        assert run(result).stdout.decode().splitlines() == ["cache "+desc.hex(), "result 79"]
+        terms = desc.decode().removesuffix("\0\0").split("\0")
+        entries = dict(zip(terms[::2], terms[1::2], strict=True))
+        places = (mixed, compatible) if foreign_present else (compatible,)
+        assert entries["libtest.so"].split(":") == ["="+str(path/"libtest.so") for path in places]
+        print("foreign libtest", foreign_present, "cached candidates", len(places), "running result", 79)
+
+
 # Share precisely the preparation and observer used by the historical late/replay.py.
 prep = here.parent/"nix.py"
 source = prep.read_text().split("    requests=",1)[0]
 sys.argv = [str(prep),str(native),str(native),str(cpp),str(here),str(root)]
-exec(compile(source+"    publications()\n", str(prep), "exec"), globals())
+exec(compile(source+"    publications()\n    mixed_architecture()\n", str(prep), "exec"), globals())
