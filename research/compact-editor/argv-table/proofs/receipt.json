@@ -75,5 +75,29 @@
         "sha256": "96b0c9f4cd64b32f5292379daa16f5cf0e6f919208c13d78c5a3c93fabd1aa8a"
       }
     }
+  },
+  "documented_patch_replay": {
+    "base": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+    "byte_identical_main_and_proof_sources": 38
+  },
+  "io_migration": {
+    "proof_lines": 91,
+    "extraction_python_lines": 13,
+    "generated_historical_lean_lines": 179,
+    "generated_historical_source_sha256": "5d895dc642a02e8fedcb55039eebb96cdefcdccbb3d3d5a7327dce393d42c63a",
+    "seven_laws_fresh_kernel_exit": 0,
+    "complete_module_lines": 1031,
+    "complete_module_source_sha256": "9b9b725f75b99d394d7d5208e298c8df6f7d8861f1a6648df5cf092b8a77d396",
+    "complete_module_olean_sha256": "136d969b9b1be48fea75424a3ca5c6dd7432a146d3349baca7f57132a67ad5f4",
+    "complete_module_fresh_kernel_exit": 0,
+    "unconditional_public_roots": [
+      "CommandLaw.rawArgvAgreement",
+      "CommandLaw.textArgvAgreement"
+    ],
+    "root_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
   }
 }
