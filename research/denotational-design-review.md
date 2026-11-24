@@ -1,5 +1,9 @@
 # Reviewing an ELF transformation
 
+## Who asks for the version before an edit?
+
+A package builder observes a sequence of process effects. Auditwheel queries the command version before invoking any ELF edit. Its required result is that a dependency name and the bundled provider's SONAME agree, and that the installed consumer can find that provider from its new directory. These observations vary independently. The old version string prevented an otherwise feasible repair. With the interface-target banner on the same editor operations, the wheel imported after relocation and withdrawal of the original library. Removing its bundled copy made the import fail with the hashed name. [Unmodified auditwheel, emitted ELF and package controls](compact-editor/version-interface/README.md)
+
 ## What the name equation derives today
 
 A name request acts on one role and spelling. The same `Dynamic.observe` reads the input and output. If the input reads as `old`, the required output reads as `old.map request`. With two successful edits, Lean's `List.map_map` derives composition through their actual intermediate file. The return type of `realize` pairs the emitted bytes with this equation and the path-storage evidence. For an existing SONAME, glibc observes the new name, and a program may observe its numeric DYNAMIC operand. At the source pool size of 297, an already resident matching name had index 165. The flagged command appends at 297 to meet both readings. A later path edit must retain the original pool in the file finally written. [Ordinary name interpretation](../editor/Editor/Dynamic.lean) · [Counterexample and public operation](compact-editor/shared-path-inventory/no-clobber/qualified/shared/soname/README.md)
