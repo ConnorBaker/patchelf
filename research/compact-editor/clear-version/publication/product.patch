@@ -1,0 +1,11 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -242,7 +242,7 @@
+     for file in c.inputs do
+       let src ← readInput file
+       let out ← change src c
+-      if c.output.isSome || out != src then
++      if c.output.isSome || !c.clearVersions.isEmpty || out != src then
+         Editor.writeOutput ((c.output.filter (!·.isEmpty)).getD file) out
+     return (0 : UInt32)
+   catch e =>
