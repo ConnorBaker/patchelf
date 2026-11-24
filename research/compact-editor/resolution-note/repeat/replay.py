@@ -84,7 +84,22 @@ def selected_status():
             if selected["cost"][key] != measured:
                 raise ValueError(f"plan differs from release inputs for {key}: {measured}")
     for name, tool in (("lean", "compact"), ("cpp", "cpp")):
-        counts = suite["totals"]["automake"][tool]
+        totals = suite["totals"]
+        if "combined_fixed_automake_entries" in totals:
+            role = "candidate" if name == "lean" else "reference"
+            ordinary = package_tests["stock"]["profiles"]["fixed"][role]["tests"]
+            placement = package_tests["placement"]["profiles"][role]["tests"]
+            if ordinary.keys() & placement.keys():
+                raise ValueError("overlapping ordinary and placement scripts")
+            tested = ordinary | placement
+            column = 2 if name == "lean" else 1
+            ledger = {row[0]: row[column] for row in suite["cases"]}
+            if tested.keys() - ledger.keys() or any(
+                    verdict != tested.get(script, "UNVERIFIED") for script, verdict in ledger.items()):
+                raise ValueError(f"fixed verdicts differ from the executed scripts for {name}")
+            counts = totals["combined_fixed_automake_entries"][tool]
+        else:
+            counts = totals["automake"][tool]
         verdicts = [counts[label.upper()] for label in selected["upstream_tests"]["order"]]
         if verdicts != selected["upstream_tests"][name]:
             raise ValueError(f"plan differs from suite counts for {name}: {verdicts}")

@@ -1,37 +1,43 @@
 {
-  "updated_utc": "2026-11-24T16:19:31Z",
+  "updated_utc": "2026-11-24T16:41:24Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "fd0e939c8d4937ed62097594a6cff262b8187935",
-    "binary": "611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d",
+    "source": "70333467d10fb93de6a7c44b5224e742ad4e18c4",
+    "binary": "2b4cf74384d035b066496ce7152c73070d53161aba7ce47286083f69e80722ca",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
-      "lean": [
-        64,
-        1,
-        10
-      ],
-      "cpp": [
-        65,
-        0,
-        10
-      ],
       "order": [
         "pass",
         "fail",
-        "skip"
-      ]
+        "skip",
+        "unverified"
+      ],
+      "lean": [
+        52,
+        0,
+        3,
+        20
+      ],
+      "cpp": [
+        52,
+        0,
+        3,
+        20
+      ],
+      "distinct_script_names": 74,
+      "distinct_tested": 55,
+      "scope": "48 ordinary and seven additional fixed-profile placement scripts. Automake counts the unverified empty-note.sh twice."
     },
     "cost": {
-      "ordinary_lean": 4051,
-      "lean_with_registered_proofs": 7071,
+      "ordinary_lean": 4049,
+      "lean_with_registered_proofs": 7069,
       "registered_names": 33,
       "distinct_statements": 32,
       "native_c": 101,
@@ -39,23 +45,21 @@
       "python_test_files": 24,
       "maintained_python_test_lines": 4547,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7309,
+      "total_editor_and_direct_proof_package": 7307,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7435,
+      "total_with_direct_release_authentication": 7433,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-retired-extents.json",
-    "remaining_official_failures": [
-      "invalid-elf.sh"
-    ],
-    "proof_distribution": "fd0e939c8d4937ed62097594a6cff262b8187935",
-    "suite_receipt_sha256": "b4631636f39d178a3b2ea0bdcfb4ad5bee7f13486e2e557055a8f345a284a5c4",
-    "maintained_tests_commit": "3e6a424f23d3d328efa7275c53efec1e51ac7f1a"
+    "proof_release": "compact-editor/resolution-note/repeat/direct-section-placement.json",
+    "remaining_official_failures": [],
+    "proof_distribution": "70333467d10fb93de6a7c44b5224e742ad4e18c4",
+    "suite_receipt_sha256": "423b23e0ebc2a8c4699c5cb43e1f213ec53a4631bc216ee4addba5f65b93e78f",
+    "maintained_tests_commit": "70333467d10fb93de6a7c44b5224e742ad4e18c4"
   },
   "current_gate": {
-    "status": "Selected fd0e939c8 retires a moved pathname through the extents its consumers retain. Shared-rpath.sh now passes. The complete Lean editor and its registered proofs grew from 7,018 to 7,071 lines.",
-    "next_action": "Test section-derived placement through GNU strip on the previously failing Ubuntu amd64 package. Check active pointer adjustments and final permissions across every DYNAMIC move. Compare replacing repeated section and row interpretations against the whole maintained editor and prior source domains.",
+    "status": "70333467d is selected. A section-derived placement survives GNU strip on Ubuntu amd64 gzip and Nix zlib. The earlier placement remains available if a subscribed field byte rules out the new one. Sharing section-name and storage readers reduces the Lean editor and proofs from 7,071 to 7,069 lines.",
+    "next_action": "Derive source sufficiency for detached path retirement using elected names, object extents and new page worlds. Test the shared DYNAMIC move through first DEBUG, dependency, SONAME and FLAGS1. Compare sharing original assignment computation between the ordinary editor and its fitting and resident proofs.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -566,7 +570,7 @@
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
   "open": [
-    "Complete public command, diagnostic, platform, cache and multi-file parity. The frozen AArch64 suite has one failure and ten skips on fd0e939c8. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
+    "Complete public command, diagnostic, platform, cache and multi-file parity. The new AArch64 binary has fresh verdicts on 55 distinct scripts and 19 unverified names. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
     "Extend original-file construction to fresh placements shared by first BUILD and path growth, additional dependency/name assignments, and composed commands beyond the admitted wheel and Nix cases. Use the resources and names returned by the preceding actual operation.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Demonstrate a very small whole editor at matched behavior and guarantees. The live maintained counts are in production_current.cost. Compare complete executable and proof distributions. Identify expansions in source admission and changes to published file effects or diagnostics. Count historical inclusion proofs separately."
