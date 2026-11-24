@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+git -C "$repo" archive 178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf editor | tar -x -C "$temp"
+(cd "$temp/editor" && lake -d proofs build NeededGeometry VersionFields)
+cp "$here/../forced-geometry/ForcedGeometry.lean" "$here/Choice.lean" "$here/Wheels.lean" "$temp"
+if [ "$#" -gt 0 ]; then
+  packages=$(CDPATH= cd -- "$1" && pwd)
+else
+  packages="$temp/packages"
+  (cd "$temp/editor" && lake build patchelf)
+  python3 -B "$here/../forced-stage/prepare.py" "$packages" "$temp/editor/.lake/build/bin/patchelf"
+fi
+cd "$temp"
+export LEAN_PATH="$temp:$(cd editor && lake -d proofs env printenv LEAN_PATH)"
+lean -DwarningAsError=true -o ForcedGeometry.olean ForcedGeometry.lean
+lean -DwarningAsError=true -o Choice.olean Choice.lean
+leanchecker --fresh Choice
+lean -DwarningAsError=true --run Wheels.lean "$packages"/default-fresh "$packages"/default-resident "$packages"/single-fresh "$packages"/single-resident
