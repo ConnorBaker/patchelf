@@ -1,0 +1,44 @@
+SHA-256 5adb124afdfe1e9b4afbe4175744665dd86005413ddd37c99c78d66be934f916 b74c68c72750237b59d476a79bbc8aeaf1f3bb343c16a4811a80cc7ad918cc05 d95f83923b6873f829df003e380049f80adf895c092129f97a18ac3f09f97e75
+main executable source AT_PHNUM 9 dlpi_phnum 9 exit 0
+main executable old AT_PHNUM 10 dlpi_phnum 10 exit 0
+main executable new AT_PHNUM 11 dlpi_phnum 11 exit 1
+main executable C++ AT_PHNUM 13 dlpi_phnum 13 exit 1
+sub original headers 9 [('.note.gnu.build-id', 568, 568)]
+  old headers 10 named and fixed readings preserved; identical repeat
+    C++ patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+    Lean SET published, named and runtime cache present, package 1
+  new headers 11 named and fixed readings preserved; identical repeat
+    C++ SET published, named and runtime cache present, package 0
+     C++ RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+    Lean SET published, named and runtime cache present, package 1
+     Lean RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+property original headers 9 [('.note.gnu.property', 568, 568), ('.note.gnu.build-id', 600, 600)]
+  old headers 10 named and fixed readings preserved; identical repeat
+    C++ patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+    Lean SET published, named and runtime cache present, package 1
+  new headers 11 named and fixed readings preserved; identical repeat
+    C++ SET published, named and runtime cache present, package 1
+     C++ RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+    Lean SET published, named and runtime cache present, package 1
+     Lean RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+bss original headers 9 [('.note.gnu.property', 568, 568), ('.note.gnu.build-id', 600, 600)]
+  old headers 10 named and fixed readings preserved; identical repeat
+    C++ patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+    Lean SET published, named and runtime cache present, package 1
+  new headers 11 named and fixed readings preserved; identical repeat
+    C++ SET published, named and runtime cache present, package 1
+     C++ RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+    Lean SET published, named and runtime cache present, package 1
+     Lean RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+shadow original headers 9 [('.note.gnu.property', 568, 568), ('.note.gnu.build-id', 600, 600)]
+  old patchelf: shadowed retained NOTE contents
+  new headers 11 named and fixed readings preserved; identical repeat
+    C++ SET published, named and runtime cache present, package 1
+     C++ RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+    Lean SET published, named and runtime cache present, package 1
+     Lean RPATH invalidates, fresh Lean BUILD resolves new path and keeps GNU notes
+count original headers 254 [('.note.gnu.build-id', 568, 568)]
+  old headers 255 named and fixed readings preserved; identical repeat
+    source-specific PHT tail 255; after SET headers 255 fixed 39 00
+    source-specific PHT tail 255; after SET headers 256 fixed 39 01
+  new patchelf: note placement changes observed storage

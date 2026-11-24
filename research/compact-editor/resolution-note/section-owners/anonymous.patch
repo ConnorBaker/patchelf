@@ -1,0 +1,31 @@
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -24,7 +24,8 @@
+   let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
+     p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
+   unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
+-  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
++  let extra := if note.file.len == 0 then 1 else 2
++  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+extra < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
+   let (support,observed) ← storage src ps ss
+   let spans := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
+     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
+@@ -44,12 +45,13 @@
+   let namesBase := names.base-st.pos
+   let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+     f.putWord namesBase (f.rowSize false) nameBytes.size]
+-  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+note.file.len),
+-    f.putWord 0 (f.rowAddress false) (va+note.file.len),f.putWord 0 (f.rowSize false) record.size,
+-    f.putWord 0 (f.rowAlignment false) 4]
++  let noteSection (name off size : Nat) := emit (zeros (f.stride false)) [(0,f.encode name 4),(4,f.encode 7 4),
++    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+off),f.putWord 0 (f.rowAddress false) (va+off),
++    f.putWord 0 (f.rowSize false) size,f.putWord 0 (f.rowAlignment false) 4]
++  let retained := if note.file.len == 0 then ByteArray.empty else noteSection 0 0 note.file.len
++  let row := retained ++ noteSection names.file.len note.file.len record.size
+   unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
+-  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
++  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+extra) 2),
+     (staged.size,nameBytes ++ zeros (tablePos-staged.size-nameBytes.size) ++ table ++ row)]
+   unless Header.preserves staged (Header.fileReaders after support.ranges ++ spans) ws do throw "cache metadata has another reader"
+   let out := emit staged ws

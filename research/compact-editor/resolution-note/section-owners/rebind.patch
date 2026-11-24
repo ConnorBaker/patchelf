@@ -1,0 +1,29 @@
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -21,8 +21,14 @@
+   let f := Header.format src
+   let ((pt,ps),(st,ss)) ← Header.readDirectory src
+   let names ← Section.stringTable src ss
+-  let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
+-    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
++  let some (note,s) := ps.findSome? (fun (p : Entry) => do
++    guard (p.kind == 4 && covered ps p && p.extent == p.file.len && p.alignment ≤ 4 &&
++      (scan f (p.file.bytes src) 4).2 == p.file.len)
++    let shares := fun (q : Entry) => q.file.overlaps p.file || (Area.mk q.va q.extent).overlaps ⟨p.va,p.extent⟩
++    guard (ps.all fun q => q.base == p.base || ![4,0x6474e553].contains q.kind || !shares q)
++    let [s] := ss.toList.filter (fun q => q.kind == 7 && shares q) | none
++    guard (p.file == s.file && p.va == s.va && s.alignment ≤ 4)
++    return (p,s)) | throw "no uniquely owned PT_NOTE section"
+   unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
+   unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
+   let (support,observed) ← storage src ps ss
+@@ -43,7 +49,8 @@
+   let tablePos := aligned (staged.size+nameBytes.size) f.width
+   let namesBase := names.base-st.pos
+   let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+-    f.putWord namesBase (f.rowSize false) nameBytes.size]
++    f.putWord namesBase (f.rowSize false) nameBytes.size,
++    f.putWord (s.base-st.pos) (f.rowOffset false) pos,f.putWord (s.base-st.pos) (f.rowAddress false) va]
+   let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+     f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+note.file.len),
+     f.putWord 0 (f.rowAddress false) (va+note.file.len),f.putWord 0 (f.rowSize false) record.size,
