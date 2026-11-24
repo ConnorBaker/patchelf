@@ -35,6 +35,37 @@ def read_release(name):
             release[key] = value
     return release
 
+def selected_status():
+    """Resolve the live plan against the independent suite and proof release."""
+    research = REPO / "research"
+    selected = json.loads((research / "current-plan.json").read_text())["production_current"]
+    suite = json.loads((research / selected["suite"]).read_text())
+    manifest = (research / selected["proof_release"]).resolve()
+    if manifest.parent != HERE:
+        raise ValueError(f"unrecognized proof release: {manifest}")
+    proof = read_release(manifest.stem)
+    cost = proof["cost"]
+    total = cost["main_closure"] + cost["product_proof_modules"] + cost["clients"]
+    failures = [name for name, _, verdict, _ in suite["cases"] if verdict == "FAIL"]
+    for key, actual in (("source", proof["commit"]), ("source", suite["source"]["compact_source_commit"]),
+                        ("binary", proof["editor_sha256"]), ("binary", suite["executables"]["compact"]["sha256"]),
+                        ("remaining_official_failures", failures)):
+        if selected[key] != actual:
+            raise ValueError(f"plan differs from receipt for {key}: {actual}")
+    for key, actual in (("ordinary_lean", cost["main_closure"]), ("lean_with_registered_proofs", total),
+                        ("native_c", cost["C"]), ("lake", cost["Lake"])):
+        if selected["cost"][key] != actual:
+            raise ValueError(f"plan differs from release cost for {key}: {actual}")
+    for name, tool in (("lean", "compact"), ("cpp", "cpp")):
+        counts = suite["totals"]["automake"][tool]
+        verdicts = [counts[label.upper()] for label in selected["upstream_tests"]["order"]]
+        if verdicts != selected["upstream_tests"][name]:
+            raise ValueError(f"plan differs from suite counts for {name}: {verdicts}")
+    binary = REPO / "editor/.lake/build/bin/patchelf"
+    if binary.is_file():
+        checked(binary, proof["editor_sha256"])
+    print(json.dumps(selected, indent=2))
+
 def current_library(lib, work, release):
     if release["sdk"] not in subprocess.check_output(["lean","--version"],text=True):
         raise ValueError(f"wrong Lean SDK for release {release['commit']}")
@@ -81,6 +112,7 @@ def main(after=None):
     parser.add_argument("batteries", type=Path, nargs="?", default=Path.home()/"Packages/mathlib4/.lake/packages/batteries", help="checkout containing the pinned Batteries source")
     parser.add_argument("--kernel", action="store_true")
     revision = parser.add_mutually_exclusive_group()
+    revision.add_argument("--status", action="store_true", help="show the live plan after checking its suite and proof release")
     revision.add_argument("--successor", action="store_true", help="verify the d1d50fec3 multi-input command")
     revision.add_argument("--clear-nodeflib", action="store_true", help="verify the clear-version, NODEFLIB and informational-option command")
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
@@ -92,6 +124,8 @@ def main(after=None):
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
+    if args.status:
+        return selected_status()
     data = json.loads((HERE / "bindings.json").read_text())
     paired = args.one_input or args.generic or args.release
     patches = ["multi-input"] if args.successor or args.clear_nodeflib or paired else []
