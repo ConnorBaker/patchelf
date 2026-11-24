@@ -33,3 +33,40 @@ The frozen base is `78b0b97facd9d0bc983b895e70ba3f2650751417`. The source/test d
 The optional source-to-carrier result adds 102 Lean lines at its stronger guarantee (77 for the carrier projection, 24 for installed bytes and one for the more general table bound). The resulting Lean closure is 7,216. The all-original-success comparison costs a separate 186 generated Lean lines including both compared producer bodies; the executable qualification probe adds 37. None is required for the ordinary binary. The earlier first BUILD's full file theorem has a different scope.
 
 With the repository's pinned Lean 4.36.0-rc2 SDK on PATH, run `python3 replay.py`. The temporary checkout builds both native binaries, verifies their SHA-256 digests, builds and freshly kernel-checks the 33 registered roots, builds pinned upstream C++ for the maintained resolution-note tests and compiles the projection and compatibility proofs. The package controls need the AArch64 GNU toolchain and the documented Nix zlib installation. The native hashes are `c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a` and `29f10ee938f99775091e3cfd86ba717a165d5caa0abad7cfe7043edafd455e42`. [Replay](replay.py)
+
+## Ordered contributions from all NOTE carriers
+
+An eligible program row contributes its cache records in order. A GNU build ID or GNU property can contribute the empty list. An unreadable eligible row fails the inventory at that position. For each eligible row every compatible page must yield the same sequence of cache records. Other mapped bytes may differ. After collecting the rows the reader validates the first runtime descriptor. The named section has its own election and decoding rule. On every byte array, including malformed files, `CacheRows.inspect_eq` equates the released reader with this executable interpretation. `rows_append` follows from Lean's `List.mapM_append` and `List.flatten_append`. `fromMapped` uses `List.map_eq_replicate_iff` to transport per-page readings. [Kernel-checked meanings and equations](CarrierRows.lean) · [Released reader](../../../../../editor/Editor/ResolutionView.lean) · [Pinned traversal laws](https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/lean/Init/Data/List/Monadic.lean#L80)
+
+The new `singleRead` permits any neutral row before or after the one contributor. The specialization `priorSingleRead` has the exact statement used by `Joint.firstBuild` for the six-row original. The older `skip` also serves section-name selection. The stronger composition still needs facts about the named section and the emitted rows. `TailRead.carrier` supplies mapped payloads for one elected base under its source and schedule conditions. Qualifying the rest of the program table and deriving the actual SHRINK followed by BUILD from original package resources remain open. [Earlier client](../affine-resource/PackageFirst.lean#L88) · [Second use of skip](../affine-resource/ReadNote.lean#L58) · [Existing carrier resource](TailRead.lean#L51)
+
+On three AArch64 GNU-linked DSOs depending on Nix zlib 1.3.2, first BUILD produced the same 81-byte descriptor through the named and runtime readers. The property-only package changed its per-PT_NOTE cache counts from `[0]` to `[0,1]`. With a build ID alone, `[0]` became `[1]` as the carrier retained the build ID. With both present, `[0,0]` became `[0,1]`. The fresh C process called the store provider on all six files. A Python process that had already loaded system zlib instead returned 1.3. Four offline variations of the property output distinguish two valid records, a valid first followed by an invalid later record (both returned), an invalid first followed by a valid record (final validity error), and an invalid first followed by a partially file-backed second carrier (the mapping error occurs first). The probe compares the exact descriptor bytes or error in both readers. [Package and changed-file checks](CarrierRowsProbe.lean) · [Fresh process reader](../property-carrier/call.c)
+
+At proof distribution `392703b19`, the released graph contains 7,302 Lean lines and 7,565 direct lines. Its reader is byte-identical to the inspected source at `fe3325a2f`. The separately compiled row-based replacement body, inlining `List.flatten <$> ps.toList.mapM (row src ps)`, keeps `ResolutionView.lean` at 70 lines. The 142-line comparison and compatibility proof would bring the unchanged distribution plus this new guarantee to 7,444 Lean lines, or 7,707 with the same direct C, Lake and release support. The selected graph imports neither this comparison nor the historical optional six-row client. For a distribution already containing that client, replacing the 17 lines of `Joint.singleRead` in `ReadNote.lean`, adding one import, and changing the qualifying name at its sole call site in `PackageFirst.lean` adds 126 Lean lines overall (142 − 17 + 1). This is a source count for that migration. The historical optional guest was not rebuilt on the new release. The separate name-election use of `skip` stays charged. Registration would add its own cost. The probe costs another 48 test lines. The standalone replacement module compiled. The selected ordinary source and native stayed in place. We did not rebuild the full reverse closure against the alternative body. The selected reader source SHA-256 is `01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9`. A fresh compilation produced the selected `.olean` byte for byte, SHA-256 `e1b203326345ab5a27d2149450232514a32719b0356c5ff5b51561e926b9f8a9`. The native used for all three BUILDs is `291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa`.
+
+For replay, set `editor` to the frozen editor directory and `packet` to this directory. With the matching native and Lean 4.36.0-rc2 on PATH, run the following in an empty scratch directory. The linker flags and provider are the ones used for this comparison.
+
+```sh
+set -eu
+export LEAN_PATH="$PWD:$editor/.lake/build/lib/lean"
+lean -R "$packet" "$packet/CarrierRows.lean" -o CarrierRows.olean
+leanchecker --fresh CarrierRows
+z=/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib
+cc "$packet/../property-carrier/call.c" -ldl -o call
+for k in property buildid mixed
+do
+  case "$k" in
+    property) set -- -mbranch-protection=standard -Wl,-z,force-bti,--build-id=none ;;
+    buildid) set -- -Wl,--build-id=sha1 ;;
+    mixed) set -- -mbranch-protection=standard -Wl,-z,force-bti,--build-id=sha1 ;;
+  esac
+  cc -fuse-ld=bfd -nostdlib -fPIC -shared "$@" "-Wl,--hash-style=both,-rpath,$z" -x c - -x none "$z/libz.so.1" -o "$k.so" <<'C'
+extern const char *zlibVersion(void);
+const char *package_version(void) { return zlibVersion(); }
+C
+  "$editor/.lake/build/bin/patchelf" --build-resolution-cache --output "$k.out" "$k.so"
+  ./call "./$k.so"
+  ./call "./$k.out"
+done
+lean -R "$packet" --run "$packet/CarrierRowsProbe.lean" "$z/libz.so.1" property.so property.out buildid.so buildid.out mixed.so mixed.out
+```
