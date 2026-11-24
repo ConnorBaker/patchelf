@@ -1,0 +1,39 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -206,6 +206,12 @@
+   memory : Area
+   writes : Writes
+ 
++/-- Physical padding and its corresponding VA extension must be unclaimed. -/
++def vacant (src : ByteArray) (ps ss : Array Entry) (metadata : List Area) (load : Entry) (extra memory : Area) : Bool :=
++  (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
++  ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
++  ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩))
++
+ /-- Extend a readable LOAD within its last file-backed page. The old section can
+     stay at its address if it ends at this LOAD's end. Every other placement copies
+     the payload to aligned padding. The caller checks extra consumers of the bytes. -/
+@@ -226,9 +232,7 @@
+   let memory : Area := ⟨load.va+(start-load.file.pos),extra.len⟩
+   guard (start < stop && (stop ≤ src.size || (append && load.file.stop == src.size && pos == src.size)) && stop ≤ f.limit && size < f.limit && va % align == 0 &&
+     load.va+size ≤ f.limit && (inside || (memory.pos-1)/4096 == (memory.stop-1)/4096) &&
+-    (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
+-    ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+-    ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)))
++    vacant src ps ss metadata load extra memory)
+   let fromLoad ← ps.find? fun p => p.kind == 1 && p.info &&& 4 != 0 && p.file.covers old.file &&
+     p.va+(old.file.pos-p.file.pos) == old.va
+   let accept := fun expected actual => if sameFlags then actual == expected else actual &&& 4 != 0
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1142,9 +1142,7 @@
+     let memory : Area := ⟨base+extra.pos,extra.len⟩
+     require (first.file.len == first.extent && first.file.len > 0 && extra.stop ≤ src.size &&
+       (memory.pos-1)/4096 == (memory.stop-1)/4096 && va+size < segVa &&
+-      (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
+-      ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+-      ps.all (fun p => p.base == first.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)) &&
++      Header.vacant src ps ss metadata first extra memory &&
+       [4096,8192,16384,32768,65536].all (fun q => q > page || Header.filePages ps q first.info off va size))
+       "no unowned affine program table on the header LOAD page"
+     require (support.ranges.all (!memory.overlaps ·))
