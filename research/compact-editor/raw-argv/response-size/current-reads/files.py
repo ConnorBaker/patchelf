@@ -5,6 +5,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -239,6 +240,13 @@ for label, tool in tools.items():
             else native(*cmd)
         )
         assert r.stdout == os.fsencode(path) + b"\n"
+        if "denied" in case:
+            if label == "upstream":
+                assert r.stderr == b"patchelf: opening '" + os.fsencode(entry) + b"': Permission denied\n"
+            else:
+                rendered = re.search(rb"#\[([\d,\s]+)\]", r.stderr)
+                assert rendered and bytes(int(x) for x in rendered[1].split(b",")) == os.fsencode(entry)
+
         if "fifo" in case:
             entry.unlink()
             entry.symlink_to(raw / os.fsdecode(need))

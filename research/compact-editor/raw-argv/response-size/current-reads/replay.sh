@@ -35,6 +35,14 @@ for variant in selected split bounded ordered filesonly; do
         cp -a "$BATTERIES_TREE" proofs/.lake/packages/batteries
     fi
     sh proofs/check
+    if [ "$variant" = ordered ]; then
+        {
+            echo 'import Editor.Header'
+            git -C "$repo" show "$base:editor/Editor/Header.lean" | sed -n '/^def check /,/^$/p' | sed 's/^def check /private def originalCheck /'
+            echo 'example (b : ByteArray) : Editor.Header.check b = originalCheck b := rfl'
+        } > HeaderAgreement.lean
+        lake env lean -DwarningAsError=true HeaderAgreement.lean
+    fi
     case "$variant" in
         filesonly) client=OriginalFile;;
         ordered) client=Admission;;
