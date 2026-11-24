@@ -9,14 +9,13 @@ theorem Editor.ResolutionCache.build_same
     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat)
     (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
     Observes P (build src pg trace) src := by
-  simp only [build, hn, IO.ofExcept]
-  apply Observes.bind (Observes.pure (a := some ns))
-  apply Observes.bind (hr ▸ sn.observed trace logs)
+  simp only [build, hn, IO.ofExcept,pure_bind]
+  apply Observes.bind (g := fun _ => src) (hr ▸ sn.observed trace logs)
   cases trace with
   | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure
   | some l =>
     simp [ResolutionNote.publish_same pg hi]
-    exact (logs l rfl _).bind (Observes.pure (a := src))
+    exact (logs l rfl _).bind (g := fun _ => src) (Observes.pure (a := src))
 
 private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
     CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by

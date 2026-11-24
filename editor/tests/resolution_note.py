@@ -206,6 +206,12 @@ int main(int argc,char **argv) {
         reply=run([tool,'--no-clobber-old-sections','--print-rpath','--set-rpath',str(b),
                    '--build-resolution-cache','--output',flagged,main])
         assert reply.stdout==f'{a}:{b}\n'
+        quiet = flagged.read_bytes()
+        traced = run([tool,'--debug','--no-clobber-old-sections','--print-rpath','--set-rpath',str(b),
+                      '--build-resolution-cache','--output',flagged,main])
+        events = traced.stderr.splitlines()
+        assert events.index(f"new rpath is '{b}'") < events.index(f"resolved {lib} to ={b/lib}") < events.index(f"writing {flagged}")
+        assert traced.stdout == reply.stdout and flagged.read_bytes() == quiet
         observe(flagged,descriptor(b),79)
         os.utime(flagged,ns=(1000000000,1000000000))
         run([tool,'--no-clobber-old-sections','--build-resolution-cache',flagged])
