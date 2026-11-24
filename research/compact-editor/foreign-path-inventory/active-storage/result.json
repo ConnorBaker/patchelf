@@ -1,0 +1,350 @@
+{
+  "alpha": {
+    "original": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+    "base": 4831838208,
+    "status": "decoded",
+    "front": "d4e7b087f56f567226ade8b535e7f27a5d70e00502150537859e12731fba6ebe",
+    "output": "ec7f4eba9465ee41f42cf75fef8b5cedd23e137ecba1ab93bdcf98a50968f0f5",
+    "file_size": 136136,
+    "phdr": 4831838272,
+    "dynamic": 4831968800,
+    "symtab": 4831838872,
+    "strtab": [
+      4831838968,
+      4831772763
+    ],
+    "symbols": 4,
+    "needed": [
+      "libc.so.6.1"
+    ]
+  },
+  "ia64": {
+    "original": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+    "base": 4611686018427387904,
+    "status": "decoded",
+    "front": "424e94ddcae6f033acbff107b3d0ec7406bcda8d0387bdb773fc240de5993fd7",
+    "output": "813d96748c46e24891eb5364796686b4d7b74378ab00a4f3d16873736aeb8622",
+    "file_size": 76281,
+    "phdr": 4611686018427387968,
+    "dynamic": 6917529027641084832,
+    "symtab": 4611686018427388568,
+    "strtab": [
+      4611686018427388640,
+      4611686018427322459
+    ],
+    "symbols": 3,
+    "needed": [
+      "libc.so.6.1"
+    ]
+  },
+  "mips": {
+    "original": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+    "base": 4194304,
+    "status": "decoded",
+    "front": "bc5e5549453e155bb9d7b2b55916248bd067e2999dc1027309fa40f71b91ac83",
+    "output": "e2c2fa15af17920f61a07df195fe374846c73b4cb04ee72ab95240a71c5a5024",
+    "file_size": 73734,
+    "phdr": 4194356,
+    "dynamic": 4194752,
+    "symtab": 4195064,
+    "strtab": [
+      4195240,
+      4128847
+    ],
+    "symbols": 11,
+    "needed": [
+      "libc.so.6"
+    ]
+  },
+  "mipsel": {
+    "original": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+    "base": 4194304,
+    "status": "decoded",
+    "front": "040cf9cd4120250db2fcae9c6d63e863654a127beb23d7afeac3814b9f4e582a",
+    "output": "0160dbe9f76f9124eb9918ecfde05f8d849674cb33f8d7291e0a72299dc81496",
+    "file_size": 73738,
+    "phdr": 4194356,
+    "dynamic": 4194752,
+    "symtab": 4195064,
+    "strtab": [
+      4195240,
+      4128847
+    ],
+    "symbols": 11,
+    "needed": [
+      "libc.so.6"
+    ]
+  },
+  "pie-powerpc": {
+    "original": "568f2ca54f06695973ec6114ba29a05e753eb28a663d5c3b5cdc344d3a27c303",
+    "base": 0,
+    "status": "prefix unavailable"
+  },
+  "powerpc": {
+    "original": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+    "base": 268435456,
+    "status": "decoded",
+    "front": "abd0c126bcbc453283ed3d2f5070ab180ac9f76d02a5bb2df0324c656e6a3885",
+    "output": "ccbae2d0c835ce74904d8d05f96ca4377fd385509c73e3465d3be32a74468e10",
+    "file_size": 73282,
+    "phdr": 268435508,
+    "dynamic": 268502812,
+    "symtab": 268435920,
+    "strtab": [
+      268436000,
+      268369999
+    ],
+    "symbols": 5,
+    "needed": [
+      "libc.so.6"
+    ]
+  },
+  "sh4": {
+    "original": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+    "base": 4194304,
+    "status": "decoded",
+    "front": "2bc053d2ba88c6eadee92778295f875d7125e1d30e0cc908d30ff2cbb3dab572",
+    "output": "d07b76c6ba1b038e5a7f5bdcd2e57de84d40d96e9711dc41c2e51b71ceedd3d7",
+    "file_size": 72759,
+    "phdr": 4194356,
+    "dynamic": 4261376,
+    "symtab": 4194712,
+    "strtab": [
+      4194808,
+      4128847
+    ],
+    "symbols": 6,
+    "needed": [
+      "libc.so.6"
+    ]
+  },
+  "sparc": {
+    "original": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+    "base": 65536,
+    "status": "prefix unavailable"
+  },
+  "running_ppc": {
+    "secure": {
+      "source": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+      "terminal": "ccbae2d0c835ce74904d8d05f96ca4377fd385509c73e3465d3be32a74468e10",
+      "front": "abd0c126bcbc453283ed3d2f5070ab180ac9f76d02a5bb2df0324c656e6a3885",
+      "observed": {
+        "old": [
+          [
+            0,
+            "Hello world"
+          ],
+          [
+            0,
+            "Hello world"
+          ]
+        ],
+        "out": [
+          [
+            0,
+            "Hello world"
+          ],
+          [
+            0,
+            "Hello world"
+          ]
+        ],
+        "head": [
+          [
+            0,
+            "Hello world"
+          ],
+          [
+            0,
+            "Hello world"
+          ]
+        ]
+      }
+    },
+    "implicit-got": {
+      "source": "667b177adf0fddba32a012325585d129b80a10f0060be6e95d41960cb69059b7",
+      "terminal": "a3eac8924b7445df430576955be70171e350892ee788c8365b503243e22ee901",
+      "front": "899ecddcc4b402a687cd93db8b16a0815b0a463588d41613bcf262232dc083c3",
+      "observed": {
+        "old": [
+          [
+            1,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ],
+        "out": [
+          [
+            1,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ],
+        "head": [
+          [
+            1,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ]
+      }
+    },
+    "branch-registered": {
+      "source": "fdb2b00c08a4b677711656544d6a4b90543834e4683da5e32c4572a5f53e0ce2",
+      "terminal": "a69c9d92799e29c16f676d4dcb4575032995512d8b18e80e6636827f62aea253",
+      "front": "6dc5bd0045c122a88875d29ca15d4929a301b683a7a53c60ef72ffdcb908a693",
+      "observed": {
+        "old": [
+          [
+            52,
+            ""
+          ],
+          [
+            52,
+            ""
+          ]
+        ],
+        "out": [
+          [
+            52,
+            ""
+          ],
+          [
+            52,
+            ""
+          ]
+        ],
+        "head": [
+          [
+            52,
+            ""
+          ],
+          [
+            52,
+            ""
+          ]
+        ]
+      }
+    },
+    "phdr-file-byte-1": {
+      "source": "c21ab28fab37e5f5c8029cd43bf7cdefbde5998f2cc935f2b805e166c7811368",
+      "terminal": "907dd7f424b0261f048f1a54c1eda681cabc15a5b45fa5fde7517ae2b1f7ca7c",
+      "front": "c7ced78820d27e4ddfb28cc348d9587d742d0c8a79025277fd268ec99ae98c59",
+      "observed": {
+        "old": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ],
+        "out": [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            ""
+          ]
+        ],
+        "head": [
+          [
+            1,
+            ""
+          ],
+          [
+            1,
+            ""
+          ]
+        ]
+      }
+    },
+    "phdr-file-byte-2": {
+      "source": "26066e61c1021acd78b81153bc0d82d5e5bb37def460fa2b1839c9627ddd1739",
+      "terminal": "254af3addc09136f9dd024a7b28d1fbb86240a33c795b225a01aba750a7dd828",
+      "front": "c8ddf24411976bb5dd592bdd7363fa8ef06b3fa08354d7ae591e56d10f7f9de5",
+      "observed": {
+        "old": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ],
+        "out": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ],
+        "head": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ]
+      }
+    },
+    "live-debug-slot": {
+      "source": "76b1f26406532342f04a58d1664f1a0e10635ad90280870e1858158e0669b4ed",
+      "terminal": "1eb8c3024002217b71c89abfc8cdc99a4b9046ea5bec5628817fa10327189f0a",
+      "front": "deb24773785254c8aeb7dcdbbc9548e501e063723f8b56d0f4e6b7d3a6b64fe3",
+      "observed": {
+        "old": [
+          [
+            64,
+            ""
+          ],
+          [
+            64,
+            ""
+          ]
+        ],
+        "out": [
+          [
+            64,
+            ""
+          ],
+          [
+            64,
+            ""
+          ]
+        ],
+        "head": [
+          [
+            0,
+            ""
+          ],
+          [
+            0,
+            ""
+          ]
+        ]
+      }
+    }
+  }
+}
