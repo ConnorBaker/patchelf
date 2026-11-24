@@ -42,7 +42,11 @@ def compare(work,repo,old,new):
     malformed,v=two_records(pkg/"pair")
     cases=[(pkg/"leading.so","$ORIGIN/new"),(pkg/"directory.so","$ORIGIN/new"),(pkg/"directory.so","$ORIGIN/other"),
            (private/"source.so","$ORIGIN/new"),(shared/"source.so","$ORIGIN/new"),(malformed,"$ORIGIN/new")]
-    for file,request in cases:
+    expected=[
+        ("qualified",0),("refused original mapped reader observes a changed byte",0),("qualified",0),
+        ("qualified",0),("refused different named dependency/path roster",0),("refused unsupported version record revision",1),
+    ]
+    for (file,request),(status,code) in zip(cases,expected,strict=True):
         results=[]
         for editor in [old,new]:
             env=dict(os.environ,LEAN_PATH=os.pathsep.join(str(p) for p in [editor/"proofs/.lake/build/lib/lean",editor/".lake/build/lib/lean",editor/"proofs/.lake/packages/batteries/.lake/build/lib/lean"]))
@@ -54,6 +58,9 @@ def compare(work,repo,old,new):
             results.append((q.stdout.strip(),predicted.read_bytes(),cmd.returncode,cmd.stderr,dest.read_bytes()))
             if q.stdout.strip()=="qualified":assert cmd.returncode==0 and predicted.read_bytes()==dest.read_bytes()
         assert results[0]==results[1],file
+        assert (results[0][0],results[0][2])==(status,code),(file,results[0][0],results[0][2])
+        if status!="qualified":assert results[0][1]==b"sentinel"
+        if code:assert results[0][4]==b"sentinel"
         print(file.relative_to(pkg),request,results[0][0],results[0][2],hashlib.sha256(results[0][4]).hexdigest())
     for editor in [old,new]:
         dest=pkg/"guard";dest.write_bytes(b"sentinel")
