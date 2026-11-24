@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "a359aee796e090381f6b5fde3445dba0c68397f51ad01e7c49a7383c421f4df5",
+      "editor/Editor/Dynamic.lean": "00935afa36b9fbc4ad306afcd566563820d8c9b7a95a3cd493e0cb83a36df690",
       "editor/Editor/DynamicPrefixProof.lean": "ba15e8b9d08d6adab9c6b92cb343c49ecf6467a2e6f634bea82965e474d35727",
       "editor/Editor/DynamicWire.lean": "0f043859ff3b27ea6aa2847c69777f0204cf167941b8493a53dcfeea142a1b33",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -32,10 +32,10 @@
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The cold release and native package runs bind the same candidate digest. Four maintained groups were rerun. Separate versioned GNU loader cases compare the candidate with the prior release and upstream.",
-    "compact_source_commit": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
-    "compact_proof_distribution_commit": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
-    "compact_maintained_tests_commit": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
+    "compact_identity": "Cold Git source and native match the package profiles. The proof distribution extends qualification on named sections after file growth.",
+    "compact_source_commit": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
+    "compact_proof_distribution_commit": "a8fd32b81ba09ecc3a0a124f75c7b19845fc5c61",
+    "compact_maintained_tests_commit": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
     "compact_maintained_tests_tree": "30ce5b6012be3c0645298e6ef43845580779bf1e"
   },
   "host": {
@@ -75,12 +75,11 @@
   },
   "executables": {
     "cpp": {
-      "bytes": 4244432,
-      "sha256": "df571f9fbdba2a03bead7d4eaee6c903d96ad68af816b23c111affee810c1b80"
+      "sha256": "65521b05f567e5d22141f78079b76ec51210e050cafa458a9fd935c15565fe80"
     },
     "compact": {
-      "bytes": 8898176,
-      "sha256": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b"
+      "bytes": 8897720,
+      "sha256": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a"
     }
   },
   "totals": {
@@ -275,17 +274,17 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The seven fixed-PATH placement scripts include the dedicated compound PowerPC PIE case.",
-    "pristine_generated_tests_tar_sha256": "528735c8ead10bf50385cad0ce05b4d69fb9c33993e6aa39cd6568ebdb815ba5"
+    "pristine_generated_tests_tar_sha256": "bce7acc2354440fedff02e83a65660084b90fef550b43878b8e505c5414a8522"
   },
   "baseline": {
-    "git_object": "fea7529b99c2d32548d620fbbc51130c3097fa63:editor/tests/upstream-suite.json",
-    "sha256": "0acbba8df16f41d765ceaf17f7788656a4b8fdbfa313bfb097ab2b5ab8eb4a20",
-    "native_sha256": "56b4093d5941148241577a3866d540587e1a3b84fde3d9b2843ab823050a3407",
-    "scope": "The previous ledger selected 5738d9a6c with the changed REMOVE proof. Candidate and predecessor ran on the same restored inputs."
+    "git_object": "f6d7725e697d27ab29b5e91b8a4731a378c56f9d:editor/tests/upstream-suite.json",
+    "sha256": "3de2802ef08d80d27c58f37167ea999d9d37907fe862d4202f3904483eeeee5d",
+    "native_sha256": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+    "scope": "Both executables ran the 62 distinct fixed scripts and 48 overlapping scripts under zsh."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "The 62 fixed and 48 zsh verdicts agree. Newly admitted versioned dependency and SONAME edits have independent GNU reader comparisons against master."
+    "scope": "Fixed and zsh verdicts agree. Both proof constructors share the ordinary original name assignment. The growing named-section law changes only the proof distribution."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1546,10 +1545,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Three-way AArch64 comparison on 62 fixed and 48 real-zsh scripts. Four maintained groups ran 238 subprocesses per Lean subject, including 50 Lean commands and six NAR checks. GNU, Nix and default Conda observations have separate receipts.",
+    "scope": "62 fixed scripts and 48 real-zsh runs per AArch64 executable. Installed Nix libpng, offline Conda and four maintained groups at 238 child calls per Lean editor have separate receipts.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1578,7 +1577,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/nix.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/nix.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1592,9 +1591,9 @@
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-ordered-windows.json",
-    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/maintained.json.gz",
-    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/nix.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-growing-named.json",
+    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/maintained.json.gz",
+    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/nix.json.gz",
     "previous_a85206f2_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_611caa82_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "previous_2b4cf743_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
@@ -1605,10 +1604,13 @@
     "previous_3ee20ed4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
     "previous_3ee20ed4_full_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/maintained.json.gz",
     "previous_3ee20ed4_old_writer_png": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/legacy-png.json.gz",
-    "current_default_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/result.json.gz",
+    "current_default_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/conda/result.json.gz",
     "previous_folded_resolver": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
     "current_resident_names": "../../research/compact-editor/shared-path-inventory/ordered-resident/README.md",
-    "current_resident_names_master": "../../research/compact-editor/shared-path-inventory/ordered-resident/master.md"
+    "current_resident_names_master": "../../research/compact-editor/shared-path-inventory/ordered-resident/master.md",
+    "previous_ordered_windows_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
+    "current_ordered_assignments": "../../research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/README.md",
+    "current_named_source": "../../research/compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/named/README.md"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",

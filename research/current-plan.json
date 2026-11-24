@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T19:41:13Z",
+  "updated_utc": "2026-11-24T19:50:31Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
-    "binary": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+    "source": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
+    "binary": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -36,8 +36,8 @@
       "scope": "48 ordinary, seven placement, five additional packaging and two legacy-note scripts on fixed PATH, including a loader-only control. Both Automake entries for empty-note.sh passed. The 62 distinct names yielded 59 PASS and three SKIP."
     },
     "cost": {
-      "ordinary_lean": 4142,
-      "lean_with_registered_proofs": 7389,
+      "ordinary_lean": 4161,
+      "lean_with_registered_proofs": 7364,
       "registered_names": 37,
       "distinct_statements": 36,
       "native_c": 120,
@@ -45,44 +45,53 @@
       "python_test_files": 25,
       "maintained_python_test_lines": 4789,
       "direct_proof_package_support": 123,
-      "total_editor_and_direct_proof_package": 7650,
+      "total_editor_and_direct_proof_package": 7625,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7776,
+      "total_with_direct_release_authentication": 7751,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-ordered-windows.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-growing-named.json",
     "remaining_official_failures": [],
-    "proof_distribution": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
-    "suite_receipt_sha256": "028f62bb7dcb036b06819649aa8255d751d588680cad8c2468a6260573e3470a",
-    "maintained_tests_commit": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
-    "maintained_run_scope": "Four ordinary package groups recorded 238 subprocesses per Lean editor, including 50 Lean, 47 C++, 50 readelf and six NAR calls. The earlier full maintained run with 98 foreign guest calls belongs to d19257ac5.",
+    "proof_distribution": "a8fd32b81ba09ecc3a0a124f75c7b19845fc5c61",
+    "suite_receipt_sha256": "ffa91fcac2850454d9d9fe4a80f24d132894f093d007b692471c7b5c65cb914b",
+    "maintained_tests_commit": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
+    "maintained_run_scope": "Four package groups, 238 subprocesses per Lean editor. Installed Nix and default Conda results have separate records.",
     "conda_package": {
-      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/README.md",
-      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/result.json.gz",
+      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/conda/README.md",
+      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/conda/result.json.gz",
       "scope": "Offline conda-build default Linux fixup, install, physical move, withdraw and restore the private versioned provider, reinstall at a second prefix. Native executable and shared library match upstream byte for byte."
     },
     "targeted_test": {
-      "commit": "acd2ee2a45437d759f2c2efe886893ea0d599bdb",
+      "packet": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/maintained.json.gz",
+      "commit": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
+      "same_binary_sha256": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a",
       "file": "../editor/tests/relocated_package.py",
-      "same_binary_sha256": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
-      "scope": "Both supported group invocations passed. The ordinary current invocation edits a GNU library in-place, prints the original dependency when requested and executes both products with independent byte readers. The earlier four-group receipt uses its original test tree.",
-      "packet": "compact-editor/shared-path-inventory/ordered-resident/maintained/README.md"
+      "scope": "Current four-group run on candidate and prior editor."
     },
     "qualified_wheel": {
-      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/README.md",
-      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/certificate.json.gz",
-      "native": "7913bdc4",
-      "proof_distribution": "ab3ab3199",
-      "source_wheel_sha256": "b1b386985e0d0b65667f880856f7d52fc805165df1a41d39665fa92091546d9c",
-      "importer": "Wheel.construct reproduced the two ordered path writes, then two dependency/version writes on the actual importer. The result equals the installed extension 19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95. Root reproduced all receipt fields and the argv with the independently chosen temporary filename.",
-      "provider": "WheelProvider.construct in 23ac8a636 predicts both actual in-place provider file actions with optional original SONAME printing. The first stage needs ten writes, the second none on the actual pathless graft. An independently introduced RUNPATH admits nine first-stage writes and a 384-byte cut. A subscriber to a changed tag makes only the combined action refuse. The final file has both requested name readings, no path, the required row and name subsequences and the original successful active-object readings. The two files in the wheel have separate source laws.",
-      "provider_evidence": "compact-editor/version-interface/source-domain/provider/README.md"
+      "source": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/README.md",
+      "receipt": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/receipt.json",
+      "native": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a",
+      "proof_distribution": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
+      "importer": "Path then replacement took 2 + 11 writes on this repaired versioned wheel; the final extension was b5314ca1. Both constructors matched the actual staged file.",
+      "provider": "10 initial writes and an empty path-removal stage on the actual graft. An independent growing GNU provider with RUNPATH needs two changing stages.",
+      "provider_evidence": "compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/named/README.md",
+      "earlier_fixed_wheel": {
+        "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/README.md",
+        "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/certificate.json.gz",
+        "native": "7913bdc4",
+        "proof_distribution": "ab3ab3199",
+        "source_wheel_sha256": "b1b386985e0d0b65667f880856f7d52fc805165df1a41d39665fa92091546d9c",
+        "importer": "Wheel.construct reproduced the two ordered path writes, then two dependency/version writes on the actual importer. The result equals the installed extension 19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95. Root reproduced all receipt fields and the argv with the independently chosen temporary filename.",
+        "provider": "WheelProvider.construct in 23ac8a636 predicts both actual in-place provider file actions with optional original SONAME printing. The first stage needs ten writes, the second none on the actual pathless graft. An independently introduced RUNPATH admits nine first-stage writes and a 384-byte cut. A subscriber to a changed tag makes only the combined action refuse. The final file has both requested name readings, no path, the required row and name subsequences and the original successful active-object readings. The two files in the wheel have separate source laws.",
+        "provider_evidence": "compact-editor/version-interface/source-domain/provider/README.md"
+      }
     }
   },
   "current_gate": {
-    "status": "Executable ae6211e82 and proof distribution 30327376f are selected. The pure interpretation of ordered writes predicts directory and string windows after file growth. Both actual wheel file actions have source constructions, and versioned REPLACE qualifies the growing GNU library. The complete maintained release is 7,389 Lean lines, 7,650 with native and direct build support, at 37 registered names / 36 distinct types. The ordinary binary is unchanged. Full parity and a very small editor remain open.",
-    "next_action": "Resolve the observed second RPATH refusal on a GNU-stripped, working Nix x86-64 ET_EXEC. Identify the original program table as seen by each consumer, retain that extent under the second edit, and execute the twice-edited package. Reconcile the shared original assignment against the predecessor at matching input/command/proof scope. Complete the named-section interpretation on a growing SONAME provider. Measure their combined distribution and derive construction from the original file’s resources.",
+    "status": "Ordinary e19d4a52d, proof distribution a8fd32b81. Each name-edit invocation computes its original assignment through the same definition as the file proofs. The named section reader now admits growing files. The complete distribution has 7,364 Lean lines and 7,625 lines including native and direct support, at 37 registered declarations. Full parity and a very small editor remain open.",
+    "next_action": "Resolve the second Nix RPATH edit with the checked original PHDR reader. Compare the ordinary and predicted directory interpretation. Try retiring both fitting and forced-path geometry derivations by admitting genuine path-retirement writes in the common name constructor. Require the earlier physical source conditions and package effects at the ordinary entry and measure whole maintained code.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -714,9 +723,20 @@
       },
       "shared_original_name_assignment": {
         "source": "e19d4a52d6578db1f74769b39f1a588e74f22c8a",
-        "decision": "Cold candidate, awaiting package reconciliation. Identical typed Dynamic.realize result on every file, request, page and keep flag. Ordinary realization and both original-file constructors use the same executable name assignment. At 37 registered names, 7,375 Lean / 7,636 direct ties the proof-only alternative. The former names of the two scalar helper theorems need a 28-line adapter if retained literally.",
+        "decision": "Selected at equal total cost to the proof-only rival. Both proof constructors and the command share one original interpretation. Preserving the names of two former scalar helper theorems requires a 28-line optional adapter. Public results and the former physical implications are preserved.",
         "comparison": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/README.md",
         "stock": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/assignment-e19d4a52d/README.md"
+      },
+      "named_growing_views": {
+        "selected": "a8fd32b81ba09ecc3a0a124f75c7b19845fc5c61",
+        "evidence": "compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/named/README.md",
+        "direct": "compact-editor/resolution-note/repeat/direct-growing-named.json",
+        "scope": "The real 184-byte SONAME with a live RUNPATH qualifies two changing stages. Earlier successful public constructors retain their returned writes."
+      },
+      "stripped_second_rpath": {
+        "evidence": "compact-editor/raw-argv/x86-host/upstream-scripts/resident-7913/README.md",
+        "candidate": "d68ff953ad8240df4fb50103e8f0876c29529eda",
+        "scope": "Nix ET_EXEC and xz PIE under QEMU; explicit original PHDR address and full mapping. Earlier successful placement and the actual public winner have distinct obligations."
       }
     }
   },
