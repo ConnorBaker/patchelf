@@ -1,0 +1,11 @@
+Obsolete complete path copies after shrinking: upstream 0, compact 0
+Interpreter split remains outside compact admission: patchelf: inconsistent interpreter section, program, or LOAD mapping
+Big-endian guest execution skipped: set QEMU_AARCH64_BE to enable
+Foreign object/relocation tests skipped: require Clang and LLD
+ARMhf private-provider fixture skipped: install GNU ARMhf assembler and linker
+Skipping i386 glibc guest. Set I386_SYSROOT and QEMU_I386 to run it.
+Skipping armhf glibc guest. Set ARMHF_SYSROOT and QEMU_ARM to run it.
+Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,
+byte-valued SET, ordered ADD, provider-sensitive SHRINK, command order, live aliases, duplicate RUNPATHs and native loads.
+Versioned replacement updates both filenames and loads provider 29. Compact retains a live CHECK_1 suffix that upstream overwrites.
+Split-owner boundary: upstream rewrites the linked name and loads the new provider; compact preserves the refused destination.

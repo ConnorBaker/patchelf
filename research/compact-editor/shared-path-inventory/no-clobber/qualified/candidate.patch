@@ -1,0 +1,174 @@
+--- a/Main.lean
++++ b/Main.lean
+@@ -11,6 +11,7 @@
+ private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.data)
+ 
+ private structure Command where
++  keepOld : Bool := false
+   inputs : Array String := #[]
+   renames : Option SymbolRename.NameMap := none
+   output : Option String := none
+@@ -101,7 +102,7 @@
+   --print-execstack   --clear-execstack   --set-execstack
+   --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
+   --build-resolution-cache   --rename-dynamic-symbols MAP
+-  --debug   --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
++  --debug   --no-sort   --no-clobber-old-sections   --page-size BYTES   --output FILE   --version   --help, -h"
+ 
+ /-- An informational option finishes here, before opening any input ELF. -/
+ private def options (c : Command) : List String → IO (Option Command)
+@@ -147,6 +148,7 @@
+     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
+   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
+   | "--debug" :: xs => options {c with debug := true} xs
++  | "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
+   | "--no-sort" :: xs => options c xs
+   | "--remove-rpath" :: xs => options {c with removePath := true} xs
+   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
+@@ -177,6 +179,8 @@
+   let header ← match c.abi with
+     | none => pure src
+     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
++  let unchanged (before after : ByteArray) : IO Unit := do
++    if c.keepOld && before != after then throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   let mut b := header
+   if c.printSoname || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+@@ -187,11 +191,12 @@
+         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
+       if let some name := c.soname then
+         if old != some name then
++          if c.keepOld then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
+           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
+-  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
++  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+@@ -205,7 +210,9 @@
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+-    b ← IO.ofExcept (Stack.set b executable)
++    let stack ← IO.ofExcept (Stack.set b executable)
++    unchanged b stack
++    b := stack
+   let mut edited := b
+   let paths ← if changePath then pathNames b else pure none
+   let names := paths.getD []
+@@ -231,6 +238,12 @@
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+         else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
++  if c.keepOld && edited != b then
++    let some old := current names | throw (IO.userError "unsupported first search path with --no-clobber-old-sections")
++    let some new := c.setPath | throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
++    if c.shrink || c.removePath then throw (IO.userError "unsupported search path operation with --no-clobber-old-sections")
++    IO.ofExcept (Dynamic.retainsPrivatePath b edited old new)
++  let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
+   if !c.removeNeeded.isEmpty then
+@@ -250,6 +263,11 @@
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   if let some names := c.renames then
+     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
++  unchanged pathOutput edited
++  if c.keepOld && !c.interpreter.isEmpty then
++    let s ← IO.ofExcept (Interpreter.site src)
++    unless s.entry.file.bytes src == s.entry.file.bytes edited do
++      throw (IO.userError "changed original interpreter storage")
+   return edited
+ 
+ def main (args : List String) : IO UInt32 := do
+@@ -273,6 +291,7 @@
+     (← IO.getStderr).putStrLn s!"patchelf: {e}"
+     return (1 : UInt32)
+ 
++set_option maxHeartbeats 1000000 in
+ /-- Printing the original interpreter precedes the same edit, including its later failures. -/
+ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+     change src {c with printInterpreter := true} = (do
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -123,7 +123,7 @@
+   let out := Header.emit src (writes ++ body)
+   validate out path
+ 
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) (keepOld := false) : E { b // Reads b path } := do
+   let q := s.entry
+   let old := q.file
+   let len := path.size+1
+@@ -134,7 +134,7 @@
+     f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
+   let some support := Dynamic.memorySupport src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
+   let memory := support.ranges
+-  let spans := Header.fileReaders ps.2 memory
++  let spans := (if keepOld then [old] else []) ++ Header.fileReaders ps.2 memory
+   let storage := metadata ++ owners s ps p spans false
+   let free := privatePrefix old storage
+   let claimed := owners s ps p spans true
+@@ -167,17 +167,17 @@
+ 
+ /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
+     loader name. An equal private field needs no table changes; other shapes use resize. -/
+-def set (src path : ByteArray) (pageSize : Option Nat := none) : E ByteArray := do
++def set (src path : ByteArray) (pageSize : Option Nat := none) (keepOld := false) : E ByteArray := do
+   let s ← site src
+   let t ← rows src true
+   let p ← firstInterp t
+-  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize).val
++  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize keepOld).val
+   unless coherent s t p do throw "inconsistent interpreter section, program, or LOAD mapping"
+   let old := s.entry.file.bytes src
+   if counted old = path then
+     if (← kernelPath old) == path then return src
+     throw "inconsistent Linux interpreter pathname"
+-  unless available src s t path do return (← resize src path s t p pageSize).val
++  if keepOld || !available src s t path then return (← resize src path s t p pageSize keepOld).val
+   let raw := path.push 0
+   return raw.copySlice 0 src s.entry.file.pos raw.size
+ 
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -903,6 +903,36 @@
+       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
+   else throw "emitted ELF does not realize requested live names"
+ 
++/-- Eligible named source owners and the exact retired private pool at its original file address. -/
++def retainsPrivatePath (src out old new : ByteArray) : E Unit := do
++  let v ← image src
++  let fresh ← image out
++  let why := "unsupported old search path storage"
++  for (b,u) in [(src,v),(out,fresh)] do
++    for (name,entry) in [(".dynamic",u.dynamic),(".dynstr",u.strtab)] do
++      require ((← Section.namedEntry b name.toUTF8).base == entry.base) why
++  require (!cacheMarker src && v.dynamic.file == fresh.dynamic.file) why
++  for (name,kind) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
++    if let some s ← Section.named? src name.toUTF8 then require (s.kind == kind && s.info == v.dynamic.info) why
++  let rs ← v.references src
++  let r ← unique (rs.filter (·.role.isPath)) why
++  let endPos := r.index + old.size
++  require (r.name == old && rs.all (fun s => s.offset == r.offset || s.index+s.name.size != endPos)) why
++  let f := Header.format src
++  let dyn := v.dynamic.file.bytes src
++  for i in [v.active.length+1:dyn.size/(2*f.width)] do
++    let (tag,idx) ← cellAt f dyn i
++    if stringTag tag && idx < v.pool.size then
++      require (idx + (← StringPool.lookup v.pool idx).size != endPos) why
++  let expected := if old == new then v.pool else emit v.pool [(r.index,StringPool.fillPath old new)]
++  let q ← unique ((← fresh.references out).filter (·.role.isPath)) why
++  require (q.offset == r.offset && q.name == new) why
++  let tag := if q.role == .dynamic 15 then 15 else 29
++  let fields ← poolFields v src fresh.strtab.file.pos fresh.strtab.va fresh.strtab.file.len
++  let staged := emit src (f.putWord r.offset 0 q.index :: f.putWord (r.offset-f.width) 0 tag :: fields)
++  require (v.strtab.file.bytes out == expected && v.ss.all (fun s => s.kind == 8 ||
++    s.base == v.strtab.base || s.file.bytes out == s.file.bytes staged)) why
++
+ def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) : E ByteArray :=
+   Subtype.val <$> realize src request pageSize
+ 
