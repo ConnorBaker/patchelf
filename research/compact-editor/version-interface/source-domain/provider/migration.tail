@@ -1,0 +1,5 @@
+theorem allRemove (src : ByteArray) : previous src = construct src := by
+  unfold previous construct retained
+  simp only [bind,Option.map_bind]
+  repeat' first | rfl | (simp only [Function.comp_apply,Option.map_bind]; apply Option.bind_congr; intro x _; cases x) | (apply Option.bind_congr; intro x _; cases x)
+end PathRemoval

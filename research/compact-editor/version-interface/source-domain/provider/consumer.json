@@ -1,0 +1,33 @@
+{
+  "native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "provider_argv": [
+    "--set-soname",
+    "librelocanswer-b9b03f23.so.1",
+    "--remove-rpath"
+  ],
+  "cases": {
+    "actual": [
+      "b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8",
+      "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+      "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+      "73",
+      "[(65032, 8), (1624, 154), (96, 8), (104, 8), (65688, 8), (67992, 8), (67984, 8), (68000, 8), (65160, 8), (65192, 8)] then []"
+    ],
+    "with-runpath": [
+      "2a7e83b0bdfe9619726d02ab2b400dfee1408a1c48862237e8a3965a56f4f44f",
+      "c7190019cf4a753c8d61165dc8ed02e7c44935decca7a3b7340105d1ca995aa3",
+      "98883b3323433759299990ae9500f0bf08c01f41630040592ee1d4017b0f246a",
+      "73",
+      "[(65048, 8), (1765, 29), (96, 8), (104, 8), (67992, 8), (67984, 8), (68000, 8), (65176, 8), (65208, 8)] then [(65024, 384)]"
+    ],
+    "subscriber": [
+      "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+      "d0b0560a1add285ed42dbd9a45087089357aca5b21c73e7d583ecec216c25b46",
+      "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+      "73 29",
+      "SONAME admitted, composite refused"
+    ]
+  },
+  "relocated": 73,
+  "graft_withdrawn": 1
+}

@@ -1,0 +1,252 @@
+diff --git a/editor/proofs/SonameFile.lean b/editor/proofs/SonameFile.lean
+--- a/editor/proofs/SonameFile.lean
++++ b/editor/proofs/SonameFile.lean
+@@ -17,7 +17,7 @@
+     require (visible (Image.strtab v) (Row.value r) (name.size+1)) "ambiguous runtime SONAME"
+     return name
+ 
+-private def namedAfter (src : ByteArray) (ws : Writes) (fresh : Image)
++def namedAfter (src : ByteArray) (ws : Writes) (fresh : Image)
+     (geometry : image (emit src ws) = .ok fresh) (name : ByteArray) :
+     Option (PLift (soname (emit src ws) = .ok (some name) ∧ soname (emit src ws) true = .ok (some name))) := do
+   let named ← Fit.Named.project src ws
+@@ -30,17 +30,17 @@
+       exact (named.table none (fun _ _ pool rs => do return (← (nameLines 14 pool rs).mapM id).getLast?)).trans (by rw [hn]; exact congrArg Except.ok hl)
+     · simpa only [soname,ite_true,geometry,bind,Except.bind,named.formatAt,linkedName] using (show linkedName fresh _ = _ from okOfSome linked)⟩
+ 
+-private def args (file name : String) (print : Bool) :=
+-  (if print then ["--print-soname"] else []) ++ ["--set-soname",name,file]
++private def args (file name : String) (print : Bool) (removing := false) :=
++  (if print then ["--print-soname"] else []) ++ ["--set-soname",name] ++ (if removing then ["--remove-rpath"] else []) ++ [file]
+ 
+-private def cmd (file : String) (name : ByteArray) (print : Bool) : Command :=
++private def cmd (file : String) (name : ByteArray) (print : Bool) (removing := false) : Command :=
+   Command.mk false #[Word.text file] none none none false false .empty false none print (some name)
+-    false none false false {} false false false [] [] {} false false false none none []
++    false none false false {} false false false [] [] {} false removing false none none []
+ 
+-private theorem parsed (file name : String) (print : Bool)
++private theorem parsed (file name : String) (print removing : Bool)
+     (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) :
+-    textOptions start (args file name print) = pure (some (cmd file name.toUTF8 print)) := by
+-  cases print <;> parseFileOptions plain [args,cmd,literal]
++    textOptions start (args file name print removing) = pure (some (cmd file name.toUTF8 print removing)) := by
++  cases print <;> cases removing <;> parseFileOptions plain [args,cmd,literal]
+ 
+ /-- The original named observation, with the command's empty-name behavior. -/
+ def report (print : Bool) (named : Option ByteArray) : IO Unit := do
+@@ -48,38 +48,50 @@
+     if let some name := named then
+       unless name.isEmpty do line name
+ 
+-def Publishes (src out : ByteArray) (name : String) (original : Option ByteArray) : Prop :=
++def FileResult (src out : ByteArray) (name : String) (original : Option ByteArray) (removing : Bool) : Prop :=
+   ∀ (file : String) (print : Bool) w env wr, file.startsWith "-" = false →
+     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → SearchPath.readFile file env = .ok src wr →
+-    mainBytes ((args file name print).map String.toUTF8) w =
++    mainBytes ((args file name print removing).map String.toUTF8) w =
+       fileErrors (do report print original; writeOutput file out; pure 0) wr
+ 
+-private theorem publish (literal : name.startsWith "@" = false) (header : Header.check src = .ok ()) (kind : Header.word src 16 2 (src[5]! == 2) = .ok 3)
+-    (named : soname src = .ok original) (linked : soname src true = .ok (some old)) (changed : old ≠ name.toUTF8)
+-    (edit : Dynamic.edit src (setName name.toUTF8) = .ok out)
+-    (namedOut : soname out = .ok (some name.toUTF8)) (linkedOut : soname out true = .ok (some name.toUTF8)) :
+-    Publishes src out name original := by
++abbrev Publishes (src out : ByteArray) (name : String) (original : Option ByteArray) :=
++  FileResult src out name original false
++
++abbrev Named (src name : ByteArray) := soname src = .ok (some name) ∧ soname src true = .ok (some name)
++
++def AfterPath (mid out : ByteArray) (removing : Bool) : Prop := if removing then ∃ ns, pathNames? mid = .ok (some ns) ∧
++  ResolutionCache.edit mid (fun _ => pure true) (remove · true []) = .ok out else mid = out
++
++private theorem confirm {src name} (seen : Named src name) : confirmSoname src name = .ok () := by
++  simp [confirmSoname,seen.1,seen.2,require,bind,Except.bind,pure,Except.pure]
++
++def Original (src : ByteArray) (name : String) (named : Option ByteArray) (old : ByteArray) : Prop :=
++  name.startsWith "@" = false ∧ Header.check src = .ok () ∧ Header.word src 16 2 (src[5]! == 2) = .ok 3 ∧
++    soname src = .ok named ∧ soname src true = .ok (some old) ∧ old ≠ name.toUTF8
++
++theorem publish (origin : Original src name original old)
++    (edit : Dynamic.edit src (setName name.toUTF8) = .ok mid) (immediate : Named mid name.toUTF8)
++    (tail : AfterPath mid out removing) (last : Named out name.toUTF8) :
++    FileResult src out name original removing := by
++  obtain ⟨literal,header,kind,named,linked,changed⟩ := origin
+   intro file print w env wr plain quiet read
+-  have diff : out ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj (linked.symm.trans (eq ▸ linkedOut))))
+-  have confirm : confirmSoname out name.toUTF8 = .ok () := by
+-    simp [confirmSoname,namedOut,linkedOut,require,bind,Except.bind,pure,Except.pure]
+-  rw [singleQuiet _ (by cases print <;> rfl) file (cmd file name.toUTF8 print) (parsed _ _ _ plain literal) rfl rfl rfl quiet read]
+-  have action : fileEdit src (cmd file name.toUTF8 print) = (do report print original; pure (some out)) := by
++  have diff : out ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj (linked.symm.trans (eq ▸ last.2))))
++  have first : confirmSoname mid name.toByteArray = .ok () := confirm immediate
++  have final : confirmSoname out name.toByteArray = .ok () := confirm last
++  rw [singleQuiet _ (by cases print <;> rfl) file (cmd file name.toUTF8 print removing) (parsed _ _ _ _ plain literal) rfl rfl rfl quiet read]
++  have action : fileEdit src (cmd file name.toUTF8 print removing) = (do report print original; pure (some out)) := by
+     change old ≠ name.toByteArray at changed
+-    change (Dynamic.edit src (fun r => if r.1 == Role.dynamic 14 then (r.1,name.toByteArray) else r)) = .ok out at edit
+-    change confirmSoname out name.toByteArray = .ok () at confirm
+-    cases print <;> cases original <;> simp [fileEdit,cmd,header,kind,named,linked,changed,edit,confirm,diff,
+-      report,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+-    rename_i prior
+-    cases prior.isEmpty <;> simp
++    change (Dynamic.edit src (fun r => if r.1 == Role.dynamic 14 then (r.1,name.toByteArray) else r)) = .ok mid at edit
++    cases removing
++    case' false => change mid = out at tail; subst out
++    case' true => obtain ⟨ns,paths,remove⟩ := tail
++    all_goals cases print <;> cases original <;> simp [fileEdit,cmd, *,report,bne,IO.ofExcept,
++      show ByteArray.empty.isEmpty = true from rfl]
++    all_goals repeat' (split <;> simp_all)
+   rw [action]; simp [publication,storeEdit]
+ 
+-/-- Existing changed SONAME, both fresh selectors and quiet file publication with the optional original print. -/
+-def sonameFile (src : ByteArray) (name : String) : Option {p : Writes × Option ByteArray //
+-    let out := emit src p.1
+-    Wheel.Delivered src out (setName name.toUTF8) ∧ soname src = .ok p.2 ∧
+-    (∃ old, soname src true = .ok (some old) ∧ old ≠ name.toUTF8) ∧
+-    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name p.2} := do
++def withSoname (src : ByteArray) (name : String) (use : ∀ ws named old, Original src name named old →
++    Wheel.Delivered src (emit src ws) (setName name.toUTF8) → Named (emit src ws) name.toUTF8 → Option α) : Option α := do
+   let ⟨literal⟩ ← verified (name.startsWith "@" = false)
+   let ⟨(),head⟩ ← Wheel.acquire (Header.check src)
+   let ⟨kind⟩ ← verified ((Header.word src 16 2 (src[5]! == 2)).toOption = some 3)
+@@ -88,7 +100,17 @@
+   let ⟨changed⟩ ← verified (old ≠ name.toUTF8)
+   Wheel.withNames src (setName name.toUTF8) fun _ ws fresh geometry action => do
+     let ⟨after,linkedAfter⟩ ← namedAfter src ws fresh geometry name.toUTF8
+-    return ⟨(ws,named),action.1,printed,⟨old,linked,changed⟩,after,linkedAfter,
+-      publish literal head (okOfSome kind) printed linked changed action.1.1 after linkedAfter⟩
++    use ws named old ⟨literal,head,okOfSome kind,printed,linked,changed⟩ action.1 ⟨after,linkedAfter⟩
++
++/-- Existing changed SONAME, both fresh selectors and quiet file publication with the optional original print. -/
++def sonameFile (src : ByteArray) (name : String) : Option {p : Writes × Option ByteArray //
++    let out := emit src p.1
++    Wheel.Delivered src out (setName name.toUTF8) ∧ soname src = .ok p.2 ∧
++    (∃ old, soname src true = .ok (some old) ∧ old ≠ name.toUTF8) ∧
++    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name p.2} := withSoname src name fun ws named old origin action after =>
++  some ⟨(ws,named),action,by
++    have file := publish origin action.1 after (show AfterPath _ _ false from rfl) after
++    obtain ⟨_,_,_,printed,linked,changed⟩ := origin
++    exact ⟨printed,⟨old,linked,changed⟩,after.1,after.2,file⟩⟩
+ 
+ end OrderedNames
+diff --git a/editor/proofs/RemoveSource.lean b/editor/proofs/RemoveSource.lean
+--- a/editor/proofs/RemoveSource.lean
++++ b/editor/proofs/RemoveSource.lean
+@@ -21,7 +21,10 @@
+   original : Section.namedEntry src ".dynstr".toByteArray = .ok oldPool
+   kept : oldPool.file.bytes (emit src [(atOffset,bytes)]) = oldPool.file.bytes src
+ 
+-def construct (src : ByteArray) : Option (Plan src) := do
++def objectValues (b : ByteArray) := image b >>= (Image.dynamicObjects · b)
++
++def retained (src : ByteArray) : Option {p : Plan src //
++    objectValues src = objectValues (emit src [(p.atOffset,p.bytes)])} := do
+   let ⟨v,input⟩ ← acquire (image src)
+   let ⟨es,old⟩ ← acquire (Image.values v)
+   let ⟨refs,refRead⟩ ← acquire (Image.references v src)
+@@ -50,8 +53,8 @@
+   let ⟨obj,objs⟩ ← acquire (Image.dynamicObjects v src)
+   let ⟨objFree⟩ ← verified (Fit.Local.permits (Image.objectValues v).run src ws = true)
+   have unchanged : (Image.objectValues fresh) = (Image.objectValues v) := by simp only [Image.objectValues,owners.1,owners.2]
++  have seen : Image.dynamicObjects fresh out = .ok obj := by rw [Image.dynamicObjects,unchanged,Fit.Local.same _ _ _ objFree]; exact objs
+   have objects : keepDynamicObjects v fresh src out = .ok () := by
+-    have seen : Image.dynamicObjects fresh out = .ok obj := by rw [Image.dynamicObjects,unchanged,Fit.Local.same _ _ _ objFree]; exact objs
+     simp [keepDynamicObjects,Ne.symm changed,objs,seen,require,bind,Except.bind,pure,Except.pure]
+   let q := (Image.operandQuery fresh src.size).run
+   let ⟨ops,nums⟩ ← acquire (q.run src)
+@@ -80,5 +83,9 @@
+   have after := (Fit.Named.both false out fresh .empty ns geom reread (by intro α use; simpa only [owner,str] using n.read .empty (okOfSome empty) use)).1
+   let ⟨pool,original⟩ ← acquire (Section.namedEntry src ".dynstr".toByteArray)
+   let ⟨held,room⟩ ← verified (preserves src [pool.file] ws = true ∧ pool.file.stop ≤ src.size)
+-  return ⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩
++  return ⟨⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩,by
++    change objectValues src = objectValues out
++    simp [objectValues,input,reimage,objs,seen,bind,Except.bind]⟩
++
++def construct (src : ByteArray) : Option (Plan src) := (retained src).map Subtype.val
+ end PathRemoval
+diff --git a/editor/proofs/Provider.lean b/editor/proofs/Provider.lean
+new file mode 100644
+--- /dev/null
++++ b/editor/proofs/Provider.lean
+@@ -0,0 +1,43 @@
++import SonameFile
++import RemoveSource
++
++open Editor Header Dynamic FileReading CommandLaw
++open OrderedNames
++
++namespace WheelProvider
++private abbrev paths (ns : Names) := ns.filter (fun r => r.1 == 15 || r.1 == 29)
++def Result (src : ByteArray) (name : String) (steps : Writes × Writes) : Prop :=
++  let mid := emit src steps.1
++  let out := emit mid steps.2
++  Wheel.Delivered src mid (OrderedNames.setName name.toUTF8) ∧ Removed mid out true [] ∧
++    (∃ os, PathRemoval.objectValues src = .ok os ∧ PathRemoval.objectValues out = .ok os) ∧ Named out name.toUTF8 ∧
++    (∃ ns, pathNames? out = .ok (some ns) ∧ paths ns = []) ∧
++    ∃ original, soname src = .ok original ∧ OrderedNames.FileResult src out name original true
++
++private def removal (mid name : ByteArray) (ns : Names) (before : pathNames? mid = .ok (some ns)) (hn : Named mid name)
++    (cache : cacheMarker mid = false) :
++    Option {ws : Writes // let out := emit mid ws
++      remove mid true [] = .ok out ∧ PathRemoval.objectValues mid = PathRemoval.objectValues out ∧ Named out name ∧ ∃ ns, pathNames? out = .ok (some ns) ∧ paths ns = []} := do
++  if noPath : paths ns = [] then
++    let ⟨es,he⟩ ← Wheel.acquire (entryValues mid)
++    let ⟨rs,hr⟩ ← Wheel.acquire (observe mid)
++    let ⟨keep,refs⟩ ← verified (es.all (keepEntry true []) = true ∧ rs.all (keepName true []) = true)
++    return ⟨[],remove_absent he hr (List.all_eq_true.mp keep) (List.all_eq_true.mp refs) (Or.inr cache),rfl,hn,ns,before,noPath⟩
++  let ⟨plan,objects⟩ ← PathRemoval.retained mid
++  let ws := [(plan.atOffset,plan.bytes)]
++  let ⟨v,geom⟩ ← Wheel.predicted mid ws
++  let ⟨after⟩ ← namedAfter mid ws v geom name
++  return ⟨ws,plan.result,objects,after,plan.named⟩
++
++def construct (src : ByteArray) (name : String) : Option {s : Writes × Writes // Result src name s} :=
++  withSoname src name fun ws _ _ origin delivered seen => do
++    let mid := emit src ws
++    let ⟨some ns,before⟩ ← Wheel.acquire (pathNames? mid) | none
++    let ⟨cache⟩ ← verified (cacheMarker mid = false)
++    let ⟨cut,remove,objects,hn,empty⟩ ← removal mid name.toUTF8 ns before seen cache
++    have retained := delivered.2.2.imp fun os ⟨source,seen⟩ => And.intro source (objects ▸ (show PathRemoval.objectValues mid = .ok os from seen))
++    return ⟨(ws,cut),delivered,remove_reads remove,retained,hn,empty,by
++      have dropped : ResolutionCache.edit mid (fun _ => pure true) (Dynamic.remove · true []) = .ok (emit mid cut) := by
++        simp [ResolutionCache.edit,cache,remove]
++      exact ⟨_,origin.2.2.2.1,publish origin delivered.1 seen ⟨ns,before,dropped⟩ hn⟩⟩
++end WheelProvider
+diff --git a/editor/proofs/Audit.lean b/editor/proofs/Audit.lean
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,4 +1,4 @@
+-import SonameFile
++import Provider
+ import RemoveFile
+ import WheelFile
+ import FirstPath
+@@ -39,7 +39,7 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed,
+     ``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct, ``PathRemoval.fromOriginal, ``OrderedNames.file,``OrderedNames.sonameFile]
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct, ``PathRemoval.fromOriginal, ``OrderedNames.file,``OrderedNames.sonameFile, ``WheelProvider.construct]
+   for root in roots do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+@@ -48,7 +48,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "ea30b34e649952781755d2643028533422e945bc6bf2b36a5769413937e7248b " do
++  unless digest.startsWith "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+diff --git a/editor/proofs/lakefile.toml b/editor/proofs/lakefile.toml
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -18,4 +18,4 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile"]
++  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile", "Provider"]

@@ -1,0 +1,89 @@
+diff --git a/editor/proofs/SonameFile.lean b/editor/proofs/SonameFile.lean
+--- a/editor/proofs/SonameFile.lean
++++ b/editor/proofs/SonameFile.lean
+@@ -65,15 +65,11 @@
+ private theorem confirm {src name} (seen : Named src name) : confirmSoname src name = .ok () := by
+   simp [confirmSoname,seen.1,seen.2,require,bind,Except.bind,pure,Except.pure]
+ 
+-def Original (src : ByteArray) (name : String) (named : Option ByteArray) (old : ByteArray) : Prop :=
+-  name.startsWith "@" = false ∧ Header.check src = .ok () ∧ Header.word src 16 2 (src[5]! == 2) = .ok 3 ∧
+-    soname src = .ok named ∧ soname src true = .ok (some old) ∧ old ≠ name.toUTF8
+-
+-theorem publish (origin : Original src name original old)
++theorem publish (literal : name.startsWith "@" = false) (header : Header.check src = .ok ()) (kind : Header.word src 16 2 (src[5]! == 2) = .ok 3)
++    (named : soname src = .ok original) (linked : soname src true = .ok (some old)) (changed : old ≠ name.toUTF8)
+     (edit : Dynamic.edit src (setName name.toUTF8) = .ok mid) (immediate : Named mid name.toUTF8)
+     (tail : AfterPath mid out removing) (last : Named out name.toUTF8) :
+     FileResult src out name original removing := by
+-  obtain ⟨literal,header,kind,named,linked,changed⟩ := origin
+   intro file print w env wr plain quiet read
+   have diff : out ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj (linked.symm.trans (eq ▸ last.2))))
+   have first : confirmSoname mid name.toByteArray = .ok () := confirm immediate
+@@ -90,8 +86,12 @@
+     all_goals repeat' (split <;> simp_all)
+   rw [action]; simp [publication,storeEdit]
+ 
+-def withSoname (src : ByteArray) (name : String) (use : ∀ ws named old, Original src name named old →
+-    Wheel.Delivered src (emit src ws) (setName name.toUTF8) → Named (emit src ws) name.toUTF8 → Option α) : Option α := do
++/-- Existing changed SONAME, both fresh selectors and quiet file publication with the optional original print. -/
++def sonameFile (src : ByteArray) (name : String) : Option {p : Writes × Option ByteArray //
++    let out := emit src p.1
++    Wheel.Delivered src out (setName name.toUTF8) ∧ soname src = .ok p.2 ∧
++    (∃ old, soname src true = .ok (some old) ∧ old ≠ name.toUTF8) ∧
++    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name p.2} := do
+   let ⟨literal⟩ ← verified (name.startsWith "@" = false)
+   let ⟨(),head⟩ ← Wheel.acquire (Header.check src)
+   let ⟨kind⟩ ← verified ((Header.word src 16 2 (src[5]! == 2)).toOption = some 3)
+@@ -100,17 +100,7 @@
+   let ⟨changed⟩ ← verified (old ≠ name.toUTF8)
+   Wheel.withNames src (setName name.toUTF8) fun _ ws fresh geometry action => do
+     let ⟨after,linkedAfter⟩ ← namedAfter src ws fresh geometry name.toUTF8
+-    use ws named old ⟨literal,head,okOfSome kind,printed,linked,changed⟩ action.1 ⟨after,linkedAfter⟩
+-
+-/-- Existing changed SONAME, both fresh selectors and quiet file publication with the optional original print. -/
+-def sonameFile (src : ByteArray) (name : String) : Option {p : Writes × Option ByteArray //
+-    let out := emit src p.1
+-    Wheel.Delivered src out (setName name.toUTF8) ∧ soname src = .ok p.2 ∧
+-    (∃ old, soname src true = .ok (some old) ∧ old ≠ name.toUTF8) ∧
+-    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name p.2} := withSoname src name fun ws named old origin action after =>
+-  some ⟨(ws,named),action,by
+-    have file := publish origin action.1 after (show AfterPath _ _ false from rfl) after
+-    obtain ⟨_,_,_,printed,linked,changed⟩ := origin
+-    exact ⟨printed,⟨old,linked,changed⟩,after.1,after.2,file⟩⟩
++    return ⟨(ws,named),action.1,printed,⟨old,linked,changed⟩,after,linkedAfter,
++      publish literal head (okOfSome kind) printed linked changed action.1.1 ⟨after,linkedAfter⟩ (show AfterPath _ _ false from rfl) ⟨after,linkedAfter⟩⟩
+ 
+ end OrderedNames
+diff --git a/editor/proofs/Provider.lean b/editor/proofs/Provider.lean
+--- a/editor/proofs/Provider.lean
++++ b/editor/proofs/Provider.lean
+@@ -29,15 +29,18 @@
+   let ⟨after⟩ ← namedAfter mid ws v geom name
+   return ⟨ws,plan.result,objects,after,plan.named⟩
+ 
+-def construct (src : ByteArray) (name : String) : Option {s : Writes × Writes // Result src name s} :=
+-  withSoname src name fun ws _ _ origin delivered seen => do
+-    let mid := emit src ws
+-    let ⟨some ns,before⟩ ← Wheel.acquire (pathNames? mid) | none
+-    let ⟨cache⟩ ← verified (cacheMarker mid = false)
+-    let ⟨cut,remove,objects,hn,empty⟩ ← removal mid name.toUTF8 ns before seen cache
+-    have retained := delivered.2.2.imp fun os ⟨source,seen⟩ => And.intro source (objects ▸ (show PathRemoval.objectValues mid = .ok os from seen))
+-    return ⟨(ws,cut),delivered,remove_reads remove,retained,hn,empty,by
+-      have dropped : ResolutionCache.edit mid (fun _ => pure true) (Dynamic.remove · true []) = .ok (emit mid cut) := by
+-        simp [ResolutionCache.edit,cache,remove]
+-      exact ⟨_,origin.2.2.2.1,publish origin delivered.1 seen ⟨ns,before,dropped⟩ hn⟩⟩
++def construct (src : ByteArray) (name : String) : Option {s : Writes × Writes // Result src name s} := do
++  let ⟨(ws,_),delivered,orig,prior,named,linked,_⟩ ← OrderedNames.sonameFile src name
++  let mid := emit src ws
++  let ⟨(),head⟩ ← Wheel.acquire (Header.check src)
++  let ⟨kind,literal⟩ ← verified ((Header.word src 16 2 (src[5]! == 2)).toOption = some 3 ∧ name.startsWith "@" = false)
++  let ⟨some ns,before⟩ ← Wheel.acquire (pathNames? mid) | none
++  let ⟨cache⟩ ← verified (cacheMarker mid = false)
++  let ⟨cut,remove,objects,hn,empty⟩ ← removal mid name.toUTF8 ns before ⟨named,linked⟩ cache
++  have retained := delivered.2.2.imp fun os ⟨source,seen⟩ => And.intro source (objects ▸ (show PathRemoval.objectValues mid = .ok os from seen))
++  return ⟨(ws,cut),delivered,remove_reads remove,retained,hn,empty,by
++    obtain ⟨old,runtime,diff⟩ := prior
++    have dropped : ResolutionCache.edit mid (fun _ => pure true) (Dynamic.remove · true []) = .ok (emit mid cut) := by
++      simp [ResolutionCache.edit,cache,remove]
++    exact ⟨_,orig,publish literal head (okOfSome kind) orig runtime diff delivered.1 ⟨named,linked⟩ ⟨ns,before,dropped⟩ hn⟩⟩
+ end WheelProvider
