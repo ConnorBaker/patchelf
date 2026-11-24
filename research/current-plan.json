@@ -22,18 +22,27 @@
       "lean": [
         60,
         0,
-        3,
-        12
+        4,
+        11
       ],
       "cpp": [
         60,
         0,
-        3,
-        12
+        4,
+        11
       ],
       "distinct_script_names": 74,
-      "distinct_tested": 62,
-      "scope": "48 ordinary, seven placement, five additional packaging and two legacy-note scripts on fixed PATH, including a loader-only control. Both Automake entries for empty-note.sh passed. The 62 distinct names yielded 59 PASS and three SKIP."
+      "distinct_tested": 63,
+      "scope": "Across five fixed-PATH groups the selected Lean and pinned upstream source each have 59 PASS and four SKIP in 63 of 74 distinct scripts. The 75-entry accounting counts empty-note.sh twice. The version-definition case uses a separate native build of the same upstream source. With LLD available that case passes upstream and fails on the selected Lean binary.",
+      "version_definitions": {
+        "receipt": "compact-editor/active-table-source/version-package/receipt.json",
+        "sha256": "000d8adf40d513a28103bfd6fb2be9045dfa21b8d3094f9d771783d5981cc450",
+        "cpp_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+        "lld": {
+          "lean": "FAIL",
+          "cpp": "PASS"
+        }
+      }
     },
     "cost": {
       "ordinary_lean": 4179,

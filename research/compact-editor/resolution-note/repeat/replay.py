@@ -36,6 +36,40 @@ def read_release(name):
             release[key] = value
     return release
 
+def version_verdicts(selected, suite, research, ledger):
+    binding = selected["upstream_tests"]["version_definitions"]
+    path = research / binding["receipt"]
+    if path.resolve() != (ledger.parent / suite["supplementary_evidence"]["version_definitions"]).resolve():
+        raise ValueError("version-definition receipt paths differ")
+    report = json.loads(checked(path, binding["sha256"]))
+    cpp = suite["executables"]["version_definition_cpp"]
+    script = "verdef-relocate.sh"
+    source = subprocess.check_output(["git", "show", selected["upstream"] + ":tests/" + script], cwd=REPO)
+    if (report["upstream"] != selected["upstream"] or cpp["source"] != report["upstream"]
+            or report["lean_source"] != selected["source"] or report["lean_sha256"] != selected["binary"]
+            or report["cpp_sha256"] != cpp["sha256"] or cpp["sha256"] != binding["cpp_native"]
+            or report["script_sha256"] != hashlib.sha256(source).hexdigest()
+            or report["fixed_environment"] != {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"}):
+        raise ValueError("version-definition test inputs differ from the selected sources and native builds")
+    fixed = {}
+    for profile in ("fixed", "lld"):
+        group = suite["totals"]["actual_automake_runs"]["version_definition_" + profile]
+        if set(group) != {"candidate", "reference"}:
+            raise ValueError("unexpected subject in version-definition results")
+        for name, role in (("lean", "candidate"), ("cpp", "reference")):
+            run = report["profiles"][profile + "-" + name]
+            verdict, = [line.split()[1] for line in run["trs"].splitlines() if line.startswith(":test-result: ")]
+            if not any(line.startswith(f"{verdict} {script} (") for line in run["script_observations"]):
+                raise ValueError("Automake verdict and script log differ")
+            counts = {key: int(key == verdict) for key in ("PASS", "FAIL", "SKIP")}
+            if group[role] != counts | {"total":1, "make_exit":run["make_status"]}:
+                raise ValueError("version-definition suite totals differ from Automake")
+            if profile == "fixed":
+                fixed[name] = {script: verdict}
+            elif verdict != binding["lld"][name]:
+                raise ValueError("LLD profile differs from the source-bound run")
+    return fixed
+
 def selected_status():
     """Resolve the live plan against the independent suite and proof release."""
     research = REPO / "research"
@@ -86,6 +120,7 @@ def selected_status():
                               ("total_with_direct_release_authentication", authenticated)):
             if selected["cost"][key] != measured:
                 raise ValueError(f"plan differs from release inputs for {key}: {measured}")
+    version = version_verdicts(selected, suite, research, ledger) if "version_definitions" in selected["upstream_tests"] else {}
     for name, tool in (("lean", "compact"), ("cpp", "cpp")):
         totals = suite["totals"]
         if "combined_fixed_automake_entries" in totals:
@@ -97,6 +132,10 @@ def selected_status():
                     if tested.keys() & cases.keys():
                         raise ValueError(f"overlapping fixed script list for {group}")
                     tested.update(cases)
+            if name in version:
+                if tested.keys() & version[name].keys():
+                    raise ValueError("overlapping fixed version-definition script")
+                tested.update(version[name])
             column = 2 if name == "lean" else 1
             ledger = {row[0]: row[column] for row in suite["cases"]}
             scope = selected["upstream_tests"]

@@ -69,9 +69,10 @@
       "printf 'originals: $(check_PROGRAMS) $(check_DATA) $(check_SCRIPTS)\\n' > \"$FIXTURES_MK\"",
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
       "Restore all fixtures per subject, install the digest-verified native, then run make -j1 check with TESTS set to each explicit list. Run the 48 ordinary scripts on fixed and zsh PATHs. Run the seven placement scripts and the five additional packaging scripts separately on fixed PATH. Use LC_ALL=C, SEED=2085591 and ITERS=25; verify the native again after each run.",
-      "Run the separate fixed-PATH profile for contiguous-note-sections.sh and empty-note.sh on the stated packaging inputs. See legacy_note_packages for its native and fixture identities."
+      "Run the separate fixed-PATH profile for contiguous-note-sections.sh and empty-note.sh on the stated packaging inputs. See legacy_note_packages for its native and fixture identities.",
+      "Run python3 -B research/compact-editor/active-table-source/version-package/replay.py from the repository root for the fixed and LLD version-definition profiles."
     ],
-    "notes": "The selected matrix binds individual Automake reports for the original three fixed-PATH groups and the separate 48-script zsh profile. Both compatibility NOTE scripts were also run with fixed PATH. The complete inventory counts their passing empty-note.sh observation twice in its 75 entries."
+    "notes": "The selected matrix binds individual Automake reports for the original three fixed-PATH groups and the separate 48-script zsh profile. Both compatibility NOTE scripts were also run with fixed PATH. The complete inventory counts their passing empty-note.sh observation twice in its 75 entries. verdef-relocate.sh also ran in a fresh upstream archive with the selected Lean binary and a separate build of the same upstream C++ source."
   },
   "executables": {
     "cpp": {
@@ -80,6 +81,10 @@
     "compact": {
       "bytes": 8909096,
       "sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
+    },
+    "version_definition_cpp": {
+      "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "source": "2b4b49d36b62690860414dd127f567be4f1f3208"
     }
   },
   "totals": {
@@ -93,15 +98,15 @@
       "cpp": {
         "PASS": 60,
         "FAIL": 0,
-        "SKIP": 3,
-        "UNVERIFIED": 12,
+        "SKIP": 4,
+        "UNVERIFIED": 11,
         "total": 75
       },
       "compact": {
         "PASS": 60,
         "FAIL": 0,
-        "SKIP": 3,
-        "UNVERIFIED": 12,
+        "SKIP": 4,
+        "UNVERIFIED": 11,
         "total": 75
       }
     },
@@ -109,19 +114,19 @@
       "cpp": {
         "PASS": 59,
         "FAIL": 0,
-        "SKIP": 3,
-        "UNVERIFIED": 12,
+        "SKIP": 4,
+        "UNVERIFIED": 11,
         "total": 74
       },
       "compact": {
         "PASS": 59,
         "FAIL": 0,
-        "SKIP": 3,
-        "UNVERIFIED": 12,
+        "SKIP": 4,
+        "UNVERIFIED": 11,
         "total": 74
       }
     },
-    "scope": "Four disjoint fixed-PATH groups observed 62 of 74 distinct script names. The 75-entry aggregate counts empty-note.sh twice from the same observation. It combines separate runs. The 48-script zsh group has its own results.",
+    "scope": "Five disjoint fixed-PATH groups observed 63 of 74 distinct scripts. Across 75 Automake entries empty-note.sh counts twice from one observation. The zsh and LLD profiles have separate results.",
     "actual_automake_runs": {
       "packaging_fixed": {
         "candidate": {
@@ -237,6 +242,38 @@
           "total": 2,
           "make_exit": 0
         }
+      },
+      "version_definition_fixed": {
+        "candidate": {
+          "PASS": 0,
+          "FAIL": 0,
+          "SKIP": 1,
+          "total": 1,
+          "make_exit": 0
+        },
+        "reference": {
+          "PASS": 0,
+          "FAIL": 0,
+          "SKIP": 1,
+          "total": 1,
+          "make_exit": 0
+        }
+      },
+      "version_definition_lld": {
+        "candidate": {
+          "PASS": 0,
+          "FAIL": 1,
+          "SKIP": 0,
+          "total": 1,
+          "make_exit": 2
+        },
+        "reference": {
+          "PASS": 1,
+          "FAIL": 0,
+          "SKIP": 0,
+          "total": 1,
+          "make_exit": 0
+        }
       }
     }
   },
@@ -284,7 +321,7 @@
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "Fixed and zsh verdicts agree. Ordinary and predicted files use the same directory and dynamic image readers. The explicit-PHDR placement admits the two stripped Nix inputs."
+    "scope": "Fixed and zsh verdicts agree. Ordinary and predicted files use the same directory and dynamic image readers. The explicit-PHDR placement admits the two stripped Nix inputs. The version-definition script now has a measured fixed-PATH skip for both subjects."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1199,7 +1236,7 @@
       "executable-header-rewrite.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "executable-page-growth.sh",
@@ -1223,19 +1260,19 @@
       "header-load-pht-growth.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "invalid-elf.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "large-page-dynamic.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "modify-execstack.sh",
@@ -1367,19 +1404,19 @@
       "overlapping-segments-after-rounding.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "phdr-corruption.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "pht-collision.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "plain-fail.sh",
@@ -1421,7 +1458,7 @@
       "remove-rld-map-rel.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "rename-dynamic-symbols.sh",
@@ -1481,7 +1518,7 @@
       "set-rpath-rel-map.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "set-rpath.sh",
@@ -1499,7 +1536,7 @@
       "short-first-segment.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "shrink-rpath-with-allowed-prefixes.sh",
@@ -1529,13 +1566,13 @@
       "too-many-strtab.sh",
       "UNVERIFIED",
       "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "Outside the measured fixed-PATH profiles."
     ],
     [
       "verdef-relocate.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside all four fixed-PATH lists."
+      "SKIP",
+      "SKIP",
+      "The fixed-PATH linkers left .gnu.version_d at its original address. With LLD, upstream passed and the selected Lean editor refused the first RUNPATH insertion."
     ],
     [
       "zsh-completion.sh",
@@ -1548,7 +1585,7 @@
     "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
     "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "62 fixed scripts and 48 real-zsh runs per AArch64 executable. Installed Nix libpng, offline Conda and four maintained groups at 238 child calls per Lean editor have separate receipts.",
+    "scope": "The four-group matrix covers 62 fixed scripts and 48 real-zsh runs per AArch64 executable. The version-definition receipt adds a 63rd fixed-PATH script for the selected Lean and independently compiled upstream. Installed Nix libpng, offline Conda and four maintained groups at 238 child calls per Lean editor have separate receipts.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1611,7 +1648,8 @@
     "previous_ordered_windows_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
     "current_ordered_assignments": "../../research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/README.md",
     "current_named_source": "../../research/compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/named/README.md",
-    "previous_assignment_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz"
+    "previous_assignment_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
+    "version_definitions": "../../research/compact-editor/active-table-source/version-package/receipt.json"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",
