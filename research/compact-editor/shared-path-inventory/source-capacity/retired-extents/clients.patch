@@ -1,0 +1,128 @@
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -14,13 +14,14 @@
+     (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
+     (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
+     (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
+-    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true) :
++    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
++    (fixed : (!clean.isEmpty && !moves.isEmpty) = false) :
+     edit src req page = .ok (emit src ws) := by
+   have yes (msg : String) : require true msg = .ok () := rfl
+   set_option linter.unusedSimpArgs false in
+     simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+       witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
+-      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true]
++      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true,fixed]
+   let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
+   have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom
+   have rf : Image.references fresh (emit src rest) = .ok again := (show rest = ws from ordered).symm ▸ reference
+--- a/editor/proofs/NixPackage.lean
++++ b/editor/proofs/NixPackage.lean
+@@ -7,7 +7,8 @@
+   | keep (same : old = target) (original : FitPath.FreshNames src names old)
+   | change (writes : Writes) (different : old ≠ target) (uncached : cacheMarker src = false)
+       (named : FitPath.FreshNames (emit src writes) (FitPath.namesAfter names target) target)
+-      (altered : emit src writes ≠ src) (objects : FitPath.KeptObjects src (emit src writes))
++      (altered : emit src writes ≠ src) (store : StoredPaths src (emit src writes) (setSearchPath false target))
++      (objects : FitPath.KeptObjects src (emit src writes))
+       (edit : Dynamic.edit src (setSearchPath false target) = .ok (emit src writes))
+ 
+ def Assignment.bytes (a : Assignment src old target names) :=  match a with
+@@ -37,8 +38,8 @@
+     return ⟨ns,old,head,found,single,noLegacy,.keep same ⟨FileReading.okOfSome linked,found,FileReading.okOfSome named⟩⟩
+   else
+     let ⟨cache⟩ ← FileReading.verified (cacheMarker src = false)
+-    let ⟨ws,changed,named,success,objects⟩ ← FitPath.fitting src path ns
+-    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed objects (success none)⟩
++    let ⟨ws,changed,named,success,store,objects⟩ ← FitPath.fitting src path ns
++    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed store objects (success none)⟩
+ 
+ /-- Every unchanged input preserves every file reading by identity. A changed assignment
+     publishes the mapped roles and the exact original/final stored comparison windows. -/
+@@ -50,7 +51,7 @@
+ theorem Assignment.observations (a : Assignment src old target names) : a.Facts := by
+   cases a with
+   | keep same seen => exact .inl ⟨rfl,same ▸ seen⟩
+-  | change ws _ _ seen _ objects edit => exact .inr ⟨seen,(edit_reads edit).1,(edit_reads edit).2,objects⟩
++  | change ws _ _ seen _ store objects edit => exact .inr ⟨seen,(edit_reads edit).1,store,objects⟩
+ 
+ def PlanM.Published {eligible : ByteArray → m Bool} {state : σ} (p : PlanM src eligible state) : Prop := ∀ (file : String) w env wr next,
+   file.startsWith "-" = false → (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env →
+@@ -64,7 +65,7 @@
+     (Recorded.selectedM src p.old eligible state (Wheel.selected p.names 1) [] opens)
+   cases p.assignment with
+   | keep same _ => exact .inl ⟨same,rfl⟩
+-  | change ws diff cache _ changed _ edit => exact .inr ⟨diff,cache,edit,changed⟩
++  | change ws diff cache _ changed _ _ edit => exact .inr ⟨diff,cache,edit,changed⟩
+ /-- Return the original elected rows and the forecast file, with both consumer and file effects. -/
+ def construct (src : ByteArray) (eligible : ByteArray → m Bool) (state : σ) :
+     Option {p : PlanM src eligible state // p.assignment.Facts ∧ p.Published} := do
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -18,7 +18,7 @@
+   (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
+ 
+ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes) :
+-    Option (PLift ((∀ page, edit src req page = .ok (emit src s.writes)) ∧ KeptObjects src (emit src s.writes))) := do
++    Option (PLift ((∀ page, edit src req page = .ok (emit src s.writes)) ∧ StoredPaths src (emit src s.writes) req ∧ KeptObjects src (emit src s.writes))) := do
+   let ws := s.writes
+   have prior : g.before = s.v := Except.ok.inj (g.original.symm.trans s.input)
+   have geom : image (emit src ws) = .ok g.after := g.updated
+@@ -57,10 +57,13 @@
+     have read := (Fit.window src ws _ (storage x hx).1).trans (storage x hx).2
+     simp only [g.strtab,prior]
+     exact decide_eq_true ⟨read,read⟩
++  have store : StoredPaths src (emit src ws) req := ⟨_,by
++    simp only [pathWindows,s.input,s.references,s.reads,geom,s.retired,bind,Except.bind,pure,Except.pure],
++    fun w hw => of_decide_eq_true ((List.all_eq_true.mp windowsOk) w hw)⟩
+   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+   return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+-    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
++    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+ def certify (src : ByteArray) (req : Request) (tag : Nat) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
+@@ -74,7 +77,7 @@
+ /-- A fitting same-tag edit changes only string bytes at the original file offset. -/
+ def fitting (src path : ByteArray) (ns : Names) :
+     Option {ws : Writes // emit src ws ≠ src ∧ FreshNames (emit src ws) (namesAfter ns path) path ∧
+-      (∀ page, edit src (setSearchPath false path) page = .ok (emit src ws)) ∧ KeptObjects src (emit src ws)} := do
++      (∀ page, edit src (setSearchPath false path) page = .ok (emit src ws)) ∧ StoredPaths src (emit src ws) (setSearchPath false path) ∧ KeptObjects src (emit src ws)} := do
+   let s ← select src (setSearchPath false path)
+   let [(i,raw)] := s.writes | none
+   let ⟨one⟩ ← verified (s.writes = [(i,raw)])
+--- a/editor/proofs/Slot.lean
++++ b/editor/proofs/Slot.lean
+@@ -30,7 +30,7 @@
+   let [(_,provider),(_,old)] := (if rev then ns.reverse else ns) | none
+   let ⟨shape,diff,literal,cache⟩ ← verified (ns = ordered rev provider old ∧ old ≠ target ∧
+     text.startsWith "@" = false ∧ cacheMarker src = false)
+-  let ⟨ws,changed,⟨linked,named,printed⟩,done,objects⟩ ← FitPath.fitting src target ns
++  let ⟨ws,changed,⟨linked,named,printed⟩,done,store,objects⟩ ← FitPath.fitting src target ns
+   return ⟨emit src ws,by
+     have roles : FitPath.namesAfter ns target = ordered rev provider target := by rw [shape];cases rev <;> rfl
+     rw [shape] at source
+@@ -39,9 +39,8 @@
+       intro x hx
+       cases rev <;> simp [ordered,List.lookup] at hx <;> simpa only [← hx] using printed)).2
+     let edited := done none
+-    obtain ⟨observed,store⟩ := edit_reads edited
+     exact ⟨⟨head,cache,edited,changed,old,provider,source,diff⟩,
+-      observed,store,⟨old,provider,source,linked,p,printed⟩,objects,fun file _ _ _ plain quiet read =>
++      (edit_reads edited).1,store,⟨old,provider,source,linked,p,printed⟩,objects,fun file _ _ _ plain quiet read =>
+         Fit.publish false file text plain literal head source diff cache (by simp) printed edited changed quiet read⟩⟩
+ 
+ def qualifiedAction (reversed : Bool) (src : ByteArray) (text : String) :
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -54,7 +54,7 @@
+   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
+       edit src req page = .ok (emit src ws) := by
+     exact Fit.fileRealization hv hr program orig retire picked absent permit placement
+-      (by simp [ws]) geom keeps reread wanted rfl
++      (by simp [ws]) geom keeps reread wanted rfl (by simp)
+   return ⟨(pool.size == (Image.pool v).size,ws),by
+     constructor
+     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
