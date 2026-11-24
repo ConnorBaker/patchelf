@@ -1,0 +1,479 @@
+{
+  "candidate_sha256": "5c25d7b94514dbfd4819a6329f10645ed53d96a56294748b3e5f375be3fe4469",
+  "native_libc": "glibc 2.39",
+  "native_page": 4096,
+  "png": {
+    "build": {
+      "copy": {
+        "commands": {
+          "candidate": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "c2e21233fe6f5e81f7435f598dbb9dc56f0d343fa4551f4ce9ff59236f3870d6",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 462848,
+              "file_mapping": false,
+              "nominal_owners": 0,
+              "phdr_relative": null,
+              "png_version": 10659,
+              "rows": 12,
+              "table_sha256": "77c1212f80d48b87c45855e71284fed78d9ecb091f43eb314ea33deb6482d674"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 462848,
+          "file_mapping": false,
+          "nominal_owners": 0,
+          "phdr_relative": null,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "d648c826a10112b3e87b3f501fc3af5f3e8883305e3326e47dc0a7ac29391bc7"
+        },
+        "source_sha256": "7cd0959bc0a44b4f94fe013d2a366ffb1e74dac63f4eb679df0d2328a21f42e3"
+      },
+      "nominal": {
+        "commands": {
+          "candidate": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "d6a0c5fae54158c6b8f9396130cdca066a7615bf8f7064857d751ea1338ea66a",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "81725871f1cf617c87158b0832421c72f276bc659d40e9d18384877c479ebd1b"
+            },
+            "status": 0
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "a0c1878508ed185f9367473c796b279d42e6609348b7bdcc40380b42328c0d84",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 397776,
+              "file_mapping": true,
+              "nominal_owners": 0,
+              "phdr_relative": 463312,
+              "png_version": 10659,
+              "rows": 12,
+              "table_sha256": "9e197addb4221d5c730d7927905277de8ddcf1174651422ee55bf65ad44501cf"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: missing or ambiguous runtime LOAD",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 397776,
+          "file_mapping": true,
+          "nominal_owners": 1,
+          "phdr_relative": 463312,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "6781a6ba95510f9edf6bce024797f68603f73340560a66019c7ebf0acec0b3de"
+        },
+        "source_sha256": "d9abddee553fc70f9f5561381031b9ea977ca1471cf36c0b2903ed0f720cffd5"
+      },
+      "original": {
+        "commands": {
+          "candidate": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "32199767a2bde423a467ad32c3dd72e1352942ce0038cb8685772e05bf6beee0"
+            },
+            "status": 0
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "67250609e403b6dca036d29c7559d72ac21f48ae363ed6e42a4f1f7e20669be6",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 64,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 64,
+              "png_version": 10659,
+              "rows": 12,
+              "table_sha256": "35f83d814c1c6ffd5ae8df15c4da5cffa88e9f50ee733b941f176e9ac321fd32"
+            },
+            "status": 0
+          },
+          "lean": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "32199767a2bde423a467ad32c3dd72e1352942ce0038cb8685772e05bf6beee0"
+            },
+            "status": 0
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 64,
+          "file_mapping": true,
+          "nominal_owners": 1,
+          "phdr_relative": 64,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "d648c826a10112b3e87b3f501fc3af5f3e8883305e3326e47dc0a7ac29391bc7"
+        },
+        "source_sha256": "78a620b1125585b6a38b12e146f144c2440f4146afdc5ffe5548d0bb668f0962"
+      },
+      "rounded": {
+        "commands": {
+          "candidate": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "adbc07d7c8d842447b725e6d94173511ad36b0c77d74eac6cc280a5ffd833a41",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 397776,
+              "file_mapping": true,
+              "nominal_owners": 0,
+              "phdr_relative": 463312,
+              "png_version": 10659,
+              "rows": 12,
+              "table_sha256": "35f83d814c1c6ffd5ae8df15c4da5cffa88e9f50ee733b941f176e9ac321fd32"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 397776,
+          "file_mapping": true,
+          "nominal_owners": 0,
+          "phdr_relative": 463312,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "d648c826a10112b3e87b3f501fc3af5f3e8883305e3326e47dc0a7ac29391bc7"
+        },
+        "source_sha256": "73717d7147f550cf04ce98b1f5ef4b8c5bc9c425966023b3ecd34a113f9207b2"
+      }
+    },
+    "compound": {
+      "copy": {
+        "commands": {
+          "candidate": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "a08ac8b59780095c11068ab2213c78d59b0de70f575edeec5d411c0fc0cc129d",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 462848,
+              "file_mapping": false,
+              "nominal_owners": 0,
+              "phdr_relative": null,
+              "png_version": 10659,
+              "rows": 10,
+              "table_sha256": "e4272a702cd7a3a89640c49d9b34b90aa021a16c35603ae687f9d15e257ca69c"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 462848,
+          "file_mapping": false,
+          "nominal_owners": 0,
+          "phdr_relative": null,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "4574f7f30fe482855f657891299c5a1b7d9fe18c9bf0ddb8740f42534f56c972"
+        },
+        "source_sha256": "ecac538a9fc050233ac1ebbb6355262cb31524d5459d184b31d714b543b2bb97"
+      },
+      "nominal": {
+        "commands": {
+          "candidate": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "b69f2905ce80f013c7bdbaf50f7eaff99c321b057a659166014981c0ef9c4d67",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "81725871f1cf617c87158b0832421c72f276bc659d40e9d18384877c479ebd1b"
+            },
+            "status": 0
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "8a4246a5c8881063686d21d35ddbc8ef5ab203db260290981002651ac651e044",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 397776,
+              "file_mapping": true,
+              "nominal_owners": 0,
+              "phdr_relative": 463312,
+              "png_version": 10659,
+              "rows": 10,
+              "table_sha256": "2e63400d1683437955fd5e43e54a547cab4631f0ee27387ed2ca98fb3de7ebce"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: missing or ambiguous runtime LOAD",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 397776,
+          "file_mapping": true,
+          "nominal_owners": 1,
+          "phdr_relative": 463312,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "1bdfd18c2a099570f220c9f078983fc1fcd4c9fe147417e4d07f0bd322e001fc"
+        },
+        "source_sha256": "28b6544be5f3329d4646ef90c7413ee994eb28f88c5db9f1a52bbc9e677eb232"
+      },
+      "original": {
+        "commands": {
+          "candidate": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "32199767a2bde423a467ad32c3dd72e1352942ce0038cb8685772e05bf6beee0"
+            },
+            "status": 0
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "2d16559e0f2060c5a80dd1f18fe52134ff57412951ca302516281ec696fa236f",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 64,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 64,
+              "png_version": 10659,
+              "rows": 10,
+              "table_sha256": "dd68001d8582097720d1ff662dd4e5853df239a26991743277e5c3333c8f1200"
+            },
+            "status": 0
+          },
+          "lean": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 524288,
+              "file_mapping": true,
+              "nominal_owners": 1,
+              "phdr_relative": 524288,
+              "png_version": 10659,
+              "rows": 11,
+              "table_sha256": "32199767a2bde423a467ad32c3dd72e1352942ce0038cb8685772e05bf6beee0"
+            },
+            "status": 0
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 64,
+          "file_mapping": true,
+          "nominal_owners": 1,
+          "phdr_relative": 64,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "4574f7f30fe482855f657891299c5a1b7d9fe18c9bf0ddb8740f42534f56c972"
+        },
+        "source_sha256": "cc60f45325302c0ed0c44a917b5fedea896deafa23f7fc944b2f2238095236dd"
+      },
+      "rounded": {
+        "commands": {
+          "candidate": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          },
+          "cpp": {
+            "descriptor": "f70f7abc7f0885677ca650956967364143fdb044b8bba184d2227413697d66a0",
+            "descriptor_size": 274,
+            "error": "",
+            "output": "38dc00dac3b464d8461ef2b307e5b05e1fda0fa20f8ff3b461dfe8f7bad1d2c7",
+            "pixel": "112233ff",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "reader": {
+              "declared": 0,
+              "file": 397776,
+              "file_mapping": true,
+              "nominal_owners": 0,
+              "phdr_relative": 463312,
+              "png_version": 10659,
+              "rows": 10,
+              "table_sha256": "dd68001d8582097720d1ff662dd4e5853df239a26991743277e5c3333c8f1200"
+            },
+            "status": 0
+          },
+          "lean": {
+            "error": "patchelf: ambiguous file header or PHT",
+            "printed": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib",
+            "status": 1
+          }
+        },
+        "initial": {
+          "declared": 0,
+          "file": 397776,
+          "file_mapping": true,
+          "nominal_owners": 0,
+          "phdr_relative": 463312,
+          "png_version": 10659,
+          "rows": 9,
+          "table_sha256": "4574f7f30fe482855f657891299c5a1b7d9fe18c9bf0ddb8740f42534f56c972"
+        },
+        "source_sha256": "0d4d5dd8ed0e8c5741d56cc72bd4838e07dc5581bccc97bb01c66bdf17b4d60c"
+      }
+    }
+  },
+  "selected_native_sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "x86": {
+    "second_edit": {
+      "observation": "observed main file=0x60000 va=0x460000 rows=15 PT_PHDR=1",
+      "sha256": "710f6a764cf38693880c4a2830897fe94a4e0f35c28c2efcced547b17c32fb87"
+    },
+    "stripped": {
+      "observation": "observed main file=0x4a000 va=0x45e000 rows=14 PT_PHDR=1",
+      "sha256": "70f6a0f6a313dffae512facabdd3721d5405ba60e6167f9dadac40ac55a17a2c"
+    },
+    "xz": {
+      "compressed_sha256": "97a1cfaa4c5f2e3b6ff68b0acc5c8d3db4811de5919b9d7268aa562f31aa17c7",
+      "origin_provider": "lib/liblzma.so.5",
+      "withdrawn_status": 127
+    }
+  },
+  "x86_candidate": {
+    "second_edit": {
+      "observation": "observed main file=0x60000 va=0x460000 rows=15 PT_PHDR=1",
+      "sha256": "710f6a764cf38693880c4a2830897fe94a4e0f35c28c2efcced547b17c32fb87"
+    },
+    "stripped": {
+      "observation": "observed main file=0x4a000 va=0x45e000 rows=14 PT_PHDR=1",
+      "sha256": "70f6a0f6a313dffae512facabdd3721d5405ba60e6167f9dadac40ac55a17a2c"
+    },
+    "xz": {
+      "compressed_sha256": "97a1cfaa4c5f2e3b6ff68b0acc5c8d3db4811de5919b9d7268aa562f31aa17c7",
+      "origin_provider": "lib/liblzma.so.5",
+      "withdrawn_status": 127
+    }
+  }
+}
