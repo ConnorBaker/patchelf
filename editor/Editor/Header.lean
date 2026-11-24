@@ -213,19 +213,22 @@ structure Tail where
     stay at its address if it ends at this LOAD's end. Every other placement copies
     the payload to aligned padding. The caller checks extra consumers of the bytes. -/
 def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
-    (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) (append : Bool := false) : Option Tail := do
-  guard (load.kind == 1 && load.file.len > 0 && load.file.len == load.extent && load.info &&& 4 != 0)
+    (old load : Entry) (len : Nat) (stay : Bool) (minimum : Nat := 0) (sameFlags : Bool := false) (append : Bool := false)
+    (withinLoad : Bool := false) : Option Tail := do
+  let inside := withinLoad && stay && load.file.covers ⟨old.file.pos,len⟩
+  guard (load.kind == 1 && load.file.len > 0 && (inside || load.file.len == load.extent) && load.info &&& 4 != 0)
   let f := format src
   let align := max 1 old.alignment
   let pos := if stay then old.file.pos else (max minimum load.file.stop+align-1)/align*align
   let va := load.va+(pos-load.file.pos)
-  guard (!stay || (load.file.covers old.file && old.file.stop == load.file.stop && old.va == va))
+  guard (!stay || (load.file.covers old.file && (inside || old.file.stop == load.file.stop) && old.va == va))
   let stop := pos+len
   let size := stop-load.file.pos
-  let extra : Area := ⟨load.file.stop,stop-load.file.stop⟩
-  let memory : Area := ⟨load.va+load.extent,extra.len⟩
-  guard (load.file.stop < stop && (stop ≤ src.size || (append && load.file.stop == src.size && pos == src.size)) && stop ≤ f.limit && size < f.limit && va % align == 0 &&
-    load.va+size ≤ f.limit && (memory.pos-1)/4096 == (memory.stop-1)/4096 &&
+  let start := if inside then old.file.stop else load.file.stop
+  let extra : Area := ⟨start,stop-start⟩
+  let memory : Area := ⟨load.va+(start-load.file.pos),extra.len⟩
+  guard (start < stop && (stop ≤ src.size || (append && load.file.stop == src.size && pos == src.size)) && stop ≤ f.limit && size < f.limit && va % align == 0 &&
+    load.va+size ≤ f.limit && (inside || (memory.pos-1)/4096 == (memory.stop-1)/4096) &&
     (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
     ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
     ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)))
@@ -235,6 +238,7 @@ def readableTail? (src : ByteArray) (ps ss : Array Entry) (metadata : List Area)
   guard (pageSizes.all fun page =>
     let original := compatible ps page && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
     if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
+  if inside then return ⟨pos,va,⟨0,0⟩,[]⟩
   return ⟨pos,va,memory,[f.putWord load.base (f.rowSize true) size, f.putWord load.base f.memorySize size]⟩
 
 structure TableSpec where

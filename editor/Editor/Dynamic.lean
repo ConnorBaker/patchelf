@@ -113,7 +113,8 @@ private def image (b : ByteArray) : E Image := do
   let load ← backing ps st
   let _ ← backing ps dyn
   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
-    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file) &&
+    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
+      effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
       (s.base == dyn.base || !s.file.overlaps dyn.file) &&
       (s.base == st.base || !s.file.overlaps st.file)))) "overlapping ELF owners"
   require (st.va == ptr.value && st.file.len == len.value && st.file.len > 0 &&
@@ -278,6 +279,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     let (_,off) ← mapped v.ps ⟨va,len⟩
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
+  let secure := machine == 20 && v.ppc32ABI b
   let words := fun (va len : Nat) => do
     let (_,off) ← mapped v.ps ⟨va,len⟩
     require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
@@ -312,7 +314,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         if rela then addend ← f.read b (atRel+2*w) w
         if machine == 20 then
           let info ← f.read b (sym+12) 1
-          require (v.ppc32ABI b && addend == 0 && symbol == 0 && (← f.read b (sym+14) 2) == 0 &&
+          require (secure && addend == 0 && symbol == 0 && (← f.read b (sym+14) 2) == 0 &&
             [1,2].contains (info/16) && [0,2].contains (info%16)) "unsupported secure relocation operand"
           let _ ← words dest w
           if kind == 21 then require (v.has 23 && (Area.mk (← v.value 3) (4*((← v.value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
@@ -332,7 +334,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     return MemorySupport.mk occupied destinations
   let mut all : MemorySupport := default
   if observe && machine == 20 && v.has 23 then
-    require (v.ppc32ABI b && (← v.value 20) == 7) "requires a secure PowerPC executable"
+    require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
     let got := ← v.value 0x70000000
     let plt := ← v.value 3
     let bytes := ← v.value 2
@@ -607,6 +609,9 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
   let worlds := worlds?.getD (sourcePages ps pool)
   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
   let f := Header.format src
+  let buffers := ps[0]?.toList.flatMap fun first => ss.toList.filterMap fun s =>
+    if s.kind == 1 && s.file.covers ⟨first.base,ps.size*f.stride true⟩ && effectiveRead ps worlds s.file.pos s.va s.extent
+    then some (Area.mk s.va s.extent) else none
   let machine ← (f.read src 18 2).toOption
   let demands := fun (r : Row) => [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag ||
     uninspectedRelocTag machine r.tag
@@ -625,7 +630,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
     guard (hasProgram ps)
     let v ← (image src).toOption
     (v.relocationReads src worlds keepHashes).toOption
-  return { support with ranges := Header.unionAreas (objects ++ support.ranges) }
+  return { support with ranges := Header.unionAreas (buffers ++ objects ++ support.ranges) }
 
 def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
@@ -675,9 +680,9 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
       let ⟨lo,hi⟩ := intersection (l.file.stop...(l.file.stop+4096)) (a.pos...a.stop)
       if lo < hi then some (Area.mk (l.va+(lo-l.file.pos)) (hi-lo)) else none
     return Header.firstFree (Header.unionAreas (aliases ++ rs)) (l.va+l.extent) v.strtab.alignment pool.size
-  let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true append
+  let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true append true
   if stay then guard (rs.all (!t.memory.overlaps ·))
-  let body := if stay then (l.file.stop,pool.extract v.pool.size pool.size) else (t.pos,pool)
+  let body := if stay then (v.strtab.file.stop,pool.extract v.pool.size pool.size) else (t.pos,pool)
   let f := Header.format src
   guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
   return body :: t.writes ++ (← (poolFields v src t.pos t.va pool.size).toOption)
