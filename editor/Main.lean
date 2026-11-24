@@ -18,7 +18,6 @@ private inductive Word where
 private def Word.ofBytes (b : ByteArray) : Word :=
   (String.fromUTF8? b).elim (.raw b) .text
 private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
-private def Word.startsDash : Word → Bool | .text s => s.startsWith "-" | .raw b => b[0]? == some 45
 private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
 
 @[extern "editor_open_raw"]
@@ -146,11 +145,11 @@ Print and edit in the same command. Inputs are processed in order.
   --build-resolution-cache   --rename-dynamic-symbols MAP
   --debug   --no-sort   --no-clobber-old-sections   --page-size BYTES   --output FILE   --version   --help, -h"
 
+private def missingArg : CLI α := throwThe IO.Error (IO.userError "missing argument")
+
 /-- An informational option finishes here, before opening any input ELF. -/
 private def options (c : Command) : List Word → CLI (Option Command)
   | [] => do
-    if let some flag := c.inputs.find? (·.startsDash) then
-      flag.fail "unsupported or incomplete option " ""
     if c.inputs.isEmpty then throwThe IO.Error (IO.userError "missing filename")
     if c.forceRpath && c.buildCache then
       throwThe IO.Error (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
@@ -162,31 +161,30 @@ private def options (c : Command) : List Word → CLI (Option Command)
   | .text "--help" :: _ | .text "-h" :: _ => do usage; return none
   | .text "--version" :: _ => do IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)"; return none
   | [.text "--replace-needed"] | [.text "--replace-needed", _] => throwThe IO.Error (IO.userError "missing argument(s)")
-  | [.text "--page-size"] | [.text "--rename-dynamic-symbols"] | [.text "--output"] | [.text "--clear-symbol-version"] => throwThe IO.Error (IO.userError "missing argument")
-  | .text "--page-size" :: value :: xs => do options {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))} xs
+  | .text "--page-size" :: args => args.casesOn missingArg fun value xs => do options {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))} xs
   | .text "--print-os-abi" :: xs => options {c with printAbi := true} xs
   | .text "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
-  | .text "--set-interpreter" :: path :: xs | .text "--interpreter" :: path :: xs => do
+  | .text "--set-interpreter" :: args | .text "--interpreter" :: args => args.casesOn missingArg fun path xs => do
     options {c with interpreter := ← argument path} xs
-  | .text "--set-os-abi" :: name :: xs => do
+  | .text "--set-os-abi" :: args => args.casesOn missingArg fun name xs => do
     options {c with abi := some ((String.fromUTF8? (← argument name)).getD "�")} xs
   | .text "--print-soname" :: xs => options {c with printSoname := true} xs
-  | .text "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
+  | .text "--set-soname" :: args => args.casesOn missingArg fun name xs => do options {c with soname := some (← argument name)} xs
   | .text "--print-execstack" :: xs => options {c with printStack := true} xs
   | .text "--clear-execstack" :: xs => options {c with stack := some false} xs
   | .text "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
   | .text "--print-rpath" :: xs => options {c with printPath := true} xs
   | .text "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
-  | .text "--clear-symbol-version" :: name :: xs => do
+  | .text "--clear-symbol-version" :: args => args.casesOn missingArg fun name xs => do
     options {c with clearVersions := c.clearVersions.insert (← argument name)} xs
   | .text "--no-default-lib" :: xs => options {c with noDefaultLib := true} xs
   | .text "--add-debug-tag" :: xs => options {c with addDebug := true} xs
   | .text "--print-needed" :: xs => options {c with printNeeded := true} xs
   | .text "--replace-needed" :: a :: b :: xs =>
     options {c with replacements := (a.bytes,b.bytes) :: c.replacements} xs
-  | .text "--remove-needed" :: name :: xs => do
+  | .text "--remove-needed" :: args => args.casesOn missingArg fun name xs => do
     options {c with removeNeeded := (← argument name) :: c.removeNeeded} xs
-  | .text "--add-needed" :: name :: xs => do
+  | .text "--add-needed" :: args => args.casesOn missingArg fun name xs => do
     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
   | .text "--shrink-rpath" :: xs => options {c with shrink := true} xs
   | .text "--debug" :: xs => options {c with debug := true} xs
@@ -194,13 +192,13 @@ private def options (c : Command) : List Word → CLI (Option Command)
   | .text "--no-sort" :: xs => options c xs
   | .text "--remove-rpath" :: xs => options {c with removePath := true} xs
   | .text "--force-rpath" :: xs => options {c with forceRpath := true} xs
-  | .text "--set-rpath" :: path :: xs => do options {c with setPath := some (← argument path)} xs
-  | .text "--add-rpath" :: path :: xs => do options {c with addPath := some (← argument path)} xs
-  | .text "--allowed-rpath-prefixes" :: dirs :: xs =>
+  | .text "--set-rpath" :: args => args.casesOn missingArg fun path xs => do options {c with setPath := some (← argument path)} xs
+  | .text "--add-rpath" :: args => args.casesOn missingArg fun path xs => do options {c with addPath := some (← argument path)} xs
+  | .text "--allowed-rpath-prefixes" :: args => args.casesOn missingArg fun dirs xs =>
     options {c with prefixes := SearchPath.components dirs.bytes} xs
-  | .text "--rename-dynamic-symbols" :: path :: xs => do
+  | .text "--rename-dynamic-symbols" :: args => args.casesOn missingArg fun path xs => do
     options {c with renames := some (← readMap path (c.renames.getD {}))} xs
-  | .text "--output" :: path :: xs => do
+  | .text "--output" :: args => args.casesOn missingArg fun path xs => do
     let dest := Word.ofBytes (← argument path)
     options {c with output := some dest} xs
   | path :: xs => options {c with inputs := c.inputs.push path} xs

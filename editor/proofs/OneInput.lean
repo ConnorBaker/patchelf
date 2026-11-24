@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -21,7 +21,7 @@ theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false
   unfold fileCommand
   simp only [textOptions,List.map_cons,List.map_nil]
   rw [options]
-  · simp [options,Option.toArray,Word.startsDash,plain]
+  · simp [options,Option.toArray]
   all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
 
 theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl

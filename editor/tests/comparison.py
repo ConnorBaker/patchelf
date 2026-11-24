@@ -106,6 +106,18 @@ def dynamic(data):
     return data[linked[4]:linked[4]+linked[5]], words, shoff + table[6]*entsize
 
 
+def dash_filenames(reference, compact, work):
+    data = (work / 'original').read_bytes()
+    for name in ('-provider.so', '--', os.fsdecode(b'-\xff.so')):
+        (work / name).write_bytes(data)
+        for tool in (reference, compact):
+            result = run([tool, '--print-soname', name, '-absent.so'], cwd=work, ok=False, text=False)
+            assert result.returncode == 1 and result.stdout == b'libguest.so\n'
+            assert b'-absent.so' in result.stderr
+            short = run([tool, name, '--set-rpath'], cwd=work, ok=False, text=False)
+            assert short.returncode == 1 and not short.stdout and short.stderr == b'patchelf: missing argument\n'
+
+
 def no_sort(reference, compact, work):
     source = work / 'original'
     def roster(data):
@@ -629,6 +641,7 @@ def main():
         work = Path(temp)
         reference = upstream(work)
         libraries(work)
+        dash_filenames(reference, args.editor.resolve(), work)
         no_sort(reference, args.editor.resolve(), work)
         runtime_symbols.check(args.editor.resolve(), work, library, sections, dynamic, run)
         cases = []
