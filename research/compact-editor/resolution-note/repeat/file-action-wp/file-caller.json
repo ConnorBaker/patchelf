@@ -1,0 +1,126 @@
+{
+  "source": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+  "toolchain": "leanprover/lean4:v4.36.0-rc2",
+  "native": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "source_only": {
+    "flags": "64bit big=false i=11 1→2049 at 65392",
+    "clear": "38 unchanged named version rows"
+  },
+  "public_types": {
+    "previous": "a82e530bc53207b654c350d5400ec1916bdc1de6c9dec837cdafc6aa4f8c0a77",
+    "shared_core_and_wp": "780a558bf8767b6e77338e926729355edfe47501ce0efeae2f59701eed25177f",
+    "unchanged_31": "09d0b0c28c0edb9ee0a346946f686d8a1d75dd9aa5fa474fc0997352952f3759",
+    "reconstituted_31_plus_two_literal_mode_statements_elaborated_in_new_module": "92616a1bb72be0c825de75a106bb52391aea3870e7fc2242b24156698da35330"
+  },
+  "costs": {
+    "selected": {
+      "ordinary": 4121,
+      "extra_product_proofs": 646,
+      "registered_clients_and_listed_adapters": 2340,
+      "whole_lean": 7107,
+      "with_shared_110_cpp_18_lake_119_package": 7354
+    },
+    "cleanup": {
+      "ordinary": 4121,
+      "extra_product_proofs": 646,
+      "registered_clients_and_listed_adapters": 2337,
+      "whole_lean": 7104,
+      "with_shared_110_cpp_18_lake_119_package": 7351
+    },
+    "core": {
+      "ordinary": 4121,
+      "extra_product_proofs": 646,
+      "registered_clients_and_listed_adapters": 2325,
+      "whole_lean": 7092,
+      "with_shared_110_cpp_18_lake_119_package": 7339
+    },
+    "wp": {
+      "ordinary": 4121,
+      "extra_product_proofs": 646,
+      "registered_clients_and_listed_adapters": 2370,
+      "whole_lean": 7137,
+      "with_shared_110_cpp_18_lake_119_package": 7384
+    },
+    "core_and_two_legacy_examples": {
+      "ordinary": 4121,
+      "extra_product_proofs": 646,
+      "registered_clients_and_listed_adapters": 2372,
+      "whole_lean": 7139,
+      "with_shared_110_cpp_18_lake_119_package": 7386
+    }
+  },
+  "patches": {
+    "file-caller.patch": "df00b59139f89fbdeb1cee4e9aa3c4701f0d7d1f3d32730c24611342eec936d2",
+    "local-file-proofs.patch": "bb767a06d4503f05a9ad8f481fa0bfce4dd968a7d9256ca414f53ecfcf0918cd",
+    "file-caller-wp.patch": "17cea56302a79ff6da7053a002c1a0cbfa95b1961c1cf36851370fe75d0f9f28"
+  },
+  "checks": {
+    "ordinary_argv": "2 families x 2 modes x 4 IO circumstances x 2 editors",
+    "order_in_each_row": [
+      "editor",
+      "family",
+      "debug",
+      "scenario",
+      "return-code",
+      "file-bytes-differ",
+      "in-place-mtime-changed"
+    ],
+    "observations": [
+      ["integrated", "flags", false, "normal", 0, true, true],
+      ["integrated", "flags", false, "locked", 1, false, false],
+      ["integrated", "flags", false, "missing-first", 1, false, false],
+      ["integrated", "flags", false, "missing-second", 1, true, true],
+      ["integrated", "flags", true, "normal", 0, true, true],
+      ["integrated", "flags", true, "locked", 1, false, false],
+      ["integrated", "flags", true, "missing-first", 1, false, false],
+      ["integrated", "flags", true, "missing-second", 1, true, true],
+      ["integrated", "clear", false, "normal", 0, false, true],
+      ["integrated", "clear", false, "locked", 1, false, false],
+      ["integrated", "clear", false, "missing-first", 1, false, false],
+      ["integrated", "clear", false, "missing-second", 1, false, true],
+      ["integrated", "clear", true, "normal", 0, false, true],
+      ["integrated", "clear", true, "locked", 1, false, false],
+      ["integrated", "clear", true, "missing-first", 1, false, false],
+      ["integrated", "clear", true, "missing-second", 1, false, true],
+      ["reference", "flags", false, "normal", 0, true, true],
+      ["reference", "flags", false, "locked", 1, false, false],
+      ["reference", "flags", false, "missing-first", 1, false, false],
+      ["reference", "flags", false, "missing-second", 1, true, true],
+      ["reference", "flags", true, "normal", 0, true, true],
+      ["reference", "flags", true, "locked", 1, false, false],
+      ["reference", "flags", true, "missing-first", 1, false, false],
+      ["reference", "flags", true, "missing-second", 1, true, true],
+      ["reference", "clear", false, "normal", 0, false, true],
+      ["reference", "clear", false, "locked", 1, false, false],
+      ["reference", "clear", false, "missing-first", 1, false, false],
+      ["reference", "clear", false, "missing-second", 1, false, true],
+      ["reference", "clear", true, "normal", 0, false, true],
+      ["reference", "clear", true, "locked", 1, false, false],
+      ["reference", "clear", true, "missing-first", 1, false, false],
+      ["reference", "clear", true, "missing-second", 1, false, true]
+    ]
+  },
+  "historical_integration": {
+    "reference": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "native_893": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+    "full_893": {
+      "selected": 7093,
+      "core": 7078,
+      "wp": 7123,
+      "prior_statement_spelling": 7097
+    },
+    "registered_893": {
+      "old": "a72121a1bc7671c138407a4a40d5d18fb71f3b3b32a02e13bc8f1b0600edf7e7",
+      "core_wp": "66f218d48261a699bdc2087290426e816d014bc760c42d3f359f3a4d339f1656",
+      "migrated_31_and_two_fresh_historical_statements": "4a94001c2caa28dba62bfa300aeb64ed5953179658d1d5277e0d1e6fdc9bc27a",
+      "identical_31": "2ebcf6a1273375c6d8562ca82e1e00f8c0bb138eecbfcdfa06808bfac403e309"
+    },
+    "debug_proof_modes": [
+      "core",
+      "wp"
+    ],
+    "gnu_flag": "index 11: 1 to 2049 at offset 65392",
+    "gnu_clear": "38 unchanged named symbol-version rows"
+  }
+}

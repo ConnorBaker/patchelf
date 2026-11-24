@@ -1,0 +1,300 @@
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -34,6 +34,5 @@
+       pure (some (Header.setOsAbi src abi)) := by
+     cases keep <;> simp [fileEdit,fileCommand,head,parsedName,ne,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+   rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
+-  apply writeResult_of
+-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
+ end OSAbi
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -45,7 +45,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "6a58c50cfa3967c4528fd5e054e9f15c089a1368621400c6ec71c359c004ff17 " do
++  unless digest.startsWith "4d7031d0c965becea36a3d385ddd82577110d525220e11b5266dc3c4af24f53f " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -14,31 +14,14 @@
+     (literal : name.startsWith "@" = false) (head : Header.check src = .ok ())
+     (version : SymbolVersion.named src = .ok (ver,rs)) (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
+     (read : ∀ debug b t, readFileMode file w = .ok (debug,b) t → b = src) :
+-    main ["--clear-symbol-version",name,file] w = (do
+-      try
+-        let (debug,_) ← readFileMode file
+-        if debug then debugLine (s!"writing {file}").toUTF8
+-        writeOutput file src
+-        return 0
+-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) w := by
++    main ["--clear-symbol-version",name,file] w = writeMode file src w := by
+   have empty : (({} : NameSet).insert name.toByteArray).isEmpty = false := rfl
+   have cleared : SymbolVersion.clear src (({} : NameSet).insert name.toByteArray).toList = .ok src :=
+     SymbolVersion.clear_unchanged version fixed
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure (some src) := by
+     cases d <;> simp [fileEdit,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO]
+-  cases h : readFileMode file w with
+-  | error => simp only; fileResult
+-  | ok pair t =>
+-    obtain ⟨d,b⟩ := pair
+-    have := read d b t h
+-    subst b
+-    simp only [ac,pureIO]
+-    simp
+-    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
+-    · cases writeOutput file src t <;> fileResult
+-    · cases writeOutput file src (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
++  exact withWrite file _ read ac
+ /-- A fixed original symbol-version reading still reaches the normal in-place write.
+     Its success, failure and effects occur in the world after the actual read. -/
+ theorem clear_fixed (file name : String) (plain : file.startsWith "-" = false)
+@@ -52,5 +35,6 @@
+   have opened := readFileMode_quiet quiet read
+   rw [clear_fixed_mode file name plain literal head version fixed (by
+     intro d b t h; rw [opened] at h; cases h; rfl)]
+-  simp only [catchIO,bindIO,opened,Bool.false_eq_true,ite_false]
++  apply writeResult_of
++  simp [-bind_pure_comp,withEdit,bindIO,opened,pureIO]
+ end CommandLaw
+--- a/editor/proofs/Compound.lean
++++ b/editor/proofs/Compound.lean
+@@ -34,10 +34,7 @@
+   simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,withHeader,config,fileCommand,afterInterpreterPrint,header,roots,active,runpath,noLegacy,stage,afterPath,
+     ResolutionCache.edit,cache,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+ 
+-def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 :=
+-  fileErrors do
+-    if let some out ← remaining then writeOutput file out
+-    return 0
++abbrev publication (file : String) (remaining : IO (Option ByteArray)) := CommandLaw.publication file remaining
+ 
+ theorem file (file old new path : String) (src mid : ByteArray)
+     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false)
+@@ -46,13 +43,7 @@
+     mainBytes ((args file old new path).map String.toUTF8) w =
+       publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
+   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none (some path.toUTF8) (parsed file old new path plain literal)]
+-  unfold config at changeAt
+-  simp only [String.toUTF8] at changeAt
+-  simp [fileAction,fileErrors,publication,bindIO,catchIO,readFileMode_quiet quiet read,changeAt]
+-
+-  cases afterPath src mid old.toByteArray new.toByteArray path.toByteArray wr with
+-  | error => rfl
+-  | ok value state => cases value <;> rfl
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (congrArg (fun act => publication file act wr) changeAt)
+ 
+ def first (src : ByteArray) (file old new path : String) :
+     Option {ws : Header.Writes // (∀ page, edit src (setSearchPath true path.toUTF8) page = .ok (emit src ws)) ∧
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -96,5 +96,4 @@
+   rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
+     (emptyParsed file keep add plain)]
+   unfold emptyCommand at action
+-  apply writeResult_of
+-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -14,13 +14,7 @@
+ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+     (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src) (keep := false) :
+-    main (flagArgs file keep) w = (do
+-      try
+-        let (d,_) ← readFileMode file
+-        if d then debugLine (s!"writing {file}").toUTF8
+-        writeOutput file q.output
+-        return 0
+-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) w ∧
++    main (flagArgs file keep) w = writeMode file q.output w ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+       (fun r => r.2 &&& Dynamic.nodeflib != 0)) = .ok true := by
+@@ -30,17 +24,7 @@
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none true {} d keep) = pure (some q.output) := by
+     cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO]
+-  cases h : readFileMode file w with
+-  | error => simp only; fileResult
+-  | ok pair t =>
+-    obtain ⟨d,b⟩ := pair
+-    have := read d b t h
+-    subst b
+-    simp [ac,pureIO]
+-    cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
+-    · cases writeOutput file q.output t <;> fileResult
+-    · cases writeOutput file q.output (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
++  exact withWrite file _ read ac
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+@@ -53,5 +37,4 @@
+   obtain ⟨act,rest⟩ := noDefaultLib_mode file plain q head (w := w) (by
+     intro d b t h; rw [opened] at h; cases h; rfl) keep
+   refine ⟨act.trans ?_,rest⟩
+-  simp only [catchIO,bindIO,opened,Bool.false_eq_true,ite_false,saved]
+-  rfl
++  simp [-bind_pure_comp,writeMode,fileErrors,catchIO,bindIO,opened,saved,pureIO]
+--- a/editor/proofs/NixFixup.lean
++++ b/editor/proofs/NixFixup.lean
+@@ -31,21 +31,19 @@
+   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
+   have active := Wheel.selected_runpath single
+   dsimp only [Wheel.selected] at single legacy search
+-  rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
+-  · subst out target
+-    have step : fileEdit src (cmd (some file)) wr = .ok none next := by
++  rw [fileAction,atRead _ (readFileMode_quiet quiet read)]
++  have step : fileEdit src (cmd (some file)) wr = .ok (if out == src then none else some out) next := by
++    rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
++    · subst out target
+       simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
+         -bind_pure_comp,bindIO,pureIO,search,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+-    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok none next at step
+-    simp [-bind_pure_comp,fileResultAt,fileErrors,catchIO,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
+-  · have step : fileEdit src (cmd (some file)) wr = .ok (some out) next := by
+-      simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
++    · simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
+         -bind_pure_comp,bindIO,pureIO,search,diff,cache,edited,ResolutionCache.edit,IO.ofExcept,bne,different,
+-        show ByteArray.empty.isEmpty = true from rfl]
+-    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok (some out) next at step
+-    rw [fileResultAt,ite_eq_right (by simpa using different)]
+-    apply writeResult_of
+-    simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
++        beq_eq_false_iff_ne.mpr different,show ByteArray.empty.isEmpty = true from rfl]
++  change publication file (fileEdit src (cmd (some file))) wr = _
++  by_cases equal : out == src
++  · simp [-bind_pure_comp,fileResultAt,publication,fileErrors,catchIO,bindIO,step,equal,pureIO]
++  · simpa [fileResultAt,equal] using publishWrite (file := file) _ (by simpa [equal] using step)
+ 
+ theorem publish (file text : String) (plain : file.startsWith "-" = false)
+     (head : Header.check src = .ok ()) (names : Dynamic.pathNames? src = .ok (some (Fit.ordered rev dep old)))
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -70,14 +70,19 @@
+     (read : Editor.SearchPath.readFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
+   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,read]
+ 
++@[simp] def storeEdit (file : String) (debug : Bool) (remaining : IO (Option ByteArray)) : IO UInt32 := do
++  if let some out ← remaining then
++    if debug then debugLine (s!"writing {file}").toUTF8
++    writeOutput file out
++  return 0
++
++@[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
++  let (debug,src) ← readFileMode file
++  storeEdit file debug (edit debug src)
++
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 := do
+-    let (d,b) ← readFileMode file
+-    let out ← fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
+-    if let some out := out then
+-      if d then debugLine (s!"writing {file}").toUTF8
+-      writeOutput file out
+-    return 0
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 :=
++  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
+ 
+ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+   (← IO.getStderr).putStrLn s!"patchelf: {e}"
+@@ -93,6 +98,35 @@
+     fileErrors action w = writeResult file out next := by
+   simp only [writeResult,fileErrors,catchIO,same,bindIO]
+   cases writeOutput file out next <;> fileResult
++
++abbrev writeMode (file : String) (out : ByteArray) :=
++  fileErrors (withEdit file fun _ _ => pure (some out))
++
++/-- Reading selects both the actual bytes and diagnostic mode before the common write. -/
++theorem withWrite (file : String) (edit : Bool → ByteArray → IO (Option ByteArray))
++    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src)
++    (act : ∀ d, edit d src = pure (some out)) :
++    fileErrors (withEdit file edit) w = writeMode file out w := by
++  simp only [writeMode,fileErrors,withEdit,catchIO,bindIO]
++  cases h : readFileMode file w with
++  | error => rfl
++  | ok pair t =>
++    obtain ⟨d,b⟩ := pair
++    cases read d b t h; simp [act]
++
++/-- The same residual action also covers errors and debugging after an observed read. -/
++def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 :=
++  fileErrors (storeEdit file false remaining)
++
++theorem atRead (edit : Bool → ByteArray → IO (Option ByteArray))
++    (read : readFileMode file w = .ok (debug,src) t) :
++    fileErrors (withEdit file edit) w = fileErrors (storeEdit file debug (edit debug src)) t := by
++  simp only [withEdit,fileErrors,catchIO,bindIO,read]
++
++theorem publishWrite (remaining : IO (Option ByteArray))
++    (step : remaining w = .ok (some out) t) : publication file remaining w = writeResult file out t := by
++  apply writeResult_of
++  simp [-bind_pure_comp,bindIO,step,pureIO]
+ 
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -35,8 +35,7 @@
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
+     (parsed keep file path plain literal)]
+-  apply writeResult_of
+-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
+ /-- Any reported write error still follows the actual CLI handler at the post-read world. -/
+ def FileEffect (src out path old : ByteArray) : Prop :=
+   ∀ (file text : String) (provider : ByteArray) w env wr, file.startsWith "-" = false →
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -39,7 +39,7 @@
+     cases d <;> simp [trace,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
+   refine ⟨t,?_,ht⟩
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
++  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,ac,he]
+   simp
+   rfl
+ 
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -27,8 +27,7 @@
+     simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
+       show ByteArray.empty.isEmpty = true from rfl]
+   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file old new plain)]
+-  apply writeResult_of
+-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,act,pureIO]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [act]; rfl))
+ 
+ deriving instance DecidableEq for Header.Area, Header.Entry
+ 
+--- a/editor/proofs/Warning.lean
++++ b/editor/proofs/Warning.lean
+@@ -26,6 +26,6 @@
+     change (match warn.toBaseIO w' with | ⟨_,s⟩ => EST.Out.ok (ε := IO.Error) () s) = _
+     cases warn.toBaseIO w'; rfl
+   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,catchIO,bindIO,read,act,reported,pureIO]
++  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,act,reported,pureIO]
+   simp
+   rfl
+--- a/editor/proofs/WheelFile.lean
++++ b/editor/proofs/WheelFile.lean
+@@ -39,6 +39,5 @@
+   return ⟨firstWrites,secondWrites,stage,dependencies,named,different,by
+     intro w env wr plain literal quiet read
+     rw [finish w env wr plain literal quiet read,remaining]
+-    apply writeResult_of
+-    rfl⟩
++    exact publishWrite _ rfl⟩
+ end Wheel

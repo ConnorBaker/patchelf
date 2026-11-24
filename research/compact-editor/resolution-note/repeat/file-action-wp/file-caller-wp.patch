@@ -1,0 +1,66 @@
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -1,3 +1,4 @@
++import Std.WP.Monad.Instances
+ import Main
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+@@ -102,12 +103,56 @@
+ abbrev writeMode (file : String) (out : ByteArray) :=
+   fileErrors (withEdit file fun _ _ => pure (some out))
+ 
+-/-- Reading selects both the actual bytes and diagnostic mode before the common write. -/
++end CommandLaw
++
++namespace FileMeaning
++open Std.WP Lean.Order
++abbrev World := Void IO.RealWorld
++scoped instance : WP (IO α) α (World → Prop) (IO.Error → World → Prop) where
++  trans x := ⟨fun post epost w => match x w with
++    | .ok a t => post a t
++    | .error e t => epost e t⟩
++  trans_monotone x _ _ _ _ he hp w := by
++    cases h : x w with
++    | ok a t => simpa [h] using hp a t
++    | error e t => simpa [h] using he e t
++scoped instance : WPMonad IO (World → Prop) (IO.Error → World → Prop) where
++  toWP _ := inferInstance
++  pure_le_wp_pure _ _ _ _ := id
++  bind_le_wp_bind x f _ _ w := by
++    simp only [WP.wp,WP.trans,CommandLaw.bindIO]
++    cases x w <;> exact id
++
++/-- Every successful or exceptional postcondition agrees exactly when both real results do. -/
++theorem ext (x y : IO α) (w t : World) :
++    x w = y t ↔ ∀ (ok : α → World → Prop) (err : IO.Error → World → Prop),
++      wp x ok err w ↔ wp y ok err t := by
++  constructor
++  · intro h _ _; simp only [WP.wp,WP.trans,h]
++  · intro all
++    have pick := all (fun a v => x w = .ok a v) (fun e v => x w = .error e v)
++    simp only [WP.wp,WP.trans] at pick
++    cases h : x w <;> cases k : y t <;> simp_all
++
++theorem bindWP (x : IO α) (k : α → IO β) (ok : β → World → Prop) (err : IO.Error → World → Prop) :
++    wp (x >>= k) ok err = wp x (fun a => wp (k a) ok err) err := by
++  funext w; simp only [WP.wp,WP.trans,CommandLaw.bindIO]; cases x w <;> rfl
++
++theorem catchWP (x : IO α) (k : IO.Error → IO α) (ok : α → World → Prop) (err : IO.Error → World → Prop) :
++    wp (tryCatch x k) ok err = wp x ok (fun e => wp (k e) ok err) := by
++  funext w; simp only [WP.wp,WP.trans,CommandLaw.catchIO]; cases x w <;> rfl
++end FileMeaning
++
++namespace CommandLaw
++open FileMeaning Std.WP in
+ theorem withWrite (file : String) (edit : Bool → ByteArray → IO (Option ByteArray))
+     (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src)
+     (act : ∀ d, edit d src = pure (some out)) :
+     fileErrors (withEdit file edit) w = writeMode file out w := by
+-  simp only [writeMode,fileErrors,withEdit,catchIO,bindIO]
++  apply (FileMeaning.ext ..).2
++  intro post epost
++  simp only [writeMode,fileErrors,withEdit,bindWP,catchWP]
++  simp only [WP.wp,WP.trans]
+   cases h : readFileMode file w with
+   | error => rfl
+   | ok pair t =>
