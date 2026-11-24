@@ -19,7 +19,7 @@ def findNamed? (name : ByteArray) (entries : Array Entry) (names : ByteArray) : 
     if (← StringPool.lookup names s.nameIndex) == name then return some s
   return none
 
-private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
   if let some s ← findNamed? name table.2 names then return s
   throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
 

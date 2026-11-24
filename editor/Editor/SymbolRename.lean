@@ -24,17 +24,8 @@ def read (src : ByteArray) : E Reading := do
   let (sym,strings,version,hashes) ← Dynamic.symbolOwners src
   let f := Header.format src
   let width := f.pick 16 24
-  let count := sym.file.len/width
-  let pool := strings.file.bytes src
-  unless (← f.read src (sym.base+f.pick 36 56) f.width) == width && sym.file.len%width == 0 &&
-      version.all (fun v => v.file.len == count*2 && (f.read src (v.base+f.pick 36 56) f.width).toOption == some 2) do
-    throw "invalid symbol or version stride"
-  let mut names := #[]
-  let mut descriptors := #[]
-  for i in [:count] do
-    let p := sym.file.pos+i*width
-    names := names.push (← StringPool.lookup pool (← f.read src p 4))
-    descriptors := descriptors.push (src.extract (p+4) (p+width))
+  let rs ← Dynamic.symbolRows src sym strings version fun _ p n => pure (n,src.extract (p+4) (p+width))
+  let (names,descriptors) := rs.unzip
   let indices ← hashes.mapM fun h => SymbolHash.observe f (h.kind != 5) (h.file.bytes src) names
   return ⟨names,descriptors,version.map (fun v => v.file.bytes src),indices,← Dynamic.observe src⟩
 

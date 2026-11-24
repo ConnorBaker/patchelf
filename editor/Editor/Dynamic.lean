@@ -725,6 +725,21 @@ private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Boo
        (p.kind == 6 && v.metadata[1]? == some p.file) then none else some p.file)
   return (memory,spans)
 
+/-- Interpret st_name once per original ordinal. Each caller supplies its
+    own observation of the row, after electing its section and string pool. -/
+@[specialize] def symbolRows {α} (src : ByteArray) (sym str : Entry) (version : Option Entry)
+    (visit : Nat → Nat → ByteArray → E α) : E (Array α) := do
+  let f := Header.format src
+  let w := f.pick 16 24
+  let count := sym.file.len/w
+  require ((← f.read src (sym.base+f.pick 36 56) f.width) == w && sym.file.len%w == 0 &&
+    version.all (fun v => v.file.len == count*2 && (f.read src (v.base+f.pick 36 56) f.width).toOption == some 2))
+    "invalid symbol or version stride"
+  let pool := str.file.bytes src
+  (Array.range count).mapM fun i => do
+    let p := sym.file.pos+i*w
+    visit i p (← StringPool.lookup pool (← f.read src p 4))
+
 /-- Bind lookup and version sections to the actual runtime symbol table in the
     original pool's readable page worlds. Only its dynamic symbols may be renamed. -/
 def symbolOwners (src : ByteArray) : E (Entry × Entry × Option Entry × List Entry) := do
@@ -752,19 +767,22 @@ def symbolOwners (src : ByteArray) : E (Entry × Entry × Option Entry × List E
       if kind == 0x6fffffff then version := some s else hashes := s :: hashes
   return (sym,v.strtab,version,hashes)
 
-/-- Hashes intentionally change for new search keys. Every independent object,
-    relocation, directory, section and foreign segment keeps its original bytes. -/
-def writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) : E ByteArray := do
+/-- Fixed-size symbol-table writes retain independent objects, relocations,
+    directories, sections and foreign segments. Hash rebuilds own their old hash bytes. -/
+def writeSymbolTables (src : ByteArray) (assignments : List (Entry × ByteArray)) (keepHashes : Bool) : E ByteArray := do
   let v ← image src
-  let (_,spans) ← v.placementReads src false
+  let (_,spans) ← v.placementReads src keepHashes
+  let owner := if keepHashes then "symbol version" else "symbol hash"
   let writes ← assignments.mapM fun (s,raw) => do
     let w := (s.file.pos,raw)
     require (raw.size == s.file.len && v.ss.all (fun t =>
       t.base == s.base || t.kind == 8 || Header.preserves src [t.file] [w]))
-      "symbol hash has another section owner"
+      (owner ++ " has another section owner")
     return w
-  require (Header.preserves src (v.metadata ++ spans) writes) "symbol hash changes observed storage"
+  require (Header.preserves src (v.metadata ++ spans) writes) (owner ++ " changes observed storage")
   return emit src writes
+
+abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
 
 private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
     (reads : Option (MemorySupport × List Area) := none) : E Writes := do
