@@ -1,0 +1,24 @@
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -1 +1 @@
+-import Editor.Dynamic
++import OriginalFlagWire
+@@ -286 +286 @@
+-    (wire : cellAt f (tag++f.encode (xs[i].2 ||| nodeflib) f.width) 0 = .ok (xs[i].1,xs[i].2 ||| nodeflib))
++    (canonical : tag = f.encode flags1 f.width) (fits : xs[i].2 < 256^f.width)
+@@ -295 +295 @@
+-    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
++    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,canonical,fits⟩
+@@ -296,0 +297,5 @@
++  have ⟨_,hi,_⟩ := List.findIdx?_eq_some_iff_getElem.mp index
++  have selected : xs[i].1 = flags1 := by simpa [List.getElem_append_left inside] using hi
++  have wire := flags_wire f xs[i].2 fits
++  rw [←canonical] at wire
++  rw [←selected] at wire
+@@ -346,6 +350,0 @@
+-/-- The GNU provider and cross-format fixture values discharge the local scalar condition
+-    by computation in all four ELF formats. -/
+-theorem flags1_cell (f : Format) (v : Nat) (h : v = 1 ∨ v = 0x21) :
+-    cellAt f (f.encode flags1 f.width ++ f.encode (v ||| nodeflib) f.width) 0 =
+-      .ok (flags1,v ||| nodeflib) := by
+-  rcases h with rfl | rfl <;> rcases f with ⟨wide,big⟩ <;> cases wide <;> cases big <;> decide +kernel
