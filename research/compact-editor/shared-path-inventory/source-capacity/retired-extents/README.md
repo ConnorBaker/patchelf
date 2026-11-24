@@ -24,6 +24,8 @@ For arbitrary source bytes, request, page selection and flag, the separately che
 
 The source comparison is ordinary `510192a2d` with proof distribution `a4d63af43`. The candidate has 4,051 ordinary Lean lines, 680 further product proof-module lines and 2,340 direct proof-client lines, totaling **7,071 versus 7,018**. The delta is 49 ordinary and four proof lines. The 36-line historical proof and 32-line replay are separate comparison costs. C++ and Lake stay at 101 and 18 lines. The fixed upstream suite recorded 64 passes, one failure (`invalid-elf.sh`) and ten skips; its predecessor had 63, two and ten. The maintained suite ran 714 candidate calls, 98 foreign guest launches and ten scanner calls. [Source-bound suite and denominator](reference.json.gz)
 
+The independent original-file constructor now reaches the ordinary quiet SET on the four- and fourteen-byte subscribers and the working shadowed fallback. Its returned writes describe the first-stage file. A further proof handles the actual single-path selection on a GNU importer with a live NEEDED provider. [Source and public file theorem, limits and exact output comparison](source-publication/README.md)
+
 ## Reproduction
 
 Apply both patches to a clean `a4d63af43` archive. From its `editor` directory run `lake build patchelf` and `./proofs/check` with the pinned SDK. With GNU ELF64 little-endian tools and glibc, the following commands run the three binaries, the fixed-address observer, the intermediate election and the historical kernel comparison. Append the Nix scanner and a zlib store directory to the first command to exercise the package scan. The scanner build is documented in the editor. [Scanner instructions](../../../../../editor/README.md)

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+pin=fd0e939c8d4937ed62097594a6cff262b8187935
+battery=4af7237d146261353907b06a01b6f3fc06cfa067
+test "$(lean -g)" = b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a
+w=$(mktemp -d)
+trap 'rm -r -- "$w"' EXIT
+git -C "$repo" archive "$pin" editor | tar -x -C "$w"
+cd "$w/editor"
+lake build patchelf
+exe="$PWD/.lake/build/bin/patchelf"
+printf '%s  %s\n' 611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d "$exe" | sha256sum -c -
+dep="$PWD/proofs/.lake/packages/batteries"
+cache="$repo/editor/proofs/.lake/packages/batteries"
+if test -d "$cache"; then
+    mkdir -p "$(dirname "$dep")"
+    git clone --quiet --no-checkout --local --no-hardlinks "$cache" "$dep"
+    git -C "$dep" checkout --quiet --detach "$battery"
+fi
+lake -d proofs build
+test "$(git -C "$dep" rev-parse HEAD)" = "$battery"
+(cd "$dep" && lake build Batteries.Data.List.Lemmas)
+lib=$(lake -d proofs env printenv LEAN_PATH)
+cd "$w"
+export LEAN_PATH="$w:$lib" PYTHONDONTWRITEBYTECODE=1 RELEASED_INPUTS="$w/packages"
+for m in Admitted Rights Mono Source NamedFrame File Case; do
+    cp "$here/$m.lean" .
+    lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+done
+leanchecker --fresh Case
+python3 "$here/fixtures.py" prepare "$RELEASED_INPUTS" "$exe"
+unset RELEASED_MORE
+lean -DwarningAsError=true "$here/Domain.lean" > results
+mkdir extra
+cd extra
+cp "$here"/{Case,File}.lean .
+git apply "$here/all-roles.patch"
+export LEAN_PATH="$PWD:$w:$lib" RELEASED_MORE=1
+for m in File Case; do lean -DwarningAsError=true -o "$m.olean" "$m.lean"; done
+{
+  echo 'import Case'
+  echo 'open Editor Header Dynamic FileReading CommandLaw Released'
+  echo 'open private parsed from Public'
+  echo 'open private fileEdit from Main'
+  echo 'open private Released.count from File'
+  echo 'namespace Earlier'
+  sed -n '/^private theorem file/,/^structure Publication/{ /^structure Publication/!p; }' "$here/File.lean"
+  sed -n '/^def publication /,/^end Released/{ /^end Released/!p; }' "$here/File.lean"
+  echo 'end Earlier'
+  cat "$here/Inclusion.lean.inc"
+} > Included.lean
+lean -DwarningAsError=true -o Included.olean Included.lean
+leanchecker --fresh Included
+lean -DwarningAsError=true "$here/Domain.lean" >> "$w/results"
+python3 "$here/fixtures.py" check "$RELEASED_INPUTS" "$exe" >> "$w/results"
+diff -u "$here/results.txt" "$w/results"
+cat "$w/results"
