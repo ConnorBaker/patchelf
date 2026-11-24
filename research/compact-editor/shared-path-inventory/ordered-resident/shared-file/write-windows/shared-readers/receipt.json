@@ -1,0 +1,108 @@
+{
+  "types": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+  "parent": "d68ff953ad8240df4fb50103e8f0876c29529eda",
+  "editor": "dcf73c108dd5898487b04e2fc040123352aae904",
+  "ordinary": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "roots": 37,
+  "view_on_a8_native": "ebac571425cf284edf4970d2f8e5f4d86eec12bce68a81361b08f9d9f84587c5",
+  "GNU": [
+    "base 804 [(0, 804, 804), (3744, 360, 360)]",
+    "3324 [(0, 4092, 4092), (7840, 360, 360)] 0 10392 74374",
+    "17",
+    " 29",
+    "",
+    "short 6296 6296 7dcff9f9a75f944c4e7812d64c2ab04f8a25f06f1965ac282da78051fe2f3a3a 00bee797830d8853a8ce5e58275bfff03c5dfd8323338df6f0dad6f5109ea7e4",
+    "grown 10392 74374 0f7fce55705934cbd774bf1d45781b2616beaf117543f531b7da5e074e190214 bfe7903f939b25a4643940be6eff2c3a35e6fa1628ddd34403fea283756da7c5"
+  ],
+  "named": [
+    "all five archives match original published bytes and loader observations",
+    "1740: linked-choice true, standalone true, composite true",
+    "1800: linked-choice true, standalone true, composite true",
+    "growing-runpath: linked-choice true, standalone true, composite true",
+    "equal-at-target: linked-choice true, standalone true, composite false",
+    "different-at-target: linked-choice true, standalone false, composite false"
+  ],
+  "importer": [
+    "2 first writes; 2 second writes; both files match relocated=73 provider-withdrawn=1",
+    "original eaeab2612e9becc760cd3f2ef45bf571c8257dba4da54a9223cf154f63fdc464",
+    "mid d319463c49afecc447ce0512daf92dd42a988fd7135ea435e46247810017d0a2",
+    "published 31a9f9569a5f2de40d60de9ed02828d2ecc058772d45a35c9d2351462d4bcf54"
+  ],
+  "provider": {
+    "native": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+    "provider_argv": [
+      "--set-soname",
+      "librelocanswer-b9b03f23.so.1",
+      "--remove-rpath"
+    ],
+    "cases": {
+      "actual": [
+        "b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8",
+        "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+        "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+        "73",
+        "[(65032, 8), (1624, 154), (96, 8), (104, 8), (65688, 8), (67992, 8), (67984, 8), (68000, 8), (65160, 8), (65192, 8)] then []"
+      ],
+      "with-runpath": [
+        "2a7e83b0bdfe9619726d02ab2b400dfee1408a1c48862237e8a3965a56f4f44f",
+        "c7190019cf4a753c8d61165dc8ed02e7c44935decca7a3b7340105d1ca995aa3",
+        "98883b3323433759299990ae9500f0bf08c01f41630040592ee1d4017b0f246a",
+        "73",
+        "[(65048, 8), (1765, 29), (96, 8), (104, 8), (67992, 8), (67984, 8), (68000, 8), (65176, 8), (65208, 8)] then [(65024, 384)]"
+      ],
+      "subscriber": [
+        "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+        "d0b0560a1add285ed42dbd9a45087089357aca5b21c73e7d583ecec216c25b46",
+        "e9527b5358bee08bcb38f6f26f5eaa7506ded01d86d285f5f11faaedd9ca6c03",
+        "73 29",
+        "SONAME admitted, composite refused"
+      ]
+    },
+    "relocated": 73,
+    "graft_withdrawn": 1
+  },
+  "a8InterleavedNanoseconds": [
+    "binaries 37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a 9c6ad42ab8f4c393c50d746c0857fb21274a19343813b78791cbce363ff93804 ebac571425cf284edf4970d2f8e5f4d86eec12bce68a81361b08f9d9f84587c5",
+    "gnu-short 6296 00bee797830d8853a8ce5e58275bfff03c5dfd8323338df6f0dad6f5109ea7e4 [[2657437, 3243523, 4132061], [2612204, 3333620, 3945162], [2547371, 3439221, 4024219]]",
+    "gnu-grown 10392 bfe7903f939b25a4643940be6eff2c3a35e6fa1628ddd34403fea283756da7c5 [[3290980, 3705209, 7322575], [3601191, 4252703, 4984694], [3045537, 3761304, 4262958]]",
+    "zlib 143368 ce6180b23c7e1c34629ea025e7ad982f64c25a7625e8070c034669128f1608be [[5910864, 8781840, 10235423], [6074018, 9540439, 10180478], [6160707, 8996369, 9902716]]",
+    "sqlite 1843536 d96ffe0d47fc3af8e3d79cd1a5db84cc0eac0eafc5dd58a8b2161f70467c2fd1 [[36799967, 51920082, 58477354], [38552562, 49998237, 66176845], [36356010, 51797745, 63540481]]"
+  ],
+  "readerAxioms": [
+    "Projected.runCurrent: []",
+    "ReaderEquality.runRaw: []",
+    "ReaderEquality.table: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.directory: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.image: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.imageAtEq: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.predicted: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.scope: [propext, Classical.choice, Quot.sound]",
+    "ReaderEquality.named: [propext, Classical.choice, Quot.sound]",
+    "ReaderDomain.withNames: [propext, Classical.choice, Quot.sound]"
+  ],
+  "strict": {
+    "compiled": [
+      "Editor.Header",
+      "Editor.AreaQuery",
+      "Editor.Section",
+      "Editor.Dynamic",
+      "ForcedGeometry",
+      "Local",
+      "Named",
+      "NeededGeometry",
+      "WheelDirectory",
+      "Window",
+      "SourceReaders",
+      "NamedEquality",
+      "WheelEquality",
+      "ReaderAxioms"
+    ],
+    "warningAsError": true,
+    "maxHeartbeats": 200000,
+    "freshKernelModules": [
+      "Audit",
+      "SourceReaders",
+      "ReaderAxioms"
+    ]
+  }
+}

@@ -1,0 +1,237 @@
+diff --git a/editor/Editor/AreaQuery.lean b/editor/Editor/AreaQuery.lean
+index 5b69d12..b5d9079 100644
+--- a/editor/Editor/AreaQuery.lean
++++ b/editor/Editor/AreaQuery.lean
+@@ -6,9 +6,11 @@ inductive Query (α : Type) where
+   | done (value : α)
+   | bytes (area : Area) (next : ByteArray → Query α)
+ 
+-def Query.run (file : ByteArray) : Query α → α
++def Query.readWith (read : Area → ByteArray) : Query α → α
+   | .done x => x
+-  | .bytes a k => (k (a.bytes file)).run file
++  | .bytes a k => (k (read a)).readWith read
++
++abbrev Query.run (file : ByteArray) (q : Query α) := q.readWith (·.bytes file)
+ 
+ def Query.spans (file : ByteArray) : Query α → List Area
+   | .done _ => []
+@@ -20,7 +22,7 @@ theorem Query.locality (q : Query α) (before after : ByteArray)
+   induction q with
+   | done => rfl
+   | bytes a k ih =>
+-    simp only [run,agree a (by simp [spans])]
++    simp only [run,readWith,agree a (by simp [spans])]
+     exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+ 
+ def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+index 4575ac1..65b8d39 100644
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -202,10 +202,11 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Reading Im
+   let load ← geometryLoad tables header dyn st ptr len
+   return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩
+ 
+-private def image (b : ByteArray) : E Image := do
+-  let tables ← Header.readDirectory b
+-  let g ← (geometryQuery tables).run.run b
+-  return {g with pool := g.strtab.file.bytes b}
++private def imageFrom (tables : E (Section.Table × Section.Table)) (read : Area → ByteArray) : E Image := do
++  let g ← (geometryQuery (← tables)).run.readWith read
++  return {g with pool := read g.strtab.file}
++
++private abbrev image (b : ByteArray) := imageFrom (Header.readDirectory b) (·.bytes b)
+ 
+ private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
+   (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+diff --git a/editor/Editor/Header.lean b/editor/Editor/Header.lean
+index 43e37fc..d193b29 100644
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -289,18 +289,24 @@ def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (b
+     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
+ 
+-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
++def tableAt (size : Nat) (read : Nat → Nat → ByteArray) (head : ByteArray) (program : Bool) :
++    Except String (Area × Array Entry) := do
+   let f := format head
+   let t ← tableSpec head program
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
++  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ size do
+     throw "unsupported ELF table"
+-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
++  entries f size program t (read t.pos (t.pos+t.stride*t.count))
++
++abbrev table (b : ByteArray) := tableAt b.size b.extract
+ 
+-private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+-  let head := b.extract 0 64
++def directoryAt (size : Nat) (read : Nat → Nat → ByteArray) (editing : Bool) :
++    Except String ((Area × Array Entry) × (Area × Array Entry)) := do
++  let head := read 0 64
+   check head
+   if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
+-  return (← table b head true, ← table b head false)
++  return (← tableAt size read head true, ← tableAt size read head false)
++
++private abbrev openDirectory (b : ByteArray) := directoryAt b.size b.extract
+ 
+ def readDirectory (b : ByteArray) := openDirectory b false
+ def directory (b : ByteArray) := openDirectory b true
+@@ -336,7 +342,7 @@ theorem table_replace (pre old new post : ByteArray) (width : new.size = old.siz
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl free.1)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+   rw [head]
+-  unfold table
++  unfold table tableAt
+   cases h : tableSpec ((pre ++ old ++ post).extract 0 64) program with
+   | error => rfl
+   | ok t =>
+@@ -352,7 +358,9 @@ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width :
+   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+-  simp only [openDirectory,table_replace pre old new post width free]
++  have tables := table_replace pre old new post width free
++  unfold table at tables
++  simp only [openDirectory,directoryAt,tables]
+   rw [head]
+ 
+ theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+diff --git a/editor/proofs/ForcedGeometry.lean b/editor/proofs/ForcedGeometry.lean
+index 024e01c..67ebc9d 100644
+--- a/editor/proofs/ForcedGeometry.lean
++++ b/editor/proofs/ForcedGeometry.lean
+@@ -3,7 +3,7 @@ import Window
+ 
+ open Editor Header Dynamic Acquisition FileReading
+ open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
+-  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery image from Editor.Dynamic
++  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery imageFrom image from Editor.Dynamic
+ 
+ namespace ForcedGeometry
+ 
+@@ -64,9 +64,9 @@ def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
+     newRows (ptr ▸ hp) (len ▸ hl) ((Fit.Local.same _ _ _ loadTrace).trans hload)
+   let orig := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l was) src
+   let fresh := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l now) (emit src puts)
+-  return ⟨orig,fresh,by simp only [image,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
++  return ⟨orig,fresh,by simp only [image,imageFrom,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
+     change readDirectory (emit src puts) = _ at hdir
+     change image (emit src puts) = _
+-    simp only [image,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
++    simp only [image,imageFrom,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
+ 
+ end ForcedGeometry
+diff --git a/editor/proofs/Local.lean b/editor/proofs/Local.lean
+index af0747d..52b9b23 100644
+--- a/editor/proofs/Local.lean
++++ b/editor/proofs/Local.lean
+@@ -2,7 +2,7 @@ import Frame
+ import Editor.Dynamic
+ import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Header Acquisition
+-open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image Image.objectValues Image.dynamicObjects from Editor.Dynamic
++open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery imageFrom image Image.objectValues Image.dynamicObjects from Editor.Dynamic
+ 
+ namespace Fit.Local
+ def permits (q : Query α) (src : ByteArray) (ws : Writes) :=
+@@ -35,7 +35,7 @@ theorem geometryObjects (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤
+     exact (directoryFrame false _ _ _ _ width.symm (by simpa only [start,width] using free)).trans d
+   have obj := (same _ _ _ touched).trans original
+   refine ⟨?_,?_,original,obj⟩
+-  · simp only [image,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
++  · simp only [image,imageFrom,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
+   · have fresh : (geometryQuery tables).run.run out = .ok g := (same _ _ _ safe).trans geometry
+-    simp only [image,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
++    simp only [image,imageFrom,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
+ end Fit.Local
+diff --git a/editor/proofs/Named.lean b/editor/proofs/Named.lean
+index fdb9bd7..fcce12a 100644
+--- a/editor/proofs/Named.lean
++++ b/editor/proofs/Named.lean
+@@ -37,7 +37,7 @@ theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n
+ 
+ private def scopeAt (v : View) : Except String Section.Scope := do
+   let head := v.read 0 64
+-  let rows := do Header.check head; v.tableAt head false
++  let rows := do Header.check head; tableAt v.size v.read head false
+   let ss := (← rows).2
+   let a := (← Section.stringTable head ss).file
+   return (ss,v.read a.pos a.stop)
+diff --git a/editor/proofs/WheelDirectory.lean b/editor/proofs/WheelDirectory.lean
+index dcd94b9..9b5e80f 100644
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -1,7 +1,6 @@
+ import Window
+ open Editor Header Dynamic Acquisition FileReading
+-open private openDirectory from Editor.Header
+-open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image from Editor.Dynamic
++open private Image imageFrom image from Editor.Dynamic
+ namespace Wheel
+ 
+ abbrev Witness (x : Except String α) := {v // x = .ok v}
+@@ -20,36 +19,8 @@ private theorem equalSize (src : ByteArray) (ws : Writes)
+     change (emit _ rest).size = _
+     rw [ih _ (by rw [eq]; exact fun w h => bounded w (List.mem_cons_of_mem _ h)),eq]
+ 
+-/-- Interpret the ordinary table specification using only the chosen physical window. -/
+-def View.tableAt (v : View) (head : ByteArray) (program : Bool) := do
+-  let f := format head
+-  let t ← tableSpec head program
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ v.size do
+-    throw "unsupported ELF table"
+-  entries f v.size program t (v.read t.pos (t.pos+t.stride*t.count))
+-
+-theorem View.table_source (b head : ByteArray) (p : Bool) :
+-    (View.source b).tableAt head p = table b head p := rfl
+-
+-private def View.tables (v : View) := do
+-  let head := v.read 0 64
+-  Header.check head
+-  return (← v.tableAt head true,← v.tableAt head false)
+-
+-private theorem View.tables_source (b : ByteArray) : (View.source b).tables = readDirectory b := rfl
+-
+-private def View.imageAt (v : View) : Except String Image := do
+-  let tables ← v.tables
+-  let g ← v.run (geometryQuery tables).run
+-  let a := (Image.strtab g).file
+-  return Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g)
+-    (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) (v.read a.pos a.stop)
+-
+-private theorem View.image_source (b : ByteArray) : (View.source b).imageAt = image b := by
+-  simp only [imageAt,View.tables_source,View.run_source]; rfl
+-
+ def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) :=
+-  (acquire ((View.schedule src ws).imageAt)).map fun v =>
+-    ⟨v.val,by simpa only [View.schedule_eq,View.image_source] using v.property⟩
+-
++  let view := View.schedule src ws
++  (acquire (imageFrom (directoryAt view.size view.read false) fun a => view.read a.pos a.stop)).map fun x =>
++    ⟨x.val,by simpa only [view,View.schedule_eq,View.source,image,Header.readDirectory,Area.bytes] using x.property⟩
+ end Wheel
+diff --git a/editor/proofs/Window.lean b/editor/proofs/Window.lean
+index c01a15c..4f230a6 100644
+--- a/editor/proofs/Window.lean
++++ b/editor/proofs/Window.lean
+@@ -50,14 +50,9 @@ def schedule (b : ByteArray) (ws : Writes) := ws.foldl write (source b)
+ theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) :=
+   List.foldl_hom source write_source
+ 
+-def run (v : View) : Query α → α
+-  | .done a => a
+-  | .bytes a k => v.run (k (v.read a.pos a.stop))
++abbrev run (v : View) (q : Query α) := q.readWith (fun a => v.read a.pos a.stop)
+ 
+-theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih => exact ih _
++theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := rfl
+ 
+ end View
+ end Wheel

@@ -1,0 +1,358 @@
+diff --git a/editor/Editor/AreaQuery.lean b/editor/Editor/AreaQuery.lean
+index 5b69d12..e3389fc 100644
+--- a/editor/Editor/AreaQuery.lean
++++ b/editor/Editor/AreaQuery.lean
+@@ -6,9 +6,9 @@ inductive Query (α : Type) where
+   | done (value : α)
+   | bytes (area : Area) (next : ByteArray → Query α)
+ 
+-def Query.run (file : ByteArray) : Query α → α
++def Query.run (file : View) : Query α → α
+   | .done x => x
+-  | .bytes a k => (k (a.bytes file)).run file
++  | .bytes a k => (k (file.area a)).run file
+ 
+ def Query.spans (file : ByteArray) : Query α → List Area
+   | .done _ => []
+@@ -20,7 +20,7 @@ theorem Query.locality (q : Query α) (before after : ByteArray)
+   induction q with
+   | done => rfl
+   | bytes a k ih =>
+-    simp only [run,agree a (by simp [spans])]
++    simp only [run,View.area_source,agree a (by simp [spans])]
+     exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+ 
+ def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+index 4575ac1..6fdb0a8 100644
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -202,10 +202,12 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Reading Im
+   let load ← geometryLoad tables header dyn st ptr len
+   return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩
+ 
+-private def image (b : ByteArray) : E Image := do
++private def imageAt (b : Header.View) : E Image := do
+   let tables ← Header.readDirectory b
+   let g ← (geometryQuery tables).run.run b
+-  return {g with pool := g.strtab.file.bytes b}
++  return {g with pool := b.area g.strtab.file}
++
++private abbrev image (b : ByteArray) := imageAt b
+ 
+ private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
+   (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+diff --git a/editor/Editor/Header.lean b/editor/Editor/Header.lean
+index 43e37fc..54cdbda 100644
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -65,6 +65,16 @@ def parseName (s : String) : Except String UInt8 :=
+   | some n => .ok n
+   | none => .error "unrecognized OS ABI"
+ 
++/-- A read-only byte sequence observed by its extent and half-open windows. -/
++@[ext] structure View where
++  size : Nat
++  read : Nat → Nat → ByteArray
++
++def View.source (b : ByteArray) : View := ⟨b.size,b.extract⟩
++instance : Coe ByteArray View := ⟨View.source⟩
++
++@[simp] theorem View.read_source (b : ByteArray) (i j : Nat) : (b : View).read i j = b.extract i j := rfl
++
+ structure Area where
+   pos : Nat
+   len : Nat
+@@ -72,6 +82,9 @@ structure Area where
+ 
+ def Area.stop (s : Area) := s.pos + s.len
+ def Area.bytes (s : Area) (b : ByteArray) := b.extract s.pos s.stop
++def View.area (v : View) (s : Area) := v.read s.pos s.stop
++@[simp] theorem View.area_source (b : ByteArray) (a : Area) : (View.source b).area a = a.bytes b := rfl
++
+ def Area.overlaps (s t : Area) := s.len > 0 && t.len > 0 && s.pos < t.stop && t.pos < s.stop
+ def Area.covers (s t : Area) := s.pos ≤ t.pos && t.stop ≤ s.stop
+ 
+@@ -289,21 +302,22 @@ def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (b
+     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
+   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
+ 
+-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
++def table (b : View) (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+   let f := format head
+   let t ← tableSpec head program
+   unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
+     throw "unsupported ELF table"
+-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
++  entries f b.size program t (b.read t.pos (t.pos+t.stride*t.count))
+ 
+-private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
+-  let head := b.extract 0 64
++private def checkedDirectory (editing : Bool) (head : ByteArray) (read : Bool → Except String (Area × Array Entry)) := do
+   check head
+   if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
+-  return (← table b head true, ← table b head false)
++  return (← read true, ← read false)
++
++private def openDirectory (b : View) (editing : Bool) := checkedDirectory editing (b.read 0 64) (table b (b.read 0 64))
+ 
+-def readDirectory (b : ByteArray) := openDirectory b false
+-def directory (b : ByteArray) := openDirectory b true
++def readDirectory (b : View) := openDirectory b false
++def directory (b : View) := openDirectory b true
+ 
+ /-- A field can be acquired without consulting any byte in the replaced window. -/
+ theorem Area.bytes_replace (s : Area) (pre old new post : ByteArray) (width : new.size = old.size)
+@@ -344,7 +358,7 @@ theorem table_replace (pre old new post : ByteArray) (width : new.size = old.siz
+     simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
+     have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
+     simp only [Area.bytes,Area.stop] at bytes
+-    simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
++    simp only [bind,Except.bind,View.source,ByteArray.size_append,width,bytes]
+ 
+ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : new.size = old.size)
+     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+@@ -352,8 +366,9 @@ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width :
+   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
+   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
+   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+-  simp only [openDirectory,table_replace pre old new post width free]
+-  rw [head]
++  apply congr (congrArg (checkedDirectory editing) head)
++  funext p
++  exact table_replace pre old new post width free p
+ 
+ theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
+     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+diff --git a/editor/Editor/Section.lean b/editor/Editor/Section.lean
+index 95f0221..5edb026 100644
+--- a/editor/Editor/Section.lean
++++ b/editor/Editor/Section.lean
+@@ -8,8 +8,8 @@ abbrev Table := Area × Array Entry
+ abbrev E := Except String
+ 
+ /-- Each query acquires its own table. A section-only file need not supply a PHT. -/
+-def rows (src : ByteArray) (program : Bool) : E Table := do
+-  let head := src.extract 0 64
++def rows (src : Header.View) (program : Bool) : E Table := do
++  let head := src.read 0 64
+   Header.check head
+   Header.table src head program
+ 
+@@ -39,10 +39,10 @@ def stringTable (head : ByteArray) (sections : Array Entry) : E Entry := do
+   return n
+ 
+ /-- Use an SHT already selected on this file without reading its headers again. -/
+-def inSections (src : ByteArray) (ss : Array Entry) : E Scope := do
+-  return (ss,(← stringTable (src.extract 0 64) ss).file.bytes src)
++def inSections (src : Header.View) (ss : Array Entry) : E Scope := do
++  return (ss,src.area (← stringTable (src.read 0 64) ss).file)
+ 
+-def scope (src : ByteArray) : E Scope := do inSections src (← rows src false).2
++def scope (src : Header.View) : E Scope := do inSections src (← rows src false).2
+ 
+ def named? (src name : ByteArray) : E (Option Entry) := do (← scope src).lookup? name
+ def namedEntry (src name : ByteArray) : E Entry := do (← scope src).lookup name
+@@ -64,7 +64,7 @@ theorem rows_frame (pre old new post : ByteArray) (same : new.size = old.size)
+   have head := header_frame pre old new post same free
+   have tab := Header.table_replace pre old new post same free program
+   rw [head] at tab
+-  simp only [rows,head,tab]
++  simp only [rows,Header.View.read_source,head,tab]
+ 
+ theorem site_frame (name : ByteArray) (pre old new post : ByteArray) (s : Site) (same : new.size = old.size)
+     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true)
+diff --git a/editor/proofs/ForcedGeometry.lean b/editor/proofs/ForcedGeometry.lean
+index 024e01c..6e429f6 100644
+--- a/editor/proofs/ForcedGeometry.lean
++++ b/editor/proofs/ForcedGeometry.lean
+@@ -3,7 +3,7 @@ import Window
+ 
+ open Editor Header Dynamic Acquisition FileReading
+ open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
+-  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery image from Editor.Dynamic
++  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery imageAt image from Editor.Dynamic
+ 
+ namespace ForcedGeometry
+ 
+@@ -64,9 +64,9 @@ def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
+     newRows (ptr ▸ hp) (len ▸ hl) ((Fit.Local.same _ _ _ loadTrace).trans hload)
+   let orig := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l was) src
+   let fresh := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l now) (emit src puts)
+-  return ⟨orig,fresh,by simp only [image,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
++  return ⟨orig,fresh,by simp only [image,imageAt,View.area_source,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
+     change readDirectory (emit src puts) = _ at hdir
+     change image (emit src puts) = _
+-    simp only [image,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
++    simp only [image,imageAt,View.area_source,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
+ 
+ end ForcedGeometry
+diff --git a/editor/proofs/Local.lean b/editor/proofs/Local.lean
+index af0747d..5315f53 100644
+--- a/editor/proofs/Local.lean
++++ b/editor/proofs/Local.lean
+@@ -2,7 +2,7 @@ import Frame
+ import Editor.Dynamic
+ import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Header Acquisition
+-open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image Image.objectValues Image.dynamicObjects from Editor.Dynamic
++open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery imageAt image Image.objectValues Image.dynamicObjects from Editor.Dynamic
+ 
+ namespace Fit.Local
+ def permits (q : Query α) (src : ByteArray) (ws : Writes) :=
+@@ -35,7 +35,7 @@ theorem geometryObjects (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤
+     exact (directoryFrame false _ _ _ _ width.symm (by simpa only [start,width] using free)).trans d
+   have obj := (same _ _ _ touched).trans original
+   refine ⟨?_,?_,original,obj⟩
+-  · simp only [image,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
++  · simp only [image,imageAt,View.area_source,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
+   · have fresh : (geometryQuery tables).run.run out = .ok g := (same _ _ _ safe).trans geometry
+-    simp only [image,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
++    simp only [image,imageAt,View.area_source,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
+ end Fit.Local
+diff --git a/editor/proofs/Named.lean b/editor/proofs/Named.lean
+index fdb9bd7..62c4fa9 100644
+--- a/editor/proofs/Named.lean
++++ b/editor/proofs/Named.lean
+@@ -35,15 +35,6 @@ theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n
+   rw [n.table (some none) (fun d s pool rows => do let path ← readPath pool rows; return some (← use d s path))]
+   rw [seen]; rfl
+ 
+-private def scopeAt (v : View) : Except String Section.Scope := do
+-  let head := v.read 0 64
+-  let rows := do Header.check head; v.tableAt head false
+-  let ss := (← rows).2
+-  let a := (← Section.stringTable head ss).file
+-  return (ss,v.read a.pos a.stop)
+-
+-private theorem scope_source (src : ByteArray) : scopeAt (View.source src) = namedScope src := rfl
+-
+ private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
+   have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
+     by_cases h : j < b.size
+@@ -53,7 +44,7 @@ private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64)
+ 
+ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
+   let v := View.schedule src ws
+-  let ⟨scope,scopeAt⟩ ← acquire (scopeAt v)
++  let ⟨scope,scopeAt⟩ ← acquire (Section.scope v)
+   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
+   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
+   let pool := v.read str.file.pos str.file.stop
+@@ -63,7 +54,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
+   let ⟨rs,hrows⟩ ← acquire (queryWords fmt (v.read dyn.file.pos dyn.file.stop))
+   return ⟨dyn,str,pool,rs,by simp only [pool,v,View.schedule_eq]; rfl, fmt,
+     by simp only [fmt,v,View.schedule_eq]; exact format_head _,fun noBits use => by
+-    simp only [v,View.schedule_eq,scope_source] at scopeAt
++    simp only [v,View.schedule_eq] at scopeAt
+     simp only [pool,fmt,v,View.schedule_eq,View.source] at db sb endByte aligned hrows ⊢
+     simp [-ByteArray.size_extract,withNamedInput,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
+       require,bind,Except.bind,pure,Except.pure]⟩
+diff --git a/editor/proofs/NeededGeometry.lean b/editor/proofs/NeededGeometry.lean
+index c50ab28..376cc35 100644
+--- a/editor/proofs/NeededGeometry.lean
++++ b/editor/proofs/NeededGeometry.lean
+@@ -36,7 +36,7 @@ private theorem readingLift (b : ByteArray) (e : Except String α) : (liftM e :
+ def shape (tables : Section.Table × Section.Table) (f : Format) (dyn str load : Entry) (p l : Row) (active : List Row) :=
+   Image.mk tables.2.2 tables.1.2 [⟨0,f.headerSize⟩,tables.1.1,tables.2.1] str load dyn p l active .empty
+ 
+-theorem fromStages {src tables f dyn str active p l load}
++theorem fromStages {src : ByteArray} {tables f dyn str active p l load}
+     (before : (geometryOwners tables).run.run src = .ok (f,dyn,str))
+     (rows : rowsAt f dyn.file (dyn.file.bytes src) = .ok active)
+     (ptr : unique (active.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB" = .ok p)
+diff --git a/editor/proofs/WheelDirectory.lean b/editor/proofs/WheelDirectory.lean
+index dcd94b9..7300a15 100644
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -1,7 +1,6 @@
+ import Window
+ open Editor Header Dynamic Acquisition FileReading
+-open private openDirectory from Editor.Header
+-open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image from Editor.Dynamic
++open private Image imageAt image from Editor.Dynamic
+ namespace Wheel
+ 
+ abbrev Witness (x : Except String α) := {v // x = .ok v}
+@@ -20,36 +19,7 @@ private theorem equalSize (src : ByteArray) (ws : Writes)
+     change (emit _ rest).size = _
+     rw [ih _ (by rw [eq]; exact fun w h => bounded w (List.mem_cons_of_mem _ h)),eq]
+ 
+-/-- Interpret the ordinary table specification using only the chosen physical window. -/
+-def View.tableAt (v : View) (head : ByteArray) (program : Bool) := do
+-  let f := format head
+-  let t ← tableSpec head program
+-  unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ v.size do
+-    throw "unsupported ELF table"
+-  entries f v.size program t (v.read t.pos (t.pos+t.stride*t.count))
+-
+-theorem View.table_source (b head : ByteArray) (p : Bool) :
+-    (View.source b).tableAt head p = table b head p := rfl
+-
+-private def View.tables (v : View) := do
+-  let head := v.read 0 64
+-  Header.check head
+-  return (← v.tableAt head true,← v.tableAt head false)
+-
+-private theorem View.tables_source (b : ByteArray) : (View.source b).tables = readDirectory b := rfl
+-
+-private def View.imageAt (v : View) : Except String Image := do
+-  let tables ← v.tables
+-  let g ← v.run (geometryQuery tables).run
+-  let a := (Image.strtab g).file
+-  return Image.mk (Image.ss g) (Image.ps g) (Image.metadata g) (Image.strtab g) (Image.load g)
+-    (Image.dynamic g) (Image.pointer g) (Image.length g) (Image.active g) (v.read a.pos a.stop)
+-
+-private theorem View.image_source (b : ByteArray) : (View.source b).imageAt = image b := by
+-  simp only [imageAt,View.tables_source,View.run_source]; rfl
+-
+ def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) :=
+-  (acquire ((View.schedule src ws).imageAt)).map fun v =>
+-    ⟨v.val,by simpa only [View.schedule_eq,View.image_source] using v.property⟩
+-
++  (acquire (imageAt (View.schedule src ws))).map fun x =>
++    ⟨x.val,by simpa only [View.schedule_eq] using x.property⟩
+ end Wheel
+diff --git a/editor/proofs/Window.lean b/editor/proofs/Window.lean
+index c01a15c..d9e0738 100644
+--- a/editor/proofs/Window.lean
++++ b/editor/proofs/Window.lean
+@@ -1,13 +1,6 @@
+ import FileReading
+ open Editor.Header Acquisition
+-namespace Wheel
+-/-- A read-only byte sequence observed by its extent and half-open windows. -/
+-@[ext] structure View where
+-  size : Nat
+-  read : Nat → Nat → ByteArray
+-
+-namespace View
+-def source (b : ByteArray) : View := ⟨b.size,b.extract⟩
++namespace Editor.Header.View
+ theorem source_size (b : ByteArray) : (source b).size = b.size := rfl
+ 
+ def cut (v : View) (start stop : Nat) : View :=
+@@ -50,20 +43,13 @@ def schedule (b : ByteArray) (ws : Writes) := ws.foldl write (source b)
+ theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) :=
+   List.foldl_hom source write_source
+ 
+-def run (v : View) : Query α → α
+-  | .done a => a
+-  | .bytes a k => v.run (k (v.read a.pos a.stop))
++abbrev run (v : View) (q : Query α) := q.run v
+ 
+-theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih => exact ih _
++theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := rfl
+ 
+-end View
+-end Wheel
++end Editor.Header.View
+ 
+ namespace Fit
+-open Wheel
+ def projected (src : ByteArray) (ws : Writes) (a : Area) :=
+   (View.schedule src ws).read a.pos a.stop
+ 
