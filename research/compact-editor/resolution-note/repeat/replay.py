@@ -24,6 +24,10 @@ def read_release(name):
     manifest = json.loads((HERE / (name + ".json")).read_text())
     parent = manifest.pop("extends", None)
     release = read_release(parent) if parent else {}
+    for module in manifest.pop("retired_clients", []):
+        for table in ("additional_proofs", "proof_sources", "proof_lines"):
+            del release[table][module]
+        del release["proof_interfaces"][module + ".olean"]
     for key, value in manifest.items():
         if isinstance(value, dict):
             release.setdefault(key, {}).update(value)
@@ -63,7 +67,7 @@ def main():
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
-    portable = ["raw-open-core", "terminal-path", "no-sort"]
+    portable = ["raw-open-core", "terminal-path", "no-sort", "shared-stop"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
     revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")

@@ -1,0 +1,30 @@
+{
+  "extends": "no-sort",
+  "commit": "0e9bd9620e7e8ce01b9d6e62d521e5f19f2470fd",
+  "targets": [
+    "Editor.TerminalRow",
+    "Editor.SearchPath.FirstProvider"
+  ],
+  "sources": {
+    "Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
+    "Editor/DynamicPrefixProof.lean": "21804120e3497f7bbced0a2eeb20f507ce3f605d0d2ba324cb739830aff916f6",
+    "Editor/TerminalRow.lean": "92f4b207537cba691ab5a5a15dad0d0d2d267fb8254bc8ef4531ee71cbdb130a"
+  },
+  "interfaces": {
+    "Editor/DynamicWire.olean": "e3e904d96e754e622c1f1044021a7694a08b2a0649c7c40bfc1f5900ba8ac8cb",
+    "Editor/DynamicPrefixProof.olean": "a9443f1e265b78dc107fb6f7d6efcf5315d375711c44e78b47961ffebc6ea26b",
+    "Editor/TerminalRow.olean": "b8e7745c06209b2adcaadd1db1099bde8457e28b601b222aed06f66f639459b0"
+  },
+  "retired_clients": [
+    "Wire",
+    "Terminal"
+  ],
+  "materializers": [],
+  "audit_imports": [
+    "Editor.TerminalRow",
+    "NoSort"
+  ],
+  "proof_interfaces": {
+    "Audit.olean": "a8c0ed45e3c695855392f452191578bbbe6091ce010a9d6a4f91af059702d949"
+  }
+}
