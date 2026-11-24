@@ -1,0 +1,68 @@
+{
+  "git_source": "23ac8a636906302ebc9ca9542e321f782f502891",
+  "sdk": "Lean 4.36.0-rc2 b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "host": "aarch64 Linux / GCC 13.3.0 / GNU BFD 2.42",
+  "release_native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "trial_native": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a",
+  "patch": "7fe1772efda776af56205a680cf55c7629c7a1c9762e4b462e81a8ef2c4eefc7",
+  "count_order": [
+    "Main",
+    "Audit transitive excluding Audit.lean",
+    "including C++, Lake and proof support"
+  ],
+  "release": [
+    4142,
+    7416,
+    7676
+  ],
+  "typed_plan": [
+    4161,
+    7402,
+    7662
+  ],
+  "existing_proof_only": [
+    4142,
+    7402,
+    7662
+  ],
+  "kernel": [
+    "Audit (37 registered roots)",
+    "Scalar and Admission via StageAdmission",
+    "Editor.Dynamic with realize_plan_eq",
+    "separate comparator Audit (37 registered roots)"
+  ],
+  "cost_of_preserving_literal_scalar_interfaces": {
+    "standalone_module": 36,
+    "both_declarations_in_same_namespace": 28
+  },
+  "cases": {
+    "short": {
+      "source": "7dcff9f9a75f944c4e7812d64c2ab04f8a25f06f1965ac282da78051fe2f3a3a",
+      "output": "00bee797830d8853a8ce5e58275bfff03c5dfd8323338df6f0dad6f5109ea7e4",
+      "bytes": [
+        6296,
+        6296
+      ],
+      "provider_before_after": [
+        17,
+        29
+      ],
+      "edits_per_source": 4,
+      "exact_fit_writes": 11
+    },
+    "grown": {
+      "source": "0f7fce55705934cbd774bf1d45781b2616beaf117543f531b7da5e074e190214",
+      "output": "bfe7903f939b25a4643940be6eff2c3a35e6fa1628ddd34403fea283756da7c5",
+      "bytes": [
+        10392,
+        74374
+      ],
+      "provider_before_after": [
+        17,
+        29
+      ],
+      "edits_per_source": 4,
+      "exact_fit_writes": null
+    }
+  }
+}

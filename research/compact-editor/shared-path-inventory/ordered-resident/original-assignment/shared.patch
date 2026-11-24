@@ -1,0 +1,203 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1374,16 +1374,35 @@
+     pathRetirement v src rs.2 refs request keep = .ok clean ∧ image out = .ok fresh ∧
+     (expected v fresh src out refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
+ 
+-def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+-    E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
++/-- Original ELF resources and preferred name assignments, before field-specific repair. -/
++structure NameAssignment (src : ByteArray) (request : Request) (keepPool : Bool) where
++  v : Image
++  rs : List Reference
++  support : MemorySupport × List Area
++  clean : Writes
++  pool : ByteArray
++  tags : Writes
++  input : image src = .ok v
++  references : v.references src = .ok rs
++  reads : v.editReads src rs request = .ok support
++  retired : pathRetirement v src support.2 rs request keepPool = .ok clean
++  assigned : assign (Header.format src) (emit v.pool clean) rs request keepPool = .ok (pool,tags)
++
++def nameAssignment (src : ByteArray) (request : Request) (keepPool : Bool) : E (NameAssignment src request keepPool) := do
+   let ⟨v,hv⟩ ← witness (image src)
+   let ⟨refs,hr⟩ ← witness (v.references src)
+   let old := readings refs
+   require (hasProgram v.ps || old.all (fun r => request r == r || (r.1.isPath && (request r).1.isPath))) "requires one PT_DYNAMIC"
+-  let wanted := old.map request
+   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
++  let ⟨(pool,indices),picked⟩ ← witness (assign (Header.format src) (emit v.pool clean) refs request keepPool)
++  return ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,picked⟩
++
++def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
++    E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
++  let ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,_⟩ ← nameAssignment src request keepPool
++  let old := readings refs
++  let wanted := old.map request
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let indices ← retainIndices src pool rs.2 refs request keepPool indices
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -5,41 +5,25 @@
+ namespace Fit
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+-theorem licensedRealization {src req page v rs support clean pool original indices moves fresh again ws}
+-    (input : image src = .ok v) (refs : Image.references v src = .ok rs) (program : hasProgram (Image.ps v) = true)
+-    (reads : Image.editReads v src rs req = .ok support) (retire : pathRetirement v src support.2 rs req false = .ok clean)
+-    (chosen : assign (format src) (emit (Image.pool v) clean) rs req false = .ok (pool,original))
+-    (unmarked : cacheMarker src = false) (permitted : retainIndices src pool support.2 rs req false original = .ok indices)
+-    (placed : place v src pool page (some support) false = .ok moves)
+-    (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
+-    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
+-    (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
+-    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+-    (fixed : (!clean.isEmpty && !moves.isEmpty) = false) :
++theorem fromAssignment {src req page indices moves fresh again ws} (a : NameAssignment src req false)
++    (program : hasProgram (Image.ps a.v) = true)
++    (unmarked : cacheMarker src = false) (permitted : retainIndices src a.pool a.support.2 a.rs req false a.tags = .ok indices)
++    (placed : place a.v src a.pool page (some a.support) false = .ok moves)
++    (ordered : indices ++ a.clean.map (fun (i,b) => ((Image.strtab a.v).file.pos+i,b)) ++ moves = ws)
++    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects a.v fresh src (emit src ws) = .ok ())
++    (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings a.rs).map req)
++    (store : (windows a.v fresh (emit src ws) a.clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
++    (fixed : (!a.clean.isEmpty && !moves.isEmpty) = false) :
+     edit src req page = .ok (emit src ws) := by
++  obtain ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ := a
+   have yes (msg : String) : require true msg = .ok () := rfl
++  have picked : nameAssignment src req false = .ok ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ := by
++    simp only [nameAssignment,witness_ok hi,bind,Except.bind,witness_ok hr,program,Bool.true_or,yes,
++      witness_ok hs,witness_ok hc,witness_ok hq,pure,Except.pure]
++  subst ws
+   set_option linter.unusedSimpArgs false in
+-    simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+-      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
+-      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true,fixed]
+-  let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
+-  have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom
+-  have rf : Image.references fresh (emit src rest) = .ok again := (show rest = ws from ordered).symm ▸ reference
+-  dsimp only [rest] at ge rf
+-  simp only [witness_ok ge,objects,witness_ok rf,names,store,eq_self,and_self,dite_true]
++    simp only [edit,realize,picked,bind,Except.bind,unmarked,Bool.not_false,Bool.or_true,yes,permitted,
++      Bool.false_and,placed,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,
++      eq_self,store,and_self,dite_true,fixed]
+   rfl
+-theorem fileRealization {src req page v rs support clean pool indices moves fresh again ws}
+-    (input : image src = .ok v) (refs : Image.references v src = .ok rs) (program : hasProgram (Image.ps v) = true)
+-    (reads : Image.editReads v src rs req = .ok support) (retire : pathRetirement v src support.2 rs req false = .ok clean)
+-    (chosen : assign (format src) (emit (Image.pool v) clean) rs req false = .ok (pool,indices))
+-    (unmarked : cacheMarker src = false) (permitted : preserves src support.2 indices = true)
+-    (placed : place v src pool page (some support) false = .ok moves)
+-    (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
+-    (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
+-    (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
+-    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+-    (fixed : (!clean.isEmpty && !moves.isEmpty) = false) :
+-    edit src req page = .ok (emit src ws) := by
+-  apply licensedRealization input refs program reads retire chosen unmarked _ placed ordered geom objects reference names store fixed
+-  simp [retainIndices,permitted]; rfl
+ end Fit
+--- a/editor/proofs/ForceStage.lean
++++ b/editor/proofs/ForceStage.lean
+@@ -7,35 +7,21 @@
+ namespace FitPath
+ 
+ /-- Original selectors and resources determine the role words and the old pool assignment. -/
+-structure Stage (src : ByteArray) (request : Request) where
+-  v : Image
+-  rs : List Reference
+-  support : MemorySupport × List Area
+-  clean : Writes
+-  tags : Writes
+-  input : image src = .ok v
+-  references : Image.references v src = .ok rs
++structure Stage (src : ByteArray) (request : Request) extends NameAssignment src request false where
+   program : hasProgram (Image.ps v) = true
+-  reads : Image.editReads v src rs request = .ok support
+-  retired : pathRetirement v src support.2 rs request false = .ok clean
+   uncached : cacheMarker src = false
+   permitted : Header.preserves src support.2 tags = true
+-  indexes : assign (format src) (emit (Image.pool v) clean) rs request false = .ok (emit (Image.pool v) clean,tags)
++  fits : pool = emit (Image.pool v) clean
+   size : (emit (Image.pool v) clean).size = (Image.pool v).size
+ 
+ def Stage.writes (s : Stage src req) := s.tags ++ s.clean.map fun (i,b) => ((Image.strtab s.v).file.pos + i,b)
+ 
+ def select (src : ByteArray) (request : Request) : Option (Stage src request) := do
+-  let ⟨v,input⟩ ← (witness (image src)).toOption
+-  let ⟨rs,refs⟩ ← (witness (Image.references v src)).toOption
+-  let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
+-  let ⟨support,memory⟩ ← (witness (Image.editReads v src rs request)).toOption
+-  let ⟨clean,retired⟩ ← (witness (pathRetirement v src support.2 rs request false)).toOption
+-  let pool := emit (Image.pool v) clean
+-  let ⟨(assigned,tags),assignment⟩ ← (witness (assign (format src) pool rs request false)).toOption
+-  let ⟨same⟩ ← verified (assigned = pool)
+-  let ⟨resources⟩ ← verified (cacheMarker src = false ∧ Header.preserves src support.2 tags = true ∧ pool.size = (Image.pool v).size)
+-  return ⟨v,rs,support,clean,tags,input,refs,program,memory,retired,resources.1,resources.2.1,
+-    (by simpa only [same] using assignment), resources.2.2⟩
++  let a ← (nameAssignment src request false).toOption
++  let ⟨program⟩ ← verified (hasProgram (Image.ps a.v) = true)
++  let pool := emit (Image.pool a.v) a.clean
++  let ⟨fits⟩ ← verified (a.pool = pool)
++  let ⟨ok⟩ ← verified (cacheMarker src = false ∧ Header.preserves src a.support.2 a.tags = true ∧ pool.size = (Image.pool a.v).size)
++  return ⟨a,program,ok.1,ok.2.1,fits,ok.2.2⟩
+ 
+ end FitPath
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -8,7 +8,7 @@
+ open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
+   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
+   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
+-  geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
++  geometryQuery windows keepDynamicObjects require place retainIndices from Editor.Dynamic
+ open private equalSize from WheelDirectory
+ 
+ namespace FitPath
+@@ -57,8 +57,8 @@
+     fun w hw => of_decide_eq_true ((List.all_eq_true.mp windowsOk) w hw)⟩
+   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+-  return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+-    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
++  return ⟨(fun page => Fit.fromAssignment s.toNameAssignment s.program s.uncached
++    (by simp [retainIndices,s.permitted]; rfl) (s.fits ▸ placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+ def certify (src : ByteArray) (req : Request) (tag : Nat) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -21,15 +21,10 @@
+     (finish : ∀ (resident : Bool) (ws : Writes) (fresh : Image), image (emit src ws) = .ok fresh →
+       (Delivered src (emit src ws) req ∧ (resident = true → ∀ page, edit src req page = .ok (emit src ws))) →
+       Option α) : Option α := do
+-  let ⟨v,hv⟩ ← acquire (image src)
+-  let ⟨rs,hr⟩ ← acquire (Image.references v src)
++  let ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ ← (nameAssignment src req false).toOption
+   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
+   let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
+-  let ⟨support,orig⟩ ← acquire (Image.editReads v src rs req)
+-  let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
+   let ⟨empty⟩ ← verified (retired = [])
+-  have retire := ret.trans (congrArg Except.ok empty)
+-  let ⟨(pool,original),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
+   let ⟨absent⟩ ← verified (cacheMarker src = false)
+   let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
+   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
+@@ -49,8 +44,10 @@
+     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
+   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
+       edit src req page = .ok (emit src ws) := by
+-    exact Fit.licensedRealization hv hr program orig retire picked absent permit placement
+-      (by simp [ws]) geom keeps reread wanted rfl (by simp)
++    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement ?_ geom keeps reread wanted ?_ ?_
++    · simp [empty,ws]
++    · simp [empty,windows]
++    · simp [empty]
+   finish (pool.size == (Image.pool v).size) ws fresh geom (by
+     constructor
+     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
