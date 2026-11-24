@@ -1,0 +1,30 @@
+{
+  "product": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74",
+  "compiler": "Lean 4.36.0-rc2, aarch64-unknown-linux-gnu, b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "proposition": "For all src old new ws path, (TableTransport.retainedFrom src old new ws path).isSome implies (Wheel.retainedPath src ws path).isSome.",
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lines": {
+    "NamedOriginal.lean": 66,
+    "NamedAdmission.lean": 178
+  },
+  "source_and_local_facet_sha256": {
+    "NamedGrowth.lean": "c4af18f55233c46ca4d7eebd0ccf1e685533a711238fce6b154c2c5a43fc7a6d",
+    "GeometryInclusion.lean": "aba678a7707da9efff4993e734efbc6e138345458dbfc88317d25405a9d50c41",
+    "NeededGeometry.lean": "eaa32aeffd722725f72a49393b8b90982b7962ae233699a3241650806e00d4fa",
+    "ProjectedPath.lean": "0b30aa72abe2cb926ee86db0c524f6f66fc1c0711558534f11b14d8f4fc6ec22",
+    "NamedOriginal.lean": "1185f9697554870ac45c560e290e0d587763af1206b9957af8906b655132b29c",
+    "NamedOriginal.olean": "e14d736ec5b68ac75d1df70d769d9af3f702142bb30cc0e38292092ee6f68a9f",
+    "NamedAdmission.lean": "83b548488662efba3e2d068ddd61b513a3260e66f5e5a590ee612b9ca9cc2544",
+    "NamedAdmission.olean": "898bc9950dbcbf18424306b99deb012c79d1f791147f6d242494509a27a06971"
+  },
+  "kernel": {
+    "command": "leanchecker --fresh NamedAdmission",
+    "exit": 0,
+    "elapsed_seconds": 84.909,
+    "diagnostics": ""
+  }
+}
