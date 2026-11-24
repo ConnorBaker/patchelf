@@ -81,8 +81,8 @@ def compare(work):
     assert (roots,total) == (old,7066)
     print('Every one of the 33 type fingerprints matches in all four graphs.')
     check = dict(cwd=tests,env=env)
-    for module in ['Audit','ForceStage','FileRealization','WheelStage','SourceFile','Slot','WheelFile']:
-        run('leanchecker','--fresh',module,**check)
+    # Fresh Audit replays its entire transitive import closure, including WheelFile and Slot.
+    run('leanchecker','--fresh','Audit',**check)
     print('Fresh kernel accepted product clients.')
     # Compile the literal baseline implementation and new implementation under the same module.
     eq = work/'equality/Editor'

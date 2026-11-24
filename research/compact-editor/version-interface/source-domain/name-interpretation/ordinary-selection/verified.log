@@ -1,0 +1,48 @@
+original (4051, 680, 2340) 7071 611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d
+only-substitute (4051, 680, 2335) 7066 611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d
+shared-selection (4070, 680, 2306) 7056 7eadbf62eca679d730b1dfedc3d656f5be60143315d2ad6fc89b82eff3f8d515
+shared-resident-reads (4070, 680, 2316) 7066 7eadbf62eca679d730b1dfedc3d656f5be60143315d2ad6fc89b82eff3f8d515
+Every one of the 33 type fingerprints matches in all four graphs.
+Fresh kernel accepted product clients.
+'Editor.Dynamic.allNameInputs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'previousSelection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Previous.Stage.updated' depends on axioms: [propext, Classical.choice, Quot.sound]
+default-fresh ["--replace-needed", "librelocanswer.so.1", "librelocanswer-b9b03f23.so.1", "--force-rpath", "--set-rpath", "$ORIGIN/../relocprobe.libs"] bf1f8e7a62cf8b72cd27949c08812c481f452cebe63d8cb2be413611ccc1062b ff1ba5f27186f666e988dab629eea0a0d5070a34240b0a6995864045052acc76 952f76232d6c6d136d09f344e6f868392890ebefec8c0ef30b856fb112a6922d
+default-resident ["--replace-needed", "librelocanswer.so.1", "librelocanswer-b9b03f23.so.1", "--force-rpath", "--set-rpath", "$ORIGIN/../relocprobe.libs"] 9853060f88e825ba54cfd0578c6c1a2b5353f725fe8a048f28cab57978416715 dc3b4b70443bf805419aa54c3abde4cfe1e3c1ada27e69313a1bec944c7f8c81 600d8c10e1ca2c96842375baf381f3f16dabae1362ef8006f54c341d9d3aa02d
+single-fresh ["--replace-needed", "librelocanswer.so.1", "librelocanswer-b9b03f23.so.1", "--force-rpath", "--set-rpath", "$ORIGIN/../relocprobe.libs"] db5c6ef03533af4673b14f5e8739092113cda72179617b628024907c52cc7547 99b22b5808fa64fa1333073cd5e9a850b4b399a227789f318172a6e193192d99 66ff89b3d5b7ff267f1d42db049d7fe91b30b4d7440ccf26973c5887ed407c50
+single-resident ["--replace-needed", "librelocanswer.so.1", "librelocanswer-b9b03f23.so.1", "--force-rpath", "--set-rpath", "$ORIGIN/../relocprobe.libs"] 450cc0f0e9aac8cab0a570ad46e0b661492403ea2ba4cd9f82db7ce6f559696e b03f43a45a3c79ccba10682690de9eca06723dfcbf4fcd6f07a47af510667340 31d57dc22d59d6c0edb47460c1f3168f5942124ca8309e73d2c48a8cdce66881
+bound "$ORIGIN/new" 8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d 765f7111a025a5446e56876508208b852a99b36df633549fb339004389f53015
+early "$ORIGIN" 22247a2b3cc6a1380ec38318e7078bc640ecad57f679f44a97ebd5d9f82ae33f 4a67ba3d531ef2981339a55c52445daff693ffd82897568509a362bc19ab6eae
+first "$ORIGIN/new" c230f53bfd2bba4f6dbd9cdbf16cd352e0644d2d6e1e4aec9aeb70aca44e6f4d e25aa919dc1a6de833e4de2e3bfb86b6bc1948a2914db450c15b6ba514783d66
+subscribed "$ORIGIN/new" 7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a 9608f0bc009a385724828fe0809724c9b561a4cef8bb320d91853d46eb9e7459
+equal-byte "$ORIGIN/other" 7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a 471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c
+suffix "$ORIGIN" 6ab1ddc8b0cc06abc7e1ffae0e1735674742e0dbf6e94d1d96ab014048e5c82a 60081cbb7ae1b53825671eaf3d4d711179c4f24b9e180ef07ea8638a31cf21d1
+occupied "$ORIGIN/new" 6ab1ddc8b0cc06abc7e1ffae0e1735674742e0dbf6e94d1d96ab014048e5c82a refused
+unchanged "$ORIGIN/original-long-provider" 8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d 8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d
+literal "@file" 8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d refused
+oversize "$ORIGIN/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d refused
+stripped "$ORIGIN/new" 67763a87ea848d25a7dae2df014eae6c554a8645165919705b33927e6f81c8eb b284bc190240222873630eabdb7bf5706567f50aa309d3fb6f81d73ee355a572
+/tmp/patchelf-shared-selection-aa8qtqgu/packages/default-fresh: 2+11
+/tmp/patchelf-shared-selection-aa8qtqgu/packages/default-resident: 2+2
+/tmp/patchelf-shared-selection-aa8qtqgu/packages/single-fresh: 2+11
+/tmp/patchelf-shared-selection-aa8qtqgu/packages/single-resident: 2+2
+default-fresh/original.so source-pool=249 wanted-pool=278 prior-index-writes=0 actual-index-writes=2 published-writes=11 public-REPLACE=false
+default-fresh/mid.so source-pool=249 wanted-pool=278 prior-index-writes=0 actual-index-writes=2 published-writes=11 public-REPLACE=false
+default-resident/original.so source-pool=281 wanted-pool=281 prior-index-writes=2 actual-index-writes=2 published-writes=2 public-REPLACE=false
+default-resident/mid.so source-pool=281 wanted-pool=281 prior-index-writes=2 actual-index-writes=2 published-writes=2 public-REPLACE=false
+single-fresh/original.so source-pool=143 wanted-pool=172 prior-index-writes=0 actual-index-writes=2 published-writes=11 public-REPLACE=false
+single-fresh/mid.so source-pool=143 wanted-pool=172 prior-index-writes=0 actual-index-writes=2 published-writes=11 public-REPLACE=false
+single-resident/original.so source-pool=175 wanted-pool=175 prior-index-writes=2 actual-index-writes=2 published-writes=2 public-REPLACE=true
+single-resident/mid.so source-pool=175 wanted-pool=175 prior-index-writes=2 actual-index-writes=2 published-writes=2 public-REPLACE=false
+bound source and file agree
+early source and file agree
+first source and file agree
+subscribed source refused; executable success=true
+equal-byte source and file agree
+suffix source and file agree
+occupied source refused; executable success=false
+unchanged source refused; executable success=true
+literal source refused; executable success=false
+oversize source refused; executable success=false
+stripped source and file agree
+{"cpp": "5b587368b8834b80dbf5238adae76d1732c422626b59bf4df0daa46856d15905", "matched": {"fitting-keep:refusal": 5, "fitting-keep:success": 6, "fitting:refusal": 3, "fitting:success": 8, "wheel-combined:success": 4, "wheel-keep:success": 8, "wheel-needed:success": 4, "wheel-path:success": 4}, "natives": ["7eadbf62eca679d730b1dfedc3d656f5be60143315d2ad6fc89b82eff3f8d515", "611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d"], "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"}
