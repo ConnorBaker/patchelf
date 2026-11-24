@@ -4,7 +4,7 @@ Deliver a very small, usable Lean patchelf for relocatable packages, covering up
 
 ## Current state
 
-The compact editor at `e9b1ef486` passes **51 upstream entries, with 14 failures and 10 skips**. Pinned C++ passes 65 with the same ten skips. The 3,215-line ordinary Lean command recognizes 31 of the 34 upstream option spellings. A versioned importer originally called functions returning 11 and 22. Clearing its version requirements and disabling default library search in either flag order made the process fail to find libc. Supplying libc’s directory restored execution and exposed the changed calls, 11 and 11. Full coverage and general source guarantees remain open. [Editor](../editor/README.md) · [Processes and suite](compact-editor/package-options/README.md) · [Three-editor comparison](compact-editor/clear-version/README.md#comparison-with-the-earlier-lean-executable) · [Source and proof accounting](current-plan.json)
+The compact editor at `fb71b88e9` passes **52 upstream entries, with 13 failures and 10 skips**. Pinned C++ passes 65 with the same ten skips. The ordinary Lean command recognizes 31 of the 34 upstream option spellings and costs 3,231 physical lines, or 3,806 with its registered proof set. It now preserves an ordinary split-debug path query's silent success and keeps a usable library fallback after a wrong-class match. A qualified existing FLAGS_1 edit has a source-to-argv theorem. General changed-file source sufficiency and full coverage remain open. [Editor](../editor/README.md) · [Split-debug queries](compact-editor/split-debug/README.md) · [Live providers](compact-editor/raw-provider/README.md) · [Source laws and cost](current-plan.json)
 
 ### Earlier results
 
