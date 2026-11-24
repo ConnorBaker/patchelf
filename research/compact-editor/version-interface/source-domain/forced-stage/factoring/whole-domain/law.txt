@@ -1,0 +1,66 @@
+private theorem mapChain {x : Option α} {left : α → Option β} {right : α → Option γ} {f : β → γ}
+    (h : ∀ a, (left a).map f = right a) : (x >>= left).map f = (x >>= right) := by
+  cases x with
+  | none => rfl
+  | some a => exact h a
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 420000 in
+theorem second_eq (src old new : ByteArray) : second src old new = oldSecond src old new := by
+  unfold second ticket oldSecond
+  apply mapChain
+  rintro ⟨v,hv⟩
+  apply mapChain
+  rintro ⟨rs,hr⟩
+  apply mapChain
+  rintro ⟨pro⟩
+  dsimp only
+  cases h : rs.find? (fun r => (replaceNeeded [(old,new)] (role r,spelling r)).2 != spelling r) with
+  | none => rfl
+  | some representative =>
+    apply mapChain
+    rintro ⟨clean⟩
+    apply mapChain
+    rintro ⟨roles⟩
+    apply mapChain
+    rintro ⟨changed⟩
+    apply mapChain
+    rintro ⟨support,orig⟩
+    apply mapChain
+    rintro ⟨retired,ret⟩
+    apply mapChain
+    rintro ⟨empty⟩
+    apply mapChain
+    rintro ⟨⟨pool,ix⟩,picked⟩
+    apply mapChain
+    rintro ⟨chosen⟩
+    apply mapChain
+    rintro ⟨absent⟩
+    apply mapChain
+    rintro ⟨permit⟩
+    apply mapChain
+    rintro ⟨move,placed⟩
+    apply mapChain
+    rintro ⟨fresh,geom⟩
+    apply mapChain
+    rintro ⟨stored⟩
+    apply mapChain
+    rintro ⟨ops,ho⟩
+    apply mapChain
+    rintro ⟨numeric⟩
+    apply mapChain
+    rintro ⟨os,oldObj⟩
+    apply mapChain
+    rintro ⟨af,a,ha⟩
+    apply mapChain
+    rintro ⟨same⟩
+    rfl
+
+theorem first_eq (src : ByteArray) (file old new path : String) :
+    first src file old new path = priorFirst src file old new path := rfl
+
+theorem construct_eq (src : ByteArray) (file old new path : String) :
+    construct src file old new path = oldConstruct src file old new path := by
+  unfold construct oldConstruct
+  simp only [second_eq,first_eq]
+end Wheel

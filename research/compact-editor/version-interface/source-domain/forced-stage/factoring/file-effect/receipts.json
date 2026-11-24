@@ -1,0 +1,63 @@
+{
+  "base": "b654e9d68aa0f36e7c410f9a44505600e52ea690",
+  "source_patch": "07d375421c4565c0c12ef9cef7a99dc46006511b833fc9c05aa9d1f9d3fe6542",
+  "native": "4acea0333fd12fdf8738b54818a3d94ed03ebbe93ef86d51ecf3ae736336b1e5",
+  "root_count": 30,
+  "ordinary_Lean": 3998,
+  "maintained_Lean_excluding_Audit": 7190,
+  "previous_root_count": 29,
+  "previous_maintained_Lean_excluding_Audit": 7137,
+  "cases": {
+    "single-resident": {
+      "original.so": "b9e3d8090d2addcc9f642db4daf93f0ca6e0aabb161f3d508d26f34314211d0c",
+      "mid.so": "6f16871319ddd09517bf9ecc7475676f760491193607ca7b72dddae3530bd7ac",
+      "moved/relocprobe/engine.so": "02eb16230c23339d79bd24e688972d4aa76a65f62df9cc7e7d95c3231469c0e0"
+    },
+    "default-resident-swap": {
+      "original.so": "9fb17cc5cef8853d4a1305c31e1e3c94d3e07cd8ea82c5c3158d5f3745eaffe4",
+      "mid.so": "4e69c62b113e6c24624bc6dd8b6bada30a0e98cc10e55372f6c952dbf86ba4aa",
+      "moved/relocprobe/engine.so": "026bed708be3b7a814b643a67cef89dd4f788768bb7544d805a8b40777880045"
+    },
+    "default-resident": {
+      "original.so": "c35bc4ddf0b39cc18464fa38bb70cfc7f8e62dec1294aa994b49705993fd336d",
+      "mid.so": "0628a14f5aaa39359f448048bebf0eb6bcc3bf9073321537cb76cf77b9ef3ea4",
+      "moved/relocprobe/engine.so": "1db7ba4aa06bdef42d3b2ed555ed8a1b3dbe54225cd36093986c924cb8e20ac8"
+    },
+    "single-fresh": {
+      "original.so": "e25cc68ebb0f4704f73f31cb09ce65345392eda81c43b8e7920d233be706c442",
+      "mid.so": "419a4a7b31a8e625537e36d5d44dcef44d2d7edf6ba7cdf61a79b5a85ec215a4",
+      "moved/relocprobe/engine.so": "b6c6787252c3f639586b3ad9b0b8b9c7981ac08db0deeaaa4f5ad3603bc15aa4"
+    },
+    "default-fresh-swap": {
+      "original.so": "b626f3c898a7fc6824a8efb574c3421b7ff0b2bfaf4b46dc0e49d3f9f103f8b8",
+      "mid.so": "a7d7a6a0f29406edfd04aacc51085712ff30d9c139a1eb0b579e13c09ea5addd",
+      "moved/relocprobe/engine.so": "5d9143ce22fc500fa5a6a2fc92cf09205867332c9226eea4867b3b17e0f658dd"
+    },
+    "default-fresh": {
+      "original.so": "c3a293f2a8570ccb155bc9e2aa3be36c92d75b21ddc05383b277de32035ff23c",
+      "mid.so": "66721889f27d2ef1d13179750d76c8480de757d611008a5de78c4bf18035a7bf",
+      "moved/relocprobe/engine.so": "0caa2031241d7f546ded953286bd57ed402015ea7bb06b44dcb5d3f7edaa06ea"
+    },
+    "single-resident-swap": {
+      "original.so": "df10ae051fdef3985e9dceb5a1290c1aa1d987e180a24621444bc7c98543471b",
+      "mid.so": "88ce6333306514b2c1f62c4b966db8ae47e40ca20c84cb2b8c9aba02ec5a5963",
+      "moved/relocprobe/engine.so": "80d17c3d3557f13a85c1dd9ba2f1ff24e8440383ca48adf550d028323c1ff41e"
+    },
+    "single-fresh-swap": {
+      "original.so": "83c73b1312b339104ae1d56fa9c4bab42a99b05909ec4fba457af2926ad86d47",
+      "mid.so": "99fdf1f112e634f860b26dff1481c44b29f2b527f5f7507a79b0147f6ddbfaca",
+      "moved/relocprobe/engine.so": "49443c456f96774887185605417225792dbc020ebb6d92041d542b8f83719e5c"
+    }
+  },
+  "checks": [
+    "default-fresh size=69512 compared=16 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1664 geometry=[(0, 6), (64992, 480), (1924, 1), (2205, 1)] pool=282 namedSHT+str+dyna+pool=[1664, 229, 480, 282]",
+    "default-fresh-swap size=69512 compared=16 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1664 geometry=[(0, 6), (64992, 480), (1924, 1), (2205, 1)] pool=282 namedSHT+str+dyna+pool=[1664, 229, 480, 282]",
+    "default-resident size=69656 compared=17 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1728 geometry=[(0, 6), (64992, 480), (776, 1), (1060, 1)] pool=285 namedSHT+str+dyna+pool=[1728, 237, 480, 285]",
+    "default-resident-swap size=69656 compared=17 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1728 geometry=[(0, 6), (64992, 480), (776, 1), (1060, 1)] pool=285 namedSHT+str+dyna+pool=[1728, 237, 480, 285]",
+    "single-fresh size=67696 compared=7 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1216 geometry=[(0, 6), (65184, 320), (972, 1), (1147, 1)] pool=176 namedSHT+str+dyna+pool=[1216, 172, 320, 176]",
+    "single-fresh-swap size=67696 compared=7 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1216 geometry=[(0, 6), (65184, 320), (972, 1), (1147, 1)] pool=176 namedSHT+str+dyna+pool=[1216, 172, 320, 176]",
+    "single-resident size=67848 compared=8 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1280 geometry=[(0, 6), (65184, 320), (632, 1), (810, 1)] pool=179 namedSHT+str+dyna+pool=[1280, 180, 320, 179]",
+    "single-resident-swap size=67848 compared=8 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1280 geometry=[(0, 6), (65184, 320), (632, 1), (810, 1)] pool=179 namedSHT+str+dyna+pool=[1280, 180, 320, 179]"
+  ],
+  "fresh_kernel": "36 proof/protocol modules; all 30 registrations"
+}

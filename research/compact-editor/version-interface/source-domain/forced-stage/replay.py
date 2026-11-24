@@ -16,6 +16,7 @@ parser.add_argument("packages", type=Path, help="capture directory from prepare.
 parser.add_argument("--proof-path", help="absolute Lean paths, otherwise derived from the editor's Lake environment")
 parser.add_argument("--variant", choices=("strong-first","forecast","ticket"), help="apply the source-preserving factor or the alternative projected geometry")
 parser.add_argument("--probe", type=Path, help="also elaborate this external probe on the rebuilt graph")
+parser.add_argument("--registered", action="store_true", help="use the installed Wheel.construct and its built proof package")
 args = parser.parse_args()
 editor = args.editor.resolve()
 proofs = editor / "proofs"
@@ -27,6 +28,25 @@ else:
 
 with TemporaryDirectory(prefix="patchelf-wheel-law-") as scratch:
     work = Path(scratch)
+    env = dict(os.environ, LEAN_PATH=scratch + os.pathsep + sdk_paths)
+    def run(*argv):
+        subprocess.run(argv, check=True, env=env, cwd=work)
+
+    def check_packages():
+        roots = [str((args.packages / f"{name}-{kind}").resolve()) for name in ("default","single") for kind in ("fresh","resident")]
+        (work / "Probe.lean").write_text((HERE / "Probe.lean").read_text() + "\n#eval " + json.dumps(roots) + ".forM checkWheel\n")
+        run("lean", "-DwarningAsError=true", "Probe.lean")
+        if args.probe:
+            run("lean", "-DwarningAsError=true", str(args.probe.resolve()))
+
+    if args.registered:
+        if args.variant or not (proofs / "WheelFile.lean").exists():
+            parser.error("--registered needs a built source checkout that already registers Wheel.construct")
+        check_packages()
+        raise SystemExit(0)
+    if (proofs / "WheelFile.lean").exists():
+        parser.error("use --registered for the installed Wheel.construct, or an earlier editor checkout for --variant")
+
     for module in proofs.glob("*.lean"):
         shutil.copy(module, work / module.name)
     flag_patch = HERE / ("factoring/combined-argv.patch" if "(addition : Option ByteArray := none)" in (proofs / "OneInput.lean").read_text() else "force-argv.patch")
@@ -50,17 +70,10 @@ run_meta do
 """)
     files = {p.stem: p for p in work.glob("*.lean")}
     graph = {key: set(re.findall(r"^import\s+(\w+)", p.read_text(), re.M)) & files.keys() for key,p in files.items()}
-    env = dict(os.environ, LEAN_PATH=scratch + os.pathsep + sdk_paths)
-    def run(*argv):
-        subprocess.run(argv, check=True, env=env, cwd=work)
     for module in TopologicalSorter(graph).static_order():
         run("lean", "-DwarningAsError=true", "-DmaxHeartbeats=1500000", "-o", module + ".olean", module + ".lean")
     run("leanchecker", "--fresh", "Audit")
-    roots = [str((args.packages / f"{n}-{v}").resolve()) for n in ("default","single") for v in ("fresh","resident")]
-    (work / "Probe.lean").write_text((HERE / "Probe.lean").read_text() + "\n#eval " + json.dumps(roots) + ".forM checkWheel\n")
-    run("lean", "-DwarningAsError=true", "Probe.lean")
-    if args.probe:
-        run("lean", "-DwarningAsError=true", str(args.probe.resolve()))
+    check_packages()
     if args.variant:
         run("lean", "-DwarningAsError=true", str(HERE / "factoring/Inclusion.lean"))
     count = lambda f: len(f.read_text().splitlines())

@@ -12,11 +12,19 @@ Two working requests expose the source boundary. Starting from the intermediate 
 
 The raw comparison adds 704 maintained Lean lines, including 129 for original forced-row geometry and 227 for the dependency phase. Extending the existing one-file interpreter to force mode changes zero net lines. The 26 earlier registered names plus this file law cost 7,440 Lean lines on `2c2fb4768`. The 27 earlier names, including first-name insertion under section preservation, plus this law cost 7,497 on `7994ad98f`. The prior totals are 6,736 and 6,793 respectively. Audit registration and test/packaging scaffolding are outside those totals. On both bindings all 37 module sources were elaborated and a fresh kernel check passed. The emitted binaries used for repair are unchanged. [Registration and replay](replay.py) · [Both authenticated executions](captures.json)
 
-Use the stock Lean toolchain and a built editor and proof package. The fixture requires AArch64 Linux, a GNU C compiler, and Python with auditwheel 6.8.2, pyelftools and the fixture wheel dependencies. Use an empty private capture directory. Its pathname is embedded in the original RUNPATH, so byte digests are compared within each build.
+The historical overlay uses a built editor and proof package from `2c2fb4768` or `7994ad98f` for the original measurements. Use `17a7758c6` for the subsequent first-ADD comparison. The following commands run from this research directory with the selected stock Lean on PATH. The fixture requires AArch64 Linux, a GNU C compiler, and Python with auditwheel 6.8.2, pyelftools and the fixture wheel dependencies. Use an empty private capture directory. Its pathname is embedded in the original RUNPATH, so byte digests are compared within each build.
 
 ```sh
 python prepare.py "$capture" "$editor/.lake/build/bin/patchelf"
 python replay.py "$editor" "$capture"
+```
+
+The installed proof package beginning at `b654e9d68` exports `Wheel.construct`. Build its proof package with `"$editor/proofs/check"`, then run `python3 replay.py "$editor" "$capture" --registered` on the prepared four directories. To compare both orderings, run the following against the same built editor and capture. The registered mode imports the installed module and checks the two actual returned write sequences on the real package files.
+
+```sh
+python3 reader-review/permute.py "$editor/.lake/build/bin/patchelf" "$capture" "$cases"
+WHEEL_ORDER_CASES="$cases" WHEEL_INTERLEAVED=1 python3 replay.py "$editor" "$capture" \
+    --registered --probe reader-review/Readers.lean
 ```
 
 The [whole-editor comparison](factoring/README.md) admits NEEDED before or after the path on eight actual package configurations. It measures the shared constructor against separate resident and growing implementations, and carries the complete distribution patch on the first-ADD release.
