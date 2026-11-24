@@ -1,6 +1,6 @@
 import WheelFile
 import FirstPath
-import NixFixup
+import NixPackage
 import Slot
 import SourceFile
 import Lean
@@ -37,7 +37,7 @@ run_meta do
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
+      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""

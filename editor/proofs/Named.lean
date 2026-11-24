@@ -2,24 +2,6 @@ import Public
 open Editor Editor.Header Editor.Dynamic
 open private readPath withPath withNamedInput require queryName Image Image.names Image.dynamic Image.strtab image from Editor.Dynamic
 namespace Fit.Named
-theorem fromRows {reversed : Bool} {src : ByteArray} {scope : Array Entry × ByteArray} {dyn str : Entry}
-    (scopeEq : namedScope src = .ok scope)
-    (first : namedIn scope ".dynamic" = .ok dyn) (data : dyn.kind ≠ 8)
-    (second : namedIn scope ".dynstr" = .ok str)
-    (strBound : str.file.stop ≤ src.size) (endByte : (str.file.bytes src)[(str.file.bytes src).size-1]? = some 0)
-    (dynBound : dyn.file.stop ≤ src.size) (aligned : dyn.file.pos % (format src).width = 0)
-    (words : queryWords (format src) (dyn.file.bytes src) = .ok rs)
-    (order : pathRows rs = ordered reversed dependency offset)
-    (needed : StringPool.lookup (str.file.bytes src) dependency = .ok provider)
-    (path : StringPool.lookup (str.file.bytes src) offset = .ok value)
-    (use : Entry → Entry → ByteArray → Except String α) :
-    withPath src use = (do return some (← use dyn str value)) := by
-  have h : readPath (str.file.bytes src) rs = .ok value := by
-    cases reversed <;> simp [readPath,order,ordered,queryName,needed,path,Except.mapError,discard,bind,Except.bind,pure,Except.pure] <;> rfl
-  simp only [withPath,withNamedInput,scopeEq,first,data,beq_iff_eq,ite_false,second,
-    strBound,endByte,beq_self_eq_true,dynBound,aligned,decide_true,words,h,require,
-    ite_true,bind,Except.bind,pure,Except.pure]
-
 theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (names : Names)
     (geometry : image src = .ok v) (rows : Dynamic.read src = .ok names)
     (named : ∀ {α : Type} (use : Entry → Entry → ByteArray → Except String α),

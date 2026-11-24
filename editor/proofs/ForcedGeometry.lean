@@ -1,58 +1,28 @@
 import NeededGeometry
 
 open Editor Header Dynamic Acquisition FileReading
-open private selected_cell scan_list from Editor.DynamicPrefixProof
 open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
   Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery image from Editor.Dynamic
 
 namespace ForcedGeometry
 
-/-- Change a complete live row without changing the first stop or the other rows. -/
-theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step : WordRow → WordRow)
-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
-    (start : left.size = i*(2*f.width)) (oldSize : old.size = 2*f.width) (newSize : new.size = 2*f.width)
-    (whole : (left++old++tail).size = n*(2*f.width)) (room : xs.length < n)
-    (active : ∀ r ∈ xs, r.1 ≠ 0) (live : (step xs[i]).1 ≠ 0)
-    (cells : ∀ j (hj : j < xs.length), cellAt f (left++old++tail) j = .ok xs[j])
-    (stop : cellAt f (left++old++tail) xs.length = .ok (0,terminal))
-    (wire : cellAt f new 0 = .ok (step xs[i])) :
-    wordsIn f (left++new++tail) = .ok (xs.modify i step ++ [(0,terminal)]) := by
-  have neighbors (j : Nat) (h : j ≠ i) :
-      cellAt f (left++new++tail) j = cellAt f (left++old++tail) j := by
-    simp only [selected_cell f left new tail i j start newSize,
-      selected_cell f left old tail i j start oldSize,h,ite_false]
-  have size : (left++new++tail).size = n*(2*f.width) := by simpa [ByteArray.size_append,oldSize,newSize] using whole
-  rw [words_of_scan _ _ _ size]
-  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
-  apply scan_list
-  · simpa using room
-  · intro r hr
-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
-    rw [List.getElem_modify]
-    split
-    · rename_i h; subst j; exact live
-    · exact active _ (List.getElem_mem ..)
-  · intro j hj
-    rw [Nat.zero_add,List.getElem_modify]
-    split
-    · rename_i h; subst j
-      simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
-    · rw [neighbors j (by omega)]
-      exact cells j (by simpa using hj)
-  · simp only [Nat.zero_add,List.length_modify]
-    rw [neighbors _ (by omega),stop]
+theorem changedLiveRowTable : type_of% @Editor.Dynamic.changedLiveRowTable := @Editor.Dynamic.changedLiveRowTable
 
 def writes (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) : Writes :=
   [(tagPos,(format src).encode newTag (format src).width),(poolPos,raw)]
 
-structure Changed (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) where
+structure Changed (src : ByteArray) (ws : Writes) where
   (before after : Image)
   original : image src = .ok before
-  updated : image (emit src (writes src tagPos newTag poolPos raw)) = .ok after
+  updated : image (emit src ws) = .ok after
   sections : Image.ss after = Image.ss before
   owner : Image.dynamic after = Image.dynamic before
   strtab : Image.strtab after = Image.strtab before
-  pool : Image.pool after = (Image.strtab before).file.bytes (emit src (writes src tagPos newTag poolPos raw))
+  pool : Image.pool after = (Image.strtab before).file.bytes (emit src ws)
+
+/-- Preserve the elected images while transporting only the equations about written bytes. -/
+def Changed.reframe (g : Changed src actual) (eq : ws = actual) : Changed src ws :=
+  ⟨g.before,g.after,g.original,by rw [eq];exact g.updated,g.sections,g.owner,g.strtab,by rw [eq];exact g.pool⟩
 
 private theorem away (b raw : ByteArray) (pos : Nat) (a : Area) (room : pos+raw.size ≤ b.size)
     (apart : a.stop ≤ pos ∨ pos+raw.size ≤ a.pos) :
@@ -65,7 +35,7 @@ deriving instance DecidableEq for Row
 
 /-- The only new cell consulted is the proposed tag paired with its original operand. -/
 def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
-    Option (Changed src tagPos newTag poolPos raw) := do
+    Option (Changed src (writes src tagPos newTag poolPos raw)) := do
   let ⟨tabs,hd⟩ ← (witness (readDirectory src)).toOption
   let ⟨(f,dyn,str),ho⟩ ← (witness ((geometryOwners tabs).run.run src)).toOption
   let a := dyn.file

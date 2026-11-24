@@ -1,5 +1,7 @@
+import Recorded
+import Compound
 import Slot
-open Editor CommandLaw
+open Editor CommandLaw Header Dynamic
 open private Command Word Word.text options fileEdit from Main
 set_option linter.unusedSimpArgs false
 
@@ -18,6 +20,37 @@ private theorem parsed (file : String) (plain : file.startsWith "-" = false) :
 def probe (src old dep : ByteArray) :=
   SearchPath.shrink (fun p => SearchPath.provider src p none) old [dep] [] none
 
+def fileResultAt (file : String) (src out : ByteArray) : IO UInt32 :=
+  if out == src then pure 0 else writeResult file out
+
+theorem publishWith (file : String)
+    (plain : file.startsWith "-" = false) (head : check src = .ok ())
+    (names : pathNames? src = .ok (some ns)) (single : Wheel.selected ns 29 = [old])
+    (legacy : Wheel.selected ns 15 = [])
+    (result : (old = target ∧ out = src) ∨
+      (old ≠ target ∧ cacheMarker src = false ∧ Dynamic.edit src (Dynamic.setSearchPath false target) = .ok out ∧ out ≠ src))
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
+    (search : SearchPath.shrink (fun p => SearchPath.provider src p none) old (Wheel.selected ns 1) [] none wr =
+      .ok target next) : mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src out next := by
+  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
+  have active := Wheel.selected_runpath single
+  dsimp only [Wheel.selected] at single legacy search
+  rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
+  · subst out target
+    have step : fileEdit src (cmd (some file)) wr = .ok none next := by
+      simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
+        -bind_pure_comp,bindIO,pureIO,search,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok none next at step
+    simp [-bind_pure_comp,fileResultAt,fileErrors,catchIO,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
+  · have step : fileEdit src (cmd (some file)) wr = .ok (some out) next := by
+      simp [-List.getLast?_filterMap,-beq_iff_eq,cmd,fileEdit,fileCommand,head,names,active,single,legacy,
+        -bind_pure_comp,bindIO,pureIO,search,diff,cache,edited,ResolutionCache.edit,IO.ofExcept,bne,different,
+        show ByteArray.empty.isEmpty = true from rfl]
+    change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok (some out) next at step
+    rw [fileResultAt,ite_eq_right (by simpa using different)]
+    apply writeResult_of
+    simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO]
+
 theorem publish (file text : String) (plain : file.startsWith "-" = false)
     (head : Header.check src = .ok ()) (names : Dynamic.pathNames? src = .ok (some (Fit.ordered rev dep old)))
     (different : old ≠ text.toUTF8) (uncached : Dynamic.cacheMarker src = false)
@@ -26,72 +59,21 @@ theorem publish (file text : String) (plain : file.startsWith "-" = false)
     (read : IO.FS.readBinFile file env = .ok src wr)
     (selected : probe src old dep wr = .ok text.toUTF8 next) :
     mainBytes (["--shrink-rpath",file].map String.toUTF8) w = CommandLaw.writeResult file out next := by
-  have step : fileEdit src (cmd (some file)) wr = .ok (some out) next := by
-    change old ≠ text.toByteArray at different
-    change Dynamic.edit src (Dynamic.setSearchPath false text.toByteArray) none = .ok out at edited
-    unfold probe at selected
-    cases rev <;> simp [cmd,fileEdit,fileCommand,List.lookup,changed,Fit.ordered,head,names,-bind_pure_comp,bindIO,pureIO,selected,
-      different,uncached,ResolutionCache.edit,edited,IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
-    all_goals rfl
-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
-  change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok (some out) next at step
-  apply writeResult_of
-  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO,changed,bne]
+  have dependency : Wheel.selected (Fit.ordered rev dep old) 1 = [dep] := by cases rev <;> rfl
+  have runpath : Wheel.selected (Fit.ordered rev dep old) 29 = [old] := by cases rev <;> rfl
+  have legacy : Wheel.selected (Fit.ordered rev dep old) 15 = [] := by cases rev <;> rfl
+  simpa only [fileResultAt,beq_iff_eq,changed,ite_false] using
+    (publishWith file plain head names runpath legacy (.inr ⟨different,uncached,edited,changed⟩) quiet read
+      (by rw [dependency]; exact selected))
 
-abbrev Probe := ByteArray × Bool
-
-/-- Predict just the provider calls made for the outstanding dependency. -/
-def probes (eligible : ByteArray → Bool) (name : ByteArray) : Bool → List ByteArray → List Probe
-  | false, _ | _, [] => []
-  | true, d :: ds =>
-    if d[0]? = some 47 then
-      let path := d.push 47 ++ name
-      (path, eligible path) :: probes eligible name (!(eligible path)) ds
-    else probes eligible name true ds
-
-/-- The predicted values must be supplied by real provider reads, in order. -/
-inductive Opened (src : ByteArray) : List Probe → Void IO.RealWorld → Void IO.RealWorld → Prop
-  | nil : Opened src [] w w
-  | cons : SearchPath.provider src p none w = .ok value one → Opened src qs one next →
-      Opened src ((p,value)::qs) w next
-
-private theorem idBind (a : Id α) (f : α → Id β) : a >>= f = f a := rfl
-private theorem idPure (a : α) : (pure a : Id α) = a := rfl
+def probes (eligible : ByteArray → Bool) (name : ByteArray) (pending : Bool) (dirs : List ByteArray) : List Probe :=
+  (Recorded.answerMDirs (m := Id) eligible () dirs (if pending then [name] else []) []).2.2
 
 theorem selected (src old dep : ByteArray) (eligible : ByteArray → Bool) {w next}
     (reads : Opened src (probes eligible dep true (SearchPath.components old true)) w next) :
-    probe src old dep w = .ok (SearchPath.shrink (m := Id) eligible old [dep] []) next := by
-  simp only [probe,SearchPath.shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
-    Bool.true_and,ite_true]
-  generalize hds : SearchPath.components old true = ds at *
-  generalize hc : (#[] : Array ByteArray) = kept
-  clear hds hc
-  generalize h : [dep] = ns
-  have admissible : ns = [] ∨ ns = [dep] := .inr h.symm
-  have original : Opened src (probes eligible dep (!ns.isEmpty) ds) w next := by simpa [←h] using reads
-  clear h reads
-  induction ds generalizing ns kept w with
-  | nil =>
-    rcases admissible with rfl | rfl <;> simp [probes] at original <;> cases original <;>
-      simp [List.forIn_nil,-bind_pure_comp,bindIO,pureIO] <;> split <;> rfl
-  | cons d ds ih =>
-    rw [List.forIn_cons,List.forIn_cons]
-    rcases admissible with rfl | rfl
-    · have remains : Opened src [] w next := by simpa [probes] using original
-      by_cases hd : d[0]? = some 47
-      · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,probes,idBind,idPure] using (ih kept [] (.inl rfl) (by simpa [probes] using remains))
-      · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,probes,idBind,idPure] using (ih (kept.push d) [] (.inl rfl) (by simpa [probes] using remains))
-    · by_cases hd : d[0]? = some 47
-      · simp [probes,hd] at original
-        cases original with
-        | cons opened more =>
-          cases hv : eligible (d.push 47 ++ dep) <;>
-            simp only [hv] at opened more
-          · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,-bind_pure_comp,bindIO,pureIO,opened,hv,idBind,idPure] using
-              (ih kept [dep] (.inr rfl) (by simpa using more))
-          · simpa [hd,List.filterM,List.filterAuxM,bind_assoc,-bind_pure_comp,bindIO,pureIO,opened,hv,idBind,idPure] using
-              (ih (kept.push d) [] (.inl rfl) (by simpa using more))
-      · simpa [hd,bind_assoc,probes] using (ih (kept.push d) [dep] (.inr rfl) (by simpa [probes,hd] using original))
+    probe src old dep w = .ok (SearchPath.shrink (m := Id) eligible old [dep] []) next :=
+  Recorded.selected src old eligible [dep] [] reads
+
 structure Publication (src : ByteArray) (eligible : ByteArray → Bool) where
   reversed : Bool
   dependency : ByteArray

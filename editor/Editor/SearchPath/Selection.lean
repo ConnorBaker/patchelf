@@ -23,7 +23,7 @@ private theorem aux (f : α → Bool) (xs acc : List α) :
 theorem calculation (p : ByteArray → Bool) (path : ByteArray) (ns : List ByteArray) :
     shrink (m := Id) p path ns [] =
       render (((components path true).foldl (step p) ⟨ns,#[]⟩).2) := by
-  simp only [shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
+  simp only [shrink,shrinkDirs,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
     Bool.true_and,ite_true]
   generalize components path true = ds
   generalize (⟨ns,#[]⟩ : State) = s

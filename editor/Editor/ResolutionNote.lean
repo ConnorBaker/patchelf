@@ -21,9 +21,11 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let f := Header.format src
   let ((pt,ps),(st,ss)) ← Header.readDirectory src
   let names ← Section.stringTable src ss
-  let note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
-    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len)
-  unless note.isSome || !(ps.any (·.kind == 4)) do throw "no extensible PT_NOTE"
+  let complete := fun (p : Entry) a => covered ps p && p.extent == p.file.len &&
+    (scan f (p.file.bytes src) a).2 == p.file.len
+  let note := ps.find? fun p => p.kind == 4 && p.alignment ≤ 4 && complete p 4
+  let separate := note.isNone && ps.any (·.kind == 4)
+  if separate && !(ps.all fun p => p.kind != 4 || complete p p.alignment) then throw "no extensible PT_NOTE"
   let retained ← note.mapM fun p => do
     let b := p.file.bytes src
     unless (← mappedNotes src ps p).all (· == b) do throw "shadowed retained NOTE contents"
@@ -39,7 +41,8 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   unless Header.preserves src spans plan do throw "note placement changes observed storage"
   let staged := emit src plan
   let (_,after) ← Section.rows staged true
-  let some ph := after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
+  let some ph := if separate then after.back?.filter (·.kind == 4) else
+      after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
     | throw "lost original PT_NOTE"
   let field := f.putWord ph.base
   let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,

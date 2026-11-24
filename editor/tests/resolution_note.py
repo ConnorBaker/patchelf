@@ -1,16 +1,18 @@
 """Compare the on-disk resolution descriptor with the process's own PT_NOTE."""
+import platform
 import re
 import shutil
 import struct
 
-MAIN=r"""#define _GNU_SOURCE
+NOTES=r"""#define _GNU_SOURCE
+#include <dlfcn.h>
 #include <link.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 extern int package_version(void);
 static int notes(struct dl_phdr_info *o, size_t size, void *arg) {
-    if (o->dlpi_name[0]) return 0;
+    if (strcmp(o->dlpi_name,(const char *)arg)) return 0;
     for (unsigned i = 0; i < o->dlpi_phnum; ++i) {
         const ElfW(Phdr) *ph = &o->dlpi_phdr[i];
         if (ph->p_type != PT_NOTE) continue;
@@ -32,8 +34,11 @@ static int notes(struct dl_phdr_info *o, size_t size, void *arg) {
     }
     return 1;
 }
+"""
+
+MAIN=NOTES+r"""
 int main(void) {
-    dl_iterate_phdr(notes,NULL);
+    dl_iterate_phdr(notes,"");
     printf("provider %d\n",package_version());
     return 0;
 }
@@ -73,11 +78,11 @@ def check(reference, compact, work, run, sections):
     # The binary calls a versioned symbol. The host's ordinary loader chooses
     # between actual providers; independent application code reads the cache.
     assert 'PKG_1' in run(['readelf','-VW',main]).stdout
-    def observe(file,desc,value):
+    def observe(file,desc,value,probe=None):
         rows=run(['readelf','-SW',file]).stdout
         named='.note.nixos.ldcache' in rows
         assert named==(desc is not None), (file,rows)
-        r=run([file])
+        r=run([probe,file] if probe else [file])
         want=[] if desc is None else ['cache '+desc.hex()]
         assert r.stdout.splitlines()==[*want,f'provider {value}'],(file,r.stdout)
         if desc is not None:
@@ -88,6 +93,31 @@ def check(reference, compact, work, run, sections):
             assert file.read_bytes()[off:off+size]==expected+bytes(-len(expected)%4)
     def descriptor(path,name=lib):
         return name.encode()+b'\0='+str(path/name).encode()+b'\0\0'
+    if platform.machine() == 'aarch64':
+        # With branch protection and no build ID, GNU ld emits only the
+        # eight-aligned NOTE that also describes the GNU property.
+        request=d/'property.so'
+        run(['cc','-fuse-ld=bfd','-fPIC','-shared','-nostdlib','-mbranch-protection=standard',
+             '-Wl,--build-id=none,-z,force-bti',f'-Wl,-rpath,{a}','-x','c','-','-x','none',a/lib,'-o',request],
+            data='extern int package_version(void); int probe(void) { return package_version(); }')
+        program=run(['readelf','-lW',request]).stdout.splitlines()
+        assert [line.split()[-1] for line in program if line.lstrip().startswith('NOTE ')]==['0x8']
+        probe=d/'property-client'
+        run(['cc','-x','c','-','-ldl','-o',probe],data=NOTES+r"""
+int main(int argc,char **argv) {
+    void *h=dlopen(argv[1],RTLD_NOW);
+    int (*value)(void)=h ? dlsym(h,"probe") : NULL;
+    if (!value) return 1;
+    dl_iterate_phdr(notes,argv[1]);
+    printf("provider %d\n",value());
+    return 0;
+}
+""")
+        observe(request,None,31,probe)
+        for tool in (reference,compact):
+            out=d/'property-out.so'
+            run([tool,'--build-resolution-cache','--output',out,request])
+            observe(out,descriptor(a),31,probe)
     # Grow the pool across a cache edit. Comparing only SECTION symbol names
     # misses a stale st_value when its defining section retains the same index.
     empty = d / ('unused-' + 'x'*230)

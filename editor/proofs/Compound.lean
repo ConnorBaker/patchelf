@@ -19,6 +19,10 @@ theorem parsed (file old new path : String) (plain : file.startsWith "-" = false
   all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
 
 def selected (ns : Dynamic.Names) (tag : Nat) := ns.filterMap fun (t,s) => if t == tag then some s else none
+theorem selected_runpath (runpath : selected ns 29 = [original]) : ns.lookup 29 = some original := by
+  rw [List.lookup_eq_findSome?, ← List.head?_filterMap]
+  simpa only [selected,beq_iff_eq,eq_comm (a := (29 : Nat)),List.head?_cons] using congrArg List.head? runpath
+
 def afterPath (src mid old new path : ByteArray) : IO (Option ByteArray) := do
   let request := replaceNeeded [(old,new)]
   let out ← IO.ofExcept (ResolutionCache.edit mid (fun _ => return (← observe mid).any (invalidatesName request))
@@ -32,9 +36,7 @@ theorem changed (file : String) (old new path : ByteArray) {src mid original ns}
     (stage : edit src (setSearchPath true path) = .ok mid) :
     fileEdit src (config file old new path) = afterPath src mid old new path := by
   dsimp only [selected] at runpath noLegacy
-  have active : ns.lookup 29 = some original := by
-    rw [List.lookup_eq_findSome?, ← List.head?_filterMap]
-    simpa only [beq_iff_eq,eq_comm (a := (29 : Nat)),List.head?_cons] using congrArg List.head? runpath
+  have active := selected_runpath runpath
   simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,withHeader,config,fileCommand,afterInterpreterPrint,header,roots,active,runpath,noLegacy,stage,afterPath,
     ResolutionCache.edit,cache,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
 

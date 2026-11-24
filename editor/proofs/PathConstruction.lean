@@ -1,3 +1,4 @@
+import FittingNames
 import ForceStage
 import FileRealization
 import ForcedGeometry
@@ -7,7 +8,7 @@ open Editor Header Dynamic FileReading
 open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
-  windows keepDynamicObjects require place from Editor.Dynamic
+  geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
 open private refsIn graph from Roster
 open private role idx spelling from Resident
 
@@ -37,16 +38,15 @@ private theorem sizeAfter (src : ByteArray) (ws : Writes)
     rw [ih, size]
     simpa only [size] using fun w hw => room w (List.mem_cons_of_mem _ hw)
 
-def certify (src : ByteArray) (req : Request) (tag : Nat) :
-    Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
-  let s ← select src req
-  let [(tagPos,_),(poolPos,raw)] := s.writes | none
-  let g ← ForcedGeometry.certify src tagPos tag poolPos raw
+def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
+  (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
+
+private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes) :
+    Option (PLift ((∀ page, edit src req page = .ok (emit src s.writes)) ∧ KeptObjects src (emit src s.writes))) := do
   let ws := s.writes
-  let ⟨put⟩ ← verified (ws = ForcedGeometry.writes src tagPos tag poolPos raw)
   have prior : g.before = s.v := Except.ok.inj (g.original.symm.trans s.input)
-  have geom : image (emit src ws) = .ok g.after := put ▸ g.updated
-  have pool : Image.pool g.after = (Image.strtab s.v).file.bytes (emit src ws) := by rw [put,← prior]; exact g.pool
+  have geom : image (emit src ws) = .ok g.after := g.updated
+  have pool : Image.pool g.after = (Image.strtab s.v).file.bytes (emit src ws) := by rw [← prior]; exact g.pool
   let a := (Image.strtab s.v).file
   let localPool := Fit.projected src ws a
   let ⟨bound,room⟩ ← verified (a.stop ≤ src.size ∧ ∀ w ∈ ws, w.1+w.2.size ≤ src.size)
@@ -85,6 +85,36 @@ def certify (src : ByteArray) (req : Request) (tag : Nat) :
     exact decide_eq_true ⟨read,read⟩
   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
-  return ⟨ws,fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
-    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk⟩
+  return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+def certify (src : ByteArray) (req : Request) (tag : Nat) :
+    Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+  let s ← select src req
+  let [(tagPos,_),(poolPos,raw)] := s.writes | none
+  let g ← ForcedGeometry.certify src tagPos tag poolPos raw
+  let ws := s.writes
+  let ⟨put⟩ ← verified (ws = ForcedGeometry.writes src tagPos tag poolPos raw)
+  let ⟨completed⟩ ← finish s (g.reframe put)
+  return ⟨ws,completed.1⟩
+
+/-- A fitting same-tag edit changes only string bytes at the original file offset. -/
+def fitting (src path : ByteArray) (ns : Names) :
+    Option {ws : Writes // emit src ws ≠ src ∧ FreshNames (emit src ws) (namesAfter ns path) path ∧
+      (∀ page, edit src (setSearchPath false path) page = .ok (emit src ws)) ∧ KeptObjects src (emit src ws)} := do
+  let s ← select src (setSearchPath false path)
+  let [(i,raw)] := s.writes | none
+  let ⟨one⟩ ← verified (s.writes = [(i,raw)])
+  let ⟨tables,hd⟩ ← (witness (readDirectory src)).toOption
+  let ⟨g,hg⟩ ← (witness ((geometryQuery tables).run.run src)).toOption
+  let ws := [(i,raw)]
+  let ⟨room,free,safe,unchanged⟩ ← verified (i+raw.size ≤ src.size ∧ directoryFree src i raw.size = true ∧
+    Fit.Local.permits (geometryQuery tables).run src ws = true ∧ Fit.Local.permits (Image.objectValues g).run src ws = true)
+  let ⟨obj,observed⟩ ← (witness ((Image.objectValues g).run.run src)).toOption
+  have ⟨original,emitted,_,_⟩ := Fit.Local.geometryObjects src raw i room free tables hd hg safe unchanged observed
+  let ⟨printed⟩ ← fittingNames src raw i g (namesAfter ns path) path room free emitted
+  let layout : ForcedGeometry.Changed src ws := ⟨_,_,original,emitted,rfl,rfl,rfl,rfl⟩
+  let ⟨completed⟩ ← finish s (layout.reframe one)
+  let a := Area.mk i raw.size
+  let ⟨change⟩ ← verified (Fit.projected src s.writes a ≠ a.bytes src)
+  return ⟨s.writes,fun same => change ((Fit.window src s.writes a room).symm.trans (congrArg a.bytes same)),by rw [one]; exact printed,completed⟩
 end FitPath

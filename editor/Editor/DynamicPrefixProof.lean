@@ -250,6 +250,41 @@ private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : N
       rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,cell_right _ _ _ _ _ len]
       congr 1; omega
 
+/-- Change a complete live row without changing the first stop or the other rows. -/
+theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step : WordRow → WordRow)
+    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+    (start : left.size = i*(2*f.width)) (oldSize : old.size = 2*f.width) (newSize : new.size = 2*f.width)
+    (whole : (left++old++tail).size = n*(2*f.width)) (room : xs.length < n)
+    (active : ∀ r ∈ xs, r.1 ≠ 0) (live : (step xs[i]).1 ≠ 0)
+    (cells : ∀ j (hj : j < xs.length), cellAt f (left++old++tail) j = .ok xs[j])
+    (stop : cellAt f (left++old++tail) xs.length = .ok (0,terminal))
+    (wire : cellAt f new 0 = .ok (step xs[i])) :
+    wordsIn f (left++new++tail) = .ok (xs.modify i step ++ [(0,terminal)]) := by
+  have neighbors (j : Nat) (h : j ≠ i) :
+      cellAt f (left++new++tail) j = cellAt f (left++old++tail) j := by
+    simp only [selected_cell f left new tail i j start newSize,
+      selected_cell f left old tail i j start oldSize,h,ite_false]
+  have size : (left++new++tail).size = n*(2*f.width) := by simpa [ByteArray.size_append,oldSize,newSize] using whole
+  rw [words_of_scan _ _ _ size]
+  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
+  apply scan_list
+  · simpa using room
+  · intro r hr
+    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
+    rw [List.getElem_modify]
+    split
+    · rename_i h; subst j; exact live
+    · exact active _ (List.getElem_mem ..)
+  · intro j hj
+    rw [Nat.zero_add,List.getElem_modify]
+    split
+    · rename_i h; subst j
+      simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
+    · rw [neighbors j (by omega)]
+      exact cells j (by simpa using hj)
+  · simp only [Nat.zero_add,List.length_modify]
+    rw [neighbors _ (by omega),stop]
+
 /-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/
 theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)
     (stepValue : Nat → Nat) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
@@ -262,33 +297,10 @@ theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)
     (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, stepValue xs[i].2)) :
     wordsIn f ((left++tag)++raw++tail) =
       .ok ((xs.modify i (fun r => (r.1,stepValue r.2))) ++ [(0,terminal)]) := by
-  let step (r : WordRow) := (r.1,stepValue r.2)
-  have selected (r : ByteArray) (size : r.size = f.width) (j : Nat) :=
-    selected_cell f left (tag++r) tail i j start (by simp [tagSize,size]; omega)
-  have neighbors (j : Nat) (h : j ≠ i) :
-      cellAt f ((left++tag)++raw++tail) j = cellAt f ((left++tag)++was++tail) j := by
-    simp only [@ByteArray.append_assoc left tag,selected raw rawSize,selected was wasSize,h,ite_false]
-  have rightSize : ((left++tag)++raw++tail).size = n*(2*f.width) := by
-    simp only [ByteArray.size_append,rawSize,wasSize] at whole ⊢
-    exact whole
-  rw [words_of_scan _ _ _ rightSize]
-  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
-  apply scan_list
-  · simpa using room
-  · intro r hr
-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
-    have hj' : j < xs.length := by simpa using hj
-    rw [List.getElem_modify]
-    split <;> exact active xs[j] (List.getElem_mem ..)
-  · intro j hj
-    rw [Nat.zero_add,List.getElem_modify]
-    split
-    · rename_i h; subst j
-      simpa only [@ByteArray.append_assoc left tag,selected raw rawSize,Nat.lt_irrefl,ite_false,ite_true] using wire
-    · rw [neighbors j (by omega)]
-      exact cells j (by simpa using hj)
-  · simp only [Nat.zero_add,List.length_modify]
-    rw [neighbors _ (by omega),stop]
+  simp only [@ByteArray.append_assoc left tag] at whole cells stop ⊢
+  exact changedLiveRowTable f left (tag++was) (tag++raw) tail (fun r => (r.1,stepValue r.2)) xs terminal n i inside start
+    (by simp [tagSize,wasSize]; omega) (by simp [tagSize,rawSize]; omega) whole room active
+    (active xs[i] (List.getElem_mem ..)) cells stop wire
 
 private theorem modify_prefix (xs ys : List WordRow) (i : Nat) (h : i < xs.length)
     (g : WordRow → WordRow) : (xs++ys).modify i g = xs.modify i g ++ ys := by

@@ -15,12 +15,12 @@ def append (path component : ByteArray) : ByteArray :=
 
 /-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
     Without a prefix restriction, empty components depend on process cwd. -/
-def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
+def shrinkDirs [Monad m] (probe : ByteArray → m Bool) (dirs : List ByteArray)
     (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray := do
   let mut pending := needed
   let mut result := #[]
   let unrestricted := prefixes.isEmpty
-  for dir in components path unrestricted do
+  for dir in dirs do
     let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
     if !relative then
       unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
@@ -36,6 +36,10 @@ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
   if !unrestricted then return result.foldl append ByteArray.empty
   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+
+def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
+    (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray :=
+  shrinkDirs probe (components path prefixes.isEmpty) needed prefixes trace
 
 @[extern "editor_open_raw"]
 private opaque openTerminated (terminated : @& ByteArray) (label : @& Option String) : IO IO.FS.Handle
