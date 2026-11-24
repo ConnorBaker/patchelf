@@ -1,0 +1,299 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -47,6 +47,29 @@
+ def openBytes (path : ByteArray) (label : Option String := none) : IO IO.FS.Handle :=
+   openTerminated (path.push 0) label
+ 
++@[extern "editor_file_size"]
++private opaque fileSize (terminated : @& ByteArray) : IO USize
++
++def bounded (path : ByteArray) : EIO (String × IO.Error) ByteArray := do
++  let name := path.push 0
++  let n ← EIO.adapt ("getting info about", ·) (fileSize name)
++  let h ← EIO.adapt ("opening", ·) (openTerminated name none)
++  let b ← EIO.adapt ("reading", ·) (h.read n)
++  unless b.size == n.toNat do throw ("reading", .unexpectedEof)
++  return b
++
++def reason : IO.Error → String
++  | .noFileOrDirectory _ _ s | .permissionDenied _ _ s | .inappropriateType _ _ s
++  | .invalidArgument _ _ s | .resourceExhausted _ _ s | .alreadyExists _ _ s | .noSuchThing _ _ s
++  | .resourceBusy _ s | .resourceVanished _ s | .unsupportedOperation _ s | .hardwareFault _ s
++  | .unsatisfiedConstraints _ s | .illegalOperation _ s | .protocolError _ s | .timeExpired _ s
++  | .interrupted _ _ s | .otherError _ s => s.capitalize
++  | .unexpectedEof => "Success"
++  | .userError s => s
++
++def readFile (file : String) : IO ByteArray :=
++  EIO.adapt (fun (op,e) => IO.userError s!"{op} '{file}': {SearchPath.reason e}") (SearchPath.bounded file.toUTF8)
++
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+     A malformed header always raises an error here. Upstream 2b4b49d
+     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -64,6 +64,15 @@
+     return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
+ }
+ 
++LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
++    const char *name = (const char *)lean_sarray_cptr(path);
++    struct stat st;
++    if (strlen(name)+1 != lean_sarray_size(path)) return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
++    if (stat(name, &st) != 0) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
++    if (st.st_size < 0 || (uintmax_t)st.st_size > SIZE_MAX) return lean_io_result_mk_error(lean_decode_io_error(EOVERFLOW, NULL));
++    return lean_io_result_mk_ok(lean_box_usize((size_t)st.st_size));
++}
++
+ LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path, b_lean_obj_arg label) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+     if (strlen(name) + 1 != lean_sarray_size(path))
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -71,19 +71,12 @@
+   | .text s => throwThe IO.Error (IO.userError (pre ++ s ++ post))
+   | .raw b => throw (pre.toUTF8 ++ b ++ post.toUTF8)
+ 
+-private def textInput (file : String) : IO ByteArray := do
+-  try IO.FS.readBinFile file
+-  catch
+-    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{file}': No such file or directory")
+-    | e => throw e
+-
+ private def readInput : Word → CLI ByteArray
+-  | .text file => liftM (textInput file)
+-  | p@(.raw _) => do
+-    match ← p.read.toBaseIO with
+-    | .ok b => return b
+-    | .error (.noFileOrDirectory ..) => p.fail "getting info about '" "': No such file or directory"
+-    | .error e => p.fail "" s!": {e}"
++  | .text file => liftM (SearchPath.readFile file)
++  | p@(.raw b) => do
++    match ← (SearchPath.bounded b).toBaseIO with
++    | .ok data => return data
++    | .error (op,e) => p.fail (op ++ " '") ("': " ++ SearchPath.reason e)
+ 
+ private def argument (w : Word) : CLI ByteArray := match w with
+   | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -20,7 +20,7 @@
+     (literal : name.startsWith "@" = false) (parsedName : Header.parseName name = .ok abi)
+     (head : Header.check src = .ok ()) (different : Header.osAbi src ≠ some abi)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+-    (read : IO.FS.readBinFile file env = .ok src wr) :
++    (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     let out := Header.setOsAbi src abi
+     Header.check out = .ok () ∧ Header.osAbi out = some abi ∧
+     (∀ i, 7 ≠ i → out.data[i]? = src.data[i]?) ∧
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -45,7 +45,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4 " do
++  unless digest.startsWith "c872f8a293faa7e4f9eab8f1feea1c18786e7db1db87f14e645ddcd8d7f7b327 " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -45,7 +45,7 @@
+     (literal : name.startsWith "@" = false) (head : Header.check src = .ok ())
+     (version : SymbolVersion.named src = .ok (ver,rs))
+     (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     main ["--clear-symbol-version",name,file] w = (do
+       try writeOutput file src; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+--- a/editor/proofs/Compound.lean
++++ b/editor/proofs/Compound.lean
+@@ -41,7 +41,7 @@
+ 
+ theorem file (file old new path : String) (src mid : ByteArray)
+     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false)
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
+     (changeAt : fileEdit src (config file old.toUTF8 new.toUTF8 path.toUTF8) = afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) :
+     mainBytes ((args file old new path).map String.toUTF8) w =
+       publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
+@@ -57,7 +57,7 @@
+ def first (src : ByteArray) (file old new path : String) :
+     Option {ws : Header.Writes // (∀ page, edit src (setSearchPath true path.toUTF8) page = .ok (emit src ws)) ∧
+       ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
+-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
++      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
+       mainBytes ((args file old new path).map String.toUTF8) w =
+         publication file (afterPath src (emit src ws) old.toUTF8 new.toUTF8 path.toUTF8) wr} := do
+   let ⟨ws,stage⟩ ← FitPath.certify src (setSearchPath true path.toUTF8) 15
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -77,7 +77,7 @@
+     (modern : ns.filterMap (fun p => if p.1 == 29 then some p.2 else none) = [])
+     (cache : Dynamic.cacheMarker src = false) (shown : Dynamic.printPath? src = .ok (some .empty))
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+-    (read : IO.FS.readBinFile file env = .ok src wr) :
++    (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     mainBytes ((emptyArgs file keep add).map String.toUTF8) w = CommandLaw.writeResult file src wr := by
+   have action : fileEdit src (emptyCommand file keep add) = pure (some src) := by
+     have absent15 := lookupAbsent ns 15 legacy
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -44,7 +44,7 @@
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
+     main (flagArgs file keep) w = .ok 0 t ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+--- a/editor/proofs/NixFixup.lean
++++ b/editor/proofs/NixFixup.lean
+@@ -25,7 +25,7 @@
+     (legacy : Wheel.selected ns 15 = [])
+     (result : (old = target ∧ out = src) ∨
+       (old ≠ target ∧ cacheMarker src = false ∧ Dynamic.edit src (Dynamic.setSearchPath false target) = .ok out ∧ out ≠ src))
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
+     (search : SearchPath.shrink (fun p => SearchPath.provider src p none) old (Wheel.selected ns 1) [] none wr =
+       .ok target next) : mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src out next := by
+   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
+@@ -52,7 +52,7 @@
+     (different : old ≠ text.toUTF8) (uncached : Dynamic.cacheMarker src = false)
+     (edited : Dynamic.edit src (Dynamic.setSearchPath false text.toUTF8) none = .ok out) (changed : out ≠ src)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+-    (read : IO.FS.readBinFile file env = .ok src wr)
++    (read : Editor.SearchPath.readFile file env = .ok src wr)
+     (selected : probe src old dep wr = .ok text.toUTF8 next) :
+     mainBytes (["--shrink-rpath",file].map String.toUTF8) w = CommandLaw.writeResult file out next := by
+   have dependency : Wheel.selected (Fit.ordered rev dep old) 1 = [dep] := by cases rev <;> rfl
+@@ -80,7 +80,7 @@
+   path : target.toUTF8 = SearchPath.shrink (m := Id) eligible originalPath [dependency] []
+   retained : Fit.OrderedPublished reversed src output target
+   file : ∀ (name : String) w env wr next, name.startsWith "-" = false →
+-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
+     Opened src (probes eligible dependency true (SearchPath.components originalPath true)) wr next →
+     mainBytes (["--shrink-rpath",name].map String.toUTF8) w = CommandLaw.writeResult name output next
+ 
+--- a/editor/proofs/NixPackage.lean
++++ b/editor/proofs/NixPackage.lean
+@@ -55,7 +55,7 @@
+ 
+ def PlanM.Published {eligible : ByteArray → m Bool} {state : σ} (p : PlanM src eligible state) : Prop := ∀ (file : String) w env wr next,
+   file.startsWith "-" = false → (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env →
+-  IO.FS.readBinFile file env = .ok src wr →
++  Editor.SearchPath.readFile file env = .ok src wr →
+   Recorded.Opened src (Recorded.answerM eligible state p.old (Wheel.selected p.names 1) []).2.2 wr next →
+   mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src p.assignment.bytes next
+ 
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
++open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+@@ -64,11 +64,11 @@
+ def readFileMode (file : String) : IO (Bool × ByteArray) := do
+   let debug := (← IO.getEnv "PATCHELF_DEBUG").isSome
+   if debug then debugLine (s!"patching ELF file '{file}'").toUTF8
+-  return (debug, ← textInput file)
++  return (debug, ← Editor.SearchPath.readFile file)
+ 
+ theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+-    (read : IO.FS.readBinFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
+-  simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,textInput,catchIO,read]
++    (read : Editor.SearchPath.readFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
++  simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,read]
+ 
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+     (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 := do
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -23,7 +23,7 @@
+     (printed : Dynamic.printPath? out = .ok (some path.toUTF8))
+     (set : Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none keep = .ok out) (changed : out ≠ src)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+-    (read : IO.FS.readBinFile file env = .ok src wr) :
++    (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     mainBytes ((argv keep file path).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
+   have action : fileEdit src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
+       pure (some out) := by
+@@ -43,6 +43,6 @@
+     text.startsWith "@" = false → text.toByteArray = path → Header.check src = .ok () →
+     Dynamic.pathNames? src true = .ok (some [(1,provider),(29,old)]) →
+     Dynamic.printPath? out = .ok (some path) →
+-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
+     mainBytes ((argv false file text).map String.toUTF8) w = CommandLaw.writeResult file out wr
+ end Fit
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -47,7 +47,7 @@
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+     (hr : resolve (m := Id) hint readable ns = .ok desc)
+     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
+-    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w')
++    (file : String) (plain : file.startsWith "-" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src w')
+     (hw : P w') (head : Header.check src = .ok ()) :
+     ∃ t, main ["--build-resolution-cache",file] w = .ok 0 t ∧ P t := by
+   exact build_mode sn hn hr hi file plain (readFileMode_quiet quiet read) hw head (by intro h; contradiction)
+@@ -58,7 +58,7 @@
+     (hr : resolve (m := Id) (fun _ => true) (fun _ => false) ns = .ok desc)
+     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩)
+     (file : String) (plain : file.startsWith "-" = false)
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src w') (head : Header.check src = .ok ()) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src w') (head : Header.check src = .ok ()) :
+     main ["--build-resolution-cache",file] w = .ok 0 w' := by
+   obtain ⟨_, h, rfl⟩ := CommandLaw.build_same (Snapshot.deferred (P := (· = w')) dirs)
+     hn hr hi file plain quiet read rfl head
+--- a/editor/proofs/Slot.lean
++++ b/editor/proofs/Slot.lean
+@@ -13,7 +13,7 @@
+     (∃ objects, ((image src).bind (Image.dynamicObjects · src)) = .ok objects ∧
+       ((image out).bind (Image.dynamicObjects · out)) = .ok objects) ∧
+     ∀ (file : String) w env wr, file.startsWith "-" = false →
+-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
++      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
+       mainBytes ((argv false file text).map String.toUTF8) w = CommandLaw.writeResult file out wr
+ 
+ abbrev Published := OrderedPublished false
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -21,7 +21,7 @@
+ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsWith "-" = false)
+     (header : Header.check src = .ok ()) (cache : Dynamic.cacheMarker src = false) (changed : out ≠ src)
+     (edited : Dynamic.edit src (Dynamic.replaceNeeded [(old.toByteArray,new.toByteArray)]) = .ok out)
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     mainBytes ((args file old new).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
+   have act : fileEdit src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure (some out) := by
+     simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
+@@ -51,7 +51,7 @@
+       observe out = .ok (before.map request)) ∧
+     (∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧ (image out >>= (Image.dynamicObjects · out)) = .ok os) ∧
+     (∀ (name : String) w env wr, name.startsWith "-" = false →
+-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
++      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
+       mainBytes ((args name old new).map String.toUTF8) w = CommandLaw.writeResult name out wr)
+ 
+ def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws
+--- a/editor/proofs/WheelFile.lean
++++ b/editor/proofs/WheelFile.lean
+@@ -12,7 +12,7 @@
+   named : printPath? (emit (emit src firstWrites) secondWrites) = .ok (some path.toUTF8)
+   changed : emit (emit src firstWrites) secondWrites ≠ src
+   published : ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
+-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
+     mainBytes ((args file old new path).map String.toUTF8) w = CommandLaw.writeResult file (emit (emit src firstWrites) secondWrites) wr
+ 
+ def construct (src : ByteArray) (file old new path : String) : Option (Publication src file old new path) := do

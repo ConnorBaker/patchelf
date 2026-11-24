@@ -1,0 +1,165 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -72,19 +72,25 @@
+   EIO.adapt (fun (op,e) => IO.userError s!"{op} '{file}': {SearchPath.reason e}") (SearchPath.bounded file.toUTF8)
+ 
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+-    A malformed header always raises an error here. Upstream 2b4b49d
+-    can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
+-def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit) := none) : IO Bool := do
++    The search remembers an earlier missing candidate. A later header failure may advance to the next provider. -/
++def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit) := none) : StateT Bool IO Bool := do
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+   let name := (String.fromUTF8? path).getD (reprStr path.data)
+   let header ← match ← (bounded path 52).toBaseIO with
+     | .ok b => pure b
+-    | .error (_, .noFileOrDirectory ..) => return false
++    | .error (_, .noFileOrDirectory ..) => set true; return false
+     | .error (op,e) => throw (IO.userError s!"{op} '{name}': {reason e}")
+-  IO.ofExcept (Header.admission header true)
++  if let .error msg := Header.admission header true then
++    if ← get then return false
++    throw (IO.userError msg)
+   let machine := header.extract 18 20 == requester.extract 18 20
+   unless machine do
+     if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
+   return header[4]? == requester[4]? && machine
+ 
++def resolve (requester path : ByteArray) (needed prefixes : List ByteArray)
++    (trace : Option (ByteArray → IO Unit) := none) : IO ByteArray :=
++  (shrink (fun p => provider requester p trace) path needed prefixes
++    (trace.map fun log s => liftM (log s))).run' false
++
+ end Editor.SearchPath
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -265,7 +265,7 @@
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
+     if let some old := oldPath then
+       let new ← if c.shrink then
+-        SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
++        SearchPath.resolve b old (selected names 1) c.prefixes trace
+       else pure (requested.getD old)
+       if c.shrink && old != new then
+         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+--- a/editor/proofs/NixFixup.lean
++++ b/editor/proofs/NixFixup.lean
+@@ -14,7 +14,7 @@
+   parseFileOptions plain [cmd]
+ 
+ def probe (src old dep : ByteArray) :=
+-  SearchPath.shrink (fun p => SearchPath.provider src p none) old [dep] [] none
++  SearchPath.resolve src old [dep] [] none
+ 
+ def fileResultAt (file : String) (src out : ByteArray) : IO UInt32 :=
+   if out == src then pure 0 else writeResult file out
+@@ -26,7 +26,7 @@
+     (result : (old = target ∧ out = src) ∨
+       (old ≠ target ∧ cacheMarker src = false ∧ Dynamic.edit src (Dynamic.setSearchPath false target) = .ok out ∧ out ≠ src))
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
+-    (search : SearchPath.shrink (fun p => SearchPath.provider src p none) old (Wheel.selected ns 1) [] none wr =
++    (search : SearchPath.resolve src old (Wheel.selected ns 1) [] none wr =
+       .ok target next) : mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src out next := by
+   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
+   have active := Wheel.selected_runpath single
+--- a/editor/proofs/Recorded.lean
++++ b/editor/proofs/Recorded.lean
+@@ -2,12 +2,14 @@
+ open Editor.SearchPath
+ namespace NixFixup
+ abbrev Probe := ByteArray × Bool
+-inductive Opened (src : ByteArray) : List Probe → Void IO.RealWorld → Void IO.RealWorld → Prop
+-  | nil : Opened src [] w w
+-  | cons : provider src p none w = .ok b mid → Opened src ps mid next → Opened src ((p,b)::ps) w next
++inductive OpenedAt (src : ByteArray) : Bool → List Probe → Void IO.RealWorld → Bool → Void IO.RealWorld → Prop
++  | nil : OpenedAt src seen [] w seen w
++  | cons : provider src p none seen w = .ok (b,now) mid → OpenedAt src now ps mid last next →
++      OpenedAt src seen ((p,b)::ps) w last next
++abbrev Opened (src : ByteArray) (ps : List Probe) (w next) := ∃ last, OpenedAt src false ps w last next
+ end NixFixup
+ namespace Recorded
+-export NixFixup (Opened)
++export NixFixup (Opened OpenedAt)
+ abbrev Log := List NixFixup.Probe
+ abbrev M (σ : Type) := StateM (σ × Log)
+ 
+@@ -18,12 +20,12 @@
+   let (b,t) := run (eligible p) s
+   (b, t, (p,b)::pre)
+ 
+-private def R (src : ByteArray) (x : M σ α) (y : IO α) (v : m α) := ∀ s pre, ∃ ps,
+-  x (s,pre) = ((run v s).1, (run v s).2, ps.reverse ++ pre) ∧ ∀ w next rest, Opened src (ps ++ rest) w next →
+-    ∃ mid, y w = .ok (run v s).1 mid ∧ Opened src rest mid next
++private def R (src : ByteArray) (x : M σ α) (y : StateT Bool IO α) (v : m α) := ∀ s pre, ∃ ps,
++  x (s,pre) = ((run v s).1, (run v s).2, ps.reverse ++ pre) ∧ ∀ w next rest was last, OpenedAt src was (ps ++ rest) w last next →
++    ∃ mid seen, y was w = .ok ((run v s).1,seen) mid ∧ OpenedAt src seen rest mid last next
+ 
+ private theorem ret (v : α) : R src (pure v : M σ _) (pure v) (pure v : m _) := by
+-  intro s pre; refine ⟨[],?_,fun w _ _ h => ⟨w,?_,h⟩⟩ <;> simp only [run, monadLift_pure] <;> rfl
++  intro s pre; refine ⟨[],?_,fun w _ _ was _ h => ⟨w,was,?_,h⟩⟩ <;> simp only [run, monadLift_pure] <;> rfl
+ 
+ private theorem seq {x : M σ α} {v : m α} (h : R src x y v) (f : ∀ a, R src (g a) (k a) (j a)) :
+     R src (x >>= g) (y >>= k) (v >>= j) := by
+@@ -32,19 +34,19 @@
+     congrFun (monadLift_bind (n := StateM σ) v j) s
+   obtain ⟨xs,hx,ex⟩ := h s pre
+   obtain ⟨ys,hy,ey⟩ := f (run v s).1 (run v s).2 (xs.reverse ++ pre)
+-  refine ⟨xs ++ ys, ?_, fun w next rest obs => ?_⟩
++  refine ⟨xs ++ ys, ?_, fun w next rest was last obs => ?_⟩
+   · rw [composed]; change g (x (s,pre)).1 (x (s,pre)).2 = _
+     simpa [hx,List.append_assoc] using hy
+-  · obtain ⟨mid,h1,h2⟩ := ex w next (ys ++ rest) (by simpa using obs)
+-    obtain ⟨last,h3,h4⟩ := ey mid next rest h2
+-    exact ⟨last,by rw [composed]; change (EST.bind y k) w = _; simpa [EST.bind,h1] using h3,h4⟩
++  · obtain ⟨mid,seen,h1,h2⟩ := ex w next (ys ++ rest) was last (by simpa using obs)
++    obtain ⟨fin,after,h3,h4⟩ := ey mid next rest seen last h2
++    exact ⟨fin,after,by rw [composed]; change (EST.bind (y was) fun (a,u) => k a u) w = _; simpa [EST.bind,h1] using h3,h4⟩
+ 
+ omit [Monad m] [LawfulMonadLiftT m (StateM σ)] in
+ private theorem get (eligible : ByteArray → m Bool) (p : ByteArray) :
+     R src (askM eligible p : M σ _) (provider src p none) (eligible p) := by
+-  intro s pre; exact ⟨[(p,(run (eligible p) s).1)],rfl,fun _ _ _ h => by cases h with | cons h t => exact ⟨_,h,t⟩⟩
++  intro s pre; exact ⟨[(p,(run (eligible p) s).1)],rfl,fun _ _ _ _ _ h => by cases h with | cons h t => exact ⟨_,_,h,t⟩⟩
+ 
+-private theorem filt {f : α → M σ Bool} {g : α → IO Bool} {j : α → m Bool} (h : ∀ a, R src (f a) (g a) (j a)) (xs : List α) :
++private theorem filt {f : α → M σ Bool} {g : α → StateT Bool IO Bool} {j : α → m Bool} (h : ∀ a, R src (f a) (g a) (j a)) (xs : List α) :
+     R src (xs.filterM f) (xs.filterM g) (xs.filterM j) := by
+   have aux (acc : List α) : R src (List.filterAuxM f xs acc) (List.filterAuxM g xs acc) (List.filterAuxM j xs acc) := by
+     induction xs generalizing acc with
+@@ -52,7 +54,7 @@
+     | cons a xs ih => exact seq (h a) fun b => ih _
+   exact seq (aux []) fun _ => ret _
+ 
+-private theorem loop {f : α → β → M σ (ForInStep β)} {g : α → β → IO (ForInStep β)} {j : α → β → m (ForInStep β)} (h : ∀ a s, R src (f a s) (g a s) (j a s)) (xs : List α) (s : β) :
++private theorem loop {f : α → β → M σ (ForInStep β)} {g : α → β → StateT Bool IO (ForInStep β)} {j : α → β → m (ForInStep β)} (h : ∀ a s, R src (f a s) (g a s) (j a s)) (xs : List α) (s : β) :
+     R src (forIn xs s f) (forIn xs s g) (forIn xs s j) := by
+   induction xs generalizing s with
+   | nil => exact ret _
+@@ -80,11 +82,14 @@
+ 
+ theorem selectedM (src path : ByteArray) (eligible : ByteArray → m Bool) (s : σ) (ns prefixes : List ByteArray)
+     (h : Opened src (answerM eligible s path ns prefixes).2.2 w next) :
+-    shrink (fun p => provider src p none) path ns prefixes none w = .ok (run (shrink eligible path ns prefixes) s).1 next := by
++    resolve src path ns prefixes none w = .ok (run (shrink eligible path ns prefixes) s).1 next := by
+   obtain ⟨ps, eq, ex⟩ := shrinkR src (components path prefixes.isEmpty) eligible ns prefixes s []
+-  simp [answerM,answerMDirs,StateT.run,eq] at h
+-  obtain ⟨_,head,tail⟩ := ex w next [] (by simpa using h)
+-  cases tail; exact head
++  obtain ⟨last,h⟩ := h
++  simp only [answerM,answerMDirs,StateT.run,eq,List.append_nil,List.reverse_reverse] at h
++  obtain ⟨_,_,head,tail⟩ := ex w next [] false last (by simpa using h)
++  cases tail
++  change (EST.bind _ _) w = _
++  simp only [EST.bind,shrink,Option.map_none,head]; rfl
+ 
+ theorem targetM (path : ByteArray) (eligible : ByteArray → m Bool) (s : σ) (ns prefixes : List ByteArray) :
+     let (path',t,_) := answerM eligible s path ns prefixes
+@@ -99,7 +104,7 @@
+ 
+ theorem selected (src path : ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray)
+     (h : Opened src (answer eligible path ns prefixes).2 w next) :
+-    shrink (fun p => provider src p none) path ns prefixes none w = .ok (shrink (m := Id) eligible path ns prefixes) next :=
++    resolve src path ns prefixes none w = .ok (shrink (m := Id) eligible path ns prefixes) next :=
+   selectedM (m := Id) src path eligible () ns prefixes h
+ 
+ theorem target (path : ByteArray) (eligible : ByteArray → Bool) (ns prefixes : List ByteArray) :

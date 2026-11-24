@@ -1,0 +1,90 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -13,18 +13,21 @@
+   return value
+ 
+ /-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
+-def check (b : ByteArray) : Except String Unit :=
++def admission (b : ByteArray) (identOnly : Bool) : Except String Unit :=
+   let byte := fun i : Nat => b.data[i]?
+   let (lo,hi) := if byte 5 == some 2 then (17,16) else (16,17)
+   if b.size < 52 then .error "missing ELF header"
+   else if !(byte 0 == some 127 && byte 1 == some 69 && byte 2 == some 76 && byte 3 == some 70) then .error "not an ELF executable"
+   else if byte 6 != some 1 then .error "unsupported ELF version"
+   else if !(byte 4 == some 1 || byte 4 == some 2) then .error "ELF executable is not 32 or 64 bit"
++  else if identOnly then .ok ()
+   else if !(byte 5 == some 1 || byte 5 == some 2) then .error "unsupported ELF byte order"
+   else if byte 4 == some 2 && b.size < 64 then .error "missing ELF header"
+   else if byte hi == some 0 && (byte lo == some 2 || byte lo == some 3) then .ok ()
+   else .error "wrong ELF type"
+ 
++def check (b : ByteArray) := admission b false
++
+ def osAbi (b : ByteArray) : Option UInt8 := b.data[7]?
+ 
+ def setOsAbi (b : ByteArray) (abi : UInt8) : ByteArray := ⟨b.data.setIfInBounds 7 abi⟩
+@@ -37,7 +40,7 @@
+ 
+ theorem check_set (b : ByteArray) (abi : UInt8) :
+     check (setOsAbi b abi) = check b := by
+-  unfold check
++  unfold check admission
+   cases flag : (b.data[5]? == some 2) <;>
+     simp (disch := decide) only [setOsAbi, ByteArray.size, Array.size_setIfInBounds,
+       Array.getElem?_setIfInBounds_ne, flag, Bool.false_eq_true, ↓reduceIte]
+@@ -48,7 +51,7 @@
+     check (setOsAbi src abi) = .ok () ∧ osAbi (setOsAbi src abi) = some abi := by
+   refine ⟨(check_set ..).trans valid, read_set _ _ ?_⟩
+   by_cases small : src.size < 52
+-  · simp [check, small] at valid
++  · simp [check, admission, small] at valid
+   · omega
+ 
+ private def names : List (UInt8 × String) :=
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -1,3 +1,4 @@
++import Editor.Header
+ import Init.Data.List.SplitOn.Basic
+ 
+ namespace Editor.SearchPath
+@@ -50,9 +51,9 @@
+ @[extern "editor_file_size"]
+ private opaque fileSize (terminated : @& ByteArray) : IO USize
+ 
+-def bounded (path : ByteArray) : EIO (String × IO.Error) ByteArray := do
++def bounded (path : ByteArray) (limit := USize.ofNat (USize.size-1)) : EIO (String × IO.Error) ByteArray := do
+   let name := path.push 0
+-  let n ← EIO.adapt ("getting info about", ·) (fileSize name)
++  let n := min limit (← EIO.adapt ("getting info about", ·) (fileSize name))
+   let h ← EIO.adapt ("opening", ·) (openTerminated name none)
+   let b ← EIO.adapt ("reading", ·) (h.read n)
+   unless b.size == n.toNat do throw ("reading", .unexpectedEof)
+@@ -76,18 +77,14 @@
+ def provider (requester path : ByteArray) (trace : Option (ByteArray → IO Unit) := none) : IO Bool := do
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+   let name := (String.fromUTF8? path).getD (reprStr path.data)
+-  try
+-    let header ← (← openBytes path (some name)).read 52
+-    if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
+-    unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
+-    unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
+-    unless header[4]! == 1 || header[4]! == 2 do throw (IO.userError s!"{name}: ELF executable is not 32 or 64 bit")
+-    let machine := header.extract 18 20 == requester.extract 18 20
+-    unless machine do
+-      if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
+-    return header[4]? == requester[4]? && machine
+-  catch
+-    | .noFileOrDirectory .. => return false
+-    | e => throw e
++  let header ← match ← (bounded path 52).toBaseIO with
++    | .ok b => pure b
++    | .error (_, .noFileOrDirectory ..) => return false
++    | .error (op,e) => throw (IO.userError s!"{op} '{name}': {reason e}")
++  IO.ofExcept (Header.admission header true)
++  let machine := header.extract 18 20 == requester.extract 18 20
++  unless machine do
++    if let some log := trace then log ("ignoring library '".toUTF8 ++ path ++ "' because its machine type differs".toUTF8)
++  return header[4]? == requester[4]? && machine
+ 
+ end Editor.SearchPath
