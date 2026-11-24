@@ -1,0 +1,34 @@
+--- a/editor/proofs/VersionFields.lean
++++ b/editor/proofs/VersionFields.lean
+@@ -27,8 +27,10 @@
+     · rw [getElem!_pos raw (i-p) (by omega)]
+     · rw [getElem!_pos src i hi]
+ 
+-def projected (src : ByteArray) (ws : Writes) (a : Area) : ByteArray :=
++private abbrev pointwise (src : ByteArray) (ws : Writes) (a : Area) : ByteArray :=
+   ⟨Array.ofFn fun j : Fin a.len => paint ws (a.pos+j) src[a.pos+j]!⟩
++
++def projected := pointwise
+ 
+ theorem emit_grows (src : ByteArray) (ws : Writes) : src.size ≤ (emit src ws).size := by
+   induction ws generalizing src with
+@@ -49,6 +51,19 @@
+     have final := entry src ws (a.pos+j) pos
+     rw [getElem!_pos (emit src ws) (a.pos+j) (Nat.lt_of_lt_of_le pos (emit_grows src ws))] at final
+     simpa [projected,Area.bytes,ByteArray.getElem_eq_getElem_data] using final
++
++/-- Unchanged windows can be read directly from the original file. -/
++private def readWindow (src : ByteArray) (ws : Writes) (a : Area) : ByteArray :=
++  if a.stop ≤ src.size && preserves src [a] ws then a.bytes src else pointwise src ws a
++
++@[csimp] private theorem projected_eq_readWindow : @projected = @readWindow := by
++  funext src ws a
++  unfold readWindow
++  split
++  next h => obtain ⟨room,kept⟩ := Bool.and_eq_true_iff.mp h
++            exact (window src ws a (of_decide_eq_true room)).symm.trans
++              (OldStorage.emit_keeps src ws [a] a kept (by simp) (of_decide_eq_true room))
++  next => rfl
+ 
+ end Fit
+ 

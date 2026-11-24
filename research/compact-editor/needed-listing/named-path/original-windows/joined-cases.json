@@ -1,0 +1,116 @@
+{
+  "proof_distribution": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
+  "AArch64_native": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
+  "package_observations": {
+    "default-fresh": {
+      "input": "d96d208f2291cdc53eab3d2e47b44921678a82ced57660999b97fc97f5c7c4c6",
+      "stage_1": "8c2229c1a7a1b63d7282e4ec9352f9bac356e4628ced395d0ad19282e3103c76",
+      "result": "d75227b6de3ffc153d75983833c6e092de28433c8344fb9085437825c8a8900c",
+      "write_counts": [
+        2,
+        11
+      ],
+      "moved_call": 73
+    },
+    "default-fresh-swap": {
+      "input": "6780b514ad2ef56169b8389636b629eb457962bf762bb40c2b89697b9a7fe7c2",
+      "stage_1": "d75cbf3327225337de3727d880c0a0d403786bd5ddf5b35ae66cc86322e18221",
+      "result": "78c9d8091ea163c5b9054d7ce5d7c0550859a38ab15d4cccf9077e15d9732e65",
+      "write_counts": [
+        2,
+        11
+      ],
+      "moved_call": 73
+    },
+    "default-resident": {
+      "input": "9ca58c812b851d162de67ee984410ab3b3a56dd5b686c7ae70af475cf74d5370",
+      "stage_1": "03edf82f15aa4243557e84bff195c689998b0b658ca12895b8b1cfb653feb195",
+      "result": "189d37e96ab11619c41a2be5d1e64af9b764cc70dfce39345f4e2944ccfe8810",
+      "write_counts": [
+        2,
+        2
+      ],
+      "moved_call": 73
+    },
+    "default-resident-swap": {
+      "input": "0410a70e5ebb41deedcddc7b19f681af2cc63500b883ed50a9b4a6ee6492708e",
+      "stage_1": "665d666b04e67bc808e9a1335e9888175eb3cd36e81cad037116e08901db3e7b",
+      "result": "b0f0083b7da0d3817cc7eea20e9f6dfdeb21af2a00ce4edceecfd58ea57f6b37",
+      "write_counts": [
+        2,
+        2
+      ],
+      "moved_call": 73
+    },
+    "single-fresh": {
+      "input": "b14408b878350acbdb2233870838ff1612c47d9ae23ed73de00b94adfae57e85",
+      "stage_1": "cf70ac75577082c7535476fdc2f460ddeb81f105787880d247a4a06313561210",
+      "result": "4de5f5521fbd015da93934af83e538b4c7721bc1d554ff5dc15a30474b0ca67d",
+      "write_counts": [
+        2,
+        11
+      ],
+      "moved_call": 73
+    },
+    "single-fresh-swap": {
+      "input": "2fd68664491fd67c9a6918fbe5d92605758b1133b758cd3f700cf9fe7ca728b2",
+      "stage_1": "eb2fc3e3f082705236918a30e671b7082f9b92e04842e0f2b8a6f15360e209fe",
+      "result": "617ff2ee162c4b60d38eb81e220881f005ba360b9a195f98c7f9640085012104",
+      "write_counts": [
+        2,
+        11
+      ],
+      "moved_call": 73
+    },
+    "single-resident": {
+      "input": "d80dbb36a691a9250fa9a42eb7f9e53bfbceef2c737f3452f914eebe5890c9ff",
+      "stage_1": "872fb213e0dbce41fa3eb567c9188fb695eb4733153f344f548cda641f7e9836",
+      "result": "b15c716208ad40ffbc1ac9f85fdf9cf9630299228d999a2f1b36552b7c4cefd9",
+      "write_counts": [
+        2,
+        2
+      ],
+      "moved_call": 73
+    },
+    "single-resident-swap": {
+      "input": "cf45070873b816b1e925f3c2f48d17409f82089eceb05e450c1e16c2eadaf071",
+      "stage_1": "fd0678dc59dbd729aad1afed081e318122fa3b3217fa0d54bcdb088eb4a2cf63",
+      "result": "7f73b1e552dff4db9b1383735f29d8fed5b2020359921fb048294548debc378c",
+      "write_counts": [
+        2,
+        2
+      ],
+      "moved_call": 73
+    }
+  },
+  "standalone": {
+    "bound": "qualified",
+    "early": "qualified",
+    "first": "qualified",
+    "subscribed": "declined",
+    "equal-byte": "qualified",
+    "suffix": "qualified",
+    "occupied": "declined",
+    "unchanged": "declined",
+    "literal": "declined",
+    "oversize": "declined",
+    "stripped": "qualified"
+  },
+  "shared_suffix": {
+    "indices": [
+      20,
+      45,
+      45
+    ],
+    "before": 17,
+    "after": 29,
+    "predicted_equals_command": true
+  },
+  "split_debug": {
+    "accepted": true,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "same_emitted": true,
+    "projected": "none"
+  }
+}
