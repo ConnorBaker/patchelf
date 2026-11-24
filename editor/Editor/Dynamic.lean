@@ -235,7 +235,7 @@ private def Image.hashExtent (v : Image) (b : ByteArray) (sym : Entry) (count : 
 private def relocWidth (f : Header.Format) (machine kind symSize : Nat) : E Nat := do
   if !f.wide then
     require ((machine == 3 && [6,7,8].contains kind) || (machine == 40 && [21,22,23].contains kind) ||
-      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind)) "unsupported ELF32 relocation"
+      (machine == 22 && [10,11].contains kind) || (machine == 20 && [20,21].contains kind) || (machine == 8 && kind == 127)) "unsupported ELF32 relocation"
     return 4
   require ((machine == 62 && kind < 256) || (machine == 183 && kind ≥ 256)) "unsupported architecture relocation"
   if kind == 5 || kind == 1024 then return symSize
@@ -267,6 +267,67 @@ private def Image.ppc32ABI (v : Image) (b : ByteArray) : Bool :=
   !f.wide && f.big && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption == some 0 &&
   v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000 || (r.tag == 0x70000001 && r.value == 0)
 
+private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
+  let (_,off) ← mapped v.ps ⟨va,len⟩
+  require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
+  return off
+
+private def Image.mipsO32 (v : Image) (b : ByteArray) : Bool :=
+  let f := Header.format b
+  !f.wide && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption.any (fun flags => flags &&& 0xf020 == 0x1000) &&
+  v.active.all (fun r => ![7,8,17,18,35,36,37].contains r.tag &&
+    (r.tag < 0x70000000 || r.tag > 0x7fffffff || [1,5,6,10,17,18,19,22,50,53].contains (r.tag-0x70000000)))
+
+/-- The primary MIPS GOT has local words followed by one word per trailing dynamic symbol.
+    The PLT GOT and the debugger's RLD_MAP have separate startup writes. -/
+private def Image.mipsGOT (v : Image) (b : ByteArray) (sym : Entry) (worlds : List Nat) : E MemorySupport := do
+  let f := Header.format b
+  require (v.mipsO32 b && (← v.value 0x70000001) == 1 && (← v.value 0x70000005) == 2) "unsupported MIPS linkage"
+  let got ← v.value 3
+  let localCount ← v.value 0x7000000a
+  let total ← v.value 0x70000011
+  let first ← v.value 0x70000013
+  require (localCount ≥ 2 && first ≤ total && total*16 == sym.file.len) "invalid MIPS GOT dimensions"
+  let entries := localCount+(total-first)
+  let g ← v.linkageWords worlds got (4*entries)
+  require ((← f.read b g 4) == 0 && (← f.read b (g+4) 4) == 0x80000000) "requires GNU primary GOT"
+  let debug ← v.value 0x70000016
+  for r in v.active.filter (·.tag == 0x70000035) do
+    require ((v.dynamic.va + (r.operand-4-v.dynamic.file.pos) + r.value)%f.limit == debug) "MIPS debugger roots differ"
+  let _ ← v.linkageWords worlds debug 4
+  let primary : Area := ⟨got,4*entries⟩
+  let rdebug : Area := ⟨debug,4⟩
+  require (!primary.overlaps rdebug) "overlapping MIPS linkage tables"
+  let mut writes := [primary,rdebug]
+  let mut roots := []
+  for i in [2:entries] do roots := (← f.read b (g+4*i) 4) :: roots
+  for i in [first:total] do
+    let pos := sym.file.pos+16*i
+    let info ← f.read b (pos+12) 1
+    require ((← f.read b (pos+14) 2) == 0 && [1,2].contains (info/16) && [0,2].contains (info%16)) "uninspected global MIPS GOT symbol"
+    roots := (← f.read b (pos+4) 4) :: roots
+  if v.has 23 then
+    let plt ← v.value 0x70000032
+    let size ← v.value 2
+    require ((← v.value 20) == 17 && size%8 == 0) "invalid MIPS PLT relocation dimensions"
+    let table : Area := ⟨plt,4*(2+size/8)⟩
+    let off ← v.linkageWords worlds plt table.len
+    require (writes.all (!table.overlaps ·) && (← f.read b off 8) == 0) "overlapping or prelinked MIPS PLT"
+    writes := table :: writes
+    for i in [:size/8] do roots := (← f.read b (off+8+4*i) 4) :: roots
+  let mut reads := writes
+  for va in roots.mergeSort |>.eraseReps do
+    if va == 0 then continue
+    let sec ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨va,1⟩) "unowned MIPS GOT referent"
+    let a : Area := ⟨sec.va,sec.file.len⟩
+    require (writes.all (!a.overlaps ·)) "mutable MIPS GOT referent"
+    if reads.contains a then continue
+    let _ ← backing v.ps sec
+    require ((← f.read b (sec.base+8) 4) &&& 2 != 0 &&
+      effectiveRead v.ps worlds sec.file.pos sec.va sec.file.len) "unmapped MIPS GOT referent"
+    reads := a :: reads
+  return ⟨reads,writes⟩
+
 /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
     operands can demand a symbol beyond *both* a section and a hash table. -/
 private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe : Bool) (worlds : List Nat)
@@ -280,10 +341,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
     return off
   let secure := machine == 20 && v.ppc32ABI b
-  let words := fun (va len : Nat) => do
-    let (_,off) ← mapped v.ps ⟨va,len⟩
-    require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
-    return off
+  let words := v.linkageWords worlds
   let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
     let step := (if rela then 3 else 2)*w
     let mut occupied := acc.ranges
@@ -312,6 +370,9 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         require ((if f.wide || machine == 22 || machine == 20 then rela else !rela)) "unsupported relocation format"
         let mut addend := 0
         if rela then addend ← f.read b (atRel+2*w) w
+        if machine == 8 then
+          let plt ← v.value 0x70000032
+          require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
         if machine == 20 then
           let info ← f.read b (sym+12) 1
           require (secure && addend == 0 && symbol == 0 && (← f.read b (sym+14) 2) == 0 &&
@@ -371,7 +432,7 @@ private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
   let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
-  require (emptyPpc64 || (machine == 20 && v.ppc32ABI b) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+  require (emptyPpc64 || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && v.ppc32ABI b) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
@@ -515,7 +576,6 @@ private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
   return reads
 
 private def uninspectedRelocTag (machine t : Nat) :=
-  (machine == 8 && (t == 3 || (0x70000000 ≤ t && t < 0x7fffffff))) ||
   (machine == 183 && [0x70000011,0x70000012,0x70000013].contains t) ||
   [0x40000026,0x6000000f,0x60000010,0x60000011,0x60000012,0x6fffe000,0x6fffe001,0x6fffe003,
    0x6ffffdf6,0x6ffffef8,0x6ffffefe].contains t
@@ -594,13 +654,15 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
   let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds)
-  let writes := packed.destinations ++ rel.destinations
-  if machine == 20 && !rel.destinations.isEmpty then
+  let cpu ← if machine == 8 && v.active.any (fun r => r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff))
+    then v.mipsGOT src sym worlds else pure (default : MemorySupport)
+  let writes := packed.destinations ++ rel.destinations ++ cpu.destinations
+  if (machine == 20 || machine == 8) && !writes.isEmpty then
     let inputs := tables.map Prod.snd ++ hashes ++ (v.ss.toList.filter fun s =>
       s.kind != 1 && s.kind != 8).map fun s => Area.mk s.va s.file.len
     require (packed.destinations.isEmpty && writes.all (fun d => inputs.all (!d.overlaps ·)))
       "startup writes can redirect relocation or symbol inputs"
-  return ⟨packed.ranges ++ (if keepHashes then hashes else []) ++ rel.ranges, writes⟩
+  return ⟨packed.ranges ++ (if keepHashes then hashes else []) ++ rel.ranges ++ cpu.ranges, writes⟩
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
@@ -614,7 +676,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
     then some (Area.mk s.va s.extent) else none
   let machine ← (f.read src 18 2).toOption
   let demands := fun (r : Row) => [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag ||
-    uninspectedRelocTag machine r.tag
+    uninspectedRelocTag machine r.tag || (machine == 8 && (r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff)))
   let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
   for p in ps do
     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
