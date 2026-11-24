@@ -36,9 +36,16 @@ def certify(work, editor, env):
     (work/"Endpoint.lean").write_text("import Slot\n#print axioms Fit.qualify\n")
     base.run("lean","-DwarningAsError=true","-o","Endpoint.olean","Endpoint.lean",cwd=work,env=env)
     base.run("leanchecker","--fresh","Endpoint",cwd=work,env=env)
+    controls(work,editor,env,base.POSIX_NATIVE)
+
+def probe(work, env, source, request, proposal):
+    return base.run("lean","-j1",str(HERE/"Probe.lean"),cwd=work,capture_output=True,text=True,
+        env=dict(env,FIT_ELF=str(source),FIT_PATH=request,FIT_RESULT=str(proposal))).stdout.strip()
+
+def controls(work, editor, env, native):
     moved = work/"moved"
     tool = editor/".lake/build/bin/patchelf"
-    assert base.digest(tool) == base.POSIX_NATIVE
+    assert base.digest(tool) == native
     first, neighbor = moved/"leading.so", moved/"directory.so"
     buf = bytearray(first.read_bytes())
     _, sections = pkg.sections(buf)
@@ -47,15 +54,12 @@ def certify(work, editor, env):
     buf[offset] = ord("H")
     mutable = moved/"comment.so"
     mutable.write_bytes(buf)
-    def probe(source, request, proposal):
-        return base.run("lean","-j1",str(HERE/"Probe.lean"),cwd=work,capture_output=True,text=True,
-            env=dict(env,FIT_ELF=str(source),FIT_PATH=request,FIT_RESULT=str(proposal))).stdout.strip()
     for source, name, byte, expected in [(first,"new",36,True),(neighbor,"new",111,False),
                                          (neighbor,"other",111,True),(mutable,"new",36,True)]:
         request = "$ORIGIN/"+name
         proposal = work/"proposal.so"
         proposal.write_bytes(b"sentinel")
-        outcome = probe(source, request, proposal)
+        outcome = probe(work,env,source,request,proposal)
         assert (outcome == "qualified") == expected, (source, outcome)
         assert expected or outcome == "refused original mapped reader observes a changed byte", outcome
         target = moved/"actual.so"
@@ -67,7 +71,8 @@ def certify(work, editor, env):
         assert base.run(tool,"--print-rpath",target,capture_output=True).stdout == (request+"\n").encode()
         assert pkg.guest(target) == (29,byte)
         print(source.name,base.digest(source),name,outcome,base.digest(target),sep=" ",flush=True)
-    load("changed_provider", HERE/"provider.py").exercise(pkg,first,tool,probe)
+    load("renamed_section", HERE/"renamed.py").exercise(pkg,first,tool,lambda *args: probe(work,env,*args))
+    load("changed_provider", HERE/"provider.py").exercise(pkg,first,tool,lambda *args: probe(work,env,*args))
     assert mutable.read_bytes()[offset] == (moved/"actual.so").read_bytes()[offset] == ord("H")
 
 def main(work, args):

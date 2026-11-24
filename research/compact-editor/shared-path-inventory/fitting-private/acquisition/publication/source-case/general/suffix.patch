@@ -1,0 +1,86 @@
+--- Slot.lean
++++ Slot.lean
+@@ -39,15 +39,15 @@
+   | ok v => exact ⟨v,rfl⟩
+   | error => contradiction
+ 
+-private def covered (pre old : ByteArray) (ops : List Operand) :
+-    Except String (PLift (∀ op ∈ ops, Covered pre (min old.size old.size) op)) := do
++private def covered (pre : ByteArray) (free : Nat) (ops : List Operand) :
++    Except String (PLift (∀ op ∈ ops, Covered pre free op)) := do
+   let ⟨h⟩ ← need "original name aliases the writable prefix" (∀ op ∈ ops,
+     if Role.isPath (Operand.role op) then Operand.role op = .dynamic 29 ∧ Operand.index op = pre.size
+-    else (StringPool.lookup pre (Operand.index op)).isOk = true ∨ pre.size+old.size ≤ Operand.index op)
++    else (StringPool.lookup pre (Operand.index op)).isOk = true ∨ pre.size+free ≤ Operand.index op)
+   return ⟨by
+     intro op mem
+     specialize h op mem
+-    simp only [Covered,Nat.min_self]
++    simp only [Covered]
+     split at h <;> rename_i yes
+     · simpa only [yes,ite_true] using h
+     · rw [ite_eq_right yes]
+@@ -96,8 +96,8 @@
+   let ⟨elected⟩ ← need "requires RUNPATH" (role r = .dynamic 29)
+   let ⟨others⟩ ← need "requires exactly one pathname" (∀ t ∈ left ++ right, Role.isPath (role t) = false)
+   let old := Reference.name r
+-  let ⟨changed,oldClean,requestClean,fit⟩ ← need "requires a changed fitting literal" (old ≠ path ∧
+-    0 ∉ old.data ∧ 0 ∉ path.data ∧ path.size ≤ old.size)
++  let ⟨changed,oldClean,requestClean⟩ ← need "requires a changed fitting literal" (old ≠ path ∧
++    0 ∉ old.data ∧ 0 ∉ path.data)
+   let p := (rs.find? fun x => role x == .dynamic 1).map Reference.name
+   let ⟨provider,_⟩ ← present p
+   let ⟨pathNames⟩ ← checked (pathNames? src) (some [(1,provider),(29,old)])
+@@ -109,12 +109,13 @@
+   let ⟨index,prior,extent,splitSrc⟩ ← need "original pool or file partition disagrees" (idx r = pre.size ∧
+     Image.pool v = pre ++ old.push 0 ++ post ∧ st.file = ⟨lead.size,(pre ++ old.push 0 ++ post).size⟩ ∧
+     (lead ++ pre) ++ old.push 0 ++ (post ++ trail) = src)
+-  let raw := StringPool.fillPath old path
++  let capacity := freePrefix r (left ++ r :: right)
++  let ⟨fits⟩ ← need "request exceeds private prefix" (path.size < min capacity old.size ∨ old.size ≤ capacity ∧ path.size = old.size)
++  let raw := StringPool.fillPath old path capacity
+   let pos := st.file.pos + pre.size
+   let ws : Writes := [(pos,raw)]
+-  let ⟨capacity⟩ ← need "original path shares its terminator" (freePrefix r (left ++ r :: right) = old.size)
+   let ⟨agree⟩ ← need "original mapped reader observes a changed byte" (preserves src support.2 ws = true)
+-  let ⟨cover⟩ ← covered pre old ops
++  let ⟨cover⟩ ← covered pre (min capacity old.size) ops
+   let ⟨width⟩ ← need "source index exceeds its operand" (∀ op ∈ ops,
+       Role.isPath (Operand.role op) = true → pre.size < 256^Operand.width op)
+   let ⟨free,room⟩ ← need "window intersects a directory or lies outside source"
+@@ -142,28 +143,25 @@
+       simpa only [ByteArray.append_assoc] using inside lead (pre++raw++post) trail
+     have named : Dynamic.read out = .ok [(1,provider),(29,path)] := by
+       have imageOut : image out = .ok fresh := geom
+-      apply Eq.trans _ (congrArg Except.ok order)
+-      simp only [Dynamic.read,imageOut,bind,Except.bind,Image.names,pool]
+-      exact mapNames (pre ++ raw ++ post) rows wanted (by
+-        intro q hq
++      have values (q) (hq : q ∈ rows) : StringPool.lookup (pre++raw++post) (Row.value q) = .ok (wanted q) := by
+         have h := originalRows q hq
+         by_cases tag : Row.tag q = 29
+         · rw [show Row.value q = pre.size by simpa only [tag,ite_true] using h]
+-          simpa only [wanted,tag,ite_true] using StringPool.fillPath_reads pre old path post old.size (by simp; omega) requestClean
++          simpa only [wanted,tag,ite_true] using StringPool.fillPath_reads pre old path post capacity fits requestClean
+         · simp only [wanted,tag,ite_false]
+-          exact StringPool.retained _ _ (StringPool.retained _ _ (optionEq (by simpa only [tag,ite_false] using h))))
++          exact StringPool.retained _ _ (StringPool.retained _ _ (optionEq (by simpa only [tag,ite_false] using h)))
++      simp only [Dynamic.read,imageOut,bind,Except.bind,Image.names,pool]
++      exact (mapNames (pre ++ raw ++ post) rows wanted values).trans (congrArg Except.ok order)
+     have retired : pathRetirement v src support.2 rs (setSearchPath false path) false = .ok [(pre.size,raw)] := by
+       rw [rosterEq]
+       have h := retirement (v := v) (src := src) (spans := support.2) elected (Ne.symm changed) (fun t ht => Or.inl (others t ht))
+       change (preserves src support.2 [((Image.strtab v).file.pos + idx r,
+         StringPool.fillPath old path (freePrefix r (left ++ r :: right)))] = true → _) at h
+-      rw [capacity,index] at h
++      rw [index] at h
+       have retiredAt := h agree
+       change _ = Except.ok (ε := String) [(idx r, raw)] at retiredAt
+       simpa only [index] using retiredAt
+-    have fits : path.size < min old.size old.size ∨ old.size ≤ old.size ∧ path.size = old.size := by
+-      simp only [Nat.min_self,Nat.le_refl,true_and]; omega
+-    have ⟨edited,action⟩ := complete (fresh := fresh) pre old path post old.size none fits requestClean prior imageSrc
++    have ⟨edited,action⟩ := complete (fresh := fresh) pre old path post capacity none fits requestClean prior imageSrc
+       program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
+       ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
+     obtain ⟨roles,store⟩ := edit_reads edited

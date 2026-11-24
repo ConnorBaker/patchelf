@@ -1,0 +1,151 @@
+--- Slot.lean
++++ Slot.lean
+@@ -1,14 +1,12 @@
+ import Complete
+-import NumericCertificate
+-import Objects
++import GeneralNumeric
+ import Retirement
+-open Editor Editor.Header Editor.Dynamic
++open Editor Editor.Header Editor.Dynamic Fit.Local
+ set_option linter.unusedSimpArgs false
+-open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.pool Image.active Image.operands Image.references Image.editReads Image.dynamicObjects
++open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.pool Image.active Image.operands Image.references Image.editReads Image.dynamicObjects Image.names geometryQuery Image.objectValues
+   Operand Operand.role Operand.index Operand.width Reference Reference.toOperand Reference.name Row Row.tag Row.value
+   pathRetirement image hasProgram unique programFor stringTag Role.isPath from Editor.Dynamic
+-open private withPool mappedNames namedAreas fieldAreas Licensed from Reader
+-deriving instance DecidableEq for Operand, Reference
++deriving instance DecidableEq for Area, Operand, Reference
+ namespace Fit
+ /-- The public edit and its retained observations on the bytes passed to the actual writer. -/
+ def Published (src out : ByteArray) (text : String) : Prop := Realizes src out (setSearchPath false text.toUTF8) ∧
+@@ -58,16 +56,33 @@
+ private theorem optionEq {a : Except String α} (h : a.toOption = some v) : a = .ok v := by
+   cases a <;> simp_all [Except.toOption]
+ 
+-private def permit (src : ByteArray) (ws : Writes) (as : List Area) :
+-    Except String (PLift (Licensed as src ws)) :=
+-  need "original structure has an unlicensed byte" (preserves src as ws = true ∧ ∀ a ∈ as, a.stop ≤ src.size)
++private def mappedNames (rs : List Row) (wanted : Row → ByteArray) :=
++  rs.map fun r => (Row.tag r,wanted r)
++
++private theorem mapNames (pool : ByteArray) (rs : List Row) (wanted : Row → ByteArray)
++    (views : ∀ r ∈ rs, StringPool.lookup pool (Row.value r) = .ok (wanted r)) :
++    (rs.mapM (m := Except String) fun r => do return (Row.tag r,← StringPool.lookup pool (Row.value r))) =
++      .ok (mappedNames rs wanted) := by
++  induction rs with
++  | nil => rfl
++  | cons r rs ih =>
++    simp only [List.mapM_cons,views r List.mem_cons_self,ih (fun x hx => views x (List.mem_cons_of_mem r hx))]
++    rfl
++
++private theorem inside (lead part tail : ByteArray) :
++    (Area.mk lead.size part.size).bytes (lead++part++tail) = part := by
++  simp only [Area.bytes,Area.stop,←ByteArray.size_append,ByteArray.extract_append_size_left]
++  exact ByteArray.extract_append_eq_right rfl (by simp)
+ 
+ /-- Source admission computes the proposed write and inspects the original ELF. -/
+ def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } := do
+   let path := text.toUTF8
+   let ⟨literal⟩ ← need "requires literal SET" (text.startsWith "@" = false)
+   let ⟨head⟩ ← checked (Header.check src) ()
+-  let ⟨v,imageSrc⟩ ← witness (image src)
++  let ⟨d,dir⟩ ← witness (readDirectory src)
++  let ⟨g,geometry⟩ ← witness ((geometryQuery d).run.run src)
++  let v := inFile g src
++  have imageSrc : image src = .ok v := by simp [image,dir,geometry,v,inFile,bind,Except.bind,pure,Except.pure]
+   let ⟨program⟩ ← need "requires original PT_DYNAMIC" (hasProgram (Image.ps v) = true)
+   let ⟨cache⟩ ← need "requires a cache-free original" (cacheMarker src = false)
+   let ⟨ops,operands⟩ ← witness (Image.operands v src)
+@@ -87,7 +102,6 @@
+   let ⟨provider,_⟩ ← present p
+   let ⟨pathNames⟩ ← checked (pathNames? src) (some [(1,provider),(29,old)])
+   let st := Image.strtab v
+-  let dyn := Image.dynamic v
+   let pre := (Image.pool v).extract 0 (idx r)
+   let post := (Image.pool v).extract (idx r+old.size+1) (Image.pool v).size
+   let lead := src.extract 0 st.file.pos
+@@ -103,38 +117,41 @@
+   let ⟨cover⟩ ← covered pre old ops
+   let ⟨width⟩ ← need "source index exceeds its operand" (∀ op ∈ ops,
+       Role.isPath (Operand.role op) = true → pre.size < 256^Operand.width op)
+-  let ⟨d,dir⟩ ← witness (readDirectory src)
+-  let ⟨table⟩ ← checked (Section.rows src false) d.2
+-  let ⟨uniqueDyn⟩ ← checked (unique (d.2.2.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC") dyn
+-  let ⟨link⟩ ← need "dynamic string owner disagrees" (d.2.2[dyn.info]? = some st)
+-  let ⟨segment,programEq⟩ ← witness (programFor d.1.2 dyn)
+-  let ⟨owner,selected⟩ ← present segment
+-  let ⟨free,room⟩ ← need "window intersects a directory or lies outside source" (directoryFree src pos (old.push 0).size = true ∧ pos ≤ src.size)
+-  let ⟨namedFrame⟩ ← permit src ws (namedAreas src d.2)
+-  let ⟨fieldFrame⟩ ← permit src ws (fieldAreas dyn st)
++  let ⟨free,room⟩ ← need "window intersects a directory or lies outside source"
++    (directoryFree src pos raw.size = true ∧ pos+raw.size ≤ src.size)
++  let ⟨safe⟩ ← need "original structural bytes change" (permits (geometryQuery d).run src ws = true)
++  let ⟨touched⟩ ← need "original initialized object or selection changes" (permits (Image.objectValues g).run src ws = true)
++  let ⟨obs,observed⟩ ← witness ((Image.objectValues g).run.run src)
++  let ⟨num⟩ ← need "original numeric selection changes" (numericPermission v src pos raw = true)
+   let rows := (Image.active v).filter (fun q => stringTag (Row.tag q))
+   let wanted (q : Row) := if Row.tag q = 29 then path else provider
+   let ⟨order⟩ ← need "requires NEEDED then RUNPATH" (mappedNames rows wanted = [(1,provider),(29,path)])
+   let ⟨originalRows⟩ ← need "different named dependency/path roster" (∀ q ∈ rows,
+     if Row.tag q = 29 then Row.value q = pre.size else (StringPool.lookup pre (Row.value q)).toOption = some provider)
+-  let ⟨⟨_,numbers⟩,_⟩ ← present (Numeric.certificate false v src ws <|> Numeric.certificate true v src ws)
+-  let objectLicense ← acquireObjects v src ws
+   return ⟨emit src ws,by
+-    have posEq : (lead ++ pre).size = pos := by
+-      simp only [ByteArray.size_append,pos,extent]
+-    have init := DirectAcquisition.fittingRead lead pre old path post trail d dyn st owner v .empty wanted
+-      (Nat.lt_or_eq_of_le fit) requestClean
+-    dsimp only at init
+-    rw [splitSrc,posEq] at init
+-    have views := init table dir uniqueDyn link (programEq.trans (congrArg Except.ok selected)) imageSrc extent free
+-      namedFrame fieldFrame (by
++    let out := emit src ws
++    let fresh := inFile g out
++    obtain ⟨_,geom,objectSrc,objectOut⟩ := geometryObjects src raw pos room free d dir geometry safe touched observed
++    have posEq : pos = (lead ++ pre).size := by simp only [ByteArray.size_append,pos,extent]
++    have pool : Image.pool fresh = pre ++ raw ++ post := by
++      have written : out = (lead ++ pre) ++ raw ++ (post ++ trail) := by
++        change emit src [(pos,raw)] = _
++        rw [posEq,←splitSrc]; exact StringPool.fillPath_copy _ _ _ _ _
++      change (Image.strtab v).file.bytes out = _
++      rw [written,extent,show (pre++old.push 0++post).size=(pre++raw++post).size by simp [raw]]
++      simpa only [ByteArray.append_assoc] using inside lead (pre++raw++post) trail
++    have named : Dynamic.read out = .ok [(1,provider),(29,path)] := by
++      have imageOut : image out = .ok fresh := geom
++      apply Eq.trans _ (congrArg Except.ok order)
++      simp only [Dynamic.read,imageOut,bind,Except.bind,Image.names,pool]
++      exact mapNames (pre ++ raw ++ post) rows wanted (by
+         intro q hq
+         have h := originalRows q hq
+         by_cases tag : Row.tag q = 29
+-        · exact .inl ⟨tag,by simpa only [tag,ite_true] using h,by simp [wanted,tag]⟩
+-        · exact .inr ⟨tag,by simpa only [wanted,tag,ite_false] using optionEq (by simpa only [tag,ite_false] using h)⟩)
+-    let fresh := withPool v (pre ++ raw ++ post)
+-    have geom : image (emit src ws) = .ok fresh := views.2.2.2
++        · rw [show Row.value q = pre.size by simpa only [tag,ite_true] using h]
++          simpa only [wanted,tag,ite_true] using StringPool.fillPath_reads pre old path post old.size (by simp; omega) requestClean
++        · simp only [wanted,tag,ite_false]
++          exact StringPool.retained _ _ (StringPool.retained _ _ (optionEq (by simpa only [tag,ite_false] using h))))
+     have retired : pathRetirement v src support.2 rs (setSearchPath false path) false = .ok [(pre.size,raw)] := by
+       rw [rosterEq]
+       have h := retirement (v := v) (src := src) (spans := support.2) elected (Ne.symm changed) (fun t ht => Or.inl (others t ht))
+@@ -146,14 +163,11 @@
+       simpa only [index] using retiredAt
+     have fits : path.size < min old.size old.size ∨ old.size ≤ old.size ∧ path.size = old.size := by
+       simp only [Nat.min_self,Nat.le_refl,true_and]; omega
+-    have objects := objects_frame (fresh := fresh) objectLicense rfl rfl
+     have ⟨edited,action⟩ := complete (fresh := fresh) pre old path post old.size none fits requestClean prior imageSrc
+-      program cache operands references sourceReads cover width retired room geom rfl rfl
+-      ((numbers (pre ++ raw ++ post)).trans operands) objects
++      program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
++      ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
+     obtain ⟨roles,store⟩ := edit_reads edited
+-    obtain ⟨obs,first,last⟩ := objects
+-    exact ⟨roles,store,⟨old,provider,pathNames,views.2.1.trans (congrArg Except.ok order),
+-      views.2.2.1.trans (congrArg (fun names => Except.ok (some names)) order)⟩,
+-      ⟨obs,by rw [imageSrc]; exact first,by rw [geom]; exact last⟩,fun file w env wr plain quiet read =>
++    exact ⟨roles,store,⟨old,provider,pathNames,named,by change pathNames? out = _; simp only [pathNames?,named]; rfl⟩,
++      ⟨obs,by rw [imageSrc]; exact objectSrc,by rw [geom]; exact objectOut⟩,fun file w env wr plain quiet read =>
+       action rfl changed oldClean file text provider w env wr plain literal rfl head pathNames quiet read⟩⟩
+ end Fit
