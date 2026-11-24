@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T15:40:00Z",
+  "updated_utc": "2026-11-24T15:46:00Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -507,6 +507,21 @@
           "lake": 18
         },
         "joined_suite": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz"
+      },
+      "flagged_first_build": {
+        "candidate": "510192a2d",
+        "phase": "The file entering cache BUILD includes the results of any preceding edits. An unchanged DEBUG or matched identity rename can compose with BUILD. A changed DEBUG or rename still has its own retained-storage obligation.",
+        "source_contract": "Every successful cache publication leaves the original window of each in-bounds file-backed section intact at its original offset. The separately measured six-row zlib resource reaches actual flagged file publication. A general source condition for the subsequent cache on the actual result of an arbitrary prior SET remains open.",
+        "comparison": "compact-editor/resolution-note/first-build/kept/README.md",
+        "regression": "../editor/tests/resolution_note.py",
+        "status": "Integrated for cold release verification. The guarded branch adds two ordinary lines. The two genuine Nix packages and independent GNU provider distinguish admission and phase boundaries. The selected release in production_current still refers to its own completed evidence."
+      },
+      "argv_proof_and_interpretation": {
+        "integrated_proofs": "d237472b8",
+        "proof_release": "compact-editor/resolution-note/repeat/direct-shared-argv.json",
+        "proof_review": "compact-editor/argv-table/proofs/selected/README.md",
+        "parser_experiment": "compact-editor/argv-table/interpretation/README.md",
+        "scope": "The shared final-filename equation drops 25 proof lines on unchanged 17b7 ordinary sources. The grouped parser separately preserves the complete public IO action for every raw argument list on 6e2c9c9f8 and saves five more whole lines than the equally proof-shared comparator. That grouped replacement is experimental."
       }
     }
   },
