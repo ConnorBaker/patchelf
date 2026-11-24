@@ -222,11 +222,13 @@ def read (b : ByteArray) : E Names := do (← image b).names
 private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
 
 /-- A checked SET or first ADD can reread a distinct named pool after writing the path. -/
-def pathNames? (b : ByteArray) (allowSet := false) (firstAdd := false) : E (Option Names) :=
-  withPath b fun dyn str _ => do
+def pathNames? (b : ByteArray) (allowSet := false) (firstAdd := false) (append := false) : E (Option Names) :=
+  withPath b fun dyn str path => do
     let v ← image b
     require (dyn.base == v.dynamic.base && (allowSet || (firstAdd && !v.has 15 && !v.has 29) || str.base == v.strtab.base)) "named path owners differ"
-    v.names
+    let ns ← v.names
+    if append then require ((ns.lookup 29 <|> ns.lookup 15).all (· == path)) "named and linked original search paths differ"
+    return ns
 
 /-- The named inputs to cache resolution must agree with their runtime owners. -/
 def namedNames? (b : ByteArray) : E (Option Names) := do

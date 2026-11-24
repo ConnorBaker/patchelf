@@ -1,7 +1,7 @@
 import OneInput
 import PathConstruction
 open Editor Dynamic Header CommandLaw FileReading
-open private Command Word Word.text Word.bytes options change argument afterInterpreterPrint from Main
+open private Command Word Word.text Word.bytes options fileEdit withHeader argument afterInterpreterPrint from Main
 
 namespace Wheel
 def args (file old new path : String) := ["--replace-needed",old,new,"--force-rpath","--set-rpath",path,file]
@@ -19,49 +19,51 @@ theorem parsed (file old new path : String) (plain : file.startsWith "-" = false
   all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
 
 def selected (ns : Dynamic.Names) (tag : Nat) := ns.filterMap fun (t,s) => if t == tag then some s else none
-def afterPath (mid : ByteArray) (old new path : ByteArray) : IO ByteArray := do
+def afterPath (src mid old new path : ByteArray) : IO (Option ByteArray) := do
   let request := replaceNeeded [(old,new)]
   let out ← IO.ofExcept (ResolutionCache.edit mid (fun _ => return (← observe mid).any (invalidatesName request))
     (edit · request))
   unless (← IO.ofExcept (printPath? out)) == some path do throw (IO.userError "emitted named path differs")
-  return out
+  return if out != src then some out else none
 
 theorem changed (file : String) (old new path : ByteArray) {src mid original ns}
     (header : check src = .ok ()) (cache : cacheMarker src = false)
     (roots : pathNames? src true = .ok (some ns)) (runpath : selected ns 29 = [original]) (noLegacy : selected ns 15 = [])
     (stage : edit src (setSearchPath true path) = .ok mid) :
-    change src (config file old new path) = afterPath mid old new path := by
+    fileEdit src (config file old new path) = afterPath src mid old new path := by
   dsimp only [selected] at runpath noLegacy
-  simp [-List.getLast?_filterMap,-beq_iff_eq,change,config,fileCommand,afterInterpreterPrint,header,roots,runpath,noLegacy,stage,afterPath,
+  have active : ns.lookup 29 = some original := by
+    rw [List.lookup_eq_findSome?, ← List.head?_filterMap]
+    simpa only [beq_iff_eq,eq_comm (a := (29 : Nat)),List.head?_cons] using congrArg List.head? runpath
+  simp [-List.getLast?_filterMap,-beq_iff_eq,fileEdit,withHeader,config,fileCommand,afterInterpreterPrint,header,roots,active,runpath,noLegacy,stage,afterPath,
     ResolutionCache.edit,cache,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
 
-def publication (file : String) (src : ByteArray) (remaining : IO ByteArray) : IO UInt32 :=
+def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 :=
   fileErrors do
-    let out ← remaining
-    if out != src then writeOutput file out
+    if let some out ← remaining then writeOutput file out
     return 0
 
 theorem file (file old new path : String) (src mid : ByteArray)
     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
-    (changeAt : change src (config file old.toUTF8 new.toUTF8 path.toUTF8) = afterPath mid old.toUTF8 new.toUTF8 path.toUTF8) :
+    (changeAt : fileEdit src (config file old.toUTF8 new.toUTF8 path.toUTF8) = afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) :
     mainBytes ((args file old new path).map String.toUTF8) w =
-      publication file src (afterPath mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
+      publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none (some path.toUTF8) (parsed file old new path plain literal)]
-  change fileErrors (fileAction _ _ _ _ _ _ _ _ _ true) _ = _
-  dsimp only [fileAction,fileErrors,publication]
-  simp only [catchIO,bindIO,readFileMode_quiet quiet read]
-  change _ = _
   unfold config at changeAt
   simp only [String.toUTF8] at changeAt
-  simp [changeAt]
+  simp [fileAction,fileErrors,publication,bindIO,catchIO,readFileMode_quiet quiet read,changeAt]
+
+  cases afterPath src mid old.toByteArray new.toByteArray path.toByteArray wr with
+  | error => rfl
+  | ok value state => cases value <;> rfl
 
 def first (src : ByteArray) (file old new path : String) :
     Option {ws : Header.Writes // (∀ page, edit src (setSearchPath true path.toUTF8) page = .ok (emit src ws)) ∧
       ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
       (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
       mainBytes ((args file old new path).map String.toUTF8) w =
-        publication file src (afterPath (emit src ws) old.toUTF8 new.toUTF8 path.toUTF8) wr} := do
+        publication file (afterPath src (emit src ws) old.toUTF8 new.toUTF8 path.toUTF8) wr} := do
   let ⟨ws,stage⟩ ← FitPath.certify src (setSearchPath true path.toUTF8) 15
   let ⟨some ns,root⟩ ← (witness (pathNames? src true)).toOption | none
   let [original] := selected ns 29 | none

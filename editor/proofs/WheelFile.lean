@@ -13,9 +13,7 @@ structure Publication (src : ByteArray) (file old new path : String) where
   changed : emit (emit src firstWrites) secondWrites ≠ src
   published : ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
-    mainBytes ((args file old new path).map String.toUTF8) w = (do
-      try writeOutput file (emit (emit src firstWrites) secondWrites); return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr
+    mainBytes ((args file old new path).map String.toUTF8) w = CommandLaw.writeResult file (emit (emit src firstWrites) secondWrites) wr
 
 def construct (src : ByteArray) (file old new path : String) : Option (Publication src file old new path) := do
   let ⟨firstWrites,stage,finish⟩ ← first src file old new path
@@ -34,14 +32,13 @@ def construct (src : ByteArray) (file old new path : String) : Option (Publicati
     change observe out = .ok (xs.map both) at now
     rw [eq,original] at now
     exact changes (Except.ok.inj now).symm
-  have remaining : afterPath mid old.toUTF8 new.toUTF8 path.toUTF8 = pure out := by
+  have remaining : afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8 = pure (some out) := by
     have edited : edit mid (replaceNeeded [(old.toByteArray,new.toByteArray)]) = .ok out := dependencies.1
     have extracted : printPath? out = .ok (some path.toByteArray) := named
-    simp [afterPath,ResolutionCache.edit,unmarked,edited,extracted,IO.ofExcept]
+    simp [afterPath,ResolutionCache.edit,unmarked,edited,extracted,IO.ofExcept,different]
   return ⟨firstWrites,secondWrites,stage,dependencies,named,different,by
     intro w env wr plain literal quiet read
     rw [finish w env wr plain literal quiet read,remaining]
-    simp [publication,fileErrors,different,bne,catchIO,bindIO]
-    simp only [← bind_pure_comp,bindIO]
-    cases writeOutput file out wr <;> fileResult⟩
+    apply writeResult_of
+    rfl⟩
 end Wheel

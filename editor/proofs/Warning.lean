@@ -1,6 +1,6 @@
 import Published
 open Editor Editor.ResolutionSearch CommandLaw
-open private change from Main
+open private fileEdit from Main
 open private optsCache from Published
 
 /-- Without libraries or a run path and with no existing note, the whole invocation exits successfully
@@ -19,9 +19,9 @@ theorem CommandLaw.build_no_search (file : String) (plain : file.startsWith "-" 
       simp only [descriptor,resolve,missing,List.isEmpty_nil,Bool.true_or,ite_true]
     · unfold directories at noDirs
       simp only [descriptor,resolve,noDirs,List.isEmpty_nil,Bool.or_true,ite_true]
-  have act : change src (fileCommand (some file) true none false {} d) =
-      (do discard warn.toBaseIO; return src) := by
-    cases d <;> simp [change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty,ResolutionCache.build,names,miss,marker,warn] <;> rfl
+  have act : fileEdit src (fileCommand (some file) true none false {} d) =
+      (do discard warn.toBaseIO; return none) := by
+    cases d <;> simp [fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty,ResolutionCache.build,names,miss,marker,warn] <;> rfl
   have reported : (discard (liftM warn.toBaseIO) : IO Unit) w' = .ok () (warn.toBaseIO w').state := by
     change (match warn.toBaseIO w' with | ⟨_,s⟩ => EST.Out.ok (ε := IO.Error) () s) = _
     cases warn.toBaseIO w'; rfl

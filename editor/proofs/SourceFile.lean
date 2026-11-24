@@ -4,7 +4,7 @@ import OneInput
 /-! The original file and request compute the assignments published by the actual quiet, one-file REPLACE-NEEDED command. -/
 
 open Editor Editor.Dynamic CommandLaw FileReading
-open private Word Word.text Word.bytes options change afterInterpreterPrint from Main
+open private Word Word.text Word.bytes options fileEdit afterInterpreterPrint from Main
 open private Image Image.ps Image.ss Image.dynamic Image.objectValues Image.operands Image.pool
   Image.strtab Image.references Image.dynamicObjects Image.editReads Reference Reference.toOperand
   Reference.name Operand Operand.role Operand.index Operand.width image readings observedAt hasProgram
@@ -26,16 +26,13 @@ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsW
     (header : Header.check src = .ok ()) (cache : Dynamic.cacheMarker src = false) (changed : out ≠ src)
     (edited : Dynamic.edit src (Dynamic.replaceNeeded [(old.toByteArray,new.toByteArray)]) = .ok out)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
-    mainBytes ((args file old new).map String.toUTF8) w = (do
-      try writeOutput file out; return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
-  have act : change src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure out := by
-    simp [change,afterInterpreterPrint,fileCommand,header,cache,edited,ResolutionCache.edit,IO.ofExcept,
+    mainBytes ((args file old new).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
+  have act : fileEdit src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure (some out) := by
+    simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
       show ByteArray.empty.isEmpty = true from rfl]
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file old new plain)]
-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,act,pureIO,changed,bne]
-  simp only [← bind_pure_comp,bindIO]
-  cases writeOutput file out wr <;> fileResult
+  apply writeResult_of
+  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,act,pureIO]
 
 deriving instance DecidableEq for Header.Area, Header.Entry
 
@@ -59,9 +56,7 @@ def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
     (∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧ (image out >>= (Image.dynamicObjects · out)) = .ok os) ∧
     (∀ (name : String) w env wr, name.startsWith "-" = false →
       (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
-      mainBytes ((args name old new).map String.toUTF8) w = (do
-        try writeOutput name out; return 0
-        catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr)
+      mainBytes ((args name old new).map String.toUTF8) w = CommandLaw.writeResult name out wr)
 
 def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws
 

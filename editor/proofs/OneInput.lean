@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -54,13 +54,11 @@ theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG" 
   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,textInput,catchIO,read]
 
 def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) : IO UInt32 := do
+    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 := do
     let (d,b) ← readFileMode file
-    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path replacements force (shrinking := shrinking))
-    if !versions.isEmpty || out != b then
-      if d then
-        if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
-        debugLine (s!"writing {file}").toUTF8
+    let out ← fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
+    if let some out := out then
+      if d then debugLine (s!"writing {file}").toUTF8
       writeOutput file out
     return 0
 
@@ -68,13 +66,24 @@ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
   (← IO.getStderr).putStrLn s!"patchelf: {e}"
   return 1
 
+/-- The public writer and its ordinary diagnostic, at the world where editing finished. -/
+abbrev writeResult (file : String) (out : ByteArray) : IO UInt32 := do
+  try writeOutput file out; return 0
+  catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+
+theorem writeResult_of {file : String} {action : IO UInt32}
+    (same : action w = (do writeOutput file out; return 0 : IO UInt32) next) :
+    fileErrors action w = writeResult file out next := by
+  simp only [writeResult,fileErrors,catchIO,same,bindIO]
+  cases writeOutput file out next <;> fileResult
+
 /-- Exact one-file action for the ordinary parser result, including both output modes. -/
 theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
-    {replacements : List (ByteArray × ByteArray)} {force shrinking : Bool}
-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements force (shrinking := shrinking)))) :
-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force (shrinking := shrinking)) := by
-  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking
+    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking : Bool}
+    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking)))) :
+    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition) := by
+  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition
   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
@@ -83,9 +92,8 @@ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (fi
     funext level
     cases level <;> simp [← bind_pure_comp]
     all_goals repeat' (congr 1; funext x)
-    all_goals first | rfl | split <;> simp_all
-    all_goals first | rfl | split <;> simp_all
-    all_goals rfl
+    all_goals rename_i out
+    all_goals cases out <;> simp <;> rfl
   change runWords _ = fileErrors action
   simp only [runWords,processed,fileErrors]
   funext w
@@ -93,7 +101,7 @@ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (fi
   cases action w <;> simp only [bindIO,baseLift] <;> rfl
 abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
-  singleCommand (shrinking := false) (force := false) (replacements := []) args nonempty file build flag pg versions false none none
+  singleCommand (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
 end CommandLaw
 
 /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/

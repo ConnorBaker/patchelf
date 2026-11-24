@@ -20,9 +20,7 @@ def OrderedPublished (reversed : Bool) (src out : ByteArray) (text : String) : P
       ((image out).bind (Image.dynamicObjects · out)) = .ok objects) ∧
     ∀ (file : String) w env wr, file.startsWith "-" = false →
       (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
-      mainBytes ((argv false file text).map String.toUTF8) w = (do
-        try writeOutput file out; return 0
-        catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr
+      mainBytes ((argv false file text).map String.toUTF8) w = CommandLaw.writeResult file out wr
 
 abbrev Published := OrderedPublished false
 

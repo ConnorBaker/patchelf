@@ -1,6 +1,6 @@
 import OneInput
 open Editor CommandLaw
-open private Command options argument change from Main
+open private Command options argument fileEdit from Main
 namespace OSAbi
 
 def args (keep : Bool) (name file : String) :=
@@ -36,11 +36,10 @@ theorem changed (keep : Bool) (file name : String) (plain : file.startsWith "-" 
   obtain ⟨valid,set⟩ := Header.admissible_set head abi
   refine ⟨valid,set,fun _ h => Header.retained _ _ h,?_⟩
   have ne : Header.setOsAbi src abi ≠ src := fun eq => different (eq ▸ set)
-  have action : change src (fileCommand (some file) false none false {} false keep (some name)) =
-      pure (Header.setOsAbi src abi) := by
-    cases keep <;> simp [change,fileCommand,head,parsedName,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+  have action : fileEdit src (fileCommand (some file) false none false {} false keep (some name)) =
+      pure (some (Header.setOsAbi src abi)) := by
+    cases keep <;> simp [fileEdit,fileCommand,head,parsedName,ne,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
   rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,ne,bne]
-  simp only [← bind_pure_comp,bindIO]
-  cases writeOutput file (Header.setOsAbi src abi) wr <;> fileResult
+  apply writeResult_of
+  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO]
 end OSAbi

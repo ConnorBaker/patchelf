@@ -207,7 +207,7 @@ private def line (value : ByteArray) : IO Unit := do
 private def debugLine (msg : ByteArray) : BaseIO Unit :=
   discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
 
-@[simp] private def afterInterpreterPrint (src : ByteArray) (c : Command) : IO ByteArray := do
+@[simp] private def afterInterpreterPrint (src : ByteArray) (c : Command) : IO (Option ByteArray) := do
   let trace : Option (ByteArray → IO Unit) := if c.debug then some (fun msg => liftM (debugLine msg)) else none
   if c.printAbi then
     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
@@ -246,7 +246,6 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
-  let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
   let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
     let ns ← IO.ofExcept reading
     if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
@@ -258,39 +257,39 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
   else if let some executable := c.stack then
     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+  let mut publish := !c.clearVersions.isEmpty
   let mut edited := b
-  let set := if c.shrink || c.removePath || c.addPath.isSome then none else c.setPath
-  let firstAdd := if c.keepOld && !c.shrink && !c.removePath then c.addPath else none
-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b set.isSome firstAdd.isSome) else pure none
+  let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
   let names := paths.getD []
-  let expected := set <|> (if (current names).isNone then firstAdd else none)
+  let oldPath := names.lookup 29 <|> names.lookup 15
+  let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
   let legacy := selected names 15
   if paths.isSome && c.removePath && !c.shrink then
     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
   else if paths.isSome then
     if legacy.length + (selected names 29).length > 1 then
       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
-    if let some old := current names then
+    if let some old := oldPath then
       let new ← if c.shrink then
         SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
-      else if let some path := c.addPath then pure (SearchPath.append old path)
-      else pure (c.setPath.getD old)
+      else pure (requested.getD old)
       if c.shrink && old != new then
         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
       if old != new || c.forceRpath != !legacy.isEmpty then
-        if c.keepOld && Dynamic.cacheMarker b then throw (IO.userError "cannot retain a replaced resolution note")
         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
           (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
     else
       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
-      let path := (c.setPath <|> c.addPath).getD .empty
+      let path := requested.getD .empty
+      if !c.shrink && path.isEmpty then publish := true
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
         else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
   if c.keepOld && edited != b then
-    unless expected.isSome do
-      throw (IO.userError "requires SET or a first ADD with --no-clobber-old-sections")
-    if (current names).isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+    unless check do
+      throw (IO.userError "requires SET or ADD with --no-clobber-old-sections")
+    if oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
     else retired := (← remember b edited) :: retired
   let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
@@ -310,6 +309,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if !c.addNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
+    publish := true
   let dependencyOutput := edited
   if !c.clearVersions.isEmpty then
     let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
@@ -321,7 +321,9 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
   if let some names := c.renames then
-    edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+    let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
+    publish := publish || matched
+    edited := out
   if c.keepOld && (pathOutput != beforeReplace || replaced != dependencyOutput || versionOutput != edited) then
     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
@@ -330,14 +332,20 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
       throw (IO.userError "changed original interpreter storage")
-  if expected.isSome && paths.isSome then
-    unless (← IO.ofExcept (Dynamic.printPath? edited)) == expected do throw (IO.userError "emitted named path differs")
-  return edited
+  if check && paths.isSome then
+    unless (← IO.ofExcept (Dynamic.printPath? edited)) == requested do throw (IO.userError "emitted named path differs")
+  return if publish || edited != src then some edited else none
 
-private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+@[simp] private def withHeader (src : ByteArray) (c : Command) (k : Command → IO α) : IO α := do
   IO.ofExcept (Header.check src)
   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
-  afterInterpreterPrint src {c with printInterpreter := false}
+  k {c with printInterpreter := false}
+
+private def fileEdit (src : ByteArray) (c : Command) :=
+  withHeader src c (afterInterpreterPrint src)
+
+private def change (src : ByteArray) (c : Command) : IO ByteArray :=
+  withHeader src c fun cmd => (·.getD src) <$> afterInterpreterPrint src cmd
 
 private def processWords (args : List Word) : CLI UInt32 := do
   if args.isEmpty then usage; return 1
@@ -347,13 +355,13 @@ private def processWords (args : List Word) : CLI UInt32 := do
     if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
       debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
     let src ← readInput file
-    let out ← change src c
-    if c.output.isSome || !c.clearVersions.isEmpty || out != src then
+    let out ← fileEdit src c
+    if c.output.isSome || out.isSome then
       let dest := (c.output.filter (!·.isEmpty)).getD file
       if c.debug then
-        if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
+        if out.isNone then debugLine ("not modified, but alwaysWrite=true").toUTF8
         debugLine ("writing ".toUTF8 ++ dest.bytes)
-      dest.write out
+      dest.write (out.getD src)
   return (0 : UInt32)
 
 private def runWords (args : List Word) : IO UInt32 := do
@@ -368,7 +376,7 @@ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
       IO.ofExcept (Header.check src)
       line (← IO.ofExcept (Interpreter.printName src))
       change src {c with printInterpreter := false}) := by
-  dsimp only [change]
+  dsimp only [change,withHeader]
   cases Header.check src <;> rfl
 
 def main (args : List String) : IO UInt32 := runWords (args.map Word.text)

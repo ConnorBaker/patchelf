@@ -632,6 +632,25 @@ def installed_foreign(reference, compact, work):
                 assert run([*launch,dest]).stdout == 'Hello world\n'
 
 
+def identity_publication(reference, compact, work):
+    source, file, mapping = (work / n for n in ('original', 'identity.so', 'identity.map'))
+    old = 10**9
+    for symbol, publish in ((None, True), ('package_value', True), (OLD, False)):
+        args = ['--remove-needed', OLD, '--add-needed', OLD]
+        if symbol:
+            mapping.write_text(f'{symbol} {symbol}\n')
+            args = ['--rename-dynamic-symbols', mapping]
+        for tool in (reference, compact):
+            file.write_bytes(source.read_bytes())
+            os.utime(file, ns=(old, old))
+            run([tool, *args, file])
+            assert (file.stat().st_mtime_ns != old) == publish and run([work / 'load', file]).stdout == '17\n'
+            file.chmod(0o444)
+            if not os.access(file, os.W_OK):
+                assert (run([tool, *args, file], ok=False).returncode == 1) == publish
+            file.chmod(0o644)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('editor', type=Path, help='executable compact editor')
@@ -641,6 +660,7 @@ def main():
         work = Path(temp)
         reference = upstream(work)
         libraries(work)
+        identity_publication(reference, args.editor.resolve(), work)
         dash_filenames(reference, args.editor.resolve(), work)
         no_sort(reference, args.editor.resolve(), work)
         runtime_symbols.check(args.editor.resolve(), work, library, sections, dynamic, run)

@@ -2,7 +2,7 @@ import OneInput
 import Editor.DynamicPrefixProof
 import Batteries.Tactic.OpenPrivate
 open Editor CommandLaw
-open private Command options change readInput debugLine from Main
+open private Command options fileEdit readInput debugLine from Main
 
 def CommandLaw.flagArgs (file : String) (keep : Bool) :=
   (if keep then ["--no-clobber-old-sections"] else []) ++ ["--no-default-lib",file]
@@ -27,8 +27,8 @@ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-
   obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q keep
   refine ⟨?_,words,?lastFlag⟩
   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
-  have ac (d : Bool) : change src (fileCommand (some file) false none true {} d keep) = pure q.output := by
-    cases d <;> cases keep <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
+  have ac (d : Bool) : fileEdit src (fileCommand (some file) false none true {} d keep) = pure (some q.output) := by
+    cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]
   rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
   simp only [fileErrors,fileAction,catchIO,bindIO]
   cases h : readFileMode file w with
@@ -37,7 +37,7 @@ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-
     obtain ⟨d,b⟩ := pair
     have := read d b t h
     subst b
-    simp [ac,pureIO,changed,bne]
+    simp [ac,pureIO]
     cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
     · cases writeOutput file q.output t <;> fileResult
     · cases writeOutput file q.output (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult

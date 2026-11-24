@@ -1,6 +1,6 @@
 import OneInput
 open Editor CommandLaw
-open private options argument change Word Word.text from Main
+open private options argument fileEdit Word Word.text from Main
 set_option linter.unusedSimpArgs false
 namespace Fit
 
@@ -33,22 +33,19 @@ theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : fi
     (set : Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none keep = .ok out) (changed : out ≠ src)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
     (read : IO.FS.readBinFile file env = .ok src wr) :
-    mainBytes ((argv keep file path).map String.toUTF8) w = (do
-      try writeOutput file out; return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
-  have action : change src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
-      pure out := by
+    mainBytes ((argv keep file path).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
+  have action : fileEdit src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
+      pure (some out) := by
     cases keep
-    · cases reversed <;> simp [change,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
+    · cases reversed <;> simp [List.lookup,fileEdit,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
     · obtain ⟨_,owner⟩ := owner rfl
-      cases reversed <;> simp [change,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
+      cases reversed <;> simp [List.lookup,fileEdit,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
   rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
     (parsed keep file path plain literal)]
-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
-  simp only [← bind_pure_comp,bindIO]
-  cases writeOutput file out wr <;> fileResult
+  apply writeResult_of
+  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
 /-- Any reported write error still follows the actual CLI handler at the post-read world. -/
 def FileEffect (src out path old : ByteArray) : Prop :=
   ∀ (file text : String) (provider : ByteArray) w env wr, file.startsWith "-" = false →
@@ -56,7 +53,5 @@ def FileEffect (src out path old : ByteArray) : Prop :=
     Dynamic.pathNames? src true = .ok (some [(1,provider),(29,old)]) →
     Dynamic.printPath? out = .ok (some path) →
     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
-    mainBytes ((argv false file text).map String.toUTF8) w = (do
-      try writeOutput file out; return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr
+    mainBytes ((argv false file text).map String.toUTF8) w = CommandLaw.writeResult file out wr
 end Fit

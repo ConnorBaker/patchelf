@@ -50,11 +50,12 @@ private def separated (f : Header.Format) (src wanted : Reading) : E Unit := do
       if already then throw "renamed symbol has competing version or default definitions"
       versions := updated
 
-def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :
-    E {out // ∃ old, read src = .ok old ∧ read out = .ok (renamed old renames)} := do
+def publication (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :
+    E ({out // ∃ old, read src = .ok old ∧ read out = .ok (renamed old renames)} × Bool) := do
   let ⟨old,source⟩ ← Dynamic.witness (read src)
+  let matched := old.names.any renames.contains
   let wanted := renamed old renames
-  if same : wanted = old then return ⟨src,old,source,source.trans (congrArg Except.ok same.symm)⟩
+  if same : wanted = old then return (⟨src,old,source,source.trans (congrArg Except.ok same.symm)⟩,matched)
   unless !renames.contains .empty && wanted.names.all (fun n => !n.data.contains 0) do throw "invalid symbol rename"
   separated (Header.format src) old wanted
   let mid ← Dynamic.edit src (request renames) pageSize
@@ -64,8 +65,11 @@ def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :
     return (h,← rebuild (Header.format mid) (h.file.bytes mid) wanted.names)
   let out ← Dynamic.writeHashes mid writes
   let ⟨actual,result⟩ ← Dynamic.witness (read out)
-  if h : actual = wanted then return ⟨out,old,source,result.trans (congrArg Except.ok h)⟩
+  if h : actual = wanted then return (⟨out,old,source,result.trans (congrArg Except.ok h)⟩,matched)
   throw "emitted ELF does not realize requested symbol lookup"
+
+def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :=
+  Prod.fst <$> publication src renames pageSize
 
 def edit (src : ByteArray) (renames : NameMap) (pageSize : Option Nat := none) : E ByteArray :=
   Subtype.val <$> checked src renames pageSize
@@ -76,7 +80,7 @@ theorem edit_reads {src out renames pageSize} (success : edit src renames pageSi
 
 theorem edit_unchanged {src old renames pageSize} (source : read src = .ok old)
     (fixed : renamed old renames = old) : edit src renames pageSize = .ok src := by
-  simp [edit,checked,Dynamic.witness_ok source,fixed,bind,Except.bind,pure,Except.pure]
+  simp [edit,checked,publication,Dynamic.witness_ok source,fixed,bind,Except.bind,pure,Except.pure]
   rfl
 
 end Editor.SymbolRename

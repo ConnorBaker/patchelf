@@ -1,6 +1,6 @@
 import Slot
 open Editor CommandLaw
-open private Command Word Word.text options change from Main
+open private Command Word Word.text options fileEdit from Main
 set_option linter.unusedSimpArgs false
 
 namespace NixFixup
@@ -25,21 +25,18 @@ theorem publish (file text : String) (plain : file.startsWith "-" = false)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
     (read : IO.FS.readBinFile file env = .ok src wr)
     (selected : probe src old dep wr = .ok text.toUTF8 next) :
-    mainBytes (["--shrink-rpath",file].map String.toUTF8) w = (do
-      try writeOutput file out; return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) next := by
-  have step : change src (cmd (some file)) wr = .ok out next := by
+    mainBytes (["--shrink-rpath",file].map String.toUTF8) w = CommandLaw.writeResult file out next := by
+  have step : fileEdit src (cmd (some file)) wr = .ok (some out) next := by
     change old ≠ text.toByteArray at different
     change Dynamic.edit src (Dynamic.setSearchPath false text.toByteArray) none = .ok out at edited
     unfold probe at selected
-    cases rev <;> simp [cmd,change,fileCommand,Fit.ordered,head,names,-bind_pure_comp,bindIO,pureIO,selected,
+    cases rev <;> simp [cmd,fileEdit,fileCommand,List.lookup,changed,Fit.ordered,head,names,-bind_pure_comp,bindIO,pureIO,selected,
       different,uncached,ResolutionCache.edit,edited,IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
     all_goals rfl
   rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
-  change change src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok out next at step
-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,step,pureIO,changed,bne]
-  simp only [← bind_pure_comp,bindIO]
-  cases writeOutput file out next <;> fileResult
+  change fileEdit src (fileCommand (some file) false none false {} false false none none [] (shrinking := true)) wr = .ok (some out) next at step
+  apply writeResult_of
+  simp [-bind_pure_comp,fileAction,bindIO,readFileMode_quiet quiet read,step,pureIO,changed,bne]
 
 abbrev Probe := ByteArray × Bool
 
@@ -107,9 +104,7 @@ structure Publication (src : ByteArray) (eligible : ByteArray → Bool) where
   file : ∀ (name : String) w env wr next, name.startsWith "-" = false →
     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
     Opened src (probes eligible dependency true (SearchPath.components originalPath true)) wr next →
-    mainBytes (["--shrink-rpath",name].map String.toUTF8) w = (do
-      try writeOutput name output; return 0
-      catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) next
+    mainBytes (["--shrink-rpath",name].map String.toUTF8) w = CommandLaw.writeResult name output next
 
 /-- Compute the fitting output using the original file and the supplied provider answers. -/
 def fromOriginal (src : ByteArray) (eligible : ByteArray → Bool) : Except String (Publication src eligible) := do

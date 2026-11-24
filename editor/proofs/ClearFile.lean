@@ -2,7 +2,7 @@ import OneInput
 import Batteries.Tactic.OpenPrivate
 import Batteries.Lean.LawfulMonad
 open Editor CommandLaw
-open private NameSet Command options argument change readInput debugLine from Main
+open private NameSet Command options argument fileEdit readInput debugLine from Main
 namespace CommandLaw
 
 private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
@@ -28,8 +28,8 @@ theorem clear_fixed_mode (file name : String) (plain : file.startsWith "-" = fal
   have empty : (({} : NameSet).insert name.toByteArray).isEmpty = false := rfl
   have cleared : SymbolVersion.clear src (({} : NameSet).insert name.toByteArray).toList = .ok src :=
     SymbolVersion.clear_unchanged version fixed
-  have ac (d : Bool) : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure src := by
-    cases d <;> simp [change,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
+  have ac (d : Bool) : fileEdit src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure (some src) := by
+    cases d <;> simp [fileEdit,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
   rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
   simp only [fileErrors,fileAction,catchIO,bindIO]
   cases h : readFileMode file w with
@@ -39,7 +39,7 @@ theorem clear_fixed_mode (file name : String) (plain : file.startsWith "-" = fal
     have := read d b t h
     subst b
     simp only [ac,pureIO]
-    simp [empty]
+    simp
     cases d <;> simp only [Bool.false_eq_true, ite_true, ite_false, ← bind_pure_comp,bindIO,baseLift]
     · cases writeOutput file src t <;> fileResult
     · cases writeOutput file src (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult

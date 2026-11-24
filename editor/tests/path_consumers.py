@@ -6,6 +6,7 @@ import shutil
 def check(reference, compact, work, run, name, library):
     d = work/'path-consumers'
     d.mkdir()
+    empty_publication(reference, compact, d, run, library)
     current_directory(reference, compact, work, d, run, name, library)
     raw_directory(reference, compact, work, d, run, name, library)
     debug, src, out = (d/n for n in ('companion.debug','client.so','output'))
@@ -117,3 +118,23 @@ def raw_directory(reference, compact, work, d, run, name, library):
             assert run([work/'load', output]).stdout == f'{value}\n'
         if winner == first:
             (first/name).unlink()
+
+
+def empty_publication(reference, compact, directory, run, library):
+    old = 10**9
+    for present in (False, True):
+        source = directory / ('present.so' if present else 'absent.so')
+        library(source, 'int answer(void){return 42;}', *(['-Wl,-rpath,'] if present else []))
+        assert ('(RUNPATH)' in run(['readelf', '-Wd', source]).stdout) == present
+        data = source.read_bytes()
+        for tool in (reference, compact):
+            for flag in ('--set-rpath', '--add-rpath'):
+                args = [tool, '--no-clobber-old-sections', flag, '', source]
+                os.utime(source, ns=(old, old))
+                run(args)
+                assert source.read_bytes() == data
+                assert (source.stat().st_mtime_ns == old) == present
+                source.chmod(0o444)
+                if not os.access(source, os.W_OK):
+                    assert (run(args, ok=False).returncode == 0) == present
+                source.chmod(0o644)

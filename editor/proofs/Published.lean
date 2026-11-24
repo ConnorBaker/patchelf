@@ -1,7 +1,7 @@
 import OneInput
 import Snapshot
 open Editor Editor.ResolutionSearch
-open private Command Command.mk options change readInput debugLine from Main
+open private Command Command.mk options fileEdit readInput debugLine from Main
 
 theorem Editor.ResolutionCache.build_same
     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
@@ -33,8 +33,10 @@ theorem CommandLaw.build_mode
   have logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by
     cases d <;> simp_all [trace]
   obtain ⟨t,he,ht⟩ := ResolutionCache.build_same sn hn hr hi none trace logs w' hw
-  have ac : change src (fileCommand (some file) true none false {} d) = ResolutionCache.build src none trace := by
-    cases d <;> simp [trace,change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
+  have ac : fileEdit src (fileCommand (some file) true none false {} d) = (do
+      let out ← ResolutionCache.build src none trace
+      return if out != src then some out else none) := by
+    cases d <;> simp [trace,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
   refine ⟨t,?_,ht⟩
   rw [singleMode _ rfl file true false none {} (optsCache file plain)]
   simp only [fileErrors,fileAction,catchIO,bindIO,read,ac,he]
