@@ -101,6 +101,8 @@ def compare(work):
     (tests/'Migration.lean').write_text(migration+'\n#print axioms previousSelection\n#print axioms Previous.Stage.updated\n')
     print(run('lean','-DwarningAsError=true','-DmaxHeartbeats=200000','-o','Migration.olean','Migration.lean',**check).decode().strip())
     run('leanchecker','--fresh','Migration',**check)
+    (tests/'ResidentChoice.lean').write_text((HERE/'ResidentChoice.lean').read_text()+'\n#print axioms residentChoice\n')
+    print(run('lean','-DwarningAsError=true','-DmaxHeartbeats=200000',tests/'ResidentChoice.lean',**check).decode().strip())
     run(sys.executable,'-B',DOMAIN/'forced-stage/prepare.py',work/'packages',old_exe,cwd=work)
     data = sorted((work/'packages').iterdir())
     run(sys.executable,'-B',ROOT/'research/compact-editor/raw-provider/nix-fixup/multiple/set_cases.py',work/'fitting',old_exe,cwd=work)
