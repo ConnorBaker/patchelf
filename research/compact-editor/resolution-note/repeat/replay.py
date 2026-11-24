@@ -14,8 +14,9 @@ REPO = HERE.parents[3]
 
 def checked(path, digest):
     contents = path.read_bytes()
-    if hashlib.sha256(contents).hexdigest() != digest:
-        raise ValueError(f"source or artifact mismatch: {path}")
+    actual = hashlib.sha256(contents).hexdigest()
+    if actual != digest:
+        raise ValueError(f"source or artifact mismatch: {path}, expected {digest}, got {actual}")
     return contents
 
 def current_library(lib, work, release):
