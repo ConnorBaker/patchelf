@@ -1,0 +1,53 @@
+{
+  "parent": "ab3ab3199570756a0223769d25ebb133b0980b8c",
+  "native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "shared_native": "11cc863045ed0c2b8dce59e25c737894b39aca9997c409eaf9844e237c170153",
+  "SDK": "Lean 4.36.0-rc2 linux aarch64",
+  "Batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+  "prior_35_type_digest": "9bcb85f979e4ed73c25a92aabc8d2a5e664e2a9430ee181f0a20ec63564a55ee",
+  "selected_36_type_digest": "ea30b34e649952781755d2643028533422e945bc6bf2b36a5769413937e7248b",
+  "proof_only_cost": [
+    4142,
+    7354,
+    7614
+  ],
+  "separate_cost": [
+    4142,
+    7393,
+    7653
+  ],
+  "shared_reader_cost": [
+    4143,
+    7346,
+    7606
+  ],
+  "files": {
+    "changed-soname.patch": "3105221a817b298b8342e3e9ea68618575d36e5967483fb7d2720f2364faee8d",
+    "bare.patch": "634e1673be73b91c8c31913a03d0a990daec1168815ca0239271a54bb4e25305",
+    "shared-reader.patch": "d46249578564d4592f7ec4fe6bcc4201c8b2c4a397cba909e9aff0e7c63b07cf",
+    "separate-ticket.patch": "ce563fc27619281c859cce4262398454f8abe017faa935608099895082d5534c",
+    "Admission.lean": "7654c38a6ad9dfd1a25535f053cffd9a1c03bada6e6501dfc3a5d7fb64b098d1",
+    "Qualify.lean": "8ef80bd913fe6a18738e4f0d2ec9c007b12fccf93f619e5a893e42ab067a27eb",
+    "Argv.lean": "48ef2b09f2c25fd459fb18edfee94226dbd9a0379f86557c1da0f38ffb738176",
+    "individual.txt": "7027ed3e2ee4c221e2e9edfeac9e1d14869cbb8fce5302385f31e1be549579f3"
+  },
+  "validation": {
+    "fresh_36_roots": [
+      "proof-only",
+      "separate",
+      "shared-reader"
+    ],
+    "source_equalities": [
+      "formerTicket equals ticket for all source/old/new",
+      "formerSoname equals soname for all bytes and both interpretations",
+      "prior and generalized named projections have identical optional entries/pool/words"
+    ],
+    "older_individual_types": "matched frozen ledger byte-for-byte",
+    "ordinary_checks": "10 source cases, each with bare SET and optional original print, on prior and trial binaries",
+    "extra_argv": "FF original named byte and @file reaching same emitted SONAME",
+    "ordinary_warnings": [
+      "StringPool: if_true deprecated",
+      "Stack: dif_neg deprecated"
+    ]
+  }
+}

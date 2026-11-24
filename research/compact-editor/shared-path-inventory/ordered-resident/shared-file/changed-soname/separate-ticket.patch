@@ -1,0 +1,52 @@
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -63,8 +63,47 @@
+ 
+ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
+     let req := replaceNeeded [(old,new)]
+-    Delivered src (emit src p.2) req ∧ (p.1 = true → ∀ page, edit src req page = .ok (emit src p.2))} :=
+-  withNames src (replaceNeeded [(old,new)]) fun resident ws _ _ action => some ⟨(resident,ws),action⟩
++    Delivered src (emit src p.2) req ∧ (p.1 = true → ∀ page, edit src req page = .ok (emit src p.2))} := do
++  let req := replaceNeeded [(old,new)]
++  let ⟨v,hv⟩ ← acquire (image src)
++  let ⟨rs,hr⟩ ← acquire (Image.references v src)
++  let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
++  let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
++  let ⟨support,orig⟩ ← acquire (Image.editReads v src rs req)
++  let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
++  let ⟨empty⟩ ← verified (retired = [])
++  have retire := ret.trans (congrArg Except.ok empty)
++  let ⟨(pool,original),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
++  let ⟨absent⟩ ← verified (cacheMarker src = false)
++  let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
++  let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
++  let ws := ix ++ move
++  let ⟨fresh,geom⟩ ← predicted src ws
++  let ⟨stored⟩ ← verified (Image.pool fresh = pool)
++  let ⟨ops,ho⟩ ← operands src ws fresh
++  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
++  let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
++  let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
++  let ⟨same⟩ ← verified (after = os)
++  have obj : Image.dynamicObjects fresh (emit src ws) = .ok os := freshObj.trans (congrArg Except.ok same)
++  have keeps : keepDynamicObjects v fresh src (emit src ws) = .ok () := by
++    unfold keepDynamicObjects
++    split
++    · rfl
++    · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
++  have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
++      edit src req page = .ok (emit src ws) := by
++    exact Fit.licensedRealization hv hr program orig retire picked absent permit placement
++      (by simp [ws]) geom keeps reread wanted rfl (by simp)
++  return ⟨(pool.size == (Image.pool v).size,ws),by
++    constructor
++    · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
++        os,?_,?_⟩
++      · simp [hv,oldObj,bind,Except.bind]
++      · simp [geom,obj,bind,Except.bind]
++    · intro same page
++      change (pool.size == (Image.pool v).size) = true at same
++      exact execute page (by simpa only [place,same,ite_true] using placed)⟩
+ 
+ def second (src old new : ByteArray) : Option {ws : Writes // Delivered src (emit src ws) (replaceNeeded [(old,new)])} :=
+   (ticket src old new).map fun t => ⟨t.val.2,t.property.1⟩

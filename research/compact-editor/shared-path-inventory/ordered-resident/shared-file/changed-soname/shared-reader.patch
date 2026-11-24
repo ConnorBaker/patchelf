@@ -1,0 +1,69 @@
+--- a/editor/proofs/SonameFile.lean
++++ b/editor/proofs/SonameFile.lean
+@@ -2,20 +2,11 @@
+ import Named
+ open Editor Editor.Header Editor.Dynamic CommandLaw FileReading
+ open private Command Command.mk Word Word.text options argument line fileEdit from Main
+-open private Image Image.ps Image.dynamic Image.active Image.strtab Image.pool Row Row.value Row.tag hasProgram effectiveRead sourcePages image withNamedInput require from Editor.Dynamic
++open private Image Image.linkedSoname image withNamedInput require from Editor.Dynamic
+ 
+ namespace OrderedNames
+ 
+ def setName (name : ByteArray) : Request := fun r => if r.1 == .dynamic 14 then (r.1,name) else r
+-
+-private def linkedName (v : Image) (f : Header.Format) : Except String (Option ByteArray) := do
+-  let visible (s : Entry) (start len : Nat) := !hasProgram (Image.ps v) ||
+-    effectiveRead (Image.ps v) (sourcePages (Image.ps v) none) (s.file.pos+start) (s.va+start) len
+-  require (visible (Image.dynamic v) 0 (2*f.width*((Image.active v).length+1))) "ambiguous runtime DYNAMIC rows"
+-  return ← ((Image.active v).findRev? (fun r => Row.tag r == 14)).mapM fun r => do
+-    let name ← StringPool.lookup (Image.pool v) (Row.value r)
+-    require (visible (Image.strtab v) (Row.value r) (name.size+1)) "ambiguous runtime SONAME"
+-    return name
+ 
+ private def namedAfter (src : ByteArray) (ws : Writes) (fresh : Image)
+     (geometry : image (emit src ws) = .ok fresh) (name : ByteArray) :
+@@ -23,12 +14,12 @@
+   let named ← Fit.Named.project src ws
+   let ⟨names,hn⟩ ← Wheel.acquire ((nameLines 14 named.pool named.words).mapM id)
+   let ⟨hl⟩ ← verified (names.getLast? = some name)
+-  let ⟨linked⟩ ← verified ((linkedName fresh (format (src.extract 0 64))).toOption = some (some name))
++  let ⟨linked⟩ ← verified ((Image.linkedSoname fresh (format (src.extract 0 64))).toOption = some (some name))
+   return ⟨by
+     constructor
+     · unfold soname
+       exact (named.table none (fun _ _ pool rs => do return (← (nameLines 14 pool rs).mapM id).getLast?)).trans (by rw [hn]; exact congrArg Except.ok hl)
+-    · simpa only [soname,ite_true,geometry,bind,Except.bind,named.formatAt,linkedName] using (show linkedName fresh _ = _ from okOfSome linked)⟩
++    · simpa only [soname,ite_true,geometry,bind,Except.bind,named.formatAt] using okOfSome linked⟩
+ 
+ private def args (file name : String) (print : Bool) :=
+   (if print then ["--print-soname"] else []) ++ ["--set-soname",name,file]
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -238,17 +238,18 @@
+     (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
+   return some (← v.names fun tag => tag != 14 && stringTag tag)
+ 
++private def Image.linkedSoname (v : Image) (f : Header.Format) : E (Option ByteArray) := do
++  let visible (s : Entry) (start len : Nat) := !hasProgram v.ps ||
++    effectiveRead v.ps (sourcePages v.ps none) (s.file.pos+start) (s.va+start) len
++  require (visible v.dynamic 0 (2*f.width*(v.active.length+1))) "ambiguous runtime DYNAMIC rows"
++  return ← (v.active.findRev? (·.tag == 14)).mapM fun r => do
++    let name ← StringPool.lookup v.pool r.value
++    require (visible v.strtab r.value (name.size+1)) "ambiguous runtime SONAME"
++    return name
++
+ /-- The named printer reads every matching ordinal; the active link map elects the last. -/
+ def soname (b : ByteArray) (linked := false) : E (Option ByteArray) := do
+-  if linked then
+-    let v ← image b
+-    let visible (s : Entry) (start len : Nat) := !hasProgram v.ps ||
+-      effectiveRead v.ps (sourcePages v.ps none) (s.file.pos+start) (s.va+start) len
+-    require (visible v.dynamic 0 (2*(Header.format b).width*(v.active.length+1))) "ambiguous runtime DYNAMIC rows"
+-    return ← (v.active.findRev? (·.tag == 14)).mapM fun r => do
+-      let name ← StringPool.lookup v.pool r.value
+-      require (visible v.strtab r.value (name.size+1)) "ambiguous runtime SONAME"
+-      return name
++  if linked then return ← (← image b).linkedSoname (Header.format b)
+   withNamedInput b none fun dyn _ pool => do
+     let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
+     return (← names.mapM id).getLast?

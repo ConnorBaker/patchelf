@@ -1,0 +1,92 @@
+--- a/editor/proofs/SonameFile.lean
++++ b/editor/proofs/SonameFile.lean
+@@ -4,7 +4,7 @@
+ open private Command Command.mk Word Word.text options argument line fileEdit from Main
+ open private Image Image.ps Image.dynamic Image.active Image.strtab Image.pool Row Row.value Row.tag hasProgram effectiveRead sourcePages image withNamedInput require from Editor.Dynamic
+ 
+-namespace OrderedNames
++namespace Bare
+ 
+ def setName (name : ByteArray) : Request := fun r => if r.1 == .dynamic 14 then (r.1,name) else r
+ 
+@@ -30,56 +30,46 @@
+       exact (named.table none (fun _ _ pool rs => do return (← (nameLines 14 pool rs).mapM id).getLast?)).trans (by rw [hn]; exact congrArg Except.ok hl)
+     · simpa only [soname,ite_true,geometry,bind,Except.bind,named.formatAt,linkedName] using (show linkedName fresh _ = _ from okOfSome linked)⟩
+ 
+-private def args (file name : String) (print : Bool) :=
+-  (if print then ["--print-soname"] else []) ++ ["--set-soname",name,file]
++private def args (file name : String) := ["--set-soname",name,file]
+ 
+-private def cmd (file : String) (name : ByteArray) (print : Bool) : Command :=
+-  Command.mk false #[Word.text file] none none none false false .empty false none print (some name)
++private def cmd (file : String) (name : ByteArray) : Command :=
++  Command.mk false #[Word.text file] none none none false false .empty false none false (some name)
+     false none false false {} false false false [] [] {} false false false none none []
+ 
+-private theorem parsed (file name : String) (print : Bool)
++private theorem parsed (file name : String)
+     (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) :
+-    textOptions start (args file name print) = pure (some (cmd file name.toUTF8 print)) := by
+-  cases print <;> parseFileOptions plain [args,cmd,literal]
++    textOptions start (args file name) = pure (some (cmd file name.toUTF8)) := by
++  parseFileOptions plain [args,cmd,literal]
+ 
+-/-- The original named observation, with the command's empty-name behavior. -/
+-def report (print : Bool) (named : Option ByteArray) : IO Unit := do
+-  if print then
+-    if let some name := named then
+-      unless name.isEmpty do line name
+-
+-def Publishes (src out : ByteArray) (name : String) (original : Option ByteArray) : Prop :=
+-  ∀ (file : String) (print : Bool) w env wr, file.startsWith "-" = false →
++def Publishes (src out : ByteArray) (name : String) : Prop :=
++  ∀ (file : String) w env wr, file.startsWith "-" = false →
+     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → SearchPath.readFile file env = .ok src wr →
+-    mainBytes ((args file name print).map String.toUTF8) w =
+-      fileErrors (do report print original; writeOutput file out; pure 0) wr
++    mainBytes ((args file name).map String.toUTF8) w = writeResult file out wr
+ 
+ private theorem publish (literal : name.startsWith "@" = false) (header : Header.check src = .ok ()) (kind : Header.word src 16 2 (src[5]! == 2) = .ok 3)
+     (named : soname src = .ok original) (linked : soname src true = .ok (some old)) (changed : old ≠ name.toUTF8)
+     (edit : Dynamic.edit src (setName name.toUTF8) = .ok out)
+     (namedOut : soname out = .ok (some name.toUTF8)) (linkedOut : soname out true = .ok (some name.toUTF8)) :
+-    Publishes src out name original := by
+-  intro file print w env wr plain quiet read
++    Publishes src out name := by
++  intro file w env wr plain quiet read
+   have diff : out ≠ src := fun eq => changed (Option.some.inj (Except.ok.inj (linked.symm.trans (eq ▸ linkedOut))))
+   have confirm : confirmSoname out name.toUTF8 = .ok () := by
+     simp [confirmSoname,namedOut,linkedOut,require,bind,Except.bind,pure,Except.pure]
+-  rw [singleQuiet _ (by cases print <;> rfl) file (cmd file name.toUTF8 print) (parsed _ _ _ plain literal) rfl rfl rfl quiet read]
+-  have action : fileEdit src (cmd file name.toUTF8 print) = (do report print original; pure (some out)) := by
++  rw [singleQuiet _ rfl file (cmd file name.toUTF8) (parsed _ _ plain literal) rfl rfl rfl quiet read]
++  have action : fileEdit src (cmd file name.toUTF8) = pure (some out) := by
+     change old ≠ name.toByteArray at changed
+     change (Dynamic.edit src (fun r => if r.1 == Role.dynamic 14 then (r.1,name.toByteArray) else r)) = .ok out at edit
+     change confirmSoname out name.toByteArray = .ok () at confirm
+-    cases print <;> cases original <;> simp [fileEdit,cmd,header,kind,named,linked,changed,edit,confirm,diff,
+-      report,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+-    rename_i prior
+-    cases prior.isEmpty <;> simp
+-  rw [action]; simp [publication,storeEdit]
++    cases original <;> simp [fileEdit,cmd,header,kind,named,linked,changed,edit,confirm,diff,
++      bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
++  exact publishWrite _ (by rw [action]; rfl)
+ 
+-/-- Existing changed SONAME, both fresh selectors and quiet file publication with the optional original print. -/
++/-- Existing changed SONAME, both fresh selectors and quiet file publication. -/
+ def sonameFile (src : ByteArray) (name : String) : Option {p : Writes × Option ByteArray //
+     let out := emit src p.1
+     Wheel.Delivered src out (setName name.toUTF8) ∧ soname src = .ok p.2 ∧
+     (∃ old, soname src true = .ok (some old) ∧ old ≠ name.toUTF8) ∧
+-    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name p.2} := do
++    soname out = .ok (some name.toUTF8) ∧ soname out true = .ok (some name.toUTF8) ∧ Publishes src out name} := do
+   let ⟨literal⟩ ← verified (name.startsWith "@" = false)
+   let ⟨(),head⟩ ← Wheel.acquire (Header.check src)
+   let ⟨kind⟩ ← verified ((Header.word src 16 2 (src[5]! == 2)).toOption = some 3)
+@@ -91,4 +81,4 @@
+     return ⟨(ws,named),action.1,printed,⟨old,linked,changed⟩,after,linkedAfter,
+       publish literal head (okOfSome kind) printed linked changed action.1.1 after linkedAfter⟩
+ 
+-end OrderedNames
++end Bare
