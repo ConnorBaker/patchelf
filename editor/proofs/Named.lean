@@ -1,5 +1,7 @@
 import Public
-open Editor Editor.Header Editor.Dynamic
+import WheelDirectory
+open Editor Editor.Header Editor.Dynamic FileReading Wheel
+open private equalSize from WheelDirectory
 open private readPath withPath withNamedInput require queryName Image Image.names Image.dynamic Image.strtab image from Editor.Dynamic
 namespace Fit.Named
 theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (names : Names)
@@ -14,30 +16,50 @@ theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (na
     simp [geometry,roles,require,bind,Except.bind,pure,Except.pure]
   · exact named _
 
-theorem frames (src raw : ByteArray) (pos : Nat) (tab : Section.Table) (names : Entry)
-    (room : pos+raw.size ≤ src.size) (free : directoryFree src pos raw.size = true)
-    (rows : Section.rows src false = .ok tab)
-    (table : Section.stringTable (src.extract 0 64) tab.2 = .ok names)
-    (shstr : names.file.bytes (emit src [(pos,raw)]) = names.file.bytes src) :
-    let out := emit src [(pos,raw)]
-    namedScope out = .ok (tab.2,names.file.bytes src) ∧ format out = format src ∧ out.size = src.size := by
-  intro out
-  obtain ⟨a,b,c,start,size,hsrc,hout⟩ := splitWrite src raw pos room
-  have hwrite : a++raw++c = out := hout
-  have old : directoryFree (a++b++c) a.size b.size = true := by simpa only [hsrc,start,size] using free
-  have past : 64 ≤ a.size := of_decide_eq_true (Bool.and_eq_true_iff.mp old).1
-  have head := (Area.mk 0 64).bytes_replace a b raw c size.symm (.inl past)
-  change (a++raw++c).extract 0 64 = (a++b++c).extract 0 64 at head
-  rw [hsrc,hwrite] at head
-  have r := Section.rows_frame a b raw c size.symm old false
-  rw [hsrc,hwrite,rows] at r
-  refine ⟨by simp [namedScope,r,head,table,bind,Except.bind,pure,Except.pure]; exact shstr,?_,?_⟩
-  · have fmt (x : ByteArray) : format (x.extract 0 64) = format x := by
-      have byte (i : Nat) (hi : i < 64) : (x.extract 0 64)[i]? = x[i]? := by
-        by_cases h : i < x.size
-        · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
-        · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
-      simp only [format,byte 4 (by decide),byte 5 (by decide)]
-    rw [← fmt out,← fmt src,head]
-  · rw [←hsrc,←hwrite]; simp [size]
+/-- The two named sections and storage that the public reader will elect on this assignment. -/
+structure PathInput (src : ByteArray) (ws : Writes) where
+  dyn : Entry
+  str : Entry
+  pool : ByteArray
+  words : List WordRow
+  bytes : str.file.bytes (emit src ws) = pool
+  read : ∀ p, readPath pool words = .ok p → ∀ {α : Type} (use : Entry → Entry → ByteArray → Except String α),
+    withPath (emit src ws) use = (do return some (← use dyn str p))
+
+def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
+  let head : Area := ⟨0,64⟩
+  let ⟨bounded,room,fixed⟩ ← verified ((∀ w ∈ ws, w.1+w.2.size ≤ src.size) ∧ 64 ≤ src.size ∧ preserves src [head] ws = true)
+  let out := emit src ws
+  have size := equalSize src ws bounded
+  have hdr : out.extract 0 64 = head.bytes src := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
+  let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
+  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
+  let ⟨names,hn⟩ ← acquire (Section.stringTable (head.bytes src) sh.2)
+  let ⟨bn⟩ ← verified (names.file.stop ≤ src.size)
+  let scope := (sh.2,Fit.projected src ws names.file)
+  have tableAt : table out (head.bytes src) false = .ok sh := hs
+  have scopeAt : namedScope out = .ok scope := by
+    simp only [namedScope,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
+    rw [show names.file.bytes out = _ from Fit.window src ws names.file bn]
+  let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
+  let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
+  let pool := Fit.projected src ws str.file
+  let fmt := format (head.bytes src)
+  have formatAt : format out = fmt := by
+    have byte (j : Nat) (small : j < 64) : (out.extract 0 64)[j]? = out[j]? := by
+      by_cases h : j < out.size
+      · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
+      · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
+    simp only [fmt,← hdr,format,byte 4 (by decide),byte 5 (by decide)]
+  let ⟨data,db,sb,endByte,aligned⟩ ← verified (dyn.kind ≠ 8 ∧ dyn.file.stop ≤ src.size ∧ str.file.stop ≤ src.size ∧
+    pool[pool.size-1]? = some 0 ∧ dyn.file.pos % fmt.width = 0)
+  let ⟨rs,hrows⟩ ← acquire (queryWords fmt (Fit.projected src ws dyn.file))
+  have dp : dyn.file.bytes out = Fit.projected src ws dyn.file := Fit.window src ws dyn.file db
+  have sp : str.file.bytes out = pool := Fit.window src ws str.file sb
+  have db' : dyn.file.stop ≤ out.size := size ▸ db
+  have sb' : str.file.stop ≤ out.size := size ▸ sb
+  return ⟨dyn,str,pool,rs,sp,fun path seen _ use => by
+    change withPath out use = _
+    simp [withPath,withNamedInput,scopeAt,hd,data,ht,sp,endByte,db',sb',formatAt,aligned,
+      dp,hrows,seen,require,bind,Except.bind,pure,Except.pure]⟩
 end Fit.Named

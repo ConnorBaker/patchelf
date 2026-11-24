@@ -1,4 +1,4 @@
-import WheelDirectory
+import Named
 open Editor Header Dynamic FileReading
 open private withPath withNamedInput readPath queryName require from Editor.Dynamic
 open private equalSize from WheelDirectory
@@ -38,35 +38,11 @@ def retainedPath (src : ByteArray) (ws : Writes) (path : ByteArray) :
   let rows ← (queryWords f original).toOption
   let some (_,i) := rows.find? (fun r => r.1 == 15) | none
   let ⟨old⟩ ← verified ((StringPool.lookup pool i).toOption = some path)
-  let out := emit src ws
-  let head : Area := ⟨0,64⟩
-  let ⟨bounded,room,fixed⟩ ← verified ((∀ w ∈ ws, w.1+w.2.size ≤ src.size) ∧ 64 ≤ src.size ∧ preserves src [head] ws = true)
-  have size := equalSize src ws bounded
-  have hdr : out.extract 0 64 = head.bytes src := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
-  let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
-  let ⟨names,hn⟩ ← acquire (Section.stringTable (head.bytes src) sh.2)
-  let ⟨bn⟩ ← verified (names.file.stop ≤ src.size)
-  let scope := (sh.2,Fit.projected src ws names.file)
-  have tableAt : table out (head.bytes src) false = .ok sh := hs
-  have scopeAt : namedScope out = .ok scope := by
-    simp only [namedScope,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
-    rw [show names.file.bytes out = _ from Fit.window src ws names.file bn]
-  let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
-  let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
-  let large := Fit.projected src ws str.file
+  let v ← Fit.Named.project src ws
+  let rs := v.words
+  let large := v.pool
   let suffix := large.extract pool.size large.size
-  let ⟨data,db,sb,grow,endByte⟩ ← verified (dyn.kind ≠ 8 ∧ dyn.file.stop ≤ src.size ∧ str.file.stop ≤ src.size ∧
-    large = pool ++ suffix ∧ large[large.size-1]? = some 0)
-  let fmt := format (head.bytes src)
-  have formatAt : format out = fmt := by
-    have byte (j : Nat) (small : j < 64) : (out.extract 0 64)[j]? = out[j]? := by
-      by_cases h : j < out.size
-      · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
-      · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
-    simp only [fmt,← hdr,format,byte 4 (by decide),byte 5 (by decide)]
-  let ⟨aligned⟩ ← verified (dyn.file.pos % fmt.width = 0)
-  let ⟨rs,hrows⟩ ← acquire (queryWords fmt (Fit.projected src ws dyn.file))
+  let ⟨grow⟩ ← verified (large = pool ++ suffix)
   let (leading,suffixRows) := (pathRows rs).span (fun r => r.1 == 1)
   let before := leading.map Prod.snd
   let after := suffixRows.drop 1 |>.map Prod.snd
@@ -78,12 +54,5 @@ def retainedPath (src : ByteArray) (ws : Writes) (path : ByteArray) :
     | error err => have hv := valid n h; simp [e,Except.toOption] at hv
   have seen := readForced large path before after i rs order (fun n h => found n (List.mem_append_left _ h))
     (fun n h => found n (List.mem_append_right _ h)) (grow ▸ StringPool.retained pool suffix (okOfSome old))
-  have dp : dyn.file.bytes out = Fit.projected src ws dyn.file := Fit.window src ws dyn.file db
-  have sp : str.file.bytes out = large := Fit.window src ws str.file sb
-  have db' : dyn.file.stop ≤ out.size := size ▸ db
-  have sb' : str.file.stop ≤ out.size := size ▸ sb
-  return ⟨by
-    change printPath? out = _
-    simp [printPath?,withPath,withNamedInput,scopeAt,hd,data,ht,sp,endByte,db',sb',formatAt,aligned,
-      dp,hrows,seen,require,bind,Except.bind,pure,Except.pure]⟩
+  return ⟨v.read path seen (fun _ _ p => pure p)⟩
 end Wheel
