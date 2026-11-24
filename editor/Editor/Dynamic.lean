@@ -904,19 +904,48 @@ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List P
 private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
   if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure (default,[])
 
+/-- Flagged SET retains a shared original spelling in full. Upstream counts
+    physical string-bearing DYNAMIC rows, including dormant rows after NULL. -/
+private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
+    (request : Request) (keepPool : Bool) : E Writes := do
+  if !keepPool then return retire v src spans refs request
+  let [path] := refs.filter (·.role.isPath) | throw "old-section SET requires one pathname"
+  let stop := path.index+path.name.size
+  require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
+    (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
+  let mut sources : List Area := []
+  for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
+    if let some s ← Section.named? src n.toUTF8 then
+      require (s.kind == k && (k != 11 || s.info == v.dynamic.info)) "named original string owners disagree"
+      if s.info == v.dynamic.info then sources := s.file :: sources
+  let mut shared := refs.any (fun r => r.index+r.name.size == stop &&
+    sources.any (·.covers ⟨r.offset,r.width⟩))
+  let f := Header.format src
+  let stride := 2*f.width
+  require (v.dynamic.file.len%stride == 0) "partial physical DYNAMIC row"
+  for i in [:v.dynamic.file.len/stride] do
+    let pos := v.dynamic.file.pos+i*stride
+    if pos+f.width != path.offset && stringTag (← f.read src pos f.width) then
+      let off ← f.read src (pos+f.width) f.width
+      if off ≤ stop && (StringPool.lookup v.pool off).toOption.any (fun name => off+name.size == stop) then
+        shared := true
+  let raw := if shared then path.name.push 0 else StringPool.fillPath path.name (request (path.role,path.name)).2 path.name.size
+  require (Header.preserves src spans [(v.strtab.file.pos+path.index,raw)]) "original pathname has a retained reader"
+  return [(path.index,raw)]
+
 /-- For each changed path return its expected terminated raw storage and the bytes
     at the old and newly elected file origins, including any preserved shared suffix. -/
-def pathWindows (src out : ByteArray) (request : Request) : E (List PathWindow) := do
+def pathWindows (src out : ByteArray) (request : Request) (keepPool : Bool := false) : E (List PathWindow) := do
   let v ← image src
   let refs ← v.references src
   let rs ← v.editReads src refs request
-  return windows v (← image out) out (retire v src rs.2 refs request)
+  return windows v (← image out) out (← pathRetirement v src rs.2 refs request keepPool)
 
 def Realizes (src out : ByteArray) (request : Request) : Prop :=
   ∃ old, observe src = .ok old ∧ observe out = .ok (old.map request)
 
-def StoredPaths (src out : ByteArray) (request : Request) : Prop :=
-  ∃ ws, pathWindows src out request = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
+def StoredPaths (src out : ByteArray) (request : Request) (keepPool : Bool := false) : Prop :=
+  ∃ ws, pathWindows src out request keepPool = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
 
 private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) := do
   let d := v.dynamic
@@ -931,15 +960,15 @@ private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.reference
     observe src = .ok (readings rs) := by
   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
 
-def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) :
-    E { out // Realizes src out request ∧ StoredPaths src out request } := do
+def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+    E { out // Realizes src out request ∧ StoredPaths src out request keepPool } := do
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
   require (hasProgram v.ps || old.all (fun r => request r == r || (r.1.isPath && (request r).1.isPath))) "requires one PT_DYNAMIC"
   let wanted := old.map request
   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
-  let clean := retire v src rs.2 refs request
+  let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
@@ -947,17 +976,25 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
+  if keepPool then
+    require ((← Section.namedEntry out ".dynamic".toUTF8).base == fresh.dynamic.base &&
+      (← Section.namedEntry out ".dynstr".toUTF8).base == fresh.strtab.base &&
+      fresh.dynamic.file == v.dynamic.file) "changed retained DYNAMIC owners"
+    let fields ← poolFields v src fresh.strtab.file.pos fresh.strtab.va fresh.strtab.file.len
+    let staged := emit src (indices ++ fields)
+    require (v.strtab.file.bytes out == emit v.pool clean && v.ss.all (fun s => s.kind == 8 ||
+      s.base == v.strtab.base || s.file.bytes out == s.file.bytes staged)) "changed original section outside its path assignment"
   keepDynamicObjects v fresh src out
   let ⟨again,ha⟩ ← witness (fresh.references out)
   let ws := windows v fresh out clean
   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
     return ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,
-      ws,by simp only [pathWindows,hv,hr,hRs,hf,bind,Except.bind,pure,Except.pure]; rfl,
+      ws,by simp only [pathWindows,hv,hr,hRs,hf,hClean,bind,Except.bind,pure,Except.pure]; rfl,
       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
   else throw "emitted ELF does not realize requested live names"
 
-def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) : E ByteArray :=
-  Subtype.val <$> realize src request pageSize
+def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) : E ByteArray :=
+  Subtype.val <$> realize src request pageSize keepPool
 
 theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
     (success : Subtype.val <$> action = .ok out) : P out := by
@@ -965,9 +1002,9 @@ theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out 
   | error _ => contradiction
   | ok r => cases Except.ok.inj success; exact r.property
 
-theorem edit_reads {src out request pageSize} (success : edit src request pageSize = .ok out) :
-    Realizes src out request ∧ StoredPaths src out request :=
-  checkedProperty (realize src request pageSize) success
+theorem edit_reads {src out request pageSize keepPool} (success : edit src request pageSize keepPool = .ok out) :
+    Realizes src out request ∧ StoredPaths src out request keepPool :=
+  checkedProperty (realize src request pageSize keepPool) success
 
 /-- The observed names after two successful file edits obey ordinary function composition.
     Each intermediate reading comes from the actual bytes produced by the first edit. -/

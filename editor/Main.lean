@@ -11,6 +11,7 @@ open Editor
 private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.data)
 
 private structure Command where
+  keepOld : Bool := false
   inputs : Array String := #[]
   renames : Option SymbolRename.NameMap := none
   output : Option String := none
@@ -101,7 +102,7 @@ Print and edit in the same command. Inputs are processed in order.
   --print-execstack   --clear-execstack   --set-execstack
   --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
   --build-resolution-cache   --rename-dynamic-symbols MAP
-  --debug   --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
+  --debug   --no-sort   --no-clobber-old-sections   --page-size BYTES   --output FILE   --version   --help, -h"
 
 /-- An informational option finishes here, before opening any input ELF. -/
 private def options (c : Command) : List String → IO (Option Command)
@@ -147,6 +148,7 @@ private def options (c : Command) : List String → IO (Option Command)
     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
   | "--debug" :: xs => options {c with debug := true} xs
+  | "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
   | "--no-sort" :: xs => options c xs
   | "--remove-rpath" :: xs => options {c with removePath := true} xs
   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
@@ -177,6 +179,8 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+  let unchanged (before after : ByteArray) : IO Unit := do
+    if c.keepOld && before != after then throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   let mut b := header
   if c.printSoname || c.soname.isSome then
     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
@@ -187,11 +191,12 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
       if let some name := c.soname then
         if old != some name then
+          if c.keepOld then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
-  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
+  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
@@ -205,7 +210,9 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     let value ← IO.ofExcept (Stack.read b)
     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
   else if let some executable := c.stack then
-    b ← IO.ofExcept (Stack.set b executable)
+    let stack ← IO.ofExcept (Stack.set b executable)
+    unchanged b stack
+    b := stack
   let mut edited := b
   let paths ← if changePath then pathNames b else pure none
   let names := paths.getD []
@@ -223,14 +230,19 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       if c.shrink && old != new then
         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
       if old != new || c.forceRpath != !legacy.isEmpty then
+        if c.keepOld && Dynamic.cacheMarker b then throw (IO.userError "cannot retain a replaced resolution note")
         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
-          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
+          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
     else
       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
       let path := (c.setPath <|> c.addPath).getD .empty
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
         else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
+  if c.keepOld && edited != b then
+    unless (current names).isSome && c.setPath.isSome && !c.shrink && !c.removePath do
+      throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
+  let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
   if !c.removeNeeded.isEmpty then
@@ -250,6 +262,11 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
   if let some names := c.renames then
     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+  unchanged pathOutput edited
+  if c.keepOld && !c.interpreter.isEmpty then
+    let s ← IO.ofExcept (Interpreter.site src)
+    unless s.entry.file.bytes src == s.entry.file.bytes edited do
+      throw (IO.userError "changed original interpreter storage")
   return edited
 
 def main (args : List String) : IO UInt32 := do
@@ -273,6 +290,7 @@ def main (args : List String) : IO UInt32 := do
     (← IO.getStderr).putStrLn s!"patchelf: {e}"
     return (1 : UInt32)
 
+set_option maxHeartbeats 1000000 in
 /-- Printing the original interpreter precedes the same edit, including its later failures. -/
 theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
     change src {c with printInterpreter := true} = (do

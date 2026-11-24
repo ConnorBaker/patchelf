@@ -123,7 +123,7 @@ private def resizedAt (src path : ByteArray) (s : Site) (p load : Entry)
   let out := Header.emit src (writes ++ body)
   validate out path
 
-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
+def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) (keepOld := false) : E { b // Reads b path } := do
   let q := s.entry
   let old := q.file
   let len := path.size+1
@@ -134,7 +134,7 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
     f.headerSize ≤ ps.1.pos && f.headerSize ≤ s.table.1.pos && !ps.1.overlaps s.table.1 do throw "unsupported interpreter resize"
   let some support := Dynamic.memorySupport src ps.2 s.table.2 | throw "uninspected interpreter memory readers"
   let memory := support.ranges
-  let spans := Header.fileReaders ps.2 memory
+  let spans := (if keepOld then [old] else []) ++ Header.fileReaders ps.2 memory
   let storage := metadata ++ owners s ps p spans false
   let free := privatePrefix old storage
   let claimed := owners s ps p spans true
@@ -167,17 +167,17 @@ def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize 
 
 /-- Set the pathname jointly for the named section, the Linux kernel and the mapped
     loader name. An equal private field needs no table changes; other shapes use resize. -/
-def set (src path : ByteArray) (pageSize : Option Nat := none) : E ByteArray := do
+def set (src path : ByteArray) (pageSize : Option Nat := none) (keepOld := false) : E ByteArray := do
   let s ← site src
   let t ← rows src true
   let p ← firstInterp t
-  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize).val
+  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize keepOld).val
   unless coherent s t p do throw "inconsistent interpreter section, program, or LOAD mapping"
   let old := s.entry.file.bytes src
   if counted old = path then
     if (← kernelPath old) == path then return src
     throw "inconsistent Linux interpreter pathname"
-  unless available src s t path do return (← resize src path s t p pageSize).val
+  if keepOld || !available src s t path then return (← resize src path s t p pageSize keepOld).val
   let raw := path.push 0
   return raw.copySlice 0 src s.entry.file.pos raw.size
 
