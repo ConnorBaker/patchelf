@@ -20,16 +20,20 @@ def main():
     revision.add_argument("--clear-nodeflib", action="store_true", help="verify the clear-version, NODEFLIB and informational-option command")
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
+    revision.add_argument("--package-paths", action="store_true", help="check the split-debug and class-aware SHRINK release")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
     data = json.loads((HERE / "bindings.json").read_text())
-    paired = args.one_input or args.generic
+    paired = args.one_input or args.generic or args.package_paths
     patches = ["multi-input"] if args.successor or args.clear_nodeflib or paired else []
     if args.clear_nodeflib or paired:
         patches.append("clear-nodeflib")
     for revision_name in patches:
         manifest = json.loads((HERE / (revision_name + ".json")).read_text())
         data["interfaces"].update(manifest["interfaces"])
+    if args.package_paths:
+        release = json.loads((HERE / "package-paths.json").read_text())
+        data["interfaces"].update(release["interfaces"])
     if paired:
         patches.append("one-input")
     lib = args.library.resolve()
@@ -68,12 +72,23 @@ def main():
             if {m: len((work / (m + ".lean")).read_text().splitlines()) for m in modules} != costs["generic" if args.generic else "selected"]:
                 raise ValueError("proof-client measurement mismatch")
             modules.insert(0, proof)
+        if args.package_paths:
+            source = HERE.parents[1] / "clear-version/ClearedWord.lean"
+            if hashlib.sha256(source.read_bytes()).hexdigest() != release["cleared_word_sha256"]:
+                raise ValueError("ordinal proof source mismatch")
+            shutil.copyfile(source, work / source.name)
+            modules.append("ClearedWord")
         for module in [tool, *modules]:
             subprocess.run(["lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000",
+                            *(["-Dcbv.warning=false"] if module == "ClearedWord" else []),
                             "-o", module + ".olean", module + ".lean"], check=True, cwd=work, env=env)
         audit = "import Published\n" + ("import FlagFile\n" if paired else "")
         roots = ["build_same", "build_deferred"] + (["noDefaultLib_existing"] if paired else [])
-        (work / "Audit.lean").write_text(audit + "".join(f"#print axioms CommandLaw.{r}\n" for r in roots))
+        audit += "import ClearedWord\n" if args.package_paths else ""
+        roots = ["CommandLaw." + r for r in roots]
+        if args.package_paths:
+            roots += ["CommandLaw.printBefore", "selected_word"]
+        (work / "Audit.lean").write_text(audit + "".join(f"#print axioms {r}\n" for r in roots))
         subprocess.run(["lean", "-o", "Audit.olean", "Audit.lean"], check=True, cwd=work, env=env)
         if args.source:
             subprocess.run(["lean", "--run", HERE / "Qualify.lean", args.source.resolve()],
