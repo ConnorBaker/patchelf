@@ -1,0 +1,120 @@
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -13,6 +13,25 @@
+ private def storage (src : ByteArray) (ps ss : Array Entry) : E (Dynamic.MemorySupport × List Area) := do
+   let some m := Dynamic.memorySupport src ps ss | throw "uninspected resolution-note memory readers"
+   return (m,Header.fileReaders ps m.ranges)
++
++def directoryWrites (src : ByteArray) (f : Format) (st : Area) (ss : Array Entry) (names ph : Entry)
++    (edge pos va oldSize recordSize payloadSize : Nat) (reuse : Bool) (index : Nat) : Nat × Writes :=
++  let existing := names.file.bytes src
++  let field := f.putWord ph.base
++  let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
++    field (f.rowSize true) payloadSize,field f.memorySize payloadSize,field (f.rowAlignment true) 4]
++  let nameBytes := if reuse then ByteArray.empty else existing ++ sectionName.push 0
++  let tablePos := aligned (edge+nameBytes.size) f.width
++  let namesBase := names.base-st.pos
++  let table := if reuse then st.bytes src else emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) edge,
++    f.putWord namesBase (f.rowSize false) nameBytes.size]
++  let row := emit (zeros (f.stride false)) [(0,f.encode index 4),(4,f.encode 7 4),
++    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+oldSize),
++    f.putWord 0 (f.rowAddress false) (va+oldSize),f.putWord 0 (f.rowSize false) recordSize,
++    f.putWord 0 (f.rowAlignment false) 4]
++  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
++    (edge,nameBytes ++ zeros (tablePos-edge-nameBytes.size) ++ table ++ row)]
++  (tablePos+table.size+row.size,ws)
+ 
+ /-- The active original NOTE sequence followed by the cache is one ordinary
+     mapped payload. Section indices retain their meaning when the SHT grows. -/
+@@ -54,21 +73,9 @@
+   let some ph := if separate then after.back?.filter (·.kind == 4) else
+       after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
+     | throw "lost original PT_NOTE"
+-  let field := f.putWord ph.base
+-  let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
+-    field (f.rowSize true) payload.size,field f.memorySize payload.size,field (f.rowAlignment true) 4]
+-  let nameBytes := if reuse then ByteArray.empty else existing ++ sectionName.push 0
+-  let tablePos := aligned (staged.size+nameBytes.size) f.width
+-  let namesBase := names.base-st.pos
+-  let table := if reuse then st.bytes src else emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+-    f.putWord namesBase (f.rowSize false) nameBytes.size]
+-  let row := emit (zeros (f.stride false)) [(0,f.encode (stored.map (·.val) |>.getD existing.size) 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
+-    f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
+-    f.putWord 0 (f.rowAlignment false) 4]
+-  unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
+-  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
+-    (staged.size,nameBytes ++ zeros (tablePos-staged.size-nameBytes.size) ++ table ++ row)]
++  let (bound,ws) := directoryWrites src f st ss names ph staged.size pos va prior.size record.size payload.size
++    reuse (stored.map (·.val) |>.getD existing.size)
++  unless bound < f.limit do throw "cache directories exceed address width"
+   unless Header.preserves staged (Header.fileReaders after support.ranges ++ spans) ws do throw "cache metadata has another reader"
+   let out := emit staged ws
+   let (_,finalPs) ← Section.rows out true
+--- a/research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/ReusedCacheConstruction.lean
++++ b/research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/ReusedCacheConstruction.lean
+@@ -7,19 +7,6 @@
+ namespace ReusedCache
+ def spans (ps ss : Array Entry) (observed : List Area) := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
+     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
+-
+-def metadata (f : Format) (src : ByteArray) (st : Area) (ss : Array Entry) (ph : Entry)
+-    (edge index pos va size : Nat) : Nat × Writes :=
+-  let put := f.putWord ph.base
+-  let pg := [put (f.rowOffset true) pos,put (f.rowAddress true) va,put f.physical va,
+-    put (f.rowSize true) size,put f.memorySize size,put (f.rowAlignment true) 4]
+-  let tablePos := aligned edge f.width
+-  let table := st.bytes src
+-  let row := emit (zeros (f.stride false)) [(0,f.encode index 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) pos,f.putWord 0 (f.rowAddress false) va,
+-    f.putWord 0 (f.rowSize false) size,f.putWord 0 (f.rowAlignment false) 4]
+-  (tablePos+table.size+row.size,pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
+-    (edge,zeros (tablePos-edge) ++ table ++ row)])
+ 
+ structure Output (src desc : ByteArray) where
+   first : Writes
+@@ -42,14 +29,14 @@
+     (allowed : preserves src spansRead first = true)
+     (initial : Section.rows (emit src first) true = .ok (at0,staged)) (found : staged.find? (·.kind == 4) = some ph)
+     (edgeEq : edge = (emit src first).size)
+-    (lay := metadata f src st ss ph edge ix.val pos va record.size)
++    (lay := directoryWrites src f st ss nameTable ph edge pos va 0 record.size record.size true ix.val)
+     (width : lay.1 < f.limit) (hperm : preserves (emit src first) (fileReaders staged m.ranges ++ spansRead) lay.2 = true)
+     (last : Section.rows (emit (emit src first) lay.2) true = .ok (at1,final))
+     (reopened : final.find? (·.base == ph.base) = some p) {bytes : List ByteArray}
+     (hback : mappedNotes (emit (emit src first) lay.2) final p = .ok bytes) (right : bytes.all (· == record) = true)
+     (fmtEq : f = format src := by rfl) (bytesEq : record = encode f desc := by rfl)
+     (spansEq : spansRead = spans ps ss observed := by rfl)
+-    (layEq : lay = metadata f src st ss ph edge ix.val pos va record.size := by rfl) :
++    (layEq : lay = directoryWrites src f st ss nameTable ph edge pos va 0 record.size record.size true ix.val := by rfl) :
+     Editor.ResolutionNote.insert src desc none = .ok (emit (emit src first) lay.2) := by
+   subst lay spansRead record f
+   have noFourth (k : Entry → Bool) : ps.find? (fun p => p.kind == 4 && k p) = none := by
+@@ -66,15 +53,14 @@
+     Bool.or_true,Bool.and_true,hf,permNames,beq_self_eq_true,count,size,decide_true,
+     bind,Except.bind,pure,Except.pure,mem,ByteArray.empty_append]
+   simp only [chosen,allowed,↓reduceIte,
+-    initial,Option.all_none,Bool.and_true,found,ByteArray.size_empty,Nat.add_zero]
+-  simp only [Option.map_some,Option.getD_some,Nat.sub_zero,←edgeEq]
++    initial,Option.all_none,Bool.and_true,found,ByteArray.size_empty]
++  simp only [Option.map_some,Option.getD_some,←edgeEq]
+   erw [ite_eq_left width,ite_eq_left hperm,last]
+   simp only [reopened]
+   erw [hback]
+   simp only [right,↓reduceIte]
+-  rfl
+ 
+-attribute [local irreducible] metadata Dynamic.freshPlace readers mapped permitted Wheel.acquire verified
++attribute [local irreducible] directoryWrites Dynamic.freshPlace readers mapped permitted Wheel.acquire verified
+ 
+ structure Post (src desc : ByteArray) (first ws : Writes) (regions : List Area) (ph : Entry) (record : ByteArray) where
+   area : Area
+@@ -141,7 +127,7 @@
+   let stage := View.schedule src first
+   let ⟨(_,staged),initial⟩ ← Wheel.acquire (Section.rows stage true)
+   let ⟨ph,found⟩ ← (staged.find? (·.kind == 4)).attach
+-  let lay := metadata f src st ss ph stage.size ix.val pos va record.size
++  let lay := directoryWrites src f st ss nameTable ph stage.size pos va 0 record.size record.size true ix.val
+   let ⟨width⟩ ← verified (lay.1 < f.limit)
+   let result ← post src desc first lay.2 (fileReaders staged m.ranges ++ spansRead) ph record
+   return (by
