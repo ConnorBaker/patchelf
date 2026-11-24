@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T11:04:04Z",
+  "updated_utc": "2026-11-24T11:23:18Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "37d4007d6d4108198e8bcec9aaabc22fa1ce98dd",
-    "binary": "739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6",
+    "source": "4d139b33c6c0ae8bd543bc525159c6a215110969",
+    "binary": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/needed-listing/named-path/release/README.md",
+    "suite_receipt": "compact-editor/needed-listing/named-soname/verification/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,31 +30,31 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3864,
-      "lean_with_registered_proofs": 5887,
+      "ordinary_lean": 3872,
+      "lean_with_registered_proofs": 5895,
       "registered_names": 25,
       "distinct_statements": 24,
       "native_c": 123,
       "lake": 17,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4211,
+      "maintained_python_test_lines": 4297,
       "direct_proof_package_support": 107,
-      "total_editor_and_direct_proof_package": 6134,
+      "total_editor_and_direct_proof_package": 6142,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 6260,
+      "total_with_direct_release_authentication": 6268,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-named-set.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-selected-names.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "d2591cc91f91c14bfb883272c2eab73471d89c1c"
+    "proof_distribution": "4d139b33c6c0ae8bd543bc525159c6a215110969"
   },
   "current_gate": {
-    "status": "Selected 37d4007d6 (proof distribution d2591cc91) ships a fitting construction theorem for ordinary SET. The executable interprets ELF geometry, numeric operands and initialized objects through the same reads that supply preservation proofs. Reopening the named path admits some different string-table owners and rejects results where printed and loaded paths would disagree. Dash-prefixed filenames also work. Upstream remains 63 pass/2 fail/10 skip. Compared with 5fa144a4a, ordinary Lean grows 113 lines and registered-proof Lean grows 934. Whole-product concision remains open.",
-    "next_action": "Derive the output of replacing a dependency already offered by the original string pool. The NEEDED and independently linked version filename must both resolve, while the path, enrolled objects and moved package retain their required meanings. Share the role/spelling equation with SET where its occurrence-specific sites allow it. Price the full two-command guarantee. The official shared-string count and diagnostic script remain open.",
+    "status": "4d139b33c consumes the named SONAME rows for PRINT and the dependency and path rows for cache BUILD. The proposed Nix loader used its note on a working package. SET refuses a feasible equal-name identity on distinct owners. The fitting RUNPATH constructor remains shipped. Against 37d4007d6 the change costs eight ordinary and proof-inclusive lines, with the same 63 passes, two failures and ten skips.",
+    "next_action": "Derive the numeric fields of a resident dependency replacement from the source. Separate the structures which elect a version filename or a DYNAMIC row from the fields whose values a request changes. Price the complete command proof against fitting SET. On shared-rpath require the relocated package, original subscribers and original loader requirements to hold together before selecting a new placement.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -220,6 +220,16 @@
         "evidence": "compact-editor/argv-filenames/README.md",
         "release": "compact-editor/needed-listing/named-path/release/packages.md",
         "finding": "Unary options consume an operand with List.casesOn. Other words denote files, including literal -- and non-UTF8 dash-prefixed names. Earlier output and file writes survive a later file-open failure."
+      },
+      "resident_version_file": {
+        "source": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/README.md",
+        "result": "Eligible stored-index assignments give the actual ordered writes. The closed file theorem covers two originals and 18 requests. It reads projected geometry and operands and trusts one extra native-decision axiom. The comparison grows the 37d proof set by 296 lines before quoting the files. It remains research."
+      },
+      "selected_names": {
+        "source": "compact-editor/needed-listing/named-soname/README.md",
+        "resolver_law": "compact-editor/needed-listing/named-soname/CacheRoles.lean",
+        "consumer": "compact-editor/needed-listing/named-soname/proposed-loader/README.md",
+        "false_refusal": "compact-editor/needed-listing/named-soname/identity.py"
       }
     }
   },
@@ -240,7 +250,7 @@
     "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. The old-section modifier has qualified coverage. Regular-file POSIX arguments are supported. The version/help text, some diagnostics and FIFO response semantics differ from upstream.",
     "Extend changed-file construction beyond the canonical fitting RUNPATH theorem. That original-input constructor now predicts the quiet file action and derives fresh named and loader-linked path readings. General growing placements, independently chosen NEEDED and version-file indices and complete multi-file effects remain open.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Demonstrate a very small whole editor at matched behavior and guarantees. The direct proof distribution saved 1,223 authenticated build-input lines on 49fcd39bf at equal scope. Additional request and loader meanings have expanded the ordinary editor by 528 Lean lines since 18b26c364."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. The direct proof distribution saved 1,223 authenticated build-input lines on 49fcd39bf at equal scope. Additional request and loader meanings have expanded the ordinary editor by 536 Lean lines since 18b26c364."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
