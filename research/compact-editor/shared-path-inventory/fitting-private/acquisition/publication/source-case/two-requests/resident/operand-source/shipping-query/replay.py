@@ -16,10 +16,8 @@ here = Path(__file__).resolve().parent
 resident = here.parent.parent
 geometry = resident / 'geometry'
 repo = next(p for p in here.parents if (p / 'editor/proofs').is_dir())
-pin = '7b4c151868039630a07ecb40a892a10b69038cb4'
 sys.path.insert(0, str(geometry))
 geometry_reader = runpy.run_path(str(geometry / 'replay.py'))['original_reader']
-interfaces = json.loads((here / 'release.json').read_text())
 
 def run(args, **kw):
     return subprocess.run(args, check=True, **kw)
@@ -85,7 +83,13 @@ def stage(root, editor):
         f.write_text('import ReaderBridge\n'+text.replace('    unfold Image.operandQuery',
             '    rw [operandQuery_factored]\n    unfold Image.factored'))
 
-def replay(work, warm, battery):
+def replay(work, warm, battery, release, returns):
+    interfaces=json.loads((here/'release.json').read_text())
+    if release=='a7':
+        delta=json.loads((here/'release-a7.json').read_text())
+        for k in ['sources','oleans']: interfaces[k].update(delta.pop(k))
+        interfaces.update(delta)
+    pin=interfaces['release']
     run(['tar','-x'], cwd=work, input=run(['git','-C',repo,'archive',pin,'editor'],capture_output=True).stdout)
     editor=work/'editor'
     if warm is None:
@@ -129,12 +133,15 @@ def replay(work, warm, battery):
     for n in ['Main','SourceFile','Audit','Shipping']:
         print(n,len(closures[n]),sum(len((root/(m.replace('.','/')+'.lean')).read_bytes().splitlines()) for m in closures[n]),flush=True)
     run(['leanchecker','--fresh','Shipping'],cwd=root,env=env)
-    run([sys.executable,'-B',resident/'package-review.py',binary],cwd=root,env=env)
+    run([sys.executable,'-B',resident/'package-review.py',binary,pin],cwd=root,env=env)
+    if returns:runpy.run_path(str(here/'returned.py'))['check'](root,binary,env)
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--return-writes',action='store_true',help='also check the direct witnessed-writes option')
+    p.add_argument('--release',choices=['7b','a7'],default='a7')
     p.add_argument('--warm-editor',type=Path,help='verify and reuse a previously built selected distribution')
     p.add_argument('--batteries',type=Path,help='verified pinned checkout with Batteries.Tactic.OpenPrivate compiled')
     a=p.parse_args()
     with TemporaryDirectory(prefix='patchelf-shipping-reader-') as tmp:
-        replay(Path(tmp), a.warm_editor.resolve() if a.warm_editor else None, a.batteries.resolve() if a.batteries else None)
+        replay(Path(tmp), a.warm_editor.resolve() if a.warm_editor else None, a.batteries.resolve() if a.batteries else None, a.release, a.return_writes)

@@ -21,11 +21,11 @@ def load(path, symbol):
                   env={'LC_ALL': 'C', 'PATH': '/usr/bin:/bin', 'LD_BIND_NOW': '1'})
 
 
-def publication(work):
+def publication(work, revision):
     # Compile only the released interpreter adapter for the existing unchanged POSIX primitive.
     for leaf in ['Output.lean', 'output.cpp']:
         (work / leaf).write_bytes(sp.check_output(
-            ['git', '-C', HERE, 'show', '7088f4f21:editor/Editor/' + leaf]))
+            ['git', '-C', HERE, 'show', revision + ':editor/Editor/' + leaf]))
     setup = {'plugins': [], 'package': 'elf_editor', 'options': {}, 'name': 'Editor.Output',
              'isModule': False, 'importArts': {}, 'dynlibs': []}
     (work / 'setup.json').write_text(json.dumps(setup))
@@ -46,8 +46,8 @@ def publication(work):
     return execute
 
 
-def check(work, tool):
-    vm = publication(work)
+def check(work, tool, revision='7088f4f21'):
+    vm = publication(work, revision)
     providers = work / 'providers'
     providers.mkdir()
     spec = work / 'api.ver'
@@ -142,4 +142,4 @@ private def probe : IO Unit := do
 
 if __name__ == '__main__':
     with TemporaryDirectory(prefix='patchelf-versioned-package-review-') as tmp:
-        check(Path(tmp), Path(sys.argv[1]).resolve())
+        check(Path(tmp), Path(sys.argv[1]).resolve(), sys.argv[2] if len(sys.argv) > 2 else '7088f4f21')
