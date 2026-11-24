@@ -33,5 +33,20 @@
   "gnu_actions": 120,
   "in_place_actions": 5,
   "new_source_certificates": 4,
-  "new_source_refusals": 1
+  "new_source_refusals": 1,
+  "isolated_cold_replay": {
+    "exit": 0,
+    "source_cases": {
+      "mirror prior prediction: true": "[(1268, [17, 0, 0, 0]), (65176, [17, 0, 0, 0, 0, 0, 0, 0])]",
+      "dynamic prior prediction: false": "[(1268, [17, 0, 0, 0]), (65176, [42, 1, 0, 0, 0, 0, 0, 0])]",
+      "version prior prediction: false": "[(1268, [42, 1, 0, 0]), (65176, [17, 0, 0, 0, 0, 0, 0, 0])]",
+      "all prior prediction: false": "[(1268, [42, 1, 0, 0]), (65176, [42, 1, 0, 0, 0, 0, 0, 0])]",
+      "fixed prior prediction: false": "unavailable"
+    },
+    "kernel_roots": [
+      "Audit",
+      "Source",
+      "Editor.Dynamic (historical equivalence overlay)"
+    ]
+  }
 }
