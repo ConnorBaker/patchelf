@@ -1,0 +1,314 @@
+{
+  "sources": {
+    "alpha": {
+      "sha256": "84f90c3585d16bb80b5f9acdce16b3ec11f79ffa96246c6dbfd70b1b72d9dea1",
+      "geometry": {
+        "load_file_va_gaps": [
+          63412,
+          128948
+        ],
+        "largest_reclaimable": [
+          72,
+          20
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 78,
+        "original_indices_can_fit": false,
+        "interp": 19,
+        "interp_gap": 1,
+        "pool": 72,
+        "pool_gap": 0,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "unsupported architecture relocation",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_ALPHA_JMP_SLOT": 2
+      }
+    },
+    "ia64": {
+      "sha256": "3f2d11dda2cfb246a219cb03888c7f500d54875c154dfa90be4141696f303fae",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          2305843009213693952
+        ],
+        "largest_reclaimable": [
+          46,
+          32
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 63,
+        "original_indices_can_fit": false,
+        "interp": 24,
+        "interp_gap": 0,
+        "pool": 46,
+        "pool_gap": 0,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "unsupported architecture relocation",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_IA64_IPLTLSB": 2
+      }
+    },
+    "mips": {
+      "sha256": "9daee623022c6b9d5325d3bd755653a8933af3443d5695f34063b88e4922d659",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          65536
+        ],
+        "largest_reclaimable": [
+          134,
+          16
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 150,
+        "original_indices_can_fit": false,
+        "interp": 13,
+        "interp_gap": 3,
+        "pool": 133,
+        "pool_gap": 1,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "uninspected packed relocations",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_MIPS_JUMP_SLOT": 1
+      }
+    },
+    "mipsel": {
+      "sha256": "312a8b877d4e37b82f0fb412836053ef71d12ab7fe3fdc788846815b903707c1",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          65536
+        ],
+        "largest_reclaimable": [
+          134,
+          16
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 150,
+        "original_indices_can_fit": false,
+        "interp": 13,
+        "interp_gap": 3,
+        "pool": 133,
+        "pool_gap": 1,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "uninspected packed relocations",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_MIPS_JUMP_SLOT": 1
+      }
+    },
+    "pie-powerpc": {
+      "sha256": "568f2ca54f06695973ec6114ba29a05e753eb28a663d5c3b5cdc344d3a27c303",
+      "geometry": {
+        "load_file_va_gaps": [
+          62792,
+          128328
+        ],
+        "largest_reclaimable": [
+          152,
+          32
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 179,
+        "original_indices_can_fit": false,
+        "interp": 29,
+        "interp_gap": 3,
+        "pool": 152,
+        "pool_gap": 0,
+        "spare_rows": 4,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "uninspected relative relocation prefix",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_PPC_ADDR32": 5,
+        "R_PPC_JMP_SLOT": 6,
+        "R_PPC_RELATIVE": 19
+      }
+    },
+    "powerpc": {
+      "sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          65536
+        ],
+        "largest_reclaimable": [
+          74,
+          16
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 91,
+        "original_indices_can_fit": false,
+        "interp": 13,
+        "interp_gap": 3,
+        "pool": 74,
+        "pool_gap": 0,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "unsupported ELF32 relocation",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_PPC_GLOB_DAT": 1,
+        "R_PPC_JMP_SLOT": 3
+      }
+    },
+    "sh4": {
+      "sha256": "f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          65536
+        ],
+        "largest_reclaimable": [
+          80,
+          20
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 97,
+        "original_indices_can_fit": false,
+        "interp": 19,
+        "interp_gap": 1,
+        "pool": 80,
+        "pool_gap": 0,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "unsupported ELF32 relocation",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_SH_GLOB_DAT": 1,
+        "R_SH_JMP_SLOT": 4
+      }
+    },
+    "sparc": {
+      "sha256": "0e7fac1ae9b554df264028de3c7673482c8b38310c17066fdfb1b48d446ccfb7",
+      "geometry": {
+        "load_file_va_gaps": [
+          0,
+          65536
+        ],
+        "largest_reclaimable": [
+          74,
+          20
+        ],
+        "two_ranges_fit_optimistic": false,
+        "minimal_named_pool": 91,
+        "original_indices_can_fit": false,
+        "interp": 19,
+        "interp_gap": 1,
+        "pool": 74,
+        "pool_gap": 0,
+        "spare_rows": 5,
+        "path_present": false
+      },
+      "objects": "ok",
+      "image": "ok",
+      "relocations": "unsupported ELF32 relocation",
+      "operands": "unsupported ELF relocation ABI",
+      "pages": "[4096, 8192, 16384, 32768, 65536]",
+      "commands": {
+        "interp": "patchelf: uninspected interpreter memory readers",
+        "rpath": "patchelf: unsupported ELF relocation ABI",
+        "both": "patchelf: uninspected interpreter memory readers"
+      },
+      "relocation_kinds": {
+        "R_SPARC_GLOB_DAT": 1,
+        "R_SPARC_JMP_SLOT": 3
+      }
+    }
+  },
+  "package": {
+    "5": {
+      "source": "921f86482c6bac9b2e63659487ad08de13bf4a9296342b443dc02e1c76f7f7ea",
+      "output": "400f2df63309e2cb02c6762e5d1711b64cd7c3e25594d4bed53688ff4393d942",
+      "before": 708,
+      "after": 784,
+      "changed_bytes": 29,
+      "live": 65
+    },
+    "6": {
+      "source": "fd0f8c26236beb7b893ff014d52d95ab29da2314ec1a2440f46f4733f753adcf",
+      "output": "1fedefa127c610fab1e3aeda2f45da9ab0cb039fcdb181e0df71019bb3908a15",
+      "before": 708,
+      "after": 708,
+      "changed_bytes": 1,
+      "live": 47
+    },
+    "installed": {
+      "source_sha256": "04feea05341b6a8d90a43d23a5841bccc0bdd184331166c6f7675f359ef986ef",
+      "version": "5.3.15(1)-release",
+      "size": 1262448,
+      "interpreter_bytes": 84,
+      "original_loader": "/nix/store/cjcj20n6xa0hs5cd0adwx47g058c6z72-glibc-2.42-67/lib/ld-linux-aarch64.so.1"
+    }
+  }
+}
