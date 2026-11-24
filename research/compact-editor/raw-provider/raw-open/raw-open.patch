@@ -1,0 +1,61 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -36,14 +36,17 @@
+   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
+   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+ 
++@[extern "editor_provider_header"]
++private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
++
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+     A malformed header always raises an error here. Upstream 2b4b49d
+     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
+ def provider (requester path : ByteArray) : IO Bool := do
+-  let some name := String.fromUTF8? path | throw (IO.userError "provider path is not UTF-8")
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
++  let name := (String.fromUTF8? path).getD (reprStr path.data)
+   try
+-    let header ← IO.FS.withFile name .read fun h => h.read 52
++    let header ← providerHeader (path.push 0) name
+     if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
+     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
+     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
+--- a/editor/Editor/output.c
++++ b/editor/Editor/output.c
+@@ -3,6 +3,7 @@
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <limits.h>
++#include <stdio.h>
+ #include <string.h>
+ #include <sys/stat.h>
+ #include <unistd.h>
+@@ -16,6 +17,28 @@
+                      : access(name, F_OK) == 0;
+ }
+ 
++/* Read an Elf32_Ehdr-sized prefix. The caller rejects embedded NUL and appends one. */
++LEAN_EXPORT lean_obj_res editor_provider_header(b_lean_obj_arg path, b_lean_obj_arg label) {
++    int fd = open((const char *)lean_sarray_cptr(path), O_RDONLY | O_CLOEXEC);
++    if (fd < 0) return lean_io_result_mk_error(lean_decode_io_error(errno, label));
++    FILE *file = fdopen(fd, "rb");
++    if (!file) {
++        int error = errno;
++        close(fd);
++        return lean_io_result_mk_error(lean_decode_io_error(error, label));
++    }
++    lean_object *bytes = lean_alloc_sarray(1, 0, 52);
++    size_t count = fread(lean_sarray_cptr(bytes), 1, 52, file);
++    int error = count == 0 && ferror(file) ? errno : 0;
++    fclose(file);
++    if (error) {
++        lean_dec(bytes);
++        return lean_io_result_mk_error(lean_decode_io_error(error, NULL));
++    }
++    lean_sarray_set_size(bytes, count);
++    return lean_io_result_mk_ok(bytes);
++}
++
+ LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+     const char *name = lean_string_cstr(path);
+     if (strlen(name) != lean_string_size(path) - 1)
