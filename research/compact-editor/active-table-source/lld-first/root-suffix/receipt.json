@@ -1,0 +1,111 @@
+{
+  "axioms": "'RootSuffix.joint_iff' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "compiled_lld": {
+    "original": {
+      "status": 0,
+      "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked= active= value=42",
+      "symbol": "0x220bf0"
+    },
+    "process": {
+      "status": 1,
+      "stdout": "linked_table=0x220bf0 active_table=0x220be0 linked= active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+      "symbol": "0x220be0"
+    },
+    "result": {
+      "active_root": 2231264,
+      "readers": [
+        {
+          "read": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "runpath_rows": [
+            [
+              0,
+              2165024
+            ]
+          ],
+          "stop_at_row": 26,
+          "string_table_va": 2363464
+        },
+        {
+          "read": "",
+          "runpath_rows": [],
+          "stop_at_row": 25,
+          "string_table_va": 2363464
+        }
+      ],
+      "second_root": 2231280,
+      "sha256": "81df9dbf1fa40ebe205472c73b0478ad22927338c785996e3bffd4d355414189"
+    },
+    "source": "8cae073e7b2ea5886557a2c06fd8a20c67784f0b4b0c525a145b26c06cd5b18f"
+  },
+  "editor": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "gnu_existing": {
+    "file_second_row_control": {
+      "active_root": 4324808,
+      "readers": [
+        {
+          "read": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "runpath_rows": [
+            [
+              1,
+              187
+            ]
+          ],
+          "stop_at_row": 26,
+          "string_table_va": 4197232
+        },
+        {
+          "read": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "runpath_rows": [
+            [
+              0,
+              187
+            ]
+          ],
+          "stop_at_row": 25,
+          "string_table_va": 4197232
+        }
+      ],
+      "second_root": 4324824,
+      "sha256": "c28314d7c68ce1bc7a0c8dda199c450efb5fb35beaa82e7242a835da16aafeb8"
+    },
+    "original": {
+      "status": 0,
+      "stdout": "linked_table=0x41fdc8 active_table=0x41fdc8 linked=/short active=/short value=42",
+      "symbol": "0x41fdc8"
+    },
+    "process": {
+      "status": 0,
+      "stdout": "linked_table=0x41fdc8 active_table=0x41fdc8 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+      "symbol": "0x41fdc8"
+    }
+  },
+  "proof_source": "392703b1941fe471ac03553830d08214620cf00a",
+  "upstream_lld": {
+    "package_value": 42,
+    "result": {
+      "active_root": 2230576,
+      "readers": [
+        {
+          "read": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+          "runpath_rows": [
+            [
+              0,
+              2164832
+            ]
+          ],
+          "stop_at_row": 26,
+          "string_table_va": 2362776
+        },
+        {
+          "read": "",
+          "runpath_rows": [],
+          "stop_at_row": 25,
+          "string_table_va": 2362776
+        }
+      ],
+      "second_root": 2230592,
+      "sha256": "4549981828a7a4888632949a4bcd16fe2714ba081ced406e259a289cd518489f"
+    },
+    "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
+  }
+}
