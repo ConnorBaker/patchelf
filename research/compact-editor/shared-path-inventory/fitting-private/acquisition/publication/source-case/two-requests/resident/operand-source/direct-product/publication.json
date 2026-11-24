@@ -1,0 +1,81 @@
+{
+  "base": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c",
+  "source_tree": "65ac7182de4e77f11179a76b6aa68036e9a20628",
+  "native": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
+  "published_source": "f2a6ebc28",
+  "suite": "08e36c95a",
+  "ecosystem": "d13e332b5",
+  "resident_controls": [
+    "independent 4289f909082523b138c41fef19241eb6e11655b8e84367f8a22ac141d3214805 (28, 53, 53) (17, 127) accepted [1, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]",
+    "high 2230e4c70116471473a689fb8683032cada3a736384fd1d088a37d17bac6fc4d (28, 53, 53) (17, 0) accepted [1, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]",
+    "low bb946a58e3f244eab4d4536acd8c1302164d81e392ed25fde46c7e91fc5cd592 (28, 53, 53) (17, 53) declined [1, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]"
+  ],
+  "gnu_importers": [
+    "bfd (43, 22, 22) to (43, 51, 51) pool at 672 provider 31 to 79, marker 107",
+    "bfd-stripped (43, 22, 22) to (43, 51, 51) pool at 672 provider 31 to 79, marker 107",
+    "gold (110, 38, 38) to (110, 118, 118) pool at 720 provider 31 to 79, marker 107",
+    "gold-stripped (110, 38, 38) to (110, 118, 118) pool at 720 provider 31 to 79, marker 107"
+  ],
+  "in_place": [
+    "bfd in-place mtime changed; bytes = explicit output; quiet; provider=79 marker=107",
+    "bfd-stripped in-place mtime changed; bytes = explicit output; quiet; provider=79 marker=107",
+    "gold in-place mtime changed; bytes = explicit output; quiet; provider=79 marker=107",
+    "gold-stripped in-place mtime changed; bytes = explicit output; quiet; provider=79 marker=107"
+  ],
+  "returned_writes": [
+    "bfd: certified bytes equal ordinary output, write sizes [4, 8]",
+    "bfd-stripped: certified bytes equal ordinary output, write sizes [4, 8]",
+    "gold: certified bytes equal ordinary output, write sizes [4, 8]",
+    "gold-stripped: certified bytes equal ordinary output, write sizes [4, 8]"
+  ],
+  "unrelated_package": [
+    "resident.so source certificate True offsets (65, 36, 36) (65, 1, 1) pool 600 600 client 28 -> 48, object 107",
+    "absent.so source certificate False offsets (65, 36, 36) (65, 83, 83) pool 600 984 client 28 -> 48, object 107"
+  ],
+  "inputs_and_outputs": {
+    "bfd": {
+      "input": "280cf65a4e4e9bc8bd58ed941867341df1ce507b42faaac00c69baeb0d012431",
+      "output": "fd5c21179e33aad80f1a9360eda1337b90dc974df53a3ffcbb6d7a7e505b4cd5"
+    },
+    "bfd-stripped": {
+      "input": "33ce0560b5d947e3f547aae29d6de171bbc5dc8f1f0469f02107e6f71e252f4e",
+      "output": "91d50815af26ae00e6b31414f072bc439bbcdc848490fbf9ac661d3ecfe4dc78"
+    },
+    "gold": {
+      "input": "9e3e7f728e483a6e91057496e461c60a43632ec84efdbc759ef5c04df77ceab0",
+      "output": "8592cad7821c2d280dcb763e9ac31b5ad0c9e565d17176ba305702cbc66e27c0"
+    },
+    "gold-stripped": {
+      "input": "35af8eedabc4476054547c0ccfeccf64a4ccb43afa9d88642afb817078bfd96a",
+      "output": "9f53815413c23074ce9b0758849286b2b924e7719287810419f288361916d065"
+    }
+  },
+  "fresh_kernels": [
+    "private editable Audit",
+    "second standard direct_release.py Audit"
+  ],
+  "ordinary_main_unchanged": true,
+  "matched_existing_reader_package": {
+    "editor_sha256": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
+    "cost": {
+      "main_closure": 3888,
+      "product_proof_modules": 668,
+      "clients": 2771,
+      "C": 101,
+      "Lake": 18
+    },
+    "release_support": {
+      "proof_package": 108,
+      "product_pins": 6,
+      "verifier": 94,
+      "receipt": 26
+    },
+    "bindings": {
+      "product": "79de2b9d3cc171419c3a570de1825e493e68925af271091718df77be3a579c0f",
+      "proofs": "3affb8d47d13d3702809f34eaa4dcc152491e55ea456a947d6026b74af82dd0d",
+      "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c",
+      "product_interfaces": "9a87c195a7ed78f1263b2adcc6f5edafc38905ef58c478fd25687876ba4f9078",
+      "proof_interfaces": "42a2a6d2c5622e21d5d928b0d285030d5d43b4d34907545be6cdb9d9498d41ab"
+    }
+  }
+}

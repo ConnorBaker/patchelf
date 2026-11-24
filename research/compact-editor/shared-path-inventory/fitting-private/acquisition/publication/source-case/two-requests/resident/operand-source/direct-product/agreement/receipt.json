@@ -1,0 +1,41 @@
+{
+  "base": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c",
+  "shipping_native": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
+  "shipping_source_receipt": "35853cac1d48b885a3b80efd9bb54a90d81201e133e7001903c63ec42b32f07a",
+  "source_receipt": "83341b55f764fd71db5ffc1388b7b28c7823c63e2aaa664a5e027a27cfcd1999",
+  "direct_tree": "65ac7182de4e77f11179a76b6aa68036e9a20628",
+  "direct_native": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "comparison_inputs": {
+    "DirectNames.lean": "0389fc599590b72bb3063df89da95d674031d8f579c2640fdbd33683ad49dab2",
+    "FileMeaning.lean": "3e4cc5d239ce09f2dd2781ee43a35a1e2e4c7ab1a14bf08e64bb7634d8f63ef9",
+    "Matched.lean": "ab9f5015ef9b66c0704b7572db5c9b3e1dad5fa567c03c073e10fb2d91277cef",
+    "replay.py": "89d56a5a38ae9d8dff1b22a808438bd26711f8fc51620b89d8ed1b1e29bf7779"
+  },
+  "checked": {
+    "old": "leanchecker --fresh FileMeaning",
+    "direct": "leanchecker --fresh DirectNames",
+    "complete_all_inputs": [
+      "VersionPermission.wholeValue",
+      "FileMeaning.publicNames",
+      "FileMeaning.publicPrediction"
+    ],
+    "successful_source": [
+      "VersionPermission.publicPermit"
+    ],
+    "both_returned_the_plans": [
+      "FileMeaning.publication"
+    ],
+    "direct_definitional_binding": [
+      "NeededGeometry.directGeometry",
+      "VersionPermission.product",
+      "FileMeaning.directNames",
+      "FileMeaning.directPrediction"
+    ]
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}
