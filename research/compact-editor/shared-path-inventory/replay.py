@@ -52,6 +52,23 @@ def pool(file):
     return loc,loc-st[4],st[3]+loc-st[4],record,sym[6]
 
 
+def pool_inventory(file):
+    b=file.read_bytes(); ss=sections(b)[2]
+    sym=next(row for row in ss if row[1]==11); st=ss[sym[6]]
+    extent=b[st[4]:st[4]+st[5]]; covered=set()
+    for row in range(sym[4],sym[4]+sym[5],sym[9]):
+        index=struct.unpack_from('<I',b,row)[0]
+        covered.update(range(index,extent.index(0,index)+1))
+    following=min((s[4] for s in ss if s[1]!=8 and s[5] and s[4]>=st[4]+st[5]),default=len(b))
+    names=ss[struct.unpack_from('<H',b,62)[0]][4]
+    sites={}
+    for pos in range(len(b)):
+        if b.startswith(NAME+b'\0',pos):
+            sites[hex(pos)]=[b[names+s[0]:b.index(0,names+s[0])].decode() for s in ss
+                             if s[1]!=8 and s[4]<=pos<s[4]+s[5]]
+    return st[5],len(covered),following-st[4]-st[5],sites
+
+
 def check(ref, compact, official, d):
     src=d/'original.so'
     source=ROOT/'tests/shared-rpath.c'
@@ -77,7 +94,9 @@ def check(ref, compact, official, d):
         lines=cmd('strings',file).splitlines()
         return sum(NAME in l for l in lines),sum(b'XXXXXXXX' in l for l in lines)
     n=inventory(src)[0]
-    print('original',hashlib.sha256(src.read_bytes()).hexdigest(),inventory(src))
+    print('original',hashlib.sha256(src.read_bytes()).hexdigest(),inventory(src),pool_inventory(src))
+    width,used,gap,_=pool_inventory(src)
+    assert width==used and gap<len('shrt_rpth')+1
     profiles=[(compact,()),(ref,()),(ref,('--no-sort',)),(ref,('--no-clobber-old-sections',)),(ref,('--no-sort','--no-clobber-old-sections'))]
     for tool,flags in profiles:
         inventory_rows=[]
@@ -86,6 +105,7 @@ def check(ref, compact, official, d):
             cmd(tool,*flags,'--set-rpath',path,'--output',out,before)
             assert cmd(tool,'--print-rpath',out)==path.encode()+b'\n' and NAME in cmd('nm','-D',out)
             inventory_rows.append(inventory(out))
+            if tool==compact and name=='long': print('compact long inventory',pool_inventory(out))
         print(tool.name,flags,inventory_rows)
         copies=n+int(tool==compact or '--no-clobber-old-sections' in flags)
         extra=int('--no-clobber-old-sections' in flags)
