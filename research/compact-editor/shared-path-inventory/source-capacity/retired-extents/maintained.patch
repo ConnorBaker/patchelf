@@ -1,0 +1,44 @@
+--- a/editor/tests/comparison.py
++++ b/editor/tests/comparison.py
+@@ -104,6 +104,33 @@
+             break
+         words.setdefault(tag, []).append(off+8)
+     return data[linked[4]:linked[4]+linked[5]], words, shoff + table[6]*entsize
++
++
++def retired_object(reference, compact, work):
++    src, out = work/'shared-path', work/'moved-path'
++    old, new = b'a_symbol_name\0', '$ORIGIN/much-longer-private-path'
++    library(src, 'char a_symbol_name[4]; int observe(void){return a_symbol_name[0];}',
++            '-Wl,--disable-new-dtags,-rpath=a_symbol_name')
++    data = bytearray(src.read_bytes())
++    rows = sections(data)[2]
++    pool, words, _ = dynamic(data)
++    index, = struct.unpack_from('<Q',data,words[15][0])
++    assert pool[index:index+len(old)] == old
++    sym = next(row for row in rows if row[1] == 11)
++    record = sym[4] + sym[9] * rename.symbol_names(src, sections).index('a_symbol_name')
++    linked = rows[sym[6]]
++    offset = linked[4] + index
++    for width in (4,14):
++        struct.pack_into('<HQQ',data,record+6,sym[6],linked[3]+index,width)
++        src.write_bytes(data)
++        assert run([work/'load',src]).stdout == '97\n'
++        for tool in (reference,compact):
++            for flags in ([],['--no-clobber-old-sections']):
++                run([tool,*flags,'--set-rpath',new,'--output',out,src])
++                expected = old if flags else (b'Z'*len(old) if tool == reference else old[:width]+bytes(len(old)-width))
++                assert out.read_bytes()[offset:offset+len(old)] == expected
++                assert run([work/'load',out]).stdout == f'{expected[0]}\n'
++                assert run([tool,'--print-rpath',out]).stdout == new+'\n'
+ 
+ 
+ def dash_filenames(reference, compact, work):
+@@ -661,6 +688,7 @@
+         reference = upstream(work)
+         libraries(work)
+         identity_publication(reference, args.editor.resolve(), work)
++        retired_object(reference, args.editor.resolve(), work)
+         dash_filenames(reference, args.editor.resolve(), work)
+         no_sort(reference, args.editor.resolve(), work)
+         runtime_symbols.check(args.editor.resolve(), work, library, sections, dynamic, run)
