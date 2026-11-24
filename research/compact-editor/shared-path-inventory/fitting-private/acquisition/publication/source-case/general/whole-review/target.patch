@@ -1,0 +1,41 @@
+--- a/proofs/Audit.lean
++++ b/proofs/Audit.lean
+@@ -0,0 +1 @@
++import Slot
+@@ -35 +36 @@
+-      ``Editor.Dynamic.neededLines_source] do
++      ``Editor.Dynamic.neededLines_source, ``Fit.qualify] do
+--- a/proofs/lakefile.toml
++++ b/proofs/lakefile.toml
+@@ -6 +6 @@
+-maxHeartbeats = 200000
++maxHeartbeats = 1500000
+@@ -19 +19 @@
+-roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot"]
++roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Complete", "Retirement", "Local", "GeneralNumeric", "Slot"]
+--- a/proofs/Complete.lean
++++ b/proofs/Complete.lean
+@@ -8 +7,0 @@
+-open private att okBind from Source
+@@ -49 +48 @@
+-    simpa only [numeric,okBind] using original
++    simpa only [numeric,bind,Except.bind] using original
+@@ -67 +66 @@
+-    · simp only [a,b,okBind,beq_self_eq_true]; rfl
++    · simp only [a,b,bind,Except.bind,beq_self_eq_true]; rfl
+@@ -78,2 +77,2 @@
+-    simp only [edit,realize,att imageSrc,okBind,att original,program,Bool.true_or,yes,
+-      att sourceReads,att retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
++    simp only [edit,realize,witness_ok imageSrc,bind,Except.bind,witness_ok original,program,Bool.true_or,yes,
++      witness_ok sourceReads,witness_ok retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
+@@ -81 +80 @@
+-      ite_false,att reopened,keeps,att named.1,named.2,win,true_and,eq_self,dite_true]
++      ite_false,witness_ok reopened,keeps,witness_ok named.1,named.2,win,true_and,eq_self,dite_true]
+@@ -84 +83 @@
+-    simp only [att fEq,okBind,keeps,att nEq,named.2,win,and_self,eq_self,dite_true]
++    simp only [witness_ok fEq,bind,Except.bind,keeps,witness_ok nEq,named.2,win,and_self,eq_self,dite_true]
+--- a/proofs/Roster.lean
++++ b/proofs/Roster.lean
+@@ -1 +1 @@
+-import Source
++import Winner

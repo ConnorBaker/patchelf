@@ -1,0 +1,198 @@
+{
+  "base": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
+  "candidate_product_patches": [
+    "publication/query-locality/demand.patch",
+    "publication/query-locality/numeric/operands.patch"
+  ],
+  "prospective_direct_measures": {
+    "editor_sha256": "26aedc6a15c54f3d73ed51af1ffa1eb1db7e84c5ca577dd9c93fd9835583a70d",
+    "cost": {
+      "main_closure": 3832,
+      "product_proof_modules": 682,
+      "clients": 1249,
+      "C": 123,
+      "Lake": 17
+    },
+    "bindings": {
+      "product": "d6d55d6d2d36af13ec932fc3fe82d7ed8f2bc883d415ff031e95b3229f429940",
+      "proofs": "1c1bd751e3784b035786b59047fa171e89ecd2a00756d79833b459724cc06860",
+      "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c",
+      "product_interfaces": "0dfe9badc3266b43793e760db94b548d941c6ae01e27584f9905ab74aac355d6",
+      "proof_interfaces": "2fd82f1c3641b7dfbfcc779f9f5e6fa36263edad3961f277d07ef6dc61bd663d"
+    },
+    "release_support": {
+      "proof_package": 107,
+      "product_pins": 6,
+      "verifier": 94,
+      "receipt": 26
+    }
+  },
+  "temporary_direct_editor_tree": "a1bf693c145612d47262cd7687ebd10108b5d7a4",
+  "pruning": {
+    "full_private": {
+      "main_closure": 3832,
+      "product_proof_modules": 682,
+      "clients": 1315,
+      "C": 123,
+      "Lake": 17
+    },
+    "cut_private": {
+      "main_closure": 3832,
+      "product_proof_modules": 682,
+      "clients": 1251,
+      "C": 123,
+      "Lake": 17
+    },
+    "cut_shared": {
+      "main_closure": 3832,
+      "product_proof_modules": 682,
+      "clients": 1249,
+      "C": 123,
+      "Lake": 17
+    },
+    "original_private_lines": 6166,
+    "original_cut_private_lines": 6102,
+    "direct_proof_modules": {
+      "Frame": "34658a61e8d65307fcc225ab4e2cd44b432e7bd0f45a0b87192ebaab0c7d4c39",
+      "Winner": "94a7cc146817dd1adb7938c43b3bb48ff3f8f883a17efb3fbc7fa0aa5569e57b",
+      "Roster": "5d10c77a04cab362d930c0cc7a19eeadb8e6b47d5ccdbb8175154ec9163ce353",
+      "Public": "29d8ff2e45e17e1a9a9358b8cedd351aba07e2918df61238a706d6078b0fec05",
+      "Complete": "bf635c14d327db7b87f9000288fc065f26fb7fb46819baf4578e163bb6667c82",
+      "Local": "e507dbbc3a1dca3ce24bf12f32b1891f99d7a9d8b2c9640f9788bad43c4bfcf3",
+      "GeneralNumeric": "3203f58b1a753c662689a02c73692065eedb6314e020c822411b603da7dc4a90",
+      "Retirement": "3ec9e2fa64f53f0f4041da4da5488a673f283a32cd039421b3c7b025421e9247",
+      "Slot": "0c1397503b61e7d4d8e66b33513a79b43f329b032809f81ba6e7de64c70b2f62"
+    },
+    "source_ranges_reached": 56,
+    "source_ranges_total": 56,
+    "all_constants_reached": 185,
+    "all_constants": 233
+  },
+  "public_types": {
+    "CommandLaw.argument_literal.type": "11eb98dba07dfe99eaffebdd5b2152b59be17ff7cd3142e456ac5f1a514e086b",
+    "CommandLaw.bytes_ofBytes.type": "c3b4c1f8112580ca43c15842494fb240ddf4ff671f159cf66f74a715f97221e0",
+    "CommandLaw.literal_joined.type": "5cc6ba5a9c23a9fa21097c2a10077994bcfd38a5daccb3b24417b04278c53e78",
+    "Editor.Dynamic.neededLines_source.type": "6c97c478373bb24233c65426c6a1bc6ad099112323b0af68f9a5a3b6c4148a7a",
+    "Fit.Published.rhs": "532500401ac28a20bc826a08d166f2410690a00d6147ab5977d5777e75190d45",
+    "Fit.Published.type": "628e8d49d6c94fa4b1be3769464289dc07fc946337e6212b2bb28bcba62c4d01",
+    "Fit.qualify.type": "7dcd006426bc50c87ff1c36ce6ec0c105939ac7d8c2f15f4c637d42485e12f0e",
+    "mainBytes_text.type": "07411f57ea9673d374b77e7b801918b512ebf1b93651b8c6123048b4d9c5af1e"
+  },
+  "original_19_sha256": "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4",
+  "fresh_kernel": {
+    "package": "Audit",
+    "registered_release_names": 24,
+    "additional_definition": "Fit.qualify",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "maintained": {
+    "counts": {
+      "cpp": 373,
+      "editor": 611,
+      "other": 778,
+      "qemu-aarch64_be": 16,
+      "qemu-arm": 29,
+      "qemu-armeb": 20,
+      "qemu-i386": 33,
+      "readelf": 236,
+      "scanner": 10
+    },
+    "tools": {
+      "editor": "26aedc6a15c54f3d73ed51af1ffa1eb1db7e84c5ca577dd9c93fd9835583a70d",
+      "scanner": "5cc0af00f33d7bed8c1285da9c08df42f813ddeaab0a6cb937b91a6575a4ba38",
+      "cpp": "07d2831732006200719cba43744cf72b81d4a0ed0398c0a380d84f5af20287a5",
+      "qemu-aarch64_be": "beecfd7019ff74e6f5d62303424f2768852bafef437b98870d00baddbf0b273b",
+      "qemu-armeb": "054e6fdfc682b7c808d5bc47b4b19a31217ae65e73d584ef9285cdba8477dc3c",
+      "qemu-i386": "703315c245bb39979cd21d94e91ab762f470db18c5c84e563a3b9c3616222d82",
+      "qemu-arm": "5f45dbd76b21ae0286f01bdc3f6bdf905face628ffccbf1398a6f5f72f0a021b"
+    },
+    "tests": {
+      "armhf_prefix.py": "0ceab334aed6dca3d6ee3d746e1402d70e8c422a7af96f05ec0a72e70b867a9b",
+      "comparison.py": "97c488a47f5688071ed4d7a2492c6fa3e22c9b1b4921e3bf8c9226f4ad81af60",
+      "debug_permissions.py": "34e8a6a30ad3090eec3e34756852bbf2fc4f161448a90e0179b50ee0664e2292",
+      "deletion.py": "bd027cc742b53c8dc1d4df5329ce17d8821741088c220fe2a01854fa9067e957",
+      "dynamic_objects.py": "0387221c33c17f7c4b2607c42a77468d27ef01df8c5d984746a2f5687f86c498",
+      "foreign_formats.py": "587570eb5207b1ebc7a58b87e2d2e82d019d6b58dae51c9583a2b03e93d8ee5e",
+      "foreign_readers.py": "f2f1c19f4039e3e253645b60127cf8e714381eea342bf6e0c0bc61047ab96d58",
+      "i386_paths.py": "d350b518e7de793c5133e4f3b38acf7d90563a3ef17533c3bb1ad4c284caf661",
+      "interpreter.py": "734a9660bc5387221dc470f69f8fe5f0491fbcf72ef5e92874e55bac9ad8af0f",
+      "nodeflib_formats.py": "cc30567295d9974de5d40505fce19a2b369795ef326181450d4b6497c26645b1",
+      "package_options.py": "fb0e74da687c5c262b38b8f47998fadb8d000c25977a31b28ef90271537af687",
+      "page_size.py": "05e34928cf51182ffd20654e3eb6c317f83fb1708eccd86df42d20cc7c1ebb2d",
+      "path_consumers.py": "986dd2c44d8fe6646a9a345378738cd5875cbf74700ad10e36e34f8f0ad326b7",
+      "path_formats.py": "7ff5263b1dc8e6e30b91204ed9a29e42d7c66768626a7f4d94e24594e3a5c4dc",
+      "prepend.py": "b8203d3489867634da60e5942a7580317d440973b5d673ecc05c6377c96e032d",
+      "program_headers.py": "ae24fe8a65e7295d2685d3aac3d05194d338957a092007a1976d3dd86f0d03c0",
+      "relocated_package.py": "6922ddccd1b775a5e4fec88ef782d6632adc7d505bb4ae04c882b2a5ea4034da",
+      "rename.py": "b8f2f1b8bd79bb0322a81dd78ac5a5af26f1e6a62439426a659f42c00baeba7c",
+      "rename_lookup.c": "c062863799203869791e6b55334664b00bf478b0cfb5e94c2577706d89689d23",
+      "resolution_note.py": "d6c096afea0e4f5036dd6bd9d92162c73a3438d0df2e3741202f87bb27ef1327",
+      "runtime_symbols.py": "a7947f6f448b8295f68b9b746d85e01e932062bfc2039e9fbb531590e6c1734e",
+      "soname.py": "e7e977bfb2bba0df2b24aea50ec6478be62c1bef806bd5e5fb1484c45a7a0465",
+      "stack.py": "cea77de6c61b23f4864697c124318e67b7a3149d6be166983a4a4bd9805dbaab",
+      "startup_words.py": "882bf2e15c6f286e3812814486cd783181107e78e24d64e1bd2121112b38b0dd"
+    }
+  },
+  "installed": [
+    {
+      "package": "nix",
+      "source": "a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a",
+      "request": "/tmp/p9hemc2q3/n",
+      "output": "7445c59967d6bfe5def5dfc9ade08f52418a2ecd2d196d566130bdd701de4e39",
+      "text": "Hello, world!\n",
+      "mode": "short",
+      "nar": [
+        "cjcj20n6xa0hs5cd0adwx47g058c6z72"
+      ]
+    },
+    {
+      "package": "nix",
+      "source": "a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a",
+      "request": "/tmp/p9hemc2q3/nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "output": "619570e9654e87ac30475abd6bd0035dd02371f2904fdc751533965c2cdb235c",
+      "text": "Hello, world!\n",
+      "mode": "long",
+      "nar": [
+        "cjcj20n6xa0hs5cd0adwx47g058c6z72"
+      ]
+    },
+    {
+      "package": "conda",
+      "source": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+      "request": "/tmp/p9hemc2q3/c",
+      "output": "543412d9e582a956548d960d76a24ab2b43ff0258aed44d084c65e02e1f5dad0",
+      "text": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***\n",
+      "mode": "short",
+      "nar": []
+    },
+    {
+      "package": "conda",
+      "source": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+      "request": "/tmp/p9hemc2q3/cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "output": "b8539b8dedbbd4cf8fe83178d5e54dc5903564a55b8922eb713b4605c56e4097",
+      "text": "*** Zstandard CLI (64-bit) v1.5.7, by Yann Collet ***\n",
+      "mode": "long",
+      "nar": []
+    },
+    {
+      "package": "Conda zstd DSO",
+      "source": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "output": "99c983cc0a43a5ac57c903f4f0a6acc5d5a056b048bc0896efd1878a9a867c14",
+      "loader": "before dlopen\nafter dlopen\n10507 15000 33 58fb66c72338aa774dc9304c58925d1cf52bb4599e4310aab7384ed66fbe0c6d\n"
+    }
+  ],
+  "official": {
+    "commit": "88d14c21d",
+    "file": "publication/query-locality/numeric/validation.json.gz",
+    "pass": 63,
+    "fail": 2,
+    "skip": 10,
+    "distinct_scripts": 74
+  },
+  "target_patch_sha256": "2b5e4e7efbdcd45c0aeb5190c788cb18698f2fefc2310feed006bed0072698a9",
+  "general_public_sources": "e68aca1c18f1ba76d3c9a9adf971b7a57f787753"
+}
