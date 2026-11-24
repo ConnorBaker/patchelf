@@ -100,7 +100,7 @@ Print and edit in the same command. Inputs are processed in order.
   --print-execstack   --clear-execstack   --set-execstack
   --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
   --build-resolution-cache   --rename-dynamic-symbols MAP
-  --page-size BYTES   --output FILE   --version   --help, -h"
+  --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
 
 /-- An informational option finishes here, before opening any input ELF. -/
 private def options (c : Command) : List String → IO (Option Command)
@@ -145,6 +145,7 @@ private def options (c : Command) : List String → IO (Option Command)
   | "--add-needed" :: name :: xs => do
     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
+  | "--no-sort" :: xs => options c xs
   | "--remove-rpath" :: xs => options {c with removePath := true} xs
   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
   | "--set-rpath" :: path :: xs => do options {c with setPath := some (← argument path)} xs

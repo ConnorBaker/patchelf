@@ -105,6 +105,37 @@ def dynamic(data):
     return data[linked[4]:linked[4]+linked[5]], words, shoff + table[6]*entsize
 
 
+def no_sort(reference, compact, work):
+    source = work / 'original'
+    def roster(data):
+        table = sections(data)[2]
+        names = table[struct.unpack_from('<H', data, 62)[0]]
+        labels = [data[names[4]+row[0]:].split(b'\0', 1)[0] for row in table]
+        start, = struct.unpack_from('<Q', data, 32)
+        stride, count = struct.unpack_from('<HH', data, 54)
+        rows = [struct.unpack_from('<IIQQ', data, start+i*stride) for i in range(count)]
+        return labels, [(t, va if t == 1 else None) for t, _, _, va in rows]
+    original = source.read_bytes()
+    names, programs = roster(original)
+    path = str(work/'old') + ':/' + 'r'*10000
+    for binary in (reference, compact):
+        out = work/'order.so'
+        for flags in ([], ['--no-sort']):
+            run([binary, *flags, '--set-rpath', path, '--output', out, source])
+            data = out.read_bytes()
+            assert run([binary, '--print-rpath', out]).stdout == path+'\n'
+            assert run([work/'load', out]).stdout == '17\n' and source.read_bytes() == original
+            labels, rows = roster(data)
+            if flags or binary == compact:
+                assert labels == names and [r for r in rows if r in programs] == programs
+            else:
+                assert labels != names or [r for r in rows if r in programs] != programs
+            if not flags:
+                unflagged = data
+            elif binary == compact:
+                assert data == unflagged
+
+
 def retained_suffix(source, dest, old, new):
     data = bytearray(source.read_bytes())
     pool, words, _ = dynamic(data)
@@ -472,6 +503,7 @@ def main():
         work = Path(temp)
         reference = upstream(work)
         libraries(work)
+        no_sort(reference, args.editor.resolve(), work)
         runtime_symbols.check(args.editor.resolve(), work, library, sections, dynamic, run)
         cases = []
         for label, binary in [('upstream', reference), ('compact', args.editor.resolve())]:
