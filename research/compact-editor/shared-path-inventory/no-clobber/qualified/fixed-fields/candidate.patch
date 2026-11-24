@@ -1,0 +1,77 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -179,8 +179,6 @@
+   let header ← match c.abi with
+     | none => pure src
+     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+-  let unchanged (before after : ByteArray) : IO Unit := do
+-    if c.keepOld && before != after then throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   let mut b := header
+   if c.printSoname || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+@@ -210,9 +208,7 @@
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+-    let stack ← IO.ofExcept (Stack.set b executable)
+-    unchanged b stack
+-    b := stack
++    b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut edited := b
+   let paths ← if changePath then pathNames b else pure none
+   let names := paths.getD []
+@@ -256,13 +252,21 @@
+   if !c.addNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
+       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
+-  if !c.clearVersions.isEmpty then edited ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
++  let dependencyOutput := edited
++  if !c.clearVersions.isEmpty then
++    let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
++    if c.keepOld && pathOutput != b && cleared != edited then
++      let pool := (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
++      unless pool.bytes cleared == pool.bytes edited do throw (IO.userError "changed former string table")
++    edited := cleared
++  let versionOutput := edited
+   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
+   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   if let some names := c.renames then
+     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+-  unchanged pathOutput edited
++  if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
++    throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   if c.keepOld && !c.interpreter.isEmpty then
+     let s ← IO.ofExcept (Interpreter.site src)
+     unless s.entry.file.bytes src == s.entry.file.bytes edited do
+--- a/editor/Editor/Stack.lean
++++ b/editor/Editor/Stack.lean
+@@ -34,7 +34,7 @@
+   let pos := base+(f.rowAlignment true)+f.lowByte f.width
+   return Header.emit src [(base,f.encode tag 4),(byteOffset f base,⟨#[if want then 7 else 6]⟩),(pos,⟨#[1]⟩)]
+ 
+-def set (src : ByteArray) (want : Bool) : E ByteArray := do
++def set (src : ByteArray) (want : Bool) (keepOld := false) : E ByteArray := do
+   let (f,bases) ← layout (src.extract 0 64) src.size
+   match withTag src f bases tag with
+   | [] =>
+@@ -42,6 +42,8 @@
+       ((Area.mk n (f.stride true)).bytes src).data.all (· == 0)) | throw "no spare program header for GNU_STACK"
+     fill src f base want
+   | first :: rest =>
++    if keepOld && rest.getLast?.any (fun last => bit (flagsByte src (byteOffset f last)) != want) then
++      throw "another GNU_STACK marker would require a change"
+     let out := write src (byteOffset f first) want
+     -- Upstream reports the first stack marker. Linux applies the last one.
+     return (rest.getLast?.map (fun last => write out (byteOffset f last) want)).getD out
+@@ -62,8 +64,8 @@
+     (header : layout (src.extract 0 64) src.size = .ok (f,bases))
+     (selected : withTag src f bases tag = [row]) (want : Bool)
+     (bound : byteOffset f row < src.size) (headFree : 64 ≤ byteOffset f row)
+-    (tagsFree : ∀ n ∈ bases, byteOffset f row < n ∨ n+4 ≤ byteOffset f row) :
+-    ∃ out, set src want = .ok out ∧ read out = .ok (some want) := by
++    (tagsFree : ∀ n ∈ bases, byteOffset f row < n ∨ n+4 ≤ byteOffset f row) (keepOld := false) :
++    ∃ out, set src want keepOld = .ok out ∧ read out = .ok (some want) := by
+   let i := byteOffset f row
+   let out := write src i want
+   have hd := outside src i (changeByte (flagsByte src i) want) ⟨0,64⟩ bound (.inr headFree)

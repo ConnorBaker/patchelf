@@ -1,0 +1,30 @@
+upstream 682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a
+harden ok
+original interpreter at fixed PIE offset False
+harden-and-move-interpreter ok
+change-version ok
+change-version-and-move-both-names ok
+installed-libz ok
+overlapping original pool changed on clear [(802, 2, 1)]
+same inode twice 0 ['$ORIGIN/old', '$ORIGIN/new:abcdefghijklmnopqrstuvwxyzabcdefghij']
+different final stack marker 0
+spare header program counts (9, 12)
+spare header 0
+previous 1003e2c8e33eec8597e09658ca26dc097b3283d629b5b223c14125d6c7fefba4
+overlapping original pool refused during path election
+same inode twice 1 ['$ORIGIN/old']
+different final stack marker 1
+spare header 1
+candidate 36879d754bcc922686a27d059d1f63b4ad7d7dc94186809e5e7a883e6aae167f
+harden ok
+original interpreter at fixed PIE offset True
+harden-and-move-interpreter ok
+change-version ok
+change-version-and-move-both-names ok
+installed-libz ok
+overlapping original pool refused during path election
+same inode twice 0 ['$ORIGIN/old', '$ORIGIN/new:abcdefghijklmnopqrstuvwxyzabcdefghij']
+different final stack marker 1
+spare header program counts (9, 9)
+spare header 0
+changed DEBUG/dependency alongside version clear both refused
