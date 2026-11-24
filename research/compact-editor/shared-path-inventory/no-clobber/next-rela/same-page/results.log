@@ -1,0 +1,13 @@
+fixed-index file origin 0x2f0 ['.dynstr']
+fixed-index file origin 0x10124 ['.debug_abbrev']
+fixed-index file origin 0x109d8 ['.strtab']
+first unclaimed consecutive window for long 0x678 crossed ['.rela.dyn', '.rela.plt', '.init', '.plt', '.text', '.fini', '.eh_frame_hdr', '.eh_frame']
+stock overlap 0 raw 3 elflint 0 selected print 0 repeat success objcopy diagnostic lines 0
+original-alias overlap 0 raw 3 elflint 0 selected print 0 repeat success objcopy diagnostic lines 6
+gap overlap 8 raw 3 elflint 0 selected print 1 repeat patchelf: overlapping ELF owners objcopy diagnostic lines 8
+gap-alias overlap 8 raw 3 elflint 0 selected print 1 repeat patchelf: overlapping ELF owners objcopy diagnostic lines 6
+disjoint-copies overlap 0 raw 3 elflint 1 selected print 0 repeat patchelf: uninspected pool placement readers objcopy diagnostic lines 0
+native getter source provider 23 address difference 0x0 three readings 615f73796d626f6c5f6e616d6500
+native getter alias provider 23 address difference 0x30000 three readings 615f73796d626f6c5f6e616d6500
+native getter edit provider 47 address difference 0x0 three readings 615f73796d626f6c5f6e616d6500
+native getter both provider 47 address difference 0x30000 three readings 615f73796d626f6c5f6e616d6500
