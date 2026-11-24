@@ -1,5 +1,11 @@
 # Reviewing an ELF transformation
 
+## When a file with the same contents must be written
+
+A request can leave the file alone or write its original contents. The latter can advance the mtime, trigger GNU make through an alias, or fail on a read-only library. At `1707d35e2` the per-file action returns `IO (Option ByteArray)`. A successful `none` skips the in-place writer. A successful `some bytes` runs it, including when `bytes = src`. An explicit output destination receives the bytes in either case. The writer runs in the world left by argument reads, prints, provider probes and earlier successful file actions. [Ordinary file loop](../editor/Main.lean) · [Two running libraries](compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/inventory/README.md).
+
+For flagged ADD, the original named path supplies the prefix. The registered equation identifies the entire optional post-parse ADD action with SET of the appended path under the original reader conditions. A separate theorem shows that successful ADD source selection establishes agreement between named and linked readers when a path was present. The older interpreter-print theorem returns a byte projection. That projection alone identifies skipping with writing identical bytes. [ADD and empty-path laws](../editor/proofs/FirstPath.lean) · [Original named spelling](compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/existing/original/README.md).
+
 ## Who asks for the version before an edit?
 
 A package builder observes a sequence of process effects. Auditwheel queries the command version before invoking any ELF edit. Its required result is that a dependency name and the bundled provider's SONAME agree, and that the installed consumer can find that provider from its new directory. These observations vary independently. The old version string prevented an otherwise feasible repair. With the interface-target banner on the same editor operations, the wheel imported after relocation and withdrawal of the original library. Removing its bundled copy made the import fail with the hashed name. [Unmodified auditwheel, emitted ELF and package controls](compact-editor/version-interface/README.md)
