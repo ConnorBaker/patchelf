@@ -269,6 +269,19 @@ private def Image.ppc32ABI (v : Image) (b : ByteArray) : Bool :=
   !f.wide && f.big && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption == some 0 &&
   v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000 || (r.tag == 0x70000001 && r.value == 0)
 
+/-- Classic PPC32 PIE uses a writable, initially zero instruction table. -/
+private def Image.classicPPC (v : Image) (b : ByteArray) : Bool :=
+  let f := Header.format b
+  !f.wide && f.big && (f.read b 16 2).toOption == some 3 && (f.read b 36 4).toOption == some 0x8000 &&
+    v.has 23 && v.has 0x6ffffff9 && ![17,18,19,35,36,37].any v.has && v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
+
+/-- The referent may outlive its section declaration after an earlier command. -/
+private def Image.classicReferent (v : Image) (src : ByteArray) (va : Nat) : E Area := do
+  let sections := v.ss.toList.filter fun s => [1,8].contains s.kind && (Area.mk s.va s.extent).covers ⟨va,1⟩ &&
+    ((Header.format src).read src (s.base+8) 4).toOption.any (fun flags => flags &&& 2 != 0)
+  let owner ← if sections.isEmpty then Prod.fst <$> mapped v.ps ⟨va,1⟩ else unique sections "ambiguous PowerPC relative referent"
+  return ⟨va,owner.va+owner.extent-va⟩
+
 /-- Secure, read-only Alpha PLT on a fixed-address executable with explicit RELA jump slots. -/
 private def Image.alphaPLT (v : Image) (b : ByteArray) : Bool :=
   let f := Header.format b
@@ -365,6 +378,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
   if sh then require (v.classicPLT b false) "unsupported SH linkage"
   if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
   let secure := machine == 20 && v.ppc32ABI b
+  let classic := machine == 20 && v.classicPPC b
   let words := v.linkageWords worlds
   let linkageCode := fun stub => do
     let code ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨stub,4⟩) "ambiguous linkage stub"
@@ -393,15 +407,17 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         let index := info/split
         let kind := info%split
         let relative := ((machine == 3 || machine == 62) && kind == 8) || (machine == 40 && kind == 23) ||
-          (machine == 183 && kind == 1027)
+          (machine == 183 && kind == 1027) || (classic && kind == 22)
         require (i ≥ relatives || (relative && index == 0)) "uninspected relative relocation prefix"
         require (f.wide || !relative || index == 0) "nonlocal ELF32 base-relative relocation"
         require (index < count) "relocation demands an undeclared symbol"
+        if classic then
+          if va == (← v.value 23) then require (kind == 21) "non-jump in classic PLT table"
         if !observe || kind == 0 then continue
         let dest ← f.read b atRel w
         let sym ← origin ((← v.value 6)+stride*index) stride
         let symbol ← f.read b (sym+f.pick 4 8) w
-        let width ← relocWidth f machine kind (← f.read b (sym+f.pick 8 16) w)
+        let width ← if classic && [1,22].contains kind then pure w else relocWidth f machine kind (← f.read b (sym+f.pick 8 16) w)
         if !f.wide && machine == 40 then require (dest%4 == 0) "unaligned ARM relocation slot"
         require ((if f.wide || machine == 22 || machine == 20 || sh || sparc then rela else !rela)) "unsupported relocation format"
         let mut addend := 0
@@ -409,7 +425,20 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
         if machine == 8 then
           let plt ← v.value 0x70000032
           require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
-        if alpha || sh || machine == 18 || machine == 20 then
+        if classic then
+          let jump ← v.value 23
+          let pos := va+step*i
+          if kind == 21 then
+            require (jump ≤ pos && pos < jump+(← v.value 2) && (pos-jump)%step == 0 &&
+              dest == (← v.value 3)+72+8*((pos-jump)/step)) "unexpected classic PowerPC jump slot"
+          else
+            require ((kind == 22 && i < relatives) || kind == 1) "uninspected classic PowerPC relocation"
+            let _ ← words dest w
+          if !relative then
+            let info ← f.read b (sym+12) 1
+            require (index != 0 && addend == 0 && symbol == 0 && (← f.read b (sym+14) 2) == 0 &&
+              [1,2].contains (info/16) && [0,2].contains (info%16)) "uninspected classic PowerPC import"
+        if alpha || sh || machine == 18 || (machine == 20 && !classic) then
           let info ← f.read b (sym+f.pick 12 4) 1
           require ((alpha || sh || sparc || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2) || (sparc && kind == 21 && info%16 == 2 && symbol == dest)) && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
             [1,2].contains (info/16) && ([0,2].contains (info%16) || (sh && kind == 163 && info%16 == 1))) "unsupported secure relocation operand"
@@ -428,7 +457,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
             require (if kind == 21 then jmp.covers ⟨rel,step⟩ && dest == a.pos+48+(rel-jmp.pos)
               else !jmp.overlaps ⟨rel,step⟩ && !a.overlaps ⟨dest,w⟩) "unexpected SPARC linkage slot"
           if machine == 20 && kind == 21 then require (v.has 23 && (Area.mk (← v.value 3) (4*((← v.value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
-        if !f.wide && (relative || (machine == 3 && kind == 7) || machine == 40 || (machine == 22 && kind == 11)) then
+        if !f.wide && ((relative && !classic) || (machine == 3 && kind == 7) || machine == 40 || (machine == 22 && kind == 11)) then
           -- Lazy JMP_SLOT holds a resolver address, independently of its zero REL
           -- addend. ARM GLOB_DAT can use the word as an implicit address addend.
           let initial ← f.read b (← origin dest w) w
@@ -436,7 +465,7 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
           if machine == 40 then occupied := ⟨initial/2*2,1⟩ :: occupied
           if relative || (machine == 40 && kind == 21) then addend := initial
         let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
-        let ref ← if relative then referent addend else pure ⟨addend,1⟩
+        let ref ← if classic && relative then v.classicReferent b addend else if relative then referent addend else pure ⟨addend,1⟩
         let slot : Area := ⟨dest,width⟩
         destinations := slot :: destinations
         occupied := slot :: ref :: ⟨target,1⟩ :: occupied
@@ -451,7 +480,21 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     if sh then require ((← f.read b (off+w) w) == 0) "prelinked SH resolver"
     let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
     all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
-  if observe && machine == 20 && v.has 23 then
+  if observe && classic then
+    let plt ← v.value 3
+    let size ← v.value 2
+    let n := size/12
+    let a : Area := ⟨plt,4*(18+3*n)⟩
+    let loads := v.ps.toList.filter (·.kind == 1)
+    let owner ← unique (loads.filter fun l => l.va+l.file.len ≤ plt && a.stop ≤ l.va+l.extent) "unowned classic PowerPC PLT"
+    require ((← v.value 20) == 7 && (← v.value 7)+(← v.value 8) == (← v.value 23)+size &&
+      (← v.value 7) ≤ (← v.value 23) && (← v.value 23)-(← v.value 7) ≥ 12*(← v.value 0x6ffffff9) &&
+      size%12 == 0 && n > 0 && n ≤ 8192 && plt%4 == 0 && a.stop < f.limit &&
+      owner.info == 7 && worlds.all (fun page => loads.all fun l => l.base == owner.base ||
+        (l.va+l.extent+page-1)/page ≤ plt/page || (a.stop+page-1)/page ≤ l.va/page)) "unsupported classic PowerPC PLT"
+    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+    all := ⟨a :: debug,[a]⟩
+  if observe && machine == 20 && !classic && v.has 23 then
     require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
     let got := ← v.value 0x70000000
     let plt := ← v.value 3
@@ -480,13 +523,14 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
   return all
 
 private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
+  let v := {v with pool := .empty}
   let f := Header.format b
   let stride := f.pick 16 24
   let machine ← f.read b 18 2
   let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
-  require (emptyPpc64 || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && v.ppc32ABI b) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+  require (emptyPpc64 || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
