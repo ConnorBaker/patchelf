@@ -7,6 +7,7 @@ def check(reference, compact, work, run, name, library):
     d = work/'path-consumers'
     d.mkdir()
     current_directory(reference, compact, work, d, run, name, library)
+    raw_directory(reference, compact, work, d, run, name, library)
     debug, src, out = (d/n for n in ('companion.debug','client.so','output'))
     run(['objcopy','--only-keep-debug',work/'original',debug])
     for tool in (reference,compact):
@@ -82,3 +83,24 @@ def current_directory(reference, compact, work, d, run, name, library):
                 want = str(allowed) if str(allowed) in path else ''
                 values = [29,29,29] if want else [None,None,None]
             assert run([tool,'--print-rpath',out]).stdout == want+'\n' and calls(out) == values
+
+def raw_directory(reference, compact, work, d, run, name, library):
+    first = d / os.fsdecode(b'first-\xfe')
+    second = d / os.fsdecode(b'second-\xff')
+    for directory, value in ((first, 13), (second, 37)):
+        directory.mkdir()
+        library(directory/name, f'int package_value(void){{return {value};}}', '-Wl,-soname,'+name)
+
+    path = os.fsencode(first) + b':' + os.fsencode(second)
+    operand, source, output = (d/n for n in ('raw-path', 'raw-source', 'raw-output'))
+    operand.write_bytes(path)
+    run([reference, '--set-rpath', '@'+str(operand), '--output', source, work/'original'])
+    for winner, value in ((first, 13), (second, 37)):
+        assert run([work/'load', source]).stdout == f'{value}\n'
+        for tool in (reference, compact):
+            result = run([tool, '--print-rpath', '--shrink-rpath', '--output', output, source], text=False)
+            assert result.stdout == path + b'\n'
+            assert run([tool, '--print-rpath', output], text=False).stdout == os.fsencode(winner) + b'\n'
+            assert run([work/'load', output]).stdout == f'{value}\n'
+        if winner == first:
+            (first/name).unlink()

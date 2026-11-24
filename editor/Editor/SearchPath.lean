@@ -1,16 +1,13 @@
+import Init.Data.List.SplitOn.Basic
+
 namespace Editor.SearchPath
 
 /-- A trailing colon adds a final search position for cache construction. -/
-def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray := Id.run do
-  let mut parts := #[]
-  let mut start := 0
-  for i in [:path.size] do
-    if path[i]! == 58 then
-      parts := parts.push (path.extract start i)
-      start := i + 1
-  if start < path.size || (keepTrailingEmpty && !path.isEmpty) then
-    parts := parts.push (path.extract start path.size)
-  return parts.toList
+def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray :=
+  if path.isEmpty then [] else
+    let parts := path.data.toList.splitOn 58
+    let kept := if !keepTrailingEmpty && path.data.back? == some 58 then parts.dropLast else parts
+    kept.map (ByteArray.mk ∘ List.toArray)
 
 /-- Append a path component, including an explicitly empty one. -/
 def append (path component : ByteArray) : ByteArray :=
@@ -36,14 +33,17 @@ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
   if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
   return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
 
+@[extern "editor_provider_header"]
+private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
+
 /-- Shrink accepts a readable provider with the requester's ELF class and machine.
     A malformed header always raises an error here. Upstream 2b4b49d
     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
 def provider (requester path : ByteArray) : IO Bool := do
-  let some name := String.fromUTF8? path | throw (IO.userError "provider path is not UTF-8")
   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+  let name := (String.fromUTF8? path).getD (reprStr path.data)
   try
-    let header ← IO.FS.withFile name .read fun h => h.read 52
+    let header ← providerHeader (path.push 0) name
     if header.size < 52 then throw (IO.userError s!"{name}: missing ELF header")
     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")

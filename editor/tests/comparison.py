@@ -34,8 +34,8 @@ ENV = {k: v for k, v in os.environ.items() if k not in ('LD_LIBRARY_PATH', 'LD_P
 ENV['LC_ALL'] = 'C'
 
 
-def run(argv, *, data=None, env=ENV, ok=True, cwd=None):
-    result = subprocess.run(argv, input=data, capture_output=True, text=True, env=env, cwd=cwd)
+def run(argv, *, data=None, env=ENV, ok=True, cwd=None, text=True):
+    result = subprocess.run(argv, input=data, capture_output=True, text=text, env=env, cwd=cwd)
     if ok and result.returncode:
         raise AssertionError(f'{argv}\n{result.stdout}{result.stderr}')
     return result

@@ -34,7 +34,7 @@ theorem encode_selected (f : Header.Format) (before after : Reading) (n : ByteAr
     encode f (cleared (before ++ #[(n,v)] ++ after) names) =
       encode f (cleared before names) ++ f.encode 1 2 ++ encode f (cleared after names) := by
   ext1
-  simp [encode,cleared,requested]
+  simp [encode,cleared,List.contains_iff_mem.mp requested]
 
 private def checked (src : ByteArray) (names : List ByteArray) :
     E {out // ∃ old, read src = .ok old ∧ read out = .ok (cleared old names)} := do

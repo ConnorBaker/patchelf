@@ -134,7 +134,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
   let f := format src
   let raw := cell21 f ++ active
   have sourceBytes : s.entry.file.bytes src = active++spare++rest := by
-    rw [area,file]; simpa only [ByteArray.append_assoc] using middle pre ((active++spare)++rest) post
+    rw [area,file]; simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre ((active++spare)++rest) post
   have width : raw.size = (active++spare).size := by simp [raw,(debug_cell f).1,vacancy,Nat.add_comm,f]
   have sourcePart : src.extract pre.size (pre.size+active.size) = active := by
     rw [file]
@@ -146,7 +146,7 @@ theorem addDebug_spare (pre active spare rest post : ByteArray) (slots : Nat) (s
   have frame := prefix_frame pre (active++spare) raw (rest++post) s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
   rw [←file] at frame
   have rawAt : s.entry.file.bytes (pre++raw++(rest++post)) = raw++rest := by
-    rw [area,ByteArray.size_append,←width,←ByteArray.size_append]; simpa only [ByteArray.append_assoc] using middle pre (raw++rest) post
+    rw [area,ByteArray.size_append,←width,←ByteArray.size_append]; simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre (raw++rest) post
   obtain ⟨oldRead,newRead⟩ := reparse f active spare rest old slots size vacancy whole source
   have fresh : prefixWords (pre++raw++(rest++post)) = .ok ((21,0)::old) := by
     simp only [prefixWords,frame.1,bind,Except.bind,frame.2,rawAt]
@@ -186,7 +186,9 @@ private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) 
     rw [ih n (i+1) (row::acc) (by simpa using room) (fun z hz => active z (by simp [hz]))]
     · simp [pure,Except.pure]
     · intro j hj
-      simpa [Nat.add_assoc,Nat.add_comm 1 j] using cells (j+1) (by simpa using hj)
+      have h := cells (j+1) (by simpa using hj)
+      change cellAt f b (i+(j+1)) = .ok rest[j] at h
+      simpa [Nat.add_assoc,Nat.add_comm 1 j] using h
     · simpa [Nat.add_assoc,Nat.add_comm 1 rest.length] using stop
 
 private theorem same_cell (f : Format) (left old new tail : ByteArray) (j : Nat)
@@ -336,7 +338,6 @@ theorem noDefaultLib_existing (q : ExistingFlag src) :
       simp only [prefixWords,site,bind,Except.bind,source]
     have rows := Except.ok.inj (input.symm.trans parsed)
     have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
-    dsimp only at item
     rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
     exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
   simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
