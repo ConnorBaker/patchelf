@@ -1,0 +1,184 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -20,11 +20,7 @@
+ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+ 
+-@[extern "editor_write_raw"]
+-private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+-private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+-  | .text s => Editor.writeOutput s data
+-  | .raw b => writeRaw (b.push 0) data
++private def Word.write (p : Word) (data : ByteArray) := Editor.writeBytes p.bytes data
+ 
+ private structure Command where
+   keepOld : Bool := false
+--- a/editor/Editor/Output.lean
++++ b/editor/Editor/Output.lean
+@@ -1,7 +1,24 @@
+ namespace Editor
+ 
+-/-- Publish bytes with upstream's executable creation mode, subject to the process umask. -/
+-@[extern "editor_write_output"]
+-opaque writeOutput (path : @& System.FilePath) (bytes : @& ByteArray) : IO Unit
++/-- A failed system call supplies errno and its operation-specific diagnostic. -/
++@[extern "editor_write_file"]
++private opaque writeFile (terminated data : @& ByteArray) : EIO (UInt32 × String) Unit
++
++@[extern "editor_file_error"]
++private opaque fileError (errno : UInt32) (name : @& String) : IO.Error
++
++/-- The CLI identifies whether open, write or close failed. -/
++def writeBytes (name data : ByteArray) : IO Unit :=
++  EIO.adapt (fun e : UInt32 × String => IO.userError e.2) (writeFile (name.push 0) data)
++
++/-- Publish with the typed filesystem error expected by Lean clients. -/
++@[export editor_write_output_owned]
++def writeOutput (path : System.FilePath) (bytes : ByteArray) : IO Unit :=
++  EIO.adapt (fun e : UInt32 × String => fileError e.1 path.toString) (writeFile (path.toString.toUTF8.push 0) bytes)
++
++theorem writeOutput_ok (path : System.FilePath) (bytes : ByteArray) :
++    writeOutput path bytes w = .ok () t ↔ writeBytes path.toString.toUTF8 bytes w = .ok () t := by
++  unfold writeOutput writeBytes EIO.adapt
++  cases writeFile (path.toString.toUTF8.push 0) bytes w <;> simp
+ 
+ end Editor
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -21,20 +21,24 @@
+                      : access(name, F_OK) == 0;
+ }
+ 
+-static lean_obj_res write_error(int error, b_lean_obj_arg label, const char *operation) {
+-    if (label) return lean_io_result_mk_error(lean_decode_io_error(error, label));
++static lean_obj_res write_error(int error, const char *operation) {
+     lean_object *detail = lean_mk_string(strerror(error));
+     lean_object *message = lean_string_append(lean_mk_string(operation), detail);
+     lean_dec(detail);
+-    return lean_io_result_mk_error(lean_mk_io_user_error(message));
++    lean_object *failure = lean_alloc_ctor(0, 2, 0);
++    lean_ctor_set(failure, 0, lean_box_uint32((uint32_t)error));
++    lean_ctor_set(failure, 1, message);
++    return lean_io_result_mk_error(failure);
+ }
+ 
+-static lean_obj_res write_name(const char *name, size_t size, b_lean_obj_arg path, b_lean_obj_arg bytes) {
++LEAN_EXPORT lean_obj_res editor_write_file(b_lean_obj_arg path, b_lean_obj_arg bytes) {
++    const char *name = (const char *)lean_sarray_cptr(path);
++    const size_t size = lean_sarray_size(path) - 1;
+     if (strlen(name) != size)
+-        return write_error(EINVAL, path, "open: ");
++        return write_error(EINVAL, "open: ");
+     int fd = open(name, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0777);
+     if (fd < 0)
+-        return write_error(errno, path, "open: ");
++        return write_error(errno, "open: ");
+     const uint8_t *next = lean_sarray_cptr(bytes);
+     size_t left = lean_sarray_size(bytes);
+     while (left > 0) {
+@@ -43,22 +47,27 @@
+         if (n <= 0) {
+             int error = n < 0 ? errno : EIO;
+             close(fd);
+-            return write_error(error, path, "write: ");
++            return write_error(error, "write: ");
+         }
+         next += n;
+         left -= (size_t)n;
+     }
+     /* Linux has released the descriptor on EINTR; upstream treats it as closed. */
+     if (close(fd) < 0 && errno != EINTR)
+-        return write_error(errno, path, "close: ");
++        return write_error(errno, "close: ");
+     return lean_io_result_mk_ok(lean_box(0));
+ }
+ 
+-LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+-    return write_name(lean_string_cstr(path), lean_string_size(path)-1, path, bytes);
++LEAN_EXPORT lean_obj_res editor_file_error(uint32_t error, b_lean_obj_arg path) {
++    return lean_decode_io_error((int)error, path);
+ }
+-LEAN_EXPORT lean_obj_res editor_write_raw(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+-    return write_name((const char *)lean_sarray_cptr(path), lean_sarray_size(path)-1, NULL, bytes);
++
++/* Preserve the original borrowed C entry for already-built embedding clients. */
++extern lean_obj_res editor_write_output_owned(lean_obj_arg path, lean_obj_arg bytes);
++LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg bytes) {
++    lean_inc(path);
++    lean_inc(bytes);
++    return editor_write_output_owned(path, bytes);
+ }
+ 
+ LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -25,7 +25,7 @@
+     Header.check out = .ok () ∧ Header.osAbi out = some abi ∧
+     (∀ i, 7 ≠ i → out.data[i]? = src.data[i]?) ∧
+     main (args keep name file) w = (do
+-      try writeOutput file out; return 0
++      try writeBytes file.toUTF8 out; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+   obtain ⟨valid,set⟩ := Header.admissible_set head abi
+   refine ⟨valid,set,fun _ h => Header.retained _ _ h,?_⟩
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -30,7 +30,7 @@
+     (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     main ["--clear-symbol-version",name,file] w = (do
+-      try writeOutput file src; return 0
++      try writeBytes file.toUTF8 src; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+   have opened := readFileMode_quiet quiet read
+   rw [clear_fixed_mode file name plain literal head version fixed (by
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -36,5 +36,6 @@
+   have opened := readFileMode_quiet quiet read
+   obtain ⟨act,rest⟩ := noDefaultLib_mode file plain q head (w := w) (by
+     intro d b t h; rw [opened] at h; cases h; rfl) keep
++  have stored : writeBytes file.toByteArray q.output wr = .ok () t := (writeOutput_ok _ _).mp saved
+   refine ⟨act.trans ?_,rest⟩
+-  simp [-bind_pure_comp,writeMode,fileErrors,catchIO,bindIO,opened,saved,pureIO]
++  simp [-bind_pure_comp,writeMode,fileErrors,catchIO,bindIO,opened,stored,pureIO]
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -73,7 +73,7 @@
+ @[simp] def storeEdit (file : String) (debug : Bool) (remaining : IO (Option ByteArray)) : IO UInt32 := do
+   if let some out ← remaining then
+     if debug then debugLine (s!"writing {file}").toUTF8
+-    writeOutput file out
++    writeBytes file.toUTF8 out
+   return 0
+ 
+ @[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
+@@ -90,14 +90,14 @@
+ 
+ /-- The public writer and its ordinary diagnostic, at the world where editing finished. -/
+ abbrev writeResult (file : String) (out : ByteArray) : IO UInt32 := do
+-  try writeOutput file out; return 0
++  try writeBytes file.toUTF8 out; return 0
+   catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+ 
+ theorem writeResult_of {file : String} {action : IO UInt32}
+-    (same : action w = (do writeOutput file out; return 0 : IO UInt32) next) :
++    (same : action w = (do writeBytes file.toUTF8 out; return 0 : IO UInt32) next) :
+     fileErrors action w = writeResult file out next := by
+   simp only [writeResult,fileErrors,catchIO,same,bindIO]
+-  cases writeOutput file out next <;> fileResult
++  cases writeBytes file.toUTF8 out next <;> fileResult
+ 
+ abbrev writeMode (file : String) (out : ByteArray) :=
+   fileErrors (withEdit file fun _ _ => pure (some out))
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -45,7 +45,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "4d7031d0c965becea36a3d385ddd82577110d525220e11b5266dc3c4af24f53f " do
++  unless digest.startsWith "21bcbaa8b75cad4b0cedb4e6e1dfa32a047487615c298fda8a5aeac1acd7a8b4 " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args

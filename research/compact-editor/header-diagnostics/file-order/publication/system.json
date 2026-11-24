@@ -1,0 +1,208 @@
+{
+  "open-text": {
+    "upstream": {
+      "error": "open: No such file or directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "no such file or directory (error code: 2)\n  file: result/missing/out\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "open: No such file or directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "directory-text": {
+    "upstream": {
+      "error": "open: Is a directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "inappropriate type (error code: 21, illegal operation on a directory)\n  file: result-directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "open: Is a directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "write-text": {
+    "upstream": {
+      "error": "write: No space left on device\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "resource exhausted (error code: 28, no space left on device)\n  file: result-full\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "write: No space left on device\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "read-text": {
+    "upstream": {
+      "error": "getting info about 'result/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    },
+    "selected": {
+      "error": "getting info about 'result/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    },
+    "candidate": {
+      "error": "getting info about 'result/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    }
+  },
+  "success-text": {
+    "upstream": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    },
+    "selected": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    },
+    "candidate": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    }
+  },
+  "open-raw": {
+    "upstream": {
+      "error": "open: No such file or directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "open: No such file or directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "open: No such file or directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "directory-raw": {
+    "upstream": {
+      "error": "open: Is a directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "open: Is a directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "open: Is a directory\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "write-raw": {
+    "upstream": {
+      "error": "write: No space left on device\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "selected": {
+      "error": "write: No space left on device\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    },
+    "candidate": {
+      "error": "write: No space left on device\n",
+      "stdout": "$ORIGIN/a\n",
+      "status": 1
+    }
+  },
+  "read-raw": {
+    "upstream": {
+      "error": "getting info about 'result-\\xff/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    },
+    "selected": {
+      "error": "getting info about 'result-\\xff/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    },
+    "candidate": {
+      "error": "getting info about 'result-\\xff/no-input': No such file or directory\n",
+      "stdout": "",
+      "status": 1
+    }
+  },
+  "success-raw": {
+    "upstream": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    },
+    "selected": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    },
+    "candidate": {
+      "sha256": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "mode": "0750",
+      "guest": 79
+    }
+  },
+  "missing-after-edit": {
+    "upstream": {
+      "stdout": "$ORIGIN/a\n",
+      "error": "patchelf: getting info about 'missing-input': No such file or directory\n",
+      "changed_first": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "first_guest": 79,
+      "last_guest": 31,
+      "last_unchanged": true
+    },
+    "selected": {
+      "stdout": "$ORIGIN/a\n",
+      "error": "patchelf: getting info about 'missing-input': No such file or directory\n",
+      "changed_first": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "first_guest": 79,
+      "last_guest": 31,
+      "last_unchanged": true
+    },
+    "candidate": {
+      "stdout": "$ORIGIN/a\n",
+      "error": "patchelf: getting info about 'missing-input': No such file or directory\n",
+      "changed_first": "af862055d707d6d2c9e4d5d80ed7e1894afdb4cd5ca759cdc66c4e8c7edc1d2e",
+      "first_guest": 79,
+      "last_guest": 31,
+      "last_unchanged": true
+    }
+  },
+  "embed-direct": {
+    "success": "wrote embed-direct (17)\n",
+    "open": "no such file or directory (error code: 2)\n  file: missing-parent/child\n",
+    "write": "resource exhausted (error code: 28, no space left on device)\n  file: result-full\n"
+  },
+  "embed-borrowed": {
+    "success": "wrote embed-borrowed (17)\n",
+    "open": "no such file or directory (error code: 2)\n  file: missing-parent/child\n",
+    "write": "resource exhausted (error code: 28, no space left on device)\n  file: result-full\n"
+  }
+}

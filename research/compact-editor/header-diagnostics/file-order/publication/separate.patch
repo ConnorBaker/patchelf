@@ -1,0 +1,100 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -20,11 +20,7 @@
+ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+ 
+-@[extern "editor_write_raw"]
+-private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+-private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+-  | .text s => Editor.writeOutput s data
+-  | .raw b => writeRaw (b.push 0) data
++private def Word.write (p : Word) (data : ByteArray) := Editor.writeBytes p.bytes data
+ 
+ private structure Command where
+   keepOld : Bool := false
+--- a/editor/Editor/Output.lean
++++ b/editor/Editor/Output.lean
+@@ -4,4 +4,9 @@
+ @[extern "editor_write_output"]
+ opaque writeOutput (path : @& System.FilePath) (bytes : @& ByteArray) : IO Unit
+ 
++@[extern "editor_write_raw"]
++private opaque writeTerminated (name data : @& ByteArray) : IO Unit
++
++def writeBytes (name data : ByteArray) := writeTerminated (name.push 0) data
++
+ end Editor
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -25,7 +25,7 @@
+     Header.check out = .ok () ∧ Header.osAbi out = some abi ∧
+     (∀ i, 7 ≠ i → out.data[i]? = src.data[i]?) ∧
+     main (args keep name file) w = (do
+-      try writeOutput file out; return 0
++      try writeBytes file.toUTF8 out; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+   obtain ⟨valid,set⟩ := Header.admissible_set head abi
+   refine ⟨valid,set,fun _ h => Header.retained _ _ h,?_⟩
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -30,7 +30,7 @@
+     (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     main ["--clear-symbol-version",name,file] w = (do
+-      try writeOutput file src; return 0
++      try writeBytes file.toUTF8 src; return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by
+   have opened := readFileMode_quiet quiet read
+   rw [clear_fixed_mode file name plain literal head version fixed (by
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -28,7 +28,7 @@
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeBytes file.toByteArray q.output wr = .ok () t) (keep := false) :
+     main (flagArgs file keep) w = .ok 0 t ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -73,7 +73,7 @@
+ @[simp] def storeEdit (file : String) (debug : Bool) (remaining : IO (Option ByteArray)) : IO UInt32 := do
+   if let some out ← remaining then
+     if debug then debugLine (s!"writing {file}").toUTF8
+-    writeOutput file out
++    writeBytes file.toUTF8 out
+   return 0
+ 
+ @[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
+@@ -90,14 +90,14 @@
+ 
+ /-- The public writer and its ordinary diagnostic, at the world where editing finished. -/
+ abbrev writeResult (file : String) (out : ByteArray) : IO UInt32 := do
+-  try writeOutput file out; return 0
++  try writeBytes file.toUTF8 out; return 0
+   catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+ 
+ theorem writeResult_of {file : String} {action : IO UInt32}
+-    (same : action w = (do writeOutput file out; return 0 : IO UInt32) next) :
++    (same : action w = (do writeBytes file.toUTF8 out; return 0 : IO UInt32) next) :
+     fileErrors action w = writeResult file out next := by
+   simp only [writeResult,fileErrors,catchIO,same,bindIO]
+-  cases writeOutput file out next <;> fileResult
++  cases writeBytes file.toUTF8 out next <;> fileResult
+ 
+ abbrev writeMode (file : String) (out : ByteArray) :=
+   fileErrors (withEdit file fun _ _ => pure (some out))
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -45,7 +45,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "4d7031d0c965becea36a3d385ddd82577110d525220e11b5266dc3c4af24f53f " do
++  unless digest.startsWith "1a674b7fb65305faef2793676f522911c99b9cbd3eb7fd50db1ec795205dfd4d " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
