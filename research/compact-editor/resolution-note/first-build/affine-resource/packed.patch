@@ -1,0 +1,24 @@
+--- OriginalPlace.lean
++++ OriginalPlace.lean
+@@ -28,6 +28,7 @@
+   let n := rows note*56
+   [(32,f.encode 262144 8),(56,f.encode (rows note) 2),
+    (src.size,zeros (262144-src.size) ++ (active src (newLoad (n+body.size)) note).copySlice 0 (zeros n) 0 n ++ body)]
++deriving instance DecidableEq for Except
+ set_option linter.unusedSimpArgs false
+ set_option maxRecDepth 30000
+ set_option maxHeartbeats 1500000
+@@ -46,6 +47,13 @@
+     unfold unobserved at bits
+     simp only [Bool.false_and,Bool.false_eq_true,↓reduceIte]
+     conv => lhs; whnf
++    conv =>
++      lhs
++      pattern (forIn _ _ _ : Except String PUnit)
++      tactic =>
++        refine Eq.trans (b := Except.ok PUnit.unit) ?_ rfl
++        decide +kernel
++    conv => lhs; whnf
+     erw [bits]
+     have first (n : Nat) : firstFree [] 196624 65536 n = 262144 := by rfl
+     simp only [Option.isNone_none,↓reduceIte]

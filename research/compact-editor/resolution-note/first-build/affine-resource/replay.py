@@ -49,6 +49,8 @@ with tempfile.TemporaryDirectory(prefix="source-affine-") as temporary:
     mods = ["OriginalPlace", "Backing", "Source", "Win", "Projection", "Windows", "ReadNote", "Metadata", "PackageFirst", "FileFirst"]
     for name in mods:
         shutil.copyfile(shared.get(name, here / (name + ".lean")), work / (name + ".lean"))
+        if name == "OriginalPlace" and manifest.name == "direct-packed-package.json":
+            run("patch", "--batch", "-p0", "-i", str(here / "packed.patch"))
         checked = run("lean", "-DwarningAsError=true", "-o", name + ".olean", name + ".lean")
         print(checked.stdout.decode().strip(), end="\n" if checked.stdout else "")
     run("leanchecker", "--fresh", "FileFirst")
