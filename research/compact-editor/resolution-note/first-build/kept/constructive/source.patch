@@ -1,0 +1,86 @@
+--- a/Metadata.lean
++++ b/Metadata.lean
+@@ -1,26 +1,14 @@
+ import Source
+ import ReadNote
+ open Editor Header Dynamic ResolutionNote WindowFile
+-open private storage checked from Editor.ResolutionNote
++open private metadata storage checked from Editor.ResolutionNote
+ namespace Joint
+-open private Editor.ResolutionNote.insert from Editor.ResolutionNote
+-set_option maxRecDepth 2500
+-set_option maxHeartbeats 900000
+-set_option linter.unusedSimpArgs false
++open private Editor.ResolutionNote.affirm Editor.ResolutionNote.attachInsert Editor.ResolutionNote.insert from Editor.ResolutionNote
++private theorem affirmYes {b : Bool} (h : b = true) (msg : String) :
++    Editor.ResolutionNote.affirm b msg = .ok ⟨h⟩ := by subst b; rfl
+ abbrev pos := 262592
+ def layouts (src payload : ByteArray) (st : Area) (ss : Array Entry) (names ph : Entry) (edge : Nat) : Nat × Writes :=
+-  let w := f.putWord ph.base
+-  let pg := [w (f.rowOffset true) pos,w (f.rowAddress true) pos,w f.physical pos,
+-    w (f.rowSize true) payload.size,w f.memorySize payload.size,w (f.rowAlignment true) 4]
+-  let ns := names.file.bytes src ++ sectionName.push 0
+-  let tail := aligned (edge+ns.size) f.width
+-  let table := emit (st.bytes src) [f.putWord (names.base-st.pos) (f.rowOffset false) edge,
+-    f.putWord (names.base-st.pos) (f.rowSize false) ns.size]
+-  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) pos,f.putWord 0 (f.rowAddress false) pos,
+-    f.putWord 0 (f.rowSize false) payload.size,f.putWord 0 (f.rowAlignment false) 4]
+-  (tail+table.size+row.size,pg ++ [f.putWord 0 (f.pick 32 40) tail,(f.pick 48 60,f.encode (ss.size+1) 2),
+-     (edge,ns ++ zeros (tail-edge-ns.size) ++ table ++ row)])
++  metadata f src st ss names ph edge pos pos 0 payload.size payload.size
+ def spansOf (ss : Array Entry) (m : MemorySupport) := fileReaders programs m.ranges ++
+     (ss.toList.filter (·.kind != 8)).map (·.file) ++
+     (programs.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
+@@ -49,24 +37,39 @@
+   obtain ⟨count,address,limit⟩ := size
+   obtain ⟨n,worlds⟩ := worlds
+   have empty (k : Entry → Bool) : programs.find? (fun p => p.kind == 4 && k p) = none := by
+-    rw [←Array.find?_toList]; simp [programs,List.find?_cons]
++    rw [←Array.find?_toList]; simp [programs]
+   have none4 : programs.any (·.kind == 4) = false := by rw [←Array.any_toList]; decide
+   simp only [spansOf] at choice allowed perm
+-  unfold Editor.ResolutionNote.insert
+-  simp only [valid,fmt,dir,namesAt,Bool.and_assoc,empty,none4,Option.isNone_none,Bool.true_and,Bool.false_and,
+-    Bool.false_eq_true,Bool.not_true,Bool.not_false,↓reduceIte,Option.mapM_none,Option.getD_none,
++  unfold Editor.ResolutionNote.insert Editor.ResolutionNote.attachInsert
++  simp only [valid,fmt,Dynamic.witness_ok dir,namesAt,Bool.and_assoc,empty,none4,Option.isNone_none,Bool.true_and,Bool.false_and,
++    Bool.false_eq_true,↓reduceIte,Option.mapM_none,Option.getD_none,
+     ByteArray.empty_append,flags,zero,count,address,limit,beq_self_eq_true,decide_true,storage,mem,
+     bind,Except.bind,pure,Except.pure]
+-  simp only [choice,allowed,Bool.not_true,Bool.false_eq_true,↓reduceIte,bind,Except.bind,
+-    midP,Option.all_none,Bool.and_true,found,ByteArray.size_empty,Nat.add_zero,pure,Except.pure]
+-  erw [ite_eq_left width, ite_eq_left perm, reopen]
+-  simp only [bind,Except.bind,same]
+-  erw [worlds]
+-  simp [layouts,List.all_replicate,bind,Except.bind,pure,Except.pure]
++  simp only [choice,affirmYes allowed,
++    midP,Option.all_none,Bool.and_true,found,ByteArray.size_empty]
++  simp only [layouts] at width perm reopen worlds ⊢
++  have rawPerm : preserves (emit src (plan src (encode f desc) true))
++      (fileReaders pre m.ranges ++ spansOf ss m)
++      (metadata (format src) src st ss names ph (emit src (plan src (encode f desc) true)).size pos pos
++        ByteArray.empty.size (encode (format src) desc).size (ByteArray.empty ++ encode (format src) desc).size).2 = true := by
++    simpa only [spansOf,fmt,ByteArray.size_empty,ByteArray.empty_append] using perm
++  simp only [spansOf] at rawPerm
++  simp only [ite_eq_left width,affirmYes rawPerm,reopen,same,worlds,List.all_replicate,
++    beq_self_eq_true]
++  simp
+   rfl
+ theorem freshPublication {src desc out : ByteArray}
+     (absent : inspect src = .ok ⟨none,[]⟩) (built : Editor.ResolutionNote.insert src desc none = .ok out)
+     (fresh : inspect out = .ok ⟨some (some desc),[desc]⟩) : publish src desc none = .ok out := by
+-  simp [publish,checked,Dynamic.witness_ok absent,built,Dynamic.witness_ok fresh,bind,Except.bind,pure,Except.pure]
+-  rfl
++  unfold Editor.ResolutionNote.insert at built
++  cases choice : Editor.ResolutionNote.attachInsert src desc none with
++  | error err => rw [choice] at built; contradiction
++  | ok result =>
++    rw [choice] at built
++    have same : result.val = out := Except.ok.inj built
++    subst out
++    cases result with
++    | mk body law =>
++      simp [publish,checked,Dynamic.witness_ok absent,choice,Dynamic.witness_ok fresh,bind,Except.bind,pure,Except.pure]
++      rfl
+ end Joint

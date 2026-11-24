@@ -1,0 +1,115 @@
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -14,12 +14,39 @@
+   let some m := Dynamic.memorySupport src ps ss | throw "uninspected resolution-note memory readers"
+   return (m,Header.fileReaders ps m.ranges)
+
++/-- Predicates on a file that every permitted write to an original section preserves. -/
++private abbrev Retains (src out : ByteArray) : Prop :=
++  ∀ {pt ps st ss} {e : Entry}, Header.readDirectory src = .ok ((pt,ps),(st,ss)) →
++    e ∈ ss.toList → e.kind ≠ 8 → ∀ P : ByteArray → Prop,
++    (∀ {b spans ws}, e.file ∈ spans → Header.preserves b spans ws = true → P b → P (emit b ws)) →
++    P src → P out
++
++private def affirm (b : Bool) (msg : String) : E (PLift (b = true)) :=
++  if h : b then pure ⟨h⟩ else throw msg
++
++private def metadata (f : Format) (src : ByteArray) (st : Area) (ss : Array Entry) (names ph : Entry)
++    (edge pos va priorSize recordSize payloadSize : Nat) : Nat × Writes :=
++  let field := f.putWord ph.base
++  let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
++    field (f.rowSize true) payloadSize,field f.memorySize payloadSize,field (f.rowAlignment true) 4]
++  let nameBytes := names.file.bytes src ++ sectionName.push 0
++  let tablePos := aligned (edge+nameBytes.size) f.width
++  let namesBase := names.base-st.pos
++  let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) edge,
++    f.putWord namesBase (f.rowSize false) nameBytes.size]
++  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
++    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+priorSize),
++    f.putWord 0 (f.rowAddress false) (va+priorSize),f.putWord 0 (f.rowSize false) recordSize,
++    f.putWord 0 (f.rowAlignment false) 4]
++  (tablePos+table.size+row.size,pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
++    (edge,nameBytes ++ zeros (tablePos-edge-nameBytes.size) ++ table ++ row)])
++
+ /-- The active original NOTE sequence followed by the cache is one ordinary
+     mapped payload. Section indices retain their meaning when the SHT grows. -/
+-private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray := do
++private def attachInsert (src desc : ByteArray) (pageSize : Option Nat) : E {out // Retains src out} := do
+   unless validDescriptor desc do throw "invalid resolution cache descriptor terminators"
+   let f := Header.format src
+-  let ((pt,ps),(st,ss)) ← Header.readDirectory src
++  let ⟨((pt,ps),(st,ss)),directory⟩ ← Dynamic.witness (Header.readDirectory src)
+   let names ← Section.stringTable src ss
+   let complete := fun (p : Entry) a => covered ps p && p.extent == p.file.len &&
+     (scan f (p.file.bytes src) a).2 == p.file.len
+@@ -38,44 +65,39 @@
+   let record := encode f desc
+   let payload := prior ++ record
+   let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize (if note.isNone then some 4 else none)
+-  unless Header.preserves src spans plan do throw "note placement changes observed storage"
++  let ⟨hplace⟩ ← affirm (Header.preserves src spans plan) "note placement changes observed storage"
+   let staged := emit src plan
+   let (_,after) ← Section.rows staged true
+   let some ph := if separate then after.back?.filter (·.kind == 4) else
+       after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
+     | throw "lost original PT_NOTE"
+-  let field := f.putWord ph.base
+-  let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
+-    field (f.rowSize true) payload.size,field f.memorySize payload.size,field (f.rowAlignment true) 4]
+-  let nameBytes := names.file.bytes src ++ sectionName.push 0
+-  let tablePos := aligned (staged.size+nameBytes.size) f.width
+-  let namesBase := names.base-st.pos
+-  let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+-    f.putWord namesBase (f.rowSize false) nameBytes.size]
+-  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
+-    f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
+-    f.putWord 0 (f.rowAlignment false) 4]
+-  unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
+-  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
+-    (staged.size,nameBytes ++ zeros (tablePos-staged.size-nameBytes.size) ++ table ++ row)]
+-  unless Header.preserves staged (Header.fileReaders after support.ranges ++ spans) ws do throw "cache metadata has another reader"
++  let (stop,ws) := metadata f src st ss names ph staged.size pos va prior.size record.size payload.size
++  unless stop < f.limit do throw "cache directories exceed address width"
++  let ⟨hrows⟩ ← affirm (Header.preserves staged (Header.fileReaders after support.ranges ++ spans) ws) "cache metadata has another reader"
+   let out := emit staged ws
+   let (_,finalPs) ← Section.rows out true
+   let some published := finalPs.find? (·.base == ph.base) | throw "missing emitted PT_NOTE"
+   unless (← mappedNotes out finalPs published).all (· == payload) do throw "emitted NOTE payload differs"
+-  return out
++  return ⟨out,by
++    intro pt' ps' st' ss' e read member kind P step start
++    cases Except.ok.inj (directory.symm.trans read)
++    have old : e.file ∈ (ss.toList.filter (·.kind != 8)).map (·.file) :=
++      List.mem_map.mpr ⟨e,List.mem_filter.mpr ⟨member,by simpa using kind⟩,rfl⟩
++    have held : P staged := step (by simp [spans,old]) hplace start
++    exact step (by simp [spans,old]) hrows held⟩
++
++private abbrev insert (src desc : ByteArray) (pg : Option Nat) := Subtype.val <$> attachInsert src desc pg
+
+ def stale := "--build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
+
+ private def checked (src desc : ByteArray) (pageSize : Option Nat) :
+-    E {out // inspect out = .ok ⟨some (some desc),[desc]⟩} := do
++    E {out // inspect out = .ok ⟨some (some desc),[desc]⟩ ∧ Retains src out} := do
+   let ⟨original,hs⟩ ← Dynamic.witness (inspect src)
+-  if h : original = ⟨some (some desc),[desc]⟩ then return ⟨src,h ▸ hs⟩
++  if h : original = ⟨some (some desc),[desc]⟩ then return ⟨src,h ▸ hs,by unfold Retains; intros; assumption⟩
+   unless original == ⟨none,[]⟩ do throw stale
+-  let out ← insert src desc pageSize
++  let ⟨out,retains⟩ ← attachInsert src desc pageSize
+   let ⟨current,ho⟩ ← Dynamic.witness (inspect out)
+-  if h : current = ⟨some (some desc),[desc]⟩ then return ⟨out,h ▸ ho⟩
++  if h : current = ⟨some (some desc),[desc]⟩ then return ⟨out,h ▸ ho,retains⟩
+   else throw "inconsistent emitted resolution note"
+
+ def publish (src descriptor : ByteArray) (pageSize : Option Nat := none) : E ByteArray :=
+@@ -83,7 +105,7 @@
+
+ theorem publish_reads {src desc out pageSize} (h : publish src desc pageSize = .ok out) :
+     inspect out = .ok ⟨some (some desc),[desc]⟩ :=
+-  Dynamic.checkedProperty (checked src desc pageSize) h
++  (Dynamic.checkedProperty (checked src desc pageSize) h).1
+
+ theorem publish_same {src descriptor : ByteArray} (pageSize : Option Nat)
+     (h : inspect src = .ok ⟨some (some descriptor),[descriptor]⟩) :
