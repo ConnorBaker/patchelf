@@ -213,7 +213,7 @@ def exercise(tool, mode, scratch):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     for name in ("selected", "upstream", "qualified", "positive", "baseline"):
-        p.add_argument("--" + name, type=Path, required=name in ("selected","upstream"))
+        p.add_argument("--" + name, type=Path, required=name == "upstream")
     for mode, binary in vars(p.parse_args()).items():
         if binary:
             with tempfile.TemporaryDirectory(prefix="patchelf-argv-consumer.") as tmp:
