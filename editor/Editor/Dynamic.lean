@@ -1571,8 +1571,9 @@ def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : 
   require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
 
-def updateFlags : NumericWriter := fun src ps ss dyn old => do
-  let some i := old.findIdx? (·.1 == flags1) | insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+def updateFlags (existing : Bool) : NumericWriter := fun src ps ss dyn old => do
+  let some i := old.findIdx? (·.1 == flags1) |
+    if existing then throw "unsupported changed operation with --no-clobber-old-sections" else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
     "first FLAGS_1 update does not enable the effective last FLAGS_1"
   let value := old[i]!.2 ||| nodeflib
@@ -1580,11 +1581,11 @@ def updateFlags : NumericWriter := fun src ps ss dyn old => do
   flagPermission src ps ss dyn old i value
   return emit src [flagWrite (Header.format src) dyn i value]
 
-def noDefaultLib (src : ByteArray) : E ByteArray := Subtype.val <$> checkedWords src flagWords updateFlags
+def noDefaultLib (src : ByteArray) (existing := false) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing)
 
-theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
+theorem noDefaultLib_reads {src out existing} (success : noDefaultLib src existing = .ok out) :
     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
-  checkedProperty (checkedWords src flagWords updateFlags) success
+  checkedProperty (checkedWords src flagWords (updateFlags existing)) success
 
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/

@@ -266,8 +266,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
       unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
     edited := cleared
+  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld)
   let versionOutput := edited
-  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
   if let some names := c.renames then
