@@ -1,0 +1,25 @@
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -29,18 +29,19 @@
+     return ⟨x,by simpa only [Query.run,Fit.window src ws a fits] using h⟩
+ 
+ def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool)
+-    (size : (emit src ws).size = src.size) : Option (Witness (table (emit src ws) head p)) := do
++    {finalSize : Nat} (size : (emit src ws).size = finalSize) : Option (Witness (table (emit src ws) head p)) := do
+   let f := format head
+   let ⟨t,spec⟩ ← acquire (tableSpec head p)
+   let ⟨stride⟩ ← verified (t.stride == f.stride p)
+   let ⟨nonempty⟩ ← verified (0 < t.count)
+   let ⟨room⟩ ← verified (t.pos + t.stride*t.count ≤ src.size)
++  have bounded := Nat.le_trans room (size ▸ Fit.emit_grows src ws : src.size ≤ finalSize)
+   let a : Area := ⟨t.pos,t.stride*t.count⟩
+-  let ⟨rows,found⟩ ← acquire (entries f src.size p t (Fit.projected src ws a))
++  let ⟨rows,found⟩ ← acquire (entries f finalSize p t (Fit.projected src ws a))
+   have win := Fit.window src ws a room
+   have actual := win.symm ▸ found
+   return ⟨rows,by
+-    simpa [table,spec,size,f,stride,nonempty,room,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
++    simpa [table,spec,size,f,stride,nonempty,bounded,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
+ 
+ def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
+   let ⟨bounded⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)

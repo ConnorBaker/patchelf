@@ -1,0 +1,69 @@
+import Editor.ResolutionNote
+import Batteries.Tactic.OpenPrivate
+namespace Editor.ResolutionNote
+open Header (Entry Format Area Writes emit)
+open private zeros storage checked from Editor.ResolutionNote
+open private insert from Editor.ResolutionNote
+-- @previous-insert
+
+private abbrev selectedInsert : ByteArray → ByteArray → Option Nat → E ByteArray := insert
+-- @selected-insert
+
+private theorem sameSource : selectedInsert = candidateInsert := rfl
+private def Extends (x y : E α) := ∀ a, x = .ok a → y = .ok a
+private theorem unchanged (x : E α) : Extends x x := fun _ h => h
+private theorem next {x : E α} {k l : α → E β} (h : ∀ a, Extends (k a) (l a)) :
+    Extends (x >>= k) (x >>= l) := by cases x <;> first | exact h _ | simp [Extends,bind,Except.bind]
+private theorem choose {test : Prop} [Decidable test] {a b c d : E α}
+    (left : test → Extends a c) (right : ¬test → Extends b d) :
+    Extends (if test then a else b) (if test then c else d) := by split <;> simp_all
+private theorem dead {e : String} (x : E α) : Extends (.error e) x := by simp [Extends]
+set_option maxRecDepth 20000
+set_option maxHeartbeats 800000
+theorem old_insert {src desc page} : Extends (oldInsert src desc page) (selectedInsert src desc page) := by
+  rw [sameSource]
+  unfold oldInsert candidateInsert
+  apply choose
+  · intro valid
+    apply next; rintro ⟨⟨pt,ps⟩,st,ss⟩
+    apply next; intro names
+    apply choose
+    · intro bad; exact dead _
+    · intro good
+      apply next; intro retained
+      apply next; intro attr
+      apply choose
+      · intro supported
+        apply next; rintro ⟨support,observed⟩
+        apply next; rintro ⟨pos,va,plan⟩
+        by_cases allowed : Header.preserves src (observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
+            (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)) plan = true
+        · simpa only [allowed,ite_true,bind,Except.bind,pure,Except.pure] using unchanged _
+        · simp only [allowed,Bool.false_eq_true,ite_false,bind,Except.bind]
+          exact dead _
+      · intro bad; exact dead _
+  · intro bad; exact dead _
+-- @previous-publish
+
+private theorem bind_keeps {x y : E α} (xy : Extends x y) (k : α → E β) : Extends (x >>= k) (y >>= k) := by
+  intro out h
+  cases hx : x with
+  | error e => simp [hx,bind,Except.bind] at h
+  | ok a => simpa only [xy a hx,bind,Except.bind] using (show k a = .ok out by simpa [hx,bind,Except.bind] using h)
+
+private theorem checked_keeps (src desc page) : Extends (oldChecked src desc page) (checked src desc page) := by
+  unfold oldChecked checked
+  apply next; rintro ⟨old,found⟩
+  by_cases same : old = ⟨some (some desc),[desc]⟩
+  · simp only [same,↓reduceDIte]; exact unchanged _
+  · simp only [same,↓reduceDIte]
+    apply choose
+    · intro missing
+      apply bind_keeps old_insert
+    · intro staleCase; exact dead _
+
+theorem publish_keeps (src desc page out) (h : oldPublish src desc page = .ok out) :
+    publish src desc page = .ok out := by
+  exact bind_keeps (checked_keeps src desc page) (fun x => pure x.val) out h
+end Editor.ResolutionNote
+#print axioms Editor.ResolutionNote.publish_keeps

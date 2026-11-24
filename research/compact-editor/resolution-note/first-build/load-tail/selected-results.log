@@ -1,0 +1,73 @@
+base      78b0b97facd9d0bc983b895e70ba3f2650751417
+release   c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a
+candidate 29f10ee938f99775091e3cfd86ba717a165d5caa0abad7cfe7043edafd455e42
+plain	None	cache	ok[8,197092,198648]	ok[8,197092,198648]
+plain	None	path	ok[7,1068,67760]	ok[7,1068,67760]
+plain	56	cache	patchelf: note placement changes observed storage	ok[7,1104,69216]
+plain	56	path	ok[7,1068,67760]	ok[7,1068,67760]
+upstream plain 56 subscribed byte 7 to 10
+plain	57	cache	ok[8,197092,198648]	ok[8,197092,198648]
+plain	57	path	ok[7,1068,67760]	ok[7,1068,67760]
+plain	60	cache	patchelf: cache metadata has another reader	patchelf: cache metadata has another reader
+plain	60	path	ok[7,1068,67760]	ok[7,1068,67760]
+upstream plain 60 subscribed byte 19 to 20
+plain	61	cache	ok[8,197092,198648]	ok[8,197092,198648]
+plain	61	path	ok[7,1068,67760]	ok[7,1068,67760]
+page4k	None	cache	ok[8,12772,14328]	ok[8,12772,14328]
+page4k	None	path	ok[7,1068,6320]	ok[7,1068,6320]
+page4k	56	cache	patchelf: note placement changes observed storage	ok[7,1104,7776]
+page4k	56	path	ok[7,1068,6320]	ok[7,1068,6320]
+upstream page4k 56 subscribed byte 7 to 10
+page4k	57	cache	ok[8,12772,14328]	ok[8,12772,14328]
+page4k	57	path	ok[7,1068,6320]	ok[7,1068,6320]
+page4k	60	cache	patchelf: cache metadata has another reader	patchelf: cache metadata has another reader
+page4k	60	path	ok[7,1068,6320]	ok[7,1068,6320]
+upstream page4k 60 subscribed byte 19 to 20
+page4k	61	cache	ok[8,12772,14328]	ok[8,12772,14328]
+page4k	61	path	ok[7,1068,6320]	ok[7,1068,6320]
+separate	None	cache	ok[10,197168,198728]	ok[10,197168,198728]
+separate	None	path	ok[8,1148,67784]	ok[8,1148,67784]
+separate	56	cache	patchelf: note placement changes observed storage	patchelf: note placement changes observed storage
+separate	56	path	ok[8,1148,67784]	ok[8,1148,67784]
+upstream separate 56 subscribed byte 8 to 11
+separate	57	cache	ok[10,197168,198728]	ok[10,197168,198728]
+separate	57	path	ok[8,1148,67784]	ok[8,1148,67784]
+separate	60	cache	patchelf: cache metadata has another reader	patchelf: cache metadata has another reader
+separate	60	path	ok[8,1148,67784]	ok[8,1148,67784]
+upstream separate 60 subscribed byte 19 to 20
+separate	61	cache	ok[10,197168,198728]	ok[10,197168,198728]
+separate	61	path	ok[8,1148,67784]	ok[8,1148,67784]
+mixed	None	cache	ok[10,197204,198848]	ok[10,197204,198848]
+mixed	None	path	ok[9,1236,67888]	ok[9,1236,67888]
+mixed	56	cache	patchelf: note placement changes observed storage	ok[9,1272,69424]
+mixed	56	path	ok[9,1236,67888]	ok[9,1236,67888]
+upstream mixed 56 subscribed byte 9 to 12
+mixed	57	cache	ok[10,197204,198848]	ok[10,197204,198848]
+mixed	57	path	ok[9,1236,67888]	ok[9,1236,67888]
+mixed	60	cache	patchelf: cache metadata has another reader	patchelf: cache metadata has another reader
+mixed	60	path	ok[9,1236,67888]	ok[9,1236,67888]
+upstream mixed 60 subscribed byte 20 to 21
+mixed	61	cache	ok[10,197204,198848]	ok[10,197204,198848]
+mixed	61	path	ok[9,1236,67888]	ok[9,1236,67888]
+forecast plain56 12 1068 140 67760 69216
+pool forecast plain56 11 1068 232 67760
+forecast mixed56 12 1236 140 67888 69424
+pool forecast mixed56 11 1236 232 67888
+forecast page4k56 12 1068 140 6320 7776
+pool forecast page4k56 11 1068 232 6320
+plain56 writes qualified true
+plain56 exec-only qualified false
+plain56 clobber qualified false
+plain56 adjacent qualified true
+plain56 complete growing string-pool backing qualified
+mixed56 writes qualified true
+mixed56 exec-only qualified false
+mixed56 clobber qualified false
+mixed56 adjacent qualified true
+mixed56 complete growing string-pool backing qualified
+page4k56 writes qualified true
+page4k56 exec-only qualified false
+page4k56 clobber qualified false
+page4k56 adjacent qualified true
+page4k56 complete growing string-pool backing qualified
+fresh registered Audit passed; TailRead and Acceptance passed fresh kernel checks
