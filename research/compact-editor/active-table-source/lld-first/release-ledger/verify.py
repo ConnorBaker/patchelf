@@ -1,0 +1,127 @@
+"""Reconstruct each public verdict from its winning binary's own Automake records."""
+import base64
+import difflib
+from collections import Counter
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+VERDICTS = ("PASS", "FAIL", "SKIP")
+
+def require(ok, reason):
+    if not ok:
+        raise ValueError(reason)
+
+def archive(path, digest):
+    raw = path.read_bytes()
+    require(hashlib.sha256(raw).hexdigest() == digest, f"artifact digest differs: {path}")
+    return json.loads(gzip.decompress(raw))
+
+def verdict(trs):
+    values = [line.split()[1] for line in trs.splitlines() if line.startswith(":test-result: ")]
+    require(len(values) == 1 and values[0] in VERDICTS, "invalid Automake result")
+    return values[0]
+
+def summary(cases, status):
+    return {k: list(cases.values()).count(k) for k in VERDICTS} | {"total":len(cases), "make_exit":status}
+
+def reports(receipt, research):
+    fixed, groups = {}, {}
+    tested = {}
+    source = "editor/Editor/Versions.lean"
+    baseline = "392703b1941fe471ac03553830d08214620cf00a"
+    def version_lines(rev):
+        return subprocess.check_output(["git","-C",research.parent,"show",rev+":"+source]).decode().splitlines(keepends=True)
+    patch = difflib.unified_diff(version_lines(baseline), version_lines(receipt["source"]), fromfile="a/"+source, tofile="b/"+source)
+    patch_digest = hashlib.sha256("".join(patch).encode()).hexdigest()
+    for family in ("ordinary", "extra"):
+        bind = receipt[family]
+        path = research / bind["path"]
+        report = archive(path, bind["sha256"])
+        logs = archive(path.with_name("logs.json.gz"), report["logs_sha256"])
+        fixtures = archive(path.with_name("fixtures.json.gz"), report["fixtures_sha256"] if family == "ordinary" else report["fixture_manifest"])
+        origin = report["inputs"] if family == "ordinary" else report
+        require(report["native"]["candidate"] == receipt["binary"] and report["native"]["reference"] == bind["reference"]
+                and origin["upstream"] == receipt["upstream"], "suite binary or upstream mismatch")
+        require(origin["version_patch"] == patch_digest, "version source patch differs")
+        if family == "extra":
+            require(report["candidate_base"] == baseline and report["version_source_blob"] == receipt["version_blob"], "tested version reader differs")
+        require(len(fixtures) == 191, "unexpected fixture inventory")
+        for profile in (("fixed", "zsh") if family == "ordinary" else ("fixed",)):
+            group = "packaging_" + profile if family == "ordinary" else "additional_fixed"
+            groups[group] = {}
+            for role in ("candidate", "reference"):
+                run = report["reports"][profile][role] if family == "ordinary" else report["fixed_runs"][role]
+                text = logs[profile][role] if family == "ordinary" else logs[role]
+                require(run["native"] == report["native"][role], "run native differs")
+                raw = lambda key: base64.b64decode(text[key], validate=True)
+                require(hashlib.sha256(raw("make.check.stdout")).hexdigest() == run["automake_stdout_sha256"], "Automake output digest differs")
+                cases = {key[:-4]:verdict(raw(key).decode()) for key in text if key.endswith(".trs")}
+                ordered = run["ordered_verdicts"]
+                require(len(ordered) == len(cases) and {name:result for result,name in ordered} == cases == run["tests"], "script verdict differs from TRS")
+                for name, result in cases.items():
+                    require(any(line.startswith(f"{result} {name} (") for line in raw(name+".log").decode(errors="replace").splitlines()), "script log and TRS disagree")
+                counts = summary(cases, run["make_exit"])
+                require(all(counts[k] == run["totals"][k] for k in VERDICTS) and counts["total"] == run["totals"]["TOTAL"] and counts["total"] == (48 if family=="ordinary" else 15), "run totals differ")
+                groups[group][role] = counts
+                if profile == "fixed":
+                    combined = fixed.setdefault(role,{})
+                    require(not combined.keys() & cases.keys(), "overlapping fixed profiles")
+                    combined.update(cases)
+                if family == "extra":
+                    require(b"done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)" in raw("property-rewrite.sh.log"), "property seed/results differ")
+        if family == "extra":
+            require(report["fixed_environment"] == {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"}, "fixed environment differs")
+            groups["version_definition_lld"] = {}
+            for role in ("candidate","reference"):
+                run = report["lld_22"][role]
+                result = verdict(run["trs"])
+                require(any(s.startswith(result+" verdef-relocate.sh (") for s in run["script_observations"]), "LLD log differs from TRS")
+                require(run["make_status"] == (0 if result == "PASS" else 2), "LLD make status differs")
+                tested[role] = result
+                groups["version_definition_lld"][role] = summary({"verdef-relocate.sh":result}, run["make_status"])
+    return fixed, groups, tested
+
+def verify(receipt, suite, selected, research):
+    fixed, groups, lld = reports(receipt, research)
+    require(groups == suite["totals"]["actual_automake_runs"], "measured profile counts differ from ledger")
+    bind = selected["upstream_tests"]["version_definitions"]
+    require(bind["receipt"] == receipt["extra"]["path"] and bind["sha256"] == receipt["extra"]["sha256"]
+            and bind["cpp_native"] == receipt["extra"]["reference"], "version receipt differs")
+    require(Path(suite["supplementary_evidence"]["version_definitions"]).name == Path(bind["receipt"]).name and
+            (research.parent / "editor/tests" / suite["supplementary_evidence"]["version_definitions"]).resolve() ==
+            (research / bind["receipt"]).resolve(), "ledger version receipt differs")
+    require({"lean":lld["candidate"], "cpp":lld["reference"]} == bind["lld"], "LLD verdict differs from selected plan")
+    require(suite["executables"]["cpp"]["sha256"] == receipt["ordinary"]["reference"] and
+            suite["executables"]["version_definition_cpp"]["sha256"] == receipt["extra"]["reference"], "reference native differs from suite")
+    source = suite["source"]
+    revision = receipt["source"]
+    git = lambda *args: subprocess.check_output(["git","-C",research.parent,*args])
+    evidence = suite["supplementary_evidence"]
+    maintained_path = research.parent / "editor/tests" / evidence["current_maintained"]
+    maintained = archive(maintained_path, evidence["current_maintained_sha256"])
+    actual = maintained["profiles"]["current"]
+    calls = archive(maintained_path.with_name("maintained-calls.json.gz"), maintained["calls_sha256"])["current"]
+    require(actual["source"] == revision and actual["tool"] == receipt["binary"] and actual["status"] == 0
+            and actual["test_source"] == source["compact_maintained_tests_commit"]
+            and actual["test_tree"] == source["compact_maintained_tests_tree"] == git("rev-parse",actual["test_source"]+":editor/tests").decode().strip()
+            and Counter(c["role"] for c in calls) == actual["counts"] and len(calls) == actual["total"],
+            "maintained package calls differ from selected source and suite")
+    for path, expected in source["compact_source_files_sha256"].items():
+        require(hashlib.sha256(git("show",revision+":"+path)).hexdigest() == expected, "editor source digest differs")
+    require(git("rev-parse",revision+":editor/Editor/Versions.lean").decode().strip() == receipt["version_blob"], "version interpretation source differs")
+    makefile = git("show",receipt["upstream"]+":tests/Makefile.am").decode().replace(chr(92)+"\n"," ")
+    variables = dict(line.split(" = ",1) for line in makefile.splitlines() if " = " in line)
+    require(variables["TESTS"] == "$(src_TESTS) $(build_TESTS)" and variables["build_TESTS"].strip() == "$(no_rpath_arch_TESTS)", "upstream test membership changed")
+    entries = variables["src_TESTS"].split() + variables["no_rpath_arch_TESTS"].split()
+    for role, column, name in (("candidate",2,"compact"),("reference",1,"cpp")):
+        expected = fixed[role]
+        rows = [(r[0],r[column]) for r in suite["cases"]]
+        require(all(v == expected.get(k,"UNVERIFIED") for k,v in rows), "fixed verdict differs from TRS")
+        require(set(expected) <= dict(rows).keys() and len(expected)==63 and set(dict(rows))==set(entries) and len(rows)==len(set(entries))==74 and len(entries)==75, "script inventory differs")
+        for key, sequence in (("distinct_scripts",dict(rows).values()),("combined_fixed_automake_entries",[dict(rows)[k] for k in entries])):
+            counts = Counter(sequence)
+            require(suite["totals"][key][name] == {k:counts[k] for k in (*VERDICTS,"UNVERIFIED")} | {"total":len(sequence)}, "ledger totals differ")
+    return fixed
