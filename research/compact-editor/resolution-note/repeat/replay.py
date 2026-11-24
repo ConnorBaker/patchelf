@@ -21,7 +21,7 @@ def checked(path, digest):
 
 def current_library(lib, work, release):
     if release["sdk"] not in subprocess.check_output(["lean","--version"],text=True):
-        raise ValueError("wrong Lean SDK for raw-open-core")
+        raise ValueError(f"wrong Lean SDK for release {release['commit']}")
     if lib is None:
         with tempfile.TemporaryFile() as archive:
             subprocess.run(["git","archive",release["commit"],"editor"],cwd=REPO,stdout=archive,check=True)
@@ -42,7 +42,7 @@ def current_library(lib, work, release):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("library", type=Path, nargs="?", help="pinned editor/.lake/build/lib/lean (raw-open-core builds if omitted)")
+    parser.add_argument("library", type=Path, nargs="?", help="pinned editor/.lake/build/lib/lean (portable releases build if omitted)")
     parser.add_argument("batteries", type=Path, nargs="?", default=Path.home()/"Packages/mathlib4/.lake/packages/batteries", help="checkout containing the pinned Batteries source")
     parser.add_argument("--kernel", action="store_true")
     revision = parser.add_mutually_exclusive_group()
@@ -53,7 +53,7 @@ def main():
     releases = ["package-paths", "empty-elements"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
-    revision.add_argument("--release", choices=[*releases,"raw-open-core"], help="verify the selected package command and its proof roots")
+    revision.add_argument("--release", choices=[*releases,"raw-open-core","terminal-path"], help="verify the selected package command and its proof roots")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
     data = json.loads((HERE / "bindings.json").read_text())
@@ -64,9 +64,16 @@ def main():
     for revision_name in patches:
         manifest = json.loads((HERE / (revision_name + ".json")).read_text())
         data["interfaces"].update(manifest["interfaces"])
-    current = args.release == "raw-open-core"
+    current = args.release in ("raw-open-core", "terminal-path")
     if current:
         release = json.loads((HERE / "raw-open-core.json").read_text())
+        if args.release == "terminal-path":
+            changes = json.loads((HERE / "terminal-path.json").read_text())
+            for key, value in changes.items():
+                if isinstance(value, dict):
+                    release[key].update(value)
+                else:
+                    release[key] = value
         data.update(release)
     elif args.release:
         release = {}
@@ -143,6 +150,8 @@ def main():
         if current:
             audit += "import Editor.SearchPath.FirstProvider\n"
             roots.append("FirstProvider.first_shrink")
+        if args.release == "terminal-path":
+            roots.append("Editor.Dynamic.insertPath_reads")
         (work / "Audit.lean").write_text(audit + "".join(f"#print axioms {r}\n" for r in roots))
         command = ["lean", "-DwarningAsError=true", "-o", "Audit.olean", "Audit.lean"]
         if current:
@@ -150,7 +159,7 @@ def main():
             print(report, end="", flush=True)
             expected = [f"'{root}' depends on axioms: [propext, Classical.choice, Quot.sound]" for root in roots]
             if report.splitlines() != expected:
-                raise ValueError("six-root axiom audit changed")
+                raise ValueError("release root axiom audit changed")
             for name, digest in release["proof_interfaces"].items():
                 checked(work / name, digest)
         else:
