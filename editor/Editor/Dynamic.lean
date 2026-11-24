@@ -110,6 +110,20 @@ private def Image.names (v : Image) : E Names :=
 
 def read (b : ByteArray) : E Names := do (← image b).names
 
+/-- A split-debug companion has a named memory-only DYNAMIC and no active
+    section or program DYNAMIC payload. A path query then emits no line. -/
+def pathNames? (b : ByteArray) : E (Option Names) := do
+  match read b with
+  | .ok ns => return some ns
+  | .error why =>
+    let silent : Option Unit := do
+      let s ← (Section.site b ".dynamic".toUTF8).toOption
+      guard (s.entry.kind == 8 && !s.table.2.any (·.kind == 6))
+      let (f,ps) ← (Header.programRows (b.extract 0 64) b.size).toOption
+      guard ((Header.withProgramTag b f ps 2).all fun p =>
+        (f.read b (p+f.rowSize true) f.width).toOption == some 0)
+    if silent.isSome then return none else throw why
+
 /-- The named inputs to cache resolution must agree with their runtime owners. -/
 def namedNames? (b : ByteArray) : E (Option Names) := do
   let some dyn ← Section.named? b ".dynamic".toUTF8 | return none

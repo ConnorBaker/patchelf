@@ -7,17 +7,8 @@ open Header (Area Format TableSpec)
 private abbrev E := Except String
 private def tag := 0x6474e551
 
-/-- Reading the stack flag needs the program table and none of its payloads. -/
-def layout (head : ByteArray) (size : Nat) : E (Format × List Nat) := do
-  Header.check head
-  let f := Header.format head
-  let t ← Header.tableSpec head true
-  unless t.pos ≥ f.headerSize && t.stride == f.stride true && t.count < 65535 &&
-    t.pos+t.count*t.stride ≤ size do throw "invalid program header table"
-  return (f,(List.range t.count).map (fun i => t.pos+i*t.stride))
-
-def withTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
-  bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
+abbrev layout := Header.programRows
+abbrev withTag := Header.withProgramTag
 
 def byteOffset (f : Format) (base : Nat) := base + f.programFlags + f.lowByte 4
 def bit (x : UInt8) := x.toBitVec.getLsbD 0

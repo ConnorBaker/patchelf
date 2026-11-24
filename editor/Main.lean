@@ -182,29 +182,27 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
-  let needsNames := c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
-    !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty
-  let names ← if needsNames then IO.ofExcept (Dynamic.read b) else pure []
-  let wanted tag := names.filterMap fun (t,s) => if t == tag then some s else none
-  let needed := wanted 1
-  let paths := wanted 29
-  let legacy := wanted 15
-  let current := paths.getLast? <|> legacy.getLast?
-  if c.printPath then line (current.getD .empty)
+  let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+  let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+  if c.printPath then
+    if let some ns ← IO.ofExcept (Dynamic.pathNames? b) then line ((current ns).getD .empty)
   if c.printStack then
     let value ← IO.ofExcept (Stack.read b)
     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
   else if let some executable := c.stack then
     b ← IO.ofExcept (Stack.set b executable)
   let mut edited := b
-  if c.removePath && !c.shrink then
+  let paths ← if changePath then IO.ofExcept (Dynamic.pathNames? b) else pure none
+  let names := paths.getD []
+  let legacy := selected names 15
+  if paths.isSome && c.removePath && !c.shrink then
     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
-  else if changePath then
-    if legacy.length + paths.length > 1 then
+  else if paths.isSome then
+    if legacy.length + (selected names 29).length > 1 then
       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
-    if let some old := current then
+    if let some old := current names then
       let new ← if c.shrink then
-        SearchPath.shrink (SearchPath.provider (b.extract 18 20)) old needed c.prefixes
+        SearchPath.shrink (SearchPath.provider b) old (selected names 1) c.prefixes
       else if let some path := c.addPath then pure (SearchPath.append old path)
       else pure (c.setPath.getD old)
       if old != new || c.forceRpath != !legacy.isEmpty then
@@ -215,9 +213,10 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
         if c.shrink || path.isEmpty then pure input
         else Dynamic.prependNames input (if c.forceRpath then 15 else 29) [path] c.pageSize
-  if c.printNeeded then needed.forM line
+  let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+  if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
   if !c.removeNeeded.isEmpty then
-    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure (needed.any c.removeNeeded.contains))
+    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
       (Dynamic.remove · false c.removeNeeded)
   if !c.replacements.isEmpty then
     let request := Dynamic.replaceNeeded c.replacements

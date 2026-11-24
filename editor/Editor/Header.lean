@@ -250,6 +250,18 @@ def tableSpec (head : ByteArray) (program : Bool) : Except String TableSpec := d
   let pos ← f.read head (if program then f.pick 28 32 else f.pick 32 40) f.width
   return ⟨pos,← f.read head descriptor 2,← f.read head (descriptor+2) 2⟩
 
+/-- Program-row addresses depend only on the header and the file bound. -/
+def programRows (head : ByteArray) (size : Nat) : Except String (Format × List Nat) := do
+  Header.check head
+  let f := Header.format head
+  let t ← Header.tableSpec head true
+  unless t.pos ≥ f.headerSize && t.stride == f.stride true && t.count < 65535 &&
+    t.pos+t.count*t.stride ≤ size do throw "invalid program header table"
+  return (f,(List.range t.count).map (fun i => t.pos+i*t.stride))
+
+def withProgramTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
+  bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
+
 /-- One field schema describes the representation of each observed row component.
     A byte reader uses its offset and width; a field correspondence may also use
     its projection from the interpreted row. -/
