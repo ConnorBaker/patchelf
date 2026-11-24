@@ -1,0 +1,67 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -263,7 +263,8 @@
+         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+       if old != new || c.forceRpath != !legacy.isEmpty then
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+-          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
++          (fun src => if c.keepOld then Dynamic.edit src (Dynamic.setSearchPath c.forceRpath new) c.pageSize true
++            else Dynamic.assignPath src new c.forceRpath c.pageSize)
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+       let path := requested.getD .empty
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1405,6 +1405,33 @@
+     return original
+   else throw "emitted ELF does not realize requested live names"
+ 
++/-- Existing single path rows only. Select a spelling that keeps the other original indexed reads,
++    then realize the pool at a location admitted by the existing ELF placement authority. -/
++def assignPath (src target : ByteArray) (legacy : Bool) (page : Option Nat) : E ByteArray := do
++  let v ← image src
++  let refs ← v.references src
++  let [r] := refs.filter (fun r => r.role.isPath) | throw "requires one existing path"
++  let some clean := (if h : 0 ∉ target.data then some (PLift.up h) else none)
++    | throw "embedded NUL in path"
++  let role := Role.dynamic (if legacy then 15 else 29)
++  let request := setSearchPath legacy target
++  let reads ← v.editReads src refs request
++  let cleanup := retire v src reads.2 refs request
++  let pool := emit v.pool cleanup
++  let loc := StringPool.internAt pool r.index target clean.down
++  let f := Header.format src
++  require (loc.index < 256 ^ r.width) "path index exceeds its word"
++  let changed := (if role != r.role then [(r.offset-f.width,f.encode (if legacy then 15 else 29) f.width)] else []) ++
++    (if loc.index != r.index then [(r.offset,f.encode loc.index r.width)] else [])
++  require (Header.preserves src reads.2 changed) "path reference is observed"
++  let positions ← place v src loc.bytes page (some reads)
++  let out := emit src (changed ++ v.atPool cleanup ++ positions)
++  let fresh ← image out
++  keepDynamicObjects v fresh src out
++  require (readings (← fresh.references out) == (readings refs).map request) "changed other dynamic names"
++  require ((windows v fresh out cleanup).all (fun w => w.1 == w.2.1 && w.1 == w.2.2)) "path storage differs"
++  return out
++
+ def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) : E ByteArray :=
+   Subtype.val <$> realize src request pageSize keepPool
+ 
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -21,13 +21,14 @@
+     (names : Dynamic.pathNames? src true = .ok (some (ordered reversed provider old))) (newName : old ≠ path.toByteArray)
+     (uncached : Dynamic.cacheMarker src = false) (owner : keep = true → ∃ strtab, Section.namedEntry src ".dynstr".toByteArray = .ok strtab)
+     (printed : Dynamic.printPath? out = .ok (some path.toUTF8))
+-    (set : Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none keep = .ok out) (changed : out ≠ src)
++    (set : (if keep then Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none true
++      else Dynamic.assignPath src path.toByteArray false none) = .ok out) (changed : out ≠ src)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+     (read : Editor.SearchPath.readFile file env = .ok src wr) :
+     mainBytes ((argv keep file path).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
+   have action : fileEdit src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
+       pure (some out) := by
+-    cases keep
++    cases keep <;> simp at set
+     · cases reversed <;> simp [List.lookup,fileEdit,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+     · obtain ⟨_,owner⟩ := owner rfl

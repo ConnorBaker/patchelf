@@ -1,0 +1,286 @@
+[
+  {
+    "op": "source",
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            12,
+            "libold.so"
+          ]
+        ],
+        "14": [
+          [
+            8,
+            "api"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            12,
+            "libold.so"
+          ]
+        ]
+      },
+      "version_file": {
+        "libold.so": 12
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 608
+    },
+    "process": 17,
+    "sha": "8b08e060550fc3522e17c9e771470ffe9ca6c57c05d774af762bddac35658500"
+  },
+  {
+    "op": [
+      "--set-rpath",
+      "$ORIGIN"
+    ],
+    "editor": "original",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            12,
+            "libold.so"
+          ]
+        ],
+        "14": [
+          [
+            8,
+            "api"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            28,
+            "$ORIGIN"
+          ]
+        ]
+      },
+      "version_file": {
+        "libold.so": 12
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 17,
+    "sha": "8a41ca42e5110d5984a5d0ef040128465f5a8fdc46324c23667e00d9a178f1d4"
+  },
+  {
+    "op": [
+      "--set-rpath",
+      "$ORIGIN"
+    ],
+    "editor": "direct",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            12,
+            "libold.so"
+          ]
+        ],
+        "14": [
+          [
+            8,
+            "api"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            28,
+            "$ORIGIN"
+          ]
+        ]
+      },
+      "version_file": {
+        "libold.so": 12
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 17,
+    "sha": "ac20f6ce14c48abcd332dd2945b36bb07b497de8d171cbfe18ce8f94c86d3d2c"
+  },
+  {
+    "op": [
+      "--replace-needed",
+      "libold.so",
+      "libalternate-provider.so"
+    ],
+    "editor": "original",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            28,
+            "libalternate-provider.so"
+          ]
+        ],
+        "14": [
+          [
+            8,
+            "api"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            12,
+            "libold.so"
+          ]
+        ]
+      },
+      "version_file": {
+        "libalternate-provider.so": 28
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 29,
+    "sha": "1a9c3f7ea83e2046b7a791d95bd780c1b091b28b9edcaaf6f6f21d1dea1ea3cc"
+  },
+  {
+    "op": [
+      "--replace-needed",
+      "libold.so",
+      "libalternate-provider.so"
+    ],
+    "editor": "direct",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            28,
+            "libalternate-provider.so"
+          ]
+        ],
+        "14": [
+          [
+            8,
+            "api"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            12,
+            "libold.so"
+          ]
+        ]
+      },
+      "version_file": {
+        "libalternate-provider.so": 28
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 29,
+    "sha": "1a9c3f7ea83e2046b7a791d95bd780c1b091b28b9edcaaf6f6f21d1dea1ea3cc"
+  },
+  {
+    "op": [
+      "--set-soname",
+      "libclient.so"
+    ],
+    "editor": "original",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            12,
+            "libold.so"
+          ]
+        ],
+        "14": [
+          [
+            28,
+            "libclient.so"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            12,
+            "libold.so"
+          ]
+        ]
+      },
+      "version_file": {
+        "libold.so": 12
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 17,
+    "sha": "43a951740558f0ec067de877f485818d6daaca8be51053255876538e5a9af288"
+  },
+  {
+    "op": [
+      "--set-soname",
+      "libclient.so"
+    ],
+    "editor": "direct",
+    "rc": 0,
+    "file": {
+      "dynamic": {
+        "1": [
+          [
+            12,
+            "libold.so"
+          ]
+        ],
+        "14": [
+          [
+            28,
+            "libclient.so"
+          ]
+        ],
+        "15": [],
+        "29": [
+          [
+            12,
+            "libold.so"
+          ]
+        ]
+      },
+      "version_file": {
+        "libold.so": 12
+      },
+      "symbol_api": [
+        8,
+        "api"
+      ],
+      "pool": 844
+    },
+    "process": 17,
+    "sha": "43a951740558f0ec067de877f485818d6daaca8be51053255876538e5a9af288"
+  }
+]

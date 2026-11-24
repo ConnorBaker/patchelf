@@ -1,0 +1,401 @@
+[
+  {
+    "label": "bound",
+    "args": [
+      "--print-rpath",
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 536,
+      "size": 68,
+      "index": 37,
+      "value": "$ORIGIN/original-long-provider"
+    },
+    "before": [
+      17,
+      36
+    ],
+    "source_sha": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "original": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 536,
+        "size": 68,
+        "index": 37,
+        "value": "$ORIGIN/new"
+      },
+      "sha": "765f7111a025a5446e56876508208b852a99b36df633549fb339004389f53015",
+      "observed": [
+        29,
+        36
+      ],
+      "old_raw": "244f524947494e2f6e65770058585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 536,
+        "size": 68,
+        "index": 37,
+        "value": "$ORIGIN/new"
+      },
+      "sha": "765f7111a025a5446e56876508208b852a99b36df633549fb339004389f53015",
+      "observed": [
+        29,
+        36
+      ],
+      "old_raw": "244f524947494e2f6e65770058585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "subscribed",
+    "args": [
+      "--print-rpath",
+      "--set-rpath",
+      "$ORIGIN/new"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 536,
+      "size": 68,
+      "index": 37,
+      "value": "$ORIGIN/original-long-provider"
+    },
+    "before": [
+      17,
+      111
+    ],
+    "source_sha": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "original": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 80,
+        "index": 68,
+        "value": "$ORIGIN/new"
+      },
+      "sha": "9608f0bc009a385724828fe0809724c9b561a4cef8bb320d91853d46eb9e7459",
+      "observed": [
+        29,
+        111
+      ],
+      "old_raw": "244f524947494e2f6f65770058585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 80,
+        "index": 68,
+        "value": "$ORIGIN/new"
+      },
+      "sha": "9608f0bc009a385724828fe0809724c9b561a4cef8bb320d91853d46eb9e7459",
+      "observed": [
+        29,
+        111
+      ],
+      "old_raw": "244f524947494e2f6f65770058585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "equal-byte",
+    "args": [
+      "--print-rpath",
+      "--set-rpath",
+      "$ORIGIN/other"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 536,
+      "size": 68,
+      "index": 37,
+      "value": "$ORIGIN/original-long-provider"
+    },
+    "before": [
+      17,
+      111
+    ],
+    "source_sha": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "original": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 536,
+        "size": 68,
+        "index": 37,
+        "value": "$ORIGIN/other"
+      },
+      "sha": "471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c",
+      "observed": [
+        29,
+        111
+      ],
+      "old_raw": "244f524947494e2f6f74686572005858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "$ORIGIN/original-long-provider",
+      "pos": {
+        "tag": 29,
+        "base": 536,
+        "size": 68,
+        "index": 37,
+        "value": "$ORIGIN/other"
+      },
+      "sha": "471bc4c507e5b5f965ee9e7b07a6c6318e07f696c783a4550beead589c18aa1c",
+      "observed": [
+        29,
+        111
+      ],
+      "old_raw": "244f524947494e2f6f74686572005858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "gnu-grow",
+    "args": [
+      "--set-rpath",
+      "$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 536,
+      "size": 68,
+      "index": 37,
+      "value": "$ORIGIN/original-long-provider"
+    },
+    "before": [
+      17,
+      36
+    ],
+    "source_sha": "c230f53bfd2bba4f6dbd9cdbf16cd352e0644d2d6e1e4aec9aeb70aca44e6f4d",
+    "original": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 151,
+        "index": 68,
+        "value": "$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+      },
+      "sha": "295aa55487b7c633bf73011068d31be5298641f7183569c1af85e9b1e8aa1eb9",
+      "observed": [
+        29,
+        36
+      ],
+      "old_raw": "24585858585858585858585858585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 151,
+        "index": 68,
+        "value": "$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+      },
+      "sha": "295aa55487b7c633bf73011068d31be5298641f7183569c1af85e9b1e8aa1eb9",
+      "observed": [
+        29,
+        36
+      ],
+      "old_raw": "24585858585858585858585858585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "gnu-add",
+    "args": [
+      "--add-rpath",
+      "$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 536,
+      "size": 68,
+      "index": 37,
+      "value": "$ORIGIN/original-long-provider"
+    },
+    "before": [
+      17,
+      36
+    ],
+    "source_sha": "c230f53bfd2bba4f6dbd9cdbf16cd352e0644d2d6e1e4aec9aeb70aca44e6f4d",
+    "original": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 182,
+        "index": 68,
+        "value": "$ORIGIN/original-long-provider:$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+      },
+      "sha": "2453bae9ca26565e1acd6f353afb551c75d245222026902bcd087b641973a8fb",
+      "observed": [
+        17,
+        36
+      ],
+      "old_raw": "24585858585858585858585858585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 796,
+        "size": 182,
+        "index": 68,
+        "value": "$ORIGIN/original-long-provider:$ORIGIN/new-location-with-a-much-longer-ELF-search-path-than-the-original-spelling"
+      },
+      "sha": "2453bae9ca26565e1acd6f353afb551c75d245222026902bcd087b641973a8fb",
+      "observed": [
+        17,
+        36
+      ],
+      "old_raw": "24585858585858585858585858585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "nix-grow",
+    "args": [
+      "--set-rpath",
+      "/unused/long/path/for/a/growing/Nix/library:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 5744,
+      "size": 1779,
+      "index": 1594,
+      "value": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    },
+    "before": "1.3.2",
+    "source_sha": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+    "original": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/unused/long/path/for/a/growing/Nix/library:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "6ccf069eb54ac444a16470d081632a47fb94991266fe0456f24c2965a81789cf",
+      "observed": "1.3.2",
+      "old_raw": "5858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/unused/long/path/for/a/growing/Nix/library:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "6ccf069eb54ac444a16470d081632a47fb94991266fe0456f24c2965a81789cf",
+      "observed": "1.3.2",
+      "old_raw": "5858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "nix-fit",
+    "args": [
+      "--set-rpath",
+      "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 114784,
+      "size": 1885,
+      "index": 1779,
+      "value": "/unused/long/path/for/a/growing/Nix/library:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    },
+    "before": "1.3.2",
+    "source_sha": "6ccf069eb54ac444a16470d081632a47fb94991266fe0456f24c2965a81789cf",
+    "original": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "9f73974b5a2f81da6098670308a5826bc51c4c77f0543d3215eb2610fe60a5fa",
+      "observed": "1.3.2",
+      "old_raw": "2f6e69782f73746f72652f6e687068716b763138783866706633666c7a3062736d31683535347061776e372d676c6962632d322e34342d35372f6c6962005858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "9f73974b5a2f81da6098670308a5826bc51c4c77f0543d3215eb2610fe60a5fa",
+      "observed": "1.3.2",
+      "old_raw": "2f6e69782f73746f72652f6e687068716b763138783866706633666c7a3062736d31683535347061776e372d676c6962632d322e34342d35372f6c6962005858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    }
+  },
+  {
+    "label": "nix-shrink",
+    "args": [
+      "--shrink-rpath"
+    ],
+    "src": {
+      "tag": 29,
+      "base": 114784,
+      "size": 1885,
+      "index": 1779,
+      "value": "/unused/long/path/for/a/growing/Nix/library:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    },
+    "before": "1.3.2",
+    "source_sha": "6ccf069eb54ac444a16470d081632a47fb94991266fe0456f24c2965a81789cf",
+    "original": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "9f73974b5a2f81da6098670308a5826bc51c4c77f0543d3215eb2610fe60a5fa",
+      "observed": "1.3.2",
+      "old_raw": "2f6e69782f73746f72652f6e687068716b763138783866706633666c7a3062736d31683535347061776e372d676c6962632d322e34342d35372f6c6962005858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    },
+    "direct": {
+      "rc": 0,
+      "stdout": "",
+      "pos": {
+        "tag": 29,
+        "base": 114784,
+        "size": 1885,
+        "index": 1779,
+        "value": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+      },
+      "sha": "9f73974b5a2f81da6098670308a5826bc51c4c77f0543d3215eb2610fe60a5fa",
+      "observed": "1.3.2",
+      "old_raw": "2f6e69782f73746f72652f6e687068716b763138783866706633666c7a3062736d31683535347061776e372d676c6962632d322e34342d35372f6c6962005858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+    }
+  }
+]
