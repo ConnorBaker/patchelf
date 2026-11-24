@@ -1,0 +1,337 @@
+{
+  "source": "893699da6315bca3a80541d4666bdade053f5b90",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "patch_sha256": "40ff641c0ec13beb40e915455f3202bab683296cacbd95c5ac9c8a23786eb4fc",
+  "deltas": {
+    "editor/Editor/SearchPath.lean": [
+      23,
+      0
+    ],
+    "editor/Editor/output.cpp": [
+      9,
+      0
+    ],
+    "editor/Main.lean": [
+      -7,
+      1
+    ],
+    "editor/proofs/AbiFile.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/Audit.lean": [
+      0,
+      0
+    ],
+    "editor/proofs/ClearFile.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/Compound.lean": [
+      0,
+      2
+    ],
+    "editor/proofs/FirstPath.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/FlagFile.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/NixFixup.lean": [
+      0,
+      3
+    ],
+    "editor/proofs/NixPackage.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/OneInput.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/Public.lean": [
+      0,
+      2
+    ],
+    "editor/proofs/Published.lean": [
+      0,
+      2
+    ],
+    "editor/proofs/Slot.lean": [
+      0,
+      1
+    ],
+    "editor/proofs/SourceFile.lean": [
+      0,
+      2
+    ],
+    "editor/proofs/WheelFile.lean": [
+      0,
+      1
+    ],
+    "editor/tests/comparison.py": [
+      13,
+      0
+    ]
+  },
+  "packages": {
+    "input": "fac5e8eac7fc63c06ce30f0f73bd0225e4a44ffed327d9994bf3cdf5a93f6a6f",
+    "source_dynamic": 131152,
+    "tools": {
+      "upstream": "afc406753ce92a1c26fa346b22e3ce984ae53572c92081a6bd72127ea52966d6",
+      "original": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+      "candidate": "92757198e63416414fba42ee952fc73a29c518f7c61fd4a6969c194d9103d42e"
+    },
+    "checks": {
+      "upstream": {
+        "regular": {
+          "bytes": "56dda9c5d8c8429dcfe22f0721482c62c2d9c99659ac3e28c86b037b39b28834",
+          "dynamic": 197784,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "244f524947494e2f6e65ff",
+          "remaining": "",
+          "after_move": [
+            0,
+            "0 1 1\n"
+          ]
+        },
+        "pipe": {
+          "bytes": "d3fffc5e6a2e665924bd372e083d7143fd2e038fa9b2e206a17f4065d353fa96",
+          "dynamic": 197784,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "",
+          "remaining": "244f524947494e2f6e65ff",
+          "after_move": [
+            2,
+            ""
+          ]
+        },
+        "positional": {
+          "regular": "ff4e8bae04f5eb4944485e6fe303a1a2d1d3ed6edc1a8766c15c0462c96d02cb",
+          "pipe_status": 1,
+          "pipe_bytes": "86759272d0ebec2bbd10a3e7b1732287889efa760630faa2111d736a3ead7c1d",
+          "pipe_stderr": "patchelf: missing ELF header\n"
+        }
+      },
+      "original": {
+        "regular": {
+          "bytes": "39122577cdf19ba6dfaeb4c0ec11e2aa612c97cded0a8133d0f4eedf4de4dc73",
+          "dynamic": 196608,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "244f524947494e2f6e65ff",
+          "remaining": "",
+          "after_move": [
+            0,
+            "0 1 1\n"
+          ]
+        },
+        "pipe": {
+          "bytes": "39122577cdf19ba6dfaeb4c0ec11e2aa612c97cded0a8133d0f4eedf4de4dc73",
+          "dynamic": 196608,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "244f524947494e2f6e65ff",
+          "remaining": "",
+          "after_move": [
+            0,
+            "0 1 1\n"
+          ]
+        },
+        "positional": {
+          "regular": "ff4e8bae04f5eb4944485e6fe303a1a2d1d3ed6edc1a8766c15c0462c96d02cb",
+          "pipe_status": 0,
+          "pipe_bytes": "ff4e8bae04f5eb4944485e6fe303a1a2d1d3ed6edc1a8766c15c0462c96d02cb",
+          "pipe_stderr": ""
+        }
+      },
+      "candidate": {
+        "regular": {
+          "bytes": "39122577cdf19ba6dfaeb4c0ec11e2aa612c97cded0a8133d0f4eedf4de4dc73",
+          "dynamic": 196608,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "244f524947494e2f6e65ff",
+          "remaining": "",
+          "after_move": [
+            0,
+            "0 1 1\n"
+          ]
+        },
+        "pipe": {
+          "bytes": "de900739a504a1e19aa5973dde5cf7456477657d938a967b90dd6d2d056bcb43",
+          "dynamic": 196608,
+          "active": 14,
+          "printed": "244f524947494e2f6f6c640a",
+          "fresh_path": "",
+          "remaining": "244f524947494e2f6e65ff",
+          "after_move": [
+            2,
+            ""
+          ]
+        },
+        "positional": {
+          "regular": "ff4e8bae04f5eb4944485e6fe303a1a2d1d3ed6edc1a8766c15c0462c96d02cb",
+          "pipe_status": 1,
+          "pipe_bytes": "86759272d0ebec2bbd10a3e7b1732287889efa760630faa2111d736a3ead7c1d",
+          "pipe_stderr": "patchelf: missing ELF header\n"
+        }
+      }
+    },
+    "provider_withdrawn": true
+  },
+  "type_sha256": {
+    "original": {
+      "CommandLaw.build_same": "a8e8e9c69a6230c8e5dc0011f6543c79f6d0657793880122afcd48f8e2cc4099",
+      "CommandLaw.build_deferred": "dda6fcc45a3ce2771e9bd7222033926e8a3fd05b0fb650dda7ccc2341300ab18",
+      "CommandLaw.noDefaultLib_existing": "3ad686340cf4c32d73b3d659f304ba0e5f75f69dac41486e8d2e2da8958ee27f",
+      "CommandLaw.printBefore": "231edc36732ae00d99d53218a416f4c1785864ec179569d7ea586b3c4a4ee4fe",
+      "selected_word": "ed6056a10346c1cf243d813d9fdb65182c1a1edeb659c2b13a78ee2bd17ba030",
+      "FirstProvider.first_shrink": "760bcfda141aa7e11fbef6fdac33549fb014e3d3103c438201b327c068b29194",
+      "Editor.Dynamic.insertPath_reads": "1d9e090291ab46a4cf98f7e0146ad7d53c6c37285673b77190aa43180dab7356",
+      "Editor.Dynamic.SourceCut.insert": "e64b1f8858bb78564e9fbe25c9234d902018d6a94bfaa64603982687aec91dce",
+      "TerminalRow.atStop": "6c3b421b339d0571b1a120916f5635f2667b63f23d738a9ad0acea8e2d75fcc6",
+      "CommandLaw.noSort": "5b928fd421818e64fec64010956641260b12ced9fd63e76c747cb5b009313a63",
+      "CommandLaw.clear_fixed": "2f4901d047711867db92c95675553db461bc66185a69de4483f6a1589f2aaa46",
+      "Editor.Dynamic.insertName_reads": "cde3889e906f87cd534d29e2d0330f5c6dad25f5a310bd73857e6ca502c36a39",
+      "TerminalRow.write_away": "6a7f68384f2ae3dd1c3a14b7c5e6f15e8e92a235c99f5fe1d1fbd94cb27d0738",
+      "CommandLaw.build_mode": "eafb4c6b6ce287b789abe621a5b97a21c6d2760486ee3a9f556c86115c001acd",
+      "CommandLaw.build_deferred_mode": "2c2521e09bc3abb7f79e4e334ac5165027d4c52cf8178d72917d605ce437f1f5",
+      "CommandLaw.noDefaultLib_mode": "a1f44067b10ad5d1716664ebff3be91b35b972c039eea316ccd4edcebff50910",
+      "CommandLaw.clear_fixed_mode": "0de23f69655c154634bfd42e2c789b564562467d2317483e4530520bd090f798",
+      "CommandLaw.build_no_search": "2a1917c3668ea397c59674d758ba617214a582ff09b769e4be173cffff8a57c1",
+      "OSAbi.changed": "e6d17547fab1559160f9b1ef961bb0de3ae83f709eb091ac2cd367dc10a341c4",
+      "mainBytes_text": "6272e2286882dfe87a29e49947dc3ad8e347c577ee29061393fe2ef3dd6f9a42",
+      "CommandLaw.bytes_ofBytes": "9d25f9db3202dbd8810f1422e92cc5ff7ebc5c55d979aad3d6eed83afe9d2d6b",
+      "CommandLaw.argument_literal": "ea49b8b6f182dfaa39efc03cdbd5ee1f2cb712f295aaf9ebc302c432b0e93709",
+      "CommandLaw.literal_joined": "db69b3acd7d9148bae3891b33a2d8ef934eff338cb08dda2782c55a3f9e6205b",
+      "Editor.Dynamic.neededLines_source": "7e1609ec28248fb543f861bf34f0f27593c976616b682da146db9ae659de1f3d",
+      "Editor.Dynamic.insertKept_reads": "71164cb604960bea921cac79508629996be26837f347449be391daf38b1ddc89",
+      "firstPathCommand": "1a8ce3a6f8949d23770fd85cd384916ff069f58831cbac5ca5de554300fecb7d",
+      "firstEmptyFile": "0d4e6bd2852aeb0ac651fbea84be62f8bdddd6b9594b4c3a1cd968a7bd780ecd",
+      "appendPathCommand": "80571f355f61c79120b078d8a3160d603f6b394c20970ab3a5aa9ea983d822c5",
+      "NixFixup.construct": "f8134dbd19f55b2b13f6bd4993bc6160fcb3ec8f9e663259c522555beb748d93",
+      "NixFixup.fromOriginal": "c7dbef3fb40ebfdadd33718af6c5e2042625565d056df0475efd3029101156d5",
+      "Fit.qualify": "73fb9592fefbf74879e7a84d37b0fd5f28504ef98ccca5b3551a79925502c1f8",
+      "Resident.sourceFile": "a1b243b789c25b96342a0bdcfebe16cd7d81c68772c69df4dabbad69104ac396",
+      "Wheel.construct": "905688aeb9591405e0c06c101fedaeb6330aabe4cb2d23b9d351e4b53aaabf57",
+      "ALL": "1cf92514d13f2ffca269a6f68eb9dbecfee86af34a9d68a53b5d909e678aca11"
+    },
+    "candidate": {
+      "CommandLaw.build_same": "17a858f3f25295da6f205b26e73177fa217e8d1d25d7a0dae04204da921cf592",
+      "CommandLaw.build_deferred": "800b4ef2d186b1284163fa35444f7eee8e36c39b25d6ff328193cf5dc0733305",
+      "CommandLaw.noDefaultLib_existing": "ba6fa524e47aec177c35f25891f940bcb92aae959662c3fc779a2c4c98f96124",
+      "CommandLaw.printBefore": "231edc36732ae00d99d53218a416f4c1785864ec179569d7ea586b3c4a4ee4fe",
+      "selected_word": "ed6056a10346c1cf243d813d9fdb65182c1a1edeb659c2b13a78ee2bd17ba030",
+      "FirstProvider.first_shrink": "760bcfda141aa7e11fbef6fdac33549fb014e3d3103c438201b327c068b29194",
+      "Editor.Dynamic.insertPath_reads": "1d9e090291ab46a4cf98f7e0146ad7d53c6c37285673b77190aa43180dab7356",
+      "Editor.Dynamic.SourceCut.insert": "e64b1f8858bb78564e9fbe25c9234d902018d6a94bfaa64603982687aec91dce",
+      "TerminalRow.atStop": "6c3b421b339d0571b1a120916f5635f2667b63f23d738a9ad0acea8e2d75fcc6",
+      "CommandLaw.noSort": "5b928fd421818e64fec64010956641260b12ced9fd63e76c747cb5b009313a63",
+      "CommandLaw.clear_fixed": "df388064eb640514292cfa22bcfd62f705842441468f4d2c15cfe2ee50f6b76d",
+      "Editor.Dynamic.insertName_reads": "cde3889e906f87cd534d29e2d0330f5c6dad25f5a310bd73857e6ca502c36a39",
+      "TerminalRow.write_away": "6a7f68384f2ae3dd1c3a14b7c5e6f15e8e92a235c99f5fe1d1fbd94cb27d0738",
+      "CommandLaw.build_mode": "eafb4c6b6ce287b789abe621a5b97a21c6d2760486ee3a9f556c86115c001acd",
+      "CommandLaw.build_deferred_mode": "2c2521e09bc3abb7f79e4e334ac5165027d4c52cf8178d72917d605ce437f1f5",
+      "CommandLaw.noDefaultLib_mode": "a1f44067b10ad5d1716664ebff3be91b35b972c039eea316ccd4edcebff50910",
+      "CommandLaw.clear_fixed_mode": "0de23f69655c154634bfd42e2c789b564562467d2317483e4530520bd090f798",
+      "CommandLaw.build_no_search": "2a1917c3668ea397c59674d758ba617214a582ff09b769e4be173cffff8a57c1",
+      "OSAbi.changed": "83b030ffac4ea5cae260ab17ba27b7da5601ef0d2cb5f9ef634c73fe3fa43567",
+      "mainBytes_text": "6272e2286882dfe87a29e49947dc3ad8e347c577ee29061393fe2ef3dd6f9a42",
+      "CommandLaw.bytes_ofBytes": "9d25f9db3202dbd8810f1422e92cc5ff7ebc5c55d979aad3d6eed83afe9d2d6b",
+      "CommandLaw.argument_literal": "ea49b8b6f182dfaa39efc03cdbd5ee1f2cb712f295aaf9ebc302c432b0e93709",
+      "CommandLaw.literal_joined": "db69b3acd7d9148bae3891b33a2d8ef934eff338cb08dda2782c55a3f9e6205b",
+      "Editor.Dynamic.neededLines_source": "7e1609ec28248fb543f861bf34f0f27593c976616b682da146db9ae659de1f3d",
+      "Editor.Dynamic.insertKept_reads": "71164cb604960bea921cac79508629996be26837f347449be391daf38b1ddc89",
+      "firstPathCommand": "1a8ce3a6f8949d23770fd85cd384916ff069f58831cbac5ca5de554300fecb7d",
+      "firstEmptyFile": "68f519df8067fa3cbc19a1e757a467232bd9be9f3ad08f15e164bb2ebc75718b",
+      "appendPathCommand": "80571f355f61c79120b078d8a3160d603f6b394c20970ab3a5aa9ea983d822c5",
+      "NixFixup.construct": "f8134dbd19f55b2b13f6bd4993bc6160fcb3ec8f9e663259c522555beb748d93",
+      "NixFixup.fromOriginal": "c7dbef3fb40ebfdadd33718af6c5e2042625565d056df0475efd3029101156d5",
+      "Fit.qualify": "73fb9592fefbf74879e7a84d37b0fd5f28504ef98ccca5b3551a79925502c1f8",
+      "Resident.sourceFile": "a1b243b789c25b96342a0bdcfebe16cd7d81c68772c69df4dabbad69104ac396",
+      "Wheel.construct": "905688aeb9591405e0c06c101fedaeb6330aabe4cb2d23b9d351e4b53aaabf57",
+      "ALL": "b70b5afabbd95889ce15aafd01e1281093de6f4bfd9fca028dc89e8114081ae4"
+    },
+    "changed": [
+      "CommandLaw.build_same",
+      "CommandLaw.build_deferred",
+      "CommandLaw.noDefaultLib_existing",
+      "CommandLaw.clear_fixed",
+      "OSAbi.changed",
+      "firstEmptyFile"
+    ]
+  },
+  "type_guard": {
+    "original": "d2e8b1ca09cea2071398ba2015e9ed649c16d2fdc1d83f998b078d8244217697",
+    "candidate": "6a58c50cfa3967c4528fd5e054e9f15c089a1368621400c6ec71c359c004ff17"
+  },
+  "logged_rejection": "error: Audit.lean:18:0: registered types changed: 6a58c50cfa3967c4528fd5e054e9f15c089a1368621400c6ec71c359c004ff17  -",
+  "release": {
+    "original": {
+      "cost": {
+        "main_closure": 4107,
+        "product_proof_modules": 646,
+        "clients": 2340,
+        "C": 101,
+        "Lake": 18
+      },
+      "direct_support": 119,
+      "total": 7331,
+      "native": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+      "source_bindings": {
+        "product": "8a37b542275ca52f86b39508efcb80a4f4ec5a72db90a8b92b4fe565bbb08171",
+        "proofs": "69b872afe1e3b8f5c4bf93a61c38e363b37e826f494ae14fa433455f9857b20b",
+        "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+      },
+      "ordinary_warnings": [
+        "warning: Editor/StringPool.lean:113:38: `if_true` has been deprecated: Use `ite_true` instead",
+        "warning: Editor/Stack.lean:59:31: `dif_neg` has been deprecated: Use `dite_eq_right` instead"
+      ]
+    },
+    "candidate": {
+      "cost": {
+        "main_closure": 4123,
+        "product_proof_modules": 646,
+        "clients": 2340,
+        "C": 110,
+        "Lake": 18
+      },
+      "direct_support": 119,
+      "total": 7356,
+      "native": "92757198e63416414fba42ee952fc73a29c518f7c61fd4a6969c194d9103d42e",
+      "source_bindings": {
+        "product": "2f6208dd1007614ac7f53b16a297819a781a0bcec50842b904e9028546a17a88",
+        "proofs": "6fd182b3c5258ed7ab1857b9d78dc6fa49dde962e0ec2a915fbb149b0c559e82",
+        "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+      },
+      "ordinary_warnings": [
+        "warning: Editor/StringPool.lean:113:38: `if_true` has been deprecated: Use `ite_true` instead",
+        "warning: Editor/Stack.lean:59:31: `dif_neg` has been deprecated: Use `dite_eq_right` instead"
+      ]
+    }
+  },
+  "normalized_full_fingerprint": {
+    "substitution": "Replace precisely SearchPath.readFile x by IO.FS.readBinFile (System.FilePath.mk x) in the expression for each candidate registered type; all 33 serialized types now match originals byte for byte.",
+    "digest": "1cf92514d13f2ffca269a6f68eb9dbecfee86af34a9d68a53b5d909e678aca11"
+  },
+  "maintained_regression": {
+    "file": "editor/tests/comparison.py",
+    "name": "response_extent",
+    "reference_and_candidate": "passed all four outcomes",
+    "predecessor": "failed the pipe readback assertion as expected"
+  },
+  "fresh_kernel": {
+    "baseline_Audit": 0,
+    "candidate_Audit": 0,
+    "candidate_OriginalFile": 0
+  },
+  "physical_type_comparison": {
+    "files_compared_byte_for_byte": 33,
+    "differences": 0
+  }
+}
