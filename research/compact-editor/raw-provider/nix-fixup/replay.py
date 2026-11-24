@@ -61,7 +61,9 @@ with TemporaryDirectory(prefix='patchelf-nix-fixup-') as tmp:
         for key,value in actual.items():
             assert value == receipt[key], (key, value)
     print('Verified research build', json.dumps(actual, sort_keys=True), flush=True)
-    run([sys.executable, HERE / 'prior.py', REPO, stage / 'Prior.lean'])
+    generator = 'history.py' if args.integrated else 'prior.py'
+    inputs = [editor / 'proofs/Slot.lean'] if args.integrated else []
+    run([sys.executable, HERE / generator, REPO, stage / 'Prior.lean', *inputs])
     run(['lake', '-d', 'proofs', 'env', 'lean', '-DmaxHeartbeats=2200000', '-o', stage / 'Prior.olean', stage / 'Prior.lean',
          '-R', stage], cwd=editor)
     libraries = [stage, editor / 'proofs/.lake/build/lib/lean', editor / '.lake/build/lib/lean',
@@ -82,8 +84,10 @@ with TemporaryDirectory(prefix='patchelf-nix-fixup-') as tmp:
     archive(REPO, MASTER, upstream)
     for command in (['./bootstrap.sh'], ['./configure'], ['make','-j4']):
         run(command, cwd=upstream)
-    for script in ('package.py', 'linker_script.py', 'write_failure.py'):
+    for script in ('package.py', 'linker_script.py', 'write_failure.py', *(['variants.py'] if args.integrated else [])):
         run([sys.executable, HERE / script, stage])
     run(['lake', 'build', 'Editor:shared'], cwd=editor)
-    run(['lean', '--load-dynlib='+str(editor / '.lake/build/lib/libelf__editor_Editor.so'), HERE / 'Check.lean'],
-        cwd=stage, env=dict(env, NIX_SHRINK_PACKAGES=str(stage / 'pack')))
+    example = 'Client.lean' if args.integrated else 'Check.lean'
+    profile = 'variants' if args.integrated else 'pack'
+    run(['lean', '--load-dynlib='+str(editor / '.lake/build/lib/libelf__editor_Editor.so'), HERE / example],
+        cwd=stage, env=dict(env, NIX_SHRINK_PACKAGES=str(stage / profile)))
