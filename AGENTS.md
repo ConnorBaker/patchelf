@@ -8,6 +8,8 @@ The [live plan](research/current-plan.json) names the selected product, current 
 
 ## Current review correction
 
+A proposed 206-line reduction lost an original-file guarantee. On a real wheel, operands 146 and 147 both led to readable ELF geometry but selected an absolute and a relative provider path. Restoring the resource laws left 48 direct lines saved. Compare the ordinary name constructor and the source proof against the same consumer equation. Exact intermediate writes need a named observer or an explicit compatibility purpose. [Wheel and source comparison](research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/README.md)
+
 On a package edited again after GNU strip, read the original program table through the loader that elects it. A Nix executable kept its table at 0x45e000 after the file offset moved to 0x4a000. The affine guess read BSS. Check the moved package’s actual work and which earlier placement won. [Loader sources and Nix package](research/compact-editor/raw-argv/x86-host/upstream-scripts/resident-7913/README.md)
 
 A measured 85-line saving counted a proof graph that omitted a maintained 58-line version-record module. Compile its original physical-source theorem and count every maintained file from the frozen Git tree. The ordered write interpretation saved 26 direct lines and admitted a growing library. [Complete count](research/compact-editor/resolution-note/repeat/direct-ordered-windows.json) · [Retained theorem](editor/proofs/VersionFields.lean)
