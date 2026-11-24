@@ -1,0 +1,13 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -331,5 +331,9 @@
+   let f := Header.format b
+   let stride := f.pick 16 24
+-  require ((if f.wide then [62,183] else [3,22,40,183]).contains (← f.read b 18 2)) "unsupported ELF relocation ABI"
++  let machine ← f.read b 18 2
++  let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
++    ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
++    (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
++  require (emptyPpc64 || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
+   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
