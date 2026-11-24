@@ -1,0 +1,288 @@
+{
+  "frozen": {
+    "source": "2c2fb4768",
+    "native": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
+    "audit": "<capture>/packages/default-fresh: 2+11\n<capture>/packages/default-resident: 2+2\n<capture>/packages/single-fresh: 2+11\n<capture>/packages/single-resident: 2+2\n37 proof/protocol modules. Added 704 maintained Lean lines excluding Audit and Probe.\n",
+    "inputs": {
+      "default-fresh": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "286c692caab665de28219f4341c1836822d6caab226abf31b10eb0f525b4202c",
+        "mid": "6c41afd1aed6f0050e34395679b85fb676b83c7424ddf9fb9dc1570b0c89acc0",
+        "actual": "1250e2cb3f105b21a783ecbe56c8f33d71ac37514456f2d7346c46742203ca0e",
+        "predicted_sequential": "1250e2cb3f105b21a783ecbe56c8f33d71ac37514456f2d7346c46742203ca0e",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69512,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69512,
+            "same_final": false
+          }
+        ]
+      },
+      "default-resident": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "4e1d7e15def4b0883188e4df97b34118c03aac5f4f62577d351aa7952198d3a1",
+        "mid": "7454ab207cb6589fe414284e75fde3fe4b17dcdf5a915e3aeb483c6923bf010e",
+        "actual": "76f46d1c5bb0b648cc9e27df7e71d32b6ae02471eeadd6403530aecf42469655",
+        "predicted_sequential": "76f46d1c5bb0b648cc9e27df7e71d32b6ae02471eeadd6403530aecf42469655",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69656,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69656,
+            "same_final": false
+          }
+        ]
+      },
+      "single-fresh": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "1a3152245b97309ece3f97e4798d88e016675b0f29ac052cb9782145e625ba41",
+        "mid": "b5e10f7d99f6e1434b3faf3ca7c012875e344d51ff627fd8e28755f69e24f009",
+        "actual": "5c059fd27413b7939db8ede6ae436ef759b5eafb68a4d92800634adac4187fec",
+        "predicted_sequential": "5c059fd27413b7939db8ede6ae436ef759b5eafb68a4d92800634adac4187fec",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67696,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67696,
+            "same_final": false
+          }
+        ]
+      },
+      "single-resident": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "ea46f403cb34f9c689c0de3e41782ad2a04df788bb083a7d3981fa7f4ab2305f",
+        "mid": "f1aef30714c74aab234d939e87fbe4fdefc854ff0304f25bc9fab16586ec25ef",
+        "actual": "07997e9ad13774c53505e764bdc249267dd0fab8290ff8229c3305e9b7bce7c7",
+        "predicted_sequential": "07997e9ad13774c53505e764bdc249267dd0fab8290ff8229c3305e9b7bce7c7",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67848,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67848,
+            "same_final": false
+          }
+        ]
+      }
+    }
+  },
+  "with_first_name_law": {
+    "source": "7994ad98f",
+    "native": "307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc",
+    "audit": "<capture>/packages/default-fresh: 2+11\n<capture>/packages/default-resident: 2+2\n<capture>/packages/single-fresh: 2+11\n<capture>/packages/single-resident: 2+2\n37 proof/protocol modules. Added 704 maintained Lean lines excluding Audit and Probe.\n",
+    "inputs": {
+      "default-fresh": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "c3a293f2a8570ccb155bc9e2aa3be36c92d75b21ddc05383b277de32035ff23c",
+        "mid": "66721889f27d2ef1d13179750d76c8480de757d611008a5de78c4bf18035a7bf",
+        "actual": "0caa2031241d7f546ded953286bd57ed402015ea7bb06b44dcb5d3f7edaa06ea",
+        "predicted_sequential": "0caa2031241d7f546ded953286bd57ed402015ea7bb06b44dcb5d3f7edaa06ea",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69512,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69512,
+            "same_final": false
+          }
+        ]
+      },
+      "default-resident": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "c35bc4ddf0b39cc18464fa38bb70cfc7f8e62dec1294aa994b49705993fd336d",
+        "mid": "0628a14f5aaa39359f448048bebf0eb6bcc3bf9073321537cb76cf77b9ef3ea4",
+        "actual": "1db7ba4aa06bdef42d3b2ed555ed8a1b3dbe54225cd36093986c924cb8e20ac8",
+        "predicted_sequential": "1db7ba4aa06bdef42d3b2ed555ed8a1b3dbe54225cd36093986c924cb8e20ac8",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69656,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 69656,
+            "same_final": false
+          }
+        ]
+      },
+      "single-fresh": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "e25cc68ebb0f4704f73f31cb09ce65345392eda81c43b8e7920d233be706c442",
+        "mid": "419a4a7b31a8e625537e36d5d44dcef44d2d7edf6ba7cdf61a79b5a85ec215a4",
+        "actual": "b6c6787252c3f639586b3ad9b0b8b9c7981ac08db0deeaaa4f5ad3603bc15aa4",
+        "predicted_sequential": "b6c6787252c3f639586b3ad9b0b8b9c7981ac08db0deeaaa4f5ad3603bc15aa4",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67696,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67696,
+            "same_final": false
+          }
+        ]
+      },
+      "single-resident": {
+        "argv": [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs"
+        ],
+        "original": "b9e3d8090d2addcc9f642db4daf93f0ca6e0aabb161f3d508d26f34314211d0c",
+        "mid": "6f16871319ddd09517bf9ecc7475676f760491193607ca7b72dddae3530bd7ac",
+        "actual": "02eb16230c23339d79bd24e688972d4aa76a65f62df9cc7e7d95c3231469c0e0",
+        "predicted_sequential": "02eb16230c23339d79bd24e688972d4aa76a65f62df9cc7e7d95c3231469c0e0",
+        "negative_native": [
+          {
+            "source": "mid.so",
+            "first_path_bytes": 26,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67848,
+            "same_final": true
+          },
+          {
+            "source": "original.so",
+            "first_path_bytes": 512,
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": 67848,
+            "same_final": false
+          }
+        ]
+      }
+    }
+  }
+}
