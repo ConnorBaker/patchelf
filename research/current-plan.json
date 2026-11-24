@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T18:08:18Z",
+  "updated_utc": "2026-11-24T18:17:23Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -56,7 +56,12 @@
     "proof_distribution": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
     "suite_receipt_sha256": "921121e706532e1f7d8a5b85a931d3ebaf965f297a10b97305fc9a13da310232",
     "maintained_tests_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
-    "maintained_run_scope": "Four ordinary package groups, 238 child calls (50 Lean, 47 C++, 50 readelf, six NAR). The full preceding run and 98 foreign guest launches belong to d19257ac5. Automatic review declined the broad maintained run on this native."
+    "maintained_run_scope": "Four ordinary package groups, 238 child calls (50 Lean, 47 C++, 50 readelf, six NAR). The full preceding run and 98 foreign guest launches belong to d19257ac5. Automatic review declined the broad maintained run on this native.",
+    "conda_package": {
+      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/conda/README.md",
+      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/conda/result.json.gz",
+      "scope": "Offline conda-build default Linux fixup, install, physical move, withdraw and restore the private versioned provider, reinstall at a second prefix. Native executable and shared library match upstream byte for byte."
+    }
   },
   "current_gate": {
     "status": "5738d9a6c is selected. The 62 distinct upstream scripts and 48 zsh scripts agree, with four maintained GNU/Nix package groups rerun. The resolver preserves all monadic probes and logging. The path target diagnostic now reads the original named spelling. Total Lean fell by 20 lines from d192 while the ordinary CLI grew one. Complete parity and a very small shared editor remain open.",
