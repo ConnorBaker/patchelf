@@ -1,21 +1,21 @@
 {
-  "updated_utc": "2026-11-24T08:43:13Z",
+  "updated_utc": "2026-11-24T08:58:52Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "e3a86ec5a7ad85798370db445837275633602219",
-    "binary": "1003e2c8e33eec8597e09658ca26dc097b3283d629b5b223c14125d6c7fefba4",
+    "source": "0ad5df8efe9f3530282d68db2661a3a2695e5c35",
+    "binary": "9a5edba3fa2f5c7584ad0d7a7521f50ad0dfa159aa7c8977fa1f3bea490d5f0e",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/foreign-path-inventory/alpha-ia64/whole-suite/README.md",
+    "suite_receipt": "compact-editor/sparc-linkage/whole-suite/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
       "lean": [
-        59,
-        6,
+        61,
+        4,
         10
       ],
       "cpp": [
@@ -30,26 +30,26 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3521,
-      "lean_with_registered_proofs": 4638,
+      "ordinary_lean": 3558,
+      "lean_with_registered_proofs": 4675,
       "registered_names": 19,
       "distinct_statements": 18,
       "native_c": 66,
-      "lake": 16
+      "lake": 16,
+      "python_test_files": 23,
+      "maintained_python_test_lines": 3949
     },
-    "proof_release": "compact-editor/resolution-note/repeat/alpha-linkage.json",
+    "proof_release": "compact-editor/resolution-note/repeat/fixed-sh-sparc.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "no-rpath-ia64.sh",
       "no-rpath-pie-powerpc.sh",
-      "no-rpath-sh4.sh",
-      "no-rpath-sparc.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release e3a86ec5a has six additional upstream passes over 18b26c364. All 34 spellings parse. Individual flag/operation domains remain qualified. The ordinary editor grew by 185 Lean lines. Whole-editor concision remains open.",
-    "next_action": "Check the remaining regular package families (SH4, SPARC32PLUS, classic PowerPC PIE and IA-64) against actual loader or decoder readings. Test whether a fixed-size version or stack change can share the old-section mode. For unchanged-layout SET, test how an original declaration and a real program can elect different bytes. Recheck source sufficiency and cost at the whole command.",
+    "status": "Release 0ad5df8ef has eight additional upstream passes over 18b26c364. All 34 spellings parse. Fixed-field version and stack edits now share the old-section mode. At this coverage the ordinary editor grew by 222 Lean lines and the proof-inclusive union by 272.",
+    "next_action": "Compare the remaining classic PowerPC PIE and IA-64 package edits with the actual original and relocated runtimes. Check existing SONAME under the old-section modifier across a subsequent path edit. Against the measured total, test whether one executable observation of linker and loader storage can replace multiple ABI-specific traversals with equal acceptance and constructed results.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -74,7 +74,11 @@
         "evidence": "compact-editor/shared-path-inventory/no-clobber/next-rela/interior/README.md",
         "limit": "Preserving an unused interior copy of old RELA fixed two original address readers. The new pathname changed a third reader of the old JMPREL location. Repeated growing SET still yielded two X-filled runs."
       },
-      "alpha_and_ia64": "compact-editor/foreign-path-inventory/alpha-ia64/README.md"
+      "alpha_and_ia64": "compact-editor/foreign-path-inventory/alpha-ia64/README.md",
+      "sh4": "compact-editor/foreign-path-inventory/sh4/README.md",
+      "sparc32plus": "compact-editor/sparc-linkage/README.md",
+      "fixed_fields": "compact-editor/shared-path-inventory/no-clobber/qualified/fixed-fields/README.md",
+      "fitting_private": "compact-editor/shared-path-inventory/fitting-private/README.md"
     }
   },
   "research_plan": {
@@ -90,14 +94,14 @@
     "failure_history": "../AGENTS.md"
   },
   "open": [
-    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Six official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability.",
+    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Four official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability.",
     "Derive changed-file construction from affordable original resources. Interior tail placement preserves the GNU program table and a first NOTE can be built on tested packages. Successful checks, finite enrolled fixtures and the source-only no-work BUILD theorem each have a different proof scope.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Show that the whole maintained editor is very small at matched behavior and guarantees. Core interval reuse and a shared state action saved nine lines in isolation. The whole ordinary editor grew by 185 lines over 18b26c364."
+    "Show that the whole maintained editor is very small at matched behavior and guarantees. Core interval reuse and a shared state action saved nine lines in isolation. The whole ordinary editor grew by 222 lines over 18b26c364."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "production_sdk": "Lean4.29.1",
+    "production_sdk": "leanprover/lean4:v4.36.0-rc2",
     "research_sdk": "Lean4.36.0-rc2 b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
     "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21",
     "release_and_wp": "lean-api-audits/release-branch-wp-20261119/README.md",
@@ -129,7 +133,8 @@
       ],
       "unchanged_word": "compact-editor/field-codec/original-flag.md",
       "unchanged_cost": "The unchanged DYNAMIC decoder and encoder have a core-only all-values two-word law at both real widths and byte orders. With canonical tag bytes and a bound, its original-file proof cost +42 project lines vs e9b1ef486 proof set; whole arbitrary-offset correspondence remains open."
-    }
+    },
+    "retired_command_sdk": "Lean4.29.1"
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "continuation": {
