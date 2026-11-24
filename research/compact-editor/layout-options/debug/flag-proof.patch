@@ -1,0 +1,62 @@
+--- a/OneInput.lean
++++ b/OneInput.lean
+@@ -5,7 +5,7 @@
+ open private Command Command.mk Command.inputs Command.output options change readInput from Main
+ 
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) : Command :=
+-  Command.mk file.toArray none none page false .empty false none false none false none false false {} noDefault false build
++  Command.mk file.toArray none none page false false .empty false none false none false none false false {} noDefault false build
+     [] [] {} false false false none none []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+@@ -19,7 +19,7 @@
+     unfold Header.check at head
+     split at head <;> simp_all
+   unfold Header.word
+-  simp only [show ¬16+2 > src.size from by omega, if_false]
++  simp only [show ¬16+2 > src.size from by omega, ite_false]
+   rw [Std.Legacy.Range.forIn_eq_forIn_range']
+   exact ⟨_,rfl⟩
+ 
+--- a/FlagFile.lean
++++ b/FlagFile.lean
+@@ -8,12 +8,15 @@
+     options start ["--no-default-lib",file] = pure (some (fileCommand (some file) false none true)) := by
+   unfold start fileCommand
+   rw [options,options]
+-  · simp [options,Option.toArray,plain]; rfl
++  · simp [options,Option.toArray,plain]
+   all_goals intros; subst file; revert plain; decide +kernel
+ 
+-theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
++theorem CommandLaw.noDefaultLib_traced (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+-    (read : IO.FS.readBinFile file w = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) :
++    (present : (liftM (IO.getEnv "PATCHELF_DEBUG") : IO (Option String)) w = .ok mode we)
++    (beginTrace : (if mode.isSome then IO.eprintln s!"patching ELF file '{file}'" else pure ()) we = .ok () wi)
++    (beforeWrite : (if mode.isSome then IO.eprintln s!"writing {file}" else pure ()) wr = .ok () ws)
++    (read : IO.FS.readBinFile file wi = .ok src wr) (saved : writeOutput file q.output ws = .ok () t) :
+     main ["--no-default-lib",file] w = .ok 0 t ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+@@ -23,13 +26,14 @@
+   have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+   have action : change src (fileCommand (some file) false none true) = pure q.output := by
+     simp [change,fileCommand,head,ty,IO.ofExcept,flag,pb,ByteArray.isEmpty]
+-  have diff : (q.output != src) = true := by
+-    change (!(q.output.data == src.data)) = true
+-    simp only [Bool.not_eq_true',beq_eq_false_iff_ne]
+-    exact fun h => changed (ByteArray.ext h)
+   have opts := flagArgs file plain
+   simp only [start,fileCommand,Option.toArray] at opts action
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,diff,Bool.or_true,if_true,Option.filter_none,Option.getD_none,saved]
++  cases mode <;> simp_all only [Option.isSome]
++  all_goals
++    simp only [main,List.isEmpty_cons,Bool.false_eq_true,ite_false,opts,← Array.forIn_toList,
++      List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,present,Option.isSome,Bool.false_or,
++      Option.filter_none,Option.getD_none]
++    simp_all [bindIO,catchIO,pureIO]
++    rfl

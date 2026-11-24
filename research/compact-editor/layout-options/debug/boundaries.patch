@@ -1,0 +1,47 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -15,6 +15,7 @@
+   renames : Option SymbolRename.NameMap := none
+   output : Option String := none
+   pageSize : Option Nat := none
++  debug : Bool := false
+   printInterpreter : Bool := false
+   interpreter : ByteArray := .empty
+   printAbi : Bool := false
+@@ -100,7 +101,7 @@
+   --print-execstack   --clear-execstack   --set-execstack
+   --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
+   --build-resolution-cache   --rename-dynamic-symbols MAP
+-  --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
++  --debug   --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
+ 
+ /-- An informational option finishes here, before opening any input ELF. -/
+ private def options (c : Command) : List String → IO (Option Command)
+@@ -145,6 +146,7 @@
+   | "--add-needed" :: name :: xs => do
+     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
+   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
++  | "--debug" :: xs => options {c with debug := true} xs
+   | "--no-sort" :: xs => options c xs
+   | "--remove-rpath" :: xs => options {c with removePath := true} xs
+   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
+@@ -239,11 +241,18 @@
+   try
+     if args.isEmpty then usage; return 1
+     let some c ← options {} args | return 0
++    let noisy := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome
+     for file in c.inputs do
++      if noisy && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
++        IO.eprintln s!"patching ELF file '{file}'"
+       let src ← readInput file
+       let out ← change src c
+       if c.output.isSome || out != src then
+-        Editor.writeOutput ((c.output.filter (!·.isEmpty)).getD file) out
++        let dest := (c.output.filter (!·.isEmpty)).getD file
++        if noisy then
++          if out == src then IO.eprintln "not modified, but alwaysWrite=true"
++          IO.eprintln s!"writing {dest}"
++        Editor.writeOutput dest out
+     return (0 : UInt32)
+   catch e =>
+     (← IO.getStderr).putStrLn s!"patchelf: {e}"
