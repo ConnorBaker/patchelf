@@ -1,0 +1,54 @@
+{
+  "facets": {
+    "dependent_proof": {
+      "Audit_source_sha256": "5258465600bd53ad997f3c1b5d7db3281ebacc408e9b1372361ac4373ddb909d",
+      "command": "lake build Audit",
+      "status": 0,
+      "trace_tail": [
+        "\u2714 [126/128] Built Audit (959ms)",
+        "Build completed successfully (128 jobs)."
+      ]
+    },
+    "lookup_law": {
+      "command": "lake env lean Lookup.lean",
+      "source_sha256": "9aa47940704f46927a666efbcfabc451eb0346a9711a077ea38468541478f7d8",
+      "status": 0
+    },
+    "rechecked_executable": {
+      "command": "lake build patchelf",
+      "sha256": "be8a58a4fe6ad4eaebe52ebc9a2f506efe279257adce83d20849421e35d94652",
+      "status": 0,
+      "trace_tail": [
+        "\u2714 [57/57] Built patchelf:exe (152ms)",
+        "Build completed successfully (57 jobs)."
+      ]
+    }
+  },
+  "fresh_receipt_replays": 2,
+  "lean": "4.36.0-rc2",
+  "native": {
+    "baseline": {
+      "bytes": 8897424,
+      "sha256": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b"
+    },
+    "reuse": {
+      "bytes": 8897880,
+      "sha256": "be8a58a4fe6ad4eaebe52ebc9a2f506efe279257adce83d20849421e35d94652"
+    },
+    "waive": {
+      "bytes": 8896848,
+      "sha256": "338f48964d0328edb5e2de6bda401330363cceccfef61f10a7a2f78f795f5aed"
+    }
+  },
+  "ordinary": {
+    "add": 8,
+    "delete": 5
+  },
+  "patch_sha256": "f91a885e5c77d2ad3a175857b563c77cb9535f077e26b7f9dd39b0c901ae58ca",
+  "proof": {
+    "add": 3,
+    "delete": 3
+  },
+  "receipt_sha256": "62229b4a2c5451b1c5da74d65e9604aee48917d7fc5e13a65aae3ef4147251ec",
+  "source_revision": "1621f48b80cfb7032170476f48c108aba22ed255"
+}

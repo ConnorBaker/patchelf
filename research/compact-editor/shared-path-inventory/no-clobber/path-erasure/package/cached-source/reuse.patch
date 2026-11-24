@@ -1,0 +1,64 @@
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -31,7 +31,10 @@
+     unless (← mappedNotes src ps p).all (· == b) do throw "shadowed retained NOTE contents"
+     return b
+   let prior := retained.getD ByteArray.empty
+-  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
++  let existing := names.file.bytes src
++  let stored := if names.va == 0 then none else StringPool.stored existing sectionName
++  let reuse := stored.isSome
++  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && (names.va == 0 || reuse) && desc.size < 2^32 do throw "unsupported cache section directory"
+   let (support,observed) ← storage src ps ss
+   let spans := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
+     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
+@@ -54,12 +57,12 @@
+   let field := f.putWord ph.base
+   let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
+     field (f.rowSize true) payload.size,field f.memorySize payload.size,field (f.rowAlignment true) 4]
+-  let nameBytes := names.file.bytes src ++ sectionName.push 0
++  let nameBytes := if reuse then ByteArray.empty else existing ++ sectionName.push 0
+   let tablePos := aligned (staged.size+nameBytes.size) f.width
+   let namesBase := names.base-st.pos
+-  let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
++  let table := if reuse then st.bytes src else emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+     f.putWord namesBase (f.rowSize false) nameBytes.size]
+-  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
++  let row := emit (zeros (f.stride false)) [(0,f.encode (stored.map (·.val) |>.getD existing.size) 4),(4,f.encode 7 4),
+     f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
+     f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
+     f.putWord 0 (f.rowAlignment false) 4]
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -57,7 +57,7 @@
+   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
+   | .error _ => none
+ 
+-private def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
++def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
+   let first := name[0]?.getD 0
+   for i in [added.getD 0:pool.size-name.size] do
+     if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
+--- a/editor/proofs/Resident.lean
++++ b/editor/proofs/Resident.lean
+@@ -3,17 +3,17 @@
+ set_option linter.unusedSimpArgs false
+ open Editor Editor.Dynamic
+ open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
+-open private atIndex stored from Editor.StringPool
++open private atIndex from Editor.StringPool
+ namespace Resident
+ 
+ def firstStored (pool : ByteArray) (i : Nat) (name : ByteArray) : Option Nat :=
+-  ((atIndex pool name i) <|> stored pool name).map Subtype.val
++  ((atIndex pool name i) <|> StringPool.stored pool name).map Subtype.val
+ 
+ private theorem chosen {pool name : ByteArray} {i k : Nat} (clean : 0 ∉ name.data)
+     (h : firstStored pool i name = some k) :
+     (nameIndex i name).run pool = .ok (k,pool) := by
+   unfold firstStored at h
+-  cases hit : atIndex pool name i <|> stored pool name with
++  cases hit : atIndex pool name i <|> StringPool.stored pool name with
+   | none => simp [hit] at h
+   | some x =>
+     obtain rfl : x.val = k := by simpa [hit] using h
