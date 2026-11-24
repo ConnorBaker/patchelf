@@ -34,7 +34,7 @@ private def fill (src : ByteArray) (f : Format) (base : Nat) (want : Bool) : E B
   let pos := base+(f.rowAlignment true)+f.lowByte f.width
   return Header.emit src [(base,f.encode tag 4),(byteOffset f base,⟨#[if want then 7 else 6]⟩),(pos,⟨#[1]⟩)]
 
-def set (src : ByteArray) (want : Bool) : E ByteArray := do
+def set (src : ByteArray) (want : Bool) (keepOld := false) : E ByteArray := do
   let (f,bases) ← layout (src.extract 0 64) src.size
   match withTag src f bases tag with
   | [] =>
@@ -42,6 +42,8 @@ def set (src : ByteArray) (want : Bool) : E ByteArray := do
       ((Area.mk n (f.stride true)).bytes src).data.all (· == 0)) | throw "no spare program header for GNU_STACK"
     fill src f base want
   | first :: rest =>
+    if keepOld && rest.getLast?.any (fun last => bit (flagsByte src (byteOffset f last)) != want) then
+      throw "another GNU_STACK marker would require a change"
     let out := write src (byteOffset f first) want
     -- Upstream reports the first stack marker. Linux applies the last one.
     return (rest.getLast?.map (fun last => write out (byteOffset f last) want)).getD out
@@ -62,8 +64,8 @@ theorem set_present {src : ByteArray} {f : Format} {bases : List Nat} {row : Nat
     (header : layout (src.extract 0 64) src.size = .ok (f,bases))
     (selected : withTag src f bases tag = [row]) (want : Bool)
     (bound : byteOffset f row < src.size) (headFree : 64 ≤ byteOffset f row)
-    (tagsFree : ∀ n ∈ bases, byteOffset f row < n ∨ n+4 ≤ byteOffset f row) :
-    ∃ out, set src want = .ok out ∧ read out = .ok (some want) := by
+    (tagsFree : ∀ n ∈ bases, byteOffset f row < n ∨ n+4 ≤ byteOffset f row) (keepOld := false) :
+    ∃ out, set src want keepOld = .ok out ∧ read out = .ok (some want) := by
   let i := byteOffset f row
   let out := write src i want
   have hd := outside src i (changeByte (flagsByte src i) want) ⟨0,64⟩ bound (.inr headFree)

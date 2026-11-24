@@ -179,8 +179,6 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
-  let unchanged (before after : ByteArray) : IO Unit := do
-    if c.keepOld && before != after then throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   let mut b := header
   if c.printSoname || c.soname.isSome then
     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
@@ -210,9 +208,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     let value ← IO.ofExcept (Stack.read b)
     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
   else if let some executable := c.stack then
-    let stack ← IO.ofExcept (Stack.set b executable)
-    unchanged b stack
-    b := stack
+    b ← IO.ofExcept (Stack.set b executable c.keepOld)
   let mut edited := b
   let paths ← if changePath then pathNames b else pure none
   let names := paths.getD []
@@ -256,13 +252,21 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   if !c.addNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
-  if !c.clearVersions.isEmpty then edited ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
+  let dependencyOutput := edited
+  if !c.clearVersions.isEmpty then
+    let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
+    if c.keepOld && pathOutput != b && cleared != edited then
+      let pool := (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
+      unless pool.bytes cleared == pool.bytes edited do throw (IO.userError "changed former string table")
+    edited := cleared
+  let versionOutput := edited
   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
   if let some names := c.renames then
     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
-  unchanged pathOutput edited
+  if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
+    throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   if c.keepOld && !c.interpreter.isEmpty then
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
