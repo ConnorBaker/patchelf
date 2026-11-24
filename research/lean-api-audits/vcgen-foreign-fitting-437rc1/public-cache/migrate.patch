@@ -1,0 +1,96 @@
+--- a/editor/lean-toolchain
++++ b/editor/lean-toolchain
+@@ -1 +1 @@
+-leanprover/lean4:v4.36.0-rc2
++leanprover/lean4:v4.37.0-rc1
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -215,7 +215,8 @@
+   · simp only [prefixWords,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
+   · simp only [prefixWords,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
+   · intro worlds permitted
+-    rw [insertPrefix,permitted]
++    simp only [SourceCut.permits] at permitted
++    simp only [insertPrefix,permitted]
+     have pos : s.entry.file.pos+xs.length*(2*f.width) = (pre++left).size := by simp [area,start,f]
+     have endPos : s.entry.file.pos+(xs++ys).length*(2*f.width) = (pre++left).size+suffix.size := by
+       simp [area,start,span,List.length_append,Nat.add_mul,f]; omega
+--- a/editor/Editor/TerminalRow.lean
++++ b/editor/Editor/TerminalRow.lean
+@@ -29,7 +29,7 @@
+       (prefixPayload src d (xs++[(0,term)]) [(tag,index)] xs.length) worlds xs.length = .ok ()) :
+     insertPrefix src ps ss d (xs++[(0,term)]) [(tag,index)] worlds xs.length =
+       .ok (write src (d.file.pos+xs.length*(2*(format src).width)) index tag) := by
+-  rw [insertPrefix,ok]
++  simp only [insertPrefix,ok]
+   simp [write,prefixPayload,bind,Except.bind,pure,Except.pure,Nat.succ_mul,Nat.add_assoc]
+ 
+ end TerminalRow
+--- a/editor/proofs/Snapshot.lean
++++ b/editor/proofs/Snapshot.lean
+@@ -5,7 +5,7 @@
+ namespace Editor.ResolutionSearch
+ 
+ /-- The primitive produces the specified observation and preserves the filesystem assumptions. -/
+-def Observes (P : Void IO.RealWorld → Prop) (action : IO α) (value : α) : Prop :=
++def Observes (P : ST.Internal.Void IO.RealWorld → Prop) (action : IO α) (value : α) : Prop :=
+   ∀ w, P w → ∃ w', action w = .ok value w' ∧ P w'
+ 
+ theorem Observes.pure : Observes P (pure a) a := fun w hw => ⟨w, rfl, hw⟩
+@@ -39,7 +39,7 @@
+     (fun _ => names.findRev? (·.1 == 15))).map Prod.snd |>.getD .empty) true
+ 
+ /-- Only probes of original search components and slash-free NEEDED names constrain the snapshot. -/
+-structure Snapshot (P : Void IO.RealWorld → Prop) (names : List (Nat × ByteArray))
++structure Snapshot (P : ST.Internal.Void IO.RealWorld → Prop) (names : List (Nat × ByteArray))
+     (hint readable : ByteArray → Bool) : Prop where
+   directory : ∀ d ∈ directories names, Observes P (searchHint d) (hint d)
+   library : ∀ d ∈ directories names, hint d = false → ∀ l, (1,l) ∈ names →
+--- a/editor/proofs/Recorded.lean
++++ b/editor/proofs/Recorded.lean
+@@ -2,7 +2,7 @@
+ open Editor.SearchPath
+ namespace NixFixup
+ abbrev Probe := ByteArray × Bool
+-inductive Opened (src : ByteArray) : List Probe → Void IO.RealWorld → Void IO.RealWorld → Prop
++inductive Opened (src : ByteArray) : List Probe → ST.Internal.Void IO.RealWorld → ST.Internal.Void IO.RealWorld → Prop
+   | nil : Opened src [] w w
+   | cons : provider src p none w = .ok b mid → Opened src ps mid next → Opened src ((p,b)::ps) w next
+ end NixFixup
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -45,7 +45,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "4d7031d0c965becea36a3d385ddd82577110d525220e11b5266dc3c4af24f53f " do
++  unless digest.startsWith "e308d3d96c9a2b7e54e2ef995c130d9a5c207966236c3062385d1585afb275b2 " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -12,7 +12,7 @@
+ [[require]]
+ name = "batteries"
+ git = "https://github.com/leanprover-community/batteries"
+-rev = "4af7237d146261353907b06a01b6f3fc06cfa067"
++rev = "87486d547af639cb39c01f0d2f8025aa47d7dde1"
+ 
+ [[lean_lib]]
+ name = "Audit"
+--- a/editor/proofs/lake-manifest.json
++++ b/editor/proofs/lake-manifest.json
+@@ -5,10 +5,10 @@
+    "type": "git",
+    "subDir": null,
+    "scope": "",
+-   "rev": "4af7237d146261353907b06a01b6f3fc06cfa067",
++   "rev": "87486d547af639cb39c01f0d2f8025aa47d7dde1",
+    "name": "batteries",
+    "manifestFile": "lake-manifest.json",
+-   "inputRev": "4af7237d146261353907b06a01b6f3fc06cfa067",
++   "inputRev": "87486d547af639cb39c01f0d2f8025aa47d7dde1",
+    "inherited": false,
+    "configFile": "lakefile.toml"},
+   {"type": "path",

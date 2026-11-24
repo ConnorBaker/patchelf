@@ -1,0 +1,12 @@
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -9,8 +9,7 @@
+     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat)
+     (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
+     Observes P (build src pg trace) src := by
+-  simp only [build, hn, IO.ofExcept]
+-  apply Observes.bind (Observes.pure (a := some ns))
++  simp only [build, hn, IO.ofExcept, pure_bind]
+   apply Observes.bind (hr ▸ sn.observed trace logs)
+   cases trace with
+   | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure

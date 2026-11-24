@@ -1,0 +1,71 @@
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -1,7 +1,45 @@
+ import OneInput
+ import Snapshot
++import Std.Tactic.Do
++open Std.Do
+ open Editor Editor.ResolutionSearch
+ open private Command Command.mk options fileEdit readInput debugLine from Main
++
++private abbrev World := Void IO.RealWorld
++local instance : WP IO (.except IO.Error (.arg World .pure)) where
++  wp x := { trans := fun Q s => match x s with
++              | .ok a t => Q.1 a t
++              | .error e t => Q.2.1 e t
++            conjunctiveRaw := by
++              intro _ _
++              apply SPred.bientails.of_eq
++              ext s
++              dsimp
++              cases x s <;> simp }
++local instance : WPMonad IO (.except IO.Error (.arg World .pure)) where
++  wp_pure _ := by ext Q : 1; rfl
++  wp_bind x f := by
++    ext Q : 2
++    rename_i w
++    change (match EST.bind x f w with | .ok a t => Q.1 a t | .error e t => Q.2.1 e t) =
++      (match x w with
++        | .ok a t => match f a t with | .ok b s => Q.1 b s | .error e s => Q.2.1 e s
++        | .error e t => Q.2.1 e t)
++    cases h : x w <;> simp [EST.bind,h]
++
++private abbrev Obs (P : World → Prop) (act : IO α) (v : α) :=
++  Triple (ps := .except IO.Error (.arg World .pure)) act (fun s => ⌜P s⌝) (fun a s => ⌜a = v ∧ P s⌝,fun _ _ => ⌜False⌝,PUnit.unit)
++private theorem triple_of_observes (h : Observes P act v) : Obs P act v := by
++  intro w hw
++  obtain ⟨t, eq, ht⟩ := h w hw
++  simp [wp, PredTrans.apply,eq,ht]
++private theorem observes_of_triple (h : Obs P act v) : Observes P act v := by
++  intro w hw
++  have res := h w hw
++  simp only [wp, PredTrans.apply] at res
++  cases e : act w with
++  | ok a t => simp [e] at res; exact ⟨t,res.1 ▸ rfl,res.2⟩
++  | error err t => simp [e] at res
+ 
+ theorem Editor.ResolutionCache.build_same
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+@@ -9,14 +47,14 @@
+     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat)
+     (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
+     Observes P (build src pg trace) src := by
+-  simp only [build, hn, IO.ofExcept]
+-  apply Observes.bind (Observes.pure (a := some ns))
+-  apply Observes.bind (hr ▸ sn.observed trace logs)
+-  cases trace with
+-  | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure
+-  | some l =>
+-    simp [ResolutionNote.publish_same pg hi]
+-    exact (logs l rfl _).bind (Observes.pure (a := src))
++  apply observes_of_triple
++  have rs := triple_of_observes (hr ▸ sn.observed trace logs)
++  have ls := fun l h b => triple_of_observes (logs l h b)
++  unfold Obs at *
++  simp only [ResolutionCache.build,hn,IO.ofExcept,pure_bind]
++  set_option linter.deprecated.syntax false in
++  mvcgen -elimLets +jp -errorOnMissingSpec [rs,ls]
++  all_goals simp_all [ResolutionNote.publish_same pg hi]
+ 
+ private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
+     CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by

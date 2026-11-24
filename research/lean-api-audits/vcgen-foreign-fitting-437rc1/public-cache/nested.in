@@ -1,0 +1,9 @@
+ (snap : Snapshot P names hint readable) (trace : Option (ByteArray → IO Unit) := none)
+    (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
+    Observes P (descriptor names trace) (resolve (m:=Id) hint readable names) := by
+  apply observes_of_triple
+  have hs := fun d h => triple_of_observes (snap.directory d h)
+  have hl := fun d m hd lib inm ns => triple_of_observes (snap.library d m hd lib inm ns)
+  have ht := fun l h b => triple_of_observes (logs l h b)
+  vcgen +jp -errorOnMissingSpec [descriptor,resolve,hs,hl,ht]
+  trace_state
