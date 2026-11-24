@@ -1,0 +1,40 @@
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -135,5 +135,5 @@
+   let raw := cell21 f ++ active
+   have sourceBytes : s.entry.file.bytes src = active++spare++rest := by
+-    rw [area,file]; simpa only [ByteArray.append_assoc] using middle pre ((active++spare)++rest) post
++    rw [area,file]; simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre ((active++spare)++rest) post
+   have width : raw.size = (active++spare).size := by simp [raw,(debug_cell f).1,vacancy,Nat.add_comm,f]
+   have sourcePart : src.extract pre.size (pre.size+active.size) = active := by
+@@ -147,5 +147,5 @@
+   rw [←file] at frame
+   have rawAt : s.entry.file.bytes (pre++raw++(rest++post)) = raw++rest := by
+-    rw [area,ByteArray.size_append,←width,←ByteArray.size_append]; simpa only [ByteArray.append_assoc] using middle pre (raw++rest) post
++    rw [area,ByteArray.size_append,←width,←ByteArray.size_append]; simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre (raw++rest) post
+   obtain ⟨oldRead,newRead⟩ := reparse f active spare rest old slots size vacancy whole source
+   have fresh : prefixWords (pre++raw++(rest++post)) = .ok ((21,0)::old) := by
+@@ -187,5 +187,7 @@
+     · simp [pure,Except.pure]
+     · intro j hj
+-      simpa [Nat.add_assoc,Nat.add_comm 1 j] using cells (j+1) (by simpa using hj)
++      have h := cells (j+1) (by simpa using hj)
++      change cellAt f b (i+(j+1)) = .ok rest[j] at h
++      simpa [Nat.add_assoc,Nat.add_comm 1 j] using h
+     · simpa [Nat.add_assoc,Nat.add_comm 1 rest.length] using stop
+ 
+@@ -337,5 +339,4 @@
+     have rows := Except.ok.inj (input.symm.trans parsed)
+     have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
+-    dsimp only at item
+     rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
+     exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
+--- a/Editor/SymbolVersion.lean
++++ b/Editor/SymbolVersion.lean
+@@ -35,5 +35,5 @@
+       encode f (cleared before names) ++ f.encode 1 2 ++ encode f (cleared after names) := by
+   ext1
+-  simp [encode,cleared,requested]
++  simp [encode,cleared,List.contains_iff_mem.mp requested]
+ 
+ private def checked (src : ByteArray) (names : List ByteArray) :

@@ -1,0 +1,31 @@
+--- a/Snapshot.lean
++++ b/Snapshot.lean
+@@ -30,5 +30,5 @@
+     apply Observes.bind (h i (by simp) b)
+     cases hh : g i b with
+-    | done z => simpa [bind, hh] using (Observes.pure (P := P) (a := z))
++    | done z => simpa [bind,hh,pure] using (Observes.pure (P := P) (a := z))
+     | yield z => simpa [bind, hh] using ih (fun a ha => h a (by simp [ha])) z
+ 
+--- a/Published.lean
++++ b/Published.lean
+@@ -28,5 +28,5 @@
+   unfold CommandLaw.fileCommand
+   rw [options,options]
+-  · simp [options, Option.toArray, plain]; rfl
++  · simp [options, Option.toArray, plain]
+   all_goals intros; subst file; revert plain; decide +kernel
+ theorem CommandLaw.build_same
+--- a/FlagFile.lean
++++ b/FlagFile.lean
+@@ -9,5 +9,5 @@
+   unfold start fileCommand
+   rw [options,options]
+-  · simp [options,Option.toArray,plain]; rfl
++  · simp [options,Option.toArray,plain]
+   all_goals intros; subst file; revert plain; decide +kernel
+ 
+@@ -34,2 +34,3 @@
+   simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,
+     List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,diff,Bool.or_true,if_true,Option.filter_none,Option.getD_none,saved]
++  rfl

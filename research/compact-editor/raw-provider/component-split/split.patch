@@ -1,0 +1,25 @@
+--- a/Editor/SearchPath.lean
++++ b/Editor/SearchPath.lean
+@@ -1,15 +1,12 @@
++import Batteries.Data.List.Basic
++
+ namespace Editor.SearchPath
+ 
+ /-- A trailing colon adds a final search position for cache construction. -/
+-def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray := Id.run do
+-  let mut parts := #[]
+-  let mut start := 0
+-  for i in [:path.size] do
+-    if path[i]! == 58 then
+-      parts := parts.push (path.extract start i)
+-      start := i + 1
+-  if start < path.size || (keepTrailingEmpty && !path.isEmpty) then
+-    parts := parts.push (path.extract start path.size)
+-  return parts.toList
++def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray :=
++  if path.isEmpty then [] else
++    let parts := path.data.toList.splitOn 58
++    let kept := if !keepTrailingEmpty && path.data.back? == some 58 then parts.dropLast else parts
++    kept.map (ByteArray.mk ∘ List.toArray)
+ 
+ /-- Append a path component, including an explicitly empty one. -/
