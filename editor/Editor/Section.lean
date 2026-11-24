@@ -14,13 +14,13 @@ def rows (src : ByteArray) (program : Bool) : E Table := do
   Header.table src head program
 
 /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
-private def findNamed? (name : ByteArray) (table : Table) (names : ByteArray) : E (Option Entry) := do
-  for s in table.2[1:] do
+def findNamed? (name : ByteArray) (entries : Array Entry) (names : ByteArray) : E (Option Entry) := do
+  for s in entries[1:] do
     if (← StringPool.lookup names s.nameIndex) == name then return some s
   return none
 
 private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
-  if let some s ← findNamed? name table names then return s
+  if let some s ← findNamed? name table.2 names then return s
   throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
 
 structure Site where
@@ -39,7 +39,7 @@ private def nameArea (head : ByteArray) (t : Table) : E Area := return (← stri
 
 def named? (src name : ByteArray) : E (Option Entry) := do
   let t ← rows src false
-  findNamed? name t ((← nameArea src t).bytes src)
+  findNamed? name t.2 ((← nameArea src t).bytes src)
 
 def site (src name : ByteArray) : E Site := do
   let t ← rows src false

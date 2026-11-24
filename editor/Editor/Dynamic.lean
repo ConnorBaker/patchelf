@@ -493,7 +493,7 @@ private def linkEditorRelocs (src : ByteArray) (ss : Array Entry) (s : Entry) : 
     (f.read src (s.base+8) f.width).toOption.any (fun flags => flags &&& 2 == 0)
 
 /-- Check runtime relocation roots and their section-declared owners. -/
-private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) : E MemorySupport := do
+private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) (keepHashes : Bool) : E MemorySupport := do
   let f := Header.format src
   let machine ← f.read src 18 2
   require (!v.active.any (fun r => uninspectedRelocTag machine r.tag))
@@ -524,12 +524,12 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
   let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds)
-  return ⟨packed.ranges ++ hashes ++ rel.ranges, packed.destinations ++ rel.destinations⟩
+  return ⟨packed.ranges ++ (if keepHashes then hashes else []) ++ rel.ranges, packed.destinations ++ rel.destinations⟩
 
 /-- All declared object and supported relocation intervals. No DYNAMIC model is
     needed if every elected table lacks relocation tags and no relocation section exists. -/
 def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
-    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option MemorySupport := do
+    (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) (keepHashes : Bool := true) : Option MemorySupport := do
   let worlds := worlds?.getD (sourcePages ps pool)
   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
   let f := Header.format src
@@ -549,7 +549,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
     relocs := relocs || r.any demands
   let support ← if !relocs then pure default else do
     let v ← (image src).toOption
-    (v.relocationReads src worlds).toOption
+    (v.relocationReads src worlds keepHashes).toOption
   return { support with ranges := Header.unionAreas (objects ++ support.ranges) }
 
 def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
@@ -715,8 +715,8 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let headerWrites := if together then [] else [(off,table)]
   return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
 
-private def Image.placementReads (v : Image) (src : ByteArray) : E (MemorySupport × List Area) := do
-  let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) | throw "uninspected pool placement readers"
+private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) : E (MemorySupport × List Area) := do
+  let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
   -- retain their bytes, including aliases of these tables through other LOADs.
@@ -724,6 +724,47 @@ private def Image.placementReads (v : Image) (src : ByteArray) : E (MemorySuppor
     if p.kind == 1 || p.kind == 0x6474e552 || (p.kind == 2 && p.file == v.dynamic.file) ||
        (p.kind == 6 && v.metadata[1]? == some p.file) then none else some p.file)
   return (memory,spans)
+
+/-- Bind lookup and version sections to the actual runtime symbol table in the
+    original pool's readable page worlds. Only its dynamic symbols may be renamed. -/
+def symbolOwners (src : ByteArray) : E (Entry × Entry × Option Entry × List Entry) := do
+  let v ← image src
+  let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
+  let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing or ambiguous DYNSYM"
+  require (sym.info == v.dynamic.info && !(v.ss.any fun s => s.kind == 2 && s.info == sym.info))
+    "unsupported shared symbol-name pool"
+  let names := (← Section.stringTable src v.ss).file.bytes src
+  let named := fun (n : String) => (·.map Entry.base) <$> Section.findNamed? n.toUTF8 v.ss names
+  require ((← named ".dynstr") == some v.strtab.base) "named and runtime string tables differ"
+  let mut version := none
+  let mut hashes := []
+  for (kind,tag,name) in [(11,6,".dynsym"),(5,4,".hash"),(0x6ffffff6,0x6ffffef5,".gnu.hash"),
+      (0x6fffffff,0x6ffffff0,".gnu.version"),(0x6ffffffd,0x6ffffffc,""),(0x6ffffffe,0x6ffffffe,"")] do
+    let sections := v.ss.toList.filter (·.kind == kind)
+    unless name.isEmpty do
+      require ((← named name) == sections.head?.map Entry.base) "named and runtime symbol lookup sections differ"
+    if sections.isEmpty && !v.has tag then continue
+    let s ← unique sections "missing or ambiguous symbol lookup section"
+    require (s.va == (← v.value tag) && effectiveRead v.ps worlds s.file.pos s.va s.file.len)
+      "runtime symbol lookup has a different origin"
+    if [5,0x6ffffff6,0x6fffffff].contains kind then
+      require (v.ss[s.info]?.any (·.base == sym.base)) "symbol lookup uses another symbol table"
+      if kind == 0x6fffffff then version := some s else hashes := s :: hashes
+  return (sym,v.strtab,version,hashes)
+
+/-- Hashes intentionally change for new search keys. Every independent object,
+    relocation, directory, section and foreign segment keeps its original bytes. -/
+def writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) : E ByteArray := do
+  let v ← image src
+  let (_,spans) ← v.placementReads src false
+  let writes ← assignments.mapM fun (s,raw) => do
+    let w := (s.file.pos,raw)
+    require (raw.size == s.file.len && v.ss.all (fun t =>
+      t.base == s.base || t.kind == 8 || Header.preserves src [t.file] [w]))
+      "symbol hash has another section owner"
+    return w
+  require (Header.preserves src (v.metadata ++ spans) writes) "symbol hash changes observed storage"
+  return emit src writes
 
 private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
     (reads : Option (MemorySupport × List Area) := none) : E Writes := do
