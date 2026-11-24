@@ -1,0 +1,334 @@
+{
+  "axioms": [
+    "'NixFixup.PlanM.file' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Recorded.selectedM' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.fileWP' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.worldWP' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.idClient' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.stateClient' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.firstStop' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'RecordedLibrary.noLawfulModel' does not depend on any axioms"
+  ],
+  "baseline_lean": 7207,
+  "candidate_patch": "17d48631cbbd8ecbfe1c43b5d2d434ec53f6b6d660b55e91775f209b2ec4520e",
+  "changed_module_lines": [
+    112,
+    108
+  ],
+  "controls": [
+    "second physical IO callback threw; exactly two callbacks ran",
+    "ignored tag admits lawful state projection while violating left identity; alternating 4 calls, resolved 2, stationary miss 6",
+    "Recorded.selectedM : \u2200 (src path : ByteArray) (eligible : ByteArray \u2192 Model Bool) (s : Nat)",
+    "  (ns prefixes : List ByteArray),",
+    "  NixFixup.Opened src (Recorded.answerM eligible s path ns prefixes).snd.snd ?m.4 ?m.5 \u2192",
+    "    Editor.SearchPath.shrink (fun p => Editor.SearchPath.provider src p) path ns prefixes none ?m.4 =",
+    "      EST.Out.ok (Recorded.run\u271d (Editor.SearchPath.shrink eligible path ns prefixes) s).fst ?m.5",
+    "'RecordedLibrary.noLawfulModel' does not depend on any axioms"
+  ],
+  "distribution": "1541a424f5e4bdb09e549b2e219ac9050309b230",
+  "editor_both": 4008,
+  "exact_sources_and_alternative_oleans": {
+    "editor/Editor/AreaQuery.lean": [
+      "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
+      "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
+      "33a41ffc294f960e656dfdce63f07fd593a5494d5f4484b6ec0383b969384c69"
+    ],
+    "editor/Editor/Dynamic.lean": [
+      "6d41a96824beddbab3aa478866892e9e9b2c9349906011245af0e1110878498b",
+      "6d41a96824beddbab3aa478866892e9e9b2c9349906011245af0e1110878498b",
+      "048cde2110d443f701ecdf745c280e81a8b1791426302cefb55ac2f4ef35e404"
+    ],
+    "editor/Editor/DynamicPrefixProof.lean": [
+      "48234d379c68db358d3292ef22d2c1ab28f0a6a07bd8ffdf713057786719392c",
+      "48234d379c68db358d3292ef22d2c1ab28f0a6a07bd8ffdf713057786719392c",
+      "107025baf6848feb8b6e2f9b5b29935554cf271512ce637b5a24d38778d9b196"
+    ],
+    "editor/Editor/DynamicWire.lean": [
+      "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
+      "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
+      "e69a925475f74f9c26c46bfb77ba80d1182da7842955e992a291c9e787777d8a"
+    ],
+    "editor/Editor/Header.lean": [
+      "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
+      "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
+      "8ce0b8891f532274e725eea6d87ad6c82ff95bd353a2985e91cc77fe2b8e8500"
+    ],
+    "editor/Editor/Interpreter.lean": [
+      "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
+      "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
+      "4979111f7e70ed2aa3bd61c1b4b41d26f91b123df7b2cc78f9fcbe34dad61ae3"
+    ],
+    "editor/Editor/Output.lean": [
+      "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
+      "2249098a61a5f4a0572f62f885c92abcd78777a1eab2ff5caa05d4abc2bc5199"
+    ],
+    "editor/Editor/ResolutionCache.lean": [
+      "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
+      "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
+      "d01a91e51580cb44cd8ca1771623c845c23dd7fabe131ea383266da99aa6746a"
+    ],
+    "editor/Editor/ResolutionNote.lean": [
+      "987cc28a80b4ee016800a2308631b754e78c2e5ae5d61f40c5559c25363e4478",
+      "987cc28a80b4ee016800a2308631b754e78c2e5ae5d61f40c5559c25363e4478",
+      "5bd612e5b9913102524eba083c46a1ea0c89f540aae977bb47c28e95351d05b1"
+    ],
+    "editor/Editor/ResolutionSearch.lean": [
+      "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
+      "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
+      "0762d3ec357f992e6eff91740753b7f946061ce5124b0f9549435af2b7b4552e"
+    ],
+    "editor/Editor/ResolutionView.lean": [
+      "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
+      "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
+      "f64f4bc92f1178adc0ae2ea822d3b3d17fd3de19a0979fea950f01e894886c44"
+    ],
+    "editor/Editor/SearchPath.lean": [
+      "96635a5bf369a1063ae79036824eb1914ee1b7faf753baf7329a536c48572971",
+      "96635a5bf369a1063ae79036824eb1914ee1b7faf753baf7329a536c48572971",
+      "d8b7643a81afc0564a29b5930d5b56c8ee8287919c34b9c014725c57671f748e"
+    ],
+    "editor/Editor/Section.lean": [
+      "3acdc1b589789230ab44ca4c1ce0915672ba6d276b7116b5f36fed4ba7e70278",
+      "3acdc1b589789230ab44ca4c1ce0915672ba6d276b7116b5f36fed4ba7e70278",
+      "be896a09ce16ba3426f6e73f5ee0b0c3d3ad36c2ececc5d39ed1889429fe127e"
+    ],
+    "editor/Editor/Stack.lean": [
+      "2778e87410640d5aa7302e82eb7dffc038c01feac80692fa6fce0f8e5426010e",
+      "2778e87410640d5aa7302e82eb7dffc038c01feac80692fa6fce0f8e5426010e",
+      "bc581e70b1ef7f6a717be5283777305f12610e21ad40610ad250c91ec7f2750a"
+    ],
+    "editor/Editor/StringPool.lean": [
+      "534b4ff6e1a6e8049a30f8035392965d028a0f768cf76bfdaffcbd75f98735e7",
+      "534b4ff6e1a6e8049a30f8035392965d028a0f768cf76bfdaffcbd75f98735e7",
+      "3aa701be2a4c1374ea3ca0111e8842f8d50792d191bec9405bc22dd3331379d8"
+    ],
+    "editor/Editor/SymbolHash.lean": [
+      "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
+      "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
+      "b0476b2ab881a4b7d4dc8551f837a794e9585dccafb78ccedb98d12176adeacf"
+    ],
+    "editor/Editor/SymbolRename.lean": [
+      "a7453e6c840146ac59a5a1c09ae349206d0ae0ad545285a7955e09341d376188",
+      "a7453e6c840146ac59a5a1c09ae349206d0ae0ad545285a7955e09341d376188",
+      "9b6db7365effd06453ed506978f1a154a35060f6faa9e8aa267d39b5aae134fa"
+    ],
+    "editor/Editor/SymbolVersion.lean": [
+      "a65663f77618c1a49c04839328c9d959cad8cd07c0c24a5ef8feeb4a024b48b3",
+      "a65663f77618c1a49c04839328c9d959cad8cd07c0c24a5ef8feeb4a024b48b3",
+      "10c7da4732b662e275d63795b556118470f10e4455806852a999d3a8e96e0570"
+    ],
+    "editor/Editor/Versions.lean": [
+      "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
+      "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
+      "f2f347a36aa07d5b6adce46557b2285fefc62f94f6d5796f52673ac134e0774c"
+    ],
+    "editor/Main.lean": [
+      "68a64b254d610264e81fd7340115225ab4713a4c12cc9aecb8067c0df3bac4b6",
+      "68a64b254d610264e81fd7340115225ab4713a4c12cc9aecb8067c0df3bac4b6",
+      "3bf6551f17ca27fc4dec8f34f8f83374f80ebde109dac78a24375623485d67e0"
+    ],
+    "editor/proofs/Compound.lean": [
+      "e5e41f0a9f47e6f710c6c51b58972bb8db9010c7047ccb97aaca51109df3bd41",
+      "e5e41f0a9f47e6f710c6c51b58972bb8db9010c7047ccb97aaca51109df3bd41",
+      "ab78e2abda43709b848bd7654198e57e4254259a94f36a3522e346e4798c8a3d"
+    ],
+    "editor/proofs/FileReading.lean": [
+      "7f97c72abbcc3195d0bdfadc8ebcf6423959cb8fa82d34a7a3a633d20516a6ac",
+      "7f97c72abbcc3195d0bdfadc8ebcf6423959cb8fa82d34a7a3a633d20516a6ac",
+      "90b545343f1889d40adc691fd2a888175124a4339f3f4adab1f1bd03804324b2"
+    ],
+    "editor/proofs/FileRealization.lean": [
+      "4c41f2fcdc9d0054d201637c97577978816b91e30b8bac92e14a027fc801eaf2",
+      "4c41f2fcdc9d0054d201637c97577978816b91e30b8bac92e14a027fc801eaf2",
+      "8ef246f3e6008ccdaf49cdd9789977bf8b027318c2643869360aaa814997884e"
+    ],
+    "editor/proofs/FirstPath.lean": [
+      "28e060a722568b56b03debd070db6e8eb884c1417a54795ad78093c1e405d87f",
+      "28e060a722568b56b03debd070db6e8eb884c1417a54795ad78093c1e405d87f",
+      "12db516ae3f917af696bf42e9fef7c393cfb8d964146bcb3232d200e61561fdb"
+    ],
+    "editor/proofs/FittingNames.lean": [
+      "3cf41de1da908dc1b41c7034607de402335efd640feb42783f57247b11954f3b",
+      "3cf41de1da908dc1b41c7034607de402335efd640feb42783f57247b11954f3b",
+      "8f815586cc8cf493d3f739ad09d64596e463679d4096fc22cf320ae6a0c3b7c5"
+    ],
+    "editor/proofs/ForceStage.lean": [
+      "ac233a4d7a6b9a2f07ed9515a5f38b33e8a93dba6cbc999c89d2043ee6638e19",
+      "ac233a4d7a6b9a2f07ed9515a5f38b33e8a93dba6cbc999c89d2043ee6638e19",
+      "db9b2199696e968dcdf465c504b26e517023006bdbb5494675c1d756427b90ef"
+    ],
+    "editor/proofs/ForcedGeometry.lean": [
+      "2df45f7fe204aee2bbf49be86dab20d517a4d10d2a138acc67dc5a4776439e34",
+      "2df45f7fe204aee2bbf49be86dab20d517a4d10d2a138acc67dc5a4776439e34",
+      "044df5339cde1ece0a0a3d8ce5d8dcc7ddfe8f0ba386fab1e715d15103b524ea"
+    ],
+    "editor/proofs/Frame.lean": [
+      "34658a61e8d65307fcc225ab4e2cd44b432e7bd0f45a0b87192ebaab0c7d4c39",
+      "34658a61e8d65307fcc225ab4e2cd44b432e7bd0f45a0b87192ebaab0c7d4c39",
+      "79eb10168210a71f5ae2b85167ddee998cc3704e6d383af400163f81963addfd"
+    ],
+    "editor/proofs/Local.lean": [
+      "e507dbbc3a1dca3ce24bf12f32b1891f99d7a9d8b2c9640f9788bad43c4bfcf3",
+      "e507dbbc3a1dca3ce24bf12f32b1891f99d7a9d8b2c9640f9788bad43c4bfcf3",
+      "862e75463348ff7deb516c6a6b1c7defaba737e3568ba88f12b8c0c3f1002c71"
+    ],
+    "editor/proofs/Named.lean": [
+      "de93631dcf18fb10146b1a6f2293e97d950d0219f644973edabdb8e948790555",
+      "de93631dcf18fb10146b1a6f2293e97d950d0219f644973edabdb8e948790555",
+      "8f1e997a33e1db35f2657fc2371262fca4a2ce873f9d006a80319085252e1c22"
+    ],
+    "editor/proofs/NeededGeometry.lean": [
+      "eaa32aeffd722725f72a49393b8b90982b7962ae233699a3241650806e00d4fa",
+      "eaa32aeffd722725f72a49393b8b90982b7962ae233699a3241650806e00d4fa",
+      "1eb2c33002481467e7e63c918f80fda62835f389a541af0f129813dbb6f62ee6"
+    ],
+    "editor/proofs/NixFixup.lean": [
+      "24dfaa7898ca8f614e0d5edb3a58604d03cf1f7d089d63288c893a1bf389b35a",
+      "24dfaa7898ca8f614e0d5edb3a58604d03cf1f7d089d63288c893a1bf389b35a",
+      "96dbc747f13b56c26bd49c51ef453ed152d0a19db5c88f2c33e6f0803a7a7731"
+    ],
+    "editor/proofs/NixPackage.lean": [
+      "87d996ab8fc4b844a7ad8deaf77430c70a8767c5b7f1737605c64b6a76d804a2",
+      "87d996ab8fc4b844a7ad8deaf77430c70a8767c5b7f1737605c64b6a76d804a2",
+      "14dea767fb4fc72cb68905c9ef8410b86923ae6b1c8526b23de6da97beb9b5ed"
+    ],
+    "editor/proofs/OneInput.lean": [
+      "3e427b6e107d30d1731dfeac55f33b2e077e37cead02534748a5d2d01656205c",
+      "3e427b6e107d30d1731dfeac55f33b2e077e37cead02534748a5d2d01656205c",
+      "99548331ac84683433cba70997fecf794a816286bd3f9130acd33350115a0093"
+    ],
+    "editor/proofs/PathConstruction.lean": [
+      "e9bd944dd112d2b88fa188890e66a43996a05db0e39a2f3e9da9e811e7c54dc7",
+      "e9bd944dd112d2b88fa188890e66a43996a05db0e39a2f3e9da9e811e7c54dc7",
+      "6b5409052b0069d70db341de7f0929f93c978cf615035804e60d5de4793c8d0a"
+    ],
+    "editor/proofs/Public.lean": [
+      "30ba5c8e845dfc469de5975a0a1b5c179f82301a2cd1cada2569829bb07100db",
+      "30ba5c8e845dfc469de5975a0a1b5c179f82301a2cd1cada2569829bb07100db",
+      "da0debbb786f3badc9f335522c05304b42266b157310bf7dc15e5916f5323361"
+    ],
+    "editor/proofs/Recorded.lean": [
+      "7ecfed136647e7035392d7e1f32ac87e53918553667fb12e466467e83d0da583",
+      "66c564f505a322cb825b929987e834bddca2bd7b70440aac8a97fbd099d2a89a",
+      "06c91e507ff33e934baf9ad4efc59c0893201bf0a079e1c89468394c2d80573b"
+    ],
+    "editor/proofs/Resident.lean": [
+      "284ed0e882abc650d56066c0b4a8334610eed08bed0ea46c67212ba339d1aae6",
+      "284ed0e882abc650d56066c0b4a8334610eed08bed0ea46c67212ba339d1aae6",
+      "533b5442b663ea7b818fda95f39ac65099c22fa6e3407190637ccaeb9b192264"
+    ],
+    "editor/proofs/Roster.lean": [
+      "4f6317752777ffc3289c3da78aae9d6ea5ebafd2fd6d10adb57b91a5cc4191e0",
+      "4f6317752777ffc3289c3da78aae9d6ea5ebafd2fd6d10adb57b91a5cc4191e0",
+      "e1eb6092cab8163261aae74e7fdf3e1d90ca91b26d73422a5ab5f9f12cf7aadd"
+    ],
+    "editor/proofs/Slot.lean": [
+      "ddf0d0221b2db730342d4ee7813a36317bffe0878ced4cf34846574889aab8cf",
+      "ddf0d0221b2db730342d4ee7813a36317bffe0878ced4cf34846574889aab8cf",
+      "792ed84be35a3bfd310e5582a510640e3da317a0d5ee41eba3b575687149acac"
+    ],
+    "editor/proofs/SourceFile.lean": [
+      "bae458c07a5b3f72b34f33ceed526d779149b73c15b0d891f71061fd22f04f91",
+      "bae458c07a5b3f72b34f33ceed526d779149b73c15b0d891f71061fd22f04f91",
+      "4c5e418441b094de1a66faae22b543fb4b705c4847fc2936e3802fda47e10897"
+    ],
+    "editor/proofs/VersionFields.lean": [
+      "f3e6a8bd210df8ba8dc27533e83f93fecd5cedba6d83b28c1fd8317170df3f09",
+      "f3e6a8bd210df8ba8dc27533e83f93fecd5cedba6d83b28c1fd8317170df3f09",
+      "e7578eb1c6891e1e4065e5ab44e28ccff5a5058bd9e812c4a8a9b94117393039"
+    ],
+    "editor/proofs/WheelDirectory.lean": [
+      "908fcee470a91651e18aadc894cecb58c98e82584c75eb0bf6da06960782ce54",
+      "908fcee470a91651e18aadc894cecb58c98e82584c75eb0bf6da06960782ce54",
+      "0a833403c28a8d7810e2a658104f630696f9e15c1c8334596aceceffc556edd0"
+    ],
+    "editor/proofs/WheelOperands.lean": [
+      "30d80432c5970eebfa973e59b6b77d639d492e20e09fb92a1233337be581a8ac",
+      "30d80432c5970eebfa973e59b6b77d639d492e20e09fb92a1233337be581a8ac",
+      "216ffa94a7e6a57b912354ba0cc3c50202eeb5db1aea78ce09398f95d12138d9"
+    ],
+    "editor/proofs/WheelStage.lean": [
+      "02410c36ec854a650c4a5dad7af380379cb8166952f6c8fdd8bc203cff8bbe37",
+      "02410c36ec854a650c4a5dad7af380379cb8166952f6c8fdd8bc203cff8bbe37",
+      "eec2225ac95464b92d03c5bac2e12d472de3aef564ef6354c7ed0a914166722e"
+    ],
+    "editor/proofs/Winner.lean": [
+      "5608006a61889ad51a696bf63bff5ae89387d43f44ab1891e58f9912674a9ba7",
+      "5608006a61889ad51a696bf63bff5ae89387d43f44ab1891e58f9912674a9ba7",
+      "4643747757330a8caecfe04496bc52e1cd01fff466d934eae0352bba90bf2130"
+    ]
+  },
+  "final_checker": {
+    "command": "leanchecker --fresh CombinedAudit",
+    "source": [
+      "import FileWP",
+      "import Model",
+      "import Stops",
+      "#print axioms NixFixup.PlanM.file",
+      "#print axioms Recorded.selectedM",
+      "#print axioms RecordedLibrary.fileWP",
+      "#print axioms RecordedLibrary.worldWP",
+      "#print axioms RecordedLibrary.idClient",
+      "#print axioms RecordedLibrary.stateClient",
+      "#print axioms RecordedLibrary.firstStop",
+      "#print axioms RecordedLibrary.noLawfulModel"
+    ],
+    "status": 0
+  },
+  "instance_lookup": {
+    "diagnostics": [
+      "EStateM.instWPMonad",
+      "StateT.instWPMonad",
+      "Instances.lean:5:0: error: failed to synthesize",
+      "  WPMonad IO (Void IO.RealWorld \u2192 Prop) (IO.Error \u2192 Void IO.RealWorld \u2192 Prop)",
+      "",
+      "Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+      "Instances.lean:6:0: error: failed to synthesize",
+      "  LawfulMonad IO",
+      "",
+      "Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.",
+      "Id.instWPMonad"
+    ],
+    "source": [
+      "import Std.WP.Monad.Instances",
+      "open Std.WP Lean.Order",
+      "#synth WPMonad (EStateM IO.Error Nat) (Nat \u2192 Prop) (IO.Error \u2192 Nat \u2192 Prop)",
+      "#synth WPMonad (StateM Nat) (Nat \u2192 Prop) EStack\u27e8\u27e9",
+      "#synth WPMonad IO (Void IO.RealWorld \u2192 Prop) (IO.Error \u2192 Void IO.RealWorld \u2192 Prop)",
+      "#synth LawfulMonad IO",
+      "#synth WPMonad Id Prop EStack\u27e8\u27e9"
+    ]
+  },
+  "library_sources": {
+    "batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+    "lean_clone_surveyed": "84c7f508f95c62aaa5049cf220f7279d3fcfde1a",
+    "lean_tested": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+    "mathlib": "25af27fb7047bced697eba2c9c7932584be12c21"
+  },
+  "notes": [
+    "Complete caller graph rebuilt from distribution source. Ordinary historical dependencies used their normal warning level; Recorded, NixFixup, NixPackage and research probes used warnings as errors.",
+    "Behavioral control uses real IO callbacks with a reference and a deliberate thrown error, not a filesystem repair; baseline bzip package evidence is cited independently in the README.",
+    "No execution of patched native required: this patch contains only proof bodies in Recorded and no ordinary module changes."
+  ],
+  "patched_lean": 7203,
+  "reference_cost": {
+    "C": 101,
+    "Lake": 18,
+    "clients": 2519,
+    "main_closure": 4008,
+    "product_proof_modules": 680
+  },
+  "reference_native": "8dd16adab42571970f69933cd1ffe838a364fefc5c221cbe3b614fd5d560d900",
+  "reference_sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "sources": {
+    "FileWP.lean": "5cdb54324059c9b5ad9ae4981c97a87960310c0c6b5ea3ce05d6f41c22634a8a",
+    "Model.lean": "6abc6fa0feeeeb517f1c00e415a51a1002f45d2fe5b202198e0085ac1bb1bd3c",
+    "Stops.lean": "cc6517a7b9a64a4ba8ced6feb988488b8a53096b218d202c26e51a5aad397e50",
+    "WorldWP.lean": "ddc5f62d4e40c1fda4b827c0a02bd71c240a2eba8528c60489c42e0daa352153"
+  },
+  "stronger_wp_client_extra_lines": {
+    "FileWP": 18,
+    "WorldWP": 41
+  }
+}

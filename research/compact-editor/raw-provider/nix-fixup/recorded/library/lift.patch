@@ -1,0 +1,21 @@
+--- a/editor/proofs/Recorded.lean
++++ b/editor/proofs/Recorded.lean
+@@ -17,6 +16,0 @@
+-private theorem runPure (a : α) (s : σ) : run (pure a : m α) s = (a,s) := by
+-  unfold run; rw [monadLift_pure]; rfl
+-private theorem runSeq (x : m α) (f : α → m β) (s : σ) :
+-    run (x >>= f) s = run (f (run x s).1) (run x s).2 := by
+-  unfold run; rw [monadLift_bind]; rfl
+-
+@@ -32 +26 @@
+-  intro s pre; refine ⟨[],?_,fun w _ _ h => ⟨w,?_,h⟩⟩ <;> rw [runPure] <;> rfl
++  intro s pre; refine ⟨[],?_,fun w _ _ h => ⟨w,?_,h⟩⟩ <;> simp only [run, monadLift_pure] <;> rfl
+@@ -36,0 +31,2 @@
++  have composed : run (v >>= j) s = run (j (run v s).1) (run v s).2 :=
++    congrFun (monadLift_bind (n := StateM σ) v j) s
+@@ -40 +36 @@
+-  · rw [runSeq]; change g (x (s,pre)).1 (x (s,pre)).2 = _
++  · rw [composed]; change g (x (s,pre)).1 (x (s,pre)).2 = _
+@@ -44 +40 @@
+-    exact ⟨last,by rw [runSeq]; change (EST.bind y k) w = _; simpa [EST.bind,h1] using h3,h4⟩
++    exact ⟨last,by rw [composed]; change (EST.bind y k) w = _; simpa [EST.bind,h1] using h3,h4⟩
