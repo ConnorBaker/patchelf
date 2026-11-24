@@ -8,7 +8,7 @@ open Editor Header Dynamic FileReading
 open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands Image.operandQuery
   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
-  geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
+  geometryQuery windows keepDynamicObjects require place retainIndices from Editor.Dynamic
 open private equalSize from WheelDirectory
 
 namespace FitPath
@@ -57,8 +57,8 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
     fun w hw => of_decide_eq_true ((List.all_eq_true.mp windowsOk) w hw)⟩
   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
-  return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
-    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+  return ⟨(fun page => Fit.fromAssignment s.toNameAssignment s.program s.uncached
+    (by simp [retainIndices,s.permitted]; rfl) (s.fits ▸ placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
 def certify (src : ByteArray) (req : Request) (tag : Nat) :
     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
   let s ← select src req
