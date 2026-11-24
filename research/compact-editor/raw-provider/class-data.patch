@@ -1,0 +1,36 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -33,10 +33,10 @@
+     result := append result dir
+   return result
+ 
+-/-- Look up a regular provider at a UTF-8 POSIX path using the original ELF's two e_machine bytes.
+-    Either class is eligible. A malformed header always raises an error here. Upstream 2b4b49d
++/-- Shrink accepts a readable provider with the requester's ELF class, data encoding and machine.
++    A malformed header always raises an error here. Upstream 2b4b49d
+     can treat malformed input as absent when a previous failed lookup left errno at ENOENT. -/
+-def provider (machineBytes path : ByteArray) : IO Bool := do
++def provider (requester path : ByteArray) : IO Bool := do
+   let some name := String.fromUTF8? path | throw (IO.userError "provider path is not UTF-8")
+   if path.data.contains 0 then throw (IO.userError "NUL in provider path")
+   try
+@@ -45,7 +45,7 @@
+     unless header.extract 0 4 == ⟨#[127, 69, 76, 70]⟩ do throw (IO.userError s!"{name}: not an ELF executable")
+     unless header[6]! == 1 do throw (IO.userError s!"{name}: unsupported ELF version")
+     unless header[4]! == 1 || header[4]! == 2 do throw (IO.userError s!"{name}: ELF executable is not 32 or 64 bit")
+-    return header.extract 18 20 == machineBytes
++    return header.extract 4 6 == requester.extract 4 6 && header.extract 18 20 == requester.extract 18 20
+   catch
+     | .noFileOrDirectory .. => return false
+     | e => throw e
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -204,7 +204,7 @@
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
+     if let some old := current then
+       let new ← if c.shrink then
+-        SearchPath.shrink (SearchPath.provider (b.extract 18 20)) old needed c.prefixes
++        SearchPath.shrink (SearchPath.provider b) old needed c.prefixes
+       else if let some path := c.addPath then pure (SearchPath.append old path)
+       else pure (c.setPath.getD old)
+       if old != new || c.forceRpath != !legacy.isEmpty then
