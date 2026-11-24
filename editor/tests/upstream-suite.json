@@ -5,8 +5,8 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "ef6bc017c109b095d3125dba48cdfb9b974dcb2ae4d7d4b5a16ddc72d1e5ac83",
-      "editor/Editor/DynamicPrefixProof.lean": "bf7bed9d09cea4319881789e595bb7cc89827fb32aa470eb32f786820c9f83ca",
+      "editor/Editor/Dynamic.lean": "e66751d4e89ce6ddbd2ac7b4061bc34a7230d85918d59c4f522f90ab6e225d8f",
+      "editor/Editor/DynamicPrefixProof.lean": "2051bd392ef24a6bdf0f3bb2fc023a9437ffe03f873bdd273055910a3ab9cc3c",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
       "editor/Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
@@ -27,13 +27,13 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "8a45af46deb9eb74bc126c1f580bebe5e269515b7d477457b3a2f5f32a5b09c0",
       "editor/Editor/output.cpp": "2c1996afc2d308c15d9e63318844892b338173c5e5e252c54c2b82f6e50884c7",
-      "editor/Main.lean": "fcaef039b6a4d5156fadd733f2b7416d4ba249d0b530994448190297fe8acb21",
+      "editor/Main.lean": "eb33bd29c6467ef72ac40960c43fd70492194cc940d2dc3c300264ef45974878",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "bccfdaf0734f302be21e63a2c6e957e20b969b3117838a0b74d49bf71e9a9668",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Built and copied by value from the exact Git source in a private archive. Maintained test script digests were verified against the same source.",
-    "compact_source_commit": "37d4007d6d4108198e8bcec9aaabc22fa1ce98dd",
+    "compact_identity": "Cold build of the exact selected compiler, proof and test inputs. Reconstructed by applying the two product patches and test patch to d2591cc91; the archived editor README differs from the selected release.",
+    "compact_source_commit": "4d139b33c6c0ae8bd543bc525159c6a215110969",
     "proof_only_build_note": "The release suite ran the ordinary command built in a clean archive. The proof distribution and its kernel audit have a separate scope."
   },
   "host": {
@@ -69,16 +69,16 @@
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
     "notes": "Freshly configured single upstream kit. Before each subject restore all original tests and modes from a tar archive, install a by-value executable and run make -j1 check. Compare executable bytes afterwards. Local debug build paths affect generated fixture hashes.",
-    "observed_work": "/tmp/patchelf-named-release.6AwrjUY3/up"
+    "observed_work": "/tmp/tmp.O7UEJl6HZY/src"
   },
   "executables": {
     "cpp": {
-      "sha256": "75f1f5fdfcf6e0d4d67f3c4cc637f84ab2977620f81093aaa8b5cffe42d19e46",
-      "bytes": 4244432
+      "sha256": "33599d2baf2b54caf797f63ca091c1e355921408836994fbc37c701c36168077",
+      "bytes": 4244416
     },
     "compact": {
-      "sha256": "739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6",
-      "bytes": 8809608
+      "sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
+      "bytes": 8813984
     }
   },
   "totals": {
@@ -145,45 +145,45 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "generated_fixture_sha256": {
-      "simple-pie": "ca8f9fad83ea9e0981ac6d93b62d1206a826d92cc20c57d92a37537c2b1fd593",
-      "simple": "37c17609b636479bfeaad415bbb9c5f727f33a9bd1759332f9934d55b383e6cb",
-      "simple-execstack": "ac6fe0ce45efc6d5a91228ce84569278325efdf1815689b4150610f66d0647b6",
-      "main": "d6a97ff2420a4363783c2165fbf4fc33a944f3d8090e6cb63ba49ca689aa9f86",
-      "main-no-pie": "183cb3083db70cae920b3405215af09e3e05d6267539361f99a1f7616ef80d98",
-      "main-no-pie-rpath": "2e26561e110781626c0da9d07b2f2e998364920fbe0928a5dfda5430eab33fb5",
-      "main-emit-relocs": "0fd492d461b6d2b7f080fa5fd306d037ea564eb6a582979df73974d7e1962f55",
-      "pad-to-page": "70f8109681a5d9ff35ed3a9bca903028bc832d07263f8e7371f9afe6be8e5dc5",
-      "too-many-strtab": "ebc05a4728eadb06115e5b0d5a546cca05f7b8c78ff4fdc9221fae13122e1ef9",
-      "main-scoped": "ca873d4d0972d2b5d71c2a373440d98847d59fce198afdd4e52fcf01cb8c47b2",
-      "big-dynstr": "ce165d596fa93a0e20033f72b0c08e225f910447c9de41eab7150401f94aef1f",
-      "no-rpath": "bbdb7c8daed3fe1e42418f41afaab48e1f6b2fc8352c87646e8697e62a6ed4b6",
+      "simple-pie": "50cc8de394055db4a5dccf1587655c86a8ffd6b82c8b4ec44c1823e2de520419",
+      "simple": "390d0a0ab6d6a627db3a88104926a753f156b6955a77bf9ac23debd675d23db6",
+      "simple-execstack": "ea9bea66c85203741b305fa6e640c9bf3c19d672639ad4defe178d6b2cd4289f",
+      "main": "44080d8cb6ce1d338802f40f9c782f4559a1a325bc5c5cc02a1a35e4969c988b",
+      "main-no-pie": "f20bdf0ba85d83b8648f5fe7c91f5d80c9fc8ac4685dc52734e635fa96161ee4",
+      "main-no-pie-rpath": "5ccb61e8f282ee78af56b0a8b6395c480bfcbe36de5e6317980ab05a1ab98b0a",
+      "main-emit-relocs": "117df9a6e11c19d866e47aa79722d2d9bbbc0e869ec6f3beba3bbc7affb5d67c",
+      "pad-to-page": "e3d08d04267fd120958d97905129186a8f9b209f8d84af67ee6dac03ae3cb001",
+      "too-many-strtab": "088a5337a501078483fb085b5ea44b09ad58feb4aa7df332036d72ed46f48e12",
+      "main-scoped": "3f3d01c8a6dd343e2ef1a1d668e9add6df0827b8bc4fe79107a2d4515b211596",
+      "big-dynstr": "47cef7366b5b9320ae0ff07c87e37f67fe6db28507fd3082f7075ff9388a9ad5",
+      "no-rpath": "43ec5db00c529b3f036832373861d394c06351caf6f275ba770b626bbc783e22",
       "contiguous-note-sections": "0cba41411d988a544091bc989d07632f638fc66ded321d2c57ff3d6caf08c96d",
-      "large-page": "a5a3a536d0c9f5e291181deea8d4f0fa94369423d8ac7630bbc34311a128d0a0",
+      "large-page": "c36fa28c2f3b3e4eb3670854f77aa5125a31de388d5da50c553f1b7292e2759c",
       "libbig-dynstr.debug": "8e7d986fbfdf4c2cb403f21fc70a11a2cda0eb00be7d81ac3c25f1068d8434de",
-      "libfoo.so": "85441c9fa64952f7203a99538efca669746a85ea01df3646b79e5647d4c29785",
-      "libfoo-scoped.so": "825e10542553abf4ccddc441839b972de1546b7d7c07428c24a0e720d4f54408",
-      "libbar.so": "3c41e301cb8468c9cf14f301fd8da8102319b34464f9873dab016cde3b738794",
-      "libbar-scoped.so": "430829696fd6bd09c1f67389a3aed04105c191283f69f79e78d0076d6d2129f8",
-      "libsimple.so": "520800399b44735b5b32f05f31b429c5b7e3ab049c3e7772a6599bca3f065d9b",
-      "libsimple-execstack.so": "4930bde78304178bc0462c9937f4e1da03f1989b40e3740fae5f4f23c85af603",
-      "libbuildid.so": "520800399b44735b5b32f05f31b429c5b7e3ab049c3e7772a6599bca3f065d9b",
-      "libtoomanystrtab.so": "faab15b2571a10c80fd4a2c395968eec9cac51bc9afde7061e045ec3e91a6e49",
-      "many-syms-no-pie": "984de0bc92fb91eab2a502d352cf837a17464e2465906ffca767253ee2c991a8",
-      "notes-after-interp": "daa8daf6ff6fe8b56799d724dff1ed0dc49fac12e2b488a392042dcdc8221fcd",
-      "phdr-corruption.so": "5c835b9917116e77ba169ab6e8a82c40dd6fda906f621c69f5faa7e76d08e553",
-      "pht-collision.so": "075a0d85d1d965f2b2622f1cdf34c0d8b376eac72b6a81b88611a873753cff82",
-      "libcustom-init.so": "05cb4a16bc3fe3c92e4099068b03f75c9a229cb85091ae4ccd9647d2a629cc24",
-      "many-syms-main": "178bdc20e5c1cf5017ed0573cb30018613a647d116be0fa5ad50761c3d0abf7e",
-      "libmany-syms.so": "55eb7d33f25d0e80ec7eb40624a55b6f94726b877078e7d9c8d3761978045aa3",
-      "liboveralign.so": "520800399b44735b5b32f05f31b429c5b7e3ab049c3e7772a6599bca3f065d9b",
-      "libshared-rpath.so": "385b27e7161f3e7cefded95986406bf640adfd801067e04ca3de1a0032a697d2"
+      "libfoo.so": "da1df532a911c38de9d6a68e62c94f61bae1e0c3f7e957191b66d0623907bcc2",
+      "libfoo-scoped.so": "96a21eaf74f4f96bead83663b482e7f4a1c5bffdf0981cf29372077df5484d70",
+      "libbar.so": "961ef809d8c19f0bf912ca34a9a71e547f21db2ee07c39c04ed968c856ba133c",
+      "libbar-scoped.so": "0530a859e201864d5788ee26284b4080de03e06c91966aa0b45f0a89b941ebc2",
+      "libsimple.so": "2fb559c2b636a36a9f8201b0ea33580cfd4ad35be0227c8e59de4675acab5075",
+      "libsimple-execstack.so": "a7bfd98798650698965b8f503607b64dfd321498fecc7c4a896da153ac220a42",
+      "libbuildid.so": "2fb559c2b636a36a9f8201b0ea33580cfd4ad35be0227c8e59de4675acab5075",
+      "libtoomanystrtab.so": "72332da165771c53ab61fc1f094e80e97d6257ff97acd37eb250f4d1d3003a03",
+      "many-syms-no-pie": "a475915258359d738c9fd697119841670b2131620a359bbec0c68c5110041bf0",
+      "notes-after-interp": "cba9e12a2bcc52b4100011737fb5bf048d4888877713b316dbf12a94ccd403a5",
+      "phdr-corruption.so": "974df55f687f87951dd75316e92f3435da97530f1da0e8335cc234beaa7417cb",
+      "pht-collision.so": "c7f7d686ca9c4b3b3cf5fe97a63f9ee624152913e279e2c201ba27eac256baa4",
+      "libcustom-init.so": "fdc8d3e75b88bc2dbc64d9ec5e245d91421a65e0ccd651cb15a1345802697774",
+      "many-syms-main": "84bede6d241b5384c3a2d0f5fd4d12d6166c6ff6e9e2403b7a8dbf72c438ddc1",
+      "libmany-syms.so": "3951979d881bd4067daa944241772a045488a304e803a3d210bdd63737c077a5",
+      "liboveralign.so": "2fb559c2b636a36a9f8201b0ea33580cfd4ad35be0227c8e59de4675acab5075",
+      "libshared-rpath.so": "77b1bd87e4239e69d6df806f7d648642d4e525baffde90bdb5c088a2a91978f0"
     },
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size."
   },
   "baseline": {
-    "git_object": "1737fad7f677eeae36cc6e0fbf8f9cc105e09e26:editor/tests/upstream-suite.json",
-    "sha256": "7e2564a639956086322eb7eca3a4b2da0ad8f5034976d7846b680cf22fec7d78",
-    "native_sha256": "927aedf2eef7020bb6d553a0c8c1033293a5bf91fe8cb2b7cfe367ee57fe8f47",
+    "git_object": "403e12e235ccf85a92696d89b2e21a6af8707e0c:editor/tests/upstream-suite.json",
+    "sha256": "d73b134762e9d037dab5044b13321d184728113296dfb0c2c7b616d17146b919",
+    "native_sha256": "739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6",
     "scope": "Previous native rerun against identical upstream fixture restores in this kit."
   },
   "changes_from_baseline": {
@@ -636,12 +636,12 @@
         "official_first_error": ""
       }
     },
-    "editor_sha256": "739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6"
+    "editor_sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338"
   },
   "installed_interpreter": {
     "method": "Private Nix hello and Conda zstd, short and long symlinks to the genuine interpreter, actual GNU objcopy .interp and independent PT_INTERP extraction, full command outputs, scanner. The Conda bin uses a sibling lib symlink to its installed package libraries.",
-    "editor_sha256": "739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6",
-    "scanner_sha256": "5cc0af00f33d7bed8c1285da9c08df42f813ddeaab0a6cb937b91a6575a4ba38",
+    "editor_sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
+    "scanner_sha256": "08e4c6aa0b611c84503113e7ddf00c91cc027adc835821e7e84f992e07381002",
     "cases": [
       {
         "package": "nix",
@@ -660,20 +660,20 @@
         "changes": [
           {
             "mode": "short",
-            "request": "/tmp/p9p2k8j20/n",
+            "request": "/tmp/phg7lsa42/n",
             "original_bytes": 83,
             "requested_bytes": 16,
-            "output_sha256": "59340427d09852cd9011a71ce15a7d3bff6a4eda4144716608ca0c35a02412a6",
+            "output_sha256": "a96528f12da38c9a2923d61ed37ebb380fbbd7a099db45505bb971abf75125cc",
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
             ]
           },
           {
             "mode": "long",
-            "request": "/tmp/p9p2k8j20/nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/phg7lsa42/nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 83,
             "requested_bytes": 116,
-            "output_sha256": "a81a5a3f1851ea7f7fd257e06c846ed0e6177ff96e54010a8dbc727a4a870a1b",
+            "output_sha256": "6c60eed3760685dc24cb4412ee699fd89a16f29f5f78add9abcb8ce886ef62f4",
             "nar_hash_parts": [
               "cjcj20n6xa0hs5cd0adwx47g058c6z72"
             ]
@@ -702,25 +702,25 @@
         "changes": [
           {
             "mode": "short",
-            "request": "/tmp/p9p2k8j20/c",
+            "request": "/tmp/phg7lsa42/c",
             "original_bytes": 26,
             "requested_bytes": 16,
-            "output_sha256": "9b12c2ab233b660b49e7355f501df7daf5139fab492a15575526421e29706b47",
+            "output_sha256": "0d62630847f71d5b05a1a7f733d8ab08f121e9418f145c66e864af9f868ac427",
             "nar_hash_parts": []
           },
           {
             "mode": "long",
-            "request": "/tmp/p9p2k8j20/cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "request": "/tmp/phg7lsa42/cxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
             "original_bytes": 26,
             "requested_bytes": 116,
-            "output_sha256": "b91b5745654a6b9ebb50b6e733fbf5b79a6a3c7792d2dc806e6f3be245b69a34",
+            "output_sha256": "3c78af08fb3ca121e37742559c74b6b5b65e0a5714dddddc03c657cee211a6d6",
             "nar_hash_parts": []
           }
         ],
         "original_nar_hash_parts": []
       }
     ],
-    "editor_source": "37d4007d6d4108198e8bcec9aaabc22fa1ce98dd"
+    "editor_source": "4d139b33c6c0ae8bd543bc525159c6a215110969"
   },
   "installed_debug": {
     "source": "/home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7",
@@ -1448,10 +1448,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/needed-listing/named-path/release/README.md",
-    "current_receipt": "../../research/compact-editor/needed-listing/named-path/release/result.json.gz",
+    "current_command": "../../research/compact-editor/needed-listing/named-soname/verification/README.md",
+    "current_receipt": "../../research/compact-editor/needed-listing/named-soname/verification/result.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Final named pathname reader and SET, path identities, POSIX dash-prefixed file actions, ordinary maintained and official suites, 147 matched operations and installed packages. The detailed historical installed_debug packet retains its original source and payload. The selected 15000-byte native roundtrip is in the new receipt.",
+    "scope": "Source and final SONAME/cache candidates each ran the official and strengthened maintained suites; only the final selected native has this inventory. Both ran on installed packages. The historical detailed installed_debug payload retains its source; the selected 15000-byte roundtrip and actual cache construction/erasure are in the new release packet.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1472,6 +1472,7 @@
     "previous_retained_numeric_suite": "../../research/compact-editor/shared-path-inventory/no-clobber/qualified/shared/nodeflib/whole-suite/README.md",
     "previous_raw_argv_suite": "../../research/compact-editor/raw-argv/whole-suite/README.md",
     "previous_named_dependency_suite": "../../research/compact-editor/raw-argv/except-transformer/whole-suite/README.md",
-    "previous_package_interface_suite": "../../research/compact-editor/package-interface/whole-suite/README.md"
+    "previous_package_interface_suite": "../../research/compact-editor/package-interface/whole-suite/README.md",
+    "previous_named_path_suite": "../../research/compact-editor/needed-listing/named-path/release/README.md"
   }
 }
