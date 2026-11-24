@@ -1,0 +1,87 @@
+--- a/editor/proofs/Local.lean
++++ b/editor/proofs/Local.lean
+@@ -7,6 +7,20 @@
+ namespace Fit.Local
+ def permits (q : Query α) (src : ByteArray) (ws : Writes) :=
+   preserves src (q.spans src) ws && (q.spans src).all (fun a => a.stop ≤ src.size)
++
++/-- Evaluate once, retaining the ordered bytes consulted by this original query. -/
++def takeSample (src : ByteArray) : (q : Query α) →
++    {p : α × List Area // p.1 = q.run src ∧ p.2 = q.spans src}
++  | .done x => ⟨(x,[]),rfl,rfl⟩
++  | .bytes a k =>
++    let ⟨(x,tail),hx,ht⟩ := takeSample src (k (a.bytes src))
++    ⟨(x,a::tail),hx,congrArg (a :: ·) ht⟩
++
++def allowed (spans : List Area) (src : ByteArray) (ws : Writes) :=
++  preserves src spans ws && spans.all (fun a => a.stop ≤ src.size)
++
++theorem grant {q : Query α} (sp : a = q.spans src) (h : allowed a src ws = true) :
++    permits q src ws = true := by subst a; exact h
+ 
+ theorem same (q : Query α) (src : ByteArray) (ws : Writes) (safe : permits q src ws = true) :
+     q.run (emit src ws) = q.run src := by
+--- a/editor/proofs/Slot.lean
++++ b/editor/proofs/Slot.lean
+@@ -4,7 +4,7 @@
+ import Retirement
+ open Editor Editor.Header Editor.Dynamic Fit.Local
+ set_option linter.unusedSimpArgs false
+-open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.pool Image.active Image.operands Image.references Image.editReads Image.dynamicObjects Image.names geometryQuery Image.objectValues
++open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.pool Image.active Image.operands Image.operandQuery Image.references Image.editReads Image.dynamicObjects Image.names geometryQuery Image.objectValues
+   Operand Operand.role Operand.index Operand.width Reference Reference.toOperand Reference.name Row Row.tag Row.value
+   pathRetirement withPath require image hasProgram unique programFor stringTag Role.isPath from Editor.Dynamic
+ deriving instance DecidableEq for Area, Entry
+@@ -115,12 +115,16 @@
+   let ⟨literal⟩ ← need "requires literal SET" (text.startsWith "@" = false)
+   let ⟨head⟩ ← checked (Header.check src) ()
+   let ⟨d,dir⟩ ← witness (readDirectory src)
+-  let ⟨g,geometry⟩ ← witness ((geometryQuery d).run.run src)
++  let ⟨(gv,ga),gh,gs⟩ := takeSample src (geometryQuery d).run
++  let ⟨g,readG⟩ ← witness gv
++  have geometry := gh.symm.trans readG
+   let v := inFile g src
+   have imageSrc : image src = .ok v := by simp [image,dir,geometry,v,inFile,bind,Except.bind,pure,Except.pure]
+   let ⟨program⟩ ← need "requires original PT_DYNAMIC" (hasProgram (Image.ps v) = true)
+   let ⟨cache⟩ ← need "requires a cache-free original" (cacheMarker src = false)
+-  let ⟨ops,operands⟩ ← witness (Image.operands v src)
++  let ⟨(ov,oa),oh,os⟩ := takeSample src (Image.operandQuery v src.size).run
++  let ⟨ops,readOps⟩ ← witness ov
++  have operands : Image.operands v src = .ok ops := oh.symm.trans readOps
+   let ⟨rs,spellings⟩ ← witness (refsIn (Image.pool v) ops)
+   have references : Image.references v src = .ok rs := by
+     change ((Image.operands v src).bind (refsIn _)) = _
+@@ -164,10 +168,11 @@
+       Role.isPath (Operand.role op) = true → pre.size < 256^Operand.width op)
+   let ⟨free,room⟩ ← need "window intersects a directory or lies outside source"
+     (directoryFree src pos raw.size = true ∧ pos+raw.size ≤ src.size)
+-  let ⟨safe⟩ ← need "original structural bytes change" (permits (geometryQuery d).run src ws = true)
+-  let ⟨touched⟩ ← need "original initialized object or selection changes" (permits (Image.objectValues g).run src ws = true)
+-  let ⟨obs,observed⟩ ← witness ((Image.objectValues g).run.run src)
+-  let ⟨num⟩ ← need "original numeric selection changes" (numericPermission v src pos raw = true)
++  let ⟨safe⟩ ← need "original structural bytes change" (allowed ga src ws = true)
++  let ⟨(obj,areas),readObj,sp⟩ := takeSample src (Image.objectValues g).run
++  let ⟨touched⟩ ← need "original initialized object or selection changes" (allowed areas src ws = true)
++  let ⟨obs,observed⟩ ← witness obj
++  let ⟨num⟩ ← need "original numeric selection changes" (pos+raw.size ≤ src.size ∧ allowed oa src ws = true)
+   let rows := (Image.active v).filter (fun q => stringTag (Row.tag q))
+   let wanted (q : Row) := if Row.tag q = 29 then path else provider
+   let ⟨order⟩ ← need "requires NEEDED then RUNPATH" (mappedNames rows wanted = [(1,provider),(29,path)])
+@@ -177,7 +182,7 @@
+   return ⟨emit src ws,by
+     let out := emit src ws
+     let fresh := inFile g out
+-    obtain ⟨_,geom,objectSrc,objectOut⟩ := geometryObjects src raw pos room free d dir geometry safe touched observed
++    obtain ⟨_,geom,objectSrc,objectOut⟩ := geometryObjects src raw pos room free d dir geometry (grant gs safe) (grant sp touched) (readObj.symm.trans observed)
+     have posEq : pos = (lead ++ pre).size := by simp only [ByteArray.size_append,pos,extent]
+     have pool : Image.pool fresh = pre ++ raw ++ post := by
+       have written : out = (lead ++ pre) ++ raw ++ (post ++ trail) := by
+@@ -208,7 +213,7 @@
+       simpa only [index] using retiredAt
+     have ⟨edited,action⟩ := complete (fresh := fresh) pre old path post capacity none fits requestClean prior imageSrc
+       program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
+-      ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
++      ((numeric pos (Bool.and_eq_true_iff.mpr ⟨decide_eq_true num.1, grant (q := (Image.operandQuery v src.size).run) os num.2⟩)).trans operands) ⟨obs,objectSrc,objectOut⟩
+     obtain ⟨roles,store⟩ := edit_reads edited
+     have final := namedFile pool geom named
+     exact ⟨roles,store,⟨old,provider,pathNames,named,final⟩,

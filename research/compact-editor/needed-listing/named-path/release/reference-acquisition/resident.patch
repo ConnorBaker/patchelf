@@ -1,0 +1,27 @@
+--- a/research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/Projected.lean
++++ b/research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/Projected.lean
+@@ -4,7 +4,7 @@
+ open private Reference Reference.name Reference.mk Reference.toOperand Operand Operand.mk Operand.role Operand.offset Operand.width Operand.index
+   Image Image.pool Image.operands Image.references readings from Editor.Dynamic
+ open private atIndex stored from Editor.StringPool
+-open private refsIn refsCons from Roster
++open private refsIn graph from Roster
+ open private role idx spelling from Resident
+ namespace Resident
+ 
+@@ -26,14 +26,7 @@
+ private theorem decode (rs : List Reference) (p : ByteArray)
+     (each : ∀ r ∈ rs, StringPool.lookup p (idx r) = .ok (spelling r)) :
+     refsIn p (rs.map Reference.toOperand) = .ok rs := by
+-  induction rs with
+-  | nil => rfl
+-  | cons r rs ih =>
+-    cases r with | mk op n =>
+-      simp only [List.map_cons,refsCons,ih (fun t ht => each t (List.mem_cons_of_mem _ ht))]
+-      have head := each _ List.mem_cons_self
+-      change StringPool.lookup p (Operand.index op) = .ok n at head
+-      rw [head]; rfl
++  exact (graph p (rs.map Reference.toOperand) rs).2 ⟨rfl,each⟩
+ 
+ theorem projected {v : Image} {b p rs req} (pool : Image.pool v = p)
+     (numeric : Image.operands v b = .ok ((rs.map (rewrite p req)).map Reference.toOperand))
