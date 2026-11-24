@@ -1,0 +1,107 @@
+import Editor.Dynamic
+import Batteries.Tactic.OpenPrivate
+open Editor
+open private Image Image.ps Image.values Image.references image readings Reference observedAt require compactFiltered hasProgram removed_keep from Editor.Dynamic
+open Editor.Dynamic
+namespace DeletionEquivalence
+private abbrev E := Except String
+-- ORIGINAL SELECTION
+
+private def paired (p n) (es : List EntryValue) :=
+  ((es.zip (es.tail ++ [(0,0,none)])).filter fun (e,next) =>
+    keepEntry p n e && (e.1 != 0x6ffffdfd || keepEntry p n next)).map Prod.fst
+
+private theorem before_paired (p n) (es : List EntryValue) : beforeEntries p n es = paired p n es := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    cases es with
+    | nil =>
+      have hz : keepEntry p n (0,0,none) = true := by cases p <;> rfl
+      cases he : keepEntry p n e <;> simp [beforeEntries,beforeDecisions,paired,hz,he]
+    | cons a tl =>
+      cases h : (keepEntry p n e && (e.1 != 0x6ffffdfd || keepEntry p n a)) <;>
+        simpa [beforeEntries,beforeDecisions,paired,h] using ih
+
+theorem sameEntries (p n) (es : List EntryValue) : removeEntries p n es = beforeEntries p n es := by
+  rw [before_paired]
+  dsimp only [removeEntries]
+  split <;> rename_i h
+  · symm
+    unfold paired
+    rw [List.filter_eq_self.mpr]
+    · apply List.map_fst_zip; simp; omega
+    · intro (e,next) pair
+      have ⟨he,hn⟩ := List.of_mem_zip pair
+      have hs := List.all_eq_true.mp h
+      simp only [List.mem_append,List.mem_singleton] at hn
+      obtain hn | rfl := hn
+      · simp [hs e he,hs next (List.mem_of_mem_tail hn)]
+      · have hz : keepEntry p n (0,0,none) = true := by cases p <;> rfl
+        simp [hs e he,hz]
+  · rfl
+-- ORIGINAL DELETION
+
+private theorem fixed_iff (p n) (xs : List EntryValue) :
+    (removeEntries p n xs == xs) = xs.all (keepEntry p n) := by
+  by_cases h : xs.all (keepEntry p n)
+  · simp [removeEntries,h]
+  · have ne : removeEntries p n xs ≠ xs := fun eq => h (eq ▸ removed_keep p n xs)
+    exact (Bool.eq_false_iff.mpr fun beq => ne (eq_of_beq beq)).trans (Bool.eq_false_iff.mpr h).symm
+
+private theorem witness_error {a : Except String α} (h : a = .error e) : witness a = .error e := by
+  cases h; rfl
+
+set_option maxHeartbeats 900000 in
+/-- Every failure and winning output of the archived file transformer are retained. -/
+theorem sameRemove (s : ByteArray) (p : Bool) (n : List ByteArray) :
+    remove s p n = before s p n := by
+  cases hi : image s with
+  | error e => simp only [remove,before,removeChecked,beforeChecked,witness_error hi,bind,Except.bind]; rfl
+  | ok v =>
+    cases he : (Image.values v) with
+    | error e => simp only [remove,before,removeChecked,beforeChecked,witness_ok hi,witness_error he,bind,Except.bind]; rfl
+    | ok es =>
+      cases hr : (Image.references v) s with
+      | error e => simp only [remove,before,removeChecked,beforeChecked,witness_ok hi,witness_ok he,witness_error hr,bind,Except.bind]; rfl
+      | ok rs =>
+        simp only [remove,before,removeChecked,beforeChecked,witness_ok hi,witness_ok he,witness_ok hr,bind,Except.bind,fixed_iff]
+        by_cases absent : es.all (keepEntry p n)
+        · simp only [absent,↓reduceIte,↓reduceDIte]
+          cases h : (!p || !cacheMarker s) <;> simp only [require,reduceIte,pure,Except.pure]
+          · rfl
+          · have same : removeEntries p n es = es := by simp [removeEntries,absent]
+            by_cases hold : (readings rs).all (keepName p n)
+            · have good : es = removeEntries p n es ∧ readings rs = (readings rs).filter (keepName p n) :=
+                ⟨same.symm,(List.filter_eq_self.mpr (List.all_eq_true.mp hold)).symm⟩
+              rw [dite_eq_left good,dite_eq_left hold]; rfl
+            · have bad : ¬(es = removeEntries p n es ∧ readings rs = (readings rs).filter (keepName p n)) :=
+                fun g => hold (List.all_eq_true.mpr (List.filter_eq_self.mp g.2.symm))
+              rw [dite_eq_right bad,dite_eq_right hold]; rfl
+        · simp only [absent,Bool.false_eq_true,↓reduceIte,↓reduceDIte]
+          have comp := congrArg (compactFiltered v s es.length) (sameEntries p n es)
+          cases hc : require (!cacheMarker s) "cache-bearing ELF requires invalidation" <;>
+            try rfl
+          cases hp : require (hasProgram (Image.ps v)) "requires one PT_DYNAMIC" <;>
+            try rfl
+          cases hco : compactFiltered v s es.length (beforeEntries p n es) with
+          | error e => simp only [comp,hco]; rfl
+          | ok pair =>
+            simp only [comp,hco]
+            cases hx : witness (Image.values pair.2.val) with
+            | error e => rfl
+            | ok es' =>
+              cases ha : witness (Image.references pair.2.val pair.1) with
+              | error e => rfl
+              | ok rs' =>
+                simp only
+                have e := sameEntries p n es
+                by_cases good : es'.val = removeEntries p n es ∧ readings rs'.val = (readings rs).filter (keepName p n)
+                · have old : es'.val = beforeEntries p n es ∧ readings rs'.val = (readings rs).filter (keepName p n) :=
+                    ⟨good.1.trans e,good.2⟩
+                  rw [dite_eq_left good,dite_eq_left old]; rfl
+                · have old : ¬(es'.val = beforeEntries p n es ∧ readings rs'.val = (readings rs).filter (keepName p n)) :=
+                    fun o => good ⟨o.1.trans e.symm,o.2⟩
+                  rw [dite_eq_right good,dite_eq_right old]; rfl
+end DeletionEquivalence
+#print axioms DeletionEquivalence.sameRemove
