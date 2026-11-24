@@ -36,6 +36,13 @@ fi
 lake -d proofs env lean "$here/Types.lean" > "$work/types.txt"
 test "$(sha256sum "$work/types.txt" | cut -d' ' -f1)" = a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef
 candidate="$PWD/.lake/build/bin/patchelf"
+for binding in \
+    "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0  $work/previous" \
+    "611caa82436cb774ef2fdab93abddf94b47285130448035c612f29ce9654665d  $work/selected" \
+    "7843b5cf4ce690f0350aa6eb21e94c9af316cc4967f5eb520cc220013b128ba0  $work/strict" \
+    "73d3da5033d227c7657114419e11b3a9cbe2d58c3ea303c406877bf0ebb9eb8a  $candidate"; do
+    printf '%s\n' "$binding" | sha256sum -c -
+done
 python3 -B "$here/controls.py" "$work/selected" "$work/strict" "$work/previous" "$PWD"
 for base in "$work/strict" "$work/selected"; do
     python3 -B "$here/../packages.py" "$base" "$candidate" > "$work/actual.json"
