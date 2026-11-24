@@ -1,0 +1,73 @@
+import Published
+open Editor
+namespace Editor.ResolutionNote
+open Editor.Header (Area Entry Format Writes emit)
+open private zeros storage from Editor.ResolutionNote
+open private Editor.ResolutionNote.insert from Editor.ResolutionNote
+-- INSERT IMPLEMENTATION
+private abbrev prior (src : ByteArray) (ps : Array Entry) :=
+  ps.find? (fun q => q.kind == 4 && covered ps q && q.extent == q.file.len &&
+      q.alignment ≤ 4 && (scan (Header.format src) (q.file.bytes src) 4).2 == q.file.len)
+
+private theorem okBind (a : α) (f : α → E β) : (Except.ok a >>= f) = f a := rfl
+
+theorem sameInsert (src desc : ByteArray) (pg)
+    (valid : validDescriptor desc = true) (dirs : Header.readDirectory src = .ok ((pt,ps),(st,ss)))
+    (strs : Section.stringTable src ss = .ok names)
+    (old : (prior src ps).isSome || !(ps.any (·.kind == 4))) :
+    compatibleInsert src desc pg = Editor.ResolutionNote.insert src desc pg := by
+  have eq : ps.find? (fun q => q.kind == 4 && q.alignment ≤ 4 &&
+      (covered ps q && q.extent == q.file.len && (scan (Header.format src) (q.file.bytes src) 4).2 == q.file.len))
+      = prior src ps := by
+    unfold prior
+    congr 1
+    funext q
+    simp [Bool.and_assoc,Bool.and_left_comm,Bool.and_comm]
+  have separate : ((prior src ps).isNone && ps.any (·.kind == 4)) = false := by
+    cases h : prior src ps <;> simp_all
+  have folded : ps.find? (fun q => q.kind == 4 && covered ps q && q.extent == q.file.len &&
+      q.alignment ≤ 4 && (scan (Header.format src) (q.file.bytes src) 4).2 == q.file.len) = prior src ps := rfl
+  simp only [compatibleInsert,Editor.ResolutionNote.insert,valid,dirs,strs,okBind,
+    eq,folded,old,separate,Bool.false_and,Bool.false_eq_true,↓reduceIte]
+  rfl
+
+
+theorem sameSuccessfulInsert (src desc : ByteArray) (pg) (out)
+    (made : Editor.ResolutionNote.insert src desc pg = .ok out) :
+    compatibleInsert src desc pg = .ok out := by
+  by_cases valid : validDescriptor desc
+  · cases dir : Header.readDirectory src with
+    | error e => simp [Editor.ResolutionNote.insert,valid,dir,bind,Except.bind] at made
+    | ok t =>
+      rcases t with ⟨⟨pt,ps⟩,⟨st,ss⟩⟩
+      cases str : Section.stringTable src ss with
+      | error e => simp [Editor.ResolutionNote.insert,valid,dir,str,bind,Except.bind] at made
+      | ok names =>
+        by_cases old : (prior src ps).isSome || !(ps.any (·.kind == 4))
+        · exact sameInsert src desc pg valid dir str old ▸ made
+        · unfold prior at old
+          simp [Editor.ResolutionNote.insert,valid,dir,str,old,bind,Except.bind,pure,Except.pure] at made
+  · simp [Editor.ResolutionNote.insert,valid,bind,Except.bind,pure,Except.pure] at made
+-- PUBLISH IMPLEMENTATION
+open private checked from Editor.ResolutionNote
+private theorem witnessError {q : E α} (h : q = .error e) : Dynamic.witness q = .error e := by
+  subst q; rfl
+
+theorem preservesPublication (src desc out : ByteArray) (pg)
+    (made : publish src desc pg = .ok out) :
+    compatiblePublish src desc pg = .ok out := by
+  cases hs : inspect src with
+  | error e => simp [publish,checked,witnessError hs,bind,Except.bind,Functor.map,Except.map] at made
+  | ok old =>
+    by_cases same : old = ⟨some (some desc),[desc]⟩
+    · simpa only [compatiblePublish,compatibleChecked,publish,checked,Dynamic.witness_ok hs,okBind,same,↓reduceDIte]
+        using made
+    · cases hi : Editor.ResolutionNote.insert src desc pg with
+      | error e =>
+        by_cases absent : old == (⟨none,[]⟩ : Views) <;>
+          simp [publish,checked,Dynamic.witness_ok hs,same,absent,hi,bind,Except.bind,Functor.map,Except.map] at made
+      | ok b =>
+        have hi' := sameSuccessfulInsert src desc pg b hi
+        simpa only [publish,checked,compatiblePublish,compatibleChecked,Dynamic.witness_ok hs,okBind,
+          same,↓reduceDIte,hi',hi] using made
+end Editor.ResolutionNote
