@@ -1,0 +1,40 @@
+--- Editor/Dynamic.lean
++++ Editor/Dynamic.lean
+@@ -118,0 +119,3 @@
++private def locatedRows (f : Header.Format) (area : Area) (ws : List WordRow) : List Row :=
++  ws.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩
++
+@@ -120,2 +123 @@
+-  let ws ← wordsIn f bytes
+-  return ws.dropLast.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩
++  return locatedRows f area (← wordsIn f bytes).dropLast
+@@ -171,2 +173,2 @@
+-private def geometryQuery (tables : Section.Table × Section.Table) : Acquisition.Reading Image := do
+-  let ((pht,ps),(sht,ss)) := tables
++private def geometryOwners (tables : Section.Table × Section.Table) : Reading (Header.Format × Entry × Entry) := do
++  let ((_,ps),(sht,ss)) := tables
+@@ -174,2 +175,0 @@
+-  let header : Area := ⟨0,f.headerSize⟩
+-  let metadata := [header,pht,sht]
+@@ -184,3 +184,5 @@
+-  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
+-  let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
+-  let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
++  return (f,dyn,st)
++
++private def geometryLoad (tables : Section.Table × Section.Table) (header : Area) (dyn st : Entry) (ptr len : Row) : Reading Entry := do
++  let ((pht,ps),(sht,ss)) := tables
++  let metadata := [header,pht,sht]
+@@ -198 +200,11 @@
+-  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,.empty⟩
++  return load
++
++private def geometryQuery (tables : Section.Table × Section.Table) : Reading Image := do
++  let ((pht,ps),(sht,ss)) := tables
++  let (f,dyn,st) ← geometryOwners tables
++  let header : Area := ⟨0,f.headerSize⟩
++  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
++  let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
++  let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
++  let load ← geometryLoad tables header dyn st ptr len
++  return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩

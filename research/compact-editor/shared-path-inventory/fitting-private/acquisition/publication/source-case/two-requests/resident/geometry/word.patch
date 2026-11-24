@@ -1,0 +1,18 @@
+--- Editor/DynamicPrefixProof.lean
++++ Editor/DynamicPrefixProof.lean
+@@ -254,2 +254,2 @@
+-private theorem changed_table (f : Format) (left tag was raw tail : ByteArray)
+-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
++theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)
++    (stepValue : Nat → Nat) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+@@ -262 +262 @@
+-    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, xs[i].2 ||| nodeflib)) :
++    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, stepValue xs[i].2)) :
+@@ -264,2 +264,2 @@
+-      .ok ((xs.modify i (fun r => (r.1,r.2 ||| nodeflib))) ++ [(0,terminal)]) := by
+-  let step (r : WordRow) := (r.1,r.2 ||| nodeflib)
++      .ok ((xs.modify i (fun r => (r.1,stepValue r.2))) ++ [(0,terminal)]) := by
++  let step (r : WordRow) := (r.1,stepValue r.2)
+@@ -351 +351 @@
+-    exact changed_table f left tag was raw tail xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
++    exact changedValueTable f left tag was raw tail (· ||| nodeflib) xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
