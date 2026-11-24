@@ -1,0 +1,47 @@
+{
+  "extends": "terminal-path",
+  "commit": "1c88b14c7cec93b97b34cf4491a84e659164c026",
+  "editor_sha256": "8570432d6522d33a00a0bb79f23709cf4409b8e7ddae82cfa903f7061524a061",
+  "sources": {
+    "Main.lean": "61ee65d90f907a3571fbaea18558d357ef3dfe9fe9dc1700520de4f390a0ae3e"
+  },
+  "interfaces": {
+    "Main.olean": "375cda3c6817dd87caec579b0d512c9b9ad86e664568493ec190ae9e6e69933a"
+  },
+  "materializers": [
+    "../../foreign-path-inventory/terminal-row/replay.py"
+  ],
+  "additional_proofs": {
+    "Wire": null,
+    "Terminal": null,
+    "NoSort": "../../layout-options/NoSort.lean"
+  },
+  "audit_imports": [
+    "Terminal",
+    "NoSort"
+  ],
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort"
+  ],
+  "proof_sources": {
+    "Wire": "46640f461a847e229e1c0f4d835107fe30628300109b94b0cc55427bcdcf193c",
+    "Terminal": "3b2d33b83663f444e82f671cf8551010577ad0f45d8abff1a52aec0bd9d91c77",
+    "NoSort": "bda8271c8d3f87efd71c66e43fee49a0f04d5ff62eda6561440e4905ff2bb945"
+  },
+  "proof_lines": {
+    "Wire": 32,
+    "Terminal": 100,
+    "NoSort": 4
+  },
+  "proof_interfaces": {
+    "Audit.olean": "77ca1311b3f1579510919dba7692c0e2ac8e09560b3c5f0aaa69efa380a582f3",
+    "FlagFile.olean": "c5d32cbde198cc91a72a76f97ba65da541472806b3ae388f2c38ba3ec3fac711",
+    "NoSort.olean": "7a5307d47ba6ac335172517732230913d4fd022fac5aad201e41b1df3e65da14",
+    "Published.olean": "c86f90386b024874a63fc09e24ac342cd8b9df90cea2b03fcbe97f57b0f9fd18",
+    "Terminal.olean": "50762e7f78c2f67554febb75b8fc5223f697782403a4ce4b0ba130f8220ca236",
+    "Wire.olean": "5ba8bcedeb958567209171593a30f789ae09c45f9d5034581e004a7e5d14251a"
+  }
+}

@@ -1,4 +1,5 @@
 {
+  "extends": "raw-open-core",
   "commit": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
   "editor_sha256": "515566010fb0ac5786266efc54fe4fd5b84c9c3a5402e2988ce2c187204450ff",
   "sources": {
@@ -14,5 +15,8 @@
   "proof_interfaces": {
     "FlagFile.olean": "ae72235ea61f9052a43f7ffc677a60e4265bc9661a38c2bca0bfcfcf439d6a93",
     "Published.olean": "fb5f5d13e68a45a98b19cdf0b9811fc42d3fff91b47b95116eb8766262424cc4"
-  }
+  },
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads"
+  ]
 }

@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import tempfile
@@ -19,6 +20,17 @@ def checked(path, digest):
         raise ValueError(f"source or artifact mismatch: {path}, expected {digest}, got {actual}")
     return contents
 
+def read_release(name):
+    manifest = json.loads((HERE / (name + ".json")).read_text())
+    parent = manifest.pop("extends", None)
+    release = read_release(parent) if parent else {}
+    for key, value in manifest.items():
+        if isinstance(value, dict):
+            release.setdefault(key, {}).update(value)
+        else:
+            release[key] = value
+    return release
+
 def current_library(lib, work, release):
     if release["sdk"] not in subprocess.check_output(["lean","--version"],text=True):
         raise ValueError(f"wrong Lean SDK for release {release['commit']}")
@@ -28,7 +40,7 @@ def current_library(lib, work, release):
             archive.seek(0)
             subprocess.run(["tar","-x"],cwd=work,stdin=archive,check=True)
         editor = work / "editor"
-        subprocess.run(["lake","build","patchelf","Editor.DynamicPrefixProof","Editor.SearchPath.FirstProvider"],
+        subprocess.run(["lake","build","patchelf",*release.get("targets", ["Editor.DynamicPrefixProof", "Editor.SearchPath.FirstProvider"])],
                        cwd=editor,check=True)
         lib = editor / ".lake/build/lib/lean"
     editor = lib.parents[3]
@@ -51,9 +63,10 @@ def main():
     revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
     revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     releases = ["package-paths", "empty-elements"]
+    portable = ["raw-open-core", "terminal-path", "no-sort"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
-    revision.add_argument("--release", choices=[*releases,"raw-open-core","terminal-path"], help="verify the selected package command and its proof roots")
+    revision.add_argument("--release", choices=[*releases, *portable], help="verify the selected package command and its proof roots")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
     data = json.loads((HERE / "bindings.json").read_text())
@@ -64,16 +77,9 @@ def main():
     for revision_name in patches:
         manifest = json.loads((HERE / (revision_name + ".json")).read_text())
         data["interfaces"].update(manifest["interfaces"])
-    current = args.release in ("raw-open-core", "terminal-path")
+    current = args.release in portable
     if current:
-        release = json.loads((HERE / "raw-open-core.json").read_text())
-        if args.release == "terminal-path":
-            changes = json.loads((HERE / "terminal-path.json").read_text())
-            for key, value in changes.items():
-                if isinstance(value, dict):
-                    release[key].update(value)
-                else:
-                    release[key] = value
+        release = read_release(args.release)
         data.update(release)
     elif args.release:
         release = {}
@@ -134,8 +140,16 @@ def main():
                 path = work / (module + ".lean")
                 text = path.read_text().replace("if_true", "ite_true").replace("if_false", "ite_false")
                 path.write_text(text)
+            for recipe in release.get("materializers", []):
+                runpy.run_path(str(HERE / recipe))["materialize"](work)
+            for module, origin in release.get("additional_proofs", {}).items():
+                if origin:
+                    shutil.copyfile(HERE / origin, work / (module + ".lean"))
+                modules.append(module)
+            for module in modules:
+                path = work / (module + ".lean")
                 checked(path, release["proof_sources"][module])
-                if len(text.splitlines()) != release["proof_lines"][module]:
+                if len(path.read_bytes().splitlines()) != release["proof_lines"][module]:
                     raise ValueError(f"proof source line count changed: {module}")
         for module in [tool, *modules]:
             subprocess.run(["lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000",
@@ -150,8 +164,8 @@ def main():
         if current:
             audit += "import Editor.SearchPath.FirstProvider\n"
             roots.append("FirstProvider.first_shrink")
-        if args.release == "terminal-path":
-            roots.append("Editor.Dynamic.insertPath_reads")
+            audit += "".join(f"import {m}\n" for m in release.get("audit_imports", []))
+            roots += release.get("additional_roots", [])
         (work / "Audit.lean").write_text(audit + "".join(f"#print axioms {r}\n" for r in roots))
         command = ["lean", "-DwarningAsError=true", "-o", "Audit.olean", "Audit.lean"]
         if current:

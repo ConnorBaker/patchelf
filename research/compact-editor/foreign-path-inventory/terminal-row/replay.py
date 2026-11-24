@@ -10,7 +10,6 @@ import sys
 import tempfile
 
 sys.dont_write_bytecode = True
-from packages import comparisons, native_case
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 BASE = "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c"
@@ -19,6 +18,12 @@ INPUTS = "d78afef7f822cff70f40b480e688541dc6dec940"
 
 def read(repo,rev,name):
     return subprocess.check_output(["git","show",rev+":"+name],cwd=repo)
+
+def materialize(work):
+    wire=read(REPO,INPUTS,"research/compact-editor/field-codec/OriginalFlagWire.lean").decode()
+    wire=wire.split("/-- The source flags")[0]+"end Editor.Dynamic\n"
+    (work/"Wire.lean").write_text(wire.replace("if_pos","ite_eq_left").replace("if_neg","ite_eq_right"))
+    shutil.copyfile(HERE/"Terminal.lean",work/"Terminal.lean")
 
 def run(work,args):
     assert "version 4.36.0-rc2" in subprocess.check_output(["lean","--version"],text=True)
@@ -38,10 +43,7 @@ def run(work,args):
     tool="Batteries/Tactic/OpenPrivate"
     (work/tool).parent.mkdir(parents=True)
     (work/(tool+".lean")).write_bytes(read(args.batteries,BAT,tool+".lean"))
-    wire=read(REPO,INPUTS,"research/compact-editor/field-codec/OriginalFlagWire.lean").decode()
-    wire=wire.split("/-- The source flags")[0]+"end Editor.Dynamic\n"
-    (work/"Wire.lean").write_text(wire.replace("if_pos","ite_eq_left").replace("if_neg","ite_eq_right"))
-    shutil.copyfile(HERE/"Terminal.lean",work/"Terminal.lean")
+    materialize(work)
     env=dict(os.environ,LEAN_PATH=str(work))
     for m in [tool,"Wire","Terminal"]:
         subprocess.run(["lean","-DwarningAsError=true","-DmaxHeartbeats=200000","-o",m+".olean",m+".lean"],cwd=work,env=env,check=True)
@@ -49,6 +51,7 @@ def run(work,args):
     subprocess.run(["lean","-o","Audit.olean","Audit.lean"],cwd=work,env=env,check=True)
     if args.kernel: subprocess.run(["leanchecker","--fresh","Audit"],cwd=work,env=env,check=True)
     if args.cases:
+        from packages import comparisons, native_case
         if args.native:
             assert hashlib.sha256(args.native.read_bytes()).hexdigest()=="515566010fb0ac5786266efc54fe4fd5b84c9c3a5402e2988ce2c187204450ff"
         comparisons(work,env)
