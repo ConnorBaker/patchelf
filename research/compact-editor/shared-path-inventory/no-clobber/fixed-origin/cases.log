@@ -1,0 +1,7 @@
+original old=64944 elected=64944 end=65376 bytes=true tags=true certifiedAbsent=true SONAME=none
+changed-NULL-operand old=64944 elected=64944 end=65376 bytes=false tags=true certifiedAbsent=true SONAME=none
+terminal old=64944 elected=64944 end=65376 bytes=false tags=false certifiedAbsent=false SONAME=some "libnewname.so.1"
+new-backing old=64944 elected=197000 end=65376 bytes=true tags=true certifiedAbsent=false SONAME=some "libnewname.so.1"
+short bytes=416 stoppedRows=Except.error "unterminated DYNAMIC"
+partial-cell bytes=431 stoppedRows=Except.error "invalid DYNAMIC extent"
+exact-stop bytes=432 stoppedRows=Except.ok 27
