@@ -1,0 +1,51 @@
+{
+  "source": "d237472b81cb14c265034a935a3cedfb105c6c6d",
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "main_sha256": "8e17dcd7dbf273b67d1e7379392d391c061be3cce54c2f925aff4902098e45e9",
+  "native_sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+  "oleans": {
+    "Backing": "545dfe1ca5911356fd39d66fe4851a3de0fb8d9b56601132241d25908ab39225",
+    "FileFirst": "83d53d737f096a4cfaf22d30eae63f8cef23332e449c7ab0e5ce16d210efe95a",
+    "Flagged": "675f933c9cb6f617e13f897897474f842b9552a79bcb01a07af0444490334482",
+    "Gate": "5780bb8dee36cae5d5f89af0d4954a649e3077ec6a5d57242fb5f7520bc63ff4",
+    "Keep": "2a25bee7c52afee21c56331b569af3d430537d0823fc3cbf9ec460ea25a43849",
+    "KeptWindows": "7aac6e4c961dc219d1af13e423ad30af4860f3d7065b2bed247c9d195f79020e",
+    "Metadata": "8993086357334b47f3846f6221afba7a36639fd7d840f70310eff9db5c11936b",
+    "OriginalPlace": "08c74c1d92c07a9f32ccf0a2077e96d51019ee90c7f0849fbb02f66d4d76ce28",
+    "PackageFirst": "5425c5893ccff1801d858a15682b593a321048bfc83145ded8e291b1c3cc2c57",
+    "Projection": "4b9cb032e72a0df65557ba0cd9c3d66aeeb49d27112934f3ab41953ce5fcac55",
+    "ReadNote": "919c86bb9c9fc4f6be219e73a906c145eb3d0c50613298af83c3faa300b97d2b",
+    "Source": "d83ceb55863dee57864d0198c5c4dec9978bb116cd21c494a5e1c7c6be2f18f4",
+    "Win": "d1233b74db7c717b9a68f2cbf70fbc5e60ecc5cc9868818be65ebeb93819e351",
+    "Windows": "7292eff5bb99ac0a44c5c32a68f562003392adcb8ceabbac2eba4ff49dacf1b6"
+  },
+  "source_interfaces": {
+    "bindings": {
+      "product": "5bddf967bc5738c0aa7b6861665014f2ba8d94fa058d5d6c78ffdd8fba0c1f16",
+      "product_interfaces": "1064897a10506390f659d776202467b8a240320539ed609d6ab44cb183f0c6df",
+      "proof_interfaces": "e62c8bf308203c34cbcb257e514ec9a71daf27af2a212ad494651d3b15fa4a5c",
+      "proofs": "cb2a484a07df78ed078c269d4e9f862bc300259134d0f9114f08fbd3c4806724",
+      "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+    },
+    "cost": {
+      "C": 101,
+      "Lake": 18,
+      "clients": 2393,
+      "main_closure": 4002,
+      "product_proof_modules": 680
+    },
+    "editor_sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0"
+  },
+  "public_regression": "PASS on upstream 2b4b49d36 and guarded d237472b8",
+  "elaboration": [
+    "'sameCacheGuard' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.edit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.main_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.publishesSections' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Joint.sourcePlace' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Joint.firstBuild' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Joint.file' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.first' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "package_receipt": "8858b521638ad67bb10ee15e7e89dc499f24233f5d9dd03e8b6c7dbb5b0070ea"
+}
