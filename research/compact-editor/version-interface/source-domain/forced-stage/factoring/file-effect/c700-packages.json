@@ -1,0 +1,33 @@
+{
+  "binding": {
+    "patchelf": "c70003811c502a18bbbd9992d9af2965d29e02acfa47c62f6bb9e5ef9459cc02",
+    "WheelFile.lean": "4ccfa73979409ece0b308fcd13eaaca9a3ee5f739e8a11a686c2a4947213a52c",
+    "Compound.lean": "6557f9d859782876815e062c1b30ee0f31e4d280bfaa9670acaf832c165f305c",
+    "Audit.lean": "b4bf88c82365f4b9eb9b0701e6c2721a04f5223a64cf39298595acaaf90237e6"
+  },
+  "byte_comparison": "all original, midpoint and final digests identical to receipts.json on all eight cases",
+  "native_guests": [
+    "default-fresh c3a293f2a8570ccb155bc9e2aa3be36c92d75b21ddc05383b277de32035ff23c \u2192 0caa2031241d7f546ded953286bd57ed402015ea7bb06b44dcb5d3f7edaa06ea [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1', b'libc.so.6'] 73",
+    "default-fresh-swap b626f3c898a7fc6824a8efb574c3421b7ff0b2bfaf4b46dc0e49d3f9f103f8b8 \u2192 5d9143ce22fc500fa5a6a2fc92cf09205867332c9226eea4867b3b17e0f658dd [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1', b'libc.so.6'] 73",
+    "default-resident c35bc4ddf0b39cc18464fa38bb70cfc7f8e62dec1294aa994b49705993fd336d \u2192 1db7ba4aa06bdef42d3b2ed555ed8a1b3dbe54225cd36093986c924cb8e20ac8 [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1', b'libc.so.6'] 73",
+    "default-resident-swap 9fb17cc5cef8853d4a1305c31e1e3c94d3e07cd8ea82c5c3158d5f3745eaffe4 \u2192 026bed708be3b7a814b643a67cef89dd4f788768bb7544d805a8b40777880045 [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1', b'libc.so.6'] 73",
+    "single-fresh e25cc68ebb0f4704f73f31cb09ce65345392eda81c43b8e7920d233be706c442 \u2192 b6c6787252c3f639586b3ad9b0b8b9c7981ac08db0deeaaa4f5ad3603bc15aa4 [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1'] 73",
+    "single-fresh-swap 83c73b1312b339104ae1d56fa9c4bab42a99b05909ec4fba457af2926ad86d47 \u2192 49443c456f96774887185605417225792dbc020ebb6d92041d542b8f83719e5c [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1'] 73",
+    "single-resident b9e3d8090d2addcc9f642db4daf93f0ca6e0aabb161f3d508d26f34314211d0c \u2192 02eb16230c23339d79bd24e688972d4aa76a65f62df9cc7e7d95c3231469c0e0 [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1'] 73",
+    "single-resident-swap df10ae051fdef3985e9dceb5a1290c1aa1d987e180a24621444bc7c98543471b \u2192 80d17c3d3557f13a85c1dd9ba2f1ff24e8440383ca48adf550d028323c1ff41e [b'$ORIGIN/../relocprobe.libs', b'librelocanswer-b9b03f23.so.1'] 73"
+  ],
+  "registered_module_evaluation": [
+    "packages/default-fresh: 2+11",
+    "packages/default-resident: 2+2",
+    "packages/single-fresh: 2+11",
+    "packages/single-resident: 2+2",
+    "cases/default-fresh size=69512 compared=16 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1664 geometry=[(0, 6), (64992, 480), (1924, 1), (2205, 1)] pool=282 namedSHT+str+dyna+pool=[1664, 229, 480, 282]",
+    "cases/default-fresh-swap size=69512 compared=16 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1664 geometry=[(0, 6), (64992, 480), (1924, 1), (2205, 1)] pool=282 namedSHT+str+dyna+pool=[1664, 229, 480, 282]",
+    "cases/default-resident size=69656 compared=17 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1728 geometry=[(0, 6), (64992, 480), (776, 1), (1060, 1)] pool=285 namedSHT+str+dyna+pool=[1728, 237, 480, 285]",
+    "cases/default-resident-swap size=69656 compared=17 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1728 geometry=[(0, 6), (64992, 480), (776, 1), (1060, 1)] pool=285 namedSHT+str+dyna+pool=[1728, 237, 480, 285]",
+    "cases/single-fresh size=67696 compared=7 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1216 geometry=[(0, 6), (65184, 320), (972, 1), (1147, 1)] pool=176 namedSHT+str+dyna+pool=[1216, 172, 320, 176]",
+    "cases/single-fresh-swap size=67696 compared=7 changed=1 stage1=2 stage2=11 named=true publication=true phdr=392 shdr=1216 geometry=[(0, 6), (65184, 320), (972, 1), (1147, 1)] pool=176 namedSHT+str+dyna+pool=[1216, 172, 320, 176]",
+    "cases/single-resident size=67848 compared=8 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1280 geometry=[(0, 6), (65184, 320), (632, 1), (810, 1)] pool=179 namedSHT+str+dyna+pool=[1280, 180, 320, 179]",
+    "cases/single-resident-swap size=67848 compared=8 changed=1 stage1=2 stage2=2 named=true publication=true phdr=392 shdr=1280 geometry=[(0, 6), (65184, 320), (632, 1), (810, 1)] pool=179 namedSHT+str+dyna+pool=[1280, 180, 320, 179]"
+  ]
+}
