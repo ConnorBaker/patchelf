@@ -1,0 +1,79 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -626,14 +626,15 @@
+     header-relative address. Share the allocation when inexpensive, or put just
+     the PHT in unused bytes on the header LOAD's last file-backed page. -/
+ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
+-    (alignment : Nat) (pageSize : Option Nat) : E (Nat × Nat × Writes) := do
++    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) : E (Nat × Nat × Writes) := do
+   let f := Header.format src
+   let stride := f.stride true
+   let loads := ps.toList.filter (·.kind == 1)
+   let some first := loads.head? | throw "missing header LOAD"
+   let some row := ps[0]? | throw "empty program table"
+   let pht : Area := ⟨row.base,ps.size*stride⟩
+-  let size := pht.len+stride
++  let added := if newHeader.isSome then 2 else 1
++  let size := pht.len+added*stride
+   let pow2 := fun n : Nat => n > 0 && n &&& (n-1) == 0
+   require (size ≤ 65536 && first.file.pos == 0 && first.file.covers ⟨0,f.headerSize⟩ &&
+     first.info &&& 4 != 0 && (loads.zip loads.tail).all (fun (a,b) => a.va ≤ b.va) &&
+@@ -724,10 +725,12 @@
+   let cut := ((loads.find? (fun l => segVa < l.va)).map (fun l => l.base-pht.pos)).getD table.size
+   table := table.extract 0 cut ++ segment ++ table.extract cut table.size
+   let zeros := fun n => ByteArray.mk (Array.replicate n 0)
++  if let some kind := newHeader then
++    table := table ++ emit (zeros stride) [(0,f.encode kind 4),(f.programFlags,f.encode 4 4)]
+   let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
+   let appended := zeros (segOff-src.size) ++ lead ++ payload
+   let headerWrites := if together then [] else [(off,table)]
+-  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+1) 2),(src.size,appended)])
++  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+added) 2),(src.size,appended)])
+ 
+ private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) : E (MemorySupport × List Area) := do
+   let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -21,20 +21,25 @@
+   let f := Header.format src
+   let ((pt,ps),(st,ss)) ← Header.readDirectory src
+   let names ← Section.stringTable src ss
+-  let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
+-    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
+-  unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
++  let note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
++    p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len)
++  unless note.isSome || !(ps.any (·.kind == 4)) do throw "no extensible PT_NOTE"
++  let retained ← note.mapM fun p => do
++    let b := p.file.bytes src
++    unless (← mappedNotes src ps p).all (· == b) do throw "shadowed retained NOTE contents"
++    return b
++  let prior := retained.getD ByteArray.empty
+   unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
+   let (support,observed) ← storage src ps ss
+   let spans := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
+     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
+   let record := encode f desc
+-  let payload := note.file.bytes src ++ record
+-  let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize
++  let payload := prior ++ record
++  let (pos,va,plan) ← Dynamic.freshPlace src payload ps ss [⟨0,f.headerSize⟩,pt,st] support spans 4 pageSize (if note.isNone then some 4 else none)
+   unless Header.preserves src spans plan do throw "note placement changes observed storage"
+   let staged := emit src plan
+   let (_,after) ← Section.rows staged true
+-  let some ph := after.find? (fun p => p.kind == 4 && p.file == note.file && p.va == note.va)
++  let some ph := after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
+     | throw "lost original PT_NOTE"
+   let field := f.putWord ph.base
+   let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
+@@ -45,8 +50,8 @@
+   let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+     f.putWord namesBase (f.rowSize false) nameBytes.size]
+   let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+note.file.len),
+-    f.putWord 0 (f.rowAddress false) (va+note.file.len),f.putWord 0 (f.rowSize false) record.size,
++    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
++    f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
+     f.putWord 0 (f.rowAlignment false) 4]
+   unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
+   let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),

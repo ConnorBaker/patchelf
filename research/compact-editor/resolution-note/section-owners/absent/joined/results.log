@@ -1,0 +1,12 @@
+/usr/bin/ld: warning: /tmp/tmph_wr28kb/section.so has a LOAD segment with RWX permissions
+SHA-256 35c01572a11d37ecb8dc72247d354b0cab4382fa22bb36f5caa307f7b0a12d57 fa6a869d35cfdd980677496494a5e8d9b8dd352d8f923461d1e6c5395fec64f3 522cb973d2a20e6b54933fc612053f30dcab5d4f1bf5479bc954d90a26016b4c ac17083fe7c2ea15b5019a4a393ea962793600ccab12d352afdd71ff008a43ec 3c7868d05f020a078e56e96bd99f51ec8589d40dcefe17f8c290057610bb2e0e
+section only ['--build-resolution-cache'] preserves failure and sentinel
+section only ['--debug', '--build-resolution-cache'] preserves failure and sentinel
+section only ['--set-rpath', '/packages/lib', '--build-resolution-cache'] preserves failure and sentinel
+guarded and joined ordinary named SET have identical stdout/bytes; C++ reopens /packages/lib
+GNU DSO build-id none debug operations 1 byte-identical editors 2 provider 17
+GNU DSO build-id none debug operations 3 byte-identical editors 2 provider 29
+GNU DSO build-id none debug operations 3 byte-identical editors 2 provider 29
+GNU DSO build-id sha1 debug operations 1 byte-identical editors 4 provider 17
+GNU DSO build-id sha1 debug operations 3 byte-identical editors 4 provider 29
+GNU DSO build-id sha1 debug operations 3 byte-identical editors 4 provider 29
