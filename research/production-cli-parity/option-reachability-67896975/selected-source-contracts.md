@@ -4,7 +4,7 @@ The selected compact editor `1c88b14c7` recognizes 32 of 34 upstream option spel
 
 For `--no-sort`, preserving the order of original rows is already the writer’s behavior. A new LOAD or section can still be added. For any nonempty argument tail the leading flag gives exactly the same ordinary IO action. The official property test was also replayed with the flag on every command. [Public law and live header reader](../../compact-editor/layout-options/README.md) · [Whole suite](../../compact-editor/layout-options/whole-suite/README.md)
 
-A first RUNPATH can now occupy the original terminator and one spare row if putting it first would violate a retained reading. The normal setter supplies the chosen result’s named-observation equation. The additional original-stage proof covers the numeric table write after string placement. The ordinary file-entry implication for this package remains open. [Actual command and versioned package](../../compact-editor/foreign-path-inventory/terminal-policy/README.md) · [Source proof](../../compact-editor/foreign-path-inventory/terminal-row/Terminal.lean)
+A first RUNPATH can now occupy the original terminator and one spare row if putting it first would violate a retained reading. The normal setter supplies the chosen result’s named-observation equation. The additional original-stage proof covers the numeric table write after string placement. The ordinary file-entry implication for this package remains open. [Actual command and versioned package](../../compact-editor/foreign-path-inventory/terminal-policy/README.md) · [Source proof](../../../editor/Editor/TerminalRow.lean)
 
 | Operation | Executable meaning and evidence |
 |---|---|

@@ -5,7 +5,7 @@ This Lean 4.36.0-rc2 editor operates on real executables and libraries. It reads
 From this directory on Linux with a C compiler and the pinned toolchain:
 
 ```sh
-lake build patchelf Editor.DynamicPrefixProof Editor.SearchPath.FirstProvider
+lake build patchelf Editor.TerminalRow Editor.SearchPath.FirstProvider
 .lake/build/bin/patchelf --print-needed ./libexample.so
 .lake/build/bin/patchelf --replace-needed libold.so libnew-longer.so --output ./updated.so ./libexample.so
 python3 -B tests/comparison.py .lake/build/bin/patchelf
@@ -33,9 +33,9 @@ When a file has no search path, the executable retains its existing first-row pl
 
 The ordinary writer preserves the order of the original header rows. A leading `--no-sort` with a nonempty argument tail therefore takes exactly the same IO action. A running client checked two original program-header orders before and after an edit that needed a new LOAD. [Order theorem and native package](../research/compact-editor/layout-options/README.md)
 
-The selected `1c88b14c7` command costs **3,269 ordinary Lean lines and 4,032 with the file, provider, ordinal and successful-read theorems**. The additional constructive terminal-row proof brings the union to **4,164**. There are also 66 C lines and 16 Lake configuration lines. Lean 4.36.0-rc2 supplies the ordered splitter and its inverse. The numeric proof uses the original decoder, capacity, field bounds and row permissions at the point after pool placement. A source-to-publication theorem from the original package is still open. [Constructive theorem](../research/compact-editor/foreign-path-inventory/terminal-row/Terminal.lean) · [Source accounting](../research/current-plan.json) · [Upstream and package checks](tests/upstream-suite.json)
+The ordinary command at `1c88b14c7` costs **3,269 Lean lines**. The proof release at `0e9bd9620` produces the same executable. Including its ten registered theorem roots brings the total to **4,147 project Lean lines**, plus 66 C lines and 16 Lake configuration lines. A single theorem on inserting a row into a stopped sequence serves both DEBUG and terminal RUNPATH. It saves 17 lines against separate proofs of the same statements. Its premises concern the original active cells, spare capacity and permitted writes on the file after string placement. A theorem from the original package through ordinary filesystem publication remains open. [Shared proof](../research/compact-editor/foreign-path-inventory/terminal-row/shared-splice/README.md) · [Terminal source theorem](Editor/TerminalRow.lean) · [Whole-command suite](tests/upstream-suite.json)
 
-Seven statements at the preceding terminal-path revision can be checked from a clean archive with `python3 ../research/compact-editor/resolution-note/repeat/replay.py --release terminal-path --kernel` from this directory with the pinned SDK on PATH. [Release verifier](../research/compact-editor/resolution-note/repeat/replay.py)
+To reproduce the ten-root proof check from a clean Git archive, run `python3 ../research/compact-editor/resolution-note/repeat/replay.py --release shared-stop --kernel` with the pinned SDK on PATH. [Release bindings](../research/compact-editor/resolution-note/repeat/shared-stop.json)
 
 ## Version clearing and default library search
 
