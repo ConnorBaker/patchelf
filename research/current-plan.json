@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T19:11:50Z",
+  "updated_utc": "2026-11-24T19:21:12Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -37,23 +37,23 @@
     },
     "cost": {
       "ordinary_lean": 4142,
-      "lean_with_registered_proofs": 7216,
-      "registered_names": 35,
-      "distinct_statements": 34,
+      "lean_with_registered_proofs": 7416,
+      "registered_names": 37,
+      "distinct_statements": 36,
       "native_c": 120,
       "lake": 18,
       "python_test_files": 25,
       "maintained_python_test_lines": 4789,
-      "direct_proof_package_support": 121,
-      "total_editor_and_direct_proof_package": 7475,
+      "direct_proof_package_support": 122,
+      "total_editor_and_direct_proof_package": 7676,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7601,
+      "total_with_direct_release_authentication": 7802,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-shared-roster.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-wheel-provider.json",
     "remaining_official_failures": [],
-    "proof_distribution": "ab3ab3199570756a0223769d25ebb133b0980b8c",
+    "proof_distribution": "23ac8a636906302ebc9ca9542e321f782f502891",
     "suite_receipt_sha256": "028f62bb7dcb036b06819649aa8255d751d588680cad8c2468a6260573e3470a",
     "maintained_tests_commit": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
     "maintained_run_scope": "Four ordinary package groups recorded 238 subprocesses per Lean editor, including 50 Lean, 47 C++, 50 readelf and six NAR calls. The earlier full maintained run with 98 foreign guest calls belongs to d19257ac5.",
@@ -76,12 +76,13 @@
       "proof_distribution": "ab3ab3199",
       "source_wheel_sha256": "b1b386985e0d0b65667f880856f7d52fc805165df1a41d39665fa92091546d9c",
       "importer": "Wheel.construct reproduced the two ordered path writes, then two dependency/version writes on the actual importer. The result equals the installed extension 19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95. Root reproduced all receipt fields and the argv with the independently chosen temporary filename.",
-      "provider": "The actual argument list combines setting SONAME with removing RPATH. A changed standalone SONAME theorem alone does not cover it. The real glibc loader distinguishes missing provider, missing RELOC_1 and the restored provider."
+      "provider": "WheelProvider.construct in 23ac8a636 predicts both actual in-place provider file actions with optional original SONAME printing. The first stage needs ten writes, the second none on the actual pathless graft. An independently introduced RUNPATH admits nine first-stage writes and a 384-byte cut. A subscriber to a changed tag makes only the combined action refuse. The final file has both requested name readings, no path, the required row and name subsequences and the original successful active-object readings. The two files in the wheel have separate source laws.",
+      "provider_evidence": "compact-editor/version-interface/source-domain/provider/README.md"
     }
   },
   "current_gate": {
-    "status": "Executable ae6211e82 and proof distribution ab3ab3199 are selected. The same ordered string-table interpretation discharges fresh linked reads in three source constructions. All 35 registered declarations and the 17 audited project and historical interfaces retain their types. At the same native, proof scope and historical source implications this saves 13 lines. Current totals are 4,142 executable Lean, 7,216 complete Lean and 7,475 with native and build support. Full parity and a very small complete editor remain open.",
-    "next_action": "Compare a single original-resource construction for changed SONAME and versioned REPLACE against the equal-strength separate constructors, including the actual file and print actions. Follow the two real auditwheel argument lists into their combined path operations and measure source admission on those exact input files. Test original symbol election against the active table on a moved row and a changed referent. Price the smallest complete alternative at the same public guarantees.",
+    "status": "Executable ae6211e82 and proof distribution 23ac8a636 are selected. Both actual auditwheel file actions have original-source constructions. The importer and provider bytes were independently reproduced, including a changed and refused second operation. The native and its script verdicts are unchanged. The two added source laws bring the proof audit to 37 names and 36 distinct types. The whole distribution has 7,416 Lean lines and 7,676 with native and build support. Complete parity and a very small whole editor remain open.",
+    "next_action": "Test a general interpretation of the actual ordered writes against the genuine growing versioned library and both selected wheel constructors. Prove previous successful source predictions still work and retain the independently useful original link and numeric-field laws. Compare full cost with the current 37 names. Also compare sharing the original assignment across the ordinary command and both source clients at the same guarantees.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -695,7 +696,8 @@
       "changed_existing_soname": {
         "source": "compact-editor/shared-path-inventory/ordered-resident/shared-file/changed-soname/README.md",
         "source_revision": "99c04066fc6abad71a78f51abb1fccca6e5d452b",
-        "result": "A proof-only 36th file constructor specializes the same original name assignment used for versioned REPLACE. It adds 139 direct lines at the frozen native and saves 39 against independent constructors with the same conclusions. The full graph built from a fresh archive; original admissions and the 35 earlier registered types were also compared. The selected distribution still has 35 declarations pending comparison with the two actual wheel file actions."
+        "result": "A proof-only 36th file constructor specializes the same original name assignment used for versioned REPLACE. It adds 139 direct lines at the frozen native and saves 39 against independent constructors with the same conclusions. The full graph built from a fresh archive; original admissions and the 35 earlier registered types were also compared. The selected distribution still has 35 declarations pending comparison with the two actual wheel file actions.",
+        "selection": "23ac8a636 includes both file constructors, the equal-admission refetch variant and named record updates for the private CLI. Refetching repeats only three simple pure original checks. The ordinary native hash is unchanged. The 17 historical helper signatures still match and both release archives passed the kernel and actual wheel tests."
       },
       "original_symbol_subscription": {
         "revision": "879498e1c",
