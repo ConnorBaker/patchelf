@@ -155,6 +155,48 @@
       "propext",
       "Classical.choice",
       "Quot.sound"
+    ],
+    "sectionlessCopy": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
     ]
-  }
+  },
+  "kernel_checks": [
+    {
+      "args": [
+        "leanchecker",
+        "--fresh",
+        "CopySource"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "leanchecker",
+        "--fresh",
+        "Terminated"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "leanchecker",
+        "--fresh",
+        "Audit"
+      ],
+      "exit": 0
+    },
+    {
+      "args": [
+        "leanchecker",
+        "Refusal"
+      ],
+      "exit": 0
+    }
+  ],
+  "audit_imports": [
+    "CopySource",
+    "Terminated"
+  ]
 }
