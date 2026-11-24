@@ -1,0 +1,152 @@
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -59,17 +59,19 @@
+   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
+   | .error _ => none
+ 
+-private def stored (pool name : ByteArray) : Option { i // lookup pool i = .ok name } := Id.run do
++private def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
+   let first := name[0]?.getD 0
+-  for i in [:pool.size-name.size] do
+-    if pool[i]? == some first && pool[i+name.size]? == some 0 &&
++  for i in [added.getD 0:pool.size-name.size] do
++    if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
+         pool.extract i (i+name.size) == name then
+       if let some hit := atIndex pool name i then return some hit
+   return none
+ 
+ /-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
+-def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) : Choice pool name :=
+-  match (if fresh then none else atIndex pool name index <|> stored pool name) with
++def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) (added : Option Nat := none) : Choice pool name :=
++  match (if fresh then none else match added with
++    | some _ => stored pool name added <|> atIndex pool name index
++    | none => atIndex pool name index <|> stored pool name) with
+   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
+   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
+ 
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -643,9 +643,9 @@
+   return ws
+ 
+ /-- Interpret one changed or newly required name at its preferred original index. -/
+-private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) : StateT ByteArray E Nat := fun pool =>
++private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) (added : Option Nat := none) : StateT ByteArray E Nat := fun pool =>
+   if clean : 0 ∉ name.data then
+-    let chosen := StringPool.internAt pool preferred name clean fresh
++    let chosen := StringPool.internAt pool preferred name clean fresh added
+     .ok (chosen.index,chosen.bytes)
+   else .error "embedded NUL in dynamic name"
+ 
+@@ -657,7 +657,10 @@
+       require (r.role.isPath && role.isPath) "unsupported change of string reference role"
+       ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
+     if name == r.name then return ws
+-    let index ← nameIndex r.index name (keepPool && r.role == .dynamic 14)
++    let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
++    let preferred := if !dependency then r.index else if r.role == .dynamic 1 && name.size ≤ r.name.size then
++      r.index+(r.name.size-name.size) else original.size
++    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
+     require (index < 256^r.width) "string index exceeds reference field"
+     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
+   return (pool,writes)
+@@ -1118,6 +1121,7 @@
+ private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
+     (request : Request) (keepPool : Bool) : E Writes := do
+   if !keepPool then return retire v src spans refs request
++  if refs.all (fun r => request (r.role,r.name) == (r.role,r.name)) then return []
+   require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
+     (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
+   let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
+@@ -1183,11 +1187,11 @@
+   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+-  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => r.role == .dynamic 14 && (request (r.role,r.name)).2 != r.name)
++  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
+   let out := emit src (indices ++ atSource ++ placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+-  if keepPool then
++  if keepPool && wanted != old then
+     require ((← Section.namedEntry out ".dynamic".toUTF8).base == fresh.dynamic.base &&
+       (← Section.namedEntry out ".dynstr".toUTF8).base == fresh.strtab.base &&
+       fresh.dynamic.file == v.dynamic.file) "changed retained DYNAMIC owners"
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -177,7 +177,10 @@
+   let header ← match c.abi with
+     | none => pure src
+     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+-  let mut retired : Option Header.Area := none
++  let remember (before after : ByteArray) := do
++    let pool := (← IO.ofExcept (Section.namedEntry before ".dynstr".toUTF8)).file
++    return (pool,pool.bytes after)
++  let mut sonamePool : Option (Header.Area × ByteArray) := none
+   let mut b := header
+   if c.printSoname || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+@@ -189,11 +192,12 @@
+       if let some name := c.soname then
+         if old != some name then
+           if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+-          if c.keepOld then retired := some (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
++          if c.keepOld then sonamePool := some (← remember b b)
+           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
+           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
++  let mut retired : List (Header.Area × ByteArray) := []
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+@@ -238,26 +242,29 @@
+   if c.keepOld && edited != b then
+     unless (current names).isSome && c.setPath.isSome && !c.shrink && !c.removePath do
+       throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
++    retired := (← remember b edited) :: retired
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
+   if !c.removeNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+       (Dynamic.remove · false c.removeNeeded)
++  let beforeReplace := edited
+   if !c.replacements.isEmpty then
+     let request := Dynamic.replaceNeeded c.replacements
+     edited ← IO.ofExcept <| ResolutionCache.edit edited
+       (fun _ => return (← Dynamic.observe edited).any (Dynamic.invalidatesName request))
+-      (Dynamic.edit · request c.pageSize)
++      (Dynamic.edit · request c.pageSize c.keepOld)
++    if c.keepOld && edited != beforeReplace then retired := (← remember beforeReplace beforeReplace) :: retired
++  let replaced := edited
+   if !c.addNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
+       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
+   let dependencyOutput := edited
+   if !c.clearVersions.isEmpty then
+     let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
+-    if c.keepOld && pathOutput != b && cleared != edited then
+-      let pool := (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
+-      unless pool.bytes cleared == pool.bytes edited do throw (IO.userError "changed former string table")
++    if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
++      unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
+     edited := cleared
+   let versionOutput := edited
+   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
+@@ -265,10 +272,11 @@
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   if let some names := c.renames then
+     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+-  if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
++  if c.keepOld && (pathOutput != beforeReplace || replaced != dependencyOutput || versionOutput != edited) then
+     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+-  if let some pool := retired then
+-    unless pool.bytes header == pool.bytes edited && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
++  unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
++  if let some (pool,expected) := sonamePool then
++    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
+       throw (IO.userError "changed original SONAME pool or elected name")
+   if c.keepOld && !c.interpreter.isEmpty then
+     let s ← IO.ofExcept (Interpreter.site src)
