@@ -10,11 +10,38 @@ open Editor
 
 private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.data)
 
+/-- Option spellings are ASCII. Other argument roles retain their original bytes. -/
+private inductive Word where
+  | text (s : String)
+  | raw (b : ByteArray)
+
+private def Word.ofBytes (b : ByteArray) : Word :=
+  (String.fromUTF8? b).elim (.raw b) .text
+private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+private def Word.startsDash : Word → Bool | .text s => s.startsWith "-" | .raw b => b[0]? == some 45
+private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+
+@[extern "editor_open_raw"]
+private opaque openRaw (terminated : @& ByteArray) : IO IO.FS.Handle
+@[extern "editor_write_raw"]
+private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+@[extern "editor_is_dir_raw"]
+private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
+private def Word.read : Word → IO ByteArray
+  | .text s => IO.FS.readBinFile s
+  | .raw b => do (← openRaw (b.push 0)).readBinToEnd
+private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+  | .text s => Editor.writeOutput s data
+  | .raw b => writeRaw (b.push 0) data
+private def Word.isDir : Word → IO Bool
+  | .text s => (System.FilePath.mk s).isDir
+  | .raw b => isDirRaw (b.push 0)
+
 private structure Command where
   keepOld : Bool := false
-  inputs : Array String := #[]
+  inputs : Array Word := #[]
   renames : Option SymbolRename.NameMap := none
-  output : Option String := none
+  output : Option Word := none
   pageSize : Option Nat := none
   debug : Bool := false
   printInterpreter : Bool := false
@@ -41,21 +68,32 @@ private structure Command where
   addPath : Option ByteArray := none
   prefixes : List ByteArray := []
 
-private def readInput (path : String) : IO ByteArray := do
-  try IO.FS.readBinFile path
-  catch
-    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{path}': No such file or directory")
-    | e => throw e
+private abbrev CLIError := Sum IO.Error ByteArray
+private abbrev CLI := EIO CLIError
+private instance : MonadLift IO CLI where monadLift := EIO.adapt Sum.inl
 
-private def argument (s : String) : IO ByteArray :=
-  if s.startsWith "@" then readInput (s.drop 1).toString else pure s.toUTF8
+private def Word.message (w : Word) (pre post : String) : CLIError := match w with
+  | .text s => .inl (IO.userError (pre ++ s ++ post))
+  | .raw b => .inr (pre.toUTF8 ++ b ++ post.toUTF8)
+
+private def readInput (path : Word) : CLI ByteArray := do
+  match ← path.read.toBaseIO with
+  | .ok b => return b
+  | .error (.noFileOrDirectory ..) =>
+    throw (path.message "getting info about '" "': No such file or directory")
+  | .error e => throw (match path with | .text _ => .inl e | .raw _ => path.message "" s!": {e}")
+
+private def argument (w : Word) : CLI ByteArray := match w with
+  | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
+  | .raw b => if b[0]? == some 64 then readInput (.ofBytes (b.extract 1 b.size)) else pure b
 
 /-- The map is byte-oriented. A blank line ends this file, and only the first two words matter. -/
-private def readMap (path : String) (prior : SymbolRename.NameMap) : IO SymbolRename.NameMap := do
-  let bytes ← try IO.FS.readBinFile path catch
-    | .noFileOrDirectory .. => throw (IO.userError s!"Cannot open map file {path}: No such file or directory")
-    | .permissionDenied .. => throw (IO.userError s!"Cannot open map file {path}: Permission denied")
-    | e => if ← (System.FilePath.mk path).isDir then pure .empty else throw e
+private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRename.NameMap := do
+  let bytes ← match ← path.read.toBaseIO with
+    | .ok b => pure b
+    | .error (.noFileOrDirectory ..) => throw (path.message "Cannot open map file " ": No such file or directory")
+    | .error (.permissionDenied ..) => throw (path.message "Cannot open map file " ": Permission denied")
+    | .error e => if ← path.isDir then pure .empty else throw (.inl e)
   let space (b : UInt8) := b == 32 || (9 ≤ b && b ≤ 13)
   let mut pairs := prior
   let mut start := 0
@@ -67,12 +105,11 @@ private def readMap (path : String) (prior : SymbolRename.NameMap) : IO SymbolRe
     if source.isEmpty then break
     let from_ := ByteArray.mk source.toArray
     let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
-    let fail (msg : String) := IO.userError s!"{path}:{number}: {msg}"
-    let label (b : ByteArray) := (String.fromUTF8? b).getD "�"
-    if to.isEmpty then throw (fail "Map file line is missing the second element")
+    let fail (msg : ByteArray) := (Word.ofBytes (path.bytes ++ s!":{number}: ".toUTF8 ++ msg)).message "" ""
+    if to.isEmpty then throw (fail "Map file line is missing the second element".toUTF8)
     let (duplicate,next) := pairs.containsThenInsert from_ to
-    if duplicate then throw (fail s!"Name '{label from_}' appears twice in the map file")
-    if from_.data.contains 64 || to.data.contains 64 then throw (fail s!"Name pair contains version tag: {label from_} {label to}")
+    if duplicate then throw (fail ("Name '".toUTF8 ++ from_ ++ "' appears twice in the map file".toUTF8))
+    if from_.data.contains 64 || to.data.contains 64 then throw (fail ("Name pair contains version tag: ".toUTF8 ++ from_ ++ " ".toUTF8 ++ to))
     pairs := next
     number := number + 1
     start := stop + 1
@@ -105,61 +142,61 @@ Print and edit in the same command. Inputs are processed in order.
   --debug   --no-sort   --no-clobber-old-sections   --page-size BYTES   --output FILE   --version   --help, -h"
 
 /-- An informational option finishes here, before opening any input ELF. -/
-private def options (c : Command) : List String → IO (Option Command)
+private def options (c : Command) : List Word → CLI (Option Command)
   | [] => do
-    if let some flag := c.inputs.find? (·.startsWith "-") then
-      throw (IO.userError s!"unsupported or incomplete option {flag}")
-    if c.inputs.isEmpty then throw (IO.userError "missing filename")
+    if let some flag := c.inputs.find? (·.startsDash) then
+      throw (flag.message "unsupported or incomplete option " "")
+    if c.inputs.isEmpty then throw (.inl (IO.userError "missing filename"))
     if c.forceRpath && c.buildCache then
-      throw (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
+      throw (.inl (IO.userError "--build-resolution-cache cannot be combined with --force-rpath"))
     if c.output.any (!·.isEmpty) && c.inputs.size != 1 then
-      throw (IO.userError "--output option only allowed with single input file")
+      throw (.inl (IO.userError "--output option only allowed with single input file"))
     if c.setPath.isSome && c.addPath.isSome then
-      throw (IO.userError "--set-rpath option not allowed with --add-rpath")
+      throw (.inl (IO.userError "--set-rpath option not allowed with --add-rpath"))
     return some c
-  | "--help" :: _ | "-h" :: _ => do usage; return none
-  | "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
-  | ["--replace-needed"] | ["--replace-needed", _] => throw (IO.userError "missing argument(s)")
-  | ["--page-size"] | ["--rename-dynamic-symbols"] | ["--output"] | ["--clear-symbol-version"] => throw (IO.userError "missing argument")
-  | "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize value))} xs
-  | "--print-os-abi" :: xs => options {c with printAbi := true} xs
-  | "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
-  | "--set-interpreter" :: path :: xs | "--interpreter" :: path :: xs => do
+  | .text "--help" :: _ | .text "-h" :: _ => do usage; return none
+  | .text "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
+  | [.text "--replace-needed"] | [.text "--replace-needed", _] => throw (.inl (IO.userError "missing argument(s)"))
+  | [.text "--page-size"] | [.text "--rename-dynamic-symbols"] | [.text "--output"] | [.text "--clear-symbol-version"] => throw (.inl (IO.userError "missing argument"))
+  | .text "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)))} xs
+  | .text "--print-os-abi" :: xs => options {c with printAbi := true} xs
+  | .text "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
+  | .text "--set-interpreter" :: path :: xs | .text "--interpreter" :: path :: xs => do
     options {c with interpreter := ← argument path} xs
-  | "--set-os-abi" :: name :: xs => do
+  | .text "--set-os-abi" :: name :: xs => do
     options {c with abi := some ((String.fromUTF8? (← argument name)).getD "�")} xs
-  | "--print-soname" :: xs => options {c with printSoname := true} xs
-  | "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
-  | "--print-execstack" :: xs => options {c with printStack := true} xs
-  | "--clear-execstack" :: xs => options {c with stack := some false} xs
-  | "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
-  | "--print-rpath" :: xs => options {c with printPath := true} xs
-  | "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
-  | "--clear-symbol-version" :: name :: xs => do
+  | .text "--print-soname" :: xs => options {c with printSoname := true} xs
+  | .text "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
+  | .text "--print-execstack" :: xs => options {c with printStack := true} xs
+  | .text "--clear-execstack" :: xs => options {c with stack := some false} xs
+  | .text "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
+  | .text "--print-rpath" :: xs => options {c with printPath := true} xs
+  | .text "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
+  | .text "--clear-symbol-version" :: name :: xs => do
     options {c with clearVersions := c.clearVersions.insert (← argument name)} xs
-  | "--no-default-lib" :: xs => options {c with noDefaultLib := true} xs
-  | "--add-debug-tag" :: xs => options {c with addDebug := true} xs
-  | "--print-needed" :: xs => options {c with printNeeded := true} xs
-  | "--replace-needed" :: a :: b :: xs =>
-    options {c with replacements := (a.toUTF8,b.toUTF8) :: c.replacements} xs
-  | "--remove-needed" :: name :: xs => do
+  | .text "--no-default-lib" :: xs => options {c with noDefaultLib := true} xs
+  | .text "--add-debug-tag" :: xs => options {c with addDebug := true} xs
+  | .text "--print-needed" :: xs => options {c with printNeeded := true} xs
+  | .text "--replace-needed" :: a :: b :: xs =>
+    options {c with replacements := (a.bytes,b.bytes) :: c.replacements} xs
+  | .text "--remove-needed" :: name :: xs => do
     options {c with removeNeeded := (← argument name) :: c.removeNeeded} xs
-  | "--add-needed" :: name :: xs => do
+  | .text "--add-needed" :: name :: xs => do
     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
-  | "--shrink-rpath" :: xs => options {c with shrink := true} xs
-  | "--debug" :: xs => options {c with debug := true} xs
-  | "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
-  | "--no-sort" :: xs => options c xs
-  | "--remove-rpath" :: xs => options {c with removePath := true} xs
-  | "--force-rpath" :: xs => options {c with forceRpath := true} xs
-  | "--set-rpath" :: path :: xs => do options {c with setPath := some (← argument path)} xs
-  | "--add-rpath" :: path :: xs => do options {c with addPath := some (← argument path)} xs
-  | "--allowed-rpath-prefixes" :: dirs :: xs =>
-    options {c with prefixes := SearchPath.components dirs.toUTF8} xs
-  | "--rename-dynamic-symbols" :: path :: xs => do
+  | .text "--shrink-rpath" :: xs => options {c with shrink := true} xs
+  | .text "--debug" :: xs => options {c with debug := true} xs
+  | .text "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
+  | .text "--no-sort" :: xs => options c xs
+  | .text "--remove-rpath" :: xs => options {c with removePath := true} xs
+  | .text "--force-rpath" :: xs => options {c with forceRpath := true} xs
+  | .text "--set-rpath" :: path :: xs => do options {c with setPath := some (← argument path)} xs
+  | .text "--add-rpath" :: path :: xs => do options {c with addPath := some (← argument path)} xs
+  | .text "--allowed-rpath-prefixes" :: dirs :: xs =>
+    options {c with prefixes := SearchPath.components dirs.bytes} xs
+  | .text "--rename-dynamic-symbols" :: path :: xs => do
     options {c with renames := some (← readMap path (c.renames.getD {}))} xs
-  | "--output" :: path :: xs => do
-    let some dest := String.fromUTF8? (← argument path) | throw (IO.userError "output path is not UTF-8")
+  | .text "--output" :: path :: xs => do
+    let dest := Word.ofBytes (← argument path)
     options {c with output := some dest} xs
   | path :: xs => options {c with inputs := c.inputs.push path} xs
 
@@ -289,26 +326,28 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
   afterInterpreterPrint src {c with printInterpreter := false}
 
-def main (args : List String) : IO UInt32 := do
-  try
-    if args.isEmpty then usage; return 1
-    let some c ← options {} args | return 0
-    let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
-    for file in c.inputs do
-      if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
-        debugLine (s!"patching ELF file '{file}'").toUTF8
-      let src ← readInput file
-      let out ← change src c
-      if c.output.isSome || !c.clearVersions.isEmpty || out != src then
-        let dest := (c.output.filter (!·.isEmpty)).getD file
-        if c.debug then
-          if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
-          debugLine (s!"writing {dest}").toUTF8
-        Editor.writeOutput dest out
-    return (0 : UInt32)
-  catch e =>
-    (← IO.getStderr).putStrLn s!"patchelf: {e}"
-    return (1 : UInt32)
+private def processWords (args : List Word) : CLI UInt32 := do
+  if args.isEmpty then usage; return 1
+  let some c ← options {} args | return 0
+  let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+  for file in c.inputs do
+    if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
+      debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+    let src ← readInput file
+    let out ← change src c
+    if c.output.isSome || !c.clearVersions.isEmpty || out != src then
+      let dest := (c.output.filter (!·.isEmpty)).getD file
+      if c.debug then
+        if c.clearVersions.isEmpty && out == src then debugLine ("not modified, but alwaysWrite=true").toUTF8
+        debugLine ("writing ".toUTF8 ++ dest.bytes)
+      dest.write out
+  return (0 : UInt32)
+
+private def runWords (args : List Word) : IO UInt32 := do
+  match ← (processWords args).toBaseIO with
+  | .ok code => return code
+  | .error (.inl e) => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+  | .error (.inr msg) => (← IO.getStderr).write (("patchelf: ".toUTF8 ++ msg).push 10); return 1
 
 /-- Printing the original interpreter precedes the same edit, including its later failures. -/
 theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
@@ -318,3 +357,13 @@ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
       change src {c with printInterpreter := false}) := by
   dsimp only [change]
   cases Header.check src <;> rfl
+
+def main (args : List String) : IO UInt32 := runWords (args.map Word.text)
+
+@[export editor_from_argv] def mainBytes (args : List ByteArray) : IO UInt32 :=
+  runWords (args.map Word.ofBytes)
+
+theorem mainBytes_text (args : List String) : mainBytes (args.map String.toUTF8) = main args := by
+  have h (s : String) : Word.ofBytes s.toUTF8 = Word.text s := by
+    simp [Word.ofBytes, String.fromUTF8?, s.isValidUTF8]
+  simp only [mainBytes, main, List.map_map, Function.comp_def, h]
