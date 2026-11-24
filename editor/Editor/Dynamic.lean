@@ -1727,7 +1727,7 @@ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (content
     if addsDebug then
       let table := Area.mk d.va d.file.len
       writable := finalWriteAccess v.ps worlds d.file.pos table true
-      require (writable || (passive && finalWriteAccess v.ps worlds d.file.pos table false))
+      require (writable || (passive && v.ps.all (fun p => p.kind != 2 || p.info &&& 2 == 0) && finalWriteAccess v.ps worlds d.file.pos table false))
         "changed post-startup DYNAMIC permissions"
     else require passive "main program debugger slot needs its startup mapping"
   let body := d.file.bytes src
@@ -1744,12 +1744,12 @@ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (content
     require (finalWriteAccess ps worlds pos ⟨va,payload.size⟩ writable) "changed emitted DYNAMIC permissions"
   let sec := f.putWord d.base
   let flags ← f.read src (d.base+8) f.width
-  let mut ws := [sec 8 (if writable then flags else flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+  let mut ws := [sec 8 (if addsDebug then flags else flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
   if payload.size != body.size then ws := sec (f.rowSize false) payload.size :: ws
   if let some p ← programFor ps d then
     let ph := f.putWord p.base
     ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
-      (p.base+f.programFlags,f.encode (if writable then p.info else 4) 4)]
+      (p.base+f.programFlags,f.encode (if addsDebug then p.info else 4) 4)]
     if payload.size != body.size then
       require (p.extent == body.size) "partially file-backed original DYNAMIC"
       ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
