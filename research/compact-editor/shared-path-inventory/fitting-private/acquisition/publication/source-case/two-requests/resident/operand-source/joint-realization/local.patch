@@ -1,0 +1,237 @@
+--- a/Complete.lean
++++ b/Complete.lean
+@@ -1,3 +1,4 @@
++import Finish
+ import Roster
+ import Public
+ open Editor Editor.Dynamic
+@@ -56,32 +57,14 @@
+     have h := covered _ mem
+     simp only [Covered,yes,ite_true] at h
+     rw [p,h.2]; exact ⟨h.1,StringPool.fillPath_reads _ _ _ _ _ fits clean,width _ mem yes⟩)
+-  have placement : place v src (Header.emit (Image.pool v) w) pg (some support) false = .ok [] := by
+-    simp only [place,changedPoolSize,beq_self_eq_true,ite_true]; rfl
+-  have keeps : keepDynamicObjects v fresh src out = .ok () := by
+-    obtain ⟨obj,a,b⟩ := objects
+-    unfold keepDynamicObjects
+-    split
+-    · rfl
+-    · simp only [a,b,bind,Except.bind,beq_self_eq_true]; rfl
+   have window : (Header.Area.mk pos raw.size).bytes out = raw := installed src raw pos room
+   have win : (windows v fresh out w).all (fun x => decide (x.2.1 = x.1 ∧ x.2.2 = x.1)) = true := by
+     change decide (((Header.Area.mk pos raw.size).bytes out = raw) ∧ (_ = raw)) && true = true
+     simp only [samePos]
+     change decide ((Header.Area.mk pos raw.size).bytes out = raw ∧ (Header.Area.mk pos raw.size).bytes out = raw) && true = true
+     rw [window]; simp
+-  have yes (msg : String) : require true msg = .ok () := rfl
+-  have preserve : Header.preserves src support.2 [] = true := by simp [Header.preserves]
+-  dsimp only [out,pos,w] at reopened keeps win named placement asgn ⊢
+-  have edited : edit src (setSearchPath false path) pg = .ok out := by
+-    simp only [edit,realize,witness_ok imageSrc,bind,Except.bind,witness_ok original,program,Bool.true_or,yes,
+-      witness_ok sourceReads,witness_ok retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
+-      placement,List.nil_append,List.map_cons,List.map_nil,List.append_nil,Bool.false_and,Bool.false_eq_true,
+-      ite_false,witness_ok reopened,keeps,witness_ok named.1,named.2,win,true_and,eq_self,dite_true]
+-    have fEq : image (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok fresh := reopened
+-    have nEq : Image.references fresh (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok (rs.map (rewritten path)) := named.1
+-    simp only [witness_ok fEq,bind,Except.bind,keeps,witness_ok nEq,named.2,win,and_self,eq_self,dite_true]
+-    rfl
++  have edited := Resident.existingPool imageSrc program original sourceReads retire asgn changedPoolSize cache
++    (by simp [Header.preserves]) (out := out) rfl reopened objects named.1 named.2 win pg
+   refine ⟨edited,?_⟩
+   intro page different oldClean file text provider w env wr plain literal spelling head names printed quiet read
+   subst pg
+--- a/Finish.lean
++++ b/Finish.lean
+@@ -1,41 +1,45 @@
+ import Resident
+-set_option linter.unusedSimpArgs false
+ open Editor Editor.Dynamic
+-open private Image Reference Operand Role.isPath Image.ps Image.strtab Image.pool Image.references Image.dynamicObjects Image.editReads Reference.name Reference.toOperand Operand.role Operand.index Operand.width
+-  image readings pathRetirement assign hasProgram place keepDynamicObjects windows require from Editor.Dynamic
++open private Image Image.ps Image.pool Image.strtab Image.references Image.dynamicObjects Image.editReads
++  Reference Reference.toOperand Reference.name Operand.role Operand.index image readings hasProgram assign pathRetirement place keepDynamicObjects windows require from Editor.Dynamic
+ namespace Resident
++
+ def winner (pool : ByteArray) (req : Request) (r : Reference) : Nat :=
+   let i := Operand.index (Reference.toOperand r)
+   (firstStored pool i (req (Operand.role (Reference.toOperand r),Reference.name r)).2).getD i
+ 
+-theorem finish {src req v rs support fresh again ws}
++def localBytes (src : ByteArray) (base : Nat) (indices clean : Header.Writes) : ByteArray :=
++  Header.emit (Header.emit src indices) (clean.map (fun w => (base + w.1,w.2)))
++
++/-- Both operations need only original storage. The two lists distinguish numeric
++    assignments in the file from retirement of bytes relative to the original string pool. -/
++theorem existingPool {src req v rs support fresh again clean indices out}
+     (srcImage : image src = .ok v) (program : hasProgram (Image.ps v) = true)
+     (refs : Image.references v src = .ok rs) (original : Image.editReads v src rs req = .ok support)
+-    (noPath : pathRetirement v src support.2 rs req false = .ok [])
+-    (indices : assign (Header.format src) (Image.pool v) rs req false = .ok (Image.pool v,ws))
+-    (uncached : cacheMarker src = false) (permit : Header.preserves src support.2 ws = true)
+-    (geom : image (Header.emit src ws) = .ok fresh)
+-    (objects : ∃ os, Image.dynamicObjects v src = .ok os ∧ Image.dynamicObjects fresh (Header.emit src ws) = .ok os)
+-    (reread : Image.references fresh (Header.emit src ws) = .ok again)
+-    (requested : readings again = (readings rs).map req) (page : Option Nat) :
+-    edit src req page = .ok (Header.emit src ws) := by
+-  have keeps : keepDynamicObjects v fresh src (Header.emit src ws) = .ok () := by
+-    obtain ⟨_,h,k⟩ := objects
++    (retired : pathRetirement v src support.2 rs req false = .ok clean)
++    (chosen : assign (Header.format src) (Header.emit (Image.pool v) clean) rs req false =
++      .ok (Header.emit (Image.pool v) clean, indices))
++    (size : (Header.emit (Image.pool v) clean).size = (Image.pool v).size)
++    (uncached : cacheMarker src = false) (permit : Header.preserves src support.2 indices = true)
++    (output : localBytes src (Image.strtab v).file.pos indices clean = out)
++    (geometry : image out = .ok fresh) (objects : ∃ os, Image.dynamicObjects v src = .ok os ∧ Image.dynamicObjects fresh out = .ok os)
++    (reread : Image.references fresh out = .ok again) (requested : readings again = (readings rs).map req)
++    (stored : (windows v fresh out clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
++    (page : Option Nat) : edit src req page = .ok out := by
++  have stay : place v src (Header.emit (Image.pool v) clean) page (some support) false = .ok [] := by simp [place,size]; rfl
++  have keeps : keepDynamicObjects v fresh src out = .ok () := by
++    obtain ⟨_,a,b⟩ := objects
+     unfold keepDynamicObjects
+     split
+     · rfl
+-    · simp only [h,k,bind,Except.bind,beq_self_eq_true]; rfl
++    · simp only [a,b,bind,Except.bind,beq_self_eq_true]; rfl
+   have yes (msg : String) : require true msg = .ok () := rfl
+-  have stay : place v src (Image.pool v) page (some support) false = .ok [] := by simp [place]; rfl
++  have made : Header.emit src (indices ++ clean.map (fun w => ((Image.strtab v).file.pos+w.1,w.2)) ++ []) = out := by
++    simpa only [localBytes,Header.emit,List.foldl_append,List.foldl_nil] using output
++  have geom := witness_ok (made.symm ▸ geometry)
++  have names := witness_ok (made.symm ▸ reread)
+   simp only [edit,realize,witness_ok srcImage,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+-    witness_ok original,witness_ok noPath,show Header.emit (Image.pool v) [] = Image.pool v from rfl,
+-    indices,uncached,Bool.not_false,Bool.or_true,permit,stay,List.map_nil,List.append_nil,
+-    Bool.false_and,Bool.false_eq_true,ite_false,witness_ok geom,keeps,witness_ok reread,requested,
+-    windows,List.all_nil,eq_self,and_self,dite_true]
+-  let rest := ws ++ List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [] ++ []
+-  have ge : image (Header.emit src rest) = .ok fresh := by simpa [rest] using geom
+-  have rf : Image.references fresh (Header.emit src rest) = .ok again := by simpa [rest] using reread
+-  dsimp only [rest] at ge rf
+-  simp only [witness_ok ge,keeps,witness_ok rf,requested,eq_self,and_self,dite_true]
++    witness_ok original,witness_ok retired,chosen,uncached,Bool.not_false,Bool.or_true,permit,stay,
++    Bool.false_and,Bool.false_eq_true,ite_false,geom,names,made,keeps,requested,stored,eq_self,and_self,dite_true]
+   rfl
+ end Resident
+--- a/OneInput.lean
++++ b/OneInput.lean
+@@ -126,3 +126,25 @@
+ theorem CommandLaw.literal_joined (b : ByteArray) (h : b[0]? ≠ some 64) :
+     joined (argument (Word.ofBytes b)) = (pure b : EIO (Sum IO.Error ByteArray) _) := by
+   rw [argument_literal b h]; rfl
++
++namespace CommandLaw
++def commit (file : String) (out : ByteArray) : IO UInt32 := do
++  try writeOutput file out; return 0
++  catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
++
++def WritesFile (src out : ByteArray) (args : String → List String) : Prop :=
++  ∀ (file : String) w env wr, file.startsWith "-" = false →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
++    mainBytes ((args file).map String.toUTF8) w = commit file out wr
++
++theorem changedFile (args : List String) (nonempty : args.isEmpty = false) (file : String)
++    (keep : Bool) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray))
++    (parsed : textOptions start args = pure (some (fileCommand (some file) false none false {} false keep none path replacements)))
++    (action : change src (fileCommand (some file) false none false {} false keep none path replacements) = pure out)
++    (changed : out ≠ src) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
++    (read : IO.FS.readBinFile file env = .ok src wr) : mainBytes (args.map String.toUTF8) w = commit file out wr := by
++  rw [mainBytes_text,singleCommand args nonempty file false false none {} keep none path parsed]
++  simp [commit,fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
++  simp only [← bind_pure_comp,bindIO]
++  cases writeOutput file out wr <;> fileResult
++end CommandLaw
+--- a/File.lean
++++ b/File.lean
+@@ -22,8 +22,5 @@
+   have act : change src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure out := by
+     simp [change,afterInterpreterPrint,fileCommand,header,cache,edited,ResolutionCache.edit,IO.ofExcept,
+       show ByteArray.empty.isEmpty = true from rfl]
+-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file old new plain)]
+-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,act,pureIO,changed,bne]
+-  simp only [← bind_pure_comp,bindIO]
+-  cases writeOutput file out wr <;> fileResult
++  exact changedFile _ rfl file false none _ (parsed file old new plain) act changed quiet read
+ end Resident
+--- a/Public.lean
++++ b/Public.lean
+@@ -41,11 +41,8 @@
+     · obtain ⟨_,owner⟩ := owner rfl
+       simp [change,fileCommand,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+-  rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
+-    (parsed keep file path plain literal)]
+-  simp [fileErrors,fileAction,catchIO,bindIO,readFileMode_quiet quiet read,action,pureIO,changed,bne]
+-  simp only [← bind_pure_comp,bindIO]
+-  cases writeOutput file out wr <;> fileResult
++  exact changedFile _ (by cases keep <;> rfl) file keep (some path.toByteArray) [] (parsed keep file path plain literal)
++    action changed quiet read
+ /-- Any reported write error still follows the actual CLI handler at the post-read world. -/
+ def FileEffect (src out path old : ByteArray) : Prop :=
+   ∀ (file text : String) (provider : ByteArray) w env wr, file.startsWith "-" = false →
+--- a/SourceFile.lean
++++ b/SourceFile.lean
+@@ -33,11 +33,7 @@
+     (∃ before path, observe src = .ok before ∧ tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)] ∧
+       observe out = .ok (before.map request)) ∧
+     (∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧ (image out >>= (Image.dynamicObjects · out)) = .ok os) ∧
+-    (∀ (name : String) w env wr, name.startsWith "-" = false →
+-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile name env = .ok src wr →
+-      mainBytes ((args name old new).map String.toUTF8) w = (do
+-        try writeOutput name out; return 0
+-        catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr)
++    CommandLaw.WritesFile src out (fun name => args name old new)
+ 
+ def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws
+ 
+@@ -80,8 +76,8 @@
+   let ⟨numbers⟩ ← PackageOperands.mapped src ws v fresh e.n rs req (e.q.mapNeeded e.n single) rfl rfl
+   have ok {α : Type} {x : Except String α} {a : α} (one : x.toOption = some a) : x = .ok a := by cases x <;> simp_all [Except.toOption]
+   let ⟨ha,names⟩ := projected (v := fresh) (p := Image.pool v) rfl numbers (fun r hr => ok (prior r hr)) roles (fun r hr diff => (changed r hr diff).2.1)
+-  have exactEdit := finish hv program hr hs (by cases eq : pathRetirement v src support.2 rs req false <;> simp_all [Except.toOption])
+-      idx resource.1 resource.2.1 hf ⟨obj,ho,objs⟩ ha names
++  have exactEdit := existingPool (clean := []) (indices := ws) (out := out) hv program hr hs (by cases eq : pathRetirement v src support.2 rs req false <;> simp_all [Except.toOption])
++      idx rfl resource.1 resource.2.1 rfl hf ⟨obj,ho,objs⟩ ha names rfl
+   have different : out ≠ src := by
+     intro same
+     have newObs := (observedAt hf ha).trans (congrArg Except.ok names)
+--- a/Slot.lean
++++ b/Slot.lean
+@@ -18,11 +18,7 @@
+       pathNames? out true = .ok (some [(1,provider),(29,text.toUTF8)]) ∧ printPath? out = .ok (some text.toUTF8)) ∧
+     (∃ objects, ((image src).bind (Image.dynamicObjects · src)) = .ok objects ∧
+       ((image out).bind (Image.dynamicObjects · out)) = .ok objects) ∧
+-    ∀ (file : String) w env wr, file.startsWith "-" = false →
+-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
+-      mainBytes ((argv false file text).map String.toUTF8) w = (do
+-        try writeOutput file out; return 0
+-        catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr
++    CommandLaw.WritesFile src out (fun file => argv false file text)
+ 
+ private def need (why : String) (p : Prop) [Decidable p] : Except String (PLift p) :=
+   if h : p then .ok ⟨h⟩ else .error why
+@@ -106,7 +102,7 @@
+   ⟩
+ 
+ /-- Source admission computes the proposed write and inspects the original ELF. -/
+-def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } := do
++def fittingWrites (src : ByteArray) (text : String) : Except String { ws // Published src (Header.emit src ws) text } := do
+   let path := text.toUTF8
+   let ⟨literal⟩ ← need "requires literal SET" (text.startsWith "@" = false)
+   let ⟨head⟩ ← checked (Header.check src) ()
+@@ -169,7 +165,7 @@
+   let shape := "requires NEEDED then RUNPATH"
+   let ⟨dep,order,providerAt⟩ ← pathPair tags pre provider shape "different named dependency/path roster" shape
+   let ⟨namedFile⟩ ← qualifyNamed src g pos pre old path post provider capacity fits requestClean room free
+-  return ⟨emit src ws,by
++  return ⟨ws,by
+     let out := emit src ws
+     let fresh := inFile g out
+     obtain ⟨_,geom,objectSrc,objectOut⟩ := geometryObjects src raw pos room free d dir geometry safe touched observed
+@@ -208,4 +204,6 @@
+     exact ⟨roles,store,⟨old,provider,pathNames,named,final⟩,
+       ⟨obs,by rw [imageSrc]; exact objectSrc,by rw [geom]; exact objectOut⟩,fun file w env wr plain quiet read =>
+       action rfl changed oldClean file text provider w env wr plain literal rfl head pathNames final.2 quiet read⟩⟩
++def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } :=
++  (fittingWrites src text).map fun a => ⟨Header.emit src a.val,a.property⟩
+ end Fit
