@@ -1,0 +1,36 @@
+--- a/Main.lean
++++ b/Main.lean
+@@ -370,14 +370,30 @@
+   | .error e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+   | .ok (.error msg) => (← IO.getStderr).write (("patchelf: ".toUTF8 ++ msg).push 10); return 1
+ 
++/-- Printing the original interpreter precedes the same continuation, including its IO errors. -/
++theorem CommandLaw.printContinuation (src : ByteArray) (c : Command) (k : Command → IO α) :
++    withHeader src {c with printInterpreter := true} k = (do
++      IO.ofExcept (Header.check src)
++      line (← IO.ofExcept (Interpreter.printName src))
++      withHeader src {c with printInterpreter := false} k) := by
++  dsimp only [withHeader]
++  cases Header.check src <;> rfl
++
++/-- The file action retains its decision to publish even if the bytes are unchanged. -/
++theorem CommandLaw.printFileBefore (src : ByteArray) (c : Command) :
++    fileEdit src {c with printInterpreter := true} = (do
++      IO.ofExcept (Header.check src)
++      line (← IO.ofExcept (Interpreter.printName src))
++      fileEdit src {c with printInterpreter := false}) :=
++  CommandLaw.printContinuation src c _
++
+ /-- Printing the original interpreter precedes the same edit, including its later failures. -/
+ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+     change src {c with printInterpreter := true} = (do
+       IO.ofExcept (Header.check src)
+       line (← IO.ofExcept (Interpreter.printName src))
+-      change src {c with printInterpreter := false}) := by
+-  dsimp only [change,withHeader]
+-  cases Header.check src <;> rfl
++      change src {c with printInterpreter := false}) :=
++  CommandLaw.printContinuation src c _
+ 
+ def main (args : List String) : IO UInt32 := runWords (args.map Word.text)
+ 

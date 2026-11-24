@@ -1,0 +1,132 @@
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -1,30 +1,6 @@
+ import Editor.DynamicWire
+ open Editor Header
+ namespace Editor.Dynamic
+-
+-private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
+-    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
+-    (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
+-    scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
+-  induction n generalizing m i j acc got with
+-  | zero => simp [scanWords] at ok
+-  | succ n ih =>
+-    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+-    have first := cells 0 (by omega)
+-    simp only [Nat.add_zero] at first
+-    rw [scanWords,first]; rw [scanWords] at ok
+-    cases c : cellAt f a i with
+-    | error e => simp [c,bind,Except.bind] at ok
+-    | ok r =>
+-      simp only [c,bind,Except.bind] at ok ⊢
+-      split at ok
+-      · rename_i h
+-        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+-        subst got; simp
+-      · rename_i h
+-        simp only [h]
+-        apply ih _ _ _ (r::acc) _ ok (by omega)
+-        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
+ 
+ private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
+     cellAt f (a++b) i = cellAt f a i := by
+@@ -100,6 +76,47 @@
+   rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
+   simp [bind,Except.bind,pure,Except.pure]
+ 
++/-- Strict success identifies every source cell through the first NULL. No later cell is read. -/
++private theorem strictRows (f : Format) (b : ByteArray) (n i : Nat) (acc got : List WordRow)
++    (ok : scanWords f b n i acc = .ok got) :
++    ∃ xs term, got = acc.reverse ++ xs ++ [(0,term)] ∧ xs.length < n ∧
++      (∀ r ∈ xs, r.1 ≠ 0) ∧ (∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) ∧
++      cellAt f b (i+xs.length) = .ok (0,term) := by
++  induction n generalizing i acc with
++  | zero => simp [scanWords] at ok
++  | succ n ih =>
++    cases c : cellAt f b i with
++    | error e => simp [scanWords,c,bind,Except.bind] at ok
++    | ok r =>
++      rcases r with ⟨t,v⟩
++      by_cases stop : t = 0
++      · subst t
++        simp [scanWords,c,bind,Except.bind,pure,Except.pure] at ok
++        exact ⟨[],v,by simpa using ok.symm,by simp,by simp,by simp,by simpa using c⟩
++      · simp [scanWords,c,stop,bind,Except.bind] at ok
++        obtain ⟨xs,term,eq,room,live,cells,last⟩ := ih (i+1) ((t,v)::acc) ok
++        refine ⟨(t,v)::xs,term,by simpa [List.append_assoc] using eq,by simpa using room,
++          by simpa using And.intro stop live,?_,by simpa [Nat.add_assoc,Nat.add_comm 1] using last⟩
++        intro j bound
++        cases j with
++        | zero => simpa using c
++        | succ j => simpa [Nat.add_assoc,Nat.add_comm 1] using cells j (by simpa using bound)
++
++theorem wordsIn_rows (f : Format) (b : ByteArray) (ws : List WordRow) (ok : wordsIn f b = .ok ws)
++    (ending : WordRow) (last : ws.getLast? = some ending) :
++    ws.dropLast.length < b.size/(2*f.width) ∧
++      (∀ r ∈ ws.dropLast, r.1 ≠ 0) ∧
++      (∀ j (h : j < ws.dropLast.length), cellAt f b j = .ok ws.dropLast[j]) ∧
++      cellAt f b ws.dropLast.length = .ok (0,ending.2) := by
++  have scan : scanWords f b (b.size/(2*f.width)) 0 [] = .ok ws := by
++    simp only [wordsIn,bind,Except.bind] at ok
++    split at ok <;> first | exact ok | contradiction
++  obtain ⟨xs,t,eq,room,live,cells,stop⟩ := strictRows f b _ 0 [] ws scan
++  subst ws
++  have eqLast : (0,t) = ending := by simpa using last
++  subst ending
++  simpa using And.intro room (And.intro live (And.intro cells stop))
++
+ /-- A nonzero prefix may be followed by any successfully stopped byte sequence. -/
+ private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : List WordRow) (n : Nat)
+     (start : left.size = xs.length*(2*f.width)) (span : suffix.size = ys.length*(2*f.width))
+@@ -109,9 +126,14 @@
+   rw [words_of_scan _ _ _ whole,show n = xs.length+(n-xs.length) by omega,scan_skip f _ xs _ _ _ live]
+   · rw [words_of_scan _ _ _ span] at stopped
+     simp only [Nat.zero_add,List.append_nil]
+-    apply (by simpa using scan_frame f suffix (left++suffix++tail) ys.length (n-xs.length) 0 xs.length [] xs.reverse ys stopped (by omega) : _)
+-    intro k hk
+-    rw [ByteArray.append_assoc,cell_right _ _ _ _ _ start,cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
++    obtain ⟨rest,t,eq,len,active,reads,stop⟩ := strictRows f suffix ys.length 0 [] ys stopped
++    have cell (k : Nat) (hk : k < ys.length) :
++        cellAt f (left++suffix++tail) (xs.length+k) = cellAt f suffix k := by
++      rw [ByteArray.append_assoc,cell_right _ _ _ _ _ start,cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
++    rw [scan_list _ _ rest t _ _ _ (by omega) active
++      (fun k h => (cell k (by omega)).trans (by simpa using reads k h))
++      ((cell _ len).trans (by simpa using stop))]
++    simpa [List.append_assoc] using congrArg (xs ++ ·) eq.symm
+   · intro j hj; rw [Nat.zero_add,ByteArray.append_assoc,cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
+ 
+ private theorem middle (pre a end_ : ByteArray) :
+--- a/proofs/ForcedGeometry.lean
++++ b/proofs/ForcedGeometry.lean
+@@ -38,7 +38,8 @@
+   let b := a.bytes src
+   let ⟨ws,hw⟩ ← (witness (wordsIn f b)).toOption
+   let xs := ws.dropLast
+-  let (_,term) ← ws.getLast?
++  let ⟨(_,term),last⟩ ← ws.getLast?.attach
++  let ⟨room,active,cells,stop⟩ := wordsIn_rows f b ws hw _ last
+   let i := (tagPos-a.pos)/(2*f.width)
+   let ⟨inside⟩ ← verified (i < xs.length)
+   let left := b.extract 0 (i*(2*f.width))
+@@ -47,16 +48,13 @@
+   let tail := b.extract (left.size+2*f.width) b.size
+   let new := (format src).encode newTag (format src).width
+   let n := b.size/(2*f.width)
+-  let ⟨body,start,oldSize,newSize,whole,room⟩ ← verified (b = left++(tag++val)++tail ∧
++  let ⟨body,start,oldSize,newSize,whole⟩ ← verified (b = left++(tag++val)++tail ∧
+     left.size = i*(2*f.width) ∧ (tag++val).size = 2*f.width ∧ (new++val).size = 2*f.width ∧
+-    b.size = n*(2*f.width) ∧ xs.length < n)
+-  let ⟨active,live,cells,stop,wire⟩ ← verified ((∀ r ∈ xs, r.1 ≠ 0) ∧ newTag ≠ 0 ∧
+-    (∀ j ∈ List.range xs.length, (cellAt f b j).toOption = xs[j]?) ∧
+-    (cellAt f b xs.length).toOption = some (0,term) ∧ (cellAt f (new++val) 0).toOption = some (newTag,xs[i].2))
++    b.size = n*(2*f.width))
++  let ⟨live,wire⟩ ← verified (newTag ≠ 0 ∧ (cellAt f (new++val) 0).toOption = some (newTag,xs[i].2))
+   let step (r : WordRow) := (newTag,r.2)
+   have change := changedLiveRowTable f left (tag++val) (new++val) tail step xs term n i inside start
+-    oldSize newSize (body ▸ whole) room active live (body ▸ fun j hj =>
+-      okOfSome ((cells j (List.mem_range.mpr hj)).trans (List.getElem?_eq_getElem hj))) (body ▸ okOfSome stop) (okOfSome wire)
++    oldSize newSize (body ▸ whole) room active live (body ▸ cells) (body ▸ stop) (okOfSome wire)
+   let was := locatedRows f a xs
+   let now := locatedRows f a (xs.modify i step)
+   let ⟨p,hp⟩ ← (witness (unique (was.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB")).toOption
