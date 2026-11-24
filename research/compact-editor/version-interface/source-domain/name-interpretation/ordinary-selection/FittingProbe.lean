@@ -12,4 +12,3 @@ def checkFitting (list : String) : IO Unit := do
       if dest == "-" then throw (IO.userError "source expected a refused file")
       unless result.val == (← IO.FS.readBinFile dest) do throw (IO.userError "fitting output differs")
       IO.println s!"{label} source and file agree"
-
