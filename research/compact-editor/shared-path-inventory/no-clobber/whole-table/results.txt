@@ -1,0 +1,75 @@
+GNU C 13.3.0, GNU bfd 2.42, glibc 2.39, AArch64.
+Lean 4.36.0-rc2, editor 5badb5b092b76cadb0567cdb87fc52ea9462b493, native 5adb124afdfe1e9b4afbe4175744665dd86005413ddd37c99c78d66be934f916.
+Upstream 2b4b49d36b62690860414dd127f567be4f1f3208.
+Reback.lean SHA-256 4ecdde0d45a4f4d6276729cba539c2bd64067ab06a26c80dfd64afacf5e94799.
+For each public successful edit, stdout empty; with the print flag, stdout equals query of original and published bytes are identical.
+All six literal flag calls on selected refused, preserving their destination. Both binding modes agree for every emitted file.
+
+Source columns: source label sha256 file-offset stopped-length request-indices original-VA permissions compiled-STRTAB compiled-first-operand provider-call
+Result columns: policy request first-file-row-equal old-NULL-tag-equal old-NULL-operand-equal whole-original-prefix-equal active-VA active-STRTAB-relative permissions compiled-STRTAB compiled-first-operand provider-call loaded-by-new-SONAME
+
+source plain a1d9c3acda8142ab524ffddcf6efcc31cc949e084facebf94869c581a4c1c286 64976 416 [178, 166] 130512 r--p None None None
+bare-cpp soname False False False False 198976 False rw-p None None None True
+flag soname True True True True 198976 False rw-p None None None True
+ordinary soname False False False False 130512 False r--p None None None True
+terminal soname True False False False 130512 False r--p None None None True
+read-only soname True True True True 197000 True r--p None None None True
+writable soname True True True True 197000 False rw-p None None None True
+copy-head soname True True True True 130512 False r--p None None None True
+copy-ordered soname True True True True 130512 False r--p None None None True
+bare-cpp needed False False False False 198976 False rw-p None None None False
+flag needed True True True True 198976 False rw-p None None None False
+ordinary needed False False False False 130512 False r--p None None None False
+terminal needed True False False False 130512 False r--p None None None False
+read-only needed True True True True 197000 True r--p None None None False
+writable needed True True True True 197000 False rw-p None None None False
+copy-head needed True True True True 130512 False r--p None None None False
+copy-ordered needed True True True True 130512 False r--p None None None False
+source compiled 5fa91788ec986c8f5af19bc2b6e36059d4db7113bfb17dd8f530d6fe5882332a 64944 432 [237, 225] 130480 r--p 1 None 17
+bare-cpp soname False False False False 198680 False rw-p -1 None 17 True
+flag soname True True True True 198680 False rw-p 0 None 17 True
+ordinary soname True False False False 130480 False r--p 1 None 17 True
+terminal soname True False False False 130480 False r--p 1 None 17 True
+read-only soname True True True True 197000 True r--p 0 None 17 True
+writable soname True True True True 197000 False rw-p 0 None 17 True
+copy-head soname refused
+copy-ordered soname True True True True 130480 False r--p 1 None 17 True
+bare-cpp needed False False False False 198672 False rw-p -1 None 61 False
+flag needed True True True True 198672 False rw-p 0 None 61 False
+ordinary needed False False False False 130480 False r--p -1 None 61 False
+terminal needed True False False False 130480 False r--p 1 None 17 False
+read-only needed True True True True 197000 True r--p 0 None 61 False
+writable needed True True True True 197000 False rw-p 0 None 61 False
+copy-head needed True True True True 130480 False r--p -1 None 61 False
+copy-ordered needed True True True True 130480 False r--p 1 None 61 False
+POSFLAG_1 would select old dependency operand 253 and after permutation 225
+source first e46ddc5422bf7ba674c12031b00e7055a9b3b61a6be5987d3166d35436800461 64944 432 [258, 246] 130480 r--p 1 274 17
+bare-cpp soname False False False False 198704 False rw-p -1 -1 17 True
+flag soname True True True True 198704 False rw-p 0 274 17 True
+ordinary soname True False False False 130480 False r--p 1 274 17 True
+terminal soname True False False False 130480 False r--p 1 274 17 True
+read-only soname True True True True 197000 True r--p 0 274 17 True
+writable soname True True True True 197000 False rw-p 0 274 17 True
+copy-head soname refused
+copy-ordered soname True True True True 130480 False r--p 1 274 17 True
+bare-cpp needed False False False False 198704 False rw-p -1 -1 61 False
+flag needed True True True True 198704 False rw-p 0 274 61 False
+ordinary needed False False False False 130480 False r--p -1 246 61 False
+terminal needed True False False False 130480 False r--p 1 274 17 False
+read-only needed True True True True 197000 True r--p 0 274 61 False
+writable needed True True True True 197000 False rw-p 0 274 61 False
+copy-head needed True True True True 130480 False r--p -1 246 61 False
+copy-ordered needed True True True True 130480 False r--p 1 246 61 False
+
+Generated files used by the independent fixed-origin check:
+5fa91788ec986c8f5af19bc2b6e36059d4db7113bfb17dd8f530d6fe5882332a  compiled/original.so
+eb3ef4cd3e9e69c34a3af132a7bae4a8dbd69d6bda7a3997e4f6b842634c92cd  compiled/terminal-soname.so
+a8a13edf9e0b0a993b03cccef6fc51de339ecd6a86103069a0338c07d35be60a  compiled/moved-soname.so
+
+Earlier native cfebf972d838291d233eb63db6b91ea798e5c78c8b617eca481c9b6c144e58db on editor 98216382abaaaabcbb7040f9e73c85c4b45e5ca0:
+plain ordinary soname False False False False 130512 False r--p None None None True
+plain ordinary needed False False False False 130512 False r--p None None None False
+compiled ordinary soname refused
+compiled ordinary needed False False False False 130480 False r--p -1 None 61 False
+first ordinary soname refused
+first ordinary needed False False False False 130480 False r--p -1 246 61 False
