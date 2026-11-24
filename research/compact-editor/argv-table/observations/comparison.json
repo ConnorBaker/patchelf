@@ -1,0 +1,96 @@
+{
+  "baseline": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
+  "baseline_and_reference_completely_equal": 43,
+  "baseline_and_reference_individually_equal": {
+    "argv": 68,
+    "command": 55,
+    "files": 56,
+    "guest": 68,
+    "reader": 68
+  },
+  "candidate_observations_sha256": "6dfc8f5de38ef229bb0674e70ac0af3bd37ffeaa5bc867d6c40a8540c33deb4e",
+  "candidates_matching_every_field": [
+    "f32bab5071f6894f9c9ed419bb44bb23bec0fa43bdb1d094ee8589724f84d757",
+    "e79c7da1d4cfa5dfc86f62e274ddb0997b4b7842b2f35580db2d1cf2abd5eeeb"
+  ],
+  "differing_fields": {
+    "add-override": [
+      "files"
+    ],
+    "add-then-remove": [
+      "files"
+    ],
+    "direct-byte-path": [
+      "files"
+    ],
+    "duplicate-add": [
+      "files"
+    ],
+    "empty": [
+      "command"
+    ],
+    "good-map-before-help": [
+      "command"
+    ],
+    "help": [
+      "command"
+    ],
+    "help-before-missing-operand": [
+      "command"
+    ],
+    "help-before-response-error": [
+      "command"
+    ],
+    "help-before-version": [
+      "command"
+    ],
+    "info-before-end-conflict": [
+      "command"
+    ],
+    "multi-valid-files-one-readonly": [
+      "command"
+    ],
+    "name-before-help": [
+      "command"
+    ],
+    "readonly-identity": [
+      "command"
+    ],
+    "remove-then-add": [
+      "files"
+    ],
+    "rename-identity": [
+      "files"
+    ],
+    "rename-identity-byte-path": [
+      "files"
+    ],
+    "replace-literal-at": [
+      "files"
+    ],
+    "replace-order-reversed": [
+      "files"
+    ],
+    "replace-override": [
+      "files"
+    ],
+    "response-same-as-direct": [
+      "files"
+    ],
+    "set-override": [
+      "files"
+    ],
+    "short-help": [
+      "command"
+    ],
+    "version": [
+      "command"
+    ],
+    "version-before-help": [
+      "command"
+    ]
+  },
+  "exit_status_equal": 68,
+  "reference": "797e913b61eb47806111e6436e094fe52d34246643fd20f24640c3caf5c743c8",
+  "rows": 68
+}
