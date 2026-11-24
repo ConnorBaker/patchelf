@@ -1,0 +1,31 @@
+{
+  "extends": "clear-write",
+  "commit": "5badb5b092b76cadb0567cdb87fc52ea9462b493",
+  "editor_sha256": "5adb124afdfe1e9b4afbe4175744665dd86005413ddd37c99c78d66be934f916",
+  "sources": {
+    "Editor/Dynamic.lean": "68cf42f607f2cb647ba51a9a06204a51dfb209d11ae87359ef3daffa651bdefe",
+    "Editor/DynamicPrefixProof.lean": "90cceca5a22b063435006c4405b12f250effa176ec4858704750df6f3bae34b4",
+    "Main.lean": "8fc9b8cceee8b6d29c3a293b44aeeaabcca7709c1e12ee5a2906e95e74e04c34",
+    "Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec"
+  },
+  "interfaces": {
+    "Editor/Dynamic.olean": "4c2e9f803bc41bd6a4728407100c9bb6cb5c35ff4fde3b8c19a4c1e32d6b3625",
+    "Editor/DynamicPrefixProof.olean": "afa04c857394b3ef09132985f7ecf8bd31c2920abe3d2ab7595e68685c817909",
+    "Main.olean": "a7d73f58a6d49f1738ce3c2005f4eedcb4d0c837d4f2aed793dc8613777e6db6",
+    "Editor/TerminalRow.olean": "fad9708c4e577cf09208c340c4a5d2b3a6b50c969347f4943daef0a03aeab86e"
+  },
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort",
+    "CommandLaw.clear_fixed",
+    "Editor.Dynamic.insertName_reads",
+    "TerminalRow.write_away"
+  ],
+  "proof_interfaces": {
+    "FlagFile.olean": "f3c0283a9ca5bc522be21c90dfcd1366178211ced4f9368be09e542cdbb3d35f",
+    "Published.olean": "2a18294214268e7e68e6f56a37c5070d6248369adbf69d32a1ab52c2965b6222",
+    "ClearFile.olean": "dbb75b3b61881ab810ba876fa6b0c4b680f022c15081191a943ee7ae02f9f055"
+  }
+}
