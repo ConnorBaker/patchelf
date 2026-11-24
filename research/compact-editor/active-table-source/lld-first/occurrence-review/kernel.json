@@ -1,0 +1,24 @@
+{
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "reader_source_revision": "392703b1941fe471ac03553830d08214620cf00a",
+  "module": "Words",
+  "source_sha256": "03eb80fb6f48b4ccf690cf5398c1e7483a491a79ed68619b8ab47e80b611a037",
+  "olean_sha256": "32110569f8ac1ea2f62eda147e96aaf83d39b00d296be4bf35c6e03e75b8b9e8",
+  "direct_interfaces": {
+    "Editor.Versions": "f564ffd3f407aad56d8a771fa83b91969f48a769a046e327a8a14ecec359d0a8",
+    "FileReading": "7f2f263989c547e2592308364e0cdd10d5dba8a1c8aaaf0da85632ed74986b4e",
+    "Std.Data.HashMap.Lemmas": "675566c6a54af59d250f6c62aa2431c76c1659ab38654c033fbf39c96df61bda"
+  },
+  "declarations": [
+    "VersionOccurrence.ordered",
+    "VersionOccurrence.physical",
+    "VersionOccurrence.wordQueryOnSites"
+  ],
+  "axioms_each": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "lean_warning_as_error_exit": 0,
+  "leanchecker_fresh_exit": 0
+}
