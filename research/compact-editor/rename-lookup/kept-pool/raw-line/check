@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+# The argument is the editor/ directory of the selected 1621f48b8 checkout.
+editor=$(cd "$1" && pwd)
+here=$(CDPATH='' cd "$(dirname "$0")" && pwd)
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+(cd "$editor" && ./proofs/check)
+cp "$here/../RenameFile.lean" "$here/MapStream.lean" "$here/LiteralRows.lean" "$work"
+cd "$work"
+patch -s -p1 < "$here/../bounded-input.patch"
+patch -s -p1 < "$here/shared-file.patch"
+export LEAN_PATH="$work:$(cd "$editor" && lake -d proofs env printenv LEAN_PATH)"
+for module in RenameFile MapStream LiteralRows; do
+  lean -DwarningAsError=true -o "$module.olean" "$module.lean"
+done
+leanchecker --fresh LiteralRows

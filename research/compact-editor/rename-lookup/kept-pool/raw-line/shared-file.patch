@@ -1,0 +1,32 @@
+--- a/RenameFile.lean
++++ b/RenameFile.lean
+@@ -33,6 +33,2 @@
+-private def action (file : String) (m : SymbolRename.NameMap) : IO UInt32 := do
+-  let (d,b) ← readFileMode file
+-  if let some data ← fileEdit b (cmd file m true d) then
+-    if d then debugLine (s!"writing {file}").toUTF8
+-    writeOutput file data
+-  return 0
++private abbrev action (file : String) (m : SymbolRename.NameMap) :=
++  withEdit file fun debug src => fileEdit src (cmd file m true debug)
+@@ -72,3 +68 @@
+-  rw [fileAt _ _ plain mapRead]
+-  have opened := readFileMode_quiet quiet load
+-  have effect := fileFixed src file m true head source fixed
++  rw [fileAt _ _ plain mapRead,atRead _ (readFileMode_quiet quiet load),fileFixed _ _ _ _ head source fixed]
+@@ -76,4 +70,2 @@
+-  · simp [-bind_pure_comp,fileErrors,action,catchIO,bindIO,opened,effect,hit,pureIO]
+-  · simp only [ite_true]
+-    apply writeResult_of
+-    simp [-bind_pure_comp,action,bindIO,opened,effect,hit,pureIO]
++  · rfl
++  · exact publishWrite _ rfl
+@@ -92,3 +84,2 @@
+-  rw [fileAt _ _ plain mapRead]
+-  apply writeResult_of
+-  have opened := readFileMode_quiet quiet load
++  rw [fileAt _ _ plain mapRead,atRead _ (readFileMode_quiet quiet load)]
++  apply publishWrite
+@@ -97 +88 @@
+-  simp [-bind_pure_comp,action,bindIO,opened,edit,pureIO]
++  rw [edit]; rfl
