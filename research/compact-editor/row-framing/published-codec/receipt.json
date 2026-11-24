@@ -1,0 +1,118 @@
+{
+  "selected": "d19257ac571c896d2862883266ea23b64ceffc72",
+  "sdk": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "binary": "c1adb7380ea3a538cd800bc5974a1fa05d8b488e",
+  "kaitai": "6049e6b925c5ef927f8ebb688986b66768929eee",
+  "schema": "8d8353c5059e6cff0d9500313d6650000aab92c2",
+  "schema_sha256": "afa402c8b70d8abbc2278ce445b33b02168ebbd5f3f988dc0a451280aeef9056",
+  "selected_registered_total": 7097,
+  "variants": {
+    "selected": {
+      "native_sha256": "3ee20ed4b3d0e7ce6518666d61c26a3e2e681d819cd8858e33ff127c9099371a",
+      "native_bytes": 8887176,
+      "normal_project_lines": 4125,
+      "extra_upstream_lean_lines": 0,
+      "imported_modules": 840,
+      "new_package_modules": []
+    },
+    "derived": {
+      "native_sha256": "68ea7f8e5f66ebae66671d68094f9a56781fbf9bc6c5b096798ea8133ba9d865",
+      "native_bytes": 138144256,
+      "normal_project_lines": 4154,
+      "extra_upstream_lean_lines": 984,
+      "imported_modules": 2441,
+      "new_package_modules": [
+        "Binary.Basic",
+        "Binary.Deriving",
+        "Binary.Get",
+        "Binary.Put"
+      ]
+    },
+    "meta": {
+      "native_sha256": "0cafbe9bdd22abfe36e1c44a023303653c908acdeee0b67b92ca8c3e1ea0b230",
+      "native_bytes": 138145368,
+      "normal_project_lines": 4158,
+      "extra_upstream_lean_lines": 984,
+      "imported_modules": 2441,
+      "new_package_modules": [
+        "Binary.Basic",
+        "Binary.Deriving",
+        "Binary.Get",
+        "Binary.Put"
+      ]
+    },
+    "manual": {
+      "native_sha256": "178dca32ee5ecbb4176a4e62acc86c097ae4f676af7f88f99fd4c3669c3f1074",
+      "native_bytes": 8926296,
+      "normal_project_lines": 4156,
+      "extra_upstream_lean_lines": 682,
+      "imported_modules": 844,
+      "new_package_modules": [
+        "Binary.Basic",
+        "Binary.Get",
+        "Binary.Put"
+      ]
+    }
+  },
+  "cases": {
+    "ilp32EL": [
+      10,
+      4,
+      "little",
+      "8d8cb2242f00f38431185f639d789d9fae184f7941703882e4b021e272dff9da",
+      "cb4ef9f63397773df526fcc8fba01961ccc2f44cf7872593921cad278b24ab94"
+    ],
+    "ilp32EB": [
+      10,
+      4,
+      "big",
+      "c2cbf058abcabfcfefad4d52270a2d9c7d5bd6d7ab71e30bd7d3f7eca47a37cf",
+      "396d5c9d09b034f17de494d0fc8c286f77ca46ce6d4f69839800d6ab27f631da"
+    ],
+    "lp64EL": [
+      10,
+      8,
+      "little",
+      "094546e192536e0677b8af29a1bef99947fe5223ec5a7731644d85bec60e7aa3",
+      "edda3bbc25cdfc193d74eca7c86f19ed7ee5e0e40275a5b36c0ae07e745180b0"
+    ],
+    "lp64EB": [
+      10,
+      8,
+      "big",
+      "5b54cf354455a671299d30a84c0c53cc66b6b52e159b87322c5363d9c2b095f1",
+      "a874570fcf4ae89ac7aa1fd74166ac0f6b9a566307b2eb3109916bea90bf9b90"
+    ]
+  },
+  "libs": {
+    "Basic": 269,
+    "Put": 99,
+    "Get": 314,
+    "Deriving": 302
+  },
+  "ksy_rows": {
+    "ilp32EL": "65932",
+    "ilp32EB": "unknown obj_type value",
+    "lp64EL": "64",
+    "lp64EB": "unknown obj_type value"
+  },
+  "true_pht_offsets": {
+    "ilp32EL": 52,
+    "ilp32EB": 52,
+    "lp64EL": 64,
+    "lp64EB": 64
+  },
+  "build_configuration": {
+    "selected_lake_lines": 18,
+    "variant_lake_lines": 20,
+    "selected_manifest_lines": 5,
+    "variant_manifest_lines": 14,
+    "cpp_lines": 120
+  },
+  "cold_replay": {
+    "exit": 0,
+    "normal_native_digests": 4,
+    "candidate_package_quartets": 3,
+    "full_proof_distribution": "selected release only; existing general wire proof fails on all three variants"
+  }
+}

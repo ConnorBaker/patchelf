@@ -1,0 +1,44 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1,5 +1,5 @@
+ import Editor.AreaQuery
+-import Editor.Header
++import Editor.WirePair
+ import Editor.StringPool
+ import Editor.Section
+ import Editor.Versions
+@@ -32,7 +32,7 @@
+ def cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow := do
+   let s := 2*f.width
+   let cell := bytes.extract (i*s) ((i+1)*s)
+-  return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
++  (WirePair.codec f).1 cell
+ 
+ def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → (requireNull : Bool := true) → E (List WordRow)
+   | 0, _, acc, strict => if strict then .error "unterminated DYNAMIC" else .ok acc.reverse
+@@ -1469,7 +1469,7 @@
+ /-- These are the only bytes needed to prepend rows and transport the original
+     terminator. Subsequent, inactive storage is left as it was. -/
+ def prefixBytes (f : Header.Format) (added : List WordRow) (old : ByteArray) : ByteArray :=
+-  added.foldl (fun b (tag,value) => b ++ f.encode tag f.width ++ f.encode value f.width) .empty ++ old
++  added.foldl (fun b r => b ++ (WirePair.codec f).2 r) .empty ++ old
+ 
+ private inductive StartupValue where
+   | raw
+@@ -1554,14 +1554,11 @@
+ 
+ private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
+     (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
+-  have enc (k) : (f.encode k f.width).size = f.width := by
+-    unfold Header.Format.encode Header.le
+-    split <;> simp [ByteArray.size]
+-  let put := fun (b : ByteArray) (r : WordRow) => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width
++  let put := fun (b : ByteArray) (r : WordRow) => b ++ (WirePair.codec f).2 r
+   have size (acc : ByteArray) : (xs.foldl put acc).size = acc.size+xs.length*(2*f.width) := by
+     induction xs generalizing acc with
+     | nil => simp
+-    | cons x xs ih => simp only [List.foldl_cons,ih,put,ByteArray.size_append,enc,List.length_cons,Nat.add_mul,Nat.one_mul]; omega
++    | cons x xs ih => simp only [List.foldl_cons,ih,put,ByteArray.size_append,WirePair.size,List.length_cons,Nat.add_mul,Nat.one_mul]; omega
+   change (xs.foldl put .empty ++ tail).size = _
+   simp [size]
+ 

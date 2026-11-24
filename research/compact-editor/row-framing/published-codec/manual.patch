@@ -1,0 +1,22 @@
+--- a/editor/Editor/WirePair.lean
++++ b/editor/Editor/WirePair.lean
+@@ -1,7 +1,6 @@
+ import Editor.Header
+ import Binary.Get
+ import Binary.Put
+-import Binary.Deriving
+ 
+ namespace Editor.WirePair
+ open Binary
+@@ -9,7 +8,10 @@
+ structure Row (word : Type) where
+   tag : word
+   value : word
+-  deriving Encode, Decode
++instance [Encode α] : Encode (Row α) where
++  put r := do put r.tag; put r.value
++instance [Decode α] : Decode (Row α) where
++  get := return ⟨←get, ←get⟩
+ 
+ private abbrev Codec := (ByteArray → Except String (Nat × Nat)) × (Nat × Nat → ByteArray)
+ 

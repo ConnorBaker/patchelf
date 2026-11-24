@@ -1,0 +1,29 @@
+--- a/editor/Editor/WirePair.lean
++++ b/editor/Editor/WirePair.lean
+@@ -1,7 +1,9 @@
+-import Editor.Header
+-import Binary.Get
+-import Binary.Put
+-import Binary.Deriving
++module
++
++import all Binary.Get
++import all Binary.Put
++import all Binary.Basic
++meta import Binary.Deriving
+ 
+ namespace Editor.WirePair
+ open Binary
+@@ -26,7 +28,9 @@
+ private def big (wide : Bool) : Codec :=
+   if wide then via UInt64.toNat Nat.toUInt64 else via UInt32.toNat Nat.toUInt32
+ 
+-def codec (f : Header.Format) : Codec := if f.big then big f.wide else little f.wide
+-theorem size (f : Header.Format) (r : Nat × Nat) : ((codec f).2 r).size = 2 * f.width := by
+-  rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> rfl
++public def codec (wide msb : Bool) : (ByteArray → Except String (Nat × Nat)) × (Nat × Nat → ByteArray) := if msb then big wide else little wide
++
++public theorem size (wide msb : Bool) (r : Nat × Nat) :
++    ((codec wide msb).2 r).size = 2 * (if wide then 8 else 4) := by
++  cases wide <;> cases msb <;> rfl
+ end Editor.WirePair
