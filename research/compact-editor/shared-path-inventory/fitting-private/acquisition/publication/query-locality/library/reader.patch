@@ -1,0 +1,49 @@
+--- Editor/AreaQuery.lean
++++ Editor/AreaQuery.lean
+@@ -5,3 +5,6 @@
+-inductive Query (α : Type) where
+-  | done (value : α)
+-  | bytes (area : Area) (next : ByteArray → Query α)
++structure Query (α : Type) where
++  private mk ::
++  run : ReaderM ByteArray α
++  spans : ByteArray → List Area
++  locality (before after : ByteArray) :
++    (∀ a ∈ spans before, a.bytes after = a.bytes before) → run after = run before
+@@ -9,3 +12,7 @@
+-def Query.run (file : ByteArray) : Query α → α
+-  | .done x => x
+-  | .bytes a k => (k (a.bytes file)).run file
++def Query.done (x : α) : Query α := ⟨pure x,fun _ => [],fun _ _ _ => rfl⟩
++def Query.bytes (a : Area) (k : ByteArray → Query α) : Query α where
++  run s := (k (a.bytes s)).run s
++  spans s := a :: (k (a.bytes s)).spans s
++  locality s t hs := by
++    rw [hs a List.mem_cons_self]
++    exact (k _).locality s t fun b hb => hs b (List.mem_cons_of_mem a hb)
+@@ -13,17 +20,8 @@
+-def Query.spans (file : ByteArray) : Query α → List Area
+-  | .done _ => []
+-  | .bytes a k => a :: (k (a.bytes file)).spans file
+-
+-theorem Query.locality (q : Query α) (before after : ByteArray)
+-    (agree : ∀ a ∈ q.spans before, a.bytes after = a.bytes before) :
+-    q.run after = q.run before := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih =>
+-    simp only [run,agree a (by simp [spans])]
+-    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+-
+-def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+-  match q with
+-  | .done a => k a
+-  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
++def Query.bind (q : Query α) (k : α → Query β) : Query β where
++  run := q.run >>= fun x => (k x).run
++  spans s := q.spans s ++ (k (q.run s)).spans s
++  locality s t hs := by
++    have eq := q.locality s t (fun a h => hs a (List.mem_append_left _ h))
++    change (k (q.run t)).run t = (k (q.run s)).run s
++    rw [eq]
++    exact (k _).locality s t fun a h => hs a (List.mem_append_right _ h)

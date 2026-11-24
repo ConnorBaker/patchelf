@@ -1,0 +1,33 @@
+Editor dddfd3e8ff7a36963247fffe8920ee9b97792136 plus demand.patch
+Mathlib 25af27fb7047bced697eba2c9c7932584be12c21
+Lean 4.36.0-rc2, b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, aarch64
+
+Generic query lines, matched public constructors/named bind/value/ordered trace/locality: demand 43; one-fold 40; WType 45; ReaderM 41.
+Strict compilation of same_run, same_spans, same_bind: all three alternatives.
+All three: same_run and same_spans no axioms; same_bind Quot.sound; Fit.Local.geometryObjects propext/Classical.choice/Quot.sound.
+Strict compilation: Local.geometryObjects and DirectAcquisition.fittingRead, all three alternatives.
+Strict compilation: all 24 registered release roots and Fit.completeFrom, one-fold/ReaderM.
+demand normal native 6e1ed99b38031764d8ea35d2545f518151ac10ca8f8d9ccaf7c7285e00f3a4dd (8492776 bytes)
+one-fold normal native 9a1a93bc0eb81ce60e9ee79cb2679ac8ca9b206aaa943ec1710320f7e8e14989 (8497656 bytes)
+ReaderM normal native f07bbe32b37ff63f97177ad4cebe116760e2e0acde1c3e37444cb33bc3853b87 (8494880 bytes)
+
+Case              original ELF                                                        emitted ELF
+bound             8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d  765f7111a025a5446e56876508208b852a99b36df633549fb339004389f53015
+early             22247a2b3cc6a1380ec38318e7078bc640ecad57f679f44a97ebd5d9f82ae33f  4a67ba3d531ef2981339a55c52445daff693ffd82897568509a362bc19ab6eae
+All three native CLIs bare SET / PRINT+SET and WType Dynamic.edit: exact output above; running DSO (17,36) → (29,36).
+Inspect per original (bound, early), each representation: 21 object spans; agreement true; one equal complete object.
+
+Actual modules from Editor.Dynamic plus common Lean.Elab.Command import: 1072 one-fold and ReaderM; 2421 WType.
+Extra: Aesop 132, Batteries 73, ImportGraph 38, Lake 5, Lean 452, LeanSearchClient 4, Mathlib 472, Plausible 13, ProofWidgets 13, Qq 14, Std 133.
+Missing 16 Mathlib sources rebuilt privately; 4.7 MiB for 80 emitted files; symlink overlays separate.
+
+GNU libstdc++.so.6 source 6e3112d35cfc86db7ee85b27e1746f67408e2837ff8628b46386c3eabd5682a4
+Native SET $ORIGIN/new, all three emits f6964ce219fda8f186fbfce80d932f70614b28177f548ce5d80ff7ae0dcb11bd (2995517 bytes).
+Observed wall seconds (one trial each; not a ranking): demand 11.01, one-fold 12.95, ReaderM 11.90
+VM Inspect original vs original: both core alternatives 15578 object spans and identical values; wall seconds one-fold 0.67; ReaderM 0.95.
+
+Rejected direct Query.rec: code generator does not support recursor Acquisition.Query.rec yet.
+WType as a transitive import required removing 3 now-redundant rfl steps in Dynamic.debug_present, SymbolVersion.clear_unchanged, SymbolRename.edit_unchanged and renaming the reserved local to in Main.
+Strict WType OneInput proof halted at preexisting tactics newly flagged as unused. Additional unrelated linter exposure persisted with that one lint turned off.
+Fresh kernel: one-fold CoreAudit imports full 24-name Audit plus Matched and LocalComplete; leanchecker --fresh CoreAudit exited 0.
+Portable replay: fold, reader, wtype each exited 0.

@@ -1,0 +1,25 @@
+--- Editor/AreaQuery.lean
++++ Editor/AreaQuery.lean
+@@ -9,3 +9,3 @@
+-def Query.run (file : ByteArray) : Query α → α
+-  | .done x => x
+-  | .bytes a k => (k (a.bytes file)).run file
++private def Query.fold (leaf : α → β) (read : Area → (ByteArray → β) → β) : Query α → β
++  | .done x => leaf x
++  | .bytes a k => read a (fun b => (k b).fold leaf read)
+@@ -13,3 +13,2 @@
+-def Query.spans (file : ByteArray) : Query α → List Area
+-  | .done _ => []
+-  | .bytes a k => a :: (k (a.bytes file)).spans file
++def Query.run (file : ByteArray) : Query α → α := fold id fun a k => k (a.bytes file)
++def Query.spans (file : ByteArray) : Query α → List Area := fold (fun _ => []) fun a k => a :: k (a.bytes file)
+@@ -23 +22,2 @@
+-    simp only [run,agree a (by simp [spans])]
++    change (k (a.bytes after)).run after = (k (a.bytes before)).run before
++    rw [agree a List.mem_cons_self]
+@@ -26,4 +26 @@
+-def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+-  match q with
+-  | .done a => k a
+-  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
++def Query.bind (q : Query α) (k : α → Query β) := Query.fold k Query.bytes q

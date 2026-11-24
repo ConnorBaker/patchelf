@@ -1,0 +1,47 @@
+--- Editor/AreaQuery.lean
++++ Editor/AreaQuery.lean
+@@ -1,0 +2 @@
++import Mathlib.Data.W.Basic
+@@ -5,11 +6,11 @@
+-inductive Query (α : Type) where
+-  | done (value : α)
+-  | bytes (area : Area) (next : ByteArray → Query α)
+-
+-def Query.run (file : ByteArray) : Query α → α
+-  | .done x => x
+-  | .bytes a k => (k (a.bytes file)).run file
+-
+-def Query.spans (file : ByteArray) : Query α → List Area
+-  | .done _ => []
+-  | .bytes a k => a :: (k (a.bytes file)).spans file
++private abbrev Answers {α : Type} : α ⊕ Area → Type := Sum.elim (fun _ => Empty) (fun _ => ByteArray)
++abbrev Query (α : Type) := WType (Answers (α := α))
++
++def Query.done (x : α) : Query α := ⟨.inl x, Empty.elim⟩
++def Query.bytes (a : Area) (k : ByteArray → Query α) : Query α := ⟨.inr a, k⟩
++
++private def Query.fold (leaf : α → β) (read : Area → (ByteArray → β) → β) : Query α → β :=
++  WType.elim β fun | ⟨.inl x,_⟩ => leaf x | ⟨.inr a,k⟩ => read a k
++
++def Query.run (file : ByteArray) : Query α → α := fold id fun a k => k (a.bytes file)
++def Query.spans (file : ByteArray) : Query α → List Area := fold (fun _ => []) fun a k => a :: k (a.bytes file)
+@@ -21,9 +22,10 @@
+-  | done => rfl
+-  | bytes a k ih =>
+-    simp only [run,agree a (by simp [spans])]
+-    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+-
+-def Query.bind (q : Query α) (k : α → Query β) : Query β :=
+-  match q with
+-  | .done a => k a
+-  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
++  | mk label k ih =>
++    cases label with
++    | inl => rfl
++    | inr a =>
++      change ∀ r ∈ a :: Query.spans before (k (a.bytes before)), _ at agree
++      change Query.run after (k (a.bytes after)) = Query.run before (k (a.bytes before))
++      rw [agree a List.mem_cons_self]
++      exact ih _ fun r h => agree r (List.mem_cons_of_mem a h)
++
++def Query.bind (q : Query α) (k : α → Query β) := Query.fold k Query.bytes q
