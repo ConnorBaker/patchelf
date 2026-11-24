@@ -60,6 +60,21 @@ def check(editor):
             provider.rename(parked)
             assert requested+': cannot open shared object file' in probe(output).stderr
             parked.rename(provider)
+            renamed = w / 'renamed.so'
+            subprocess.run(['objcopy', '--rename-section', '.dynamic=.xynamic', src, renamed], check=True)
+            assert probe(renamed).stdout == '31 107\n'
+            listing = [editor, '--print-needed', renamed]
+            missing = subprocess.run(listing, capture_output=True)
+            assert missing.returncode == 1 and b"cannot find section '.dynamic'" in missing.stderr
+            before = renamed.read_bytes()
+            rename = [editor, '--replace-needed', original_name, requested, renamed]
+            with_print = subprocess.run([editor, '--print-needed', *rename[1:]], capture_output=True)
+            assert with_print.returncode == 1 and with_print.stderr == missing.stderr
+            assert not with_print.stdout and renamed.read_bytes() == before
+            subprocess.run(rename, check=True)
+            listed_again = subprocess.run(listing, capture_output=True)
+            assert listed_again.returncode == 1 and listed_again.stderr == missing.stderr
+            assert probe(renamed).stdout == '79 107\n'
             print(variant, previous, 'to', indices, 'pool at', base, 'provider 31 to 79, marker 107')
 
 
