@@ -200,3 +200,24 @@ The 19 prior public names retain their exact type fingerprint. Three further sta
 | **All inputs for the authenticated release** | **5,286** |
 
 Using this same 94-line verifier to replay the preceding distribution costs 5,081 lines. The increase of 205 lines consists of 46 ordinary Lean lines, 85 proof-client lines, ten audit lines, 57 native adapter lines, one ordinary Lake line and six receipt lines. The verifier recomputes the four `release_support` counts from the checked-out proof package, product pins, executing Python source and the actual receipt file. The historical receipt field `C` counts all project-owned C and C++ build inputs. The verifier hashes each input's relative path and bytes and rejects unclassified inputs. The currently used external proof helpers remain the two pinned Batteries sources. [Prior receipt](direct-qualified.json) · [Product build, including the native entry](../../../../editor/lakefile.lean)
+
+#### Ordered dependency queries and CLI errors
+
+Ordinary source and proof distribution are both `dddfd3e8f`. Run `python3 direct_release.py direct-named-needed.json` for the independent clean build and kernel check. It reproduces the AArch64 native SHA-256 `a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19`. The ordinary entry contains the named-section dependency query and uses `ExceptT ByteArray IO` for raw CLI diagnostics. [Release receipt](direct-named-needed.json) · [Native suite and package executions](../../raw-argv/except-transformer/whole-suite/result.json.gz)
+
+Of the preceding 22 registered names, 21 have exactly the same serialized type expression. The original 19-type fingerprint remains `ec2cec72…`. Direct comparison of the other three declarations preserves `mainBytes_text` and `bytes_ofBytes`. Only `CommandLaw.argument_literal` changes, from SHA-256 `55d04309…` to `11eb98db…` over Lean's `reprStr decl.type`. The old application with an explicit `EIO (Sum IO.Error ByteArray) ByteArray` result elaborates on the previous release and fails on this one. Applying `CommandLaw.literal_joined` to the same bytes and non-@ premise recovers the old result type, byte value and final world. The unchanged word and text-entry types have fingerprints `c3b4c1f8…` and `07411f57…` respectively. [Forward transport](../../../../editor/proofs/OneInput.lean) · [Competing implementations and inverse laws](../../raw-argv/except-transformer/README.md)
+
+The fresh kernel audit checks all 24 named declarations. Independent elaboration produced type-expression SHA-256 prefixes `5cc6ba5a…` for the forward transport and `6c97c478…` for the new source theorem. The other addition, `Editor.Dynamic.neededLines_source`, starts from the source file's named DYNAMIC and string-pool extents and the decoded active row prefix. Either a null row follows or the table exhausts. Its conclusion returns the NEEDED lookups in source order, with a separate result for each name. The CLI walks those results in order and writes each successful name before propagating the first error, so an invalid later index preserves output from earlier valid names. The theorem concerns the pure source query. The file-action tests exercise stdout and error ordering. [Source theorem](../../../../editor/Editor/DynamicPrefixProof.lean) · [Query and native controls](../../needed-listing/README.md)
+
+| Release input | Earlier byte entry at ceb7cec46 | Transformer and forward corollary at 5e582678f | Named query at dddfd3e8f |
+|---|---:|---:|---:|
+| Ordinary Lean command | 3,718 | 3,723 | 3,751 |
+| Five extra product proof modules | 665 | 665 | 682 |
+| Nine direct proof clients | 536 | 520 | 520 |
+| **Project Lean subtotal** | **4,919** | **4,908** | **4,953** |
+| Native adapter and Lake definition | 140 | 140 | 140 |
+| Canonical proof package support | 101 | 105 | 106 |
+| Product pins, release verifier, flat receipt | 126 | 126 | 126 |
+| **Authenticated release inputs** | **5,286** | **5,279** | **5,325** |
+
+The middle column prices the experiment using the same 94-line verifier and 26-line receipt format. The first and last columns have published cold receipts. At matched dependency-query behavior and with the earlier literal effect type available through its forward corollary, the standard transformer costs seven fewer lines across the release. The new named query adds 28 ordinary lines, 17 product proof lines and one audit line. The complete selected release therefore grows by 39 lines while adding the query and its source condition. [Original receipt](direct-raw-argv.json) · [Measured transformer alternatives](../../raw-argv/except-transformer/README.md) · [Source-query alternatives](../../needed-listing/README.md)
