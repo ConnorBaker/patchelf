@@ -1,0 +1,127 @@
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -109,6 +109,20 @@
+   (v.active.filter (fun r => stringTag r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+ 
+ def read (b : ByteArray) : E Names := do (← image b).names
++
++/-- A split-debug companion has a named memory-only DYNAMIC and no active
++    section or program DYNAMIC payload. A path query then emits no line. -/
++def pathNames? (b : ByteArray) : E (Option Names) := do
++  match read b with
++  | .ok ns => return some ns
++  | .error why =>
++    let silent : Option Unit := do
++      let s ← (Section.site b ".dynamic".toUTF8).toOption
++      guard (s.entry.kind == 8 && !s.table.2.any (·.kind == 6))
++      let (f,ps) ← (Header.programRows (b.extract 0 64) b.size).toOption
++      guard ((Header.withProgramTag b f ps 2).all fun p =>
++        (f.read b (p+f.rowSize true) f.width).toOption == some 0)
++    if silent.isSome then return none else throw why
+ 
+ /-- The named inputs to cache resolution must agree with their runtime owners. -/
+ def namedNames? (b : ByteArray) : E (Option Names) := do
+diff --git a/editor/Editor/Header.lean b/editor/Editor/Header.lean
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -250,6 +250,18 @@
+   let pos ← f.read head (if program then f.pick 28 32 else f.pick 32 40) f.width
+   return ⟨pos,← f.read head descriptor 2,← f.read head (descriptor+2) 2⟩
+ 
++/-- Program-row addresses depend only on the header and the file bound. -/
++def programRows (head : ByteArray) (size : Nat) : Except String (Format × List Nat) := do
++  Header.check head
++  let f := Header.format head
++  let t ← Header.tableSpec head true
++  unless t.pos ≥ f.headerSize && t.stride == f.stride true && t.count < 65535 &&
++    t.pos+t.count*t.stride ≤ size do throw "invalid program header table"
++  return (f,(List.range t.count).map (fun i => t.pos+i*t.stride))
++
++def withProgramTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
++  bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
++
+ /-- One field schema describes the representation of each observed row component.
+     A byte reader uses its offset and width; a field correspondence may also use
+     its projection from the interpreted row. -/
+diff --git a/editor/Editor/Stack.lean b/editor/Editor/Stack.lean
+--- a/editor/Editor/Stack.lean
++++ b/editor/Editor/Stack.lean
+@@ -7,17 +7,8 @@
+ private abbrev E := Except String
+ private def tag := 0x6474e551
+ 
+-/-- Reading the stack flag needs the program table and none of its payloads. -/
+-def layout (head : ByteArray) (size : Nat) : E (Format × List Nat) := do
+-  Header.check head
+-  let f := Header.format head
+-  let t ← Header.tableSpec head true
+-  unless t.pos ≥ f.headerSize && t.stride == f.stride true && t.count < 65535 &&
+-    t.pos+t.count*t.stride ≤ size do throw "invalid program header table"
+-  return (f,(List.range t.count).map (fun i => t.pos+i*t.stride))
+-
+-def withTag (src : ByteArray) (f : Format) (bases : List Nat) (kind : Nat) :=
+-  bases.filter fun n => (f.read ((Area.mk n 4).bytes src) 0 4).toOption == some kind
++abbrev layout := Header.programRows
++abbrev withTag := Header.withProgramTag
+ 
+ def byteOffset (f : Format) (base : Nat) := base + f.programFlags + f.lowByte 4
+ def bit (x : UInt8) := x.toBitVec.getLsbD 0
+diff --git a/editor/Main.lean b/editor/Main.lean
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -182,29 +182,27 @@
+         unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+-  let needsNames := c.printPath || c.printNeeded || changePath || !c.replacements.isEmpty ||
+-    !c.removeNeeded.isEmpty || !c.addNeeded.isEmpty
+-  let names ← if needsNames then IO.ofExcept (Dynamic.read b) else pure []
+-  let wanted tag := names.filterMap fun (t,s) => if t == tag then some s else none
+-  let needed := wanted 1
+-  let paths := wanted 29
+-  let legacy := wanted 15
+-  let current := paths.getLast? <|> legacy.getLast?
+-  if c.printPath then line (current.getD .empty)
++  let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
++  let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
++  if c.printPath then
++    if let some ns ← IO.ofExcept (Dynamic.pathNames? b) then line ((current ns).getD .empty)
+   if c.printStack then
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+     b ← IO.ofExcept (Stack.set b executable)
+   let mut edited := b
+-  if c.removePath && !c.shrink then
++  let paths ← if changePath then IO.ofExcept (Dynamic.pathNames? b) else pure none
++  let names := paths.getD []
++  let legacy := selected names 15
++  if paths.isSome && c.removePath && !c.shrink then
+     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
+-  else if changePath then
+-    if legacy.length + paths.length > 1 then
++  else if paths.isSome then
++    if legacy.length + (selected names 29).length > 1 then
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
+-    if let some old := current then
++    if let some old := current names then
+       let new ← if c.shrink then
+-        SearchPath.shrink (SearchPath.provider (b.extract 18 20)) old needed c.prefixes
++        SearchPath.shrink (SearchPath.provider (b.extract 18 20)) old (selected names 1) c.prefixes
+       else if let some path := c.addPath then pure (SearchPath.append old path)
+       else pure (c.setPath.getD old)
+       if old != new || c.forceRpath != !legacy.isEmpty then
+@@ -215,9 +213,10 @@
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+         else Dynamic.prependNames input (if c.forceRpath then 15 else 29) [path] c.pageSize
+-  if c.printNeeded then needed.forM line
++  let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
++  if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
+   if !c.removeNeeded.isEmpty then
+-    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure (needed.any c.removeNeeded.contains))
++    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+       (Dynamic.remove · false c.removeNeeded)
+   if !c.replacements.isEmpty then
+     let request := Dynamic.replaceNeeded c.replacements
