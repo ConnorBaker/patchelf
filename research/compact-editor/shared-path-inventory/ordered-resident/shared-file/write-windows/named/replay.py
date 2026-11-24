@@ -24,7 +24,7 @@ def audit(d, trial, work):
     if trial: run('git','apply',HERE/'named.patch',cwd=d)
     proof=d/'editor/proofs'
     b=proof/'.lake/packages/batteries';b.parent.mkdir(parents=True)
-    run('git','clone','--quiet','--shared',REPO/'editor/proofs/.lake/packages/batteries',b)
+    run('git','clone','--quiet','--shared',REPO/'editor/proofs/.lake/packages/batteries',b,cwd=d)
     run('git','-C',b,'checkout','--detach','--quiet','4af7237d146261353907b06a01b6f3fc06cfa067')
     if not trial:
         run('lake','build','patchelf',cwd=d/'editor')
