@@ -28,6 +28,21 @@ def check(editor, main, provider, work):
         fields = data[start:start + desc_size].split(b"\0")
         return fields[fields.index(b"libfoo.so") + 1]
 
+    # The note is built from the state reached after path/dependency edits.
+    compound = work / "compound"
+    shutil.copy2(main, compound)
+    alias = directory / "libfresh.so"
+    shutil.copyfile(lib, alias)
+    command(editor, "--build-resolution-cache", "--replace-needed", "libfoo.so", alias.name,
+            "--set-rpath", str(directory), compound)
+    data = command("readelf", "-p", ".note.nixos.ldcache", compound).stdout
+    assert b"=" + bytes(alias) in data and b"libfoo.so" not in data
+    assert alias.name.encode() in command(editor, "--print-needed", compound).stdout.splitlines()
+    # This observable refusal is determined by the flags even on a valid source.
+    before = compound.read_bytes()
+    conflict = command(editor, "--force-rpath", "--build-resolution-cache", compound, check=False)
+    assert conflict.returncode and b"cannot be combined" in conflict.stderr and compound.read_bytes() == before
+
     exact = b"=" + bytes(lib)
     for name, path, expected in [("leading", f":{directory}", b"?:" + exact),
                                  ("trailing", f"{directory}:", exact + b":?")]:

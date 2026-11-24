@@ -97,17 +97,18 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
         assert first not in readelf(orphan)[0] and f'File: {first}  ' in run(['readelf', '-WV', orphan]).stdout
         orphans.append(orphan)
 
-    # A marker alone is a conservative cache signal. Only operations which
-    # invalidate an upstream resolution cache must refuse this profile.
-    marked = root / 'marked'
-    marked.write_bytes(plain.read_bytes() + b'NixOS\0')
+    # A literal owner string in a trailer has no ELF note identity.
+    def incidental_marker(original, marked):
+        marked.write_bytes(original.read_bytes() + b'NixOS\0')
+        for args in [('--remove-needed', 'absent.so'), ('--remove-needed', unused), ('--remove-rpath',)]:
+            control = root / 'plain-out'
+            dest = root / 'marked-out'
+            run([compact, *args, '--output', control, original])
+            run([compact, *args, '--output', dest, marked])
+            assert dest.read_bytes() == control.read_bytes() + b'NixOS\0'
+
+    incidental_marker(plain, root / 'marked')
     dest = root / 'marked-out'
-    run([compact, '--remove-needed', 'absent.so', '--output', dest, marked])
-    assert dest.read_bytes() == marked.read_bytes()
-    for args in [('--remove-needed', unused), ('--remove-rpath',)]:
-        dest.write_bytes(b'sentinel')
-        result = run([compact, *args, '--output', dest, marked], ok=False)
-        assert result.returncode and 'cache' in result.stderr and dest.read_bytes() == b'sentinel'
 
     # The RELATIVE relocation makes a live pointer to the DT_RELAENT operand.
     # Stable row deletion would replace the word it observes with DT_RELACOUNT.
@@ -132,15 +133,7 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
     refused = run([compact,'--remove-rpath','--output',dest,observer],ok=False)
     assert refused.returncode and 'relocation' in refused.stderr and dest.read_bytes() == b'sentinel'
 
-    marked = bin_dir / 'cache-marked'
-    marked.write_bytes(source.read_bytes() + b'NixOS\0')
-    dest = bin_dir / 'cache-output'
-    run([compact, '--remove-needed', 'not-a-needed-name', '--output', dest, marked])
-    assert dest.read_bytes() == marked.read_bytes()
-    for args in [['--remove-needed', unused], ['--remove-rpath']]:
-        dest.write_bytes(b'previous output')
-        result = run([compact, *args, '--output', dest, marked], ok=False)
-        assert result.returncode and 'cache' in result.stderr and dest.read_bytes() == b'previous output'
+    incidental_marker(source, bin_dir / 'cache-marked')
 
     moved = root.rename(work / 'deletion-moved')
     def relocated(file):

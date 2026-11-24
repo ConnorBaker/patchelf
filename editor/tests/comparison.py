@@ -1,6 +1,7 @@
 """Compare the compact file editor with pinned upstream and the native ELF loader (Linux ELF64 LSB)."""
 import argparse
 import deletion
+import resolution_note
 import prepend
 import dynamic_objects
 import interpreter
@@ -487,6 +488,7 @@ def main():
         store_hashes(reference, args.editor.resolve(), work, scanner)
         relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
         program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
+        resolution_note.check(reference, args.editor.resolve(), work, run, sections)
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
