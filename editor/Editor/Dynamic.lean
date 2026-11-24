@@ -202,10 +202,12 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Reading Im
   let load ← geometryLoad tables header dyn st ptr len
   return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩
 
-private def image (b : ByteArray) : E Image := do
+private def imageAt (b : Header.View) : E Image := do
   let tables ← Header.readDirectory b
   let g ← (geometryQuery tables).run.run b
-  return {g with pool := g.strtab.file.bytes b}
+  return {g with pool := b.area g.strtab.file}
+
+private abbrev image (b : ByteArray) := imageAt b
 
 private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
   (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
@@ -1083,10 +1085,11 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let loadAlign := if pageSize.isSome && (← f.read src 16 2) == 3 then
     ps.foldl (fun a p => max a p.alignment) requested else requested
   require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
-  for area in [Area.mk 0 f.headerSize,pht] do
+  let phdrs := ps.toList.filter (·.kind == 6)
+  let phtVA := match phdrs with | [ph] => ph.va | _ => base+pht.pos
+  for (area,va) in [(Area.mk 0 f.headerSize,base),(pht,phtVA)] do
     let owner ← unique (loads.filter (fun p => p.file.overlaps area)) "ambiguous file header or PHT"
-    let (_,atFile) ← mapped ps ⟨base+area.pos,area.len⟩
-    let va := base+area.pos
+    let (_,atFile) ← mapped ps ⟨va,area.len⟩
     require (owner.file.covers area && owner.info &&& 4 != 0 && atFile == area.pos &&
       Header.pageSizes.all (fun q => !Header.compatible ps q ||
         Header.filePagesWith ps q (fun flags => flags &&& 4 != 0) area.pos va area.len))
@@ -1129,7 +1132,7 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
   let off := if together then jointOff+pad else up first.file.stop f.width
   require (off%f.width == 0) "unaligned active program table"
   let va := base+off
-  require (support.destinations.all fun d => !d.overlaps ⟨base+pht.pos,pht.len⟩ && !d.overlaps ⟨va,size⟩)
+  require (support.destinations.all fun d => !d.overlaps ⟨phtVA,pht.len⟩ && !d.overlaps ⟨va,size⟩)
     "a relocation writes the old or new active program table"
   let segOff := if together then jointOff else up src.size align
   let segVa := if together then base+segOff else Header.firstFree occupied endVA align payload.size
@@ -1151,11 +1154,11 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
       "a defined object or relocation refers to the header LOAD gap"
     let i := first.base-pht.pos
     table := emit table [f.putWord i (f.rowSize true) extra.stop, f.putWord i f.memorySize extra.stop]
-  match ps.toList.filter (·.kind == 6) with
+  match phdrs with
   | [] =>
     require ((← f.read src 16 2) == 2 || !(ps.any (·.kind == 3))) "PIE lacks explicit PT_PHDR"
   | [ph] =>
-    require (ph.base < first.base && ph.file == pht && ph.extent == pht.len && ph.va == base+pht.pos &&
+    require (ph.base < first.base && ph.file == pht && ph.extent == pht.len &&
       ph.info &&& 4 != 0 && ps.all (fun p => p.kind != 2 || ph.base < p.base) &&
       (ph.alignment ≤ 1 || (pow2 ph.alignment && va%ph.alignment == off%ph.alignment)))
       "original PT_PHDR does not describe the active table"

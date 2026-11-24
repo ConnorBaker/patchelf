@@ -1,13 +1,6 @@
 import FileReading
 open Editor.Header Acquisition
-namespace Wheel
-/-- A read-only byte sequence observed by its extent and half-open windows. -/
-@[ext] structure View where
-  size : Nat
-  read : Nat → Nat → ByteArray
-
-namespace View
-def source (b : ByteArray) : View := ⟨b.size,b.extract⟩
+namespace Editor.Header.View
 theorem source_size (b : ByteArray) : (source b).size = b.size := rfl
 
 def cut (v : View) (start stop : Nat) : View :=
@@ -50,20 +43,13 @@ def schedule (b : ByteArray) (ws : Writes) := ws.foldl write (source b)
 theorem schedule_eq (b : ByteArray) (ws : Writes) : schedule b ws = source (emit b ws) :=
   List.foldl_hom source write_source
 
-def run (v : View) : Query α → α
-  | .done a => a
-  | .bytes a k => v.run (k (v.read a.pos a.stop))
+abbrev run (v : View) (q : Query α) := q.run v
 
-theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := by
-  induction q with
-  | done => rfl
-  | bytes a k ih => exact ih _
+theorem run_source (b : ByteArray) (q : Query α) : (source b).run q = q.run b := rfl
 
-end View
-end Wheel
+end Editor.Header.View
 
 namespace Fit
-open Wheel
 def projected (src : ByteArray) (ws : Writes) (a : Area) :=
   (View.schedule src ws).read a.pos a.stop
 

@@ -65,6 +65,16 @@ def parseName (s : String) : Except String UInt8 :=
   | some n => .ok n
   | none => .error "unrecognized OS ABI"
 
+/-- A read-only byte sequence observed by its extent and half-open windows. -/
+@[ext] structure View where
+  size : Nat
+  read : Nat → Nat → ByteArray
+
+def View.source (b : ByteArray) : View := ⟨b.size,b.extract⟩
+instance : Coe ByteArray View := ⟨View.source⟩
+
+@[simp] theorem View.read_source (b : ByteArray) (i j : Nat) : (b : View).read i j = b.extract i j := rfl
+
 structure Area where
   pos : Nat
   len : Nat
@@ -72,6 +82,9 @@ structure Area where
 
 def Area.stop (s : Area) := s.pos + s.len
 def Area.bytes (s : Area) (b : ByteArray) := b.extract s.pos s.stop
+def View.area (v : View) (s : Area) := v.read s.pos s.stop
+@[simp] theorem View.area_source (b : ByteArray) (a : Area) : (View.source b).area a = a.bytes b := rfl
+
 def Area.overlaps (s t : Area) := s.len > 0 && t.len > 0 && s.pos < t.stop && t.pos < s.stop
 def Area.covers (s t : Area) := s.pos ≤ t.pos && t.stop ≤ s.stop
 
@@ -289,21 +302,22 @@ def entries (f : Format) (fileSize : Nat) (program : Bool) (spec : TableSpec) (b
     rows := rows.push (← readEntry f fileSize program (spec.pos+start) bytes start)
   return (⟨spec.pos,spec.stride*spec.count⟩,rows)
 
-def table (b head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
+def table (b : View) (head : ByteArray) (program : Bool) : Except String (Area × Array Entry) := do
   let f := format head
   let t ← tableSpec head program
   unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ b.size do
     throw "unsupported ELF table"
-  entries f b.size program t (b.extract t.pos (t.pos+t.stride*t.count))
+  entries f b.size program t (b.read t.pos (t.pos+t.stride*t.count))
 
-private def openDirectory (b : ByteArray) (editing : Bool) : Except String ((Area × Array Entry) × (Area × Array Entry)) := do
-  let head := b.extract 0 64
+private def checkedDirectory (editing : Bool) (head : ByteArray) (read : Bool → Except String (Area × Array Entry)) := do
   check head
   if editing && !editFormat head then throw "dynamic editing requires little-endian ELF64"
-  return (← table b head true, ← table b head false)
+  return (← read true, ← read false)
 
-def readDirectory (b : ByteArray) := openDirectory b false
-def directory (b : ByteArray) := openDirectory b true
+private def openDirectory (b : View) (editing : Bool) := checkedDirectory editing (b.read 0 64) (table b (b.read 0 64))
+
+def readDirectory (b : View) := openDirectory b false
+def directory (b : View) := openDirectory b true
 
 /-- A field can be acquired without consulting any byte in the replaced window. -/
 theorem Area.bytes_replace (s : Area) (pre old new post : ByteArray) (width : new.size = old.size)
@@ -344,7 +358,7 @@ theorem table_replace (pre old new post : ByteArray) (width : new.size = old.siz
     simp only [h,Bool.or_eq_true,decide_eq_true_eq] at disjoint
     have bytes := (Area.mk t.pos (t.stride*t.count)).bytes_replace pre old new post width disjoint
     simp only [Area.bytes,Area.stop] at bytes
-    simp only [bind,Except.bind,ByteArray.size_append,width,bytes]
+    simp only [bind,Except.bind,View.source,ByteArray.size_append,width,bytes]
 
 theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : new.size = old.size)
     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :
@@ -352,8 +366,9 @@ theorem directoryFrame (editing : Bool) (pre old new post : ByteArray) (width : 
   have afterHead : 64 ≤ pre.size := (Bool.and_eq_true_iff.mp free).1 |> of_decide_eq_true
   have head := (Area.mk 0 64).bytes_replace pre old new post width (.inl afterHead)
   change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
-  simp only [openDirectory,table_replace pre old new post width free]
-  rw [head]
+  apply congr (congrArg (checkedDirectory editing) head)
+  funext p
+  exact table_replace pre old new post width free p
 
 theorem directory_replace (pre old new post : ByteArray) (width : new.size = old.size)
     (free : directoryFree (pre ++ old ++ post) pre.size old.size = true) :

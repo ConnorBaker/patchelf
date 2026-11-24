@@ -35,15 +35,6 @@ theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n
   rw [n.table (some none) (fun d s pool rows => do let path ← readPath pool rows; return some (← use d s path))]
   rw [seen]; rfl
 
-private def scopeAt (v : View) : Except String Section.Scope := do
-  let head := v.read 0 64
-  let rows := do Header.check head; v.tableAt head false
-  let ss := (← rows).2
-  let a := (← Section.stringTable head ss).file
-  return (ss,v.read a.pos a.stop)
-
-private theorem scope_source (src : ByteArray) : scopeAt (View.source src) = namedScope src := rfl
-
 private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
   have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
     by_cases h : j < b.size
@@ -53,7 +44,7 @@ private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64)
 
 def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let v := View.schedule src ws
-  let ⟨scope,scopeAt⟩ ← acquire (scopeAt v)
+  let ⟨scope,scopeAt⟩ ← acquire (Section.scope v)
   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
   let pool := v.read str.file.pos str.file.stop
@@ -63,7 +54,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let ⟨rs,hrows⟩ ← acquire (queryWords fmt (v.read dyn.file.pos dyn.file.stop))
   return ⟨dyn,str,pool,rs,by simp only [pool,v,View.schedule_eq]; rfl, fmt,
     by simp only [fmt,v,View.schedule_eq]; exact format_head _,fun noBits use => by
-    simp only [v,View.schedule_eq,scope_source] at scopeAt
+    simp only [v,View.schedule_eq] at scopeAt
     simp only [pool,fmt,v,View.schedule_eq,View.source] at db sb endByte aligned hrows ⊢
     simp [-ByteArray.size_extract,withNamedInput,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
       require,bind,Except.bind,pure,Except.pure]⟩
