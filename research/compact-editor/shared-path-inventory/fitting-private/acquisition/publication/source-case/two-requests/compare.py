@@ -24,7 +24,7 @@ def inspect(path):
     assert b"File: "+z(pool,vi)+b" " in v and b"PKG_1" in v
     return (pi,ni,vi),(z(pool,pi),z(pool,ni),z(pool,vi)),pool,ps[4]
 
-def package(p, shared):
+def package(p, shared, extra=""):
     dirname = "a-long-directory/"+("prefix-libvalue.so" if shared else "prefix-libvalue.sx")
     path = b"$ORIGIN/"+dirname.encode()
     (p/dirname).mkdir(parents=True); (p/"new").mkdir()
@@ -33,7 +33,7 @@ def package(p, shared):
         (p/"provider.c").write_text(f"int answer(void){{return {value};}}\n")
         run(["cc","-fuse-ld=bfd","-fPIC","-shared","-nostdlib","-Wl,--build-id=none,--version-script=provider.map",
              b"-Wl,-soname,"+name,"provider.c","-o",p/parent/name.decode()],p)
-    (p/"client.c").write_text("extern int answer(void); int bound(void){return answer();}\n")
+    (p/"client.c").write_text(extra+"extern int answer(void); int bound(void){return answer();}\n")
     run(["cc","-fuse-ld=bfd","-fPIC","-shared","-nostdlib","-Wl,--build-id=none,--enable-new-dtags",
          b"-Wl,-rpath,"+path,"client.c","-L"+dirname,b"-l:"+OLD,"-o","source.so"],p)
     return path
@@ -88,12 +88,13 @@ def test(p,exe,shared,compact):
     print(shared, "fixed-index comparison",ids,nam[0],load(hyp))
 
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("editors", nargs="+", type=Path)
-parser.add_argument("--upstream", type=Path)
-a = parser.parse_args()
-for exe,compact in [(exe,True) for exe in a.editors]+([(a.upstream,False)] if a.upstream else []):
-    print(exe)
-    for shared in [True, False]:
-        with tempfile.TemporaryDirectory() as w:
-            test(Path(w),exe.resolve(),shared,compact)
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("editors", nargs="+", type=Path)
+    parser.add_argument("--upstream", type=Path)
+    a = parser.parse_args()
+    for exe,compact in [(exe,True) for exe in a.editors]+([(a.upstream,False)] if a.upstream else []):
+        print(exe)
+        for shared in [True, False]:
+            with tempfile.TemporaryDirectory() as w:
+                test(Path(w),exe.resolve(),shared,compact)

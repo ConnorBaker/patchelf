@@ -1,0 +1,25 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -10 +10 @@
+-    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) : Command :=
++    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := []) : Command :=
+@@ -12 +12 @@
+-    [] [] {} false false false path none []
++    replacements [] {} false false false path none []
+@@ -56 +56 @@
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) : IO UInt32 := do
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) : IO UInt32 := do
+@@ -58 +58 @@
+-    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path)
++    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path replacements)
+@@ -73,3 +73,4 @@
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path) := by
+-  let action := fileAction file build flag pg versions keepOld abi path
++    {replacements : List (ByteArray × ByteArray)}
++    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements))) :
++    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements) := by
++  let action := fileAction file build flag pg versions keepOld abi path replacements
+@@ -94 +95 @@
+-  singleCommand args nonempty file build flag pg versions false none none
++  singleCommand (replacements := []) args nonempty file build flag pg versions false none none

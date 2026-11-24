@@ -1,0 +1,28 @@
+--- Resident.lean
++++ Resident.lean
+@@ -43 +42,0 @@
+-/-- Resident requests keep this pool and produce only the elected encoded-word assignments. -/
+@@ -45,2 +44 @@
+-    (winner : Reference → Nat) (keep : Bool)
+-    (plain : ∀ r ∈ rs, (request (role r,spelling r)).2 ≠ spelling r → keep = false ∨ role r = .dynamic 29)
++    (winner : Reference → Nat)
+@@ -51 +49 @@
+-    assign f pool rs request keep = .ok (pool, rs.foldl (writes f request winner) []) := by
++    assign f pool rs request false = .ok (pool, rs.foldl (writes f request winner) []) := by
+@@ -67,5 +64,0 @@
+-      obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
+-          (keep && role r == .dynamic 14) = false := by
+-        rcases plain r hr hs with h|h
+-        · simp [h]
+-        · rw [h]; cases keep <;> decide
+@@ -76 +69 @@
+-        Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
++        Bool.not_false,Bool.true_eq,Bool.false_or,ite_true]
+@@ -86,7 +78,0 @@
+-
+-theorem firstStored_of_read {pool : ByteArray} {i : Nat} {name : ByteArray}
+-    (h : StringPool.lookup pool i = .ok name) : firstStored pool i name = some i := by
+-  unfold firstStored atIndex
+-  split <;> rename_i eq <;> rw [h] at eq
+-  · cases eq; simp
+-  · contradiction
