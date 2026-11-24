@@ -1,0 +1,110 @@
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+index 8a9a08525..1a1acb787 100644
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -222,11 +222,13 @@ def read (b : ByteArray) : E Names := do (← image b).names
+ private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
+ 
+ /-- A checked SET or first ADD can reread a distinct named pool after writing the path. -/
+-def pathNames? (b : ByteArray) (allowSet := false) (firstAdd := false) : E (Option Names) :=
+-  withPath b fun dyn str _ => do
++def pathNames? (b : ByteArray) (allowSet := false) (firstAdd := false) (append := false) : E (Option Names) :=
++  withPath b fun dyn str path => do
+     let v ← image b
+     require (dyn.base == v.dynamic.base && (allowSet || (firstAdd && !v.has 15 && !v.has 29) || str.base == v.strtab.base)) "named path owners differ"
+-    v.names
++    let ns ← v.names
++    if append then require ((ns.lookup 29 <|> ns.lookup 15).all (· == path)) "named and linked original search paths differ"
++    return ns
+ 
+ /-- The named inputs to cache resolution must agree with their runtime owners. -/
+ def namedNames? (b : ByteArray) : E (Option Names) := do
+diff --git a/editor/Main.lean b/editor/Main.lean
+index 0b94b1fda..b676dbbcd 100644
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -260,7 +260,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
+   let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check) else pure none
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
+   let names := paths.getD []
+   let oldPath := names.lookup 29 <|> names.lookup 15
+   let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
+diff --git a/editor/proofs/FirstPath.lean b/editor/proofs/FirstPath.lean
+index 950794104..bebaba7a0 100644
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -18,26 +18,31 @@ private def firstCommand (file : String) (add force print debug : Bool) (page :
+   CommandLaw.fileCommand (some file) false page (debug := debug) (keepOld := true) (force := force) (print := print)
+     (path := if add then none else some path) (addition := if add then some path else none)
+ 
++private theorem prepareInput (h : Dynamic.pathNames? src allow first = .ok (some ns))
++    (agrees : ∀ p, (ns.lookup 29 <|> ns.lookup 15) = some p → Dynamic.printPath? src = .ok (some p)) :
++    Dynamic.pathNames? src true false true = .ok (some ns) ∧ Dynamic.pathNames? src true = .ok (some ns) := by
++  unfold Dynamic.pathNames? Dynamic.printPath? withPath withNamedInput at *
++  simp only [bind, Except.bind, pure, Except.pure] at *
++  repeat' first | split at h <;> simp_all | contradiction
++  cases hI : image src <;> simp_all [require, pure, Except.pure, throw]
++  repeat' split at * <;> simp_all
++  all_goals simp_all [Option.all_eq_false]
++  obtain ⟨p, lookup, different⟩ := (by assumption : ∃ p, _ ∧ ¬ p = _)
++  exact different (agrees p lookup).symm
++
+ /-- Appending to the original elected search path has the same complete edit as setting its combined value. -/
+ theorem appendPathCommand (file : String) (src component : ByteArray) (force print debug : Bool) (page : Option Nat) {names : Dynamic.Names}
+-    (original : Dynamic.pathNames? src true = .ok (some names)) :
++    (original : Dynamic.pathNames? src true = .ok (some names))
++    (agrees : ∀ p, (names.lookup 29 <|> names.lookup 15) = some p → Dynamic.printPath? src = .ok (some p)) :
+     let path := SearchPath.append ((names.lookup 29 <|> names.lookup 15).getD .empty) component
+     fileEdit src (firstCommand file true force print debug page component) = fileEdit src (firstCommand file false force print debug page path) := by
+-  simp [fileEdit,firstCommand,CommandLaw.fileCommand,original,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
++  simp [fileEdit,firstCommand,CommandLaw.fileCommand,original,(prepareInput original agrees).1,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+ 
+ private theorem lookupAbsent (ns : Dynamic.Names) (k : Nat)
+     (h : ns.filterMap (fun x => if x.1 == k then some x.2 else none) = []) : ns.lookup k = none := by
+   simp at h ⊢
+   exact fun a b row eq => h a b row eq.symm
+ 
+-private theorem weakenPath {src names} (original : Dynamic.pathNames? src false true = .ok (some names)) :
+-    Dynamic.pathNames? src true false = .ok (some names) := by
+-  unfold Dynamic.pathNames? withPath withNamedInput at *
+-  simp only [bind, Except.bind, pure, Except.pure] at *
+-  repeat' first | split at original <;> simp_all | contradiction
+-  cases h : image src <;> simp_all [require, pure, Except.pure, throw]
+-  repeat' split at * <;> simp_all
+-
+ theorem firstPathCommand (file : String) (src path : ByteArray) (force print debug : Bool) (page : Option Nat) {v : Image} {names : Dynamic.Names}
+     (original : image src = .ok v) (noLegacy : Image.has v 15 = false) (noNew : Image.has v 29 = false)
+     (named : Dynamic.pathNames? src true false = .ok (some names))
+@@ -47,10 +52,11 @@ theorem firstPathCommand (file : String) (src path : ByteArray) (force print deb
+   have input := (firstPathReaders src original noLegacy noNew).trans named
+   have h₁ := lookupAbsent names 15 legacy
+   have h₂ := lookupAbsent names 29 runpath
++  have agreed : ∀ p, (names.lookup 29 <|> names.lookup 15) = some p → Dynamic.printPath? src = .ok (some p) := by simp [h₁,h₂]
+   have projected (c : Command) : change src c = (·.getD src) <$> fileEdit src c := by
+     cases h : Command.printInterpreter c <;> simp [change,fileEdit,withHeader,h,← bind_pure_comp,bind_assoc,-afterInterpreterPrint]
+   have eq : fileEdit src (firstCommand file true force print debug page path) = fileEdit src (firstCommand file false force print debug page path) := by
+-    simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (weakenPath input)
++    simpa [h₁,h₂,SearchPath.append,show ByteArray.empty.isEmpty = true from rfl] using appendPathCommand file src path force print debug page (prepareInput input agreed).2 agreed
+   exact (projected _).trans ((congrArg (fun act => (·.getD src) <$> act) eq).trans (projected _).symm)
+ 
+ private def emptyCommand (file : String) (keep add : Bool) :=
+@@ -86,13 +92,13 @@ theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWit
+     have absent15 := lookupAbsent ns 15 legacy
+     have absent29 := lookupAbsent ns 29 modern
+     simp only [beq_iff_eq] at legacy modern
+-    have input : Dynamic.pathNames? src (!add || keep) = .ok (some ns) := by
++    have input : Dynamic.pathNames? src (!add || keep) (append := keep && add && (!add || keep)) = .ok (some ns) := by
+       cases keep <;> cases add
+       · exact names
+       · exact names
+       · exact names
+-      · exact weakenPath names
+-    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.true_or,Bool.false_or] at input
++      · exact (prepareInput names (by simp [absent15,absent29])).1
++    cases keep <;> cases add <;> simp only [Bool.not_false,Bool.not_true,Bool.true_or,Bool.false_or,Bool.true_and,Bool.false_and] at input
+     all_goals simp [fileEdit,emptyCommand,fileCommand,head,input,absent15,absent29,SearchPath.append,legacy,modern,
+       cache,shown,ResolutionCache.edit,IO.ofExcept,show (pure src : Except String ByteArray) = .ok src from rfl,
+       show ByteArray.empty.isEmpty = true from rfl]

@@ -44,7 +44,9 @@ with TemporaryDirectory(prefix='patchelf-add-split-') as tmp:
                     if tool==tools[-1] and op in prior_outputs:assert not r.returncode and out.read_bytes()==prior_outputs[op]
                     if not prior and tool==tools[-1]:
                         assert (r.returncode==0)==same and (not same or value==target)
-                    if prior and tool==tools[-1]:assert r.returncode and 'named old-path owners disagree' in r.stderr
+                    if prior and tool==tools[-1]:
+                        source_mismatch = disagreement and op == 'add' and 'named and linked original search paths differ' in r.stderr
+                        assert r.returncode and (source_mismatch or 'named old-path owners disagree' in r.stderr)
                     called=call(out) if not r.returncode else None
                     if not prior and tool==tools[-1] and same:assert called==61
                     if tool==tools[0] and disagreement:
