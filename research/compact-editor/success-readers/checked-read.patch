@@ -1,0 +1,88 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -826,6 +826,13 @@
+ abbrev witness (action : E α) : E { x // action = .ok x } :=
+   MonadAttach.attach (m := ExceptT String Id) action
+ 
++/-- Read once, preserving the reader's own failure. A successful comparison
++    supplies the proof to the continuation; a mismatch reports the caller's error. -/
++abbrev verifyRead [DecidableEq α] (read : E α) (wanted : α) (mismatch : String)
++    (k : read = .ok wanted → β) : E β := do
++  let ⟨actual,h⟩ ← witness read
++  if eq : actual = wanted then return k (eq ▸ h) else throw mismatch
++
+ abbrev PathWindow := ByteArray × ByteArray × ByteArray
+ 
+ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List PathWindow :=
+@@ -1206,9 +1213,7 @@
+   let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
+   have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
+   let out ← write src st.2.2 st.1.table.2 st.1.entry old
+-  let ⟨fresh,hf⟩ ← witness (prefixWords out)
+-  if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
+-  else throw "emitted DYNAMIC words differ"
++  verifyRead (prefixWords out) (wanted old) "emitted DYNAMIC words differ" fun read => ⟨out,old,input,read⟩
+ 
+ def checkedDebug (src : ByteArray) := checkedWords src debugWords fun b ps ss dyn old =>
+   if old.any (fun r => r.1 == 21) then pure b else insertPrefix b ps ss dyn old [(21,0)]
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -158,7 +158,7 @@
+     rw [insertPrefix,permission]
+     simp only [bind,Except.bind,pure,Except.pure,payload,area,Nat.zero_mul,Nat.add_zero,write]
+   have input : wordsIn (format src) (s.entry.file.bytes src) = .ok old := sourceBytes ▸ oldRead
+-  simp only [addDebug,checkedDebug,checkedWords,witness_ok site,bind,Except.bind,witness_ok input,absent,
++  simp only [addDebug,checkedDebug,checkedWords,verifyRead,witness_ok site,bind,Except.bind,witness_ok input,absent,
+     Bool.false_eq_true,↓reduceDIte,insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]
+   rfl
+ 
+@@ -340,7 +340,7 @@
+     have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
+     rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
+     exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
+-  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
++  simp only [noDefaultLib,checkedWords,verifyRead,witness_ok site,bind,Except.bind,witness_ok source,update,
+     witness_ok parsed,↓reduceDIte,pure,Except.pure]
+   rfl
+ 
+--- a/editor/Editor/ResolutionNote.lean
++++ b/editor/Editor/ResolutionNote.lean
+@@ -66,9 +66,7 @@
+   if h : original = ⟨some (some desc),[desc]⟩ then return ⟨src,h ▸ hs⟩
+   unless original == ⟨none,[]⟩ do throw stale
+   let out ← insert src desc pageSize
+-  let ⟨current,ho⟩ ← Dynamic.witness (inspect out)
+-  if h : current = ⟨some (some desc),[desc]⟩ then return ⟨out,h ▸ ho⟩
+-  else throw "inconsistent emitted resolution note"
++  Dynamic.verifyRead (inspect out) ⟨some (some desc),[desc]⟩ "inconsistent emitted resolution note" fun h => ⟨out,h⟩
+ 
+ def publish (src descriptor : ByteArray) (pageSize : Option Nat := none) : E ByteArray :=
+   Subtype.val <$> checked src descriptor pageSize
+--- a/editor/Editor/SymbolRename.lean
++++ b/editor/Editor/SymbolRename.lean
+@@ -63,9 +63,8 @@
+     let rebuild := if h.kind == 5 then SymbolHash.sysv else SymbolHash.gnu
+     return (h,← rebuild (Header.format mid) (h.file.bytes mid) wanted.names)
+   let out ← Dynamic.writeHashes mid writes
+-  let ⟨actual,result⟩ ← Dynamic.witness (read out)
+-  if h : actual = wanted then return ⟨out,old,source,result.trans (congrArg Except.ok h)⟩
+-  throw "emitted ELF does not realize requested symbol lookup"
++  Dynamic.verifyRead (read out) wanted "emitted ELF does not realize requested symbol lookup" fun reading =>
++    ⟨out,old,source,reading⟩
+ 
+ def edit (src : ByteArray) (renames : NameMap) (pageSize : Option Nat := none) : E ByteArray :=
+   Subtype.val <$> checked src renames pageSize
+--- a/editor/Editor/SymbolVersion.lean
++++ b/editor/Editor/SymbolVersion.lean
+@@ -47,9 +47,8 @@
+   let f := Header.format src
+   let raw := encode f want
+   let out ← Dynamic.writeSymbolTables src [(ver,raw)] true
+-  let ⟨actual,reading⟩ ← Dynamic.witness (read out)
+-  if h : actual = want then return ⟨out,old,former,reading.trans (congrArg Except.ok h)⟩
+-  throw "emitted symbol version does not match the request"
++  Dynamic.verifyRead (read out) want "emitted symbol version does not match the request" fun reading =>
++    ⟨out,old,former,reading⟩
+ 
+ def clear (src : ByteArray) (names : List ByteArray) : E ByteArray :=
+   if names.isEmpty then .ok src else Subtype.val <$> checked src names

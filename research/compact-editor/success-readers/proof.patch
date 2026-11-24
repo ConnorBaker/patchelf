@@ -1,0 +1,78 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -859,6 +859,10 @@
+   if src == out then return
+   require ((← old.dynamicObjects src) == (← fresh.dynamicObjects out)) "changed initialized DYNAMIC object"
+ 
++private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
++    observe src = .ok (readings rs) := by
++  rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
++
+ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) :
+     E { out // Realizes src out request ∧ StoredPaths src out request } := do
+   let ⟨v,hv⟩ ← witness (image src)
+@@ -878,8 +882,7 @@
+   let ⟨again,ha⟩ ← witness (fresh.references out)
+   let ws := windows v fresh out clean
+   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
+-    return ⟨out,⟨old,by rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl,
+-      by rw [observe,hf]; change (do return readings (← fresh.references out)) = _; rw [ha]; exact congrArg Except.ok h.1⟩,
++    return ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,
+       ws,by simp only [pathWindows,hv,hr,hRs,hf,bind,Except.bind,pure,Except.pure]; rfl,
+       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
+   else throw "emitted ELF does not realize requested live names"
+@@ -1092,8 +1095,7 @@
+   let ⟨refs,hr⟩ ← witness (v.references src)
+   let old := readings refs
+   have input : entryValues src = .ok es := by rw [entryValues,hv]; exact he
+-  have names : observe src = .ok old := by
+-    rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
++  have names := observedAt hv hr
+   if absent : es.all (keepEntry paths needed) then
+     require (!paths || !cacheMarker src) "cache-bearing ELF requires invalidation"
+     if held : old.all (keepName paths needed) then
+@@ -1108,8 +1110,7 @@
+   let ⟨refs',hr'⟩ ← witness (fresh.references out)
+   if h : es' = filtered ∧ readings refs' = wanted then
+     return ⟨out,⟨es,input,by rw [entryValues,hf]; exact he'.trans (congrArg Except.ok h.1)⟩,
+-      old,names,by rw [observe,hf]; change (do return readings (← fresh.references out)) = _
+-                   rw [hr']; exact congrArg Except.ok h.2⟩
++      old,names,(observedAt hf hr').trans (congrArg Except.ok h.2)⟩
+   else throw "compacted ELF does not realize the requested deletion"
+ 
+ def remove (src : ByteArray) (paths : Bool) (needed : List ByteArray) : E ByteArray :=
+@@ -1307,10 +1308,6 @@
+   ∃ old operands, observe src = .ok old ∧ observe out = .ok (insertedNames terminal tag names old) ∧
+     retainedOperands src = .ok operands ∧ retainedOperands out names.length terminal = .ok operands
+ 
+-private theorem observedAt {src v rs} (hi : image src = .ok v) (hr : v.references src = .ok rs) :
+-    observe src = .ok (readings rs) := by
+-  rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+-
+ def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal : Bool := false) :
+     E {out // Prepended src out tag names terminal} := do
+   let ⟨v,hv⟩ ← witness (image src)
+--- a/editor/Editor/Interpreter.lean
++++ b/editor/Editor/Interpreter.lean
+@@ -185,17 +185,10 @@
+ theorem changed_size_reads {src path out : ByteArray} {s : Site} {pageSize : Option Nat}
+     (selected : site src = .ok s) (width : s.entry.file.len ≠ path.size+1)
+     (done_ : set src path pageSize = .ok out) : Reads out path := by
+-  cases ht : rows src true with
+-  | error => simp [set,selected,ht,bind,Except.bind] at done_
+-  | ok t =>
+-    cases hp : firstInterp t with
+-    | error => simp [set,selected,ht,hp,bind,Except.bind] at done_
+-    | ok p =>
+-      cases hr : resize src path s t p pageSize with
+-      | error => simp [set,selected,ht,hp,width,hr,bind,Except.bind] at done_
+-      | ok b =>
+-        simp [set,selected,ht,hp,width,hr,bind,Except.bind,pure,Except.pure] at done_
+-        exact done_ ▸ b.property
++  simp only [set,selected,bind,Except.bind,pure,Except.pure] at done_
++  split at done_ <;> try contradiction
++  split at done_ <;> try contradiction
++  split at done_ <;> grind
+ 
+ private theorem middle (pre raw post : ByteArray) :
+     (pre ++ raw ++ post).extract pre.size (pre.size+raw.size) = raw := by
