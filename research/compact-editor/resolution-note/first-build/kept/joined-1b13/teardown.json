@@ -1,0 +1,37 @@
+{
+  "removed": "/tmp/patchelf-flagged-note.wnYSVzGU",
+  "registered_checkouts_removed": 0,
+  "scratch_branches_removed": 0,
+  "generated_roots_removed": 1,
+  "unique_inodes": 9483,
+  "paths_removed": 9483,
+  "allocated_bytes_unlinked": 685391872,
+  "outside_hardlinked_bytes": 0,
+  "concurrent_filesystem_free_delta": 684998656,
+  "using_at_release": [],
+  "supported_scope_fresh": {
+    "registered": [
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/Packages/patchelf-lean-rebased"
+    ],
+    "external_search": "all user-owned patchelf-named directories and all top-level symlinks in /tmp, all user-owned directories and top-level symlinks in /dev/shm, registered checkouts and the patchelf-research cache",
+    "root_count": 29,
+    "resolved_symlinks": 449,
+    "incoming": [],
+    "errors": []
+  },
+  "expanded_temporary_roots": {
+    "registered": [
+      "/home/connorbaker/Packages/patchelf",
+      "/home/connorbaker/Packages/patchelf-lean-audit",
+      "/home/connorbaker/Packages/patchelf-lean-rebased"
+    ],
+    "external_search": "all identified patchelf, sibling worker and Lean SDK experiment directories and all top-level symlinks in /tmp, all user-owned directories and top-level symlinks in /dev/shm, registered checkouts and the patchelf-research cache",
+    "root_count": 31,
+    "links_screened_for_entry_component": 510,
+    "incoming": [],
+    "errors": []
+  },
+  "method": "The completed worker/project/SDK-root traversal screened symlinks for the unique private path component. The fresh independent patchelf-root traversal fully resolved every link. Both included registered checkouts, disk and tmpfs scratch plus the research cache. Two exploratory scans across all user-owned /tmp directories, including unrelated Nix and CUDA builds, were deliberately stopped. Their partial outputs were discarded. No claim of unrelated system-wide filesystem coverage is made."
+}
