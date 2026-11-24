@@ -88,6 +88,16 @@ def check(reference, candidate, work, run, library, sections, dynamic):
         exercise(candidate,short,original)
         exercise(reference,short,original,17)
     src.write_bytes(image(long, short))
+    for tool in (reference, candidate):
+        for target, events in ((short, []), (original, [f"new rpath is '{original}'"])):
+            args = ['--print-rpath','--set-rpath',target,'--output',out,src]
+            out.write_bytes(b'prior')
+            quiet = run([tool, *args], ok=False)
+            expected = out.read_bytes()
+            out.write_bytes(b'prior')
+            traced = run([tool, '--debug', *args], ok=False)
+            assert (traced.returncode, traced.stdout, out.read_bytes()) == (quiet.returncode, short+'\n', expected)
+            assert [line for line in traced.stderr.splitlines() if line.startswith("new rpath is '")] == events
     exercise(candidate,short,short,29)
     exercise(candidate,original,short)
     exercise(candidate,long,short,47)

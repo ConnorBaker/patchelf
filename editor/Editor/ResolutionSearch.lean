@@ -24,15 +24,14 @@ def resolve [Monad m] (hint readable : ByteArray → m Bool) (names : List (Nat 
   let dirs := SearchPath.components (path.map Prod.snd |>.getD .empty) true
   if needed.isEmpty || dirs.isEmpty then return .error "no DT_NEEDED entries or run path to resolve"
   let searched := needed.filter fun lib => !lib.data.contains 47
-  let mut cache : Std.TreeMap (Array UInt8) ByteArray := ∅
-  for dir in dirs do
+  let cache ← dirs.foldlM (init := (∅ : Std.TreeMap (Array UInt8) ByteArray)) fun cache dir => do
     let deferred ← hint dir
-    for lib in searched do
-      let entry ← if deferred then pure ("?".toUTF8 ++ dir) else do
-        let file := dir.push 47 ++ lib
-        unless ← readable file do continue
-        pure ("=".toUTF8 ++ file)
-      cache := cache.alter lib.data fun prior => some (prior.elim entry (fun old => old.push 58 ++ entry))
+    searched.foldlM (init := cache) fun cache lib => do
+      let store entry := cache.alter lib.data fun prior => some (prior.elim entry (fun old => old.push 58 ++ entry))
+      if deferred then return store ("?".toUTF8 ++ dir)
+      let file := dir.push 47 ++ lib
+      if ← readable file then return store ("=".toUTF8 ++ file)
+      return cache
   if cache.isEmpty then return .error "no libraries resolved against the run path"
   let desc ← cache.foldlM (fun bytes lib paths => do
     if let some log := trace then log ("resolved ".toUTF8 ++ ⟨lib⟩ ++ " to ".toUTF8 ++ paths)
