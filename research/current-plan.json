@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T09:37:57Z",
+  "updated_utc": "2026-11-24T09:53:23Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "1f43e6e48e1989841f9ccbb8baa2ff132c3d0ff2",
-    "binary": "7191196aa27d03d6558fcc61a92210c07d164ac556e6dd1fb9421fe26c1d33f1",
+    "source": "ceb7cec4679214645e9fbfa018036f6705dd715d",
+    "binary": "5bbb6bd555a99897022cca8213a84936012b21f04891113d705023ab9c1eea54",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/nodeflib/whole-suite/README.md",
+    "suite_receipt": "compact-editor/raw-argv/whole-suite/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,28 +30,29 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3672,
-      "lean_with_registered_proofs": 4788,
-      "registered_names": 19,
-      "distinct_statements": 18,
-      "native_c": 66,
-      "lake": 16,
+      "ordinary_lean": 3718,
+      "lean_with_registered_proofs": 4919,
+      "registered_names": 22,
+      "distinct_statements": 21,
+      "native_c": 123,
+      "lake": 17,
       "python_test_files": 23,
-      "maintained_python_test_lines": 3949,
-      "direct_proof_package_support": 91,
-      "total_editor_and_direct_proof_package": 4961,
+      "maintained_python_test_lines": 3970,
+      "direct_proof_package_support": 101,
+      "total_editor_and_direct_proof_package": 5160,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 5064
+      "total_with_direct_release_authentication": 5286,
+      "native_language": "C++"
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-qualified.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-raw-argv.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release 1f43e6e48 adds ten upstream passes over 18b26c364. Eligible old-section edits now include versioned dependency replacement, SONAME and existing FLAGS_1. A moved provider, its withdrawal, and an independently observed system-library fallback distinguish their effects. Ordinary Lean grew by 336 lines and the proof-inclusive union by 385. The standalone proof distribution removes 1,223 project lines at matched authenticated reconstruction scope on 49fcd39bf.",
-    "next_action": "Resolve the POSIX argv and file boundary using exact bytes throughout the ordinary command. Recheck the 19 registered public names against the actual entry, including stream errors and prior publication. Test fitting RUNPATH source conditions at actual assignment and publication. Revisit the physical string count when a placement preserves the relevant readers.",
+    "status": "Release ceb7cec46 uses exact POSIX argument bytes and classifies GNU objects, archives and linker scripts at the public file entry. The direct proof package retains all 19 previous theorem types and adds three byte-entry laws. Ordinary Lean grew by 46 lines since 1f43e6e48 and 382 since 18b26c364. Ten upstream passes were gained across that interval. The current suite still has two failures and ten skips.",
+    "next_action": "Test the named dependency printer at its own public stage, including multiple names, bounded exhaustion and a later failure after earlier stdout. Compare core ExceptT with the adapted EIO file action at identical stream and package observations. Close the fitting RUNPATH constructor against original resources beyond public name readback, and compare both growth directions at matched old-address and active-index readings.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -106,6 +107,18 @@
         "evidence": "compact-editor/resolution-note/repeat/direct-qualified.json",
         "check": "cd editor && ./proofs/check",
         "scope": "The fresh kernel checks 19 names and 18 distinct statements. Two existing-FLAGS theorems generalize over old-section mode. The editable clients, pinned dependencies, audit and build are direct inputs."
+      },
+      "raw_posix_arguments": {
+        "revision": "ceb7cec4679214645e9fbfa018036f6705dd715d",
+        "distribution": "247ff0e059eb2097cc8b4dfbf30c05f6695d5e9b",
+        "evidence": "compact-editor/raw-argv/whole-suite/README.md",
+        "source_laws": "../editor/proofs/OneInput.lean",
+        "limit": "All byte arrays survive word projection. Non-response operands are pure on any encoding. NUL-free process arguments exercise the native boundary. The UTF-8 argv embedding is relative to the current text entry. FIFO response files are read through EOF while C++ uses stat size. The handle wrapper uses an exported symbol from the pinned runtime."
+      },
+      "gnu_build_input_diagnostics": {
+        "revision": "a4782dfc2",
+        "evidence": "compact-editor/header-diagnostics/README.md",
+        "limit": "A total classifier preserves the previous Lean admission domain on every byte array. Independent GNU tests establish five packaging diagnostics and multi-file order. General diagnostic parity remains open."
       }
     }
   },
@@ -122,10 +135,10 @@
     "failure_history": "../AGENTS.md"
   },
   "open": [
-    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability. Direct POSIX arguments containing invalid UTF-8 are lossy at the generated Lean entry. The path and SONAME on emitted files contain U+FFFD.",
+    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. The old-section modifier has qualified coverage. Regular-file POSIX arguments are supported. The version/help text, some diagnostics and FIFO response semantics differ from upstream.",
     "Derive changed-file construction from affordable original resources. Interior tail placement preserves the GNU program table and a first NOTE can be built on tested packages. Successful checks, finite enrolled fixtures and the source-only no-work BUILD theorem each have a different proof scope.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Demonstrate a very small whole editor at matched behavior and guarantees. The standalone public-proof distribution reduces the authenticated build inputs. Ordinary ELF editor growth is 336 lines since 18b26c364."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. On 49fcd39bf the direct proof distribution saved 1,223 authenticated build-input lines at equal scope. Additional request and loader meanings have expanded the ordinary editor by 382 Lean lines since 18b26c364."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
