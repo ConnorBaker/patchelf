@@ -1,0 +1,38 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -224,8 +224,12 @@
+   let start := if inside then old.file.stop else load.file.stop
+   let extra : Area := ⟨start,stop-start⟩
+   let memory : Area := ⟨load.va+(start-load.file.pos),extra.len⟩
++  let samePage := (memory.pos-1)/4096 == (memory.stop-1)/4096
++  let grow := withinLoad && !stay && !samePage && stop ≤ src.size
++  let mapped := if grow then ps.map (fun p => if p.base == load.base then
++    { p with file := { p.file with len := size }, extent := size } else p) else ps
+   guard (start < stop && (stop ≤ src.size || (append && load.file.stop == src.size && pos == src.size)) && stop ≤ f.limit && size < f.limit && va % align == 0 &&
+-    load.va+size ≤ f.limit && (inside || (memory.pos-1)/4096 == (memory.stop-1)/4096) &&
++    load.va+size ≤ f.limit && (inside || samePage || grow) &&
+     (extra.bytes src).data.all (· == 0) && metadata.all (!·.overlaps extra) &&
+     ss.all (fun s => if s.kind == 8 then !memory.overlaps ⟨s.va,s.extent⟩ else !s.file.overlaps extra) &&
+     ps.all (fun p => p.base == load.base || (!p.file.overlaps extra && !memory.overlaps ⟨p.va,p.extent⟩)))
+@@ -233,8 +237,19 @@
+     p.va+(old.file.pos-p.file.pos) == old.va
+   let accept := fun expected actual => if sameFlags then actual == expected else actual &&& 4 != 0
+   guard (pageSizes.all fun page =>
+-    let original := compatible ps page && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
+-    if original then filePagesWith ps page (accept load.info) pos va len else page != 4096)
++    let first := (load.va+load.extent-1)/page+1
++    let last := (load.va+size-1)/page+1
++    let clear := Id.run do
++      for i in [first:last] do
++        let addr := i*page
++        let some p := pageOwner ps page addr | continue
++        if (pageOwner mapped page addr).any (·.base == p.base) then continue
++        unless (fileOrigin p page addr (addr+page)).any (fun off => filePages mapped page p.info off addr page) do return false
++      return true
++    let compatible := compatible ps page
++    let original := compatible && filePagesWith ps page (accept fromLoad.info) old.file.pos old.va old.file.len
++    (!grow || !compatible || clear) &&
++      (if original then filePagesWith mapped page (accept load.info) pos va len else page != 4096))
+   if inside then return ⟨pos,va,⟨0,0⟩,[]⟩
+   return ⟨pos,va,memory,[f.putWord load.base (f.rowSize true) size, f.putWord load.base f.memorySize size]⟩
+ 
