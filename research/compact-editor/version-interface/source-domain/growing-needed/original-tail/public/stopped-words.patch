@@ -1,0 +1,22 @@
+--- a/GrowthRows.lean
++++ b/GrowthRows.lean
+@@ -19 +19 @@
+-def stopped (src : ByteArray) (ws : Writes) (v : Image) (old : ByteArray) (newSize newIndex : Nat) :
++def stoppedWithWords (src : ByteArray) (ws : Writes) (v : Image) (old : ByteArray) (newSize newIndex : Nat) :
+@@ -23 +23,3 @@
+-          (original.dropLast.map (proposal (Image.pool v) old (Image.load v).file.stop newSize newIndex)))} := do
++          (original.dropLast.map (proposal (Image.pool v) old (Image.load v).file.stop newSize newIndex))) ∧
++      ∃ terminal, wordsIn (format src) ((Image.dynamic v).file.bytes (emit src ws)) = .ok
++        ((original.dropLast.map (proposal (Image.pool v) old (Image.load v).file.stop newSize newIndex))++[(0,terminal)])} := do
+@@ -50 +52,10 @@
+-  return ⟨original,was,by change rowsAt f a (a.bytes out) = .ok (locatedRows f a xs); simp [rowsAt,words,bind,Except.bind]; rfl⟩
++  return ⟨original,was,by change rowsAt f a (a.bytes out) = .ok (locatedRows f a xs); simp [rowsAt,words,bind,Except.bind]; rfl,term,words⟩
++
++def stopped (src : ByteArray) (ws : Writes) (v : Image) (old : ByteArray) (newSize newIndex : Nat) :
++    Option {original : List WordRow // wordsIn (format src) ((Image.dynamic v).file.bytes src) = .ok original ∧
++      rowsAt (format src) (Image.dynamic v).file
++        ((Image.dynamic v).file.bytes (emit src ws)) = .ok (locatedRows (format src) (Image.dynamic v).file
++          (original.dropLast.map (proposal (Image.pool v) old (Image.load v).file.stop newSize newIndex)))} := do
++  let ⟨original,was,scanned,_⟩ ← stoppedWithWords src ws v old newSize newIndex
++  return ⟨original,was,scanned⟩
++
