@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T17:04:16Z",
+  "updated_utc": "2026-11-24T17:28:43Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "78b0b97facd9d0bc983b895e70ba3f2650751417",
-    "binary": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+    "source": "1621f48b80cfb7032170476f48c108aba22ed255",
+    "binary": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -20,46 +20,46 @@
         "unverified"
       ],
       "lean": [
-        57,
+        60,
         0,
         3,
-        15
+        12
       ],
       "cpp": [
-        57,
+        60,
         0,
         3,
-        15
+        12
       ],
       "distinct_script_names": 74,
-      "distinct_tested": 60,
-      "scope": "48 ordinary, seven placement and five additional packaging scripts on fixed PATH. The latter include a loader-only control. Automake lists unverified empty-note.sh twice."
+      "distinct_tested": 62,
+      "scope": "48 ordinary, seven placement, five additional packaging and two legacy-note scripts on fixed PATH, including a loader-only control. Both Automake entries for empty-note.sh passed. The 62 distinct names yielded 59 PASS and three SKIP."
     },
     "cost": {
-      "ordinary_lean": 4121,
-      "lean_with_registered_proofs": 7107,
+      "ordinary_lean": 4120,
+      "lean_with_registered_proofs": 7091,
       "registered_names": 33,
       "distinct_statements": 32,
-      "native_c": 110,
+      "native_c": 120,
       "lake": 18,
       "python_test_files": 25,
-      "maintained_python_test_lines": 4649,
+      "maintained_python_test_lines": 4697,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7354,
+      "total_editor_and_direct_proof_package": 7348,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7480,
+      "total_with_direct_release_authentication": 7474,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-bounded-rename.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-tail-file-action.json",
     "remaining_official_failures": [],
-    "proof_distribution": "78b0b97facd9d0bc983b895e70ba3f2650751417",
-    "suite_receipt_sha256": "58d4019a6a16c38da62b33ea73dec6b824de2b481a6cc18c7d26cc2a8ad37d6e",
-    "maintained_tests_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417"
+    "proof_distribution": "1621f48b80cfb7032170476f48c108aba22ed255",
+    "suite_receipt_sha256": "f75e74820567a5d173cd60db5227c19227f309ea9545d96ceda3827b882a6219",
+    "maintained_tests_commit": "1621f48b80cfb7032170476f48c108aba22ed255"
   },
   "current_gate": {
-    "status": "78b0b97fa is selected. RUNPATH response operands and positional ELF inputs use their original stat size. A flagged symbol rename now retains original string-pool bytes and runs a renamed Nix zlib client. The integrated direct package grew by 23 lines. The loader can still distinguish upstream and Lean by the ordinal passed to an audit module.",
-    "next_action": "Eliminate reading a complete symbol map when its producer has supplied a terminating blank line. Compare the actual file action, shared ELF geometry and patch-origin interpretation against their full largest source constructors. Test whether one allocation resource discharges both fresh BUILD and RUNPATH observations. Count any independent proof simplifications on the previous implementation first.",
+    "status": "1621f48b8 is selected. RUNPATH and first-cache construction can use the same original LOAD tail. A combined cache and symbol rename completed while its map writer was still open, preserved a subscribed header count and called Nix zlib 1.3.2. The release saves sixteen Lean lines and six direct package lines versus 78b0. Repeated opens of a shared pipe can distinguish libc and C++ read-ahead.",
+    "next_action": "Derive changed flagged SHRINK and REMOVE from their path and retained-section observations. Test first BUILD after a Nix fixup when the section-name table already contains the cache name. Compare a common finite lookup-bucket calculation for GNU and SysV hashes. Test recent Lean verification-condition generation on actual source contracts.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -585,7 +585,7 @@
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
   "open": [
-    "Complete public command, diagnostic, platform, cache and multi-file parity. The new AArch64 binary has fresh verdicts on 60 distinct scripts and 14 unverified names. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, still-open symbol maps, some old-section operations and diagnostics retain coverage gaps.",
+    "Complete public command, diagnostic, platform, cache and multi-file parity. The new AArch64 binary has fresh verdicts on 62 distinct scripts and 12 unverified names. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, repeated opens of one pipe as two symbol maps, some old-section operations and diagnostics retain coverage gaps.",
     "Extend original-file construction to fresh placements shared by first BUILD and path growth, additional dependency/name assignments, and composed commands beyond the admitted wheel and Nix cases. Use the resources and names returned by the preceding actual operation.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Demonstrate a very small whole editor at matched behavior and guarantees. The live maintained counts are in production_current.cost. Compare complete executable and proof distributions. Identify expansions in source admission and changes to published file effects or diagnostics. Count historical inclusion proofs separately."
