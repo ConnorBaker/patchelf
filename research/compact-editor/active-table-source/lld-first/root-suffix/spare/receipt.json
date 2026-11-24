@@ -1,0 +1,347 @@
+{
+  "axioms": "'_private.Predict.0.predict' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Editor.Dynamic.SourceCut.insert' depends on axioms: [propext, Classical.choice, Quot.sound]\n'firstPathCommand' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Fit.qualify' depends on axioms: [propext, Classical.choice, Quot.sound]",
+  "cases": {
+    "bfd-0": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "no source cut",
+        "original_stop": "no source cut"
+      },
+      "command": {
+        "error": "",
+        "old_print": "\n",
+        "status": 0
+      },
+      "complete_prediction": false,
+      "original": {
+        "after_null": 0,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          968,
+          4195272,
+          180
+        ],
+        "root": 4324904,
+        "sha256": "e6b3c0d6baf9389b4e6d266b0c9102f531295e2c6d52a7686c62d8cd646d29d7",
+        "slots": 26
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe28 active_table=0x41fe28 linked= active= value=42",
+        "symbol": "0x41fe28"
+      },
+      "output": {
+        "after_null": 0,
+        "live": 26,
+        "paths": [
+          [
+            0,
+            180
+          ]
+        ],
+        "pool": [
+          2928,
+          4197232,
+          386
+        ],
+        "root": 4324456,
+        "sha256": "ac8f329986b2beeba5328fd0929eebd37b9424092fe7e9d1e962ee8d1fa33d35",
+        "slots": 27
+      },
+      "process": {
+        "status": 1,
+        "stdout": "linked_table=0x41fe28 active_table=0x41fc68 linked= active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+        "symbol": "0x41fe28"
+      }
+    },
+    "bfd-1": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "yes",
+        "original_stop": "yes",
+        "pool_tail": "176,false",
+        "staged_head": "yes",
+        "staged_stop": "yes"
+      },
+      "command": {
+        "error": "",
+        "old_print": "\n",
+        "status": 0
+      },
+      "complete_prediction": true,
+      "original": {
+        "after_null": 1,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          968,
+          4195272,
+          180
+        ],
+        "root": 4324888,
+        "sha256": "c9017e3eec72f76afdfe31a8e531cab1fca3b423e1b53a2fb00d7c1753dc8d1a",
+        "slots": 27
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe18 active_table=0x41fe18 linked= active= value=42",
+        "symbol": "0x41fe18"
+      },
+      "output": {
+        "after_null": 0,
+        "live": 26,
+        "paths": [
+          [
+            0,
+            180
+          ]
+        ],
+        "pool": [
+          2928,
+          4197232,
+          386
+        ],
+        "root": 4324888,
+        "sha256": "e591ae243d25d1ceeebd10550685d265ae3e9e6e04799ed3569ffae4efdc8438",
+        "slots": 27
+      },
+      "process": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe18 active_table=0x41fe18 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+        "symbol": "0x41fe18"
+      }
+    },
+    "bfd-1-existing": {
+      "certificate": {
+        "fitting": "yes"
+      },
+      "command": {
+        "error": "",
+        "old_print": "/short\n",
+        "status": 0
+      },
+      "complete_prediction": true,
+      "original": {
+        "after_null": 1,
+        "live": 26,
+        "paths": [
+          [
+            1,
+            111
+          ]
+        ],
+        "pool": [
+          968,
+          4195272,
+          187
+        ],
+        "root": 4324872,
+        "sha256": "49b968473961ae69d75c1d549bbefb074b6b5cfcba65bf8577f2e713f44a2534",
+        "slots": 28
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe08 active_table=0x41fe08 linked=/short active=/short value=42",
+        "symbol": "0x41fe08"
+      },
+      "output": {
+        "after_null": 1,
+        "live": 26,
+        "paths": [
+          [
+            1,
+            187
+          ]
+        ],
+        "pool": [
+          2928,
+          4197232,
+          393
+        ],
+        "root": 4324872,
+        "sha256": "d05e0099381f2d268635ed3a4c6e8266dcac030bb2e44cb5b7db674d1faae87c",
+        "slots": 28
+      },
+      "process": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe08 active_table=0x41fe08 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+        "symbol": "0x41fe08"
+      }
+    },
+    "bfd-2": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "yes",
+        "original_stop": "yes",
+        "pool_tail": "176,false",
+        "staged_head": "yes",
+        "staged_stop": "yes"
+      },
+      "command": {
+        "error": "",
+        "old_print": "\n",
+        "status": 0
+      },
+      "complete_prediction": true,
+      "original": {
+        "after_null": 2,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          968,
+          4195272,
+          180
+        ],
+        "root": 4324872,
+        "sha256": "70518127c4306c7f59d0b06ed8e22e03c924bce737429d4253a8bf75a7d0daa6",
+        "slots": 28
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe08 active_table=0x41fe08 linked= active= value=42",
+        "symbol": "0x41fe08"
+      },
+      "output": {
+        "after_null": 1,
+        "live": 26,
+        "paths": [
+          [
+            0,
+            180
+          ]
+        ],
+        "pool": [
+          2928,
+          4197232,
+          386
+        ],
+        "root": 4324872,
+        "sha256": "f9c608b95f27931e9d5e2b2b0c3668baca1f991853ef6193f0b10b777d2be1a1",
+        "slots": 28
+      },
+      "process": {
+        "status": 0,
+        "stdout": "linked_table=0x41fe08 active_table=0x41fe08 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+        "symbol": "0x41fe08"
+      }
+    },
+    "bfd-default": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "yes",
+        "original_stop": "yes",
+        "pool_tail": "176,false",
+        "staged_head": "yes",
+        "staged_stop": "yes"
+      },
+      "command": {
+        "error": "",
+        "old_print": "\n",
+        "status": 0
+      },
+      "complete_prediction": true,
+      "original": {
+        "after_null": 5,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          968,
+          4195272,
+          180
+        ],
+        "root": 4324824,
+        "sha256": "fded4362692c46c74616ea146944366b2f0b0d0ddb5e3c1f75ebe8f5d543b0ed",
+        "slots": 31
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x41fdd8 active_table=0x41fdd8 linked= active= value=42",
+        "symbol": "0x41fdd8"
+      },
+      "output": {
+        "after_null": 4,
+        "live": 26,
+        "paths": [
+          [
+            0,
+            180
+          ]
+        ],
+        "pool": [
+          2928,
+          4197232,
+          386
+        ],
+        "root": 4324824,
+        "sha256": "451cb44735bb88c7c2671b5aabb015743443a12358f5b861f60313807105968e",
+        "slots": 31
+      },
+      "process": {
+        "status": 0,
+        "stdout": "linked_table=0x41fdd8 active_table=0x41fdd8 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+        "symbol": "0x41fdd8"
+      }
+    },
+    "lld-default": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "no source cut",
+        "original_stop": "no source cut"
+      },
+      "command": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "old_print": "\n",
+        "status": 1
+      },
+      "original": {
+        "after_null": 0,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          1176,
+          2098328,
+          180
+        ],
+        "root": 2231280,
+        "sha256": "8cae073e7b2ea5886557a2c06fd8a20c67784f0b4b0c525a145b26c06cd5b18f",
+        "slots": 26
+      },
+      "original_guest": {
+        "status": 0,
+        "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked= active= value=42",
+        "symbol": "0x220bf0"
+      }
+    },
+    "lld-upstream": {
+      "certificate": {
+        "fitting": "requires a fitting private RUNPATH",
+        "original_head": "no source cut",
+        "original_stop": "no source cut"
+      },
+      "command": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "old_print": "\n",
+        "status": 1
+      },
+      "original": {
+        "after_null": 0,
+        "live": 25,
+        "paths": [],
+        "pool": [
+          1120,
+          2098272,
+          189
+        ],
+        "root": 2230592,
+        "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "slots": 26
+      },
+      "original_guest": {
+        "stdout": "42"
+      }
+    }
+  },
+  "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff"
+}
