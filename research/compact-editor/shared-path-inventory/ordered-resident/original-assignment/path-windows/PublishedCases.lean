@@ -1,4 +1,5 @@
 import PublishedSet
+import Slot
 open Editor Editor.Header Editor.Dynamic
 
 def inspect (args : List String) : IO Unit := do
@@ -22,21 +23,28 @@ def inspect (args : List String) : IO Unit := do
   if force == "true" then
     IO.println s!"{label} rawExact={s.isSome} bare-SET-file=outside-mode"
   else
+    let registered := (Fit.qualify src text).toOption
+    unless registered.isSome == (label.startsWith "fit-" || label.startsWith "grow-") do
+      throw (IO.userError s!"unexpected registered file admission {registered.isSome}")
+    if let some selected := registered then
+      unless selected.val == out do throw (IO.userError "registered selection differs from the file written")
     let qualified := PublishedSet.fromSource src text
-    unless qualified.isSome == !label.startsWith "refuse-" do throw (IO.userError "unexpected public source admission")
+    unless qualified.isSome == (!refused && label != "identity-runpath") do throw (IO.userError "unexpected public source admission")
     match qualified with
-    | none => IO.println s!"{label} rawExact={s.isSome} bare-SET-file=false"
+    | none => IO.println s!"{label} rawExact={s.isSome} registered={registered.isSome} bare-SET-file=false"
     | some q =>
       unless raw == out do throw (IO.userError "file source admitted a refused result")
       let mid := emit src q.firstWrites
       let differences := (List.range (min mid.size out.size)).countP fun i => mid[i]! != out[i]!
       unless (differences > 0) == label.startsWith "shared-" do throw (IO.userError "unexpected ordinary stage selection")
       let code ← IO.ofExcept (Editor.Section.namedEntry mid ".text".toUTF8)
-      unless q.areas.contains code.file && code.file.len > 0 && code.file.bytes out == code.file.bytes mid do
-        throw (IO.userError "actual nonempty named code range missing from frame")
+      let originalCode ← IO.ofExcept (Editor.Section.namedEntry src ".text".toUTF8)
+      unless originalCode.file == code.file && q.areas.contains code.file && code.file.len > 0 &&
+          code.file.stop ≤ src.size && preserves src [code.file] q.firstWrites && code.file.bytes out == code.file.bytes src do
+        throw (IO.userError "original code-section rights or bytes differ")
       unless q.areas.all (fun a => a.stop > mid.size || a.bytes out == a.bytes mid) do
         throw (IO.userError "published bytes differ on a certified area")
-      IO.println s!"{label} rawExact={s.isSome} bare-SET-file=true firstWrites={q.firstWrites.length} areas={q.areas.length} stageDifferences={differences}"
+      IO.println s!"{label} rawExact={s.isSome} registered={registered.isSome} bare-SET-file=true firstWrites={q.firstWrites.length} areas={q.areas.length} stageDifferences={differences}"
 
 #eval show IO Unit from do
   let some input ← IO.getEnv "ELF_PATH_CASE" | throw (IO.userError "ELF_PATH_CASE missing")

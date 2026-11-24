@@ -26,8 +26,9 @@ def fixtures(work):
         run(["cc", "-shared", "-fPIC", "-nostdlib", "-Wl,-soname,libpeer.so", "-o",
              directory+"/libpeer.so", directory+"/peer.c"], cwd=work)
     (work/"import.c").write_text("extern int peer(void); int foo(void) { return peer(); }\n")
-    run(["cc", "-shared", "-fPIC", "-nostdlib", "-Wl,--enable-new-dtags,-rpath,$ORIGIN/old",
-         "-o", "import.so", "import.c", "-Lold", "-Wl,--no-as-needed", "-lpeer"], cwd=work)
+    for name, tags in [("import.so", "enable"), ("legacy.so", "disable")]:
+        run(["cc", "-shared", "-fPIC", "-nostdlib", f"-Wl,--{tags}-new-dtags,-rpath,$ORIGIN/old",
+             "-o", name, "import.c", "-Lold", "-Wl,--no-as-needed", "-lpeer"], cwd=work)
     shutil.copyfile(REPO/"tests/shared-rpath.c", work/"shared-rpath.c")
     run(["cc", "-fPIC", "-g", "-O2", f"-fdebug-prefix-map={work}=/fixture",
          "-c", "shared-rpath.c", "-o", "shared.o"], cwd=work)
@@ -58,12 +59,13 @@ def check(editor, work, constructors):
         proofenv = env | {"LEAN_PATH":library}
     for label, filename, target in [("fit", "import.so", "$ORIGIN/new"), ("grow", "import.so", TARGET),
         ("shared", "shared.so", "a_very_big_rpath_that_is_larger_than_original"),
-        ("agree", "agree.so", TARGET), ("refuse", "refuse.so", TARGET)]:
+        ("agree", "agree.so", TARGET), ("refuse", "refuse.so", TARGET),
+        ("retag", "legacy.so", "$ORIGIN/old"), ("identity", "import.so", "$ORIGIN/old")]:
         source = work/filename
         shared = label == "shared"
         old = "a_symbol_name" if shared else "$ORIGIN/old"
         assert loaded(source, shared).stdout == ("0\n73\n" if shared else "31\n")
-        for force in ([False] if label in ("agree", "refuse") else [False, True]):
+        for force in ([False] if label in ("agree", "refuse", "retag", "identity") else [False, True]):
             flag = ["--force-rpath"] if force else []
             name = label+("-rpath" if force else "-runpath")
             dest = work/(name+".so")
@@ -72,6 +74,11 @@ def check(editor, work, constructors):
             quiet = work/"quiet.so"
             for f in [inplace,quiet]:
                 shutil.copyfile(source,f)
+            if label in ("retag","identity"):
+                entries = run(["readelf","-dW",source]).stdout
+                assert ("(RPATH)" in entries) == (label == "retag")
+                assert ("(RUNPATH)" in entries) == (label == "identity")
+                os.utime(quiet, ns=(1_000_000_000, 1_000_000_000))
             for argv, path, prints in [(["--output",dest,source],dest,True),([inplace],inplace,True),([quiet],quiet,False)]:
                 p = subprocess.run([native,*(["--print-rpath"] if prints else []),*flag,"--set-rpath",target,*argv],
                                    env=env,capture_output=True,text=True)
@@ -86,7 +93,13 @@ def check(editor, work, constructors):
                 assert run([native,"--print-rpath",dest],env=env).stdout == target+"\n"
                 entries = run(["readelf","-dW",dest]).stdout
                 assert ("(RPATH)" in entries) == force and ("(RUNPATH)" in entries) != force
-                assert loaded(dest, shared).stdout == ("0\n73\n" if shared else "79\n")
+                same = label in ("retag","identity")
+                assert loaded(dest, shared).stdout == ("0\n73\n" if shared else ("31\n" if same else "79\n"))
+                if same:
+                    assert loaded(source, False, work/"new").stdout == ("31\n" if label == "retag" else "79\n")
+                    assert loaded(dest, False, work/"new").stdout == "79\n"
+                    assert (dest.read_bytes() == source.read_bytes()) == (label == "identity")
+                    assert (quiet.stat().st_mtime_ns == 1_000_000_000) == (label == "identity")
                 if not shared:
                     assert loaded(dest, False, work/"old").stdout == ("79\n" if force else "31\n")
             if constructors is not None:
