@@ -1,0 +1,165 @@
+{
+  "pht_base": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
+  "integration_parent": "a8fd32b81ba09ecc3a0a124f75c7b19845fc5c61",
+  "integration": "d68ff953ad8240df4fb50103e8f0876c29529eda",
+  "stock": "dcf73c108dd5898487b04e2fc040123352aae904",
+  "cost_order": [
+    "ordinary Lean",
+    "with 37 roots",
+    "with C++ and build/audit support"
+  ],
+  "source_cost": {
+    "30327376f": [
+      4142,
+      7389,
+      7650
+    ],
+    "a8fd32b81": [
+      4161,
+      7364,
+      7625
+    ],
+    "d68ff953a": [
+      4162,
+      7365,
+      7626
+    ],
+    "dcf73c108": [
+      4179,
+      7329,
+      7590
+    ]
+  },
+  "sha256": {
+    "nix-source": "d98cf491c3f835b5616b8f921fd8c4892744397f56d40a047564ba4220b8bcd5",
+    "selected": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+    "cpp": "4674056d3687ac33c685e3707d0da1f20ca3ea599ad8bba453e729b503295b31",
+    "trial": "cad1dbcc9e5a9aa8fed3f22d032480ae8e9de27f2e616b4002ec246094027939",
+    "joint/editor/.lake/build/bin/patchelf": "7293f1f546c5ef97438e92c0716a68a9a69aa060442cff5608634c6f19e008c5",
+    "dcf": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+    "prior-8192-lean-strip": "70f6a0f6a313dffae512facabdd3721d5405ba60e6167f9dadac40ac55a17a2c",
+    "prior-65536-lean-strip": "7bc796b4a21e50ca76f74fab8061db577916a3cbe1be9e8c988db17a2ffed634",
+    "patchelf-lean-8192-1600": "710f6a764cf38693880c4a2830897fe94a4e0f35c28c2efcced547b17c32fb87",
+    "patchelf-lean-8192-16000": "7709fe0049f836efc883c0527776d788a006dd4112088f57760b87a31d78b5ff",
+    "patchelf-lean-65536-1600": "e76395476f652a3789e996f47625ae5f01042c6affe9b7a1d2f39f3398ce9b89",
+    "patchelf-lean-65536-16000": "f20796cb458e1d0371e58085fa21f23f471d162d3a681da7a8e47af0d0f8b22e"
+  },
+  "research_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "proof_binding": "d68ff953a native and actual imports; prior freshPlace/place from a8fd32b81",
+  "stock_process_binding": "dcf73c108 native; package allocator resource probe from d68ff953a independently",
+  "phdr_absent": "native AArch64 ELF64 BFD ET_EXEC; provider17\u219229 then withdrawal; x86 Nix GNU libstdc++.so.6 DSO, 11 program rows, file offset and relative VA 64",
+  "glibc_consumer": "guest QEMU x86_64 Linux user mode, ELF64 Nix glibc; full dl_iterate_phdr bytes for main and libstdc++, main AT_PHDR/AT_PHNUM; genuine kernel glibc for separate AArch64 executable",
+  "cpp": "2b4b49d36, --print-rpath plus SET followed by fresh Lean named reader and QEMU --version; four successful; two sizes on each stripped Lean first output",
+  "compiler_facets": {
+    ".lake/build/lib/lean": {
+      "files": [
+        "Editor/AreaQuery.olean",
+        "Editor/Dynamic.olean",
+        "Editor/DynamicPrefixProof.olean",
+        "Editor/DynamicWire.olean",
+        "Editor/Header.olean",
+        "Editor/Interpreter.olean",
+        "Editor/Output.olean",
+        "Editor/ResolutionCache.olean",
+        "Editor/ResolutionNote.olean",
+        "Editor/ResolutionSearch.olean",
+        "Editor/ResolutionView.olean",
+        "Editor/SearchPath.olean",
+        "Editor/SearchPath/FirstProvider.olean",
+        "Editor/SearchPath/Selection.olean",
+        "Editor/Section.olean",
+        "Editor/Stack.olean",
+        "Editor/StringPool.olean",
+        "Editor/SymbolHash.olean",
+        "Editor/SymbolRename.olean",
+        "Editor/SymbolVersion.olean",
+        "Editor/TerminalRow.olean",
+        "Editor/Versions.olean",
+        "Main.olean"
+      ],
+      "sha256": "7666f2e86151eaca275dea830b30f1af61903862df704d01137fd3a88e522b92"
+    },
+    "proofs/.lake/build/lib/lean": {
+      "files": [
+        "AbiFile.olean",
+        "Audit.olean",
+        "ClearFile.olean",
+        "ClearedWord.olean",
+        "Compound.olean",
+        "FileReading.olean",
+        "FileRealization.olean",
+        "FirstPath.olean",
+        "FittingNames.olean",
+        "FlagFile.olean",
+        "ForceStage.olean",
+        "ForcedGeometry.olean",
+        "Frame.olean",
+        "Local.olean",
+        "Named.olean",
+        "NeededGeometry.olean",
+        "NixFixup.olean",
+        "NixPackage.olean",
+        "NoSort.olean",
+        "OneInput.olean",
+        "PathConstruction.olean",
+        "ProjectedPath.olean",
+        "Provider.olean",
+        "Public.olean",
+        "Published.olean",
+        "Recorded.olean",
+        "RemoveFile.olean",
+        "RemoveSource.olean",
+        "Resident.olean",
+        "Roster.olean",
+        "Slot.olean",
+        "Snapshot.olean",
+        "SonameFile.olean",
+        "SourceFile.olean",
+        "VersionFields.olean",
+        "Warning.olean",
+        "WheelDirectory.olean",
+        "WheelFile.olean",
+        "WheelStage.olean",
+        "Window.olean",
+        "Winner.olean"
+      ],
+      "sha256": "adc345b492edd6f190fb87e6e32e2520a30ef4f2d5708406cc5d7f311ad51a4e"
+    },
+    "proofs/.lake/packages/batteries/.lake/build/lib/lean": {
+      "files": [
+        "Batteries/Lean/LawfulMonad.ir",
+        "Batteries/Lean/LawfulMonad.ir.sig",
+        "Batteries/Lean/LawfulMonad.olean",
+        "Batteries/Lean/LawfulMonad.olean.private",
+        "Batteries/Lean/LawfulMonad.olean.server",
+        "Batteries/Tactic/OpenPrivate.ir",
+        "Batteries/Tactic/OpenPrivate.ir.sig",
+        "Batteries/Tactic/OpenPrivate.olean",
+        "Batteries/Tactic/OpenPrivate.olean.private",
+        "Batteries/Tactic/OpenPrivate.olean.server"
+      ],
+      "sha256": "b19f34657fb20044a02eb3aa68cfedcbc03f818bb3584531d9dedcdd7cd538e2"
+    }
+  },
+  "former_refusal": {
+    "8192": "patchelf: unbacked runtime table",
+    "65536": "patchelf: missing or ambiguous runtime LOAD",
+    "both_sizes_and_print_modes": "exit 1; stdout empty or original path+LF; output mode 0640 and sentinel bytes retained"
+  },
+  "compiled_research_modules": {
+    "Admission.lean": 190,
+    "Winner.lean": 98,
+    "Origin.lean": 42,
+    "Resources.lean": 29
+  },
+  "proof_source_digests": {
+    "Admission.lean": "d7b4599559689e133b3b3d637770766b44bf3d8490a75c0db7ab939da6fd065e",
+    "Winner.lean": "2ebf57a57143c6dd591ba31fdff16a794a2772c94573bb4d119edb3ba7140482",
+    "Origin.lean": "e4f28f1b6a8ebb73248de0252859aa62711b2a590dcdd648c94f3b9e8ffdbafd",
+    "Resources.lean": "99b72d5a283c16ce1d8fe3d32a069ed107f1547e1070ec3ac1f0d7ce5adefc84"
+  }
+}
