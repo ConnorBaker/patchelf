@@ -12,7 +12,9 @@ import sys
 import tempfile
 repo = Path(subprocess.check_output(['git','rev-parse','--show-toplevel'], cwd=Path(__file__).resolve().parent, text=True).strip())
 baseline = repo/'research/compact-editor/raw-argv/x86-host/upstream-scripts/selected-1707'
-payload, output = (Path(s).resolve() for s in sys.argv[1:])
+payload, output = (Path(s).resolve() for s in sys.argv[1:3])
+revision = sys.argv[3] if len(sys.argv) == 4 else "c653274db5ad91c123de0bff535945066ad2c82b"
+revision = subprocess.check_output(["git", "-C", repo, "rev-parse", "--verify", revision + "^{commit}"], text=True).strip()
 assert (payload/'probe.sh').is_file()
 output.mkdir(parents=True, exist_ok=True)
 source = (baseline/'replay.sh').read_text()
@@ -21,7 +23,7 @@ def replace(old, new):
     assert source.count(old) == 1, old
     source = source.replace(old, new)
 replace('here=$(cd "$(dirname "$0")" && pwd)', 'here="$X86_STOCK_BASELINE"')
-replace('1707d35e2c99a62d6bb8ca019fb0d80d106abc74','c653274db5ad91c123de0bff535945066ad2c82b')
+replace('1707d35e2c99a62d6bb8ca019fb0d80d106abc74',revision)
 replace('chmod +x vm/{init,specific.sh}', '''cp -a "$X86_DISTRIBUTION" vm/distribution
 cp "$X86_STOCK_HASHES" vm/stock.sha256
 patch vm/init "$X86_PACKET"/guest-extra.patch
