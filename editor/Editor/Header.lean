@@ -12,20 +12,18 @@ def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Exce
     value := value * 256 + b[offset + j]!.toNat
   return value
 
-private def identified (b : ByteArray) : Bool :=
-  let atByte := fun i : Nat => b.data[i]?
-  atByte 0 == some 127 && atByte 1 == some 69 && atByte 2 == some 76 &&
-    atByte 3 == some 70 && (atByte 4 == some 1 || atByte 4 == some 2) &&
-    (atByte 5 == some 1 || atByte 5 == some 2) && atByte 6 == some 1
-
 /-- File-level admission for the supported ET_EXEC and ET_DYN commands. -/
 def check (b : ByteArray) : Except String Unit :=
-  if !identified b then .error "invalid ELF identification"
-  else if b.size < (if b.data[4]? == some 1 then 52 else 64) then .error "truncated ELF header"
-  else
-    let (lo,hi) := if b.data[5]? == some 2 then (17,16) else (16,17)
-    if b.data[hi]? == some 0 && (b.data[lo]? == some 2 || b.data[lo]? == some 3) then .ok ()
-    else .error "expected an executable or shared object"
+  let byte := fun i : Nat => b.data[i]?
+  let (lo,hi) := if byte 5 == some 2 then (17,16) else (16,17)
+  if b.size < 52 then .error "missing ELF header"
+  else if !(byte 0 == some 127 && byte 1 == some 69 && byte 2 == some 76 && byte 3 == some 70) then .error "not an ELF executable"
+  else if byte 6 != some 1 then .error "unsupported ELF version"
+  else if !(byte 4 == some 1 || byte 4 == some 2) then .error "ELF executable is not 32 or 64 bit"
+  else if !(byte 5 == some 1 || byte 5 == some 2) then .error "unsupported ELF byte order"
+  else if byte 4 == some 2 && b.size < 64 then .error "missing ELF header"
+  else if byte hi == some 0 && (byte lo == some 2 || byte lo == some 3) then .ok ()
+  else .error "wrong ELF type"
 
 def osAbi (b : ByteArray) : Option UInt8 := b.data[7]?
 
@@ -39,7 +37,7 @@ theorem retained (b : ByteArray) (abi : UInt8) {i : Nat} (h : 7 ≠ i) :
 
 theorem check_set (b : ByteArray) (abi : UInt8) :
     check (setOsAbi b abi) = check b := by
-  unfold check identified
+  unfold check
   cases flag : (b.data[5]? == some 2) <;>
     simp (disch := decide) only [setOsAbi, ByteArray.size, Array.size_setIfInBounds,
       Array.getElem?_setIfInBounds_ne, flag, Bool.false_eq_true, ↓reduceIte]
@@ -49,10 +47,9 @@ theorem check_set (b : ByteArray) (abi : UInt8) :
 theorem admissible_set {src : ByteArray} (valid : check src = .ok ()) (abi : UInt8) :
     check (setOsAbi src abi) = .ok () ∧ osAbi (setOsAbi src abi) = some abi := by
   refine ⟨(check_set ..).trans valid, read_set _ _ ?_⟩
-  apply Classical.byContradiction
-  intro short
-  have small : src.size < (if src.data[4]? = some 1 then 52 else 64) := by split <;> omega
-  cases id : identified src <;> simp [check, id, small] at valid
+  by_cases small : src.size < 52
+  · simp [check, small] at valid
+  · omega
 
 private def names : List (UInt8 × String) :=
   [(0,"System V"),(1,"HP-UX"),(2,"NetBSD"),(3,"Linux"),(4,"GNU Hurd"),(6,"Solaris"),
