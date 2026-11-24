@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+editor=$(CDPATH= cd -- "$1" && pwd)
+here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+export GIT_INDEX_FILE="$tmp/index"
+git -C "$repo" read-tree a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c
+git -C "$repo" apply --cached "$here/../../direct.patch"
+git -C "$repo" show :editor/proofs/View.lean |
+    sed 's/^namespace Fit$/namespace FrozenView/; s/^end Fit$/end FrozenView/' > "$tmp/FrozenView.lean"
+unset GIT_INDEX_FILE
+cp "$here/Admission.lean" "$tmp/"
+libs=$(cd "$editor/proofs" && lake env printenv LEAN_PATH)
+export LEAN_PATH="$tmp:$libs"
+cd "$tmp"
+lean -DwarningAsError=true -o FrozenView.olean FrozenView.lean
+lean -DwarningAsError=true -o Admission.olean Admission.lean
+leanchecker --fresh Admission
