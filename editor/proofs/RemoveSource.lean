@@ -80,7 +80,7 @@ def retained (src : ByteArray) : Option {p : Plan src //
   let ⟨ns,linked⟩ ← acquire (Image.names fresh)
   let ⟨noTags⟩ ← verified (tags ns = [])
   have reread : Dynamic.read out = .ok ns := by simp only [Dynamic.read,reimage,bind,Except.bind]; exact linked
-  have after := (Fit.Named.both false out fresh .empty ns geom reread (by intro α use; simpa only [owner,str] using n.read .empty (okOfSome empty) use)).1
+  have after := (Fit.Named.both false out fresh .empty ns geom reread (dyn := n.dyn) (str := n.str) (by simp [owner,str]) (n.read .empty (okOfSome empty))).1
   let ⟨pool,original⟩ ← acquire (Section.namedEntry src ".dynstr".toByteArray)
   let ⟨held,room⟩ ← verified (preserves src [pool.file] ws = true ∧ pool.file.stop ≤ src.size)
   return ⟨⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩,by

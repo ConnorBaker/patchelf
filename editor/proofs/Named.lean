@@ -5,14 +5,15 @@ open private readPath withPath withNamedInput require queryName Image Image.name
 namespace Fit.Named
 theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (names : Names)
     (geometry : image src = .ok v) (rows : Dynamic.read src = .ok names)
+    {dyn str : Entry} (owners : (dyn.base == (Image.dynamic v).base && (allow || str.base == (Image.strtab v).base)) = true)
     (named : ∀ {α : Type} (use : Entry → Entry → ByteArray → Except String α),
-      withPath src use = (do return some (← use (Image.dynamic v) (Image.strtab v) path))) :
+      withPath src use = (do return some (← use dyn str path))) :
     pathNames? src allow = .ok (some names) ∧ printPath? src = .ok (some path) := by
   have roles : Image.names v = .ok names := by simpa only [Dynamic.read,geometry,bind,Except.bind] using rows
   constructor
   · unfold pathNames?
     rw [named]
-    simp [geometry,roles,require,bind,Except.bind,pure,Except.pure]
+    simp [geometry,roles,owners,require,bind,Except.bind,pure,Except.pure]
   · exact named _
 
 /-- The two named sections and storage that the public reader will elect on this assignment. -/

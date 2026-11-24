@@ -17,13 +17,13 @@ def certify (src : ByteArray) (req : Request) (tag : Nat) :
     return ⟨ws,action.2 fixed⟩
 
 /-- The default placement and the stronger page-independent resident case share the same readings. -/
-def assignment (src path : ByteArray) (ns : Names) :
+def assignment (src path : ByteArray) (ns : Names) (allowSet := false) :
     Option {p : Bool × Writes // let out := emit src p.2
-      FreshNames out (namesAfter ns path) path ∧ Wheel.Delivered src out (setSearchPath false path) ∧
+      FreshNames out (namesAfter ns path) path allowSet ∧ Wheel.Delivered src out (setSearchPath false path) ∧
       (p.1 = true → ∀ page, edit src (setSearchPath false path) page = .ok out) ∧
       StoredPaths src out (setSearchPath false path)} :=
   Wheel.withWrites src (setSearchPath false path) fun same ws g geom action store => do
-    let ⟨printed⟩ ← fittingNames src ws g (namesAfter ns path) path geom
+    let ⟨printed⟩ ← fittingNames src ws g (namesAfter ns path) path geom allowSet
     return ⟨(same,ws),printed,action.1,action.2,store⟩
 
 /-- A fitting same-tag edit changes only string bytes at the original file offset. -/
