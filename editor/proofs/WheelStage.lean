@@ -17,10 +17,10 @@ def Delivered (src out : ByteArray) (req : Request) : Prop :=
 
 /-- Predict the two phases from the input, including writes that relocate the
     selected pool. The four-byte version sites are independent of the path tag. -/
-def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
-    let req := replaceNeeded [(old,new)]
-    Delivered src (emit src p.2) req ∧ (p.1 = true → ∀ page, edit src req page = .ok (emit src p.2))} := do
-  let req := replaceNeeded [(old,new)]
+def withNames (src : ByteArray) (req : Request)
+    (finish : ∀ (resident : Bool) (ws : Writes) (fresh : Image), image (emit src ws) = .ok fresh →
+      (Delivered src (emit src ws) req ∧ (resident = true → ∀ page, edit src req page = .ok (emit src ws))) →
+      Option α) : Option α := do
   let ⟨v,hv⟩ ← acquire (image src)
   let ⟨rs,hr⟩ ← acquire (Image.references v src)
   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
@@ -51,7 +51,7 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
       edit src req page = .ok (emit src ws) := by
     exact Fit.licensedRealization hv hr program orig retire picked absent permit placement
       (by simp [ws]) geom keeps reread wanted rfl (by simp)
-  return ⟨(pool.size == (Image.pool v).size,ws),by
+  finish (pool.size == (Image.pool v).size) ws fresh geom (by
     constructor
     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
         os,?_,?_⟩
@@ -59,7 +59,12 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
       · simp [geom,obj,bind,Except.bind]
     · intro same page
       change (pool.size == (Image.pool v).size) = true at same
-      exact execute page (by simpa only [place,same,ite_true] using placed)⟩
+      exact execute page (by simpa only [place,same,ite_true] using placed))
+
+def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
+    let req := replaceNeeded [(old,new)]
+    Delivered src (emit src p.2) req ∧ (p.1 = true → ∀ page, edit src req page = .ok (emit src p.2))} :=
+  withNames src (replaceNeeded [(old,new)]) fun resident ws _ _ action => some ⟨(resident,ws),action⟩
 
 def second (src old new : ByteArray) : Option {ws : Writes // Delivered src (emit src ws) (replaceNeeded [(old,new)])} :=
   (ticket src old new).map fun t => ⟨t.val.2,t.property.1⟩

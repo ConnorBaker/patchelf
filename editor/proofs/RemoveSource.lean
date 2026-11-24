@@ -21,7 +21,10 @@ structure Plan (src : ByteArray) where
   original : Section.namedEntry src ".dynstr".toByteArray = .ok oldPool
   kept : oldPool.file.bytes (emit src [(atOffset,bytes)]) = oldPool.file.bytes src
 
-def construct (src : ByteArray) : Option (Plan src) := do
+def objectValues (b : ByteArray) := image b >>= (Image.dynamicObjects · b)
+
+def retained (src : ByteArray) : Option {p : Plan src //
+    objectValues src = objectValues (emit src [(p.atOffset,p.bytes)])} := do
   let ⟨v,input⟩ ← acquire (image src)
   let ⟨es,old⟩ ← acquire (Image.values v)
   let ⟨refs,refRead⟩ ← acquire (Image.references v src)
@@ -50,8 +53,8 @@ def construct (src : ByteArray) : Option (Plan src) := do
   let ⟨obj,objs⟩ ← acquire (Image.dynamicObjects v src)
   let ⟨objFree⟩ ← verified (Fit.Local.permits (Image.objectValues v).run src ws = true)
   have unchanged : (Image.objectValues fresh) = (Image.objectValues v) := by simp only [Image.objectValues,owners.1,owners.2]
+  have seen : Image.dynamicObjects fresh out = .ok obj := by rw [Image.dynamicObjects,unchanged,Fit.Local.same _ _ _ objFree]; exact objs
   have objects : keepDynamicObjects v fresh src out = .ok () := by
-    have seen : Image.dynamicObjects fresh out = .ok obj := by rw [Image.dynamicObjects,unchanged,Fit.Local.same _ _ _ objFree]; exact objs
     simp [keepDynamicObjects,Ne.symm changed,objs,seen,require,bind,Except.bind,pure,Except.pure]
   let q := (Image.operandQuery fresh src.size).run
   let ⟨ops,nums⟩ ← acquire (q.run src)
@@ -80,5 +83,9 @@ def construct (src : ByteArray) : Option (Plan src) := do
   have after := (Fit.Named.both false out fresh .empty ns geom reread (by intro α use; simpa only [owner,str] using n.read .empty (okOfSome empty) use)).1
   let ⟨pool,original⟩ ← acquire (Section.namedEntry src ".dynstr".toByteArray)
   let ⟨held,room⟩ ← verified (preserves src [pool.file] ws = true ∧ pool.file.stop ≤ src.size)
-  return ⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩
+  return ⟨⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩,by
+    change objectValues src = objectValues out
+    simp [objectValues,input,reimage,objs,seen,bind,Except.bind]⟩
+
+def construct (src : ByteArray) : Option (Plan src) := (retained src).map Subtype.val
 end PathRemoval

@@ -26,8 +26,8 @@ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsW
   have act : fileEdit src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure (some out) := by
     simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
       show ByteArray.empty.isEmpty = true from rfl]
-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file old new plain)]
-  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [act]; rfl))
+  rw [singleQuiet _ rfl file _ (parsed file old new plain) rfl rfl rfl quiet read]
+  exact publishWrite _ (by rw [act]; rfl)
 
 deriving instance DecidableEq for Header.Area, Header.Entry
 
