@@ -1,0 +1,132 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1206,5 +1206,4 @@
+     simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
+       debugWords,bind,Except.bind,pure,Except.pure]
+-    rfl
+ 
+ theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -269,5 +269,5 @@
+   simp only [ByteArray.append_empty, tagSize,Nat.mod_eq_of_lt fits] at right
+   have left : f.read (tag ++ f.encode v f.width) 0 f.width = .ok t := by
+-    simpa [Format.read,word,←tagSize,ByteArray.extract_append_eq_left,Nat.not_lt_of_ge (Nat.le_add_right _ _),bind,Except.bind] using source
++    simpa [Format.read,word,←tagSize,ByteArray.extract_append_eq_left,bind,Except.bind] using source
+   simp only [cellAt,Nat.zero_mul,Nat.zero_add,Nat.one_mul,←extent,ByteArray.extract_zero_size,left,right,bind,Except.bind,pure,Except.pure]
+ 
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -1,17 +1,12 @@
+ import Init.Data.ByteArray.Lemmas
++import Mathlib.Data.Nat.Digits.Lemmas
+ 
+ namespace Editor.Header
+ 
+-def digitValue (ds : List UInt8) : Nat := ds.foldr (fun d n => d.toNat + 256*n) 0
+-
+-def octets : Nat → Nat → List UInt8
+-  | 0, _ => []
+-  | w+1, n => n.toUInt8 :: octets w (n/256)
+-
+-/-- Interpret a whole unsigned field in file byte order. -/
++/-- Interpret an unsigned integer in file byte order with a whole-field bounds check. -/
+ def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Except String Nat := do
+   if offset + width > b.size then throw "truncated ELF field"
+-  let ds := (b.extract offset (offset+width)).data.toList
+-  return digitValue (if bigEndian then ds.reverse else ds)
++  let ds := (b.extract offset (offset + width)).data.toList.map UInt8.toNat
++  return Nat.ofDigits 256 (if bigEndian then ds.reverse else ds)
+ 
+ private def identified (b : ByteArray) : Bool :=
+@@ -181,24 +176,21 @@
+ 
+ def le (n : Nat) (width : Nat := 8) : ByteArray :=
+-  ⟨(octets width n).toArray⟩
+-
+-/-- Encode the low width bytes of a representable scalar in the ELF's byte order. -/
++  ⟨((Nat.digitsAppend 256 width (n % 256^width)).map Nat.toUInt8).toArray⟩
++
++/-- Encode the low width bytes in the file byte order. -/
+ def Format.encode (f : Format) (value width : Nat) : ByteArray :=
+   let raw := le value width
+   if f.big then ⟨raw.data.reverse⟩ else raw
+ 
+-theorem octets_length (w n : Nat) : (octets w n).length = w := by
+-  induction w generalizing n <;> simp_all [octets]
+-
+ theorem Format.size_encode (f : Format) (n w : Nat) : (f.encode n w).size = w := by
+-  unfold Format.encode le
+-  split <;> simp [ByteArray.size,octets_length]
+-
+-theorem digitValue_octets (w n : Nat) : digitValue (octets w n) = n % 256^w := by
+-  induction w generalizing n with
+-  | zero => simp [octets,digitValue,Nat.mod_one]
+-  | succ w ih =>
+-    change n%256 + 256*digitValue (octets w (n/256)) = n % 256^(w+1)
+-    rw [ih, Nat.pow_succ', Nat.mod_mul]
++  have h := Nat.length_digitsAppend (b := 256) (by decide) w (Nat.mod_lt n (by positivity : 0 < 256^w))
++  simp [Format.encode, le, ByteArray.size, h, apply_ite]
++
++private theorem nums (n w : Nat) :
++    (Nat.digitsAppend 256 w n).map (UInt8.toNat ∘ Nat.toUInt8) = Nat.digitsAppend 256 w n := by
++  conv_rhs => rw [← List.map_id (l := Nat.digitsAppend 256 w n)]
++  apply List.map_congr_left
++  intro x hx
++  exact Nat.mod_eq_of_lt (Nat.lt_of_mem_digitsAppend (b := 256) (by decide) w x hx)
+ 
+ theorem Format.read_encode (f : Format) (pre post : ByteArray) (n w : Nat) :
+@@ -207,7 +199,10 @@
+     rw [show pre.size+w = (pre ++ f.encode n w).size by simp [f.size_encode], ByteArray.extract_append_size_left,
+       ByteArray.extract_append_eq_right rfl (by simp)]
++  have inv := (Nat.setInvOn_digitsAppend_ofDigits (b := 256) (by decide) w).2
++    (Nat.mod_lt n (by positivity : 0 < 256^w))
+   simp only [Format.read, word, ByteArray.size_append, Format.size_encode,
+     Nat.not_lt_of_ge (Nat.le_add_right _ _), ↓reduceIte, frame, pure, Except.pure]
+-  cases h : f.big <;> simp [h, Format.encode, le, digitValue_octets, bind, Except.bind]
++  cases h : f.big <;> simp [h, Format.encode, le, nums, inv, bind, Except.bind]
++
+ 
+ def Format.putWord (f : Format) (base offset value : Nat) : Nat × ByteArray :=
+--- a/Editor/SymbolRename.lean
++++ b/Editor/SymbolRename.lean
+@@ -78,5 +78,4 @@
+     (fixed : renamed old renames = old) : edit src renames pageSize = .ok src := by
+   simp [edit,checked,Dynamic.witness_ok source,fixed,bind,Except.bind,pure,Except.pure]
+-  rfl
+ 
+ end Editor.SymbolRename
+--- a/Editor/SymbolVersion.lean
++++ b/Editor/SymbolVersion.lean
+@@ -76,5 +76,4 @@
+   · rfl
+   · simp [checked,Dynamic.witness_ok original,fixed,bind,Except.bind,pure,Except.pure]
+-    rfl
+ 
+ end Editor.SymbolVersion
+--- a/Main.lean
++++ b/Main.lean
+@@ -65,11 +65,11 @@
+     if source.isEmpty then break
+     let from_ := ByteArray.mk source.toArray
+-    let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
++    let targetName := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
+     let fail (msg : String) := IO.userError s!"{path}:{number}: {msg}"
+     let label (b : ByteArray) := (String.fromUTF8? b).getD "�"
+-    if to.isEmpty then throw (fail "Map file line is missing the second element")
+-    let (duplicate,next) := pairs.containsThenInsert from_ to
++    if targetName.isEmpty then throw (fail "Map file line is missing the second element")
++    let (duplicate,next) := pairs.containsThenInsert from_ targetName
+     if duplicate then throw (fail s!"Name '{label from_}' appears twice in the map file")
+-    if from_.data.contains 64 || to.data.contains 64 then throw (fail s!"Name pair contains version tag: {label from_} {label to}")
++    if from_.data.contains 64 || targetName.data.contains 64 then throw (fail s!"Name pair contains version tag: {label from_} {label targetName}")
+     pairs := next
+     number := number + 1
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -2,4 +2,5 @@
+ open Lake DSL System
+ 
++require mathlib from "../mathlib"
+ package elf_editor where
+   version := v!"0.1.0"

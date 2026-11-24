@@ -1,0 +1,126 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1015,7 +1015,5 @@
+ private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
+     (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
+-  have enc (k) : (f.encode k f.width).size = f.width := by
+-    unfold Header.Format.encode Header.le
+-    split <;> simp [ByteArray.size]
++  have enc := fun k => f.size_encode k f.width
+   let put := fun (b : ByteArray) (r : WordRow) => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width
+   have size (acc : ByteArray) : (xs.foldl put acc).size = acc.size+xs.length*(2*f.width) := by
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -262,4 +262,14 @@
+     | succ i => simpa [List.modify] using congrArg (x::·) (ih i (by simpa using h))
+ 
++private theorem changed_flag_cell (f : Format) (tag : ByteArray) (t v : Nat)
++    (tagSize : tag.size = f.width) (source : f.read tag 0 f.width = .ok t)
++    (fits : v < 256^f.width) : cellAt f (tag ++ f.encode v f.width) 0 = .ok (t,v) := by
++  have extent : (tag ++ f.encode v f.width).size = 2*f.width := by simp [tagSize,f.size_encode]; omega
++  have right := f.read_encode tag ByteArray.empty v f.width
++  simp only [ByteArray.append_empty, tagSize,Nat.mod_eq_of_lt fits] at right
++  have left : f.read (tag ++ f.encode v f.width) 0 f.width = .ok t := by
++    simpa [Format.read,word,←tagSize,ByteArray.extract_append_eq_left,Nat.not_lt_of_ge (Nat.le_add_right _ _),bind,Except.bind] using source
++  simp only [cellAt,Nat.zero_mul,Nat.zero_add,Nat.one_mul,←extent,ByteArray.extract_zero_size,left,right,bind,Except.bind,pure,Except.pure]
++
+ /-- A fixed-width FLAGS_1 update succeeds on this original stopped table. The checked
+     scalar cell is local to the request; the original directory and object permissions
+@@ -284,5 +294,5 @@
+     (changed : xs[i].2 ||| nodeflib ≠ xs[i].2)
+     (permission : flagPermission src t.2 s.table.2 s.entry (xs++[(0,terminal)]) i (xs[i].2 ||| nodeflib) = .ok ())
+-    (wire : cellAt f (tag++f.encode (xs[i].2 ||| nodeflib) f.width) 0 = .ok (xs[i].1,xs[i].2 ||| nodeflib))
++    (originalTag : f.read tag 0 f.width = .ok xs[i].1) (fits : xs[i].2 ||| nodeflib < 256^f.width)
+ 
+ def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+@@ -293,5 +303,6 @@
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+   rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+-    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
++    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,originalTag,fits⟩
++  have wire := changed_flag_cell f tag _ _ tagSize originalTag fits
+   simp only [ExistingFlag.output]
+   let raw := f.encode (xs[i].2 ||| nodeflib) f.width
+@@ -300,5 +311,5 @@
+   let out := head++fresh++post
+   have rawSize : raw.size = f.width := by
+-    simp [raw,Format.encode,le]; split <;> simp [ByteArray.size]
++    exact f.size_encode _ _
+   have width : fresh.size = old.size := by simp [fresh,old,rawSize,wasSize]
+   have frame := prefix_frame head old fresh post s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -3,12 +3,15 @@
+ namespace Editor.Header
+ 
+-/-- Interpret an unsigned integer in file byte order with a whole-field bounds check. -/
++def digitValue (ds : List UInt8) : Nat := ds.foldr (fun d n => d.toNat + 256*n) 0
++
++def octets : Nat → Nat → List UInt8
++  | 0, _ => []
++  | w+1, n => n.toUInt8 :: octets w (n/256)
++
++/-- Interpret a whole unsigned field in file byte order. -/
+ def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Except String Nat := do
+   if offset + width > b.size then throw "truncated ELF field"
+-  let mut value := 0
+-  for i in [:width] do
+-    let j := if bigEndian then i else width - 1 - i
+-    value := value * 256 + b[offset + j]!.toNat
+-  return value
++  let ds := (b.extract offset (offset+width)).data.toList
++  return digitValue (if bigEndian then ds.reverse else ds)
+ 
+ private def identified (b : ByteArray) : Bool :=
+@@ -178,5 +181,5 @@
+ 
+ def le (n : Nat) (width : Nat := 8) : ByteArray :=
+-  ⟨(Array.range width).map fun i => (n >>> (i*8)).toUInt8⟩
++  ⟨(octets width n).toArray⟩
+ 
+ /-- Encode the low width bytes of a representable scalar in the ELF's byte order. -/
+@@ -184,4 +187,27 @@
+   let raw := le value width
+   if f.big then ⟨raw.data.reverse⟩ else raw
++
++theorem octets_length (w n : Nat) : (octets w n).length = w := by
++  induction w generalizing n <;> simp_all [octets]
++
++theorem Format.size_encode (f : Format) (n w : Nat) : (f.encode n w).size = w := by
++  unfold Format.encode le
++  split <;> simp [ByteArray.size,octets_length]
++
++theorem digitValue_octets (w n : Nat) : digitValue (octets w n) = n % 256^w := by
++  induction w generalizing n with
++  | zero => simp [octets,digitValue,Nat.mod_one]
++  | succ w ih =>
++    change n%256 + 256*digitValue (octets w (n/256)) = n % 256^(w+1)
++    rw [ih, Nat.pow_succ', Nat.mod_mul]
++
++theorem Format.read_encode (f : Format) (pre post : ByteArray) (n w : Nat) :
++    f.read (pre ++ f.encode n w ++ post) pre.size w = .ok (n % 256^w) := by
++  have frame : (pre ++ f.encode n w ++ post).extract pre.size (pre.size+w) = f.encode n w := by
++    rw [show pre.size+w = (pre ++ f.encode n w).size by simp [f.size_encode], ByteArray.extract_append_size_left,
++      ByteArray.extract_append_eq_right rfl (by simp)]
++  simp only [Format.read, word, ByteArray.size_append, Format.size_encode,
++    Nat.not_lt_of_ge (Nat.le_add_right _ _), ↓reduceIte, frame, pure, Except.pure]
++  cases h : f.big <;> simp [h, Format.encode, le, digitValue_octets, bind, Except.bind]
+ 
+ def Format.putWord (f : Format) (base offset value : Nat) : Nat × ByteArray :=
+--- a/Editor/SymbolVersion.lean
++++ b/Editor/SymbolVersion.lean
+@@ -37,4 +37,14 @@
+   simp [encode,cleared,requested]
+ 
++theorem selected_at (f : Header.Format) (before after : Reading) (n : ByteArray) (v : Nat)
++    (names : List ByteArray) (requested : names.contains n = true) :
++    f.read (encode f (cleared (before ++ #[(n,v)] ++ after) names)) (before.size*2) 2 = .ok 1 := by
++  rw [encode_selected f before after n v names requested]
++  have len : (encode f (cleared before names)).size = before.size*2 := by
++    have width (v : Nat) : (f.encode v 2).data.size = 2 := f.size_encode _ _
++    simp [encode,ByteArray.size,Array.size_flatMap,width,Function.comp_def,cleared,Array.map_const']
++  rw [←len]
++  exact f.read_encode _ _ 1 2
++
+ private def checked (src : ByteArray) (names : List ByteArray) :
+     E {out // ∃ old, read src = .ok old ∧ read out = .ok (cleared old names)} := do
