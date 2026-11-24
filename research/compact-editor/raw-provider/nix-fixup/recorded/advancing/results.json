@@ -1,0 +1,70 @@
+{
+  "ordinary_source": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74 + multiple/advancing.patch",
+  "proof_tree": "3c51fe66ff4a650aa8a19b8b8329a9c2ff084a13",
+  "sha256": {
+    "native": "8dd16adab42571970f69933cd1ffe838a364fefc5c221cbe3b614fd5d560d900",
+    "libEditor.so": "13ab43380638a4dc6c090a925a681977e7750cc3687314c5d89a3377192d7edb",
+    "NixFixup.lean": "24dfaa7898ca8f614e0d5edb3a58604d03cf1f7d089d63288c893a1bf389b35a",
+    "NixPackage.lean": "87d996ab8fc4b844a7ad8deaf77430c70a8767c5b7f1737605c64b6a76d804a2",
+    "Recorded.lean": "7ecfed136647e7035392d7e1f32ac87e53918553667fb12e466467e83d0da583",
+    "bzip2": "18dc92a2280b181d2ef764dad96a9266ac1bf42a186e42f1aecb84b1bb7cb439"
+  },
+  "independent_main_extraProduct_proofClient_cpp_lake_lines": [
+    4008,
+    668,
+    2962,
+    101,
+    18
+  ],
+  "cases": [
+    "ordinary: legacy true, general true, opens 2, change",
+    "split-same denied by original reader",
+    "split-diff denied by original reader",
+    "split-dynamic-same denied by original reader",
+    "split-dynamic-role denied by original reader",
+    "raw-target: legacy false, general true, opens 2, change",
+    "raw-old: legacy true, general true, opens 2, change",
+    "duplicate-dir: legacy true, general true, opens 3, change",
+    "raw-keep: legacy false, general true, opens 1, keep",
+    "duplicate-dep: legacy false, general true, opens 4, change"
+  ],
+  "inventoried": [
+    "0: 5 NEEDED, 7 opens, writes []",
+    "1: 6 NEEDED, 13 opens, writes []",
+    "2: 2 NEEDED, 2 opens, writes []",
+    "3: 3 NEEDED, 3 opens, writes []",
+    "4: 2 NEEDED, 2 opens, writes []",
+    "5: 2 NEEDED, 2 opens, writes []",
+    "6: 10 NEEDED, 52 opens, writes []",
+    "7: 4 NEEDED, 7 opens, writes []",
+    "8: 4 NEEDED, 7 opens, writes []",
+    "9: 1 NEEDED, 2 opens, writes [(536, 178)]",
+    "10: 1 NEEDED, 1 opens, writes []",
+    "11: 5 NEEDED, 12 opens, writes [(265435, 201)]",
+    "12: 2 NEEDED, 4 opens, writes [(198387, 138)]",
+    "13: 1 NEEDED, 2 opens, writes [(536, 178)]",
+    "14: 1 NEEDED, 2 opens, writes [(536, 178)]",
+    "15: 1 NEEDED, 3 opens, writes [(536, 251)]",
+    "16: 1 NEEDED, 3 opens, writes [(536, 251)]"
+  ],
+  "changing_regular_upstream": [
+    "['first/libbz2.so.1.0', 'first/libbz2.so.1.0', 'first/libc.so.6', 'first/ld-linux-aarch64.so.1', 'later/libbz2.so.1.0', 'later/libc.so.6', 'later/ld-linux-aarch64.so.1', 'dead/libc.so.6', 'dead/ld-linux-aarch64.so.1'] Counter({'newfstatat': 9, 'openat': 3})",
+    "RUNPATH first:later, 2800 bytes recovered"
+  ],
+  "changing_regular_lean": [
+    "['first/libbz2.so.1.0', 'first/libbz2.so.1.0', 'first/libc.so.6', 'first/ld-linux-aarch64.so.1', 'later/libbz2.so.1.0', 'later/libc.so.6', 'later/ld-linux-aarch64.so.1', 'dead/libc.so.6', 'dead/ld-linux-aarch64.so.1'] Counter({'openat': 9})",
+    "RUNPATH first:later, 2800 bytes recovered"
+  ],
+  "changing_constructor": [
+    "public file certificate matches every byte",
+    "false $P/first/libbz2.so.1.0",
+    "true $P/first/libbz2.so.1.0",
+    "false $P/first/libc.so.6",
+    "false $P/first/ld-linux-aarch64.so.1",
+    "true $P/later/libbz2.so.1.0",
+    "false $P/later/libc.so.6",
+    "false $P/later/ld-linux-aarch64.so.1",
+    "false $P/dead/libc.so.6",
+    "false $P/dead/ld-linux-aarch64.so.1"
+  ]
+}
