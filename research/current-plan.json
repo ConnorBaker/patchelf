@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T12:45:38Z",
+  "updated_utc": "2026-11-24T12:56:39Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf",
-    "binary": "ddd039ee7e7d5392d17ccb4fa2fcc2573dd02cec08b435437fbe7c2f4e837f7a",
+    "source": "7994ad98fd65876f45d3f6593ebc7677bd12273b",
+    "binary": "307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/string-pool-lookup/validation/release-suite.json.gz",
+    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,31 +30,31 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3931,
-      "lean_with_registered_proofs": 6736,
-      "registered_names": 26,
-      "distinct_statements": 25,
+      "ordinary_lean": 3988,
+      "lean_with_registered_proofs": 6793,
+      "registered_names": 27,
+      "distinct_statements": 26,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4331,
-      "direct_proof_package_support": 108,
-      "total_editor_and_direct_proof_package": 6963,
+      "maintained_python_test_lines": 4345,
+      "direct_proof_package_support": 112,
+      "total_editor_and_direct_proof_package": 7024,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7089,
+      "total_with_direct_release_authentication": 7150,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-string-lookup.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-first-kept.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf"
+    "proof_distribution": "7994ad98fd65876f45d3f6593ebc7677bd12273b"
   },
   "current_gate": {
-    "status": "178cc6de9 reads each packed string from the incoming offset to its NUL with Lean core. Its equality to the previous lookup holds on all offsets and inputs. On Ubuntu arm64 libstdc++ the median RUNPATH edit was 0.093 seconds versus 6.396, and version clearing 0.059 versus 6.093; query-only times stayed near 25 ms. The ordinary program and 26-root total stay at 3,931 and 6,736 Lean lines (7,089 authenticated). Compared with the earlier equivalent returned-writes result this is 591 fewer Lean lines, and 842 more than the narrower 25-root release. The same native exercised the 63/2/10 stock suite, all maintained and relocated-package checks.",
-    "next_action": "Use actual auditwheel argv to drive the next original-file guarantee. Its forced path change precedes replacement with a fresh hashed provider on a requester that can also depend on libc. Compose through the intermediate file and account for names borrowed from the old path. Measure actual package requests newly admitted and the complete 26-root product.",
+    "status": "7994ad98f installs a first SONAME, RPATH or RUNPATH with the old-section modifier on qualifying packages. The original named and effective section extents survive. The clean 27-root release costs 3,988 ordinary or 6,793 total Lean lines, 7,150 with authenticated inputs. This adds 57 ordinary lines and four proof support lines versus the 26-root release. Fixed-profile stock is 63/2/10 versus upstream 65/0/10. All maintained cases passed, with 678 editor calls, 98 guest runs and ten Nix scans. A repaired wheel and five Conda builds exercised relocation. A default i386 link still refuses on first flagged insertion. The new insertion law is on-success.",
+    "next_action": "Drive the positive resource guarantee through auditwheel’s forced RPATH and versioned NEEDED on fresh and resident hashes. Reuse the typed source retag law. Distinguish useful geometry premises from replay of the whole projected reader in the second stage. Compare admissions of the old resident-only constructor and the new growing one before removing any proof layer. Check flagged first ADD on real packages and split pools. Compare the actual Nixpkgs shrink hook to the fitting path constructor.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -67,7 +67,11 @@
         "evidence": "compact-editor/shared-path-inventory/no-clobber/owner-move/source-proof/README.md",
         "limit": "The stronger physical-table construction adds 146 ordinary lines. Finite publication proofs for four file/request pairs do not establish general source sufficiency. The section-only case kept a stale STT_SECTION address.",
         "terminal_counterexample": "compact-editor/shared-path-inventory/no-clobber/first-soname/flagged-terminal/README.md",
-        "moved_table": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/README.md"
+        "moved_table": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/README.md",
+        "selected": "7994ad98fd65876f45d3f6593ebc7677bd12273b",
+        "selected_contract": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/contract.md",
+        "suite": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
+        "foreign": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/foreign-package/README.md"
       },
       "old_string_count": {
         "evidence": "compact-editor/shared-path-inventory/no-clobber/next-rela/static-pool.md",
@@ -296,6 +300,18 @@
         "performance": "compact-editor/string-pool-lookup/README.md",
         "native_suite": "compact-editor/string-pool-lookup/validation/release-suite.json.gz",
         "result": "Ordinary reader, both file certificates and shifted/allocated/retained strings use the same executable core search. Named queries, edit timings and complete file outputs measured separately; the fast path changes no registered result or source line count."
+      },
+      "query_change": {
+        "evidence": "compact-editor/version-interface/source-domain/query-change/README.md",
+        "limit": "Identical original byte replies, value and all WPs for the original result allow two observers to change differently after retag. Sparse replay can also predict an error."
+      },
+      "compound_wheel": {
+        "evidence": "compact-editor/version-interface/source-domain/forced-stage/README.md",
+        "revision": "f550704c5",
+        "ordinary": 3988,
+        "with_27_roots_and_wheel": 7497,
+        "additional_lean": 704,
+        "scope": "Four complete public file certificates for the selected native. First SET uses original retag resources. Fresh second-stage placement still validates projected target geometry. An already-RPATH input and growing the first path to 512 bytes have successful native edits outside the certificate domain."
       }
     }
   },
@@ -316,7 +332,7 @@
     "Complete public command, diagnostic, platform, cache and multi-file parity. The frozen AArch64 suite has two failures and ten skips. Two additional x86 layout assertions failed on A7. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
     "Extend original-file guarantees beyond fitting RUNPATH and stored versioned replacement. Fresh spellings, multiple dependencies, alternative indices and composed commands must account for the storage and names the preceding operation actually returns.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Demonstrate a very small whole editor at matched behavior and guarantees. The selected 26-root product costs 6,736 Lean lines or 7,089 with authenticated inputs. The earlier design with the same result costs 7,327 or 7,680. The prior 25-root release costs 5,894 or 6,245. Compare actual source admission independently."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. The 27-root product costs 6,793 Lean lines or 7,150 with authenticated inputs. Its new first-insertion result and public successes differ from the narrower 26-root product at 6,736 or 7,089, and the 25-root product at 5,894 or 6,245. Compare source admission and the complete maintained dependency closure."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
