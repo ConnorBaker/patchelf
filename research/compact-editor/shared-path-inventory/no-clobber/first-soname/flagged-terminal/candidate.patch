@@ -1,0 +1,44 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1773,6 +1773,17 @@
+ def insertName (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray :=
+   Subtype.val <$> insertNameChecked src tag name page
+ 
++/-- Compare a terminal insertion changing only the old stop and its successor. -/
++def insertKept (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray := do
++  let v ← image src
++  let stride := 2*(Header.format src).width
++  let atStop := v.dynamic.file.pos + stride*v.active.length
++  let out ← prependNames src tag [name] page true
++  require (out.size == src.size && out.extract 0 atStop == src.extract 0 atStop &&
++    out.extract (atStop+2*stride) out.size == src.extract (atStop+2*stride) src.size)
++    "first name changes bytes outside the old stop and spare row"
++  return out
++
+ theorem insertName_reads {src out tag name page} (h : insertName src tag name page = .ok out) :
+     ∃ terminal, Prepended src out tag [name] terminal :=
+   checkedProperty (insertNameChecked src tag name page) h
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -234,8 +234,7 @@
+         let changed := old != some name || named != some name
+         let pool ← if changed && c.keepOld && old.isSome then some <$> remember b b else pure none
+         if changed then
+-          if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+-          b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
++          b ← IO.ofExcept <| if old.isNone then (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) b 14 name c.pageSize
+             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
+           IO.ofExcept (Dynamic.confirmSoname b name)
+         let phase := b
+@@ -286,9 +285,9 @@
+       let path := (c.setPath <|> c.addPath).getD .empty
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+-        else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
++        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
+   if c.keepOld && edited != b then
+-    unless (current names).isSome && c.setPath.isSome && !c.shrink && !c.removePath do
++    unless c.setPath.isSome && !c.shrink && !c.removePath && ((current names).isSome || c.addPath.isNone) do
+       throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
+     retired := (← remember b edited) :: retired
+   let pathOutput := edited
