@@ -333,8 +333,8 @@ structure ExistingFlag (src : ByteArray) where
 def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
 
-theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
-    noDefaultLib src existing = .ok q.output ∧ q.output ≠ src ∧
+theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) :
+    noDefaultLib src existing page = .ok q.output ∧ q.output ≠ src ∧
     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
   rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
     tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
@@ -369,7 +369,7 @@ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
       write_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
   have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
-  have update : updateFlags existing src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
+  have update : updateFlags existing page src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
     simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
     rfl
   rw [wrote]

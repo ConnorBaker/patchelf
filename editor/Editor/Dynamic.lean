@@ -1074,8 +1074,8 @@ def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List 
     let (_,atFile) ← mapped ps ⟨base+area.pos,area.len⟩
     let va := base+area.pos
     require (owner.file.covers area && owner.info &&& 4 != 0 && atFile == area.pos &&
-      loads.all (fun p => p.base == owner.base || p.extent == 0 ||
-        (p.va+p.extent-1)/page < va/page || (va+area.len-1)/page < p.va/page))
+      Header.pageSizes.all (fun q => !Header.compatible ps q ||
+        Header.filePagesWith ps q (fun flags => flags &&& 4 != 0) area.pos va area.len))
       "original mapped header and PHT disagree"
   let strAlign := max 1 alignment
   let align := max loadAlign (max page strAlign)
@@ -1397,12 +1397,11 @@ def keepEntry (paths : Bool) (needed : List ByteArray) (e : EntryValue) :=
 
 /-- A positional flag belongs to its immediate successor, including when that
     successor is deleted. A trailing flag keeps its pre-existing association with NULL. -/
-private def decisions (paths : Bool) (needed : List ByteArray) (es : List EntryValue) : List Bool :=
-  es.zipWith (fun e next => keepEntry paths needed e &&
-    (e.1 != 0x6ffffdfd || next.all (keepEntry paths needed))) (es.tail.map some ++ [none])
-
 def removeEntries (paths : Bool) (needed : List ByteArray) (es : List EntryValue) :=
-  ((es.zip (decisions paths needed es)).filter Prod.snd).map Prod.fst
+  let keep := keepEntry paths needed
+  if es.all keep then es else
+  ((es.zip (es.tail ++ [(0,0,none)])).filter fun (e,next) =>
+    keep e && (e.1 != 0x6ffffdfd || keep next)).map Prod.fst
 
 def keepName (paths : Bool) (needed : List ByteArray) (reading : Role × ByteArray) :=
   match reading with
@@ -1531,18 +1530,6 @@ theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List Word
 theorem witness_ok {action : E α} (h : action = .ok a) : witness action = .ok ⟨a,h⟩ := by
   cases h; rfl
 
-private theorem removeEntries_kept {p n es} (h : es.all (keepEntry p n)) : removeEntries p n es = es := by
-  induction es with
-  | nil => rfl
-  | cons e rest ih =>
-    simp only [List.all_cons,Bool.and_eq_true] at h
-    obtain ⟨he,ht⟩ := h
-    cases rest with
-    | nil => simp [removeEntries,decisions,he]
-    | cons a tl =>
-      have ha := List.all_eq_true.mp ht a (by simp)
-      simpa [removeEntries,decisions,he,ha] using ih ht
-
 private def compactFiltered (v : Image) (src : ByteArray) (count : Nat) (filtered : List EntryValue) :
     E ((out : ByteArray) × { fresh : Image // image out = .ok fresh }) := do
   require (!(v.active.zip v.active.tail).any (fun (a,b) => a.tag == 0x6ffffdfd && b.tag == 0x6ffffdfd))
@@ -1564,27 +1551,22 @@ def removeChecked (src : ByteArray) (paths : Bool) (needed : List ByteArray) :
   let ⟨es,he⟩ ← witness v.values
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
+  let filtered := removeEntries paths needed es
   have input : entryValues src = .ok es := by rw [entryValues,hv]; exact he
-  have names : observe src = .ok old := by
-    rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
-  if absent : es.all (keepEntry paths needed) then
+  let finish (out : ByteArray) {numeric ns} (entries : entryValues out = .ok numeric) (names : observe out = .ok ns) :
+      E { out // Removed src out paths needed } := do
+    if h : numeric = filtered ∧ ns = old.filter (keepName paths needed) then
+      return ⟨out,⟨es,input,entries.trans (congrArg Except.ok h.1)⟩,old,observedAt hv hr,h.2 ▸ names⟩
+    throw "compacted ELF does not realize the requested deletion"
+  if filtered == es then
     require (!paths || !cacheMarker src) "cache-bearing ELF requires invalidation"
-    if held : old.all (keepName paths needed) then
-      return ⟨src,⟨es,input,by rw [removeEntries_kept absent]; exact input⟩,
-                  old,names,by rw [List.filter_eq_self.mpr (List.all_eq_true.mp held)]; exact names⟩
-    else throw "compacted ELF does not realize the requested deletion"
+    return ← finish src input (observedAt hv hr)
   require (!cacheMarker src) "cache-bearing ELF requires invalidation"
   require (hasProgram v.ps) "requires one PT_DYNAMIC"
-  let filtered := removeEntries paths needed es
-  let wanted := old.filter (keepName paths needed)
   let ⟨out,fresh,hf⟩ ← compactFiltered v src es.length filtered
   let ⟨es',he'⟩ ← witness fresh.values
   let ⟨refs',hr'⟩ ← witness (fresh.references out)
-  if h : es' = filtered ∧ readings refs' = wanted then
-    return ⟨out,⟨es,input,by rw [entryValues,hf]; exact he'.trans (congrArg Except.ok h.1)⟩,
-      old,names,by rw [observe,hf]; change (do return readings (← fresh.references out)) = _
-                   rw [hr']; exact congrArg Except.ok h.2⟩
-  else throw "compacted ELF does not realize the requested deletion"
+  finish out (by rw [entryValues,hf]; exact he') (observedAt hf hr')
 
 def remove (src : ByteArray) (paths : Bool) (needed : List ByteArray) : E ByteArray :=
   Subtype.val <$> removeChecked src paths needed
@@ -1601,32 +1583,25 @@ theorem remove_absent {src paths needed es ns}
     (retained : ∀ n ∈ ns, keepName paths needed n)
     (cache : paths = false ∨ cacheMarker src = false) :
     remove src paths needed = .ok src := by
-  cases hi : image src with
-  | error e => simp [entryValues,hi,bind,Except.bind] at entries
-  | ok v =>
-    have he : v.values = .ok es := by simpa [entryValues,hi,bind,Except.bind] using entries
-    cases hr : v.references src with
-    | error e => simp [observe,hi,hr,bind,Except.bind] at names
-    | ok rs =>
-      have hn : readings rs = ns := by simpa [observe,hi,hr,bind,Except.bind,pure,Except.pure] using names
-      have hc : (!paths || !cacheMarker src) = true := by cases cache <;> simp_all
-      have hs := List.all_eq_true.mpr unchanged
-      have hn' := List.all_eq_true.mpr retained
-      simp only [remove,removeChecked,witness_ok hi,witness_ok he,witness_ok hr,bind,Except.bind,hn,hs,hn',hc,require,↓reduceDIte,↓reduceIte,pure,Except.pure]; rfl
+  cases hi : image src <;> simp only [entryValues,observe,hi,bind,Except.bind,reduceCtorEq] at entries names
+  rename_i v
+  cases hr : v.references src <;> simp only [hr,pure,Except.pure,reduceCtorEq,Except.ok.injEq] at names
+  subst ns
+  have hc : (!paths || !cacheMarker src) = true := by cases cache <;> simp_all
+  simp [remove,removeChecked,witness_ok hi,witness_ok entries,witness_ok hr,List.all_eq_true.mpr unchanged,
+    removeEntries,List.filter_eq_self.mpr retained,hc,require,bind,Except.bind,pure,Except.pure]
+  rfl
 
 private theorem removed_keep (p n es) : (removeEntries p n es).all (keepEntry p n) := by
-  induction es with
-  | nil => rfl
-  | cons a tail ih =>
-    cases tail with
-    | nil => cases h : keepEntry p n a <;> simp [removeEntries,decisions,h]
-    | cons b tl =>
-      cases h : (keepEntry p n a && (a.1 != 0x6ffffdfd || keepEntry p n b)) with
-      | false => simpa [removeEntries,decisions,h] using ih
-      | true =>
-        have ha : keepEntry p n a := by simp only [Bool.and_eq_true] at h; exact h.1
-        have yes : (a :: removeEntries p n (b :: tl)).all (keepEntry p n) := by simp [ha,ih]
-        simpa [removeEntries,decisions,h] using yes
+  dsimp only [removeEntries]
+  split <;> rename_i h
+  · exact h
+  apply List.all_eq_true.mpr
+  intro e member
+  obtain ⟨⟨a,next⟩,h,rfl⟩ := List.mem_map.mp member
+  have kept := (List.mem_filter.mp h).2
+  simp only [Bool.and_eq_true] at kept
+  exact kept.1
 
 /-- After a successful removal there are no selected occurrences left. A second
     removal returns the first file exactly, under the path-cache policy. -/
@@ -1719,24 +1694,8 @@ def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : 
   require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
 
-def updateFlags (existing : Bool) : NumericWriter := fun src ps ss dyn old => do
-  let some i := old.findIdx? (·.1 == flags1) |
-    if existing then throw "unsupported changed operation with --no-clobber-old-sections" else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
-  require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
-    "first FLAGS_1 update does not enable the effective last FLAGS_1"
-  let value := old[i]!.2 ||| nodeflib
-  if value == old[i]!.2 then return src
-  flagPermission src ps ss dyn old i value
-  return emit src [flagWrite (Header.format src) dyn i value]
-
-def noDefaultLib (src : ByteArray) (existing := false) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing)
-
-theorem noDefaultLib_reads {src out existing} (success : noDefaultLib src existing = .ok out) :
-    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
-  checkedProperty (checkedWords src flagWords (updateFlags existing)) success
-
 /-- Re-elect the active table while preserving the old section's fixed file window. -/
-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) : E ByteArray := do
+private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (extra : List WordRow := []) : E ByteArray := do
   let f := Header.format src
   let d := v.dynamic
   if hasProgram v.ps && v.has 21 then
@@ -1747,20 +1706,43 @@ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) : E Byte
   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
   let (support,observed) ← v.placementReads src
   let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
-  let (pos,va,plan) ← freshPlace src body v.ps v.ss v.metadata support spans d.alignment page
+  let payload := prefixBytes f extra body
+  let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page
   require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
   let staged := emit src plan
   let (_,ps) ← Section.rows staged true
   let sec := f.putWord d.base
   let flags ← f.read src (d.base+8) f.width
   let mut ws := [sec 8 (flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+  if !extra.isEmpty then ws := sec (f.rowSize false) payload.size :: ws
   if let some p ← programFor ps d then
     let ph := f.putWord p.base
     ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
       (p.base+f.programFlags,f.encode 4 4)]
+    if !extra.isEmpty then
+      require (p.extent == body.size) "partially file-backed original DYNAMIC"
+      ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
   require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
     "new DYNAMIC fields change a retained reading"
   return emit staged ws
+
+def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+  let some i := old.findIdx? (·.1 == flags1) |
+    if existing || (old.length+1)*(2*(Header.format src).width) > dyn.file.len then
+      moveTable (← image src) src page [(flags1,nodeflib)]
+    else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+  require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+    "first FLAGS_1 update does not enable the effective last FLAGS_1"
+  let value := old[i]!.2 ||| nodeflib
+  if value == old[i]!.2 then return src
+  flagPermission src ps ss dyn old i value
+  return emit src [flagWrite (Header.format src) dyn i value]
+
+def noDefaultLib (src : ByteArray) (existing := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing page)
+
+theorem noDefaultLib_reads {src out existing page} (success : noDefaultLib src existing page = .ok out) :
+    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
+  checkedProperty (checkedWords src flagWords (updateFlags existing page)) success
 
 /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
