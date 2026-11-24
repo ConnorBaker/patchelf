@@ -8,7 +8,7 @@ The [live plan](research/current-plan.json) names the selected product, current 
 
 ## Current review correction
 
-Replay a source-to-file law with the exact argv it quantifies. The first REMOVE replay used an explicit output for an in-place theorem. Both now agree on 16 independent outputs. Pin the type of each registered root as well as its axioms. [Review and replay](research/compact-editor/shared-path-inventory/no-clobber/path-erasure/source/changed-remove/parsed-file/README.md)
+A later dependency can supply an earlier one’s only admissible suffix. Test both argument orders. Replay each file law on its exact argv. The first REMOVE replay used an explicit output for an in-place theorem. Both now agree on 16 independent outputs. Pin the type of each registered root as well as its axioms. [Review and replay](research/compact-editor/shared-path-inventory/no-clobber/path-erasure/source/changed-remove/parsed-file/README.md)
 
 A spelling already in an ELF string table is a resource. Reusing it can also move the new section directory. Two working programs read the low byte of its offset. One admits only the existing constructor, the other only the constructor that reuses the spelling. Check both before making either choice unconditional. For a compound path edit, check the original print, final tagged paths and the old storage the flag protects. Protecting every original DYNAMIC row on an already pathless library refused a working dependency replacement. [Opposite layout requirements](research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/always/README.md) · [Cached Nix package](research/compact-editor/shared-path-inventory/no-clobber/path-erasure/followup/README.md)
 
