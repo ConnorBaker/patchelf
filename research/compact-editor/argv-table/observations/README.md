@@ -1,6 +1,6 @@
 # What a caller sees while patchelf consumes its arguments
 
-Three alternative interpretations of options gave exactly the selected command's observed results on 68 invocations of one relocatable GNU package. A table with explicit steps, a table of continuations and a variant sharing six flags all preserved where a command stops, which earlier effects are visible, what the running package loads and what bytes it leaves on disk. These are finite observations. They cover nine watched paths and one Linux/glibc architecture. [Per-field comparison](comparison.json) · [All selected observations](selected.json.gz) · [Executed controls](matrix.py)
+Three alternative interpretations of options gave exactly the selected command's observed results on 68 invocations of one relocatable GNU package. A table with explicit steps, a table of continuations and a variant sharing six flags all preserved where a command stops, which earlier effects are visible, what the running package loads and what bytes it leaves on disk. These are finite observations. They cover nine watched paths and one Linux/glibc architecture. The matrix activates four of the six grouped switches. Direct activation of `--print-soname` and `--add-debug-tag` falls outside these 68 cases. [Per-field comparison](comparison.json) · [All selected observations](selected.json.gz) · [Executed controls](matrix.py)
 
 | AArch64 command | Main.lean SHA-256 prefix | Native SHA-256 prefix | Exact rows against selected |
 | --- | --- | --- | --- |
