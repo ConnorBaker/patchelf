@@ -92,11 +92,6 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
                     out.write_bytes(b'keep')
                     result = cmd([binary, *queries, flag, operand, '--output', out, source])
                     assert source.read_bytes() == original
-                    if spare == 0 and label == 'compact':
-                        assert result.returncode and b'no spare DYNAMIC' in result.stderr, result
-                        assert result.stdout == (b'\nlibbase.so\n' if tag == 1 else b'\n')
-                        assert out.read_bytes() == b'keep'
-                        continue
                     assert (result.returncode, result.stdout, result.stderr) == (0, b'\nlibbase.so\n', b''), result
                     views(out, [tag]+baseline, [base, base] if tag == 1 else [base], [] if tag == 1 else [path])
                 continue
