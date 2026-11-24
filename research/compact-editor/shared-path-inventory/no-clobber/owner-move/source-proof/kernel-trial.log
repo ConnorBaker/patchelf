@@ -1,0 +1,18 @@
+Smaller GNU guest, request providers/../providers; publication evidence evaluator.
+The high-limit attempts were performed on the 1947650f binary's Lean code and initial GNU guest with a random object basename. File semantics and reader observations matched final native. These are measured attempts, not certificates.
+KernelTrial.lean:3:83: error: Tactic `decide` failed to reduce
+  @decide ((Kept.inspect Frozen.guest "providers/../providers".toUTF8).isSome = true)
+    (instDecidableEqBool (Kept.inspect Frozen.guest "providers/../providers".toUTF8).isSome true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match Kept.inspect Frozen.guest "providers/../providers".toUTF8 with
+  | some val => true
+  | none => false
+Command exited with non-zero status 1
+4.09 seconds, maxrss 1537836 KiB; exit 1
+CbvTrial.lean:3:83: error: maximum recursion depth has been reached
+use `set_option maxRecDepth <num>` to increase limit
+use `set_option diagnostics true` to get diagnostic information
+Command exited with non-zero status 1
+0.34 seconds, maxrss 802872 KiB; exit 1

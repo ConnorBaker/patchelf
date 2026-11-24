@@ -1,0 +1,38 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -4,9 +4,9 @@
+ open Editor
+ open private NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+ 
+-def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false) : Command :=
+-  Command.mk file.toArray none none page debug false .empty false none false none false none false false versions noDefault false build
+-    [] [] {} false false false none none []
++def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false) (path : Option ByteArray := none) : Command :=
++  Command.mk file.toArray none none page path.isSome debug false .empty false none false none false none false false versions noDefault false build
++    [] [] {} false false false path none []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
+@@ -31,11 +31,11 @@
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (opts : options start args = pure (some (fileCommand (some file) build pg flag versions))) :
++    {path : Option ByteArray} (opts : options start args = pure (some (fileCommand (some file) build pg flag versions false path))) :
+     main args = (do
+       try
+         let (d,b) ← readFileMode file
+-        let out ← change b (fileCommand (some file) build pg flag versions d)
++        let out ← change b (fileCommand (some file) build pg flag versions d path)
+         if !versions.isEmpty || out != b then
+           if d then
+             if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
+@@ -43,7 +43,7 @@
+           writeOutput file out
+         return 0
+       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1) := by
+-  simp only [start,fileCommand,Option.toArray] at opts
++  simp only [start,fileCommand,Option.toArray,Option.isSome_none] at opts
+   simp [main,nonempty,opts,readFileMode,fileCommand,← Array.forIn_toList,List.forIn_cons,bind_assoc]
+   iterate 3 congr 1
+   funext level
