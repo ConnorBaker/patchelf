@@ -8,6 +8,8 @@ The [live plan](research/current-plan.json) names the selected product, current 
 
 ## Current review correction
 
+Check which inputs the two existing callers already share. The length of the new payload determines placement. Original readers ending inside EOF license the append independently of its contents. Insisting on nine literal rows lost two working edits after only GNU_STACK alignment changed. A feasible placement can also lose to an earlier fitting RUNPATH. Check the winning file command. For linker-dependent scripts, run the linker that exercises the named behavior and record fixed-PATH skips separately. [Length, selection and linker controls](research/compact-editor/active-table-source/README.md)
+
 A 206-line cut lost the wheel operand law (146/147). Only 48 lines survived. SET can free 13 extra bytes or fail a named read on a working loader edit. A last-wins table hid an earlier cache owner. SHRINK and standalone BUILD refused at different phases. Price the whole caller and freeze Lake inputs to avoid mixed facets. [SET cases](research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/geometry.md) · [Cache case](research/current-plan.json)
 
 On a package edited again after GNU strip, read the original program table through the loader that elects it. A Nix executable kept its table at 0x45e000 after the file offset moved to 0x4a000. The affine guess read BSS. Check the moved package’s actual work and which earlier placement won. [Loader sources and Nix package](research/compact-editor/raw-argv/x86-host/upstream-scripts/resident-7913/README.md)

@@ -1,5 +1,9 @@
 # Reviewing an ELF transformation
 
+## Which inputs determine the write?
+
+Changing one GNU_STACK alignment excluded two real libpng edits from the literal source proof. A length-based calculation admits them and preserves every earlier complete file result. On stripped Nix patchelf the same new resource is feasible for a shorter RUNPATH that already fits. Check the assignment before using a geometry witness to predict the public edit. [Whole comparison](compact-editor/active-table-source/README.md)
+
 ## Which address identifies the original program table?
 
 GNU strip preserved a Nix executable’s complete 784-byte mapped table while changing its file offset. An allocator that inferred the old address from the new offset sought BSS on one input and a gap on the other. Check the file extent, explicit PT_PHDR and effective readable mappings before choosing a new layout. Record whether the consumer inspects a file offset, an auxiliary-vector address, or the table of a loaded DSO. Linux and glibc have different selection rules, especially in the absence of PT_PHDR. [Package observations and loader sources](compact-editor/raw-argv/x86-host/upstream-scripts/resident-7913/README.md) · [Ordinary placement](../editor/Editor/Dynamic.lean)

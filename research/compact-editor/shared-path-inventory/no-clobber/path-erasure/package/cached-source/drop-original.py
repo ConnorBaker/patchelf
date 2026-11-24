@@ -87,11 +87,14 @@ def verify(g):
                 assert combined.read_bytes()[pos:pos+size] == a[pos:pos+size]
                 assert digest(combined) == "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4"
 
-shared = sys.argv[1:] == ["--shared"]
-compound = shared or sys.argv[1:] == ["--compound"]
+geometry = sys.argv[1:] in (["--geometry"], ["--shared-geometry"])
+reference = sys.argv[1:] == ["--geometry-reference"]
+shared = sys.argv[1:] in (["--shared"], ["--shared-geometry"])
+compound = shared or geometry or reference or sys.argv[1:] == ["--compound"]
+client = repo/"research/compact-editor/active-table-source/client"
 if sys.argv[1:] and not compound:
-    raise SystemExit("usage: drop-original.py [--compound | --shared]")
-if not shared:
+    raise SystemExit("usage: drop-original.py [--compound | --shared | --geometry-reference | --geometry | --shared-geometry]")
+if not (shared or geometry):
     assert digest(editor) == "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
 with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     stage = Path(tmp)
@@ -106,17 +109,24 @@ with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
             shutil.copyfile(here/name, optional/name)
         for patch in ("build-renderer.patch", "build-views.patch", "build-dropped.patch"):
             subprocess.run(["git", "apply", here/patch], cwd=stage, check=True)
+    if geometry:
+        subprocess.run(["git", "apply", client.parent/"payload/layout.patch"], cwd=stage, check=True)
     proofs = stage/"editor/proofs"
     battery = proofs/".lake/packages/batteries"
     battery.parent.mkdir(parents=True)
     subprocess.run(["git","clone","-q","--shared",repo/"editor/proofs/.lake/packages/batteries",battery],check=True)
     pin = json.loads((proofs/"lake-manifest.json").read_text())["packages"][0]["rev"]
     subprocess.run(["git","-C",battery,"checkout","-q","--detach",pin],check=True)
-    if shared:
+    if shared or geometry:
         goals = ["Audit"]
         subprocess.run(["lake", "build", "patchelf"], cwd=stage/"editor", check=True)
         editor = stage/"editor/.lake/build/bin/patchelf"
-        assert digest(editor) == "93edd8936caa70ea1ef4a1405d4c35dee068c53f915b8f284b954826bc5fe2fb"
+        expected = {
+            (True, False): "93edd8936caa70ea1ef4a1405d4c35dee068c53f915b8f284b954826bc5fe2fb",
+            (False, True): "4fdbf8dc8ae5dc95d4e4b03150023893b3e7e2d0551eed7e1c1ccad0036d6258",
+            (True, True): "6eaf4cffe29cbb4af34c9c6040d8ce7b94806d66ed8c8d50221ccae72ca5289a",
+        }
+        assert digest(editor) == expected[shared, geometry]
     else:
         goals = ["NixPackage","Snapshot"] if compound else ["PathConstruction"]
     subprocess.run(["lake","build",*goals],cwd=proofs,check=True)
@@ -125,22 +135,32 @@ with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     modules = ["Dropped","Marker","Original"]
     if compound:
         modules.extend(["FittingFlag","Restricted","ReusedCacheViews","ReusedCacheConstruction","Connect","PngPlacement","PngPackage","PngClient"])
+    if geometry:
+        modules[modules.index("PngPlacement")] = "LengthPlacement"
+        modules.append("Inclusion")
     for module in modules:
         name = module+".lean"
         source = (repo/"research/compact-editor/resolution-note/first-build/affine-resource/ordered-programs"/name
                   if module == "PngPlacement" else here/name)
         if shared and (optional/name).exists():
             source = optional/name
+        if geometry and (client/name).exists():
+            source = client/name
         shutil.copyfile(source,stage/name)
         subprocess.run(["lean","-DwarningAsError=true","-o",module+".olean",name],cwd=stage,env=lean_env,check=True)
+    if geometry:
+        runpy.run_path(str(client/"inclusion.py"))["compile_laws"](repo, stage, lean_env)
     root_module = "PngClient" if compound else "Original"
-    if shared:
+    if shared or geometry:
         root_module = "SharedPublication"
-        (stage/"SharedPublication.lean").write_text("import Audit\nimport PngClient\n")
+        (stage/"SharedPublication.lean").write_text("import Audit\nimport PngClient\n" + ("import PackageInclusion\n" if geometry else ""))
         subprocess.run(["lean", "-o", "SharedPublication.olean", "SharedPublication.lean"],
                        cwd=stage, env=lean_env, check=True)
     subprocess.run(["leanchecker","--fresh",root_module],cwd=stage,env=lean_env,check=True)
     def prepared(g):
+        if geometry or reference:
+            runpy.run_path(str(client/"alignment.py"))["verify"](g,here,lean_env,geometry)
+            return
         if compound:
             runpy.run_path(str(here/"compound-original.py"))["verify"](g,here/"CompoundCases.lean",lean_env)
             return
