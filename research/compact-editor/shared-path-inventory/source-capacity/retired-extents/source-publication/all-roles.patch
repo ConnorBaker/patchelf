@@ -10,7 +10,7 @@
      (plain : name.startsWith "-" = false) (head : Header.check src = .ok ())
 -    (names : pathNames? src true = .ok (some [(15,old)])) 
 +    (names : pathNames? src true = .ok (some ns))
-+    (path : ((ns.lookup 29).or (ns.lookup 15)) = some old) (one : ¬ 1 < count ns 15 + count ns 29) (newName : old ≠ text.toUTF8) 
++    (path : ((ns.lookup 29).or (ns.lookup 15)) = some old) (one : ¬ 1 < count ns 15 + count ns 29) (newName : old ≠ text.toUTF8)
      (unmarked : cacheMarker src = false) (actual : edit src (setSearchPath false text.toUTF8) = .ok out)
      (printed : printPath? out = .ok (some text.toUTF8)) (changed : out ≠ src)
      (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
