@@ -1,0 +1,149 @@
+{
+  "inputs": {
+    "ld-linux-aarch64.so.1": "801849323ed1abdfae50b4a1f060c8ba956646890a560befde0346a5e68eca23",
+    "libc.so.6": "345499fff1840be811a9188dd4d36d18e010e79cce099944b305796cd0fd4f64",
+    "scan": "5cc0af00f33d7bed8c1285da9c08df42f813ddeaab0a6cb937b91a6575a4ba38",
+    "replay.py": "36fb72eae42ef4e3ecea6f98a0f17582959a166393a830235cfe1b824b31d72f",
+    "terminal_eof.py": "5eb0a05324db718b67ada22d4b7ab2c93053e6c0bed507d57d4b5e34ea649212",
+    "cpp": "48efde6a0b19fe6d6f371f770f2a67323b5c656fdb0cc93ea1217b3903ab4261",
+    "selected": "dbff2f6f98339a003ee1601eac122517752d5d7765801494e609d4ebc9fbc03a"
+  },
+  "alias": "/tmp/interp-hash-ehcjeujg/ld",
+  "page": 4096,
+  "cases": {
+    "plain": {
+      "source": "beb11b53918fc27703232d88ac2f56f925adb03faa6826cf7343ac2b72a25d93",
+      "size": 7592,
+      "key_va": 4194827,
+      "key_offset": 523,
+      "old_stdout": "37\n",
+      "loads": [
+        [
+          1,
+          5,
+          0,
+          4194304,
+          4194304,
+          2124,
+          2124,
+          65536
+        ],
+        [
+          1,
+          6,
+          2128,
+          4261968,
+          4261968,
+          608,
+          616,
+          65536
+        ]
+      ],
+      "rows": {
+        "cpp": {
+          "sha256": "adce26a3c59207ea14b42dbd956e11e074dbe9fb81ed82029a0665eb2473e8de",
+          "size": 11688,
+          "stdout_hex": "33370a",
+          "same_guest": true,
+          "nar_hash": false,
+          "old_key_file_offset": -1,
+          "provider_withdrawn": 127
+        },
+        "selected": {
+          "sha256": "8ee7af106e1f37128dc3aec4f43737ef4b1e02fd1049d5b07edfd035ef2a022f",
+          "size": 131749,
+          "stdout_hex": "33370a",
+          "same_guest": true,
+          "nar_hash": false,
+          "old_key_file_offset": -1,
+          "provider_withdrawn": 127
+        },
+        "terminal": {
+          "sha256": "b2b927732a7bc4d2351484526fb4ff7e300d1796ab0962dbb66e530980d847c3",
+          "size": 7794,
+          "stdout_hex": "33370a",
+          "same_guest": true,
+          "nar_hash": true,
+          "old_key_file_offset": 523,
+          "provider_withdrawn": 127
+        },
+        "prefix": {
+          "sha256": "7113995bfde49a9cebcfc18e58c86a788c1fec6d84ae9c38655449418addf181",
+          "size": 73128,
+          "stdout_hex": "33370a",
+          "same_guest": true,
+          "nar_hash": true,
+          "old_key_file_offset": 66059,
+          "provider_withdrawn": 127
+        }
+      }
+    },
+    "subscriber": {
+      "source": "8a9ee15475606b6735f12548eecf7362d1cc8b4c8824d1f567bf80927ec3fb7b",
+      "size": 8024,
+      "key_va": 4194827,
+      "key_offset": 523,
+      "old_stdout": "37 cjcj20n6xa0hs5cd0adwx47g058c6z72\n",
+      "loads": [
+        [
+          1,
+          5,
+          0,
+          4194304,
+          4194304,
+          2356,
+          2356,
+          65536
+        ],
+        [
+          1,
+          6,
+          2360,
+          4262200,
+          4262200,
+          640,
+          648,
+          65536
+        ]
+      ],
+      "rows": {
+        "cpp": {
+          "sha256": "fda698add6f74cd49ad1134be37312f586e3e0a3b7349423c261cbe7ba44ee15",
+          "size": 12120,
+          "stdout_hex": "33372000000000000000000000000000000000000000000000000000000000000000000a",
+          "same_guest": false,
+          "nar_hash": false,
+          "old_key_file_offset": -1,
+          "provider_withdrawn": 127
+        },
+        "selected": {
+          "sha256": "044680090ec02840b6cb9b88e41914e7105bb00b5473b175bd3624326b1427e0",
+          "size": 131800,
+          "stdout_hex": "333720636a636a32306e367861306873356364306164777834376730353863367a37320a",
+          "same_guest": true,
+          "nar_hash": true,
+          "old_key_file_offset": 523,
+          "provider_withdrawn": 127
+        },
+        "terminal": {
+          "sha256": "181a43b4b7034980b13485efdeb2769a5fac8bcfc493fe1fec28a421381dee5e",
+          "size": 8248,
+          "stdout_hex": "333720636a636a32306e367861306873356364306164777834376730353863367a37320a",
+          "same_guest": true,
+          "nar_hash": true,
+          "old_key_file_offset": 523,
+          "provider_withdrawn": 127
+        },
+        "prefix": {
+          "sha256": "7e1a5eab8ae2d250b64d67a08e99a2356e081e66b983fb311f4d413193525ef0",
+          "size": 73560,
+          "stdout_hex": "333720636a636a32306e367861306873356364306164777834376730353863367a37320a",
+          "same_guest": true,
+          "nar_hash": true,
+          "old_key_file_offset": 66059,
+          "provider_withdrawn": 127
+        }
+      }
+    }
+  }
+}
