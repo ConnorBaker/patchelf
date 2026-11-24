@@ -3,7 +3,7 @@ import struct
 import sys
 
 
-def check(compact, work, library, run, sections):
+def check(reference, compact, work, library, run, sections):
     space = work / 'dynamic-objects'
     space.mkdir()
     base, path = space / 'absent', space / 'present'
@@ -64,6 +64,68 @@ print(c.addressof(obj) - link[0], obj.value, s.observe())
     run([compact, *flags, '--output', dest, source])
     assert run([compact, '--print-rpath', dest]).stdout == '$ORIGIN\n'
     assert loaded_syment(dest) == before
+
+    # glibc can satisfy a new NEEDED from an already loaded library by SONAME.
+    # The client has no file to search for after we rename its link-time provider.
+    alias = 'libpatchelf-resident-identity.so'
+    linked, client = space / alias, space / 'client.so'
+    library(linked, '''
+        #include <unistd.h>
+        unsigned long watch;
+        int resident_value(void) { return 37; }
+        int original_bytes(int fd, long offset, void *out, int width) {
+            return pread(fd, out, width, offset);
+        }
+    ''', '-Wl,-rpath,'+alias, '-lc')
+    library(client, 'extern int resident_value(void); int consume(void) {return resident_value();}',
+            '-L'+str(space), '-l:'+alias)
+    private = space/'private.so'
+    linked.rename(private)
+    assert run([compact, '--print-needed', client]).stdout.splitlines() == [alias]
+    dyn = next(s for s in sections(private.read_bytes())[2] if s[1] == 6)
+    assert struct.unpack_from('<Q', private.read_bytes(), dyn[4])[0] == 1
+    def resident(file, width):
+        return run([sys.executable, '-c', '''
+import ctypes as c, sys
+provider = c.CDLL(sys.argv[1])
+buf = c.create_string_buffer(int(sys.argv[5]))
+with open(sys.argv[1], 'rb') as handle:
+    assert provider.original_bytes(handle.fileno(), int(sys.argv[2]), buf, len(buf)) == len(buf)
+print(buf.raw.hex())
+try:
+    client = c.CDLL(sys.argv[3])
+except OSError as e:
+    assert str(e).startswith(sys.argv[4]+':'), e
+    print('missing')
+else:
+    print(client.consume())
+''', file, str(dyn[4]), client, alias, str(width)], cwd=space).stdout.splitlines()
+    rows = private.read_bytes()[dyn[4]:dyn[4]+dyn[5]]
+    source = marked(private, 1, 0, 16, [2, 11])
+    assert resident(source, 16) == [rows[:16].hex(), 'missing']
+    for tool in (reference, compact):
+        for printing in ([], ['--print-soname']):
+            assert run([tool, *printing, '--set-soname', alias, '--output', dest, source]).stdout == ''
+            assert run([tool, '--print-soname', dest]).stdout == alias+'\n'
+            observed, value = resident(dest, 16)
+            assert value == '37'
+            if tool == compact:
+                assert observed == rows[:16].hex()
+            if printing:
+                assert dest.read_bytes() == bare
+            else:
+                bare = dest.read_bytes()
+
+    # Enrolling through the old terminator makes both candidate writes visible.
+    stop = next(i for i, (tag, _) in enumerate(struct.iter_unpack('<QQ', rows)) if tag == 0)
+    width = (stop+1)*16
+    source = marked(private, 1, 0, width, [2, 11])
+    assert resident(source, width) == [rows[:width].hex(), 'missing']
+    run([reference, '--no-clobber-old-sections', '--set-soname', alias, '--output', dest, source])
+    assert resident(dest, width) == [rows[:width].hex(), '37']
+    dest.write_bytes(b'sentinel')
+    edit = run([compact, '--set-soname', alias, '--output', dest, source], ok=False)
+    assert edit.returncode and 'retained reader' in edit.stderr and dest.read_bytes() == b'sentinel', edit
 
     prefix_conflict = 'DYNAMIC prefix changes a retained reader'
     assignment_conflict = 'name assignment changes observed storage'

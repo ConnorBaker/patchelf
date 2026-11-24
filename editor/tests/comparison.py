@@ -529,7 +529,7 @@ def main():
         rename.check(reference, args.editor.resolve(), work, library, sections, run)
         deletion.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
         prepend.check(reference, args.editor.resolve(), work, library, run, readelf, dynamic, sections)
-        dynamic_objects.check(args.editor.resolve(), work, library, run, sections)
+        dynamic_objects.check(reference, args.editor.resolve(), work, library, run, sections)
         interpreter.check(reference, args.editor.resolve(), work, run, sections, scanner)
         soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
         page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
