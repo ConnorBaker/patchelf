@@ -7,9 +7,10 @@ open private CLI processWords Word.fail textInput runWords Word Word.text Word.b
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
 def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
-    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := []) : Command :=
-  Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none false false versions noDefault false build
-    replacements [] {} false false false path none []
+    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := [])
+    (force := false) (addition : Option ByteArray := none) (print := false) : Command :=
+  Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none print false versions noDefault false build
+    replacements [] {} false false force path addition []
 
 abbrev CommandLaw.start := CommandLaw.fileCommand none false none
 

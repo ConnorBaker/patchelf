@@ -72,6 +72,9 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
         assert before[start:start+size] == after[start:start+size]
     assert cmd([compact, '--print-rpath', kept]).stdout == path + b'\n'
     assert run([work / 'load', kept]).stdout == '77\n'
+    added = app / 'fixed-first-add.so'
+    result = cmd([compact, '--no-clobber-old-sections', '--add-rpath', path, '--output', added, source])
+    assert (result.returncode, result.stdout, result.stderr) == (0, b'', b'') and added.read_bytes() == after, result
     queries = ['--print-needed', '--print-rpath']
     moved = []
     for label, binary in [('upstream', reference), ('compact', compact)]:

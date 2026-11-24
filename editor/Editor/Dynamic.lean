@@ -219,11 +219,13 @@ private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Nam
 
 def read (b : ByteArray) : E Names := do (← image b).names
 
-/-- SET checks the final named pathname. Other path requests require both original owners. -/
-def pathNames? (b : ByteArray) (allowSet := false) : E (Option Names) :=
+private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
+
+/-- A checked SET or first ADD can reread a distinct named pool after writing the path. -/
+def pathNames? (b : ByteArray) (allowSet := false) (firstAdd := false) : E (Option Names) :=
   withPath b fun dyn str _ => do
     let v ← image b
-    require (dyn.base == v.dynamic.base && (allowSet || str.base == v.strtab.base)) "named path owners differ"
+    require (dyn.base == v.dynamic.base && (allowSet || (firstAdd && !v.has 15 && !v.has 29) || str.base == v.strtab.base)) "named path owners differ"
     v.names
 
 /-- The named inputs to cache resolution must agree with their runtime owners. -/
@@ -274,8 +276,6 @@ private structure Reference extends Operand where
 
 private def Image.value (v : Image) (kind : Nat) : E Nat := do
   return (← unique (v.active.filter (·.tag == kind)) "missing or duplicate dynamic table tag").value
-
-private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
 
 /-- Bound symbol lookup through each runtime hash table and its canonical section.
     A terminal GNU chain word bounds every admitted bucket even on a hash collision. -/

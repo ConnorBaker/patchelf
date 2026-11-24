@@ -259,9 +259,11 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   else if let some executable := c.stack then
     b ← IO.ofExcept (Stack.set b executable c.keepOld)
   let mut edited := b
-  let checkSet := c.setPath.isSome && !c.shrink && !c.removePath && c.addPath.isNone
-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b checkSet) else pure none
+  let set := if c.shrink || c.removePath || c.addPath.isSome then none else c.setPath
+  let firstAdd := if c.keepOld && !c.shrink && !c.removePath then c.addPath else none
+  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b set.isSome firstAdd.isSome) else pure none
   let names := paths.getD []
+  let expected := set <|> (if (current names).isNone then firstAdd else none)
   let legacy := selected names 15
   if paths.isSome && c.removePath && !c.shrink then
     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
@@ -286,8 +288,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
         if c.shrink || path.isEmpty then pure input
         else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
   if c.keepOld && edited != b then
-    unless c.setPath.isSome && !c.shrink && !c.removePath && ((current names).isSome || c.addPath.isNone) do
-      throw (IO.userError "requires an existing-path SET with --no-clobber-old-sections")
+    unless expected.isSome do
+      throw (IO.userError "requires SET or a first ADD with --no-clobber-old-sections")
     if (current names).isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
     else retired := (← remember b edited) :: retired
   let pathOutput := edited
@@ -328,8 +330,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
       throw (IO.userError "changed original interpreter storage")
-  if checkSet && paths.isSome then
-    unless (← IO.ofExcept (Dynamic.printPath? edited)) == c.setPath do throw (IO.userError "emitted named path differs")
+  if expected.isSome && paths.isSome then
+    unless (← IO.ofExcept (Dynamic.printPath? edited)) == expected do throw (IO.userError "emitted named path differs")
   return edited
 
 private def change (src : ByteArray) (c : Command) : IO ByteArray := do
