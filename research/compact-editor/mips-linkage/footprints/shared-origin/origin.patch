@@ -1,0 +1,99 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -80,6 +80,11 @@
+ 
+ private abbrev effectiveRead := visibleWith 4
+ 
++private def checkedOrigin (ps : Array Entry) (a : Area) (check : Nat → E Unit) : E Nat := do
++  let (_,off) ← mapped ps a
++  check off
++  return off
++
+ private def backing (ps : Array Entry) (sec : Entry) : E Entry := do
+   let (p,off) ← mapped ps ⟨sec.va,sec.file.len⟩
+   require (off == sec.file.pos) "runtime and section file origins differ"
+@@ -306,10 +311,9 @@
+     (v.value 20).toOption == some 7 && (v.value 8).toOption == some 0 && ![17,18,19,35,36,37].any v.has &&
+     v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
+ 
+-private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
+-  let (_,off) ← mapped v.ps ⟨va,len⟩
+-  require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
+-  return off
++private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat :=
++  checkedOrigin v.ps ⟨va,len⟩ fun off => require (va%4 == 0 && visibleWith 6 v.ps worlds off va len)
++    "unbacked or unwritable secure linkage words"
+ 
+ private def Image.mipsO32 (v : Image) (b : ByteArray) : Bool :=
+   let f := Header.format b
+@@ -375,10 +379,8 @@
+   let w := f.width
+   let stride := f.pick 16 24
+   let machine ← f.read b 18 2
+-  let origin := fun (va len : Nat) => do
+-    let (_,off) ← mapped v.ps ⟨va,len⟩
++  let origin := fun va len => checkedOrigin v.ps ⟨va,len⟩ fun off => do
+     if observe then require (effectiveRead v.ps worlds off va len) "ambiguous relocation input bytes"
+-    return off
+   let alpha := machine == 0x9026
+   let sh := machine == 42
+   let sparc := machine == 18 && v.classicPLT b true
+@@ -486,20 +488,20 @@
+         occupied := slot :: ref :: ⟨target,1⟩ :: occupied
+         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+     return MemorySupport.mk occupied destinations
++  let startup := fun (read write : Area) =>
++    MemorySupport.mk (read :: (v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none)) [write]
+   let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
+   if observe && machine == 50 then
+     let reserve : Area := ⟨← v.value 0x70000000,24⟩
+     let _ ← words reserve.pos reserve.len
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨reserve :: debug,[reserve]⟩
++    all := startup reserve reserve
+   if observe && (alpha || sh) then
+     let got ← v.value 3
+     let hooks := if sh then got+w else got
+     if alpha then require (got%8 == 0) "unaligned Alpha resolver pair"
+     let off ← words got (hooks-got+2*w)
+     if sh then require ((← f.read b (off+w) w) == 0) "prelinked SH resolver"
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
++    all := startup ⟨got,hooks-got+2*w⟩ ⟨hooks,2*w⟩
+   if observe && classic then
+     let plt ← v.value 3
+     let size ← v.value 2
+@@ -512,8 +514,7 @@
+       size%12 == 0 && n > 0 && n ≤ 8192 && plt%4 == 0 && a.stop < f.limit &&
+       owner.info == 7 && worlds.all (fun page => loads.all fun l => l.base == owner.base ||
+         (l.va+l.extent+page-1)/page ≤ plt/page || (a.stop+page-1)/page ≤ l.va/page)) "unsupported classic PowerPC PLT"
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨a :: debug,[a]⟩
++    all := startup a a
+   if observe && machine == 20 && !classic && v.has 23 then
+     require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
+     let got := ← v.value 0x70000000
+@@ -707,10 +708,8 @@
+   let f := Header.format src
+   let w := f.width
+   if table.len == 0 then return default
+-  let origin := fun (a : Area) => do
+-    let (_,off) ← mapped v.ps a
++  let origin := fun a => checkedOrigin v.ps a fun off =>
+     require (effectiveRead v.ps worlds off a.pos a.len) "ambiguous RELR bytes"
+-    return off
+   let start ← origin table
+   let arm := (← f.read src 18 2) == 40
+   let mut reads := [table]
+@@ -745,10 +744,8 @@
+ private def itaniumUnwind (b : ByteArray) (ps : Array Entry) (worlds : List Nat) : E (List Area) := do
+   let some base := ((ps.toList.filter (·.kind == 1)).map (·.va)).min? | throw "missing unwind base"
+   let u ← unique (ps.toList.filter (·.kind == 0x70000001)) "requires one IA-64 unwind table"
+-  let read := fun (a : Area) flags => do
+-    let (_,off) ← mapped ps a
++  let read := fun a flags => checkedOrigin ps a fun off =>
+     require (visibleWith flags ps worlds off a.pos a.len) "unmapped unwind resource"
+-    return off
+   let table : Area := ⟨u.va,u.extent⟩
+   require (u.extent == u.file.len && u.extent%24 == 0 && (← read table 4) == u.file.pos) "inconsistent unwind directory"
+   let f := Header.format b

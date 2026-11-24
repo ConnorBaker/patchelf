@@ -1,0 +1,103 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -270,6 +270,14 @@
+   destinations : List Area := []
+   deriving Inhabited
+ 
++private def MemorySupport.retain (s : MemorySupport) (a : Area) : MemorySupport :=
++  {s with ranges := a :: s.ranges}
++
++private def MemorySupport.store (s : MemorySupport) (dest : Area) (refs : List Area)
++    (arm : Bool) (target : Nat) : MemorySupport :=
++  let ranges := dest :: (refs ++ s.ranges)
++  ⟨if arm then ⟨target/2*2,1⟩ :: ranges else ranges, dest :: s.destinations⟩
++
+ private def Image.ppc32ABI (v : Image) (b : ByteArray) : Bool :=
+   let f := Header.format b
+   !f.wide && f.big && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption == some 0 &&
+@@ -404,12 +412,11 @@
+   else pure none
+   let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
+     let step := (if rela then 3 else 2)*w
+-    let mut occupied := acc.ranges
+-    let mut destinations := acc.destinations
++    let mut support := acc
+     require (size % step == 0) "partial relocation"
+     if size > 0 then
+       let off ← origin va size
+-      if observe then occupied := ⟨va,size⟩ :: occupied
++      if observe then support := support.retain ⟨va,size⟩
+       for i in [:size/step] do
+         let atRel := off+step*i
+         let info ← f.read b (atRel+w) w
+@@ -438,7 +445,7 @@
+             (← f.read b (sym+4) 1) == 18 && (← f.read b (sym+6) 2) == 0) "unsupported IA-64 IPLT descriptor"
+           let off ← words dest 16
+           require ((← f.read b (off+8) 8) == (← v.value 3)) "noncanonical lazy global pointer"
+-          occupied := (← linkageCode (← f.read b off 8)) :: occupied
++          support := support.retain (← linkageCode (← f.read b off 8))
+         if machine == 8 then
+           let plt ← v.value 0x70000032
+           require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
+@@ -460,14 +467,14 @@
+           require ((alpha || sh || sparc || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2) || (sparc && kind == 21 && info%16 == 2 && symbol == dest)) && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
+             [1,2].contains (info/16) && ([0,2].contains (info%16) || (sh && kind == 163 && info%16 == 1))) "unsupported secure relocation operand"
+           let slotOff ← words dest w
+-          if sh && symbol != 0 then occupied := (← linkageCode symbol) :: occupied
++          if sh && symbol != 0 then support := support.retain (← linkageCode symbol)
+           if sh then
+             require (!(Area.mk (← v.value 3) (3*w)).overlaps ⟨dest,w⟩ &&
+               ((kind == 164) == (va == (← v.value 23)))) "unexpected SH linkage slot"
+           if alpha || (sh && kind == 164) then
+             if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← v.value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
+             let initial ← f.read b slotOff w
+-            occupied := (← linkageCode initial) :: occupied
++            support := support.retain (← linkageCode initial)
+           if let some a := sparcTable then
+             let rel := va+i*step
+             let jmp : Area := ⟨← v.value 23,← v.value 2⟩
+@@ -478,16 +485,13 @@
+           -- Lazy JMP_SLOT holds a resolver address, independently of its zero REL
+           -- addend. ARM GLOB_DAT can use the word as an implicit address addend.
+           let initial ← f.read b (← origin dest w) w
+-          occupied := ⟨initial,1⟩ :: occupied
+-          if machine == 40 then occupied := ⟨initial/2*2,1⟩ :: occupied
++          support := support.retain ⟨initial,1⟩
++          if machine == 40 then support := support.retain ⟨initial/2*2,1⟩
+           if relative || (machine == 40 && kind == 21) then addend := initial
+         let target := if !f.wide && relative then addend else (symbol+addend)%(256^w)
+         let ref ← if classic && relative then v.classicReferent b addend else if relative then referent addend else pure ⟨addend,1⟩
+-        let slot : Area := ⟨dest,width⟩
+-        destinations := slot :: destinations
+-        occupied := slot :: ref :: ⟨target,1⟩ :: occupied
+-        if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+-    return MemorySupport.mk occupied destinations
++        support := support.store ⟨dest,width⟩ [ref,⟨target,1⟩] (machine == 40) target
++    return support
+   let startup := fun (read write : Area) =>
+     MemorySupport.mk (read :: (v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none)) [write]
+   let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
+@@ -712,8 +716,7 @@
+     require (effectiveRead v.ps worlds off a.pos a.len) "ambiguous RELR bytes"
+   let start ← origin table
+   let arm := (← f.read src 18 2) == 40
+-  let mut reads := [table]
+-  let mut destinations := []
++  let mut support : MemorySupport := ⟨[table],[]⟩
+   let mut next := 0
+   for i in [:table.len/w] do
+     let entry ← f.read src (start+i*w) w
+@@ -726,11 +729,9 @@
+       let dest : Area := ⟨base+j*w,w⟩
+       require (dest.stop ≤ f.limit && !dest.overlaps table) "overlapping RELR table or address overflow"
+       let initial ← f.read src (← origin dest) w
+-      destinations := dest :: destinations
+-      reads := dest :: (← v.relativeReferent worlds initial) :: reads
+-      if arm then reads := ⟨initial/2*2,1⟩ :: reads
++      support := support.store dest [← v.relativeReferent worlds initial] arm initial
+     next := base+slots*w
+-  return ⟨reads,destinations⟩
++  return support
+ 
+ /-- GNU --emit-relocs retains link-editor REL/RELA records in nonallocated
+     sections linked to the static symbol table. DT_* roots are inspected independently. -/
