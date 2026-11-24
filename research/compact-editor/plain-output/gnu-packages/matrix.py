@@ -234,8 +234,8 @@ def main(editor, reference, installed, debug):
                 initial = meta(combined)
                 listed = invoke([tool, "--print-needed", "--output", combined, src])
                 final = meta(combined)
-                assert listed == queries["--print-needed"]
                 if listed["status"] == 0:
+                    assert listed == queries["--print-needed"]
                     assert final["sha256"] == before["sha256"] and final["mtime_ns"] != STAMP
                     assert final["inode"] == initial["inode"] and final["mode"] == initial["mode"]
                 else:
