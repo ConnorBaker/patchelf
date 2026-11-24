@@ -5,8 +5,8 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "506624f8e3c54bd149ae35c7850ec04d093947c9d23ca83dc2eec0c71e0de3a1",
-      "editor/Editor/DynamicPrefixProof.lean": "2051bd392ef24a6bdf0f3bb2fc023a9437ffe03f873bdd273055910a3ab9cc3c",
+      "editor/Editor/Dynamic.lean": "3ca6e5a5e31c86956794a9e77b493e48a511a4669e5c515fc17aaeaa453ba005",
+      "editor/Editor/DynamicPrefixProof.lean": "775ffc2c1ef03be064e851647bed51c3959171997afe9dbcc2c93d777ee28410",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
       "editor/Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
@@ -25,15 +25,15 @@
       "editor/Editor/SymbolRename.lean": "7e767d983c744619028d07e00a0ea18f3041aca5475237095d76faea2c8802e5",
       "editor/Editor/SymbolVersion.lean": "a65663f77618c1a49c04839328c9d959cad8cd07c0c24a5ef8feeb4a024b48b3",
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
-      "editor/Editor/Versions.lean": "8a45af46deb9eb74bc126c1f580bebe5e269515b7d477457b3a2f5f32a5b09c0",
+      "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
       "editor/Main.lean": "45dce2954cb40a783411a68c1c2ad9c8c2d5d3fea1d0eed1b73b4f457a9911c8",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "ae555720000cc6298e91be8116ff1732ec99f15186003aeb32c3c516bf476efc",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Pristine release and previous SONAME archives built independently. Stock, maintained, installed zlib SHRINK and linked-package checks used the exact release digest.",
-    "compact_source_commit": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c"
+    "compact_identity": "Independent clean Git-archive build of the committed editor reproduced the suite-tested native byte for byte. The prior overlay, the isolated build and the final commit have all 27 product inputs in common. The maintained harness and all 25 test sources were verified.",
+    "compact_source_commit": "2c2fb476806eb75ed7d226639c5e13d650968090"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -67,7 +67,7 @@
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
-    "notes": "All three subjects used the same configured kit and a fresh extraction of the pristine tests archive. Each by-value binary was compared after the run. See the independent suite receipt for the archive digest and per-subject logs.",
+    "notes": "The linked receipt binds the already recorded runs to the commit by exact product, binary, fixture and test identities. The research native, previous A7 release and configured C++ used the same restored fixture archive. The maintained suite builds its own comparison C++.",
     "observed_work": "/tmp/patchelf-prefix-release.9KfWsfOI/cpp"
   },
   "executables": {
@@ -76,8 +76,8 @@
       "bytes": 4244440
     },
     "compact": {
-      "sha256": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
-      "bytes": 8817696
+      "sha256": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
+      "bytes": 8804816
     }
   },
   "totals": {
@@ -147,10 +147,10 @@
     "pristine_generated_tests_tar_sha256": "f63400592b7fb9f2b819ed6c9c9ed41f7b23a59860d5d82abc129953c4181318"
   },
   "baseline": {
-    "git_object": "43dd3d299e9eecf9a9e812a0bd7a1427d68ea207:editor/tests/upstream-suite.json",
-    "sha256": "65c6be7b278d0bc03a5ae2eea37e97ea278c56caf6004cddb20c2ab34187642e",
-    "native_sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
-    "scope": "Previous SONAME release rerun in the same configured fixture kit as the prefix reader release."
+    "git_object": "006b600800e062dfdd65b4c3c270770840ebe292:editor/tests/upstream-suite.json",
+    "sha256": "27f035be3edd3e0a0f498f1a6640764f14ccc476676dbf8f5da5ed54d8a89b1b",
+    "native_sha256": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
+    "scope": "A7's stock verdicts, failed-command logs and tool/fixture identities were compared to the recorded runs on the selected candidate."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1415,10 +1415,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
+    "current_command": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
+    "current_receipt": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The prefix-reader release covers the stock suite, complete maintained suite, installed zlib resolution and native SHRINK packages. The wheel and conda-build archive checks are recorded on the previous SONAME release.",
+    "scope": "The selected stock and maintained records were authenticated against the final build and test sources. The shared-RPATH running-library witness was also reproduced. The separately recorded wheel and Conda package clients used this executable digest. Older installed interpreter, debug and provider checks retain their stated release identities.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1445,6 +1445,8 @@
     "previous_registered_main_suite": "../../research/compact-editor/needed-listing/named-soname/verification/main-root.md",
     "previous_proof_refactor": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.json.gz",
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
-    "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json"
+    "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
+    "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
+    "current_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz"
   }
 }
