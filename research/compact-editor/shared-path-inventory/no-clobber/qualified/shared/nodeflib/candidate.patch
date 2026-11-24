@@ -1,0 +1,64 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -266,8 +266,8 @@
+     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
+       unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
+     edited := cleared
++  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld)
+   let versionOutput := edited
+-  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
+   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   if let some names := c.renames then
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1571,8 +1571,9 @@
+   require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
+   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
+ 
+-def updateFlags : NumericWriter := fun src ps ss dyn old => do
+-  let some i := old.findIdx? (·.1 == flags1) | insertPrefix src ps ss dyn old [(flags1,nodeflib)]
++def updateFlags (existing : Bool) : NumericWriter := fun src ps ss dyn old => do
++  let some i := old.findIdx? (·.1 == flags1) |
++    if existing then throw "unsupported changed operation with --no-clobber-old-sections" else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+     "first FLAGS_1 update does not enable the effective last FLAGS_1"
+   let value := old[i]!.2 ||| nodeflib
+@@ -1580,11 +1581,11 @@
+   flagPermission src ps ss dyn old i value
+   return emit src [flagWrite (Header.format src) dyn i value]
+ 
+-def noDefaultLib (src : ByteArray) : E ByteArray := Subtype.val <$> checkedWords src flagWords updateFlags
+-
+-theorem noDefaultLib_reads {src out} (success : noDefaultLib src = .ok out) :
++def noDefaultLib (src : ByteArray) (existing := false) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing)
++
++theorem noDefaultLib_reads {src out existing} (success : noDefaultLib src existing = .ok out) :
+     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
+-  checkedProperty (checkedWords src flagWords updateFlags) success
++  checkedProperty (checkedWords src flagWords (updateFlags existing)) success
+ 
+ /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
+     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -316,8 +316,8 @@
+ def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+ 
+-theorem noDefaultLib_existing (q : ExistingFlag src) :
+-    noDefaultLib src = .ok q.output ∧ q.output ≠ src ∧
++theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
++    noDefaultLib src existing = .ok q.output ∧ q.output ≠ src ∧
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+   rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+     tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
+@@ -352,7 +352,7 @@
+       write_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
+   have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
+     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
+-  have update : updateFlags src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
++  have update : updateFlags existing src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
+     simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
+     rfl
+   rw [wrote]

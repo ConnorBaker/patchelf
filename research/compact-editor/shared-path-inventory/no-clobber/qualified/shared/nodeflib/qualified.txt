@@ -1,0 +1,8 @@
+ilp32EL: Except.ok "32bit big=false i=0 33→2081 at 65420"
+ilp32EB: Except.ok "32bit big=true i=0 33→2081 at 65420"
+lp64EL: Except.ok "64bit big=false i=0 33→2081 at 65304"
+lp64EB: Except.ok "64bit big=true i=0 33→2081 at 65304"
+lp64EL-dup: Except.error "effective"
+watch0: Except.ok "64bit big=false i=0 33→2081 at 65304"
+watch1: Except.error "flag changes a retained reader"
+watch2: Except.ok "64bit big=false i=0 33→2081 at 65304"

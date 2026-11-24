@@ -1,0 +1,34 @@
+C++ unique values [2049] old/new FLAGS offset 65384 65384 system fallback False
+C++ effective values [2049, 2048] old/new FLAGS offset 65384 65384 system fallback False
+C++ shadowed values [2049, 0] old/new FLAGS offset 65384 65384 system fallback True
+C++ absent values [2048] old/new FLAGS offset 65384 132144 system fallback False
+C++ existing flag moved with ADD_NEEDED 65384 132384 old/new value 1 2049
+Lean unique values [2049] old/new FLAGS offset 65384 65384 system fallback False
+Lean effective values [2049, 2048] old/new FLAGS offset 65384 65384 system fallback False
+Lean shadowed refused with destination bytes, mode and time preserved
+Lean absent refused with destination bytes, mode and time preserved
+Lean changed ADD_NEEDED still refuses
+C++ runtime original byte 0 1
+Lean runtime original byte 0 1
+C++ runtime original byte 1 8
+Lean runtime original byte 1 refused
+C++ runtime original byte 2 0
+Lean runtime original byte 2 0
+C++ joint changed SONAME/path/flag retains original pool, private package binding
+Lean joint changed SONAME/path/flag retains original pool, private package binding
+C++ bare versioned REPLACE + NODEFLIB old=11 resident=29 system fallback only without NODEFLIB
+C++ flagged versioned REPLACE + NODEFLIB old=11 resident=29 system fallback only without NODEFLIB
+Lean bare versioned REPLACE + NODEFLIB old=11 resident=29 system fallback only without NODEFLIB
+Lean flagged versioned REPLACE + NODEFLIB old=11 resident=29 system fallback only without NODEFLIB
+C++ NODEFLIB then changed DEBUG published
+Lean NODEFLIB then changed DEBUG preserved destination
+C++ earlier CLEAR failure preserved across NODEFLIB, destination unchanged
+Lean earlier CLEAR failure preserved across NODEFLIB, destination unchanged
+C++ ilp32EL bare = flagged exact operand 2081
+Lean ilp32EL bare = flagged exact operand 2081
+C++ ilp32EB bare = flagged exact operand 524321
+Lean ilp32EB bare = flagged exact operand 2081
+C++ lp64EL bare = flagged exact operand 2081
+Lean lp64EL bare = flagged exact operand 2081
+C++ lp64EB bare = flagged exact operand 2251799813685281
+Lean lp64EB bare = flagged exact operand 2081
