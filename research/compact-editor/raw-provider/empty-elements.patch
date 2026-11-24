@@ -1,0 +1,33 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -17,21 +17,24 @@
+   if path.isEmpty then component else path.push 58 ++ component
+ 
+ /-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
+-    Relative components pass through literally, and empty components probe "/". -/
++    Without a prefix restriction, empty components depend on process cwd. -/
+ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
+     (needed prefixes : List ByteArray) : m ByteArray := do
+   let mut pending := needed
+-  let mut result := ByteArray.empty
+-  for dir in components path do
+-    let relative := !dir.isEmpty && dir[0]? != some 47
++  let mut result := #[]
++  let unrestricted := prefixes.isEmpty
++  for dir in components path unrestricted do
++    let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
+     if !relative then
+       unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do continue
+       let base := dir.push 47
+       let rest ← pending.filterM fun name => return !(← probe (base ++ name))
+       if rest.length == pending.length then continue
+       pending := rest
+-    result := append result dir
+-  return result
++    result := result.push dir
++  if !unrestricted then return result.foldl append ByteArray.empty
++  if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
++  return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+ 
+ /-- Shrink accepts a readable provider with the requester's ELF class and machine.
+     A malformed header always raises an error here. Upstream 2b4b49d
