@@ -1,0 +1,20 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -253,7 +253,7 @@
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
+   let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+-  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b (check || c.keepOld && c.shrink) (append := c.keepOld && c.addPath.isSome && check)) else pure none
+   let names := paths.getD []
+   let oldPath := names.lookup 29 <|> names.lookup 15
+   let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
+@@ -280,8 +280,6 @@
+         if c.shrink || path.isEmpty then pure input
+         else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
+   if c.keepOld && edited != b then
+-    unless check do
+-      throw (IO.userError "requires SET or ADD with --no-clobber-old-sections")
+     if oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b edited) :: retired
+   let pathOutput := edited
