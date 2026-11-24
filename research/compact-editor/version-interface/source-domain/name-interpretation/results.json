@@ -1,0 +1,348 @@
+{
+  "typed": {
+    "cpp": "0997bfa1132abe7e762b285aca6ea1ee7009d212adb3f3ee5e55cdc121ea212c",
+    "matched": {
+      "fitting-keep:refusal": 5,
+      "fitting-keep:success": 6,
+      "fitting:refusal": 3,
+      "fitting:success": 8,
+      "wheel-combined:success": 4,
+      "wheel-keep:success": 8,
+      "wheel-needed:success": 4,
+      "wheel-path:success": 4
+    },
+    "natives": [
+      "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
+      "98c01794d5b1b70f327b9e6e8c8714010bd015d511a12bce70e22206c18132f4"
+    ],
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "ordinary_lean": 4013,
+    "command_and_registered_proofs": 7189
+  },
+  "matched_input_sha256": {
+    "packages/default-fresh/original.so": "ef96cafd62aacedd8977f509a463a5fa5231038232a1324db4add67bbe267715",
+    "packages/default-fresh/mid.so": "b5cd0a5571fa5a2c0043b5b3843860b64b8455c5b9eddf92684a6a524c093773",
+    "packages/default-resident/original.so": "e0a55b4f4764651bb448ff634f77a2fb9f12b942be67dac67c17478b8f605621",
+    "packages/default-resident/mid.so": "e00d0a35401792ae2dba7f6de620069a164500eb7bde8a46518e7b8b22b8deba",
+    "packages/single-fresh/original.so": "870ee2be97811ab6e6ebb3d66e0b7cd0bc6a143cdad45196cb76206aa12c7626",
+    "packages/single-fresh/mid.so": "d6ab3992e3b3b0585b9c2a5c888d5fe9f924b2291632c94c883e251043badb8d",
+    "packages/single-resident/original.so": "2df352fbdcebeb515f816f19404ca53fa88779a42aef714a39875feb406eef5e",
+    "packages/single-resident/mid.so": "8e595ca5193f1f4f058ad0fdeee1377239625c39387aab9a0086dc0a50a0b626",
+    "fitting/bound.so": "8f9beb383288b37beda89636713eb690324dc286393128e4dccd7b10d9a3551d",
+    "fitting/early.so": "22247a2b3cc6a1380ec38318e7078bc640ecad57f679f44a97ebd5d9f82ae33f",
+    "fitting/first.so": "c230f53bfd2bba4f6dbd9cdbf16cd352e0644d2d6e1e4aec9aeb70aca44e6f4d",
+    "fitting/subscribed.so": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "fitting/equal-byte.so": "7eb7aa7f876dd8beea0bf9f9ae25c598bfb6be39c0c5845235e62c83784d241a",
+    "fitting/suffix.so": "6ab1ddc8b0cc06abc7e1ffae0e1735674742e0dbf6e94d1d96ab014048e5c82a",
+    "fitting/stripped.so": "67763a87ea848d25a7dae2df014eae6c554a8645165919705b33927e6f81c8eb"
+  },
+  "sources": {
+    "typed_base": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+    "selected_ordinary": "17b7f02a6a2aaf53c8f4bc74701d484c5f056f0a",
+    "selected_native": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+    "accepted_source": "a4d63af4339ca7c957d87c270c9964f266a4b0d9",
+    "actual_predecessor": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "earlier_native": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+    "actual_native": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+    "actual_predecessor_measurements": {
+      "editor_sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+      "cost": {
+        "main_closure": 4002,
+        "product_proof_modules": 680,
+        "clients": 2393,
+        "C": 101,
+        "Lake": 18
+      },
+      "bindings": {
+        "product": "5bddf967bc5738c0aa7b6861665014f2ba8d94fa058d5d6c78ffdd8fba0c1f16",
+        "proofs": "cb2a484a07df78ed078c269d4e9f862bc300259134d0f9114f08fbd3c4806724",
+        "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c",
+        "product_interfaces": "1064897a10506390f659d776202467b8a240320539ed609d6ab44cb183f0c6df",
+        "proof_interfaces": "e62c8bf308203c34cbcb257e514ec9a71daf27af2a212ad494651d3b15fa4a5c"
+      },
+      "release_support": {
+        "proof_package": 119,
+        "product_pins": 6,
+        "verifier": 94,
+        "receipt": 26
+      }
+    },
+    "prior_proof_revision": "d237472b81cb14c265034a935a3cedfb105c6c6d",
+    "accepted_proof_package": "a4d63af4339ca7c957d87c270c9964f266a4b0d9"
+  },
+  "ordinary_proof_cost": {
+    "6e2c9c9f8": {
+      "selected_ordinary": 3994,
+      "selected_ordinary_and_proofs": 7154,
+      "with_source_roster": 7100
+    },
+    "17b7f02a6": {
+      "selected_ordinary": 4000,
+      "selected_ordinary_and_proofs": 7098,
+      "with_source_roster": 7041
+    },
+    "d237472b8": {
+      "selected_ordinary": 4000,
+      "selected_ordinary_and_proofs": 7073,
+      "with_source_roster": 7016
+    },
+    "510192a2d": {
+      "selected_ordinary": 4002,
+      "selected_ordinary_and_proofs": 7075,
+      "with_source_roster": 7018
+    }
+  },
+  "release_audit_names": 33,
+  "new_external_dependencies": [],
+  "ordinary_covered": [
+    "versioned_replacement",
+    "store_hashes (whole-file eligible hash control; no Nix scanner)",
+    "runtime_symbols.pool_observers",
+    "prepend.check"
+  ],
+  "wheel_captures": {
+    "default-fresh": {
+      "input_sha256": "ef96cafd62aacedd8977f509a463a5fa5231038232a1324db4add67bbe267715",
+      "intermediate_sha256": "b5cd0a5571fa5a2c0043b5b3843860b64b8455c5b9eddf92684a6a524c093773",
+      "repaired_sha256": "50d1439ec97612b52f268d88b6c0d529486b81adb5aba45bb2f0c00952d5e060",
+      "writes": [
+        2,
+        11
+      ],
+      "moved_called_with_original_provider_withdrawn": 73
+    },
+    "default-resident": {
+      "input_sha256": "e0a55b4f4764651bb448ff634f77a2fb9f12b942be67dac67c17478b8f605621",
+      "intermediate_sha256": "e00d0a35401792ae2dba7f6de620069a164500eb7bde8a46518e7b8b22b8deba",
+      "repaired_sha256": "48e0b9231f7a92b8a4e0cefd88624c7ac03dfc77a882d1d3284b18bba08c3b59",
+      "writes": [
+        2,
+        2
+      ],
+      "moved_called_with_original_provider_withdrawn": 73
+    },
+    "single-fresh": {
+      "input_sha256": "870ee2be97811ab6e6ebb3d66e0b7cd0bc6a143cdad45196cb76206aa12c7626",
+      "intermediate_sha256": "d6ab3992e3b3b0585b9c2a5c888d5fe9f924b2291632c94c883e251043badb8d",
+      "repaired_sha256": "8f59f8d79c47d7120e3e5db66c21bfb122433fd68d3b748dd1e0bec95f6086b7",
+      "writes": [
+        2,
+        11
+      ],
+      "moved_called_with_original_provider_withdrawn": 73
+    },
+    "single-resident": {
+      "input_sha256": "2df352fbdcebeb515f816f19404ca53fa88779a42aef714a39875feb406eef5e",
+      "intermediate_sha256": "8e595ca5193f1f4f058ad0fdeee1377239625c39387aab9a0086dc0a50a0b626",
+      "repaired_sha256": "e261dae431fff64675e5454fb04459c1f0b51d4d967204bf75c5b198e067744f",
+      "writes": [
+        2,
+        2
+      ],
+      "moved_called_with_original_provider_withdrawn": 73
+    }
+  },
+  "fitting": [
+    "bound\tqualified",
+    "early\tqualified",
+    "first\tqualified",
+    "subscribed\tdeclined\trequires a fitting private RUNPATH",
+    "equal-byte\tqualified",
+    "suffix\tqualified",
+    "occupied\tdeclined\trequires a fitting private RUNPATH",
+    "unchanged\tdeclined\trequires a fitting private RUNPATH",
+    "literal\tdeclined\trequires a fitting private RUNPATH",
+    "oversize\tdeclined\trequires a fitting private RUNPATH",
+    "stripped\tqualified"
+  ],
+  "alias_controls": [
+    "default-fresh/mid.so: 97 and 248 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+    "default-resident/mid.so: 126 and 280 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+    "single-fresh/mid.so: 13 and 142 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+    "single-resident/mid.so: 42 and 174 both spell the elected NEEDED; fixed numeric subscriber distinguishes them"
+  ],
+  "typed_checked_by_value": {
+    "ordinary": "proposed 98c01794d5b1b70f327b9e6e8c8714010bd015d511a12bce70e22206c18132f4",
+    "wheel": [
+      "default-fresh: 2+11",
+      "default-resident: 2+2",
+      "single-fresh: 2+11",
+      "single-resident: 2+2"
+    ],
+    "fitting": true
+  },
+  "local_libraries": {
+    "Lean": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+    "batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+    "mathlib_inspected": "25af27fb7047bced697eba2c9c7932584be12c21",
+    "compiler": "leanprover/lean4:v4.36.0-rc2",
+    "auditwheel": "6.8.2"
+  },
+  "patch_sha256": {
+    "typed.patch": "2ff7e9e56bf8262fa6fd62dc010db044a1ce238ea9dfae84f5b6153a1b96b967",
+    "forecast.patch": "02d86aeb332f1238e5680280259300f6e40e95d43d506b41910fe2f4a3205652",
+    "Inclusion.lean": "04246cdfd2b31e2107ec531a2006787e495930cc8d022654065538793f1f16b4"
+  },
+  "selected_numeric_guest_with_fixed_original_field": {
+    "binary_sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+    "provider_withdrawal_status": 127,
+    "package_cases": [
+      "suffix | 277 | 289 | [178, 207] | [185, 207] | 277 | needed 185 197 207 version 277 provider 29",
+      "resident | 277 | 287 | [178, 207] | [277, 207] | 277 | needed 277 197 207 version 277 provider 37",
+      "repeat-key | 277 | 289 | [178, 207] | [185, 207] | 277 | needed 185 197 207 version 277 provider 29",
+      "suffix-then-append | 277 | 289 | [178, 207, 85] | [185, 207, 277] | 277 | needed 185 197 207 277 version 277 provider 29",
+      "suffix-of-new-entry | 277 | 302 | [178, 207, 85] | [277, 207, 290] | 277 | needed 277 197 207 290 version 277 provider 41",
+      "append-then-suffix | 277 | 289 | [85, 207, 178] | [277, 207, 277] | 277 | needed 277 197 207 277 version 277 provider 29",
+      "two-suffixes | 277 | 289 | [178, 207, 178] | [185, 207, 185] | 277 | needed 185 197 207 185 version 277 provider 29"
+    ]
+  },
+  "archive_cost_6e2_included_admission": 7100,
+  "joined_interface_sha256": {
+    "Audit.olean": "36b43323287c9851f031d3df69cc6d362e0a051518e46548344fc8a95b00a785",
+    "Compound.olean": "ac7ff81fb89182ac9d896c6785fbeb08bda0a4e8c563a1cd51498e12742801d2",
+    "Inclusion.olean": "b03c0cf9802716f6be8251007214ef94b73da2fa8037574aa17013e9f61eb282",
+    "NixFixup.olean": "4861bd80ded8e4ed03c651a1f7b8860034918520de0f16dab52f5d3e74aefee7",
+    "NixPackage.olean": "14dea767fb4fc72cb68905c9ef8410b86923ae6b1c8526b23de6da97beb9b5ed",
+    "PathConstruction.olean": "c14f1115b7e79e1eb8a80068bf77c1c3134af7f26a2e68f34834ad0b92772d8d",
+    "PriorFile.olean": "fb25fd8e08e8bbf178aacc077f017497949013fee0d186d65a1170fc556402b0",
+    "PriorNix.olean": "8be2996578af33a3dc3ef2067817320e7b2fbb4f14d18e1f55fc6a57bccb1ad0",
+    "PriorPath.olean": "911c75d1cb0c1f32ee22d0c3aba01e103e6f5a7af2167d524d021c6a5c3efd05",
+    "PriorSlot.olean": "90b896ccece6a9641ca6d96efcd265a82dfae6c28e931c4bec1c58ce59e241b3",
+    "PriorWheel.olean": "78467e3297fc5adc2d5fd1b8432a9df95731d693d9903cb0f4a62dbe8d53b227",
+    "Roster.olean": "9286e935d0b9e201b0209cfb6fcbdfc01d730d6f581eaa6ca3f0bce43aeabdee",
+    "Slot.olean": "fa42adf046fc4b9d73a0c3ed73d1ca83bcc3ac5125b795e1bbc0ab49be98197e",
+    "SourceFile.olean": "6b86165e2d3f5ec456e1f0b6b14a4f171cde69e46dec3db712863e3965c8d273",
+    "WheelFile.olean": "1b34a809260fe13eada7f8adb6596096c25246ae53e5380e018de04eab531d7e",
+    "WheelStage.olean": "ae6ad9e34a1d3c299966bd6984bc4c594e2780abe3997d3ea21956c7354bd824"
+  },
+  "prior_effects_earlier_release": {
+    "receipt": {
+      "binary_sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+      "provider_withdrawal_status": 127,
+      "package_cases": [
+        "suffix | 277 | 289 | [178, 207] | [185, 207] | 277 | needed 185 197 207 version 277 provider 29",
+        "resident | 277 | 287 | [178, 207] | [277, 207] | 277 | needed 277 197 207 version 277 provider 37",
+        "repeat-key | 277 | 289 | [178, 207] | [185, 207] | 277 | needed 185 197 207 version 277 provider 29",
+        "suffix-then-append | 277 | 289 | [178, 207, 85] | [185, 207, 277] | 277 | needed 185 197 207 277 version 277 provider 29",
+        "suffix-of-new-entry | 277 | 302 | [178, 207, 85] | [277, 207, 290] | 277 | needed 277 197 207 290 version 277 provider 41",
+        "append-then-suffix | 277 | 289 | [85, 207, 178] | [277, 207, 277] | 277 | needed 277 197 207 277 version 277 provider 29",
+        "two-suffixes | 277 | 289 | [178, 207, 178] | [185, 207, 185] | 277 | needed 185 197 207 185 version 277 provider 29"
+      ]
+    },
+    "ordinary_package": "17b7/d237"
+  },
+  "ordinary_510_vs_d237": {
+    "cpp": "d60caabe16951fb89c3a534a51fe631fb12e7b95f9aa04b6ad0c9e90336c9fc9",
+    "matched": {
+      "fitting-keep:refusal": 5,
+      "fitting-keep:success": 6,
+      "fitting:refusal": 3,
+      "fitting:success": 8,
+      "wheel-combined:success": 4,
+      "wheel-keep:success": 8,
+      "wheel-needed:success": 4,
+      "wheel-path:success": 4
+    },
+    "natives": [
+      "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+      "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0"
+    ],
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+  },
+  "prior_d237_independent_replay": {
+    "modules_rebuilt": [
+      "Audit",
+      "Compound",
+      "NixFixup",
+      "NixPackage",
+      "PathConstruction",
+      "Roster",
+      "Slot",
+      "SourceFile",
+      "WheelFile",
+      "WheelStage"
+    ],
+    "native_sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+    "proof_delta": -54,
+    "source": "d237472b81cb14c265034a935a3cedfb105c6c6d",
+    "fresh_kernel": [
+      "Audit",
+      "Inclusion"
+    ]
+  },
+  "proof_roots_type_digest": "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4",
+  "production_patch_lean_delta": -57,
+  "line_scope": {
+    "selection": "registered Lean import graph excluding Audit.lean",
+    "proof_delta": -57,
+    "release_adapters_delta": 0,
+    "historical_carry_Lean": 210,
+    "optional_migration_replay_python": 98,
+    "optional_native_comparison_python": 67,
+    "optional_alias_control_Lean": 30
+  },
+  "accepted_replay": {
+    "modules_rebuilt": [
+      "Audit",
+      "Compound",
+      "NixFixup",
+      "NixPackage",
+      "PathConstruction",
+      "Roster",
+      "Slot",
+      "SourceFile",
+      "WheelFile",
+      "WheelStage"
+    ],
+    "native_sha256": "a85206f2362ec7f4fadce0c9ae30b0768ac98a609a326b88c86bb70fa2005cb0",
+    "proof_delta": -57,
+    "source": "510192a2d8c95c069348514caa1c2909c4867dd7",
+    "candidate": "a4d63af4339ca7c957d87c270c9964f266a4b0d9",
+    "fresh_kernel": [
+      "Audit",
+      "Inclusion"
+    ],
+    "all_33_registered_types_sha256": "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4",
+    "compiled_all_source_ingress": [
+      "FitPath.carriesCertify",
+      "FitPath.carriesFitting",
+      "Fit.carriesQualify",
+      "Wheel.carriesFile",
+      "NixFixup.carriesPackage"
+    ],
+    "local_numeric_alias_controls": [
+      "default-fresh/mid.so: 97 and 248 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+      "default-resident/mid.so: 126 and 280 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+      "single-fresh/mid.so: 13 and 142 both spell the elected NEEDED; fixed numeric subscriber distinguishes them",
+      "single-resident/mid.so: 42 and 174 both spell the elected NEEDED; fixed numeric subscriber distinguishes them"
+    ],
+    "each_wheel_profile": [
+      "default-fresh: 2+11",
+      "default-resident: 2+2",
+      "single-fresh: 2+11",
+      "single-resident: 2+2"
+    ],
+    "each_fitting_profile": [
+      "bound\tqualified",
+      "early\tqualified",
+      "first\tqualified",
+      "subscribed\tdeclined\trequires a fitting private RUNPATH",
+      "equal-byte\tqualified",
+      "suffix\tqualified",
+      "occupied\tdeclined\trequires a fitting private RUNPATH",
+      "unchanged\tdeclined\trequires a fitting private RUNPATH",
+      "literal\tdeclined\trequires a fitting private RUNPATH",
+      "oversize\tdeclined\trequires a fitting private RUNPATH",
+      "stripped\tqualified"
+    ]
+  },
+  "input_origin": {
+    "wheel_captures_fixture_native_sha256": "9178325c01c64a8e8e8f67698bd82cc3090d7d0b572ffcee67de838b5fce9b0f",
+    "wheel_caller": "auditwheel repair 6.8.2",
+    "fixture_phase": "First typed candidate; later natives reran identical inputs and compared original intermediate/final files."
+  },
+  "cleanup": {
+    "intermediate_allocated_file_bytes_before_removal": 274657280,
+    "stage_policy": "All private build and validation directories removed after successful completion."
+  }
+}

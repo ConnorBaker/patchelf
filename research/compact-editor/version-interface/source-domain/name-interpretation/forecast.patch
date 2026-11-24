@@ -1,0 +1,157 @@
+diff --git a/editor/proofs/PathConstruction.lean b/editor/proofs/PathConstruction.lean
+index 940afb103..64e2d83e9 100644
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -14,18 +14,6 @@ open private refsIn graph from Roster
+ open private role idx spelling from Resident
+ 
+ namespace FitPath
+-private def editedRef (req : Request) (r : Reference) : Reference :=
+-  let op := Reference.toOperand r
+-  let (target,name) := req (role r,spelling r)
+-  Reference.mk (Operand.mk target (Operand.offset op) (Operand.width op) (idx r)) name
+-
+-private theorem names (req : Request) (rs : List Reference) :
+-    readings (rs.map (editedRef req)) = (readings rs).map req := by
+-  simp only [readings,List.map_map]
+-  apply List.map_congr_left
+-  intro r _
+-  rfl
+-
+ def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
+   (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
+ 
+@@ -41,15 +29,13 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
+   have sourcePool : Image.pool g.after = localPool := pool.trans (Fit.window src ws a bound)
+   let q := (Image.operandQuery g.after src.size).run
+   let ⟨nums,hn⟩ ← (witness (q.run src)).toOption
+-  let rs := s.rs.map (editedRef req)
+-  let ⟨held,elected⟩ ← verified (Fit.Local.permits q src ws = true ∧ nums = rs.map Reference.toOperand)
++  let ⟨held⟩ ← verified (Fit.Local.permits q src ws = true)
+   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
+     unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
+-  let ⟨spells⟩ ← verified (∀ r ∈ rs, (StringPool.lookup localPool (idx r)).toOption = some (spelling r))
++  let ⟨rs,reading,wanted⟩ ← Fit.localRoster localPool nums ((readings s.rs).map req)
+   have refs : Image.references g.after (emit src ws) = .ok rs := by
+     change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _
+-    simp only [numeric,sourcePool,bind,Except.bind]
+-    exact (graph ..).mpr ⟨elected,fun r hr => okOfSome (spells r hr)⟩
++    simpa only [numeric,sourcePool,bind,Except.bind] using reading
+   let ⟨obj,old⟩ ← (witness (Image.dynamicObjects s.v src)).toOption
+   let ⟨free⟩ ← verified (Fit.Local.permits (Image.objectValues s.v).run src ws = true)
+   have objectsSame : Image.objectValues g.after = Image.objectValues s.v := by
+@@ -74,7 +60,7 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
+   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+   return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+-    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
++    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+ def certify (src : ByteArray) (req : Request) (tag : Nat) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
+diff --git a/editor/proofs/Roster.lean b/editor/proofs/Roster.lean
+index e24461208..b8df16dad 100644
+--- a/editor/proofs/Roster.lean
++++ b/editor/proofs/Roster.lean
+@@ -33,6 +33,12 @@ private theorem graph (pool : ByteArray) (ops : List Operand) (rs : List Referen
+       | nil => simp [bind,Except.bind,pure,Except.pure]
+       | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
+ 
++/-- Interpret the original-derived numeric operands using the pool proposed for this phase. -/
++def localRoster (pool : ByteArray) (ops : List Operand) (want : Observations) :
++    Option {rs : List Reference // refsIn pool ops = .ok rs ∧ readings rs = want} := do
++  let ⟨rs,found⟩ ← (witness (refsIn pool ops)).toOption
++  if h : readings rs = want then some ⟨rs,found,h⟩ else none
++
+ /-- Transport the complete role-indexed reference roster from an original terminated pool.
+     Every hypothesis is about the original operands and strings or the requested edit. -/
+ theorem fittingRoster {ops : List Operand} {rs : List Reference}
+diff --git a/editor/proofs/WheelStage.lean b/editor/proofs/WheelStage.lean
+index 3014fbdf0..3aea7b09f 100644
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -11,50 +11,6 @@ open private role idx spelling from Resident
+ open private held from WheelOperands
+ namespace Wheel
+ deriving instance DecidableEq for Operand
+-theorem originalSpellings (v : Image) (src : ByteArray) {rs : List Reference}
+-    (h : Image.references v src = .ok rs) :
+-    ∀ r ∈ rs, StringPool.lookup (Image.pool v) (idx r) = .ok (spelling r) := by
+-  change (Image.operands v src >>= refsIn (Image.pool v)) = _ at h
+-  cases eq : Image.operands v src <;> simp [eq,bind,Except.bind] at h
+-  exact ((graph ..).mp h).2
+-
+-def requested (req : Request) (k : Nat) (r : Reference) : Reference :=
+-  if (req (role r,spelling r)).2 = spelling r then r
+-  else Reference.mk (Operand.mk (role r) (Operand.offset (Reference.toOperand r)) (Operand.width (Reference.toOperand r)) k) (req (role r,spelling r)).2
+-
+-theorem chosenNames {src out oldImg fresh rs req name}
+-    (c : StringPool.Choice (Image.pool oldImg) name) (old : Image.references oldImg src = .ok rs)
+-    (pool : Image.pool fresh = c.bytes) (numeric : Image.operands fresh out = .ok ((rs.map (requested req c.index)).map Reference.toOperand))
+-    (roles : ∀ r ∈ rs, (req (role r,spelling r)).1 = role r)
+-    (changed : ∀ r ∈ rs, (req (role r,spelling r)).2 ≠ spelling r → (req (role r,spelling r)).2 = name) :
+-    Image.references fresh out = .ok (rs.map (requested req c.index)) ∧
+-    readings (rs.map (requested req c.index)) = (readings rs).map req := by
+-  have lookup := originalSpellings oldImg src old
+-  obtain ⟨tail,ext⟩ := c.grows
+-  constructor
+-  · change (do refsIn (Image.pool fresh) (← Image.operands fresh out)) = _
+-    simp only [numeric,pool,bind,Except.bind]
+-    apply (graph ..).mpr
+-    refine ⟨rfl,?_⟩
+-    intro t ht
+-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ht
+-    by_cases eq : (req (role r,spelling r)).2 = spelling r
+-    · rw [requested,ite_eq_left eq,ext]
+-      simpa only [idx,spelling] using StringPool.retained _ tail (lookup r hr)
+-    · rw [requested,ite_eq_right eq]
+-      change StringPool.lookup c.bytes c.index = .ok _
+-      rw [changed r hr eq]
+-      exact c.reads
+-  · simp only [readings,List.map_map]
+-    apply List.map_congr_left
+-    intro r hr
+-    by_cases eq : (req (role r,spelling r)).2 = spelling r
+-    · simp only [Function.comp_apply,requested,ite_eq_left eq]
+-      exact Prod.ext (by simpa only [role,spelling] using (roles r hr).symm)
+-        (by simpa only [role,spelling] using eq.symm)
+-    · simp only [Function.comp_apply,requested,ite_eq_right eq]
+-      exact Prod.ext (by simpa only [role,spelling] using (roles r hr).symm) rfl
+-
+ def Delivered (src out : ByteArray) (req : Request) : Prop :=
+   edit src req none = .ok out ∧ Realizes src out req ∧
+     ∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧
+@@ -69,17 +25,12 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
+   let ⟨v,hv⟩ ← acquire (image src)
+   let ⟨rs,hr⟩ ← acquire (Image.references v src)
+   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
+-  let some representative := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
+-  let ⟨clean⟩ ← verified (0 ∉ new.data)
+-  let c := StringPool.internAt (Image.pool v) (idx representative) new clean
+-  let ⟨roles⟩ ← verified (∀ r ∈ rs, (req (role r,spelling r)).1 = role r)
+-  let ⟨changed⟩ ← verified (∀ r ∈ rs, (req (role r,spelling r)).2 ≠ spelling r → (req (role r,spelling r)).2 = new)
++  let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
+   let ⟨support,orig⟩ ← acquire (Image.editReads v src rs req)
+   let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
+   let ⟨empty⟩ ← verified (retired = [])
+   have retire := ret.trans (congrArg Except.ok empty)
+   let ⟨(pool,ix),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
+-  let ⟨chosen⟩ ← verified (pool = c.bytes)
+   let ⟨absent⟩ ← verified (cacheMarker src = false)
+   let ⟨permit⟩ ← verified (preserves src support.2 ix = true)
+   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
+@@ -87,10 +38,10 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
+   let ⟨fresh,geom⟩ ← predicted src ws
+   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
+   let ⟨ops,ho⟩ ← operands src ws fresh
+-  let ⟨numeric⟩ ← verified (ops = (rs.map (requested req c.index)).map Reference.toOperand)
+-  have names := chosenNames c hr (stored.trans chosen) (ho.trans (congrArg Except.ok numeric)) roles changed
+-  have reread := names.1
+-  have wanted := names.2
++  let ⟨selected,reading,wanted⟩ ← Fit.localRoster pool ops ((readings rs).map req)
++  have reread : Image.references fresh (emit src ws) = .ok selected := by
++    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
++    simpa only [ho,stored,bind,Except.bind] using reading
+   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
+   let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
+   let ⟨same⟩ ← verified (after = os)

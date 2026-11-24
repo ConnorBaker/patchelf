@@ -1,0 +1,408 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -783,21 +783,40 @@
+     .ok (chosen.index,chosen.bytes)
+   else .error "embedded NUL in dynamic name"
+ 
+-private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
+-  let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
+-    let (role,name) := request (r.role,r.name)
+-    let mut ws := writes
+-    if role != r.role then
+-      require (r.role.isPath && role.isPath) "unsupported change of string reference role"
+-      ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
+-    if name == r.name then return ws
+-    let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
+-    let preferred := if !dependency then r.index else if r.role == .dynamic 1 && name.size ≤ r.name.size then
+-      r.index+(r.name.size-name.size) else original.size
+-    let index ← nameIndex preferred name (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
+-    require (index < 256^r.width) "string index exceeds reference field"
+-    return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
+-  return (pool,writes)
++/-- One original occurrence keeps its storage width and location while receiving its
++    requested role and spelling. The elected index is independent of how a field is written. -/
++private def Reference.assigned (r : Reference) (wanted : Role × ByteArray) (i : Nat) : Reference :=
++  ⟨{r.toOperand with role := wanted.1, index := i},wanted.2⟩
++
++private def chosenIndex (original : ByteArray) (keepPool : Bool)
++    (request : Request) (r : Reference) : StateT ByteArray E Nat := do
++  let wanted := request (r.role,r.name)
++  if wanted.1 != r.role then require (r.role.isPath && wanted.1.isPath) "unsupported change of string reference role"
++  if wanted.2 == r.name then return r.index
++  let dependency := keepPool && (r.role == .dynamic 1 || r.role == .versionFile)
++  let preferred := if !dependency then r.index else if r.role == .dynamic 1 && wanted.2.size ≤ r.name.size then
++    r.index+(r.name.size-wanted.2.size) else original.size
++  let i ← nameIndex preferred wanted.2 (keepPool && r.role == .dynamic 14) (if dependency then some original.size else none)
++  require (i < 256^r.width) "string index exceeds reference field"
++  return i
++
++private def chooseReference (pool : ByteArray) (keep : Bool) (req : Request) (r : Reference) :=
++  r.assigned (req (r.role,r.name)) <$> chosenIndex pool keep req r
++
++private def refWrites (f : Header.Format) (ws : Writes) (r after : Reference) : Writes :=
++  let tags := if after.role != r.role then
++    (r.offset-f.width,f.encode (if after.role == .dynamic 15 then 15 else 29) f.width) :: ws else ws
++  if after.index == r.index then tags else (r.offset,f.encode after.index r.width) :: tags
++
++private def assignments (pool : ByteArray) (rs : List Reference) (req : Request) (keep : Bool) :=
++  (rs.mapM (chooseReference pool keep req)).run pool
++
++private def encoded (f : Header.Format) (rs after : List Reference) :=
++  (rs.zip after).foldl (fun ws (r,t) => refWrites f ws r t) []
++
++private def assign (f : Header.Format) (pool : ByteArray) (rs : List Reference) (req : Request) (keep : Bool) : E (ByteArray × Writes) := do
++  let (after,final) ← assignments pool rs req keep
++  return (final,encoded f rs after)
+ 
+ /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+     can subscribe to its parsed table instead of all its representation bytes. -/
+--- a/editor/proofs/ForceStage.lean
++++ b/editor/proofs/ForceStage.lean
+@@ -1,15 +1,66 @@
+ import FileReading
+ open Editor Header Dynamic FileReading
+ open private Image Image.ps Image.strtab Image.pool Image.dynamic Image.references Image.editReads
+-  image hasProgram pathRetirement assign place require Reference Reference.name Reference.toOperand
++  image hasProgram pathRetirement assign assignments encoded place require Reference.assigned chosenIndex chooseReference Reference Reference.name Reference.toOperand
+   Operand Operand.role Operand.offset Operand.index Operand.width Role.isPath readings windows keepDynamicObjects from Editor.Dynamic
+ 
+ namespace FitPath
++
++private def obs (r : Reference) := (Operand.role (Reference.toOperand r), Reference.name r)
++
++private theorem chosenReading {p b final : ByteArray} {keep req r out}
++    (h : (chooseReference p keep req r).run b = .ok (out,final)) : obs out = req (obs r) := by
++  simp only [chooseReference,StateT.run_map] at h
++  cases hidx : (chosenIndex p keep req r).run b with
++  | error e => rw [hidx] at h; contradiction
++  | ok pair =>
++    obtain ⟨i,st⟩ := pair
++    rw [hidx] at h
++    cases h
++    rfl
++
++private theorem mapReadings {σ α β γ ε : Type} (obs : β → γ) (target : α → γ)
++    (step : α → StateT σ (Except ε) β)
++    (reads : ∀ x s y t, (step x).run s = .ok (y,t) → obs y = target x)
++    (xs : List α) {s ys t} (h : (xs.mapM step).run s = .ok (ys,t)) : ys.map obs = xs.map target := by
++  induction xs generalizing s ys t with
++  | nil => cases h; rfl
++  | cons x xs ih =>
++    rw [List.mapM_cons] at h
++    change (do let (y,st) ← (step x).run s; let (zs,t') ← (xs.mapM step).run st; return (y :: zs,t')) = _ at h
++    cases head : (step x).run s with
++    | error e => simp [head,bind,Except.bind] at h
++    | ok pair =>
++      obtain ⟨y,st⟩ := pair
++      cases tail : (xs.mapM step).run st with
++      | error e => simp [head,tail,bind,Except.bind] at h
++      | ok pair =>
++        obtain ⟨zs,t'⟩ := pair
++        simp [head,tail,bind,Except.bind,pure,Except.pure] at h
++        obtain ⟨rfl,rfl⟩ := h
++        simp [reads _ _ _ _ head,ih tail]
++
++theorem assignments_read {pool rs req keep after final}
++    (h : assignments pool rs req keep = .ok (after,final)) :
++    readings after = (readings rs).map req := by
++  change after.map obs = (rs.map obs).map req
++  rw [List.map_map]
++  exact
++    mapReadings obs (req ∘ obs) (chooseReference pool keep req) (fun _ _ _ _ h => chosenReading h) rs h
++
++def plan (f : Format) (pool : ByteArray) (rs : List Reference) (req : Request) (keep : Bool) :
++    Option {p : List Reference × ByteArray //
++      assign f pool rs req keep = .ok (p.2,encoded f rs p.1) ∧ readings p.1 = (readings rs).map req} := do
++  let ⟨p,h⟩ ← (witness (assignments pool rs req keep)).toOption
++  have wanted := assignments_read (after := p.1) (final := p.2) h
++  return ⟨p,by cases p; simp [assign,h,bind,Except.bind,pure,Except.pure,wanted]⟩
+ 
+ /-- Original selectors and resources determine the role words and the old pool assignment. -/
+ structure Stage (src : ByteArray) (request : Request) where
+   v : Image
+   rs : List Reference
++  after : List Reference
++  wanted : readings after = (readings rs).map request
+   support : MemorySupport × List Area
+   clean : Writes
+   tags : Writes
+@@ -32,10 +83,11 @@
+   let ⟨support,memory⟩ ← (witness (Image.editReads v src rs request)).toOption
+   let ⟨clean,retired⟩ ← (witness (pathRetirement v src support.2 rs request false)).toOption
+   let pool := emit (Image.pool v) clean
+-  let ⟨(assigned,tags),assignment⟩ ← (witness (assign (format src) pool rs request false)).toOption
++  let ⟨(after,assigned),assignment,wanted⟩ ← plan (format src) pool rs request false
++  let tags := encoded (format src) rs after
+   let ⟨same⟩ ← verified (assigned = pool)
+   let ⟨resources⟩ ← verified (cacheMarker src = false ∧ Header.preserves src support.2 tags = true ∧ pool.size = (Image.pool v).size)
+-  return ⟨v,rs,support,clean,tags,input,refs,program,memory,retired,resources.1,resources.2.1,
++  return ⟨v,rs,after,wanted,support,clean,tags,input,refs,program,memory,retired,resources.1,resources.2.1,
+     (by simpa only [same] using assignment), resources.2.2⟩
+ 
+ end FitPath
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -13,18 +13,6 @@
+ open private role idx spelling from Resident
+ 
+ namespace FitPath
+-private def editedRef (req : Request) (r : Reference) : Reference :=
+-  let op := Reference.toOperand r
+-  let (target,name) := req (role r,spelling r)
+-  Reference.mk (Operand.mk target (Operand.offset op) (Operand.width op) (idx r)) name
+-
+-private theorem names (req : Request) (rs : List Reference) :
+-    readings (rs.map (editedRef req)) = (readings rs).map req := by
+-  simp only [readings,List.map_map]
+-  apply List.map_congr_left
+-  intro r _
+-  rfl
+-
+ private theorem sizeAfter (src : ByteArray) (ws : Writes)
+     (room : ∀ w ∈ ws, w.1+w.2.size ≤ src.size) : (emit src ws).size = src.size := by
+   induction ws generalizing src with
+@@ -53,7 +41,7 @@
+   have sourcePool : Image.pool g.after = localPool := pool.trans (Fit.window src ws a bound)
+   let q := (Image.operandQuery g.after src.size).run
+   let ⟨nums,hn⟩ ← (witness (q.run src)).toOption
+-  let rs := s.rs.map (editedRef req)
++  let rs := s.after
+   let ⟨held,elected⟩ ← verified (Fit.Local.permits q src ws = true ∧ nums = rs.map Reference.toOperand)
+   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
+     unfold Image.operands; rw [sizeAfter src ws room];exact (Fit.Local.same q src ws held).trans hn
+@@ -86,7 +74,7 @@
+   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
+     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
+   return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
+-    s.permitted (placeFits page) (List.append_nil _) geom objects refs (names req s.rs) windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
++    s.permitted (placeFits page) (List.append_nil _) geom objects refs s.wanted windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+ def certify (src : ByteArray) (req : Request) (tag : Nat) :
+     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
+   let s ← select src req
+--- a/editor/proofs/Resident.lean
++++ b/editor/proofs/Resident.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Tactic.OpenPrivate
+ set_option linter.unusedSimpArgs false
+ open Editor Editor.Dynamic
+-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
++open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign assignments chosenIndex chooseReference Reference.assigned encoded refWrites nameIndex require from Editor.Dynamic
+ open private atIndex stored from Editor.StringPool
+ namespace Resident
+ 
+@@ -28,17 +28,21 @@
+   if (request (role r,spelling r)).2 == spelling r || winner r == idx r then ws else
+     (Operand.offset (Reference.toOperand r), f.encode (winner r) (Operand.width (Reference.toOperand r))) :: ws
+ 
+-private theorem fixedFold {σ α β ε : Type} (s : σ) (xs : List α)
+-    (step : β → α → StateT σ (Except ε) β) (update : β → α → β)
+-    (same : ∀ x ∈ xs, ∀ acc, (step acc x).run s = .ok (update acc x,s)) (acc : β) :
+-    (xs.foldlM step acc).run s = .ok (xs.foldl update acc,s) := by
+-  induction xs generalizing acc with
++private theorem fixedMap {σ α β ε : Type} (s : σ) (xs : List α)
++    (step : α → StateT σ (Except ε) β) (choose : α → β)
++    (same : ∀ x ∈ xs, (step x).run s = .ok (choose x,s)) :
++    (xs.mapM step).run s = .ok (xs.map choose,s) := by
++  induction xs with
+   | nil => rfl
+   | cons x xs ih =>
+-    rw [List.foldlM_cons,List.foldl_cons]
+-    show (do let (acc,s') ← (step acc x).run s; (xs.foldlM step acc).run s') = _
++    rw [List.mapM_cons, List.map_cons]
++    change (do let (head,s') ← (step x).run s
++               let (tail,s'') ← (xs.mapM step).run s'
++               return (head :: tail,s'')) = _
+     rw [same x List.mem_cons_self]
+-    exact ih (fun a ha => same a (List.mem_cons_of_mem _ ha)) _
++    change (do let (tail,s'') ← (xs.mapM step).run s; return (choose x :: tail,s'')) = _
++    rw [ih (fun a ha => same a (List.mem_cons_of_mem _ ha))]
++    rfl
+ 
+ /-- Resident requests keep this pool and produce only the elected encoded-word assignments. -/
+ theorem assignResident {f : Header.Format} {pool : ByteArray} {rs : List Reference} {request : Request}
+@@ -49,21 +53,18 @@
+       n ≠ spelling r → 0 ∉ n.data ∧ firstStored pool (idx r) n = some (winner r) ∧
+         winner r < 256^(Operand.width (Reference.toOperand r))) :
+     assign f pool rs request keep = .ok (pool, rs.foldl (writes f request winner) []) := by
+-  unfold assign
+-  generalize h : StateT.run (m := Except String) (σ := ByteArray) (α := Header.Writes) (List.foldlM _ _ rs) pool = result
+-  have loop : result = .ok (rs.foldl (writes f request winner) [],pool) := by
+-    rw [←h]
+-    apply fixedFold
+-    intro r hr acc
++  let selected (r : Reference) := Reference.assigned r (request (role r,spelling r))
++    (if (request (role r,spelling r)).2 == spelling r then idx r else winner r)
++  have fixed := fixedMap pool rs (chooseReference pool keep request) selected (by
++    intro r hr
+     have hr' := roles r hr
+-    have hc := changed r hr
+     have reflRole : (role r != role r) = false := by
+-      cases role r <;> first | rfl | change (!( _ == (_ : Nat))) = false; simp
++      cases role r <;> first | rfl | change (!(_ == (_ : Nat))) = false; simp
+     by_cases hs : (request (role r,spelling r)).2 = spelling r
+     · simp only [role,idx,spelling] at *
+-      simp [writes,role,idx,spelling,hr',reflRole,hs,StateT.run,StateT.pure]
++      simp [chooseReference,chosenIndex,selected,role,idx,spelling,hr',reflRole,hs,StateT.run,StateT.pure]
+       rfl
+-    · obtain ⟨clean,hit,bound⟩ := hc hs
++    · obtain ⟨clean,hit,bound⟩ := changed r hr hs
+       obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
+           (keep && role r == .dynamic 14) = false := by
+         rcases plain r hr hs with h|h
+@@ -72,16 +73,36 @@
+       have choice := chosen clean hit
+       have hn := beq_eq_false_iff_ne.mpr hs
+       simp only [role,idx,spelling] at *
+-      simp only [writes,role,idx,spelling,hr',reflRole,hn,Bool.false_eq_true,ite_false,Bool.false_and,
+-        Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
+-      change (do let (k,st) ← (nameIndex _ _).run pool
+-                 let (_,st') ← (liftM (require (k < 256^_) _) : StateT ByteArray (Except String) Unit).run st
+-                 return ((if k == _ then acc else _),st')) = _
++      simp only [chooseReference,chosenIndex,selected,role,idx,spelling,hr',reflRole,hn,Bool.false_eq_true,ite_false,
++        Bool.not_false,Bool.true_eq,dep,son,ite_true]
++      rw [StateT.run_map]
++      change (fun (p : Nat × ByteArray) => (_,p.2)) <$>
++        (do let (k,st) ← (nameIndex _ _).run pool
++            let (_,st') ← (liftM (require (k < 256^_) _) : StateT ByteArray (Except String) Unit).run st
++            return (k,st')) = _
+       rw [choice]
+       simp [bind,Except.bind,StateT.run,require,bound]
+-      rfl
+-  rw [loop]
+-  rfl
++      rfl)
++  have enc (acc) : ((rs.zip (rs.map selected)).foldl (fun w (r,t) => refWrites f w r t) acc) =
++      rs.foldl (writes f request winner) acc := by
++    suffices step : ∀ r ∈ rs, ∀ w, refWrites f w r (selected r) = writes f request winner w r by
++      clear fixed plain roles changed
++      induction rs generalizing acc with
++      | nil => rfl
++      | cons x xs ih =>
++        simp only [List.map_cons,List.zip_cons_cons,List.foldl_cons]
++        rw [step x List.mem_cons_self]
++        exact ih _ (fun y hy => step y (List.mem_cons_of_mem _ hy))
++    intro r hr w
++    have hr' := roles r hr
++    have reflRole : (role r != role r) = false := by
++      cases role r <;> first | rfl | change (!(_ == (_ : Nat))) = false; simp
++    simp only [role,idx,spelling] at hr' reflRole
++    by_cases eq : (request (role r,spelling r)).2 = spelling r <;>
++      simp only [role,idx,spelling] at eq <;>
++      simp [refWrites,selected,Reference.assigned,writes,role,idx,spelling,hr',reflRole,eq]
++  simp only [assign,assignments,fixed,bind,Except.bind,pure,Except.pure,encoded,enc]
++
+ 
+ 
+ theorem firstStored_of_read {pool : ByteArray} {i : Nat} {name : ByteArray}
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -1,60 +1,17 @@
++import ForceStage
+ import WheelOperands
+ import FileRealization
+ import Roster
+ open Editor Header Dynamic Acquisition FileReading
+ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
+   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
+-  Operand.width image readings pathRetirement assign hasProgram place keepDynamicObjects windows
++  Operand.width image readings pathRetirement assign encoded hasProgram place keepDynamicObjects windows
+   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+ open private refsIn graph from Roster
+ open private role idx spelling from Resident
+ open private held from WheelOperands
+ namespace Wheel
+ deriving instance DecidableEq for Operand
+-theorem originalSpellings (v : Image) (src : ByteArray) {rs : List Reference}
+-    (h : Image.references v src = .ok rs) :
+-    ∀ r ∈ rs, StringPool.lookup (Image.pool v) (idx r) = .ok (spelling r) := by
+-  change (Image.operands v src >>= refsIn (Image.pool v)) = _ at h
+-  cases eq : Image.operands v src <;> simp [eq,bind,Except.bind] at h
+-  exact ((graph ..).mp h).2
+-
+-def requested (req : Request) (k : Nat) (r : Reference) : Reference :=
+-  if (req (role r,spelling r)).2 = spelling r then r
+-  else Reference.mk (Operand.mk (role r) (Operand.offset (Reference.toOperand r)) (Operand.width (Reference.toOperand r)) k) (req (role r,spelling r)).2
+-
+-theorem chosenNames {src out oldImg fresh rs req name}
+-    (c : StringPool.Choice (Image.pool oldImg) name) (old : Image.references oldImg src = .ok rs)
+-    (pool : Image.pool fresh = c.bytes) (numeric : Image.operands fresh out = .ok ((rs.map (requested req c.index)).map Reference.toOperand))
+-    (roles : ∀ r ∈ rs, (req (role r,spelling r)).1 = role r)
+-    (changed : ∀ r ∈ rs, (req (role r,spelling r)).2 ≠ spelling r → (req (role r,spelling r)).2 = name) :
+-    Image.references fresh out = .ok (rs.map (requested req c.index)) ∧
+-    readings (rs.map (requested req c.index)) = (readings rs).map req := by
+-  have lookup := originalSpellings oldImg src old
+-  obtain ⟨tail,ext⟩ := c.grows
+-  constructor
+-  · change (do refsIn (Image.pool fresh) (← Image.operands fresh out)) = _
+-    simp only [numeric,pool,bind,Except.bind]
+-    apply (graph ..).mpr
+-    refine ⟨rfl,?_⟩
+-    intro t ht
+-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp ht
+-    by_cases eq : (req (role r,spelling r)).2 = spelling r
+-    · rw [requested,ite_eq_left eq,ext]
+-      simpa only [idx,spelling] using StringPool.retained _ tail (lookup r hr)
+-    · rw [requested,ite_eq_right eq]
+-      change StringPool.lookup c.bytes c.index = .ok _
+-      rw [changed r hr eq]
+-      exact c.reads
+-  · simp only [readings,List.map_map]
+-    apply List.map_congr_left
+-    intro r hr
+-    by_cases eq : (req (role r,spelling r)).2 = spelling r
+-    · simp only [Function.comp_apply,requested,ite_eq_left eq]
+-      exact Prod.ext (by simpa only [role,spelling] using (roles r hr).symm)
+-        (by simpa only [role,spelling] using eq.symm)
+-    · simp only [Function.comp_apply,requested,ite_eq_right eq]
+-      exact Prod.ext (by simpa only [role,spelling] using (roles r hr).symm) rfl
+-
+ def Delivered (src out : ByteArray) (req : Request) : Prop :=
+   edit src req none = .ok out ∧ Realizes src out req ∧
+     ∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧
+@@ -69,17 +26,13 @@
+   let ⟨v,hv⟩ ← acquire (image src)
+   let ⟨rs,hr⟩ ← acquire (Image.references v src)
+   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
+-  let some representative := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
+-  let ⟨clean⟩ ← verified (0 ∉ new.data)
+-  let c := StringPool.internAt (Image.pool v) (idx representative) new clean
+-  let ⟨roles⟩ ← verified (∀ r ∈ rs, (req (role r,spelling r)).1 = role r)
+-  let ⟨changed⟩ ← verified (∀ r ∈ rs, (req (role r,spelling r)).2 ≠ spelling r → (req (role r,spelling r)).2 = new)
++  guard (rs.any fun r => (req (role r,spelling r)).2 != spelling r)
+   let ⟨support,orig⟩ ← acquire (Image.editReads v src rs req)
+   let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
+   let ⟨empty⟩ ← verified (retired = [])
+   have retire := ret.trans (congrArg Except.ok empty)
+-  let ⟨(pool,ix),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
+-  let ⟨chosen⟩ ← verified (pool = c.bytes)
++  let ⟨(selected,pool),picked,wanted⟩ ← FitPath.plan (format src) (Image.pool v) rs req false
++  let ix := encoded (format src) rs selected
+   let ⟨absent⟩ ← verified (cacheMarker src = false)
+   let ⟨permit⟩ ← verified (preserves src support.2 ix = true)
+   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
+@@ -87,10 +40,12 @@
+   let ⟨fresh,geom⟩ ← predicted src ws
+   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
+   let ⟨ops,ho⟩ ← operands src ws fresh
+-  let ⟨numeric⟩ ← verified (ops = (rs.map (requested req c.index)).map Reference.toOperand)
+-  have names := chosenNames c hr (stored.trans chosen) (ho.trans (congrArg Except.ok numeric)) roles changed
+-  have reread := names.1
+-  have wanted := names.2
++  let ⟨numeric⟩ ← verified (ops = selected.map Reference.toOperand)
++  let ⟨spells⟩ ← verified (∀ r ∈ selected, (StringPool.lookup pool (idx r)).toOption = some (spelling r))
++  have reread : Image.references fresh (emit src ws) = .ok selected := by
++    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
++    simp only [ho,stored,bind,Except.bind]
++    exact (graph ..).mpr ⟨numeric,fun r hr => okOfSome (spells r hr)⟩
+   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
+   let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
+   let ⟨same⟩ ← verified (after = os)
+@@ -103,7 +58,7 @@
+   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
+       edit src req page = .ok (emit src ws) := by
+     exact Fit.fileRealization hv hr program orig retire picked absent permit placement
+-      (by simp [ws]) geom keeps reread wanted rfl
++      (by simp [ws,ix]) geom keeps reread wanted rfl
+   return ⟨(pool.size == (Image.pool v).size,ws),by
+     constructor
+     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
