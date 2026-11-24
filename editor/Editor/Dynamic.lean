@@ -1753,13 +1753,14 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
     "section-only path insertion retains original ordinals"
   if names.isEmpty then return src
   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
-  let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name)).run v.pool
+  let movePool := keep && tag == 1
+  let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name movePool)).run v.pool
   let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
   let staged ← if keep || more != 0 then do
     let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
     if pool == v.pool then pure base else do
       let active ← image base
-      pure (emit base (← place active base pool pageSize))
+      pure (emit base (← place active base pool pageSize (movePool := movePool)))
   else pure (emit src (← place v src pool pageSize))
   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)

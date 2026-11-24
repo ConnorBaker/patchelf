@@ -306,11 +306,16 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
       (Dynamic.edit · request c.pageSize c.keepOld)
     if c.keepOld && edited != beforeReplace then retired := (← remember beforeReplace beforeReplace) :: retired
   let replaced := edited
+  let added := c.addNeeded.toList
   if !c.addNeeded.isEmpty then
+    if c.keepOld then
+      retired := (← IO.ofExcept (Dynamic.originalSections edited)) ++ retired
+      let old ← IO.ofExcept (Dynamic.neededLines edited >>= List.mapM id)
+      finishName := fun final => finishName final *> do
+        unless (← IO.ofExcept (Dynamic.neededLines final >>= List.mapM id)) == added ++ old do throw (IO.userError "emitted named NEEDED differs")
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
-      (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
+      (fun src => Subtype.val <$> Dynamic.prependChecked src 1 added c.pageSize false c.keepOld)
     publish := true
-  let dependencyOutput := edited
   if !c.clearVersions.isEmpty then
     let cleared ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
@@ -324,7 +329,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
     publish := publish || matched
     edited := out
-  if c.keepOld && (replaced != dependencyOutput || versionOutput != edited) then
+  if c.keepOld && versionOutput != edited then
     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
   finishName edited

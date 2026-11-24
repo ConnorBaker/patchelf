@@ -107,6 +107,26 @@ def check(reference, compact, work, library, run, readelf, dynamic, sections):
             assert (after.returncode, after.stdout, after.stderr) == (0, b'\n'.join([path, *needed, b'']), b'')
             moved.append(out.relative_to(pkg))
 
+        # ADD reads these windows after the first SET. Its original NULL operand is nonzero.
+        for source, spare in (cases[0],cases[-1]):
+            kept = app/f'{label}-kept-{spare}'
+            out = app/f'{label}-kept-add-{spare}'
+            flag = '--no-clobber-old-sections'
+            assert cmd([binary,flag,'--set-rpath',path,'--output',kept,source]).returncode == 0
+            phase = kept.read_bytes()
+            entries = sections(phase)[2]
+            dyn, = (s for s in entries if s[1] == 6)
+            args = [flag,'--set-rpath',path,'--add-needed',base,'--add-needed','@'+str(at),'--output',out,source]
+            assert cmd([binary,*args]).returncode == 0
+            data = out.read_bytes()
+            printed = cmd([binary,*queries,*args])
+            assert (printed.returncode,printed.stdout,printed.stderr,out.read_bytes()) == (0,b'\nlibbase.so\n',b'',data)
+            for sec in (dyn,entries[dyn[6]]):
+                begin, length = sec[4:6]
+                assert data[begin:begin+length] == phase[begin:begin+length]
+            assert cmd([binary,'--print-needed',out]).stdout == b'\n'.join([base,raw,base,b''])
+            moved.append(out.relative_to(pkg))
+
         # Removal frees a row for reinsertion only if the vacated storage is writable.
         original = bytearray(cases[0][0].read_bytes())
         start, rows, _, _ = table(original)
