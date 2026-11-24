@@ -34,7 +34,7 @@ def cost(w):
     extra=['editor/proofs/'+s for s in ['Audit.lean','check','lakefile.toml','lake-manifest.json']]
     support=sum(len((w/s).read_text().splitlines()) for s in extra+['editor/Editor/output.cpp','editor/lakefile.lean'])
     return closure('Main'),closure('Audit'),closure('Audit')+support
-def compare(w):
+def compare(w, counts=(4142,7416,7676), growth=False, package=None, extra_kernel=None):
     editor=w/'editor';proofs=editor/'proofs'
     run('git','-C',repo,'archive','-o',w/'src.tar',base,'editor')
     run('tar','xf',w/'src.tar','-C',w)
@@ -49,25 +49,27 @@ def compare(w):
     assert sha(native)==stock
     shutil.copy2(native,w/'selected')
     print('stock',cost(w),flush=True)
-    assert cost(w)==(4142,7416,7676)
+    assert cost(w)==counts
     if '--proof-only' in sys.argv[1:]:
         run('git','apply',packet.parent/'field-proposals/direct-caller.patch',cwd=w)
         print('proof-only',cost(w),flush=True)
-        assert cost(w)==(4142,7402,7662)
+        assert cost(w)==(counts[0],counts[1]-14,counts[2]-14)
         run('./proofs/check',cwd=editor)
         return
     run('git','apply',packet/'shared.patch',cwd=w)
     print('shared',cost(w),flush=True)
-    assert cost(w)==(4161,7402,7662)
+    assert cost(w)==(counts[0]+19,counts[1]-14,counts[2]-14)
     run('lake','build','patchelf',cwd=editor)
     assert sha(native)==trial
     shutil.copy2(native,w/'trial')
     run('./proofs/check',cwd=editor)
     run(sys.executable,'-B',packet/'cases.py',w)
-    for name,expected in [('grown','(none, false)'),('short','(some 11), true')]:
+    for name,expected in [('grown', ', true)' if growth else '(none, false)'),('short','(some 11), true')]:
         data=output('lake','env','lean',packet/'Probe.lean',cwd=proofs,env=os.environ|{'PLAN_ELF':str(w/'cases'/(name+'.so')),'PLAN_NAME':(w/'cases/new').read_text()})
         print(data,end='')
         assert expected in data
+    if package is not None:
+        package(w,proofs)
     # Exercise the unmodified historical theorem signatures without charging the test twice.
     scalars=original('proofs/FileRealization')
     pos=scalars.index(' := by',scalars.index('    (fixed :'))+len(' := by')
@@ -83,6 +85,8 @@ def compare(w):
         print(result,end='')
         if m!='Scalar': assert 'depends on axioms: [propext, Classical.choice, Quot.sound]' in result
     run('lake','env','leanchecker','--fresh','StageAdmission',cwd=proofs)
+    if extra_kernel is not None:
+        extra_kernel(proofs)
     dynamic=original('Editor/Dynamic')
     before=dynamic[dynamic.index('def realize ('):dynamic.index('def edit (')].replace('def realize (','private def formerRealize (',1)
     f=editor/'Editor/Dynamic.lean'

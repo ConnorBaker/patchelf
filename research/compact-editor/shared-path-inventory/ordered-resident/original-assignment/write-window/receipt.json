@@ -1,0 +1,64 @@
+{
+  "archive": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
+  "applied_patch": {
+    "git": "fcda2d8c31b5ad7d5bf23bdb2d5400d8cdca7bb5",
+    "relative_path": "../shared.patch",
+    "sha256": "7fe1772efda776af56205a680cf55c7629c7a1c9762e4b462e81a8ef2c4eefc7"
+  },
+  "selected_native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "combined_native": "37f2143c2b71129c28c8e50921b9bcf5c097dbc4bd416bae5e3acda31d527b3a",
+  "dynamic_lean": "00935afa36b9fbc4ad306afcd566563820d8c9b7a95a3cd493e0cb83a36df690",
+  "cost_order": [
+    "ordinary",
+    "reachable Lean including proofs",
+    "with native and proof support"
+  ],
+  "selected": [
+    4142,
+    7389,
+    7650
+  ],
+  "proof_only": [
+    4142,
+    7375,
+    7636
+  ],
+  "combined": [
+    4161,
+    7375,
+    7636
+  ],
+  "kernels": [
+    "Audit (37 registered names)",
+    "stage and ordinary comparison",
+    "Comparison.sourceInclusion and Comparison.namedInclusion",
+    "proof-only rival Audit"
+  ],
+  "growth": {
+    "source_size": 10392,
+    "published_size": 74374,
+    "ordered_writes": 11
+  },
+  "wheel": {
+    "provider_writes": [
+      10,
+      0
+    ],
+    "importer_writes": [
+      2,
+      11
+    ],
+    "relocated_return": 73,
+    "new_provider_withdrawn": "import failed naming requested graft",
+    "actual": {
+      "provider": {
+        "source": "b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8",
+        "published": "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5"
+      },
+      "importer": {
+        "source": "3133c222c92cfc1fa2342a7b7a26491150ffaf7dcfe18cd2139ecd509a4e59f5",
+        "published": "b5314ca146beed643698234ea2e6783fe88c72911d901e4e6279a0ff40d70001"
+      }
+    }
+  }
+}
