@@ -1,0 +1,231 @@
+{
+  "source": "c653274db5ad91c123de0bff535945066ad2c82b",
+  "sdk": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "patch_sha256": "b9785eef50cb9db04764f44f52db1ba3b10925ed79813b8493fac7599491eccc",
+  "cold_builds": [
+    {
+      "variant": "package",
+      "order": "command-first",
+      "commands": [
+        [
+          "patchelf",
+          "Editor:shared"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "package",
+      "order": "command-then-library",
+      "commands": [
+        [
+          "patchelf"
+        ],
+        [
+          "Editor:shared"
+        ],
+        [
+          "patchelf"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "package",
+      "order": "library-first",
+      "commands": [
+        [
+          "Editor:shared",
+          "patchelf"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "package",
+      "order": "library-then-command",
+      "commands": [
+        [
+          "Editor:shared"
+        ],
+        [
+          "patchelf"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "release",
+      "order": "command-first",
+      "commands": [
+        [
+          "patchelf",
+          "Editor:shared"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "release",
+      "order": "command-then-library",
+      "commands": [
+        [
+          "patchelf"
+        ],
+        [
+          "Editor:shared"
+        ],
+        [
+          "patchelf"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "release",
+      "order": "library-first",
+      "commands": [
+        [
+          "Editor:shared",
+          "patchelf"
+        ]
+      ],
+      "native": "e8c3b4c9148706dab938b9f7d8406c44906ce38de56c8b465d87bfa24181b0e2",
+      "compiled_main": "lean_run_main",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972efbfbd",
+          53
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    },
+    {
+      "variant": "release",
+      "order": "library-then-command",
+      "commands": [
+        [
+          "Editor:shared"
+        ],
+        [
+          "patchelf"
+        ]
+      ],
+      "native": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+      "compiled_main": "editor_run_bytes",
+      "argv_and_response": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ]
+    }
+  ],
+  "moved_and_withdrawn": {
+    "e8c3b4c9148706dab938b9f7d8406c44906ce38de56c8b465d87bfa24181b0e2": {
+      "observed": [
+        [
+          "244f524947494e2f646972efbfbd",
+          53
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ],
+      "withdrawn": [
+        53,
+        127
+      ]
+    },
+    "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523": {
+      "observed": [
+        [
+          "244f524947494e2f646972ff",
+          37
+        ],
+        [
+          "244f524947494e2f646972ff",
+          37
+        ]
+      ],
+      "withdrawn": [
+        127,
+        127
+      ]
+    }
+  }
+}
