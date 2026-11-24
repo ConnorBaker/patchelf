@@ -32,7 +32,7 @@ def fixture(p):
          '-Wl,--disable-new-dtags,-rpath,'+OLD,'-ldl')
 
 
-def verify(cpp,selected,candidate,p):
+def verify(cpp,selected,candidate,p,profile="first"):
     fixture(p)
     originals={k:(p/k).read_bytes() for k in ['resident','absent']}
     def start(path):return int(run([p/'probe',path],Path('/'),check=True).stdout.strip())
@@ -89,6 +89,28 @@ def verify(cpp,selected,candidate,p):
     pool=bytes.fromhex(a['old_pool'])
     assert b'libselected.so\0' in pool and b'X'*len(OLD) in pool and set(bytes.fromhex(b['old_pool']))=={ord('Z')}
     assert a['old_pool']==result['candidate']['off-large']['files']['out']['old_pool'] and original['old_table']!=a['old_table']
+    if profile in ('fitting','growing'):
+        cases=result['candidate']
+        for key,rec in cases.items():
+            if not key.startswith('on-'):
+                continue
+            assert rec['stdout']==result['cpp'][key]['stdout']
+            refused=(profile=='fitting' and key=='on-large')
+            assert rec['rc']==int(refused)
+            if refused:
+                assert rec['files']['out']=='unpublished'
+                continue
+            files=rec['files']
+            if key in ('on-bare','on-print','on-copy','on-same'):
+                for name,obs in files.items():
+                    assert obs['sha256']==result['originals']['resident' if name=='out' else name]['sha256']
+                    assert name=='out' or not obs['changed_time']
+            elif key in ('on-short','on-large'):
+                assert files['out']['provider']==29
+                assert files['out']['old_pool']==result['cpp'][key]['files']['out']['old_pool']
+            else:
+                assert [files[name]['provider'] for name in ('absent','resident')]==[29,29]
+        return result
     for name in ('bare','print','copy','same','short','large'):assert result['candidate']['on-'+name]['rc'] and not result['cpp']['on-'+name]['rc']
     for name,values in [('absent-resident',(29,17)),('resident-absent',(17,17))]:
         for suffix in ('','-debug'):
@@ -98,7 +120,12 @@ def verify(cpp,selected,candidate,p):
 
 
 if __name__=='__main__':
-    tools=[Path(a).resolve() for a in sys.argv[1:]]
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--profile", choices=("first","fitting","growing"), default="first")
+    parser.add_argument("tools", nargs=3, type=Path)
+    args=parser.parse_args()
+    tools=[a.resolve() for a in args.tools]
     with tempfile.TemporaryDirectory() as td:
         prefix=Path(td)/'original'; prefix.mkdir()
-        print(json.dumps(verify(*tools,prefix),indent=2))
+        print(json.dumps(verify(*tools,prefix,args.profile),indent=2))
