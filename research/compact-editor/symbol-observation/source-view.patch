@@ -1,0 +1,111 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1178,10 +1178,24 @@
+     let p := sym.file.pos+i*w
+     visit i p (← StringPool.lookup pool (← f.read src p 4))
+ 
++abbrev SymbolOwners := Entry × Entry × Option Entry × List Entry
++
++/-- The elected symbol tables and the original geometry belong to this file. -/
++structure Symbols (src : ByteArray) where
++  owners : SymbolOwners
++  private view : Image
++  private source : image src = .ok view
++
++def Symbols.names {src} (s : Symbols src) : E Observations := readings <$> s.view.references src
++
++theorem Symbols.names_eq {src} (s : Symbols src) : s.names = observe src := by
++  simp [Symbols.names,observe,s.source,bind,Except.bind]
++  cases s.view.references src <;> rfl
++
+ /-- Bind lookup and version sections to the actual runtime symbol table in the
+     original pool's readable page worlds. Only its dynamic symbols may be renamed. -/
+-def symbolOwners (src : ByteArray) : E (Entry × Entry × Option Entry × List Entry) := do
+-  let v ← image src
++def symbols (src : ByteArray) : E (Symbols src) := do
++  let ⟨v,hv⟩ ← MonadAttach.attach (m := Except String) (image src)
+   let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
+   let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing or ambiguous DYNSYM"
+   require (sym.info == v.dynamic.info && !(v.ss.any fun s => s.kind == 2 && s.info == sym.info))
+@@ -1203,12 +1217,13 @@
+     if [5,0x6ffffff6,0x6fffffff].contains kind then
+       require (v.ss[s.info]?.any (·.base == sym.base)) "symbol lookup uses another symbol table"
+       if kind == 0x6fffffff then version := some s else hashes := s :: hashes
+-  return (sym,v.strtab,version,hashes)
++  return ⟨(sym,v.strtab,version,hashes),v,hv⟩
++
++def symbolOwners (src : ByteArray) : E SymbolOwners := Symbols.owners <$> symbols src
+ 
+ /-- Fixed-size symbol-table writes retain independent objects, relocations,
+     directories, sections and foreign segments. Hash rebuilds own their old hash bytes. -/
+-def writeSymbolTables (src : ByteArray) (assignments : List (Entry × ByteArray)) (keepHashes : Bool) : E ByteArray := do
+-  let v ← image src
++private def Image.writeSymbolTables (v : Image) (src : ByteArray) (assignments : List (Entry × ByteArray)) (keepHashes : Bool) : E ByteArray := do
+   let (_,spans) ← v.placementReads src keepHashes
+   let owner := if keepHashes then "symbol version" else "symbol hash"
+   let writes ← assignments.mapM fun (s,raw) => do
+@@ -1219,6 +1234,15 @@
+     return w
+   require (Header.preserves src (v.metadata ++ spans) writes) (owner ++ " changes observed storage")
+   return emit src writes
++
++def Symbols.write {src} (s : Symbols src) := s.view.writeSymbolTables src
++
++def writeSymbolTables (src : ByteArray) (assignments : List (Entry × ByteArray)) (keepHashes : Bool) : E ByteArray := do
++  (← image src).writeSymbolTables src assignments keepHashes
++
++theorem Symbols.write_eq {src} (s : Symbols src) (assignments) (keepHashes) :
++    s.write assignments keepHashes = writeSymbolTables src assignments keepHashes := by
++  simp [Symbols.write,writeSymbolTables,s.source,bind,Except.bind]
+ 
+ abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
+ 
+--- a/editor/Editor/SymbolRename.lean
++++ b/editor/Editor/SymbolRename.lean
+@@ -21,13 +21,14 @@
+   deriving DecidableEq
+ 
+ def read (src : ByteArray) : E Reading := do
+-  let (sym,strings,version,hashes) ← Dynamic.symbolOwners src
++  let s ← Dynamic.symbols src
++  let (sym,strings,version,hashes) := s.owners
+   let f := Header.format src
+   let width := f.pick 16 24
+   let rs ← Dynamic.symbolRows src sym strings version fun _ p n => pure (n,src.extract (p+4) (p+width))
+   let (names,descriptors) := rs.unzip
+   let indices ← hashes.mapM fun h => SymbolHash.observe f (h.kind != 5) (h.file.bytes src) names
+-  return ⟨names,descriptors,version.map (fun v => v.file.bytes src),indices,← Dynamic.observe src⟩
++  return ⟨names,descriptors,version.map (fun v => v.file.bytes src),indices,← s.names⟩
+ 
+ def renamed (r : Reading) (renames : NameMap) : Reading :=
+   {r with names := r.names.map (fun n => renames.getD n n), otherNames := r.otherNames.map (request renames)}
+@@ -58,11 +59,11 @@
+     unless !renames.contains .empty && wanted.names.all (fun n => !n.data.contains 0) do throw "invalid symbol rename"
+     separated (Header.format src) old wanted
+     let mid ← Dynamic.edit src (request renames) pageSize
+-    let (_,_,_,hashes) ← Dynamic.symbolOwners mid
+-    let writes ← hashes.mapM fun h => do
++    let symbols ← Dynamic.symbols mid
++    let writes ← symbols.owners.2.2.2.mapM fun h => do
+       let rebuild := if h.kind == 5 then SymbolHash.sysv else SymbolHash.gnu
+       return (h,← rebuild (Header.format mid) (h.file.bytes mid) wanted.names)
+-    Dynamic.writeHashes mid writes
++    symbols.write writes false
+   return (out,matched)
+ 
+ def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :=
+--- a/editor/Editor/SymbolVersion.lean
++++ b/editor/Editor/SymbolVersion.lean
+@@ -41,9 +41,10 @@
+   let ⟨(ver,old),source⟩ ← Dynamic.witness (named src)
+   have former : read src = .ok old := by rw [read,source]; rfl
+   Dynamic.change read (cleared · names) former "emitted symbol version does not match the request" fun wanted => do
+-    let (_,_,runtime,_) ← Dynamic.symbolOwners src
++    let symbols ← Dynamic.symbols src
++    let (_,_,runtime,_) := symbols.owners
+     unless (runtime.map (·.base)) == some ver.base do throw "version read has another runtime owner"
+-    Dynamic.writeSymbolTables src [(ver,encode (Header.format src) wanted)] true
++    symbols.write [(ver,encode (Header.format src) wanted)] true
+ 
+ def clear (src : ByteArray) (names : List ByteArray) : E ByteArray :=
+   if names.isEmpty then .ok src else Subtype.val <$> checked src names

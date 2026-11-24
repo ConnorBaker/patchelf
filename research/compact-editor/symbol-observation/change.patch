@@ -1,0 +1,99 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1251,6 +1251,23 @@
+ abbrev witness (action : E α) : E { x // action = .ok x } :=
+   MonadAttach.attach (m := ExceptT String Id) action
+ 
++
++/-- The same partial observation of an original and emitted file. -/
++abbrev Change (read : ByteArray → E α) (request : α → α) (src out : ByteArray) : Prop :=
++  ∃ old, read src = .ok old ∧ read out = .ok (request old)
++
++/-- The fixed point stays in the original file. A changed observation is realized
++    by the caller's writer and interpreted again on the bytes it returned. -/
++def change [DecidableEq α] (read : ByteArray → E α) (request : α → α) {src old}
++    (source : read src = .ok old) (message : String) (write : α → E ByteArray) :
++    E {out // Change read request src out} := do
++  let wanted := request old
++  if h : wanted = old then return ⟨src,old,source,source.trans (congrArg Except.ok h.symm)⟩
++  let out ← write wanted
++  let ⟨fresh, result⟩ ← witness (read out)
++  if h : fresh = wanted then return ⟨out,old,source,result.trans (congrArg Except.ok h)⟩
++  throw message
++
+ abbrev PathWindow := ByteArray × ByteArray × ByteArray
+ 
+ private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List PathWindow :=
+--- a/editor/Editor/SymbolRename.lean
++++ b/editor/Editor/SymbolRename.lean
+@@ -54,19 +54,16 @@
+     E ({out // ∃ old, read src = .ok old ∧ read out = .ok (renamed old renames)} × Bool) := do
+   let ⟨old,source⟩ ← Dynamic.witness (read src)
+   let matched := old.names.any renames.contains
+-  let wanted := renamed old renames
+-  if same : wanted = old then return (⟨src,old,source,source.trans (congrArg Except.ok same.symm)⟩,matched)
+-  unless !renames.contains .empty && wanted.names.all (fun n => !n.data.contains 0) do throw "invalid symbol rename"
+-  separated (Header.format src) old wanted
+-  let mid ← Dynamic.edit src (request renames) pageSize
+-  let (_,_,_,hashes) ← Dynamic.symbolOwners mid
+-  let writes ← hashes.mapM fun h => do
+-    let rebuild := if h.kind == 5 then SymbolHash.sysv else SymbolHash.gnu
+-    return (h,← rebuild (Header.format mid) (h.file.bytes mid) wanted.names)
+-  let out ← Dynamic.writeHashes mid writes
+-  let ⟨actual,result⟩ ← Dynamic.witness (read out)
+-  if h : actual = wanted then return (⟨out,old,source,result.trans (congrArg Except.ok h)⟩,matched)
+-  throw "emitted ELF does not realize requested symbol lookup"
++  let out ← Dynamic.change read (renamed · renames) source "emitted ELF does not realize requested symbol lookup" fun wanted => do
++    unless !renames.contains .empty && wanted.names.all (fun n => !n.data.contains 0) do throw "invalid symbol rename"
++    separated (Header.format src) old wanted
++    let mid ← Dynamic.edit src (request renames) pageSize
++    let (_,_,_,hashes) ← Dynamic.symbolOwners mid
++    let writes ← hashes.mapM fun h => do
++      let rebuild := if h.kind == 5 then SymbolHash.sysv else SymbolHash.gnu
++      return (h,← rebuild (Header.format mid) (h.file.bytes mid) wanted.names)
++    Dynamic.writeHashes mid writes
++  return (out,matched)
+ 
+ def checked (src : ByteArray) (renames : NameMap) (pageSize : Option Nat) :=
+   Prod.fst <$> publication src renames pageSize
+@@ -80,7 +77,7 @@
+ 
+ theorem edit_unchanged {src old renames pageSize} (source : read src = .ok old)
+     (fixed : renamed old renames = old) : edit src renames pageSize = .ok src := by
+-  simp [edit,checked,publication,Dynamic.witness_ok source,fixed,bind,Except.bind,pure,Except.pure]
++  simp [edit,checked,publication,Dynamic.change,Dynamic.witness_ok source,fixed,bind,Except.bind,pure,Except.pure]
+   rfl
+ 
+ end Editor.SymbolRename
+--- a/editor/Editor/SymbolVersion.lean
++++ b/editor/Editor/SymbolVersion.lean
+@@ -40,16 +40,10 @@
+     E {out // ∃ old, read src = .ok old ∧ read out = .ok (cleared old names)} := do
+   let ⟨(ver,old),source⟩ ← Dynamic.witness (named src)
+   have former : read src = .ok old := by rw [read,source]; rfl
+-  let want := cleared old names
+-  if h : want = old then return ⟨src,old,former,former.trans (congrArg Except.ok h.symm)⟩
+-  let (_,_,runtime,_) ← Dynamic.symbolOwners src
+-  unless (runtime.map (·.base)) == some ver.base do throw "version read has another runtime owner"
+-  let f := Header.format src
+-  let raw := encode f want
+-  let out ← Dynamic.writeSymbolTables src [(ver,raw)] true
+-  let ⟨actual,reading⟩ ← Dynamic.witness (read out)
+-  if h : actual = want then return ⟨out,old,former,reading.trans (congrArg Except.ok h)⟩
+-  throw "emitted symbol version does not match the request"
++  Dynamic.change read (cleared · names) former "emitted symbol version does not match the request" fun wanted => do
++    let (_,_,runtime,_) ← Dynamic.symbolOwners src
++    unless (runtime.map (·.base)) == some ver.base do throw "version read has another runtime owner"
++    Dynamic.writeSymbolTables src [(ver,encode (Header.format src) wanted)] true
+ 
+ def clear (src : ByteArray) (names : List ByteArray) : E ByteArray :=
+   if names.isEmpty then .ok src else Subtype.val <$> checked src names
+@@ -64,7 +58,7 @@
+   unfold clear
+   split
+   · rfl
+-  · simp [checked,Dynamic.witness_ok original,fixed,bind,Except.bind,pure,Except.pure]
++  · simp [checked,Dynamic.change,Dynamic.witness_ok original,fixed,bind,Except.bind,pure,Except.pure]
+     rfl
+ 
+ end Editor.SymbolVersion
