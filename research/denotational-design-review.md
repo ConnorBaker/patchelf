@@ -6,6 +6,12 @@ LLD links each header separately to its successor and its auxiliary list. Follow
 
 Test both consumers and report error precedence separately. For first RUNPATH, compare a program reading its compiled DYNAMIC address with the loader-selected table and price each promised read. [Candidate, laws and file executions](compact-editor/active-table-source/lld-first/README.md)
 
+## How much could library reuse retire here?
+
+Four files account for 3,043 of the selected executable's 4,179 Lean lines. Dynamic has 2,008, Header 395, Main 385 and Interpreter 255. In Dynamic, core `List.mapIdx` can replace `zipIdx.map` when attaching a file coordinate to each row. Lean proves the lists equal for every input. This removes one intermediate list at the same source length. Core `tryCatch` can express the two-placement fallback in one line and return the first diagnostic when both placements fail. The projected saving is two ordinary lines. Neither substitution appears in the measured builds. [Complete import count](compact-editor/resolution-note/repeat/direct_release.py) · [Row positions and name placement](../editor/Editor/Dynamic.lean) · [Core list equation](https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Init/Data/List/MapIdx.lean#L386)
+
+A larger candidate is the repeated computation of `flagWords old` for `--no-default-lib`. The writer edits the first FLAGS₁ row and glibc observes the last. An existing GNU package has 2049 in the first row and zero in the last. Treating the first row as a fixed point would report success while the process still loads system zlib. Any shared computation must preserve the order of that diagnostic, the missing-row case and the fresh reading of the emitted file. The whole-command saving remains unmeasured. [Package with two flag rows](compact-editor/symbol-observation/README.md) · [Public source theorem](../editor/proofs/FlagFile.lean) · [Prior proof-cost comparison](compact-editor/debug-source/stopped-view/source-cut/README.md)
+
 ## Which inputs determine the write?
 
 Changing one GNU_STACK alignment excluded two real libpng edits from the literal source proof. A length-based calculation admits them and preserves every earlier complete file result. On stripped Nix patchelf the same new resource is feasible for a shorter RUNPATH that already fits. Check the assignment before using a geometry witness to predict the public edit. [Whole comparison](compact-editor/active-table-source/README.md)
