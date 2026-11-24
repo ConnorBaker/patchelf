@@ -1,0 +1,14 @@
+binaries a5ab5a887cdbc286ccea85eb5177c00562f899b46dcdf7c54ba297ece3e0626d 777baa9bb059e6f23ffa166bb745b392d8895de68ae9edb23437fb77d5c71112 e76942fa0f0b8408d0f25e75f9c023ff82f1cbf1de6670d74f7297ba7ba759d2
+upstream no-rpath-pie-powerpc.sh: C++ and Lean passed
+baseline 9a5edba3fa2f5c7584ad0d7a7521f50ad0dfa159aa7c8977fa1f3bea490d5f0e patchelf: uninspected interpreter memory readers
+upstream original 568f2ca54f06695973ec6114ba29a05e753eb28a663d5c3b5cdc344d3a27c303 (68704, 8, 52, 130880, 130956, 130880, 584, [])
+upstream upstream-C++ 40833eb41634f02e1f141fead2b3f0f2f3246beba3d179f9e9da4df72bc614a5 (198089, 10, 52, 17040640, 17040724, 130880, 17040460, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n', '')
+upstream Lean 5260fd55cbd3ea90b880657543b738b04d6ecc9aaaea9ce87ba5e2d26122b48a (68704, 8, 52, 130880, 130956, 130880, 2503, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\nThis is foo()!\nThis is bar()!\nResult is 46\n', '')
+old-interpreter original c17176e513b00579f7133141bdf2c2921453a3767be9490059542f2d49ad9f36 (68704, 8, 52, 130880, 130956, 130880, 584, [])
+old-interpreter upstream-C++ 26bbec2487d88b41feed15f8e8bbcade86c1145bb64c466ad80f5a3b540b5993 (198089, 10, 52, 17040640, 17040724, 130880, 17040460, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\n\nThis is bar()!\nResult is 46\n', '')
+old-interpreter Lean c2243bb12ebfd5d1d58402839dd5d14b6c5127b41c56f71bce53cd0ff7e45e36 (68704, 8, 52, 130880, 130956, 130880, 2503, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\n/lib/ld-uClibc.so.0\nThis is bar()!\nResult is 46\n', '')
+second-string original 23fac099857e10755f29ebd92cc9c779cb6bb72c662867441ea2c582f3934e9d (68704, 8, 52, 130880, 130956, 130880, 584, [])
+second-string upstream-C++ 631c6d9d992fdf3c3c3a2ab00c0e61a18b37be2c0478f3cf37f2b7e67f064012 (198089, 10, 52, 17040640, 17040724, 130880, 17040460, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\n\nThis is bar()!\nResult is 46\n', '')
+second-string Lean 0665b3c9ae19f8da6f1de9ec693b7fbfb4132cc791878c01fcdbf32dc0cddd7a (68704, 8, 52, 130880, 130956, 130880, 2503, ['/foo:/bar:/xxxxxxxxxxxxxxx']) (46, 'Hello World\n/foo/bar\nThis is bar()!\nResult is 46\n', '')
+no-rwx 1 patchelf: uninspected interpreter memory readers
+partial-plt 1 patchelf: uninspected interpreter memory readers
