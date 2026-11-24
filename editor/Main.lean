@@ -1,4 +1,5 @@
 import Editor.ResolutionCache
+import Editor.SymbolVersion
 import Editor.SymbolRename
 import Editor.Interpreter
 import Editor.Stack
@@ -24,6 +25,8 @@ private structure Command where
   stack : Option Bool := none
   printPath : Bool := false
   printNeeded : Bool := false
+  clearVersions : NameSet := {}
+  noDefaultLib : Bool := false
   addDebug : Bool := false
   buildCache : Bool := false
   replacements : List (ByteArray × ByteArray) := []
@@ -85,8 +88,25 @@ private def pageSize (arg : String) : Except String Nat := do
   if i ≤ 0 then throw "invalid argument to --page-size"
   return i.toNat
 
-private def options (c : Command) : List String → IO Command
+private def usage : IO Unit := do
+  (← IO.getStderr).putStrLn "Usage: patchelf [OPTIONS] FILE...
+Print and edit in the same command. Inputs are processed in order.
+  --print-interpreter   --set-interpreter PATH
+  --print-os-abi   --set-os-abi ABI
+  --print-soname   --set-soname NAME
+  --print-rpath   --set-rpath PATH   --add-rpath PATH   --remove-rpath   --shrink-rpath
+  --allowed-rpath-prefixes PATHS   --force-rpath
+  --print-needed   --add-needed LIB   --remove-needed LIB   --replace-needed OLD NEW
+  --print-execstack   --clear-execstack   --set-execstack
+  --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
+  --build-resolution-cache   --rename-dynamic-symbols MAP
+  --page-size BYTES   --output FILE   --version   --help, -h"
+
+/-- An informational option finishes here, before opening any input ELF. -/
+private def options (c : Command) : List String → IO (Option Command)
   | [] => do
+    if let some flag := c.inputs.find? (·.startsWith "-") then
+      throw (IO.userError s!"unsupported or incomplete option {flag}")
     if c.inputs.isEmpty then throw (IO.userError "missing filename")
     if c.forceRpath && c.buildCache then
       throw (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
@@ -94,14 +114,18 @@ private def options (c : Command) : List String → IO Command
       throw (IO.userError "--output option only allowed with single input file")
     if c.setPath.isSome && c.addPath.isSome then
       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
-    return c
-  | ["--page-size"] | ["--rename-dynamic-symbols"] | ["--output"] => throw (IO.userError "missing argument")
+    return some c
+  | "--help" :: _ | "-h" :: _ => do usage; return none
+  | "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
+  | ["--replace-needed"] | ["--replace-needed", _] => throw (IO.userError "missing argument(s)")
+  | ["--page-size"] | ["--rename-dynamic-symbols"] | ["--output"] | ["--clear-symbol-version"] => throw (IO.userError "missing argument")
   | "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize value))} xs
   | "--print-os-abi" :: xs => options {c with printAbi := true} xs
   | "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
   | "--set-interpreter" :: path :: xs | "--interpreter" :: path :: xs => do
     options {c with interpreter := ← argument path} xs
-  | "--set-os-abi" :: name :: xs => options {c with abi := some name} xs
+  | "--set-os-abi" :: name :: xs => do
+    options {c with abi := some ((String.fromUTF8? (← argument name)).getD "�")} xs
   | "--print-soname" :: xs => options {c with printSoname := true} xs
   | "--set-soname" :: name :: xs => do options {c with soname := some (← argument name)} xs
   | "--print-execstack" :: xs => options {c with printStack := true} xs
@@ -109,6 +133,9 @@ private def options (c : Command) : List String → IO Command
   | "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
   | "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
+  | "--clear-symbol-version" :: name :: xs => do
+    options {c with clearVersions := c.clearVersions.insert (← argument name)} xs
+  | "--no-default-lib" :: xs => options {c with noDefaultLib := true} xs
   | "--add-debug-tag" :: xs => options {c with addDebug := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
@@ -129,9 +156,7 @@ private def options (c : Command) : List String → IO Command
   | "--output" :: path :: xs => do
     let some dest := String.fromUTF8? (← argument path) | throw (IO.userError "output path is not UTF-8")
     options {c with output := some dest} xs
-  | path :: xs => do
-    if path.startsWith "-" then throw (IO.userError s!"unsupported or incomplete option {path}")
-    options {c with inputs := c.inputs.push path} xs
+  | path :: xs => options {c with inputs := c.inputs.push path} xs
 
 private def line (value : ByteArray) : IO Unit := do
   (← IO.getStdout).write (value.push 10)
@@ -202,6 +227,8 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
   if !c.addNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
+  if !c.clearVersions.isEmpty then edited ← IO.ofExcept (SymbolVersion.clear edited c.clearVersions.toList)
+  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited)
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize
   if let some names := c.renames then
@@ -210,7 +237,8 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
 
 def main (args : List String) : IO UInt32 := do
   try
-    let c ← options {} args
+    if args.isEmpty then usage; return 1
+    let some c ← options {} args | return 0
     for file in c.inputs do
       let src ← readInput file
       let out ← change src c
@@ -227,6 +255,7 @@ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
       IO.ofExcept (Header.check src)
       line (← IO.ofExcept (Interpreter.printName src))
       change src {c with printInterpreter := false}) := by
+  dsimp only [change]
   suffices ∀ (h : Except String Unit) (name : IO ByteArray) (next : IO ByteArray),
       (do IO.ofExcept h; line (← name); next) = (do IO.ofExcept h; line (← name); IO.ofExcept h; next) from
     this (Header.check src) (IO.ofExcept (Interpreter.printName src)) _
