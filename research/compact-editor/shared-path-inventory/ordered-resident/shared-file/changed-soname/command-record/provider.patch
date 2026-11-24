@@ -1,0 +1,21 @@
+--- a/editor/proofs/SonameFile.lean
++++ b/editor/proofs/SonameFile.lean
+@@ -1,7 +1,7 @@
+ import SourceFile
+ import Named
+ open Editor Editor.Header Editor.Dynamic CommandLaw FileReading
+-open private Command Command.mk Word Word.text options argument line fileEdit from Main
++open private Command Word Word.text options argument line fileEdit from Main
+ open private Image Image.ps Image.dynamic Image.active Image.strtab Image.pool Row Row.value Row.tag hasProgram effectiveRead sourcePages image withNamedInput require from Editor.Dynamic
+ 
+ namespace OrderedNames
+@@ -34,8 +34,7 @@
+   (if print then ["--print-soname"] else []) ++ ["--set-soname",name] ++ (if removing then ["--remove-rpath"] else []) ++ [file]
+ 
+ private def cmd (file : String) (name : ByteArray) (print : Bool) (removing := false) : Command :=
+-  Command.mk false #[Word.text file] none none none false false .empty false none print (some name)
+-    false none false false {} false false false [] [] {} false removing false none none []
++  ({ inputs := #[Word.text file], printSoname := print, soname := some name, removePath := removing } : CommandView).toCommand
+ 
+ private theorem parsed (file name : String) (print removing : Bool)
+     (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) :
