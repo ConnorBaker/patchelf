@@ -1,0 +1,18 @@
+incomplete argv 1 Lean / C++: patchelf: unsupported or incomplete option --set-soname / patchelf: missing argument
+incomplete argv 2 Lean / C++: patchelf: missing filename / patchelf: missing filename
+private '/old/search' status 0 0 0 package 0 0
+private '' status 0 0 0 package 0 0
+private 'libnew-provider-1.so' status 0 0 0 package 0 0
+private '256 bytes' status 0 0 0 package 0 0
+first '/old/search' status 1 0 0 package 1 0
+first '' status 1 0 0 package 1 0
+first 'libnew-provider-1.so' status 1 0 0 package 1 0
+first '256 bytes' status 1 0 0 package 1 0
+stop '/old/search' status 1 1 0 package refused 0 patchelf: DYNAMIC prefix changes a retained reader
+stop '' status 1 1 0 package refused 0 patchelf: DYNAMIC prefix changes a retained reader
+stop 'libnew-provider-1.so' status 1 1 0 package refused 0 patchelf: DYNAMIC prefix changes a retained reader
+stop '256 bytes' status 1 1 0 package refused 0 patchelf: DYNAMIC prefix changes a retained reader
+table '/old/search' status 1 1 0 package refused 0 patchelf: retained reader observes changed startup value
+table '' status 1 1 0 package refused 0 patchelf: retained reader observes changed startup value
+table 'libnew-provider-1.so' status 1 1 0 package refused 0 patchelf: pool placement changes observed storage
+table '256 bytes' status 1 1 0 package refused 0 patchelf: pool placement changes observed storage

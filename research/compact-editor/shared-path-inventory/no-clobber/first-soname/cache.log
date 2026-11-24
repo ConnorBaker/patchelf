@@ -1,0 +1,30 @@
+build-id sh_offset 568 selected PT_NOTE file beginning 197168 note length 36
+source with matching build-id section, C++ SET [] package 0
+source with matching build-id section, C++ SET ['--no-clobber-old-sections'] package 1
+old original set refused patchelf: DYNAMIC prefix changes a retained reader
+old original set-build refused patchelf: DYNAMIC prefix changes a retained reader
+old original build-set refused patchelf: DYNAMIC prefix changes a retained reader
+old old-cached set refused patchelf: DYNAMIC prefix changes a retained reader
+old old-cached set-build refused patchelf: DYNAMIC prefix changes a retained reader
+old old-cached build-set refused patchelf: DYNAMIC prefix changes a retained reader
+old C++-cached set refused patchelf: DYNAMIC prefix changes a retained reader
+old C++-cached set-build refused patchelf: DYNAMIC prefix changes a retained reader
+old C++-cached build-set refused patchelf: DYNAMIC prefix changes a retained reader
+new original set cache None package 1
+new original set-build cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new original build-set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new old-cached set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new old-cached set-build cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new old-cached build-set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new C++-cached set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new C++-cached set-build cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+new C++-cached build-set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 1
+C++ original set cache None package 0
+C++ original set-build cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 0
+C++ original build-set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 0
+C++ old-cached set refused patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+C++ old-cached set-build refused patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+C++ old-cached build-set refused patchelf: cannot normalize PT_NOTE segment: non-contiguous SHT_NOTE sections
+C++ C++-cached set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 0
+C++ C++-cached set-build cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 0
+C++ C++-cached build-set cache b'ld-linux-aarch64.so.1\x00?/old/search\x00libc.so.6\x00?/old/search\x00\x00' package 0
