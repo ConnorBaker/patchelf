@@ -225,15 +225,25 @@ def namedNames? (b : ByteArray) : E (Option Names) := do
     (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
   return some (← v.names fun tag => tag != 14 && stringTag tag)
 
-/-- Lookup every SONAME before selecting the last. An editor also needs its two physical owners. -/
-def soname (b : ByteArray) (editing := false) : E (Option ByteArray) :=
-  withNamedInput b none fun dyn str pool => do
+/-- The named printer reads every matching ordinal; the active link map elects the last. -/
+def soname (b : ByteArray) (linked := false) : E (Option ByteArray) := do
+  if linked then
+    let v ← image b
+    let visible (s : Entry) (start len : Nat) := !hasProgram v.ps ||
+      effectiveRead v.ps (sourcePages v.ps none) (s.file.pos+start) (s.va+start) len
+    require (visible v.dynamic 0 (2*(Header.format b).width*(v.active.length+1))) "ambiguous runtime DYNAMIC rows"
+    return ← (v.active.findRev? (·.tag == 14)).mapM fun r => do
+      let name ← StringPool.lookup v.pool r.value
+      require (visible v.strtab r.value (name.size+1)) "ambiguous runtime SONAME"
+      return name
+  withNamedInput b none fun dyn _ pool => do
     let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
-    let last := (← names.mapM id).getLast?
-    if editing then
-      let v ← image b
-      require (dyn.base == v.dynamic.base && str.base == v.strtab.base) "named SONAME owners differ"
-    return last
+    return (← names.mapM id).getLast?
+
+def confirmSoname (b name : ByteArray) : E Unit := do
+  let named ← soname b
+  let linked ← soname b true
+  require (named == some name && linked == some name) "emitted SONAME differs"
 
 inductive Role where
   | dynamic (tag : Nat) | earlierSoname | symbol | unnamedSymbol | versionFile | versionNeed | versionDef
