@@ -6,7 +6,6 @@ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.oper
   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
   Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows
   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
-open private refsIn graph from Roster
 open private role idx spelling from Resident
 open private held from WheelOperands
 namespace Wheel
@@ -38,10 +37,7 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
   let ⟨fresh,geom⟩ ← predicted src ws
   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
   let ⟨ops,ho⟩ ← operands src ws fresh
-  let ⟨selected,reading,wanted⟩ ← Fit.localRoster pool ops ((readings rs).map req)
-  have reread : Image.references fresh (emit src ws) = .ok selected := by
-    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
-    simpa only [ho,stored,bind,Except.bind] using reading
+  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
   let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
   let ⟨same⟩ ← verified (after = os)

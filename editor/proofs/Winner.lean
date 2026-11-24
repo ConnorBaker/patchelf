@@ -10,22 +10,17 @@ theorem assignSame (pool : ByteArray) (f : Header.Format) (refs : List Reference
       StringPool.lookup pool (Operand.index (Reference.toOperand r)) = .ok path ∧ (Operand.index (Reference.toOperand r)) < 256^(Operand.width (Reference.toOperand r))) :
     assign f pool refs (setSearchPath false path) keep = .ok (pool,[]) := by
   let i := fun r : Reference => Operand.index (Reference.toOperand r)
-  have result := Resident.assignResident (rs := refs) (request := setSearchPath false path)
-    (pool := pool) (f := f) i keep (by
-      intro r hr different
-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
-      · exact Or.inr (rows r hr yes).1
-      · simp [setSearchPath,role,spelling,yes] at different) (by
+  have result : assign f pool refs (setSearchPath false path) keep =
+      .ok (pool,refs.foldl (Resident.writes f (setSearchPath false path) i) []) := by
+    apply Resident.assignResident
+    all_goals
       intro r hr
-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
-      · simp only [setSearchPath,role,spelling,yes,ite_true]; exact (rows r hr yes).1.symm
-      · simp [setSearchPath,role,spelling,yes]) (by
-      intro r hr
-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
-      · obtain ⟨rr,rd,lt⟩ := rows r hr yes
-        simp only [setSearchPath,role,idx,spelling,yes,ite_true]
-        exact fun _ => ⟨clean,Resident.firstStored_of_read rd,lt⟩
-      · simp [setSearchPath,role,spelling,yes])
+      by_cases p : Role.isPath (Operand.role (Reference.toOperand r))
+      · obtain ⟨same,read,fits⟩ := rows r hr p
+        have resident := Resident.firstStored_of_read read
+        simp only [setSearchPath,role,idx,spelling,p,ite_true,i]
+        grind
+      · simp [setSearchPath,role,spelling,p]
   have stay (acc : Header.Writes) : refs.foldl (Resident.writes f (setSearchPath false path) i) acc = acc := by
     clear result rows
     induction refs generalizing acc with

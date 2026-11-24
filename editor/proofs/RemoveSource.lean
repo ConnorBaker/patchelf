@@ -4,7 +4,6 @@ open Editor Header Dynamic FileReading Wheel
 open private Image Image.ps Image.ss Image.dynamic Image.load Image.strtab Image.pool Image.active Image.values Image.names
   Image.references Image.operandQuery Image.dynamicObjects Image.objectValues Image.operands Row.tag Row.value Row
   image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath require from Editor.Dynamic
-open private refsIn from Roster
 open private equalSize from WheelDirectory
 set_option maxHeartbeats 700000
 set_option linter.unusedSimpArgs false
@@ -59,10 +58,7 @@ def construct (src : ByteArray) : Option (Plan src) := do
   let ⟨safe⟩ ← verified (Fit.Local.permits q src ws = true)
   have operands : Image.operands fresh out = .ok ops := by
     unfold Image.operands; rw [equalSize src ws bounds]; exact (Fit.Local.same q src ws safe).trans nums
-  let ⟨rs,names,wanted⟩ ← Fit.localRoster (Image.pool fresh) ops ((readings refs).filter (keepName true []))
-  have references : Image.references fresh out = .ok rs := by
-    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
-    simpa only [operands,bind,Except.bind] using names
+  let ⟨rs,references,wanted⟩ ← Fit.referencesAt (Image.pool fresh) ops ((readings refs).filter (keepName true [])) operands rfl
   have compact : compactFiltered v src es.length filtered = .ok ⟨out,fresh,geom⟩ := by
     simp only [compactFiltered,flags,Bool.not_false,require,ite_true,pure,Except.pure,bind,Except.bind]
     dsimp only [f,a] at stop

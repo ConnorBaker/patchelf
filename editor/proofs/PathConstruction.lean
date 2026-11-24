@@ -10,8 +10,6 @@ open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands
   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
   geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
 open private equalSize from WheelDirectory
-open private refsIn graph from Roster
-open private role idx spelling from Resident
 
 namespace FitPath
 def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
@@ -32,10 +30,7 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
   let ⟨held⟩ ← verified (Fit.Local.permits q src ws = true)
   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
     unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
-  let ⟨rs,reading,wanted⟩ ← Fit.localRoster localPool nums ((readings s.rs).map req)
-  have refs : Image.references g.after (emit src ws) = .ok rs := by
-    change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _
-    simpa only [numeric,sourcePool,bind,Except.bind] using reading
+  let ⟨rs,refs,wanted⟩ ← Fit.referencesAt localPool nums ((readings s.rs).map req) numeric sourcePool
   let ⟨obj,old⟩ ← (witness (Image.dynamicObjects s.v src)).toOption
   let ⟨free⟩ ← verified (Fit.Local.permits (Image.objectValues s.v).run src ws = true)
   have objectsSame : Image.objectValues g.after = Image.objectValues s.v := by
