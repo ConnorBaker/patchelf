@@ -725,7 +725,7 @@ def main():
         print(f"Obsolete complete path copies after shrinking: upstream {counts[0]}, compact {counts[1]}")
         scanner = args.nix_scanner.resolve() if args.nix_scanner else None
         store_hashes(reference, args.editor.resolve(), work, scanner)
-        relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW)
+        relocated_package.check(reference, args.editor.resolve(), work, library, run, readelf, OLD, NEW, dynamic=dynamic)
         program_headers.check(args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         resolution_note.check(reference, args.editor.resolve(), work, run, sections)
         package_options.check(reference, args.editor.resolve(), work, library, sections, run)
