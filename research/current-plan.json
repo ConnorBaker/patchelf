@@ -4,12 +4,12 @@
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "7b4c151868039630a07ecb40a892a10b69038cb4",
-    "binary": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+    "source": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c",
+    "binary": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/needed-listing/named-soname/two-readers/release.json",
+    "suite_receipt": "compact-editor/raw-argv/response-size/release-suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,27 +30,27 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3887,
-      "lean_with_registered_proofs": 5893,
+      "ordinary_lean": 3888,
+      "lean_with_registered_proofs": 5894,
       "registered_names": 25,
       "distinct_statements": 24,
-      "native_c": 123,
+      "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
       "maintained_python_test_lines": 4331,
       "direct_proof_package_support": 106,
-      "total_editor_and_direct_proof_package": 6140,
+      "total_editor_and_direct_proof_package": 6119,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 6266,
+      "total_with_direct_release_authentication": 6245,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-soname-set.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-prefix-reader.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "7b4c151868039630a07ecb40a892a10b69038cb4"
+    "proof_distribution": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c"
   },
   "current_gate": {
     "status": "7b4c15186 ships a SONAME setter that checks the named and mapped readings through final publication. Previously refused identities and changed-name packages now work. Its 3,887 ordinary Lean lines and 5,893 with registered proofs passed the clean 25-root audit. Auditwheel repaired a wheel. Five conda-build archives were installed twice. GNU stock tests remain 63/2/10 vs C++ 65/0/10.",
