@@ -114,7 +114,12 @@
         "distribution": "247ff0e059eb2097cc8b4dfbf30c05f6695d5e9b",
         "evidence": "compact-editor/raw-argv/whole-suite/README.md",
         "source_laws": "../editor/proofs/OneInput.lean",
-        "limit": "All byte arrays survive word projection. Non-response operands are pure on any encoding. NUL-free process arguments exercise the native boundary. The UTF-8 argv embedding is relative to the current text entry. FIFO response files are read through EOF while C++ uses stat size. The handle wrapper uses an exported symbol from the pinned runtime."
+        "limit": "All byte arrays survive word projection. Non-response operands are pure on any encoding. NUL-free process arguments exercise the native boundary. The UTF-8 argv embedding is relative to the current text entry. FIFO response files are read through EOF while C++ uses stat size. The handle wrapper uses an exported symbol from the pinned runtime.",
+        "x86_64_userspace": {
+          "source": "dddfd3e8ff7a36963247fffe8920ee9b97792136",
+          "evidence": "compact-editor/raw-argv/x86-host/README.md",
+          "scope": "An actual cross-built x86-64 editor ran in QEMU with glibc 2.39. Raw input, response, output and dependency bytes survived the file boundary. A relocated x86-64 caller distinguished the two providers, including on withdrawal. The installed suite receipt is for the AArch64 build."
+        }
       },
       "gnu_build_input_diagnostics": {
         "revision": "a4782dfc2",
