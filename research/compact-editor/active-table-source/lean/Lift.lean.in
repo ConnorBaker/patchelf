@@ -1,0 +1,57 @@
+import ActiveTable
+open Editor Header Dynamic
+open private require mapped unique from Editor.Dynamic
+namespace ActiveLift
+private abbrev E := Except String
+abbrev Output := Nat × Nat × Writes
+abbrev Dispatch := Array Entry → Format → Nat → Area → (Nat → E Output) → E Output
+
+def dispatch (choose : Array Entry → Nat → Area → Nat) : Dispatch := fun ps f base pht k => do
+  let loads := ps.toList.filter (·.kind == 1)
+  let phtVA := choose ps base pht
+-- INSERT ORIGINAL MAPPING LOOP
+  k phtVA
+
+-- INSERT ORIGINAL ALLOCATOR PARAMETERIZED BY DISPATCH
+
+-- INSERT CANDIDATE ALLOCATOR
+
+variable (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport)
+    (spans : List Area) (alignment : Nat) (pageSize newHeader : Option Nat) (writable keepSectionResidue : Bool)
+
+theorem original_eq : freshPlace src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = generic (dispatch (fun ps base a => ActiveTable.claimed ps base a.pos)) src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue := rfl
+theorem candidate_eq : candidate src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = generic (dispatch ActiveTable.proposed) src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue := rfl
+
+theorem monotone (old new : Dispatch) (incl : ∀ ps f base a k r,
+    old ps f base a k = .ok r → new ps f base a k = .ok r) (r : Output)
+    (h : generic old src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = .ok r) :
+    generic new src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = .ok r := by
+  unfold generic at h ⊢
+  simp only [bind,Except.bind] at h ⊢
+  repeat' first | exact incl _ _ _ _ _ _ h | contradiction | split at h
+
+theorem dispatch_eq (choose : Array Entry → Nat → Area → Nat) (ps : Array Entry)
+    (f : Format) (base : Nat) (pht : Area) (k : Nat → E Output) :
+    dispatch choose ps f base pht k = (do
+      ActiveTable.check ps ⟨0,f.headerSize⟩ base
+      ActiveTable.check ps pht (choose ps base pht)
+      k (choose ps base pht)) := by
+  unfold dispatch ActiveTable.check
+  simp only [List.forIn_cons,List.forIn_nil,bind_assoc,pure_bind]
+
+theorem all_inputs (r : Output)
+    (h : freshPlace src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = .ok r) :
+    candidate src payload ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue = .ok r := by
+  rw [original_eq] at h
+  rw [candidate_eq]
+  apply monotone _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ r h
+  intro ps f base a k result old
+  rw [dispatch_eq] at old ⊢
+  cases head : ActiveTable.check ps ⟨0,f.headerSize⟩ base <;> simp only [head,bind,Except.bind] at old ⊢
+  · contradiction
+  cases gate : ActiveTable.check ps a (ActiveTable.claimed ps base a.pos) <;> simp only [gate] at old
+  · contradiction
+  rw [ActiveTable.preserves gate,gate]
+  exact old
+end ActiveLift
+#print axioms ActiveLift.all_inputs
