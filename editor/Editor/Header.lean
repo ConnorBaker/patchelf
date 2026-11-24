@@ -1,6 +1,7 @@
 import Init.Data.ByteArray.Lemmas
 
 namespace Editor.Header
+open Std.Rco.HasRcoIntersection (intersection)
 
 /-- Interpret an unsigned integer in file byte order with a whole-field bounds check. -/
 def word (b : ByteArray) (offset width : Nat) (bigEndian : Bool := false) : Except String Nat := do
@@ -104,8 +105,7 @@ private def fileOrigin (p : Entry) (page lo hi : Nat) : Option Nat := do
     A file-to-BSS transition can zero part of that final page. -/
 def filePagesWith (ps : Array Entry) (page : Nat) (acceptFlags : Nat → Bool) (pos va len : Nat) : Bool := Id.run do
   for i in [va/page:(va+len-1)/page+1] do
-    let lo := max va (i*page)
-    let hi := min (va+len) ((i+1)*page)
+    let ⟨lo,hi⟩ := intersection (va...(va+len)) ((i*page)...((i+1)*page))
     let some p := pageOwner ps page lo | return false
     unless acceptFlags p.info && fileOrigin p page lo hi == some (pos+(lo-va)) do return false
   return true
@@ -139,8 +139,7 @@ def fileReaders (ps : Array Entry) (memory : List Area) : List Area := Id.run do
       if endFile ≤ a then continue
       let some off := fileOrigin p page a endFile | continue
       for r in memory do
-        let lo := max r.pos a
-        let hi := min r.stop endFile
+        let ⟨lo,hi⟩ := intersection (r.pos...r.stop) (a...endFile)
         if lo < hi then spans := ⟨off+(lo-a),hi-lo⟩ :: spans
   return unionAreas spans
 
@@ -201,8 +200,7 @@ def firstFree (ranges : List Area) (start align len : Nat) : Nat :=
     the proposed value. Unchanged bytes within a changing field may be shared. -/
 def preserves (src : ByteArray) (spans : List Area) (ws : Writes) : Bool :=
   ws.all fun (pos,raw) => spans.all fun a =>
-    let lo := max pos a.pos
-    let hi := min (pos+raw.size) a.stop
+    let ⟨lo,hi⟩ := intersection (pos...(pos+raw.size)) (a.pos...a.stop)
     lo ≥ hi || src.extract lo hi == raw.extract (lo-pos) (hi-pos)
 
 structure Tail where

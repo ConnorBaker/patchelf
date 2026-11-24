@@ -5,6 +5,7 @@ import Editor.Versions
 import Editor.ResolutionView
 
 namespace Editor.Dynamic
+open Std.Rco.HasRcoIntersection (intersection)
 
 open Header (Writes emit)
 
@@ -330,7 +331,11 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
 private def Image.operands (v : Image) (b : ByteArray) : E (List Operand) := do
   let f := Header.format b
   let stride := f.pick 16 24
-  require ((if f.wide then [62,183] else [3,22,40,183]).contains (← f.read b 18 2)) "unsupported ELF relocation ABI"
+  let machine ← f.read b 18 2
+  let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
+    ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
+    (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
+  require (emptyPpc64 || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
@@ -417,8 +422,7 @@ private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : Lis
     let start := v.strtab.file.pos+r.index
     let mut raw := StringPool.fillPath r.name new free
     for a in spans do
-      let lo := max start a.pos
-      let hi := min (start+raw.size) a.stop
+      let ⟨lo,hi⟩ := intersection (start...(start+raw.size)) (a.pos...a.stop)
       if lo < hi then raw := src.copySlice lo raw (lo-start) (hi-lo)
     ws := (r.index,raw) :: ws
   return ws
@@ -457,8 +461,7 @@ private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
       if info % 16 != 1 || owner == 0 then continue
       let va ← f.read b (recPos+f.pick 4 8) f.width
       let size ← f.read b (recPos+f.pick 8 16) f.width
-      let lo := max va memory.pos
-      let hi := min (va+size) memory.stop
+      let ⟨lo,hi⟩ := intersection (va...(va+size)) (memory.pos...memory.stop)
       if lo < hi then
         -- GNU gold declares the DYNAMIC root itself as a hidden local object.
         -- Its value is the interpreted table, including the requested edits.
@@ -626,8 +629,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
   guard ((l.info == v.load.info || append) && (!stay || l.base == v.load.base))
   let first := if stay then l.va+l.extent else Id.run do
     let aliases := spans.filterMap fun a =>
-      let lo := max l.file.stop a.pos
-      let hi := min (l.file.stop+4096) a.stop
+      let ⟨lo,hi⟩ := intersection (l.file.stop...(l.file.stop+4096)) (a.pos...a.stop)
       if lo < hi then some (Area.mk (l.va+(lo-l.file.pos)) (hi-lo)) else none
     return Header.firstFree (Header.unionAreas (aliases ++ rs)) (l.va+l.extent) v.strtab.alignment pool.size
   let t ← Header.readableTail? src v.ps v.ss v.metadata v.strtab l pool.size stay (l.file.pos+(first-l.va)) true append
