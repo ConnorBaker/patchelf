@@ -1,0 +1,70 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -310,28 +310,22 @@
+   let owner ← if sections.isEmpty then Prod.fst <$> mapped v.ps ⟨va,1⟩ else unique sections "ambiguous PowerPC relative referent"
+   return ⟨va,owner.va+owner.extent-va⟩
+ 
+-/-- Secure, read-only Alpha PLT on a fixed-address executable with explicit RELA jump slots. -/
+-private def Image.alphaPLT (v : Image) (b : ByteArray) : Bool :=
++/-- Four fixed-address GNU ABIs use explicit-addend linkage. Their loader-owned
++    words, code and descriptor referents are interpreted separately below. -/
++private def Image.fixedPLT (v : Image) (b : ByteArray) (machine : Nat) : Bool :=
+   let f := Header.format b
+-  f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 48 4).toOption == some 0 &&
+-    (v.value 0x70000000).toOption == some 1 && (v.value 20).toOption == some 7 &&
+-    ((v.value 8).toOption.getD 0) == 0 && ![17,18,19,35,36,37].any v.has &&
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
+-
+-/-- GNU SH and SPARC32PLUS executables use ordinary explicit-addend linkage. -/
+-private def Image.classicPLT (v : Image) (b : ByteArray) (sparc : Bool) : Bool :=
+-  let f := Header.format b
+-  let flags := (f.read b 36 4).toOption
+-  !f.wide && f.big == sparc && (f.read b 16 2).toOption == some 2 &&
+-    (if sparc then flags == some 0x100 && v.has 23 else flags.any ([2,9].contains ·)) &&
+-    (v.value 20).toOption == some 7 && ![17,18,19,35,36,37].any v.has &&
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
+-
+-private def Image.itaniumPLT (v : Image) (b : ByteArray) : Bool :=
+-  let f := Header.format b
+-  f.wide && !f.big && (f.read b 16 2).toOption == some 2 && (f.read b 48 4).toOption == some 16 &&
+-    (v.value 20).toOption == some 7 && (v.value 8).toOption == some 0 && ![17,18,19,35,36,37].any v.has &&
+-    v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff || r.tag == 0x70000000
++  let wide := machine == 50 || machine == 0x9026
++  let flags := fun off => (f.read b off 4).toOption
++  let specific := match machine with
++    | 18 => flags 36 == some 0x100 && v.has 23
++    | 42 => (flags 36).any ([2,9].contains ·)
++    | 50 => flags 48 == some 16 && (v.value 8).toOption == some 0
++    | 0x9026 => flags 48 == some 0 && (v.value 0x70000000).toOption == some 1 &&
++                (v.value 8).toOption.getD 0 == 0
++    | _ => false
++  specific && f.wide == wide && f.big == (machine == 18) && (f.read b 16 2).toOption == some 2 &&
++    (v.value 20).toOption == some 7 && v.active.all fun r => ![17,18,19,35,36,37].contains r.tag &&
++      (r.tag < 0x70000000 || r.tag > 0x7fffffff || (wide && r.tag == 0x70000000))
+ 
+ private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
+   let (_,off) ← mapped v.ps ⟨va,len⟩
+@@ -408,10 +402,10 @@
+     return off
+   let alpha := machine == 0x9026
+   let sh := machine == 42
+-  let sparc := machine == 18 && v.classicPLT b true
+-  if machine == 50 then require (v.itaniumPLT b) "unsupported IA-64 linkage"
+-  if sh then require (v.classicPLT b false) "unsupported SH linkage"
+-  if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
++  let sparc := machine == 18 && v.fixedPLT b 18
++  if machine == 50 then require (v.fixedPLT b 50) "unsupported IA-64 linkage"
++  if sh then require (v.fixedPLT b 42) "unsupported SH linkage"
++  if alpha then require (v.fixedPLT b 0x9026) "unsupported Alpha linkage"
+   let secure := machine == 20 && v.ppc32ABI b
+   let classic := machine == 20 && v.classicPPC b
+   let words := v.linkageWords worlds
+@@ -577,7 +571,7 @@
+   let emptyPpc64 := f.wide && machine == 21 && (f.read b 48 4).toOption == some 2 && v.active.all fun r =>
+     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
+     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
+-  require (emptyPpc64 || (machine == 50 && v.itaniumPLT b) || ([18,42].contains machine && v.classicPLT b (machine == 18)) || (machine == 0x9026 && v.alphaPLT b) || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
++  require (emptyPpc64 || v.fixedPLT b machine || (machine == 8 && v.mipsO32 b && v.has 3) || (machine == 20 && (v.ppc32ABI b || v.classicPPC b)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
+   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
+   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
+   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
