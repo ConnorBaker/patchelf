@@ -1,8 +1,9 @@
 """Rebuild one trial from clean tracked inputs and check the positive-source theorem."""
 import argparse
+import hashlib
+import json
 import os
 from pathlib import Path
-import shutil
 import subprocess as sp
 from tempfile import TemporaryDirectory
 
@@ -14,6 +15,7 @@ def run(*args, cwd, **kwargs):
 
 
 def verify(folder, trial, batteries):
+    receipt = json.loads((HERE/"receipt.json").read_text())
     archive = folder/"editor.tar"
     run("git", "archive", "-o", archive, REV, "editor", cwd=REPO)
     run("tar", "xf", archive, cwd=folder)
@@ -30,14 +32,24 @@ def verify(folder, trial, batteries):
         run("git", "remote", "set-url", "origin", "https://github.com/leanprover-community/batteries", cwd=target)
     run("lake", "build", "patchelf", cwd=ed)
     run(proof/"check", cwd=ed)
-    run("lake", "env", "lean", HERE/"TypeDigest.lean", cwd=proof)
+    types = sp.check_output(["lake", "env", "lean", HERE/"TypeDigest.lean"], cwd=proof, text=True).strip()
+    if receipt["types"] != types:
+        raise ValueError(f"Registered file types differ: {types}")
+    print(types, flush=True)
     if trial == "rows.patch":
         reconstruct(proof)
+        for module, expected in receipt["comparison_lean"].items():
+            source = proof/f"{module}.lean"
+            if hashlib.sha256(source.read_bytes()).hexdigest() != expected["source"]:
+                raise ValueError(f"Reconstructed source differs for {module}")
         for module in ("SourceBefore", "SourceInclusion", "SourceClients"):
             run("lake", "env", "lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000", "-o",
                 proof/f".lake/build/lib/lean/{module}.olean", f"{module}.lean", cwd=proof)
         run("lake", "env", "leanchecker", "--fresh", "SourceClients", cwd=proof)
-    run("sha256sum", ed/".lake/build/bin/patchelf", cwd=ed)
+    digest = hashlib.sha256((ed/".lake/build/bin/patchelf").read_bytes()).hexdigest()
+    if digest != receipt["ordinary_sha256"]:
+        raise ValueError(f"Native release differs: {digest}")
+    print(digest, flush=True)
 
 
 if __name__ == "__main__":
