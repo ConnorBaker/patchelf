@@ -41,7 +41,7 @@ def publication (file : String) (remaining : IO (Option ByteArray)) : IO UInt32 
 
 theorem file (file old new path : String) (src mid : ByteArray)
     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false)
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr)
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
     (changeAt : fileEdit src (config file old.toUTF8 new.toUTF8 path.toUTF8) = afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) :
     mainBytes ((args file old new path).map String.toUTF8) w =
       publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
@@ -57,7 +57,7 @@ theorem file (file old new path : String) (src mid : ByteArray)
 def first (src : ByteArray) (file old new path : String) :
     Option {ws : Header.Writes // (∀ page, edit src (setSearchPath true path.toUTF8) page = .ok (emit src ws)) ∧
       ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
+      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
       mainBytes ((args file old new path).map String.toUTF8) w =
         publication file (afterPath src (emit src ws) old.toUTF8 new.toUTF8 path.toUTF8) wr} := do
   let ⟨ws,stage⟩ ← FitPath.certify src (setSearchPath true path.toUTF8) 15

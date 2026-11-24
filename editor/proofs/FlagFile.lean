@@ -44,7 +44,7 @@ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-
 
 theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
     main (flagArgs file keep) w = .ok 0 t ∧
     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any

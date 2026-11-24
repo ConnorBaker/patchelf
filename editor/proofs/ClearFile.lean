@@ -45,7 +45,7 @@ theorem clear_fixed (file name : String) (plain : file.startsWith "-" = false)
     (literal : name.startsWith "@" = false) (head : Header.check src = .ok ())
     (version : SymbolVersion.named src = .ok (ver,rs))
     (fixed : SymbolVersion.cleared rs [name.toUTF8] = rs)
-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) :
+    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) :
     main ["--clear-symbol-version",name,file] w = (do
       try writeOutput file src; return 0
       catch e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1 : IO UInt32) wr := by

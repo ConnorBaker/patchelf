@@ -45,7 +45,7 @@ run_meta do
     let info ← getConstInfo root
     types := types ++ s!"{root}: {repr info.type}\n"
   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
-  unless digest.startsWith "d2e8b1ca09cea2071398ba2015e9ed649c16d2fdc1d83f998b078d8244217697 " do
+  unless digest.startsWith "6a58c50cfa3967c4528fd5e054e9f15c089a1368621400c6ec71c359c004ff17 " do
     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
 
 example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args

@@ -64,6 +64,15 @@ LEAN_EXPORT uint8_t editor_is_dir_raw(b_lean_obj_arg path) {
     return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
 }
 
+LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
+    const char *name = (const char *)lean_sarray_cptr(path);
+    struct stat st;
+    if (strlen(name)+1 != lean_sarray_size(path)) return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
+    if (stat(name, &st) != 0) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
+    if (st.st_size < 0 || (uintmax_t)st.st_size > SIZE_MAX) return lean_io_result_mk_error(lean_decode_io_error(EOVERFLOW, NULL));
+    return lean_io_result_mk_ok(lean_box_usize((size_t)st.st_size));
+}
+
 LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path, b_lean_obj_arg label) {
     const char *name = (const char *)lean_sarray_cptr(path);
     if (strlen(name) + 1 != lean_sarray_size(path))

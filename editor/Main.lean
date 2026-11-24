@@ -71,19 +71,12 @@ private def Word.fail (w : Word) (pre post : String) : CLI α := match w with
   | .text s => throwThe IO.Error (IO.userError (pre ++ s ++ post))
   | .raw b => throw (pre.toUTF8 ++ b ++ post.toUTF8)
 
-private def textInput (file : String) : IO ByteArray := do
-  try IO.FS.readBinFile file
-  catch
-    | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{file}': No such file or directory")
-    | e => throw e
-
 private def readInput : Word → CLI ByteArray
-  | .text file => liftM (textInput file)
-  | p@(.raw _) => do
-    match ← p.read.toBaseIO with
-    | .ok b => return b
-    | .error (.noFileOrDirectory ..) => p.fail "getting info about '" "': No such file or directory"
-    | .error e => p.fail "" s!": {e}"
+  | .text file => liftM (SearchPath.readFile file)
+  | p@(.raw b) => do
+    match ← (SearchPath.bounded b).toBaseIO with
+    | .ok data => return data
+    | .error (op,e) => p.fail (op ++ " '") ("': " ++ SearchPath.reason e)
 
 private def argument (w : Word) : CLI ByteArray := match w with
   | .text s => if s.startsWith "@" then readInput (.text (s.drop 1).toString) else pure s.toUTF8
@@ -327,13 +320,11 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     edited ← IO.ofExcept (Dynamic.addDebug edited c.keepOld c.pageSize)
     if c.keepOld && edited != versionOutput then retired := (← IO.ofExcept (Dynamic.originalSections versionOutput)) ++ retired
   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
-  let cacheOutput := edited
   if let some names := c.renames then
     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
+    if c.keepOld && out != edited then retired := (← remember edited edited) :: retired
     publish := publish || matched
     edited := out
-  if c.keepOld && versionOutput != edited && cacheOutput != edited then
-    throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
   finishName edited
   if c.keepOld && !c.interpreter.isEmpty then

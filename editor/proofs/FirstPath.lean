@@ -77,7 +77,7 @@ theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWit
     (modern : ns.filterMap (fun p => if p.1 == 29 then some p.2 else none) = [])
     (cache : Dynamic.cacheMarker src = false) (shown : Dynamic.printPath? src = .ok (some .empty))
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
-    (read : IO.FS.readBinFile file env = .ok src wr) :
+    (read : Editor.SearchPath.readFile file env = .ok src wr) :
     mainBytes ((emptyArgs file keep add).map String.toUTF8) w = CommandLaw.writeResult file src wr := by
   have action : fileEdit src (emptyCommand file keep add) = pure (some src) := by
     have absent15 := lookupAbsent ns 15 legacy

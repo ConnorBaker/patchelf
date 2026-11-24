@@ -23,7 +23,7 @@ theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : fi
     (printed : Dynamic.printPath? out = .ok (some path.toUTF8))
     (set : Dynamic.edit src (Dynamic.setSearchPath false path.toByteArray) none keep = .ok out) (changed : out ≠ src)
     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
-    (read : IO.FS.readBinFile file env = .ok src wr) :
+    (read : Editor.SearchPath.readFile file env = .ok src wr) :
     mainBytes ((argv keep file path).map String.toUTF8) w = CommandLaw.writeResult file out wr := by
   have action : fileEdit src (fileCommand (some file) false none false {} false keep none (some path.toByteArray)) =
       pure (some out) := by
@@ -43,6 +43,6 @@ def FileEffect (src out path old : ByteArray) : Prop :=
     text.startsWith "@" = false → text.toByteArray = path → Header.check src = .ok () →
     Dynamic.pathNames? src true = .ok (some [(1,provider),(29,old)]) →
     Dynamic.printPath? out = .ok (some path) →
-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
+    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
     mainBytes ((argv false file text).map String.toUTF8) w = CommandLaw.writeResult file out wr
 end Fit

@@ -12,7 +12,7 @@ structure Publication (src : ByteArray) (file old new path : String) where
   named : printPath? (emit (emit src firstWrites) secondWrites) = .ok (some path.toUTF8)
   changed : emit (emit src firstWrites) secondWrites ≠ src
   published : ∀ w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
-    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → IO.FS.readBinFile file env = .ok src wr →
+    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile file env = .ok src wr →
     mainBytes ((args file old new path).map String.toUTF8) w = CommandLaw.writeResult file (emit (emit src firstWrites) secondWrites) wr
 
 def construct (src : ByteArray) (file old new path : String) : Option (Publication src file old new path) := do
