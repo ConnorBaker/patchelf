@@ -1,0 +1,32 @@
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,4 +1,4 @@
+-import FileReading
++import AssignmentChoice
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+   image keepDynamicObjects windows require hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
+@@ -21,17 +21,10 @@
+   have picked : nameAssignment src req false = .ok ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ := by
+     simp only [nameAssignment,witness_ok hi,bind,Except.bind,witness_ok hr,program,Bool.true_or,yes,
+       witness_ok hs,witness_ok hc,witness_ok hq,pure,Except.pure]
+-  subst ws
+-  rcases fixed with fixed | stable
+-  set_option linter.unusedSimpArgs false in
+-  all_goals
+-    simp only [edit,realize,picked,bind,Except.bind,unmarked,Bool.not_false,Bool.or_true,yes,permitted,
+-      Bool.false_and,placed,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,
+-      eq_self,store,and_self,dite_true]
+-  · simp [fixed]; rfl
+-  · split <;> try rfl
+-    split <;> try rfl
+-    rename_i h
+-    simp only [h,Option.all] at stable
+-    split <;> first | rfl | contradiction
++  obtain ⟨out,action,h⟩ := Choice.chosen ⟨v,rs,support,clean,pool,tags,hi,hr,hs,hc,hq⟩ unmarked permitted placed ordered geom objects reference names store picked
++  rcases h with rfl | ⟨x,hx,_⟩
++  · exact action
++  · simp [Choice.alternate,guard,Option.bind_eq_some_iff] at hx
++    obtain ⟨⟨c,m⟩,⟨y,h⟩,no⟩ := hx
++    simp [c,m,h,no,Option.all] at fixed
+ end Fit
