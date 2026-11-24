@@ -1,0 +1,84 @@
+import Lift
+import Editor.ResolutionNote
+open Editor Editor.ResolutionNote
+open Editor.Header (Area Entry Format Writes emit)
+open private Editor.ResolutionNote.insert checked storage zeros from Editor.ResolutionNote
+namespace NoteLift
+abbrev Location := Nat × Nat × Writes
+abbrev Producer := ByteArray → ByteArray → Array Entry → Array Entry → List Area →
+  Dynamic.MemorySupport → List Area → Nat → Option Nat → Option Nat → E Location
+abbrev Handler := ByteArray → ByteArray → Array Entry → Array Entry → List Area →
+  Dynamic.MemorySupport → List Area → Nat → Option Nat → Option Nat → (Location → E ByteArray) → E ByteArray
+
+def dispatch (put : Producer) : Handler := fun s b p q m t r a pg k next => put s b p q m t r a pg k >>= next
+abbrev old : Producer := fun s b p q m t r a pg k => Dynamic.freshPlace s b p q m t r a pg k
+abbrev candidate : Producer := fun s b p q m t r a pg k => ActiveLift.candidate s b p q m t r a pg k
+
+-- GENERATED INSERT
+
+theorem old_insert : Editor.ResolutionNote.insert src desc pg = insertWith (dispatch old) src desc pg := rfl
+-- GENERATED CANDIDATE INSERT
+theorem new_insert : candidateInsert src desc pg = insertWith (dispatch candidate) src desc pg := rfl
+
+private def Incl (x y : E α) := ∀ z, x = .ok z → y = .ok z
+private theorem reflIncl (x : E α) : Incl x x := fun _ h => h
+private theorem bindIncl (x : E α) (f g : α → E β)
+    (k : ∀ a, Incl (f a) (g a)) : Incl (x >>= f) (x >>= g) := by
+  cases x with
+  | ok a => exact k a
+  | error e => exact fun _ h => nomatch h
+
+private theorem iteIncl (p : Prop) [Decidable p] (a b c d : E α) (yes : p → Incl a c) (no : ¬p → Incl b d) :
+    Incl (if p then a else b) (if p then c else d) := by split <;> first | apply yes <;> assumption | apply no <;> assumption
+
+theorem insert_preserved (h : Editor.ResolutionNote.insert src desc pg = .ok out) : candidateInsert src desc pg = .ok out := by
+  rw [old_insert] at h
+  rw [new_insert]
+  have incl (s b p q m t r a pg k next out) :
+      dispatch old s b p q m t r a pg k next = .ok out →
+      dispatch candidate s b p q m t r a pg k next = .ok out := by
+    unfold dispatch
+    cases h' : old s b p q m t r a pg k with
+    | error e => simp [bind,Except.bind]
+    | ok loc => rw [show candidate s b p q m t r a pg k = .ok loc from ActiveLift.all_inputs _ _ _ _ _ _ _ _ _ _ _ _ loc h']; exact id
+  suffices step : Incl (insertWith (dispatch old) src desc pg) (insertWith (dispatch candidate) src desc pg) from step out h
+  have branch (s b p q m t r a pg k next) : Incl (dispatch old s b p q m t r a pg k next) (dispatch candidate s b p q m t r a pg k next) := incl _ _ _ _ _ _ _ _ _ _ _
+  unfold insertWith
+  dsimp only []
+  repeat' first | with_reducible apply reflIncl | with_reducible apply branch | (with_reducible apply bindIncl; intro x) | (with_reducible apply iteIncl <;> intro cond) | (split)
+
+-- GENERATED CHECKED
+-- GENERATED CANDIDATE CHECKED
+def candidatePublish (src desc : ByteArray) (pg : Option Nat) : E ByteArray := Subtype.val <$> candidateChecked src desc pg
+
+theorem publish_preserved (h : publish src desc pg = .ok out) : candidatePublish src desc pg = .ok out := by
+  let P := {f // inspect f = .ok ⟨some (some desc), [desc]⟩}
+  let oldBind := fun (next : ByteArray → E P) => Editor.ResolutionNote.insert src desc pg >>= next
+  let newBind := fun (next : ByteArray → E P) => candidateInsert src desc pg >>= next
+  have same (next : ByteArray → E P) (v : P) : oldBind next = .ok v → newBind next = .ok v := by
+    change (Editor.ResolutionNote.insert src desc pg >>= next) = .ok v → (candidateInsert src desc pg >>= next) = .ok v
+    cases h' : Editor.ResolutionNote.insert src desc pg with
+    | error e => simp [bind,Except.bind]
+    | ok loc => rw [insert_preserved h']; exact id
+  have oldEq : checked src desc pg = checkedWith src desc oldBind := rfl
+  have newEq : candidateChecked src desc pg = checkedWith src desc newBind := rfl
+  unfold publish at h
+  unfold candidatePublish
+  rw [oldEq] at h
+  rw [newEq]
+  cases hx : checkedWith src desc oldBind with
+  | error e => simp [hx,Functor.map,Except.map] at h
+  | ok v =>
+    have hp : checkedWith src desc newBind = .ok v := by
+      suffices step : Incl (checkedWith src desc oldBind) (checkedWith src desc newBind) from step v hx
+      unfold checkedWith
+      dsimp only []
+      repeat' first
+        | exact fun _ => same _ _
+        | with_reducible apply reflIncl
+        | with_reducible apply bindIncl; intro a
+        | (split)
+    rw [hx] at h
+    simpa only [hp] using h
+end NoteLift
+#print axioms NoteLift.publish_preserved

@@ -44,6 +44,10 @@ def run(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
 
 
+if sys.argv[1:] not in ([], ["--publication"]):
+    raise SystemExit("usage: replay.py [--publication]")
+publication = bool(sys.argv[1:])
+
 with tempfile.TemporaryDirectory(prefix="patchelf-load-owner-law-") as tmp:
     stage = Path(tmp)
     archive = subprocess.check_output(["git", "-C", repo, "archive", selected, "editor"])
@@ -55,7 +59,8 @@ with tempfile.TemporaryDirectory(prefix="patchelf-load-owner-law-") as tmp:
     rev = json.loads((proofs / "lake-manifest.json").read_text())["packages"][0]["rev"]
     run("git", "clone", "-q", "--shared", repo / "editor/proofs/.lake/packages/batteries", deps)
     run("git", "-C", deps, "checkout", "-q", "--detach", rev)
-    run("lake", "build", "+Batteries.Tactic.OpenPrivate", "+Editor.Dynamic", cwd=proofs)
+    target = "+Editor.ResolutionNote" if publication else "+Editor.Dynamic"
+    run("lake", "build", "+Batteries.Tactic.OpenPrivate", target, cwd=proofs)
     path = subprocess.check_output(["lake", "env", "printenv", "LEAN_PATH"], cwd=proofs, text=True).strip()
     env = os.environ | {"LEAN_PATH": str(stage) + ":" + path}
     proposed = stage / "proposed"
@@ -69,3 +74,7 @@ with tempfile.TemporaryDirectory(prefix="patchelf-load-owner-law-") as tmp:
         run("lean", "-DwarningAsError=true", "-o", name + ".olean", name + ".lean", **scope)
     run("leanchecker", "--fresh", "Lift", **scope)
     run(sys.executable, "-B", here / "files.py", **scope)
+    if publication:
+        run(sys.executable, "-B", here.parent / "owner-case/publication.py", stage, **scope)
+        run("lean", "-DwarningAsError=true", "-o", "Publish.olean", "Publish.lean", **scope)
+        run("leanchecker", "--fresh", "Publish", **scope)

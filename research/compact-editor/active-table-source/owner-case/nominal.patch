@@ -1,0 +1,14 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1086,7 +1086,10 @@
+     ps.foldl (fun a p => max a p.alignment) requested else requested
+   require (pow2 loadAlign && loadAlign ≤ 0x1000000) "unsupported segment alignment"
+   let phdrs := ps.toList.filter (·.kind == 6)
+-  let phtVA := match phdrs with | [ph] => ph.va | _ => base+pht.pos
++  let phtVA := match phdrs with
++    | [ph] => ph.va
++    | [] => (loads.find? (fun p => p.file.covers pht)).elim (base+pht.pos) (fun p => p.va+(pht.pos-p.file.pos))
++    | _ => base+pht.pos
+   for (area,va) in [(Area.mk 0 f.headerSize,base),(pht,phtVA)] do
+     let owner ← unique (loads.filter (fun p => p.file.overlaps area)) "ambiguous file header or PHT"
+     let (_,atFile) ← mapped ps ⟨va,area.len⟩
