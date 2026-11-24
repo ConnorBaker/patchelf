@@ -1,7 +1,6 @@
 import Public
 import WheelDirectory
 open Editor Editor.Header Editor.Dynamic FileReading Wheel
-open private equalSize from WheelDirectory
 open private readPath withPath withNamedInput require queryName Image Image.names Image.dynamic Image.strtab image from Editor.Dynamic
 namespace Fit.Named
 theorem both (allow : Bool) (src : ByteArray) (v : Image) (path : ByteArray) (names : Names)
@@ -23,7 +22,8 @@ structure PathInput (src : ByteArray) (ws : Writes) where
   pool : ByteArray
   words : List WordRow
   bytes : str.file.bytes (emit src ws) = pool
-  formatAt : format (emit src ws) = format (src.extract 0 64)
+  fmt : Format
+  formatAt : format (emit src ws) = fmt
   table : ∀ {α : Type} (noBits : Option α) (use : Entry → Entry → ByteArray → List WordRow → Except String α),
     withNamedInput (emit src ws) noBits (fun d s p => do use d s p (← queryWords (format (emit src ws)) (d.file.bytes (emit src ws)))) =
       use dyn str pool words
@@ -35,40 +35,36 @@ theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n
   rw [n.table (some none) (fun d s pool rows => do let path ← readPath pool rows; return some (← use d s path))]
   rw [seen]; rfl
 
+private def scopeAt (v : View) : Except String Section.Scope := do
+  let head := v.read 0 64
+  let rows := do Header.check head; v.tableAt head false
+  let ss := (← rows).2
+  let a := (← Section.stringTable head ss).file
+  return (ss,v.read a.pos a.stop)
+
+private theorem scope_source (src : ByteArray) : scopeAt (View.source src) = namedScope src := rfl
+
+private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
+  have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
+    by_cases h : j < b.size
+    · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
+    · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
+  simp only [format,byte 4 (by decide),byte 5 (by decide)]
+
 def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
-  let head : Area := ⟨0,64⟩
-  let ⟨bounded,room,fixed⟩ ← verified ((∀ w ∈ ws, w.1+w.2.size ≤ src.size) ∧ 64 ≤ src.size ∧ preserves src [head] ws = true)
-  let out := emit src ws
-  have size := equalSize src ws bounded
-  have hdr : out.extract 0 64 = head.bytes src := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
-  let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false
-  let ⟨names,hn⟩ ← acquire (Section.stringTable (head.bytes src) sh.2)
-  let ⟨bn⟩ ← verified (names.file.stop ≤ src.size)
-  let scope := (sh.2,Fit.projected src ws names.file)
-  have tableAt : table out (head.bytes src) false = .ok sh := hs
-  have scopeAt : namedScope out = .ok scope := by
-    simp only [namedScope,Section.scope,Section.inSections,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
-    rw [show names.file.bytes out = _ from Fit.window src ws names.file bn]
+  let v := View.schedule src ws
+  let ⟨scope,scopeAt⟩ ← acquire (scopeAt v)
   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")
-  let pool := Fit.projected src ws str.file
-  let fmt := format (head.bytes src)
-  have formatAt : format out = fmt := by
-    have byte (j : Nat) (small : j < 64) : (out.extract 0 64)[j]? = out[j]? := by
-      by_cases h : j < out.size
-      · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
-      · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
-    simp only [fmt,← hdr,format,byte 4 (by decide),byte 5 (by decide)]
-  let ⟨data,db,sb,endByte,aligned⟩ ← verified (dyn.kind ≠ 8 ∧ dyn.file.stop ≤ src.size ∧ str.file.stop ≤ src.size ∧
+  let pool := v.read str.file.pos str.file.stop
+  let fmt := format (v.read 0 64)
+  let ⟨data,db,sb,endByte,aligned⟩ ← verified (dyn.kind ≠ 8 ∧ dyn.file.stop ≤ v.size ∧ str.file.stop ≤ v.size ∧
     pool[pool.size-1]? = some 0 ∧ dyn.file.pos % fmt.width = 0)
-  let ⟨rs,hrows⟩ ← acquire (queryWords fmt (Fit.projected src ws dyn.file))
-  have dp : dyn.file.bytes out = Fit.projected src ws dyn.file := Fit.window src ws dyn.file db
-  have sp : str.file.bytes out = pool := Fit.window src ws str.file sb
-  have db' : dyn.file.stop ≤ out.size := size ▸ db
-  have sb' : str.file.stop ≤ out.size := size ▸ sb
-  return ⟨dyn,str,pool,rs,sp,formatAt,fun noBits use => by
-    change withNamedInput out noBits (fun d s p => do use d s p (← queryWords (format out) (d.file.bytes out))) = _
-    simp [withNamedInput,scopeAt,hd,data,ht,sp,endByte,db',sb',formatAt,aligned,dp,hrows,
+  let ⟨rs,hrows⟩ ← acquire (queryWords fmt (v.read dyn.file.pos dyn.file.stop))
+  return ⟨dyn,str,pool,rs,by simp only [pool,v,View.schedule_eq]; rfl, fmt,
+    by simp only [fmt,v,View.schedule_eq]; exact format_head _,fun noBits use => by
+    simp only [v,View.schedule_eq,scope_source] at scopeAt
+    simp only [pool,fmt,v,View.schedule_eq,View.source] at db sb endByte aligned hrows ⊢
+    simp [-ByteArray.size_extract,withNamedInput,scopeAt,hd,data,ht,Area.bytes,db,sb,aligned,endByte,format_head (emit src ws),hrows,
       require,bind,Except.bind,pure,Except.pure]⟩
 end Fit.Named

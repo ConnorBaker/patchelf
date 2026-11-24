@@ -21,20 +21,15 @@ private theorem equalSize (src : ByteArray) (ws : Writes)
     rw [ih _ (by rw [eq]; exact fun w h => bounded w (List.mem_cons_of_mem _ h)),eq]
 
 /-- Interpret the ordinary table specification using only the chosen physical window. -/
-private def View.tableAt (v : View) (head : ByteArray) (program : Bool) := do
+def View.tableAt (v : View) (head : ByteArray) (program : Bool) := do
   let f := format head
   let t ← tableSpec head program
   unless t.stride == f.stride program && t.count > 0 && t.pos+t.stride*t.count ≤ v.size do
     throw "unsupported ELF table"
   entries f v.size program t (v.read t.pos (t.pos+t.stride*t.count))
 
-private theorem View.table_source (b head : ByteArray) (p : Bool) :
+theorem View.table_source (b head : ByteArray) (p : Bool) :
     (View.source b).tableAt head p = table b head p := rfl
-
-def projectedTable (src : ByteArray) (ws : Writes) (head : ByteArray) (p : Bool) :
-    Option (Witness (table (emit src ws) head p)) :=
-  (acquire ((View.schedule src ws).tableAt head p)).map fun v =>
-    ⟨v.val,by simpa only [View.schedule_eq,View.table_source] using v.property⟩
 
 private def View.tables (v : View) := do
   let head := v.read 0 64

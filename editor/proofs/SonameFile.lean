@@ -23,7 +23,7 @@ def namedAfter (src : ByteArray) (ws : Writes) (fresh : Image)
   let named ← Fit.Named.project src ws
   let ⟨names,hn⟩ ← Wheel.acquire ((nameLines 14 named.pool named.words).mapM id)
   let ⟨hl⟩ ← verified (names.getLast? = some name)
-  let ⟨linked⟩ ← verified ((linkedName fresh (format (src.extract 0 64))).toOption = some (some name))
+  let ⟨linked⟩ ← verified ((linkedName fresh named.fmt).toOption = some (some name))
   return ⟨by
     constructor
     · unfold soname
