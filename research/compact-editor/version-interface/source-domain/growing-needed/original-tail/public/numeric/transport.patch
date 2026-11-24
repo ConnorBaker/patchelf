@@ -1,0 +1,71 @@
+--- a/GrowthGeometry.lean
++++ b/GrowthGeometry.lean
+@@ -1,7 +1,7 @@
+ import TailBacking
+ import NeededGeometry
+ open Editor Header Dynamic Acquisition FileReading
+-open private Image Image.mk Image.strtab Image.load Image.dynamic Image.pool Row Row.tag Row.value Row.operand
++open private Image Image.mk Image.active Image.strtab Image.load Image.dynamic Image.pool Row Row.tag Row.value Row.operand
+   locatedRows geometryOwners geometryLoad geometryQuery unique require backing mapped programFor effectiveRead sourcePages image from Editor.Dynamic
+ open private readingFetch readingLift from NeededGeometry
+ namespace TableTransport
+@@ -134,14 +134,17 @@
+ 
+ /-- Interpret the emitted geometry from the source directories, rows and original
+ placement. The predicted Image carries the entire original-derived pool. -/
+-def structural (src : ByteArray) (ws : Writes) (original : Directory) (v : Image) (pool old : ByteArray)
++def structuralRows (src : ByteArray) (ws : Writes) (original : Directory) (v : Image) (pool old : ByteArray)
+     (dir : readDirectory (emit src ws) = .ok (proposal v pool.size original)) :
+-    Option {g // image (emit src ws) = .ok g ∧ Image.pool g = pool} := do
++    Option ((g : Image) × (sourceRows : List WordRow) × PLift (image (emit src ws) = .ok g ∧ Image.pool g = pool ∧
++      wordsIn (format src) ((Image.dynamic v).file.bytes src) = .ok sourceRows ∧
++      Image.active g = locatedRows (format src) (Image.dynamic v).file (sourceRows.dropLast.map
++        (TailGrowth.proposal (Image.pool v) old (Image.load v).file.stop pool.size (Image.pool v).size)))) := do
+   let f := format src; let l := Image.load v; let s := Image.strtab v; let dyn := Image.dynamic v
+   let p := l.file.stop; let st := TypedRows.relocate s p p pool.size; let target := proposal v pool.size original
+   let out := emit src ws; let header : Area := ⟨0,f.headerSize⟩; let md := [header,original.1.1,original.2.1]
+   let ⟨originalOwners⟩ ← owners src ws original v pool.size
+-  let ⟨sourceRows,_,scanned⟩ ← TailGrowth.stopped src ws v old pool.size (Image.pool v).size
++  let ⟨sourceRows,was,scanned⟩ ← TailGrowth.stopped src ws v old pool.size (Image.pool v).size
+   let active := locatedRows f dyn.file (sourceRows.dropLast.map (TailGrowth.proposal (Image.pool v) old p pool.size (Image.pool v).size))
+   let ⟨ptr,isPtr⟩ ← Wheel.acquire (unique (active.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB")
+   let ⟨len,isLen⟩ ← Wheel.acquire (unique (active.filter (fun r => Row.tag r == 10)) "requires one DT_STRSZ")
+@@ -163,9 +166,15 @@
+     (by rw [range]; exact (congrArg (fun b : ByteArray => b[0]?) hi).trans high)
+   have shape := NeededGeometry.fromStages originalOwners scanned isPtr isLen load
+   let fresh := Image.mk target.2.2 target.1.2 md st (TypedRows.enlarge l (p+pool.size)) dyn ptr len active pool
+-  return ⟨fresh,by
++  return ⟨fresh,sourceRows,by
+     simp only [image,dir,shape,bind,Except.bind,pure,Except.pure]
+     change Except.ok (Image.mk _ _ _ _ _ _ _ _ _ ((Area.mk p pool.size).bytes out)) = Except.ok fresh
+-    rw [payload]; rfl,rfl⟩
++    rw [payload]; rfl,rfl,was,rfl⟩
++
++def structural (src : ByteArray) (ws : Writes) (original : Directory) (v : Image) (pool old : ByteArray)
++    (dir : readDirectory (emit src ws) = .ok (proposal v pool.size original)) :
++    Option {g // image (emit src ws) = .ok g ∧ Image.pool g = pool} := do
++  let ⟨g,_,h⟩ ← structuralRows src ws original v pool old dir
++  return ⟨g,h.down.1,h.down.2.1⟩
+ 
+ end TableTransport
+--- a/GrowthFields.lean
++++ b/GrowthFields.lean
+@@ -42,13 +42,12 @@
+     ∀ w ∈ rest, w.1+w.2.size ≤ p ∨ p+raw.size ≤ w.1)
+   return ⟨shape ▸ finalAssignment src raw before rest p room apart⟩
+ 
+-/-- A retained word stays at its source bytes even without a write to its offset. -/
++/-- The observed field can be assembled from original bytes and any number of ordered stores. -/
+ def keptOrAssigned (src : ByteArray) (ws : Writes) (p : Nat) (raw : ByteArray) :
+-    Option (PLift ((Area.mk p raw.size).bytes (emit src ws) = raw)) :=
+-  (fieldAt src ws p raw).orElse fun _ => do
+-    let a : Area := ⟨p,raw.size⟩
+-    let ⟨room,keep,was⟩ ← verified (a.stop ≤ src.size ∧ preserves src [a] ws = true ∧ a.bytes src = raw)
+-    return ⟨(OldStorage.emit_keeps src ws [a] a keep (by simp) room).trans was⟩
++    Option (PLift ((Area.mk p raw.size).bytes (emit src ws) = raw)) := do
++  let a : Area := ⟨p,raw.size⟩
++  let ⟨room,spelling⟩ ← verified (a.stop ≤ src.size ∧ Fit.projected src ws a = raw)
++  return ⟨(Fit.window src ws a room).trans spelling⟩
+ 
+ /-- Interpret a DYNAMIC cell at its original tag location. The original
+ tag bytes survive; the operand is the typed word written by the plan. -/
