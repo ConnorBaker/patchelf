@@ -15,7 +15,7 @@
       "editor/Editor/ResolutionNote.lean": "cb336a93d7bc2eddff5c6ec6e6f3653d2b3d9e1c41b16da374df9a58181ff3ae",
       "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
-      "editor/Editor/SearchPath.lean": "96635a5bf369a1063ae79036824eb1914ee1b7faf753baf7329a536c48572971",
+      "editor/Editor/SearchPath.lean": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
       "editor/Editor/SearchPath/FirstProvider.lean": "66e9eb4ce8cbd02a7697a0ca53a9afb43452bb25e7aab1ab161a9f5fe1e1ac35",
       "editor/Editor/SearchPath/Selection.lean": "ddf73a2d23958b0faa073e3eda4bc31ada201da8f17cf2a262c5e3dba1bef057",
       "editor/Editor/Section.lean": "d7a1a4c45dd8c6cd12871cae6471c2391104c4734cd276c6e867f715c9120233",
@@ -26,17 +26,17 @@
       "editor/Editor/SymbolVersion.lean": "18a9a97fb4325a4de5a520ed8ddfb2b3e560ab9372a3c7e5997fbf58f7e06e59",
       "editor/Editor/TerminalRow.lean": "f8eed7e291f81d4bdc7eb89c1a6b533b7efd6ac0c7f655d5558c6ea2c7291318",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
-      "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "840b2c972c03600ec5e2d561275840f55d979a7f4759161f7a286ddaf73ae5d1",
+      "editor/Editor/output.cpp": "2b2683861374b9f4e11917f41cd0abfe67df03118c90d1a936a210c39392a9e0",
+      "editor/Main.lean": "13d81ab1f6823879aea21fe5b8cad0d03e3a0dd79f0f5213eb4d82c57b575952",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "A clean ordinary build and the independent cold proof build of 893699da6 reproduce the tested AArch64 native. Its maintained tests were archived from the same commit.",
-    "compact_source_commit": "893699da6315bca3a80541d4666bdade053f5b90",
-    "compact_proof_distribution_commit": "893699da6315bca3a80541d4666bdade053f5b90",
-    "compact_maintained_tests_commit": "893699da6315bca3a80541d4666bdade053f5b90",
-    "compact_maintained_tests_tree": "d7a7b0935fd1029350754a2e42b94a60f11d5e94"
+    "compact_identity": "A clean ordinary build and the independent cold proof build of 78b0b97fa reproduce the tested AArch64 native. Both changed maintained programs and their callers came from this same commit.",
+    "compact_source_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+    "compact_proof_distribution_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+    "compact_maintained_tests_commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+    "compact_maintained_tests_tree": "bf6aa948579f5e89794fabb4a821a9c9f1028425"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -75,11 +75,11 @@
   "executables": {
     "cpp": {
       "bytes": 4244440,
-      "sha256": "b83e0c433d226b4b5f679aeb217aa102312ff6009ee11ea250b0d93b8907d00c"
+      "sha256": "16472cf314b09a0c4851cbea29480702b9dd5a9da3ea649908ec2f08d4949137"
     },
     "compact": {
-      "bytes": 8884664,
-      "sha256": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3"
+      "bytes": 8890008,
+      "sha256": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a"
     }
   },
   "totals": {
@@ -251,24 +251,17 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The seven fixed-PATH placement scripts include the dedicated compound PowerPC PIE case.",
-    "pristine_generated_tests_tar_sha256": "5ffb9012ed649d5d06b153f89d467b5d0911048a0d09aede46536b79c0bdfc21"
+    "pristine_generated_tests_tar_sha256": "3ae9be3552d079d92b7b4f8d918bcb0de31394baefc8e8b90084eb084699fec0"
   },
   "baseline": {
-    "git_object": "ca2802198fd0b73b8db10d9002f8ba9082d13914:editor/tests/upstream-suite.json",
-    "sha256": "b74864e89a97c824797871f1adbfe50b36c43445ef80bf6e210ef538322b3269",
-    "native_sha256": "2b4cf74384d035b066496ce7152c73070d53161aba7ce47286083f69e80722ca",
-    "scope": "The preceding ledger selects 70333467d and records 55 fixed-PATH names. Its 2b4cf743 native was rebuilt and compared directly on the new 60-name scope."
+    "git_object": "d645689996b8e646f18587146c86d2ef9ff13e7b:editor/tests/upstream-suite.json",
+    "sha256": "339cd9adebcbf82af5b7a42356a3a2aa7b8c949357611b6cc7414fc2db3d877e",
+    "native_sha256": "c6b73ae407e7af7e0b5e48e46ae085f846f1fb4bfb60b65a7a06cbd8a3ccf1b3",
+    "scope": "The baseline selects 893699da6 and records the same 60 fixed-PATH scripts and 48-script zsh group. Its c6b73ae4 native was cold-rebuilt and compared on the same regenerated fixture archive as the candidate."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "newly_observed": [
-      "big-dynstr.sh",
-      "repeated-updates.sh",
-      "no-dynamic-section.sh",
-      "no-gnu-hash.sh",
-      "plain-fail.sh"
-    ],
-    "scope": "All 55 earlier fixed observations agree. The five additional names were unverified in the preceding ledger and passed on both Lean binaries and pinned C++. Its original-loader control does not call the editor."
+    "scope": "All fixed and zsh script observations agree between the 893699da6 and 78b0b97fa executables. The changed maintained tests separately expose bounded response-file reads and acceptance of a flagged rename."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1529,10 +1522,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The current release covers 60 named fixed-PATH observations, the 48-script zsh group, and the expanded maintained suite with 98 guest and ten NAR observer calls. A genuine Nix zlib was tested through flagged first DEBUG, GNU strip and provider relocation. Auditwheel and Conda results retain their separate 70333467d binding. The older standalone interpreter and DEBUG measurements below retain their recorded native identities.",
+    "scope": "The 60 fixed-PATH and 48 zsh profiles are the same as on the 893699da6 release. The maintained run covers 740 Lean calls, 498 C++ calls, 98 guest runs and ten NAR scans. The installed-library release also checks a flagged Nix zlib rename, GNU strip, first DEBUG, and cache invalidation and rebuild with a running PNG reader. Wheel and Conda evidence retains its historical 70333467d native binding.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1561,7 +1554,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/header-893699da6/nix.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/nix.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1575,13 +1568,14 @@
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-preferred-dynamic.json",
-    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/header-893699da6/maintained.json.gz",
-    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/header-893699da6/nix.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-bounded-rename.json",
+    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/maintained.json.gz",
+    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/reads-78b0b97fa/nix.json.gz",
     "previous_a85206f2_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_611caa82_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "previous_2b4cf743_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
-    "previous_2b4cf743_wheel_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/strip-70333467d/ecosystem.json.gz"
+    "previous_2b4cf743_wheel_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/strip-70333467d/ecosystem.json.gz",
+    "previous_c6b73ae4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",
