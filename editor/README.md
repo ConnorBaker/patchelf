@@ -20,6 +20,7 @@ From this directory on Linux with a C compiler and the pinned toolchain:
 
 ```sh
 lake build patchelf Editor.TerminalRow Editor.SearchPath.FirstProvider
+./proofs/check
 .lake/build/bin/patchelf --print-needed ./libexample.so
 .lake/build/bin/patchelf --replace-needed libold.so libnew-longer.so --output ./updated.so ./libexample.so
 python3 -B tests/comparison.py .lake/build/bin/patchelf
@@ -29,7 +30,7 @@ python3 -B tests/comparison.py .lake/build/bin/patchelf
 
 A file supplies several readings. A dependency name belongs to an ordered DYNAMIC occurrence, a symbol version belongs to an ordinal, and a provider belongs to the loader’s search environment. Each operation specifies which of these readings should change and which must survive. For name edits, `Dynamic.edit_reads` says that reading the emitted bytes yields the request mapped over the original readings. `Dynamic.edit_then_reads` composes two successful edits through the bytes the first one actually returned. These are executable readers used by the ordinary command. [Name interpretation and composition](Editor/Dynamic.lean)
 
-A successful readback equation leaves a separate existence question. For an eligible existing FLAGS_1 row, the original table, file geometry, retained byte permissions and a local encoding condition determine the actual one-word write. `noDefaultLib_existing` proves the setter succeeds and the entire freshly read prefix has the requested value. The argv theorem then accounts for the external read and write. Changed-version and changed-name commands currently have narrower source implications, even when native package tests pass. [Original-file theorem](Editor/DynamicPrefixProof.lean) · [Ordinary file-entry theorem](../research/compact-editor/package-options/FlagFile.lean) · [Per-command coverage](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
+A successful readback equation leaves a separate existence question. For an eligible existing FLAGS_1 row, the original table, file geometry, retained byte permissions and a local encoding condition determine the actual one-word write. `noDefaultLib_existing` proves the setter succeeds and the entire freshly read prefix has the requested value. The argv theorem then accounts for the external read and write. Changed-version and changed-name commands currently have narrower source implications, even when native package tests pass. [Original-file theorem](Editor/DynamicPrefixProof.lean) · [Ordinary file-entry theorem](proofs/FlagFile.lean) · [Per-command coverage](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
 
 ## Which file and which library the path operations read
 

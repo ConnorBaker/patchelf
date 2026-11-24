@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T09:22:15Z",
+  "updated_utc": "2026-11-24T09:37:57Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "49fcd39bf49388925483e7f140830ed79557d69a",
-    "binary": "0b18c72336c405ec9f907a55503f42d0c19ff87dd5994edd86f63768dd6b44cc",
+    "source": "1f43e6e48e1989841f9ccbb8baa2ff132c3d0ff2",
+    "binary": "7191196aa27d03d6558fcc61a92210c07d164ac556e6dd1fb9421fe26c1d33f1",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/foreign-path-inventory/classic-ppc/whole-suite/README.md",
+    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/nodeflib/whole-suite/README.md",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,24 +30,28 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3657,
-      "lean_with_registered_proofs": 4770,
+      "ordinary_lean": 3672,
+      "lean_with_registered_proofs": 4788,
       "registered_names": 19,
       "distinct_statements": 18,
       "native_c": 66,
       "lake": 16,
       "python_test_files": 23,
-      "maintained_python_test_lines": 3949
+      "maintained_python_test_lines": 3949,
+      "direct_proof_package_support": 91,
+      "total_editor_and_direct_proof_package": 4961,
+      "ordinary_toolchain_and_lock": 6,
+      "total_with_direct_release_authentication": 5064
     },
-    "proof_release": "compact-editor/resolution-note/repeat/retained-soname-file-proofs.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-qualified.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release 49fcd39bf adds ten upstream passes over 18b26c364. All 34 spellings parse. Existing SONAME, eligible existing paths, interpreter, fixed version and stack changes have qualified old-section support. Ordinary Lean grew by 321 lines and the proof-inclusive union by 367. General source success and whole-product concision remain open.",
-    "next_action": "Test shared existing versioned-dependency replacement and existing FLAGS_1 changes in old-section mode. Compare the two real file readings for a fitting RUNPATH with actual publication and measure the uncovered proof obligations. Rebind proof-library savings at identical theorem types on the selected editor. Revisit the raw symbol count when a placement can also preserve the relevant original reads.",
+    "status": "Release 1f43e6e48 adds ten upstream passes over 18b26c364. Eligible old-section edits now include versioned dependency replacement, SONAME and existing FLAGS_1. A moved provider, its withdrawal, and an independently observed system-library fallback distinguish their effects. Ordinary Lean grew by 336 lines and the proof-inclusive union by 385. The standalone proof distribution removes 1,223 project lines at matched authenticated reconstruction scope on 49fcd39bf.",
+    "next_action": "Resolve the POSIX argv and file boundary using exact bytes throughout the ordinary command. Recheck the 19 registered public names against the actual entry, including stream errors and prior publication. Test fitting RUNPATH source conditions at actual assignment and publication. Revisit the physical string count when a placement preserves the relevant readers.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -82,7 +86,27 @@
       "qualified_soname": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/soname/README.md",
       "section_regions": "compact-editor/mips-linkage/footprints/section-regions/README.md",
       "file_action_wp": "compact-editor/resolution-note/repeat/file-action-wp/README.md",
-      "original_runpath_reads": "compact-editor/shared-path-inventory/fitting-private/acquisition/README.md"
+      "original_runpath_reads": "compact-editor/shared-path-inventory/fitting-private/acquisition/README.md",
+      "qualified_versioned_needed": {
+        "revision": "d03d62d7d",
+        "evidence": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/needed/README.md",
+        "limit": "Dependency replacement elects an index at each physical occurrence and a separately linked version name. Distinct linked/runtime string pools and general source sufficiency remain open."
+      },
+      "qualified_existing_flags": {
+        "revision": "1f43e6e48e1989841f9ccbb8baa2ff132c3d0ff2",
+        "evidence": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/nodeflib/README.md",
+        "limit": "Both existing-row file theorems cover both modes. Flagged insertion remains outside their scope."
+      },
+      "stopped_dynamic": {
+        "evidence": "compact-editor/debug-source/stopped-view/README.md",
+        "limit": "Both inverse laws hold. Ordinary code grew by 60 lines on its base. A supplied writable stop and the first NULL can differ. Permissive dependency printing also observes exhaustion."
+      },
+      "standalone_proofs": {
+        "distribution": "4b933d7ce8da0920bf69ce280968ee1c1b7af951",
+        "evidence": "compact-editor/resolution-note/repeat/direct-qualified.json",
+        "check": "cd editor && ./proofs/check",
+        "scope": "The fresh kernel checks 19 names and 18 distinct statements. Two existing-FLAGS theorems generalize over old-section mode. The editable clients, pinned dependencies, audit and build are direct inputs."
+      }
     }
   },
   "research_plan": {
@@ -101,7 +125,7 @@
     "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability. Direct POSIX arguments containing invalid UTF-8 are lossy at the generated Lean entry. The path and SONAME on emitted files contain U+FFFD.",
     "Derive changed-file construction from affordable original resources. Interior tail placement preserves the GNU program table and a first NOTE can be built on tested packages. Successful checks, finite enrolled fixtures and the source-only no-work BUILD theorem each have a different proof scope.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Show that the whole maintained editor is very small at matched behavior and guarantees. Core interval reuse and a shared state action saved nine lines in isolation. The whole ordinary editor grew by 321 lines over 18b26c364."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. The standalone public-proof distribution reduces the authenticated build inputs. Ordinary ELF editor growth is 336 lines since 18b26c364."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
