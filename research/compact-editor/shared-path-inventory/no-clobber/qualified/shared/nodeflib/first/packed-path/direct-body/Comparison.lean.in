@@ -1,0 +1,53 @@
+import Editor.Dynamic
+import Batteries.Tactic.OpenPrivate
+open Editor Editor.Header
+namespace Editor.Dynamic
+open private E require Image Image.active Image.ps Image.pool Image.strtab Image.load Image.dynamic nameIndex Image.has hasProgram moveTable image place sourcePages prependBody Image.references keepDynamicObjects readings Image.keptOperands observedAt from Editor.Dynamic
+namespace WholeBody
+-- PREVIOUS BODY AND COUNT
+set_option maxHeartbeats 1000000 in
+theorem same (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (page : Option Nat) (terminal : Bool)
+    (space : ((Image.active v).length+1+names.length)*(2*(format src).width) ≤ (Image.dynamic v).file.len) :
+    previous v src tag names page terminal false = prependBody v src tag names page terminal false := by
+  let elect : ByteArray → StateT ByteArray E WordRow := fun name => do return (tag,← nameIndex 0 name)
+  cases h : (names.mapM elect).run (Image.pool v) with
+  | error e =>
+    dsimp only [elect] at h
+    unfold previous prependBody
+    simp only [h,errorThen]
+  | ok pair =>
+    obtain ⟨rs,pool⟩ := pair
+    have count := counted elect names (Image.pool v) h
+    have enough : ((Image.active v).length+1+rs.length)*(2*(format src).width)-(Image.dynamic v).file.len=0 :=
+      Nat.sub_eq_zero_of_le (count ▸ space)
+    dsimp only [elect] at h
+    unfold previous prependBody
+    simp only [h,okThen,enough]
+    rfl
+#print axioms same
+-- PREVIOUS CHECKED
+theorem sameChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (page : Option Nat) (terminal : Bool)
+    (space : ∀ v, image src = .ok v → ((Image.active v).length+1+names.length)*(2*(format src).width) ≤ (Image.dynamic v).file.len) :
+    formerChecked src tag names page terminal false = prependChecked src tag names page terminal false := by
+  unfold formerChecked prependChecked
+  apply congrArg (fun k => (witness (image src)) >>= k)
+  funext ⟨v,hv⟩
+  dsimp only
+  rw [same v src tag names page terminal (space v hv)]
+
+theorem samePublic (src : ByteArray) (tag : Nat) (names : List ByteArray) (page : Option Nat) (terminal : Bool)
+    (space : ∀ v, image src = .ok v → ((Image.active v).length+1+names.length)*(2*(format src).width) ≤ (Image.dynamic v).file.len) :
+    formerNames src tag names page terminal = prependNames src tag names page terminal := by
+  unfold formerNames prependNames
+  rw [sameChecked src tag names page terminal space]
+#print axioms samePublic
+-- PREVIOUS FIRST
+theorem sameFirst (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat)
+    (space : ∀ v, image src = .ok v → ((Image.active v).length+1+[name].length)*(2*(format src).width) ≤ (Image.dynamic v).file.len) :
+    formerInsert src tag name page = insertName src tag name page := by
+  unfold formerInsert insertName formerInsertChecked insertNameChecked
+  simp only [sameChecked src tag [name] page _ space]
+  rfl
+#print axioms sameFirst
+end WholeBody
+end Editor.Dynamic

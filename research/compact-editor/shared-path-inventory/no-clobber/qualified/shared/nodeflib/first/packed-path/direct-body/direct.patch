@@ -1,0 +1,36 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1754,14 +1754,27 @@
+   if names.isEmpty then return src
+   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name)).run v.pool
+-  let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
+-  let staged ← if keep || more != 0 then do
+-    let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
+-    if pool == v.pool then pure base else do
++  let f := Header.format src
++  let stride := 2*f.width
++  let more := (v.active.length+1+added.length)*stride-v.dynamic.file.len
++  let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
++  if keep || more != 0 then
++    let cut := if terminal then v.active.length else 0
++    require ((v.active.take cut).getLast?.all (·.tag != 0x6ffffdfd) &&
++      added.all (fun (t,i) => 0 < t && t < f.limit && i < f.limit)) "invalid moved DYNAMIC insertion"
++    let payload := fun (body : ByteArray) => Id.run do
++      let out := body ++ ⟨Array.replicate more 0⟩
++      let raw := prefixBytes f added (body.extract (cut*stride) ((v.active.length+1)*stride))
++      return raw.copySlice 0 out (cut*stride) raw.size
++    let base ← moveTable v src pageSize payload
++    let out ← if pool == v.pool then pure base else do
+       let active ← image base
+       pure (emit base (← place active base pool pageSize))
+-  else pure (emit src (← place v src pool pageSize))
+-  let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
++    let (s,_) ← prefixSite out worlds (tag == 15 || tag == 29)
++    let final ← wordsIn f (s.entry.file.bytes out)
++    require (final.getLast? == some (← cellAt f (v.dynamic.file.bytes src) v.active.length)) "emitted DYNAMIC prefix differs"
++    return out
++  let staged := emit src (← place v src pool pageSize)
+   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
+   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
+   let cut := if terminal then old.length-1 else 0
