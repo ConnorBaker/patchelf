@@ -1,0 +1,21 @@
+--- a/editor/tests/resolution_note.py
++++ b/editor/tests/resolution_note.py
+@@ -153,6 +153,18 @@
+         run([tool,'--build-resolution-cache',file])
+         raw=file.read_bytes()
+         observe(file,descriptor(a),31)
++        # Older patchelf compacted just the active DYNAMIC rows when removing RUNPATH.
++        legacy = d/'legacy-cache'
++        table = next(row for row in sections(raw)[2] if row[1] == 6)
++        slots = [(i,struct.unpack_from('<Q',raw,i)[0]) for i in range(table[4],table[4]+table[5],16)]
++        path = next(i for i,t in slots if t == 29)
++        stop = next(i for i,t in slots if t == 0)
++        legacy.write_bytes(raw[:path] + raw[path+16:stop] + bytes(16) + raw[stop:])
++        restored = d/'restored'
++        for op in ['--shrink-rpath','--remove-rpath']:
++            reply = run([tool,'--no-clobber-old-sections','--print-rpath',op,'--replace-needed',lib,str(a/suffix),'--output',restored,legacy])
++            assert reply.stdout == '\n' and run([tool,'--print-rpath',restored]).stdout == '\n'
++            observe(restored,None,53)
+         # The kernel/guest still see the descriptor if the ELF no longer advertises an SHT.
+         no_sht=bytearray(raw)
+         struct.pack_into('<Q',no_sht,40,0)
