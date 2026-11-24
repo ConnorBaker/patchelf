@@ -1,0 +1,72 @@
+import Editor.DynamicPrefixProof
+import Batteries.Tactic.OpenPrivate
+open Editor Editor.Header
+namespace Editor.Dynamic
+open private Image Image.has Image.ss Image.dynamic Image.ps Image.metadata Image.active Image.pool Image.strtab Image.load E require rowPermission Image.placementReads hasProgram programFor moveTable nameIndex sourcePages place image prependBody prefix_size from Editor.Dynamic
+-- Original writers
+theorem rowsMove (v : Image) (src : ByteArray) (page : Option Nat) (extra : List WordRow) :
+    moveTable v src page (prefixBytes (format src) extra) = previousMove v src page extra := by
+  let f := format src
+  let body := (Image.dynamic v).file.bytes src
+  have changed : ((prefixBytes f extra body).size != body.size) = !extra.isEmpty := by
+    rw [prefix_size]
+    have w : 0 < 2*f.width := by rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
+    cases extra with
+    | nil => simp
+    | cons a xs =>
+      have positive := Nat.mul_pos (Nat.succ_pos xs.length) w
+      simpa using Nat.ne_of_gt positive
+  change ((prefixBytes (format src) extra ((Image.dynamic v).file.bytes src)).size != ((Image.dynamic v).file.bytes src).size) = !extra.isEmpty at changed
+  cases e : extra.isEmpty <;> simp [moveTable,previousMove,changed,e,bind,Except.bind,pure,Except.pure] <;> rfl
+
+theorem sameMove (v : Image) (src : ByteArray) (page : Option Nat) :
+    moveTable v src page (fun body => body ++ (⟨Array.replicate 0 0⟩ : ByteArray)) = previousMove v src page := by
+  change moveTable v src page (fun body => body ++ .empty) = previousMove v src page
+  simp [moveTable,previousMove,prefixBytes,bind,Except.bind,pure,Except.pure]
+  rfl
+
+private theorem counted {α β : Type} (f : α → StateT ByteArray E β) (xs : List α)
+    {ys : List β} {final : ByteArray} (pool : ByteArray) (h : (xs.mapM f).run pool = .ok (ys,final)) : ys.length = xs.length := by
+  induction xs generalizing pool ys final with
+  | nil =>
+    change Except.ok ([],pool) = _ at h
+    cases h
+    rfl
+  | cons x xs ih =>
+    rw [List.mapM_cons] at h
+    cases hx : f x pool with
+    | error e => simp [StateT.run,bind,StateT.bind,hx,Except.bind] at h
+    | ok pair =>
+      obtain ⟨a,p⟩ := pair
+      cases hy : (xs.mapM f) p with
+      | error e => simp [StateT.run,bind,StateT.bind,hx,hy,Except.bind] at h
+      | ok pair =>
+        obtain ⟨as,q⟩ := pair
+        have ht := ih p hy
+        simp [StateT.run,bind,StateT.bind,hx,hy,Except.bind,pure,StateT.pure] at h
+        obtain ⟨rfl,rfl⟩ := h
+        simp [ht]
+
+private theorem okThen (x : α) (f : α → E β) : (Except.ok x >>= f) = f x := rfl
+private theorem errorThen (msg : String) (f : α → E β) : (Except.error msg >>= f) = .error msg := rfl
+
+set_option maxHeartbeats 1000000 in
+theorem roomSame (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (page : Option Nat) (terminal keep : Bool)
+    (space : ((Image.active v).length+1+names.length)*(2*(format src).width) ≤ (Image.dynamic v).file.len) :
+    prependBody v src tag names page terminal keep = previousBody v src tag names page terminal keep := by
+  let elect : ByteArray → StateT ByteArray E WordRow := fun name => do return (tag,← nameIndex 0 name)
+  cases h : (names.mapM elect).run (Image.pool v) with
+  | error e =>
+    dsimp only [elect] at h
+    unfold prependBody previousBody
+    simp only [h,errorThen]
+  | ok pair =>
+    obtain ⟨rs,pool⟩ := pair
+    have count := counted elect names (Image.pool v) h
+    have enough : ((Image.active v).length+1+rs.length)*(2*(format src).width)-(Image.dynamic v).file.len=0 :=
+      Nat.sub_eq_zero_of_le (count ▸ space)
+    dsimp only [elect] at h
+    unfold prependBody previousBody
+    have z : (keep || (0 : Nat) != 0) = keep := by cases keep <;> rfl
+    simp only [h,okThen,enough,z,sameMove]
+end Editor.Dynamic

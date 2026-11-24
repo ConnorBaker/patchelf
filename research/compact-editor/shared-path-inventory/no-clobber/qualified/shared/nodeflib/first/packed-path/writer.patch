@@ -1,0 +1,56 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1695,7 +1695,7 @@
+   rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
+ 
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (extra : List WordRow := []) : E ByteArray := do
++private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) : E ByteArray := do
+   let f := Header.format src
+   let d := v.dynamic
+   if hasProgram v.ps && v.has 21 then
+@@ -1706,7 +1706,7 @@
+   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+   let (support,observed) ← v.placementReads src
+   let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+-  let payload := prefixBytes f extra body
++  let payload := contents body
+   let (pos,va,plan) ← freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page
+   require (Header.preserves src spans plan) "fresh DYNAMIC changes a retained file reading"
+   let staged := emit src plan
+@@ -1714,12 +1714,12 @@
+   let sec := f.putWord d.base
+   let flags ← f.read src (d.base+8) f.width
+   let mut ws := [sec 8 (flags/2*2),sec (f.rowOffset false) pos,sec (f.rowAddress false) va]
+-  if !extra.isEmpty then ws := sec (f.rowSize false) payload.size :: ws
++  if payload.size != body.size then ws := sec (f.rowSize false) payload.size :: ws
+   if let some p ← programFor ps d then
+     let ph := f.putWord p.base
+     ws := ws ++ [ph (f.rowOffset true) pos,ph (f.rowAddress true) va,ph f.physical va,
+       (p.base+f.programFlags,f.encode 4 4)]
+-    if !extra.isEmpty then
++    if payload.size != body.size then
+       require (p.extent == body.size) "partially file-backed original DYNAMIC"
+       ws := ph (f.rowSize true) payload.size :: ph f.memorySize payload.size :: ws
+   require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
+@@ -1729,7 +1729,7 @@
+ def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+   let some i := old.findIdx? (·.1 == flags1) |
+     if existing || (old.length+1)*(2*(Header.format src).width) > dyn.file.len then
+-      moveTable (← image src) src page [(flags1,nodeflib)]
++      moveTable (← image src) src page (prefixBytes (Header.format src) [(flags1,nodeflib)])
+     else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
+   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+     "first FLAGS_1 update does not enable the effective last FLAGS_1"
+@@ -1754,8 +1754,9 @@
+   if names.isEmpty then return src
+   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name)).run v.pool
+-  let staged ← if keep then do
+-    let base ← moveTable v src pageSize
++  let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
++  let staged ← if keep || more != 0 then do
++    let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
+     if pool == v.pool then pure base else do
+       let active ← image base
+       pure (emit base (← place active base pool pageSize))
