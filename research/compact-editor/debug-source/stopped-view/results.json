@@ -1,0 +1,66 @@
+{
+  "selected": "49fcd39bf49388925483e7f140830ed79557d69a",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "sdk": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "sha256": {
+    "ordinal": "0b18c72336c405ec9f907a55503f42d0c19ff87dd5994edd86f63768dd6b44cc",
+    "copy": "9eee28810b9c6c349eca7038161f760a9b457fb8cceb5f579cde98506f6425e2",
+    "slice": "968e8c110d08a84663ca132ed4dd7f65709018866f0af66a94594b7450fdd901",
+    "put": "e683162e8272f439be3bccafbf844d32950820282d8e7d8ff69f00c66222ae5e",
+    "upstream": "2300ce84cceef324a9c22e565f2561442c93ac53da5efbfa40e4a0ebaa2ead4d"
+  },
+  "packages": [
+    "lib --add-debug-tag stop 19 bytes 65840 stdout b'' ordinal 4.1 ms copy 4.9 ms slice 4.6 ms put 4.9 ms",
+    "early --add-debug-tag stop 26 bytes 65952 stdout b'' ordinal 3.1 ms copy 4.6 ms slice 3.8 ms put 4.3 ms",
+    "late --add-debug-tag stop 4121 bytes 65952 stdout b'' ordinal 5.4 ms copy 21.3 ms slice 5.1 ms put 6.3 ms",
+    "listing --print-needed stop 4121 bytes 65952 stdout b'libc.so.6\\n' ordinal 4.5 ms copy 10.4 ms slice 3.6 ms put 5.5 ms",
+    "flags --no-default-lib stop 21 bytes 464 stdout b'' ordinal 3.8 ms copy 3.7 ms slice 3.3 ms put 3.9 ms",
+    "noflags --no-default-lib stop 19 bytes 432 stdout b'' ordinal 3.6 ms copy 4.1 ms slice 4.1 ms put 3.5 ms"
+  ],
+  "listing": [
+    "through-null upstream 0 b'libc.so.6\\n' b''",
+    "through-null ordinal 0 b'libc.so.6\\n' b''",
+    "through-null put 0 b'libc.so.6\\n' b''",
+    "tag-without-operand upstream 0 b'libc.so.6\\n' b''",
+    "tag-without-operand ordinal 1 b'' b'patchelf: invalid DYNAMIC extent\\n'",
+    "tag-without-operand put 1 b'' b'patchelf: invalid DYNAMIC extent\\n'",
+    "before-null upstream 0 b'libc.so.6\\n' b''",
+    "before-null ordinal 1 b'' b'patchelf: unterminated DYNAMIC\\n'",
+    "before-null put 1 b'' b'patchelf: unterminated DYNAMIC\\n'",
+    "partial-after-null upstream 0 b'libc.so.6\\n' b''",
+    "partial-after-null ordinal 1 b'' b'patchelf: invalid DYNAMIC extent\\n'",
+    "partial-after-null put 1 b'' b'patchelf: invalid DYNAMIC extent\\n'"
+  ],
+  "witness": {
+    "old": [
+      "real stop 19, supplied 0, permission Except.ok (), same as promised file=true",
+      "real stop 19, supplied 18, permission Except.ok (), same as promised file=true",
+      "real stop 19, supplied 19, permission Except.ok (), same as promised file=true"
+    ],
+    "put": [
+      "real stop 19, supplied 0, permission Except.ok (), same as promised file=false",
+      "real stop 19, supplied 18, permission Except.ok (), same as promised file=false",
+      "real stop 19, supplied 19, permission Except.ok (), same as promised file=true"
+    ]
+  },
+  "zero_terminal": {
+    "old": [
+      "real stop 19, supplied 0, permission Except.ok (), same as promised file=true",
+      "real stop 19, supplied 18, permission Except.ok (), same as promised file=true",
+      "real stop 19, supplied 19, permission Except.ok (), same as promised file=true"
+    ],
+    "put": [
+      "real stop 19, supplied 0, permission Except.ok (), same as promised file=false",
+      "real stop 19, supplied 18, permission Except.ok (), same as promised file=true",
+      "real stop 19, supplied 19, permission Except.ok (), same as promised file=true"
+    ]
+  },
+  "cold_packages": [
+    "lib --add-debug-tag stop 19 bytes 65840 stdout b'' ordinal 4.6 ms copy 4.3 ms slice 5.1 ms put 4.5 ms",
+    "early --add-debug-tag stop 26 bytes 65952 stdout b'' ordinal 3.8 ms copy 3.9 ms slice 3.5 ms put 3.7 ms",
+    "late --add-debug-tag stop 4121 bytes 65952 stdout b'' ordinal 5.8 ms copy 15.5 ms slice 4.7 ms put 5.5 ms",
+    "listing --print-needed stop 4121 bytes 65952 stdout b'libc.so.6\\n' ordinal 4.0 ms copy 10.2 ms slice 4.0 ms put 4.5 ms",
+    "flags --no-default-lib stop 21 bytes 464 stdout b'' ordinal 3.2 ms copy 3.3 ms slice 3.3 ms put 3.5 ms",
+    "noflags --no-default-lib stop 19 bytes 432 stdout b'' ordinal 3.4 ms copy 3.0 ms slice 3.2 ms put 3.5 ms"
+  ]
+}
