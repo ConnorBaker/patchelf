@@ -2,7 +2,7 @@ import Frame
 import Editor.Dynamic
 import Batteries.Tactic.OpenPrivate
 open Editor Editor.Header Acquisition
-open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery image Image.objectValues Image.dynamicObjects from Editor.Dynamic
+open private Image Image.mk Image.ss Image.ps Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.active Image.strtab Image.pool geometryQuery imageAt image Image.objectValues Image.dynamicObjects from Editor.Dynamic
 
 namespace Fit.Local
 def permits (q : Query α) (src : ByteArray) (ws : Writes) :=
@@ -35,7 +35,7 @@ theorem geometryObjects (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ 
     exact (directoryFrame false _ _ _ _ width.symm (by simpa only [start,width] using free)).trans d
   have obj := (same _ _ _ touched).trans original
   refine ⟨?_,?_,original,obj⟩
-  · simp only [image,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
+  · simp only [image,imageAt,View.area_source,d,geometry,bind,Except.bind,pure,Except.pure,inFile]
   · have fresh : (geometryQuery tables).run.run out = .ok g := (same _ _ _ safe).trans geometry
-    simp only [image,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
+    simp only [image,imageAt,View.area_source,hd,bind,Except.bind,fresh,pure,Except.pure,inFile]
 end Fit.Local

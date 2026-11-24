@@ -3,7 +3,7 @@ import Window
 
 open Editor Header Dynamic Acquisition FileReading
 open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
-  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery image from Editor.Dynamic
+  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery imageAt image from Editor.Dynamic
 
 namespace ForcedGeometry
 
@@ -64,9 +64,9 @@ def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
     newRows (ptr ▸ hp) (len ▸ hl) ((Fit.Local.same _ _ _ loadTrace).trans hload)
   let orig := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l was) src
   let fresh := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l now) (emit src puts)
-  return ⟨orig,fresh,by simp only [image,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
+  return ⟨orig,fresh,by simp only [image,imageAt,View.area_source,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
     change readDirectory (emit src puts) = _ at hdir
     change image (emit src puts) = _
-    simp only [image,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
+    simp only [image,imageAt,View.area_source,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
 
 end ForcedGeometry

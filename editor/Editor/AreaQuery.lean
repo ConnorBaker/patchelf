@@ -6,9 +6,9 @@ inductive Query (α : Type) where
   | done (value : α)
   | bytes (area : Area) (next : ByteArray → Query α)
 
-def Query.run (file : ByteArray) : Query α → α
+def Query.run (file : View) : Query α → α
   | .done x => x
-  | .bytes a k => (k (a.bytes file)).run file
+  | .bytes a k => (k (file.area a)).run file
 
 def Query.spans (file : ByteArray) : Query α → List Area
   | .done _ => []
@@ -20,7 +20,7 @@ theorem Query.locality (q : Query α) (before after : ByteArray)
   induction q with
   | done => rfl
   | bytes a k ih =>
-    simp only [run,agree a (by simp [spans])]
+    simp only [run,View.area_source,agree a (by simp [spans])]
     exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
 
 def Query.bind (q : Query α) (k : α → Query β) : Query β :=

@@ -202,10 +202,12 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Reading Im
   let load ← geometryLoad tables header dyn st ptr len
   return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩
 
-private def image (b : ByteArray) : E Image := do
+private def imageAt (b : Header.View) : E Image := do
   let tables ← Header.readDirectory b
   let g ← (geometryQuery tables).run.run b
-  return {g with pool := g.strtab.file.bytes b}
+  return {g with pool := b.area g.strtab.file}
+
+private abbrev image (b : ByteArray) := imageAt b
 
 private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
   (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)

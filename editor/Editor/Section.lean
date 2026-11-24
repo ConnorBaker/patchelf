@@ -8,8 +8,8 @@ abbrev Table := Area × Array Entry
 abbrev E := Except String
 
 /-- Each query acquires its own table. A section-only file need not supply a PHT. -/
-def rows (src : ByteArray) (program : Bool) : E Table := do
-  let head := src.extract 0 64
+def rows (src : Header.View) (program : Bool) : E Table := do
+  let head := src.read 0 64
   Header.check head
   Header.table src head program
 
@@ -39,10 +39,10 @@ def stringTable (head : ByteArray) (sections : Array Entry) : E Entry := do
   return n
 
 /-- Use an SHT already selected on this file without reading its headers again. -/
-def inSections (src : ByteArray) (ss : Array Entry) : E Scope := do
-  return (ss,(← stringTable (src.extract 0 64) ss).file.bytes src)
+def inSections (src : Header.View) (ss : Array Entry) : E Scope := do
+  return (ss,src.area (← stringTable (src.read 0 64) ss).file)
 
-def scope (src : ByteArray) : E Scope := do inSections src (← rows src false).2
+def scope (src : Header.View) : E Scope := do inSections src (← rows src false).2
 
 def named? (src name : ByteArray) : E (Option Entry) := do (← scope src).lookup? name
 def namedEntry (src name : ByteArray) : E Entry := do (← scope src).lookup name
@@ -64,7 +64,7 @@ theorem rows_frame (pre old new post : ByteArray) (same : new.size = old.size)
   have head := header_frame pre old new post same free
   have tab := Header.table_replace pre old new post same free program
   rw [head] at tab
-  simp only [rows,head,tab]
+  simp only [rows,Header.View.read_source,head,tab]
 
 theorem site_frame (name : ByteArray) (pre old new post : ByteArray) (s : Site) (same : new.size = old.size)
     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true)
