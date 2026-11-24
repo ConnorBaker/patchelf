@@ -39,6 +39,7 @@ def check(tool,w,forced):
     for data in badfiles:
         bad=reset('bad',data);out=reset('out',b'sentinel');src=reset('first',already)
         assert run('--print-os-abi',clear,miss,'--output',out,bad).returncode and out.read_bytes()==b'sentinel'
+        assert out.stat().st_mtime_ns==tick
         r=run('--print-os-abi',clear,miss,src,bad)
         assert r.returncode and r.stdout==b'System V\nSystem V\n' and src.read_bytes()==already
         assert (src.stat().st_mtime_ns!=tick)==forced
