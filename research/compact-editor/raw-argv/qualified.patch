@@ -1,0 +1,53 @@
+diff --git a/Editor/output.c b/Editor/output.c
+index 642d1cf..4dcf3ba 100644
+--- a/Editor/output.c
++++ b/Editor/output.c
+@@ -64,3 +64,24 @@ LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg
+         return lean_io_result_mk_error(lean_decode_io_error(errno, path));
+     return lean_io_result_mk_ok(lean_box(0));
+ }
++
++extern lean_obj_res editor_from_argv(lean_obj_arg words);
++
++static lean_obj_res byte_args(int argc, char **argv) {
++    lean_object *args = lean_box(0);
++    for (int i = argc - 1; i > 0; --i) {
++        size_t len = strlen(argv[i]);
++        lean_object *bytes = lean_alloc_sarray(1, len, len);
++        memcpy(lean_sarray_cptr(bytes), argv[i], len);
++        lean_object *cell = lean_alloc_ctor(1, 2, 0);
++        lean_ctor_set(cell, 0, bytes);
++        lean_ctor_set(cell, 1, args);
++        args = cell;
++    }
++    return editor_from_argv(args);
++}
++
++lean_obj_res editor_qualified_main(lean_object *(*unused)(int, char **), int argc, char **argv) {
++    (void)unused;
++    return lean_run_main(byte_args, argc, argv);
++}
+diff --git a/Main.lean b/Main.lean
+index 81817f0..3ee3a94 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -310,3 +310,10 @@ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+       change src {c with printInterpreter := false}) := by
+   dsimp only [change]
+   cases Header.check src <;> rfl
++
++/-- The selected editor's public Lean file/effect semantics on its text input domain. -/
++@[export editor_from_argv] def qualified (words : List ByteArray) : IO UInt32 :=
++  match words.mapM String.fromUTF8? with
++  | some args => main args
++  | none => do IO.eprintln "patchelf: command line argument is not UTF-8"; pure 1
++
+diff --git a/lakefile.lean b/lakefile.lean
+index 87f6199..25ebc93 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -14,3 +14,4 @@ lean_lib Editor where
+ 
+ @[default_target] lean_exe patchelf where
+   root := `Main
++  moreLeancArgs := #["-Dlean_run_main=editor_qualified_main"]

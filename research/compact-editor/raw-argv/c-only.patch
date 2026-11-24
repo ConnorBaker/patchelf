@@ -1,0 +1,105 @@
+diff --git a/Editor/output.cpp b/Editor/output.c
+similarity index 76%
+rename from Editor/output.cpp
+rename to Editor/output.c
+index 6562d46..489281c 100644
+--- a/Editor/output.cpp
++++ b/Editor/output.c
+@@ -8,9 +8,6 @@
+ #include <sys/stat.h>
+ #include <unistd.h>
+ 
+-namespace lean { LEAN_EXPORT lean_obj_res io_wrap_handle(FILE *); }
+-extern "C" {
+-
+ /* The caller supplies a NUL-terminated ELF byte string, without Unicode conversion. */
+ LEAN_EXPORT uint8_t editor_path_test(b_lean_obj_arg path, uint8_t test) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+@@ -92,13 +89,34 @@ LEAN_EXPORT uint8_t editor_is_dir_raw(b_lean_obj_arg path) {
+     return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
+ }
+ 
+-LEAN_EXPORT lean_obj_res editor_open_raw(b_lean_obj_arg path) {
++LEAN_EXPORT lean_obj_res editor_read_raw(b_lean_obj_arg path) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+     if (strlen(name) + 1 != lean_sarray_size(path))
+         return lean_io_result_mk_error(lean_decode_io_error(EINVAL, NULL));
+-    FILE *file = open_read(name);
+-    if (!file) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
+-    return lean_io_result_mk_ok(lean::io_wrap_handle(file));
++    int fd = open(name, O_RDONLY | O_CLOEXEC);
++    if (fd < 0) return lean_io_result_mk_error(lean_decode_io_error(errno, NULL));
++    size_t used = 0, capacity = 8192;
++    lean_object *bytes = lean_alloc_sarray(1, 0, capacity);
++    for (;;) {
++        ssize_t n = read(fd, lean_sarray_cptr(bytes)+used, capacity-used > SSIZE_MAX ? SSIZE_MAX : capacity-used);
++        if (n < 0 && errno == EINTR) continue;
++        if (n <= 0) {
++            int error = n < 0 ? errno : 0;
++            close(fd);
++            if (error) { lean_dec(bytes); return lean_io_result_mk_error(lean_decode_io_error(error, NULL)); }
++            lean_sarray_set_size(bytes, used);
++            return lean_io_result_mk_ok(bytes);
++        }
++        used += (size_t)n;
++        if (used == capacity) {
++            if (capacity > SIZE_MAX/2) { close(fd); lean_dec(bytes); return lean_io_result_mk_error(lean_decode_io_error(EFBIG, NULL)); }
++            capacity *= 2;
++            lean_object *next = lean_alloc_sarray(1, 0, capacity);
++            memcpy(lean_sarray_cptr(next), lean_sarray_cptr(bytes), used);
++            lean_dec(bytes);
++            bytes = next;
++        }
++    }
+ }
+ 
+ extern lean_obj_res editor_from_argv(lean_obj_arg words);
+@@ -117,7 +135,7 @@ static lean_obj_res byte_args(int argc, char **argv) {
+     return editor_from_argv(args);
+ }
+ 
+-lean_obj_res editor_run_bytes(lean_object *(*)(int, char **), int argc, char **argv) {
++lean_obj_res editor_run_bytes(lean_object *(*unused)(int, char **), int argc, char **argv) {
++    (void)unused;
+     return lean_run_main(byte_args, argc, argv);
+ }
+-}
+diff --git a/Main.lean b/Main.lean
+index f1e8cdb..86cb03e 100644
+--- a/Main.lean
++++ b/Main.lean
+@@ -21,15 +21,15 @@ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.startsDash : Word → Bool | .text s => s.startsWith "-" | .raw b => b[0]? == some 45
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+ 
+-@[extern "editor_open_raw"]
+-private opaque openRaw (terminated : @& ByteArray) : IO IO.FS.Handle
++@[extern "editor_read_raw"]
++private opaque readRaw (terminated : @& ByteArray) : IO ByteArray
+ @[extern "editor_write_raw"]
+ private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+ @[extern "editor_is_dir_raw"]
+ private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
+ private def Word.read : Word → IO ByteArray
+   | .text s => IO.FS.readBinFile s
+-  | .raw b => do (← openRaw (b.push 0)).readBinToEnd
++  | .raw b => readRaw (b.push 0)
+ private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+   | .text s => Editor.writeOutput s data
+   | .raw b => writeRaw (b.push 0) data
+diff --git a/lakefile.lean b/lakefile.lean
+index 2ed9764..ebd97cf 100644
+--- a/lakefile.lean
++++ b/lakefile.lean
+@@ -5,9 +5,9 @@ package elf_editor where
+   version := v!"0.1.0"
+ 
+ target output.o pkg : FilePath := do
+-  let src ← inputTextFile (pkg.dir / "Editor" / "output.cpp")
++  let src ← inputTextFile (pkg.dir / "Editor" / "output.c")
+   buildO (pkg.buildDir / "c" / "output.o") src
+-    #["-I", (← getLeanIncludeDir).toString] #["-fPIC"] "c++" getLeanTrace
++    #["-I", (← getLeanIncludeDir).toString] #["-fPIC"] "cc" getLeanTrace
+ 
+ lean_lib Editor where
+   moreLinkObjs := #[output.o]
