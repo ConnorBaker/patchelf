@@ -1,0 +1,189 @@
+{
+  "subject": {
+    "official_fixture": {
+      "diagnostic": "",
+      "file": "a74f11513dac60cc8dd1524ca5be15a24d90812a3dce1241a53e42e12f844ad9",
+      "process": {
+        "debug": 2230184,
+        "live": 1,
+        "old_live": 0,
+        "old_writable": 0,
+        "page": 4096,
+        "phdr": 2362104,
+        "rows": 12,
+        "same_debug": 0,
+        "same_init": 1,
+        "value": 42,
+        "writable": 0
+      },
+      "status": 0,
+      "version": 2098136
+    },
+    "official_source_sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+    "packages": {
+      "unversioned": {
+        "absent": {
+          "edit": {
+            "diagnostic": "",
+            "file": "937ed8abd6b8e8d2ffbd53232faf0af54d36229e9da1d64206af863e7b3b13df",
+            "status": 0
+          },
+          "final_verdef": 2098164,
+          "initial_status": 127,
+          "initial_stdout": "",
+          "moved_stdout": "42 79",
+          "process": {
+            "debug": 2230280,
+            "live": 1,
+            "old_live": 0,
+            "old_writable": 0,
+            "page": 4096,
+            "phdr": 2362216,
+            "rows": 12,
+            "same_debug": 0,
+            "same_init": 1,
+            "value": 42,
+            "writable": 0
+          },
+          "provider": "lib/libpatchelf-prefix-choice.so.1",
+          "source": "d859cc0fd0135c094eb3b09fffdd692be565dd2ade55ee1fb40a5897a1b7510f",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 48,
+            "records": [
+              {
+                "auxiliary": [
+                  16,
+                  32
+                ],
+                "header": 0
+              }
+            ]
+          },
+          "withdrawn_status": 127,
+          "wrong_version_status": 0
+        },
+        "existing": {
+          "edit": {
+            "diagnostic": "",
+            "file": "9240f9543f706bf74930036215989fc1bc962641b28da25a8fe49217f9da9e6b",
+            "status": 0
+          },
+          "final_verdef": 2098164,
+          "initial_status": 0,
+          "initial_stdout": "42 31",
+          "moved_stdout": "42 79",
+          "process": {
+            "debug": 2230744,
+            "live": 1,
+            "old_live": 1,
+            "old_writable": 0,
+            "page": 4096,
+            "phdr": 2097216,
+            "rows": 11,
+            "same_debug": 1,
+            "same_init": 1,
+            "value": 42,
+            "writable": 0
+          },
+          "provider": "lib/libpatchelf-prefix-choice.so.1",
+          "source": "9b25d0f0e345914ec2a5873133a30ff6bae262aa978f7769e4b0ae2053b84465",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 48,
+            "records": [
+              {
+                "auxiliary": [
+                  16,
+                  32
+                ],
+                "header": 0
+              }
+            ]
+          },
+          "withdrawn_status": 127,
+          "wrong_version_status": 0
+        }
+      },
+      "versioned": {
+        "absent": {
+          "edit": {
+            "diagnostic": "patchelf: invalid version record count",
+            "status": 1
+          },
+          "initial_status": 127,
+          "initial_stdout": "",
+          "source": "06b7363672368beacf16af2ad95fe188a890bdd17e7b8b7063673a6226b9801d",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 80,
+            "records": [
+              {
+                "auxiliary": [
+                  32
+                ],
+                "header": 0
+              },
+              {
+                "auxiliary": [
+                  48,
+                  64
+                ],
+                "header": 16
+              }
+            ]
+          }
+        },
+        "existing": {
+          "edit": {
+            "diagnostic": "patchelf: invalid version record count",
+            "status": 1
+          },
+          "initial_status": 0,
+          "initial_stdout": "42 31",
+          "source": "78bba1b537362e75a1bb420366a7b1908e4a72f18143fed2a24f551343aa836e",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 80,
+            "records": [
+              {
+                "auxiliary": [
+                  32
+                ],
+                "header": 0
+              },
+              {
+                "auxiliary": [
+                  48,
+                  64
+                ],
+                "header": 16
+              }
+            ]
+          }
+        }
+      }
+    },
+    "sha256": "62f6b24bd404fef87aa81dff2e053f663d1d75d46c69e1b9a15744eb1b1693e1"
+  },
+  "zlib": {
+    "existing": {
+      "edit": {
+        "diagnostic": "patchelf: invalid version record count",
+        "status": 1
+      },
+      "initial_status": 0,
+      "initial_stdout": "42 1.3 relocated package\n",
+      "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8"
+    },
+    "first": {
+      "edit": {
+        "diagnostic": "patchelf: invalid version record count",
+        "status": 1
+      },
+      "initial_status": 127,
+      "initial_stdout": "",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437"
+    }
+  }
+}

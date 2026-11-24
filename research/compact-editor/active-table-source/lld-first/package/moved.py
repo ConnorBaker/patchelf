@@ -42,7 +42,15 @@ def build(w):
             d.mkdir(parents=True)
             run(*flags,*extra,"app.c","-Llibraries/"+lib,"-l:"+SONAME,"-o","vexe-lld",cwd=w)
             (w/"vexe-lld").rename(d/"vexe-lld")
-    run(*flags,"vexe.c","-o","vexe",cwd=w)
+    scratch=w/"scratch/verdef-relocate"
+    scratch.mkdir(parents=True)
+    for f in ("vexe.c","vexe.map"):
+        shutil.copyfile(w/f,scratch/f)
+    run("cc","-O0","-no-pie","-fno-pie","-fuse-ld=lld","-rdynamic",
+        "-Wl,--version-script=scratch/verdef-relocate/vexe.map","-o","scratch/verdef-relocate/vexe-lld",
+        "scratch/verdef-relocate/vexe.c",cwd=w)
+    (scratch/"vexe-lld").rename(w/"vexe")
+    assert sha(w/"vexe")=="a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
     for f in ("patchelf.cc","patchelf.h","elf.h"):
         (w/f).write_bytes(run("git","-C",REPO,"show",SHA+":src/"+f).stdout)
     run("c++","-std=c++17","-O1","patchelf.cc","-o","upstream",cwd=w)
@@ -184,6 +192,12 @@ def main(w,candidate):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--candidate",type=Path)
+    parser.add_argument("--candidate-only",action="store_true",help="emit only the additional editor results")
     args=parser.parse_args()
+    if args.candidate_only and not args.candidate:
+        parser.error("--candidate-only requires --candidate")
     with tempfile.TemporaryDirectory(prefix="patchelf-lld-private-package-") as tmp:
-        print(json.dumps(main(Path(tmp),args.candidate.resolve() if args.candidate else None),indent=2,sort_keys=True))
+        report=main(Path(tmp),args.candidate.resolve() if args.candidate else None)
+        if args.candidate_only:
+            report={"subject":report["subjects"]["candidate"],"zlib":report["installed_zlib"]["subjects"]["candidate"]}
+        print(json.dumps(report,indent=2,sort_keys=True))

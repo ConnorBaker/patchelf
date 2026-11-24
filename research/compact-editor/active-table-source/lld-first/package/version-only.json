@@ -1,0 +1,191 @@
+{
+  "subject": {
+    "official_fixture": {
+      "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+      "status": 1
+    },
+    "official_source_sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+    "packages": {
+      "unversioned": {
+        "absent": {
+          "edit": {
+            "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+            "status": 1
+          },
+          "initial_status": 127,
+          "initial_stdout": "",
+          "source": "d859cc0fd0135c094eb3b09fffdd692be565dd2ade55ee1fb40a5897a1b7510f",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 48,
+            "records": [
+              {
+                "auxiliary": [
+                  16,
+                  32
+                ],
+                "header": 0
+              }
+            ]
+          }
+        },
+        "existing": {
+          "edit": {
+            "diagnostic": "",
+            "file": "9240f9543f706bf74930036215989fc1bc962641b28da25a8fe49217f9da9e6b",
+            "status": 0
+          },
+          "final_verdef": 2098164,
+          "initial_status": 0,
+          "initial_stdout": "42 31",
+          "moved_stdout": "42 79",
+          "process": {
+            "debug": 2230744,
+            "live": 1,
+            "old_live": 1,
+            "old_writable": 0,
+            "page": 4096,
+            "phdr": 2097216,
+            "rows": 11,
+            "same_debug": 1,
+            "same_init": 1,
+            "value": 42,
+            "writable": 0
+          },
+          "provider": "lib/libpatchelf-prefix-choice.so.1",
+          "source": "9b25d0f0e345914ec2a5873133a30ff6bae262aa978f7769e4b0ae2053b84465",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 48,
+            "records": [
+              {
+                "auxiliary": [
+                  16,
+                  32
+                ],
+                "header": 0
+              }
+            ]
+          },
+          "withdrawn_status": 127,
+          "wrong_version_status": 0
+        }
+      },
+      "versioned": {
+        "absent": {
+          "edit": {
+            "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+            "status": 1
+          },
+          "initial_status": 127,
+          "initial_stdout": "",
+          "source": "06b7363672368beacf16af2ad95fe188a890bdd17e7b8b7063673a6226b9801d",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 80,
+            "records": [
+              {
+                "auxiliary": [
+                  32
+                ],
+                "header": 0
+              },
+              {
+                "auxiliary": [
+                  48,
+                  64
+                ],
+                "header": 16
+              }
+            ]
+          }
+        },
+        "existing": {
+          "edit": {
+            "diagnostic": "",
+            "file": "afdb7856ed98931f5985fa07cd480ae1c3885910e4d553b85fa772be30da4de1",
+            "status": 0
+          },
+          "final_verdef": 2098164,
+          "initial_status": 0,
+          "initial_stdout": "42 31",
+          "moved_stdout": "42 79",
+          "process": {
+            "debug": 2230808,
+            "live": 1,
+            "old_live": 1,
+            "old_writable": 0,
+            "page": 4096,
+            "phdr": 2097216,
+            "rows": 11,
+            "same_debug": 1,
+            "same_init": 1,
+            "value": 42,
+            "writable": 0
+          },
+          "provider": "lib/libpatchelf-prefix-choice.so.1",
+          "source": "78bba1b537362e75a1bb420366a7b1908e4a72f18143fed2a24f551343aa836e",
+          "source_verdef": 2098164,
+          "verneed": {
+            "bytes": 80,
+            "records": [
+              {
+                "auxiliary": [
+                  32
+                ],
+                "header": 0
+              },
+              {
+                "auxiliary": [
+                  48,
+                  64
+                ],
+                "header": 16
+              }
+            ]
+          },
+          "withdrawn_status": 127,
+          "wrong_version_status": 1
+        }
+      }
+    },
+    "sha256": "89dc803f9bfdcdf737b3ab227461a6f0719ac4671f384e745b6234ab91be90d5"
+  },
+  "zlib": {
+    "existing": {
+      "edit": {
+        "diagnostic": "",
+        "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+        "status": 0
+      },
+      "initial_status": 0,
+      "initial_stdout": "42 1.3 relocated package\n",
+      "moved_stdout": "42 1.3.2 relocated package\n",
+      "process": {
+        "debug": 2231448,
+        "live": 1,
+        "old_live": 1,
+        "old_writable": 0,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "same_debug": 1,
+        "same_init": 1,
+        "value": 42,
+        "writable": 0
+      },
+      "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+      "verdef": 2098292,
+      "withdrawn_status": 127
+    },
+    "first": {
+      "edit": {
+        "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+        "status": 1
+      },
+      "initial_status": 127,
+      "initial_stdout": "",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437"
+    }
+  }
+}
