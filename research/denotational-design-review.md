@@ -1,5 +1,9 @@
 # Reviewing an ELF transformation
 
+## Which version records can share storage?
+
+LLD links each header separately to its successor and its auxiliary list. Following those links restored a real zlib relocation with four more ordinary lines. Requiring physically disjoint records then refused a GNU library whose two definitions agree on one parent. Six extra lines in total allow that shared definition and still reject a neighboring overlap. Test both consumers and report error precedence separately. For first RUNPATH, compare a program reading its compiled DYNAMIC address with the loader-selected table and price each promised read. [Candidate, laws and file executions](compact-editor/active-table-source/lld-first/README.md)
+
 ## Which inputs determine the write?
 
 Changing one GNU_STACK alignment excluded two real libpng edits from the literal source proof. A length-based calculation admits them and preserves every earlier complete file result. On stripped Nix patchelf the same new resource is feasible for a shorter RUNPATH that already fits. Check the assignment before using a geometry witness to predict the public edit. [Whole comparison](compact-editor/active-table-source/README.md)

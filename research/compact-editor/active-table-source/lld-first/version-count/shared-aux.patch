@@ -1,0 +1,51 @@
+--- a/editor/Editor/Versions.lean
++++ b/editor/Editor/Versions.lean
+@@ -6,10 +6,9 @@
+ private abbrev E := Except String
+ abbrev Named (α : Type) := Bool × Nat × α
+ 
+-/-- Each GNU version record ends in a 32-bit offset to its successor. Bound its
+-    payload by that successor so two headers cannot claim the same operand. -/
++/-- Follow the successor offsets in one counted version-record chain. -/
+ def chain {α : Type} (f : Header.Format) (start stop count width : Nat)
+-    (visit : Nat → Nat → Reading (List α)) : Reading (List α) := do
++    (visit : Nat → Nat → Reading (List α)) (maxResults : Option Nat := none) : Reading (List α) := do
+   if count == 0 || start + count * width > stop then throw "invalid version record count"
+   let mut pos := start
+   let mut refs := #[]
+@@ -20,6 +19,7 @@
+     unless (delta == 0) == (i + 1 == count) && pos + width ≤ limit && limit ≤ stop do
+       throw "invalid version record link"
+     refs := refs ++ (← visit pos limit).toArray
++    if maxResults.any (refs.size > ·) then throw "overlapping version records"
+     pos := limit
+   return refs.toList
+ 
+@@ -31,16 +31,22 @@
+   if pos + size > fileSize then throw "version section exceeds file"
+   let read := field f
+   let head := if definition then 20 else 16
+-  chain f pos (pos + size) count head fun base limit => do
++  let auxWidth := if definition then 8 else 16
++  let rows ← chain f pos (pos + size) count head (fun base _ => do
+     unless (← read base 2) == 1 do throw "unsupported version record revision"
+     let n ← read (base + (if definition then 6 else 2)) 2
+     let aux ← read (base + head - 8) 4
+     if aux < head then throw "version auxiliary overlaps header"
+-    let names ← chain f (base + aux) limit n (if definition then 8 else 16) fun a _ => do
++    let names ← chain f (base + aux) (pos + size) n auxWidth fun a _ => do
+       let name := if definition then a else a + 8
+-      return [(false, name, ← nameAt name)]
+-    if definition then return names
+-    return (true, base + 4, ← nameAt (base + 4)) :: names
++      return [(Header.Area.mk a auxWidth, some (false, name, ← nameAt name))]
++    let file ← if definition then pure none else pure (some (true, base + 4, ← nameAt (base + 4)))
++    return (Header.Area.mk base head, file) :: names) (some (size / 8))
++  let sorted := rows.mergeSort (fun a b => a.1.pos ≤ b.1.pos)
++  let aux := fun (r : Header.Area × Option (Named α)) => r.2.any (fun v => !v.1)
++  unless (sorted.zip sorted.tail).all (fun (a,b) => a.1.stop ≤ b.1.pos ||
++    (definition && aux a && aux b && a.1.pos == b.1.pos)) do throw "overlapping version records"
++  return rows.filterMap Prod.snd
+ 
+ def sites (f : Header.Format) (fileSize pos size count : Nat) (definition : Bool) :=
+   layout (fun _ => pure ()) f fileSize pos size count definition

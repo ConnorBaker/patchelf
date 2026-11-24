@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 ]]; then
+    echo "usage: build-version-reader OUTPUT" >&2
+    exit 2
+fi
+output=$1
+here=$(cd -- "$(dirname -- "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+stage=$(mktemp -d "${TMPDIR:-/tmp}/patchelf-version-reader.XXXXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+git -C "$repo" archive 392703b1941fe471ac03553830d08214620cf00a editor | tar -x -C "$stage"
+(
+    cd "$stage"
+    git apply "$here/version-count/shared-aux.patch"
+    test "$(git hash-object editor/Editor/Versions.lean)" = d061821da0b147a09c8239f1652f7008665c606d
+    cd editor
+    lake build patchelf
+)
+built="$stage/editor/.lake/build/bin/patchelf"
+install -m 755 -- "$built" "$output"

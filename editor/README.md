@@ -4,6 +4,8 @@ The Lean command edits the interpreter, SONAME, search paths and dependencies of
 
 The release record gives the measured size of the executable and its registered proofs, the exact upstream revision, and the per-script test coverage. Measurements further down describe the revisions named alongside them. [Current release and open obligations](../research/current-plan.json)
 
+The version-reader candidate builds the ordinary CLI with support for LLD's separated version headers and auxiliary records. On the tested AArch64 host it relocates a versioned consumer from Ubuntu zlib to Nix zlib. Its first-RUNPATH and shared-record limits are recorded with its digest and build recipe. [Candidate and verification](../research/compact-editor/active-table-source/lld-first/README.md)
+
 ## Build and run
 
 Build on Linux with a C++ compiler and the pinned Lean toolchain. The resulting executable is `.lake/build/bin/patchelf`. The tested AArch64 binary links against the system glibc libraries. A copy moved to a different directory set and printed a GNU library's RUNPATH with only `PATH` and `LC_ALL` in its environment. Tracing file opens during that invocation found no Lean toolchain or build-tree lookup.

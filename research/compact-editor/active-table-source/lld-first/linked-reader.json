@@ -1,0 +1,78 @@
+{
+  "cases": {
+    "existing": {
+      "editors": {
+        "candidate": {
+          "guest": {
+            "status": 0,
+            "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+            "symbol": "0x220bf0"
+          },
+          "sha256": "675150c92c8af270f5173b4405fa45c411046f33244cd92f0e613c5472916821",
+          "status": 0,
+          "stderr": ""
+        },
+        "selected": {
+          "guest": {
+            "status": 0,
+            "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+            "symbol": "0x220bf0"
+          },
+          "sha256": "675150c92c8af270f5173b4405fa45c411046f33244cd92f0e613c5472916821",
+          "status": 0,
+          "stderr": ""
+        },
+        "upstream": {
+          "guest": {
+            "status": 0,
+            "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+            "symbol": "0x220bf0"
+          },
+          "sha256": "c5feef3bc06f632a17e68312a17a0672c3899d84ce1dfd7d36bdc9ed041995fd",
+          "status": 0,
+          "stderr": ""
+        }
+      },
+      "original": {
+        "status": 0,
+        "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked=/short active=/short value=42",
+        "symbol": "0x220bf0"
+      },
+      "sha256": "162725d36eebe5ad5792f192bc09d2547d05dba597d23ae952b7cd71f4c91f8b"
+    },
+    "first": {
+      "editors": {
+        "candidate": {
+          "status": 1,
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "selected": {
+          "status": 1,
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "upstream": {
+          "guest": {
+            "status": 1,
+            "stdout": "linked_table=0x220bf0 active_table=0x1f0698 linked= active=/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr value=42",
+            "symbol": "0x220bf0"
+          },
+          "sha256": "87a52f9c5b32d04032b406932b2935381a1e67de6fee8d78ed22f86833ad0ee4",
+          "status": 0,
+          "stderr": ""
+        }
+      },
+      "original": {
+        "status": 0,
+        "stdout": "linked_table=0x220bf0 active_table=0x220bf0 linked= active= value=42",
+        "symbol": "0x220bf0"
+      },
+      "sha256": "8cae073e7b2ea5886557a2c06fd8a20c67784f0b4b0c525a145b26c06cd5b18f"
+    }
+  },
+  "native": {
+    "candidate": "0387d0b558d7cbe801139e43447b1f805d505750f35d6a527e297d84cffe6c0d",
+    "selected": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+    "upstream": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c"
+  },
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}
