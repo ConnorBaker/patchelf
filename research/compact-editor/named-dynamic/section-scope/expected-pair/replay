@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+pin=fd0e939c8d4937ed62097594a6cff262b8187935
+hist=510192a2d8c95c069348514caa1c2909c4867dd7
+test "$(lean -g)" = b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a
+work=$(mktemp -d)
+trap 'rm -r -- "$work"' EXIT
+archive () { git -C "$repo" archive "$1" editor | tar -x -C "$work"; }
+build () { (cd "$work/editor" && lake build patchelf); }
+save () { cp "$work/editor/.lake/build/bin/patchelf" "$work/$1"; }
+archive "$hist"
+build
+save previous
+archive "$pin"
+build
+save selected
+pair="$repo/research/compact-editor/shared-path-inventory/source-capacity/retired-extents/expected-pair"
+cd "$work"
+git apply "$pair/strict.patch"
+build
+save strict
+cp editor/Editor/Dynamic.lean strict-source
+archive "$pin"
+git apply "$here/distribution.patch"
+build
+cd editor
+dep="$repo/editor/proofs/.lake/packages/batteries"
+if test -d "$dep"; then
+    test "$(git -C "$dep" rev-parse HEAD)" = 4af7237d146261353907b06a01b6f3fc06cfa067
+    mkdir -p proofs/.lake/packages
+    ln -s "$dep" proofs/.lake/packages/batteries
+fi
+./proofs/check
+lake -d proofs env lean "$here/Types.lean" > "$work/types.txt"
+test "$(sha256sum "$work/types.txt" | cut -d' ' -f1)" = a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef
+candidate="$PWD/.lake/build/bin/patchelf"
+python3 -B "$here/controls.py" "$work/selected" "$work/strict" "$work/previous" "$PWD"
+for base in "$work/strict" "$work/selected"; do
+    python3 -B "$here/../packages.py" "$base" "$candidate" > "$work/actual.json"
+    cmp "$work/actual.json" "$here/../results.json"
+done
+lib="$PWD/.lake/build/lib/lean"
+export LEAN_PATH="$work:$work/compare:$(lake -d proofs env printenv LEAN_PATH)"
+cd "$work"
+mkdir -p compare/Editor
+for f in "$lib/Editor/"*; do
+    case "$(basename "$f")" in Dynamic.*) continue;; esac
+    ln -s "$f" compare/Editor/
+done
+python3 -B "$here/extract.py" editor/Editor/Dynamic.lean strict-source compare/Editor/Dynamic.lean
+(cd compare && lean -o Editor/Dynamic.olean Editor/Dynamic.lean)
+git -C "$repo" show "$pin":research/compact-editor/strict-shorter/Win.lean > Win.lean
+for m in Win SectionMeaning Sites Guard Clients PublicScope Retaining CoreReads; do
+    if test "$m" = CoreReads; then cp "$here/$m.lean" .
+    elif test "$m" != Win; then cp "$here/../$m.lean" .; fi
+    lean -DwarningAsError=true -o "$m.olean" "$m.lean"
+done
+leanchecker --fresh CoreReads
+sha256sum previous selected strict "$candidate"

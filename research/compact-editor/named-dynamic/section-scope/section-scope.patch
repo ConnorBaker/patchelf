@@ -1,0 +1,237 @@
+--- a/editor/Editor/Section.lean
++++ b/editor/Editor/Section.lean
+@@ -13,15 +13,18 @@
+   Header.check head
+   Header.table src head program
+ 
++abbrev Scope := Array Entry × ByteArray
++
+ /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
+-def findNamed? (name : ByteArray) (entries : Array Entry) (names : ByteArray) : E (Option Entry) := do
+-  for s in entries[1:] do
+-    if (← StringPool.lookup names s.nameIndex) == name then return some s
++def Scope.lookup? (scope : Scope) (name : ByteArray) : E (Option Entry) := do
++  for s in scope.1[1:] do
++    if (← StringPool.lookup scope.2 s.nameIndex) == name then return some s
+   return none
+ 
+-def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+-  if let some s ← findNamed? name table.2 names then return s
+-  throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
++def Scope.lookup (scope : Scope) (name : ByteArray)
++    (missing : Unit → String := fun _ => s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'") : E Entry := do
++  let some s ← scope.lookup? name | throw (missing ())
++  return s
+ 
+ structure Site where
+   table : Table
+@@ -35,28 +38,30 @@
+   unless n.kind == 3 do throw "invalid section name table"
+   return n
+ 
+-private def nameArea (head : ByteArray) (t : Table) : E Area := return (← stringTable head t.2).file
++/-- Use an SHT already selected on this file without reading its headers again. -/
++def inSections (src : ByteArray) (ss : Array Entry) : E Scope := do
++  return (ss,(← stringTable (src.extract 0 64) ss).file.bytes src)
+ 
+-def named? (src name : ByteArray) : E (Option Entry) := do
+-  let t ← rows src false
+-  findNamed? name t.2 ((← nameArea src t).bytes src)
++def scope (src : ByteArray) : E Scope := do inSections src (← rows src false).2
++
++def named? (src name : ByteArray) : E (Option Entry) := do (← scope src).lookup? name
++def namedEntry (src name : ByteArray) : E Entry := do (← scope src).lookup name
+ 
+ def site (src name : ByteArray) : E Site := do
+   let t ← rows src false
+-  let n ← nameArea (src.extract 0 64) t
+-  let s ← findNamed name t (n.bytes src)
+-  return ⟨t,n,s⟩
++  let ns := (← stringTable (src.extract 0 64) t.2).file
++  return ⟨t,ns,← Scope.lookup (t.2,ns.bytes src) name⟩
+ 
+-def namedEntry (src name : ByteArray) : E Entry := do return (← site src name).entry
++private theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
++    (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) :
++    (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 := by
++  have past : 64 ≤ pre.size := (by simpa only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] using free : _ ∧ _).1
++  exact (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
+ 
+ theorem rows_frame (pre old new post : ByteArray) (same : new.size = old.size)
+     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) (program : Bool) :
+     rows (pre ++ new ++ post) program = rows (pre ++ old ++ post) program := by
+-  have past : 64 ≤ pre.size := by
+-    simp only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] at free
+-    exact free.1
+-  have head := (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
+-  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
++  have head := header_frame pre old new post same free
+   have tab := Header.table_replace pre old new post same free program
+   rw [head] at tab
+   simp only [rows,head,tab]
+@@ -66,23 +71,15 @@
+     (selected : site (pre ++ old ++ post) name = .ok s)
+     (coversNames : s.names.stop ≤ pre.size ∨ pre.size+old.size ≤ s.names.pos) :
+     site (pre ++ new ++ post) name = .ok s := by
+-  have past : 64 ≤ pre.size := by
+-    simp only [Header.directoryFree,Bool.and_eq_true,decide_eq_true_eq] at free
+-    exact free.1
+-  have head := (Area.mk 0 64).bytes_replace pre old new post same (.inl past)
+-  change (pre ++ new ++ post).extract 0 64 = (pre ++ old ++ post).extract 0 64 at head
+-  have tab := rows_frame pre old new post same free false
+-  cases ht : rows (pre ++ old ++ post) false with
+-  | error e => simp [site,ht,bind,Except.bind] at selected
+-  | ok t =>
+-    cases hn : nameArea ((pre ++ old ++ post).extract 0 64) t with
+-    | error e => simp [site,ht,hn,bind,Except.bind] at selected
+-    | ok n =>
+-      cases hs : findNamed name t (n.bytes (pre ++ old ++ post)) with
+-      | error e => simp [site,ht,hn,hs,bind,Except.bind] at selected
+-      | ok e =>
+-        simp [site,ht,hn,hs,bind,Except.bind,pure,Except.pure] at selected
+-        subst s
+-        simp [site,tab,head,ht,hn,n.bytes_replace pre old new post same coversNames,hs,bind,Except.bind,pure,Except.pure]
++  simp only [site,rows_frame pre old new post same free,header_frame pre old new post same free] at *
++  cases ht : rows (pre++old++post) false <;> simp [ht,bind,Except.bind] at selected ⊢
++  rename_i t
++  cases hn : stringTable ((pre++old++post).extract 0 64) t.2 <;> simp [hn] at selected ⊢
++  rename_i names
++  cases hs : Scope.lookup (t.2,names.file.bytes (pre++old++post)) name <;> simp [hs,pure,Except.pure] at selected
++  subst s
++  rw [names.file.bytes_replace pre old new post same coversNames,hs]
++  rfl
++
+ 
+ end Editor.Section
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -46,18 +46,10 @@
+   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
+   scanWords f bytes (bytes.size/stride) 0 []
+ 
+-/-- First named owners share a section directory and its section-name table. -/
+-def namedScope (src : ByteArray) : E (Array Entry × ByteArray) := do
+-  let (_,ss) ← Section.rows src false
+-  return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
+-
+-private abbrev namedIn? (scope : Array Entry × ByteArray) (s : String) :=
+-  Section.findNamed? s.toUTF8 scope.1 scope.2
+-
+-def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
+-  let some e ← namedIn? scope s
+-    | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+-  return e
++abbrev namedScope := Section.scope
++private abbrev namedIn? (scope : Section.Scope) (s : String) := scope.lookup? s.toUTF8
++def namedIn (scope : Section.Scope) (s : String) :=
++  scope.lookup s.toUTF8 fun _ => s!"cannot find section '{s}'. The input file is most likely statically linked"
+ 
+ private def withNamedInput (src : ByteArray) (noBits : Option α)
+     (read : Entry → Entry → ByteArray → E α) : E α := do
+@@ -171,14 +163,14 @@
+   | _ => throw "requires one PT_DYNAMIC"
+ 
+ private def geometryOwners (tables : Section.Table × Section.Table) : Reading (Header.Format × Entry × Entry) := do
+-  let ((_,ps),(sht,ss)) := tables
++  let ((_,ps),(_,ss)) := tables
+   let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
+   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
+   let some st := ss[dyn.info]? | throw "missing linked string table"
+   if (← programFor ps dyn).isNone then
+     let names ← Section.stringTable (← Acquisition.fetch ⟨0,64⟩) ss
+     for (name,entry) in [(".dynamic",dyn),(".dynstr",st)] do
+-      let actual ← Section.findNamed name.toUTF8 (sht,ss) (← Acquisition.fetch names.file)
++      let actual ← Section.Scope.lookup (ss,← Acquisition.fetch names.file) name.toUTF8
+       require (actual.base == entry.base) "named DYNAMIC/string table owners differ"
+   require (st.kind == 3) "DYNAMIC owners differ"
+   return (f,dyn,st)
+@@ -219,6 +211,10 @@
+ 
+ def read (b : ByteArray) : E Names := do (← image b).names
+ 
++/-- Public section names can elect rows independently of the linked DYNAMIC owners. -/
++private def namedPair (s : Section.Scope) : E (Entry × Entry) := do
++  return (← s.lookup ".dynamic".toUTF8, ← s.lookup ".dynstr".toUTF8)
++
+ private def Image.has (v : Image) (tag : Nat) := v.active.any (·.tag == tag)
+ 
+ /-- A checked SET or first ADD can reread a distinct named pool after writing the path. -/
+@@ -1186,8 +1182,8 @@
+   let sym ← unique (v.ss.toList.filter (·.kind == 11)) "missing or ambiguous DYNSYM"
+   require (sym.info == v.dynamic.info && !(v.ss.any fun s => s.kind == 2 && s.info == sym.info))
+     "unsupported shared symbol-name pool"
+-  let names := (← Section.stringTable src v.ss).file.bytes src
+-  let named := fun (n : String) => (·.map Entry.base) <$> Section.findNamed? n.toUTF8 v.ss names
++  let scope ← Section.inSections src v.ss
++  let named := fun (n : String) => (·.map Entry.base) <$> scope.lookup? n.toUTF8
+   require ((← named ".dynstr") == some v.strtab.base) "named and runtime string tables differ"
+   let mut version := none
+   let mut hashes := []
+@@ -1267,15 +1263,16 @@
+     (request : Request) (keepPool : Bool) : E Writes := do
+   if !keepPool then return retire v src spans refs request
+   if refs.all (fun r => request (r.role,r.name) == (r.role,r.name)) then return []
+-  require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
+-    (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
++  let scope ← Section.inSections src v.ss
++  let (dynamic,strings) ← namedPair scope
++  require (dynamic.base == v.dynamic.base && strings.base == v.strtab.base) "named old-path owners disagree"
+   let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
+   if paths.isEmpty then return []
+   let [path] := paths | throw "old-section SET requires one pathname"
+   let stop := path.index+path.name.size
+   let mut sources : List Area := []
+   for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
+-    if let some s ← Section.named? src n.toUTF8 then
++    if let some s ← scope.lookup? n.toUTF8 then
+       require (s.kind == k && (k != 11 || s.info == v.dynamic.info)) "named original string owners disagree"
+       if s.info == v.dynamic.info then sources := s.file :: sources
+   let mut shared := refs.any (fun r => r.index+r.name.size == stop &&
+@@ -1340,8 +1337,8 @@
+   let out := emit src (indices ++ atSource ++ placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+   if keepPool && wanted != old then
+-    require ((← Section.namedEntry out ".dynamic".toUTF8).base == fresh.dynamic.base &&
+-      (← Section.namedEntry out ".dynstr".toUTF8).base == fresh.strtab.base &&
++    let (dynamic,strings) ← namedPair (← Section.inSections out fresh.ss)
++    require (dynamic.base == fresh.dynamic.base && strings.base == fresh.strtab.base &&
+       fresh.dynamic.file == v.dynamic.file) "changed retained DYNAMIC owners"
+     let fields ← poolFields v src fresh.strtab.file.pos fresh.strtab.va fresh.strtab.file.len
+     let staged := emit src (indices ++ fields)
+@@ -1818,9 +1815,8 @@
+ /-- File consumers of the two sections replaced by a first dynamic name. -/
+ def originalSections (src : ByteArray) : E (List (Area × ByteArray)) := do
+   let v ← image src
+-  let named ← [".dynamic", ".dynstr"].mapM fun name => do
+-    return (← Section.namedEntry src name.toUTF8).file
+-  return (v.dynamic.file :: v.strtab.file :: named).eraseDups.map fun a => (a,a.bytes src)
++  let (dynamic,strings) ← namedPair (← Section.inSections src v.ss)
++  return [v.dynamic.file,v.strtab.file,dynamic.file,strings.file].eraseDups.map fun a => (a,a.bytes src)
+ 
+ def originalReads (src out : ByteArray) : Prop :=
+   ∃ areas, originalSections src = .ok areas ∧ areas.all (fun (a,bytes) => a.bytes out == bytes) = true
+--- a/editor/Editor/SymbolVersion.lean
++++ b/editor/Editor/SymbolVersion.lean
+@@ -8,9 +8,8 @@
+ /-- First named section for each upstream input role. The version belongs to the
+     dynamic-symbol ordinal, including undefined imports and hidden versions. -/
+ def named (src : ByteArray) : E (Header.Entry × Reading) := do
+-  let t ← Section.rows src false
+-  let names := (← Section.stringTable src t.2).file.bytes src
+-  let entry := fun (n : String) => Section.findNamed n.toUTF8 t names
++  let scope ← Section.scope src
++  let entry := fun (n : String) => scope.lookup n.toUTF8
+   let str ← entry ".dynstr"
+   let sym ← entry ".dynsym"
+   let ver ← entry ".gnu.version"
+--- a/editor/proofs/Named.lean
++++ b/editor/proofs/Named.lean
+@@ -39,7 +39,7 @@
+   let scope := (sh.2,Fit.projected src ws names.file)
+   have tableAt : table out (head.bytes src) false = .ok sh := hs
+   have scopeAt : namedScope out = .ok scope := by
+-    simp only [namedScope,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
++    simp only [namedScope,Section.scope,Section.inSections,Section.rows,hdr,ok,tableAt,hn,bind,Except.bind,pure,Except.pure]
+     rw [show names.file.bytes out = _ from Fit.window src ws names.file bn]
+   let ⟨dyn,hd⟩ ← acquire (namedIn scope ".dynamic")
+   let ⟨str,ht⟩ ← acquire (namedIn scope ".dynstr")

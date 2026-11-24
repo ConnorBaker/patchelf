@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+set -eu
+here=$(cd "$(dirname "$0")" && pwd)
+repo=$(git -C "$here" rev-parse --show-toplevel)
+pin=510192a2d8c95c069348514caa1c2909c4867dd7
+test "$(lean -g)" = b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a
+work=$(mktemp -d)
+trap 'rm -r -- "$work"' EXIT
+git -C "$repo" archive "$pin" editor | tar -x -C "$work"
+cd "$work/editor"
+lake build patchelf
+cp .lake/build/bin/patchelf "$work/before"
+cd "$work"
+git apply "$here/section-scope.patch"
+cd editor
+lake build patchelf
+dep="$repo/editor/proofs/.lake/packages/batteries"
+if test -d "$dep"; then
+    test "$(git -C "$dep" rev-parse HEAD)" = 4af7237d146261353907b06a01b6f3fc06cfa067
+    mkdir -p proofs/.lake/packages
+    ln -s "$dep" proofs/.lake/packages/batteries
+fi
+./proofs/check
+actual="$PWD/.lake/build/bin/patchelf"
+python3 -B "$here/packages.py" "$work/before" "$actual" > "$work/results.json"
+cmp "$work/results.json" "$here/results.json"
+sha256sum "$work/before" "$actual"
+export LEAN_PATH="$work:$(lake -d proofs env printenv LEAN_PATH)"
+cd "$work"
+git -C "$repo" show "$pin":research/compact-editor/strict-shorter/Win.lean > Win.lean
+for mod in Win SectionMeaning Sites Guard Clients PublicScope Retaining; do
+    if test "$mod" != Win; then cp "$here/$mod.lean" .; fi
+    lean -DwarningAsError=true -o "$mod.olean" "$mod.lean"
+done
+leanchecker --fresh Retaining
