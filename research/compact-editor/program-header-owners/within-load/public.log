@@ -1,0 +1,54 @@
+SHA-256 b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a 2416e427e3ba90ca87f75d3505380b87eb6366adc71899c512c6aecc7e485cfc 318aedb2e384b9eb0adb84f1da0eb9007cc18537a61894dcbe8b6e9565bf03a2 7739a730e795e7c036b7b47df6b73a8ac2a59f5c4c28239cbaf4bbdef54fa607 9196f3ec84a16fe930c6f5006293874c73df62035efe201e33d1f2f0014c964c
+official base refuses overlapping owners and preserves sentinel
+official weak old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+official pool old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+official common old file/object/mapped section unchanged True headers 4 tail_in_buf 1 ends_at_neighbor 1 provider 23
+official C++ old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+tail-object base refuses overlapping owners and preserves sentinel
+tail-object weak old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+tail-object pool old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+tail-object common old file/object/mapped section unchanged True headers 4 tail_in_buf 1 ends_at_neighbor 1 provider 23
+tail-object C++ old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+tail-name base refuses overlapping owners and preserves sentinel
+tail-name weak old file/object/mapped section unchanged False headers 4 tail_in_buf 1 ends_at_neighbor 1 provider 23
+tail-name pool old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+tail-name common old file/object/mapped section unchanged True headers 4 tail_in_buf 1 ends_at_neighbor 1 provider 23
+tail-name C++ old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+nearly base refuses overlapping owners and preserves sentinel
+nearly weak refuses overlapping owners and preserves sentinel
+nearly pool refuses overlapping owners and preserves sentinel
+nearly common refuses overlapping owners and preserves sentinel
+nearly C++ old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+different base refuses overlapping owners and preserves sentinel
+different weak old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+different pool refuses overlapping owners and preserves sentinel
+different common refuses overlapping owners and preserves sentinel
+different C++ old file/object/mapped section unchanged True headers 5 tail_in_buf 0 ends_at_neighbor 0 provider 23
+normal base --add-debug-tag patchelf: uninspected DYNAMIC readers
+normal pool --add-debug-tag original reads kept, headers 6 tail_in_buf 1 ends_at_neighbor 1
+normal common --add-debug-tag original reads kept, headers 6 tail_in_buf 1 ends_at_neighbor 1
+normal base --no-default-lib patchelf: uninspected DYNAMIC readers
+normal pool --no-default-lib original reads kept, headers 6 tail_in_buf 1 ends_at_neighbor 1
+normal common --no-default-lib original reads kept, headers 6 tail_in_buf 1 ends_at_neighbor 1
+normal base --build-resolution-cache patchelf: overlapping ELF owners
+normal pool --build-resolution-cache original reads kept, headers 7 tail_in_buf 0 ends_at_neighbor 0
+normal common --build-resolution-cache original reads kept, headers 7 tail_in_buf 0 ends_at_neighbor 0
+normal base --set-interpreter patchelf: uninspected interpreter memory readers
+normal pool --set-interpreter original reads kept, headers 7 tail_in_buf 0 ends_at_neighbor 0
+normal common --set-interpreter original reads kept, headers 7 tail_in_buf 0 ends_at_neighbor 0
+different-origin base --add-debug-tag patchelf: uninspected DYNAMIC readers
+different-origin pool --add-debug-tag patchelf: uninspected DYNAMIC readers
+different-origin common --add-debug-tag patchelf: uninspected DYNAMIC readers
+different-origin base --no-default-lib patchelf: uninspected DYNAMIC readers
+different-origin pool --no-default-lib patchelf: uninspected DYNAMIC readers
+different-origin common --no-default-lib patchelf: uninspected DYNAMIC readers
+different-origin base --build-resolution-cache patchelf: overlapping ELF owners
+different-origin pool --build-resolution-cache patchelf: overlapping ELF owners
+different-origin common --build-resolution-cache patchelf: overlapping ELF owners
+different-origin base --set-interpreter patchelf: uninspected interpreter memory readers
+different-origin pool --set-interpreter patchelf: uninspected interpreter memory readers
+different-origin common --set-interpreter patchelf: uninspected interpreter memory readers
+same original and request, witnessed pool extension preserves file bytes, mapped bytes, neighbor and active PHT sharing headers 4 tail_in_buf 1 ends_at_neighbor 1
+pinned official script base 1
+pinned official script common 0
+pinned official script C++ 0

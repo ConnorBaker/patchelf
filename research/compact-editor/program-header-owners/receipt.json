@@ -1,0 +1,37 @@
+{
+  "base": "18b26c3642f3080770eb446515201fa425719737",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "lean": "4.36.0-rc2",
+  "nativeSHA256": {
+    "selected": "b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a",
+    "weak": "2416e427e3ba90ca87f75d3505380b87eb6366adc71899c512c6aecc7e485cfc",
+    "pool": "318aedb2e384b9eb0adb84f1da0eb9007cc18537a61894dcbe8b6e9565bf03a2",
+    "nonempty": "c27b6cf74440e4832115efa8465f3c0cf97590719ae0ffc00fdb6f4bb1e30a14",
+    "common": "0a6a2751a6032af92f32c662d120ca8c598408bf3dea9ec512397100a7d47cff",
+    "withinLoad": "7739a730e795e7c036b7b47df6b73a8ac2a59f5c4c28239cbaf4bbdef54fa607",
+    "independent archive build": "7739a730e795e7c036b7b47df6b73a8ac2a59f5c4c28239cbaf4bbdef54fa607",
+    "upstream": "9196f3ec84a16fe930c6f5006293874c73df62035efe201e33d1f2f0014c964c"
+  },
+  "proofScope": "Empty.lean compiles against base and withinLoad; rejected-empty.patch fails its second example. No general constructive allocation theorem is claimed.",
+  "tests": {
+    "Empty.lean": "baa0ada3ef316336f2ff08d3d5e6e9a38765a07410bf7e3fb8f3aea2b740206b",
+    "check.py": "0445c65fdc556ad3967f70cff162a5ce087d63893c5d28b4cf985e476dd28611",
+    "relation.c": "d428110cdebbae6edcef1ad8b1d03034c03ea2c46db0cbe842b260e41293450b",
+    "results.log": "cbeb4ef39a7d602d45c4cfdc0d9a6ce8dd89b6d8b7550befa1b64a7935bc382f",
+    "within-load/check.py": "8fe353c5fbd39b8189b05f22dcf091622c33af58911a56e5336ffc90e024a09c",
+    "within-load/results.log": "b210f18d1c9c06909b0de4cba968566d977d9f382653d0e688ce81a7f77e0831",
+    "within-load/public.log": "a79c1c4e7c568155950a980cc15adf7565a304c011ec211578a5ebc1e8c47e1a",
+    "rejected-empty.log": "491bbfb1e2d71ff2bb0cd481197ee41b8193149660c37ec415c2b304e9728c25"
+  },
+  "patches": {
+    "weak.patch": "a4a7d6de3387172604c0cf3a5b3237fcfb024bd3c0b7d41a780eca697a0578c8",
+    "pool.patch": "efb31f3ea8c72ae0ce5fd8cf1b3406af6a0bc55857f675b9ecc7c6ddbbe61fa6",
+    "rejected-empty.patch": "767271a5886152d8ceea73dd751c9ebe53a141c70ecf76986066ebbb23fc2867",
+    "editor.patch": "1b656a8a8960c9e9e0a55f15a826bc74872de8738b26db0e2397f478b8747bb5",
+    "within-load/command.patch": "a27c2d4b6fc9025992cdd5818bad249c83fae693b77517713c9d65b64c460c3c"
+  },
+  "sourceSHA256": {
+    "Header.lean": "623a7eff8a20f3fce2e0efb21a8641181cb63bc21c7d5d234b791453632eaeea",
+    "Dynamic.lean": "37a3fe8862e770bcc83dc26516664dee60795efb50426d9c0f715469d945cdbc"
+  }
+}

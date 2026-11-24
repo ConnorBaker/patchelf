@@ -1,0 +1,46 @@
+# A program directory embedded in a GNU package section
+
+The official `pht-collision.sh` failed on the ordinary `--add-needed libfoo.so` invocation. Its setup copies the active program-header table (PHT) into the end of the 1,024-byte exported `phdr_buf` section, immediately before a second export containing sixteen z characters. On AArch64 the four 56-byte rows occupy offsets 130624–130848 in the replayed DSO. The previous Lean image reader rejects overlap between any file section and the PHT, before considering the requested string or the effect of a placement. The final candidate passes the unchanged upstream script and loads the dependency. The package's original file bytes, virtual bytes, program-header count and the table's relation to the two exported symbols all survive on this source. [Pinned upstream script](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/pht-collision.sh) · [Ordinary script and process outputs](within-load/public.log) · [Final candidate](within-load/command.patch)
+
+## Which readings distinguish the designs?
+
+A section has a file interval and a virtual interval. `dl_iterate_phdr` publishes the active program directory. Independently, `dlsym` can publish a pointer into the original storage, even for STT_NOTYPE. Our probe reopens the ELF header, checks the declared count and stride, and verifies that the file offset maps through a LOAD to the directory pointer glibc actually returned. It tests whether the complete active table fits within the exported buffer and ends at the second symbol. Separate reads cover all bytes in the original section on disk, the live section at its declared address, the live exported buffer and its neighbor. Removing the newly added library prevents loading. [Native relation reader](relation.c) · [File, virtual and provider checks](check.py) · [Earlier page-alias findings](../armhf-interpreter-prefix/joint-placement/page-alias/README.md)
+
+| Ordinary ADD on original DSO | Program headers | Original buffer bytes | Active PHT still ends at the neighboring symbol | Loaded provider |
+|---|---:|---|---|---:|
+| Previous Lean command | 4 on input | Destination preserved on refusal | Input relation retained | Not published |
+| First common-reader candidate | 5 | Retained | No | 23 |
+| Candidate extending the pool within the existing LOAD | 4 | Retained | Yes | 23 |
+| Pinned upstream C++ | 5 | Retained | No | 23 |
+
+The distinction also appears on a nearby source where the LOAD has room to extend. Keep `phdr_buf` as an STT_OBJECT and its original bytes already participate in the allocator's retention check. Changing only its type in both symbol tables to STT_NOTYPE preserves the functioning `dlsym` read. Simply relaxing the overlap check then admits a tail allocation that changes the old buffer even though the sixteen z characters and the new dependency remain correct. The common-reader correction enrolls the covering section independently of symbol type. In that version fresh allocation can still lose the relation between the active program directory and the old buffer. The earlier research on AT_PHDR and relocation destinations anticipated this distinction. [Weak alternative](weak.patch) · [Matched controls](results.log) · [Earlier shared allocation](../armhf-interpreter-prefix/joint-placement/one-window/shared-allocator/README.md)
+
+## Ordinary construction and limits
+
+The successful allocator allows an existing string pool to grow within its current file-backed LOAD. On this package the ten zero bytes beyond .dynstr can hold the terminated libfoo.so. The normal public command appends the suffix and updates the size field in the named section and the DYNAMIC table. It leaves the original LOAD and PHT rows byte-identical. The candidate shares the checks for page mappings, directory and section ownership, foreign segments, physical padding and retained values with the existing allocation policy. This choice is enabled for the dynamic string pool. The interpreter caller keeps its previous default. [Final patch](within-load/command.patch) · [First source-specific feasibility check](check.py) · [Normal entry-point replay](within-load/check.py)
+
+An additional exported one-byte STT_OBJECT exercises two boundaries in that mapped padding. On the first new character it must keep zero. The in-place assignment would write an l, so the candidate uses the five-header fallback and the object still reads zero. On the new string's terminating byte, both original and proposed values are zero and the four original headers serve the request. Giving a distinct file section that last byte selects the fallback again. The test checks the actual exported value, its fixed file byte, the provider call, the PHT pointer and identical output from bare and combined print/edit commands. Its first fixture placed the watcher's original definition in a new .rodata section immediately following .dynstr. That independently occupied the test interval. Placing that definition in .adjacent_data let the changed and equal original subscriptions distinguish the policies. [All boundary comparisons](within-load/results.log)
+
+The shared-image exception covers a PROGBITS section that contains the complete PHT and whose declared file bytes and virtual address agree in the original compatible page worlds. Change only the section's virtual origin by one and the original file and process readings differ. Remove just the last byte from its declared extent and it only partially covers the PHT. Both inputs still refuse in the candidate. The raw file selectors in the numeric and cache writers and the interpreter placement checks continue to check their own intervals. A second GNU DSO adds a dependency, a RUNPATH, a build ID and an interpreter. The candidate passes DEBUG/FLAGS_1 insertion, cache BUILD and interpreter changes on the coherent source, and the different-origin variant preserves the output sentinel. Numeric insertion keeps the directory relation. Cache and interpreter growth can relocate it. [Four public families](within-load/public.log) · [Earlier terminal-row policy](../foreign-path-inventory/terminal-policy/README.md)
+
+For a real directory, `Header.table` checks the declared stride before its loop decodes exactly the declared count, starting at the declared offset. No first row exists for an empty array. The first common-support draft used a failing Option bind on row zero and changed the separately callable `memorySupport` from successful empty support to none. The final optional traversal restores that source. The two executable Lean checks use an ELF64 header declaring offset 64, stride 56 and count zero. They compile against both the original and final sources and distinguish the rejected draft. This is a direct helper-domain check. The public general table parser has its own nonempty-count requirement. [Concrete Lean comparison](Empty.lean) · [Rejected draft result](rejected-empty.log) · [Source decoder](../../../editor/Editor/Header.lean)
+
+## Matched costs and reproduction
+
+| Built from 18b26c364 | Ordinary project Lean lines | Native digest prefix |
+|---|---:|---|
+| Baseline | 3,336 | b75db648 |
+| Weak overlap relaxation | 3,336 | 2416e427 |
+| Pool-local reading | 3,339 | 318aedb2 |
+| Common reading with empty-table correction | 3,340 | 0a6a2751 |
+| Common reading and within-LOAD pool growth | 3,344 | 7739a730 |
+
+The final increase is four lines in Dynamic and four in Header. The 66-line C adapter and 16-line Lake configuration are the same. These are command-import costs at different observed behavior. The source examples establish concrete admissions and refusals. A general source-success theorem, coupled-identity law and proof-cost improvement remain open. This packet measures ordinary linked GNU packages on AArch64. Its new measurements do not establish results for every Nix or Conda package or for a store reference scanner. The earlier package and scanner receipts cover their own binaries. [Baseline cost](../resolution-note/section-owners/absent/README.md) · [Prior package/storage controls](../shared-path-inventory/no-clobber/reback/README.md) · [Native hashes and source receipts](receipt.json)
+
+Each patch in this directory applies individually to an export of `git archive 18b26c364 editor`. The exact successful variant is within-load/command.patch. A second empty extraction reproduced the full native SHA-256 from the patch with Lean 4.36.0-rc2. Run `lake build` from each extracted editor directory. Run the focused tests below from this packet with a native AArch64 GNU compiler, glibc and upstream `2b4b49d36`. The check compiles the upstream fixture from its pinned source and runs the unchanged shell test through its shebang, including its error-exit behavior. Running it as `sh pht-collision.sh` omits the shebang's -e and can falsely report success after a refused ADD. Each Python invocation cleans its private fixtures. [Release manifest](receipt.json) · [Exact selected patch](within-load/command.patch) · [Prior official and runtime tests](check.py)
+
+```sh
+python3 -B check.py BASE WEAK POOL COMMON UPSTREAM
+python3 -B check.py BASE WEAK POOL WITHIN_LOAD UPSTREAM
+python3 -B within-load/check.py BASE COMMON WITHIN_LOAD UPSTREAM
+```

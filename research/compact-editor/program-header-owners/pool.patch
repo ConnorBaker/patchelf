@@ -1,0 +1,21 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -110,7 +110,8 @@
+   let load ← backing ps st
+   let _ ← backing ps dyn
+   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
+-    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file) &&
++    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
++      effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
+       (s.base == dyn.base || !s.file.overlaps dyn.file) &&
+       (s.base == st.base || !s.file.overlaps st.file)))) "overlapping ELF owners"
+   require (st.va == ptr.value && st.file.len == len.value && st.file.len > 0 &&
+@@ -752,6 +753,8 @@
+   -- PT_DYNAMIC denotes the edited table and PT_PHDR the active program
+   -- directory. GNU_RELRO specifies page protection. Foreign payloads and objects
+   -- retain their bytes, including aliases of these tables through other LOADs.
++  let buffers := v.ss.toList.filter fun s => s.kind == 1 && v.metadata[1]?.any s.file.covers
++  let memory := {memory with ranges := Header.unionAreas (memory.ranges ++ buffers.map (fun s => ⟨s.va,s.extent⟩))}
+   let spans := Header.fileReaders v.ps memory.ranges ++ (v.ps.toList.filterMap fun p =>
+     if p.kind == 1 || p.kind == 0x6474e552 || (p.kind == 2 && p.file == v.dynamic.file) ||
+        (p.kind == 6 && v.metadata[1]? == some p.file) then none else some p.file)

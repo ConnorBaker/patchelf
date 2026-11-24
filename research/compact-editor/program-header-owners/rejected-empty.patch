@@ -1,0 +1,31 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -110,7 +110,8 @@
+   let load ← backing ps st
+   let _ ← backing ps dyn
+   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
+-    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file) &&
++    ss.all (fun s => s.kind == 8 || (metadata.all (fun a => !a.overlaps s.file || (a == pht && s.kind == 1 && s.file.covers pht &&
++      effectiveRead ps (sourcePages ps none) s.file.pos s.va s.file.len)) &&
+       (s.base == dyn.base || !s.file.overlaps dyn.file) &&
+       (s.base == st.base || !s.file.overlaps st.file)))) "overlapping ELF owners"
+   require (st.va == ptr.value && st.file.len == len.value && st.file.len > 0 &&
+@@ -561,6 +562,9 @@
+   let worlds := worlds?.getD (sourcePages ps pool)
+   let objects := (← (objectWindows ss src ⟨0,2^64⟩ dynamicRoot).toOption).map (·.2.2)
+   let f := Header.format src
++  let pht : Area := ⟨(← ps[0]?).base, ps.size*f.stride true⟩
++  let buffers := ss.toList.filterMap fun s =>
++    if s.kind == 1 && s.file.covers pht && effectiveRead ps worlds s.file.pos s.va s.extent then some (Area.mk s.va s.extent) else none
+   let machine ← (f.read src 18 2).toOption
+   let demands := fun (r : Row) => [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag ||
+     uninspectedRelocTag machine r.tag
+@@ -579,7 +583,7 @@
+     guard (hasProgram ps)
+     let v ← (image src).toOption
+     (v.relocationReads src worlds keepHashes).toOption
+-  return { support with ranges := Header.unionAreas (objects ++ support.ranges) }
++  return { support with ranges := Header.unionAreas (buffers ++ objects ++ support.ranges) }
+ 
+ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option Entry := none)
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
