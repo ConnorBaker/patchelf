@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T01:22:14Z",
+  "updated_utc": "2026-11-24T01:33:43Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected compact editor d1d50fec3 passes 50 official entries with 15 failures and 10 skips. It recognizes 26/34 pinned upstream option spellings. Its ordinary closure is 3071 Lean lines; 164 DEBUG and 161 repeat-proof lines bring the total to 3396. Full parity, broadly useful changed-file source guarantees and small matched total cost remain open.",
-    "next_action": "Complete the remaining public transformation families using the smallest observations that distinguish the request. CLEAR changes selected version words by original symbol name before NODEFLIB, DEBUG, cache, and rename. A standalone clear need not reconstruct unrelated symbol lookup; a compound rename can make the two formerly versioned definitions compete. NODEFLIB changes loader search policy; compare existing and inserted flags, byte order, duplicate selectors, and a live provider. Select a smaller shared row operation if it covers the actual sources, and recheck the full command, cost, cache-repeat theorem and prior package readers.",
+    "status": "Selected compact editor e9b1ef486 recognizes 31 of 34 upstream spellings and passes 51 official entries, with 14 failures and 10 skips. The ordinary closure is 3215 physical Lean lines (+144 since d1d50fec3). Whole-product parity and small total size at matched guarantees remain open.",
+    "next_action": "Use shared-rpath.sh to decide which old pool bytes can retire after a move. Compare the default and --no-clobber-old-sections on sources differing in independent ownership. Read the actual mapped path and exported value, count remaining strings and test a local program reading the previous location. Price a standard byte-window/digits bridge on both existing FLAGS_1 and version halfword proofs. Recheck source sufficiency, publication and total size before adoption.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -34,7 +34,7 @@
     "current_implementation": {
       "path": "../editor/README.md",
       "lean": {
-        "Editor/Dynamic.lean": 1251,
+        "Editor/Dynamic.lean": 1305,
         "Editor/DynamicPrefixProof.lean": 164,
         "Editor/Header.lean": 369,
         "Editor/Interpreter.lean": 255,
@@ -48,15 +48,16 @@
         "Editor/Stack.lean": 93,
         "Editor/StringPool.lean": 178,
         "Editor/SymbolHash.lean": 127,
-        "Editor/SymbolRename.lean": 91,
+        "Editor/SymbolRename.lean": 82,
+        "Editor/SymbolVersion.lean": 70,
         "Editor/Versions.lean": 44,
-        "Main.lean": 233
+        "Main.lean": 262
       },
       "native_c": 43,
       "lake_configuration": 16,
       "test_python": {
         "armhf_prefix.py": 150,
-        "comparison.py": 517,
+        "comparison.py": 521,
         "debug_permissions.py": 186,
         "deletion.py": 160,
         "dynamic_objects.py": 91,
@@ -64,6 +65,8 @@
         "foreign_readers.py": 248,
         "i386_paths.py": 98,
         "interpreter.py": 342,
+        "nodeflib_formats.py": 44,
+        "package_options.py": 156,
         "page_size.py": 84,
         "path_formats.py": 245,
         "prepend.py": 119,
@@ -78,8 +81,8 @@
       },
       "imported_project_sources_from_older_command": 0,
       "external_libraries": "Lean 4.29.1 core and Std. TreeMap orders cache keys and HashMap applies a simultaneous byte-string substitution. The repeat proof uses Batteries OpenPrivate. The ordinary executable uses POSIX access/stat and file publication via libc. No Mathlib runtime dependency.",
-      "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open. Persistent resolution-note creation, identical rebuild, stale refusal and invalidation now pass all six pinned upstream scripts. A successful publication yields a proof about the named and mapped note readers. Symbol renaming, versioned forward lookup and multi-file publication are exercised through the ordinary entry.",
-      "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. General source sufficiency for fresh note placement and invalidation, successful changed-file symbol renaming, literal raw argv and the remaining official interactions are open.",
+      "coverage": "One mapped byte allocator now serves standalone Interpreter.set and string-pool growth in the ordinary command order. The 8507-byte standalone i386 output and the 8608-byte interpreter/RUNPATH output have nine program headers each. ELF startup effects and the old/new active PHT write supports are accounted for in the respective shared row and placement constructors. Full table allocation and full upstream parity remain open. Persistent resolution-note creation, identical rebuild, stale refusal and invalidation now pass all six pinned upstream scripts. A successful publication yields a proof about the named and mapped note readers. Symbol renaming, versioned forward lookup and multi-file publication are exercised through the ordinary entry. The ordinary command clears symbol versions, disables default library search and handles help and version. Effective last FLAGS_1 and explicit-directory provider were tested on a relocated package. The combined clear and NODEFLIB agreed in both argv orders.",
+      "limitations": "The PHT guard refuses relocation destinations intersecting a moved active table, including equal values at a particular runtime bias. The startup word model addresses the inspected main-program/DSO loaders and architectures. Fixed-address ET_EXEC and partial-word observers can be conservatively refused. Readable-LOAD placement, class/relocation ABI support, table/section and page-world conditions still restrict inputs. No whole-source theorem yet covers the shared allocator and complete compound public command. General source sufficiency for fresh note placement and invalidation, successful changed-file symbol renaming, literal raw argv and the remaining official interactions are open. Changed clear has an ordinal construction law and conditional output equation. Existing and inserted FLAGS_1 have distinct source obligations. Preserving GNU ordinals can make a lookup traverse 6074 chain entries. Three upstream spellings remain unrecognized.",
       "counterexamples": {
         "version": "Upstream overwrites CHECK_1 in a shared old path, and glibc then refuses. Compact preserves the auxiliary name and loads the new versioned provider.",
         "symbols": "Six ordinary edits still load, nine shortened/conflicting cases refuse without publishing, including when GNU and SysV hash bounds agree but a relocation demands another name. Empty GNU buckets can coexist with imports.",
@@ -106,20 +109,20 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 3235,
+      "runtime_and_proof_physical_lean": 3379,
       "previous_product": {
-        "commit": "e8465c6c1659137cc1720aa28d5beb486b870019",
-        "plan": "d50794359:research/current-plan.json",
-        "physical_lean": 2935,
-        "with_public_repeat_proof": 3094,
-        "full_upstream_suite": "49 passes, 16 failures and 10 skips."
+        "commit": "d1d50fec35fac9015f0fbab81b95b48d32518863",
+        "plan": "400bcfdf8:research/current-plan.json",
+        "ordinary_physical_lean": 3071,
+        "with_debug_and_repeat_proofs": 3396,
+        "full_upstream_suite": "50 passes, 15 failures and 10 skips."
       },
-      "source": "d1d50fec35fac9015f0fbab81b95b48d32518863",
+      "source": "e9b1ef4869f5b51cb1dd9d8e89725c28ed498fa6",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
-          "passed": 50,
-          "failed": 15,
+          "passed": 51,
+          "failed": 14,
           "skipped": 10
         },
         "upstream": {
@@ -132,15 +135,17 @@
         "compact_property_attempts": 33,
         "actual_master_checked": "On 2026-11-24 git ls-remote upstream refs/heads/master refs/heads/unstable returned master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no separate unstable head.",
         "distinct_compact": {
-          "passed": 49,
-          "failed": 15,
+          "passed": 50,
+          "failed": 14,
           "skipped": 10
         },
-        "receipt_sha256": "85a7ae50b7a6be51269af90c1a950e05f92b8e5923eab008df6dc2d4276e0b5c",
-        "compact_native_sha256": "597c4320161a44091abe67925c0f7aed6bda3e8880ae7a8d2f4039ab67ffdcb8",
-        "source": "d1d50fec35fac9015f0fbab81b95b48d32518863"
+        "receipt_sha256": "e2c3b1eb88f6a3f9747ca538d3033d5dded049b2ade96cdb786ee1677e758f47",
+        "compact_native_sha256": "e6aa9b24a1b21d396cf3498bc4b7b0c8843bcb9d383b90574c1b74e01fcae0d5",
+        "source": "e9b1ef4869f5b51cb1dd9d8e89725c28ed498fa6",
+        "package_receipt_sha256": "1af99c542e8a4d76e78271362e7342c2560e3db4634b84cbaaf845e31675049c",
+        "suite_source": "132340e6c1202fc2f3427c39679244fd0a14046b"
       },
-      "verification": "Native 597c4320 and strengthened package controls cover a fresh GNU/SysV versioned rename, both mixed generations of a relocated 2000-name package, and enrolled original bytes in changing hash tables. A hash-format substitution lost an untouched C++ name under glibc reverse lookup. Earlier patched-loader cache results apply to e8465c6c1.",
+      "verification": "Cold build reproduced SHA e6aa9b24, all 17 project command interfaces and a fresh Main kernel check. Both subjects passed 25 seeded property runs. Maintained suite exercised 560 compact and 315 C++ invocations, 98 QEMU processes and ten NAR scans. Independent three-binary comparison used the earlier native 9d860196. Patched-loader cache results remain bound to e8465c6c1.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -222,15 +227,15 @@
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "d1d50fec35fac9015f0fbab81b95b48d32518863",
+        "product": "e9b1ef4869f5b51cb1dd9d8e89725c28ed498fa6",
         "physical_lean": 164,
-        "combined_physical_lean": 3235,
+        "combined_physical_lean": 3379,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity.",
         "part_of_maintained_total": true
       },
-      "ordinary_main_imports_physical_lean": 3071,
-      "test_python_source": "c349e65906cf9612bc899c7469fec742b70c0dbb",
+      "ordinary_main_imports_physical_lean": 3215,
+      "test_python_source": "132340e6c1202fc2f3427c39679244fd0a14046b",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -333,11 +338,30 @@
         "cost": "300 additional ordinary Lean lines (+41 Main, +41 Dynamic, +127 hash tables, +91 symbol operation), plus 2 additional repeat-proof lines over e846."
       },
       "public_repeat_proof": {
-        "source": "d1d50fec35fac9015f0fbab81b95b48d32518863",
+        "source": "e9b1ef4869f5b51cb1dd9d8e89725c28ed498fa6",
         "physical_lean": 161,
-        "command_and_both_source_proofs": 3396,
-        "proof": "compact-editor/resolution-note/repeat/multi-input.patch",
-        "interfaces": "compact-editor/resolution-note/repeat/multi-input.json"
+        "command_and_both_source_proofs": 3540,
+        "proof": "compact-editor/resolution-note/repeat/clear-nodeflib.patch",
+        "interfaces": "compact-editor/resolution-note/repeat/clear-nodeflib.json",
+        "scope": "Original cache readings and resolver observations qualify an identical single-file BUILD through main. Deferred needs preserve the post-read IO state."
+      },
+      "version_and_default_lookup": {
+        "suite_source": "132340e6c1202fc2f3427c39679244fd0a14046b",
+        "suite": "compact-editor/package-options/README.md",
+        "prior_comparison": "compact-editor/clear-version/compared.json",
+        "clear_source_proof": "compact-editor/clear-version/ClearedWord.lean",
+        "clear_source_proof_physical_lean": 21,
+        "scope": "The cleared original ordinal has value 1 in the encoded table at twice its prefix length. Four GNU ELF formats match pinned C++ bytes. A live object requires refusal at the changed byte. Full changed clear publication remains open.",
+        "current_parser": {
+          "recognized": 31,
+          "total": 34,
+          "missing": [
+            "--debug",
+            "--no-clobber-old-sections",
+            "--no-sort"
+          ]
+        },
+        "prior_product_observation": "Three executables agree on six standalone edits and five lookup/call observations per edit. For clear + rename on GNU and dual hash, pinned C++ returns 11, the earlier Lean returns 22 and compact refuses. On SysV the earlier Lean/C++ agree, compact still refuses."
       }
     },
     "rename_comparison": {
@@ -427,7 +451,13 @@
       "current_ref_check": "On November 22 the Lean remote again advertised 49 stable and 89 RC refs. Highest stable v4.36.0 and highest v4.37.0-rc1 still match these pins. Matching Mathlib refs fc4f59e5 and 31ce06ea are available in the local mathlib4 clone. The selected product and current all-mode publication proofs use 4.29.1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-    "upstream_ref_check": "November 23: git ls-remote --heads upstream master staging unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. No unstable head was advertised. Staging is an ancestor of master."
+    "upstream_ref_check": "November 23: git ls-remote --heads upstream master staging unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. No unstable head was advertised. Staging is an ancestor of master.",
+    "same_version_mathlib_codec": {
+      "commit": "5e932f97dd25535344f80f9dd8da3aab83df0fe6",
+      "declaration": "Nat.setInvOn_digitsAppend_ofDigits",
+      "status": "Source checked for 4.29.1. Core ByteArray framing compiled. Bridge to actual emitter and matched complete proof cost remain open.",
+      "review": "denotational-design-review.md"
+    }
   },
   "history": {
     "last_complete_plan": "plan-20261122-0442.json",

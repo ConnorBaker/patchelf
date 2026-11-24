@@ -1,6 +1,6 @@
 # Small executable ELF editor
 
-This Lean 4.29.1 editor operates on real executables and libraries. It reads the named interpreter, sets an equal-width, shorter or longer interpreter, prints and sets SONAME, reads and sets the OS ABI and executable-stack flag, lists, adds, removes and replaces dependencies, adds a missing debugger tag, and prints, sets, appends to, shrinks and removes RPATH/RUNPATH. It handles a single path mode for replacement, stable removal across both modes, and insertion when the declared DYNAMIC table has room. It builds and invalidates the persistent NixOS dependency-resolution note. It also renames dynamic symbols and applies a request to multiple files in argument order. The complete command inventory remains the comparison target. [Upstream operation inventory](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
+This Lean 4.29.1 editor operates on real executables and libraries. It reads the named interpreter, sets an equal-width, shorter or longer interpreter, prints and sets SONAME, reads and sets the OS ABI and executable-stack flag, lists, adds, removes and replaces dependencies, adds a missing debugger tag, and prints, sets, appends to, shrinks and removes RPATH/RUNPATH. It handles a single path mode for replacement, stable removal across both modes, and insertion when the declared DYNAMIC table has room. It builds and invalidates the persistent NixOS dependency-resolution note. It renames dynamic symbols, clears selected symbol versions, and disables default library search. A request can edit multiple files in argument order. The complete command inventory remains the comparison target. [Upstream operation inventory](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
 
 From this directory on Linux with a C compiler and the pinned toolchain:
 
@@ -10,6 +10,12 @@ lake build patchelf Editor.DynamicPrefixProof
 .lake/build/bin/patchelf --replace-needed libold.so libnew-longer.so --output ./updated.so ./libexample.so
 python3 -B tests/comparison.py .lake/build/bin/patchelf
 ```
+
+## Version clearing and default library search
+
+For `--clear-symbol-version NAME`, read each dynamic-symbol ordinal as a pair of original spelling and version halfword. Map matching pairs to the same spelling and version 1. The same ordinal reader serves rename. A changed clear requires agreement with the runtime owners, preserves enrolled raw readers, and checks the ordered reading again on the emitted file. A source theorem computes the selected halfword for any prefix and either byte order. A general theorem that source conditions imply publication of a changed version table remains open. [Clear and its laws](Editor/SymbolVersion.lean) · [Ordinal proof](../research/compact-editor/clear-version/ClearedWord.lean) · [Three-editor process comparison](../research/compact-editor/clear-version/README.md#comparison-with-the-earlier-lean-executable)
+
+For `--no-default-lib`, the loader observation is that a default directory ceases to supply a dependency. An explicit directory remains available. The file interpretation reads DYNAMIC up to its terminator. An existing FLAGS_1 row receives its old value OR 0x800. Insertion shares DEBUG’s stopped-table constructor. On duplicates upstream edits the first row and glibc consults the last. The editor requires the resulting last row to have the bit, and refuses a conflicting request before publication. The same reader checks the emitted file. The ordinary command now costs 3,215 Lean lines, 144 more than its versioned-rename predecessor. The plan counts off-entry proofs separately. [DYNAMIC reader and construction](Editor/Dynamic.lean) · [Live provider and four formats](../research/compact-editor/package-options/README.md) · [Maintained totals](../research/current-plan.json)
 
 ## Symbol lookup
 
