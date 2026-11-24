@@ -1,0 +1,556 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -1,42 +1,6 @@
+ import Editor.DynamicWire
+ open Editor Header
+ namespace Editor.Dynamic
+-
+-private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
+-    (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
+-    (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
+-    scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
+-  induction n generalizing m i j acc got with
+-  | zero => simp [scanWords] at ok
+-  | succ n ih =>
+-    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+-    have first := cells 0 (by omega)
+-    simp only [Nat.add_zero] at first
+-    rw [scanWords,first]; rw [scanWords] at ok
+-    cases c : cellAt f a i with
+-    | error e => simp [c,bind,Except.bind] at ok
+-    | ok r =>
+-      simp only [c,bind,Except.bind] at ok ⊢
+-      split at ok
+-      · rename_i h
+-        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+-        subst got; simp
+-      · rename_i h
+-        simp only [h]
+-        apply ih _ _ _ (r::acc) _ ok (by omega)
+-        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
+-
+-private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
+-    cellAt f (a++b) i = cellAt f a i := by
+-  simp only [cellAt]
+-  rw [ByteArray.extract_append,Nat.sub_eq_zero_of_le h]
+-  have empty : b.extract (i*(2*f.width)-a.size) 0 = ByteArray.empty := ByteArray.extract_eq_empty_iff.mpr (by simp)
+-  rw [empty,ByteArray.append_empty]
+-
+-private theorem cell_right (f : Format) (a b : ByteArray) (n k : Nat) (h : a.size = n*(2*f.width)) :
+-    cellAt f (a++b) (n+k) = cellAt f b k := by
+-  simp only [cellAt]
+-  rw [Nat.add_assoc n k 1, Nat.add_mul, Nat.add_mul, ←h,ByteArray.extract_append_size_add]
+ 
+ theorem word_bound (f : Format) : 2^32 ≤ 256^f.width := by
+   rcases f with ⟨wide,big⟩; cases wide <;> cases big <;> decide
+@@ -89,34 +53,6 @@
+     rw [scanWords,h]
+     simp [bind,Except.bind,pure,Except.pure,neededNames,nameLines]
+ 
+-private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
+-    (n i : Nat) (acc : List WordRow) (room : entries.length < n)
+-    (active : ∀ r ∈ entries, r.1 ≠ 0)
+-    (cells : ∀ (j : Nat) (h : j < entries.length), cellAt f b (i+j) = .ok entries[j])
+-    (stop : cellAt f b (i+entries.length) = .ok (0,terminal)) :
+-    scanWords f b n i acc = .ok (acc.reverse ++ entries ++ [(0,terminal)]) := by
+-  obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le room
+-  rw [show n = entries.length+(k+1) by omega,scan_skip _ _ _ _ _ _ active cells,scanWords,stop]
+-  simp [bind,Except.bind,pure,Except.pure]
+-
+-/-- A nonzero prefix may be followed by any successfully stopped byte sequence. -/
+-private theorem join_read (f : Format) (left suffix tail : ByteArray) (xs ys : List WordRow) (n : Nat)
+-    (start : left.size = xs.length*(2*f.width)) (span : suffix.size = ys.length*(2*f.width))
+-    (whole : (left++suffix++tail).size = n*(2*f.width)) (room : xs.length+ys.length ≤ n)
+-    (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (hj : j < xs.length), cellAt f left j = .ok xs[j])
+-    (stopped : wordsIn f suffix = .ok ys) : wordsIn f (left++suffix++tail) = .ok (xs++ys) := by
+-  rw [words_of_scan _ _ _ whole,show n = xs.length+(n-xs.length) by omega,scan_skip f _ xs _ _ _ live]
+-  · rw [words_of_scan _ _ _ span] at stopped
+-    simp only [Nat.zero_add,List.append_nil]
+-    apply (by simpa using scan_frame f suffix (left++suffix++tail) ys.length (n-xs.length) 0 xs.length [] xs.reverse ys stopped (by omega) : _)
+-    intro k hk
+-    rw [ByteArray.append_assoc,cell_right _ _ _ _ _ start,cell_left _ _ _ _ (span ▸ Nat.mul_le_mul_right _ hk)]
+-  · intro j hj; rw [Nat.zero_add,ByteArray.append_assoc,cell_left _ _ _ _ (start ▸ Nat.mul_le_mul_right _ hj),cells]
+-
+-private theorem middle (pre a end_ : ByteArray) :
+-    (pre++a++end_).extract pre.size (pre.size+a.size) = a := by
+-  rw [←ByteArray.size_append,ByteArray.extract_append_size_left,ByteArray.extract_append_eq_right rfl (by simp)]
+-
+ private theorem prefix_frame (pre was now post : ByteArray) (s : Section.Site) (t : Section.Table)
+     (width : now.size = was.size) (free : directoryFree (pre++was++post) pre.size was.size)
+     (named : Section.site (pre++was++post) ".dynamic".toUTF8 = .ok s)
+@@ -136,267 +72,6 @@
+       · rw [getElem?_neg b i h,getElem?_neg b.data _ h]
+     simp only [format,arr,byte now 4 (by omega),byte was 4 (by omega),byte now 5 (by omega),byte was 5 (by omega)]
+ 
+-private theorem write_middle (pre old raw post : ByteArray) (h : raw.size=old.size) :
+-    raw.copySlice 0 (pre++old++post) pre.size raw.size = pre++raw++post := by
+-  rw [ByteArray.copySlice_eq_append]
+-  have hp : (pre++old++post).extract 0 pre.size = pre := by
+-    rw [ByteArray.append_assoc,ByteArray.extract_append_eq_left rfl]
+-  have hs : (pre++old++post).extract (pre.size+old.size) (pre++old++post).size = post := by
+-    rw [←ByteArray.size_append,ByteArray.extract_append_eq_right rfl (by simp)]
+-  change (pre++old++post).extract 0 pre.size ++ raw.extract 0 (0+raw.size) ++
+-    (pre++old++post).extract (pre.size + min raw.size (raw.size-0)) (pre++old++post).size = _
+-  rw [hp,Nat.zero_add,Nat.sub_zero,Nat.min_self,ByteArray.extract_zero_size,h,hs]
+-
+-/-- A cut in the original named, mapped DYNAMIC table. The live left prefix
+-    is followed by a stopped suffix and one available row. -/
+-structure SourceCut (src : ByteArray) where
+-  (pre left suffix spare tail post : ByteArray)
+-  site : Section.Site
+-  table : Section.Table
+-  (xs ys : List WordRow)
+-  slots : Nat
+-  file : src = (pre++left)++(suffix++spare)++(tail++post)
+-  start : left.size = xs.length*(2*(format src).width)
+-  span : suffix.size = ys.length*(2*(format src).width)
+-  vacancy : spare.size = 2*(format src).width
+-  whole : (left++suffix++spare++tail).size = slots*(2*(format src).width)
+-  room : xs.length+ys.length+1 ≤ slots
+-  area : site.entry.file = ⟨pre.size,(left++suffix++spare++tail).size⟩
+-  named : Section.site src ".dynamic".toUTF8 = .ok site
+-  mapped : prefixSite src = .ok (site,table)
+-  apart : site.names.stop ≤ (pre++left).size ∨ (pre++left).size+(suffix++spare).size ≤ site.names.pos
+-  free : directoryFree src (pre++left).size (suffix++spare).size
+-  live : ∀ r ∈ xs, r.1 ≠ 0
+-  cells : ∀ j (h : j < xs.length), cellAt (format src) left j = .ok xs[j]
+-  stopped : wordsIn (format src) suffix = .ok ys
+-
+-def SourceCut.output (q : SourceCut src) (row : WordRow) :=
+-  (q.pre++q.left) ++ prefixBytes (format src) [row] q.suffix ++ (q.tail++q.post)
+-
+-def SourceCut.permits (q : SourceCut src) (row : WordRow) (worlds : Option (List Nat) := none) :=
+-  prefixPermission src q.table.2 q.site.table.2 q.site.entry (q.xs++q.ys) [row]
+-    (prefixPayload src q.site.entry (q.xs++q.ys) [row] q.xs.length) worlds q.xs.length = .ok ()
+-
+-/-- A single insertion law for every elected cut, including head and terminal. -/
+-theorem SourceCut.insert (q : SourceCut src) (item : WordRow) (active : item.1 ≠ 0)
+-    (tagFits : item.1 < 256^(format src).width) (valueFits : item.2 < 256^(format src).width) :
+-    prefixWords src = .ok (q.xs++q.ys) ∧ prefixWords (q.output item) = .ok (q.xs++item::q.ys) ∧
+-    ∀ worlds, q.permits item worlds → insertPrefix src q.table.2 q.site.table.2 q.site.entry
+-      (q.xs++q.ys) [item] worlds q.xs.length = .ok (q.output item) := by
+-  rcases q with ⟨pre,left,suffix,spare,tail,post,s,t,xs,ys,n,file,start,span,vacancy,whole,room,area,named,site,apart,free,live,cells,stopped⟩
+-  let f := format src
+-  let row := f.encode item.1 f.width ++ f.encode item.2 f.width
+-  have width : row.size = 2*f.width := by simp [row,encode_size,Nat.two_mul]
+-  have wire : cellAt f row 0 = .ok item := by simp [row,wire_pair,Nat.mod_eq_of_lt tagFits,Nat.mod_eq_of_lt valueFits,f]
+-  have eqn : (row++suffix).size = (suffix++spare).size := by simp [width,vacancy,Nat.add_comm,f]
+-  have frame := prefix_frame (pre++left) (suffix++spare) (row++suffix) (tail++post) s t eqn
+-    (file ▸ free) (file ▸ named) (file ▸ site) apart
+-  have slice (v w : ByteArray) (vw : (v++w).size = (suffix++spare).size) :
+-      s.entry.file.bytes ((pre++left)++(v++w)++(tail++post)) = left++v++w++tail := by
+-    have total : (left++suffix++spare++tail).size = (left++v++w++tail).size := by
+-      simp only [ByteArray.size_append] at vw ⊢; omega
+-    rw [area,total]
+-    simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre (left++v++w++tail) post
+-  have single : wordsIn f (row++suffix) = .ok (item::ys) := by
+-    simpa using join_read f row suffix .empty [item] ys (1+ys.length) (by simpa using width) span
+-      (by simp [width,span,Nat.add_mul,f]) (by simp) (by simpa using active)
+-      (by intro j hj; have : j=0 := by simpa using hj
+-          subst j; exact wire) stopped
+-  have old : wordsIn f (left++suffix++spare++tail) = .ok (xs++ys) := by
+-    simpa only [ByteArray.append_assoc] using join_read f left suffix (spare++tail) xs ys n start span
+-      (by simpa only [ByteArray.append_assoc] using whole) (by omega) live cells stopped
+-  have new : wordsIn f (left++row++suffix++tail) = .ok (xs++item::ys) := by
+-    simpa only [ByteArray.append_assoc] using join_read f left (row++suffix) tail xs (item::ys) n start
+-      (by simp [width,span,Nat.succ_mul,f]; omega)
+-      (by simp only [ByteArray.size_append,width,vacancy,f] at whole ⊢; omega)
+-      (by simp; omega) live cells single
+-  change prefixWords src = _ ∧ prefixWords ((pre++left)++(row++suffix)++(tail++post)) = _ ∧ _
+-  refine ⟨?_,?_,?_⟩
+-  · simp only [prefixWords,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
+-  · simp only [prefixWords,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
+-  · intro worlds permitted
+-    rw [insertPrefix,permitted]
+-    have pos : s.entry.file.pos+xs.length*(2*f.width) = (pre++left).size := by simp [area,start,f]
+-    have endPos : s.entry.file.pos+(xs++ys).length*(2*f.width) = (pre++left).size+suffix.size := by
+-      simp [area,start,span,List.length_append,Nat.add_mul,f]; omega
+-    have original : src.extract (pre++left).size ((pre++left).size+suffix.size) = suffix := by
+-      rw [file]; simpa only [ByteArray.append_assoc] using middle (pre++left) suffix (spare++(tail++post))
+-    have payload : prefixPayload src s.entry (xs++ys) [item] xs.length = row++suffix := by
+-      simp only [prefixPayload,show format src = f from rfl,pos,endPos,original]; rfl
+-    simp only [bind,Except.bind,pure,Except.pure,payload,show format src = f from rfl,pos,SourceCut.output]
+-    simpa only [prefixBytes,List.foldl_cons,List.foldl_nil,ByteArray.empty_append,row,←file] using
+-      congrArg (Except.ok (ε := String)) (write_middle (pre++left) (suffix++spare) (row++suffix) (tail++post) eqn)
+-
+-theorem SourceCut.debug (q : SourceCut src) (head : q.xs = []) (absent : (q.xs++q.ys).any (·.1 == 21) = false)
+-    (permitted : q.permits (21,0)) :
+-    addDebug src = .ok (q.output (21,0)) ∧ prefixWords (q.output (21,0)) = .ok ((21,0)::q.ys) := by
+-  have bound := word_bound (format src)
+-  obtain ⟨original,changed,put⟩ := q.insert (21,0) (by decide) (by omega) (by omega)
+-  have read : wordsIn (format src) (q.site.entry.file.bytes src) = .ok (q.xs++q.ys) := by
+-    simpa [prefixWords,q.mapped,bind,Except.bind] using original
+-  have write := put none permitted
+-  simp only [head,List.length_nil,List.nil_append] at write
+-  rw [head,List.nil_append] at original changed absent read
+-  have room : (q.ys.length+1)*(2*(format src).width) ≤ q.site.entry.file.len := by
+-    rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa [head] using q.room)
+-  refine ⟨?_,changed⟩
+-  simp only [addDebug,checkedDebug,checkedWords,witness_ok q.mapped,bind,Except.bind,witness_ok read,
+-    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
+-  rfl
+-
+-/-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/
+-private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : Nat)
+-    (before : left.size = n*(2*f.width)) (size : slot.size = 2*f.width) :
+-    cellAt f (left++slot++tail) j = if j < n then cellAt f left j
+-      else if j = n then cellAt f slot 0 else cellAt f tail (j-(n+1)) := by
+-  by_cases lt : j < n
+-  · rw [ite_eq_left lt,ByteArray.append_assoc,cell_left _ _ _ _ (before ▸ Nat.mul_le_mul_right _ lt)]
+-  · rw [ite_eq_right lt]
+-    by_cases eq : j = n
+-    · subst j
+-      rw [ite_eq_left rfl,ByteArray.append_assoc,←Nat.add_zero n,cell_right _ _ _ _ _ before,cell_left]
+-      simpa only [Nat.zero_add,Nat.one_mul] using Nat.le_of_eq size.symm
+-    · have len : (left++slot).size = (n+1)*(2*f.width) := by simp [before,size,Nat.succ_mul]
+-      rw [ite_eq_right eq,show j = (n+1)+(j-(n+1)) by omega,cell_right _ _ _ _ _ len]
+-      congr 1; omega
+-
+-/-- Change a complete live row without changing the first stop or the other rows. -/
+-theorem changedLiveRowTable (f : Format) (left old new tail : ByteArray) (step : WordRow → WordRow)
+-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+-    (start : left.size = i*(2*f.width)) (oldSize : old.size = 2*f.width) (newSize : new.size = 2*f.width)
+-    (whole : (left++old++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (active : ∀ r ∈ xs, r.1 ≠ 0) (live : (step xs[i]).1 ≠ 0)
+-    (cells : ∀ j (hj : j < xs.length), cellAt f (left++old++tail) j = .ok xs[j])
+-    (stop : cellAt f (left++old++tail) xs.length = .ok (0,terminal))
+-    (wire : cellAt f new 0 = .ok (step xs[i])) :
+-    wordsIn f (left++new++tail) = .ok (xs.modify i step ++ [(0,terminal)]) := by
+-  have neighbors (j : Nat) (h : j ≠ i) :
+-      cellAt f (left++new++tail) j = cellAt f (left++old++tail) j := by
+-    simp only [selected_cell f left new tail i j start newSize,
+-      selected_cell f left old tail i j start oldSize,h,ite_false]
+-  have size : (left++new++tail).size = n*(2*f.width) := by simpa [ByteArray.size_append,oldSize,newSize] using whole
+-  rw [words_of_scan _ _ _ size]
+-  change scanWords _ _ _ _ [] = .ok ([] ++ xs.modify i step ++ [(0,terminal)])
+-  apply scan_list
+-  · simpa using room
+-  · intro r hr
+-    obtain ⟨j,hj,rfl⟩ := List.mem_iff_getElem.mp hr
+-    rw [List.getElem_modify]
+-    split
+-    · rename_i h; subst j; exact live
+-    · exact active _ (List.getElem_mem ..)
+-  · intro j hj
+-    rw [Nat.zero_add,List.getElem_modify]
+-    split
+-    · rename_i h; subst j
+-      simpa only [selected_cell f left new tail i i start newSize,Nat.lt_irrefl,ite_false,ite_true] using wire
+-    · rw [neighbors j (by omega)]
+-      exact cells j (by simpa using hj)
+-  · simp only [Nat.zero_add,List.length_modify]
+-    rw [neighbors _ (by omega),stop]
+-
+-/-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/
+-theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)
+-    (stepValue : Nat → Nat) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+-    (start : left.size = i*(2*f.width)) (tagSize : tag.size = f.width)
+-    (wasSize : was.size = f.width) (rawSize : raw.size = f.width)
+-    (whole : ((left++tag)++was++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (active : ∀ r ∈ xs, r.1 ≠ 0)
+-    (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f ((left++tag)++was++tail) j = .ok xs[j])
+-    (stop : cellAt f ((left++tag)++was++tail) xs.length = .ok (0,terminal))
+-    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, stepValue xs[i].2)) :
+-    wordsIn f ((left++tag)++raw++tail) =
+-      .ok ((xs.modify i (fun r => (r.1,stepValue r.2))) ++ [(0,terminal)]) := by
+-  simp only [@ByteArray.append_assoc left tag] at whole cells stop ⊢
+-  exact changedLiveRowTable f left (tag++was) (tag++raw) tail (fun r => (r.1,stepValue r.2)) xs terminal n i inside start
+-    (by simp [tagSize,wasSize]; omega) (by simp [tagSize,rawSize]; omega) whole room active
+-    (active xs[i] (List.getElem_mem ..)) cells stop wire
+-
+-private theorem modify_prefix (xs ys : List WordRow) (i : Nat) (h : i < xs.length)
+-    (g : WordRow → WordRow) : (xs++ys).modify i g = xs.modify i g ++ ys := by
+-  simp only [List.modify_eq_set,List.getElem?_append_left h,List.set_append_left _ _ h]
+-
+-/-- A fixed-width FLAGS_1 update succeeds on this original stopped table. The checked
+-    scalar cell is local to the request; the original directory and object permissions
+-    are independent of reading the proposed file. -/
+-structure ExistingFlag (src : ByteArray) where
+-    (head left tag was tail post : ByteArray) (s : Section.Site)
+-    (t : Section.Table) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+-    (f : Format) (fmt : format src = f)
+-    (file : src = head++((left++tag)++was++tail)++post)
+-    (start : left.size = i*(2*f.width)) (tagSize : tag.size = f.width) (wasSize : was.size = f.width)
+-    (whole : ((left++tag)++was++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (area : s.entry.file = ⟨head.size,((left++tag)++was++tail).size⟩)
+-    (named : Section.site src ".dynamic".toUTF8 = .ok s) (site : prefixSite src = .ok (s,t))
+-    (apart : s.names.stop ≤ head.size ∨ head.size+((left++tag)++was++tail).size ≤ s.names.pos)
+-    (free : directoryFree src head.size ((left++tag)++was++tail).size)
+-    (active : ∀ r ∈ xs, r.1 ≠ 0)
+-    (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f ((left++tag)++was++tail) j = .ok xs[j])
+-    (stop : cellAt f ((left++tag)++was++tail) xs.length = .ok (0,terminal))
+-    (index : (xs++[(0,terminal)]).findIdx? (fun (r : WordRow) => r.1 == flags1) = some i)
+-    (effective : ((flagWords (xs++[(0,terminal)])).findRev? (·.1 == flags1)).any
+-      (fun r => r.2 &&& nodeflib != 0) = true)
+-    (changed : xs[i].2 ||| nodeflib ≠ xs[i].2)
+-    (permission : flagPermission src t.2 s.table.2 s.entry (xs++[(0,terminal)]) i (xs[i].2 ||| nodeflib) = .ok ())
+-    (wire : cellAt f (tag++f.encode (xs[i].2 ||| nodeflib) f.width) 0 = .ok (xs[i].1,xs[i].2 ||| nodeflib))
+-
+-def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+-  ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+-
+-theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) :
+-    noDefaultLib src existing page = .ok q.output ∧ q.output ≠ src ∧
+-    prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+-  rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+-    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
+-  simp only [ExistingFlag.output]
+-  let raw := f.encode (xs[i].2 ||| nodeflib) f.width
+-  let old := (left++tag)++was++tail
+-  let fresh := (left++tag)++raw++tail
+-  let out := head++fresh++post
+-  have rawSize : raw.size = f.width := by
+-    simp [raw,encode_size]
+-  have width : fresh.size = old.size := by simp [fresh,old,rawSize,wasSize]
+-  have frame := prefix_frame head old fresh post s t width (file ▸ free) (file ▸ named) (file ▸ site) apart
+-  rw [←file] at frame
+-  have body : s.entry.file.bytes src = old := by rw [area,file]; exact middle _ _ _
+-  have afterBody : s.entry.file.bytes out = fresh := by
+-    change s.entry.file.bytes (head++fresh++post) = fresh
+-    rw [area]; change (head++fresh++post).extract _ (head.size+old.size) = _
+-    rw [←width]; exact middle _ _ _
+-  have source : wordsIn (format src) (s.entry.file.bytes src) = .ok (xs++[(0,terminal)]) := by
+-    rw [fmt,body,words_of_scan f old n whole]
+-    simpa using scan_list f old xs terminal n 0 [] room active
+-      (by intro j hj; simpa using cells j hj) (by simpa using stop)
+-  have parsed : prefixWords out = .ok (flagWords (xs++[(0,terminal)])) := by
+-    simp only [prefixWords,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
+-      show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
+-    exact changedValueTable f left tag was raw tail (· ||| nodeflib) xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
+-  have pos : s.entry.file.pos + (2*i+1)*f.width = (head++(left++tag)).size := by
+-    simp [area,start,tagSize,Nat.add_mul,Nat.mul_comm,Nat.mul_assoc,Nat.add_assoc]
+-  have wrote : emit src [flagWrite f s.entry i (xs[i].2 ||| nodeflib)] = out := by
+-    change raw.copySlice 0 src _ raw.size = out
+-    rw [pos,file]; simpa only [old,fresh,out,ByteArray.append_assoc] using
+-      write_middle (head++(left++tag)) was raw (tail++post) (rawSize.trans wasSize.symm)
+-  have ix : (xs++[(0,terminal)])[i]! = xs[i] := by
+-    rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
+-  have update : updateFlags existing page src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
+-    simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
+-    rfl
+-  rw [wrote]
+-  refine ⟨?_, ?_,parsed⟩
+-  rotate_left
+-  · intro eq
+-    rw [eq] at parsed
+-    have input : prefixWords src = .ok (xs++[(0,terminal)]) := by
+-      simp only [prefixWords,site,bind,Except.bind,source]
+-    have rows := Except.ok.inj (input.symm.trans parsed)
+-    have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
+-    rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
+-    exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
+-  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
+-    witness_ok parsed,↓reduceDIte,pure,Except.pure]
+-  rfl
+-
+ /-- The GNU provider and cross-format fixture values discharge the local scalar condition
+     by computation in all four ELF formats. -/
+ theorem flags1_cell (f : Format) (v : Nat) (h : v = 1 ∨ v = 0x21) :
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -1,5 +1,5 @@
+ import OneInput
+-import Editor.DynamicPrefixProof
++import RowAction
+ import Batteries.Tactic.OpenPrivate
+ open Editor CommandLaw
+ open private Command options fileEdit readInput debugLine from Main
+@@ -12,7 +12,7 @@
+   cases keep <;> parseFileOptions plain [flagArgs]
+ 
+ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+-    (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
++    (q : Dynamic.PredictedFlag src) (head : Header.check src = .ok ())
+     (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src) (keep := false) :
+     main (flagArgs file keep) w = (do
+       try
+@@ -24,7 +24,7 @@
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+       (fun r => r.2 &&& Dynamic.nodeflib != 0)) = .ok true := by
+-  obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q keep
++  obtain ⟨flag,changed,words⟩ := q.success keep
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none true {} d keep) = pure (some q.output) := by
+@@ -43,7 +43,7 @@
+     · cases writeOutput file q.output (debugLine ((toString "writing ").toByteArray ++ (toString file).toByteArray) t).state <;> fileResult
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+-    (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
++    (q : Dynamic.PredictedFlag src) (head : Header.check src = .ok ())
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : IO.FS.readBinFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
+     main (flagArgs file keep) w = .ok 0 t ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -6,6 +6,7 @@
+ import Lean
+ import Published
+ import FlagFile
++import Insertion
+ import ClearedWord
+ import Editor.SearchPath.FirstProvider
+ import Editor.TerminalRow
+@@ -24,7 +25,7 @@
+     ``selected_word,
+     ``FirstProvider.first_shrink,
+     ``Editor.Dynamic.insertPath_reads,
+-    ``Editor.Dynamic.SourceCut.insert,
++    ``Editor.Dynamic.InsertAt.insert,
+     ``TerminalRow.atStop,
+     ``CommandLaw.noSort,
+     ``CommandLaw.clear_fixed,
+@@ -45,7 +46,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "d2e8b1ca09cea2071398ba2015e9ed649c16d2fdc1d83f998b078d8244217697 " do
++  unless digest.startsWith "0b3fc5a334f9d929d72cea520eeeb84a96d1eabfa057aa615fc0aee0f592e011 " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -16,6 +16,6 @@
+ 
+ [[lean_lib]]
+ name = "Audit"
+-roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
++roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "RowAction", "Insertion", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+   "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage"]
+--- /dev/null
++++ b/editor/proofs/RowAction.lean
+@@ -0,0 +1,74 @@
++import VersionFields
++import Editor.DynamicPrefixProof
++import Batteries.Tactic.OpenPrivate
++
++open Editor Header
++open private prefix_frame from Editor.DynamicPrefixProof
++namespace Editor.Dynamic
++
++/-- The original owner and the requested write determine the bytes its reader will see. -/
++structure PrefixWindow (src : ByteArray) (put : Nat × ByteArray) where
++  site : Section.Site
++  table : Section.Table
++  named : Section.site src ".dynamic".toUTF8 = .ok site
++  mapped : prefixSite src = .ok (site,table)
++  room : site.entry.file.stop ≤ src.size
++  fits : put.1+put.2.size ≤ src.size
++  free : directoryFree src put.1 put.2.size
++  apart : site.names.stop ≤ put.1 ∨ put.1+put.2.size ≤ site.names.pos
++
++theorem PrefixWindow.read (q : PrefixWindow src put) :
++    prefixWords (emit src [put]) = wordsIn (format src) (Fit.projected src [put] q.site.entry.file) := by
++  obtain ⟨pre,old,post,start,width,file,wrote⟩ := splitWrite src put.2 put.1 q.fits
++  have frame := prefix_frame pre old put.2 post q.site q.table width.symm
++    (by simpa only [file,start,width] using q.free)
++    (by rw [file]; exact q.named) (by rw [file]; exact q.mapped) (by simpa only [start,width] using q.apart)
++  rw [wrote,file] at frame
++  change prefixSite (emit src [put]) = _ ∧ format (emit src [put]) = _ at frame
++  simp only [prefixWords,frame.1,bind,Except.bind,frame.2,Fit.window _ _ _ q.room]
++
++structure PredictedFlag (src : ByteArray) where
++  xs : List WordRow
++  terminal : Nat
++  i : Nat
++  owner : Section.Site
++  index : (xs++[(0,terminal)]).findIdx? (fun (r : WordRow) => r.1 == flags1) = some i
++  effective : ((flagWords (xs++[(0,terminal)])).findRev? (·.1 == flags1)).any
++    (fun r => r.2 &&& nodeflib != 0) = true
++  changed : ((xs++[(0,terminal)])[i]!.2 ||| nodeflib) ≠ (xs++[(0,terminal)])[i]!.2
++  window : PrefixWindow src (flagWrite (format src) owner.entry i ((xs++[(0,terminal)])[i]!.2 ||| nodeflib))
++  elected : window.site = owner
++  source : wordsIn (format src) (owner.entry.file.bytes src) = .ok (xs++[(0,terminal)])
++  permission : flagPermission src window.table.2 owner.table.2 owner.entry (xs++[(0,terminal)]) i
++    ((xs++[(0,terminal)])[i]!.2 ||| nodeflib) = .ok ()
++  after : wordsIn (format src) (Fit.projected src
++    [flagWrite (format src) owner.entry i ((xs++[(0,terminal)])[i]!.2 ||| nodeflib)] owner.entry.file)
++    = .ok (flagWords (xs++[(0,terminal)]))
++  effect : flagWords (xs++[(0,terminal)]) ≠ xs++[(0,terminal)]
++
++def PredictedFlag.output (q : PredictedFlag src) := emit src
++  [flagWrite (format src) q.owner.entry q.i ((q.xs++[(0,q.terminal)])[q.i]!.2 ||| nodeflib)]
++
++theorem PredictedFlag.success (q : PredictedFlag src) (keep := false) (page : Option Nat := none) :
++    noDefaultLib src keep page = .ok q.output ∧ q.output ≠ src ∧
++    prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
++  have site := q.window.mapped
++  rw [q.elected] at site
++  have after := q.window.read
++  rw [q.elected,q.after] at after
++  have before : prefixWords src = .ok (q.xs++[(0,q.terminal)]) := by
++    simp only [prefixWords,site,bind,Except.bind,q.source]
++  have changed : q.output ≠ src := by
++    intro eq
++    change prefixWords q.output = _ at after
++    rw [eq,before] at after
++    exact q.effect (Except.ok.inj after.symm)
++  have edit : updateFlags keep page src q.window.table.2 q.owner.table.2 q.owner.entry
++      (q.xs++[(0,q.terminal)]) = .ok q.output := by
++    simp only [updateFlags,q.index,q.effective,beq_iff_eq,q.changed,ite_false,q.permission]; rfl
++  refine ⟨?_,changed,after⟩
++  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok q.source,edit,
++    witness_ok after,↓reduceDIte,pure,Except.pure,PredictedFlag.output]
++  rfl
++
++end Editor.Dynamic
+--- /dev/null
++++ b/editor/proofs/Insertion.lean
+@@ -0,0 +1,54 @@
++import RowAction
++open Editor Header
++namespace Editor.Dynamic
++
++def insertionWrite (src : ByteArray) (s : Section.Site) (xs ys : List WordRow) (item : WordRow) : Nat × ByteArray :=
++  (s.entry.file.pos + xs.length*(2*(format src).width),prefixPayload src s.entry (xs++ys) [item] xs.length)
++
++/-- Elect the named/mapped table on the source and decode only its projected window. -/
++structure InsertAt (src : ByteArray) (item : WordRow) where
++  (xs ys : List WordRow)
++  site : Section.Site
++  window : PrefixWindow src (insertionWrite src site xs ys item)
++  elected : window.site = site
++  original : wordsIn (format src) (site.entry.file.bytes src) = .ok (xs++ys)
++  projected : wordsIn (format src) (Fit.projected src [insertionWrite src site xs ys item] site.entry.file)
++    = .ok (xs++item::ys)
++
++def InsertAt.output (q : InsertAt src item) := emit src [insertionWrite src q.site q.xs q.ys item]
++
++def InsertAt.permits (q : InsertAt src item) (worlds : Option (List Nat) := none) :=
++  prefixPermission src q.window.table.2 q.site.table.2 q.site.entry (q.xs++q.ys) [item]
++    (insertionWrite src q.site q.xs q.ys item).2 worlds q.xs.length = .ok ()
++
++theorem InsertAt.insert (q : InsertAt src item) :
++    prefixWords src = .ok (q.xs++q.ys) ∧ prefixWords q.output = .ok (q.xs++item::q.ys) ∧
++    ∀ worlds, q.permits worlds → insertPrefix src q.window.table.2 q.site.table.2 q.site.entry
++      (q.xs++q.ys) [item] worlds q.xs.length = .ok q.output := by
++  have site := q.window.mapped
++  rw [q.elected] at site
++  have after := q.window.read
++  rw [q.elected,q.projected] at after
++  refine ⟨by simp only [prefixWords,site,bind,Except.bind,q.original],after,?_⟩
++  intro worlds permitted
++  dsimp only [InsertAt.permits,insertionWrite] at permitted
++  simp only [insertPrefix,permitted]
++  rfl
++
++theorem InsertAt.debug (q : InsertAt src (21,0)) (head : q.xs = []) (absent : q.ys.any (·.1 == 21) = false)
++    (room : (q.ys.length+1)*(2*(format src).width) ≤ q.site.entry.file.len) (permitted : q.permits) :
++    addDebug src = .ok q.output ∧ prefixWords q.output = .ok ((21,0)::q.ys) := by
++  obtain ⟨_,fresh,construct⟩ := q.insert
++  have write := construct none permitted
++  have site := q.window.mapped
++  rw [q.elected] at site
++  have original := q.original
++  rw [head,List.nil_append] at original fresh
++  simp only [head,List.length_nil,List.nil_append] at write
++  refine ⟨?_,fresh⟩
++  simp only [addDebug,checkedDebug,checkedWords,witness_ok site,bind,Except.bind,witness_ok original,
++    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),
++    write,witness_ok fresh,debugWords,absent,↓reduceIte,pure,Except.pure]
++  rfl
++
++end Editor.Dynamic

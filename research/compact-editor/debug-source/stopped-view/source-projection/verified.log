@@ -1,0 +1,34 @@
+All previous FLAGS and SourceCut entries map to the same publication.
+30/33 identical; other types ['CommandLaw.noDefaultLib_existing', 'CommandLaw.noDefaultLib_mode']; new ['Editor.Dynamic.InsertAt.insert']
+Base and projected whole costs (runtime, product proofs, registered clients) (4075, 656, 2340) (4075, 331, 2468)
+Native matched 1cf8e4d176e38dfec5c6418275611ca11e3f43abab9e2102e627e03dfea35a60
+GNU --spare-dynamic-tags=0, relro, noseparate-code
+flag source accepted; reread stop some (0, 133)
+cut 0 refused
+cut 7 refused
+cut 13 refused
+--no-default-lib ordinary success
+ordinary DEBUG refused: changed post-startup DYNAMIC permissions (output retained)
+GNU --spare-dynamic-tags=0, norelro, noseparate-code
+flag source accepted; reread stop some (0, 133)
+cut 0 refused
+cut 7 refused
+cut 13 refused
+--no-default-lib ordinary success
+ordinary DEBUG refused: no unowned affine program table on the header LOAD page (output retained)
+GNU --spare-dynamic-tags=0, norelro, separate-code
+flag source accepted; reread stop some (0, 133)
+cut 0 refused
+cut 7 refused
+cut 13 refused
+--no-default-lib ordinary success
+--add-debug-tag ordinary success
+GNU --spare-dynamic-tags=4, relro, noseparate-code
+flag source accepted; reread stop some (0, 133)
+cut 0 source accepted; reread stop some (0, 133)
+cut 7 source accepted; reread stop some (0, 133)
+cut 13 source accepted; reread stop some (0, 133)
+--no-default-lib ordinary success
+--add-debug-tag ordinary success
+linked=false AXX.so→BXX.so; all 14 numeric rows agree
+linked=true AXX.so→BXX.so; all 14 numeric rows agree

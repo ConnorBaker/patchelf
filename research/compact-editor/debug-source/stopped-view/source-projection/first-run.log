@@ -1,0 +1,24 @@
+All previous FLAGS and SourceCut entries map to the same publication.
+30/33 identical; other types ['CommandLaw.noDefaultLib_existing', 'CommandLaw.noDefaultLib_mode']; new ['Editor.Dynamic.InsertAt.insert']
+Base and projected whole costs (runtime, product proofs, registered clients) (4075, 656, 2340) (4075, 331, 2468)
+Native matched 1cf8e4d176e38dfec5c6418275611ca11e3f43abab9e2102e627e03dfea35a60
+GNU --spare-dynamic-tags=0
+flag source accepted; reread stop some (0, 133)
+cut 0 refused
+cut 7 refused
+cut 13 refused
+--no-default-lib ordinary success, including tight/moved DEBUG
+Traceback (most recent call last):
+  File "/home/connorbaker/Packages/patchelf-lean-rebased/research/compact-editor/debug-source/stopped-view/source-projection/replay.py", line 158, in <module>
+    print('Base and projected whole costs (runtime, product proofs, registered clients)',old_cost,new_cost)
+        ^^^^^^^^^^^^^^^^^^^
+  File "/home/connorbaker/Packages/patchelf-lean-rebased/research/compact-editor/debug-source/stopped-view/source-projection/replay.py", line 153, in compare
+    same = {k for k in both if new_types[k] == old_types[k]}
+    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/connorbaker/Packages/patchelf-lean-rebased/research/compact-editor/debug-source/stopped-view/source-projection/replay.py", line 93, in packages
+    if option == '--add-debug-tag' and not spare and protection == 'relro':
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/connorbaker/Packages/patchelf-lean-rebased/research/compact-editor/debug-source/stopped-view/source-projection/replay.py", line 22, in run
+    raise RuntimeError(f'{args}: {(p.stdout+p.stderr).decode(errors="replace")[-7000:]}')
+RuntimeError: (PosixPath('/tmp/patchelf-source-projection-s3b6s5y0/editor/.lake/build/bin/patchelf'), '--add-debug-tag', '--output', PosixPath('/tmp/patchelf-source-projection-s3b6s5y0/objects/--add-debug-tag.so'), PosixPath('/tmp/patchelf-source-projection-s3b6s5y0/objects/input-0.so')): patchelf: changed post-startup DYNAMIC permissions
+
