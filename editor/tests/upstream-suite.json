@@ -12,7 +12,7 @@
       "editor/Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
       "editor/Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
-      "editor/Editor/ResolutionNote.lean": "98b2d10a150df8a3406d4a719b7f98d240582c0b5f02fb6d9f575d51140b2b9e",
+      "editor/Editor/ResolutionNote.lean": "a55f48b5f667128f4118d4dc4c69d8ea2f4f37f274da286b8084d75af1f29986",
       "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
       "editor/Editor/SearchPath.lean": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
@@ -20,23 +20,23 @@
       "editor/Editor/SearchPath/Selection.lean": "ddf73a2d23958b0faa073e3eda4bc31ada201da8f17cf2a262c5e3dba1bef057",
       "editor/Editor/Section.lean": "d7a1a4c45dd8c6cd12871cae6471c2391104c4734cd276c6e867f715c9120233",
       "editor/Editor/Stack.lean": "2778e87410640d5aa7302e82eb7dffc038c01feac80692fa6fce0f8e5426010e",
-      "editor/Editor/StringPool.lean": "534b4ff6e1a6e8049a30f8035392965d028a0f768cf76bfdaffcbd75f98735e7",
+      "editor/Editor/StringPool.lean": "1bf01a4954872233644ed2677906dcf51ca884b4ea9dde2e18e503d24a0ae37d",
       "editor/Editor/SymbolHash.lean": "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
       "editor/Editor/SymbolRename.lean": "a7453e6c840146ac59a5a1c09ae349206d0ae0ad545285a7955e09341d376188",
       "editor/Editor/SymbolVersion.lean": "18a9a97fb4325a4de5a520ed8ddfb2b3e560ab9372a3c7e5997fbf58f7e06e59",
       "editor/Editor/TerminalRow.lean": "f8eed7e291f81d4bdc7eb89c1a6b533b7efd6ac0c7f655d5558c6ea2c7291318",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "4a4a6e5eeb2718d4f66e16632be4c4131eb54a8ae3c1c44aebae63e7dd2f9cae",
-      "editor/Main.lean": "c0948e8de08e4fdb12fbcf9786fbb6dac754792de826669e89e6e8e8b3bf0000",
+      "editor/Main.lean": "cdb7e40eefaa946e8ed432d17eec17f000ad382fbfbd8e34387c80cff6fa92fc",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The cold archive and proof distribution match the AArch64 executable used by the stock groups, maintained command and installed-library controls. Both changed maintained modules came from this revision.",
-    "compact_source_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
-    "compact_proof_distribution_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
-    "compact_maintained_tests_commit": "1621f48b80cfb7032170476f48c108aba22ed255",
-    "compact_maintained_tests_tree": "6e4d3e6c1ff42334856d44400c91da00566941f8"
+    "compact_identity": "The cold package archive and independent proof build match the AArch64 command used by stock, maintained and installed-library profiles. Both new package regressions are in resolution_note.py at the selected source revision.",
+    "compact_source_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
+    "compact_proof_distribution_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
+    "compact_maintained_tests_commit": "d19257ac571c896d2862883266ea23b64ceffc72",
+    "compact_maintained_tests_tree": "6cfc822ff503311a0fd3b6ac831f47e0951894b4"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -71,16 +71,16 @@
       "Restore all fixtures per subject, install the digest-verified native, then run make -j1 check with TESTS set to each explicit list. Run the 48 ordinary scripts on fixed and zsh PATHs. Run the seven placement scripts and the five additional packaging scripts separately on fixed PATH. Use LC_ALL=C, SEED=2085591 and ITERS=25; verify the native again after each run.",
       "Run the separate fixed-PATH profile for contiguous-note-sections.sh and empty-note.sh on the stated packaging inputs. See legacy_note_packages for its native and fixture identities."
     ],
-    "notes": "The original 60 fixed-PATH and 48 zsh comparisons produced 12 Automake reports on the same regenerated fixtures. The additional fixed-PATH NOTE pair ran separately on the three editors, as recorded with its inputs and C++ build."
+    "notes": "The selected matrix binds individual Automake reports for the original three fixed-PATH groups and the separate 48-script zsh profile. Both compatibility NOTE scripts were also run with fixed PATH. The complete inventory counts their passing empty-note.sh observation twice in its 75 entries."
   },
   "executables": {
     "cpp": {
-      "bytes": 4244432,
-      "sha256": "199016f603e4506020892f17c209799364c271c046f561e75bf4dd903a08446a"
+      "bytes": 4244440,
+      "sha256": "13d4448d08cffc5ce3fc4f7e2c50729f079444f205130227c04b30e84cc5eebd"
     },
     "compact": {
-      "bytes": 8897424,
-      "sha256": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b"
+      "bytes": 8887176,
+      "sha256": "3ee20ed4b3d0e7ce6518666d61c26a3e2e681d819cd8858e33ff127c9099371a"
     }
   },
   "totals": {
@@ -275,21 +275,17 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The seven fixed-PATH placement scripts include the dedicated compound PowerPC PIE case.",
-    "pristine_generated_tests_tar_sha256": "4d475ca07398295588c6a3f06c8e893243ddfaaa8bbd77cdc66e0d0ec54efd83"
+    "pristine_generated_tests_tar_sha256": "6bd44e5bd8dcde763e1cb55f5ae82ce2e9dcc7649344c9f1fedb72e8a589032b"
   },
   "baseline": {
-    "git_object": "032c3313279f2e075a87d3bac3310eebccdde058:editor/tests/upstream-suite.json",
-    "sha256": "ec11f2ff1855fa6ae41b5abf9f699f6fa4485f8b5551d02df53273680ada2bb2",
-    "native_sha256": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
-    "scope": "Both 78b0b97fa and 1621f48b8 ran the original 60 fixed-PATH scripts, 48-script zsh profile and newly audited pair of legacy NOTE scripts. The published 78b0 ledger had recorded the first two groups."
+    "git_object": "d5735bea73004b1d00b9aa509a8cb107e715a7a5:editor/tests/upstream-suite.json",
+    "sha256": "cba08b60138dfbbb453ecdf168011705c292da42fab782906bb67ff2e8c9ea0d",
+    "native_sha256": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
+    "scope": "The preceding ledger selects 1621f48b8 and covers the same 62 fixed-PATH and 48 zsh scripts. Both releases were run against the same regenerated suite inputs within this comparison."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "newly_observed": [
-      "contiguous-note-sections.sh",
-      "empty-note.sh"
-    ],
-    "scope": "Common fixed and zsh observations agree. Two newly audited NOTE scripts have a separate three-binary comparison. Two maintained modules exercise raw symbol-map reads and first cache note placement."
+    "scope": "All 62 fixed and 48 real-zsh script verdicts agree. The expanded maintained and Nix package controls separately distinguish kept SHRINK and REMOVE, and a subsequent cache BUILD from retained section-name storage."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1550,10 +1546,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The maintained suite observed 744 Lean calls, 500 C++ calls, 98 guest runs and 10 NAR scans. Separate Nix zlib and PNG tests exercise flagged rename, strip, DEBUG, cache and loader bindings. Wheel and Conda evidence retains its historical 70333467d native binding.",
+    "scope": "Compared all 62 fixed-PATH and 48 zsh observations on C++, 1621f48b8 and d19257ac5. The current maintained suite records 750 Lean calls, 504 C++ calls, 98 guest executions and ten NAR scans. Separate genuine Nix zlib and PNG tests exercise kept path edits, cache rebuild, historical writer state, stripped files and actual provider bindings. Wheel and Conda evidence retains its historical 70333467d binding.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1582,7 +1578,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/nix.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/nix.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1596,15 +1592,17 @@
     "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "previous_262628dd_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_bd138918_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/bd138918.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-tail-file-action.json",
-    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/maintained.json.gz",
-    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/tail-1621f48b8/nix.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-path-erasure.json",
+    "current_maintained": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/maintained.json.gz",
+    "current_nix_paths": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/nix.json.gz",
     "previous_a85206f2_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a85206f2.json.gz",
     "previous_611caa82_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/611caa82.json.gz",
     "previous_2b4cf743_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/2b4cf743.json.gz",
     "previous_2b4cf743_wheel_conda": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/strip-70333467d/ecosystem.json.gz",
     "previous_c6b73ae4_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c6b73ae4.json.gz",
-    "previous_c0cd89c7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz"
+    "previous_c0cd89c7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/c0cd89c7.json.gz",
+    "previous_889928b7_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/889928b7.json.gz",
+    "current_old_writer_png": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/paths-d19257ac5/legacy-png.json.gz"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",
