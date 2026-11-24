@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T19:05:08Z",
+  "updated_utc": "2026-11-24T19:06:40Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -68,6 +68,15 @@
       "same_binary_sha256": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
       "scope": "Both supported group invocations passed. The ordinary current invocation edits a GNU library in-place, prints the original dependency when requested and executes both products with independent byte readers. The earlier four-group receipt uses its original test tree.",
       "packet": "compact-editor/shared-path-inventory/ordered-resident/maintained/README.md"
+    },
+    "qualified_wheel": {
+      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/README.md",
+      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/certificate.json.gz",
+      "native": "7913bdc4",
+      "proof_distribution": "ab3ab3199",
+      "source_wheel_sha256": "b1b386985e0d0b65667f880856f7d52fc805165df1a41d39665fa92091546d9c",
+      "importer": "Wheel.construct reproduced the two ordered path writes, then two dependency/version writes on the actual importer. The result equals the installed extension 19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95. Root reproduced all receipt fields and the argv with the independently chosen temporary filename.",
+      "provider": "The actual argument list combines setting SONAME with removing RPATH. A changed standalone SONAME theorem alone does not cover it. The real glibc loader distinguishes missing provider, missing RELOC_1 and the restored provider."
     }
   },
   "current_gate": {
@@ -682,6 +691,11 @@
         "revision": "89054dd2795b559b9cb546bc96694f7328466647",
         "decision": "Keep the current reader elections. On two BFD TLS layouts, a thread-local NOBITS section shares its VA and offset with .init_array. The same file byte projects to pages with different permissions. All-input equality for the two vacancy-check callers holds, but sharing their test adds two complete maintained Lean lines and retires no proof.",
         "evidence": "compact-editor/program-header-owners/demand-local/README.md"
+      },
+      "changed_existing_soname": {
+        "source": "compact-editor/shared-path-inventory/ordered-resident/shared-file/changed-soname/README.md",
+        "source_revision": "99c04066fc6abad71a78f51abb1fccca6e5d452b",
+        "result": "A proof-only 36th file constructor specializes the same original name assignment used for versioned REPLACE. It adds 139 direct lines at the frozen native and saves 39 against independent constructors with the same conclusions. The full graph built from a fresh archive; original admissions and the 35 earlier registered types were also compared. The selected distribution still has 35 declarations pending comparison with the two actual wheel file actions."
       }
     }
   },
