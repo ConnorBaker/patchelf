@@ -40,3 +40,5 @@ python3 -B /path/to/first/proofs.py "$PWD"
 python3 -B /path/to/first/packages.py /path/to/selected/patchelf "$PWD/.lake/build/bin/patchelf" /path/to/upstream/patchelf
 python3 -B /path/to/first/paired.py "$PWD/.lake/build/bin/patchelf" /path/to/joined/patchelf
 ```
+
+The joined allocator changes the domain of actual table moves. Every previously successful flag edit still yields exactly the same output on the joined editor: its successful old writer either updated the existing FLAGS_1 or had a spare row. Neither branch calls the allocator. Run [proofs.py](proofs.py) on the built `6658adc34` editor to check the old-source implication against that native’s Lean source. The unchanged-allocator `originalMove` equation is checked only on the isolated source. [Fresh kernel](joined-kernel.txt)
