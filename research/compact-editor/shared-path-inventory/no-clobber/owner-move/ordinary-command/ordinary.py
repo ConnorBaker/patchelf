@@ -59,6 +59,7 @@ int main(int argc,char **argv){
     old_map=run(w/'dynamic',source,library=original).stdout.strip()
     assert old_map.split()[0]=='adjusted'
     tools={'cpp':upstream(w),'selected':args.selected.resolve(),'resident':args.resident.resolve(),'fresh':args.fresh.resolve()}
+    if tools['resident']==tools['selected']:del tools['resident']
     log={'original':{'hash':digest(source),'caller':17,'active':old_map},'digests':{l:digest(p) for l,p in tools.items()},'cases':{}}
     for label,tool in tools.items():
         folder=w/label if label!='cpp' else w/'cpp-out';folder.mkdir()
@@ -79,6 +80,12 @@ int main(int argc,char **argv){
                     row['stdout']=p.stdout
                     assert dest.read_bytes()==out.read_bytes() and p.returncode==row['status']
                 assert not p.returncode or dest.read_bytes()==b'sentinel'
+            if label=='fresh' and args.selected.resolve()==args.resident.resolve():
+                prev=folder/'comparison-destination';prev.write_bytes(b'sentinel')
+                old=run(args.selected,'--no-clobber-old-sections',*argv,'--output',prev,src,ok=False)
+                row['baseline_same_input_status']=old.returncode
+                row['baseline_same_input_error']=old.stderr.strip()
+                if old.returncode: assert prev.read_bytes()==b'sentinel'
             if row['status']:return None
             row['windows_on_input']=windows(src,out);row['windows_on_original']=windows(source,out)
             assert all(row['windows_on_original'])
