@@ -1,0 +1,137 @@
+--- a/editor/Editor/SearchPath.lean
++++ b/editor/Editor/SearchPath.lean
+@@ -13,29 +13,30 @@
+ def append (path component : ByteArray) : ByteArray :=
+   if path.isEmpty then component else path.push 58 ++ component
+ 
+-/-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
+-    Without a prefix restriction, empty components depend on process cwd. -/
++def render (dirs : Array ByteArray) : ByteArray :=
++  if dirs.size == 1 && dirs[0]! == ByteArray.empty then ":".toUTF8
++  else (dirs.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
++
++/-- One directory updates the unresolved occurrences and the retained search order together. -/
++def selectDir [Monad m] (probe : ByteArray → m Bool) (prefixes : List ByteArray)
++    (trace : Option (ByteArray → m Unit)) (s : List ByteArray × Array ByteArray)
++    (dir : ByteArray) : m (List ByteArray × Array ByteArray) := do
++  if (prefixes.isEmpty || !dir.isEmpty) && dir[0]? != some 47 then return (s.1,s.2.push dir)
++  unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
++    if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
++    return s
++  let base := dir.push 47
++  let rest ← s.1.filterM fun name => return !(← probe (base ++ name))
++  if rest.length == s.1.length then
++    if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
++    return s
++  return (rest,s.2.push dir)
++
++/-- Probe outstanding NEEDED occurrences in source order, preserving unrestricted empty components. -/
+ def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
+     (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray := do
+-  let mut pending := needed
+-  let mut result := #[]
+-  let unrestricted := prefixes.isEmpty
+-  for dir in components path unrestricted do
+-    let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
+-    if !relative then
+-      unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
+-        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
+-        continue
+-      let base := dir.push 47
+-      let rest ← pending.filterM fun name => return !(← probe (base ++ name))
+-      if rest.length == pending.length then
+-        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
+-        continue
+-      pending := rest
+-    result := result.push dir
+-  if !unrestricted then return result.foldl append ByteArray.empty
+-  if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
+-  return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
++  let result ← (components path prefixes.isEmpty).foldlM (selectDir probe prefixes trace) (needed,#[])
++  return if prefixes.isEmpty then render result.2 else result.2.foldl append ByteArray.empty
+ 
+ @[extern "editor_provider_header"]
+ private opaque providerHeader (terminated : @& ByteArray) (label : @& String) : IO ByteArray
+--- a/editor/Editor/SearchPath/Selection.lean
++++ b/editor/Editor/SearchPath/Selection.lean
+@@ -6,13 +6,8 @@
+ private def yes (probe : ByteArray → Bool) (dir name : ByteArray) := probe (dir.push 47 ++ name)
+ private def filtered (probe : ByteArray → Bool) (d : ByteArray) (ns : List ByteArray) :=
+   ns.filter fun n => !(yes probe d n)
+-private def step (probe : ByteArray → Bool) (s : State) (d : ByteArray) : State :=
+-  if d[0]? != some 47 then ⟨s.1,s.2.push d⟩ else
+-    let rest := filtered probe d s.1
+-    if rest.length == s.1.length then s else ⟨rest,s.2.push d⟩
+-def render (ds : Array ByteArray) : ByteArray :=
+-  if ds.size == 1 && ds[0]! == ByteArray.empty then ":".toUTF8
+-  else (ds.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
++private def step (probe : ByteArray → Bool) (s : State) (d : ByteArray) : State := selectDir (m := Id) probe [] none s d
++def render (ds : Array ByteArray) : ByteArray := Editor.SearchPath.render ds
+ 
+ private theorem aux (f : α → Bool) (xs acc : List α) :
+     List.filterAuxM (m := Id) f xs acc = (xs.filter f).reverse ++ acc := by
+@@ -20,24 +15,20 @@
+   | nil => rfl
+   | cons a xs ih => cases h : f a <;> simp [List.filterAuxM,List.filter,h,ih] <;> rfl
+ 
++private theorem step_eq (p : ByteArray → Bool) (s : State) (d : ByteArray) :
++    step p s d = if d[0]? != some 47 then (s.1,s.2.push d) else
++      let rest := filtered p d s.1
++      if rest.length == s.1.length then s else (rest,s.2.push d) := by
++  have hf : (s.1.filterM (m := Id) (fun n => !p (d.push 47 ++ n))) = filtered p d s.1 := by
++    change (List.filterAuxM (m := Id) (fun n => !p (d.push 47 ++ n)) s.1 []).reverse = _
++    rw [aux, List.append_nil, List.reverse_reverse]; rfl
++  simp [step, selectDir, Bind.bind, Pure.pure, hf]
++
+ theorem calculation (p : ByteArray → Bool) (path : ByteArray) (ns : List ByteArray) :
+     shrink (m := Id) p path ns [] =
+       render (((components path true).foldl (step p) ⟨ns,#[]⟩).2) := by
+-  simp only [shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
+-    Bool.true_and,ite_true]
+-  generalize components path true = ds
+-  generalize (⟨ns,#[]⟩ : State) = s
+-  induction ds generalizing s with
+-  | nil => rfl
+-  | cons d ds ih =>
+-    rw [List.forIn_cons,List.foldl_cons]
+-    have hf : ∀ ns : List ByteArray, (ns.filterM (m := Id) (fun n => return !(← p (d.push 47 ++ n)))) = filtered p d ns := by
+-      intro ns
+-      change (List.filterAuxM (m := Id) (fun n => !p (d.push 47 ++ n)) ns []).reverse = _
+-      rw [aux,List.append_nil,List.reverse_reverse]; rfl
+-    simp only [hf, step]
+-    by_cases here : d[0]? = some 47 <;> by_cases same : (filtered p d s.1).length = s.1.length <;>
+-      simp [here,same,Bind.bind,Pure.pure] at * <;> apply ih
++  simp [shrink, List.foldl_eq_foldlM, step, render, pure, bind]
++  rfl
+ 
+ private theorem selected (p : ByteArray → Bool) (hit : ByteArray → Bool) (name : ByteArray)
+     (dirs : List ByteArray) (absolute : ∀ d ∈ dirs, d[0]? = some 47 → hit d = yes p d name)
+@@ -57,7 +48,7 @@
+       rcases s with ⟨ns,kept⟩
+       by_cases hd : d[0]? = some 47 <;> by_cases same : (filtered p d ns).length = ns.length <;>
+         cases hh : hit d <;> cases found : kept.toList.find? hit <;>
+-        simp only [step,hd,bne_iff_ne,beq_iff_eq,same,
++        simp only [step_eq,hd,bne_iff_ne,beq_iff_eq,same,
+           ↓reduceIte,List.find?_append,List.find?_cons,hh,List.find?_nil,
+           Bool.false_eq_true,found,Option.or_some,Option.none_or,Option.some_or,
+           Option.isSome_some,Option.isSome_none,or_true,or_false] at live ⊢ <;>
+@@ -81,7 +72,7 @@
+     apply ih _ (fun x hx => good x (by simp [hx]))
+     rcases s with ⟨pending,kept⟩
+     have here := good d (by simp)
+-    simp only [step]; split <;> first | split | skip
++    simp only [step_eq]; split <;> first | split | skip
+     all_goals simp_all <;> grind
+ 
+ end FirstProvider
+--- a/editor/Editor/SearchPath/FirstProvider.lean
++++ b/editor/Editor/SearchPath/FirstProvider.lean
+@@ -42,7 +42,7 @@
+   | cons d rest =>
+     have decoded := regular ⟨d::rest⟩ (by simp) clean
+     dsimp only at decoded
+-    unfold render directories
++    unfold render Editor.SearchPath.render directories
+     split
+     · rename_i singleton
+       have len : rest.length = 0 := by simpa using (Bool.and_eq_true_iff.mp singleton).1

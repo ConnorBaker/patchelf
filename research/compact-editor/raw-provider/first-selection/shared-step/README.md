@@ -1,0 +1,28 @@
+# One selection step for RUNPATH shrinking
+
+The ordinary editor and its first-provider theorem can share the computation for an individual search directory. On `dddfd3e8f` the change costs one executable Lean line and removes nine proof lines. Both retain the same first usable provider for each original dependency. The proposed patch changes just SearchPath, SearchPath.Selection and SearchPath.FirstProvider. [Candidate](candidate.patch) · [Original first-provider law](../README.md)
+
+For one directory, `selectDir` takes the still-unresolved NEEDED occurrences and the directories retained so far. It preserves relative components under the existing policy, applies any prefix restriction, probes pending names in their original order and retains an eligible directory exactly when it resolves an occurrence. The ordinary IO command folds this function with the filesystem probe. The proof instantiates the same function with a stable Boolean probe in `Id`. Its independent path reader and first-provider statement stay intact. The migration theorem equates the old and proposed complete shrink computations for **every lawful monad**, all source bytes, lists, probes and optional trace callbacks. This covers IO failure and trace order. Its kernel uses propext, Classical.choice and Quot.sound. The theorem makes no claim about an unlawful user-defined monad; the public operation keeps its existing Monad signature. [Full equality](equivalence.lean.inc) · [Actual callbacks](../../../../../editor/Editor/SearchPath.lean)
+
+| Distinct release source, physical lines | Selected | Shared |
+|---|---:|---:|
+| Main and executable Lean imports | 3,751 | 3,752 |
+| Other Lean source charged to product proofs | 682 | 673 |
+| Registered proof clients | 520 | 520 |
+| **Total Lean** | **4,953** | **4,945** |
+| C++ adapter and Lake configuration | 140 | 140 |
+| **Total with adapter and configuration** | **5,093** | **5,085** |
+
+Both columns use the release verifier’s distinct-source accounting. Recounting physical source files in the whole archive additionally includes the unchanged 57-line Audit verifier: all editor Lean source except Lake totals 5,010 and 5,002. The 29-line migration proof and historical function extracted by the replay are comparison evidence. They are unnecessary for using or checking the new first-provider theorem. The release checker, package setup, maintained tests and the research reproducer are separate from those totals. [Source ledger](../../../resolution-note/repeat/direct-named-needed.json) · [Release accounting](../../../resolution-note/repeat/direct_release.py)
+
+## Deletion and API checks
+
+A walk of type/body references from `main` and the C++-called `mainBytes` reaches 786 project-attributed Lean constants. The 24 project roots in Audit bring this to 1,102. Including the source-anchored public definitions and theorems, even those used only in downstream libraries or tests, reaches 1,169. The graph includes generated declarations and the six foreign function declarations used by the command; C++ dispatches to the exported `editor_from_argv`. Importing Main before Audit adds one generated `ByteArray.push.eq_1` attributed to Editor.StringPool (1,805 vs 1,804); it changes none of these three closures. Compiler attribution and a physical source declaration are different quantities. [Dependency extractor](edges.lean.inc) · [Source matching](count.py) · [Actual native entry](../../../../../editor/Editor/output.cpp)
+
+Of 506 source-anchored declarations in Audit-first order, nine private declarations fall outside the ordinary-plus-registered graph. Eight still support public declarations, including `Stack.set_present` and `Interpreter.changed_equal_width`. The remaining two-line theorem `Image.operands_pool` is explicitly opened and used by the distributed numeric source certificate at 3b0fc1c9d. No deletion from this list preserves all of these clients. There may be equivalent shorter implementations; graph membership alone cannot establish that. [Actual client](../../../shared-path-inventory/fitting-private/acquisition/publication/numeric/Numeric.lean)
+
+Both releases check all 19 registered type fingerprints and the standard axiom list of all 24 roots. All 322 source-anchored public types in the original Audit-first environment, including binder names, also agree. An initial abbreviation silently changed the valid named argument `FirstProvider.render (ds := dirs)` to `dirs :=`. The final patch keeps the original definition, binder and transparency. [Maintained audit](../../../../../editor/proofs/Audit.lean) · [Verifier](replay.py)
+
+Both binaries ran linked packages before and after the edit. The original providers returned (17,31) with both DSOs in A, (17,43) with one withdrawn from A, and (29,43) when the search was restricted to B. Both edited files, with or without printing, matched byte for byte. A later file had a regular file where provider lookup needed a directory. Both commands printed both original paths, wrote the first edit, preserved the second file and reported the same filesystem error. [Package and ordered-failure runs](package.py)
+
+With the selected Lean 4.36.0-rc2 SDK on PATH, run `python3 replay.py` from this directory. To reuse an existing Git mirror of the pinned Batteries source, set `BATTERIES_GIT` to its path. The runner uses an isolated temporary directory for both builds and leaves the checkout untouched. The selected binary has SHA-256 `a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19`, the shared binary `44bf3b2c27bce68866523428314aee679eab5aea57c7ade98e5e1468e36fc81c`, and the patch `1083d6b53a638501975f76479cf8effe13b404dc0a0e8f8f4ab7de7e24f5da51`.
