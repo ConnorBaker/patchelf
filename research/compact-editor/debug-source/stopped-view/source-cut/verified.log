@@ -1,0 +1,20 @@
+spare 0 keep False original stop (0, 133) flags [(1, 2049)] default refused; explicit private
+spare 0 keep True original stop (0, 133) flags [(1, 2049)] default refused; explicit private
+spare 0 public first DEBUG 1
+reference spare 0 DEBUG success; table moved True zlib provider works
+spare 4 keep False original stop (0, 133) flags [(1, 2049)] default refused; explicit private
+spare 4 keep True original stop (0, 133) flags [(1, 2049)] default refused; explicit private
+spare 4 public first DEBUG 0
+reference spare 4 DEBUG success; table moved True zlib provider works
+{
+  "distribution": "d237472b81cb14c265034a935a3cedfb105c6c6d",
+  "editor_sha256": "bd138918868a2fb65d392b8d961834d8ec33048dfd08a23e223560033b8f2036",
+  "results": {
+    "cut": {
+      "registered_lean": 7047,
+      "ordinary_lean": 4000,
+      "clients": 2393,
+      "types": "a72121a1bc7671c138407a4a40d5d18fb71f3b3b32a02e13bc8f1b0600edf7e7"
+    }
+  }
+}

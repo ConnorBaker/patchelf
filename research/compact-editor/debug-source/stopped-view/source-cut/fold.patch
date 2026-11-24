@@ -1,0 +1,128 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -1,30 +1,73 @@
+ import Editor.DynamicWire
++import Init.Data.List.OfFn
+ open Editor Header
+ namespace Editor.Dynamic
++
++private abbrev Answer := Except String (List WordRow)
++private abbrev Cell := Except String WordRow
++
++/-- Each row denotes a transformation of what follows it. Both a first NULL
++    and a failed cell absorb the remaining physical table. -/
++private def rowStep (c : Cell) (tail : Answer) : Answer := do
++  let r ← c
++  if r.1 == 0 then return [r] else return r :: (← tail)
++
++private def ending (strict : Bool) : Answer :=
++  if strict then .error "unterminated DYNAMIC" else .ok []
++
++private def rangeCells (f : Format) (b : ByteArray) (n i : Nat) : List Cell :=
++  List.ofFn (fun j : Fin n => cellAt f b (i+j))
++
++private theorem foldScan (f : Format) (b : ByteArray) (n i : Nat) (acc : List WordRow) (strict : Bool) :
++    scanWords f b n i acc strict =
++      ((rangeCells f b n i).foldr rowStep (ending strict)).map (acc.reverse ++ ·) := by
++  induction n generalizing i acc with
++  | zero => cases strict <;> simp [rangeCells,ending,scanWords,Except.map]
++  | succ n ih =>
++    have step : rangeCells f b (n+1) i = cellAt f b i :: rangeCells f b n (i+1) := by
++      simp [rangeCells,List.ofFn_succ,Nat.add_assoc,Nat.add_comm 1]
++    rw [step,List.foldr_cons,scanWords]
++    cases h : cellAt f b i with
++    | error e => rfl
++    | ok r =>
++      simp only [rowStep,bind,Except.bind]
++      split
++      · simp [pure,Except.pure,Except.map]
++      · rw [ih]; cases (rangeCells f b n (i+1)).foldr rowStep (ending strict) <;> simp [Except.map,pure,Except.pure]
++
++private theorem range_append (f : Format) (b : ByteArray) (n m i : Nat) :
++    rangeCells f b (n+m) i = rangeCells f b n i ++ rangeCells f b m (i+n) := by
++  simp [rangeCells,List.ofFn_add,Nat.add_assoc]
++
++private theorem absorbs (xs : List Cell) (e : String) (got : List WordRow) (tail : Answer)
++    (h : xs.foldr rowStep (.error e) = .ok got) : xs.foldr rowStep tail = .ok got := by
++  induction xs generalizing got with
++  | nil => contradiction
++  | cons c cs ih =>
++    cases c with
++    | error msg => contradiction
++    | ok r =>
++      simp only [List.foldr_cons,rowStep,bind,Except.bind] at h ⊢
++      split at h <;> rename_i cut
++      · simpa only [cut,ite_true] using h
++      · simp only [cut]
++        cases hc : cs.foldr rowStep (.error e) with
++        | error err => simp [hc] at h
++        | ok rows => rw [ih rows hc]; simpa [hc,pure,Except.pure] using h
+ 
+ private theorem scan_frame (f : Format) (a b : ByteArray) (n m i j : Nat) (acc extra got : List WordRow)
+     (ok : scanWords f a n i acc = .ok got) (room : n ≤ m)
+     (cells : ∀ k < n, cellAt f b (j+k) = cellAt f a (i+k)) :
+     scanWords f b m j (acc++extra) = .ok (extra.reverse ++ got) := by
+-  induction n generalizing m i j acc got with
+-  | zero => simp [scanWords] at ok
+-  | succ n ih =>
+-    obtain ⟨m,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show m ≠ 0 by omega)
+-    have first := cells 0 (by omega)
+-    simp only [Nat.add_zero] at first
+-    rw [scanWords,first]; rw [scanWords] at ok
+-    cases c : cellAt f a i with
+-    | error e => simp [c,bind,Except.bind] at ok
+-    | ok r =>
+-      simp only [c,bind,Except.bind] at ok ⊢
+-      split at ok
+-      · rename_i h
+-        simp only [h,↓reduceIte,pure,Except.pure,Except.ok.injEq] at ok ⊢
+-        subst got; simp
+-      · rename_i h
+-        simp only [h]
+-        apply ih _ _ _ (r::acc) _ ok (by omega)
+-        intro k hk; simpa [Nat.add_assoc,Nat.add_comm 1 k] using cells (k+1) (by omega)
++  have eq : rangeCells f b n j = rangeCells f a n i := by
++    unfold rangeCells; congr 1; funext k; exact cells k k.isLt
++  rw [foldScan] at ok ⊢
++  rw [show m = n+(m-n) by omega,range_append,eq,List.foldr_append]
++  cases h : (rangeCells f a n i).foldr rowStep (ending true) with
++  | error err => simp [h,Except.map] at ok
++  | ok xs =>
++    rw [absorbs _ _ _ _ h]
++    simpa [h,Except.map] using congrArg (fun e => e.map (extra.reverse ++ ·)) ok
+ 
+ private theorem cell_left (f : Format) (a b : ByteArray) (i : Nat) (h : (i+1)*(2*f.width) ≤ a.size) :
+     cellAt f (a++b) i = cellAt f a i := by
+@@ -60,18 +103,20 @@
+     (live : ∀ r ∈ xs, r.1 ≠ 0)
+     (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) (strict : Bool := true) :
+     scanWords f b (xs.length+n) i acc strict = scanWords f b n (i+xs.length) (xs.reverse++acc) strict := by
+-  induction xs generalizing i acc with
+-  | nil => simp
+-  | cons r xs ih =>
+-    have first := cells 0 (by simp)
+-    simp only [Nat.add_zero,List.getElem_cons_zero] at first
+-    rw [List.length_cons,Nat.succ_add,scanWords,first]
+-    simp only [bind,Except.bind,beq_iff_eq, live r (by simp),ite_false]
+-    rw [ih (i+1) (r::acc) (fun v hv => live v (by simp [hv]))]
+-    · simp [Nat.add_assoc,Nat.add_comm 1]
+-    · intro j hj
+-      have h := cells (j+1) (by simpa using hj)
+-      simpa [Nat.add_assoc,Nat.add_comm 1] using h
++  have head : rangeCells f b xs.length i = xs.map Except.ok := by
++    apply List.ext_getElem <;> simp [rangeCells,cells]
++  have run (ys : List WordRow) (valid : ∀ r ∈ ys, r.1 ≠ 0) (tail : Answer) :
++      (ys.map Except.ok).foldr rowStep tail = tail.map (ys ++ ·) := by
++    induction ys with
++    | nil => cases tail <;> rfl
++    | cons r rest ih =>
++      have next := ih (fun s hs => valid s (by simp [hs]))
++      simp only [List.map_cons,List.foldr_cons,rowStep,bind,Except.bind,beq_iff_eq,
++        valid r (by simp),ite_false,next]
++      cases tail <;> rfl
++  rw [foldScan,foldScan,range_append,List.foldr_append,head,run xs live]
++  cases (rangeCells f b n (i+xs.length)).foldr rowStep (ending strict) <;>
++    simp [Except.map,List.append_assoc]
+ 
+ /-- The original named rows determine the ordered line results up to the first NULL or
+ the last complete row, even if the section ends in a partial row. -/

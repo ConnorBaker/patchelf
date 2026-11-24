@@ -1,0 +1,90 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -317,26 +317,25 @@
+ /-- A fixed-width FLAGS_1 update succeeds on this original stopped table. The checked
+     scalar cell is local to the request; the original directory and object permissions
+     are independent of reading the proposed file. -/
++
+ structure ExistingFlag (src : ByteArray) where
+-    (head left tag was tail post : ByteArray) (s : Section.Site)
+-    (t : Section.Table) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
++    (s : Section.Site) (t : Section.Table) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+     (f : Format) (fmt : format src = f)
+-    (file : src = head++((left++tag)++was++tail)++post)
+-    (start : left.size = i*(2*f.width)) (tagSize : tag.size = f.width) (wasSize : was.size = f.width)
+-    (whole : ((left++tag)++was++tail).size = n*(2*f.width)) (room : xs.length < n)
+-    (area : s.entry.file = ⟨head.size,((left++tag)++was++tail).size⟩)
++    (bound : s.entry.file.stop ≤ src.size) (whole : s.entry.file.len = n*(2*f.width)) (room : xs.length < n)
+     (named : Section.site src ".dynamic".toUTF8 = .ok s) (site : prefixSite src = .ok (s,t))
+-    (apart : s.names.stop ≤ head.size ∨ head.size+((left++tag)++was++tail).size ≤ s.names.pos)
+-    (free : directoryFree src head.size ((left++tag)++was++tail).size)
++    (apart : s.names.stop ≤ s.entry.file.pos ∨ s.entry.file.stop ≤ s.names.pos)
++    (free : directoryFree src s.entry.file.pos s.entry.file.len)
+     (active : ∀ r ∈ xs, r.1 ≠ 0)
+-    (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f ((left++tag)++was++tail) j = .ok xs[j])
+-    (stop : cellAt f ((left++tag)++was++tail) xs.length = .ok (0,terminal))
++    (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f (s.entry.file.bytes src) j = .ok xs[j])
++    (stop : cellAt f (s.entry.file.bytes src) xs.length = .ok (0,terminal))
+     (index : (xs++[(0,terminal)]).findIdx? (fun (r : WordRow) => r.1 == flags1) = some i)
+     (effective : ((flagWords (xs++[(0,terminal)])).findRev? (·.1 == flags1)).any
+       (fun r => r.2 &&& nodeflib != 0) = true)
+     (changed : xs[i].2 ||| nodeflib ≠ xs[i].2)
+     (permission : flagPermission src t.2 s.table.2 s.entry (xs++[(0,terminal)]) i (xs[i].2 ||| nodeflib) = .ok ())
+-    (wire : cellAt f (tag++f.encode (xs[i].2 ||| nodeflib) f.width) 0 = .ok (xs[i].1,xs[i].2 ||| nodeflib))
++    (wire : let k := i*(2*f.width)
++      cellAt f ((s.entry.file.bytes src).extract k (k+f.width) ++ f.encode (xs[i].2 ||| nodeflib) f.width) 0 =
++        .ok (xs[i].1,xs[i].2 ||| nodeflib))
+ 
+ def ExistingFlag.output (q : ExistingFlag src) := emit src [flagWrite q.f q.s.entry q.i
+   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+@@ -344,9 +343,39 @@
+ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) :
+     noDefaultLib src existing page = .ok q.output ∧ q.output ≠ src ∧
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+-  rcases q with ⟨head,left,tag,was,tail,post,s,t,xs,terminal,n,i,inside,f,fmt,file,start,
+-    tagSize,wasSize,whole,room,area,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
++  rcases q with ⟨s,t,xs,terminal,n,i,inside,f,fmt,bound,extent,room,named,site,apart,free,active,cells,stop,index,effective,changed,permission,wire⟩
+   simp only [ExistingFlag.output]
++  let a := s.entry.file
++  let table := a.bytes src
++  let k := i*(2*f.width)
++  let head := src.extract 0 a.pos
++  let post := src.extract a.stop src.size
++  let left := table.extract 0 k
++  let tag := table.extract k (k+f.width)
++  let was := table.extract (k+f.width) (k+2*f.width)
++  let tail := table.extract (k+2*f.width) table.size
++  have lim : a.pos+a.len ≤ src.size := bound
++  have size : table.size = a.len := by simp [table,Area.bytes,Area.stop,ByteArray.size_extract,Nat.min_eq_left lim]
++  have enough : k+2*f.width ≤ table.size := by
++    rw [size, show a.len = _ from extent, ← Nat.succ_mul]
++    exact Nat.mul_le_mul_right _ (by omega)
++  have start : left.size = k := by simp [left,ByteArray.size_extract,Nat.min_eq_left (by omega : k ≤ table.size)]
++  have tagSize : tag.size = f.width := by simp [tag,ByteArray.size_extract,Nat.min_eq_left (by omega : k+f.width ≤ table.size)]
++  have wasSize : was.size = f.width := by simp [was,ByteArray.size_extract,Nat.min_eq_left enough]; omega
++  have cuts : left++tag++was++tail = table := by
++    simp only [left,tag,was,tail,ByteArray.extract_append_extract,Nat.zero_min,Nat.max_eq_right (by omega : k ≤ k+f.width),
++      Nat.max_eq_right (by omega : k+f.width ≤ k+2*f.width),Nat.max_eq_right enough,ByteArray.extract_zero_size]
++  have hpos : head.size = a.pos := by simp [head,ByteArray.size_extract,Nat.min_eq_left (by omega : a.pos ≤ src.size)]
++  have file : src = head++(left++tag++was++tail)++post := by
++    simp only [cuts,head,post,table,Area.bytes,Area.stop,ByteArray.extract_append_extract,Nat.zero_min,
++      Nat.max_eq_right (Nat.le_add_right a.pos a.len),Nat.max_eq_right lim,ByteArray.extract_zero_size]
++  have whole : (left++tag++was++tail).size = n*(2*f.width) := by rw [cuts,size,extent]
++  have area : s.entry.file = ⟨head.size,(left++tag++was++tail).size⟩ := by rw [hpos,cuts,size]
++  change _ ∨ a.pos + a.len ≤ _ at apart
++  rw [← hpos,← size,← cuts] at apart free
++  change ∀ j (hj : j < xs.length), cellAt f table j = .ok xs[j] at cells
++  change cellAt f table xs.length = .ok (0,terminal) at stop
++  rw [← cuts] at cells stop
+   let raw := f.encode (xs[i].2 ||| nodeflib) f.width
+   let old := (left++tag)++was++tail
+   let fresh := (left++tag)++raw++tail
+@@ -370,7 +399,7 @@
+       show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
+     exact changedValueTable f left tag was raw tail (· ||| nodeflib) xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
+   have pos : s.entry.file.pos + (2*i+1)*f.width = (head++(left++tag)).size := by
+-    simp [area,start,tagSize,Nat.add_mul,Nat.mul_comm,Nat.mul_assoc,Nat.add_assoc]
++    simp [area,start,k,tagSize,Nat.add_mul,Nat.mul_comm,Nat.mul_assoc,Nat.add_assoc]
+   have wrote : emit src [flagWrite f s.entry i (xs[i].2 ||| nodeflib)] = out := by
+     change raw.copySlice 0 src _ raw.size = out
+     rw [pos,file]; simpa only [old,fresh,out,ByteArray.append_assoc] using
