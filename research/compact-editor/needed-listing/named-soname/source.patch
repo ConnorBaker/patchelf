@@ -1,0 +1,109 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -51,8 +51,11 @@
+   let (_,ss) ← Section.rows src false
+   return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
+ 
++private abbrev namedIn? (scope : Array Entry × ByteArray) (s : String) :=
++  Section.findNamed? s.toUTF8 scope.1 scope.2
++
+ def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
+-  let some e ← Section.findNamed? s.toUTF8 scope.1 scope.2
++  let some e ← namedIn? scope s
+     | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+   return e
+ 
+@@ -83,9 +86,11 @@
+   (StringPool.lookup pool i).mapError fun _ => "string table index out of bounds"
+ 
+ /-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
+-def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
+-  words.filterMap fun (tag,i) => if tag == 1 then
++def nameLines (wanted : Nat) (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
++  words.filterMap fun (tag,i) => if tag == wanted then
+     some (queryName pool i) else none
++
++abbrev neededNames := nameLines 1
+ 
+ def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
+   let (f,dyn,pool) ← neededInput src
+@@ -211,21 +216,24 @@
+ 
+ /-- The named inputs to cache resolution must agree with their runtime owners. -/
+ def namedNames? (b : ByteArray) : E (Option Names) := do
+-  let some dyn ← Section.named? b ".dynamic".toUTF8 | return none
+-  let some pool ← Section.named? b ".dynstr".toUTF8 | return none
++  let scope ← namedScope b
++  let some dyn ← namedIn? scope ".dynamic" | return none
++  let some pool ← namedIn? scope ".dynstr" | return none
+   let v ← image b
+   let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
+   require (dyn.base == v.dynamic.base && pool.base == v.strtab.base && [dyn,pool].all
+     (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
+-  return some (← v.names)
+-
+-/-- Upstream selects the first sections with these names. Require its two owners
+-    to agree with the declared and runtime views used by the shared editor. -/
+-def soname (b : ByteArray) : E (Option ByteArray) := do
+-  let v ← image b
+-  require ((← Section.namedEntry b ".dynamic".toUTF8).base == v.dynamic.base &&
+-    (← Section.namedEntry b ".dynstr".toUTF8).base == v.strtab.base) "named SONAME owners differ"
+-  return (← (v.active.filter (·.tag == 14)).mapM (fun r => StringPool.lookup v.pool r.value)).getLast?
++  return some (← {v with active := v.active.filter (·.tag != 14)}.names)
++
++/-- Lookup every SONAME before selecting the last. An editor also needs its two physical owners. -/
++def soname (b : ByteArray) (editing := false) : E (Option ByteArray) :=
++  withNamedInput b none fun dyn str pool => do
++    let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
++    let last := (← names.mapM id).getLast?
++    if editing then
++      let v ← image b
++      require (dyn.base == v.dynamic.base && str.base == v.strtab.base) "named SONAME owners differ"
++    return last
+ 
+ inductive Role where
+   | dynamic (tag : Nat) | earlierSoname | symbol | unnamedSymbol | versionFile | versionNeed | versionDef
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -88,7 +88,7 @@
+   | succ n =>
+     obtain ⟨v,h⟩ := stop.resolve_left (by omega)
+     rw [scanWords,h]
+-    simp [bind,Except.bind,pure,Except.pure,neededNames]
++    simp [bind,Except.bind,pure,Except.pure,neededNames,nameLines]
+ 
+ private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
+     (n i : Nat) (acc : List WordRow) (room : entries.length < n)
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -224,18 +224,18 @@
+   let mut b := header
+   if c.printSoname || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+-      let old ← IO.ofExcept (Dynamic.soname b)
+       if c.printSoname then
+-        if let some name := old then
++        if let some name ← IO.ofExcept (Dynamic.soname b) then
+           if !name.isEmpty then line name else if c.debug then debugLine ("DT_SONAME is empty").toUTF8
+         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
+       if let some name := c.soname then
++        let old ← IO.ofExcept (Dynamic.soname b true)
+         if old != some name then
+           if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+           if c.keepOld then sonamePool := some (← remember b b)
+           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
+             else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
+-          unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
++          unless (← IO.ofExcept (Dynamic.soname b true)) == some name do throw (IO.userError "emitted SONAME differs")
+     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
+   let mut retired : List (Header.Area × ByteArray) := []
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+@@ -318,7 +318,7 @@
+     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
+   if let some (pool,expected) := sonamePool then
+-    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
++    unless pool.bytes edited == expected && (← IO.ofExcept (Dynamic.soname edited true)) == c.soname do
+       throw (IO.userError "changed original SONAME pool or elected name")
+   if c.keepOld && !c.interpreter.isEmpty then
+     let s ← IO.ofExcept (Interpreter.site src)

@@ -1,0 +1,22 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -202,8 +202,8 @@
+   let g ← (geometryQuery tables).run.run b
+   return {g with pool := g.strtab.file.bytes b}
+ 
+-private def Image.names (v : Image) : E Names :=
+-  (v.active.filter (fun r => stringTag r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
++private def Image.names (v : Image) (wanted : Nat → Bool := stringTag) : E Names :=
++  (v.active.filter (fun r => wanted r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+ 
+ def read (b : ByteArray) : E Names := do (← image b).names
+ 
+@@ -223,7 +223,7 @@
+   let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
+   require (dyn.base == v.dynamic.base && pool.base == v.strtab.base && [dyn,pool].all
+     (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
+-  return some (← {v with active := v.active.filter (·.tag != 14)}.names)
++  return some (← v.names fun tag => tag != 14 && stringTag tag)
+ 
+ /-- Lookup every SONAME before selecting the last. An editor also needs its two physical owners. -/
+ def soname (b : ByteArray) (editing := false) : E (Option ByteArray) :=
