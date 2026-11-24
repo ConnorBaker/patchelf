@@ -184,3 +184,7 @@ def check(reference, compact, work, run):
                 assert edit.returncode == 0 and outcome(after) == outcome(before), edit
                 kept = [pair for pair in full if pair[0]!=29]
                 assert after.read_bytes()[row:row+16*len(kept)] == b''.join(struct.pack('<QQ',*r) for r in kept)
+
+    if platform.machine()=='aarch64':
+        from debug_move import check as first_debug
+        first_debug(reference,compact,case,run)
