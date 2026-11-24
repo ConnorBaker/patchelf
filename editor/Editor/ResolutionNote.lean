@@ -31,7 +31,10 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
     unless (← mappedNotes src ps p).all (· == b) do throw "shadowed retained NOTE contents"
     return b
   let prior := retained.getD ByteArray.empty
-  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
+  let existing := names.file.bytes src
+  let stored := if names.va == 0 then none else StringPool.stored existing sectionName
+  let reuse := stored.isSome
+  unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && (names.va == 0 || reuse) && desc.size < 2^32 do throw "unsupported cache section directory"
   let (support,observed) ← storage src ps ss
   let spans := observed ++ (ss.toList.filter (·.kind != 8)).map (·.file) ++
     (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
@@ -54,12 +57,12 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let field := f.putWord ph.base
   let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
     field (f.rowSize true) payload.size,field f.memorySize payload.size,field (f.rowAlignment true) 4]
-  let nameBytes := names.file.bytes src ++ sectionName.push 0
+  let nameBytes := if reuse then ByteArray.empty else existing ++ sectionName.push 0
   let tablePos := aligned (staged.size+nameBytes.size) f.width
   let namesBase := names.base-st.pos
-  let table := emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
+  let table := if reuse then st.bytes src else emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
     f.putWord namesBase (f.rowSize false) nameBytes.size]
-  let row := emit (zeros (f.stride false)) [(0,f.encode names.file.len 4),(4,f.encode 7 4),
+  let row := emit (zeros (f.stride false)) [(0,f.encode (stored.map (·.val) |>.getD existing.size) 4),(4,f.encode 7 4),
     f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
     f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
     f.putWord 0 (f.rowAlignment false) 4]

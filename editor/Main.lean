@@ -248,7 +248,7 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
   let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
   let names := paths.getD []
   let oldPath := names.lookup 29 <|> names.lookup 15
-  let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
+  let mut requested := if c.shrink || c.removePath then none else c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
   let legacy := selected names 15
   if paths.isSome && c.removePath && !c.shrink then
     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
@@ -256,9 +256,9 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     if legacy.length + (selected names 29).length > 1 then
       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
     if let some old := oldPath then
-      let new ← if c.shrink then
-        SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
-      else pure (requested.getD old)
+      if c.shrink then
+        requested := some (← SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace)
+      let new := requested.getD old
       if c.shrink && old != new then
         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
       if old != new || c.forceRpath != !legacy.isEmpty then
@@ -272,10 +272,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
         if c.shrink || path.isEmpty then pure input
         else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
   if c.keepOld && edited != b then
-    unless check do
-      throw (IO.userError "requires SET or ADD with --no-clobber-old-sections")
-    if oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
-    else retired := (← remember b edited) :: retired
+    if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+    else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired
   let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
   if c.printNeeded then
@@ -323,6 +321,10 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
       throw (IO.userError "changed original interpreter storage")
+  if c.keepOld && !check && pathOutput != b then
+    let tagged := requested.toList.map fun path => (if c.forceRpath then 15 else 29,path)
+    unless (← IO.ofExcept (Dynamic.pathNames? edited)).any (fun ns => ns.filter (fun row => row.1 == 15 || row.1 == 29) == tagged) do
+      throw (IO.userError "emitted search-path entries differ")
   if check && paths.isSome then
     unless (← IO.ofExcept (Dynamic.printPath? edited)) == requested do throw (IO.userError "emitted named path differs")
   return if publish || edited != src then some edited else none

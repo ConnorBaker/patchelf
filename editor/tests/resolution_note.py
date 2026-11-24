@@ -153,6 +153,35 @@ int main(int argc,char **argv) {
         run([tool,'--build-resolution-cache',file])
         raw=file.read_bytes()
         observe(file,descriptor(a),31)
+        if tool == reference:
+            cleared, rebuilt = d/'old-note-name', d/'reuse-note-name'
+            run([compact,'--allowed-rpath-prefixes',str(a),'--shrink-rpath','--output',cleared,file])
+            observe(cleared,None,31)
+            before = cleared.read_bytes()
+            _,_,rows = sections(before)
+            idx, = struct.unpack_from('<H',before,62)
+            names = rows[idx]
+            assert names[3] and not names[2] & 2
+            run([compact,'--build-resolution-cache','--output',rebuilt,cleared])
+            observe(rebuilt,descriptor(a),31)
+            after = rebuilt.read_bytes()
+            _,_,result = sections(after)
+            assert after[62:64] == before[62:64] and result[:-1] == rows
+            pos,size = names[4:6]
+            assert after[pos:pos+size] == before[pos:pos+size]
+            assert before[pos+result[-1][0]:pos+size].split(b'\0',1)[0] == b'.note.nixos.ldcache'
+        # Older patchelf compacted just the active DYNAMIC rows when removing RUNPATH.
+        legacy = d/'legacy-cache'
+        table = next(row for row in sections(raw)[2] if row[1] == 6)
+        slots = [(i,struct.unpack_from('<Q',raw,i)[0]) for i in range(table[4],table[4]+table[5],16)]
+        path = next(i for i,t in slots if t == 29)
+        stop = next(i for i,t in slots if t == 0)
+        legacy.write_bytes(raw[:path] + raw[path+16:stop] + bytes(16) + raw[stop:])
+        restored = d/'restored'
+        for op in ['--shrink-rpath','--remove-rpath']:
+            reply = run([tool,'--no-clobber-old-sections','--print-rpath',op,'--replace-needed',lib,str(a/suffix),'--output',restored,legacy])
+            assert reply.stdout == '\n' and run([tool,'--print-rpath',restored]).stdout == '\n'
+            observe(restored,None,53)
         # The kernel/guest still see the descriptor if the ELF no longer advertises an SHT.
         no_sht=bytearray(raw)
         struct.pack_into('<Q',no_sht,40,0)

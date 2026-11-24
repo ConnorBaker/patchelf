@@ -37,6 +37,7 @@ theorem appendPathCommand (file : String) (src component : ByteArray) (force pri
     let path := SearchPath.append ((names.lookup 29 <|> names.lookup 15).getD .empty) component
     fileEdit src (firstCommand file true force print debug page component) = fileEdit src (firstCommand file false force print debug page path) := by
   simp [fileEdit,firstCommand,CommandLaw.fileCommand,original,(prepareInput original agrees).1,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+  rfl
 
 private theorem lookupAbsent (ns : Dynamic.Names) (k : Nat)
     (h : ns.filterMap (fun x => if x.1 == k then some x.2 else none) = []) : ns.lookup k = none := by
