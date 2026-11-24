@@ -1,4 +1,5 @@
 import Editor.ResolutionCache
+import Editor.SymbolRename
 import Editor.Interpreter
 import Editor.Stack
 import Editor.SearchPath
@@ -9,7 +10,8 @@ open Editor
 private abbrev NameSet := Std.TreeSet ByteArray (fun a b => compare a.data b.data)
 
 private structure Command where
-  input : Option String := none
+  inputs : Array String := #[]
+  renames : Option SymbolRename.NameMap := none
   output : Option String := none
   pageSize : Option Nat := none
   printInterpreter : Bool := false
@@ -34,13 +36,42 @@ private structure Command where
   addPath : Option ByteArray := none
   prefixes : List ByteArray := []
 
-private def argument (s : String) : IO ByteArray := do
-  if !s.startsWith "@" then return s.toUTF8
-  let path := (s.drop 1).toString
+private def readInput (path : String) : IO ByteArray := do
   try IO.FS.readBinFile path
   catch
     | .noFileOrDirectory .. => throw (IO.userError s!"getting info about '{path}': No such file or directory")
     | e => throw e
+
+private def argument (s : String) : IO ByteArray :=
+  if s.startsWith "@" then readInput (s.drop 1).toString else pure s.toUTF8
+
+/-- The map is byte-oriented. A blank line ends this file, and only the first two words matter. -/
+private def readMap (path : String) (prior : SymbolRename.NameMap) : IO SymbolRename.NameMap := do
+  let bytes ← try IO.FS.readBinFile path catch
+    | .noFileOrDirectory .. => throw (IO.userError s!"Cannot open map file {path}: No such file or directory")
+    | .permissionDenied .. => throw (IO.userError s!"Cannot open map file {path}: Permission denied")
+    | e => if ← (System.FilePath.mk path).isDir then pure .empty else throw e
+  let space (b : UInt8) := b == 32 || (9 ≤ b && b ≤ 13)
+  let mut pairs := prior
+  let mut start := 0
+  let mut number := 1
+  for stop in [:bytes.size+1] do
+    if stop < bytes.size && bytes[stop]! != 10 then continue
+    let chars := (bytes.extract start stop).toList
+    let (source,rest) := (chars.dropWhile space).span (!space ·)
+    if source.isEmpty then break
+    let from_ := ByteArray.mk source.toArray
+    let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
+    let fail (msg : String) := IO.userError s!"{path}:{number}: {msg}"
+    let label (b : ByteArray) := (String.fromUTF8? b).getD "�"
+    if to.isEmpty then throw (fail "Map file line is missing the second element")
+    let (duplicate,next) := pairs.containsThenInsert from_ to
+    if duplicate then throw (fail s!"Name '{label from_}' appears twice in the map file")
+    if from_.data.contains 64 || to.data.contains 64 then throw (fail s!"Name pair contains version tag: {label from_} {label to}")
+    pairs := next
+    number := number + 1
+    start := stop + 1
+  return pairs
 
 /-- Match the LP64 upstream CLI's decimal strtol prefix followed by a signed-int cast. -/
 private def pageSize (arg : String) : Except String Nat := do
@@ -56,12 +87,15 @@ private def pageSize (arg : String) : Except String Nat := do
 
 private def options (c : Command) : List String → IO Command
   | [] => do
+    if c.inputs.isEmpty then throw (IO.userError "missing filename")
     if c.forceRpath && c.buildCache then
       throw (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
+    if c.output.any (!·.isEmpty) && c.inputs.size != 1 then
+      throw (IO.userError "--output option only allowed with single input file")
     if c.setPath.isSome && c.addPath.isSome then
       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
     return c
-  | ["--page-size"] => throw (IO.userError "missing argument")
+  | ["--page-size"] | ["--rename-dynamic-symbols"] | ["--output"] => throw (IO.userError "missing argument")
   | "--page-size" :: value :: xs => do options {c with pageSize := some (← IO.ofExcept (pageSize value))} xs
   | "--print-os-abi" :: xs => options {c with printAbi := true} xs
   | "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
@@ -90,11 +124,14 @@ private def options (c : Command) : List String → IO Command
   | "--add-rpath" :: path :: xs => do options {c with addPath := some (← argument path)} xs
   | "--allowed-rpath-prefixes" :: dirs :: xs =>
     options {c with prefixes := SearchPath.components dirs.toUTF8} xs
-  | "--output" :: path :: xs => options {c with output := some path} xs
+  | "--rename-dynamic-symbols" :: path :: xs => do
+    options {c with renames := some (← readMap path (c.renames.getD {}))} xs
+  | "--output" :: path :: xs => do
+    let some dest := String.fromUTF8? (← argument path) | throw (IO.userError "output path is not UTF-8")
+    options {c with output := some dest} xs
   | path :: xs => do
     if path.startsWith "-" then throw (IO.userError s!"unsupported or incomplete option {path}")
-    if c.input.isSome then throw (IO.userError "expected a single ELF input")
-    options {c with input := some path} xs
+    options {c with inputs := c.inputs.push path} xs
 
 private def line (value : ByteArray) : IO Unit := do
   (← IO.getStdout).write (value.push 10)
@@ -166,15 +203,19 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
       (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
-  if c.buildCache then ResolutionCache.build edited c.pageSize else return edited
+  if c.buildCache then edited ← ResolutionCache.build edited c.pageSize
+  if let some names := c.renames then
+    edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
+  return edited
 
 def main (args : List String) : IO UInt32 := do
   try
     let c ← options {} args
-    let some file := c.input | throw (IO.userError "expected an ELF input")
-    let src ← IO.FS.readBinFile file
-    let out ← change src c
-    if c.output.isSome || out != src then Editor.writeOutput (c.output.getD file) out
+    for file in c.inputs do
+      let src ← readInput file
+      let out ← change src c
+      if c.output.isSome || out != src then
+        Editor.writeOutput ((c.output.filter (!·.isEmpty)).getD file) out
     return (0 : UInt32)
   catch e =>
     (← IO.getStderr).putStrLn s!"patchelf: {e}"
