@@ -1,5 +1,4 @@
-import NeededGeometry
-import NeededOperands
+import WheelStage
 import OneInput
 
 /-! The original file and request compute the assignments published by the actual quiet, one-file REPLACE-NEEDED command. -/
@@ -40,14 +39,10 @@ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsW
 
 deriving instance DecidableEq for Header.Area, Header.Entry
 
-private theorem objectsAfter {v fresh : Image} {src ws os}
-    (sections : Image.ss fresh = Image.ss v) (owner : Image.dynamic fresh = Image.dynamic v)
-    (safe : Fit.Local.permits (Image.objectValues v).run src ws = true)
-    (prior : Image.dynamicObjects v src = .ok os) :
-    Image.dynamicObjects fresh (Header.emit src ws) = .ok os := by
-  have same : Image.objectValues fresh = Image.objectValues v := by simp only [Image.objectValues,sections,owner]
-  rw [Image.dynamicObjects,same,Fit.Local.same _ _ _ safe]
-  exact prior
+open private idx role spelling from Resident
+def winner (pool : ByteArray) (req : Request) (r : Reference) : Nat :=
+  let i := Operand.index (Reference.toOperand r)
+  (firstStored pool i (req (Operand.role (Reference.toOperand r),Reference.name r)).2).getD i
 
 def prediction (src : ByteArray) (request : Request) : Except String Header.Writes := do
   let v ← image src
@@ -73,50 +68,26 @@ def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src o
 /-- Returns the two computed assignments together with their public file and observation laws. -/
 def certifiedWrites (src : ByteArray) (old new : String) : Option {ws : Header.Writes // ResultAt src old new ws} := do
   let req := replaceNeeded [(old.toUTF8,new.toUTF8)]
-  let e ← NeededGeometry.original src new.toUTF8
-  let view := fun k => Fit.Local.inFile (NeededGeometry.shape e.tables e.f e.dyn e.str e.load e.p e.l (e.q.active k)) src
-  let v := view e.q.old
-  let fresh := view e.n
-  have hv : image src = .ok v := e.input
-  let rs := e.refs
-  have hr : Image.references v src = .ok rs := e.readRefs
-  let ⟨support,hs⟩ ← (witness (Image.editReads v src rs req)).toOption
-  let pick := winner (Image.pool v) req
-  let ws := rs.foldl (writes (Header.format src) req pick) []
-  let out := Header.emit src ws
-  let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
-  let ⟨noPath⟩ ← verified ((pathRetirement v src support.2 rs req false).toOption = some [])
-  have roles (r : Reference) (_ : r ∈ rs) : (req (Operand.role (Reference.toOperand r),Reference.name r)).1 = Operand.role (Reference.toOperand r) := by
-    dsimp only [req,replaceNeeded]; split <;> rfl
-  let ⟨changed⟩ ← verified (∀ r ∈ rs, let n := (req (Operand.role (Reference.toOperand r),Reference.name r)).2
-      n ≠ Reference.name r → 0 ∉ n.data ∧ firstStored (Image.pool v) (Operand.index (Reference.toOperand r)) n = some (pick r) ∧
-        pick r < 256^(Operand.width (Reference.toOperand r)))
-  let path ← ((readings rs).find? (fun n => n.1 == .dynamic 29)).map Prod.snd
-  let ⟨originalNames⟩ ← verified (tracked (readings rs) = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)])
-  let idx := assignResident pick false (fun _ _ _ => Or.inl rfl) roles changed
-  let ⟨resource⟩ ← verified (cacheMarker src = false ∧ Header.preserves src support.2 ws = true)
+  let ⟨(resident,ws),h⟩ ← Wheel.ticket src old.toUTF8 new.toUTF8
+  let ⟨fits⟩ ← verified (resident = true)
+  let ⟨original,pr⟩ ← Wheel.acquire (prediction src req)
+  let ⟨expected,len⟩ ← verified (original = ws ∧ ws.length = 2)
+  let ⟨before,obs⟩ ← Wheel.acquire (observe src)
+  let path ← (before.find? (fun n => n.1 == .dynamic 29)).map Prod.snd
+  let ⟨roster,diff⟩ ← verified (tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)] ∧ before.map req ≠ before)
   let ⟨head⟩ ← verified ((Header.check src).toOption = some ())
-  let ⟨put⟩ ← verified (ws = NeededGeometry.assignment e.q e.pos e.v e.n)
-  have hf : image out = .ok fresh := by
-    change image (Header.emit src ws) = _
-    rw [put]; exact e.output
-  let ⟨changedNames⟩ ← verified ((readings rs).map req ≠ readings rs)
-  let ⟨obj,ho⟩ ← (witness (Image.dynamicObjects v src)).toOption
-  let ⟨agree⟩ ← verified (Fit.Local.permits (Image.objectValues v).run src ws = true)
-  let objs := objectsAfter (v := v) (fresh := fresh) rfl rfl agree ho
-  let ⟨numbers⟩ ← PackageOperands.mapped src ws v fresh e.n rs req (e.q.mapNeeded e.n e.only) rfl rfl
-  let ⟨ha,names⟩ := projected (v := fresh) (p := Image.pool v) rfl numbers (originalSpellings v src hr) roles (fun r hr diff => (changed r hr diff).2.1)
-  have exactEdit := finish hv program hr hs (okOfSome noPath)
-      idx resource.1 resource.2 hf ⟨obj,ho,objs⟩ ha names
-  have different : out ≠ src := by
-    intro same
-    have newObs := (observedAt hf ha).trans (congrArg Except.ok names)
-    rw [same,observedAt hv hr] at newObs
-    exact changedNames (Except.ok.inj newObs).symm
-  have actual : prediction src req = .ok ws := by simp only [prediction,hv,hr,bind,Except.bind]; rfl
-  return ⟨ws,actual,(by rw [put]; rfl),exactEdit,⟨_,path,observedAt hv hr,originalNames,(observedAt hf ha).trans (congrArg Except.ok names)⟩,
-    ⟨obj,by rw [hv]; exact ho,by change (image out >>= _) = _; rw [hf]; exact objs⟩,fun name w env wr plain quiet read =>
-    file name old new plain (okOfSome head) resource.1 different (exactEdit none) quiet read⟩
+  let ⟨uncached⟩ ← verified (cacheMarker src = false)
+  have changed : Header.emit src ws ≠ src := by
+    intro eq
+    obtain ⟨o,pre,post⟩ := h.1.2.1
+    have ident := Except.ok.inj (pre.symm.trans obs)
+    rw [eq,ident,obs] at post
+    exact diff (Except.ok.inj post).symm
+  return ⟨ws,pr.trans (congrArg Except.ok expected),len,h.2 fits,⟨before,path,obs,roster,by
+    obtain ⟨o,pre,post⟩ := h.1.2.1
+    exact (Except.ok.inj (pre.symm.trans obs)) ▸ post⟩,
+    h.1.2.2,fun fileName w env wr plain quiet read =>
+      file fileName old new plain (okOfSome head) uncached changed h.1.1 quiet read⟩
 
 def sourceFile (src : ByteArray) (old new : String) : Option (PLift (Result src old new)) :=
   (certifiedWrites src old new).map fun w => ⟨w.val,w.property⟩

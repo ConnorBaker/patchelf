@@ -1,5 +1,6 @@
 import Roster
 import Public
+import FileRealization
 open Editor Editor.Dynamic
 open private Image Image.ps Image.pool Image.strtab Image.dynamicObjects Image.editReads Image.references Image.operands
   Reference Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath readings
@@ -70,18 +71,9 @@ theorem complete {src : ByteArray} {v fresh : Image} {ops : List Operand} {rs : 
     simp only [samePos]
     change decide ((Header.Area.mk pos raw.size).bytes out = raw ∧ (Header.Area.mk pos raw.size).bytes out = raw) && true = true
     rw [window]; simp
-  have yes (msg : String) : require true msg = .ok () := rfl
   have preserve : Header.preserves src support.2 [] = true := by simp [Header.preserves]
-  dsimp only [out,pos,w] at reopened keeps win named placement asgn ⊢
-  have edited : edit src (setSearchPath false path) pg = .ok out := by
-    simp only [edit,realize,witness_ok imageSrc,bind,Except.bind,witness_ok original,program,Bool.true_or,yes,
-      witness_ok sourceReads,witness_ok retire,asgn,cache,Bool.not_false,Bool.or_true,preserve,
-      placement,List.nil_append,List.map_cons,List.map_nil,List.append_nil,Bool.false_and,Bool.false_eq_true,
-      ite_false,witness_ok reopened,keeps,witness_ok named.1,named.2,win,true_and,eq_self,dite_true]
-    have fEq : image (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok fresh := reopened
-    have nEq : Image.references fresh (Header.emit src (List.map (fun x : Nat × ByteArray => ((Image.strtab v).file.pos+x.1,x.2)) [(pre.size,raw)] ++ [])) = .ok (rs.map (rewritten path)) := named.1
-    simp only [witness_ok fEq,bind,Except.bind,keeps,witness_ok nEq,named.2,win,and_self,eq_self,dite_true]
-    rfl
+  have edited := fileRealization imageSrc original program sourceReads retire asgn cache preserve placement
+    (ws := [(pos,raw)]) rfl reopened keeps named.1 named.2 win
   refine ⟨edited,?_⟩
   intro page different oldClean file text provider w env wr plain literal spelling head names printed quiet read
   subst pg

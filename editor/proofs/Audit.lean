@@ -1,3 +1,4 @@
+import WheelFile
 import FirstPath
 import Slot
 import SourceFile
@@ -35,7 +36,7 @@ run_meta do
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``Fit.qualify, ``Resident.sourceFile] do
+      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
@@ -62,3 +63,6 @@ example (b : ByteArray) (h : b[0]? ≠ some 64) :
 open Editor.Dynamic in
 example (h : insertKept src tag name page = .ok out) :
     Prepended src out tag [name] true ∧ originalReads src out := insertKept_reads h
+
+example (src : ByteArray) (file old new path : String) :
+    Option (Wheel.Publication src file old new path) := Wheel.construct src file old new path
