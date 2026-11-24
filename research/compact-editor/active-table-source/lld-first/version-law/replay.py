@@ -64,15 +64,17 @@ def main(stage):
     package = stage/'relocated-package'
     package.mkdir()
     clients = runpy.run_path(str(here.parent/'package/moved.py'))
-    actual = clients['main'](package,binary)['subjects']['candidate']
+    clients['build'](package)
+    def subject(contract, variant):
+        return clients['package'](package,binary,'candidate',contract,variant)
     for contract in ('versioned','unversioned'):
-        changed = actual['packages'][contract]['existing']
+        changed = subject(contract,'existing')
         assert changed['edit']['status'] == 0
         if contract == 'versioned':
             assert changed['edit']['file'] == sections['packed-N']['new']
         assert changed['moved_stdout'] == '42 79' and changed['withdrawn_status'] == 127
         assert changed['wrong_version_status'] == int(contract == 'versioned')
-        assert actual['packages'][contract]['absent']['edit']['diagnostic'] == 'patchelf: no suitable startup DYNAMIC mapping'
+        assert subject(contract,'absent')['edit']['diagnostic'] == 'patchelf: no suitable startup DYNAMIC mapping'
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(prefix='patchelf-version-inclusion-proof-') as tmp:
