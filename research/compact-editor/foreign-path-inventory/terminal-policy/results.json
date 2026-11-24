@@ -1,0 +1,161 @@
+{
+  "base": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
+  "binaries": {
+    "original": "dbff2f6f98339a003ee1601eac122517752d5d7765801494e609d4ebc9fbc03a",
+    "candidate": "515566010fb0ac5786266efc54fe4fd5b84c9c3a5402e2988ce2c187204450ff",
+    "short": "916dfb04733af7fa59405c0c5232958ab8c6347b9afc0fa705523d063e5395c2",
+    "combined": "07574ffda5be77914335935ddbbf5e15f172dfb47cc5841ee90ec5cd789d0ed5"
+  },
+  "patches": {
+    "terminal": "ccc83f35c5ea794482cdf452301e6f571836da77bd759a960391c49c776bc333",
+    "powerpc": "72ca68dde342ce9e8b3c04299123b1b23e0ac3a90f79518c68d4e78e58130a35"
+  },
+  "costs": {
+    "ordinary": [
+      3234,
+      3268,
+      3271,
+      3305
+    ],
+    "with_prior_proofs": [
+      3993,
+      4027,
+      4030,
+      4064
+    ],
+    "C": 66,
+    "Lake": 16
+  },
+  "package": [
+    [
+      "debug",
+      false,
+      "baseline",
+      false,
+      "37 1",
+      "patchelf: retained reader observes changed startup value"
+    ],
+    [
+      "debug",
+      false,
+      "candidate",
+      true,
+      "37 1",
+      ""
+    ],
+    [
+      "terminal",
+      false,
+      "baseline",
+      false,
+      "37 1",
+      "patchelf: DYNAMIC prefix changes a retained reader"
+    ],
+    [
+      "terminal",
+      false,
+      "candidate",
+      false,
+      "37 1",
+      "patchelf: DYNAMIC prefix changes a retained reader"
+    ],
+    [
+      "free",
+      false,
+      "baseline",
+      true,
+      "37 0",
+      ""
+    ],
+    [
+      "free",
+      false,
+      "candidate",
+      true,
+      "37 0",
+      ""
+    ],
+    [
+      "debug",
+      true,
+      "baseline",
+      false,
+      "37 1",
+      "patchelf: retained reader observes changed startup value"
+    ],
+    [
+      "debug",
+      true,
+      "candidate",
+      false,
+      "37 1",
+      "patchelf: retained reader observes changed startup value"
+    ]
+  ],
+  "powerpc": {
+    "official": {
+      "abi-only": [
+        "0a4a4e667c283a221d21805e5b53691b527b7d333b4c1eb7ceab4c0d631fb49f",
+        [
+          "48656c6c6f20776f726c640a",
+          "48656c6c6f20776f726c640a"
+        ]
+      ],
+      "abi-plus-terminal": [
+        "0a4a4e667c283a221d21805e5b53691b527b7d333b4c1eb7ceab4c0d631fb49f",
+        [
+          "48656c6c6f20776f726c640a",
+          "48656c6c6f20776f726c640a"
+        ]
+      ]
+    },
+    "phdr-debug": {
+      "abi-only": [
+        null,
+        [
+          "0040",
+          "0040"
+        ]
+      ],
+      "abi-plus-terminal": [
+        "2d477ad6762907b2329e42a8e2d33350271e9bc81508670b59387b7678c29240",
+        [
+          "0040",
+          "0040"
+        ]
+      ]
+    },
+    "load-size-debug": {
+      "abi-only": [
+        null,
+        [
+          "0040",
+          "0040"
+        ]
+      ],
+      "abi-plus-terminal": [
+        "6da0ae40946e6f7e131e9be85bdbd611f8e1124f7641347ba8908c03585ca9bf",
+        [
+          "0040",
+          "0040"
+        ]
+      ]
+    },
+    "load-size-neighbor-debug": {
+      "abi-only": [
+        null,
+        [
+          "0040",
+          "0040"
+        ]
+      ],
+      "abi-plus-terminal": [
+        "f3d5685c2e7662e240e131c206c6b9e060ac9acdaa1f135ec04b01f51a262550",
+        [
+          "0040",
+          "0040"
+        ]
+      ]
+    }
+  }
+}
