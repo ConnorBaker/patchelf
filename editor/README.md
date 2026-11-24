@@ -1,6 +1,6 @@
 # Small executable ELF editor
 
-This Lean 4.29.1 editor operates on real executables and libraries. It reads the named interpreter, sets an equal-width, shorter or longer interpreter, prints and sets SONAME, reads and sets the OS ABI and executable-stack flag, lists, adds, removes and replaces dependencies, adds a missing debugger tag, and prints, sets, appends to, shrinks and removes RPATH/RUNPATH. It handles a single path mode for replacement, stable removal across both modes, and insertion when the declared DYNAMIC table has room. It also builds the persistent NixOS dependency-resolution note and invalidates it on supported path and dependency edits. The complete command inventory remains the comparison target. [Upstream operation inventory](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
+This Lean 4.29.1 editor operates on real executables and libraries. It reads the named interpreter, sets an equal-width, shorter or longer interpreter, prints and sets SONAME, reads and sets the OS ABI and executable-stack flag, lists, adds, removes and replaces dependencies, adds a missing debugger tag, and prints, sets, appends to, shrinks and removes RPATH/RUNPATH. It handles a single path mode for replacement, stable removal across both modes, and insertion when the declared DYNAMIC table has room. It builds and invalidates the persistent NixOS dependency-resolution note. It also renames dynamic symbols and applies a request to multiple files in argument order. The complete command inventory remains the comparison target. [Upstream operation inventory](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
 
 From this directory on Linux with a C compiler and the pinned toolchain:
 
@@ -10,6 +10,12 @@ lake build patchelf Editor.DynamicPrefixProof
 .lake/build/bin/patchelf --replace-needed libold.so libnew-longer.so --output ./updated.so ./libexample.so
 python3 -B tests/comparison.py .lake/build/bin/patchelf
 ```
+
+## Symbol lookup
+
+`--rename-dynamic-symbols MAP LIBRARY PROGRAM` reads a simultaneous byte-string substitution. Each original dynamic symbol keeps its ordinal, descriptor and version word. The name changes through the same string-pool editor used for dependency names. The GNU reader records its indexed suffix and the SysV reader records reachable ordinals and the order of candidates with the same spelling. Reading the emitted file again establishes the requested names, memberships, candidate order and retained version words. The command refuses to merge differently named definitions or rename competing definitions that offer the same version or default lookup. It requires agreement between the first named and runtime-selected tables. The source identity law covers requests that leave this reading unchanged. [Symbol reading and theorem](Editor/SymbolRename.lean) · [Hash readers](Editor/SymbolHash.lean) · [Map and file order](../research/compact-editor/rename-lookup/command/README.md)
+
+On the upstream 2,000-function package, both renamed halves run together and either mixed pair fails eager binding. A real libstdc++ lookup exposes a cost of retaining every ordinal. Renaming to a fresh name in the original bucket kept four chain-word reads. A cross-bucket fresh name required 6,074. Ordered candidate equality captures the selected definition; the separate work measurement matters to a program that performs many lookups. At `d1d50fec3` the ordinary editor is 3,071 physical Lean lines. The DEBUG and repeated-BUILD proofs add 164 and 161, respectively. [Package and library measurements](../research/compact-editor/rename-lookup/public-command/README.md) · [Versioned lookup comparison](../research/compact-editor/rename-lookup/README.md) · [Whole-source accounting](../research/current-plan.json)
 
 ## Interpretation and construction
 
