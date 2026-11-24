@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T09:13:51Z",
+  "updated_utc": "2026-11-24T09:22:15Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -31,7 +31,7 @@
     },
     "cost": {
       "ordinary_lean": 3657,
-      "lean_with_registered_proofs": 4774,
+      "lean_with_registered_proofs": 4770,
       "registered_names": 19,
       "distinct_statements": 18,
       "native_c": 66,
@@ -39,14 +39,14 @@
       "python_test_files": 23,
       "maintained_python_test_lines": 3949
     },
-    "proof_release": "compact-editor/resolution-note/repeat/retained-soname.json",
+    "proof_release": "compact-editor/resolution-note/repeat/retained-soname-file-proofs.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ]
   },
   "current_gate": {
-    "status": "Release 49fcd39bf adds ten upstream passes over 18b26c364. All 34 spellings parse. Existing SONAME, eligible existing paths, interpreter, fixed version and stack changes have qualified old-section support. Ordinary Lean grew by 321 lines and the proof-inclusive union by 371. General source success and whole-product concision remain open.",
+    "status": "Release 49fcd39bf adds ten upstream passes over 18b26c364. All 34 spellings parse. Existing SONAME, eligible existing paths, interpreter, fixed version and stack changes have qualified old-section support. Ordinary Lean grew by 321 lines and the proof-inclusive union by 367. General source success and whole-product concision remain open.",
     "next_action": "Test shared existing versioned-dependency replacement and existing FLAGS_1 changes in old-section mode. Compare the two real file readings for a fitting RUNPATH with actual publication and measure the uncovered proof obligations. Rebind proof-library savings at identical theorem types on the selected editor. Revisit the raw symbol count when a placement can also preserve the relevant original reads.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
@@ -80,7 +80,9 @@
       "classic_powerpc": "compact-editor/foreign-path-inventory/classic-ppc/README.md",
       "itanium_unwind": "compact-editor/foreign-path-inventory/alpha-ia64/ski/README.md",
       "qualified_soname": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/soname/README.md",
-      "section_regions": "compact-editor/mips-linkage/footprints/section-regions/README.md"
+      "section_regions": "compact-editor/mips-linkage/footprints/section-regions/README.md",
+      "file_action_wp": "compact-editor/resolution-note/repeat/file-action-wp/README.md",
+      "original_runpath_reads": "compact-editor/shared-path-inventory/fitting-private/acquisition/README.md"
     }
   },
   "research_plan": {
@@ -96,7 +98,7 @@
     "failure_history": "../AGENTS.md"
   },
   "open": [
-    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability.",
+    "Achieve parity across public commands, diagnostics, platforms, cache lifetimes and multi-file effects. Two official failures and ten skips remain. Partial old-section support and incomplete diagnostics require separate measures from parser reachability. Direct POSIX arguments containing invalid UTF-8 are lossy at the generated Lean entry. The path and SONAME on emitted files contain U+FFFD.",
     "Derive changed-file construction from affordable original resources. Interior tail placement preserves the GNU program table and a first NOTE can be built on tested packages. Successful checks, finite enrolled fixtures and the source-only no-work BUILD theorem each have a different proof scope.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Show that the whole maintained editor is very small at matched behavior and guarantees. Core interval reuse and a shared state action saved nine lines in isolation. The whole ordinary editor grew by 321 lines over 18b26c364."
