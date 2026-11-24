@@ -1,0 +1,49 @@
+--- a/First.lean
++++ b/First.lean
+@@ -3,5 +3,5 @@
+ namespace FirstProvider
+ 
+-abbrev State := MProd (List ByteArray) (Array ByteArray)
++abbrev State := (List ByteArray) × (Array ByteArray)
+ private def yes (probe : ByteArray → Bool) (dir name : ByteArray) := probe (dir.push 47 ++ name)
+ private def filtered (probe : ByteArray → Bool) (d : ByteArray) (ns : List ByteArray) :=
+@@ -24,6 +24,6 @@
+     shrink (m := Id) p path ns [] =
+       render (((components path true).foldl (step p) ⟨ns,#[]⟩).2) := by
+-  simp only [shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,if_false,
+-    Bool.true_and,if_true]
++  simp only [shrink,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
++    Bool.true_and,ite_true]
+   generalize components path true = ds
+   generalize (⟨ns,#[]⟩ : State) = s
+--- a/Read.lean
++++ b/Read.lean
+@@ -1,4 +1,4 @@
+ import First
+-import Mathlib.Data.List.SplitOn
++import Init.Data.List.SplitOn.Lemmas
+ namespace FirstProvider
+ 
+@@ -31,5 +31,5 @@
+     ((bytes b).splitOn 58).map arr = ds.toList := by
+   dsimp only
+-  rw [inter,List.splitOn_intercalate _ _ (by simpa using clean) (by simpa using nonempty)]
++  rw [inter,List.splitOn_intercalate _ (by simpa using clean) (by simpa using nonempty)]
+   simp [List.map_map,Function.comp_def,arr,bytes]
+ 
+@@ -67,11 +67,11 @@
+ 
+ private theorem split_clean (xs acc : List UInt8) (free : (58 : UInt8) ∉ acc) :
+-    ∀ d ∈ List.splitOnP.go (· == 58) xs acc, (58 : UInt8) ∉ d := by
++    ∀ d ∈ List.splitOnPPrepend (· == 58) xs acc, (58 : UInt8) ∉ d := by
+   induction xs generalizing acc with
+-  | nil => simp [List.splitOnP.go,free]
++  | nil => simp [List.splitOnPPrepend,free]
+   | cons a xs ih =>
+     by_cases sep : a = 58
+-    · simpa [List.splitOnP.go,sep,free] using (ih [] (by simp))
+-    · simpa [List.splitOnP.go,sep] using (ih (a::acc) (by simp [Ne.symm sep,free]))
++    · simpa [List.splitOnPPrepend,sep,free] using (ih [] (by simp))
++    · simpa [List.splitOnPPrepend,sep] using (ih (a::acc) (by simp [Ne.symm sep,free]))
+ 
+ private theorem dirs_clean (b : ByteArray) : ∀ d ∈ directories b, (58 : UInt8) ∉ bytes d := by

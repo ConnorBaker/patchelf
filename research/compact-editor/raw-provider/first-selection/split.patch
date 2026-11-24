@@ -1,0 +1,42 @@
+--- a/Editor/SearchPath.lean
++++ b/Editor/SearchPath.lean
+@@ -1,16 +1,13 @@
++import Batteries.Data.List.Basic
++
+ namespace Editor.SearchPath
+ 
+ /-- A trailing colon adds a final search position for cache construction. -/
+-def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray := Id.run do
+-  let mut parts := #[]
+-  let mut start := 0
+-  for i in [:path.size] do
+-    if path[i]! == 58 then
+-      parts := parts.push (path.extract start i)
+-      start := i + 1
+-  if start < path.size || (keepTrailingEmpty && !path.isEmpty) then
+-    parts := parts.push (path.extract start path.size)
+-  return parts.toList
++def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray :=
++  if path.isEmpty then [] else
++    let parts := path.data.toList.splitOn 58
++    let kept := if !keepTrailingEmpty && path.data.back? == some 58 then parts.dropLast else parts
++    kept.map (ByteArray.mk ∘ List.toArray)
+ 
+ /-- Append a path component, including an explicitly empty one. -/
+ def append (path component : ByteArray) : ByteArray :=
+--- a/Read.lean
++++ b/Read.lean
+@@ -85,11 +85,10 @@
+     on the original spelling and on the bytes actually returned by shrink. -/
+ theorem first_shrink (path : ByteArray) (needed : List ByteArray) (probe : ByteArray → Bool)
+     (name : ByteArray) (required : name ∈ needed) (hit : ByteArray → Bool)
+-    (stable : ∀ d ∈ directories path, d[0]? = some 47 → hit d = probe (d.push 47 ++ name))
+-    (original : Editor.SearchPath.components path true = directories path) :
++    (stable : ∀ d ∈ directories path, d[0]? = some 47 → hit d = probe (d.push 47 ++ name)) :
+     (directories (Editor.SearchPath.shrink (m := Id) probe path needed [])).find? hit =
+       (directories path).find? hit := by
+-  rw [calculation,original,rendered _ hit]
++  rw [calculation,show Editor.SearchPath.components path true = directories path from rfl,rendered _ hit]
+   · exact first_selected probe hit name _ stable needed required
+   · exact closed _ probe _ _ (dirs_clean path) (by simp)
+ 
