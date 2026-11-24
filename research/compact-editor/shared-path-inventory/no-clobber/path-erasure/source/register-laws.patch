@@ -1,0 +1,73 @@
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -8,9 +8,9 @@
+ 
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
+     (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := [])
+-    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) : Command :=
++    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) (removing := false) : Command :=
+   Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none print false versions noDefault false build
+-    replacements [] {} shrinking false force path addition []
++    replacements [] {} shrinking removing force path addition []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
+@@ -81,8 +81,8 @@
+   storeEdit file debug (edit debug src)
+ 
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 :=
+-  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) (removing := false) : IO UInt32 :=
++  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing))
+ 
+ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+   (← IO.getStderr).putStrLn s!"patchelf: {e}"
+@@ -131,10 +131,10 @@
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+-    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking : Bool}
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking)))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition) := by
+-  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition
++    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking removing : Bool}
++    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing)))) :
++    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing) := by
++  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+@@ -152,7 +152,7 @@
+   cases action w <;> simp only [bindIO,baseLift] <;> rfl
+ abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
+-  singleCommand (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
++  singleCommand (removing := false) (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
+ end CommandLaw
+ 
+ /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import KeptPath
+ import WheelFile
+ import FirstPath
+ import NixPackage
+@@ -37,7 +38,7 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct, ``KeptPath.shrinkUnchanged, ``KeptPath.removed] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -18,4 +18,4 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage"]
++  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "KeptPath"]

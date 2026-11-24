@@ -1,0 +1,78 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "sdk": "leanprover/lean4:v4.36.0-rc2",
+  "candidates": [
+    {
+      "base": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+      "original_native": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+      "candidate_native": "750562f5d25d4a9bfba0a190ba26c7dbf5d18fbd26766b9b76fc90bee644f1ee",
+      "main_sha256": "f899a25f4982047d0792bb0115d7c12428bbae19974819db67b664630db43be3",
+      "first_path_sha256": "889ce759ac87e4dd5022473eb7b5a611a37dd1ac70b7e669d1114a0b0e593c6e",
+      "ordinary_before": 4121,
+      "ordinary_after": 4125,
+      "direct_product_before": 7354,
+      "direct_product_after": 7359,
+      "preexisting_registrations": 33,
+      "preexisting_statements": 32,
+      "previous_graph": "lake build Audit; leanchecker --fresh Audit, both exit 0"
+    },
+    {
+      "base": "1621f48b80cfb7032170476f48c108aba22ed255",
+      "original_native": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
+      "candidate_native": "dd088e7dedeb39c9cf2fbc8c78365bb9f438290ab53d49486cbf90f473c9d90e",
+      "main_sha256": "b5291935a60bf2ce959915844a1c37a6897d960894128ee9db346ea8babbb82f",
+      "first_path_sha256": "0be06f64cc231803f64f3211f4e63dd4782226f6203dd5f3679ce3bee46cc646",
+      "ordinary_before": 4120,
+      "ordinary_after": 4124,
+      "direct_product_before": 7348,
+      "direct_product_after": 7353,
+      "preexisting_registrations": 33,
+      "preexisting_statements": 32,
+      "previous_graph": "lake build Audit; leanchecker --fresh Audit, both exit 0"
+    }
+  ],
+  "optional_laws": {
+    "applies_to": "1621f48b8",
+    "main_and_registered_client_cost": {
+      "main": 4124,
+      "ordinary_imported_only_by_proofs": 646,
+      "registered_clients": 2411,
+      "native_cpp": 120,
+      "lake": 18,
+      "direct_package_support": 120
+    },
+    "total": 7439,
+    "registrations": 35,
+    "distinct_statements": 34,
+    "module_lines": 85,
+    "audit_lines_added": 1,
+    "registered_source": "KeptPath.lean",
+    "generalized_private_file_action_reuse": "register-laws.patch",
+    "audit_build": 0,
+    "source_replay": "Reapplied both patches to a second source-only Git archive of 1621f48b8; all five patched sources and the new module compare byte for byte.",
+    "fresh_leanchecker_exit": 0,
+    "registered_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "earlier_trial": {
+    "base": "78b0b97fa",
+    "native": "b0aad57c90e164769a45c8b31969e6ca37246538c260dce96463d5dfe6c64f0e",
+    "guard": "All originally discovered path tables, even if their path phase made no change"
+  },
+  "migration": {
+    "extractor": "continuation.py",
+    "source_independent_continuation": "KeptTransfer.samePhase",
+    "previous_error": "KeptTransfer.priorRefusal",
+    "warning_as_error_compiler_exit": 0,
+    "scope": "Flagged SHRINK/REMOVE at the supplied post-path phase. Continuation may perform arbitrary later effects."
+  },
+  "sha256": {
+    "KeptPath.lean": "b94f9e3bb9dfe53c38aa7fbd47ccc6b8a38de034144e0d628bee4ca009e268a2",
+    "continuation.py": "7691904935d0124d2798d80e3aff94ee7ce6e47599ffdbfde90716d5d8644f14",
+    "editor.patch": "2eb691f488fcf6c7c04cb7782310cfee8d76a4b28a038560658ecd82e7210f17",
+    "register-laws.patch": "f105332f5145937eeffe871938f4959c6407d21849edfdc377d86e67cf62b715"
+  }
+}
