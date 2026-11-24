@@ -45,10 +45,29 @@ def check(compact, work, library, run, sections):
         run([compact, *flags, '--output', dest, source])
         assert sample(dest, width) == old
 
+    # This object reads the DT_SYMENT value 24 in the running DSO. A missing RUNPATH can use
+    # the original terminal row while preserving its eight bytes at the original VA.
+    source = marked(base, 11, 8, 8, [2, 11])
+    def loaded_syment(file):
+        return run([sys.executable, '-c', '''
+import ctypes as c, sys
+s = c.CDLL(sys.argv[1])
+dl = c.CDLL(None)
+link = c.POINTER(c.c_size_t)()
+dl.dlinfo.argtypes = [c.c_void_p, c.c_int, c.c_void_p]
+assert dl.dlinfo(s._handle, 2, c.byref(link)) == 0
+obj = c.c_uint64.in_dll(s, 'watch')
+print(c.addressof(obj) - link[0], obj.value, s.observe())
+''', file]).stdout
+    before = loaded_syment(source)
+    assert before.split()[1:] == ['24', '42']
+    run([compact, *flags, '--output', dest, source])
+    assert run([compact, '--print-rpath', dest]).stdout == '$ORIGIN\n'
+    assert loaded_syment(dest) == before
+
     prefix_conflict = 'DYNAMIC prefix changes a retained reader'
     assignment_conflict = 'name assignment changes observed storage'
     for src, tag, lane, width, tables, args, error in [
-        (base, 11, 8, 8, [2, 11], flags, prefix_conflict),
         (base, 11, 8, 16, [2], flags, prefix_conflict),
         (base, 11, 8, 8, [11], ['--add-needed', 'libwatch.so'], prefix_conflict),
         (path, 29, 0, 8, [2, 11], ['--remove-rpath'], 'changed initialized DYNAMIC object'),
@@ -56,8 +75,6 @@ def check(compact, work, library, run, sections):
         (path, 29, 8, 8, [2, 11], ['--set-rpath', '/a/much/longer/fresh/path'], assignment_conflict),
     ]:
         source = marked(src, tag, lane, width, tables)
-        if tables == [2, 11] and (tag, lane) == (11, 8):
-            assert int.from_bytes(sample(source, width), 'little') == 24
         dest.write_bytes(b'sentinel')
         edited = run([compact, *args, '--output', dest, source], ok=False)
         assert edited.returncode == 1 and edited.stderr.strip() == 'patchelf: '+error, edited
