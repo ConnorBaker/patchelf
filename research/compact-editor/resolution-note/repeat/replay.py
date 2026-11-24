@@ -10,10 +10,39 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 
+REPO = HERE.parents[3]
+
+def checked(path, digest):
+    contents = path.read_bytes()
+    if hashlib.sha256(contents).hexdigest() != digest:
+        raise ValueError(f"source or artifact mismatch: {path}")
+    return contents
+
+def current_library(lib, work, release):
+    if release["sdk"] not in subprocess.check_output(["lean","--version"],text=True):
+        raise ValueError("wrong Lean SDK for raw-open-core")
+    if lib is None:
+        with tempfile.TemporaryFile() as archive:
+            subprocess.run(["git","archive",release["commit"],"editor"],cwd=REPO,stdout=archive,check=True)
+            archive.seek(0)
+            subprocess.run(["tar","-x"],cwd=work,stdin=archive,check=True)
+        editor = work / "editor"
+        subprocess.run(["lake","build","patchelf","Editor.DynamicPrefixProof","Editor.SearchPath.FirstProvider"],
+                       cwd=editor,check=True)
+        lib = editor / ".lake/build/lib/lean"
+    editor = lib.parents[3]
+    for name, digest in release["sources"].items():
+        source = checked(editor/name, digest)
+        original = subprocess.check_output(["git","show",release["commit"]+":editor/"+name], cwd=REPO)
+        if source != original:
+            raise ValueError(f"ordinary checkout differs from the pinned source: {name}")
+    checked(lib.parents[1]/"bin/patchelf", release["editor_sha256"])
+    return lib
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("library", type=Path, help="pinned editor/.lake/build/lib/lean")
-    parser.add_argument("batteries", type=Path, help="Git checkout with Batteries v4.29.1")
+    parser.add_argument("library", type=Path, nargs="?", help="pinned editor/.lake/build/lib/lean (raw-open-core builds if omitted)")
+    parser.add_argument("batteries", type=Path, nargs="?", default=Path.home()/"Packages/mathlib4/.lake/packages/batteries", help="checkout containing the pinned Batteries source")
     parser.add_argument("--kernel", action="store_true")
     revision = parser.add_mutually_exclusive_group()
     revision.add_argument("--successor", action="store_true", help="verify the d1d50fec3 multi-input command")
@@ -23,7 +52,7 @@ def main():
     releases = ["package-paths", "empty-elements"]
     revision.add_argument("--package-paths", dest="release", action="store_const", const="package-paths",
                           help="check the split-debug and class-aware SHRINK release")
-    revision.add_argument("--release", choices=releases, help="verify the selected package command and five proofs")
+    revision.add_argument("--release", choices=[*releases,"raw-open-core"], help="verify the selected package command and its proof roots")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
     data = json.loads((HERE / "bindings.json").read_text())
@@ -34,21 +63,28 @@ def main():
     for revision_name in patches:
         manifest = json.loads((HERE / (revision_name + ".json")).read_text())
         data["interfaces"].update(manifest["interfaces"])
-    if args.release:
+    current = args.release == "raw-open-core"
+    if current:
+        release = json.loads((HERE / "raw-open-core.json").read_text())
+        data.update(release)
+    elif args.release:
         release = {}
         for name in releases[:releases.index(args.release) + 1]:
             release.update(json.loads((HERE / (name + ".json")).read_text()))
             data["interfaces"].update(release["interfaces"])
     if paired:
         patches.append("one-input")
-    lib = args.library.resolve()
+    lib = args.library.resolve() if args.library else None
+    if lib is None and not current:
+        parser.error("a pinned editor library is required for historical releases")
     with tempfile.TemporaryDirectory(prefix="resolution-repeat-") as tmp:
         work = Path(tmp)
         env = dict(os.environ, LEAN_PATH=str(work))
+        if current:
+            lib = current_library(lib, work, release)
+
         for filename, digest in data["interfaces"].items():
-            contents = (lib / filename).read_bytes()
-            if hashlib.sha256(contents).hexdigest() != digest:
-                raise ValueError(f"ordinary interface mismatch: {filename}")
+            contents = checked(lib / filename, digest)
             (work / filename).parent.mkdir(parents=True, exist_ok=True)
             (work / filename).write_bytes(contents)
         tool = "Batteries/Tactic/OpenPrivate"
@@ -65,10 +101,9 @@ def main():
         if paired:
             costs = json.loads((HERE / "file-clients.json").read_text())
             proof = "Editor/DynamicPrefixProof"
-            source_path = HERE.parents[3] / "editor" / (proof + ".lean")
-            if hashlib.sha256(source_path.read_bytes()).hexdigest() != costs["proof_source_sha256"]:
-                raise ValueError("changed-file source theorem mismatch")
-            shutil.copyfile(source_path, work / (proof + ".lean"))
+            if not current:
+                source_path = HERE.parents[3] / "editor" / (proof + ".lean")
+                (work / (proof + ".lean")).write_bytes(checked(source_path, costs["proof_source_sha256"]))
             shutil.copyfile(HERE.parents[1] / "package-options/FlagFile.lean", work / "FlagFile.lean")
             if args.generic:
                 subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "-p0", "-i", HERE / "generic.patch"],
@@ -76,16 +111,27 @@ def main():
             modules.append("FlagFile")
             if {m: len((work / (m + ".lean")).read_text().splitlines()) for m in modules} != costs["generic" if args.generic else "selected"]:
                 raise ValueError("proof-client measurement mismatch")
-            modules.insert(0, proof)
+            if not current:
+                modules.insert(0, proof)
         if args.release:
             source = HERE.parents[1] / "clear-version/ClearedWord.lean"
-            if hashlib.sha256(source.read_bytes()).hexdigest() != release["cleared_word_sha256"]:
+            if not current and hashlib.sha256(source.read_bytes()).hexdigest() != release["cleared_word_sha256"]:
                 raise ValueError("ordinal proof source mismatch")
             shutil.copyfile(source, work / source.name)
             modules.append("ClearedWord")
+        if current:
+            migration = HERE.parents[1] / "raw-provider/component-split/file-proofs.patch"
+            subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "-p1", "-i", migration], cwd=work, check=True)
+            for module in modules:
+                path = work / (module + ".lean")
+                text = path.read_text().replace("if_true", "ite_true").replace("if_false", "ite_false")
+                path.write_text(text)
+                checked(path, release["proof_sources"][module])
+                if len(text.splitlines()) != release["proof_lines"][module]:
+                    raise ValueError(f"proof source line count changed: {module}")
         for module in [tool, *modules]:
             subprocess.run(["lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000",
-                            *(["-Dcbv.warning=false"] if module == "ClearedWord" else []),
+                            *(["-Dcbv.warning=false"] if module == "ClearedWord" and not current else []),
                             "-o", module + ".olean", module + ".lean"], check=True, cwd=work, env=env)
         audit = "import Published\n" + ("import FlagFile\n" if paired else "")
         roots = ["build_same", "build_deferred"] + (["noDefaultLib_existing"] if paired else [])
@@ -93,8 +139,21 @@ def main():
         roots = ["CommandLaw." + r for r in roots]
         if args.release:
             roots += ["CommandLaw.printBefore", "selected_word"]
+        if current:
+            audit += "import Editor.SearchPath.FirstProvider\n"
+            roots.append("FirstProvider.first_shrink")
         (work / "Audit.lean").write_text(audit + "".join(f"#print axioms {r}\n" for r in roots))
-        subprocess.run(["lean", "-o", "Audit.olean", "Audit.lean"], check=True, cwd=work, env=env)
+        command = ["lean", "-DwarningAsError=true", "-o", "Audit.olean", "Audit.lean"]
+        if current:
+            report = subprocess.check_output(command, cwd=work, env=env, text=True)
+            print(report, end="", flush=True)
+            expected = [f"'{root}' depends on axioms: [propext, Classical.choice, Quot.sound]" for root in roots]
+            if report.splitlines() != expected:
+                raise ValueError("six-root axiom audit changed")
+            for name, digest in release["proof_interfaces"].items():
+                checked(work / name, digest)
+        else:
+            subprocess.run(command, check=True, cwd=work, env=env)
         if args.source:
             subprocess.run(["lean", "--run", HERE / "Qualify.lean", args.source.resolve()],
                            check=True, cwd=work, env=env)
