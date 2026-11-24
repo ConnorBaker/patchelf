@@ -1,0 +1,7 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -708,3 +708 @@
+-  for c in wanted.data, p in [:wanted.size] do
+-    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
+-  return true
++  return (← Acquisition.fetch ⟨area.pos+i,wanted.size⟩) == wanted

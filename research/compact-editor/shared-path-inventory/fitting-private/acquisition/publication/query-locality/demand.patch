@@ -1,0 +1,138 @@
+--- a/Editor/AreaQuery.lean
++++ b/Editor/AreaQuery.lean
+@@ -0,0 +1,43 @@
++import Editor.Header
++open Editor.Header
++
++namespace Acquisition
++inductive Query (α : Type) where
++  | done (value : α)
++  | bytes (area : Area) (next : ByteArray → Query α)
++
++def Query.run (file : ByteArray) : Query α → α
++  | .done x => x
++  | .bytes a k => (k (a.bytes file)).run file
++
++def Query.spans (file : ByteArray) : Query α → List Area
++  | .done _ => []
++  | .bytes a k => a :: (k (a.bytes file)).spans file
++
++theorem Query.locality (q : Query α) (before after : ByteArray)
++    (agree : ∀ a ∈ q.spans before, a.bytes after = a.bytes before) :
++    q.run after = q.run before := by
++  induction q with
++  | done => rfl
++  | bytes a k ih =>
++    simp only [run,agree a (by simp [spans])]
++    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
++
++def Query.bind (q : Query α) (k : α → Query β) : Query β :=
++  match q with
++  | .done a => k a
++  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
++
++instance : Monad Query where
++  pure := Query.done
++  bind := Query.bind
++
++abbrev Reading := ExceptT String Query
++
++def fetch (a : Area) : Reading ByteArray := ExceptT.mk (.bytes a (fun b => .done (.ok b)))
++
++def field (f : Format) (offset width : Nat) : Reading Nat := do
++  let bytes ← fetch ⟨offset,width⟩
++  liftExcept (f.read bytes 0 width)
++
++end Acquisition
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -0,0 +1 @@
++import Editor.AreaQuery
+@@ -74,3 +75,2 @@
+-private def rows (b : ByteArray) (area : Area) : E (List Row) := do
+-  let f := Header.format b
+-  let ws ← wordsIn f (area.bytes b)
++private def rowsAt (f : Header.Format) (area : Area) (bytes : ByteArray) : E (List Row) := do
++  let ws ← wordsIn f bytes
+@@ -77,0 +78,2 @@
++
++private def rows (b : ByteArray) (area : Area) := rowsAt (Header.format b) area (area.bytes b)
+@@ -125,3 +127,4 @@
+-private def image (b : ByteArray) : E Image := do
+-  let ((pht,ps),(sht,ss)) ← Header.readDirectory b
+-  let header : Area := ⟨0,(Header.format b).headerSize⟩
++private def geometryQuery (tables : Section.Table × Section.Table) : Acquisition.Reading Image := do
++  let ((pht,ps),(sht,ss)) := tables
++  let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
++  let header : Area := ⟨0,f.headerSize⟩
+@@ -132 +135 @@
+-    let names ← Section.stringTable (b.extract 0 64) ss
++    let names ← Section.stringTable (← Acquisition.fetch ⟨0,64⟩) ss
+@@ -134 +137 @@
+-      let actual ← Section.findNamed name.toUTF8 (sht,ss) (names.file.bytes b)
++      let actual ← Section.findNamed name.toUTF8 (sht,ss) (← Acquisition.fetch names.file)
+@@ -137 +140 @@
+-  let active ← rows b dyn.file
++  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
+@@ -148 +151 @@
+-    b[st.file.pos]? == some 0 && b[st.file.stop-1]? == some 0 &&
++    (← Acquisition.fetch ⟨st.file.pos,1⟩)[0]? == some 0 && (← Acquisition.fetch ⟨st.file.stop-1,1⟩)[0]? == some 0 &&
+@@ -151 +154,6 @@
+-  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,st.file.bytes b⟩
++  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,.empty⟩
++
++private def image (b : ByteArray) : E Image := do
++  let tables ← Header.readDirectory b
++  let g ← (geometryQuery tables).run.run b
++  return {g with pool := g.strtab.file.bytes b}
+@@ -697,3 +705,10 @@
+-private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
+-    (dynamicRoot : Option Entry) : E (List (Nat × Nat × Area)) := do
+-  let f := Header.format b
++private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
++  let wanted := "_DYNAMIC".toUTF8.push 0
++  if i+wanted.size > area.len then return false
++  for c in wanted.data, p in [:wanted.size] do
++    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
++  return true
++
++private def objectQuery (ss : Array Entry) (memory : Area)
++    (dynamicRoot : Option Entry) : Acquisition.Reading (List (Nat × Nat × Area)) := do
++  let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
+@@ -704 +719 @@
+-    require ((← f.read b (s.base+f.pick 36 56) f.width) == stride && s.file.len % stride == 0) "invalid symbol stride"
++    liftExcept <| require ((← Acquisition.field f (s.base+f.pick 36 56) f.width) == stride && s.file.len % stride == 0) "invalid symbol stride"
+@@ -707,2 +722,2 @@
+-      let info ← f.read b (recPos+f.pick 12 4) 1
+-      let owner ← f.read b (recPos+f.pick 14 6) 2
++      let info ← Acquisition.field f (recPos+f.pick 12 4) 1
++      let owner ← Acquisition.field f (recPos+f.pick 14 6) 2
+@@ -710,2 +725,2 @@
+-      let va ← f.read b (recPos+f.pick 4 8) f.width
+-      let size ← f.read b (recPos+f.pick 8 16) f.width
++      let va ← Acquisition.field f (recPos+f.pick 4 8) f.width
++      let size ← Acquisition.field f (recPos+f.pick 8 16) f.width
+@@ -718 +733 @@
+-              (← f.read b (recPos+f.pick 13 5) 1) % 4 == 2 then
++              (← Acquisition.field f (recPos+f.pick 13 5) 1) % 4 == 2 then
+@@ -720,2 +735 @@
+-              if strings.kind == 3 &&
+-                  (StringPool.lookup (strings.file.bytes b) (← f.read b recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
++              if strings.kind == 3 && (← dynamicName strings.file (← Acquisition.field f recPos 4)) then
+@@ -724,0 +739,5 @@
++
++
++private def objectWindows (ss : Array Entry) (b : ByteArray) (memory : Area)
++    (dynamicRoot : Option Entry) : E (List (Nat × Nat × Area)) :=
++  (objectQuery ss memory dynamicRoot).run.run b
+@@ -1192 +1211 @@
+-private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) := do
++private def Image.objectValues (v : Image) : Acquisition.Reading (List (Nat × Nat × ByteArray)) := do
+@@ -1194,2 +1213,5 @@
+-  return (← objectWindows v.ss b ⟨d.va,d.file.len⟩ (some d)).map fun (owner,i,w) =>
+-    (owner,i,(Area.mk (d.file.pos+w.pos) w.len).bytes b)
++  (← objectQuery v.ss ⟨d.va,d.file.len⟩ (some d)).mapM fun (owner,i,w) => do
++    return (owner,i,← Acquisition.fetch ⟨d.file.pos+w.pos,w.len⟩)
++
++private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) :=
++  v.objectValues.run.run b

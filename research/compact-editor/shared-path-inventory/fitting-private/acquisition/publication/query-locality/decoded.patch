@@ -1,0 +1,87 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -708 +708 @@
+-  Acquisition.sameAs ⟨area.pos+i,wanted.size⟩ wanted
++  Acquisition.observed ⟨area.pos+i,wanted.size⟩ (· == wanted)
+--- a/editor/Editor/AreaQuery.lean
++++ b/editor/Editor/AreaQuery.lean
+@@ -5 +5 @@
+-inductive Query (α : Type) where
++inductive Query (α : Type) : Type 1 where
+@@ -7,2 +7 @@
+-  | bytes (area : Area) (next : ByteArray → Query α)
+-  | sameAs (area : Area) (want : ByteArray) (next : Bool → Query α)
++  | read {β : Type} (eq : DecidableEq β) (area : Area) (decode : ByteArray → β) (next : β → Query α)
+@@ -12,20 +11 @@
+-  | .bytes a k => (k (a.bytes file)).run file
+-  | .sameAs a w k => (k (a.bytes file == w)).run file
+-
+-def Query.spans (file : ByteArray) : Query α → List Area
+-  | .done _ => []
+-  | .bytes a k => a :: (k (a.bytes file)).spans file
+-  | .sameAs a w k => a :: (k (a.bytes file == w)).spans file
+-
+-theorem Query.locality (q : Query α) (before after : ByteArray)
+-    (agree : ∀ a ∈ q.spans before, a.bytes after = a.bytes before) :
+-    q.run after = q.run before := by
+-  induction q with
+-  | done => rfl
+-  | bytes a k ih =>
+-    simp only [run,agree a (by simp [spans])]
+-    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
+-
+-  | sameAs a w k ih =>
+-    simp only [run,agree a (by simp [spans])]
+-    exact ih _ (fun r h => agree r (List.mem_cons_of_mem a h))
++  | .read _ a decode k => (k (decode (a.bytes file))).run file
+@@ -36,2 +16 @@
+-  | .bytes a rest => .bytes a (fun bs => (rest bs).bind k)
+-  | .sameAs a w rest => .sameAs a w (fun v => (rest v).bind k)
++  | .read eq a decode rest => .read eq a decode (fun x => (rest x).bind k)
+@@ -45 +24,2 @@
+-def fetch (a : Area) : Reading ByteArray := ExceptT.mk (.bytes a (fun b => .done (.ok b)))
++def observed [DecidableEq α] (a : Area) (decode : ByteArray → α) : Reading α :=
++  ExceptT.mk (.read inferInstance a decode (fun v => .done (.ok v)))
+@@ -47 +27 @@
+-def sameAs (a : Area) (w : ByteArray) : Reading Bool := ExceptT.mk (.sameAs a w (fun v => .done (.ok v)))
++def fetch (a : Area) : Reading ByteArray := observed a id
+--- a/Projected.lean
++++ b/Projected.lean
+@@ -34,4 +34,5 @@
+-  | .bytes a k => a.stop ≤ src.size && preserves src [a] [(pos,raw)] && permits src pos raw (k (a.bytes src))
+-  | .sameAs a want k =>
+-    let was := a.bytes src == want
+-    a.stop ≤ src.size && ((project a src pos raw == want) == was) && permits src pos raw (k was)
++  | .read eq a decode k =>
++    letI := eq
++    let was := decode (a.bytes src)
++    a.stop ≤ src.size && (preserves src [a] [(pos,raw)] || decide (decode (project a src pos raw) = was)) &&
++      permits src pos raw (k was)
+@@ -43,7 +44,9 @@
+-  | bytes a k ih =>
+-    obtain ⟨⟨bound,equal⟩,rest⟩ := by simpa only [permits,Bool.and_eq_true,decide_eq_true_eq] using ok
+-    have eq := OldStorage.emit_keeps _ _ [a] a equal (by simp) bound
+-    simpa only [Query.run,eq] using ih _ rest
+-  | sameAs a w k ih =>
+-    obtain ⟨⟨bound,equal⟩,rest⟩ := by simpa only [permits,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] using ok
+-    simpa only [Query.run,projected _ _ _ _ bound,equal] using ih _ rest
++  | read eq a decode k ih =>
++    letI := eq
++    obtain ⟨⟨bound,same⟩,rest⟩ := by simpa only [permits,Bool.and_eq_true,decide_eq_true_eq] using ok
++    have seen : decode (a.bytes (emit src [(pos,raw)])) = decode (a.bytes src) := by
++      simp only [Bool.or_eq_true] at same
++      rcases same with keep | matches'
++      · exact congrArg decode (OldStorage.emit_keeps _ _ [a] a keep (by simp) bound)
++      · rw [projected _ _ _ _ bound]; exact of_decide_eq_true matches'
++    simpa only [Query.run,seen] using ih _ rest
+--- a/Inspect.lean
++++ b/Inspect.lean
+@@ -5,0 +6,3 @@
++private def spans (src : ByteArray) : Query α → List Area
++  | .done _ => []
++  | .read _ a decode rest => a :: spans src (rest (decode (a.bytes src)))
+@@ -12,2 +15,2 @@
+-  let sl := q.spans src
+-  let geo := (geometryQuery dir).run.spans src
++  let sl := spans src q
++  let geo := spans src (geometryQuery dir).run

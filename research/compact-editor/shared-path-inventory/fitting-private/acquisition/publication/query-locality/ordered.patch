@@ -1,0 +1,89 @@
+--- a/Projected.lean
++++ b/Projected.lean
+@@ -1 +1 @@
+-import Frame
++import View
+@@ -3 +2,0 @@
+-import Batteries.Tactic.OpenPrivate
+@@ -5 +3,0 @@
+-open private readWrite grows from Frame
+@@ -8,25 +6 @@
+-/-- Calculate only the original bytes selected by this equality observation, with
+-    the proposed single file write overlaid at its own offsets. -/
+-def project (a : Area) (src : ByteArray) (pos : Nat) (raw : ByteArray) : ByteArray := ⟨Array.ofFn fun j : Fin a.len =>
+-  let i := a.pos+j.val
+-  if h : pos ≤ i ∧ i < pos+raw.size then raw[i-pos]'(by omega) else src[i]?.getD 0⟩
+-
+-theorem projected (a : Area) (src : ByteArray) (pos : Nat) (raw : ByteArray) (room : a.stop ≤ src.size) :
+-    a.bytes (emit src [(pos,raw)]) = project a src pos raw := by
+-  have inside : a.pos+a.len ≤ src.size := room
+-  have grows' := grows src raw pos
+-  have size : (project a src pos raw).size = a.len := Array.size_ofFn
+-  apply ByteArray.ext_getElem
+-  · rw [size,Area.bytes,ByteArray.size_extract]
+-    change min (a.pos+a.len) ((raw.copySlice 0 src pos raw.size).size) - a.pos = a.len
+-    omega
+-  · intro i hi hj
+-    have bound : i < a.len := by simpa only [project,ByteArray.size,Array.size_ofFn] using hj
+-    simp only [Area.bytes,ByteArray.getElem_extract]
+-    change (raw.copySlice 0 src pos raw.size)[a.pos+i] = ((Array.ofFn fun j : Fin a.len =>
+-      if h : pos ≤ a.pos+j.val ∧ a.pos+j.val < pos+raw.size then raw[a.pos+j.val-pos]'(by omega)
+-      else src[a.pos+j.val]?.getD 0)[i]'(by simp; omega))
+-    simp only [Array.getElem_ofFn,getElem?_pos src (a.pos+i) (by omega),Option.getD_some]
+-    exact readWrite src raw pos (a.pos+i) (by omega)
+-
+-def permits (src : ByteArray) (pos : Nat) (raw : ByteArray) : Query α → Bool
++def permits (src : ByteArray) (ws : Writes) : Query α → Bool
+@@ -37,2 +11,2 @@
+-    a.stop ≤ src.size && (preserves src [a] [(pos,raw)] || decide (decode (project a src pos raw) = was)) &&
+-      permits src pos raw (k was)
++    a.stop ≤ src.size && (preserves src [a] ws || decide (decode (Fit.projected src ws a 0 a.len) = was)) &&
++      permits src ws (k was)
+@@ -40,2 +14,2 @@
+-theorem same (q : Query α) (src : ByteArray) (pos : Nat) (raw : ByteArray)
+-    (ok : permits src pos raw q = true) : q.run (emit src [(pos,raw)]) = q.run src := by
++theorem same (q : Query α) (src : ByteArray) (ws : Writes)
++    (ok : permits src ws q = true) : q.run (emit src ws) = q.run src := by
+@@ -47 +21 @@
+-    have seen : decode (a.bytes (emit src [(pos,raw)])) = decode (a.bytes src) := by
++    have seen : decode (a.bytes (emit src ws)) = decode (a.bytes src) := by
+@@ -51 +25,5 @@
+-      · rw [projected _ _ _ _ bound]; exact of_decide_eq_true matches'
++      · have w := Fit.window src ws a 0 a.len bound
++        have full (b) : (a.bytes b).extract 0 (0+a.len) = a.bytes b := by
++          simp [Area.bytes,Area.stop,ByteArray.extract_extract]
++        rw [full] at w
++        exact (congrArg decode w).trans (of_decide_eq_true matches')
+--- a/Local.lean
++++ b/Local.lean
+@@ -13,2 +13,2 @@
+-    (safe : Projected.permits src i raw (geometryQuery tables).run = true)
+-    (touched : Projected.permits src i raw (Image.objectValues g).run = true)
++    (safe : Projected.permits src [(i,raw)] (geometryQuery tables).run = true)
++    (touched : Projected.permits src [(i,raw)] (Image.objectValues g).run = true)
+@@ -26 +26 @@
+-  have obj := (Projected.same _ _ _ _ touched).trans original
++  have obj := (Projected.same _ _ _ touched).trans original
+@@ -29 +29 @@
+-  · have fresh : (geometryQuery tables).run.run out = .ok g := (Projected.same _ _ _ _ safe).trans geometry
++  · have fresh : (geometryQuery tables).run.run out = .ok g := (Projected.same _ _ _ safe).trans geometry
+--- a/Reader.lean
++++ b/Reader.lean
+@@ -84 +84 @@
+-    Licensed (namedAreas src d.2) src ws → Fit.Projected.permits src filePre.size raw (geometryQuery d).run →
++    Licensed (namedAreas src d.2) src ws → Fit.Projected.permits src [(filePre.size,raw)] (geometryQuery d).run →
+@@ -98 +98 @@
+-  have fresh : (geometryQuery d).run.run out = .ok g := (Fit.Projected.same _ _ _ _ hg).trans geom
++  have fresh : (geometryQuery d).run.run out = .ok g := (Fit.Projected.same _ _ _ hg).trans geom
+--- a/LocalComplete.lean
++++ b/LocalComplete.lean
+@@ -31,2 +31,2 @@
+-    Projected.permits src pos raw (geometryQuery tables).run →
+-    Projected.permits src pos raw (Image.objectValues g).run →
++    Projected.permits src [(pos,raw)] (geometryQuery tables).run →
++    Projected.permits src [(pos,raw)] (Image.objectValues g).run →
+--- a/Inspect.lean
++++ b/Inspect.lean
+@@ -21 +21 @@
+-  let admits := Fit.Projected.permits src pos raw q
++  let admits := Fit.Projected.permits src [(pos,raw)] q

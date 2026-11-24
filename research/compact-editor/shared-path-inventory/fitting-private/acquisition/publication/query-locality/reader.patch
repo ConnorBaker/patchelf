@@ -1,0 +1,70 @@
+--- a/Reader.lean
++++ b/Reader.lean
+@@ -1,0 +2 @@
++import Local
+@@ -5 +6 @@
+-open private Image Image.mk Image.ps Image.ss Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.pool Image.strtab Image.active Image.names Row image rows programFor unique stringTag Row.tag Row.value from Editor.Dynamic
++open private Image Image.mk Image.ps Image.ss Image.metadata Image.load Image.dynamic Image.pointer Image.length Image.pool Image.strtab Image.active Image.names Row geometryQuery image rows rowsAt programFor unique stringTag Row.tag Row.value from Editor.Dynamic
+@@ -6,0 +8 @@
++open Fit.Local
+@@ -14,17 +15,0 @@
+-/-- Re-elect structural success after changing only the string payload. -/
+-private theorem geometry {src out : ByteArray} {d : Directory} {dyn st owner : Entry} {v : Image}
+-    (directory : readDirectory src = .ok d) (freshDirectory : readDirectory out = .ok d)
+-    (ds : unique (d.2.2.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC" = .ok dyn)
+-    (link : d.2.2[dyn.info]? = some st) (pt : programFor d.1.2 dyn = .ok (some owner))
+-    (fmt : format out = format src) (active : dyn.file.bytes out = dyn.file.bytes src)
+-    (first : out[st.file.pos]? = src[st.file.pos]?)
+-    (last : out[st.file.stop-1]? = src[st.file.stop-1]?)
+-    (original : image src = .ok v) :
+-    image out = .ok (withPool v (st.file.bytes out)) := by
+-  have roweq : rows out dyn.file = rows src dyn.file := by simp only [rows,fmt,active]
+-  simp only [image,directory,freshDirectory,ds,link,pt,fmt,roweq,first,last,bind,Except.bind,
+-    Option.isNone,Bool.false_eq_true,ite_false,pure,Except.pure] at original ⊢
+-  repeat' (split at original <;> rename_i h <;> (try rw [h]) <;> try contradiction)
+-  all_goals cases original; rfl
+-
+-
+@@ -33,3 +17,0 @@
+-
+-private def fieldAreas (d st : Entry) : List Area :=
+-  [d.file,⟨st.file.pos,1⟩,⟨st.file.stop-1,1⟩]
+@@ -68,7 +49,0 @@
+-private theorem unchangedFormat (pre old new tail : ByteArray) (width : new.size = old.size)
+-    (before : 64 ≤ pre.size) : format (pre++new++tail) = format (pre++old++tail) := by
+-  have byte (i) (h : i+1 ≤ pre.size) := (Area.mk i 1).bytes_replace pre old new tail width (.inl h)
+-  have small (i) (h : i+1 ≤ pre.size) := congrArg (fun (b : ByteArray) => b[0]?) (byte i h)
+-  simp only [singleton] at small
+-  simp only [format,small 4 (by omega),small 5 (by omega)]
+-
+@@ -95,2 +70,2 @@
+-theorem fittingRead (lead pre old name post trail : ByteArray) (d : Directory) (dyn st owner : Entry)
+-    (v : Image) (sectionName : ByteArray) (wanted : Row → ByteArray)
++theorem fittingRead (lead pre old name post trail : ByteArray) (d : Directory) (st : Entry)
++    (g v : Image) (sectionName : ByteArray) (wanted : Row → ByteArray)
+@@ -105,3 +80,2 @@
+-    unique (d.2.2.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC" = .ok dyn →
+-    d.2.2[dyn.info]? = some st → programFor d.1.2 dyn = .ok (some owner) →
+-    image src = .ok v →
++    (geometryQuery d).run.run src = .ok g → v = inFile g src →
++    (Image.strtab g) = st →
+@@ -110 +84 @@
+-    Licensed (namedAreas src d.2) src ws → Licensed (fieldAreas dyn st) src ws →
++    Licensed (namedAreas src d.2) src ws → permits (geometryQuery d).run src ws →
+@@ -117 +91 @@
+-  intro filePre suffix_ src raw ws out rs ht hd ds link pt original file free hn hg reads
++  intro filePre suffix_ src raw ws out rs ht hd geom view ownerSt file free hn hg reads
+@@ -124,9 +98,4 @@
+-  have fmt : format out = format src := by
+-    rw [written]; exact unchangedFormat _ _ _ _ width (of_decide_eq_true (Bool.and_eq_true_iff.mp free).1)
+-  have wire := keeps hg dyn.file (by simp [fieldAreas])
+-  have first := keeps hg ⟨st.file.pos,1⟩ (by simp [fieldAreas])
+-  have last := keeps hg ⟨st.file.stop-1,1⟩ (by simp [fieldAreas])
+-  have first := congrArg (fun b : ByteArray => b[0]?) first
+-  have last := congrArg (fun b : ByteArray => b[0]?) last
+-  simp only [singleton] at first last
+-  have im := geometry hd dir ds link pt fmt wire first last original
++  have fresh : (geometryQuery d).run.run out = .ok g := (same _ _ _ hg).trans geom
++  have im : image out = .ok (withPool v (st.file.bytes out)) := by
++    subst v st
++    simp only [image,dir,bind,Except.bind,fresh,pure,Except.pure,inFile,withPool]

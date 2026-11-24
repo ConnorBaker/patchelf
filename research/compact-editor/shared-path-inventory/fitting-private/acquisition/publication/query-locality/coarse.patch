@@ -1,0 +1,14 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -705,7 +704,0 @@
+-private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
+-  let wanted := "_DYNAMIC".toUTF8.push 0
+-  if i+wanted.size > area.len then return false
+-  for c in wanted.data, p in [:wanted.size] do
+-    if (← Acquisition.fetch ⟨area.pos+i+p,1⟩)[0]? != some c then return false
+-  return true
+-
+@@ -735 +728,2 @@
+-              if strings.kind == 3 && (← dynamicName strings.file (← Acquisition.field f recPos 4)) then
++              if strings.kind == 3 &&
++                  (StringPool.lookup (← Acquisition.fetch strings.file) (← Acquisition.field f recPos 4)).toOption == some "_DYNAMIC".toUTF8 then
