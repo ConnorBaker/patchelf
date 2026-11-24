@@ -1,0 +1,18 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -349,8 +349,14 @@
+   if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+   k {c with printInterpreter := false}
+ 
++private def Command.copyOnly (c : Command) : Bool :=
++  c.renames.isNone && c.interpreter.isEmpty && c.abi.isNone && c.soname.isNone &&
++  (c.printStack || c.stack.isNone) && c.clearVersions.isEmpty && !c.noDefaultLib && !c.addDebug && !c.buildCache &&
++  c.replacements.isEmpty && c.removeNeeded.isEmpty && c.addNeeded.isEmpty && !c.shrink && !c.removePath &&
++  c.setPath.isNone && c.addPath.isNone
++
+ private def fileEdit (src : ByteArray) (c : Command) :=
+-  withHeader src c (afterInterpreterPrint src) c.output.isSome
++  withHeader src c (afterInterpreterPrint src) (c.output.isSome && c.copyOnly)
+ 
+ private def change (src : ByteArray) (c : Command) : IO ByteArray :=
+   withHeader src c fun cmd => (·.getD src) <$> afterInterpreterPrint src cmd

@@ -1,0 +1,30 @@
+--- a/editor/tests/stack.py
++++ b/editor/tests/stack.py
+@@ -71,11 +71,22 @@
+     field, size = (40, 8) if raw[4] == 2 else (32, 4)
+     bad_section[field:field+size] = (len(raw)+17).to_bytes(size, order)
+     source(bad_section)
+-    query(compact, choice, '-')
+-    edit(compact, choice, '--set-execstack')
+-    query(compact, output, 'X')
+-    assert run([output]).stdout == 'X\n'
+-    assert run([compact, '--print-interpreter', output], ok=False).returncode
++    for tool in (reference,compact):
++        output.write_bytes(b'previous destination')
++        public=run([tool,'--set-execstack','--output',output,choice],ok=False)
++        print('stack explicit',tool.name,public.returncode,repr(public.stdout),public.stderr.strip(),flush=True)
++        assert public.returncode and output.read_bytes()==b'previous destination'
++        assert choice.read_bytes()==bad_section
++    for tool in (reference,compact):
++        source(bad_section)
++        read=run([tool,'--print-execstack',choice],ok=False)
++        local=run([tool,'--set-execstack',choice],ok=False)
++        print('stack in-place',tool.name,read.returncode,repr(read.stdout),local.returncode,flush=True)
++        if tool==compact:
++            assert (read.returncode,read.stdout,local.returncode)==(0,'execstack: -\n',0)
++            query(tool,choice,'X')
++            assert run([choice]).stdout == 'X\n'
++            assert run([tool,'--print-interpreter',choice],ok=False).returncode
+     early = next(row for row in table if row[2] in (4,0x6474e550) and row[0]<base)
+     data = bytearray(raw)
+     data[early[0]:early[0]+4] = STACK.to_bytes(4,order)
