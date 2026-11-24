@@ -1,0 +1,202 @@
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -8,9 +8,9 @@
+ 
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
+     (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := [])
+-    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) : Command :=
++    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) (removing := false) : Command :=
+   Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none print false versions noDefault false build
+-    replacements [] {} shrinking false force path addition []
++    replacements [] {} shrinking removing force path addition []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
+@@ -81,8 +81,8 @@
+   storeEdit file debug (edit debug src)
+ 
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) : IO UInt32 :=
+-  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking))
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) (removing := false) : IO UInt32 :=
++  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing))
+ 
+ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+   (← IO.getStderr).putStrLn s!"patchelf: {e}"
+@@ -131,10 +131,10 @@
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+-    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking : Bool}
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking)))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition) := by
+-  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition
++    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking removing : Bool}
++    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing)))) :
++    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing) := by
++  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+@@ -152,7 +152,7 @@
+   cases action w <;> simp only [bindIO,baseLift] <;> rfl
+ abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
+-  singleCommand (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
++  singleCommand (removing := false) (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
+ end CommandLaw
+ 
+ /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+--- /dev/null
++++ b/editor/proofs/RemoveSource.lean
+@@ -0,0 +1,88 @@
++import FittingNames
++import Roster
++open Editor Header Dynamic FileReading Wheel
++open private Image Image.ps Image.ss Image.dynamic Image.load Image.strtab Image.pool Image.active Image.values Image.names
++  Image.references Image.operandQuery Image.dynamicObjects Image.objectValues Image.operands Row.tag Row.value Row
++  image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath require from Editor.Dynamic
++open private refsIn from Roster
++open private equalSize from WheelDirectory
++set_option maxHeartbeats 700000
++set_option linter.unusedSimpArgs false
++namespace PathRemoval
++private abbrev tags (ns : Names) := ns.filter (fun r => r.1 == 15 || r.1 == 29)
++
++structure Plan (src : ByteArray) where
++  atOffset : Nat
++  bytes : ByteArray
++  oldPool : Entry
++  changed : emit src [(atOffset,bytes)] ≠ src
++  result : remove src true [] = .ok (emit src [(atOffset,bytes)])
++  named : ∃ ns, pathNames? (emit src [(atOffset,bytes)]) = .ok (some ns) ∧ tags ns = []
++  uncached : cacheMarker src = false
++  original : Section.namedEntry src ".dynstr".toByteArray = .ok oldPool
++  kept : oldPool.file.bytes (emit src [(atOffset,bytes)]) = oldPool.file.bytes src
++
++def construct (src : ByteArray) : Option (Plan src) := do
++  let ⟨v,input⟩ ← acquire (image src)
++  let ⟨es,old⟩ ← acquire (Image.values v)
++  let ⟨refs,refRead⟩ ← acquire (Image.references v src)
++  let filtered := removeEntries true [] es
++  let ⟨delta,cache,program,flags⟩ ← verified (filtered ≠ es ∧ cacheMarker src = false ∧
++    hasProgram (Image.ps v) = true ∧ ((Image.active v).zip (Image.active v).tail).any (fun (a,b) => Row.tag a == 0x6ffffdfd && Row.tag b == 0x6ffffdfd) = false)
++  let f := format src
++  let a := (Image.dynamic v).file
++  let ⟨terminal,stop⟩ ← acquire (cellAt f (a.bytes src) es.length)
++  let rows := filtered.map fun (t,i,_) => (t,i)
++  let raw := compactBytes f rows terminal.2 es.length
++  let ws := [(a.pos,raw)]
++  let out := emit src ws
++  let ⟨bounds⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)
++  let ⟨(),perm⟩ ← acquire (rowPermission src (Image.ps v) (Image.ss v) (Image.dynamic v) ((Image.active v).map fun r => (Row.tag r,Row.value r)) rows ws
++    (some (sourcePages (Image.ps v) (some ((Image.strtab v),(Image.load v).info)))) "relocation or retained reader refers to compacted DYNAMIC storage")
++  let ⟨fresh,geom⟩ ← predicted src ws
++  let ⟨valuesOpt⟩ ← verified ((Image.values fresh).toOption = some filtered)
++  have values := okOfSome valuesOpt
++  have reimage : image out = .ok fresh := geom
++  have changed : out ≠ src := by
++    intro same
++    have hv : fresh = v := Except.ok.inj ((same ▸ reimage).symm.trans input)
++    exact delta (Except.ok.inj ((hv ▸ values).symm.trans old))
++  let ⟨owners⟩ ← verified ((Image.ss fresh) = (Image.ss v) ∧ (Image.dynamic fresh) = (Image.dynamic v))
++  let ⟨obj,objs⟩ ← acquire (Image.dynamicObjects v src)
++  let ⟨objFree⟩ ← verified (Fit.Local.permits (Image.objectValues v).run src ws = true)
++  have unchanged : (Image.objectValues fresh) = (Image.objectValues v) := by simp only [Image.objectValues,owners.1,owners.2]
++  have objects : keepDynamicObjects v fresh src out = .ok () := by
++    have seen : Image.dynamicObjects fresh out = .ok obj := by rw [Image.dynamicObjects,unchanged,Fit.Local.same _ _ _ objFree]; exact objs
++    simp [keepDynamicObjects,Ne.symm changed,objs,seen,require,bind,Except.bind,pure,Except.pure]
++  let q := (Image.operandQuery fresh src.size).run
++  let ⟨ops,nums⟩ ← acquire (q.run src)
++  let ⟨safe⟩ ← verified (Fit.Local.permits q src ws = true)
++  have operands : Image.operands fresh out = .ok ops := by
++    unfold Image.operands; rw [equalSize src ws bounds]; exact (Fit.Local.same q src ws safe).trans nums
++  let ⟨rs,names,wanted⟩ ← Fit.localRoster (Image.pool fresh) ops ((readings refs).filter (keepName true []))
++  have references : Image.references fresh out = .ok rs := by
++    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
++    simpa only [operands,bind,Except.bind] using names
++  have compact : compactFiltered v src es.length filtered = .ok ⟨out,fresh,geom⟩ := by
++    simp only [compactFiltered,flags,Bool.not_false,require,ite_true,pure,Except.pure,bind,Except.bind]
++    dsimp only [f,a] at stop
++    rw [stop]
++    dsimp only [out,ws,emit,raw,rows,f,a,List.foldl_cons,List.foldl_nil] at geom objects perm ⊢
++    simp only [witness_ok geom,objects,perm]
++  have result : remove src true [] = .ok out := by
++    change removeEntries true [] es ≠ es at delta
++    change compactFiltered v src es.length (removeEntries true [] es) = _ at compact
++    change Image.values fresh = .ok (removeEntries true [] es) at values
++    simp [remove,removeChecked,witness_ok input,witness_ok old,witness_ok refRead,
++      delta,cache,program,compact,witness_ok values,witness_ok references,wanted,require,bind,Except.bind,pure,Except.pure]
++    rfl
++  let n ← Fit.Named.project src ws
++  let ⟨owner,str,empty⟩ ← verified (n.dyn = (Image.dynamic fresh) ∧ n.str = (Image.strtab fresh) ∧ (readPath n.pool n.words).toOption = some .empty)
++  let ⟨ns,linked⟩ ← acquire (Image.names fresh)
++  let ⟨noTags⟩ ← verified (tags ns = [])
++  have reread : Dynamic.read out = .ok ns := by simp only [Dynamic.read,reimage,bind,Except.bind]; exact linked
++  have after := (Fit.Named.both false out fresh .empty ns geom reread (by intro α use; simpa only [owner,str] using n.read .empty (okOfSome empty) use)).1
++  let ⟨pool,original⟩ ← acquire (Section.namedEntry src ".dynstr".toByteArray)
++  let ⟨held,room⟩ ← verified (preserves src [pool.file] ws = true ∧ pool.file.stop ≤ src.size)
++  return ⟨a.pos,raw,pool,changed,result,⟨ns,after,noTags⟩,cache,original,OldStorage.emit_keeps src ws _ _ held (by simp) room⟩
++end PathRemoval
+--- /dev/null
++++ b/editor/proofs/RemoveFile.lean
+@@ -0,0 +1,35 @@
++import RemoveSource
++open Editor CommandLaw
++open private Word Word.text Word.bytes Word.write Command Command.mk CLI runWords options processWords readInput fileEdit from Main
++set_option linter.unusedSimpArgs false
++set_option maxHeartbeats 2000000
++namespace PathRemoval
++def args (keep : Bool) (file : String) := (if keep then ["--no-clobber-old-sections"] else []) ++ ["--remove-rpath",file]
++private abbrev cmd (file : String) (keep debug : Bool) :=
++  fileCommand (some file) false none (keepOld := keep) (debug := debug) (removing := true)
++
++private theorem parsed (k : Bool) (file : String) (plain : file.startsWith "-" = false) :
++    textOptions start (args k file) = pure (some (cmd file k false)) := by
++  cases k <;> parseFileOptions plain [args,cmd]
++
++def Published (p : Plan src) : Prop := ∀ (keep : Bool) (file : String) {ns w env t},
++    file.startsWith "-" = false → Header.check src = .ok () →
++    Dynamic.pathNames? src = .ok (some ns) →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env →
++    SearchPath.readFile file env = .ok src t →
++    mainBytes ((args keep file).map String.toUTF8) w =
++      writeResult file (Header.emit src [(p.atOffset,p.bytes)]) t
++
++theorem write (p : Plan src) : Published p := by
++  intro keep file ns w env t plain header paths quiet read
++  rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none none (parsed _ _ plain),fileAction,atRead _ (readFileMode_quiet quiet read)]
++  apply publishWrite
++  have action : ResolutionCache.edit src (fun _ => pure true) (Dynamic.remove · true []) = .ok (Header.emit src [(p.atOffset,p.bytes)]) := by
++    simp [ResolutionCache.edit,p.uncached,p.result,bind,Except.bind,pure,Except.pure]
++  obtain ⟨final,names,noTags⟩ := p.named
++  cases keep <;> simp [fileCommand,cmd,fileEdit,header,paths,action,p.changed,IO.ofExcept,p.original,p.kept,
++    names,noTags,← bind_pure_comp,bindIO,pureIO,bne,show ByteArray.empty.isEmpty = true from rfl]
++
++def fromOriginal (src : ByteArray) : Option {p : Plan src // Published p} :=
++  (construct src).map fun p => ⟨p,write p⟩
++end PathRemoval
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import RemoveFile
+ import WheelFile
+ import FirstPath
+ import NixPackage
+@@ -37,7 +38,7 @@
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct] do
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``firstPathCommand, ``firstEmptyFile, ``appendPathCommand, ``NixFixup.construct, ``NixFixup.fromOriginal, ``Fit.qualify, ``Resident.sourceFile, ``Wheel.construct, ``PathRemoval.fromOriginal] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -18,4 +18,4 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage"]
++  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile"]

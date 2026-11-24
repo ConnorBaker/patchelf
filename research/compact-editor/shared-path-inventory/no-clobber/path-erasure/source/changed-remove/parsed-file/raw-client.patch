@@ -1,0 +1,36 @@
+--- a/RenameFile.lean
++++ b/RenameFile.lean
+@@ -33,29 +33,14 @@
+ private abbrev action (file : String) (m : SymbolRename.NameMap) :=
+   withEdit file fun debug src => fileEdit src (cmd file m true debug)
+ 
+-private theorem process (mapfile file : String) (plain : file.startsWith "-" = false) :
+-    processWords (["--no-clobber-old-sections","--rename-dynamic-symbols",mapfile,file].map Word.text) =
+-    (do let m ← readMap (Word.text mapfile) {}; liftM (action file m)) := by
+-  have opts := parse mapfile file plain
+-  simp only [start,fileCommand,textOptions,Option.toArray,Option.map_none,List.map_cons,List.map_nil] at opts
+-  simp [processWords,opts,action,readFileMode,Word.write,Word.bytes,cmd,
+-    ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
+-  congr 1
+-  funext m
+-  iterate 3 congr 1
+-  funext level
+-  cases level <;> simp [← bind_pure_comp]
+-  all_goals repeat' (congr 1; funext x)
+-  all_goals rename_i out
+-  all_goals cases out <;> simp <;> rfl
+ theorem fileAt (mapfile file : String) (plain : file.startsWith "-" = false)
+     (mapRead : (readMap (Word.text mapfile) {}).run w = .ok (.ok m) wm) :
+     main ["--no-clobber-old-sections","--rename-dynamic-symbols",mapfile,file] w =
+     fileErrors (action file m) wm := by
+-  change runWords _ w = _
+-  simp only [runWords,process _ _ plain,fileErrors,bindIO,catchIO,baseLift,EIO.toBaseIO,
+-    ExceptT.run_bind,mapRead,ExceptT.run_liftM,← bind_pure_comp]
+-  cases action file m wm <;> simp only [bindIO,baseLift] <;> rfl
++  have parsed : (textOptions start ["--no-clobber-old-sections","--rename-dynamic-symbols",mapfile,file]).run w =
++      .ok (.ok (some (cmd file m true))) wm := by
++    rw [parse _ _ plain]; simp only [ExceptT.run_bind,bindIO,mapRead,ExceptT.run_pure,pureIO]
++  rw [main,parsedAt _ rfl parsed]; exact congrFun (oneFile (cmd file m true) file) wm
+ 
+ theorem fixedArgs (mapfile file : String) (plain : file.startsWith "-" = false)
+     (mapRead : (readMap (Word.text mapfile) {}).run w = .ok (.ok m) wm)

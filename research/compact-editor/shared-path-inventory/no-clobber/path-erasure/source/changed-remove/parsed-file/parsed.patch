@@ -1,0 +1,392 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -131,6 +131,8 @@
+ private def missingArg : CLI α := throwThe IO.Error (IO.userError "missing argument")
+ 
+ /-- An informational option finishes here, before opening any input ELF. -/
++private def addedInput (w : Word) (c : Command) := {c with inputs := c.inputs.push w}
++
+ private def options (c : Command) : List Word → CLI (Option Command)
+   | [] => do
+     if c.inputs.isEmpty then throwThe IO.Error (IO.userError "missing filename")
+@@ -184,7 +186,7 @@
+   | .text "--output" :: args => args.casesOn missingArg fun path xs => do
+     let dest := Word.ofBytes (← argument path)
+     options {c with output := some dest} xs
+-  | path :: xs => options {c with inputs := c.inputs.push path} xs
++  | path :: xs => options (addedInput path c) xs
+ 
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)
+@@ -342,28 +344,36 @@
+ private def change (src : ByteArray) (c : Command) : IO ByteArray :=
+   withHeader src c fun cmd => (·.getD src) <$> afterInterpreterPrint src cmd
+ 
++private def adjustingDebug (c : Command) (external : Bool) := {c with debug := c.debug || external}
++private def fileStep (c : Command) (file : Word) : CLI Unit := do
++  if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
++    debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
++  let src ← readInput file
++  let out ← fileEdit src c
++  if c.output.isSome || out.isSome then
++    let dest := (c.output.filter (!·.isEmpty)).getD file
++    if c.debug then
++      if out.isNone then debugLine ("not modified, but alwaysWrite=true").toUTF8
++      debugLine ("writing ".toUTF8 ++ dest.bytes)
++    dest.write (out.getD src)
++
++private def runFiles (c : Command) (files : Array Word) : CLI UInt32 := do
++  let c := adjustingDebug c (← IO.getEnv "PATCHELF_DEBUG").isSome
++  for file in files do fileStep c file
++  return 0
++
+ private def processWords (args : List Word) : CLI UInt32 := do
+   if args.isEmpty then usage; return 1
+   let some c ← options {} args | return 0
+-  let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+-  for file in c.inputs do
+-    if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
+-      debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+-    let src ← readInput file
+-    let out ← fileEdit src c
+-    if c.output.isSome || out.isSome then
+-      let dest := (c.output.filter (!·.isEmpty)).getD file
+-      if c.debug then
+-        if out.isNone then debugLine ("not modified, but alwaysWrite=true").toUTF8
+-        debugLine ("writing ".toUTF8 ++ dest.bytes)
+-      dest.write (out.getD src)
+-  return (0 : UInt32)
+-
+-private def runWords (args : List Word) : IO UInt32 := do
+-  match ← (processWords args).run.toBaseIO with
++  runFiles c c.inputs
++
++private def report (action : CLI UInt32) : IO UInt32 := do
++  match ← action.run.toBaseIO with
+   | .ok (.ok code) => return code
+   | .error e => (← IO.getStderr).putStrLn s!"patchelf: {e}"; return 1
+   | .ok (.error msg) => (← IO.getStderr).write (("patchelf: ".toUTF8 ++ msg).push 10); return 1
++
++private def runWords (args : List Word) := report (processWords args)
+ 
+ /-- Printing the original interpreter precedes the same edit, including its later failures. -/
+ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -33,6 +33,6 @@
+   have action : fileEdit src (fileCommand (some file) false none false {} false keep (some name)) =
+       pure (some (Header.setOsAbi src abi)) := by
+     cases keep <;> simp [fileEdit,fileCommand,head,parsedName,ne,bne,IO.ofExcept,show ByteArray.empty.isEmpty = true from rfl]
+-  rw [singleCommand _ (by cases keep <;> rfl) file false false none {} keep (some name) none (parsed keep file name plain literal)]
+-  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
++  rw [single _ (by cases keep <;> rfl) file (parsed keep file name plain literal)]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by erw [action]; rfl))
+ end OSAbi
+--- a/editor/proofs/RemoveFile.lean
++++ b/editor/proofs/RemoveFile.lean
+@@ -1,12 +1,13 @@
+ import RemoveSource
+ open Editor CommandLaw
+-open private Word Word.text Word.bytes Word.write Command Command.mk CLI runWords options processWords readInput fileEdit from Main
++open private adjustingDebug Word Word.text Word.bytes Word.write Command Command.mk CLI runWords options processWords readInput fileEdit from Main
+ set_option linter.unusedSimpArgs false
+ set_option maxHeartbeats 2000000
+ namespace PathRemoval
+ def args (keep : Bool) (file : String) := (if keep then ["--no-clobber-old-sections"] else []) ++ ["--remove-rpath",file]
+-private abbrev cmd (file : String) (keep debug : Bool) :=
+-  fileCommand (some file) false none (keepOld := keep) (debug := debug) (removing := true)
++private def cmd (file : String) (keep debug : Bool) : Command :=
++  Command.mk keep #[Word.text file] none none none debug false .empty false none false none false none
++    false false {} false false false [] [] {} false true false none none []
+ 
+ private theorem parsed (k : Bool) (file : String) (plain : file.startsWith "-" = false) :
+     textOptions start (args k file) = pure (some (cmd file k false)) := by
+@@ -22,12 +23,12 @@
+ 
+ theorem write (p : Plan src) : Published p := by
+   intro keep file ns w env t plain header paths quiet read
+-  rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none none (parsed _ _ plain),fileAction,atRead _ (readFileMode_quiet quiet read)]
++  rw [mainBytes_text,CommandLaw.single _ (by cases keep <;> rfl) file (parsed _ _ plain),atRead _ (readFileMode_quiet quiet read)]
+   apply publishWrite
+   have action : ResolutionCache.edit src (fun _ => pure true) (Dynamic.remove · true []) = .ok (Header.emit src [(p.atOffset,p.bytes)]) := by
+     simp [ResolutionCache.edit,p.uncached,p.result,bind,Except.bind,pure,Except.pure]
+   obtain ⟨final,names,noTags⟩ := p.named
+-  cases keep <;> simp [fileCommand,cmd,fileEdit,header,paths,action,p.changed,IO.ofExcept,p.original,p.kept,
++  cases keep <;> simp [adjustingDebug,cmd,fileEdit,header,paths,action,p.changed,IO.ofExcept,p.original,p.kept,
+     names,noTags,← bind_pure_comp,bindIO,pureIO,bne,show ByteArray.empty.isEmpty = true from rfl]
+ 
+ def fromOriginal (src : ByteArray) : Option {p : Plan src // Published p} :=
+--- a/editor/proofs/Compound.lean
++++ b/editor/proofs/Compound.lean
+@@ -42,7 +42,7 @@
+     (changeAt : fileEdit src (config file old.toUTF8 new.toUTF8 path.toUTF8) = afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) :
+     mainBytes ((args file old new path).map String.toUTF8) w =
+       publication file (afterPath src mid old.toUTF8 new.toUTF8 path.toUTF8) wr := by
+-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none (some path.toUTF8) (parsed file old new path plain literal)]
++  rw [mainBytes_text,single _ rfl file (parsed file old new path plain literal)]
+   exact (atRead _ (readFileMode_quiet quiet read)).trans (congrArg (fun act => publication file act wr) changeAt)
+ 
+ def first (src : ByteArray) (file old new path : String) :
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -1,7 +1,7 @@
+ import OneInput
+ import Snapshot
+ open Editor Editor.ResolutionSearch
+-open private Command Command.mk options fileEdit readInput debugLine from Main
++open private adjustingDebug Command Command.mk options fileEdit readInput debugLine from Main
+ 
+ theorem Editor.ResolutionCache.build_same
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+@@ -32,13 +32,13 @@
+   have logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by
+     cases d <;> simp_all [trace]
+   obtain ⟨t,he,ht⟩ := ResolutionCache.build_same sn hn hr hi none trace logs w' hw
+-  have ac : fileEdit src (fileCommand (some file) true none false {} d) = (do
++  have ac : fileEdit src (adjustingDebug (fileCommand (some file) true none) d) = (do
+       let out ← ResolutionCache.build src none trace
+       return if out != src then some out else none) := by
+-    cases d <;> simp [trace,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
++    cases d <;> simp [adjustingDebug,trace,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty]
+   refine ⟨t,?_,ht⟩
+-  rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,ac,he]
++  rw [single _ rfl file (optsCache file plain)]
++  simp only [fileErrors,withEdit,storeEdit,catchIO,bindIO,read,ac,he]
+   simp
+   rfl
+ 
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -26,8 +26,8 @@
+   have act : fileEdit src (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)]) = pure (some out) := by
+     simp [fileEdit,afterInterpreterPrint,fileCommand,header,cache,edited,changed,bne,ResolutionCache.edit,IO.ofExcept,
+       show ByteArray.empty.isEmpty = true from rfl]
+-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file old new plain)]
+-  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [act]; rfl))
++  rw [mainBytes_text,single _ rfl file (parsed file old new plain)]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by erw [act]; rfl))
+ 
+ deriving instance DecidableEq for Header.Area, Header.Entry
+ 
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -94,7 +94,6 @@
+     all_goals simp [fileEdit,emptyCommand,fileCommand,head,input,absent15,absent29,SearchPath.append,legacy,modern,
+       cache,shown,ResolutionCache.edit,IO.ofExcept,show (pure src : Except String ByteArray) = .ok src from rfl,
+       show ByteArray.empty.isEmpty = true from rfl]
+-  rw [mainBytes_text,singleCommand _ (by cases keep <;> cases add <;> rfl) file false false none {} keep none _
+-    (emptyParsed file keep add plain)]
++  rw [mainBytes_text,single _ (by cases keep <;> cases add <;> rfl) file (emptyParsed file keep add plain)]
+   unfold emptyCommand at action
+-  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by erw [action]; rfl))
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -33,9 +33,8 @@
+     · obtain ⟨_,owner⟩ := owner rfl
+       cases reversed <;> simp [List.lookup,fileEdit,fileCommand,ordered,printed,head,names,uncached,newName,changed,ResolutionCache.edit,set,owner,
+         IO.ofExcept,bne,show ByteArray.empty.isEmpty = true from rfl]
+-  rw [mainBytes_text,singleCommand _ (by cases keep <;> rfl) file false false none {} keep none (some path.toByteArray)
+-    (parsed keep file path plain literal)]
+-  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by rw [action]; rfl))
++  rw [mainBytes_text,single _ (by cases keep <;> rfl) file (parsed keep file path plain literal)]
++  exact (atRead _ (readFileMode_quiet quiet read)).trans (publishWrite _ (by erw [action]; rfl))
+ /-- Any reported write error still follows the actual CLI handler at the post-read world. -/
+ def FileEffect (src out path old : ByteArray) : Prop :=
+   ∀ (file text : String) (provider : ByteArray) w env wr, file.startsWith "-" = false →
+--- a/editor/proofs/Warning.lean
++++ b/editor/proofs/Warning.lean
+@@ -1,6 +1,6 @@
+ import Published
+ open Editor Editor.ResolutionSearch CommandLaw
+-open private fileEdit from Main
++open private adjustingDebug fileEdit from Main
+ open private optsCache from Published
+ 
+ /-- Without libraries or a run path and with no existing note, the whole invocation exits successfully
+@@ -19,13 +19,13 @@
+       simp only [descriptor,resolve,missing,List.isEmpty_nil,Bool.true_or,ite_true]
+     · unfold directories at noDirs
+       simp only [descriptor,resolve,noDirs,List.isEmpty_nil,Bool.or_true,ite_true]
+-  have act : fileEdit src (fileCommand (some file) true none false {} d) =
++  have act : fileEdit src (adjustingDebug (fileCommand (some file) true none) d) =
+       (do discard warn.toBaseIO; return none) := by
+-    cases d <;> simp [fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty,ResolutionCache.build,names,miss,marker,warn] <;> rfl
++    cases d <;> simp [adjustingDebug,fileEdit,fileCommand,head,IO.ofExcept,ByteArray.isEmpty,ResolutionCache.build,names,miss,marker,warn] <;> rfl
+   have reported : (discard (liftM warn.toBaseIO) : IO Unit) w' = .ok () (warn.toBaseIO w').state := by
+     change (match warn.toBaseIO w' with | ⟨_,s⟩ => EST.Out.ok (ε := IO.Error) () s) = _
+     cases warn.toBaseIO w'; rfl
+-  rw [singleMode _ rfl file true false none {} (optsCache file plain)]
+-  simp only [fileErrors,fileAction,withEdit,storeEdit,catchIO,bindIO,read,act,reported,pureIO]
++  rw [single _ rfl file (optsCache file plain)]
++  simp only [fileErrors,withEdit,storeEdit,catchIO,bindIO,read,act,reported,pureIO]
+   simp
+   rfl
+--- a/editor/proofs/NixFixup.lean
++++ b/editor/proofs/NixFixup.lean
+@@ -28,10 +28,10 @@
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr)
+     (search : SearchPath.shrink (fun p => SearchPath.provider src p none) old (Wheel.selected ns 1) [] none wr =
+       .ok target next) : mainBytes (["--shrink-rpath",file].map String.toUTF8) w = fileResultAt file src out next := by
+-  rw [mainBytes_text,singleCommand _ rfl file false false none {} false none none (parsed file plain)]
++  rw [mainBytes_text,CommandLaw.single _ rfl file (parsed file plain)]
+   have active := Wheel.selected_runpath single
+   dsimp only [Wheel.selected] at single legacy search
+-  rw [fileAction,atRead _ (readFileMode_quiet quiet read)]
++  rw [atRead _ (readFileMode_quiet quiet read)]
+   have step : fileEdit src (cmd (some file)) wr = .ok (if out == src then none else some out) next := by
+     rcases result with ⟨ident,unchanged⟩ | ⟨diff,cache,edited,different⟩
+     · subst out target
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,25 +2,19 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
++open private addedInput Command.debug Command.printInterpreter Command.printPath Command.printSoname Command.printNeeded adjustingDebug fileStep runFiles report CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
+     (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := [])
+-    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) (removing := false) : Command :=
++    (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) : Command :=
+   Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none print false versions noDefault false build
+-    replacements [] {} shrinking removing force path addition []
++    replacements [] {} shrinking false force path addition []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
+-abbrev CommandLaw.appendInput (w : Word) : Command → Command
+-  | Command.mk keepOld inputs renames output pageSize debug printInterpreter interpreter printAbi abi
+-      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
+-      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes =>
+-    Command.mk keepOld (inputs.push w) renames output pageSize debug printInterpreter interpreter printAbi abi
+-      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
+-      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes
++abbrev CommandLaw.appendInput := addedInput
+ 
+ theorem CommandLaw.plainInput (c : Command) (file : String) (plain : file.startsWith "-" = false) (rest : List Word) :
+     options c (Word.text file :: rest) = options (appendInput (Word.text file) c) rest := by
+@@ -31,16 +25,14 @@
+ open Lean.Parser.Tactic in
+ macro "parseFileOptions " plain:ident " [" extra:simpLemma,* "]" : tactic => `(tactic|
+   simp [CommandLaw.textOptions,CommandLaw.start,CommandLaw.fileCommand,options,
+-    CommandLaw.plainInput _ _ $plain,CommandLaw.appendInput,argument,Word.bytes,Option.toArray,$extra,*])
++    CommandLaw.plainInput _ _ $plain,CommandLaw.appendInput,addedInput,argument,Word.bytes,Option.toArray,$extra,*])
+ 
+-/-- The ordinary parser's final plain filename, independently of the chosen editing family. -/
++/-- The ordinary parser's last non-option filename for any preceding command. -/
+ theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false)
+     (build flag : Bool) (versions : NameSet) (keep : Bool) (abi : Option String) :
+     CommandLaw.textOptions (fileCommand none build none flag versions false keep abi) [file] =
+       pure (some (fileCommand (some file) build none flag versions false keep abi)) := by
+-  unfold textOptions
+-  rw [List.map_cons,plainInput _ file plain]
+-  simp [options,fileCommand,appendInput,Option.toArray]
++  parseFileOptions plain []
+ 
+ theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
+ 
+@@ -79,10 +71,6 @@
+ @[simp] def withEdit (file : String) (edit : Bool → ByteArray → IO (Option ByteArray)) : IO UInt32 := do
+   let (debug,src) ← readFileMode file
+   storeEdit file debug (edit debug src)
+-
+-def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (force := false) (shrinking := false) (addition : Option ByteArray := none) (removing := false) : IO UInt32 :=
+-  withEdit file fun d b => fileEdit b (fileCommand (some file) build pg flag versions d keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing))
+ 
+ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+   (← IO.getStderr).putStrLn s!"patchelf: {e}"
+@@ -128,31 +116,48 @@
+   apply writeResult_of
+   simp [-bind_pure_comp,bindIO,step,pureIO]
+ 
+-/-- Exact one-file action for the ordinary parser result, including both output modes. -/
+-theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+-    (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+-    {replacements : List (ByteArray × ByteArray)} {addition : Option ByteArray} {force shrinking removing : Bool}
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements (force := force) (addition := addition) (shrinking := shrinking) (removing := removing)))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing) := by
+-  let action := fileAction file build flag pg versions keepOld abi path replacements force shrinking addition removing
+-  have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+-    simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+-    simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+-      ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
++private theorem reportAt {a b : CLI UInt32} (same : a.run w = b.run t) : report a w = report b t := by
++  simp only [report,bindIO,baseLift,EIO.toBaseIO,same]
++
++/-- Continue at the parser's post-read world, including output modes and raw pathnames. -/
++theorem parsedAt (args : List Word) (nonempty : args.isEmpty = false) {c : Command}
++    (parsed : (options start args).run w = .ok (.ok (some c)) next) :
++    runWords args w = report (runFiles c (Command.inputs c)) next := by
++  apply reportAt
++  dsimp only [start,fileCommand,Option.toArray,Option.map_none] at parsed
++  simp only [processWords,nonempty,Bool.false_eq_true,ite_false,ExceptT.run_bind,bindIO,parsed]
++
++theorem oneFile (c : Command) (file : String)
++    (dest : Command.output c = none := by rfl) (debug : Command.debug c = false := by rfl)
++    (prints : (Command.printInterpreter c || Command.printPath c || Command.printSoname c || Command.printNeeded c) = false := by rfl) :
++    report (runFiles c #[Word.text file]) = fileErrors (withEdit file (fun d b => fileEdit b (adjustingDebug c d))) := by
++  funext w
++  let action := withEdit file (fun d b => fileEdit b (adjustingDebug c d))
++  have lifted : runFiles c #[Word.text file] = (liftM action : CLI UInt32) := by
++    cases c
++    simp_all [runFiles,← Array.forIn_toList,fileStep,adjustingDebug,action,readFileMode,Word.write,Word.bytes,readInput,bind_assoc]
+     iterate 3 congr 1
+     funext level
+     cases level <;> simp [← bind_pure_comp]
+     all_goals repeat' (congr 1; funext x)
+     all_goals rename_i out
+     all_goals cases out <;> simp <;> rfl
+-  change runWords _ = fileErrors action
+-  simp only [runWords,processed,fileErrors]
++  rw [lifted]
++  change report (liftM action) w = fileErrors action w
++  simp only [report,fileErrors,bindIO,catchIO,baseLift,EIO.toBaseIO,ExceptT.run_liftM,← bind_pure_comp]
++  cases action w <;> simp only [bindIO,baseLift] <;> rfl
++
++/-- In-place, text-file specialization. All other operating fields come from the parsed command. -/
++theorem single (args : List String) (nonempty : args.isEmpty = false) (file : String) {c : Command}
++    (parsed : textOptions start args = pure (some c))
++    (input : Command.inputs c = #[Word.text file] := by rfl) (dest : Command.output c = none := by rfl)
++    (debug : Command.debug c = false := by rfl)
++    (prints : (Command.printInterpreter c || Command.printPath c || Command.printSoname c || Command.printNeeded c) = false := by rfl) :
++    main args = fileErrors (withEdit file (fun d b => fileEdit b (adjustingDebug c d))) := by
+   funext w
+-  simp only [bindIO,catchIO,baseLift,EIO.toBaseIO,ExceptT.run_liftM,← bind_pure_comp]
+-  cases action w <;> simp only [bindIO,baseLift] <;> rfl
+-abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+-    (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
+-  singleCommand (removing := false) (shrinking := false) (force := false) (addition := none) (replacements := []) args nonempty file build flag pg versions false none none
++  have popts : (options start (args.map Word.text)).run w = .ok (.ok (some c)) w := by rw [show options start (args.map Word.text) = _ from parsed]; rfl
++  rw [main,parsedAt _ (by simpa using nonempty) popts,input,oneFile _ _ dest debug prints]
++
+ end CommandLaw
+ 
+ /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -20,7 +20,7 @@
+     SymbolVersion.clear_unchanged version fixed
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure (some src) := by
+     cases d <;> simp [fileEdit,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
+-  rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
++  rw [single _ rfl file (clearArgs file name plain literal)]
+   exact withWrite file _ read ac
+ /-- A fixed original symbol-version reading still reaches the normal in-place write.
+     Its success, failure and effects occur in the world after the actual read. -/
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -23,7 +23,7 @@
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none true {} d keep) = pure (some q.output) := by
+     cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]
+-  rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
++  rw [single _ (by cases keep <;> rfl) file (parsedFlag keep file plain)]
+   exact withWrite file _ read ac
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
