@@ -23,8 +23,17 @@ structure PathInput (src : ByteArray) (ws : Writes) where
   pool : ByteArray
   words : List WordRow
   bytes : str.file.bytes (emit src ws) = pool
-  read : ∀ p, readPath pool words = .ok p → ∀ {α : Type} (use : Entry → Entry → ByteArray → Except String α),
-    withPath (emit src ws) use = (do return some (← use dyn str p))
+  formatAt : format (emit src ws) = format (src.extract 0 64)
+  table : ∀ {α : Type} (noBits : Option α) (use : Entry → Entry → ByteArray → List WordRow → Except String α),
+    withNamedInput (emit src ws) noBits (fun d s p => do use d s p (← queryWords (format (emit src ws)) (d.file.bytes (emit src ws)))) =
+      use dyn str pool words
+
+theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n.pool n.words = .ok p)
+    {α : Type} (use : Entry → Entry → ByteArray → Except String α) :
+    withPath (emit src ws) use = (do return some (← use n.dyn n.str p)) := by
+  unfold withPath
+  rw [n.table (some none) (fun d s pool rows => do let path ← readPath pool rows; return some (← use d s path))]
+  rw [seen]; rfl
 
 def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   let head : Area := ⟨0,64⟩
@@ -58,8 +67,8 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   have sp : str.file.bytes out = pool := Fit.window src ws str.file sb
   have db' : dyn.file.stop ≤ out.size := size ▸ db
   have sb' : str.file.stop ≤ out.size := size ▸ sb
-  return ⟨dyn,str,pool,rs,sp,fun path seen _ use => by
-    change withPath out use = _
-    simp [withPath,withNamedInput,scopeAt,hd,data,ht,sp,endByte,db',sb',formatAt,aligned,
-      dp,hrows,seen,require,bind,Except.bind,pure,Except.pure]⟩
+  return ⟨dyn,str,pool,rs,sp,formatAt,fun noBits use => by
+    change withNamedInput out noBits (fun d s p => do use d s p (← queryWords (format out) (d.file.bytes out))) = _
+    simp [withNamedInput,scopeAt,hd,data,ht,sp,endByte,db',sb',formatAt,aligned,dp,hrows,
+      require,bind,Except.bind,pure,Except.pure]⟩
 end Fit.Named
