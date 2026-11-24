@@ -1,0 +1,129 @@
+diff --git a/editor/proofs/NeededGeometry.lean b/editor/proofs/NeededGeometry.lean
+new file mode 100644
+--- /dev/null
++++ b/editor/proofs/NeededGeometry.lean
+@@ -0,0 +1,47 @@
++import FileReading
++import Editor.DynamicPrefixProof
++
++/-! Original directory and staged DYNAMIC extraction used by the fitting tag change. -/
++open Editor Header Dynamic Acquisition FileReading
++open private Row Row.tag Row.value rowsAt Image Image.mk geometryLoad geometryOwners geometryQuery unique from Editor.Dynamic
++namespace NeededGeometry
++
++private theorem oneDirectory (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size)
++    (free : directoryFree src i raw.size) :
++    let out := raw.copySlice 0 src i raw.size
++    readDirectory out = readDirectory src ∧ out.extract 0 64 = src.extract 0 64 := by
++  obtain ⟨pre,old,post,start,width,rfl,put⟩ := splitWrite src raw i bound
++  have free' : directoryFree (pre++old++post) pre.size old.size := by simpa only [start,width] using free
++  rw [←put]
++  exact ⟨directoryFrame false _ _ _ _ width.symm free',
++    (Area.mk 0 64).bytes_replace pre old raw post width.symm (.inl (of_decide_eq_true (Bool.and_eq_true_iff.mp free').1))⟩
++
++theorem dirs {src : ByteArray} (p q : Nat) (v n : ByteArray)
++    (bp : p+v.size ≤ src.size) (bq : q+n.size ≤ src.size)
++    (vp : directoryFree src p v.size) (np : directoryFree src q n.size) :
++    readDirectory (emit src [(p,v),(q,n)]) = readDirectory src := by
++  let b := v.copySlice 0 src p v.size
++  obtain ⟨dir,head⟩ := oneDirectory src v p bp vp
++  have sz : b.size = src.size := by simp [b,ByteArray.copySlice_eq_append,ByteArray.size_extract];omega
++  exact (oneDirectory b n q (sz ▸ bq) (by simpa only [b,directoryFree,head] using np)).1.trans dir
++
++private theorem readingFetch (b : ByteArray) (a : Area) : (fetch a).run.run b = .ok (a.bytes b) := rfl
++
++private theorem readingLift (b : ByteArray) (e : Except String α) : (liftM e : Reading α).run.run b = e := by cases e <;> rfl
++
++def shape (tables : Section.Table × Section.Table) (f : Format) (dyn str load : Entry) (p l : Row) (active : List Row) :=
++  Image.mk tables.2.2 tables.1.2 [⟨0,f.headerSize⟩,tables.1.1,tables.2.1] str load dyn p l active .empty
++
++theorem fromStages {src : ByteArray} {tables f dyn str active p l load}
++    (before : (geometryOwners tables).run.run src = .ok (f,dyn,str))
++    (rows : rowsAt f dyn.file (dyn.file.bytes src) = .ok active)
++    (ptr : unique (active.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB" = .ok p)
++    (len : unique (active.filter (fun r => Row.tag r == 10)) "requires one DT_STRSZ" = .ok l)
++    (after : (geometryLoad tables ⟨0,f.headerSize⟩ dyn str p l).run.run src = .ok load) :
++    (geometryQuery tables).run.run src = .ok (shape tables f dyn str load p l active) := by
++  rcases tables with ⟨⟨pht,ps⟩,sht,ss⟩
++  change eval src (geometryQuery _) = _
++  simp only [geometryQuery,evalBind,before,okBind,readingFetch,readingLift,rows,ptr,len,after]
++  rfl
++
++end NeededGeometry
+diff --git a/editor/proofs/ForcedGeometry.lean b/editor/proofs/ForcedGeometry.lean
+new file mode 100644
+--- /dev/null
++++ b/editor/proofs/ForcedGeometry.lean
+@@ -0,0 +1,72 @@
++import NeededGeometry
++import Window
++
++open Editor Header Dynamic Acquisition FileReading
++open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
++  Image.pool Image.dynamic unique geometryLoad geometryOwners geometryQuery imageAt image from Editor.Dynamic
++
++namespace ForcedGeometry
++
++def writes (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) : Writes :=
++  [(tagPos,(format src).encode newTag (format src).width),(poolPos,raw)]
++
++structure Changed (src : ByteArray) (ws : Writes) where
++  (before after : Image)
++  original : image src = .ok before
++  updated : image (emit src ws) = .ok after
++  sections : Image.ss after = Image.ss before
++  owner : Image.dynamic after = Image.dynamic before
++  strtab : Image.strtab after = Image.strtab before
++  pool : Image.pool after = (Image.strtab before).file.bytes (emit src ws)
++
++/-- Preserve the elected images while transporting only the equations about written bytes. -/
++def Changed.reframe (g : Changed src actual) (eq : ws = actual) : Changed src ws :=
++  ⟨g.before,g.after,g.original,by rw [eq];exact g.updated,g.sections,g.owner,g.strtab,by rw [eq];exact g.pool⟩
++
++deriving instance DecidableEq for Row
++
++/-- Predict the active tag change with the original stopped rows. Only the original
++    DYNAMIC window is compared with the requested tag assignment. Header, owner and
++    load observations retain their original backing under both writes. -/
++def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
++    Option (Changed src (writes src tagPos newTag poolPos raw)) := do
++  let ⟨tabs,hd⟩ ← (witness (readDirectory src)).toOption
++  let ⟨(f,dyn,str),ho⟩ ← (witness ((geometryOwners tabs).run.run src)).toOption
++  let a := dyn.file
++  let puts := writes src tagPos newTag poolPos raw
++  let ⟨original,hw⟩ ← (witness (wordsIn f (a.bytes src))).toOption
++  let xs := original.dropLast
++  let ⟨stop,_⟩ ← (witness (cellAt f (a.bytes src) xs.length)).toOption
++  let i := (tagPos-a.pos)/(2*f.width)
++  let replace (r : WordRow) := (newTag,r.2)
++  let ys := xs.modify i replace
++  let ⟨row⟩ ← verified (i < xs.length ∧ tagPos = a.pos+i*(2*f.width) ∧ newTag ≠ 0)
++  let ⟨room,bp,bq⟩ ← verified (a.stop ≤ src.size ∧ tagPos+(format src).width ≤ src.size ∧ poolPos+raw.size ≤ src.size)
++  let ⟨seen⟩ ← verified ((wordsIn f (Fit.projected src puts a)).toOption = some (ys ++ [(0,stop.2)]))
++  let was := locatedRows f a xs
++  let now := locatedRows f a ys
++  let ⟨p,hp⟩ ← (witness (unique (was.filter (fun r => Row.tag r == 5)) "requires one DT_STRTAB")).toOption
++  let ⟨l,hl⟩ ← (witness (unique (was.filter (fun r => Row.tag r == 10)) "requires one DT_STRSZ")).toOption
++  let ⟨ptr,len⟩ ← verified (now.filter (fun r => Row.tag r == 5) = was.filter (fun r => Row.tag r == 5) ∧
++    now.filter (fun r => Row.tag r == 10) = was.filter (fun r => Row.tag r == 10))
++  let ⟨load,hload⟩ ← (witness ((geometryLoad tabs ⟨0,f.headerSize⟩ dyn str p l).run.run src)).toOption
++  let new := (format src).encode newTag (format src).width
++  have bound : tagPos+new.size ≤ src.size := by simpa [new,Editor.Dynamic.encode_size] using bp
++  let ⟨free,free',ownerTrace,loadTrace⟩ ← verified (directoryFree src tagPos new.size ∧ directoryFree src poolPos raw.size ∧
++    Fit.Local.permits (geometryOwners tabs).run src puts ∧ Fit.Local.permits (geometryLoad tabs ⟨0,f.headerSize⟩ dyn str p l).run src puts)
++  have oldRows : rowsAt f a (a.bytes src) = Except.ok was := by simp only [rowsAt,hw,bind,Except.bind]; rfl
++  have newRows : rowsAt f a (a.bytes (emit src puts)) = Except.ok now := by
++    rw [Fit.window src puts a room]
++    simp only [rowsAt,okOfSome seen,bind,Except.bind,List.dropLast_concat]; rfl
++  have hdir := (NeededGeometry.dirs tagPos poolPos new raw bound bq free free').trans hd
++  have oldGeometry := NeededGeometry.fromStages ho oldRows hp hl hload
++  have newGeometry := NeededGeometry.fromStages ((Fit.Local.same _ _ _ ownerTrace).trans ho)
++    newRows (ptr ▸ hp) (len ▸ hl) ((Fit.Local.same _ _ _ loadTrace).trans hload)
++  let orig := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l was) src
++  let fresh := Fit.Local.inFile (NeededGeometry.shape tabs f dyn str load p l now) (emit src puts)
++  return ⟨orig,fresh,by simp only [image,imageAt,View.area_source,hd,oldGeometry,bind,Except.bind,pure,Except.pure];rfl,by
++    change readDirectory (emit src puts) = _ at hdir
++    change image (emit src puts) = _
++    simp only [image,imageAt,View.area_source,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
++
++end ForcedGeometry
