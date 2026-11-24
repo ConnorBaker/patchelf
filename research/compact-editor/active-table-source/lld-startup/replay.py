@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import tarfile
 
+from historical import BASELINE as LEAN
 from geometry import PAGES, directory, reserve, structure
 
 HERE = Path(__file__).resolve().parent
@@ -16,7 +17,6 @@ REPO = HERE.parents[3]
 SHA = '2b4b49d36b62690860414dd127f567be4f1f3208'
 LLD = '/nix/store/6i3iq0f0rmqjv0pav50hb17y2k4bjbsc-lld-22.1.8/bin'
 FIXED = {'PATH':'/usr/bin:/bin:'+LLD, 'LC_ALL':'C'}
-LEAN = REPO/'editor/.lake/build/bin/patchelf'
 REQUEST = '/lib/'+'r'*200
 
 

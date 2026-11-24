@@ -1,8 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+revision=392703b1941fe471ac03553830d08214620cf00a
+baseline_digest=
+if [[ ${1-} == --baseline ]]; then
+    revision=dcf73c108dd5898487b04e2fc040123352aae904
+    baseline_digest=291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa
+    shift
+fi
 if [[ $# != 1 ]]; then
-    echo "usage: build-version-reader OUTPUT" >&2
+    echo "usage: build-version-reader [--baseline] OUTPUT" >&2
     exit 2
 fi
 output=$1
@@ -10,13 +17,18 @@ here=$(cd -- "$(dirname -- "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
 stage=$(mktemp -d "${TMPDIR:-/tmp}/patchelf-version-reader.XXXXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
-git -C "$repo" archive 392703b1941fe471ac03553830d08214620cf00a editor | tar -x -C "$stage"
+git -C "$repo" archive "$revision" editor | tar -x -C "$stage"
 (
     cd "$stage"
-    git apply "$here/version-count/shared-aux.patch"
-    test "$(git hash-object editor/Editor/Versions.lean)" = d061821da0b147a09c8239f1652f7008665c606d
+    if [[ -z $baseline_digest ]]; then
+        git apply "$here/version-count/shared-aux.patch"
+        test "$(git hash-object editor/Editor/Versions.lean)" = d061821da0b147a09c8239f1652f7008665c606d
+    fi
     cd editor
     lake build patchelf
 )
 built="$stage/editor/.lake/build/bin/patchelf"
+if [[ -n $baseline_digest ]]; then
+    printf '%s  %s\n' "$baseline_digest" "$built" | sha256sum --check --status -
+fi
 install -m 755 -- "$built" "$output"

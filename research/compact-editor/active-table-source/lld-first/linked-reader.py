@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -11,7 +12,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 REV = "2b4b49d36b62690860414dd127f567be4f1f3208"
 ENV = {"PATH": "/usr/bin:/bin:/nix/store/6i3iq0f0rmqjv0pav50hb17y2k4bjbsc-lld-22.1.8/bin", "LC_ALL": "C"}
-SELECTED = ROOT / "editor/.lake/build/bin/patchelf"
+SELECTED = runpy.run_path(str(HERE.parent / "lld-startup/historical.py"))["BASELINE"]
 TARGET = "/lib/" + "r" * 200
 
 

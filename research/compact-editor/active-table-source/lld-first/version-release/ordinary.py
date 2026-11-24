@@ -158,7 +158,7 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate",type=Path)
     parser.add_argument("destination",type=Path)
-    parser.add_argument("--previous",type=Path,default=ROOT/"editor/.lake/build/bin/patchelf",
+    parser.add_argument("--previous",type=Path,default=runpy.run_path(str(HERE.parents[1]/"lld-startup/historical.py"))["BASELINE"],
                         help="Comparison Lean native, bounded disjoint build for the typed candidate")
     args=parser.parse_args()
     reference=load(OLD/"stock.json.gz")

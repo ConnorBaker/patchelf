@@ -21,6 +21,7 @@ VERDEF = runpy.run_path(str(HERE.parent.parent / "version-package/replay.py"))
 COLLECT = runpy.run_path(str(MATRIX / "assignment-e19d4a52d/collect.py"))
 digest, store = COLLECT["digest"], COLLECT["store"]
 UPSTREAM = VERDEF["UPSTREAM"]
+PREVIOUS = runpy.run_path(str(HERE.parents[1]/"lld-startup/historical.py"))["BASELINE"]
 CANDIDATE = "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff"
 PLAN = "ad54bbbe1c35be9867a3e589302e2c02afc3aff7"
 
@@ -51,7 +52,7 @@ def fixed(w, binary):
     shutil.copy(DRIVER,runner/"ordinary.py")
     (runner/"ordinary-scripts.txt").write_text("\n".join(inventory())+"\n")
     subprocess.run([sys.executable,"-B",runner/"ordinary.py",w,ROOT,"extras",binary,
-                    ROOT/"editor/.lake/build/bin/patchelf",w/"reference"],check=True)
+                    PREVIOUS,w/"reference"],check=True)
 
 def lld(w, binary):
     stock = w/"stock"
@@ -61,7 +62,7 @@ def lld(w, binary):
     subprocess.run(["cc","-Wall","-Wextra","-Werror","-shared","-fPIC","-o","version-reader.so",reader,"-ldl"],
                    cwd=stock,env=env,check=True)
     return {role: VERDEF["report"](stock,exe,digest(exe),env,"lld-"+role)
-            for role,exe in (("reference",w/"reference"),("previous",ROOT/"editor/.lake/build/bin/patchelf"),("candidate",binary))}
+            for role,exe in (("reference",w/"reference"),("previous",PREVIOUS),("candidate",binary))}
 
 def collect(w, reports, dest):
     dest.mkdir(parents=True, exist_ok=True)
@@ -88,9 +89,20 @@ def collect(w, reports, dest):
     store(dest/"fixtures.json.gz",files)
     release = COLLECT["load"](MATRIX/"view-dcf73c108/stock.json.gz")
     assert digest(DRIVER) == digest(w/"runner/ordinary.py") == release["runner"]["sha256"]
-    assert digest(HERE.parent/"occurrences/occurrences.patch") == "cdee5a4e51515c104375adafa3efd373dbad9b8de18b7c03e79d4deccbed73dd"
+    tracked_patch = HERE.parent/"occurrences/occurrences.patch"
+    assert digest(tracked_patch) == "f84ed10506f923ef29cfb7ef3c6cad822fa9495f801997d28965361d86f4d4c5"
+    # The original unified diff kept a leading space on each blank context line.
+    patch = w/"occurrences.patch"
+    lines = tracked_patch.read_bytes().splitlines(keepends=True)
+    patch.write_bytes(b"".join(b" \n" if line == b"\n" else line for line in lines))
+    assert digest(patch) == "cdee5a4e51515c104375adafa3efd373dbad9b8de18b7c03e79d4deccbed73dd"
+    source = w/"editor/Editor/Versions.lean"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(git("show","392703b1941fe471ac03553830d08214620cf00a:editor/Editor/Versions.lean"))
+    subprocess.run(["git","apply",patch],cwd=w,check=True)
+    assert git("hash-object",source).decode().strip() == "036ff817b4e3c8f7ba2f39bb2e200a2bb299d090"
     store(dest/"receipt.json.gz",{"upstream":UPSTREAM,"ledger_revision":PLAN,"native":natives,
-        "candidate_base":"392703b1941fe471ac03553830d08214620cf00a","version_patch":digest(HERE.parent/"occurrences/occurrences.patch"),
+        "candidate_base":"392703b1941fe471ac03553830d08214620cf00a","version_patch":digest(patch),
         "version_source_blob":"036ff817b4e3c8f7ba2f39bb2e200a2bb299d090","fixed_environment":VERDEF["FIXED"],
         "runner":digest(DRIVER),"fixture_members":len(files),"fixture_manifest":digest(dest/"fixtures.json.gz"),
         "fixed_runs":fixed_runs,"logs_sha256":digest(dest/"logs.json.gz"),"lld_22":reports,
@@ -103,6 +115,7 @@ if __name__ == "__main__":
     opts = args.parse_args()
     exe=opts.binary.resolve()
     assert digest(exe) == CANDIDATE
+    assert digest(PREVIOUS) == "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
     with tempfile.TemporaryDirectory(prefix="patchelf-occurrence-extra-") as tmp:
         work=Path(tmp)
         fixed(work,exe)

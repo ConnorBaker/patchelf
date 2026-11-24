@@ -22,3 +22,18 @@ Run `python3 -B moved.py` on the recorded GNU/Linux AArch64 host with the pinned
 The exact upstream control is compiled with the script's relative source, version-script and output path. Its original SHA-256 `a066a8b4…` matches the independent Automake receipt. The earlier geometry trial named its executable `vexe` and had a different version-definition base. The package matrix has separate stable inputs. [Automake source fingerprint](../../version-package/receipt.json) · [Earlier geometry input](../../lld-startup/receipt.json)
 
 The initial ordinary layout candidate (`62f6b24b…`) newly performs the first SET on the unversioned-import private package and the exact upstream fixture. It preserves the fixture's initializer reading and reports a new debugger slot. Its evidence is tied to that specific draft binary. The release remains unchanged and the recorded package outcomes make no claim about a later revision of that writer. The version-only candidate (`89dc803f…`) newly performs the existing-path SET on the versioned private library and the installed-zlib package. On their first-path cases it reaches the later `no suitable startup DYNAMIC mapping` refusal. The previously successful unversioned existing-path edit has the same complete bytes with both candidates. To compare an additional native, pass `--candidate FILE --candidate-only`. Each comparison also independently runs both reference editors. [Initial layout evidence](initial-layout.json) · [Version-only evidence](version-only.json)
+
+## Reproducing the earlier editors
+
+The comparisons named `selected` or `lean` in the historical receipts use native SHA-256 `291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa`. The LLD replay looks for that digest at `editor/.lake/build/bin/patchelf-dcf73c108` and then at the ordinary executable path used by older checkouts. On the measured AArch64 host, use Lean 4.36.0-rc2 on PATH and the following commands from the repository root to restore missing comparison binaries. The baseline build verifies its native SHA-256 before installing. The versioned package replay pins the six-line alternative to `0387d0b5…`. [Resolver](../../lld-startup/historical.py) · [Frozen sources and builder](../build-version-reader)
+
+```sh
+area=research/compact-editor/active-table-source/lld-first
+mkdir -p editor/.lake/build/bin
+"$area/build-version-reader" --baseline editor/.lake/build/bin/patchelf-dcf73c108
+"$area/build-version-reader" editor/.lake/build/bin/patchelf-versioned
+```
+
+The ordinary selected editor now uses the occurrence reader at digest `d160ac2f…`. Its source-package replay takes the editor directory itself so that the public CLI and its proof imports come from the same build. With the ordinary editor and its proof package built, run `python3 -B "$area/source-package/replay.py" editor` from the repository root. [Source constructor and package](../source-package/README.md)
+
+With the occurrence native installed as the ordinary executable, the moved-package, rename-package, shared version-count, and root-suffix replays reproduced their saved results. The compiled linked reader reproduced its upstream and earlier Lean rows. The current source-package constructor reproduced its occurrence-native row, including the proof-interface digests. The supplementary replay reproduced all 45 Automake verdict files, all three LLD file-and-process records, the original patch digest and the resulting source blob. Its full raw logs and generated fixture manifest had different digests. [Version chains](../version-count/chains.json) · [Earlier root-suffix law](../root-suffix/receipt.json) · [Supplementary replay](../occurrence-suite-extra/README.md)
