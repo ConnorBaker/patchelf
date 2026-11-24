@@ -87,11 +87,13 @@ def selected_status():
         totals = suite["totals"]
         if "combined_fixed_automake_entries" in totals:
             role = "candidate" if name == "lean" else "reference"
-            ordinary = package_tests["stock"]["profiles"]["fixed"][role]["tests"]
-            placement = package_tests["placement"]["profiles"][role]["tests"]
-            if ordinary.keys() & placement.keys():
-                raise ValueError("overlapping ordinary and placement scripts")
-            tested = ordinary | placement
+            tested = dict(package_tests["stock"]["profiles"]["fixed"][role]["tests"])
+            for group in ("placement", "additional_packaging"):
+                if group in package_tests:
+                    cases = package_tests[group]["profiles"][role]["tests"]
+                    if tested.keys() & cases.keys():
+                        raise ValueError(f"overlapping fixed script list for {group}")
+                    tested.update(cases)
             column = 2 if name == "lean" else 1
             ledger = {row[0]: row[column] for row in suite["cases"]}
             if tested.keys() - ledger.keys() or any(
