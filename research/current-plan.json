@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T17:56:47Z",
+  "updated_utc": "2026-11-24T18:08:18Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "d19257ac571c896d2862883266ea23b64ceffc72",
-    "binary": "3ee20ed4b3d0e7ce6518666d61c26a3e2e681d819cd8858e33ff127c9099371a",
+    "source": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "binary": "56b4093d5941148241577a3866d540587e1a3b84fde3d9b2843ab823050a3407",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/3ee20ed4.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -36,29 +36,30 @@
       "scope": "48 ordinary, seven placement, five additional packaging and two legacy-note scripts on fixed PATH, including a loader-only control. Both Automake entries for empty-note.sh passed. The 62 distinct names yielded 59 PASS and three SKIP."
     },
     "cost": {
-      "ordinary_lean": 4125,
-      "lean_with_registered_proofs": 7097,
+      "ordinary_lean": 4126,
+      "lean_with_registered_proofs": 7077,
       "registered_names": 33,
       "distinct_statements": 32,
       "native_c": 120,
       "lake": 18,
       "python_test_files": 25,
-      "maintained_python_test_lines": 4726,
+      "maintained_python_test_lines": 4742,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7354,
+      "total_editor_and_direct_proof_package": 7334,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7480,
+      "total_with_direct_release_authentication": 7460,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-path-erasure.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-folded-resolver.json",
     "remaining_official_failures": [],
-    "proof_distribution": "d19257ac571c896d2862883266ea23b64ceffc72",
-    "suite_receipt_sha256": "178a1de9e44d32b09c8bbff18cf9f38217e97e650e64e2d848d83330e858bde2",
-    "maintained_tests_commit": "d19257ac571c896d2862883266ea23b64ceffc72"
+    "proof_distribution": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "suite_receipt_sha256": "921121e706532e1f7d8a5b85a931d3ebaf965f297a10b97305fc9a13da310232",
+    "maintained_tests_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+    "maintained_run_scope": "Four ordinary package groups, 238 child calls (50 Lean, 47 C++, 50 readelf, six NAR). The full preceding run and 98 foreign guest launches belong to d19257ac5. Automatic review declined the broad maintained run on this native."
   },
   "current_gate": {
-    "status": "d19257ac5 passes all 16 Nix libpng path cases and eight compound follow-ups; 1621 passed ten and zero. The same 62 distinct packaged upstream scripts and 48 zsh scripts agree. The scoped gain costs six net direct lines. Full parity, general source sufficiency and a very small complete editor remain open.",
+    "status": "5738d9a6c is selected. The 62 distinct upstream scripts and 48 zsh scripts agree, with four maintained GNU/Nix package groups rerun. The resolver preserves all monadic probes and logging. The path target diagnostic now reads the original named spelling. Total Lean fell by 20 lines from d192 while the ordinary CLI grew one. Complete parity and a very small shared editor remain open.",
     "next_action": "Replace the shared occurrence assignment and old/active storage equations across path, SONAME and NEEDED. Charge all remaining realization, placement and proof code. Compare a shared one-file action at 33 prior roots plus the new changed REMOVE guarantee. At the same time verify the resolver fold and path debug targets on the current source.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
@@ -617,6 +618,12 @@
         "evidence": "compact-editor/rename-lookup/bucket-partition/README.md",
         "source": "1621f48b8",
         "decision": "Core Array.groupByKey accounts for ordered groups. Saving ten ordinary lines does not yet establish all-input equivalence of the old GNU head choice and SysV successor arrays. Preserve the running bloom-byte reader as an independent observation."
+      },
+      "folded_resolver": {
+        "selected": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
+        "source": "lean-api-audits/vcgen-foreign-fitting-437rc1/public-cache/shared/README.md",
+        "public_trace": "compact-editor/header-diagnostics/file-order/path-target/README.md",
+        "limits": "Upstream can refuse before reporting the path when an optional named table differs from the active linked directory. The resolver equality covers that change in isolation."
       }
     }
   },
@@ -689,7 +696,8 @@
       "sdk": "leanprover/lean4:v4.36.0-rc2",
       "evidence": "compact-editor/resolution-note/first-build/kept/wp/README.md",
       "result": "The same two optional original-window theorems take 62 lines using Std.WP and vcgen, versus 106 by direct bind and guard inversion. Dropping either physical write guard independently removes the needed premise. The short wheel client costs 14 more lines with WP. Shipping proof costs are separate."
-    }
+    },
+    "upstream_refs_verified": "2026-11-24: master 2b4b49d36, staging 519766900 contained in master, no refs/heads/unstable."
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "continuation": {
