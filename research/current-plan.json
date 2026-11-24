@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T18:30:59Z",
+  "updated_utc": "2026-11-24T18:34:08Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
-    "binary": "56b4093d5941148241577a3866d540587e1a3b84fde3d9b2843ab823050a3407",
+    "source": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
+    "binary": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -36,36 +36,36 @@
       "scope": "48 ordinary, seven placement, five additional packaging and two legacy-note scripts on fixed PATH, including a loader-only control. Both Automake entries for empty-note.sh passed. The 62 distinct names yielded 59 PASS and three SKIP."
     },
     "cost": {
-      "ordinary_lean": 4126,
-      "lean_with_registered_proofs": 7200,
-      "registered_names": 34,
-      "distinct_statements": 33,
+      "ordinary_lean": 4142,
+      "lean_with_registered_proofs": 7229,
+      "registered_names": 35,
+      "distinct_statements": 34,
       "native_c": 120,
       "lake": 18,
       "python_test_files": 25,
       "maintained_python_test_lines": 4742,
       "direct_proof_package_support": 121,
-      "total_editor_and_direct_proof_package": 7459,
+      "total_editor_and_direct_proof_package": 7488,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7585,
+      "total_with_direct_release_authentication": 7614,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-changed-remove.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-resident-names.json",
     "remaining_official_failures": [],
-    "proof_distribution": "1e5a805178b10ec247cbb83314cfd3d87f140196",
-    "suite_receipt_sha256": "921121e706532e1f7d8a5b85a931d3ebaf965f297a10b97305fc9a13da310232",
-    "maintained_tests_commit": "5738d9a6cb3bf873fc59cf5767314215174d5d77",
-    "maintained_run_scope": "Four ordinary package groups, 238 child calls (50 Lean, 47 C++, 50 readelf, six NAR). The full preceding run and 98 foreign guest launches belong to d19257ac5. Automatic review declined the broad maintained run on this native.",
+    "proof_distribution": "32e0f83fbb1f5ac9df6980460490c8deed43cbdc",
+    "suite_receipt_sha256": "028f62bb7dcb036b06819649aa8255d751d588680cad8c2468a6260573e3470a",
+    "maintained_tests_commit": "ae6211e8284d19e81bcae6da2c3ed45bfc964352",
+    "maintained_run_scope": "Four ordinary package groups recorded 238 subprocesses per Lean editor, including 50 Lean, 47 C++, 50 readelf and six NAR calls. The earlier full maintained run with 98 foreign guest calls belongs to d19257ac5.",
     "conda_package": {
-      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/conda/README.md",
-      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/resolver-5738d9a6/conda/result.json.gz",
+      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/README.md",
+      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/result.json.gz",
       "scope": "Offline conda-build default Linux fixup, install, physical move, withdraw and restore the private versioned provider, reinstall at a second prefix. Native executable and shared library match upstream byte for byte."
     }
   },
   "current_gate": {
-    "status": "Executable 5738d9a6c and proof release 1e5a80517 are selected. The changed REMOVE proof derives an exact ordinary file write from qualifying original rows and projected reader demands. It adds 123 proof-client lines and two registration/support lines. The command is 4,126 Lean lines. The full direct distribution is 7,459. The 62 distinct fixed upstream scripts, 48 zsh scripts, four maintained groups and offline default Conda run are bound to this native. Complete parity and a very small editor remain open.",
-    "next_action": "Compare candidate string-index choices per physical subscriber on SET-SONAME and versioned REPLACE-NEEDED. Prove that previous successes through the complete caller remain available, test ordinary and keep-old argv, and charge both the byte producer and the source-to-file proof. Compare this against computing the choice once at the original occurrence. In parallel test the largest remaining duplicate semantic reader/proof cluster for removal at matched guarantees.",
+    "status": "Ordinary ae6211e82 and proof distribution 32e0f83fb are selected. Resident spellings can be chosen independently for each numeric field against retained readers. Previous successful pure edits keep exact bytes. A shared original-source ticket serves the general quiet in-place replacement law and the previous two-write/any-page law. 7229 Lean lines and 7488 direct lines cover all 35 registered names. The release passes the recorded 62-script, zsh, GNU, Nix and default Conda scope. Full parity and a very small complete editor remain open.",
+    "next_action": "Determine whether to retain the finalized-pool choice as semantic field requests rather than reverse-matching writes. Compare both against genuine multiple-name order dependence and every former success. Measure the shared roster interpretation at matched original-source guarantees including those outside the registered roster. Treat low-two-byte placement as a resource question on the same independently read words.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -643,7 +643,11 @@
         "master_comparison": "compact-editor/shared-path-inventory/ordered-resident/master.md",
         "matrix": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/README.md",
         "migration": "Every successful former Dynamic.edit yields exactly its prior bytes for every original, request, page and keep mode. An ordered search on the completed pool permits a different index per physical field; the ordinary reader and writer still share the same name equation. Whole argv tests are independent of that pure migration theorem.",
-        "decision": "Candidate native and migration rechecked. Compare the shared generalized replacement file law against separately introducing the same guarantee, and preserve the changed REMOVE file law. Retained two-byte words can also require a fresh spelling outside the resident pool."
+        "decision": "Selected the common file proof. The measured direct alternative costs nine more lines at matched source qualifications and file effects. The two-pass proposal and original-reader sharing alternatives require independent comparison.",
+        "selected_distribution": "32e0f83fbb1f5ac9df6980460490c8deed43cbdc",
+        "registered_entry": "OrderedNames.file",
+        "registered_type_sha256": "9bcb85f979e4ed73c25a92aabc8d2a5e664e2a9430ee181f0a20ec63564a55ee",
+        "proof_comparison": "compact-editor/shared-path-inventory/ordered-resident/shared-file/"
       },
       "output_diagnostics": {
         "evidence": "compact-editor/header-diagnostics/file-order/publication/README.md",

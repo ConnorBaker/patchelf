@@ -1,5 +1,7 @@
 # Ordinary ELF transformations and their executable proof revisions
 
+**Versioned REPLACE-NEEDED and SET-SONAME.** At ae6211e82 bare commands can choose among duplicate resident spellings according to the bytes each word’s subscribers read. Every previous successful `Dynamic.edit` retains its exact output for every original, request, page and keep mode. The registered `OrderedNames.file` in 32e0f83fb predicts the changed REPLACE file publication on its original-source domain. SONAME shares the executable choice. Its new GNU cases have process and file evidence. [Migration and package checks](../../compact-editor/shared-path-inventory/ordered-resident/README.md) · [File theorem](../../../editor/proofs/SourceFile.lean)
+
 **REMOVE-RPATH.** On 5738d9a6c with proof distribution 1e5a80517, `PathRemoval.fromOriginal` derives the exact DYNAMIC overwrite, absence of named path tags and preservation of the original named string pool. The quiet, in-place file law applies to either keep-old mode. The source domain requires changed rows in an uncached file with compatible read windows. The native also handles some cached and unchanged cases outside this constructor. [Constructor, contract and file predictions](../../compact-editor/shared-path-inventory/no-clobber/path-erasure/source/changed-remove/parsed-file/README.md)
 
 ## Current executable
