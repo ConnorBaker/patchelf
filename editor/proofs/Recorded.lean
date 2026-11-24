@@ -14,12 +14,6 @@ abbrev M (σ : Type) := StateM (σ × Log)
 variable {m : Type → Type} {σ : Type} [Monad m] [MonadLiftT m (StateM σ)] [LawfulMonadLiftT m (StateM σ)]
 
 private abbrev run (x : m α) (s : σ) := (monadLift x : StateM σ α) s
-private theorem runPure (a : α) (s : σ) : run (pure a : m α) s = (a,s) := by
-  unfold run; rw [monadLift_pure]; rfl
-private theorem runSeq (x : m α) (f : α → m β) (s : σ) :
-    run (x >>= f) s = run (f (run x s).1) (run x s).2 := by
-  unfold run; rw [monadLift_bind]; rfl
-
 def askM (eligible : ByteArray → m Bool) (p : ByteArray) : M σ Bool := fun (s,pre) =>
   let (b,t) := run (eligible p) s
   (b, t, (p,b)::pre)
@@ -29,19 +23,21 @@ private def R (src : ByteArray) (x : M σ α) (y : IO α) (v : m α) := ∀ s pr
     ∃ mid, y w = .ok (run v s).1 mid ∧ Opened src rest mid next
 
 private theorem ret (v : α) : R src (pure v : M σ _) (pure v) (pure v : m _) := by
-  intro s pre; refine ⟨[],?_,fun w _ _ h => ⟨w,?_,h⟩⟩ <;> rw [runPure] <;> rfl
+  intro s pre; refine ⟨[],?_,fun w _ _ h => ⟨w,?_,h⟩⟩ <;> simp only [run, monadLift_pure] <;> rfl
 
 private theorem seq {x : M σ α} {v : m α} (h : R src x y v) (f : ∀ a, R src (g a) (k a) (j a)) :
     R src (x >>= g) (y >>= k) (v >>= j) := by
   intro s pre
+  have composed : run (v >>= j) s = run (j (run v s).1) (run v s).2 :=
+    congrFun (monadLift_bind (n := StateM σ) v j) s
   obtain ⟨xs,hx,ex⟩ := h s pre
   obtain ⟨ys,hy,ey⟩ := f (run v s).1 (run v s).2 (xs.reverse ++ pre)
   refine ⟨xs ++ ys, ?_, fun w next rest obs => ?_⟩
-  · rw [runSeq]; change g (x (s,pre)).1 (x (s,pre)).2 = _
+  · rw [composed]; change g (x (s,pre)).1 (x (s,pre)).2 = _
     simpa [hx,List.append_assoc] using hy
   · obtain ⟨mid,h1,h2⟩ := ex w next (ys ++ rest) (by simpa using obs)
     obtain ⟨last,h3,h4⟩ := ey mid next rest h2
-    exact ⟨last,by rw [runSeq]; change (EST.bind y k) w = _; simpa [EST.bind,h1] using h3,h4⟩
+    exact ⟨last,by rw [composed]; change (EST.bind y k) w = _; simpa [EST.bind,h1] using h3,h4⟩
 
 omit [Monad m] [LawfulMonadLiftT m (StateM σ)] in
 private theorem get (eligible : ByteArray → m Bool) (p : ByteArray) :
