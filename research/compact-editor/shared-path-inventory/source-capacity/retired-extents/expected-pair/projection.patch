@@ -1,0 +1,57 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1325,30 +1325,29 @@
+     observe src = .ok (readings rs) := by
+   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+ 
+-private abbrev Image.atPool (v : Image) (ws : Writes) : Writes :=
++private def Image.atPool (v : Image) (ws : Writes) : Writes :=
+   ws.map fun (i,b) => (v.strtab.file.pos+i,b)
+ 
+ private def held (b : ByteArray) (ws : Writes) :=
+   ws.all fun (i,raw) => (Area.mk i raw.size).bytes b == raw
+ 
++private def Image.owners (v : Image) := v.metadata ++ v.ss.toList.filterMap fun s =>
++  if s.kind == 8 then none else some s.file
++
+ /-- The source's changed pathname has one set of expected bytes in its detached
+     extent and another at its original index in the active pool. -/
+-private def expected (v fresh : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
++private def expected (v fresh : Image) (src : ByteArray) (rs : List Reference) (request : Request)
+     (before : List Area) (active : Writes) : Option (Writes × Writes) := do
+   guard (!v.strtab.file.overlaps fresh.strtab.file)
+-  let (_,after) ← (fresh.placementReads file).toOption
+-  let sections := fresh.ss.toList.filterMap fun s => if s.kind == 8 then none else some s.file
+-  let spans := before ++ after ++ fresh.metadata ++ sections
+-  let old := v.atPool (retire v src spans rs request true)
+-  guard (Header.preserves file spans old)
+-  return (old,fresh.atPool active)
++  let windows := retire v src (before ++ fresh.owners) rs request true
++  return (v.atPool windows,fresh.atPool active)
+ 
+ /-- The selected original and final images determine both expected file extents. -/
+ def PathEffect (src out : ByteArray) (request : Request) (keep : Bool) : Prop :=
+   StoredPaths src out request keep ∨ (keep = false ∧ ∃ v refs rs fresh clean,
+     image src = .ok v ∧ v.references src = .ok refs ∧ v.editReads src refs request = .ok rs ∧
+     pathRetirement v src rs.2 refs request keep = .ok clean ∧ image out = .ok fresh ∧
+-    (expected v fresh src out refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
++    (expected v fresh src refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
+ 
+ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+     E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
+@@ -1385,11 +1384,13 @@
+       ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,.inl stored⟩
+     if kept : keepPool = false then
+       if !clean.isEmpty && !placements.isEmpty then
+-        if let some (oldWindow,_) := expected v fresh src out refs request rs.2 clean then
++        if let some (oldWindow,_) := expected v fresh src refs request rs.2 clean then
+           if held out oldWindow then return original
++          let .ok (_,interim) := fresh.placementReads out | return original
++          if !Header.preserves out (rs.2 ++ interim ++ fresh.owners) oldWindow then return original
+           let file := emit out oldWindow
+           if let some ⟨f,geom⟩ := (witness (image file)).toOption then
+-            if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
++            if yes : (expected v f src refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
+               if let some ⟨r,hr'⟩ := (witness (f.references file)).toOption then
+                 if same : readings r = wanted then
+                   return ⟨file,⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,

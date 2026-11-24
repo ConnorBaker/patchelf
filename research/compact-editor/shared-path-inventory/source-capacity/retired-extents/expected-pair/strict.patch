@@ -1,0 +1,92 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1325,35 +1325,30 @@
+     observe src = .ok (readings rs) := by
+   rw [observe,hi]; change (do return readings (← v.references src)) = _; rw [hr]; rfl
+ 
+-private def detached (v fresh : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
+-    (before : List Area) : Option Writes := do
++private abbrev Image.atPool (v : Image) (ws : Writes) : Writes :=
++  ws.map fun (i,b) => (v.strtab.file.pos+i,b)
++
++private def held (b : ByteArray) (ws : Writes) :=
++  ws.all fun (i,raw) => (Area.mk i raw.size).bytes b == raw
++
++/-- The source's changed pathname has one set of expected bytes in its detached
++    extent and another at its original index in the active pool. -/
++private def expected (v fresh : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
++    (before : List Area) (active : Writes) : Option (Writes × Writes) := do
+   guard (!v.strtab.file.overlaps fresh.strtab.file)
+   let (_,after) ← (fresh.placementReads file).toOption
+-  let occupied := fresh.metadata ++ fresh.ss.toList.filterMap (fun s => if s.kind == 8 then none else some s.file)
+-  let spans := before ++ after ++ occupied
+-  let changes := retire v src spans rs request true
+-  guard (Header.preserves file spans (changes.map fun (i,b) => (v.strtab.file.pos+i,b)))
+-  return changes
+-
+-private def finalViews (v : Image) (src file : ByteArray) (rs : List Reference) (request : Request)
+-    (before : List Area) : Option { ns // observe file = .ok ns } := do
+-  let ⟨fresh,hf⟩ ← (witness (image file)).toOption
+-  let check := fun (base : Nat) (ws : Writes) => ws.all fun (i,raw) => (Area.mk (base+i) raw.size).bytes file == raw
+-  guard (check v.strtab.file.pos (← detached v fresh src file rs request before) &&
+-    check fresh.strtab.file.pos (retire v src before rs request))
+-  let ⟨next,hn⟩ ← (witness (fresh.references file)).toOption
+-  return ⟨readings next,observedAt hf hn⟩
+-
+-/-- Check the source-computed bytes in both elected file windows.
+-    Only the moved, formerly shared suffix outside retained extents is released. -/
+-def releasedViews (src out : ByteArray) (request : Request) : Option Observations := do
+-  let v ← (image src).toOption
+-  let refs ← (v.references src).toOption
+-  let support ← (v.editReads src refs request).toOption
+-  return (← finalViews v src out refs request support.2).val
++  let sections := fresh.ss.toList.filterMap fun s => if s.kind == 8 then none else some s.file
++  let spans := before ++ after ++ fresh.metadata ++ sections
++  let old := v.atPool (retire v src spans rs request true)
++  guard (Header.preserves file spans old)
++  return (old,fresh.atPool active)
+ 
++/-- The selected original and final images determine both expected file extents. -/
+ def PathEffect (src out : ByteArray) (request : Request) (keep : Bool) : Prop :=
+-  StoredPaths src out request keep ∨ (keep = false ∧ (releasedViews src out request).isSome)
++  StoredPaths src out request keep ∨ (keep = false ∧ ∃ v refs rs fresh clean,
++    image src = .ok v ∧ v.references src = .ok refs ∧ v.editReads src refs request = .ok rs ∧
++    pathRetirement v src rs.2 refs request keep = .ok clean ∧ image out = .ok fresh ∧
++    (expected v fresh src out refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
+ 
+ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+     E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
+@@ -1368,7 +1363,7 @@
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+-  let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
++  let atSource := v.atPool clean
+   let out := emit src (indices ++ atSource ++ placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+   if keepPool && wanted != old then
+@@ -1390,15 +1385,15 @@
+       ⟨out,⟨old,observedAt hv hr,(observedAt hf ha).trans (congrArg Except.ok h.1)⟩,.inl stored⟩
+     if kept : keepPool = false then
+       if !clean.isEmpty && !placements.isEmpty then
+-        if let some changes := detached v fresh src out refs request rs.2 then
+-          let file := emit out (changes.map fun (i,b) => (v.strtab.file.pos+i,b))
+-          if file == out then return original
+-          match views : finalViews v src file refs request rs.2 with
+-          | some ⟨names,found⟩ =>
+-            if same : names = wanted then
+-              return ⟨file,⟨old,observedAt hv hr,found.trans (congrArg Except.ok same)⟩,.inr ⟨kept,by
+-                simp [releasedViews,hv,hr,hRs,Except.toOption,Option.bind,views]⟩⟩
+-          | none => pure ()
++        if let some (oldWindow,_) := expected v fresh src out refs request rs.2 clean then
++          if held out oldWindow then return original
++          let file := emit out oldWindow
++          if let some ⟨f,geom⟩ := (witness (image file)).toOption then
++            if yes : (expected v f src file refs request rs.2 clean).any (fun (a,b) => held file (a++b)) then
++              if let some ⟨r,hr'⟩ := (witness (f.references file)).toOption then
++                if same : readings r = wanted then
++                  return ⟨file,⟨old,observedAt hv hr,(observedAt geom hr').trans (congrArg Except.ok same)⟩,
++                    .inr ⟨kept,v,refs,rs,f,clean,hv,hr,hRs,hClean,geom,yes⟩⟩
+     return original
+   else throw "emitted ELF does not realize requested live names"
+ 

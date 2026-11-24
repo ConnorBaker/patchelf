@@ -1,0 +1,21 @@
+--- a/research/compact-editor/shared-path-inventory/source-capacity/retired-extents/Stage.lean
++++ b/research/compact-editor/shared-path-inventory/source-capacity/retired-extents/Stage.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Tactic.OpenPrivate
+ open Editor Editor.Header Editor.Dynamic
+ open private Image image Image.ps Image.strtab Image.load Image.placementReads Image.references
+-  sourcePages Image.editReads detached from Editor.Dynamic
++  sourcePages Image.editReads expected pathRetirement from Editor.Dynamic
+ def main (args : List String) : IO Unit := do
+   let [original,stage,actual,target] := args | throw (IO.userError "expected original stage final desired")
+   let src ← IO.FS.readBinFile original
+@@ -15,7 +15,8 @@
+   let req := setSearchPath false target.toUTF8
+   let (_,spans) ← IO.ofExcept (Image.editReads v src refs req)
+   let (off,after) := ((Image.strtab v).file.pos, Image.placementReads f mid)
+-  let next := (detached v f src mid refs req spans).map (fun ws => emit mid (ws.map (fun (i,b) => (off+i,b))))
++  let clean ← IO.ofExcept (pathRetirement v src spans refs req false)
++  let next := (expected v f src mid refs req spans clean).map (fun (old,_) => emit mid old)
+   if (next.getD mid) != out then throw (IO.userError "observed output differs from reached winner")
+   let why := match after with | .ok _ => "read" | .error msg => msg
+   IO.println s!"worlds {world v} -> {world f}; {why}; candidate={next.isSome}; fallback={next == none || next == some mid}; old={off} new={(Image.strtab f).file.pos}"
