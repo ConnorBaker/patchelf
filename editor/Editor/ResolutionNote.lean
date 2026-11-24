@@ -17,10 +17,11 @@ private def storage (src : ByteArray) (ps ss : Array Entry) : E (Dynamic.MemoryS
 /-- The active original NOTE sequence followed by the cache is one ordinary
     mapped payload. Section indices retain their meaning when the SHT grows. -/
 private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray := do
+  unless validDescriptor desc do throw "invalid resolution cache descriptor terminators"
   let f := Header.format src
   let ((pt,ps),(st,ss)) ← Header.readDirectory src
   let names ← stringTable src ss
-  let some note := ps.find? (fun p => p.kind == 4 && p.extent == p.file.len &&
+  let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
     p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
   unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
   unless (← f.read src (names.base+8) f.width) &&& 2 == 0 && ss.size+1 < 0xff00 && names.va == 0 && desc.size < 2^32 do throw "unsupported cache section directory"
