@@ -1,0 +1,11 @@
+--- a/OriginalPlace.lean
++++ b/OriginalPlace.lean
+@@ -41,7 +41,7 @@
+   cases note <;> simp only [plan,rows,Bool.false_eq_true,↓reduceIte,Nat.reduceMul,Nat.reduceAdd] at *
+   all_goals
+     unfold freshPlace
+-    simp only [fmt,typ,Option.isSome_some,Option.isSome_none,Bool.false_eq_true,↓reduceIte,Option.getD_none]
++    simp only [Bool.not_false,Bool.true_and,decide_eq_true_eq,fmt,typ,Option.isSome_some,Option.isSome_none,Bool.false_eq_true,↓reduceIte,Option.getD_none]
+     rw [show pageSizes.reverse.find? (compatible programs) = some 65536 by
+       simp only [pageSizes,List.reverse_cons,List.reverse_nil,List.nil_append,List.cons_append,List.find?_cons,compatible,←Array.all_toList]; decide]
+     unfold unobserved at bits

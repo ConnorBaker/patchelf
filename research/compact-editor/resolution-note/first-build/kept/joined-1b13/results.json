@@ -1,0 +1,51 @@
+{
+  "commit": "1b130f86bf7ac2748954be581e635b0ee76c9191",
+  "native": "f8cfa2e4ac8df3f51104dc2d99eafe4cb8b4d59e8be158dd64fa2e9fd66c4e92",
+  "dynamic": "075220efdf489dc090552ced42e5430d002f8173b823f1ee7f644c1e0c7d46b4",
+  "sources": {
+    "OriginalPlace": "bdf7f585ca6a643ef66420136d7fc44c8b80db5db2adde30fa40ca0c9769ef25",
+    "Backing": "31153467680dbe4e2399ce4f2cb7c7401fdf09991f7f6a5cfa9ae236f52a2dc8",
+    "Source": "5735477f8d541ca98b917bb4ca66423b21eb708ab35b6610e1d6b021759cfcfd",
+    "Win": "630b4d41dad3018abd263b7a27150b1129a494b59550ab66833a712aa0ad4ff7",
+    "Projection": "6ba6e69c1fc6b3612d264372078cdf21e663fdb8c9e00dc3b2457f2eec0b7b00",
+    "Windows": "fdf462eafca0a890271f49c6517fe60a90b01aaa2cc7bb55bf05dfd5b3d3c113",
+    "ReadNote": "aebaf73acf3f7221f824df77e51f447ed1ce11265fce2772484a3b2013d9571a",
+    "Metadata": "6f6c2229e7d2088d2aa6cadc65030b0f840dd975bb1bc8e9fd5f65e7524ed157",
+    "PackageFirst": "31f054294bd9e19b6e2c17e3f5b9d35a030efb41c25d39d6f6c80b1ae17c69fa",
+    "FileFirst": "3c4ddf57c97fff0fec062e6eba9bd9da5a4e90d72d9038b5b1f65f191dc86843",
+    "Keep": "34f1d53174135b493cd6ec10042c46a8c593d3691622c63b02894e4928a5dd48",
+    "Flagged": "16f57b601ab392700ec60e27d20f3672d6c11a87f2842de70470e27f60f5ee09"
+  },
+  "interfaces": {
+    "OriginalPlace": "a31ee680eeadc37cc8cdbc8e27c5c0b53abd38ad3be54e383ab967078c96d7f3",
+    "Backing": "545dfe1ca5911356fd39d66fe4851a3de0fb8d9b56601132241d25908ab39225",
+    "Source": "f01e0cae018089f49110e36d86d34a2141a695d8e28e6a65174f62e4ab35daa1",
+    "Win": "d1233b74db7c717b9a68f2cbf70fbc5e60ecc5cc9868818be65ebeb93819e351",
+    "Projection": "4b9cb032e72a0df65557ba0cd9c3d66aeeb49d27112934f3ab41953ce5fcac55",
+    "Windows": "7292eff5bb99ac0a44c5c32a68f562003392adcb8ceabbac2eba4ff49dacf1b6",
+    "ReadNote": "919c86bb9c9fc4f6be219e73a906c145eb3d0c50613298af83c3faa300b97d2b",
+    "Metadata": "b0338687447b67bf6e5a5395dfc60cea3dfaf4d9068f2b81dabdae006463226a",
+    "PackageFirst": "5fcd821efe703a0d99ebf0655f4aea51add41df0b7511f7a46c217db91de0c90",
+    "FileFirst": "18194aa47d2b3364a6a69d22d1e3fb56948b1b45cfe7c2aef5e3a562beefd08c",
+    "Keep": "ca0073fc36f3e2a8496dbafa72422bc94069483fa52e9dcb30a55035dd69ceba",
+    "Flagged": "675f933c9cb6f617e13f897897474f842b9552a79bcb01a07af0444490334482"
+  },
+  "axioms": [
+    "'Joint.sourcePlace' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Joint.firstBuild' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Joint.file' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.edit' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.main_eq' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CacheFlag.first' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "forecast": {
+    "zlib": "certified 3+9 writes 265000 bytes, 191 descriptor",
+    "hello": "original resource declined"
+  },
+  "unmodified": "OriginalPlace.lean:35:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+  "two_boolean_simplifications": "OriginalPlace.lean:35:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+  "singleton_decide": "OriginalPlace.lean:35:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+  "drop_true_and": "OriginalPlace.lean:35:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+  "drop_not_false": "OriginalPlace.lean:35:0: error: (deterministic) timeout at `whnf`, maximum number of heartbeats (1500000) has been reached\n\nNote: Use `set_option maxHeartbeats <num>` to set the limit.\n\nHint: Additional diagnostic information may be available using the `set_option diagnostics true` command.\n",
+  "kernel": "cold registered Audit and fresh optional Flagged both passed"
+}
