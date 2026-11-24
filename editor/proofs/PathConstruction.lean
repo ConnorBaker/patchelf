@@ -9,6 +9,7 @@ open private Image Image.ss Image.dynamic Image.strtab Image.pool Image.operands
   Image.references Image.dynamicObjects Image.objectValues Reference Reference.mk Reference.toOperand
   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
   geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
+open private equalSize from WheelDirectory
 open private refsIn graph from Roster
 open private role idx spelling from Resident
 
@@ -24,19 +25,6 @@ private theorem names (req : Request) (rs : List Reference) :
   apply List.map_congr_left
   intro r _
   rfl
-
-private theorem sizeAfter (src : ByteArray) (ws : Writes)
-    (room : ∀ w ∈ ws, w.1+w.2.size ≤ src.size) : (emit src ws).size = src.size := by
-  induction ws generalizing src with
-  | nil => rfl
-  | cons w ws ih =>
-    obtain ⟨p,b⟩ := w
-    have h : p+b.size ≤ src.size := room (p,b) List.mem_cons_self
-    have size : (b.copySlice 0 src p b.size).size = src.size := by
-      simp [ByteArray.copySlice_eq_append,ByteArray.size_extract];omega
-    change (emit _ ws).size = _
-    rw [ih, size]
-    simpa only [size] using fun w hw => room w (List.mem_cons_of_mem _ hw)
 
 def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
   (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
@@ -56,7 +44,7 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
   let rs := s.rs.map (editedRef req)
   let ⟨held,elected⟩ ← verified (Fit.Local.permits q src ws = true ∧ nums = rs.map Reference.toOperand)
   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
-    unfold Image.operands; rw [sizeAfter src ws room];exact (Fit.Local.same q src ws held).trans hn
+    unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
   let ⟨spells⟩ ← verified (∀ r ∈ rs, (StringPool.lookup localPool (idx r)).toOption = some (spelling r))
   have refs : Image.references g.after (emit src ws) = .ok rs := by
     change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _

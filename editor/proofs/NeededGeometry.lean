@@ -3,31 +3,8 @@ import Editor.DynamicPrefixProof
 
 /-! Original directory and staged DYNAMIC extraction used by the fitting tag change. -/
 open Editor Header Dynamic Acquisition FileReading
-open private write_middle middle from Editor.DynamicPrefixProof
 open private Row Row.tag Row.value rowsAt Image Image.mk geometryLoad geometryOwners geometryQuery unique from Editor.Dynamic
 namespace NeededGeometry
-
-theorem tableWrite (b : ByteArray) (a : Area) (left old tail raw : ByteArray)
-    (room : a.stop ≤ b.size) (table : a.bytes b = left++old++tail) (width : raw.size=old.size) :
-    a.bytes (raw.copySlice 0 b (a.pos+left.size) raw.size) = left++raw++tail := by
-  let pre := b.extract 0 a.pos
-  let post := b.extract a.stop b.size
-  have base : pre.size = a.pos := by simp [pre,ByteArray.size_extract,Nat.min_eq_left (show a.pos ≤ b.size by unfold Area.stop at room;omega)]
-  have span : a.len = (left++old++tail).size := by
-    have h := congrArg ByteArray.size table
-    simp only [Area.bytes,ByteArray.size_extract,Nat.min_eq_left room] at h
-    unfold Area.stop at h; omega
-  have join : pre ++ (left++old++tail) ++ post = b := by
-    rw [←table]
-    simp [pre,post,Area.bytes,ByteArray.extract_append_extract,Area.stop]
-  have src : (pre++left)++old++(tail++post) = b := by simpa only [ByteArray.append_assoc] using join
-  have put := write_middle (pre++left) old raw (tail++post) width
-  rw [src,ByteArray.size_append,base] at put
-  rw [put]
-  have dims : a = ⟨pre.size,(left++raw++tail).size⟩ := by
-    cases a; simp_all [ByteArray.size_append]
-  rw [dims]
-  simpa only [Area.bytes,Area.stop,ByteArray.append_assoc] using middle pre (left++raw++tail) post
 
 private theorem oneDirectory (src raw : ByteArray) (i : Nat) (bound : i+raw.size ≤ src.size)
     (free : directoryFree src i raw.size) :
