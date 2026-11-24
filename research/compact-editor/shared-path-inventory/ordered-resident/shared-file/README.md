@@ -1,0 +1,25 @@
+# One source certificate for general and two-write REPLACE
+
+The ordinary unflagged, quiet, in-place REPLACE-NEEDED command now has a registered source-to-file law. `OrderedNames.file` computes ordered writes from the original bytes and request. Success gives the ordinary pure edit at the default page, fresh interpretation of every name occurrence as the requested change, retention of initialized DYNAMIC objects, and the actual quiet file publication including write failure. The exported `Resident.sourceFile` additionally requires the first stored spelling in the original prediction, exactly two writes, the original tracked NEEDED/RUNPATH/Verneed roster, and success at every page argument. Its source domain and exact output remain intact. [Source and registration patch](publication.patch)
+
+Both constructors consume the same call to `Wheel.ticket`, get the source reading, transport the final reading, establish that the changed name implies a changed file, and invoke the ordinary file action once in their common implementation. The general consumer returns the writes with their file contract immediately. The specialized consumer additionally checks its original resident field, independently predicted writes, count and roster. This reorders pure Option checks. The kernel comparison proves equality of the entire dependent option returned by the general constructor against the separately written general version, and equality of the specialized public result against the former `Resident.sourceFile` for **all** inputs. The comparisons include refusal and write order. The common implementation still calls the existing source reader and cache predicate after the underlying ticket. It introduces no new `assignResident` assumption and leaves `Wheel.ticket`'s API intact. [Historical definitions and universal equivalences](Admission.lean) · [Underlying source ticket](../../../../../editor/proofs/WheelStage.lean)
+
+| Pinned ae6211e82 design | SourceFile | Ordinary Lean | Reachable Lean with proofs | Editor, native and direct proof distribution |
+| --- | ---: | ---: | ---: | ---: |
+| Selected with 34 roots, including RemoveFile | 85 | 4,142 | 7,216 | 7,475 |
+| Straight append of only the general file law, 35 roots | 107 | 4,142 | 7,238 | 7,497 |
+| Shared public file laws, 35 roots | 98 | 4,142 | 7,229 | 7,488 |
+
+The last two rows have the same file-level propositions up to definitional equality, including older guarantees. The shared version adds thirteen lines relative to the original and saves nine against carrying both constructors independently. The 120 C++ lines, 18 ordinary Lake lines and 121 direct proof-support lines are common to all three. The direct distribution includes the 71-line Audit, its 21-line Lake file, 24-line lock and five-line check. The separate source-level `offers` iff characterizes a finite slot search. Neither of the two publication proofs consumes it, so it stays in the research module and is absent from the registration and both compared file-law costs. [Reachable modules and exact totals](costs.json) · [Independent slot lookup theorem](../Source.lean)
+
+| Source | Narrow constructor | General constructor | Fresh process after actual in-place command |
+| --- | --- | --- | --- |
+| Mirror | Two writes | Same two writes | Provider 53 |
+| Watched dynamic word | Outside | Two writes | Provider 53 |
+| Watched version word | Outside | Two writes | Provider 53 |
+| Four watched words | Outside | Two writes | Provider 53 |
+| Entire word fixed | Outside | Outside | Original provider 17 |
+
+Every source initially bound 17. In each positive case the constructor's entire emitted byte array equaled the reopened ordinary in-place output and all four independently subscribed bytes retained their original values. The refused command returned status 1 and preserved the source. The published word offsets, original and final SHA-256, return code and actual bindings are recorded for each input. These runs test changed files under ordinary unflagged execution. Write failure is covered by the file law. [Observations](inplace.json) · [Process and source controls](inplace.py) · [Lean output check](Check.lean)
+
+The pinned ordinary executable SHA-256 is `7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b`. The original 34-root type digest is `12fae773f18b7c9e2c7e42b054477da044a19fc281f9e04491daf5ee422c04a2`. The registered 35-root digest is `9bcb85f979e4ed73c25a92aabc8d2a5e664e2a9430ee181f0a20ec63564a55ee`. The separately built straight-append control emits a different serialized digest because it spells out the file proposition instead of naming `Resident.AtFile`. The exact result-equality theorem type-checks both presentations together. The proofs use only propext, Classical.choice and Quot.sound. The new SourceFile and Admission were also compiled warning-free with Lean 4.36.0-rc2 at 200k heartbeats. The proof-only change first landed as 32e0f83fb. [Individual digests](individual.txt) · [Rebuild](replay.py) · [Artifact identities](receipt.json)
