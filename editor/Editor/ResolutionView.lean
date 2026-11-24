@@ -9,19 +9,6 @@ def owner := "NixOS\x00".toUTF8
 def noteType := 0x63a86cb6
 def aligned (n a : Nat) := (n+a-1)/a*a
 
-def stringTable (src : ByteArray) (sections : Array Entry) : E Entry := do
-  let f := Header.format src
-  let some names := sections[← f.read src (f.pick 50 62) 2]? | throw "invalid section name index"
-  unless names.kind == 3 do throw "invalid section name table"
-  return names
-
-def section? (src name : ByteArray) : E (Option Entry) := do
-  let (_,ss) ← Section.rows src false
-  let names := (← stringTable src ss).file.bytes src
-  for s in ss[1:] do
-    if (← StringPool.lookup names s.nameIndex) == name then return some s
-  return none
-
 /-- Framed cache identities through a segment, and the first unconsumed byte. -/
 def scan (f : Format) (bytes : ByteArray) (alignment : Nat) (namedHead := false) : List ByteArray × Nat := Id.run do
   let mut i := 0
@@ -67,7 +54,7 @@ def mappedNotes (src : ByteArray) (ps : Array Entry) (p : Entry) : E (List ByteA
     in PHT order. Each admitted page size must agree on those records. -/
 def inspect (src : ByteArray) : E Views := do
   let f := Header.format src
-  let named := (← section? src sectionName).map fun s => (scan f (s.file.bytes src) 4 true).1.head?
+  let named := (← Section.named? src sectionName).map fun s => (scan f (s.file.bytes src) 4 true).1.head?
   let (_,ps) ← Section.rows src true
   let mut runtime := []
   for p in ps do

@@ -2,6 +2,7 @@ import Editor.Header
 import Editor.StringPool
 import Editor.Section
 import Editor.Versions
+import Editor.ResolutionView
 
 namespace Editor.Dynamic
 
@@ -104,9 +105,20 @@ private def image (b : ByteArray) : E Image := do
     "inconsistent dynamic string table"
   return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,st.file.bytes b⟩
 
-def read (b : ByteArray) : E Names := do
-  let v ← image b
+private def Image.names (v : Image) : E Names :=
   (v.active.filter (fun r => stringTag r.tag)).mapM fun r => return (r.tag,← StringPool.lookup v.pool r.value)
+
+def read (b : ByteArray) : E Names := do (← image b).names
+
+/-- The named inputs to cache resolution must agree with their runtime owners. -/
+def namedNames? (b : ByteArray) : E (Option Names) := do
+  let some dyn ← Section.named? b ".dynamic".toUTF8 | return none
+  let some pool ← Section.named? b ".dynstr".toUTF8 | return none
+  let v ← image b
+  let worlds := sourcePages v.ps (some (v.strtab,v.load.info))
+  require (dyn.base == v.dynamic.base && pool.base == v.strtab.base && [dyn,pool].all
+    (fun s => effectiveRead v.ps worlds s.file.pos s.va s.file.len)) "resolution cache string owners differ"
+  return some (← v.names)
 
 /-- Upstream selects the first sections with these names. Require its two owners
     to agree with the declared and runtime views used by the shared editor. -/
@@ -357,6 +369,12 @@ def replaceNeeded (pairs : List (ByteArray × ByteArray)) : Request := fun (role
   | _ => (role,name)
 
 
+/-- A NEEDED suffix can reuse its original storage. A changed version filename invalidates. -/
+def invalidatesName (request : Request) (r : Role × ByteArray) : Bool :=
+  let new := (request r).2
+  new != r.2 && (r.1.isPath || r.1 == .versionFile || (r.1 == .dynamic 1 &&
+    !(new.size ≤ r.2.size && r.2.extract (r.2.size-new.size) r.2.size == new)))
+
 /-- Retire a path up to the first other reference sharing its terminator. A replacement
     can use the free prefix only if its own terminator also fits. -/
 private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference) (request : Request) : Writes := Id.run do
@@ -467,8 +485,14 @@ private def Image.relativeReads (v : Image) (src : ByteArray) (worlds : List Nat
     next := base+slots*w
   return ⟨reads,destinations⟩
 
-/-- Check the supported runtime relocations and require any section-declared
-    relocation table to be covered by an inspected runtime table. -/
+/-- GNU --emit-relocs retains link-editor REL/RELA records in nonallocated
+    sections linked to the static symbol table. DT_* roots are inspected independently. -/
+private def linkEditorRelocs (src : ByteArray) (ss : Array Entry) (s : Entry) : Bool :=
+  let f := Header.format src
+  (s.kind == 4 || s.kind == 9) && (ss[s.info]?.map (·.kind)) == some 2 &&
+    (f.read src (s.base+8) f.width).toOption.any (fun flags => flags &&& 2 == 0)
+
+/-- Check runtime relocation roots and their section-declared owners. -/
 private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List Nat) : E MemorySupport := do
   let f := Header.format src
   let machine ← f.read src 18 2
@@ -490,7 +514,7 @@ private def Image.relocationReads (v : Image) (src : ByteArray) (worlds : List N
     packed ← v.relativeReads src worlds a
     tables := (19,a) :: tables
   for s in v.ss do
-    if s.file.len == 0 then continue
+    if s.file.len == 0 || linkEditorRelocs src v.ss s then continue
     if [4,9,19].contains s.kind then
       let _ ← backing v.ps s
       let step := (if s.kind == 4 then 3 else if s.kind == 9 then 2 else 1)*f.width
@@ -512,7 +536,7 @@ def memorySupport (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Option 
   let machine ← (f.read src 18 2).toOption
   let demands := fun (r : Row) => [2,7,8,17,18,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag ||
     uninspectedRelocTag machine r.tag
-  let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind))
+  let mut relocs := ss.any (fun s => s.file.len > 0 && ([4,9,19].contains s.kind || uninspectedRelocSection machine s.kind) && !linkEditorRelocs src ss s)
   for p in ps do
     if p.kind != 2 || (p.file.len == 0 && p.extent == 0) then continue
     let _ ← (backing ps p).toOption
@@ -532,9 +556,40 @@ def protectedMemory (src : ByteArray) (ps ss : Array Entry) (dynamicRoot : Optio
     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
   MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
 
-private def poolFields (v : Image) (f : Header.Format) (pos va size : Nat) : Writes :=
-  [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
-   f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Writes := do
+  let f := Header.format src
+  let mut fields := [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
+    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
+  if va == v.strtab.va then return fields
+  -- A section symbol denotes a position in its defining section. Preserve that
+  -- displacement. A link-editor relocation using it would also need transport.
+  let mut changed : List (Nat × Nat) := []
+  for (s,table) in v.ss.toList.zipIdx do
+    if s.kind != 2 && s.kind != 11 then continue
+    let stride := f.pick 16 24
+    for i in [:s.file.len/stride] do
+      let sym := s.file.pos+i*stride
+      let owner ← f.read src (sym+f.pick 14 6) 2
+      require (owner != 0xffff) "extended symbol owner during pool move"
+      if owner != v.dynamic.info then continue
+      require (s.kind == 2 && (← f.read src (sym+f.pick 12 4) 1)%16 == 3) "untransported symbol in moved pool"
+      let field := sym+f.pick 4 8
+      let old ← f.read src field f.width
+      require (v.strtab.va ≤ old && old ≤ v.strtab.va+v.strtab.file.len) "section symbol outside its pool"
+      let w := f.putWord field 0 (va+(old-v.strtab.va))
+      require (v.ss.all fun r => r.base == s.base || r.kind == 8 || Header.preserves src [r.file] [w]) "section symbol has another file owner"
+      changed := (table,i) :: changed
+      fields := w :: fields
+  for r in v.ss do
+    if r.file.len == 0 || (r.kind != 4 && r.kind != 9) then continue
+    require ((← f.read src (r.base+f.pick 28 44) 4) != v.dynamic.info) "relocation applies to moved pool"
+    unless changed.any (·.1 == r.info) do continue
+    let stride := (if r.kind == 4 then 3 else 2)*f.width
+    require ((← f.read src (r.base+f.pick 36 56) f.width) == stride && r.file.len%stride == 0) "invalid static relocation stride"
+    for i in [:r.file.len/stride] do
+      let info ← f.read src (r.file.pos+i*stride+f.width) f.width
+      require (!changed.contains (r.info,info/f.pick 256 (2^32))) "relocation uses moved section symbol"
+  return fields
 
 private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) (l : Entry) (stay : Bool) : Option Writes := do
   let append := !stay && l.info == 4 && l.file.stop == src.size
@@ -550,7 +605,7 @@ private def tailPool? (v : Image) (src pool : ByteArray) (rs spans : List Area) 
   let body := if stay then (l.file.stop,pool.extract v.pool.size pool.size) else (t.pos,pool)
   let f := Header.format src
   guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
-  return body :: t.writes ++ poolFields v f t.pos t.va pool.size
+  return body :: t.writes ++ (← (poolFields v src t.pos t.va pool.size).toOption)
 
 /-- The new pool needs a readable LOAD. The active PHT also needs its
     header-relative address. Share the allocation when inexpensive, or put just
@@ -682,22 +737,19 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
   if let some ws := tail v.load false then return ws
   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
   let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
-  let ws := plan ++ poolFields v (Header.format src) pos va pool.size
+  let ws := plan ++ (← poolFields v src pos va pool.size)
   require (keeps ws) "pool placement changes observed storage"
   return ws
 
-/-- Conservative marker check. Both the named section and a NixOS-owned NOTE
-    can invalidate a resolution after an edit. A marker in ordinary data may refuse too. -/
+/-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
 def cacheMarker (b : ByteArray) : Bool := Id.run do
-  let owner := "NixOS\x00".toUTF8
-  let named := ".note.nixos.ldcache\x00".toUTF8
   for i in [:b.size] do
-    let c := b[i]!
-    if (c == 78 && b.extract i (i+owner.size) == owner) ||
-       (c == 46 && b.extract i (i+named.size) == named) then return true
+    if (b[i]! == 78 && b.extract i (i+6) == ResolutionNote.owner) ||
+       (b[i]! == 46 && b.extract i (i+ResolutionNote.sectionName.size+1) == ResolutionNote.sectionName.push 0) then
+      return (ResolutionNote.inspect b).toOption.all fun v => v.named.isSome || !v.runtime.isEmpty
   return false
 
-private abbrev witness (action : E α) : E { x // action = .ok x } :=
+abbrev witness (action : E α) : E { x // action = .ok x } :=
   MonadAttach.attach (m := ExceptT String Id) action
 
 abbrev PathWindow := ByteArray × ByteArray × ByteArray
@@ -742,7 +794,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
   let clean := retire v src rs.2 refs request
   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
-  require ((clean.isEmpty && indices.isEmpty) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+  require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
   let placements ← place v src pool pageSize (some rs)
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
@@ -761,7 +813,7 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
 def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) : E ByteArray :=
   Subtype.val <$> realize src request pageSize
 
-private theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
+theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
     (success : Subtype.val <$> action = .ok out) : P out := by
   cases action with
   | error _ => contradiction
@@ -1102,7 +1154,7 @@ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List 
   require (tag == 1 || (names.length == 1 && ((tag == 14 && !v.has 14) ||
     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
   if names.isEmpty then return src
-  require (!cacheMarker src) "cache-bearing ELF requires invalidation"
+  require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
   let mut pool := v.pool
   let mut added := []
   for name in names do

@@ -1,4 +1,4 @@
-import Editor.Dynamic
+import Editor.ResolutionCache
 import Editor.Interpreter
 import Editor.Stack
 import Editor.SearchPath
@@ -23,6 +23,7 @@ private structure Command where
   printPath : Bool := false
   printNeeded : Bool := false
   addDebug : Bool := false
+  buildCache : Bool := false
   replacements : List (ByteArray × ByteArray) := []
   removeNeeded : List ByteArray := []
   addNeeded : NameSet := {}
@@ -55,6 +56,8 @@ private def pageSize (arg : String) : Except String Nat := do
 
 private def options (c : Command) : List String → IO Command
   | [] => do
+    if c.forceRpath && c.buildCache then
+      throw (IO.userError "--build-resolution-cache cannot be combined with --force-rpath")
     if c.setPath.isSome && c.addPath.isSome then
       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
     return c
@@ -71,6 +74,7 @@ private def options (c : Command) : List String → IO Command
   | "--clear-execstack" :: xs => options {c with stack := some false} xs
   | "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
   | "--print-rpath" :: xs => options {c with printPath := true} xs
+  | "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
   | "--add-debug-tag" :: xs => options {c with addDebug := true} xs
   | "--print-needed" :: xs => options {c with printNeeded := true} xs
   | "--replace-needed" :: a :: b :: xs =>
@@ -132,7 +136,7 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     b ← IO.ofExcept (Stack.set b executable)
   let mut edited := b
   if c.removePath && !c.shrink then
-    edited ← IO.ofExcept (Dynamic.remove b true [])
+    edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
   else if changePath then
     if legacy.length + paths.length > 1 then
       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
@@ -142,20 +146,27 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
       else if let some path := c.addPath then pure (SearchPath.append old path)
       else pure (c.setPath.getD old)
       if old != new || c.forceRpath != !legacy.isEmpty then
-        edited ← IO.ofExcept (Dynamic.edit b (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
+        edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
     else
       let path := (c.setPath <|> c.addPath).getD .empty
-      if !c.shrink && !path.isEmpty then
-        edited ← IO.ofExcept (Dynamic.prependNames b (if c.forceRpath then 15 else 29) [path] c.pageSize)
-      else if Dynamic.cacheMarker b then throw (IO.userError "cache-bearing ELF requires invalidation")
+      edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+        if c.shrink || path.isEmpty then pure input
+        else Dynamic.prependNames input (if c.forceRpath then 15 else 29) [path] c.pageSize
   if c.printNeeded then needed.forM line
   if !c.removeNeeded.isEmpty then
-    edited ← IO.ofExcept (Dynamic.remove edited false c.removeNeeded)
+    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure (needed.any c.removeNeeded.contains))
+      (Dynamic.remove · false c.removeNeeded)
   if !c.replacements.isEmpty then
-    edited ← IO.ofExcept (Dynamic.edit edited (Dynamic.replaceNeeded c.replacements) c.pageSize)
-  if !c.addNeeded.isEmpty then edited ← IO.ofExcept (Dynamic.prependNames edited 1 c.addNeeded.toList c.pageSize)
+    let request := Dynamic.replaceNeeded c.replacements
+    edited ← IO.ofExcept <| ResolutionCache.edit edited
+      (fun _ => return (← Dynamic.observe edited).any (Dynamic.invalidatesName request))
+      (Dynamic.edit · request c.pageSize)
+  if !c.addNeeded.isEmpty then
+    edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => pure true)
+      (Dynamic.prependNames · 1 c.addNeeded.toList c.pageSize)
   if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
-  return edited
+  if c.buildCache then ResolutionCache.build edited c.pageSize else return edited
 
 def main (args : List String) : IO UInt32 := do
   try

@@ -4,7 +4,17 @@
 #include <fcntl.h>
 #include <limits.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <unistd.h>
+
+/* The caller supplies a NUL-terminated ELF byte string, without Unicode conversion. */
+LEAN_EXPORT uint8_t editor_path_test(b_lean_obj_arg path, uint8_t test) {
+    const char *name = (const char *)lean_sarray_cptr(path);
+    struct stat st;
+    return test == 0 ? access(name, R_OK) == 0
+         : test == 1 ? stat(name, &st) == 0 && S_ISDIR(st.st_mode) && access(name, X_OK) == 0
+                     : access(name, F_OK) == 0;
+}
 
 LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg bytes) {
     const char *name = lean_string_cstr(path);

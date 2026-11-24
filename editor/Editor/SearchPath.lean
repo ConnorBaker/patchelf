@@ -1,14 +1,15 @@
 namespace Editor.SearchPath
 
-/-- patchelf's colon split preserves interior empty components and omits the final empty suffix. -/
-def components (path : ByteArray) : List ByteArray := Id.run do
+/-- A trailing colon adds a final search position for cache construction. -/
+def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray := Id.run do
   let mut parts := #[]
   let mut start := 0
   for i in [:path.size] do
     if path[i]! == 58 then
       parts := parts.push (path.extract start i)
       start := i + 1
-  if start < path.size then parts := parts.push (path.extract start path.size)
+  if start < path.size || (keepTrailingEmpty && !path.isEmpty) then
+    parts := parts.push (path.extract start path.size)
   return parts.toList
 
 /-- Append a path component, including an explicitly empty one. -/

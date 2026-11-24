@@ -14,9 +14,13 @@ def rows (src : ByteArray) (program : Bool) : E Table := do
   Header.table src head program
 
 /-- Raw sh_name fields come from the elected SHT, and their values from e_shstrndx. -/
-private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+private def findNamed? (name : ByteArray) (table : Table) (names : ByteArray) : E (Option Entry) := do
   for s in table.2[1:] do
-    if (← StringPool.lookup names s.nameIndex) == name then return s
+    if (← StringPool.lookup names s.nameIndex) == name then return some s
+  return none
+
+private def findNamed (name : ByteArray) (table : Table) (names : ByteArray) : E Entry := do
+  if let some s ← findNamed? name table names then return s
   throw s!"cannot find section '{String.fromUTF8? name |>.getD "?"}'"
 
 structure Site where
@@ -24,12 +28,18 @@ structure Site where
   names : Area
   entry : Entry
 
-private def nameArea (head : ByteArray) (t : Table) : E Area := do
+def stringTable (head : ByteArray) (sections : Array Entry) : E Entry := do
   let f := Header.format head
   let i ← f.read head (f.pick 50 62) 2
-  let some n := t.2[i]? | throw "invalid section name table index"
+  let some n := sections[i]? | throw "invalid section name table index"
   unless n.kind == 3 do throw "invalid section name table"
-  return n.file
+  return n
+
+private def nameArea (head : ByteArray) (t : Table) : E Area := return (← stringTable head t.2).file
+
+def named? (src name : ByteArray) : E (Option Entry) := do
+  let t ← rows src false
+  findNamed? name t ((← nameArea src t).bytes src)
 
 def site (src name : ByteArray) : E Site := do
   let t ← rows src false

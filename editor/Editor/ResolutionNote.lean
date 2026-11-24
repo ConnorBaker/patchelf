@@ -20,7 +20,7 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   unless validDescriptor desc do throw "invalid resolution cache descriptor terminators"
   let f := Header.format src
   let ((pt,ps),(st,ss)) ← Header.readDirectory src
-  let names ← stringTable src ss
+  let names ← Section.stringTable src ss
   let some note := ps.find? (fun p => p.kind == 4 && covered ps p && p.extent == p.file.len &&
     p.alignment ≤ 4 && (scan f (p.file.bytes src) 4).2 == p.file.len) | throw "no extensible PT_NOTE"
   unless (← mappedNotes src ps note).all (· == note.file.bytes src) do throw "shadowed retained NOTE contents"
@@ -55,22 +55,33 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let out := emit staged ws
   let (_,finalPs) ← Section.rows out true
   let some published := finalPs.find? (·.base == ph.base) | throw "missing emitted PT_NOTE"
-  unless (← mappedNotes out finalPs published).all (· == payload) &&
-    (← inspect out) == ⟨some (some desc),[desc]⟩ do throw "inconsistent emitted resolution note"
+  unless (← mappedNotes out finalPs published).all (· == payload) do throw "emitted NOTE payload differs"
   return out
 
 def stale := "--build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
 
-def publish (src descriptor : ByteArray) (pageSize : Option Nat := none) : E ByteArray := do
-  let original ← inspect src
-  if original = ⟨some (some descriptor),[descriptor]⟩ then return src
+private def checked (src desc : ByteArray) (pageSize : Option Nat) :
+    E {out // inspect out = .ok ⟨some (some desc),[desc]⟩} := do
+  let ⟨original,hs⟩ ← Dynamic.witness (inspect src)
+  if h : original = ⟨some (some desc),[desc]⟩ then return ⟨src,h ▸ hs⟩
   unless original == ⟨none,[]⟩ do throw stale
-  insert src descriptor pageSize
+  let out ← insert src desc pageSize
+  let ⟨current,ho⟩ ← Dynamic.witness (inspect out)
+  if h : current = ⟨some (some desc),[desc]⟩ then return ⟨out,h ▸ ho⟩
+  else throw "inconsistent emitted resolution note"
+
+def publish (src descriptor : ByteArray) (pageSize : Option Nat := none) : E ByteArray :=
+  Subtype.val <$> checked src descriptor pageSize
+
+theorem publish_reads {src desc out pageSize} (h : publish src desc pageSize = .ok out) :
+    inspect out = .ok ⟨some (some desc),[desc]⟩ :=
+  Dynamic.checkedProperty (checked src desc pageSize) h
 
 theorem publish_same {src descriptor : ByteArray} (pageSize : Option Nat)
     (h : inspect src = .ok ⟨some (some descriptor),[descriptor]⟩) :
     publish src descriptor pageSize = .ok src := by
-  simp [publish,h,bind,Except.bind,pure,Except.pure]
+  simp only [publish,checked,Dynamic.witness_ok h,bind,Except.bind,↓reduceDIte,pure,Except.pure]
+  rfl
 
 /-- Consumers of a section index include link fields, relocation targets, symbol
     definitions and the member indices of SHT_GROUP/SHT_SYMTAB_SHNDX. -/
@@ -92,7 +103,7 @@ private def unreferenced (f : Format) (src : ByteArray) (ss : Array Entry) (inde
 /-- Keep the original section ordinals. The last cache section can be removed
     outright; a cache in the middle leaves a null section at that ordinal. -/
 def drop (src : ByteArray) : E ByteArray := do
-  let some s ← section? src sectionName | do
+  let some s ← Section.named? src sectionName | do
     unless (← inspect src).runtime.isEmpty do throw "unnamed runtime resolution note"
     return src
   let f := Header.format src
