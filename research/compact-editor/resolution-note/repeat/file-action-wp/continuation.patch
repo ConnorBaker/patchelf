@@ -1,0 +1,71 @@
+--- a/OneInput.lean
++++ b/OneInput.lean
+@@ -29,6 +29,20 @@
+     (read : IO.FS.readBinFile file env = .ok src wr) : readFileMode file w = .ok (false,src) wr := by
+   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,readInput,catchIO,read]
+ 
++/-- Equal continuations after every admitted successful read, with the same error handler. -/
++theorem afterRead {file : String} {f g : Bool × ByteArray → IO α} {handler : IO.Error → IO α} {finish : α → IO β}
++    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src)
++    (next : ∀ d t, f (d,src) t = g (d,src) t) :
++    (tryCatch (readFileMode file >>= f) handler >>= finish) w =
++      (tryCatch (readFileMode file >>= g) handler >>= finish) w := by
++  simp only [catchIO,bindIO]
++  cases h : readFileMode file w with
++  | error => rfl
++  | ok pair t =>
++    obtain ⟨d,b⟩ := pair
++    cases read d b t h
++    simp only [next d t]
++
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+--- a/FlagFile.lean
++++ b/FlagFile.lean
+@@ -27,20 +27,12 @@
+   obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+-  have diff : (q.output == src) = false := by
+-    change (q.output.data == src.data) = false
+-    exact beq_eq_false_iff_ne.mpr (fun h => changed (ByteArray.ext h))
+   have ac (d : Bool) : change src (fileCommand (some file) false none true {} d) = pure q.output := by
+     cases d <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false true none {} (flagArgs file plain)]
+-  simp only [catchIO,bindIO]
+-  cases h : readFileMode file w with
+-  | error => rfl
+-  | ok pair t =>
+-    obtain ⟨d,b⟩ := pair
+-    have := read d b t h
+-    subst b
+-    simp [ac,pureIO,diff,bne]
++  apply afterRead read
++  intro d t
++  simp [ac,pureIO,changed,bne,bindIO]
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+--- a/ClearFile.lean
++++ b/ClearFile.lean
+@@ -32,15 +32,10 @@
+   have ac (d : Bool) : change src (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8) d) = pure src := by
+     cases d <;> simp [change,fileCommand,head,empty,cleared,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false false none _ (clearArgs file name plain literal)]
+-  simp only [catchIO,bindIO]
+-  cases h : readFileMode file w with
+-  | error => rfl
+-  | ok pair t =>
+-    obtain ⟨d,b⟩ := pair
+-    have := read d b t h
+-    subst b
+-    simp only [ac,pureIO]
+-    simp [empty]
++  apply afterRead read
++  intro d t
++  simp only [bindIO,ac,pureIO]
++  simp [empty]
+ /-- A fixed original symbol-version reading still reaches the normal in-place write.
+     Its success, failure and effects occur in the world after the actual read. -/
+ theorem clear_fixed (file name : String) (plain : file.startsWith "-" = false)

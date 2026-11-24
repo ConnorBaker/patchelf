@@ -1,0 +1,59 @@
+--- /dev/null
++++ b/WPBridge.lean
+@@ -0,0 +1,29 @@
++import Std.Do
++
++open Std.Do
++namespace FileWP
++
++def result (action : IO α) : EStateM IO.Error (Void IO.RealWorld) α := fun w =>
++  match action w with
++  | .ok a t => .ok a t
++  | .error e t => .error e t
++
++theorem result_bind (action : IO α) (f : α → IO β) :
++    result (action >>= f) = result action >>= (result ∘ f) := by
++  funext w
++  change result (EST.bind action f) w = EStateM.bind (result action) (result ∘ f) w
++  simp only [result, EST.bind, EStateM.bind, Function.comp_apply]
++  cases action w <;> rfl
++
++theorem preserves (action : IO α) (P : Void IO.RealWorld → Prop) (target : α) :
++    Triple (result action) (fun w => ⌜P w⌝) post⟨fun a t => ⌜a = target ∧ P t⌝, fun _ _ => ⌜False⌝⟩ ↔
++      ∀ w, P w → ∃ t, action w = .ok target t ∧ P t := by
++  rw [Triple.iff]
++  change (∀ w, P w → _) ↔ _
++  apply forall_congr'
++  intro w
++  apply imp_congr_right
++  intro _
++  cases h : action w <;> simp [wp, PredTrans.apply, EStateM.run, result, h]
++  grind
++end FileWP
+--- a/Snapshot.lean
++++ b/Snapshot.lean
+@@ -1,3 +1,4 @@
++import WPBridge
+ import Editor.ResolutionSearch
+ import Std.Data.TreeMap.Lemmas
+ import Batteries.Lean.LawfulMonad
+@@ -12,11 +13,14 @@
+ 
+ theorem Observes.bind {x : IO α} {a : α} {f : α → IO β} {b : β} (hx : Observes P x a)
+     (hf : Observes P (f a) b) : Observes P (x >>= f) b := by
+-  intro w hw
+-  obtain ⟨w', h, h'⟩ := hx w hw
+-  change ∃ t, EST.bind x f w = .ok b t ∧ P t
+-  simp only [EST.bind, h]
+-  exact hf w' h'
++  apply (FileWP.preserves _ _ _).mp
++  rw [FileWP.result_bind]
++  apply Std.Do.Triple.bind _ _ ((FileWP.preserves x P a).mpr hx)
++  intro value
++  apply Std.Do.Triple.iff.mpr
++  intro w h
++  obtain ⟨rfl,hw⟩ := h
++  exact Std.Do.Triple.iff.mp ((FileWP.preserves _ _ _).mpr hf) w hw
+ 
+ private theorem seqId {x : IO α} {a : Id α} {f : α → IO β} {g : α → Id β}
+     (hx : Observes P x a) (hf : Observes P (f a) (g a)) :

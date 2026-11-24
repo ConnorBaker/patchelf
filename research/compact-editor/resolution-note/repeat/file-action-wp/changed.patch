@@ -1,0 +1,21 @@
+--- a/FlagFile.lean
++++ b/FlagFile.lean
+@@ -27,9 +27,6 @@
+   obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+-  have diff : (q.output == src) = false := by
+-    change (q.output.data == src.data) = false
+-    exact beq_eq_false_iff_ne.mpr (fun h => changed (ByteArray.ext h))
+   have ac (d : Bool) : change src (fileCommand (some file) false none true {} d) = pure q.output := by
+     cases d <;> simp [change,fileCommand,head,flag,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleMode _ rfl file false true none {} (flagArgs file plain)]
+@@ -40,7 +37,7 @@
+     obtain ⟨d,b⟩ := pair
+     have := read d b t h
+     subst b
+-    simp [ac,pureIO,diff,bne]
++    simp [ac,pureIO,changed,bne]
+ 
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
