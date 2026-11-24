@@ -1,0 +1,29 @@
+--- a/Main.lean
++++ b/Main.lean
+@@ -40,0 +41 @@
++  keepOldSections : Bool := false
+@@ -103 +104 @@
+-  --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
++  --no-sort   --no-clobber-old-sections   --page-size BYTES   --output FILE   --version   --help, -h"
+@@ -147,0 +149 @@
++  | "--no-clobber-old-sections" :: xs => options {c with keepOldSections := true} xs
+@@ -184 +186 @@
+-  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize)
++  if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOldSections)
+--- a/Editor/Interpreter.lean
++++ b/Editor/Interpreter.lean
+@@ -126 +126 @@
+-def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) : E { b // Reads b path } := do
++def resize (src path : ByteArray) (s : Site) (ps : Table) (p : Entry) (pageSize : Option Nat := none) (keepOld := false) : E { b // Reads b path } := do
+@@ -137 +137 @@
+-  let spans := Header.fileReaders ps.2 memory
++  let spans := (if keepOld then [old] else []) ++ Header.fileReaders ps.2 memory
+@@ -170 +170 @@
+-def set (src path : ByteArray) (pageSize : Option Nat := none) : E ByteArray := do
++def set (src path : ByteArray) (pageSize : Option Nat := none) (keepOld := false) : E ByteArray := do
+@@ -174 +174 @@
+-  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize).val
++  if s.entry.file.len != path.size+1 then return (← resize src path s t p pageSize keepOld).val
+@@ -180 +180 @@
+-  unless available src s t path do return (← resize src path s t p pageSize).val
++  if keepOld || !available src s t path then return (← resize src path s t p pageSize keepOld).val

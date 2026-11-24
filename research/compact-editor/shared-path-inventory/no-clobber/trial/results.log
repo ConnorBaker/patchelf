@@ -1,0 +1,25 @@
+matched original and fresh file readings: --set-interpreter /new/ld
+matched original and fresh file readings: --set-interpreter /xxxxxxxxxxx…
+matched original and fresh file readings: --set-interpreter /old/ld
+matched original and fresh file readings: --set-rpath /q
+matched original and fresh file readings: --set-rpath /xxxxxxxxxxx…
+matched original and fresh file readings: --set-soname libppppppppp…
+matched original and fresh file readings: --remove-rpath
+matched original and fresh file readings: --no-sort --set-interpreter /new/ld --set-rpath /xxxxxxxxxxx…
+matched original and fresh file readings: --set-soname libppppppppp… --set-interpreter /xxxxxxxxxxx… --remove-rpath
+spare-DYNAMIC original offsets: 1124 1159 65392 C++ retained all three, both Lean commands refused; output sentinel retained
+original tag and operand at 64976 0100000000000000b400000000 --set-soname upstream-keep active origin 133464 fixed bytes 0100000000000000b400000000 package status 1
+original tag and operand at 64976 0100000000000000b400000000 --set-soname trial-keep active origin 64976 fixed bytes 0e00000000000000ea00000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --set-soname lean-bare active origin 64976 fixed bytes 0e00000000000000ea00000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --add-debug-tag upstream-keep active origin 133200 fixed bytes 0100000000000000b400000000 package status 1
+original tag and operand at 64976 0100000000000000b400000000 --add-debug-tag trial-keep active origin 64976 fixed bytes 15000000000000000000000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --add-debug-tag lean-bare active origin 64976 fixed bytes 15000000000000000000000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --no-default-lib upstream-keep active origin 133200 fixed bytes 0100000000000000b400000000 package status 1
+original tag and operand at 64976 0100000000000000b400000000 --no-default-lib trial-keep active origin 64976 fixed bytes fbffff6f000000000008000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --no-default-lib lean-bare active origin 64976 fixed bytes fbffff6f000000000008000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --add-needed upstream-keep active origin 133464 fixed bytes 0100000000000000b400000000 package status 1
+original tag and operand at 64976 0100000000000000b400000000 --add-needed trial-keep active origin 64976 fixed bytes 0100000000000000f600000000 package status 0
+original tag and operand at 64976 0100000000000000b400000000 --add-needed lean-bare active origin 64976 fixed bytes 0100000000000000f600000000 package status 0
+original declared first entry: normal SONAME refused: patchelf: DYNAMIC prefix changes a retained reader
+first-needed.so supplied terminal SONAME: true fixed source reading, package status 1
+retained-first.so supplied terminal SONAME: true fixed source reading, package status 1

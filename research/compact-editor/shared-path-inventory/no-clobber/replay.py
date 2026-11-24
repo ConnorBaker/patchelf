@@ -37,20 +37,30 @@ def origins(f):
     return pool[4], pool[5], struct.unpack_from('<Q', b, ph+8)[0]
 
 
-def build(f, registered=False):
+def build(f, registered=False, arrange=None, first_needed=False):
     offsets = (0, 0, 0)
+    needed = 0
     for _ in range(4):
         defs = [f'-D{k}_OFFSET={n}' for k, n in zip(['SONAME', 'PATH', 'INTERP'], offsets)]
         subprocess.run(['cc', '-fuse-ld=bfd', '-O2', '-fPIC', '-shared', '-Wl,--build-id=none',
-                        '-Wl,-soname,libstable.so', '-Wl,-rpath,/old/search', *defs,
+                        *(['-DCHECK_FIRST_NEEDED', f'-DNEEDED_INDEX={needed}'] if first_needed else ['-Wl,-soname,libstable.so']),
+                        '-Wl,-rpath,/old/search', *defs,
                         *(['-DREGISTER_IN_ELF'] if registered else []),
                         HERE/'package.c', '-ldl', '-o', f], check=True)
+        if arrange is not None:
+            arrange(f)
         pos, size, interp = origins(f)
         b = f.read_bytes()
-        now = b.index(SONAME, pos, pos+size), b.index(PATH, pos, pos+size), interp
-        if now == offsets:
+        if first_needed:
+            first = next(r for r in sections(b)[2] if r[1] == 6)[4]
+            tag, index = struct.unpack_from('<QQ', b, first)
+            assert tag == 1 and index < 256
+        else:
+            first, index = b.index(SONAME, pos, pos+size), 0
+        now = first, b.index(PATH, pos, pos+size), interp
+        if now == offsets and index == needed:
             return offsets
-        offsets = now
+        offsets, needed = now, index
     raise AssertionError('original fixed offsets did not converge')
 
 

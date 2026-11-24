@@ -4,7 +4,11 @@
 #include <string.h>
 #include <unistd.h>
 
-#ifdef REGISTER_IN_ELF
+#if defined(REGISTER_IN_ELF) && defined(CHECK_FIRST_NEEDED)
+unsigned char retained_first[13];
+#endif
+
+#if defined(REGISTER_IN_ELF) && !defined(CHECK_FIRST_NEEDED)
 #define OWNER ".globl retained_interp_a\n.type retained_interp_a, %object\nretained_interp_a:\n.size retained_interp_a,8\n"
 #else
 #define OWNER ""
@@ -24,6 +28,11 @@ int read_package_anchors(unsigned char *b) {
 
 int package_status(void) {
     unsigned char b[33];
+#ifdef CHECK_FIRST_NEEDED
+    unsigned char entry[13] = { 1, 0, 0, 0, 0, 0, 0, 0, NEEDED_INDEX };
+    return read_package_anchors(b) && !memcmp(b, entry, 13);
+#else
     return read_package_anchors(b) && !memcmp(b, "libstable.so", 13) &&
            !memcmp(b + 25, "/old/ld", 8);
+#endif
 }

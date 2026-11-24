@@ -1,0 +1,30 @@
+# The interpreter-only implementation fails the public flag
+
+**Decision: reject the patch as an implementation of `--no-clobber-old-sections`.** Inserting the first SONAME is enough to distinguish it on a working GNU package. The patch and upstream both accept the flag and publish the requested SONAME. The patched command changes the value a package reads from its own original DYNAMIC address. Upstream preserves that value. [Reproducer](commands.py) · [Measured outputs](results.log)
+
+The ordinary no-sort command at `1c88b14c7` supplies the baseline. The private patch gives the original interpreter's file extent to `Interpreter.resize` alongside the existing file readers. It routes changed equal-width names through this chooser when requested. The request reaches it via the real argv parser and file action. Other editors retain their existing policies. On the [previous package](../package.c) the patch preserved all three fixed file reads as upstream does across nine single and combined requests, including growing interpreter + SONAME + RUNPATH removal, and equal-width interpreter + long RUNPATH with `--no-sort`. Prints produced the original interpreter and byte-identical output to each bare edit. All nine unflagged outputs matched the baseline byte for byte. A query alone preserved the input. [Exact implementation](command.patch) · [Inputs and assertions](commands.py)
+
+## A moved DYNAMIC has its own consumer
+
+A second GNU DSO needs libc and initially has no SONAME. It reopens its own file and reads the first thirteen bytes of the original DYNAMIC at byte 64976. It checks the complete little-endian tag and the low five bytes of its string index. The original is DT_NEEDED, index 180. All of these commands return success with the flag and satisfy their requested active readings.
+
+| Requested edit | Upstream active table offset | Upstream package status | Trial active table offset | Trial's original-offset read | Trial package status |
+|---|---:|---:|---:|---|---:|
+| First SONAME, `/old/search` | 133464 | 1 | 64976 | SONAME, 234 | 0 |
+| Add DEBUG | 133200 | 1 | 64976 | DEBUG, 0 | 0 |
+| Enable NODEFLIB | 133200 | 1 | 64976 | FLAGS_1, 2048 | 0 |
+| Add NEEDED, `libm.so.6` | 133464 | 1 | 64976 | NEEDED, 246 | 0 |
+
+A tag-only reading misses the fourth failure. The runner loads each output in a fresh glibc process. Repeating the first three requests reproduces the same bytes and the same package result in each editor. The fourth can add another dependency occurrence and has no idempotence assertion here. [Source of the package test](../package.c) · [Reads at old and freshly elected offsets](results.log)
+
+Declaring a 13-byte exported ELF object at the first DYNAMIC entry changes the candidate's ordinary SONAME result to a refusal. Its original destination remains intact. The existing `insertPrefix` primitive can instead put SONAME at the first terminator, with its value taken from the original RUNPATH string index. The independently supplied file gives the requested SONAME and package status 1 on both the explicitly enrolled and privately observed originals. The ordinary SONAME action always requests a head insertion; `prependBody` allows terminal mode for RPATH/RUNPATH only. Thus there are two demonstrated realizations for these inputs, including upstream's moved table. A general source criterion that elects an appropriate one for affected operations remains open. [Checked supplied placement](TerminalSoname.lean) · [Actual caller and mode restriction](../../../../../editor/Editor/Dynamic.lean)
+
+There is also an inherited admission limit. Place the original interpreter string in the first dormant DYNAMIC cell. The original DSO still runs. Upstream with the flag changes its interpreter with or without DEBUG and preserves all three fixed readings. Both Lean commands refuse with `uninspected interpreter memory readers` because the source DYNAMIC and interpreter sections overlap; the destination stays intact. This refusal and the four successful-but-wrong outputs above exercise different boundaries. [Original geometry and actual calls](commands.py)
+
+Among 17 named mutation switches (counting both stack directions), these controls exercise seven. They leave OS ABI, both stack flags, ADD/SHRINK RPATH, REMOVE/REPLACE NEEDED, clear-version, resolution-cache build and dynamic-symbol rename untested here. Removal/invalidation of a live cache is also unmeasured. Even on the tested switches these finite worlds establish no all-input retention claim. Upstream explicitly performs some private-path and note scrubbing independently of its option. A blanket original-section frame would exclude known successes. [Earlier old-path comparison](../README.md) · [File action](../../../../../editor/Main.lean)
+
+## Matched cost and replay
+
+Across the original 17 ordinary Lean modules the trial adds two physical lines, taking 3,269 to 3,271. The command line and interpreter implementation change by nine patch additions and seven deletions. The one affected historical proof adapter supplies the new Boolean field as `false` on its existing line. All ten original proof roots recompiled under 4.36.0-rc2 and passed a fresh kernel check. With that exact no-sort proof graph, 4,164 becomes 4,166 maintained Lean lines. These roots retain the original public guarantees; none proves whole-command no-clobber. Native size increased from 8,038,296 to 8,041,632 bytes. The subsequent 4,147-line shared-stop graph has a different proof factorization and was not rebuilt in this comparison. [Proof audit](proof.log) · [Release source, proofs and costs](../../../resolution-note/repeat/README.md)
+
+Run `python3 replay.py /path/to/upstream-patchelf --kernel` with the pinned Lean on PATH, GCC, glibc and GNU bfd on Linux AArch64. The verifier rebuilds the ordinary source from Git, checks both native digests, runs the fixed-offset probes and compares the captured results. The optional proof audit reconstructs the published proof sources and verifies their hashes before adapting the command constructor. [Runner](replay.py)
