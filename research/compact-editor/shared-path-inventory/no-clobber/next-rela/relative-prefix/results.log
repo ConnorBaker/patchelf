@@ -1,0 +1,44 @@
+stock bfb2742116f67b71ee1ecbbcd1af9902220736dc4584e39096ed37125a330e13 (103, 103, 0, 1, {'0x349': ['.dynstr'], '0x1017d': ['.debug_str'], '0x10a31': ['.strtab']})
+official upstream 01ab82d324e621930658254fac09951bb6b2e04d96d01fc9c3ace0653b9eb752 0
+long upstream (3, 0) pool/rela 0x208a8 0x358 relr False all role readings agree true/old file reading false, at original index in active pool true
+short upstream (3, 0) pool/rela 0x208a8 0x358 relr False all role readings agree true/old file reading false, at original index in active pool true
+again upstream (3, 1) pool/rela 0x30780 0x358 relr False all role readings agree true/old file reading false, at original index in active pool true
+official selected 739dacf52a5237640f62778ef66c327d8e7481ea81cc3fc8a7aa321955f505c6 1
+long selected (4, 0) pool/rela 0x678 0x358 relr False all role readings agree true/old file reading true, at original index in active pool true
+short selected (4, 0) pool/rela 0x678 0x358 relr False all role readings agree true/old file reading true, at original index in active pool true
+again selected (4, 1) pool/rela 0x678 0x358 relr False all role readings agree true/old file reading true, at original index in active pool true
+official relr 20bec0c444b9f126393405755db8f1e692cbe7230515763910aa609341dd5500 0
+long relr (3, 0) pool/rela 0x2f0 0x3a0 relr True all role readings agree true/old file reading true, at original index in active pool true
+short relr (3, 0) pool/rela 0x2f0 0x3a0 relr True all role readings agree true/old file reading true, at original index in active pool true
+again relr (3, 1) pool/rela 0x2f0 0x688 relr True all role readings agree true/old file reading true, at original index in active pool true
+official keep 822598ab844b8914f0853367b4e7ad941bf73916966558c2a61dfa6ec944fb91 0
+long keep (3, 0) pool/rela 0x2f0 0x678 relr False all role readings agree true/old file reading true, at original index in active pool true
+short keep (3, 0) pool/rela 0x2f0 0x678 relr False all role readings agree true/old file reading true, at original index in active pool true
+again keep (3, 1) pool/rela 0x2f0 0x678 relr False all role readings agree true/old file reading true, at original index in active pool true
+source package ['23', '615f73796d626f6c5f6e616d6500', '08fe010000000000030400000000', '10fe010000000000030400000000', 'c0ff010000000000010400000300', '0000020000000000020400000300']
+new package upstream 47 path/first-RELA/second-RELA/nonrelative/PLT retained [False, True, True, True, True]
+repeat package upstream 53 original getters [False, True, True, True, True]
+new package selected 47 path/first-RELA/second-RELA/nonrelative/PLT retained [True, True, True, True, True]
+repeat package selected 53 original getters [True, True, True, True, True]
+new package relr 47 path/first-RELA/second-RELA/nonrelative/PLT retained [True, True, False, True, True]
+repeat package relr 53 original getters [True, True, False, False, True]
+new package keep 47 path/first-RELA/second-RELA/nonrelative/PLT retained [True, True, True, False, True]
+repeat package keep 53 original getters [True, True, True, False, True]
+registered upstream exit 0 old bytes True
+registered selected exit 0 old bytes True
+registered relr exit 0 old bytes True
+registered keep exit 0 old bytes True
+scanner 08e4c6aa0b611c84503113e7ddf00c91cc027adc835821e7e84f992e07381002
+Nix False source [818] ['046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm'] 1.3.1
+Nix False upstream [] [] relocated-61
+Nix False selected [] [] relocated-61
+Nix False relr [] [] relocated-61
+Nix False keep [] [] relocated-61
+Nix True source [804] ['046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm'] 1.3.1
+Nix True upstream [132948] ['046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm'] relocated-61
+Nix True selected [] [] relocated-61
+Nix True relr [] [] relocated-61
+Nix True keep [] [] relocated-61
+linked libc and GLIBC_2.17 normal uncaught exception: existing versioned DSO has no RELR ABI promise
+linked libc and GLIBC_2.17 ignore-version DT_RELR without GLIBC_ABI_DT_RELR dependency
+original with different implicit word returns 0; conversion uncaught exception: implicit addend or order mismatch
