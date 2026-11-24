@@ -10,6 +10,7 @@ import dynamic_objects
 import interpreter
 import soname
 import page_size
+import path_consumers
 import foreign_formats
 import foreign_readers
 import armhf_prefix
@@ -501,6 +502,7 @@ def main():
         soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
         page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         foreign_formats.check(reference, args.editor.resolve(), work, run)
+        path_consumers.check(reference, args.editor.resolve(), work, run, OLD)
         nodeflib_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
         foreign_readers.check(args.editor.resolve(), work)
