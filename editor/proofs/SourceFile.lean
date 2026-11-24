@@ -41,6 +41,11 @@ def prediction (src : ByteArray) (request : Request) : Except String Header.Writ
   return (← Image.references v src).foldl (writes (Header.format src) request (winner (Image.pool v) request)) []
 
 def tracked (rs : Observations) := rs.filter fun n => n.1 == .dynamic 1 || n.1 == .dynamic 29 || n.1 == .versionFile
+def AtFile (src out : ByteArray) (old new : String) : Prop :=
+  ∀ (name : String) w env wr, name.startsWith "-" = false →
+      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
+      mainBytes ((args name old new).map String.toUTF8) w = CommandLaw.writeResult name out wr
+
 def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
   prediction src (replaceNeeded [(old.toUTF8,new.toUTF8)]) = .ok ws ∧ ws.length = 2 ∧
     let request := replaceNeeded [(old.toUTF8,new.toUTF8)]
@@ -49,35 +54,43 @@ def ResultAt (src : ByteArray) (old new : String) (ws : Header.Writes) : Prop :=
     (∃ before path, observe src = .ok before ∧ tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)] ∧
       observe out = .ok (before.map request)) ∧
     (∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧ (image out >>= (Image.dynamicObjects · out)) = .ok os) ∧
-    (∀ (name : String) w env wr, name.startsWith "-" = false →
-      (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → Editor.SearchPath.readFile name env = .ok src wr →
-      mainBytes ((args name old new).map String.toUTF8) w = CommandLaw.writeResult name out wr)
+    AtFile src out old new
 
 def Result (src : ByteArray) (old new : String) : Prop := ∃ ws, ResultAt src old new ws
 
-/-- Returns the two computed assignments together with their public file and observation laws. -/
-def certifiedWrites (src : ByteArray) (old new : String) : Option {ws : Header.Writes // ResultAt src old new ws} := do
+private def withFile (src : ByteArray) (old new : String)
+    (finish : ∀ (resident : Bool) (ws : Header.Writes) (before : Observations), let req := replaceNeeded [(old.toUTF8,new.toUTF8)]
+      Wheel.Delivered src (Header.emit src ws) req → (resident = true → ∀ page, edit src req page = .ok (Header.emit src ws)) →
+      observe src = .ok before → observe (Header.emit src ws) = .ok (before.map req) → AtFile src (Header.emit src ws) old new → Option α) : Option α := do
   let req := replaceNeeded [(old.toUTF8,new.toUTF8)]
-  let ⟨(resident,ws),h⟩ ← Wheel.ticket src old.toUTF8 new.toUTF8
-  let ⟨fits⟩ ← verified (resident = true)
-  let ⟨original,pr⟩ ← Wheel.acquire (prediction src req)
-  let ⟨expected,len⟩ ← verified (original = ws ∧ ws.length = 2)
-  let ⟨before,obs⟩ ← Wheel.acquire (observe src)
-  let path ← (before.find? (fun n => n.1 == .dynamic 29)).map Prod.snd
-  let ⟨roster,diff⟩ ← verified (tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)] ∧ before.map req ≠ before)
+  let ⟨(resident,ws),action⟩ ← Wheel.ticket src old.toUTF8 new.toUTF8
+  let ⟨before,recorded⟩ ← Wheel.acquire (observe src)
+  let ⟨changed⟩ ← verified (before.map req ≠ before)
   let ⟨head⟩ ← verified ((Header.check src).toOption = some ())
   let ⟨uncached⟩ ← verified (cacheMarker src = false)
-  have changed : Header.emit src ws ≠ src := by
-    intro eq
-    obtain ⟨o,pre,post⟩ := h.1.2.1
-    have ident := Except.ok.inj (pre.symm.trans obs)
-    rw [eq,ident,obs] at post
-    exact diff (Except.ok.inj post).symm
-  return ⟨ws,pr.trans (congrArg Except.ok expected),len,h.2 fits,⟨before,path,obs,roster,by
-    obtain ⟨o,pre,post⟩ := h.1.2.1
-    exact (Except.ok.inj (pre.symm.trans obs)) ▸ post⟩,
-    h.1.2.2,fun fileName w env wr plain quiet read =>
-      file fileName old new plain (okOfSome head) uncached changed h.1.1 quiet read⟩
+  have after : observe (Header.emit src ws) = .ok (before.map req) := by
+    obtain ⟨_,h,j⟩ := action.1.2.1
+    exact (Except.ok.inj (h.symm.trans recorded)) ▸ j
+  have diff : Header.emit src ws ≠ src := by
+    intro eq; rw [eq,recorded] at after; exact changed (Except.ok.inj after).symm
+  finish resident ws before action.1 action.2 recorded after fun name _ _ _ plain quiet input =>
+    file name old new plain (okOfSome head) uncached diff action.1.1 quiet input
+
+/-- An ordered value witness with actual file publication, including write failures. -/
+def _root_.OrderedNames.file (src : ByteArray) (old new : String) : Option {ws : Header.Writes //
+    Wheel.Delivered src (Header.emit src ws) (replaceNeeded [(old.toUTF8,new.toUTF8)]) ∧
+    AtFile src (Header.emit src ws) old new} :=
+  withFile src old new fun _ ws _ action _ _ _ run => some ⟨ws,action,run⟩
+
+/-- The earlier resident case additionally fixes the assignment count, roster and every page. -/
+def certifiedWrites (src : ByteArray) (old new : String) : Option {ws : Header.Writes // ResultAt src old new ws} :=
+  withFile src old new fun resident ws before action pages recorded after run => do
+    let ⟨fits⟩ ← verified (resident = true)
+    let ⟨original,pr⟩ ← Wheel.acquire (prediction src (replaceNeeded [(old.toUTF8,new.toUTF8)]))
+    let ⟨expected,len⟩ ← verified (original = ws ∧ ws.length = 2)
+    let path ← (before.find? (fun n => n.1 == .dynamic 29)).map Prod.snd
+    let ⟨roster⟩ ← verified (tracked before = [(.dynamic 1,old.toUTF8),(.dynamic 29,path),(.versionFile,old.toUTF8)])
+    return ⟨ws,pr.trans (congrArg Except.ok expected),len,pages fits,⟨before,path,recorded,roster,after⟩,action.2.2,run⟩
 
 def sourceFile (src : ByteArray) (old new : String) : Option (PLift (Result src old new)) :=
   (certifiedWrites src old new).map fun w => ⟨w.val,w.property⟩
