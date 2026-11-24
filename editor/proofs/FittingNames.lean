@@ -1,5 +1,5 @@
 import Named
-import VersionFields
+import Window
 open Editor Header Dynamic FileReading
 open private Image Image.names Image.dynamic Image.strtab Image.active Image.pool image stringTag Row.tag Row.value
   withPath withNamedInput readPath require from Editor.Dynamic

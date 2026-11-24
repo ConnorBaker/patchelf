@@ -1,5 +1,5 @@
 import NeededGeometry
-import VersionFields
+import Window
 
 open Editor Header Dynamic Acquisition FileReading
 open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab

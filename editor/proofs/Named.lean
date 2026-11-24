@@ -42,7 +42,7 @@ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do
   have size := equalSize src ws bounded
   have hdr : out.extract 0 64 = head.bytes src := OldStorage.emit_keeps src ws [head] head fixed (by simp) room
   let ⟨(),ok⟩ ← acquire (Header.check (head.bytes src))
-  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false size
+  let ⟨sh,hs⟩ ← projectedTable src ws (head.bytes src) false
   let ⟨names,hn⟩ ← acquire (Section.stringTable (head.bytes src) sh.2)
   let ⟨bn⟩ ← verified (names.file.stop ≤ src.size)
   let scope := (sh.2,Fit.projected src ws names.file)
