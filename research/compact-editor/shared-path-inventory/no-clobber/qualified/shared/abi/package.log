@@ -1,0 +1,14 @@
+native 2115ebeef91b323b67e70ea7eaa4de3a2960974e2267038a5b77065b31c19e15 source a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a
+flag False write rc 0 bytes 146320 ABI 3 diagnostic ''
+flag False permission rc 1 bytes 146320 ABI 0 diagnostic 'patchelf: permission denied (error code: 13)\n  file: <file>'
+flag False short-write rc 1 bytes 1024 ABI 3 diagnostic 'patchelf: file too large (error code: 27)\n  file: <file>'
+flag True write rc 0 bytes 146320 ABI 3 diagnostic ''
+flag True permission rc 1 bytes 146320 ABI 0 diagnostic 'patchelf: permission denied (error code: 13)\n  file: <file>'
+flag True short-write rc 1 bytes 1024 ABI 3 diagnostic 'patchelf: file too large (error code: 27)\n  file: <file>'
+native 682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a source a2ab6b4a67db887a8b40da60e8dacd7094dc2508ca6bc44091df2cd5aa10fd5a
+flag False write rc 0 bytes 146320 ABI 3 diagnostic ''
+flag False permission rc 1 bytes 146320 ABI 0 diagnostic 'patchelf: open: Permission denied'
+flag False short-write rc 1 bytes 1024 ABI 3 diagnostic 'patchelf: write: File too large'
+flag True write rc 0 bytes 146320 ABI 3 diagnostic ''
+flag True permission rc 1 bytes 146320 ABI 0 diagnostic 'patchelf: open: Permission denied'
+flag True short-write rc 1 bytes 1024 ABI 3 diagnostic 'patchelf: write: File too large'
