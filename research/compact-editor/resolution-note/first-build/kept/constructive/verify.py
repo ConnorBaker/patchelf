@@ -68,3 +68,21 @@ with tempfile.TemporaryDirectory(prefix='patchelf-kept-comparison-') as tmp:
     assert types==result['types']==json.loads((kept/'wp/results.json').read_bytes())['wp.KeptWindows']['types']
     for name in ('ReadWindows','Flagged','Prior','Scope'):
         run('leanchecker','--fresh',name)
+    for name in ('Geometry','Specialize'):
+        shutil.copyfile(here/'geometry'/(name+'.lean'),work/(name+'.lean'))
+        run('lean','-DwarningAsError=true','-o',name+'.olean',name+'.lean')
+        assert digest(work/(name+'.olean'))==result['geometry'][name]
+    run('leanchecker','--fresh','Specialize')
+    if len(sys.argv)>2:
+        fixture=Path(sys.argv[2]).resolve()
+        shutil.copytree(fixture/'first',work/'first')
+        run('cc','-shared','-nostdlib','-fPIC',fixture/'package.c','-Wl,--build-id=none,-rpath,$ORIGIN/first,-z,max-page-size=4096,-z,common-page-size=4096','-Lfirst','-l:libsource.so.1','-o','onepage.so')
+        cases={'zlib':Path('/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1'),'onepage':work/'onepage.so'}
+        distro=json.loads((here/'geometry/observations.json').read_bytes())
+        lib='--load-dynlib='+str(editor/'.lake/build/lib/libelf__editor_Editor.so')
+        for name,source in cases.items():
+            output=work/(name+'-cache')
+            run(editor/'.lake/build/bin/patchelf','--no-clobber-old-sections','--build-resolution-cache','--output',output,source)
+            obs=subprocess.check_output(['lean',lib,'-DwarningAsError=true',here/'geometry/Cases.lean'],cwd=work,env=env|{'SRC':str(source),'OUT':str(output)},text=True).splitlines()
+            assert obs==distro[name]['lean']
+            assert subprocess.check_output([fixture/'live',output],text=True).splitlines()==distro[name]['output']['live']
