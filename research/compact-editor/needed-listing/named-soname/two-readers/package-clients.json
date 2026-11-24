@@ -1,0 +1,284 @@
+{
+  "release_source": "7b4c151868039630a07ecb40a892a10b69038cb4",
+  "editor_sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+  "source_binding": "release.json",
+  "saved_replays": {
+    "research/compact-editor/version-interface/replay.py": "50d73e40d737aeec8bfd2eb3f8ed8420397d7e8c6909c43ecdfafa8e0f333765",
+    "research/compact-editor/version-interface/conda-post/replay.py": "0ad32ca6852f43c6b33b868da26e8bf817aa250f8d6a8c8fe7f0343bdeac349f",
+    "research/compact-editor/version-interface/conda-post/build.sh": "5e05e2173c983371dd95dfd0ae9076b699d28231911b7c0db62556be98af0e82"
+  },
+  "auditwheel": {
+    "auditwheel": "6.8.2",
+    "pyelftools": "0.33",
+    "packaging": "26.4",
+    "pip": "24.0",
+    "platform": "manylinux_2_39_aarch64",
+    "sources": "50d73e40d737aeec8bfd2eb3f8ed8420397d7e8c6909c43ecdfafa8e0f333765",
+    "repair_exit": 0,
+    "native_sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+    "wheel_sha256": {
+      "original": "8c6e3a22a8dc638757a16d7db0677ec9e3959d514543748a20c811af3b7080e5",
+      "repaired": "a9ccc4b3f54c3456d548fa9d8e407494ad8c541f724a7fce36a6f0e71972efee"
+    },
+    "original": {
+      "exit": 0,
+      "stdout": "73\n",
+      "loader_error": []
+    },
+    "repaired": {
+      "exit": 0,
+      "stdout": "73\n",
+      "loader_error": []
+    },
+    "moved_original_donor_withdrawn": {
+      "exit": 0,
+      "stdout": "73\n",
+      "loader_error": []
+    },
+    "unrepaired_donor_withdrawn": {
+      "exit": 1,
+      "stdout": "",
+      "loader_error": [
+        "OSError: librelocanswer.so.1: cannot open shared object file: No such file or directory"
+      ]
+    },
+    "readelf": {
+      "engine": [
+        [
+          "NEEDED",
+          "librelocanswer-77105530.so.1"
+        ],
+        [
+          "NEEDED",
+          "libc.so.6"
+        ],
+        [
+          "RPATH",
+          "$ORIGIN/../relocprobe.libs"
+        ]
+      ],
+      "provider": [
+        [
+          "SONAME",
+          "librelocanswer-77105530.so.1"
+        ]
+      ]
+    },
+    "moved_internal_withdrawn": {
+      "exit": 1,
+      "stdout": "",
+      "loader_error": [
+        "OSError: librelocanswer-77105530.so.1: cannot open shared object file: No such file or directory"
+      ]
+    },
+    "traced_editor_argv": [
+      [
+        "patchelf",
+        "--version"
+      ],
+      [
+        "patchelf",
+        "--print-rpath",
+        "engine.so"
+      ],
+      [
+        "patchelf",
+        "--set-soname",
+        "librelocanswer-77105530.so.1",
+        "--remove-rpath",
+        "librelocanswer-77105530.so.1"
+      ],
+      [
+        "patchelf",
+        "--replace-needed",
+        "librelocanswer.so.1",
+        "librelocanswer-77105530.so.1",
+        "--force-rpath",
+        "--set-rpath",
+        "$ORIGIN/../relocprobe.libs",
+        "engine.so"
+      ]
+    ],
+    "traced_argv_note": "The trace retained successful kernel execve calls only. Absolute executable and file operands appear as basenames.",
+    "method": "Used build_wheel and load from version-interface/replay.py. Invoked unmodified python -m auditwheel repair under strace, installed original and repaired wheels with pip --no-index --no-deps, moved the repaired installation, withdrew the original library, then withdrew its private provider. GNU readelf -dW read the installed NEEDED, SONAME and RPATH independently."
+  },
+  "conda": {
+    "source": "539da408859aa0968fc3d75856782301db5b1fb7",
+    "github_archival_describe": "26.9.0-38-g539da40885",
+    "installed_build_modules_sha256": {
+      "conda_build/api.py": "133e9ec81c19edf8939d5cd2a6b54f072081377afbe8a2f165099e402b72a942",
+      "conda_build/os_utils/external.py": "0ee6fb72ab1f07370e11d9fdb4c8c6e5c0da239e1f15a3cb4f8ae19135a3ca5c",
+      "conda_build/os_utils/liefldd.py": "e619276920aed2445ca47a2700a30733b7490dd73a8b9d6e26888021c7706c48",
+      "conda_build/post.py": "fc764b33731849babd61f87cba4e8c4d69852f9c1efef39de312f163b00d6457"
+    },
+    "client_versions": {
+      "conda-build": "26.9.1.dev38",
+      "conda": "26.10.0",
+      "conda-index": "0.13.0",
+      "conda-package-handling": "2.6.0",
+      "lief": "1.0.0",
+      "micromamba": "2.8.0",
+      "python": "3.12.3"
+    },
+    "method": "Executed version-interface/conda-post/replay.py unchanged, using the public conda_build.api.build entry, traced editor execve calls, two offline micromamba installations per archive, GNU readelf and fresh invocations from /. The GNU-linked test process exits 73 after calling its private library. 127 identifies a missing libcondaanswer.so.1 in stderr.",
+    "exit_code_order": [
+      "first install",
+      "first install, provider withdrawn",
+      "directory moved",
+      "moved, provider withdrawn",
+      "second fresh install"
+    ],
+    "outcomes": {
+      "default": {
+        "editor_calls": [
+          [
+            "--print-rpath",
+            "condaanswer"
+          ],
+          [
+            "--force-rpath",
+            "--set-rpath",
+            "$ORIGIN/../lib",
+            "condaanswer"
+          ],
+          [
+            "--print-rpath",
+            "libcondaanswer.so.1"
+          ],
+          [
+            "--force-rpath",
+            "--set-rpath",
+            "$ORIGIN/.",
+            "libcondaanswer.so.1"
+          ]
+        ],
+        "archive_placeholder_lengths": {
+          "bin/condaanswer": 0,
+          "lib/libcondaanswer.so.1": 0
+        },
+        "path_tag": "RPATH",
+        "path": "$ORIGIN/../lib",
+        "package_sha256": "e31dde1f5eb8b81e7cebf895b95db75d410da7432175b8799749f0e5e4a8d98b",
+        "exit_codes": [
+          73,
+          127,
+          73,
+          127,
+          73
+        ],
+        "registered_package": true
+      },
+      "explicit": {
+        "editor_calls": [
+          [
+            "--print-rpath",
+            "condaanswer"
+          ],
+          [
+            "--force-rpath",
+            "--set-rpath",
+            "$ORIGIN/../lib",
+            "condaanswer"
+          ],
+          [
+            "--print-rpath",
+            "libcondaanswer.so.1"
+          ],
+          [
+            "--force-rpath",
+            "--set-rpath",
+            "$ORIGIN/.",
+            "libcondaanswer.so.1"
+          ]
+        ],
+        "archive_placeholder_lengths": {
+          "bin/condaanswer": 0,
+          "lib/libcondaanswer.so.1": 0
+        },
+        "path_tag": "RPATH",
+        "path": "$ORIGIN/../lib",
+        "package_sha256": "4e7884cf71f881a242265745d2d8d738c307b04deca19603b2240d436370b738",
+        "exit_codes": [
+          73,
+          127,
+          73,
+          127,
+          73
+        ],
+        "registered_package": true
+      },
+      "LIEF": {
+        "editor_calls": [
+          [
+            "--print-rpath",
+            "condaanswer"
+          ],
+          [
+            "--print-rpath",
+            "libcondaanswer.so.1"
+          ]
+        ],
+        "archive_placeholder_lengths": {
+          "bin/condaanswer": 255,
+          "lib/libcondaanswer.so.1": 255
+        },
+        "path_tag": "RUNPATH",
+        "path": "/tmp/patchelf-package-clients.ItLDixzX/conda-package-relocation-fil4c92v/installed-LIEF/lib",
+        "package_sha256": "5698a277acb18b970b4cc5486a36ce3a1e951d4ac38168163e1897bf7b99ac94",
+        "exit_codes": [
+          73,
+          127,
+          127,
+          127,
+          73
+        ],
+        "registered_package": true
+      },
+      "disabled": {
+        "editor_calls": [],
+        "archive_placeholder_lengths": {
+          "bin/condaanswer": 255,
+          "lib/libcondaanswer.so.1": 255
+        },
+        "path_tag": "RUNPATH",
+        "path": "/tmp/patchelf-package-clients.ItLDixzX/conda-package-relocation-fil4c92v/installed-disabled/lib",
+        "package_sha256": "a92a605552faa3903c432a5650ecaf15587677ea6698ee343172ea3f586ba586",
+        "exit_codes": [
+          73,
+          127,
+          127,
+          127,
+          73
+        ],
+        "registered_package": true
+      },
+      "LIEF-rpath": {
+        "editor_calls": [
+          [
+            "--print-rpath",
+            "condaanswer"
+          ],
+          [
+            "--print-rpath",
+            "libcondaanswer.so.1"
+          ]
+        ],
+        "archive_placeholder_lengths": {
+          "bin/condaanswer": 0,
+          "lib/libcondaanswer.so.1": 0
+        },
+        "path_tag": "RPATH",
+        "path": "$ORIGIN/../lib",
+        "package_sha256": "cb2f9058aa68858aa51ff20c64da28813538e1ded7bc921e3ae2f8d459b677ad",
+        "exit_codes": [
+          73,
+          127,
+          73,
+          127,
+          73
+        ],
+        "registered_package": true
+      }
+    }
+  }
+}
