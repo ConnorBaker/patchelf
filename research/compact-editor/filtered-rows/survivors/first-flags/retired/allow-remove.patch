@@ -1,0 +1,11 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -324,7 +324,7 @@
+     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
+     publish := publish || matched
+     edited := out
+-  if c.keepOld && (pathOutput != beforeReplace || replaced != dependencyOutput || versionOutput != edited) then
++  if c.keepOld && (replaced != dependencyOutput || versionOutput != edited) then
+     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
+   finishName edited
