@@ -1,5 +1,7 @@
 # Ordinary ELF transformations and their executable proof revisions
 
+**REMOVE-RPATH.** On 5738d9a6c with proof distribution 1e5a80517, `PathRemoval.fromOriginal` derives the exact DYNAMIC overwrite, absence of named path tags and preservation of the original named string pool. The quiet, in-place file law applies to either keep-old mode. The source domain requires changed rows in an uncached file with compatible read windows. The native also handles some cached and unchanged cases outside this constructor. [Constructor, contract and file predictions](../../compact-editor/shared-path-inventory/no-clobber/path-erasure/source/changed-remove/parsed-file/README.md)
+
 ## Current executable
 
 The command consumes operands and response files, then processes inputs in order. Interpreter printing and ABI changes precede SONAME and interpreter updates. It prints the original named path before stack and path edits. Dependency printing sees the path-stage result. Removal, replacement and addition precede version clearing, NODEFLIB, DEBUG, cache construction and symbol renaming. The writer sees the resulting file and the selected destination. Help and version return at their position during parsing. [Public command](../../../editor/Main.lean) · [Registered guarantees](../../../editor/proofs/Audit.lean)

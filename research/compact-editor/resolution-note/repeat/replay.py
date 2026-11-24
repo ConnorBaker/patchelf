@@ -57,11 +57,14 @@ def selected_status():
     manifest = (research / selected["proof_release"]).resolve()
     if manifest.parent != HERE:
         raise ValueError(f"unrecognized proof release: {manifest}")
+    if manifest != (ledger.parent / suite["supplementary_evidence"]["current_proof_distribution"]).resolve():
+        raise ValueError("plan and suite ledger refer to different proof releases")
     proof = read_release(manifest.stem)
     cost = proof["cost"]
     total = cost["main_closure"] + cost["product_proof_modules"] + cost["clients"]
     failures = [name for name, _, verdict, _ in suite["cases"] if verdict == "FAIL"]
     for key, actual in (("source", proof["commit"]), ("proof_distribution", proof.get("distribution", proof["commit"])),
+                        ("proof_distribution", suite["source"]["compact_proof_distribution_commit"]),
                         ("source", suite["source"]["compact_source_commit"]),
                         ("source", tested_source), ("upstream", tested_upstream),
                         ("binary", proof["editor_sha256"]), ("binary", suite["executables"]["compact"]["sha256"]),
