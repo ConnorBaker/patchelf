@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T13:08:22Z",
+  "updated_utc": "2026-11-24T13:14:06Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "7994ad98fd65876f45d3f6593ebc7677bd12273b",
-    "binary": "307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc",
+    "source": "17a7758c6246e5c957ad0e0f6ba84891bc253aef",
+    "binary": "fc8e97d4261179ff620098d09e07fcb6f1aede71f72c0decdf1ec2fb193a0525",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
+    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,32 +30,32 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 3988,
-      "lean_with_registered_proofs": 6793,
-      "registered_names": 27,
-      "distinct_statements": 26,
+      "ordinary_lean": 3990,
+      "lean_with_registered_proofs": 6827,
+      "registered_names": 28,
+      "distinct_statements": 27,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4345,
-      "direct_proof_package_support": 112,
-      "total_editor_and_direct_proof_package": 7024,
+      "maintained_python_test_lines": 4348,
+      "direct_proof_package_support": 113,
+      "total_editor_and_direct_proof_package": 7059,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7150,
+      "total_with_direct_release_authentication": 7185,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-first-kept.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-first-add.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "7994ad98fd65876f45d3f6593ebc7677bd12273b",
-    "suite_receipt_sha256": "b3f7519c40dcdb41a69cb712f76129792e14a35610baf5d6640978f710999770"
+    "proof_distribution": "17a7758c6246e5c957ad0e0f6ba84891bc253aef",
+    "suite_receipt_sha256": "70deb6cb353e011635fb28f5dd4a02c3c392c1f74decb38b6bc53130026d8f49"
   },
   "current_gate": {
-    "status": "7994ad98f installs a first SONAME, RPATH or RUNPATH with the old-section modifier on qualifying packages. The original named and effective section extents survive. The clean 27-root release costs 3,988 ordinary or 6,793 total Lean lines, 7,150 with authenticated inputs. This adds 57 ordinary lines and four proof support lines versus the 26-root release. Fixed-profile stock is 63/2/10 versus upstream 65/0/10. All maintained cases passed, with 678 editor calls, 98 guest runs and ten Nix scans. A repaired wheel and five Conda builds exercised relocation. A default i386 link still refuses on first flagged insertion. The new insertion law is on-success.",
-    "next_action": "Drive the positive resource guarantee through auditwheel’s forced RPATH and versioned NEEDED on fresh and resident hashes. Reuse the typed source retag law. Distinguish useful geometry premises from replay of the whole projected reader in the second stage. Compare admissions of the old resident-only constructor and the new growing one before removing any proof layer. Check flagged first ADD on real packages and split pools. Compare the actual Nixpkgs shrink hook to the fitting path constructor.",
+    "status": "17a7758c6 supports a first flagged ADD through the SET interpretation. Their post-parse file edits agree on sources without path tags under the original named/effective reader conditions. Ordinary cost is 3,990 Lean lines and all 28 roots cost 6,827, or 7,185 with authenticated inputs. This adds two ordinary lines, 32 proof-client lines and one proof support line relative to 7994ad98f. All maintained checks passed with 679 editor calls, 98 guest runs and 10 Nix scans. Stock verdicts are 63/2/10 fixed and 64/2/9 with zsh. A repaired wheel and five Conda archives exercised relocation. An empty first path on an uncached file preserves mtime where upstream requests a write. A changed flagged ADD on an existing path remains open.",
+    "next_action": "Integrate the auditwheel source law using the smaller proof graph after verifying all-input inclusion for prior returned assignments. Preserve the stronger first-stage retag evidence and name second-stage directory resources yet unproved. For the Nix shrink hook expose the actual original provider paths and IO decisions to downstream proof clients. Check existing-path flagged append and same-byte write intent through the command and package observers.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -314,13 +314,18 @@
         "additional_lean": 704,
         "scope": "Four complete public file certificates for the selected native. First SET uses original retag resources. Fresh second-stage placement still validates projected target geometry. An already-RPATH input and growing the first path to 512 bytes have successful native edits outside the certificate domain.",
         "order_review": "compact-editor/version-interface/source-domain/forced-stage/reader-review/README.md",
-        "order_result": "Moving the adjacent NEEDED after RPATH caused the original qualifier to reject four working packages. The revised named result derives all eight; full projected-geometry qualification still remains."
+        "order_result": "Moving the adjacent NEEDED after RPATH caused the original qualifier to reject four working packages. The revised named result derives all eight; full projected-geometry qualification still remains.",
+        "source_tail": "compact-editor/version-interface/source-domain/growing-needed/original-tail/README.md",
+        "source_tail_scope": "From the original LOAD and room, nine pool placement writes suffice on supported tails. Five changed metadata fields, stopped rows, STRTAB/STRSZ elections, complete pool and table bounds follow. A nonzero byte removes this choice while the command can still use EOF. The 313-line proof does not reconstruct every parsed directory and elected LOAD."
       },
       "first_flagged_append": {
         "source": "17a7758c6246e5c957ad0e0f6ba84891bc253aef",
         "native": "fc8e97d4261179ff620098d09e07fcb6f1aede71f72c0decdf1ec2fb193a0525",
         "proof": "../editor/proofs/FirstPath.lean",
-        "status": "Implemented. Rebinding the stock suite, independent packaging callers and clean proof release. For no original path tags, first flagged ADD and SET have the same post-parse file change, including errors, eligible print/debug modes and either tag. A raw non-UTF-8 path and @response on Ubuntu libbz2 produced four identical files, including the running library version. The 28-root proof graph estimates 6,827 total Lean lines, 34 above 7994."
+        "status": "Selected. First ADD and SET agree after parsing for every admitted original, including errors, prints, debug and page argument. Direct and response-file requests with a non-UTF-8 path produce identical native output on real libbz2.",
+        "evidence": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/README.md",
+        "selected_proof": "compact-editor/resolution-note/repeat/direct-first-add.json",
+        "package_suite": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz"
       }
     }
   },
@@ -341,7 +346,7 @@
     "Complete public command, diagnostic, platform, cache and multi-file parity. The frozen AArch64 suite has two failures and ten skips. Two additional x86 layout assertions failed on A7. The old-section modifier, FIFO response semantics and diagnostics retain coverage gaps.",
     "Extend original-file guarantees beyond fitting RUNPATH and stored versioned replacement. Fresh spellings, multiple dependencies, alternative indices and composed commands must account for the storage and names the preceding operation actually returns.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
-    "Demonstrate a very small whole editor at matched behavior and guarantees. The 27-root product costs 6,793 Lean lines or 7,150 with authenticated inputs. Its new first-insertion result and public successes differ from the narrower 26-root product at 6,736 or 7,089, and the 25-root product at 5,894 or 6,245. Compare source admission and the complete maintained dependency closure."
+    "Demonstrate a very small whole editor at matched behavior and guarantees. The selected 28-root product costs 6,827 Lean lines or 7,185 with authenticated inputs. The 27-root product costs 6,793 or 7,150, the 26-root product 6,736 or 7,089 and the 25-root product 5,894 or 6,245. Compare source admission, returned assignments and full maintained dependency closures."
   ],
   "source_authority": {
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",

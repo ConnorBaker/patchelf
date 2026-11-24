@@ -1,5 +1,6 @@
 """Recheck the finite source implication on the pinned ordinary Main interface."""
 import argparse
+import gzip
 import hashlib
 import json
 import os
@@ -44,7 +45,7 @@ def selected_status():
     receipt = (research / selected["suite_receipt"]).resolve()
     if receipt != (ledger.parent / suite["supplementary_evidence"]["current_receipt"]).resolve():
         raise ValueError("plan and suite ledger refer to different package test receipts")
-    checked(receipt, selected["suite_receipt_sha256"])
+    package_tests = json.loads(gzip.decompress(checked(receipt, selected["suite_receipt_sha256"])))
     manifest = (research / selected["proof_release"]).resolve()
     if manifest.parent != HERE:
         raise ValueError(f"unrecognized proof release: {manifest}")
@@ -53,7 +54,9 @@ def selected_status():
     total = cost["main_closure"] + cost["product_proof_modules"] + cost["clients"]
     failures = [name for name, _, verdict, _ in suite["cases"] if verdict == "FAIL"]
     for key, actual in (("source", proof["commit"]), ("source", suite["source"]["compact_source_commit"]),
+                        ("source", package_tests["source_commit"]), ("upstream", package_tests["upstream_cpp_and_tests"]),
                         ("binary", proof["editor_sha256"]), ("binary", suite["executables"]["compact"]["sha256"]),
+                        ("binary", package_tests["native"]["release"]["sha256"]),
                         ("remaining_official_failures", failures)):
         if selected[key] != actual:
             raise ValueError(f"plan differs from receipt for {key}: {actual}")
