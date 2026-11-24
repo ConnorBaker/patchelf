@@ -1,0 +1,114 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -145,7 +145,52 @@
+ 
+ private def missingArg : CLI α := throwThe IO.Error (IO.userError "missing argument")
+ 
+-/-- An informational option finishes here, before opening any input ELF. -/
++private inductive OptionStep where
++  | next (c : Command)
++  | one (update : Word → CLI Command)
++  | replace
++  | finish (print : IO Unit)
++
++private def optionStep (c : Command) (word : Word) : OptionStep := Id.run do
++  let input := OptionStep.next {c with inputs := c.inputs.push word}
++  let value (set : ByteArray → Command) := OptionStep.one fun arg => set <$> argument arg
++  let .text s := word | return input
++  return if !s.startsWith "-" then input else match s with
++  | "--help" | "-h" => .finish usage
++  | "--version" => .finish (IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)")
++  | "--page-size" => .one fun value => do return {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))}
++  | "--print-os-abi" => .next {c with printAbi := true}
++  | "--print-interpreter" => .next {c with printInterpreter := true}
++  | "--set-interpreter" | "--interpreter" => value fun b => {c with interpreter := b}
++  | "--set-os-abi" => value fun b => {c with abi := some ((String.fromUTF8? b).getD "�")}
++  | "--print-soname" => .next {c with printSoname := true}
++  | "--set-soname" => value fun b => {c with soname := some b}
++  | "--print-execstack" => .next {c with printStack := true}
++  | "--clear-execstack" => .next {c with stack := some false}
++  | "--set-execstack" => .next {c with stack := c.stack <|> some true}
++  | "--print-rpath" => .next {c with printPath := true}
++  | "--build-resolution-cache" => .next {c with buildCache := true}
++  | "--clear-symbol-version" => value fun b => {c with clearVersions := c.clearVersions.insert b}
++  | "--no-default-lib" => .next {c with noDefaultLib := true}
++  | "--add-debug-tag" => .next {c with addDebug := true}
++  | "--print-needed" => .next {c with printNeeded := true}
++  | "--replace-needed" => .replace
++  | "--remove-needed" => value fun b => {c with removeNeeded := b :: c.removeNeeded}
++  | "--add-needed" => value fun b => {c with addNeeded := c.addNeeded.insert b}
++  | "--shrink-rpath" => .next {c with shrink := true}
++  | "--debug" => .next {c with debug := true}
++  | "--no-clobber-old-sections" => .next {c with keepOld := true}
++  | "--no-sort" => .next c
++  | "--remove-rpath" => .next {c with removePath := true}
++  | "--force-rpath" => .next {c with forceRpath := true}
++  | "--set-rpath" => value fun b => {c with setPath := some b}
++  | "--add-rpath" => value fun b => {c with addPath := some b}
++  | "--allowed-rpath-prefixes" => .one fun dirs => do return {c with prefixes := SearchPath.components dirs.bytes}
++  | "--rename-dynamic-symbols" => .one fun path => do return {c with renames := some (← readMap path (c.renames.getD {}))}
++  | "--output" => value fun b => {c with output := some (Word.ofBytes b)}
++  | _ => input
++
++/-- Interpret ordered argv before opening any input ELF. -/
+ private def options (c : Command) : List Word → CLI (Option Command)
+   | [] => do
+     if c.inputs.isEmpty then throwThe IO.Error (IO.userError "missing filename")
+@@ -156,50 +201,13 @@
+     if c.setPath.isSome && c.addPath.isSome then
+       throwThe IO.Error (IO.userError "--set-rpath option not allowed with --add-rpath")
+     return some c
+-  | .text "--help" :: _ | .text "-h" :: _ => do usage; return none
+-  | .text "--version" :: _ => do IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)"; return none
+-  | [.text "--replace-needed"] | [.text "--replace-needed", _] => throwThe IO.Error (IO.userError "missing argument(s)")
+-  | .text "--page-size" :: args => args.casesOn missingArg fun value xs => do options {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))} xs
+-  | .text "--print-os-abi" :: xs => options {c with printAbi := true} xs
+-  | .text "--print-interpreter" :: xs => options {c with printInterpreter := true} xs
+-  | .text "--set-interpreter" :: args | .text "--interpreter" :: args => args.casesOn missingArg fun path xs => do
+-    options {c with interpreter := ← argument path} xs
+-  | .text "--set-os-abi" :: args => args.casesOn missingArg fun name xs => do
+-    options {c with abi := some ((String.fromUTF8? (← argument name)).getD "�")} xs
+-  | .text "--print-soname" :: xs => options {c with printSoname := true} xs
+-  | .text "--set-soname" :: args => args.casesOn missingArg fun name xs => do options {c with soname := some (← argument name)} xs
+-  | .text "--print-execstack" :: xs => options {c with printStack := true} xs
+-  | .text "--clear-execstack" :: xs => options {c with stack := some false} xs
+-  | .text "--set-execstack" :: xs => options {c with stack := c.stack <|> some true} xs
+-  | .text "--print-rpath" :: xs => options {c with printPath := true} xs
+-  | .text "--build-resolution-cache" :: xs => options {c with buildCache := true} xs
+-  | .text "--clear-symbol-version" :: args => args.casesOn missingArg fun name xs => do
+-    options {c with clearVersions := c.clearVersions.insert (← argument name)} xs
+-  | .text "--no-default-lib" :: xs => options {c with noDefaultLib := true} xs
+-  | .text "--add-debug-tag" :: xs => options {c with addDebug := true} xs
+-  | .text "--print-needed" :: xs => options {c with printNeeded := true} xs
+-  | .text "--replace-needed" :: a :: b :: xs =>
+-    options {c with replacements := (a.bytes,b.bytes) :: c.replacements} xs
+-  | .text "--remove-needed" :: args => args.casesOn missingArg fun name xs => do
+-    options {c with removeNeeded := (← argument name) :: c.removeNeeded} xs
+-  | .text "--add-needed" :: args => args.casesOn missingArg fun name xs => do
+-    options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
+-  | .text "--shrink-rpath" :: xs => options {c with shrink := true} xs
+-  | .text "--debug" :: xs => options {c with debug := true} xs
+-  | .text "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
+-  | .text "--no-sort" :: xs => options c xs
+-  | .text "--remove-rpath" :: xs => options {c with removePath := true} xs
+-  | .text "--force-rpath" :: xs => options {c with forceRpath := true} xs
+-  | .text "--set-rpath" :: args => args.casesOn missingArg fun path xs => do options {c with setPath := some (← argument path)} xs
+-  | .text "--add-rpath" :: args => args.casesOn missingArg fun path xs => do options {c with addPath := some (← argument path)} xs
+-  | .text "--allowed-rpath-prefixes" :: args => args.casesOn missingArg fun dirs xs =>
+-    options {c with prefixes := SearchPath.components dirs.bytes} xs
+-  | .text "--rename-dynamic-symbols" :: args => args.casesOn missingArg fun path xs => do
+-    options {c with renames := some (← readMap path (c.renames.getD {}))} xs
+-  | .text "--output" :: args => args.casesOn missingArg fun path xs => do
+-    let dest := Word.ofBytes (← argument path)
+-    options {c with output := some dest} xs
+-  | path :: xs => options {c with inputs := c.inputs.push path} xs
++  | w :: ws => match optionStep c w, ws with
++    | .next next, rest => options next rest
++    | .one f, v :: rest => do options (← f v) rest
++    | .one _, [] => missingArg
++    | .replace, a :: b :: rest => options {c with replacements := (a.bytes,b.bytes) :: c.replacements} rest
++    | .replace, _ => throwThe IO.Error (IO.userError "missing argument(s)")
++    | .finish print, _ => do liftM print; return none
+ 
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)

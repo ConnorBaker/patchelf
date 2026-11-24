@@ -1,0 +1,154 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -43,23 +43,18 @@
+   debug : Bool := false
+   printInterpreter : Bool := false
+   interpreter : ByteArray := .empty
+-  printAbi : Bool := false
++  switches : List String := []
+   abi : Option String := none
+-  printSoname : Bool := false
+   soname : Option ByteArray := none
+-  printStack : Bool := false
+   stack : Option Bool := none
+   printPath : Bool := false
+-  printNeeded : Bool := false
+   clearVersions : NameSet := {}
+   noDefaultLib : Bool := false
+-  addDebug : Bool := false
+   buildCache : Bool := false
+   replacements : List (ByteArray × ByteArray) := []
+   removeNeeded : List ByteArray := []
+   addNeeded : NameSet := {}
+   shrink : Bool := false
+-  removePath : Bool := false
+   forceRpath : Bool := false
+   setPath : Option ByteArray := none
+   addPath : Option ByteArray := none
+@@ -168,21 +163,18 @@
+     | "--help" | "-h" => do usage; return none
+     | "--version" => do IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)"; return none
+     | "--page-size" => one fun value => do return {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))}
+-    | "--print-os-abi" => next {c with printAbi := true}
++    | "--print-os-abi" | "--print-soname" | "--print-execstack" | "--print-needed"
++    | "--remove-rpath" | "--add-debug-tag" => next {c with switches := c.switches.insert s}
+     | "--print-interpreter" => next {c with printInterpreter := true}
+     | "--set-interpreter" | "--interpreter" => value fun b => {c with interpreter := b}
+     | "--set-os-abi" => value fun b => {c with abi := some ((String.fromUTF8? b).getD "�")}
+-    | "--print-soname" => next {c with printSoname := true}
+     | "--set-soname" => value fun b => {c with soname := some b}
+-    | "--print-execstack" => next {c with printStack := true}
+     | "--clear-execstack" => next {c with stack := some false}
+     | "--set-execstack" => next {c with stack := c.stack <|> some true}
+     | "--print-rpath" => next {c with printPath := true}
+     | "--build-resolution-cache" => next {c with buildCache := true}
+     | "--clear-symbol-version" => value fun b => {c with clearVersions := c.clearVersions.insert b}
+     | "--no-default-lib" => next {c with noDefaultLib := true}
+-    | "--add-debug-tag" => next {c with addDebug := true}
+-    | "--print-needed" => next {c with printNeeded := true}
+     | "--replace-needed" => match ws with
+       | a :: b :: rest => options {c with replacements := (a.bytes,b.bytes) :: c.replacements} rest
+       | _ => throwThe IO.Error (IO.userError "missing argument(s)")
+@@ -192,7 +184,6 @@
+     | "--debug" => next {c with debug := true}
+     | "--no-clobber-old-sections" => next {c with keepOld := true}
+     | "--no-sort" => next c
+-    | "--remove-rpath" => next {c with removePath := true}
+     | "--force-rpath" => next {c with forceRpath := true}
+     | "--set-rpath" => value fun b => {c with setPath := some b}
+     | "--add-rpath" => value fun b => {c with addPath := some b}
+@@ -209,7 +200,7 @@
+ 
+ @[simp] private def afterInterpreterPrint (src : ByteArray) (c : Command) : IO (Option ByteArray) := do
+   let trace : Option (ByteArray → IO Unit) := if c.debug then some (fun msg => liftM (debugLine msg)) else none
+-  if c.printAbi then
++  if (c.switches.contains "--print-os-abi") then
+     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
+     IO.println (Header.display abi)
+   let header ← match c.abi with
+@@ -221,10 +212,10 @@
+   let mut retired : List (Header.Area × ByteArray) := []
+   let mut finishName : ByteArray → IO Unit := fun _ => pure ()
+   let mut b := header
+-  if c.printSoname || c.soname.isSome then
++  if (c.switches.contains "--print-soname") || c.soname.isSome then
+     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
+       let named ← IO.ofExcept (Dynamic.soname b)
+-      if c.printSoname then
++      if (c.switches.contains "--print-soname") then
+         if let some name := named then
+           if !name.isEmpty then line name else if c.debug then debugLine ("DT_SONAME is empty").toUTF8
+         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
+@@ -244,7 +235,7 @@
+           if phase != final then IO.ofExcept (Dynamic.confirmSoname final name)
+     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
+   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
+-  let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
++  let changePath := c.shrink || (c.switches.contains "--remove-rpath") || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+   let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
+     let ns ← IO.ofExcept reading
+@@ -252,20 +243,20 @@
+     return ns
+   if c.printPath then
+     if let some path ← logNoDynamic (Dynamic.printPath? b) then line path
+-  if c.printStack then
++  if (c.switches.contains "--print-execstack") then
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
+-  let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
++  let check := !c.shrink && !(c.switches.contains "--remove-rpath") && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+   let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
+   let names := paths.getD []
+   let oldPath := names.lookup 29 <|> names.lookup 15
+   let requested := c.addPath.map (SearchPath.append (oldPath.getD .empty) ·) <|> c.setPath
+   let legacy := selected names 15
+-  if paths.isSome && c.removePath && !c.shrink then
++  if paths.isSome && (c.switches.contains "--remove-rpath") && !c.shrink then
+     edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) (Dynamic.remove · true [])
+   else if paths.isSome then
+     if legacy.length + (selected names 29).length > 1 then
+@@ -293,7 +284,7 @@
+     else retired := (← remember b edited) :: retired
+   let pathOutput := edited
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+-  if c.printNeeded then
++  if (c.switches.contains "--print-needed") then
+     for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
+   if !c.removeNeeded.isEmpty then
+     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
+@@ -318,7 +309,7 @@
+     edited := cleared
+   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld c.pageSize)
+   let versionOutput := edited
+-  if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
++  if (c.switches.contains "--add-debug-tag") then edited ← IO.ofExcept (Dynamic.addDebug edited)
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   if let some names := c.renames then
+     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
+@@ -352,7 +343,7 @@
+   let some c ← options {} args | return 0
+   let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+   for file in c.inputs do
+-    if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
++    if c.debug && !(c.printInterpreter || c.printPath || (c.switches.contains "--print-soname") || (c.switches.contains "--print-needed")) then
+       debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+     let src ← readInput file
+     let out ← fileEdit src c
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -9,8 +9,8 @@
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
+     (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := [])
+     (force := false) (addition : Option ByteArray := none) (print := false) (shrinking := false) : Command :=
+-  Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none print false versions noDefault false build
+-    replacements [] {} shrinking false force path addition []
++  Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty [] abi none none print versions noDefault build
++    replacements [] {} shrinking force path addition []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 

@@ -1,0 +1,24 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -157,9 +157,9 @@
+       | [] => missingArg
+       | arg :: rest => do options (← update arg) rest
+     let value (set : ByteArray → Command) := one fun arg => set <$> argument arg
+-    let input := next {c with inputs := c.inputs.push w}
+-    let .text s := w | input
+-    if !s.startsWith "-" then input else match s with
++    let input (file : Word) := next {c with inputs := c.inputs.push file}
++    let .text s := w | input w
++    if !s.startsWith "-" then input w else match s with
+     | "--help" | "-h" => do usage; return none
+     | "--version" => do IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)"; return none
+     | "--page-size" => one fun value => do return {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))}
+@@ -190,7 +190,7 @@
+     | "--allowed-rpath-prefixes" => one fun dirs => do return {c with prefixes := SearchPath.components dirs.bytes}
+     | "--rename-dynamic-symbols" => one fun path => do return {c with renames := some (← readMap path (c.renames.getD {}))}
+     | "--output" => value fun b => {c with output := some (Word.ofBytes b)}
+-    | _ => input
++    | _ => input w
+ 
+ private def line (value : ByteArray) : IO Unit := do
+   (← IO.getStdout).write (value.push 10)
