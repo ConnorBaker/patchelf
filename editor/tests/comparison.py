@@ -34,8 +34,8 @@ ENV = {k: v for k, v in os.environ.items() if k not in ('LD_LIBRARY_PATH', 'LD_P
 ENV['LC_ALL'] = 'C'
 
 
-def run(argv, *, data=None, env=ENV, ok=True):
-    result = subprocess.run(argv, input=data, capture_output=True, text=True, env=env)
+def run(argv, *, data=None, env=ENV, ok=True, cwd=None):
+    result = subprocess.run(argv, input=data, capture_output=True, text=True, env=env, cwd=cwd)
     if ok and result.returncode:
         raise AssertionError(f'{argv}\n{result.stdout}{result.stderr}')
     return result
@@ -502,7 +502,7 @@ def main():
         soname.check(reference, args.editor.resolve(), work, library, run, dynamic, sections)
         page_size.check(reference, args.editor.resolve(), work, run, readelf, dynamic, OLD, NEW)
         foreign_formats.check(reference, args.editor.resolve(), work, run)
-        path_consumers.check(reference, args.editor.resolve(), work, run, OLD)
+        path_consumers.check(reference, args.editor.resolve(), work, run, OLD, library)
         nodeflib_formats.check(reference, args.editor.resolve(), work, run)
         stack.check(reference, args.editor.resolve(), work, run)
         foreign_readers.check(args.editor.resolve(), work)

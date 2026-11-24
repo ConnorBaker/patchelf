@@ -3,9 +3,10 @@ import os
 import shutil
 
 
-def check(reference, compact, work, run, name):
+def check(reference, compact, work, run, name, library):
     d = work/'path-consumers'
     d.mkdir()
+    current_directory(reference, compact, work, d, run, name, library)
     debug, src, out = (d/n for n in ('companion.debug','client.so','output'))
     run(['objcopy','--only-keep-debug',work/'original',debug])
     for tool in (reference,compact):
@@ -53,3 +54,31 @@ def check(reference, compact, work, run, name):
                         assert app.returncode == 0 and app.stdout == '17\n'
                     else:
                         assert app.returncode and 'wrong ELF class' in app.stderr
+
+def current_directory(reference, compact, work, d, run, name, library):
+    allowed, second, empty = (d/n for n in ('allowed','second','empty'))
+    for where in (allowed,second,empty):
+        where.mkdir()
+    for where,value in ((allowed,29),(second,41)):
+        library(where/name, f'int package_value(void){{return {value};}}', '-Wl,-soname,'+name)
+
+    def calls(file):
+        results = [run([work/'load',file],cwd=where,ok=False) for where in (work/'old',second,empty)]
+        return [int(r.stdout) if r.returncode==0 else None for r in results]
+
+    # The same requesting DSO can have three different first providers.
+    src, out = d/'client-cwd', d/'shrunk-cwd'
+    for path, prefix in [(':'+str(allowed),None),(':'+str(allowed),''),(':'+str(allowed),str(allowed)),
+                         (':'+str(allowed),':'+str(allowed)),(str(empty)+':',None)]:
+        run([reference,'--set-rpath',path,'--output',src,work/'original'])
+        assert calls(src) == [17,41,29 if str(allowed) in path else None]
+        for tool in (reference,compact):
+            options = ['--allowed-rpath-prefixes',prefix] if prefix is not None else []
+            assert run([tool,'--print-rpath','--shrink-rpath',*options,'--output',out,src]).stdout == path+'\n'
+            if tool == compact and not prefix:
+                want = ':'+str(allowed) if str(allowed) in path else ':'
+                values = [17,41,29 if str(allowed) in path else None]
+            else:
+                want = str(allowed) if str(allowed) in path else ''
+                values = [29,29,29] if want else [None,None,None]
+            assert run([tool,'--print-rpath',out]).stdout == want+'\n' and calls(out) == values
