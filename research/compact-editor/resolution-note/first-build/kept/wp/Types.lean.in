@@ -1,0 +1,10 @@
+import MODULE_NAME
+import Lean
+
+open Lean in
+run_meta do
+  for root in [ROOT_NAMES] do
+    let info ← getConstInfo root
+    let type := toString (repr info.type)
+    let digest ← IO.Process.run { cmd := "sha256sum" } (some type)
+    IO.println s!"{root} {type.utf8ByteSize} {digest.trimAscii} {← collectAxioms root}"
