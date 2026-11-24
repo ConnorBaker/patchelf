@@ -1,0 +1,11 @@
+--- a/editor/Editor/SymbolHash.lean
++++ b/editor/Editor/SymbolHash.lean
+@@ -50,7 +50,7 @@
+   let mut k := buckets
+   for _ in [:buckets.log2+1] do
+     if let some heads := heads? hashes first k then
+-      let mut bits ← words f original 16 f.width bloom
++      let mut bits := Array.replicate bloom 0
+       let nbits := 8*f.width
+       let mut chains := #[]
+       for i in [:hashes.size] do

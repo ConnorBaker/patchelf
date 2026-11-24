@@ -1,0 +1,130 @@
+{
+  "source": "1621f48b80cfb7032170476f48c108aba22ed255",
+  "sdk": "Lean 4.36.0-rc2, aarch64-linux-gnu b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "original_ordinary": 4120,
+  "original_complete": 7091,
+  "alternative_ordinary": 4110,
+  "alternative_complete": 7081,
+  "patches": {
+    "groups.patch": "0f441c06a1f3225620fdae263da4a83998826eaac6d8d5aee321fa2c018fc9ae",
+    "canonical.patch": "df2cb76ba36fd62d372601a062020e376b9653f40a933116194f5884862eda00"
+  },
+  "native": {
+    "selected": "889928b7118bd979ba1380d97d3a203014d5bae4c8ca3eba469bf2a75adaf10b",
+    "grouped": "d670afc9221fc403a0e0353f94463200863aae16c617afc2e6f2b6847279e663",
+    "canonical": "3c337252466e53ee68dc0767b8f1ae3981f6d1e01a5f4c16266068c5584fe33a"
+  },
+  "comparison_modules": {
+    "Buckets.lean": 24,
+    "EmptyGNU.lean": 29,
+    "Schedule.lean": 54,
+    "SystemV.lean": 82,
+    "Ranks.lean": 56,
+    "Scope.lean": 8,
+    "CheckFiles.lean": 42
+  },
+  "generated_previous_lines": 128,
+  "audit_roots": 33,
+  "source_hypotheses": [
+    "[[gnu-17], [gnu-17], [gnu-1]]",
+    "[[sysv-17], [sysv-17], [sysv-17]]",
+    "[[gnu-17, sysv-17], [gnu-17, sysv-17], [gnu-1, sysv-17]]",
+    "[[gnu-empty], [gnu-empty], [gnu-empty]]",
+    "[[gnu-97, sysv-97], [gnu-97, sysv-97], [gnu-97, sysv-97]]",
+    "[[gnu-37], [gnu-37], [gnu-37]]"
+  ],
+  "scalars_file_order": [
+    "gnu",
+    "sysv",
+    "both",
+    "empty",
+    "installed-zlib",
+    "watched-bloom"
+  ],
+  "controls": [
+    "gnu ordinals [28, 29, 28] final hash ad66f0293756bedee413bafdea33b91e34d7af46a863132a75aa435cab335b2c",
+    "sysv ordinals [11, 16, 11] final hash 690c0fd9de3a7ffad0f1b939382c0dee804567f55b0186719850d51996e33bd2",
+    "both ordinals [28, 29, 28] final hash 17cfce6eae5bad0560773b18427343403ac21f9a30a542957758f6ffaab95a88",
+    "selected empty-buckets, retained GNU/SysV hash value and refusal",
+    "patchelf empty-buckets, retained GNU/SysV hash value and refusal",
+    "renamed section label: normal lookups retained, both rename methods refuse, actual path change succeeds",
+    "installed /nix/store/046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm-zlib-1.3.1/lib/libz.so.1.3.1 35fdab7e22bb69b92d62f390a28b2c13c64b6500527a0eeba701a7e0c101e246 b'1.3.1'",
+    "Nix zlib outputs adce4d8b1a925fcc930c5215ace700fb35888123537fda937e105a957240c1cc adce4d8b1a925fcc930c5215ace700fb35888123537fda937e105a957240c1cc"
+  ],
+  "subscriber": [
+    "stale 21 selected 128",
+    "stale 21 groups 128",
+    "stale 21 canonical patchelf: symbol hash changes observed storage",
+    "independently encoded minimal bloom: four lookups unchanged, byte 128 becomes 0",
+    "equal 20 selected 0",
+    "equal 20 groups 0",
+    "equal 20 canonical 0"
+  ],
+  "bound_files_sha256": {
+    "gnu": {
+      "source": "d6c3bfcbcfece079a26544cb2852c2f81765b65ff48e6698875a227b2259bc52",
+      "out": "ad66f0293756bedee413bafdea33b91e34d7af46a863132a75aa435cab335b2c",
+      "ref": "ad66f0293756bedee413bafdea33b91e34d7af46a863132a75aa435cab335b2c"
+    },
+    "sysv": {
+      "source": "0c70f08cbdcdadfcf0b769129b1dac988f5372adb34d25cd5505b2c277ec08b6",
+      "out": "690c0fd9de3a7ffad0f1b939382c0dee804567f55b0186719850d51996e33bd2",
+      "ref": "690c0fd9de3a7ffad0f1b939382c0dee804567f55b0186719850d51996e33bd2"
+    },
+    "both": {
+      "source": "c68d1c98c97c09a835670d2190683cb00e0b0f482332b7b18332dd6741cee160",
+      "out": "17cfce6eae5bad0560773b18427343403ac21f9a30a542957758f6ffaab95a88",
+      "ref": "17cfce6eae5bad0560773b18427343403ac21f9a30a542957758f6ffaab95a88"
+    },
+    "stale": {
+      "in.so": "cbe29cde42906370fbafa98f108ee5f396306c657c828161ff7277cbc732fc51",
+      "selected": "7a3c0169e4b62dbbbb816243db9ce55b5ae1e15a3389803da85565cc4d8610c2",
+      "groups": "7a3c0169e4b62dbbbb816243db9ce55b5ae1e15a3389803da85565cc4d8610c2",
+      "canonical": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    },
+    "equal": {
+      "in.so": "a457d0e4b831e0acf6121a5088303ef652398903e5a07118d9cc3ba2f2504c71",
+      "selected": "368d7ec3f9bd4bf7deb02e5c781af55b62553bb86ecd3f952a49e630da6af837",
+      "groups": "368d7ec3f9bd4bf7deb02e5c781af55b62553bb86ecd3f952a49e630da6af837",
+      "canonical": "4197d13824017ef2916a62b04409fc394f3ef11997857d738455019a473ab1bd"
+    }
+  },
+  "timing": [
+    "fresh_same_bucket_5983 [[0.0917, 0.1146, 0.1133, 0.1167, 0.1052, 0.1117], [0.1246, 0.1062, 0.1542, 0.132, 0.1011, 0.0963]] median [0.1133, 0.1062]",
+    "fresh_range_error_destructor [[0.0994, 0.0877, 0.0883, 0.1019, 0.0937, 0.1053], [0.0907, 0.1027, 0.0964, 0.0971, 0.1052, 0.098]] median [0.0937, 0.098]"
+  ],
+  "timing_source": {
+    "path": "/usr/lib/aarch64-linux-gnu/libstdc++.so.6.0.33",
+    "sha256": "6e3112d35cfc86db7ee85b27e1746f67408e2837ff8628b46386c3eabd5682a4",
+    "original_buckets": 2044,
+    "last_result_buckets": 1
+  },
+  "kernel_axioms": [
+    "'Grouped.bucket_lookup' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Bounds.empty' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Bounds.gnuSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Bounds.sysvSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Bounds.observeGNU' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Bounds.observeSysV' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "timing_second_run": [
+    "fresh_same_bucket_5983 buckets 2044 seconds [[0.1018, 0.0914, 0.0981, 0.0989, 0.0865, 0.0905], [0.1044, 0.0862, 0.0919, 0.1017, 0.1072, 0.094]] median [0.0914, 0.094]",
+    "fresh_range_error_destructor buckets 1 seconds [[0.0859, 0.101, 0.1114, 0.0908, 0.0999, 0.1019], [0.093, 0.1035, 0.1018, 0.1032, 0.0904, 0.1068]] median [0.101, 0.1032]"
+  ],
+  "cold_replay": {
+    "exit_status": 0,
+    "fresh_kernels": [
+      "Audit",
+      "Scope"
+    ],
+    "builds": [
+      "selected",
+      "canonical",
+      "grouped"
+    ],
+    "final_timing": [
+      "fresh_same_bucket_5983 buckets 2044 seconds [[0.097, 0.1097, 0.0853, 0.084, 0.0975, 0.1097], [0.0982, 0.1081, 0.0879, 0.0854, 0.1006, 0.0878]] median [0.0975, 0.0879]",
+      "fresh_range_error_destructor buckets 1 seconds [[0.1091, 0.0902, 0.0853, 0.0913, 0.1094, 0.107], [0.1014, 0.1019, 0.0916, 0.1009, 0.1004, 0.1129]] median [0.0913, 0.1009]"
+    ]
+  }
+}
