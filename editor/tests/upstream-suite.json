@@ -4,13 +4,13 @@
     "upstream_version": "0.19.3",
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
-      "editor/Editor/Dynamic.lean": "68cf42f607f2cb647ba51a9a06204a51dfb209d11ae87359ef3daffa651bdefe",
+      "editor/Editor/Dynamic.lean": "96ee174230f008c73a93ea091ce00a054016d8397d600fedadd9440bb1ccd271",
       "editor/Editor/DynamicPrefixProof.lean": "90cceca5a22b063435006c4405b12f250effa176ec4858704750df6f3bae34b4",
       "editor/Editor/Header.lean": "23fca5e570c04fd16e58c559db8ef6c0eb7740549d7c4f627803e88cdd881cc3",
       "editor/Editor/Interpreter.lean": "8c38f1c496587566b33903843315e21047fe425e0b0f3f1ecac92a6eea9cce8c",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
-      "editor/Editor/ResolutionCache.lean": "5ec42d2ea781fad7f76891670e7db8204f1348a0ffc9b20ca949f92ca003bbec",
-      "editor/Editor/ResolutionNote.lean": "5135229c1718519df4f4951ecd584b9714a45b58afc6f616ebd89748dc392e0a",
+      "editor/Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
+      "editor/Editor/ResolutionNote.lean": "987cc28a80b4ee016800a2308631b754e78c2e5ae5d61f40c5559c25363e4478",
       "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
       "editor/Editor/SearchPath.lean": "9939d80981724231ae02fc44a2e967568d6224da7557b74e08856fdc49530838",
@@ -32,7 +32,7 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec"
     },
     "compact_identity": "Tested by-value native copy matches the independently reproduced selected source digest. The maintained test files were compared individually to this Git revision.",
-    "compact_source_commit": "4af40f904ded9f03e7926164f15e5b4669915807",
+    "compact_source_commit": "18b26c3642f3080770eb446515201fa425719737",
     "proof_only_build_note": "26 listed selected source/build inputs include the separate proof modules. The single changed native module in this release is Main."
   },
   "host": {
@@ -72,8 +72,8 @@
   },
   "executables": {
     "compact": {
-      "bytes": 8081808,
-      "sha256": "35c01572a11d37ecb8dc72247d354b0cab4382fa22bb36f5caa307f7b0a12d57"
+      "bytes": 8087792,
+      "sha256": "b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a"
     },
     "cpp": {
       "bytes": 4244440,
@@ -90,8 +90,8 @@
         "make_exit": 0
       },
       "compact": {
-        "PASS": 52,
-        "FAIL": 13,
+        "PASS": 53,
+        "FAIL": 12,
         "SKIP": 10,
         "total": 75,
         "make_exit": 2
@@ -103,8 +103,8 @@
         "SKIP": 10
       },
       "compact": {
-        "PASS": 51,
-        "FAIL": 13,
+        "PASS": 52,
+        "FAIL": 12,
         "SKIP": 10
       }
     },
@@ -180,13 +180,18 @@
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size."
   },
   "baseline": {
-    "git_object": "5430b9796b51cc3709dac4831940dd31c3bd0fa0:editor/tests/upstream-suite.json",
-    "sha256": "43130be83aa294b4516c471010d36e5130cdedee4ff82220899abf5644f0d354",
-    "native_sha256": "5adb124afdfe1e9b4afbe4175744665dd86005413ddd37c99c78d66be934f916",
-    "scope": "Previous selected first-name command and current selected command were rerun in one restored upstream kit with seed 2085591 and upstream’s PATCHELF_DEBUG=1."
+    "git_object": "b19eb1476015d500e054cdf27ad21e73cbfdc6a6:editor/tests/upstream-suite.json",
+    "sha256": "92ac00b9fc2bf3808b97cda28fa00343cedda8db6f64d8768fbae2b2ea3f9dde",
+    "native_sha256": "35c01572a11d37ecb8dc72247d354b0cab4382fa22bb36f5caa307f7b0a12d57",
+    "scope": "Both the selected diagnostics editor and the selected named-DYNAMIC/first-cache editor ran with upstream’s PATCHELF_DEBUG=1 on identical originals, seed 2085591."
   },
   "changes_from_baseline": {
-    "named_verdicts": {},
+    "named_verdicts": {
+      "phdr-corruption.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
     "first_compact_diagnostic_changed_at_same_verdict": {}
   },
   "official_prebuilt_sources": {
@@ -627,7 +632,7 @@
         "official_first_error": "uninspected interpreter memory readers"
       }
     },
-    "editor_sha256": "35c01572a11d37ecb8dc72247d354b0cab4382fa22bb36f5caa307f7b0a12d57"
+    "editor_sha256": "b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a"
   },
   "installed_interpreter": {
     "method": "Private Nix hello and Conda zstd, short and long symlinks to the genuine interpreter, actual GNU objcopy .interp and independent PT_INTERP extraction, full command outputs, scanner. The Conda bin uses a sibling lib symlink to its installed package libraries.",
@@ -1266,8 +1271,8 @@
     [
       "phdr-corruption.sh",
       "PASS",
-      "FAIL",
-      "requires one PT_DYNAMIC"
+      "PASS",
+      ""
     ],
     [
       "pht-collision.sh",
@@ -1439,10 +1444,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/layout-options/debug/package-search/whole-suite/README.md",
-    "current_receipt": "../../research/compact-editor/layout-options/debug/package-search/whole-suite/corrected.json.gz",
+    "current_command": "../../research/compact-editor/resolution-note/section-owners/absent/joined/refined/suite/README.md",
+    "current_receipt": "../../research/compact-editor/resolution-note/section-owners/absent/joined/refined/suite/result.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Original foreign interpreter queries, 16 standalone edits and the corresponding official compound digests were rechecked. Installed fields below preserve their historical binding. New Nix, Conda, QEMU, NAR, debug-stream, failed-sink and matched property evidence is in the linked receipt.",
+    "scope": "All 16 foreign standalone and compound output hashes and fresh readings were measured again. The installed_interpreter and installed_debug fields retain their historic revisions. The linked package receipt records the selected Nix, Conda, QEMU, NAR, package-provider, named-section and warning-publication checks.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1451,6 +1456,7 @@
     "previous_terminal_runpath_suite": "../../research/compact-editor/foreign-path-inventory/terminal-policy/whole-suite/README.md",
     "previous_layout_options_suite": "../../research/compact-editor/layout-options/whole-suite/README.md",
     "previous_clear_publication_suite": "../../research/compact-editor/clear-version/publication/whole-suite/README.md",
-    "previous_first_name_suite": "../../research/compact-editor/shared-path-inventory/no-clobber/first-soname/whole-suite/README.md"
+    "previous_first_name_suite": "../../research/compact-editor/shared-path-inventory/no-clobber/first-soname/whole-suite/README.md",
+    "previous_package_diagnostics_suite": "../../research/compact-editor/layout-options/debug/package-search/whole-suite/README.md"
   }
 }
