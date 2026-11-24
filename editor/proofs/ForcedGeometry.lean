@@ -1,5 +1,5 @@
 import NeededGeometry
-import Window
+import WheelDirectory
 
 open Editor Header Dynamic Acquisition FileReading
 open private Row Row.tag Row.value Row.operand locatedRows rowsAt Image Image.ss Image.strtab
@@ -68,5 +68,19 @@ def certify (src : ByteArray) (tagPos newTag poolPos : Nat) (raw : ByteArray) :
     change readDirectory (emit src puts) = _ at hdir
     change image (emit src puts) = _
     simp only [image,imageAt,View.area_source,hdir,newGeometry,bind,Except.bind,pure,Except.pure];rfl,rfl,rfl,rfl,rfl⟩
+
+-- Connect the independently derived image to the smaller proposed interpreter.
+theorem exactPrediction (c : Changed src ws) :
+    Wheel.predicted src ws = some ⟨c.after,c.updated⟩ := by
+  unfold Wheel.predicted Wheel.acquire
+  have h : imageAt (View.schedule src ws) = .ok c.after := by
+    simpa only [View.schedule_eq] using c.updated
+  simp [witness_ok h,Except.toOption]
+
+/-- Acquire exclusively with the original-directory and single-row construction. -/
+def geometryFromSource (src : ByteArray) (tag next pool : Nat) (raw : ByteArray) :=
+  (certify src tag next pool raw).map fun c =>
+    (⟨c, exactPrediction c⟩ : {g : Changed src (writes src tag next pool raw) //
+      Wheel.predicted src (writes src tag next pool raw) = some ⟨g.after,g.updated⟩})
 
 end ForcedGeometry
