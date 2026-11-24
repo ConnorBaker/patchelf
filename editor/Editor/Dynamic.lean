@@ -116,9 +116,11 @@ private def withPath (src : ByteArray) (use : Entry → Entry → ByteArray → 
 
 def printPath? (src : ByteArray) := withPath src fun _ _ path => pure path
 
+private def locatedRows (f : Header.Format) (area : Area) (ws : List WordRow) : List Row :=
+  ws.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩
+
 private def rowsAt (f : Header.Format) (area : Area) (bytes : ByteArray) : E (List Row) := do
-  let ws ← wordsIn f bytes
-  return ws.dropLast.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩
+  return locatedRows f area (← wordsIn f bytes).dropLast
 
 private def rows (b : ByteArray) (area : Area) := rowsAt (Header.format b) area (area.bytes b)
 
@@ -168,11 +170,9 @@ private def programFor (ps : Array Entry) (dyn : Entry) : E (Option Entry) := do
     return some p
   | _ => throw "requires one PT_DYNAMIC"
 
-private def geometryQuery (tables : Section.Table × Section.Table) : Acquisition.Reading Image := do
-  let ((pht,ps),(sht,ss)) := tables
+private def geometryOwners (tables : Section.Table × Section.Table) : Reading (Header.Format × Entry × Entry) := do
+  let ((_,ps),(sht,ss)) := tables
   let f := Header.format (← Acquisition.fetch ⟨0,6⟩)
-  let header : Area := ⟨0,f.headerSize⟩
-  let metadata := [header,pht,sht]
   let dyn ← unique (ss.toList.filter (·.kind == 6)) "requires one SHT_DYNAMIC"
   let some st := ss[dyn.info]? | throw "missing linked string table"
   if (← programFor ps dyn).isNone then
@@ -181,9 +181,11 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Acquisitio
       let actual ← Section.findNamed name.toUTF8 (sht,ss) (← Acquisition.fetch names.file)
       require (actual.base == entry.base) "named DYNAMIC/string table owners differ"
   require (st.kind == 3) "DYNAMIC owners differ"
-  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
-  let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
-  let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
+  return (f,dyn,st)
+
+private def geometryLoad (tables : Section.Table × Section.Table) (header : Area) (dyn st : Entry) (ptr len : Row) : Reading Entry := do
+  let ((pht,ps),(sht,ss)) := tables
+  let metadata := [header,pht,sht]
   let load ← backing ps st
   let _ ← backing ps dyn
   require (!(pht.overlaps sht) && metadata.tail.all (!·.overlaps header) &&
@@ -195,7 +197,17 @@ private def geometryQuery (tables : Section.Table × Section.Table) : Acquisitio
     (← Acquisition.fetch ⟨st.file.pos,1⟩)[0]? == some 0 && (← Acquisition.fetch ⟨st.file.stop-1,1⟩)[0]? == some 0 &&
     !(st.file.overlaps dyn.file) && metadata.all (fun a => !a.overlaps dyn.file && !a.overlaps st.file))
     "inconsistent dynamic string table"
-  return ⟨ss,ps,metadata,st,load,dyn,ptr,len,active,.empty⟩
+  return load
+
+private def geometryQuery (tables : Section.Table × Section.Table) : Reading Image := do
+  let ((pht,ps),(sht,ss)) := tables
+  let (f,dyn,st) ← geometryOwners tables
+  let header : Area := ⟨0,f.headerSize⟩
+  let active ← rowsAt f dyn.file (← Acquisition.fetch dyn.file)
+  let ptr ← unique (active.filter (·.tag == 5)) "requires one DT_STRTAB"
+  let len ← unique (active.filter (·.tag == 10)) "requires one DT_STRSZ"
+  let load ← geometryLoad tables header dyn st ptr len
+  return ⟨ss,ps,[header,pht,sht],st,load,dyn,ptr,len,active,.empty⟩
 
 private def image (b : ByteArray) : E Image := do
   let tables ← Header.readDirectory b
@@ -635,22 +647,24 @@ private def Image.relocations (v : Image) (b : ByteArray) (count : Nat) (observe
     (referent : Nat → E Area := fun va => pure ⟨va,1⟩) :=
   (v.relocationQuery (b.extract 0 64) count observe worlds referent).run.run b
 
-private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand) := do
-  let v := {v with pool := .empty}
-  let head ← fetch ⟨0,64⟩
-  let f := Header.format head
-  let stride := f.pick 16 24
+private def Image.operandAbi (v : Image) (head : ByteArray) (f : Header.Format) : Reading Unit := do
   let machine ← f.read head 18 2
   let emptyPpc64 := f.wide && machine == 21 && (f.read head 48 4).toOption == some 2 && v.active.all fun r =>
     ![2,3,7,8,9,17,18,19,20,23,35,36,37,0x6ffffff9,0x6ffffffa].contains r.tag &&
     (r.tag < 0x70000000 || r.tag > 0x7fffffff || (r.tag == 0x70000003 && r.value == 0))
   require (emptyPpc64 || (machine == 50 && v.itaniumPLT head) || ([18,42].contains machine && v.classicPLT head (machine == 18)) || (machine == 0x9026 && v.alphaPLT head) || (machine == 8 && v.mipsO32 head && v.has 3) || (machine == 20 && (v.ppc32ABI head || v.classicPPC head)) || (if f.wide then [62,183] else [3,22,40,183]).contains machine) "unsupported ELF relocation ABI"
   require (![0x6000000f,0x60000010,0x60000011,0x60000012].any v.has) "packed relocation profile"
+
+private def Image.dynamicOperands (v : Image) (f : Header.Format) : List Operand :=
   let dynamicName := fun t => stringTag t || [0x6ffffefa,0x6ffffefb,0x6ffffefc,0x7ffffffd,0x7fffffff].contains t
   let lastSoname := (v.active.findRev? (·.tag == 14)).map (·.operand)
-  let mut refs := (v.active.filter (fun r => dynamicName r.tag)).reverse.map fun r =>
+  (v.active.filter (fun r => dynamicName r.tag)).map fun r =>
     let role := if r.tag == 14 && some r.operand != lastSoname then .earlierSoname else Role.dynamic r.tag
     Operand.mk role r.operand f.width r.value
+
+private def Image.symbolOperands (v : Image) (head : ByteArray) (f : Header.Format) : Reading (List Operand) := do
+  let stride := f.pick 16 24
+  let mut refs := []
   require ((← f.read head (f.pick 50 62) 2) != v.dynamic.info) "shared section-name/dynamic string table"
   for sec in v.ss do
     if sec.info != v.dynamic.info || sec.base == v.dynamic.base then continue
@@ -663,29 +677,51 @@ private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand)
         refs := ⟨if index == 0 then .unnamedSymbol else .symbol,off,4,index⟩ :: refs
     else if sec.kind != 0x6ffffffd && sec.kind != 0x6ffffffe then
       throw "uninterpreted section linked to the dynamic string table"
-  for (kind,ptr,num) in [(11,6,11),(0x6ffffffe,0x6ffffffe,0x6fffffff),(0x6ffffffd,0x6ffffffc,0x6ffffffd)] do
-    let candidates := v.ss.toList.filter (·.kind == kind)
-    if candidates.isEmpty && !(v.has ptr || v.has num) then
-      if kind == 11 then require (![4,0x6ffffef5,7,8,17,18,23,2,20].any v.has) "runtime symbols lack a table"
-      continue
-    let sec ← unique candidates "ambiguous dynamic symbol or version owner"
-    let _ ← backing v.ps sec
-    require (sec.info == v.dynamic.info && sec.va == (← v.value ptr) &&
-      v.ss.all (fun s => s.base == sec.base || s.kind == 8 || !s.file.overlaps sec.file))
-      "version or dynamic symbol owners differ"
-    let count ← v.value num
-    if kind == 11 then
-      require (count == stride) "invalid DT_SYMENT"
-      let symbols := sec.file.len/stride
-      let _ ← v.hashQuery f sec symbols (fun _ _ _ => true)
-      let _ ← v.relocationQuery head symbols false []
-    else
-      require ((← field f (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
-      let definition := kind == 0x6ffffffd
-      for (provider,off,index) in ← Versions.wordQuery f size sec.file.pos sec.file.len count definition do
-        let role := if provider then .versionFile else if definition then .versionDef else .versionNeed
-        refs := ⟨role,off,4,index⟩ :: refs
   return refs.reverse
+
+private def Image.operandTable (v : Image) (head : ByteArray) (f : Header.Format)
+    (kind ptr num : Nat) : Reading (Option (Entry × Nat)) := do
+  let stride := f.pick 16 24
+  let candidates := v.ss.toList.filter (·.kind == kind)
+  if candidates.isEmpty && !(v.has ptr || v.has num) then
+    if kind == 11 then require (![4,0x6ffffef5,7,8,17,18,23,2,20].any v.has) "runtime symbols lack a table"
+    return none
+  let sec ← unique candidates "ambiguous dynamic symbol or version owner"
+  let _ ← backing v.ps sec
+  require (sec.info == v.dynamic.info && sec.va == (← v.value ptr) &&
+    v.ss.all (fun s => s.base == sec.base || s.kind == 8 || !s.file.overlaps sec.file))
+    "version or dynamic symbol owners differ"
+  let count ← v.value num
+  if kind == 11 then
+    require (count == stride) "invalid DT_SYMENT"
+    let symbols := sec.file.len/stride
+    let _ ← v.hashQuery f sec symbols (fun _ _ _ => true)
+    let _ ← v.relocationQuery head symbols false []
+    return none
+  else
+    require ((← field f (sec.base+f.pick 28 44) 4) == count) "version record counts differ"
+    return some (sec,count)
+
+private def versionOperands (definition : Bool) (words : List (Bool × Nat × Nat)) : List Operand :=
+  words.map fun (provider,off,index) =>
+    ⟨if provider then .versionFile else if definition then .versionDef else .versionNeed,off,4,index⟩
+
+private def Image.versionOperandsAt (v : Image) (head : ByteArray) (size kind ptr num : Nat) : Reading (List Operand) := do
+  let f := Header.format head
+  let some (sec,count) ← v.operandTable head f kind ptr num | return []
+  let definition := kind == 0x6ffffffd
+  return versionOperands definition (← Versions.wordQuery f size sec.file.pos sec.file.len count definition)
+
+private def Image.operandQuery (v : Image) (size : Nat) : Reading (List Operand) := do
+  let v := {v with pool := .empty}
+  let head ← fetch ⟨0,64⟩
+  let f := Header.format head
+  v.operandAbi head f
+  let syms ← v.symbolOperands head f
+  let _ ← v.operandTable head f 11 6 11
+  let needs ← v.versionOperandsAt head size 0x6ffffffe 0x6ffffffe 0x6fffffff
+  let defs ← v.versionOperandsAt head size 0x6ffffffd 0x6ffffffc 0x6ffffffd
+  return v.dynamicOperands f ++ syms ++ needs ++ defs
 
 private def Image.operands (v : Image) (b : ByteArray) := (v.operandQuery b.size).run.run b
 

@@ -251,18 +251,18 @@ private theorem selected_cell (f : Format) (left slot tail : ByteArray) (n j : N
       congr 1; omega
 
 /-- Original row bytes suffice for the whole stopped table after replacing one numeric operand. -/
-private theorem changed_table (f : Format) (left tag was raw tail : ByteArray)
-    (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
+theorem changedValueTable (f : Format) (left tag was raw tail : ByteArray)
+    (stepValue : Nat → Nat) (xs : List WordRow) (terminal n i : Nat) (inside : i < xs.length)
     (start : left.size = i*(2*f.width)) (tagSize : tag.size = f.width)
     (wasSize : was.size = f.width) (rawSize : raw.size = f.width)
     (whole : ((left++tag)++was++tail).size = n*(2*f.width)) (room : xs.length < n)
     (active : ∀ r ∈ xs, r.1 ≠ 0)
     (cells : ∀ (j : Nat) (hj : j < xs.length), cellAt f ((left++tag)++was++tail) j = .ok xs[j])
     (stop : cellAt f ((left++tag)++was++tail) xs.length = .ok (0,terminal))
-    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, xs[i].2 ||| nodeflib)) :
+    (wire : cellAt f (tag++raw) 0 = .ok (xs[i].1, stepValue xs[i].2)) :
     wordsIn f ((left++tag)++raw++tail) =
-      .ok ((xs.modify i (fun r => (r.1,r.2 ||| nodeflib))) ++ [(0,terminal)]) := by
-  let step (r : WordRow) := (r.1,r.2 ||| nodeflib)
+      .ok ((xs.modify i (fun r => (r.1,stepValue r.2))) ++ [(0,terminal)]) := by
+  let step (r : WordRow) := (r.1,stepValue r.2)
   have selected (r : ByteArray) (size : r.size = f.width) (j : Nat) :=
     selected_cell f left (tag++r) tail i j start (by simp [tagSize,size]; omega)
   have neighbors (j : Nat) (h : j ≠ i) :
@@ -348,7 +348,7 @@ theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) :
   have parsed : prefixWords out = .ok (flagWords (xs++[(0,terminal)])) := by
     simp only [prefixWords,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
       show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
-    exact changed_table f left tag was raw tail xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
+    exact changedValueTable f left tag was raw tail (· ||| nodeflib) xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
   have pos : s.entry.file.pos + (2*i+1)*f.width = (head++(left++tag)).size := by
     simp [area,start,tagSize,Nat.add_mul,Nat.mul_comm,Nat.mul_assoc,Nat.add_assoc]
   have wrote : emit src [flagWrite f s.entry i (xs[i].2 ||| nodeflib)] = out := by
