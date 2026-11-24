@@ -58,7 +58,15 @@
       "ordinary_toolchain_and_lock": 6,
       "total_with_direct_release_authentication": 7697,
       "native_language": "C++",
-      "maintained_test_fixture_c_lines": 35
+      "maintained_test_fixture_c_lines": 35,
+      "production_reader_migration": {
+        "comparison_proof_lean": 304,
+        "frozen_source_replay_python": 46,
+        "direct_plus_this_proof": 7875,
+        "direct_plus_this_proof_and_replay": 7921,
+        "evidence": "compact-editor/active-table-source/lld-first/occurrence-inclusion/production.md",
+        "scope": "Adds the all-input migration guarantee from the previous production reader to the direct release. Uses the original source extracted from Git. The separate proof for an intermediate comparison reader and native package fixtures are excluded."
+      }
     },
     "proof_release": "compact-editor/resolution-note/repeat/direct-version-occurrences.json",
     "remaining_official_failures": [],
@@ -107,7 +115,8 @@
       "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
       "receipt": "compact-editor/active-table-source/lld-first/source-package/receipt.jsonl",
       "proof": "Wheel.construct returned the exact intermediate and final writes for two original executables, each with two path and ten dependency assignments. Moved programs returned 42 79. Withdrawing the new provider gave exit 127."
-    }
+    },
+    "remaining_official_failures_scope": "Fixed-PATH executed cases. The separate LLD first-RUNPATH case fails on Lean and passes upstream."
   },
   "current_gate": {
     "status": "The ordinary editor at 4533b4dbc admits packed LLD version requirements and exact shared GNU parent records by their declared occurrences. The 312-byte package, both 320/440-byte controls and all nine versioned calls pass. The existing public constructor predicts two LLD package edits byte for byte. First RUNPATH on the unprepared upstream LLD executable still refuses.",
