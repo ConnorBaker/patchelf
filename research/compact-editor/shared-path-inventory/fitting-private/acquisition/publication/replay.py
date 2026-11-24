@@ -24,7 +24,21 @@ def git(repo, *args):
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
-def exercise(temp, editor, env):
+POSIX = "dddfd3e8ff7a36963247fffe8920ee9b97792136"
+POSIX_NATIVE = "a6708e5387e4040dd034ac4eded25a188ef666ab1f521330b5ebb0cfc69aad19"
+
+def denied_write(tool, src):
+    blocked = src.with_name("read-only.so")
+    shutil.copyfile(src,blocked)
+    blocked.chmod(0o444)
+    if os.access(blocked,os.W_OK):
+        return
+    r = subprocess.run([tool,"--set-rpath","$ORIGIN/new",blocked],capture_output=True)
+    assert r.returncode == 1 and not r.stdout and b"permission denied" in r.stderr and os.fsencode(blocked) in r.stderr
+    assert blocked.read_bytes() == src.read_bytes()
+    print("read-only in-place SET returned 1 with the permission diagnostic and original file")
+
+def exercise(temp, editor, env, native):
     spec = importlib.util.spec_from_file_location("fit_package", HERE.parents[1]/"check.py")
     fix = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(fix)
@@ -33,13 +47,15 @@ def exercise(temp, editor, env):
     fix.providers(install)
     shutil.copytree(install/"new", install/"other")
     tool = editor/".lake/build/bin/patchelf"
-    assert digest(tool) == NATIVE
+    assert digest(tool) == native
     for label,delta,before in [("leading",0,36),("directory",8,111)]:
         src = install/(label+".so")
         fix.build(install,src,0,False,True)
         _,va,_,_ = fix.facts(src.read_bytes())
         fix.build(install,src,va+delta,False,True)
         assert fix.guest(src) == (17,before)
+    if native == POSIX_NATIVE:
+        denied_write(tool,install/"leading.so")
     cases = [("leading","new",36,True),("directory","new",111,False),("directory","other",111,True)]
     published = []
     for label,directory,before,fits in cases:
@@ -81,11 +97,11 @@ def exercise(temp, editor, env):
 def main(temp,args):
     product = temp/"editor"
     product.mkdir()
-    run("tar","-xf","-","-C",product,input=git(ROOT,"archive",SOURCE+":editor"))
+    run("tar","-xf","-","-C",product,input=git(ROOT,"archive",(POSIX if args.posix else SOURCE)+":editor"))
     if args.product:
         for file in product.rglob("*.lean"):
             assert (args.product/file.relative_to(product)).read_bytes() == file.read_bytes()
-        for n in ("lean-toolchain","Editor/output.c"):
+        for n in ("lean-toolchain", "Editor/output.cpp" if args.posix else "Editor/output.c"):
             assert (args.product/n).read_bytes() == (product/n).read_bytes()
         product = args.product
     else:
@@ -95,19 +111,23 @@ def main(temp,args):
         path = temp/(module+".lean")
         path.parent.mkdir(exist_ok=True,parents=True)
         path.write_bytes(git(args.batteries,"show",BATT+":"+module+".lean"))
-    (temp/"OneInput.lean").write_bytes(git(ROOT,"show",ONE+":editor/proofs/OneInput.lean"))
+    (temp/"OneInput.lean").write_bytes(git(ROOT,"show",(POSIX if args.posix else ONE)+":editor/proofs/OneInput.lean"))
     shutil.copyfile(HERE.parents[2]/"no-clobber/owner-move/source-proof/Frame.lean", temp/"Frame.lean")
     run("patch","-s","-o",temp/"Reader.lean",HERE.parent/"DirectFrame.lean",HERE/"image.patch",cwd=temp)
     for module in ["Winner","Source","Public","Roster","Complete","Check","Audit"]:
         shutil.copyfile(HERE/(module+".lean"),temp/(module+".lean"))
+    if args.posix:
+        run("patch","-s","Public.lean",HERE/"posix.patch",cwd=temp)
     for module in ["Batteries/Lean/LawfulMonad","Batteries/Tactic/OpenPrivate","OneInput","Winner","Source",
                    "Public","Roster","Complete","Frame","Reader","Check","Audit"]:
-        run("lean","-j1","-DwarningAsError=true","-o",module+".olean",module+".lean",cwd=temp,env=env)
+        budget = ["-DmaxHeartbeats=1500000"] if args.posix and module == "Source" else []
+        run("lean","-j1",*budget,"-DwarningAsError=true","-o",module+".olean",module+".lean",cwd=temp,env=env)
     run("leanchecker","--fresh","Audit",cwd=temp,env=env)
-    exercise(temp,product,env)
+    exercise(temp,product,env,POSIX_NATIVE if args.posix else NATIVE)
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--posix",action="store_true",help="rebind all laws to the normal byte-argv entry at dddfd3e8f")
     parser.add_argument("--product",type=lambda p: Path(p).resolve(),help="reuse the exact built 1f43 editor")
     parser.add_argument("--batteries",type=Path,default=Path.home()/"Packages/mathlib4/.lake/packages/batteries")
     with tempfile.TemporaryDirectory(prefix="patchelf-fitting-file-") as work:
