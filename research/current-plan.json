@@ -50,7 +50,8 @@
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "7994ad98fd65876f45d3f6593ebc7677bd12273b"
+    "proof_distribution": "7994ad98fd65876f45d3f6593ebc7677bd12273b",
+    "suite_receipt_sha256": "b3f7519c40dcdb41a69cb712f76129792e14a35610baf5d6640978f710999770"
   },
   "current_gate": {
     "status": "7994ad98f installs a first SONAME, RPATH or RUNPATH with the old-section modifier on qualifying packages. The original named and effective section extents survive. The clean 27-root release costs 3,988 ordinary or 6,793 total Lean lines, 7,150 with authenticated inputs. This adds 57 ordinary lines and four proof support lines versus the 26-root release. Fixed-profile stock is 63/2/10 versus upstream 65/0/10. All maintained cases passed, with 678 editor calls, 98 guest runs and ten Nix scans. A repaired wheel and five Conda builds exercised relocation. A default i386 link still refuses on first flagged insertion. The new insertion law is on-success.",

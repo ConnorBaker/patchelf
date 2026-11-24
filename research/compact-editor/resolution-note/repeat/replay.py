@@ -39,7 +39,12 @@ def selected_status():
     """Resolve the live plan against the independent suite and proof release."""
     research = REPO / "research"
     selected = json.loads((research / "current-plan.json").read_text())["production_current"]
-    suite = json.loads((research / selected["suite"]).read_text())
+    ledger = research / selected["suite"]
+    suite = json.loads(ledger.read_text())
+    receipt = (research / selected["suite_receipt"]).resolve()
+    if receipt != (ledger.parent / suite["supplementary_evidence"]["current_receipt"]).resolve():
+        raise ValueError("plan and suite ledger refer to different package test receipts")
+    checked(receipt, selected["suite_receipt_sha256"])
     manifest = (research / selected["proof_release"]).resolve()
     if manifest.parent != HERE:
         raise ValueError(f"unrecognized proof release: {manifest}")
