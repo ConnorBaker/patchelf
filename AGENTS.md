@@ -8,7 +8,7 @@ The [live plan](research/current-plan.json) names the selected product, current 
 
 ## Current review correction
 
-A 206-line cut lost a wheel operand law (146 and 147 distinguished absolute and relative paths). Restoring it saved 48 direct lines. A SET can release 13 bytes beyond its first assignment. Another raw edit loaded the requested provider but failed the public named read. Check SET and SHRINK against their actual owners. Freeze the proof build when concurrent Lake jobs replace its interfaces. [Source and package comparisons](research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/geometry.md)
+A 206-line cut lost the wheel operand law (146/147). Only 48 lines survived. SET can free 13 extra bytes or fail a named read on a working loader edit. A last-wins table hid an earlier cache owner. SHRINK and standalone BUILD refused at different phases. Price the whole caller and freeze Lake inputs to avoid mixed facets. [SET cases](research/compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/geometry.md) · [Cache case](research/current-plan.json)
 
 On a package edited again after GNU strip, read the original program table through the loader that elects it. A Nix executable kept its table at 0x45e000 after the file offset moved to 0x4a000. The affine guess read BSS. Check the moved package’s actual work and which earlier placement won. [Loader sources and Nix package](research/compact-editor/raw-argv/x86-host/upstream-scripts/resident-7913/README.md)
 

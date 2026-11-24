@@ -1,0 +1,16 @@
+--- a/research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/Dropped.lean
++++ b/research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/Dropped.lean
+@@ -4,4 +4,5 @@
+ open Editor Editor.Header ResolutionNote FileReading
+ open private zeros unreferenced storage from Editor.ResolutionNote
++open private namedView? from Editor.ResolutionView
+ namespace CachedSource
+ set_option linter.unusedSimpArgs false
+@@ -33,5 +34,6 @@
+     (named : Section.named? out sectionName = .ok none) (table : Section.rows out true = .ok (pt,ps))
+     (noNotes : ∀ p ∈ ps, p.kind ≠ 4) : inspect out = .ok ⟨none,[]⟩ := by
+-  simp only [inspect,named,table,Option.map_none,bind,Except.bind]
++  have selected : namedView? (View.source out) = .ok none := named
++  simp only [inspect,inspectView,selected,table,Option.map_none,bind,Except.bind]
+   rw [←Array.forIn_toList,skipped]
+   · rfl

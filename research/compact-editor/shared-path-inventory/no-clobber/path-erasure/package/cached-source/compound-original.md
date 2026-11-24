@@ -44,3 +44,14 @@ With the selected native and SDK on PATH, run the following from the rebased rep
 ```sh
 python3 research/compact-editor/shared-path-inventory/no-clobber/path-erasure/package/cached-source/drop-original.py --compound
 ```
+
+## Whole-command comparison with shared file views
+
+Using the same renderer and file-view reader in the executable and the source construction costs twelve extra ordinary lines. The BUILD constructor and its projection shrink by 42. Compiling the *whole* file law caught an additional dependency. The erasure proof unfolded the old reader. Using the new reader's named-section equation restores that proof in two lines. Every other registered and compound client compiled. The running comparison used the same two inputs and outputs, observed both providers and pixels, traced the successive filesystem operations, and exercised a denied write on each read-only input. The constructor comparison proves all previous admissions and refusals give the same result. [BUILD comparison](reused-build.md) · [Erasure adapter](build-dropped.patch) · [Public source entry](PngPackage.lean)
+
+| Distribution | Ordinary Lean | Registered graph | Additional compound source | Combined Lean | Direct source with native adapter, Lake and proof support |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Released editor plus complete source constructor | 4,179 | 7,302 | 716 | 8,018 | 8,281 |
+| Shared renderer and file views plus the same constructor | 4,191 | 7,314 | 676 | 7,990 | 8,253 |
+
+Both totals precede any new registration. They each exclude the separate 162-line broader SET law. Adding it to either portfolio costs those additional lines. The 28-line saving is relative to having this full compound guarantee on both implementations. The candidate's native SHA-256 is `93edd8936caa70ea1ef4a1405d4c35dee068c53f915b8f284b954826bc5fe2fb`. Its package checks and fresh kernel audit apply to this binary and sources. The release at `dcf73c108` retains its own stock-script receipt. Use `python3 drop-original.py --shared` with the pinned Lean SDK on PATH to rebuild the compared editor and proof graph and execute the two public package checks.

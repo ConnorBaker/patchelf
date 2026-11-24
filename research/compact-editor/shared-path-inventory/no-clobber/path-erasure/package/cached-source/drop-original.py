@@ -87,22 +87,38 @@ def verify(g):
                 assert combined.read_bytes()[pos:pos+size] == a[pos:pos+size]
                 assert digest(combined) == "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4"
 
-compound = sys.argv[1:] == ["--compound"]
+shared = sys.argv[1:] == ["--shared"]
+compound = shared or sys.argv[1:] == ["--compound"]
 if sys.argv[1:] and not compound:
-    raise SystemExit("usage: drop-original.py [--compound]")
-assert digest(editor) == "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
+    raise SystemExit("usage: drop-original.py [--compound | --shared]")
+if not shared:
+    assert digest(editor) == "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
 with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     stage = Path(tmp)
     archived = subprocess.check_output(["git","-C",repo,"archive",revision,"editor"])
     with tarfile.open(fileobj=io.BytesIO(archived),mode="r:") as archive:
         archive.extractall(stage,filter="data")
+    optional = here
+    if shared:
+        optional = stage/here.relative_to(repo)
+        optional.mkdir(parents=True)
+        for name in ("Dropped.lean", "ReusedCacheViews.lean", "ReusedCacheConstruction.lean"):
+            shutil.copyfile(here/name, optional/name)
+        for patch in ("build-renderer.patch", "build-views.patch", "build-dropped.patch"):
+            subprocess.run(["git", "apply", here/patch], cwd=stage, check=True)
     proofs = stage/"editor/proofs"
     battery = proofs/".lake/packages/batteries"
     battery.parent.mkdir(parents=True)
     subprocess.run(["git","clone","-q","--shared",repo/"editor/proofs/.lake/packages/batteries",battery],check=True)
     pin = json.loads((proofs/"lake-manifest.json").read_text())["packages"][0]["rev"]
     subprocess.run(["git","-C",battery,"checkout","-q","--detach",pin],check=True)
-    goals = ["NixPackage","Snapshot"] if compound else ["PathConstruction"]
+    if shared:
+        goals = ["Audit"]
+        subprocess.run(["lake", "build", "patchelf"], cwd=stage/"editor", check=True)
+        editor = stage/"editor/.lake/build/bin/patchelf"
+        assert digest(editor) == "93edd8936caa70ea1ef4a1405d4c35dee068c53f915b8f284b954826bc5fe2fb"
+    else:
+        goals = ["NixPackage","Snapshot"] if compound else ["PathConstruction"]
     subprocess.run(["lake","build",*goals],cwd=proofs,check=True)
     lean_path = subprocess.check_output(["lake","env","printenv","LEAN_PATH"],cwd=proofs,text=True).strip()
     lean_env = os.environ|{"LEAN_PATH":str(stage)+":"+lean_path}
@@ -113,10 +129,17 @@ with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
         name = module+".lean"
         source = (repo/"research/compact-editor/resolution-note/first-build/affine-resource/ordered-programs"/name
                   if module == "PngPlacement" else here/name)
+        if shared and (optional/name).exists():
+            source = optional/name
         shutil.copyfile(source,stage/name)
         subprocess.run(["lean","-DwarningAsError=true","-o",module+".olean",name],cwd=stage,env=lean_env,check=True)
-    for root_module in (["PngClient"] if compound else ["Original"]):
-        subprocess.run(["leanchecker","--fresh",root_module],cwd=stage,env=lean_env,check=True)
+    root_module = "PngClient" if compound else "Original"
+    if shared:
+        root_module = "SharedPublication"
+        (stage/"SharedPublication.lean").write_text("import Audit\nimport PngClient\n")
+        subprocess.run(["lean", "-o", "SharedPublication.olean", "SharedPublication.lean"],
+                       cwd=stage, env=lean_env, check=True)
+    subprocess.run(["leanchecker","--fresh",root_module],cwd=stage,env=lean_env,check=True)
     def prepared(g):
         if compound:
             runpy.run_path(str(here/"compound-original.py"))["verify"](g,here/"CompoundCases.lean",lean_env)
