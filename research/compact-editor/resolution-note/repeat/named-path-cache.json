@@ -1,0 +1,55 @@
+{
+  "extends": "package-debug",
+  "commit": "18b26c3642f3080770eb446515201fa425719737",
+  "editor_sha256": "b75db648d92d36defec6c990f74a05c3441ebaad5a3bb00725ed4ab41120e03a",
+  "sources": {
+    "Editor/Dynamic.lean": "96ee174230f008c73a93ea091ce00a054016d8397d600fedadd9440bb1ccd271",
+    "Editor/ResolutionCache.lean": "93a088aa79e3852ee3ed79a498420aed3b680f43cc662fe76d297daeea823afd",
+    "Editor/ResolutionNote.lean": "987cc28a80b4ee016800a2308631b754e78c2e5ae5d61f40c5559c25363e4478"
+  },
+  "interfaces": {
+    "Editor/Dynamic.olean": "11e71fb363b38d85e7103f2405e4885447b59d1631e9525702a2aa28cb697ed8",
+    "Editor/DynamicPrefixProof.olean": "85f07b5bf55b305aaceaca846d6fca6daccb74f90fde0c886bb5bca1971444a6",
+    "Editor/Interpreter.olean": "92f2832e7381f612af75d253feb7947813730b763046b4479eeeaf5a032868bd",
+    "Editor/ResolutionCache.olean": "5f8fe72a621058a1d335d41cebbef0361bd9f1d62c73d39863402b894f890cd3",
+    "Editor/ResolutionNote.olean": "af9f2704ed20ec82785a0f72ce92b3293ef31aa2c04f0b57104cfc3775032d71",
+    "Editor/SymbolRename.olean": "3acef5fada4186ef4f24c59b955fda68276ae2339f2b564fe65d4f9816ccdcfd",
+    "Editor/SymbolVersion.olean": "94eeba63c05e84e72c7e6a405c44c366e4621ba1ded8b43f39545d617315cb1b",
+    "Main.olean": "5228958fb367cbef1aed95776d40a7814574c5206244d429b7f32f443f5e3a8f",
+    "Editor/TerminalRow.olean": "ba2542aa5c37a58198c15c816338b7ab51fd706934a66af9ef9f01c3c971e3d5"
+  },
+  "proof_interfaces": {
+    "Audit.olean": "9756d699a8f1384d3eaa471527b0553bfdc413ae4237cfe03b51ad66412a3fe6",
+    "Published.olean": "761e14b287e61ba721ea5b7334e7c0d00848834bffc1af38a0c391c8d3dd42bd",
+    "Warning.olean": "732ff5a43cce76a939029b134f77100d8d6913dfd60b2a846304ab2958a04c09"
+  },
+  "additional_proofs": {
+    "Warning": "../section-owners/absent/joined/refined/proofs/Warning.lean"
+  },
+  "audit_imports": [
+    "Editor.TerminalRow",
+    "NoSort",
+    "ClearFile",
+    "Warning"
+  ],
+  "additional_roots": [
+    "Editor.Dynamic.insertPath_reads",
+    "TerminalRow.insert",
+    "TerminalRow.atStop",
+    "CommandLaw.noSort",
+    "CommandLaw.clear_fixed",
+    "Editor.Dynamic.insertName_reads",
+    "TerminalRow.write_away",
+    "CommandLaw.build_mode",
+    "CommandLaw.build_deferred_mode",
+    "CommandLaw.noDefaultLib_mode",
+    "CommandLaw.clear_fixed_mode",
+    "CommandLaw.build_no_search"
+  ],
+  "proof_lines": {
+    "Warning": 31
+  },
+  "proof_sources": {
+    "Warning": "cf2c118beb0d50640728deb06b3286cb1b3febfc4b8351253c5be83c1744a206"
+  }
+}

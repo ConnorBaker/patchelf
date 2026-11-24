@@ -3,18 +3,22 @@ open Editor Editor.ResolutionSearch CommandLaw
 open private change from Main
 open private optsCache from Published
 
-/-- Without a run path or an existing note, the whole invocation exits successfully
+/-- Without libraries or a run path and with no existing note, the whole invocation exits successfully
     in the world after the actual warning, even when stderr rejected its bytes. -/
-theorem CommandLaw.build_no_dirs (file : String) (plain : file.startsWith "-" = false)
+theorem CommandLaw.build_no_search (file : String) (plain : file.startsWith "-" = false)
     (read : readFileMode file w = .ok (d,src) w') (head : Header.check src = .ok ())
-    (names : Dynamic.namedNames? src = .ok (some ns)) (empty : directories ns = [])
+    (names : Dynamic.namedNames? src = .ok (some ns)) (empty : (∀ r ∈ ns, r.1 ≠ 1) ∨ directories ns = [])
     (marker : Dynamic.cacheMarker src = false) :
     let warn := IO.eprintln "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written"
     main ["--build-resolution-cache",file] w = .ok 0 (warn.toBaseIO w').state := by
   let warn := IO.eprintln "warning: --build-resolution-cache: no DT_NEEDED entries or run path to resolve; no cache written"
   have miss (trace) : descriptor ns trace = pure (.error "no DT_NEEDED entries or run path to resolve") := by
-    unfold directories at empty
-    simp only [descriptor,resolve,empty,List.isEmpty_nil,Bool.or_true,ite_true]
+    rcases empty with noNeeded | noDirs
+    · have missing : ns.filterMap (fun (t,n) => if t == 1 then some n else none) = [] :=
+        List.filterMap_eq_nil_iff.mpr (fun ⟨t,n⟩ h => by simp [noNeeded (t,n) h])
+      simp only [descriptor,resolve,missing,List.isEmpty_nil,Bool.true_or,ite_true]
+    · unfold directories at noDirs
+      simp only [descriptor,resolve,noDirs,List.isEmpty_nil,Bool.or_true,ite_true]
   have act : change src (fileCommand (some file) true none false {} d) =
       (do discard warn.toBaseIO; return src) := by
     cases d <;> simp [change,fileCommand,head,IO.ofExcept,ByteArray.isEmpty,ResolutionCache.build,names,miss,marker,warn] <;> rfl
