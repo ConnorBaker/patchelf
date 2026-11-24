@@ -1,37 +1,59 @@
+"""Read the active glibc ELF64 link map and the four originally exported objects."""
 import ctypes as c
 import json
 from pathlib import Path
 import sys
-lib = c.CDLL(str(Path(sys.argv[1]).resolve()))
+
+
 class Dynamic(c.Structure):
-    _fields_ = [('tag',c.c_int64),('value',c.c_uint64)]
+    _fields_ = [('tag', c.c_int64), ('value', c.c_uint64)]
+
+
 class LinkMap(c.Structure):
-    _fields_ = [('base',c.c_size_t),('name',c.c_char_p),('dynamic',c.POINTER(Dynamic))]
-system = c.CDLL(None)
-system.dlinfo.argtypes = [c.c_void_p,c.c_int,c.POINTER(c.POINTER(LinkMap))]
-m = c.POINTER(LinkMap)()
-assert system.dlinfo(lib._handle,2,c.byref(m)) == 0
-world=m.contents
-rows={}
-for i in range(128):
-    d=world.dynamic[i]
-    if d.tag==0: break
-    rows[d.tag]=d.value
-else: raise RuntimeError('unterminated DYNAMIC')
-def readable(p,n):
-    for line in Path('/proc/self/maps').read_text().splitlines():
-        span,perm,*_=line.split()
-        if perm.startswith('r'):
-            lo,hi=(int(v,16) for v in span.split('-'))
-            if lo<=p and p+n<=hi:return True
-    return False
-def pointer(v,n):
-    for p in [v,world.base+v]:
-        if readable(p,n):return p
-    raise RuntimeError('unmapped pointer')
-pool=c.string_at(pointer(rows[5],rows[10]),rows[10])
-ver=c.c_uint32.from_address(pointer(rows[0x6ffffffe],8)+4).value
-indexes=[rows[1],rows[14],ver,rows[29]]
-objects=[c.c_uint16.in_dll(lib,k) for k in ['seen_needed','seen_soname','seen_version','seen_path']]
-data=dict(file=sys.argv[1],result=lib.call(),size=Path(sys.argv[1]).stat().st_size,pool=len(pool),dynamic=c.addressof(world.dynamic.contents)-world.base,index=indexes,words=[x.value for x in objects],offsets=[c.addressof(x)-world.base for x in objects],names=[pool[i:pool.index(0,i)].decode() for i in indexes])
-print(json.dumps(data))
+    _fields_ = [('base', c.c_size_t), ('name', c.c_char_p), ('dynamic', c.POINTER(Dynamic))]
+
+
+def address(value, size, base):
+    """glibc may already have added the load base to the dynamic pointer."""
+    for candidate in (value, base + value):
+        for line in Path('/proc/self/maps').read_text().splitlines():
+            span, permissions, *_ = line.split()
+            start, end = (int(n, 16) for n in span.split('-'))
+            if permissions.startswith('r') and start <= candidate and candidate + size <= end:
+                return candidate
+    raise ValueError('dynamic pointer outside readable mappings')
+
+
+def observe(path):
+    lib = c.CDLL(str(path.resolve()))
+    system = c.CDLL(None)
+    system.dlinfo.argtypes = [c.c_void_p, c.c_int, c.POINTER(c.POINTER(LinkMap))]
+    handle = c.POINTER(LinkMap)()
+    assert system.dlinfo(lib._handle, 2, c.byref(handle)) == 0  # RTLD_DI_LINKMAP
+    mapping = handle.contents
+    needed, strtab, strsz, soname, runpath, verneed = 1, 5, 10, 14, 29, 0x6ffffffe
+    rows = {}
+    for i in range(128):
+        entry = mapping.dynamic[i]
+        if entry.tag == 0:
+            break
+        if entry.tag in (needed, strtab, strsz, soname, runpath, verneed):
+            if entry.tag in rows:
+                raise ValueError('fixture requires a single occurrence of each selected tag')
+            rows[entry.tag] = entry.value
+    else:
+        raise ValueError('unterminated DYNAMIC in fixture')
+
+    pool = c.string_at(address(rows[strtab], rows[strsz], mapping.base), rows[strsz])
+    version = address(rows[verneed], 8, mapping.base)
+    indices = [rows[needed], rows[soname], c.c_uint32.from_address(version + 4).value, rows[runpath]]
+    names = ('seen_needed', 'seen_soname', 'seen_version', 'seen_path')
+    objects = [c.c_uint16.in_dll(lib, name) for name in names]
+    return dict(file=str(path), result=lib.call(), size=path.stat().st_size, pool=len(pool),
+                dynamic=c.addressof(mapping.dynamic.contents) - mapping.base, index=indices,
+                words=[obj.value for obj in objects], offsets=[c.addressof(obj) - mapping.base for obj in objects],
+                names=[pool[i:pool.index(0, i)].decode() for i in indices])
+
+
+if __name__ == '__main__':
+    print(json.dumps(observe(Path(sys.argv[1]))))
