@@ -1,5 +1,6 @@
 """Read versioned definitions and relocated pointers through the native loader after a public rename."""
 from pathlib import Path
+import os
 import struct
 
 
@@ -28,6 +29,13 @@ def symbol_names(file, sections):
 def check(reference, compact, work, library, sections, run):
     d = work / 'versioned-symbols'
     d.mkdir()
+    mapping = d / os.fsdecode(b'map-\xff')
+    for contents, error in ((b'a\xfe b\na\xfe c\n', b":2: Name 'a\xfe' appears twice in the map file"),
+                            (b'a b@\xfe\n', b':1: Name pair contains version tag: a b@\xfe')):
+        mapping.write_bytes(contents)
+        for tool in (reference, compact):
+            result = run([tool, '--rename-dynamic-symbols', mapping, '--help'], ok=False, text=False)
+            assert (result.returncode, result.stdout, result.stderr) == (1, b'', b'patchelf: ' + os.fsencode(mapping) + error + b'\n')
     probe = d / 'lookup'
     run(['cc', '-Wall', '-Werror', Path(__file__).with_name('rename_lookup.c'), '-ldl', '-o', probe])
     for style in ('gnu', 'sysv', 'both'):

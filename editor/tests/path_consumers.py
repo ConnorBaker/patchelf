@@ -95,6 +95,19 @@ def raw_directory(reference, compact, work, d, run, name, library):
     operand, source, output = (d/n for n in ('raw-path', 'raw-source', 'raw-output'))
     operand.write_bytes(path)
     run([reference, '--set-rpath', '@'+str(operand), '--output', source, work/'original'])
+    neighbor = d / 'first-�'
+    neighbor.mkdir()
+    library(neighbor/name, 'int package_value(void){return 53;}', '-Wl,-soname,'+name)
+    for tool in (reference, compact):
+        for directory, value in ((first, 13), (neighbor, 53)):
+            spelling = os.fsencode(directory)
+            args = ['--set-rpath', spelling, '--output', output, source]
+            run([tool, *args], text=False)
+            bare = output.read_bytes()
+            assert run([tool, '--print-rpath', *args], text=False).stdout == path + b'\n'
+            assert output.read_bytes() == bare
+            assert run([tool, '--print-rpath', output], text=False).stdout == spelling + b'\n'
+            assert run([work/'load', output]).stdout == f'{value}\n'
     for winner, value in ((first, 13), (second, 37)):
         assert run([work/'load', source]).stdout == f'{value}\n'
         for tool in (reference, compact):
