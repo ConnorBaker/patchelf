@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T18:34:08Z",
+  "updated_utc": "2026-11-24T18:38:33Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -43,7 +43,7 @@
       "native_c": 120,
       "lake": 18,
       "python_test_files": 25,
-      "maintained_python_test_lines": 4742,
+      "maintained_python_test_lines": 4789,
       "direct_proof_package_support": 121,
       "total_editor_and_direct_proof_package": 7488,
       "ordinary_toolchain_and_lock": 6,
@@ -61,6 +61,13 @@
       "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/README.md",
       "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/conda/result.json.gz",
       "scope": "Offline conda-build default Linux fixup, install, physical move, withdraw and restore the private versioned provider, reinstall at a second prefix. Native executable and shared library match upstream byte for byte."
+    },
+    "targeted_test": {
+      "commit": "acd2ee2a45437d759f2c2efe886893ea0d599bdb",
+      "file": "../editor/tests/relocated_package.py",
+      "same_binary_sha256": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+      "scope": "Both supported group invocations passed. The ordinary current invocation edits a GNU library in-place, prints the original dependency when requested and executes both products with independent byte readers. The earlier four-group receipt uses its original test tree.",
+      "packet": "compact-editor/shared-path-inventory/ordered-resident/maintained/README.md"
     }
   },
   "current_gate": {
@@ -647,7 +654,7 @@
         "selected_distribution": "32e0f83fbb1f5ac9df6980460490c8deed43cbdc",
         "registered_entry": "OrderedNames.file",
         "registered_type_sha256": "9bcb85f979e4ed73c25a92aabc8d2a5e664e2a9430ee181f0a20ec63564a55ee",
-        "proof_comparison": "compact-editor/shared-path-inventory/ordered-resident/shared-file/"
+        "proof_comparison": "compact-editor/shared-path-inventory/ordered-resident/shared-file/README.md"
       },
       "output_diagnostics": {
         "evidence": "compact-editor/header-diagnostics/file-order/publication/README.md",

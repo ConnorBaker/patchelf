@@ -28,3 +28,5 @@ with tempfile.TemporaryDirectory() as tmp:
                               w, c.library, c.run, c.readelf, c.dynamic, c.OLD, c.NEW)
 PY
 ```
+
+The integrated test at `acd2ee2a4` adds 47 net lines. The main test passes its numeric DYNAMIC reader by keyword. The earlier four-group runner can still call the original signature. Both invocation forms were replayed on the selected binary, and the normal entry ran the new case.
