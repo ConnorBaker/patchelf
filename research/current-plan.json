@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T04:01:09Z",
+  "updated_utc": "2026-11-24T04:10:09Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,7 +8,7 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected ce4c81d58 on Lean 4.36.0-rc2. Its first RUNPATH preserves a versioned package’s original debugger reading and resolves its private provider. Official seed 2085591 gives 52 passes, 13 failures and ten skips vs C++ 65 passes and ten skips. The parser recognizes 31/34 spellings. Cost is 3268 ordinary Lean lines, 4027 with seven registered proofs, 4159 with the constructive numeric terminal-row proof, plus 66 C and 16 Lake lines. Full parity, a small whole editor at matched guarantees, and source-to-publication on this family remain open.",
+    "status": "Selected 1c88b14c7 recognizes 32/34 spellings. First RUNPATH preserves the debugger reading. --no-sort preserves original header order. Seed 2085591 gives 52 passes, 13 failures and ten skips vs C++ 65 passes and ten skips. The command is 3269 Lean lines plus 66 C, and 4164 Lean including the file, provider, ordinal and terminal source proofs. Lake configuration is 16 lines. Original-source publication, full parity and whole-editor concision remain open.",
     "next_action": "Compare the outstanding public switches against actual upstream consumers. For the proof cost, compare a shared stopped-table splice on the actual decoder with the combined head and terminal proofs. For changed RUNPATH, compose pool placement with the selected row realization and argv/file publication from an independently useful original. Check the package where the old debugger slot is live. Foreign support also needs a loader interpretation and placement that preserve the package, observed header count and eligible Nix references.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
@@ -53,13 +53,13 @@
         "Editor/SymbolRename.lean": 82,
         "Editor/SymbolVersion.lean": 70,
         "Editor/Versions.lean": 44,
-        "Main.lean": 261
+        "Main.lean": 262
       },
       "native_c": 66,
       "lake_configuration": 16,
       "test_python": {
         "armhf_prefix.py": 150,
-        "comparison.py": 523,
+        "comparison.py": 555,
         "debug_permissions.py": 186,
         "deletion.py": 160,
         "dynamic_objects.py": 108,
@@ -113,7 +113,7 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 3803,
+      "runtime_and_proof_physical_lean": 3804,
       "previous_product": {
         "commit": "1dd9b310f4dea7cbfd5add344ca2754d6a0d37f0",
         "plan": "d78afef7f:research/current-plan.json",
@@ -122,7 +122,7 @@
         "full_upstream_suite": "52 passed, 13 failed, 10 skipped",
         "receipt_source": "d78afef7f:editor/tests/upstream-suite.json"
       },
-      "source": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
+      "source": "1c88b14c7cec93b97b34cf4491a84e659164c026",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
@@ -144,13 +144,13 @@
           "failed": 13,
           "skipped": 10
         },
-        "receipt_sha256": "cc6c2191a81a03a1d72d4ef9d313bfdd17c6cea78c4e37bf19355644b2fe51d2",
-        "compact_native_sha256": "515566010fb0ac5786266efc54fe4fd5b84c9c3a5402e2988ce2c187204450ff",
-        "source": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
-        "package_receipt_sha256": "d69542cac493574d3e09ef853816a93a81e52da62b2b46ec59b10dd11cc960e7",
-        "suite_source": "5bbb618e5a088928966e9aef54f7eb58a141da95"
+        "receipt_sha256": "2e6cda200bab4cdda1b994c785e22653f11b26dc52350e6a46f9ac70e0245fb7",
+        "compact_native_sha256": "8570432d6522d33a00a0bb79f23709cf4409b8e7ddae82cfa903f7061524a061",
+        "source": "1c88b14c7cec93b97b34cf4491a84e659164c026",
+        "package_receipt_sha256": "00a3d6bab5f84cca1c40f78be21ff8f4c26f9507c1362496fe3bd880f8670b48",
+        "suite_source": "42f97b65fc025e80b624417a23d04d2d38631d13"
       },
-      "verification": "Product rebuild matched 51556601. Final maintained comparison ran 584 Lean and 347 C++ invocations, 98 QEMU guests, 10 NAR scans and 236 readelf calls. Root checked all 24 product and 24 test hashes. All 147 fixed-seed paired commands retained outputs, modes, streams and exit status. Root replayed the constructive numeric theorem, cases and ordinary native comparator. Seven registered Lean roots have a separate cold kernel replay.",
+      "verification": "Root rebuilt selected command, ran both GNU header-order comparisons and verified 24 product and 24 test hashes. Final suite ran 588 Lean and 351 C++ calls, 98 QEMU guests, ten NAR scans and 236 readelf calls. All 147 flagged calls matched prior unflagged files, modes and streams. All 97 edited guests returned 42.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -241,8 +241,8 @@
         "proof_commit": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
         "flags_evidence": "compact-editor/package-options/flags-proof.md"
       },
-      "ordinary_main_imports_physical_lean": 3268,
-      "test_python_source": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
+      "ordinary_main_imports_physical_lean": 3269,
+      "test_python_source": "1c88b14c7cec93b97b34cf4491a84e659164c026",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -374,28 +374,29 @@
         "existing_flags_source": "ExistingFlag implies the ordinary setter returns a specific changed file with the requested full fresh prefix. Literal main under positional argv and successful read/write returns 0 and supplies a prefix whose last FLAGS_1 has bit 0x800. Four GNU format pairs, two admitted byte neighbors and one refused changed-byte observer. Installed /usr/bin/true qualifies at ordinal 22; actual edit changes byte 64969 and disables default libc search."
       },
       "maintained_union": {
-        "ordinary_product": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
+        "ordinary_product": "1c88b14c7cec93b97b34cf4491a84e659164c026",
         "original_file_proof_commit": "ce4c81d585439b8e5a2bf801e96b0d447bc9a84c",
-        "ordinary_lean": 3268,
+        "ordinary_lean": 3269,
         "debug_and_existing_flags_lean": 353,
         "paired_public_lean": 203,
         "clear_encoded_halfword_lean": 21,
-        "total_lean": 4159,
+        "total_lean": 4164,
         "native_c": 66,
         "lake_lean": 16,
         "generic_pair_at_same_public_statements": 209,
         "scope": "Project source for the ordinary command and seven registered roots plus the constructive numeric insertion proof. The latter includes 100 terminal lines and 32 codec lines. Fixtures, comparison designs, harnesses and external libraries are separate.",
         "paired_replay": "compact-editor/resolution-note/repeat/terminal-path.json",
-        "field_and_public_proof_subtotal": 3845,
+        "field_and_public_proof_subtotal": 3850,
         "first_provider_lean": 182,
         "first_provider_proof": "../editor/Editor/SearchPath/FirstProvider.lean",
         "first_provider_dependencies": "Init.Data.List.SplitOn.Lemmas on selected 4.36.0-rc2. Batteries supplies the independent argv proofs with access to private declarations.",
         "previous_paired_file_proof_commit": "feacb925e4af0d5478e33ad4396045d74c6d803b",
         "historical_file_client_costs": "compact-editor/resolution-note/repeat/file-clients.json",
         "paired_file_proof_commit": "37f17a9dd0acd4c3209604f415e86246225133ba",
-        "registered_proof_total": 4027,
+        "registered_proof_total": 4032,
         "terminal_stage_proof_lean": 132,
-        "terminal_stage_evidence": "compact-editor/foreign-path-inventory/terminal-row/Terminal.lean"
+        "terminal_stage_evidence": "compact-editor/foreign-path-inventory/terminal-row/Terminal.lean",
+        "no_sort_file_law_lean": 4
       },
       "package_path_review": {
         "product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
@@ -455,6 +456,14 @@
         "source_obligation": "Matched section and program dynamic tables, active source cells and original NULL, one following cell in declared capacity, frame conditions, bounded index and original row permission imply the actual numeric insertion equals the constructed file. This applies after string placement. The general source-to-file implication remains open.",
         "package": "$ORIGIN/providers finds a versioned provider and retains the old debugger reading. Withdrawing the provider gives 127. A DSO reads DT_SYMENT 24 at the same address and returns 42. The longer object still refuses.",
         "rejected": "compact-editor/armhf-interpreter-prefix/joint-placement/powerpc/current/whole-suite/README.md"
+      },
+      "header_order": {
+        "source": "1c88b14c7cec93b97b34cf4491a84e659164c026",
+        "law": "compact-editor/layout-options/NoSort.lean",
+        "test": "compact-editor/layout-options/whole-suite/README.md",
+        "scope": "Leading --no-sort with a nonempty tail preserves the IO action. Two package consumers read the original headers and call provider 73.",
+        "additional_ordinary_lean": 1,
+        "additional_public_lean": 4
       }
     },
     "rename_comparison": {
