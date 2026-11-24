@@ -17,16 +17,6 @@ private theorem opts (file allowed : String) (plain : file.startsWith "-" = fals
     textOptions start (argv file allowed) = pure (some (config file allowed)) := by
   parseFileOptions plain [argv,config]
 
-private theorem buildChanged {src out : ByteArray}
-    (sn : Snapshot P ns hint readable) (names : namedNames? src = .ok (some ns))
-    (resolved : resolve (m := Id) hint readable ns = .ok desc)
-    (publishes : ResolutionNote.publish src desc none = .ok out) :
-    Observes P (ResolutionCache.build src none none) out := by
-  simp only [ResolutionCache.build,names,IO.ofExcept,pure_bind]
-  apply Observes.bind (g := fun _ => out) (resolved ▸ sn.observed none)
-  simp only [publishes,IO.ofExcept,pure_bind]
-  exact .pure
-
 /-- Name/byte resources after the two source-chosen phases of the final publisher. -/
 structure Final (original shortened : ByteArray) (target desc : ByteArray) where
   out : ByteArray
@@ -52,15 +42,19 @@ theorem restricted (file allowed : String) (r : Removed src) (target shorter : B
     (search : SearchPath.shrink (fun p => SearchPath.provider src p none) r.path (Wheel.selected r.names 1)
       (SearchPath.components allowed.toUTF8) none wr = .ok target atSnapshot)
     (sn : Snapshot P ns hint readable) (valid : P atSnapshot) :
-    ∃ t, P t ∧ mainBytes ((argv file allowed).map String.toUTF8) w = writeResult file f.out t := by
-  obtain ⟨t,built,ht⟩ := buildChanged sn names resolved f.publish _ valid
+    ∃ t, P t ∧ ResolutionSearch.descriptor ns none atSnapshot = .ok (.ok desc) t ∧
+      mainBytes ((argv file allowed).map String.toUTF8) w = writeResult file f.out t := by
+  obtain ⟨t,probed,ht⟩ := sn.observed none (by simp) atSnapshot valid
+  rw [resolved] at probed
+  have built : ResolutionCache.build shorter none none atSnapshot = .ok f.out t := by
+    simp only [ResolutionCache.build,names,IO.ofExcept,pure_bind,bindIO,probed,f.publish,pureIO]
   have erased : ResolutionCache.edit src (fun _ => pure true) (Dynamic.edit · (setSearchPath false target) none true) = .ok shorter := by
     rw [r.resume,edit]; simp [absent,pure,Except.pure,bind,Except.bind]; rfl
   have active := Wheel.selected_runpath single
   dsimp only [Wheel.selected] at single legacy search
   change SearchPath.shrink (m := IO) _ _ _ (SearchPath.components allowed.toByteArray) none wr = _ at search
   have selectedPool : Section.namedEntry src ".dynstr".toByteArray = .ok f.originalPool := f.sourcePool
-  refine ⟨t,ht,?_⟩
+  refine ⟨t,ht,probed,?_⟩
   rw [singleQuiet _ rfl file _ (opts file allowed plain) rfl rfl rfl quiet read]
   apply publishWrite _ (t := t)
   simp [-List.getLast?_filterMap,-beq_iff_eq,config,fileEdit,fileCommand,head,r.input.2.1,active,single,legacy,

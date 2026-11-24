@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import runpy
 import shutil
 import struct
 import subprocess
@@ -86,6 +87,9 @@ def verify(g):
                 assert combined.read_bytes()[pos:pos+size] == a[pos:pos+size]
                 assert digest(combined) == "84cad16e5c53527d35047bf4c021ca871d0e9838b1d4bf9d0f5c67da5959f1b4"
 
+compound = sys.argv[1:] == ["--compound"]
+if sys.argv[1:] and not compound:
+    raise SystemExit("usage: drop-original.py [--compound]")
 assert digest(editor) == "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa"
 with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     stage = Path(tmp)
@@ -98,15 +102,25 @@ with tempfile.TemporaryDirectory(prefix="patchelf-drop-source-") as tmp:
     subprocess.run(["git","clone","-q","--shared",repo/"editor/proofs/.lake/packages/batteries",battery],check=True)
     pin = json.loads((proofs/"lake-manifest.json").read_text())["packages"][0]["rev"]
     subprocess.run(["git","-C",battery,"checkout","-q","--detach",pin],check=True)
-    subprocess.run(["lake","build","PathConstruction"],cwd=proofs,check=True)
+    goals = ["NixPackage","Snapshot"] if compound else ["PathConstruction"]
+    subprocess.run(["lake","build",*goals],cwd=proofs,check=True)
     lean_path = subprocess.check_output(["lake","env","printenv","LEAN_PATH"],cwd=proofs,text=True).strip()
     lean_env = os.environ|{"LEAN_PATH":str(stage)+":"+lean_path}
-    for module in ("Dropped","Marker","Original"):
+    modules = ["Dropped","Marker","Original"]
+    if compound:
+        modules.extend(["FittingFlag","Restricted","ReusedCacheViews","ReusedCacheConstruction","Connect","PngPlacement"])
+    for module in modules:
         name = module+".lean"
-        shutil.copyfile(here/name,stage/name)
+        source = (repo/"research/compact-editor/resolution-note/first-build/affine-resource/ordered-programs"/name
+                  if module == "PngPlacement" else here/name)
+        shutil.copyfile(source,stage/name)
         subprocess.run(["lean","-DwarningAsError=true","-o",module+".olean",name],cwd=stage,env=lean_env,check=True)
-    subprocess.run(["leanchecker","--fresh","Original"],cwd=stage,env=lean_env,check=True)
+    for root_module in (["Connect","PngPlacement"] if compound else ["Original"]):
+        subprocess.run(["leanchecker","--fresh",root_module],cwd=stage,env=lean_env,check=True)
     def prepared(g):
+        if compound:
+            runpy.run_path(str(here/"compound-original.py"))["verify"](g,here/"CompoundCases.lean",lean_env)
+            return
         shutil.copyfile(here/"DropCases.lean",g["w"]/"DropCases.lean")
         verify(g)
     prep = here.parent/"nix.py"

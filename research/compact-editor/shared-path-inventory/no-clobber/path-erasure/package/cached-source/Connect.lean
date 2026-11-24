@@ -30,7 +30,8 @@ structure Package (src : ByteArray) (allowed : String) (eligible : ByteArray →
     SearchPath.readFile file env = .ok src wr →
     Recorded.Opened src (Recorded.answerM eligible s removed.path (Wheel.selected removed.names 1) (SearchPath.components allowed.toUTF8)).2.2 wr next →
     Snapshot P roles hint readable → P next →
-    ∃ t, P t ∧ mainBytes ((argv file allowed).map String.toUTF8) w = CommandLaw.writeResult file final.out t
+    ∃ t, P t ∧ ResolutionSearch.descriptor roles none next = .ok (.ok desc) t ∧
+      mainBytes ((argv file allowed).map String.toUTF8) w = CommandLaw.writeResult file final.out t
 
 def connect (src : ByteArray) (allowed : String) (eligible : ByteArray → m Bool) (s : σ)
     (hint readable : ByteArray → Bool) (place : ∀ file d, ReusedCache.Placement file d) : Option (Package src allowed eligible s hint readable) := do
