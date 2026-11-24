@@ -1,0 +1,59 @@
+--- OneInput.lean
++++ OneInput.lean
+@@ -26,7 +26,18 @@
+-theorem CommandLaw.bindIO {α β : Type} (x : IO α) (f : α → IO β) (w) :
+-    (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
+-  change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
+-theorem CommandLaw.catchIO {α : Type} (x : IO α) (f : IO.Error → IO α) (w) :
+-    (tryCatch x f) w = (match x w with | .ok a s => .ok a s | .error e s => f e s) := by
+-  change EST.tryCatch x f w = _; unfold EST.tryCatch; cases x w <;> rfl
+-theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
++/-- Lift a parsed command, the actual selected input action, and its publication effect. -/
++theorem CommandLaw.run_single (args : List String) (file : String) (c : Command)
++    (nonempty : args.isEmpty = false) (parsed : options CommandLaw.start args = pure (some c)) (files : Command.inputs c = #[file])
++    (read : IO.FS.readBinFile file w = .ok src wr) (action : change src c wr = .ok out wa)
++    (saved : (if (Command.output c).isSome || out != src then
++      Editor.writeOutput (((Command.output c).filter (!·.isEmpty)).getD file) out else pure ()) wa = .ok () t) :
++    main args w = .ok 0 t := by
++  have bindIO {α β : Type} (x : IO α) (f : α → IO β) (w) :
++      (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
++    change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
++  have catchIO {α : Type} (x : IO α) (f : IO.Error → IO α) (w) :
++      (tryCatch x f) w = (match x w with | .ok a s => .ok a s | .error e s => f e s) := by
++    change EST.tryCatch x f w = _; unfold EST.tryCatch; cases x w <;> rfl
++  have pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
++  simp only [CommandLaw.start,CommandLaw.fileCommand,Option.toArray] at parsed
++  simp only [main,nonempty,Bool.false_eq_true,if_false,parsed,files,← Array.forIn_toList,
++    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action]
++  split at saved <;> simp_all
+--- Published.lean
++++ Published.lean
+@@ -4 +4 @@
+-open private Command Command.mk options change readInput from Main
++open private Command Command.mk options change from Main
+@@ -43,5 +43,3 @@
+-  have opts := optsCache file plain
+-  have action := CommandLaw.cacheOn src file none head word
+-  simp only [CommandLaw.fileCommand,Option.toArray] at opts action
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,CommandLaw.bindIO,CommandLaw.catchIO,CommandLaw.pureIO,read,action,he,same]
+-  rfl
++  apply CommandLaw.run_single _ _ _ rfl (optsCache file plain) rfl read
++  · rw [CommandLaw.cacheOn src file none head word]; exact he
++  · simpa only [CommandLaw.fileCommand,same,Bool.or_false] using (show (pure () : IO Unit) t = .ok () t from rfl)
+--- FlagFile.lean
++++ FlagFile.lean
+@@ -5 +5 @@
+-open private Command options change readInput from Main
++open private Command options change from Main
+@@ -25,0 +26,3 @@
++  refine ⟨run_single _ file _ rfl (flagArgs file plain) rfl read (show change src _ wr = .ok q.output wr by rw [action]; rfl) ?_,words,?lastFlag⟩
++  case lastFlag => rw [words]; exact congrArg Except.ok q.effective
++  change (if q.output != src then writeOutput file q.output else pure ()) wr = .ok () t
+@@ -30,6 +33 @@
+-  have opts := flagArgs file plain
+-  simp only [start,fileCommand,Option.toArray] at opts action
+-  refine ⟨?_,words,?lastFlag⟩
+-  case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,
+-    List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,diff,Bool.or_true,if_true,Option.filter_none,Option.getD_none,saved]
++  simpa [diff] using saved

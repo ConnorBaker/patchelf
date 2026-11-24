@@ -1,0 +1,54 @@
+--- Published.lean
++++ Published.lean
+@@ -1 +1 @@
+-import Main
++import OneInput
+@@ -3,2 +2,0 @@
+-import Batteries.Tactic.OpenPrivate
+-import Init.Data.Range.Lemmas
+@@ -20,4 +17,0 @@
+-private def cacheCmd (file : Option String) (build : Bool) (page : Option Nat) : Command :=
+-  Command.mk file.toArray none none page false .empty false none false none false none false false {} false false build
+-    [] [] {} false false false none none []
+-
+@@ -26 +20 @@
+-    change src (cacheCmd (some file) true pg) =
++    change src (CommandLaw.fileCommand (some file) true pg) =
+@@ -31 +25 @@
+-  simp [change,cacheCmd,head,word,IO.ofExcept,pb,bp,ByteArray.isEmpty]
++  simp [change,CommandLaw.fileCommand,head,word,IO.ofExcept,pb,bp,ByteArray.isEmpty]
+@@ -33,2 +27,2 @@
+-    options (cacheCmd none false none) ["--build-resolution-cache",file] = pure (some (cacheCmd (some file) true none)) := by
+-  unfold cacheCmd
++    options (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
++  unfold CommandLaw.fileCommand
+@@ -38,13 +31,0 @@
+-private theorem typeWord (head : Header.check src = .ok ()) :
+-    ∃ et, Header.word src 16 2 (src[5]! == 2) = .ok et := by
+-  have hs : 18 ≤ src.size := by
+-    by_cases tooShort : 18 ≤ src.size
+-    · exact tooShort
+-    have lt : src.size < (if src.data[4]? == some 1 then 52 else 64) := by split <;> omega
+-    unfold Header.check at head
+-    split at head <;> simp_all
+-  unfold Header.word
+-  simp only [show ¬16+2 > src.size from by omega, if_false]
+-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
+-  exact ⟨_,rfl⟩
+-
+@@ -58 +39 @@
+-  obtain ⟨et, word⟩ := typeWord head
++  obtain ⟨et, word⟩ := CommandLaw.typeWord head
+@@ -62,7 +42,0 @@
+-  have bindIO {α β : Type} (x : IO α) (f : α → IO β) (w) :
+-      (x >>= f) w = (match x w with | .ok a s => f a s | .error e s => .error e s) := by
+-    change EST.bind x f w = _; unfold EST.bind; cases x w <;> rfl
+-  have catchIO {α : Type} (x : IO α) (f : IO.Error → IO α) (w) :
+-      (tryCatch x f) w = (match x w with | .ok a s => .ok a s | .error e s => f e s) := by
+-    change EST.tryCatch x f w = _; unfold EST.tryCatch; cases x w <;> rfl
+-  have pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
+@@ -71,2 +45,2 @@
+-  simp only [cacheCmd,Option.toArray] at opts action
+-  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,he,same]
++  simp only [CommandLaw.fileCommand,Option.toArray] at opts action
++  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,CommandLaw.bindIO,CommandLaw.catchIO,CommandLaw.pureIO,read,action,he,same]

@@ -1,0 +1,14 @@
+--- Published.lean
++++ Published.lean
+@@ -21 +21 @@
+-  Command.mk file.toArray none none page false .empty false none false none false none false false false build
++  Command.mk file.toArray none none page false .empty false none false none false none false false {} false false build
+@@ -33 +33 @@
+-    options (cacheCmd none false none) ["--build-resolution-cache",file] = pure (cacheCmd (some file) true none) := by
++    options (cacheCmd none false none) ["--build-resolution-cache",file] = pure (some (cacheCmd (some file) true none)) := by
+@@ -36 +36 @@
+-  · simp only [plain, Bool.false_eq_true, if_false]; rfl
++  · simp [options, Option.toArray, plain]; rfl
+@@ -72 +72 @@
+-  simp only [main,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,he,same]
++  simp only [main,List.isEmpty_cons,Bool.false_eq_true,if_false,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,he,same]

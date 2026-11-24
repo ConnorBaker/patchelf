@@ -15,40 +15,71 @@ def main():
     parser.add_argument("library", type=Path, help="pinned editor/.lake/build/lib/lean")
     parser.add_argument("batteries", type=Path, help="Git checkout with Batteries v4.29.1")
     parser.add_argument("--kernel", action="store_true")
-    parser.add_argument("--successor", action="store_true", help="verify the multi-input and symbol-rename command")
+    revision = parser.add_mutually_exclusive_group()
+    revision.add_argument("--successor", action="store_true", help="verify the d1d50fec3 multi-input command")
+    revision.add_argument("--clear-nodeflib", action="store_true", help="verify the clear-version, NODEFLIB and informational-option command")
+    revision.add_argument("--one-input", action="store_true", help="check the two selected file clients")
+    revision.add_argument("--generic", action="store_true", help="check the same two clients using the generic single-file theorem")
     parser.add_argument("--source", type=Path, help="check the deferred law on an already cached original ELF")
     args = parser.parse_args()
     data = json.loads((HERE / "bindings.json").read_text())
-    if args.successor:
-        successor = json.loads((HERE / "multi-input.json").read_text())
-        data["interfaces"].update(successor["interfaces"])
+    paired = args.one_input or args.generic
+    patches = ["multi-input"] if args.successor or args.clear_nodeflib or paired else []
+    if args.clear_nodeflib or paired:
+        patches.append("clear-nodeflib")
+    for revision_name in patches:
+        manifest = json.loads((HERE / (revision_name + ".json")).read_text())
+        data["interfaces"].update(manifest["interfaces"])
+    if paired:
+        patches.append("one-input")
     lib = args.library.resolve()
-    for filename, digest in data["interfaces"].items():
-        if hashlib.sha256((lib / filename).read_bytes()).hexdigest() != digest:
-            raise ValueError(f"ordinary interface mismatch: {filename}")
     with tempfile.TemporaryDirectory(prefix="resolution-repeat-") as tmp:
         work = Path(tmp)
-        env = dict(os.environ, LEAN_PATH=f"{work}{os.pathsep}{lib}")
+        env = dict(os.environ, LEAN_PATH=str(work))
+        for filename, digest in data["interfaces"].items():
+            contents = (lib / filename).read_bytes()
+            if hashlib.sha256(contents).hexdigest() != digest:
+                raise ValueError(f"ordinary interface mismatch: {filename}")
+            (work / filename).parent.mkdir(parents=True, exist_ok=True)
+            (work / filename).write_bytes(contents)
         tool = "Batteries/Tactic/OpenPrivate"
         source = subprocess.check_output(["git", "-C", args.batteries, "show",
                                           data["batteries"] + ":" + tool + ".lean"])
         (work / tool).parent.mkdir(parents=True)
         (work / (tool + ".lean")).write_bytes(source)
-        for module in ["Snapshot", "Published"]:
+        modules = (["OneInput"] if paired else []) + ["Snapshot", "Published"]
+        for module in modules:
             shutil.copyfile(HERE / (module + ".lean"), work / (module + ".lean"))
-        if args.successor:
-            subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "Published.lean", HERE / "multi-input.patch"],
+        for revision_name in patches:
+            subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "Published.lean", HERE / (revision_name + ".patch")],
                            check=True, cwd=work)
-        for module in [tool, "Snapshot", "Published"]:
+        if paired:
+            costs = json.loads((HERE / "file-clients.json").read_text())
+            proof = "Editor/DynamicPrefixProof"
+            source_path = HERE.parents[3] / "editor" / (proof + ".lean")
+            if hashlib.sha256(source_path.read_bytes()).hexdigest() != costs["proof_source_sha256"]:
+                raise ValueError("changed-file source theorem mismatch")
+            shutil.copyfile(source_path, work / (proof + ".lean"))
+            shutil.copyfile(HERE.parents[1] / "package-options/FlagFile.lean", work / "FlagFile.lean")
+            if args.generic:
+                subprocess.run(["patch", "--batch", "--fuzz=0", "-s", "-p0", "-i", HERE / "generic.patch"],
+                               cwd=work, check=True)
+            modules.append("FlagFile")
+            if {m: len((work / (m + ".lean")).read_text().splitlines()) for m in modules} != costs["generic" if args.generic else "selected"]:
+                raise ValueError("proof-client measurement mismatch")
+            modules.insert(0, proof)
+        for module in [tool, *modules]:
             subprocess.run(["lean", "-DwarningAsError=true", "-DmaxHeartbeats=200000",
                             "-o", module + ".olean", module + ".lean"], check=True, cwd=work, env=env)
-        audit = b"import Published\n#print axioms CommandLaw.build_same\n#print axioms CommandLaw.build_deferred\n"
-        subprocess.run(["lean", "--stdin"], input=audit, check=True, cwd=work, env=env)
+        audit = "import Published\n" + ("import FlagFile\n" if paired else "")
+        roots = ["build_same", "build_deferred"] + (["noDefaultLib_existing"] if paired else [])
+        (work / "Audit.lean").write_text(audit + "".join(f"#print axioms CommandLaw.{r}\n" for r in roots))
+        subprocess.run(["lean", "-o", "Audit.olean", "Audit.lean"], check=True, cwd=work, env=env)
         if args.source:
             subprocess.run(["lean", "--run", HERE / "Qualify.lean", args.source.resolve()],
                            check=True, cwd=work, env=env)
         if args.kernel:
-            subprocess.run(["leanchecker", "--fresh", "Published"], check=True, cwd=work, env=env)
+            subprocess.run(["leanchecker", "--fresh", "Audit"], check=True, cwd=work, env=env)
 
 if __name__ == "__main__":
     main()
