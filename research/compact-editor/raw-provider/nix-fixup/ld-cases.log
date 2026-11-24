@@ -1,0 +1,15 @@
+nixpkgs-0.15.2 patchelf 0.15.2 b7ff83cb39112aa9dbebc564de45f30139496210ee0c35b9002ffbf7ae51dada
+master patchelf 0.19.3 25f6c8b7c4f3edb7d68b0dc9fb2bf0b6b5875df84c3de9f04f058389f2b15b5d
+lean patchelf 0.19.3 interface target (Lean ELF editor 0.1.0) 307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc
+linker-script-first-nixpkgs-0.15.2 hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: invalid ELF header -> 31; without script 31 
+linker-script-first-master hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: invalid ELF header -> OSError: <cases>/linker/libfit.so: invalid ELF header; without script 31 patchelf: not an ELF executable
+linker-script-first-lean hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: invalid ELF header -> OSError: <cases>/linker/libfit.so: invalid ELF header; without script 31 patchelf: <cases>/linker/libfit.so: not an ELF executable
+short-first-nixpkgs-0.15.2 hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: file too short -> 31; without script 31 
+short-first-master hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: file too short -> OSError: <cases>/linker/libfit.so: file too short; without script 31 patchelf: missing ELF header
+short-first-lean hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: file too short -> OSError: <cases>/linker/libfit.so: file too short; without script 31 patchelf: <cases>/linker/libfit.so: missing ELF header
+linker-script-after-enoent-nixpkgs-0.15.2 hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: invalid ELF header -> 31; without script 31 
+linker-script-after-enoent-master hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: invalid ELF header -> 31; without script 31 
+linker-script-after-enoent-lean hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: invalid ELF header -> OSError: <cases>/linker/libfit.so: invalid ELF header; without script 31 patchelf: <cases>/linker/libfit.so: not an ELF executable
+short-after-enoent-nixpkgs-0.15.2 hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: file too short -> 31; without script 31 
+short-after-enoent-master hook=0 editor=0 changed=True path=winner loader OSError: <cases>/linker/libfit.so: file too short -> 31; without script 31 
+short-after-enoent-lean hook=0 editor=1 changed=False path=original loader OSError: <cases>/linker/libfit.so: file too short -> OSError: <cases>/linker/libfit.so: file too short; without script 31 patchelf: <cases>/linker/libfit.so: missing ELF header

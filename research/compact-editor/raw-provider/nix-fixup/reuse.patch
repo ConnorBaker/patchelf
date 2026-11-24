@@ -1,0 +1,108 @@
+diff --git a/editor/proofs/Audit.lean b/editor/proofs/Audit.lean
+index 04ab18590..c92e06fc6 100644
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import Filesystem
+ import Slot
+ import SourceFile
+ import Lean
+@@ -34,7 +35,7 @@ run_meta do
+     ``CommandLaw.build_no_search,
+     ``OSAbi.changed]
+   for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+-      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``Fit.qualify, ``Resident.sourceFile] do
++      ``Editor.Dynamic.neededLines_source, ``Editor.Dynamic.insertKept_reads, ``Fit.qualify, ``Resident.sourceFile, ``NixFixup.fromOriginal] do
+     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
+       throwError "registered axioms changed for {root}"
+   let mut types := ""
+diff --git a/editor/proofs/OneInput.lean b/editor/proofs/OneInput.lean
+index a53db85fe..76eb1d932 100644
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -7,9 +7,9 @@ open private CLI processWords Word.fail textInput runWords Word Word.text Word.b
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+ def CommandLaw.fileCommand (file : Option String) (build : Bool) (page : Option Nat) (noDefault : Bool := false) (versions : NameSet := {}) (debug : Bool := false)
+-    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := []) : Command :=
++    (keepOld := false) (abi : Option String := none) (path : Option ByteArray := none) (replacements : List (ByteArray × ByteArray) := []) (shrinking := false) : Command :=
+   Command.mk keepOld (file.map Word.text).toArray none none page debug false .empty false abi false none false none false false versions noDefault false build
+-    replacements [] {} false false false path none []
++    replacements [] {} shrinking false false path none []
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
+@@ -53,9 +53,9 @@ theorem readFileMode_quiet {file : String} (quiet : (IO.getEnv "PATCHELF_DEBUG"
+   simp [readFileMode,-bind_pure_comp,bindIO,pureIO,quiet,textInput,catchIO,read]
+ 
+ def fileAction (file : String) (build flag : Bool) (pg : Option Nat) (versions : NameSet)
+-    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) : IO UInt32 := do
++    (keepOld : Bool) (abi : Option String) (path : Option ByteArray) (replacements : List (ByteArray × ByteArray) := []) (shrinking := false) : IO UInt32 := do
+     let (d,b) ← readFileMode file
+-    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path replacements)
++    let out ← change b (fileCommand (some file) build pg flag versions d keepOld abi path replacements shrinking)
+     if !versions.isEmpty || out != b then
+       if d then
+         if versions.isEmpty && out == b then debugLine "not modified, but alwaysWrite=true".toUTF8
+@@ -70,10 +70,10 @@ def fileErrors (act : IO UInt32) : IO UInt32 := tryCatch act fun e => do
+ /-- Exact one-file action for the ordinary parser result, including both output modes. -/
+ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) (keepOld : Bool) (abi : Option String) (path : Option ByteArray)
+-    {replacements : List (ByteArray × ByteArray)}
+-    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements))) :
+-    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements) := by
+-  let action := fileAction file build flag pg versions keepOld abi path replacements
++    {replacements : List (ByteArray × ByteArray)} {shrinking : Bool}
++    (opts : CommandLaw.textOptions start args = pure (some (fileCommand (some file) build pg flag versions false keepOld abi path replacements shrinking))) :
++    main args = fileErrors (fileAction file build flag pg versions keepOld abi path replacements shrinking) := by
++  let action := fileAction file build flag pg versions keepOld abi path replacements shrinking
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+@@ -92,7 +92,7 @@ theorem singleCommand (args : List String) (nonempty : args.isEmpty = false) (fi
+   cases action w <;> simp only [bindIO,baseLift] <;> rfl
+ abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file : String)
+     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
+-  singleCommand (replacements := []) args nonempty file build flag pg versions false none none
++  singleCommand (shrinking := false) (replacements := []) args nonempty file build flag pg versions false none none
+ end CommandLaw
+ 
+ /-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+diff --git a/editor/proofs/Slot.lean b/editor/proofs/Slot.lean
+index b3fd1b947..3597aa9a9 100644
+--- a/editor/proofs/Slot.lean
++++ b/editor/proofs/Slot.lean
+@@ -106,7 +106,11 @@ private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
+   ⟩
+ 
+ /-- Source admission computes the proposed write and inspects the original ELF. -/
+-def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } := do
++def WriteFact (src out : ByteArray) (text : String) : Prop :=
++  Header.check src = .ok () ∧ cacheMarker src = false ∧ edit src (setSearchPath false text.toUTF8) none = .ok out ∧
++  ∃ old provider, pathNames? src true = .ok (some [(1,provider),(29,old)]) ∧ old ≠ text.toUTF8
++
++def qualifiedAction (src : ByteArray) (text : String) : Except String { out // WriteFact src out text ∧ Published src out text } := do
+   let path := text.toUTF8
+   let ⟨literal⟩ ← need "requires literal SET" (text.startsWith "@" = false)
+   let ⟨head⟩ ← checked (Header.check src) ()
+@@ -205,7 +209,10 @@ def qualify (src : ByteArray) (text : String) : Except String { out // Published
+       ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
+     obtain ⟨roles,store⟩ := edit_reads edited
+     have final := namedFile pool geom named
++    refine ⟨⟨head,cache,edited,old,provider,pathNames,changed⟩,?_⟩
+     exact ⟨roles,store,⟨old,provider,pathNames,named,final⟩,
+       ⟨obs,by rw [imageSrc]; exact objectSrc,by rw [geom]; exact objectOut⟩,fun file w env wr plain quiet read =>
+       action rfl changed oldClean file text provider w env wr plain literal rfl head pathNames final.2 quiet read⟩⟩
++def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } :=
++  (qualifiedAction src text).map fun w => ⟨w.val,w.property.2⟩
+ end Fit
+diff --git a/editor/proofs/lakefile.toml b/editor/proofs/lakefile.toml
+index 23e3cee68..a18d818d3 100644
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -17,4 +17,4 @@ rev = "4af7237d146261353907b06a01b6f3fc06cfa067"
+ [[lean_lib]]
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Complete", "Retirement", "Local", "GeneralNumeric", "Slot", "Named",
+-  "Resident", "FileReading", "NeededGeometry", "VersionFields", "ResidentNames", "NeededOperands", "SourceFile"]
++  "Resident", "FileReading", "NeededGeometry", "VersionFields", "ResidentNames", "NeededOperands", "SourceFile", "Shrink", "Filesystem"]

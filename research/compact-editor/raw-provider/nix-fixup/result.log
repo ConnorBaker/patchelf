@@ -1,0 +1,8 @@
+RUNPATH cpp argv=bare opens=ENOENT,hit,skipped env winner 73 73 after move/withdraw 31 89 missing
+RUNPATH lean argv=bare opens=ENOENT,hit,skipped env winner 73 73 after move/withdraw 31 89 missing
+RPATH cpp argv=bare opens=ENOENT,hit,skipped env winner 31 73 after move/withdraw 31 89 missing
+RPATH lean argv=bare opens=ENOENT,hit,skipped env winner 31 73 after move/withdraw 31 89 missing
+cpp malformed first candidate hook= 0 editor= status 0 bytes changed= True mtime changed= True 
+lean malformed first candidate hook= 0 editor= status 1 bytes changed= False mtime changed= False patchelf: /tmp/patchelf-nix-shrink.Sxy25nQ2/pack/missing/libfit.so: missing ELF header
+RUNPATH tag=29 admitted, predicted output equals hook write
+RPATH tag=15 declined, requires RUNPATH
