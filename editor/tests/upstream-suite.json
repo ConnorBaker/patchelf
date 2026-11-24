@@ -15,7 +15,7 @@
       "editor/Editor/ResolutionNote.lean": "987cc28a80b4ee016800a2308631b754e78c2e5ae5d61f40c5559c25363e4478",
       "editor/Editor/ResolutionSearch.lean": "9dad6531f09cab9d4997ce30c246fe8f8f4e1022a9cba389be27b6f1d0705317",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
-      "editor/Editor/SearchPath.lean": "9939d80981724231ae02fc44a2e967568d6224da7557b74e08856fdc49530838",
+      "editor/Editor/SearchPath.lean": "78586e2916d03f8db41bc1f6dc67e3b59e3c4330845c7ca17c654d2f955c75cd",
       "editor/Editor/SearchPath/FirstProvider.lean": "66e9eb4ce8cbd02a7697a0ca53a9afb43452bb25e7aab1ab161a9f5fe1e1ac35",
       "editor/Editor/SearchPath/Selection.lean": "055f643d1cc32c78f933a0fa420caee75d978f4155f5b5b4b75dfd7fa20affac",
       "editor/Editor/Section.lean": "3acdc1b589789230ab44ca4c1ce0915672ba6d276b7116b5f36fed4ba7e70278",
@@ -26,14 +26,14 @@
       "editor/Editor/SymbolVersion.lean": "a65663f77618c1a49c04839328c9d959cad8cd07c0c24a5ef8feeb4a024b48b3",
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "8a45af46deb9eb74bc126c1f580bebe5e269515b7d477457b3a2f5f32a5b09c0",
-      "editor/Editor/output.cpp": "2c1996afc2d308c15d9e63318844892b338173c5e5e252c54c2b82f6e50884c7",
-      "editor/Main.lean": "72bab799448399eab61f889911937fe2fb83105aca618e12a3bf3609e6b081fa",
+      "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
+      "editor/Main.lean": "45dce2954cb40a783411a68c1c2ad9c8c2d5d3fea1d0eed1b73b4f457a9911c8",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "ae555720000cc6298e91be8116ff1732ec99f15186003aeb32c3c516bf476efc",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "A clean build from the release Git archive produced the independently tested candidate executable byte for byte. All 27 build inputs and 25 maintained test sources match the records in the linked receipt.",
-    "compact_source_commit": "7b4c151868039630a07ecb40a892a10b69038cb4"
+    "compact_identity": "Pristine release and previous SONAME archives built independently. Stock, maintained, installed zlib SHRINK and linked-package checks used the exact release digest.",
+    "compact_source_commit": "a7b8573cc3bb3e72585e1ce06b0486a1eea4fb6c"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -68,16 +68,16 @@
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
     "notes": "All three subjects used the same configured kit and a fresh extraction of the pristine tests archive. Each by-value binary was compared after the run. See the independent suite receipt for the archive digest and per-subject logs.",
-    "observed_work": "/tmp/patchelf-soname-independent.OLlaJlSL/official"
+    "observed_work": "/tmp/patchelf-prefix-release.9KfWsfOI/cpp"
   },
   "executables": {
     "cpp": {
-      "sha256": "81cf1321844ea212561a8d24d1f04767d7e27116ffda4912c495d5271a61fb0f",
-      "bytes": 4244448
+      "sha256": "e4595c267327c7a7d46eef39b9e4bc36fa8d05b550bcffc76a2d969fb5460a40",
+      "bytes": 4244440
     },
     "compact": {
-      "sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
-      "bytes": 8817552
+      "sha256": "3b88e2d4d750dac8c4bb24f6810df434bd0874af78bf12c988676ceebfa7a1b0",
+      "bytes": 8817696
     }
   },
   "totals": {
@@ -131,7 +131,7 @@
       "bfd",
       "gold"
     ],
-    "comparison": "The seed matches. A refusal ends that generated case early, altering subsequent RNG consumption; the two runs need not generate the same sequence of later layouts."
+    "comparison": "All three runs used the same seed and pristine fixtures. Generated cases may consume random input differently after a refusal."
   },
   "cases_columns": [
     "test",
@@ -144,13 +144,13 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size.",
-    "pristine_generated_tests_tar_sha256": "16b556004a18dd51955b2098788841e33f1308b4e0fc6e97848b857701a6c25e"
+    "pristine_generated_tests_tar_sha256": "f63400592b7fb9f2b819ed6c9c9ed41f7b23a59860d5d82abc129953c4181318"
   },
   "baseline": {
-    "git_object": "74f50ee606c7b2001dacf06542e287ede2ff7830:editor/tests/upstream-suite.json",
-    "sha256": "ca7cea4e924a1bec63bb5f7dd1587de13fa272c1c52b516b482d4491a7c6077d",
-    "native_sha256": "191d75646afe37180905e5d307a669239c091969dfe9ebf450fd9cff87e4c338",
-    "scope": "The previous release also ran against the same restored fixtures as the selected release and configured C++."
+    "git_object": "43dd3d299e9eecf9a9e812a0bd7a1427d68ea207:editor/tests/upstream-suite.json",
+    "sha256": "65c6be7b278d0bc03a5ae2eea37e97ea278c56caf6004cddb20c2ab34187642e",
+    "native_sha256": "ce952e43fe4c75af018b46ed46a4151b9a4748c821ecddbd1f75e96b36dceaeb",
+    "scope": "Previous SONAME release rerun in the same configured fixture kit as the prefix reader release."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1415,10 +1415,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
-    "current_receipt": "../../research/compact-editor/needed-listing/named-soname/two-readers/independent-suite.json.gz",
+    "current_command": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "Source-pinned stock and maintained suites cover the selected SONAME executable. The standalone prebuilt, installed interpreter and installed debug measurements retain their recorded source and native hashes.",
+    "scope": "The prefix-reader release covers the stock suite, complete maintained suite, installed zlib resolution and native SHRINK packages. The wheel and conda-build archive checks are recorded on the previous SONAME release.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1443,6 +1443,8 @@
     "previous_named_path_suite": "../../research/compact-editor/needed-listing/named-path/release/README.md",
     "previous_named_soname_suite": "../../research/compact-editor/needed-listing/named-soname/verification/README.md",
     "previous_registered_main_suite": "../../research/compact-editor/needed-listing/named-soname/verification/main-root.md",
-    "previous_proof_refactor": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.json.gz"
+    "previous_proof_refactor": "../../research/compact-editor/needed-listing/named-soname/verification/proof-refactor.json.gz",
+    "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
+    "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json"
   }
 }
