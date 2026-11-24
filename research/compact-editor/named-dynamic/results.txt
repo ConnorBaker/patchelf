@@ -1,0 +1,34 @@
+package.so cpp 0 b'\n'  b'/packages/lib\n' True
+package.so selected 1 b'' patchelf: requires one PT_DYNAMIC
+package.so head 0 b'\n'  b'/packages/lib\n' True
+package.so terminal 0 b'\n'  b'/packages/lib\n' True
+linked.so cpp 1 b'' patchelf: cannot find section '.dynstr'. The input file is most likely statically linked
+linked.so selected 1 b'' patchelf: requires one PT_DYNAMIC
+linked.so head 0 b'\n'  b'/packages/lib\n' True
+linked.so terminal 1 b'' patchelf: cannot find section '.dynstr'
+colored.so cpp 0 b'\n'  b'/packages/lib\n' True (0, 4660)
+colored.so selected 1 b'' patchelf: requires one PT_DYNAMIC
+colored.so head 0 b'\n'  b'/packages/lib\n' True (0, 4660)
+colored.so terminal 0 b'\n'  b'/packages/lib\n' True (0, 4660)
+unalloc.so cpp 0 b'\n'  b'/packages/lib\n' True
+unalloc.so selected 1 b'' patchelf: requires one PT_DYNAMIC
+unalloc.so head 1 b'' patchelf: runtime and section file origins differ
+unalloc.so terminal 1 b'' patchelf: runtime and section file origins differ
+debug.so cpp 0 b''  b'' False
+debug.so selected 0 b''  b'' False
+debug.so head 0 b''  b'' False
+debug.so terminal 0 b''  b'' False
+guest cpp 0 b'\n'  b'start\n' True 90
+guest selected 1 b'' patchelf: requires one PT_DYNAMIC
+guest head 0 b'\n'  b'start\n' True 29
+guest terminal 0 b'\n'  b'start\n' True 245
+attested cpp 0 b'\n'  b'start\n' True 90
+attested selected 1 b'' patchelf: requires one PT_DYNAMIC
+attested head 0 b'\n'  b'start\n' True 245
+attested terminal 0 b'\n'  b'start\n' True 245
+debug package.so ./lean 1 patchelf: requires one PT_DYNAMIC
+debug package.so ./editor/.lake/build/bin/patchelf 1 patchelf: requires one PT_DYNAMIC
+debug package.so ./cpp 0 
+debug guest ./lean 1 patchelf: requires one PT_DYNAMIC
+debug guest ./editor/.lake/build/bin/patchelf 1 patchelf: requires one PT_DYNAMIC
+debug guest ./cpp 0 
