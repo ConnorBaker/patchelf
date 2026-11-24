@@ -1,4 +1,5 @@
 import Editor.Header
+import Std.Data.HashMap
 
 namespace Editor.SymbolHash
 
@@ -32,7 +33,8 @@ private def heads? (hashes : Array Nat) (first buckets : Nat) : Option (Array Na
 
 /-- Keep the source table's capacity and dynsym ordinals. Test at most one bucket
     count per bit of the original count. A previously empty index stays empty. -/
-def gnu (f : Header.Format) (original : ByteArray) (names : Array ByteArray) : Except String ByteArray := do
+private def gnuTable (f : Header.Format) (original : ByteArray) (names : Array ByteArray) :
+    Except String (ByteArray × Option Nat) := do
   let buckets ← f.read original 0 4
   let first ← f.read original 4 4
   let bloom ← f.read original 8 4
@@ -41,7 +43,7 @@ def gnu (f : Header.Format) (original : ByteArray) (names : Array ByteArray) : E
   unless buckets > 0 && bloom > 0 && bloom &&& (bloom-1) == 0 && shift < 32 &&
       base+4*buckets ≤ original.size do throw "invalid GNU hash dimensions"
   let oldHeads ← words f original base 4 buckets
-  if oldHeads.all (· == 0) then return original
+  if oldHeads.all (· == 0) then return (original, none)
   unless first > 0 && first < names.size && names.size < 2^32 &&
       base+4*(buckets+names.size-first) ≤ original.size do throw "incomplete GNU hash suffix"
   let hashes := (names.extract first names.size).map gnuHash
@@ -60,13 +62,14 @@ def gnu (f : Header.Format) (original : ByteArray) (names : Array ByteArray) : E
         chains := chains.push (h/2*2 + last.toNat)
       let header := f.encode k 4 ++ original.extract 4 16
       let raw := appendWords f (appendWords f (appendWords f header f.width bits) 4 heads) 4 chains
-      return raw.copySlice 0 original 0 raw.size
+      return (raw.copySlice 0 original 0 raw.size, some first)
     k := k/2
   throw "noncontiguous GNU hash buckets"
 
 /-- Rebucket the reachable SysV ordinals while keeping their original relative
     order within a source chain. Leave previously unindexed symbols unindexed. -/
-def sysv (f : Header.Format) (original : ByteArray) (names : Array ByteArray) : Except String ByteArray := do
+private def sysvTable (f : Header.Format) (original : ByteArray) (names : Array ByteArray) :
+    Except String (ByteArray × Array Nat) := do
   let buckets ← f.read original 0 4
   let count ← f.read original 4 4
   unless buckets > 0 && count == names.size && count > 0 &&
@@ -87,15 +90,38 @@ def sysv (f : Header.Format) (original : ByteArray) (names : Array ByteArray) : 
     let key := sysvHash names[i]! % buckets
     links := links.set! i newHeads[key]!
     newHeads := newHeads.set! key i
-  return appendWords f (appendWords f (original.extract 0 8) 4 newHeads) 4 links
+  return (appendWords f (appendWords f (original.extract 0 8) 4 newHeads) 4 links, order)
 
-/-- A fixed point has canonical bucket heads and chains for the declared suffix, or
-    has no active buckets. Extra bloom bits and inactive trailing bytes are permitted. -/
-def checkGNU (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String Unit := do
-  unless (← gnu f table names) == table do throw "GNU hash does not index these symbols"
+def gnu (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String ByteArray :=
+  Prod.fst <$> gnuTable f table names
 
-/-- Qualify the reachable SysV ordinals. A hash table can omit dynsym rows. -/
-def checkSysV (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String Unit := do
-  unless (← sysv f table names) == table do throw "SysV hash does not index these symbols"
+def sysv (f : Header.Format) (table : ByteArray) (names : Array ByteArray) : Except String ByteArray :=
+  Prod.fst <$> sysvTable f table names
+
+/-- GNU visits matching names in suffix ordinal order. SysV chains can omit ordinals
+    and visit two same-name definitions in either order. -/
+inductive Index
+  | gnu (first : Option Nat)
+  | sysv (ranks : Array (Option Nat))
+  deriving BEq, DecidableEq, Repr
+
+/-- Read lookup candidates from the wire. The fixed-point check admits extra GNU
+    bloom bits and inactive bytes while authenticating bucket and chain assignments. -/
+def observe (f : Header.Format) (isGNU : Bool) (table : ByteArray) (names : Array ByteArray) :
+    Except String Index := do
+  if isGNU then
+    let (built, first) ← gnuTable f table names
+    unless built == table do throw "GNU hash does not index these symbols"
+    return .gnu first
+  let (built, order) ← sysvTable f table names
+  unless built == table do throw "SysV hash does not index these symbols"
+  let mut counts : Std.HashMap ByteArray Nat := ∅
+  let mut ranks := Array.replicate names.size none
+  for i in order do
+    let name := names[i]!
+    let rank := counts.getD name 0
+    ranks := ranks.set! i (some rank)
+    counts := counts.insert name (rank+1)
+  return .sysv ranks
 
 end Editor.SymbolHash
