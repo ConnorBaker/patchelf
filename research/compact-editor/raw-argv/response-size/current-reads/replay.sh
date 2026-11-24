@@ -38,12 +38,16 @@ for variant in selected split bounded ordered filesonly; do
     case "$variant" in
         filesonly) client=OriginalFile;;
         ordered) client=Admission;;
-        *) continue;;
+        *) client=;;
     esac
-    cp "$here/$client.lean" "proofs/$client.lean"
-    cd proofs
-    lake env lean -DwarningAsError=true -o ".lake/build/lib/lean/$client.olean" "$client.lean"
-    lake env leanchecker --fresh "$client"
+    if [ -n "$client" ]; then
+        cp "$here/$client.lean" "proofs/$client.lean"
+        cd proofs
+        lake env lean -DwarningAsError=true -o ".lake/build/lib/lean/$client.olean" "$client.lean"
+        lake env leanchecker --fresh "$client"
+    fi
+    cd "$work"
+    rm -rf -- "$dir"
 done
 cd "$work"
 mkdir fixtures

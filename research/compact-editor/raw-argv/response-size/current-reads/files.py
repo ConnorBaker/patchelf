@@ -301,6 +301,28 @@ for label, tool in tools.items():
         assert (verdict[0], changed, called) == expect
         entry.unlink()
     results["command_order"] = controls
+    positional = {}
+    for earlier in (False, True):
+        one = root / "before-pipe.so"
+        original_path = os.fsencode(root / "absent-dir") + b":" + os.fsencode(fallback)
+        assert (
+            native(tools["upstream"], "--set-rpath", original_path, "--output", one, client).returncode == 0
+        )
+        command = [tool, "--print-rpath", "--shrink-rpath", *([one] if earlier else []), "/dev/stdin"]
+        outcome, remaining = into_pipe(src, command)
+        sized_input = label in ("upstream", "filesonly", "bounded", "ordered")
+        expected_error = b"patchelf: missing ELF header" if sized_input else b""
+        if label == "upstream" and earlier:
+            expected_error += b": No such file or directory"
+        if sized_input:
+            expected_error += b"\n"
+        assert outcome.returncode == int(sized_input) and outcome.stderr == expected_error
+        assert remaining == (src if sized_input else b"")
+        q = native(tools["upstream"], "--print-rpath", one)
+        assert q.stdout == (os.fsencode(fallback) if earlier else original_path) + b"\n"
+        positional["earlier" if earlier else "alone"] = [record(outcome), key(remaining)]
+    results["positional_after_search"] = positional
+
 new = root / "moved"
 base.rename(new)
 for label, case, name, code in late:
