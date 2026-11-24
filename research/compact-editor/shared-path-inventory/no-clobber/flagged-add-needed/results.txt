@@ -1,0 +1,45 @@
+ADD 0 False [] reference-patchelf old→new origins [65296, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 0 False [] seq old→new origins [65296, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 0 False ['--set-rpath'] reference-patchelf old→new origins [65296, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 0 False ['--set-rpath'] seq old→new origins [65296, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 0 False ['--remove-needed'] reference-patchelf old→new origins [65296, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 0 False ['--remove-needed'] seq old→new origins [65296, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 0 True [] reference-patchelf old→new origins [65296, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 0 True [] seq old→new origins [65296, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 0 True ['--set-rpath'] reference-patchelf old→new origins [65296, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 0 True ['--set-rpath'] seq old→new origins [65296, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 0 True ['--remove-needed'] reference-patchelf old→new origins [65296, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 0 True ['--remove-needed'] seq old→new origins [65296, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 4 False [] reference-patchelf old→new origins [65232, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 4 False [] seq old→new origins [65232, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 4 False ['--set-rpath'] reference-patchelf old→new origins [65232, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 4 False ['--set-rpath'] seq old→new origins [65232, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 4 False ['--remove-needed'] reference-patchelf old→new origins [65232, 512] [132280, 132208] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 4 False ['--remove-needed'] seq old→new origins [65232, 512] [197000, 732] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+separate next SET reference-patchelf [] original pool still equal True provider 73
+separate next SET reference-patchelf ['--no-clobber-old-sections'] original pool still equal True provider 73
+ADD 4 True [] reference-patchelf old→new origins [65232, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+separate next SET seq [] original pool still equal True provider 73
+separate next SET seq ['--no-clobber-old-sections'] original pool still equal True provider 73
+ADD 4 True [] seq old→new origins [65232, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 61
+ADD 4 True ['--set-rpath'] reference-patchelf old→new origins [65232, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 4 True ['--set-rpath'] seq old→new origins [65232, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so', 'libdrop.so'] provider 73
+ADD 4 True ['--remove-needed'] reference-patchelf old→new origins [65232, 536] [132384, 132296] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+ADD 4 True ['--remove-needed'] seq old→new origins [65232, 536] [197000, 780] fixed phases [True, True] NEEDED ['liboverride.so', 'libbase.so'] provider 61
+cached ADD reference-patchelf absent final cache, both windows held, provider 61
+cached ADD seq absent final cache, both windows held, provider 61
+split liboverride.so reference-patchelf 0 ['liboverride.so', 'libbase.so', 'libdrop.so'] 61 ok
+split liboverride.so seq 0 ['liboverride.so', 'libbase.so', 'libdrop.so'] 61 ok
+split libcontrary.so reference-patchelf 0 ['liboverride.so', 'libbase.so', 'libdrop.so'] 61 ok
+split libcontrary.so seq 1 [] None patchelf: emitted named NEEDED differs
+two faults reference-patchelf [] 0 ok
+two faults reference-patchelf ['--add-debug-tag'] 0 ok
+two faults reference-patchelf ['--build-resolution-cache'] 0 ok
+two faults baseline [] 1 patchelf: unsupported changed operation with --no-clobber-old-sections
+two faults baseline ['--add-debug-tag'] 1 patchelf: unsupported changed operation with --no-clobber-old-sections
+two faults baseline ['--build-resolution-cache'] 1 patchelf: resolution cache string owners differ
+two faults seq [] 1 patchelf: emitted named NEEDED differs
+two faults seq ['--add-debug-tag'] 1 patchelf: read-only startup slot
+two faults seq ['--build-resolution-cache'] 1 patchelf: resolution cache string owners differ
+relocated argv repeats reference-patchelf ['libbase.so', 'liboverride.so', 'libbase.so', 'libdrop.so'] provider 17; missing requested DSO after withdrawal
+relocated argv repeats seq ['libbase.so', 'liboverride.so', 'libbase.so', 'libdrop.so'] provider 17; missing requested DSO after withdrawal
