@@ -1,6 +1,6 @@
 import OneInput
 open Editor CommandLaw
-open private options argument change Word Word.text Word.startsDash from Main
+open private options argument change Word Word.text from Main
 set_option linter.unusedSimpArgs false
 namespace Fit
 
@@ -19,7 +19,7 @@ private theorem parsed (keep : Bool) (file path : String) (plain : file.startsWi
   rw [options]
   simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
   rw [options]
-  · simp [options,Option.toArray,Word.startsDash,plain]
+  · simp [options,Option.toArray]
   all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
 
 theorem publish (keep : Bool) (file path : String) (plain : file.startsWith "-" = false)
