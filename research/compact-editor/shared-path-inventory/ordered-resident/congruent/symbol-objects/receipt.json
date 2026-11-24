@@ -1,0 +1,94 @@
+{
+  "native": "4cc9244060b9edf0dd0628cbaffcacb0292a6c8a321766c83bd98383bf9d793c",
+  "original_file": "3d65159c2750b129f16c238985307f6c7dca9d2e04532e8aa8987e59973ff3ce",
+  "checks": {
+    "ordinals": "e268aa33225127011fbd9b157a8b8720bf95821ac79bc3a4e89d75c346c262b4",
+    "zeros": "913c59022d76a9c6024c4c67ceed99b2ebfe72218119dc55aebb37f0310a3309",
+    "schedules": "3c363f17103f4adf1b3f21cc1149e0b2e2c9e0373183cfc04466bcd165425f3d",
+    "named": "5b5818e7770ac211614e4481039dc78a1eec3344a7e86a5b9ec3fb1f442c496a",
+    "process": "c7e7a72816266e880ccb7c37e11f5e12fd334d0267e485b0252865e26584cc9e"
+  },
+  "source_phase": [
+    "move: 13 writes; 8/8 original symbol slices qualified",
+    "compound: 23 writes; 8/8 original symbol slices qualified",
+    "alias: 2 writes; 6/8 original symbol slices qualified"
+  ],
+  "cases": {
+    "original.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    },
+    "detached.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    },
+    "detached-replace.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 53,
+      "pool": 445
+    },
+    "retarget.so": {
+      "soname_address": 130712,
+      "soname_value": 377,
+      "provider": 17,
+      "pool": 435
+    },
+    "active.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 53,
+      "pool": 65926
+    },
+    "zero1.so": {
+      "soname_address": 131016,
+      "soname_value": 0,
+      "provider": 17,
+      "pool": 435
+    },
+    "zero2.so": {
+      "soname_address": 131032,
+      "soname_value": 0,
+      "provider": 17,
+      "pool": 435
+    },
+    "comment.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    },
+    "metadata.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    },
+    "stripped-debug.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    },
+    "stripped.so": {
+      "soname_address": 130728,
+      "soname_value": 387,
+      "provider": 17,
+      "pool": 435
+    }
+  },
+  "scope_lines": {
+    "base_ordinary": 4198,
+    "with_previous_33": 7149,
+    "shared_directory_delta": 6,
+    "declared_reader": 65,
+    "source_constructor": 37,
+    "sum_prior_and_new": 7257,
+    "optional_indexed_reader": 27,
+    "sum_with_optional": 7284
+  }
+}

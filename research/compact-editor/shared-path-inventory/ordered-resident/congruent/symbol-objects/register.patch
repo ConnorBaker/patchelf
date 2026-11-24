@@ -1,0 +1,45 @@
+--- a/editor/proofs/WheelDirectory.lean
++++ b/editor/proofs/WheelDirectory.lean
+@@ -42,7 +42,9 @@
+   return ⟨rows,by
+     simpa [table,spec,size,f,stride,nonempty,room,bind,Except.bind,Area.bytes,Area.stop,a] using actual⟩
+ 
+-def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
++/-- Re-elect both ELF directories using only the source and in-file assignments. -/
++def projectedDirectory (src : ByteArray) (ws : Writes) :
++    Option (Witness (readDirectory (emit src ws))) := do
+   let ⟨bounded⟩ ← verified (∀ w ∈ ws, w.1+w.2.size ≤ src.size)
+   have size := equalSize src ws bounded
+   let head : Area := ⟨0,64⟩
+@@ -56,6 +58,10 @@
+   have dir : readDirectory (emit src ws) = .ok tables := by
+     change (emit src ws).extract 0 64 = head.bytes src at hdr
+     simp [readDirectory,openDirectory,hdr,ok,hp,hs,bind,Except.bind,pure,Except.pure,tables]
++  return ⟨tables,dir⟩
++
++def predicted (src : ByteArray) (ws : Writes) : Option (Witness (image (emit src ws))) := do
++  let ⟨tables,dir⟩ ← projectedDirectory src ws
+   let ⟨.ok g,shape⟩ ← sparse src ws (geometryQuery tables).run | none
+   let area := (Image.strtab g).file
+   let ⟨fits⟩ ← verified (area.stop ≤ src.size)
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import Resources
+ import WheelFile
+ import FirstPath
+ import NixPackage
+@@ -67,3 +68,5 @@
+ 
+ example (src : ByteArray) (file old new path : String) :
+     Option (Wheel.Publication src file old new path) := Wheel.construct src file old new path
++
++#print axioms Subscriptions.qualify
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -18,4 +18,4 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage"]
++  "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "Subscriptions", "Resources"]
