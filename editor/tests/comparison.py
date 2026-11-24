@@ -305,6 +305,60 @@ def exercise(binary, fixtures, work):
     return snapshots
 
 
+def needed_listing(reference, compact, work):
+    original = (work / 'stored').read_bytes()
+    pool, words, _ = dynamic(original)
+    first, keep = [struct.unpack_from('<Q', original, off)[0] for off in words[1]]
+    shoff, stride, rows = sections(original)
+    table, = [s for s in rows if s[1] == 6]
+
+    def shadow(name, header, raw):
+        # An earlier section with the same name wins the public query. SH_LINK and PT_DYNAMIC
+        # still designate the original buffers, and the unmodified loader can call observe().
+        image = bytearray(original)
+        pos = (len(image)+7) & ~7
+        row = list(header)
+        row[4:6] = pos, len(raw)
+        struct.pack_into('<IIQQQQIIQQ', image, shoff+stride, *row)
+        path = work / name
+        path.write_bytes(image + bytes(pos-len(image)) + raw)
+        assert run([work / 'load', path]).stdout == '22\n'
+        return path
+
+    def cells(*pairs):
+        return b''.join(struct.pack('<QQ', *row) for row in pairs)
+
+    alt = shadow('needed-names', rows[table[6]], pool.replace(OLD.encode(), b'libother.so'))
+    ordered = cells((1,keep),(15,len(pool)),(1,first),(1,keep))
+    exhausted = shadow('needed-exhausted', table, ordered+b'partial!')
+    stopped = shadow('needed-stopped', table, ordered+cells((0,123),(1,len(pool))))
+    invalid = shadow('needed-late-error', table, cells((1,0),(1,first),(1,len(pool))))
+    normal = OLD+'\nlibkeep.so\n'
+    repeated = 'libkeep.so\n'+normal
+    for label, tool in [('reference', reference), ('compact', compact)]:
+        for source, expected in [(alt,'libother.so\nlibkeep.so\n'),(exhausted,repeated),(stopped,repeated)]:
+            before = source.read_bytes(), source.stat().st_mtime_ns
+            assert run([tool,'--print-needed',source]).stdout == expected
+            assert (source.read_bytes(), source.stat().st_mtime_ns) == before
+        dest = work / ('needed-changed-'+label)
+        result = run([tool,'--print-needed','--replace-needed', OLD, NEW, '--output',dest,work/'stored'])
+        assert result.stdout == normal
+        assert run([tool,'--print-needed',dest]).stdout == NEW+'\nlibkeep.so\n'
+        assert run([work/'load',dest]).stdout == '34\n'
+        first_file = work / ('needed-first-'+label)
+        first_file.write_bytes(original)
+        before = invalid.read_bytes(), invalid.stat().st_mtime_ns
+        result = run([tool,'--print-needed','--set-os-abi','Linux',first_file,invalid],ok=False)
+        assert result.returncode and result.stdout == normal+'\n'+OLD+'\n', result
+        assert 'string table index out of bounds' in result.stderr
+        assert first_file.read_bytes()[7] == 3 and original[7] != 3
+        assert (invalid.read_bytes(), invalid.stat().st_mtime_ns) == before
+        dest.write_bytes(b'already published')
+        result = run([tool,'--print-needed','--output',dest,invalid],ok=False)
+        assert result.returncode and result.stdout == '\n'+OLD+'\n'
+        assert dest.read_bytes() == b'already published'
+
+
 def split_owners(upstream_editor, compact, work):
     # Section tools observe the copied pool. The loader still follows the original DT_STRTAB.
     original = bytearray((work / 'original').read_bytes())
@@ -543,6 +597,7 @@ def main():
         debug_permissions.check(reference, args.editor.resolve(), work, run)
         startup_words.check(args.editor.resolve(), work, run, sections)
         installed_foreign(reference, args.editor.resolve(), work)
+        needed_listing(reference, args.editor.resolve(), work)
         split_owners(reference, args.editor.resolve(), work)
         versioned_replacement(reference, args.editor.resolve(), work)
         print('Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,')

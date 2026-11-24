@@ -287,7 +287,8 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
     retired := (← remember b edited) :: retired
   let pathOutput := edited
   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
-  if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
+  if c.printNeeded then
+    for name in ← IO.ofExcept (Dynamic.neededLines edited) do line (← IO.ofExcept name)
   if !c.removeNeeded.isEmpty then
     edited ← IO.ofExcept <| ResolutionCache.edit edited (fun _ => return (← dependencies edited).any c.removeNeeded.contains)
       (Dynamic.remove · false c.removeNeeded)

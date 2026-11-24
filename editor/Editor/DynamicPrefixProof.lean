@@ -58,8 +58,8 @@ theorem words_of_scan (f : Format) (b : ByteArray) (n : Nat) (size : b.size = n*
 
 private theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i : Nat) (acc : List WordRow)
     (live : ∀ r ∈ xs, r.1 ≠ 0)
-    (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) :
-    scanWords f b (xs.length+n) i acc = scanWords f b n (i+xs.length) (xs.reverse++acc) := by
+    (cells : ∀ j (hj : j < xs.length), cellAt f b (i+j) = .ok xs[j]) (strict : Bool := true) :
+    scanWords f b (xs.length+n) i acc strict = scanWords f b n (i+xs.length) (xs.reverse++acc) strict := by
   induction xs generalizing i acc with
   | nil => simp
   | cons r xs ih =>
@@ -72,6 +72,23 @@ private theorem scan_skip (f : Format) (b : ByteArray) (xs : List WordRow) (n i 
     · intro j hj
       have h := cells (j+1) (by simpa using hj)
       simpa [Nat.add_assoc,Nat.add_comm 1] using h
+
+/-- The original named rows determine the ordered line results up to the first NULL or
+the last complete row, even if the section ends in a partial row. -/
+theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List WordRow) (n : Nat)
+    (input : neededInput src = .ok (f,dyn,pool)) (extent : dyn.size / (2*f.width) = xs.length+n)
+    (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
+    (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
+    neededLines src = .ok (neededNames pool xs) := by
+  simp only [neededLines,input,bind,Except.bind,extent]
+  rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
+  simp only [Nat.zero_add,List.append_nil]
+  cases n with
+  | zero => simp [scanWords,pure,Except.pure]
+  | succ n =>
+    obtain ⟨v,h⟩ := stop.resolve_left (by omega)
+    rw [scanWords,h]
+    simp [bind,Except.bind,pure,Except.pure,neededNames]
 
 private theorem scan_list (f : Format) (b : ByteArray) (entries : List WordRow) (terminal : Nat)
     (n i : Nat) (acc : List WordRow) (room : entries.length < n)

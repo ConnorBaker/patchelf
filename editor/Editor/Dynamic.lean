@@ -32,17 +32,44 @@ def cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow := do
   let cell := bytes.extract (i*s) ((i+1)*s)
   return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
 
-def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → E (List WordRow)
-  | 0, _, _ => .error "unterminated DYNAMIC"
-  | n+1, i, acc => do
+def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → (requireNull : Bool := true) → E (List WordRow)
+  | 0, _, acc, strict => if strict then .error "unterminated DYNAMIC" else .ok acc.reverse
+  | n+1, i, acc, strict => do
     let r ← cellAt f bytes i
     if r.1 == 0 then return (r::acc).reverse
-    scanWords f bytes n (i+1) (r::acc)
+    scanWords f bytes n (i+1) (r::acc) strict
 
 def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
   let stride := 2*f.width
   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
   scanWords f bytes (bytes.size/stride) 0 []
+
+/-- The query elects each section by name, independently of the section link and loader. -/
+def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
+  let (_,ss) ← Section.rows src false
+  let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
+  let named (s : String) := do
+    let some e ← Section.findNamed? s.toUTF8 ss names
+      | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+    return e.file
+  let dyn ← named ".dynamic"
+  let strings ← named ".dynstr"
+  require (strings.stop ≤ src.size) "data offset extends past file end"
+  let pool := strings.bytes src
+  require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"
+  let f := Header.format src
+  require (dyn.stop ≤ src.size) "data offset extends past file end"
+  require (dyn.pos % f.width == 0) "section content is not naturally aligned"
+  return (f, dyn.bytes src, pool)
+
+/-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
+def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
+  words.filterMap fun (tag,i) => if tag == 1 then
+    some ((StringPool.lookup pool i).mapError fun _ => "string table index out of bounds") else none
+
+def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
+  let (f,dyn,pool) ← neededInput src
+  return neededNames pool (← scanWords f dyn (dyn.size / (2*f.width)) 0 [] false)
 
 private def rows (b : ByteArray) (area : Area) : E (List Row) := do
   let f := Header.format b

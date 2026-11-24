@@ -31,7 +31,8 @@ run_meta do
     ``CommandLaw.clear_fixed_mode,
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
-  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined] do
+  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal, ``CommandLaw.literal_joined,
+      ``Editor.Dynamic.neededLines_source] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
