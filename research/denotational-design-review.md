@@ -1,5 +1,9 @@
 # Reviewing an ELF transformation
 
+## What does a diagnostic observe?
+
+SHRINK can reject a directory, then fail probing the next one. The first event has already happened. BUILD can resolve a dependency, then fail to publish a note. Its diagnostic reads the completed map in the same sorted traversal that serializes the descriptor. A second filesystem probe to reconstruct either message could observe a different directory. Interpreting these actions in order also accounts for output produced by the first file before the second file fails. The diagnostic sink uses core `EIO.toBaseIO` so a full stderr leaves the edit's ordinary file and stdout effects intact. The public file-action equation has an environment read and, in debug mode, additional stderr effects. [Source and byte-valued GNU path](compact-editor/layout-options/debug/package-search/README.md) · [Two-file failure](compact-editor/layout-options/debug/failure-order/README.md) · [Full-sink correction](compact-editor/layout-options/debug/package-search/whole-suite/README.md)
+
 ## What does shrinking preserve?
 
 For a direct dependency whose name contains no slash, a caller can observe the first directory that supplies it. That observation depends on an environment, including the process’s working directory. A bare SHRINK should preserve that answer when its provider checks agree with the loader’s choices. A prefix restriction asks a different question because the user can exclude the old winner. The selected editor keeps unresolved working-directory positions in a bare search. In the prefix case it uses the original filter and rendering, including the lexical distinction between an empty component and a literal dot. [Three working directories and two requests](compact-editor/raw-provider/README.md#which-provider-survives-a-change-of-working-directory) · [First-provider and cache observations](compact-editor/raw-provider/component-suite/README.md)
