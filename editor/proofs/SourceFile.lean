@@ -31,7 +31,6 @@ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsW
 
 deriving instance DecidableEq for Header.Area, Header.Entry
 
-open private idx role spelling from Resident
 def winner (pool : ByteArray) (req : Request) (r : Reference) : Nat :=
   let i := Operand.index (Reference.toOperand r)
   (firstStored pool i (req (Operand.role (Reference.toOperand r),Reference.name r)).2).getD i
