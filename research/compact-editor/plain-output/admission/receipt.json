@@ -1,0 +1,160 @@
+{
+  "base": "6658adc34985872dab13803bcabe5ce8b6845590",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "cpp": "797e913b61eb47806111e6436e094fe52d34246643fd20f24640c3caf5c743c8",
+  "mathlib_survey": "25af27fb7047bced697eba2c9c7932584be12c21",
+  "lean": "v4.36.0-rc2",
+  "sources": {
+    "Copy.lean": {
+      "lines": 29,
+      "sha256": "1850756ec1cbad8feb0594e2fe77d82860f03560c49d601666425b9078956096"
+    },
+    "CopySource.lean": {
+      "lines": 30,
+      "sha256": "f0939fcbfdd07a82329696d84533cc9e953c66f8bbfd4f2c128f7e65d2156549"
+    },
+    "Probe.lean": {
+      "lines": 8,
+      "sha256": "084fe35e6f4241c840d0414623b43ba5716a89d1cd7d2fde13f3174b0645751b"
+    },
+    "Terminated.lean": {
+      "lines": 38,
+      "sha256": "a0fa574f5787c1053f1bb312221b74cc7aad7542bf0230e8aed046df10e65dc3"
+    },
+    "Refusal.lean": {
+      "lines": 9,
+      "sha256": "f3967315420aa0eca9910942b9a0029a6e782237911a7f483c4bc1161f63c04e"
+    }
+  },
+  "cases": {
+    "app.full": {
+      "sha256": "78a77c47e256da353a7ec5bf699680d4b7374237b633533dd052be1387b17e03",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso.full": {
+      "sha256": "c8bb3d934863b8f60b6c6a21731e19188e125ec4c72f643bb04d5ab585e60752",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "app.stripped": {
+      "sha256": "e72fc876ecd398b0bb2bd5ab474498432d27686633f23b6e3f1e507e63b2942f",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso.stripped": {
+      "sha256": "b59db3635374f70bd60657cbe04605299237f430db788da615e7d1fc67a03840",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "app.linked": {
+      "sha256": "a96aa32c139a968d9377d1a74719e2fb8c7a58fa052c9b794cd81a9349a3ff47",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso.linked": {
+      "sha256": "f9216e72a08cf9c60d8f9e4eeaf8ecfa0e08e1087ae7cf1cc846e0a98c503201",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "app.debug": {
+      "sha256": "d7c7ebb516cebbafbfa8678009afe62f686ff1111726195346c8a172c1b11208",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "dso.debug": {
+      "sha256": "5c3ed653ff33d9d46a9e653a098d1a2f46eaf236ec1d35e6e412e9f04df55e8b",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "app.sectionless": {
+      "sha256": "f00d6440e41893977faa1d3090ed32a47b96786b0057c5ba269dc74431e25218",
+      "admission": "ERROR no section headers. The input file is probably a statically linked, self-decompressing binary",
+      "upstream_plain_output": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary\n"
+      }
+    },
+    "dso.sectionless": {
+      "sha256": "1254120343507095020df18b9937a1f1be1808beb0dfea4735c216eaaeaf020d",
+      "admission": "ERROR no section headers. The input file is probably a statically linked, self-decompressing binary",
+      "upstream_plain_output": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary\n"
+      }
+    },
+    "object.o": {
+      "sha256": "f794331cc21f686911c25e33e72eaae1e64ecd9852b8266dad55890890cdcd0c",
+      "admission": "ERROR wrong ELF type",
+      "upstream_plain_output": {
+        "status": 1,
+        "stdout": "",
+        "stderr": "patchelf: wrong ELF type\n"
+      }
+    },
+    "system.libm": {
+      "sha256": "5e0391562de36de323fb9cb0f2c1b6bd6d034c840b1dac018499f5fe4ded1b4a",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    },
+    "system.debug": {
+      "sha256": "d6f4b39154dfbf4192a6d95355cfcc15e365888d8c5f78b6160e5fea6d6e02ab",
+      "admission": "OK",
+      "upstream_plain_output": {
+        "status": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    }
+  },
+  "axioms": {
+    "copyAdmission_fromSource": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "lookup_inNamedPool": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  }
+}
