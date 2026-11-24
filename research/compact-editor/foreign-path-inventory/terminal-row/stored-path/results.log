@@ -1,0 +1,31 @@
+'TerminalRow.insert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'TerminalRow.atStop' depends on axioms: [propext, Classical.choice, Quot.sound]
+20 retained ordinals, RUNPATH 109, NULL (0, 0), names ["/foo"]
+actual insertPrefix accepted the exact numeric output
+head matches terminal bytes: false
+terminal matches terminal bytes: true
+ordinary setter branch matches terminal bytes: false
+20 retained ordinals, RUNPATH 109, NULL (0, 0), names ["/foo"]
+actual insertPrefix accepted the exact numeric output
+head: DYNAMIC prefix changes a retained reader
+terminal matches terminal bytes: true
+ordinary setter branch matches terminal bytes: true
+registered.so guest values 14 37
+registered.edited guest values 14 37
+'StoredFixture.allStored' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ finiteCertificate._native.native_decide.ax_1_1]
+'StoredPath.Original.bodies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StoredPath.Original.winner' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StoredPath.residentPage' depends on axioms: [propext, Classical.choice, Quot.sound]
+'StoredFixture.allStored' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ StoredFixture.finiteCertificate._native.native_decide.ax_1_1✝]
+109: terminal authorized, front Except.error "DYNAMIC prefix changes a retained reader"
+109: terminal authorized, front Except.ok ()
+83 ordinary edits × bare/printed, 83 native dlopen/dlsym results, missing-spelling control admitted
+One 1 OneControl.lean:41:57: error: (kernel) excessive memory consumption detected
+All 1 AllControl.lean:41:80: error: (kernel) excessive memory consumption detected
+AllControl.lean:41:0: error: (kernel) excessive memory consumption detected

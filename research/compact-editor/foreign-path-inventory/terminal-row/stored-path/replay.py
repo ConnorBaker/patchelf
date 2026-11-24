@@ -1,0 +1,87 @@
+"""Replay original-source and finite-package statements with Lean 4.36.0-rc2."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+from types import SimpleNamespace
+
+sys.dont_write_bytecode = True
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from packages import native_case
+from cli import check
+
+
+def fixture(path, output):
+    """Quote original bytes by value, using balanced appends and zero runs."""
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == 'bf5dddd33c43460dfbf0b33de30aa1121a15f42049084980d6c5cb91c7ff21e0'
+    chunks = []
+    for group in re.split(b'(\x00{16,})', raw):
+        if group and not any(group):
+            chunks.append(f'⟨Array.replicate {len(group)} 0⟩')
+        else:
+            chunks.extend('⟨#['+','.join(map(str,group[i:i+64]))+']⟩' for i in range(0,len(group),64))
+    def append(nodes):
+        if len(nodes) == 1: return nodes[0]
+        i = len(nodes)//2
+        return '('+append(nodes[:i])+' ++ '+append(nodes[i:])+')'
+    lines = ['import Editor.Dynamic', 'namespace StoredFixture']
+    lines.extend(f'private def c{i} : ByteArray := {x}' for i,x in enumerate(chunks))
+    lines.extend(['def original := '+append([f'c{i}' for i in range(len(chunks))]), 'end StoredFixture'])
+    output.write_text('\n'.join(lines)+'\n')
+
+
+def replay(work, args):
+    parent = runpy.run_path(str(HERE.parent / 'replay.py'))
+    parent['run'](work, SimpleNamespace(batteries=args.batteries,kernel=False,library=args.library,cases=False))
+    env = dict(os.environ, LEAN_PATH=str(work))
+    def run(cmd, **kw):
+        return subprocess.run(cmd, cwd=work, env=env, check=True, **kw)
+    native = args.native and args.native.resolve()
+    if native:
+        assert hashlib.sha256(native.read_bytes()).hexdigest() == '515566010fb0ac5786266efc54fe4fd5b84c9c3a5402e2988ce2c187204450ff'
+    native_case(work, env, native)
+    src = work/'registered.so'
+    fixture(src, work/'Fixture.lean')
+    for module in ['Page','Stored','Fixture','Finite']:
+        if module != 'Fixture': shutil.copyfile(HERE/(module+'.lean'),work/(module+'.lean'))
+        run(['lean','-DwarningAsError=true','-DmaxHeartbeats=200000','-o',module+'.olean',module+'.lean'])
+    audit = ['import Stored','import Finite',
+             '#print axioms StoredPath.Original.bodies','#print axioms StoredPath.Original.winner',
+             '#print axioms StoredPath.residentPage','#print axioms StoredFixture.allStored',
+             '#guard (StoredFixture.suffixes StoredFixture.original).length == 83']
+    (work/'AxiomCheck.lean').write_text('\n'.join(audit)+'\n')
+    run(['lean','-o','AxiomCheck.olean','AxiomCheck.lean'])
+    if args.kernel: run(['leanchecker','--fresh','AxiomCheck'])
+    for srcname, front in [('registered.so','DYNAMIC prefix changes a retained reader'),('control.so','Except.ok ()')]:
+        actual = run(['lean','--run',HERE/'Qualify.lean',srcname,'/foo'],capture_output=True,text=True).stdout.strip()
+        print(actual, flush=True)
+        assert '109: terminal authorized' in actual and front in actual
+    if native: check(work,src,native,HERE.parents[1]/'active-storage/replay.py')
+    if args.kernel_control:
+        base = (work/'Finite.lean').read_text().split('private theorem finiteCertificate')[0]
+        for name, target in [('One','(checkOne original "/foo".toUTF8).isSome'),
+                             ('All','(suffixes original).all (fun p => (checkOne original p).isSome)')]:
+            control = name+'Control.lean'
+            (work/control).write_text(base+f'example : {target} := by decide +kernel\nend StoredFixture\n')
+            try:
+                proc = subprocess.run(['lean','-M','1000',control],cwd=work,env=env,timeout=25,capture_output=True,text=True)
+                print(name,proc.returncode,proc.stdout.strip(),proc.stderr.strip(),flush=True)
+            except subprocess.TimeoutExpired: print(name,'25-second bound reached',flush=True)
+
+
+if __name__ == '__main__':
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--library',type=Path)
+    p.add_argument('--batteries',type=Path,default=Path.home()/'Packages/mathlib4/.lake/packages/batteries')
+    p.add_argument('--native',type=Path)
+    p.add_argument('--kernel',action='store_true')
+    p.add_argument('--kernel-control',action='store_true')
+    with tempfile.TemporaryDirectory(prefix='stored-path-replay-') as tmp: replay(Path(tmp),p.parse_args())
