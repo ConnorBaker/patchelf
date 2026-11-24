@@ -1,0 +1,22 @@
+original 212563c7d5b5bcde92a6e92b92f009e089912f3d6dfa73743b5a713ff6aa8790 fixed offsets 1124 1159 2597 section origins 912 259 2597
+upstream short-path active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/q\x00XXXXXXXX\x00' b'/old/ld\x00'
+upstream long-path active pool/size/interp 133200 389 2597 status 0 anchors b'ZZZZZZZZZZZZZ' b'ZZZZZZZZZZZZ' b'/old/ld\x00'
+upstream soname active pool/size/interp 133200 376 2597 status 0 anchors b'ZZZZZZZZZZZZZ' b'ZZZZZZZZZZZZ' b'/old/ld\x00'
+upstream remove active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+upstream equal-interp active pool/size/interp 912 259 133200 status 0 anchors b'libstable.so\x00' b'/old/search\x00' b'ZZZZZZZZ'
+upstream long-interp active pool/size/interp 912 259 133200 status 0 anchors b'libstable.so\x00' b'/old/search\x00' b'ZZZZZZZZ'
+upstream-keep short-path active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/q\x00XXXXXXXX\x00' b'/old/ld\x00'
+upstream-keep long-path active pool/size/interp 133200 389 2597 status 1 anchors b'libstable.so\x00' b'XXXXXXXXXXX\x00' b'/old/ld\x00'
+upstream-keep soname active pool/size/interp 133200 376 2597 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+upstream-keep remove active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+upstream-keep equal-interp active pool/size/interp 912 259 133200 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+upstream-keep long-interp active pool/size/interp 912 259 133200 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+lean short-path active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/q\x00XXXXXXXX\x00' b'/old/ld\x00'
+lean long-path active pool/size/interp 2876 389 2597 status 1 anchors b'libstable.so\x00' b'XXXXXXXXXXX\x00' b'/old/ld\x00'
+lean soname active pool/size/interp 2876 376 2597 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+lean remove active pool/size/interp 912 259 2597 status 1 anchors b'libstable.so\x00' b'/old/search\x00' b'/old/ld\x00'
+lean equal-interp active pool/size/interp 912 259 2597 status 0 anchors b'libstable.so\x00' b'/old/search\x00' b'/new/ld\x00'
+lean long-interp active pool/size/interp 912 259 2876 status 0 anchors b'libstable.so\x00' b'/old/search\x00' b'\x00\x00\x00\x00\x00\x00\x00\x00'
+48 public invocations; 12 missing-option refusals preserved destination
+lean original ELF-declared interpreter 2645 active 2924 fixed-file and mapped object agree; package status 1
+lean original ELF-declared interpreter 2645 active 2924 fixed-file and mapped object agree; package status 1
