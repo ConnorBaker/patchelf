@@ -1,0 +1,92 @@
+{
+  "editor": "7918d4d942c19fd2da0b41cadddc474812f665736f87d34b7d26449dc40a41c5",
+  "original_fixture": "e5c13965ef451af0c2d39c242f497b6e9b2812743fc9fe028f31e3f69a449d93",
+  "original_mapped_GNU_records": [
+    "GNU 3 5a2c76b04595a077125390749664a4e0692420ab",
+    "GNU 1 00000000030000000700000000000000"
+  ],
+  "cases": {
+    "shadow-equal": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "shadow-different": {
+      "status": 1,
+      "stderr": "patchelf: shadowed retained NOTE contents"
+    },
+    "alignment-0": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "alignment-8": {
+      "status": 1,
+      "stderr": "patchelf: no extensible PT_NOTE"
+    },
+    "named-only-malformed": {
+      "status": 1,
+      "stderr": "patchelf: --build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
+    },
+    "ordinary-build": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "identical-rebuild": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "drop-final-cache-after-GNU-notes": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "named-starts-with-GNU": {
+      "status": 1,
+      "stderr": "patchelf: --build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
+    },
+    "invalid-first-runtime-descriptor": {
+      "status": 1,
+      "stderr": "patchelf: a resolution cache note is already present with an invalid descriptor"
+    },
+    "overlap-elf-header": {
+      "status": 1,
+      "stderr": "patchelf: overlapping ELF owners"
+    },
+    "overlap-program-table": {
+      "status": 1,
+      "stderr": "patchelf: overlapping ELF owners"
+    },
+    "overlap-section-table": {
+      "status": 1,
+      "stderr": "patchelf: overlapping ELF owners"
+    },
+    "section-link": {
+      "status": 1,
+      "stderr": "patchelf: cache section has another owner"
+    },
+    "section-info": {
+      "status": 1,
+      "stderr": "patchelf: cache section has another owner"
+    },
+    "symbol-section": {
+      "status": 1,
+      "stderr": "patchelf: cache section has another owner"
+    },
+    "symbol-first-byte": {
+      "status": 1,
+      "stderr": "patchelf: cache storage has another reader"
+    },
+    "symbol-left-neighbor": {
+      "status": 0,
+      "stderr": "",
+      "guest": 46
+    },
+    "partial-preceding-GNU-note": {
+      "status": 1,
+      "stderr": "patchelf: cache would truncate a foreign note"
+    }
+  }
+}
