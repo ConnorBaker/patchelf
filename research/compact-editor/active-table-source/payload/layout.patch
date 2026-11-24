@@ -1,0 +1,63 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1059,11 +1059,20 @@
+   guard (t.pos+pool.size < f.limit && t.va+pool.size < f.limit)
+   return body :: t.writes ++ (← (poolFields v src t.pos t.va pool.size).toOption)
+
++structure FreshLayout where
++  pos : Nat
++  va : Nat
++  fixed : Writes
++  lead : ByteArray
++
++def FreshLayout.writes (l : FreshLayout) (endOfFile : Nat) (body : ByteArray) : Writes :=
++  l.fixed ++ [(endOfFile,l.lead ++ body)]
++
+ /-- The new pool needs a readable LOAD. The active PHT also needs its
+     header-relative address. Share the allocation when inexpensive, or put just
+     the PHT in unused bytes on the header LOAD's last file-backed page. -/
+-def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
+-    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) (writable := false) (keepSectionResidue := false) : E (Nat × Nat × Writes) := do
++def freshLayout (src : ByteArray) (length : Nat) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
++    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) (writable := false) (keepSectionResidue := false) : E FreshLayout := do
+   let f := Header.format src
+   let stride := f.stride true
+   let loads := ps.toList.filter (·.kind == 1)
+@@ -1118,7 +1127,7 @@
+   let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
+   let pad := (← f.read ⟨kept⟩ 0 f.width)%align
+   let poolStart := up (pad+size) strAlign
+-  let joint := Header.firstFree occupied start align (poolStart+payload.size)-base
++  let joint := Header.firstFree occupied start align (poolStart+length)-base
+   -- BFD can place a separately loaded PHT just after the last copied allocated section.
+   let jointOff := if keepSectionResidue && pageSize.isNone && newHeader.isNone &&
+       !spans.any (·.overlaps ⟨field,f.width⟩) then Id.run do
+@@ -1135,9 +1144,9 @@
+   require (support.destinations.all fun d => !d.overlaps ⟨phtVA,pht.len⟩ && !d.overlaps ⟨va,size⟩)
+     "a relocation writes the old or new active program table"
+   let segOff := if together then jointOff else up src.size align
+-  let segVa := if together then base+segOff else Header.firstFree occupied endVA align payload.size
++  let segVa := if together then base+segOff else Header.firstFree occupied endVA align length
+   let delta := if together then poolStart else 0
+-  let bytes := delta+payload.size
++  let bytes := delta+length
+   require (segVa+bytes < f.limit && segOff+bytes < f.limit) "fresh segment overflows ELF address width"
+   let mut table := pht.bytes src
+   if !together then
+@@ -1175,9 +1184,13 @@
+   if let some kind := newHeader then
+     table := table ++ emit (zeros stride) [(0,f.encode kind 4),(f.programFlags,f.encode 4 4)]
+   let lead := if together then table.copySlice 0 (zeros delta) pad size else ByteArray.empty
+-  let appended := zeros (segOff-src.size) ++ lead ++ payload
+-  let headerWrites := if together then [] else [(off,table)]
+-  return (segOff+delta,segVa+delta,headerWrites ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+added) 2),(src.size,appended)])
++  let fixed := (if together then [] else [(off,table)]) ++ [f.putWord 0 field off,(f.pick 44 56,f.encode (ps.size+added) 2)]
++  return ⟨segOff+delta,segVa+delta,fixed,zeros (segOff-src.size) ++ lead⟩
++
++def freshPlace (src payload : ByteArray) (ps ss : Array Entry) (metadata : List Area) (support : MemorySupport) (spans : List Area)
++    (alignment : Nat) (pageSize : Option Nat) (newHeader : Option Nat := none) (writable := false) (keepSectionResidue := false) : E (Nat × Nat × Writes) := do
++  let l ← freshLayout src payload.size ps ss metadata support spans alignment pageSize newHeader writable keepSectionResidue
++  return (l.pos,l.va,l.writes src.size payload)
+
+ private def Image.placementReads (v : Image) (src : ByteArray) (keepHashes : Bool := true) : E (MemorySupport × List Area) := do
+   let some memory := memorySupport src v.ps v.ss (some v.dynamic) (some (v.strtab,v.load.info)) none keepHashes | throw "uninspected pool placement readers"
