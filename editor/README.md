@@ -16,7 +16,7 @@ For the classic PowerPC32 PIE, the loader initializes a writable procedure table
 
 The supported SH4 and SPARC32PLUS executables both use explicit relocation addends. Their loader observations differ. On SH4 the lazy resolver reads a stored trampoline address. On SPARC32PLUS the resolver can update a three-word procedure entry. The editor retains the complete elected procedure table for that profile. Reopening its tables and running the edited applications with their providers tests both roles. [SH4 package](../research/compact-editor/foreign-path-inventory/sh4/README.md) · [SPARC32PLUS package](../research/compact-editor/sparc-linkage/README.md)
 
-Build on Linux with a C++ compiler and the pinned Lean toolchain.
+Build on Linux with a C++ compiler and the pinned Lean toolchain. The resulting executable is `.lake/build/bin/patchelf`. The tested AArch64 binary links against the system glibc libraries. A copy moved to a different directory set and printed a GNU library's RUNPATH with only `PATH` and `LC_ALL` in its environment. Tracing file opens during that invocation found no Lean toolchain or build-tree lookup.
 
 ```sh
 lake build patchelf Editor.TerminalRow Editor.SearchPath.FirstProvider
