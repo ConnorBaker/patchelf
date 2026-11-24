@@ -1,0 +1,106 @@
+{
+  "selected": {
+    "native": "fc8e97d4261179ff620098d09e07fcb6f1aede71f72c0decdf1ec2fb193a0525",
+    "observations": {
+      "literal": [
+        0,
+        "",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "print": [
+        0,
+        "/old\n",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "indirect": [
+        0,
+        "/old\n",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "missing": [
+        1,
+        "",
+        "patchelf: getting info about 'missing': No such file or directory\n",
+        "/old\n",
+        "8e03034689b5a90d5f248fd40a6da95371d154f4ad5eb506670ba0d93bcc9cc4"
+      ],
+      "denied": [
+        1,
+        "/old\n",
+        "patchelf: permission denied (error code: 13)\n  file: denied.so\n",
+        "/old\n",
+        "8e03034689b5a90d5f248fd40a6da95371d154f4ad5eb506670ba0d93bcc9cc4"
+      ],
+      "--add-rpath": [
+        0,
+        "",
+        "",
+        "5bc82119987a977d1930c1e544979ce33517b7110545022a64ace437d8f24968"
+      ],
+      "--set-rpath": [
+        0,
+        "",
+        "",
+        "5bc82119987a977d1930c1e544979ce33517b7110545022a64ace437d8f24968"
+      ]
+    }
+  },
+  "joint": {
+    "native": "c70003811c502a18bbbd9992d9af2965d29e02acfa47c62f6bb9e5ef9459cc02",
+    "observations": {
+      "literal": [
+        0,
+        "",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "print": [
+        0,
+        "/old\n",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "indirect": [
+        0,
+        "/old\n",
+        "",
+        "/new\n",
+        "044d255533ddf79068c17a3edbe133fb38f5b4ce6f9c23fdaf35f84d8cef0161"
+      ],
+      "missing": [
+        1,
+        "",
+        "patchelf: getting info about 'missing': No such file or directory\n",
+        "/old\n",
+        "8e03034689b5a90d5f248fd40a6da95371d154f4ad5eb506670ba0d93bcc9cc4"
+      ],
+      "denied": [
+        1,
+        "/old\n",
+        "patchelf: permission denied (error code: 13)\n  file: denied.so\n",
+        "/old\n",
+        "8e03034689b5a90d5f248fd40a6da95371d154f4ad5eb506670ba0d93bcc9cc4"
+      ],
+      "--add-rpath": [
+        1,
+        "",
+        "patchelf: permission denied (error code: 13)\n  file: unchanged.so\n",
+        "5bc82119987a977d1930c1e544979ce33517b7110545022a64ace437d8f24968"
+      ],
+      "--set-rpath": [
+        1,
+        "",
+        "patchelf: permission denied (error code: 13)\n  file: unchanged.so\n",
+        "5bc82119987a977d1930c1e544979ce33517b7110545022a64ace437d8f24968"
+      ]
+    }
+  }
+}
