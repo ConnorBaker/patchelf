@@ -1,0 +1,28 @@
+--- a/editor/Editor/Versions.lean
++++ b/editor/Editor/Versions.lean
+@@ -7 +7 @@
+-private abbrev WordRef := Bool × Nat × Nat
++abbrev Named (α : Type) := Bool × Nat × α
+@@ -11,2 +11,2 @@
+-private def chain (f : Header.Format) (start stop count width : Nat)
+-    (visit : Nat → Nat → Reading (List WordRef)) : Reading (List WordRef) := do
++def chain {α : Type} (f : Header.Format) (start stop count width : Nat)
++    (visit : Nat → Nat → Reading (List α)) : Reading (List α) := do
+@@ -29,2 +29,2 @@
+-def wordQuery (f : Header.Format) (fileSize : Nat) (pos size count : Nat) (definition : Bool) :
+-    Reading (List (Bool × Nat × Nat)) := do
++def layout {α : Type} (nameAt : Nat → Reading α) (f : Header.Format) (fileSize : Nat) (pos size count : Nat) (definition : Bool) :
++    Reading (List (Named α)) := do
+@@ -41 +41 @@
+-      return [(false, name, ← read name 4)]
++      return [(false, name, ← nameAt name)]
+@@ -43 +43,8 @@
+-    return (true, base + 4, ← read (base + 4) 4) :: names
++    return (true, base + 4, ← nameAt (base + 4)) :: names
++
++def sites (f : Header.Format) (fileSize pos size count : Nat) (definition : Bool) :=
++  layout (fun _ => pure ()) f fileSize pos size count definition
++
++def wordQuery (f : Header.Format) (fileSize pos size count : Nat) (definition : Bool) : Reading (List (Named Nat)) := do
++  let ss ← sites f fileSize pos size count definition
++  ss.mapM fun s => return (s.1,s.2.1,← field f s.2.1 4)
