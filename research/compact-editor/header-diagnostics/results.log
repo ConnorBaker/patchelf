@@ -1,0 +1,18 @@
+upstream provider.o 1272 wrong ELF type
+upstream libanswer.a 1416 not an ELF executable
+upstream empty.a 8 missing ELF header
+upstream short.ld 19 missing ELF header
+upstream long.ld 108 not an ELF executable
+upstream RUNPATH 11→29 (ET_EXEC and PIE); OSABI 0→3 (ET_EXEC, PIE and DSO); ordered file and global refusal
+selected provider.o 1272 expected an executable or shared object
+selected libanswer.a 1416 invalid ELF identification
+selected empty.a 8 invalid ELF identification
+selected short.ld 19 invalid ELF identification
+selected long.ld 108 invalid ELF identification
+selected RUNPATH 11→29 (ET_EXEC and PIE); OSABI 0→3 (ET_EXEC, PIE and DSO); ordered file and global refusal
+proposal provider.o 1272 wrong ELF type
+proposal libanswer.a 1416 not an ELF executable
+proposal empty.a 8 missing ELF header
+proposal short.ld 19 missing ELF header
+proposal long.ld 108 not an ELF executable
+proposal RUNPATH 11→29 (ET_EXEC and PIE); OSABI 0→3 (ET_EXEC, PIE and DSO); ordered file and global refusal
