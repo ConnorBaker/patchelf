@@ -15,27 +15,25 @@ def Delivered (src out : ByteArray) (req : Request) : Prop :=
     ∃ os, (image src >>= (Image.dynamicObjects · src)) = .ok os ∧
       (image out >>= (Image.dynamicObjects · out)) = .ok os
 
-/-- Predict the two phases from the input, including writes that relocate the
-    selected pool. The four-byte version sites are independent of the path tag. -/
-def withNames (src : ByteArray) (req : Request)
+/-- Interpret the elected numeric, original-pool and placement writes in order.
+    A moved pool with retired text may select another assignment in the ordinary editor. -/
+def withWrites (src : ByteArray) (req : Request)
     (finish : ∀ (resident : Bool) (ws : Writes) (fresh : Image), image (emit src ws) = .ok fresh →
       (Delivered src (emit src ws) req ∧ (resident = true → ∀ page, edit src req page = .ok (emit src ws))) →
-      Option α) : Option α := do
+      StoredPaths src (emit src ws) req → Option α) : Option α := do
   let ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ ← (nameAssignment src req false).toOption
   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
-  let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
-  let ⟨empty⟩ ← verified (retired = [])
   let ⟨absent⟩ ← verified (cacheMarker src = false)
   let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
-  let ws := ix ++ move
+  let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false)
+  let ws := ix ++ retired.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ move
   let ⟨fresh,geom⟩ ← predicted src ws
-  let ⟨stored⟩ ← verified (Image.pool fresh = pool)
   let view := View.schedule src ws
   let ⟨ops,hops⟩ ← acquire (view.run (Image.operandQuery fresh view.size).run)
   have ho : Image.operands fresh (emit src ws) = .ok ops := by
     simpa only [view,View.schedule_eq,View.run_source,View.source_size,Image.operands] using hops
-  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
+  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt (Image.pool fresh) ops ((readings rs).map req) ho rfl
   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
   let ⟨after,hafter⟩ ← acquire (view.run (Image.objectValues fresh).run)
   have freshObj : Image.dynamicObjects fresh (emit src ws) = .ok after := by
@@ -47,12 +45,16 @@ def withNames (src : ByteArray) (req : Request)
     split
     · rfl
     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
+  let win (im : Image) (i n : Nat) := Fit.projected src ws ⟨(Image.strtab im).file.pos+i,n⟩
+  let ⟨stored⟩ ← verified (∀ x ∈ retired, win v x.1 x.2.size = x.2 ∧ win fresh x.1 x.2.size = x.2)
+  have each : ∀ w ∈ windows v fresh (emit src ws) retired, w.2.1 = w.1 ∧ w.2.2 = w.1 := by
+    intro w hw
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hw
+    simpa only [win,Fit.projected,View.schedule_eq,View.source,Area.bytes] using stored x hx
   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
       edit src req page = .ok (emit src ws) := by
-    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement ?_ geom keeps reread wanted ?_ ?_
-    · simp [empty,ws]
-    · simp [empty,windows]
-    · simp [empty]
+    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement rfl geom keeps reread wanted
+      (List.all_eq_true.mpr fun w hw => decide_eq_true (each w hw)) fixed
   finish (pool.size == (Image.pool v).size) ws fresh geom (by
     constructor
     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
@@ -62,6 +64,12 @@ def withNames (src : ByteArray) (req : Request)
     · intro same page
       change (pool.size == (Image.pool v).size) = true at same
       exact execute page (by simpa only [place,same,ite_true] using placed))
+    ⟨_,by simp only [pathWindows,hv,hr,hs,hc,geom,bind,Except.bind,pure,Except.pure],each⟩
+
+def withNames (src : ByteArray) (req : Request)
+    (finish : ∀ (resident : Bool) (ws : Writes) (fresh : Image), image (emit src ws) = .ok fresh →
+      (Delivered src (emit src ws) req ∧ (resident = true → ∀ page, edit src req page = .ok (emit src ws))) →
+      Option α) : Option α := withWrites src req fun r ws g hg a _ => finish r ws g hg a
 
 def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
     let req := replaceNeeded [(old,new)]
