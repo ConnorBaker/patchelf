@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T23:07:04Z",
+  "updated_utc": "2026-11-24T23:46:02Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "dcf73c108dd5898487b04e2fc040123352aae904",
-    "binary": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+    "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+    "binary": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
+    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/receipt.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -33,10 +33,10 @@
       ],
       "distinct_script_names": 74,
       "distinct_tested": 63,
-      "scope": "Across five fixed-PATH groups the selected Lean and pinned upstream source each have 59 PASS and four SKIP in 63 of 74 distinct scripts. The 75-entry accounting counts empty-note.sh twice. The version-definition case uses a separate native build of the same upstream source. With LLD available that case passes upstream and fails on the selected Lean binary.",
+      "scope": "Two disjoint fixed-PATH sets contain 48 and 15 distinct scripts. The selected editor and pinned upstream source each gave 59 PASS and four SKIP. The 75-entry inventory counts empty-note.sh twice. With LLD available, the first-RUNPATH version-definition case passes upstream and fails on the selected editor.",
       "version_definitions": {
-        "receipt": "compact-editor/active-table-source/version-package/receipt.json",
-        "sha256": "000d8adf40d513a28103bfd6fb2be9045dfa21b8d3094f9d771783d5981cc450",
+        "receipt": "compact-editor/active-table-source/lld-first/occurrence-suite-extra/receipt.json.gz",
+        "sha256": "8115a86aa4c644083360d1e1d74cc4beac311684a96c6e83173529a2fb19a573",
         "cpp_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
         "lld": {
           "lean": "FAIL",
@@ -45,8 +45,8 @@
       }
     },
     "cost": {
-      "ordinary_lean": 4179,
-      "lean_with_registered_proofs": 7302,
+      "ordinary_lean": 4185,
+      "lean_with_registered_proofs": 7308,
       "registered_names": 37,
       "distinct_statements": 36,
       "native_c": 120,
@@ -54,29 +54,30 @@
       "python_test_files": 25,
       "maintained_python_test_lines": 4789,
       "direct_proof_package_support": 125,
-      "total_editor_and_direct_proof_package": 7565,
+      "total_editor_and_direct_proof_package": 7571,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7691,
+      "total_with_direct_release_authentication": 7697,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-named-path.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-version-occurrences.json",
     "remaining_official_failures": [],
-    "proof_distribution": "392703b1941fe471ac03553830d08214620cf00a",
-    "suite_receipt_sha256": "e14ec00548dae268e2c0374da6ae55bb304002f310eeaa537e56c1906faa7916",
-    "maintained_tests_commit": "dcf73c108dd5898487b04e2fc040123352aae904",
-    "maintained_run_scope": "Four package groups, 238 subprocesses per Lean editor. Installed Nix and default Conda results have separate records.",
+    "proof_distribution": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+    "suite_receipt_sha256": "86eed274131fef2067da97ff447018aab5d4f5b2909f7fd1b81cc3fd37f3939d",
+    "maintained_tests_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+    "maintained_run_scope": "All 238 child-process records matched on the preceding package driver. Four packaging groups on the current source ran 251 subprocesses using the selected native.",
     "conda_package": {
-      "source": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/view-dcf73c108/conda/README.md",
-      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/view-dcf73c108/conda/result.json.gz",
-      "scope": "Offline conda-build default Linux fixup, install, physical move, withdraw and restore the private versioned provider, reinstall at a second prefix. Native executable and shared library match upstream byte for byte."
+      "source": "compact-editor/active-table-source/lld-first/conda-release/README.md",
+      "receipt": "compact-editor/active-table-source/lld-first/conda-release/result.json.gz",
+      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "scope": "Same inputs and prefix for each of three tools. The four default Conda fixup invocations produced byte-identical installed executable and library. Move, provider withdrawal, restore and reinstall yielded 73, 127, 73 and 73."
     },
     "targeted_test": {
-      "packet": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/view-dcf73c108/maintained.json.gz",
-      "commit": "dcf73c108dd5898487b04e2fc040123352aae904",
-      "same_binary_sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+      "packet": "compact-editor/active-table-source/lld-first/occurrence-suite-extra/maintained.json.gz",
+      "commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+      "same_binary_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
       "file": "../editor/tests/relocated_package.py",
-      "scope": "Current four-group run on candidate and prior editor."
+      "scope": "All 238 child-process records matched on the preceding package driver. Four packaging groups on the current source ran 251 subprocesses using the selected native."
     },
     "qualified_wheel": {
       "source": "compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/shared-readers/README.md",
@@ -98,12 +99,19 @@
       },
       "previous_full_wheel_record": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/write-window/receipt.json",
       "shared_consumer_comparison": "compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/shared-readers/WheelEquality.lean",
-      "shared_constructor_review": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/README.md"
+      "shared_constructor_review": "compact-editor/shared-path-inventory/ordered-resident/original-assignment/path-windows/README.md",
+      "scope_of_native": "Historical installed wheel on 291f10ad. The same registered constructor on this release and LLD-linked packages is reported separately."
+    },
+    "versioned_package": {
+      "source": "compact-editor/active-table-source/lld-first/source-package/README.md",
+      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "receipt": "compact-editor/active-table-source/lld-first/source-package/receipt.jsonl",
+      "proof": "Wheel.construct returned the exact intermediate and final writes for two original executables, each with two path and ten dependency assignments. Moved programs returned 42 79. Withdrawing the new provider gave exit 127."
     }
   },
   "current_gate": {
-    "status": "The tested 0387d0b55 candidate replaces an existing RUNPATH on a relocated Nix zlib consumer. It admits packed LLD version requirements and exact shared GNU Verdaux cells within a logical visit budget. A valid 312-byte hierarchy refuses where an otherwise identical 320-byte hierarchy succeeds. It adds six ordinary Lean lines. First RUNPATH still refuses on the original LLD executable. Another construction on that original independently preserves the debugger and initializer subscriptions, costs a 2,165,038-byte string pool, and changes the fixed finalizer word.",
-    "next_action": "Compare first-RUNPATH realizations on the exact LLD executable and moved zlib consumer. Specify the path required by the active table and by the table the program was compiled to read. Include debugger, initializer and finalizer subscriptions in the worlds that enroll them. Check whether a placement preserves both roots with less string storage and whether ordinary spelling selection chooses it on a duplicate. Charge complete command and proofs. Keep the candidate and selected suite numbers attached to their binaries. Eleven fixed-PATH scripts remain unverified.",
+    "status": "The ordinary editor at 4533b4dbc admits packed LLD version requirements and exact shared GNU parent records by their declared occurrences. The 312-byte package, both 320/440-byte controls and all nine versioned calls pass. The existing public constructor predicts two LLD package edits byte for byte. First RUNPATH on the unprepared upstream LLD executable still refuses.",
+    "next_action": "Derive first RUNPATH from both active and compiled DYNAMIC roots on the exact upstream executable and its moved private-provider sibling. The stopped-suffix law requires a last RUNPATH visible in the common suffix through its elected string pool. The earlier backward-prepend construction fails this condition. Check the effective path and independently enrolled debugger, initializer and finalizer in the running program, connect a feasible construction to the ordinary file entry, and measure the entire distribution.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -835,6 +843,19 @@
         "native_packages": "compact-editor/active-table-source/lld-first/typed-package.json",
         "ordinary_profile": "compact-editor/active-table-source/lld-first/version-release/typed/ordinary.json.gz",
         "eligibility": "Exact shared definition auxiliaries may overlap. Partial overlaps and incompatible record types refuse. Ten headers and fourteen distinct auxiliaries occupy 312 bytes, but five definitions sharing four parents require 40 visits. Eight unreferenced bytes alone admit the edit. See version-law/shared-suffix.py beside the evidence file. Arbitrary CLI inclusion and unchanged errors on all files remain open."
+      },
+      "selected_version_occurrences": {
+        "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+        "binary": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+        "direct_lines": 7571,
+        "reader": "compact-editor/active-table-source/lld-first/occurrences/README.md",
+        "source_command": "compact-editor/active-table-source/lld-first/source-package/README.md",
+        "inclusion": "compact-editor/active-table-source/lld-first/occurrence-inclusion/README.md",
+        "reads": "compact-editor/active-table-source/lld-first/occurrence-trace/observed.json",
+        "comparison": "compact-editor/active-table-source/lld-first/occurrence-review/README.md",
+        "sequential": "compact-editor/active-table-source/lld-first/rename-package/README.md",
+        "remaining_first_insertion": "compact-editor/active-table-source/lld-first/root-suffix/README.md",
+        "limit": "The all-input trace inclusion is from the preceding six-line comparison reader. The full-CLI and process results have the original-source domains in their linked receipts."
       }
     },
     "review_at_pause": {
@@ -946,6 +967,13 @@
     "path": "research/current-plan.json",
     "sha256": "37c8cdf116429897c65749b0f8380de99aa1c6a6b5d9bc54722520916e251404",
     "retrieve": "git show a3f0d1da614d4bdc6f04163def0bed85bc7c4a92:research/current-plan.json",
-    "contents": "Complete earlier decision history, older production comparator, source/proof counts, release and branch research, source-specific counterexamples and their receipts."
+    "contents": "Complete earlier decision history, older production comparator, source/proof counts, release and branch research, source-specific counterexamples and their receipts.",
+    "preceding_release_plan": {
+      "commit": "617fead6c",
+      "source": "dcf73c108dd5898487b04e2fc040123352aae904",
+      "binary": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+      "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
+      "retrieve": "git show 617fead6c:research/current-plan.json"
+    }
   }
 }

@@ -1,5 +1,15 @@
 # Versioned packages and their first RUNPATH
 
+The default Lean editor at `4533b4dbc` reads packed LLD version requirements and overlapping references to the same GNU version-definition auxiliary. It follows the links from each header and retains all logical occurrences in order. Build with `lake build patchelf` in `editor/`. On the tested AArch64 host its SHA-256 is `d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff`. The 4,185 ordinary Lean lines become 7,308 with registered proofs and 7,571 with direct support. [Reader](../../../../editor/Editor/Versions.lean) · [Verified cost](occurrences/cost.json)
+
+On the 312-byte library the compiler’s nine versioned functions still return 0 through 8 after RUNPATH replacement. On two LLD-linked programs the existing file theorem predicts both stages of a forced RPATH and dependency rename, and the relocated final package selects the new provider. An independent cold-built kernel proof preserves every formerly successful query and its exact ordered reads from the six-line predecessor. Version-need queries on that predecessor are definitionally equal, including refusals. The earlier selected baseline has a different parser. [Source theorem on packages](source-package/README.md) · [Read-trace comparison](occurrence-inclusion/README.md) · [Whole-file executions](rename-package/README.md)
+
+The separate first-RUNPATH operation still refuses the upstream LLD executable. When the compiled reader starts later within the active table and both reach the same terminator and pool, their common suffix must resolve the requested nonempty path. Backward prepending kept the initializer and debugger on a tested layout but put RUNPATH before the compiled root. The fresh process saw an empty compiled path and the requested active path. [Suffix theorem and live observations](root-suffix/README.md)
+
+The release and upstream each passed 59 fixed-PATH scripts and skipped four. Eleven distinct scripts remain unverified on this release. With zsh present, all 48 ordinary packaging scripts passed. Conda-build also performed its default fixup with both editors and the preceding Lean binary. They produced identical installed executables and libraries, and the relocated program selected the requested symbol version. [Pinned suite](release-ledger/README.md) · [Conda package and process](conda-release/README.md)
+
+## Comparison history
+
 The ordinary CLI has two independent requirements. It must read the version requirements to move a package's existing RUNPATH. Adding the first RUNPATH also needs a DYNAMIC entry and storage for its spelling. A two-by-two experiment varied an existing path and a versioned private import independently. [Package matrix](package/README.md)
 
 LLD placed two Verneed headers at offsets 0 and 16 with auxiliaries at 32, 48 and 64. Each header has separate links to its auxiliaries and to the next header. The old reader used the latter to bound the former. LLD's writer and glibc's reader independently give the interpretation of the two links. [LLD 22.1.8 writer](https://github.com/llvm/llvm-project/blob/llvmorg-22.1.8/lld/ELF/SyntheticSections.cpp#L3843-L3869) · [glibc reader](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L207-L249)
@@ -8,13 +18,13 @@ The first candidate follows both chains inside the section and checks disjoint r
 
 GNU version definitions supplied a counterexample to requiring every physical record to be disjoint. Two version definitions can refer to the exact same auxiliary record for their parent ALPHA_1. The six-line alternative accepts this shared Verdaux cell and rejects partial overlap. Independent versioned calls returned 11, 22 and 33 through both a RUNPATH and a SONAME edit. [Reader change](version-count/shared-aux.patch) · [GNU parent and neighboring-field tests](version-count/parents.py)
 
-## Build and use the compared CLI
+## Rebuild the preceding visit-limited CLI
 
 The six-line candidate runs at `editor/.lake/build/bin/patchelf-versioned` on the tested AArch64 host. Its SHA-256 is `0387d0b558d7cbe801139e43447b1f805d505750f35d6a527e297d84cffe6c0d`. The ordinary command has 4,185 Lean lines, or 7,308 with registered proofs and 7,571 including direct package support. Its installed-zlib and four path/import comparisons reproduce the four-line candidate's results. The +6 candidate, +4 reference and upstream each gave 47 passes and one skip on fixed PATH and 48 passes with zsh on the same 48 ordinary packaging scripts. [Typed-candidate profile](version-release/typed/ordinary.json.gz)
 
 The one-pass readers can change diagnostics on malformed inputs. The new reader admits exact shared definition auxiliaries within its visit budget. Five definitions referencing the same four parents give 40 visits in 312 bytes. Adding eight unreferenced bytes changes the edit from refusal to success. GNU readelf reports the same twenty parent relations on both inputs and all nine versioned functions run. [Independent package and both command forms](version-law/shared-suffix.py) [Tested files and providers](typed-package.json) · [Parser](version-count/shared-aux.patch)
 
-To build from the pinned sources, put the editor's Lean SDK on PATH and run the following from the repository root. The builder checks the resulting source, builds the ordinary CLI and removes its temporary archive. The selected release has a separate native and 63-script fixed-PATH ledger. [Builder](build-version-reader) · [Release ledger](../../../../editor/tests/upstream-suite.json)
+To build from the pinned sources, put the editor's Lean SDK on PATH and run the following from the repository root. The builder checks the resulting source, builds the ordinary CLI and removes its temporary archive. The earlier release at `dcf73c108` has its own native and 63-script fixed-PATH ledger in that revision. [Builder](build-version-reader) · [Current release ledger](../../../../editor/tests/upstream-suite.json)
 
 ```sh
 research/compact-editor/active-table-source/lld-first/build-version-reader ./patchelf-versioned

@@ -4,7 +4,7 @@ The Lean command edits the interpreter, SONAME, search paths and dependencies of
 
 The release record gives the measured size of the executable and its registered proofs, the exact upstream revision, and the per-script test coverage. Measurements further down describe the revisions named alongside them. [Current release and open obligations](../research/current-plan.json)
 
-The version-reader candidate builds the ordinary CLI with support for LLD's separated version headers and auxiliary records. On the tested AArch64 host it relocates a versioned consumer from Ubuntu zlib to Nix zlib. Its first-RUNPATH and shared-record limits are recorded with its digest and build recipe. [Candidate and verification](../research/compact-editor/active-table-source/lld-first/README.md)
+The ordinary reader follows each version header’s successor and its auxiliary list independently. This admits packed LLD version requirements and GNU definitions that share physical parent records. The command retains each logical occurrence in order. On two relocated executables the original-file constructor predicted the complete combined RPATH and dependency edit before the command ran. [Source and package theorem](../research/compact-editor/active-table-source/lld-first/source-package/README.md) · [Reader and package comparisons](../research/compact-editor/active-table-source/lld-first/README.md)
 
 ## Build and run
 
