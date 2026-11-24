@@ -1,0 +1,165 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -20,11 +20,7 @@
+ private def Word.bytes : Word → ByteArray | .text s => s.toUTF8 | .raw b => b
+ private def Word.isEmpty : Word → Bool | .text s => s.isEmpty | .raw b => b.isEmpty
+ 
+-@[extern "editor_write_raw"]
+-private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+-private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+-  | .text s => Editor.writeOutput s data
+-  | .raw b => writeRaw (b.push 0) data
++private def Word.write (p : Word) (data : ByteArray) := Editor.writeBytes p.bytes data
+ 
+ private structure Command where
+   keepOld : Bool := false
+@@ -255,18 +251,20 @@
+   else if paths.isSome then
+     if legacy.length + (selected names 29).length > 1 then
+       throw (IO.userError "path replacement requires a single RPATH or RUNPATH")
++    let target ← if c.shrink then oldPath.mapM (fun old =>
++      SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace)
++      else pure (requested <|> oldPath)
++    if target != oldPath then
++      if let some path := target then
++        if let some log := trace then log ("new rpath is '".toUTF8 ++ path ++ "'".toUTF8)
+     if let some old := oldPath then
+-      let new ← if c.shrink then
+-        SearchPath.shrink (fun p => SearchPath.provider b p trace) old (selected names 1) c.prefixes trace
+-      else pure (requested.getD old)
+-      if c.shrink && old != new then
+-        if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
++      let new := target.getD old
+       if old != new || c.forceRpath != !legacy.isEmpty then
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+           (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+-      let path := requested.getD .empty
++      let path := target.getD .empty
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+@@ -338,21 +336,26 @@
+ private def change (src : ByteArray) (c : Command) : IO ByteArray :=
+   withHeader src c fun cmd => (·.getD src) <$> afterInterpreterPrint src cmd
+ 
++@[simp] private def processFile (c : Command) (file : Word) : CLI Unit := do
++  if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
++    debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
++  let src ← readInput file
++  let out ← fileEdit src c
++  if c.output.isSome || out.isSome then
++    let dest := (c.output.filter (!·.isEmpty)).getD file
++    if c.debug then
++      if out.isNone then debugLine ("not modified, but alwaysWrite=true").toUTF8
++      debugLine ("writing ".toUTF8 ++ dest.bytes)
++    dest.write (out.getD src)
++
++@[simp] private def Command.withTracing (c : Command) (environment : Option String) : Command :=
++  {c with debug := c.debug || environment.isSome}
++
+ private def processWords (args : List Word) : CLI UInt32 := do
+   if args.isEmpty then usage; return 1
+   let some c ← options {} args | return 0
+-  let c := {c with debug := c.debug || (← IO.getEnv "PATCHELF_DEBUG").isSome}
+-  for file in c.inputs do
+-    if c.debug && !(c.printInterpreter || c.printPath || c.printSoname || c.printNeeded) then
+-      debugLine ("patching ELF file '".toUTF8 ++ file.bytes ++ "'".toUTF8)
+-    let src ← readInput file
+-    let out ← fileEdit src c
+-    if c.output.isSome || out.isSome then
+-      let dest := (c.output.filter (!·.isEmpty)).getD file
+-      if c.debug then
+-        if out.isNone then debugLine ("not modified, but alwaysWrite=true").toUTF8
+-        debugLine ("writing ".toUTF8 ++ dest.bytes)
+-      dest.write (out.getD src)
++  let c := c.withTracing (← IO.getEnv "PATCHELF_DEBUG")
++  c.inputs.forM (processFile c)
+   return (0 : UInt32)
+ 
+ private def runWords (args : List Word) : IO UInt32 := do
+--- a/editor/Editor/Output.lean
++++ b/editor/Editor/Output.lean
+@@ -1,7 +1,11 @@
+ namespace Editor
+ 
+-/-- Publish bytes with upstream's executable creation mode, subject to the process umask. -/
+-@[extern "editor_write_output"]
+-opaque writeOutput (path : @& System.FilePath) (bytes : @& ByteArray) : IO Unit
++@[extern "editor_write_raw"]
++private opaque writeTerminated (name : @& ByteArray) (bytes : @& ByteArray) : IO Unit
++
++/-- Publish a POSIX filename with its original bytes and the process umask. -/
++def writeBytes (name data : ByteArray) : IO Unit := writeTerminated (name.push 0) data
++
++def writeOutput (path : System.FilePath) (bytes : ByteArray) := writeBytes path.toString.toUTF8 bytes
+ 
+ end Editor
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -21,20 +21,21 @@
+                      : access(name, F_OK) == 0;
+ }
+ 
+-static lean_obj_res write_error(int error, b_lean_obj_arg label, const char *operation) {
+-    if (label) return lean_io_result_mk_error(lean_decode_io_error(error, label));
++static lean_obj_res write_error(int error, const char *operation) {
+     lean_object *detail = lean_mk_string(strerror(error));
+     lean_object *message = lean_string_append(lean_mk_string(operation), detail);
+     lean_dec(detail);
+     return lean_io_result_mk_error(lean_mk_io_user_error(message));
+ }
+ 
+-static lean_obj_res write_name(const char *name, size_t size, b_lean_obj_arg path, b_lean_obj_arg bytes) {
++LEAN_EXPORT lean_obj_res editor_write_raw(b_lean_obj_arg path, b_lean_obj_arg bytes) {
++    const char *name = (const char *)lean_sarray_cptr(path);
++    const size_t size = lean_sarray_size(path)-1;
+     if (strlen(name) != size)
+-        return write_error(EINVAL, path, "open: ");
++        return write_error(EINVAL, "open: ");
+     int fd = open(name, O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0777);
+     if (fd < 0)
+-        return write_error(errno, path, "open: ");
++        return write_error(errno, "open: ");
+     const uint8_t *next = lean_sarray_cptr(bytes);
+     size_t left = lean_sarray_size(bytes);
+     while (left > 0) {
+@@ -43,24 +44,17 @@
+         if (n <= 0) {
+             int error = n < 0 ? errno : EIO;
+             close(fd);
+-            return write_error(error, path, "write: ");
++            return write_error(error, "write: ");
+         }
+         next += n;
+         left -= (size_t)n;
+     }
+     /* Linux has released the descriptor on EINTR; upstream treats it as closed. */
+     if (close(fd) < 0 && errno != EINTR)
+-        return write_error(errno, path, "close: ");
++        return write_error(errno, "close: ");
+     return lean_io_result_mk_ok(lean_box(0));
+ }
+ 
+-LEAN_EXPORT lean_obj_res editor_write_output(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+-    return write_name(lean_string_cstr(path), lean_string_size(path)-1, path, bytes);
+-}
+-LEAN_EXPORT lean_obj_res editor_write_raw(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+-    return write_name((const char *)lean_sarray_cptr(path), lean_sarray_size(path)-1, NULL, bytes);
+-}
+-
+ LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+     struct stat st;
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -138,7 +138,7 @@
+   have processed : processWords (args.map Word.text) = (liftM action : CLI _) := by
+     simp only [start,fileCommand,textOptions,Option.toArray,Option.map_some,Option.map_none] at opts
+     simp [processWords,nonempty,opts,action,fileAction,readFileMode,Word.write,Word.bytes,fileCommand,
+-      ← Array.forIn_toList,List.forIn_cons,bind_assoc,readInput]
++      bind_assoc,readInput]
+     iterate 3 congr 1
+     funext level
+     cases level <;> simp [← bind_pure_comp]
