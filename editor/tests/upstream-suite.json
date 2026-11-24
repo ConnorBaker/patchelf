@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "e166d79e9961d7b776537561d810c540760da99395a210eac84eeb69709297d7",
+      "editor/Editor/Dynamic.lean": "e2a477f01f5b4640c2b80f75a73c661f4522256e0eacaefa33d5fd2705f8ed86",
       "editor/Editor/DynamicPrefixProof.lean": "cc6c0cdf2df0b55dd78e6af8bf0e27a7a4c6029d79ab40bfcab78a97e43c414e",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -27,15 +27,15 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "5729b5aeaa8afe26f74aa30d744cd6542720d298a75dbf4ce2889def8545d363",
+      "editor/Main.lean": "ea763fbe1088cdc9c5f1f6fb79c147fe8d83627f1184f767e8bd97341228620d",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "The ordinary and final proof distribution Git archives independently built the same tested native. The expanded complete maintained suite ran on its actual test revision.",
-    "compact_source_commit": "6658adc34985872dab13803bcabe5ce8b6845590",
-    "compact_proof_distribution_commit": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
-    "compact_maintained_tests_commit": "4df62eed713754d7b221267fb3040713187326e9"
+    "compact_identity": "The cold ordinary and proof builds produced the exact native used for stock, maintained and package comparisons. One source revision contains all three inputs.",
+    "compact_source_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+    "compact_proof_distribution_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+    "compact_maintained_tests_commit": "6e2c9c9f83f2262b1441191a0618f1922251935f"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -69,17 +69,16 @@
       "make -C tests -f Makefile -f \"$FIXTURES_MK\" originals",
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
-    "notes": "Fixed /usr/bin:/bin with SEED=2085591 and LC_ALL=C, using a fresh copy of the same pristine generated fixtures for every subject. A separate run also supplied zsh 5.9. The enriched results are in the linked release receipt.",
-    "observed_work": "/tmp/patchelf-joined-linux-suite.B98y68GF/up"
+    "notes": "Fixed /usr/bin:/bin with SEED=2085591 and LC_ALL=C, using a fresh copy of the same pristine generated fixtures for every subject. A separate run also supplied zsh 5.9. The enriched results are in the linked release receipt."
   },
   "executables": {
     "cpp": {
-      "sha256": "b1691d94c1d1055d9f75701238587f85e26ee8babe5c7ac8c5e3760a16467478",
-      "bytes": 4244440
+      "sha256": "d3c61abd17d6a31bff4392528e91f906a5fd90564028ebb8ff109716d6dc82a2",
+      "bytes": 4244432
     },
     "compact": {
-      "sha256": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
-      "bytes": 8829848
+      "sha256": "262628ddedc55c485d3ab97cd26b327a50bb5ce002f395fad17ec5d1957b21d6",
+      "bytes": 8831496
     }
   },
   "totals": {
@@ -149,14 +148,15 @@
     "pristine_generated_tests_tar_sha256": "9a2806bcbfc2bf93561c1702bff3e8ef5388bc311fa5d1d8f9183e1040a703f3"
   },
   "baseline": {
-    "git_object": "7c840a84067cf5659251748056d18bdf11652980:editor/tests/upstream-suite.json",
-    "sha256": "514ab6048a6a7137e3763ad80336aa6e30645455c1414c7a9856194ed5b03f36",
-    "native_sha256": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
-    "scope": "All 74 distinct AArch64 script verdicts in both profiles match the previous package-argv release."
+    "git_object": "f888dd53449aeeb53c7c69984438d26eea67bc53:editor/tests/upstream-suite.json",
+    "sha256": "12ca1de3af4369f16cfd825c8602739121921d7bab9f6a09e3995135621aa819",
+    "native_sha256": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
+    "scope": "All 74 AArch64 script verdicts agree with the 6658 release in each of the two PATH profiles."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "first_compact_diagnostic_changed_at_same_verdict": {}
+    "first_compact_diagnostic_changed_at_same_verdict": {},
+    "scope": "The receipt compares complete script verdicts. The failing-case descriptions identify the diagnostic or raw-string observation established on the preceding release."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1417,8 +1417,8 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
-    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
+    "current_command": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
+    "current_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
     "scope": "The selected release receipt binds complete fixed and true zsh-enriched stock profiles, the maintained four-architecture guest and NAR comparisons, four versioned and a three-editor auditwheel repair, and five real conda-build installations. Earlier separately identified targeted interpreter/debug measurements retain their historical source bindings.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
@@ -1449,7 +1449,7 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
+    "current_package_clients": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/262628dd.json.gz",
     "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
     "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
@@ -1459,6 +1459,7 @@
     "previous_first_add_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/release-suite.json.gz",
     "previous_c692_package_suite": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
     "previous_c653_package_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4.json.gz",
-    "previous_5d9_package_argv_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4-package-argv.json.gz"
+    "previous_5d9_package_argv_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4-package-argv.json.gz",
+    "previous_a26e7d09_suite": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz"
   }
 }
