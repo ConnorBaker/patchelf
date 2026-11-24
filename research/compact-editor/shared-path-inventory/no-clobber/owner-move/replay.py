@@ -22,25 +22,8 @@ up=upstream(d)
 subprocess.run(['lean','-DwarningAsError=true','-o','Reback.olean','Reback.lean'],cwd=d,env=env,check=True)
 
 def cmd(*a,**kw):return subprocess.run(a,cwd=d,check=True,**kw)
-(d/'providers').mkdir()
-(d/'donor.c').write_text('int answer(void){return 37;}\n')
-cmd('cc','-shared','-fPIC','donor.c','-Wl,-soname,libretention-provider.so','-o','providers/libretention-provider.so')
-(d/'importer.c').write_text('#define _GNU_SOURCE\n#include <link.h>\nconst char providers=0;\nextern int answer(void);\nint bound(void){return answer();}\nint old_pointer(void){Dl_info i; dladdr(old_pointer, &i); return _DYNAMIC[FROZEN].d_tag!=DT_STRTAB ? -1 : _DYNAMIC[FROZEN].d_un.d_ptr >= (ElfW(Addr))i.dli_fbase;}\n')
-(d/'guest.ld').write_text('PHDRS { headers PT_PHDR PHDRS; text PT_LOAD FILEHDR PHDRS; }\nSECTIONS { . = SIZEOF_HEADERS + 0x1000; .text : { *(.text) } :text }\n')
-(d/'guest.S').write_text('.global _start\n.text\n_start:\n adrp x8,_DYNAMIC\n add x8,x8,:lo12:_DYNAMIC\n ldrb w0,[x8,#FROZEN]\n mov x8,#93\n svc #0\n.data\n.globl providers\n.type providers,%object\n.size providers,1\nproviders: .byte 1\n')
-def table(f):
-    data=f.read_bytes();p=struct.unpack_from('<Q',data,40)[0];step,count=struct.unpack_from('<HH',data,58)
-    return next(k for i in range(count) if (k:=struct.unpack_from('<IIQQQQIIQQ',data,p+step*i))[1]==6)
-for file in ('package.so','guest'):
-    frozen=0
-    for _ in range(5):
-        if file=='guest':cmd('cc','-nostdlib','-fPIE','-pie','-Wl,--no-dynamic-linker,-Tguest.ld,--export-dynamic,--build-id=none',f'-DFROZEN={frozen}','guest.S','-o',file)
-        else:cmd('cc','-O2','-shared','-fPIC',f'-DFROZEN={frozen}','importer.c','-Lproviders','-lretention-provider','-ldl','-Wl,--build-id=none','-o',file)
-        f=d/file;q=table(f);b=f.read_bytes();tags=[t for t,v in struct.iter_unpack('<QQ',b[q[4]:q[4]+q[5]])]
-        new=tags.index(0)*16 if file=='guest' else tags.index(5)
-        if new==frozen:break
-        frozen=new
-    print(file,'source VA/file/size',q[3:6],'compiled operand',frozen,flush=True)
+from fixtures import build, table
+build(d)
 
 def observe(file, name, source, expected):
     original=table(source); data=file.read_bytes(); old=source.read_bytes()

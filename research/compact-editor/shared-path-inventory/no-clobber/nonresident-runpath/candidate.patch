@@ -1,0 +1,282 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -1,3 +1,4 @@
++import Editor.RetainedPath
+ import Editor.ResolutionCache
+ import Editor.SymbolVersion
+ import Editor.SymbolRename
+@@ -15,6 +16,7 @@
+   renames : Option SymbolRename.NameMap := none
+   output : Option String := none
+   pageSize : Option Nat := none
++  keepOld : Bool := false
+   debug : Bool := false
+   printInterpreter : Bool := false
+   interpreter : ByteArray := .empty
+@@ -101,6 +103,7 @@
+   --print-execstack   --clear-execstack   --set-execstack
+   --clear-symbol-version NAME   --no-default-lib   --add-debug-tag
+   --build-resolution-cache   --rename-dynamic-symbols MAP
++  --no-clobber-old-sections   queries and --set-rpath with retained storage on supported ELF
+   --debug   --no-sort   --page-size BYTES   --output FILE   --version   --help, -h"
+ 
+ /-- An informational option finishes here, before opening any input ELF. -/
+@@ -115,6 +118,11 @@
+       throw (IO.userError "--output option only allowed with single input file")
+     if c.setPath.isSome && c.addPath.isSome then
+       throw (IO.userError "--set-rpath option not allowed with --add-rpath")
++    if c.keepOld && !(c.renames.isNone && !c.buildCache &&
++        c.interpreter.isEmpty && c.abi.isNone && c.stack.isNone && c.soname.isNone && c.clearVersions.isEmpty &&
++        !c.noDefaultLib && !c.addDebug && c.replacements.isEmpty && c.removeNeeded.isEmpty && c.addNeeded.isEmpty &&
++        !c.shrink && !c.removePath && !c.forceRpath && c.addPath.isNone) then
++      throw (IO.userError "old-section retention supports only queries and --set-rpath")
+     return some c
+   | "--help" :: _ | "-h" :: _ => do usage; return none
+   | "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
+@@ -147,6 +155,7 @@
+     options {c with addNeeded := c.addNeeded.insert (← argument name)} xs
+   | "--shrink-rpath" :: xs => options {c with shrink := true} xs
+   | "--debug" :: xs => options {c with debug := true} xs
++  | "--no-clobber-old-sections" :: xs => options {c with keepOld := true} xs
+   | "--no-sort" :: xs => options c xs
+   | "--remove-rpath" :: xs => options {c with removePath := true} xs
+   | "--force-rpath" :: xs => options {c with forceRpath := true} xs
+@@ -223,14 +232,18 @@
+       if c.shrink && old != new then
+         if let some log := trace then log ("new rpath is '".toUTF8 ++ new ++ "'".toUTF8)
+       if old != new || c.forceRpath != !legacy.isEmpty then
++        if c.keepOld && Dynamic.cacheMarker b then throw (IO.userError "old-section path change requires a cache-free input")
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+-          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize)
++          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+       let path := (c.setPath <|> c.addPath).getD .empty
+-      edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+-        if c.shrink || path.isEmpty then pure input
+-        else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
++      if c.keepOld then
++        if !path.isEmpty then edited ← IO.ofExcept (RetainedPath.first b path c.pageSize)
++      else
++        edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
++          if c.shrink || path.isEmpty then pure input
++          else Dynamic.insertName input (if c.forceRpath then 15 else 29) path c.pageSize
+   let dependencies := fun file => (List.filterMap fun (t,n) => if t == 1 then some n else none) <$> Dynamic.read file
+   if c.printNeeded then (← IO.ofExcept (dependencies edited)).forM line
+   if !c.removeNeeded.isEmpty then
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -854,19 +854,48 @@
+ private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
+   if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure (default,[])
+ 
++/-- Flagged SET retains a shared original spelling in full. Upstream counts
++    physical string-bearing DYNAMIC rows, including dormant rows after NULL. -/
++private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
++    (request : Request) (keepPool : Bool) : E Writes := do
++  if !keepPool then return retire v src spans refs request
++  let [path] := refs.filter (·.role.isPath) | throw "old-section SET requires one pathname"
++  let stop := path.index+path.name.size
++  require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
++    (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
++  let mut sources : List Area := []
++  for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
++    if let some s ← Section.named? src n.toUTF8 then
++      require (s.kind == k && (k != 11 || s.info == v.dynamic.info)) "named original string owners disagree"
++      if s.info == v.dynamic.info then sources := s.file :: sources
++  let mut shared := refs.any (fun r => r.index+r.name.size == stop &&
++    sources.any (·.covers ⟨r.offset,r.width⟩))
++  let f := Header.format src
++  let stride := 2*f.width
++  require (v.dynamic.file.len%stride == 0) "partial physical DYNAMIC row"
++  for i in [:v.dynamic.file.len/stride] do
++    let pos := v.dynamic.file.pos+i*stride
++    if pos+f.width != path.offset && stringTag (← f.read src pos f.width) then
++      let off ← f.read src (pos+f.width) f.width
++      if off ≤ stop && (StringPool.lookup v.pool off).toOption.any (fun name => off+name.size == stop) then
++        shared := true
++  let raw := if shared then path.name.push 0 else StringPool.fillPath path.name (request (path.role,path.name)).2 path.name.size
++  require (Header.preserves src spans [(v.strtab.file.pos+path.index,raw)]) "original pathname has a retained reader"
++  return [(path.index,raw)]
++
+ /-- For each changed path return its expected terminated raw storage and the bytes
+     at the old and newly elected file origins, including any preserved shared suffix. -/
+-def pathWindows (src out : ByteArray) (request : Request) : E (List PathWindow) := do
++def pathWindows (src out : ByteArray) (request : Request) (keepPool : Bool := false) : E (List PathWindow) := do
+   let v ← image src
+   let refs ← v.references src
+   let rs ← v.editReads src refs request
+-  return windows v (← image out) out (retire v src rs.2 refs request)
++  return windows v (← image out) out (← pathRetirement v src rs.2 refs request keepPool)
+ 
+ def Realizes (src out : ByteArray) (request : Request) : Prop :=
+   ∃ old, observe src = .ok old ∧ observe out = .ok (old.map request)
+ 
+-def StoredPaths (src out : ByteArray) (request : Request) : Prop :=
+-  ∃ ws, pathWindows src out request = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
++def StoredPaths (src out : ByteArray) (request : Request) (keepPool : Bool := false) : Prop :=
++  ∃ ws, pathWindows src out request keepPool = .ok ws ∧ ∀ w ∈ ws, w.2.1 = w.1 ∧ w.2.2 = w.1
+ 
+ private def Image.dynamicObjects (v : Image) (b : ByteArray) : E (List (Nat × Nat × ByteArray)) := do
+   let d := v.dynamic
+@@ -877,21 +906,23 @@
+   if src == out then return
+   require ((← old.dynamicObjects src) == (← fresh.dynamicObjects out)) "changed initialized DYNAMIC object"
+ 
+-def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) :
+-    E { out // Realizes src out request ∧ StoredPaths src out request } := do
++def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
++    E { out // Realizes src out request ∧ StoredPaths src out request keepPool } := do
+   let ⟨v,hv⟩ ← witness (image src)
+   let ⟨refs,hr⟩ ← witness (v.references src)
+   let old := readings refs
+   require (hasProgram v.ps || old.all (fun r => request r == r || (r.1.isPath && (request r).1.isPath))) "requires one PT_DYNAMIC"
+   let wanted := old.map request
+   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
+-  let clean := retire v src rs.2 refs request
++  let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
+   let placements ← place v src pool pageSize (some rs)
+   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
+   let out := emit src (indices ++ atSource ++ placements)
++  if keepPool then
++    require (v.strtab.file.bytes out == emit v.pool clean) "original string pool differs from the retained path assignment"
+   let ⟨fresh,hf⟩ ← witness (image out)
+   keepDynamicObjects v fresh src out
+   let ⟨again,ha⟩ ← witness (fresh.references out)
+@@ -899,12 +930,12 @@
+   if h : readings again = wanted ∧ ws.all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) then
+     return ⟨out,⟨old,by rw [observe,hv]; change (do return readings (← v.references src)) = _; rw [hr]; rfl,
+       by rw [observe,hf]; change (do return readings (← fresh.references out)) = _; rw [ha]; exact congrArg Except.ok h.1⟩,
+-      ws,by simp only [pathWindows,hv,hr,hRs,hf,bind,Except.bind,pure,Except.pure]; rfl,
++      ws,by simp only [pathWindows,hv,hr,hRs,hf,hClean,bind,Except.bind,pure,Except.pure]; rfl,
+       fun w member => of_decide_eq_true ((List.all_eq_true.mp h.2) w member)⟩
+   else throw "emitted ELF does not realize requested live names"
+ 
+-def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) : E ByteArray :=
+-  Subtype.val <$> realize src request pageSize
++def edit (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) : E ByteArray :=
++  Subtype.val <$> realize src request pageSize keepPool
+ 
+ theorem checkedProperty {P : α → Prop} (action : Except ε (Subtype P)) {out : α}
+     (success : Subtype.val <$> action = .ok out) : P out := by
+@@ -912,9 +943,9 @@
+   | error _ => contradiction
+   | ok r => cases Except.ok.inj success; exact r.property
+ 
+-theorem edit_reads {src out request pageSize} (success : edit src request pageSize = .ok out) :
+-    Realizes src out request ∧ StoredPaths src out request :=
+-  checkedProperty (realize src request pageSize) success
++theorem edit_reads {src out request pageSize keepPool} (success : edit src request pageSize keepPool = .ok out) :
++    Realizes src out request ∧ StoredPaths src out request keepPool :=
++  checkedProperty (realize src request pageSize keepPool) success
+ 
+ /-- The observed names after two successful file edits obey ordinary function composition.
+     Each intermediate reading comes from the actual bytes produced by the first edit. -/
+--- /dev/null
++++ b/editor/Editor/RetainedPath.lean
+@@ -0,0 +1,102 @@
++import Editor.Dynamic
++
++namespace Editor.RetainedPath
++
++open Header (Area Entry Writes)
++
++private def check (test : Bool) (why : String) : Except String Unit :=
++  unless test do throw why
++
++/-- Give the LOAD backing the active table independent file storage. All original
++    LOAD addresses, extents, permissions, ordering and RELRO boundaries stay fixed. -/
++private def rebackAt (src : ByteArray) (site : Section.Site) (programs : Section.Table) : Except String ByteArray := do
++  let f := Header.format src
++  let (pt,ps) := programs
++  let (st,ss) := site.table
++  let dyn := site.entry
++  let [l] := ps.toList.filter (fun p => p.kind == 1 && p.file.covers dyn.file &&
++    p.va+dyn.file.pos == dyn.va+p.file.pos) | throw "no single DYNAMIC owner"
++  let some page := Header.pageSizes.reverse.find? (Header.compatible ps) | throw "no page world"
++  let align := max page l.alignment
++  check (align ≤ 0x1000000 && align &&& (align-1) == 0 && l.file.len ≤ l.extent) "unsupported alignment or LOAD extent"
++  let beginAt := l.file.pos/page*page
++  let endFile := (l.file.stop+page-1)/page*page
++  let shift := (src.size-beginAt+align-1)/align*align
++  check (beginAt+shift ≥ src.size && endFile+shift < f.limit) "new backing exceeds address width"
++  let mut fields : Writes := []
++  for (program,rows) in [(true,ps),(false,ss)] do
++    for q in rows do
++      let allocated := program || ((← f.read src (q.base+8) f.width) &&& 2 != 0)
++      if allocated && (Area.mk l.va l.extent).covers ⟨q.va,q.extent⟩ &&
++         q.file.pos+l.va == q.va+l.file.pos && (!program || q.kind != 1 || q.base == l.base) &&
++         ((!program && q.kind == 8) || l.file.covers q.file) then
++        check (q.alignment == 0 || shift%q.alignment == 0) "row alignment differs"
++        fields := f.putWord q.base (f.rowOffset program) (q.file.pos+shift) :: fields
++      else
++        check ((!program && q.kind == 8) || !q.file.overlaps l.file) "partial/shared source-file owner"
++  let some support := Dynamic.memorySupport src ps ss (some dyn) | throw "uninspected original readers"
++  let metadata := [Area.mk 0 f.headerSize,pt,st]
++  let declared := (ss.toList.filter (·.kind != 8)).map (·.file) ++
++                  (ps.toList.filter (fun p => p.kind != 1 && p.kind != 6)).map (·.file)
++  check (metadata.all (!l.file.overlaps ·) && Header.preserves src declared fields)
++    "changed header field has another reader"
++  let chunk := src.extract beginAt endFile
++  let zero := fun n => ByteArray.mk (Array.replicate n 0)
++  let shadow := Header.emit src fields ++ zero (beginAt+shift-src.size) ++ chunk ++ zero (endFile-beginAt-chunk.size)
++  let (fresh,(_,after)) ← Dynamic.prefixSite shadow
++  -- Some DSO loaders leave the rest of a file page visible past a short BSS.
++  let fileTails := after.map fun p =>
++    if p.kind == 1 && p.file.len < p.extent && p.va+p.extent ≤ (p.va+p.file.len+page-1)/page*page
++    then {p with file := {p.file with len := p.extent}} else p
++  check (Header.pageSizes.all (fun q => Header.compatible ps q == Header.compatible after q) &&
++    Header.preserves src (Header.fileReaders fileTails support.ranges) fields) "changed mapped header reading"
++  check (fresh.entry.va == dyn.va && fresh.entry.file == ⟨dyn.file.pos+shift,dyn.file.len⟩ &&
++    fresh.entry.file.bytes shadow == dyn.file.bytes src) "fresh active table differs"
++  return shadow
++
++/-- With no program DYNAMIC, move just the named table; the original VA remains
++    available to a directly linked reader. -/
++private def moveNamed (src : ByteArray) (site : Section.Site) (programs : Section.Table)
++    (page : Option Nat) : Except String ByteArray := do
++  let q := site.entry
++  let (pt,ps) := programs
++  let ss := site.table.2
++  let f := Header.format src
++  let some support := Dynamic.memorySupport src ps ss (some q) | throw "uninspected original readers"
++  let spans := Header.fileReaders ps support.ranges ++ [q.file]
++  let (pos,va,plan) ← Dynamic.freshPlace src (q.file.bytes src) ps ss [⟨0,f.headerSize⟩,pt,site.table.1]
++    support spans q.alignment page
++  let put := f.putWord q.base
++  let writes := plan ++ [put (f.rowOffset false) pos,put (f.rowAddress false) va]
++  check (Header.preserves src spans writes) "named placement changes original readings"
++  return Header.emit src writes
++
++/-- The first RUNPATH is after the original active rows. The original source
++    section's declared DYNAMIC extent remains readable at its old file origin. -/
++def Meaning (src out path : ByteArray) : Prop :=
++  Dynamic.Prepended src out 29 [path] true ∧ ∃ site,
++    Dynamic.prefixSite src none true = .ok site ∧ site.1.entry.file.bytes out = site.1.entry.file.bytes src
++
++def checked (src path : ByteArray) (page : Option Nat) : Except String {out // Meaning src out path} := do
++  check (!path.isEmpty && !Dynamic.cacheMarker src) "requires a nonempty first RUNPATH on a cache-free input"
++  let ⟨site,hs⟩ ← Dynamic.witness (Dynamic.prefixSite src none true)
++  let shadow ← if site.2.2.any (·.kind == 2) then rebackAt src site.1 site.2
++    else moveNamed src site.1 site.2 page
++  let out ← Dynamic.prependChecked shadow 29 [path] page true
++  let ⟨before,hb⟩ ← Dynamic.witness (Dynamic.observe src)
++  let ⟨now,hn⟩ ← Dynamic.witness (Dynamic.observe shadow)
++  let ⟨ops,ho⟩ ← Dynamic.witness (Dynamic.retainedOperands src)
++  let ⟨ops',hp⟩ ← Dynamic.witness (Dynamic.retainedOperands shadow)
++  if h : before = now ∧ ops = ops' ∧ site.1.entry.file.bytes out.val = site.1.entry.file.bytes src then
++    return ⟨out.val, by
++      obtain ⟨old,words,ha,hx,hc,hd⟩ := out.property
++      rw [hn] at ha
++      rw [hp] at hc
++      exact ⟨⟨old,words,hb.trans (congrArg Except.ok h.1) |>.trans ha,hx,
++        ho.trans (congrArg Except.ok h.2.1) |>.trans hc,hd⟩,site,hs,h.2.2⟩⟩
++  else throw "changed original DYNAMIC observations"
++
++def first (src path : ByteArray) (page : Option Nat := none) : Except String ByteArray :=
++  Subtype.val <$> checked src path page
++
++end Editor.RetainedPath

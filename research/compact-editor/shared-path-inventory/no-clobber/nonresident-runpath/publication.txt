@@ -1,0 +1,9 @@
+candidate ('absent', 'resident') published [b'', b'$ORIGIN/very-long-original-provider'] ['29', '29']
+candidate ('resident', 'absent') published [b'$ORIGIN/very-long-original-provider', b''] ['29', '29']
+candidate ('resident', 'broken') refused [b'$ORIGIN/very-long-original-provider'] 29
+candidate ('broken', 'resident') refused [] 17
+upstream ('absent', 'resident') published [b'', b'$ORIGIN/very-long-original-provider'] ['29', '29']
+upstream ('resident', 'absent') published [b'$ORIGIN/very-long-original-provider', b''] ['29', '29']
+upstream ('resident', 'broken') refused [b'$ORIGIN/very-long-original-provider'] 29
+upstream ('broken', 'resident') refused [] 17
+The unsupported flag combination preserved its 0640 destination.
