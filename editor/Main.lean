@@ -169,16 +169,15 @@ private def line (value : ByteArray) : IO Unit := do
 private def debugLine (msg : ByteArray) : BaseIO Unit :=
   discard ((do (← IO.getStderr).write (msg.push 10) : IO Unit).toBaseIO)
 
-private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+@[simp] private def afterInterpreterPrint (src : ByteArray) (c : Command) : IO ByteArray := do
   let trace : Option (ByteArray → IO Unit) := if c.debug then some (fun msg => liftM (debugLine msg)) else none
-  IO.ofExcept (Header.check src)
-  if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
   if c.printAbi then
     let some abi := Header.osAbi src | throw (IO.userError "missing EI_OSABI")
     IO.println (Header.display abi)
   let header ← match c.abi with
     | none => pure src
     | some s => pure (Header.setOsAbi src (← IO.ofExcept (Header.parseName s)))
+  let mut retired : Option Header.Area := none
   let mut b := header
   if c.printSoname || c.soname.isSome then
     if (← IO.ofExcept (Header.word b 16 2 (b[5]! == 2))) == 3 then
@@ -189,9 +188,10 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
         else if c.debug then debugLine ("no DT_SONAME found").toUTF8
       if let some name := c.soname then
         if old != some name then
-          if c.keepOld then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+          if c.keepOld && old.isNone then throw (IO.userError "unsupported changed SONAME with --no-clobber-old-sections")
+          if c.keepOld then retired := some (← IO.ofExcept (Section.namedEntry b ".dynstr".toUTF8)).file
           b ← IO.ofExcept <| if old.isNone then Dynamic.insertName b 14 name c.pageSize
-            else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize
+            else Dynamic.edit b (fun r => if r.1 == .dynamic 14 then (r.1,name) else r) c.pageSize c.keepOld
           unless (← IO.ofExcept (Dynamic.soname b)) == some name do throw (IO.userError "emitted SONAME differs")
     else if c.debug then debugLine ("this is not a dynamic library").toUTF8
   if !c.interpreter.isEmpty then b ← IO.ofExcept (Interpreter.set b c.interpreter c.pageSize c.keepOld)
@@ -267,11 +267,19 @@ private def change (src : ByteArray) (c : Command) : IO ByteArray := do
     edited ← IO.ofExcept (SymbolRename.edit edited names c.pageSize)
   if c.keepOld && (pathOutput != dependencyOutput || versionOutput != edited) then
     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+  if let some pool := retired then
+    unless pool.bytes header == pool.bytes edited && (← IO.ofExcept (Dynamic.soname edited)) == c.soname do
+      throw (IO.userError "changed original SONAME pool or elected name")
   if c.keepOld && !c.interpreter.isEmpty then
     let s ← IO.ofExcept (Interpreter.site src)
     unless s.entry.file.bytes src == s.entry.file.bytes edited do
       throw (IO.userError "changed original interpreter storage")
   return edited
+
+private def change (src : ByteArray) (c : Command) : IO ByteArray := do
+  IO.ofExcept (Header.check src)
+  if c.printInterpreter then line (← IO.ofExcept (Interpreter.printName src))
+  afterInterpreterPrint src {c with printInterpreter := false}
 
 def main (args : List String) : IO UInt32 := do
   try
@@ -294,7 +302,6 @@ def main (args : List String) : IO UInt32 := do
     (← IO.getStderr).putStrLn s!"patchelf: {e}"
     return (1 : UInt32)
 
-set_option maxHeartbeats 1000000 in
 /-- Printing the original interpreter precedes the same edit, including its later failures. -/
 theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
     change src {c with printInterpreter := true} = (do
@@ -302,7 +309,4 @@ theorem CommandLaw.printBefore (src : ByteArray) (c : Command) :
       line (← IO.ofExcept (Interpreter.printName src))
       change src {c with printInterpreter := false}) := by
   dsimp only [change]
-  suffices ∀ (h : Except String Unit) (name : IO ByteArray) (next : IO ByteArray),
-      (do IO.ofExcept h; line (← name); next) = (do IO.ofExcept h; line (← name); IO.ofExcept h; next) from
-    this (Header.check src) (IO.ofExcept (Interpreter.printName src)) _
-  rintro (u | e) name next <;> rfl
+  cases Header.check src <;> rfl

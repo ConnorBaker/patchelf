@@ -67,9 +67,9 @@ private def stored (pool name : ByteArray) : Option { i // lookup pool i = .ok n
       if let some hit := atIndex pool name i then return some hit
   return none
 
-/-- Prefer the current index, then an existing spelling or suffix, then append. -/
-def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) : Choice pool name :=
-  match atIndex pool name index <|> stored pool name with
+/-- Prefer the current index, then an existing spelling or suffix, then append, or require a fresh entry for a consumer of the numeric operand. -/
+def internAt (pool : ByteArray) (index : Nat) (name : ByteArray) (clean : 0 ∉ name.data) (fresh := false) : Choice pool name :=
+  match (if fresh then none else atIndex pool name index <|> stored pool name) with
   | some ⟨i,h⟩ => ⟨pool,i,⟨.empty,ByteArray.append_empty.symm⟩,h⟩
   | none => ⟨pool ++ name.push 0,pool.size,⟨_,rfl⟩,allocated pool name clean⟩
 

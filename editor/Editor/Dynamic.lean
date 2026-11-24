@@ -643,13 +643,13 @@ private def retire (v : Image) (src : ByteArray) (spans : List Area) (refs : Lis
   return ws
 
 /-- Interpret one changed or newly required name at its preferred original index. -/
-private def nameIndex (preferred : Nat) (name : ByteArray) : StateT ByteArray E Nat := fun pool =>
+private def nameIndex (preferred : Nat) (name : ByteArray) (fresh := false) : StateT ByteArray E Nat := fun pool =>
   if clean : 0 ∉ name.data then
-    let chosen := StringPool.internAt pool preferred name clean
+    let chosen := StringPool.internAt pool preferred name clean fresh
     .ok (chosen.index,chosen.bytes)
   else .error "embedded NUL in dynamic name"
 
-private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) : E (ByteArray × Writes) := do
+private def assign (f : Header.Format) (original : ByteArray) (refs : List Reference) (request : Request) (keepPool : Bool) : E (ByteArray × Writes) := do
   let (writes,pool) ← (refs.foldlM (m := StateT ByteArray E) (init := []) fun (writes : Writes) (r : Reference) => do
     let (role,name) := request (r.role,r.name)
     let mut ws := writes
@@ -657,7 +657,7 @@ private def assign (f : Header.Format) (original : ByteArray) (refs : List Refer
       require (r.role.isPath && role.isPath) "unsupported change of string reference role"
       ws := (r.offset-f.width,f.encode (if role == .dynamic 15 then 15 else 29) f.width) :: ws
     if name == r.name then return ws
-    let index ← nameIndex r.index name
+    let index ← nameIndex r.index name (keepPool && r.role == .dynamic 14)
     require (index < 256^r.width) "string index exceeds reference field"
     return if index == r.index then ws else (r.offset,f.encode index r.width) :: ws).run original
   return (pool,writes)
@@ -1075,7 +1075,7 @@ def writeSymbolTables (src : ByteArray) (assignments : List (Entry × ByteArray)
 abbrev writeHashes (src : ByteArray) (assignments : List (Entry × ByteArray)) := writeSymbolTables src assignments false
 
 private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
-    (reads : Option (MemorySupport × List Area) := none) : E Writes := do
+    (reads : Option (MemorySupport × List Area) := none) (movePool := false) : E Writes := do
   if pool.size == v.pool.size then return []
   let (memory,spans) ← match reads with | some r => pure r | none => v.placementReads src
   let keeps := Header.preserves src spans
@@ -1083,7 +1083,8 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
     let ws ← tailPool? v src pool memory.ranges spans l stay
     guard (keeps ws)
     return ws
-  if let some ws := tail v.load true then return ws
+  if !movePool then
+    if let some ws := tail v.load true then return ws
   if let some ws := tail v.load false then return ws
   if let some ws := v.ps.findSome? (fun l => if l.base == v.load.base then none else tail l false) then return ws
   let (pos,va,plan) ← freshPlace src pool v.ps v.ss v.metadata memory spans v.strtab.alignment pageSize
@@ -1117,10 +1118,12 @@ private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference
 private def pathRetirement (v : Image) (src : ByteArray) (spans : List Area) (refs : List Reference)
     (request : Request) (keepPool : Bool) : E Writes := do
   if !keepPool then return retire v src spans refs request
-  let [path] := refs.filter (·.role.isPath) | throw "old-section SET requires one pathname"
-  let stop := path.index+path.name.size
   require ((← Section.namedEntry src ".dynamic".toUTF8).base == v.dynamic.base &&
     (← Section.namedEntry src ".dynstr".toUTF8).base == v.strtab.base) "named old-path owners disagree"
+  let paths := refs.filter fun r => r.role.isPath && request (r.role,r.name) != (r.role,r.name)
+  if paths.isEmpty then return []
+  let [path] := paths | throw "old-section SET requires one pathname"
+  let stop := path.index+path.name.size
   let mut sources : List Area := []
   for (n,k) in [(".dynsym",11),(".gnu.version_d",0x6ffffffd),(".gnu.version_r",0x6ffffffe)] do
     if let some s ← Section.named? src n.toUTF8 then
@@ -1177,10 +1180,10 @@ def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none
   let wanted := old.map request
   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request
+  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   require (Header.preserves src rs.2 indices) "name assignment changes observed storage"
-  let placements ← place v src pool pageSize (some rs)
+  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => r.role == .dynamic 14 && (request (r.role,r.name)).2 != r.name)
   let atSource := clean.map fun (i,raw) => (v.strtab.file.pos+i,raw)
   let out := emit src (indices ++ atSource ++ placements)
   let ⟨fresh,hf⟩ ← witness (image out)
