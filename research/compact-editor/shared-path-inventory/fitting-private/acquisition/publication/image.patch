@@ -1,0 +1,21 @@
+--- DirectFrame.lean
++++ Reader.lean
+@@ -112,7 +112,8 @@
+       (Row.tag r ≠ 29 ∧ StringPool.lookup pre (Row.value r) = .ok (wanted r))) →
+     Section.site out sectionName = Section.site src sectionName ∧
+     Dynamic.read out = .ok (mappedNames rs wanted) ∧
+-    Dynamic.pathNames? out = .ok (some (mappedNames rs wanted)) := by
++    Dynamic.pathNames? out = .ok (some (mappedNames rs wanted)) ∧
++    image out = .ok (withPool v (pre++raw++post)) := by
+   intro filePre suffix_ src raw ws out rs ht hd ds link pt original file free hn hg reads
+   have written : out = filePre++raw++suffix_ := StringPool.fillPath_copy filePre old name suffix_ old.size
+   have width : raw.size = (old.push 0).size := by simp [raw]
+@@ -142,7 +143,7 @@
+     · rw [index,text]
+       exact StringPool.fillPath_reads _ _ _ _ _ (by simpa using fits) clean
+     · exact StringPool.retained _ _ (StringPool.retained _ _ prior)
+-  refine ⟨named_same sectionName ht table (keeps hn),want,?_⟩
++  refine ⟨named_same sectionName ht table (keeps hn),want,?_,by simpa only [pool] using im⟩
+   simp [Dynamic.pathNames?,want,pure,Except.pure]
+ 
+ end DirectAcquisition
