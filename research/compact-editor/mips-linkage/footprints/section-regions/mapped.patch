@@ -1,0 +1,29 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -294,7 +294,7 @@
+ 
+ /-- Preserve independently allocated PROGBITS contents and possible writes to writable
+     PROGBITS/NOBITS. PT_INTERP is itself an editable file consumer. -/
+-private def Image.linkageRegions (v : Image) (b : ByteArray) : E MemorySupport := do
++private def Image.linkageRegions (v : Image) (b : ByteArray) (worlds : List Nat) : E MemorySupport := do
+   let f := Header.format b
+   let mut result : MemorySupport := {}
+   for s in v.ss do
+@@ -303,7 +303,7 @@
+     if flags &&& 2 == 0 then continue
+     let region : Area := ⟨s.va,s.file.len⟩
+     if s.kind == 1 then result := { result with ranges := region :: result.ranges }
+-    if flags &&& 1 != 0 then result := { result with destinations := region :: result.destinations }
++    if visibleWith 6 v.ps worlds s.file.pos s.va s.file.len then result := { result with destinations := region :: result.destinations }
+   return result
+ 
+ /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
+@@ -324,7 +324,7 @@
+   if sh then require (v.classicPLT b false) "unsupported SH linkage"
+   if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
+   let secure := machine == 20 && v.ppc32ABI b
+-  let linkage ← if observe && [8,18,20,42,0x9026].contains machine then v.linkageRegions b else pure default
++  let linkage ← if observe && [8,18,20,42,0x9026].contains machine then v.linkageRegions b worlds else pure default
+   let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
+     let step := (if rela then 3 else 2)*w
+     let mut occupied := acc.ranges

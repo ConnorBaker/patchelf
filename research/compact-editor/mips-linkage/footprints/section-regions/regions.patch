@@ -1,0 +1,182 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -286,66 +286,25 @@
+     (v.value 20).toOption == some 7 && ![17,18,19,35,36,37].any v.has &&
+     v.active.all fun r => r.tag < 0x70000000 || r.tag > 0x7fffffff
+ 
+-private def Image.linkageWords (v : Image) (worlds : List Nat) (va len : Nat) : E Nat := do
+-  let (_,off) ← mapped v.ps ⟨va,len⟩
+-  require (va%4 == 0 && visibleWith 6 v.ps worlds off va len) "unbacked or unwritable secure linkage words"
+-  return off
+-
+ private def Image.mipsO32 (v : Image) (b : ByteArray) : Bool :=
+   let f := Header.format b
+   !f.wide && (f.read b 16 2).toOption == some 2 && (f.read b 36 4).toOption.any (fun flags => flags &&& 0xf020 == 0x1000) &&
+   v.active.all (fun r => ![7,8,17,18,35,36,37].contains r.tag &&
+     (r.tag < 0x70000000 || r.tag > 0x7fffffff || [1,5,6,10,17,18,19,22,50,53].contains (r.tag-0x70000000)))
+ 
+-/-- The primary MIPS GOT has local words followed by one word per trailing dynamic symbol.
+-    The PLT GOT and the debugger's RLD_MAP have separate startup writes. -/
+-private def Image.mipsGOT (v : Image) (b : ByteArray) (sym : Entry) (worlds : List Nat) : E MemorySupport := do
++/-- Preserve independently allocated PROGBITS contents and possible writes to writable
++    PROGBITS/NOBITS. PT_INTERP is itself an editable file consumer. -/
++private def Image.linkageRegions (v : Image) (b : ByteArray) : E MemorySupport := do
+   let f := Header.format b
+-  require (v.mipsO32 b && (← v.value 0x70000001) == 1 && (← v.value 0x70000005) == 2) "unsupported MIPS linkage"
+-  let got ← v.value 3
+-  let localCount ← v.value 0x7000000a
+-  let total ← v.value 0x70000011
+-  let first ← v.value 0x70000013
+-  require (localCount ≥ 2 && first ≤ total && total*16 == sym.file.len) "invalid MIPS GOT dimensions"
+-  let entries := localCount+(total-first)
+-  let g ← v.linkageWords worlds got (4*entries)
+-  require ((← f.read b g 4) == 0 && (← f.read b (g+4) 4) == 0x80000000) "requires GNU primary GOT"
+-  let debug ← v.value 0x70000016
+-  for r in v.active.filter (·.tag == 0x70000035) do
+-    require ((v.dynamic.va + (r.operand-4-v.dynamic.file.pos) + r.value)%f.limit == debug) "MIPS debugger roots differ"
+-  let _ ← v.linkageWords worlds debug 4
+-  let primary : Area := ⟨got,4*entries⟩
+-  let rdebug : Area := ⟨debug,4⟩
+-  require (!primary.overlaps rdebug) "overlapping MIPS linkage tables"
+-  let mut writes := [primary,rdebug]
+-  let mut roots := []
+-  for i in [2:entries] do roots := (← f.read b (g+4*i) 4) :: roots
+-  for i in [first:total] do
+-    let pos := sym.file.pos+16*i
+-    let info ← f.read b (pos+12) 1
+-    require ((← f.read b (pos+14) 2) == 0 && [1,2].contains (info/16) && [0,2].contains (info%16)) "uninspected global MIPS GOT symbol"
+-    roots := (← f.read b (pos+4) 4) :: roots
+-  if v.has 23 then
+-    let plt ← v.value 0x70000032
+-    let size ← v.value 2
+-    require ((← v.value 20) == 17 && size%8 == 0) "invalid MIPS PLT relocation dimensions"
+-    let table : Area := ⟨plt,4*(2+size/8)⟩
+-    let off ← v.linkageWords worlds plt table.len
+-    require (writes.all (!table.overlaps ·) && (← f.read b off 8) == 0) "overlapping or prelinked MIPS PLT"
+-    writes := table :: writes
+-    for i in [:size/8] do roots := (← f.read b (off+8+4*i) 4) :: roots
+-  let mut reads := writes
+-  for va in roots.mergeSort |>.eraseReps do
+-    if va == 0 then continue
+-    let sec ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨va,1⟩) "unowned MIPS GOT referent"
+-    let a : Area := ⟨sec.va,sec.file.len⟩
+-    require (writes.all (!a.overlaps ·)) "mutable MIPS GOT referent"
+-    if reads.contains a then continue
+-    let _ ← backing v.ps sec
+-    require ((← f.read b (sec.base+8) 4) &&& 2 != 0 &&
+-      effectiveRead v.ps worlds sec.file.pos sec.va sec.file.len) "unmapped MIPS GOT referent"
+-    reads := a :: reads
+-  return ⟨reads,writes⟩
++  let mut result : MemorySupport := {}
++  for s in v.ss do
++    if ![1,8].contains s.kind || s.file.len == 0 || v.ps.any (fun p => p.kind == 3 && p.file == s.file) then continue
++    let flags ← f.read b (s.base+8) f.width
++    if flags &&& 2 == 0 then continue
++    let region : Area := ⟨s.va,s.file.len⟩
++    if s.kind == 1 then result := { result with ranges := region :: result.ranges }
++    if flags &&& 1 != 0 then result := { result with destinations := region :: result.destinations }
++  return result
+ 
+ /-- Decode dynamic REL/RELA/JMPREL extents at their runtime addresses. Relocation
+     operands can demand a symbol beyond *both* a section and a hash table. -/
+@@ -365,19 +324,7 @@
+   if sh then require (v.classicPLT b false) "unsupported SH linkage"
+   if alpha then require (v.alphaPLT b) "unsupported Alpha linkage"
+   let secure := machine == 20 && v.ppc32ABI b
+-  let words := v.linkageWords worlds
+-  let linkageCode := fun stub => do
+-    let code ← unique (v.ss.toList.filter fun s => s.kind == 1 && (Area.mk s.va s.file.len).covers ⟨stub,4⟩) "ambiguous linkage stub"
+-    require ((← f.read b (code.base+8) f.width) &&& 6 == 6 && visibleWith 5 v.ps worlds code.file.pos code.va code.file.len) "unmapped linkage code"
+-    return Area.mk code.va code.file.len
+-  let sparcTable ← if observe && machine == 18 && v.has 23 then do
+-    require sparc "unsupported SPARC32 linkage"
+-    let va ← v.value 3
+-    let a ← linkageCode va
+-    require (a.pos == va && a.len ≥ 48+(← v.value 2)+4) "incomplete SPARC procedure linkage table"
+-    let _ ← words va a.len
+-    pure (some a)
+-  else pure none
++  let linkage ← if observe && [8,18,20,42,0x9026].contains machine then v.linkageRegions b else pure default
+   let visit := fun (va size relatives : Nat) (rela : Bool) (acc : MemorySupport) => do
+     let step := (if rela then 3 else 2)*w
+     let mut occupied := acc.ranges
+@@ -406,28 +353,12 @@
+         require ((if f.wide || machine == 22 || machine == 20 || sh || sparc then rela else !rela)) "unsupported relocation format"
+         let mut addend := 0
+         if rela then addend ← f.read b (atRel+2*w) w
+-        if machine == 8 then
+-          let plt ← v.value 0x70000032
+-          require (kind == 127 && dest%4 == 0 && (Area.mk (plt+8) (4*((← v.value 2)/8))).covers ⟨dest,4⟩) "MIPS jump outside PLT GOT"
++        if [8,18,20,42,0x9026].contains machine then
++          require (linkage.destinations.any (·.covers ⟨dest,width⟩)) "linkage target has no writable owner"
+         if alpha || sh || machine == 18 || machine == 20 then
+           let info ← f.read b (sym+f.pick 12 4) 1
+           require ((alpha || sh || sparc || secure) && addend == 0 && (symbol == 0 || (sh && info%16 == 2) || (sparc && kind == 21 && info%16 == 2 && symbol == dest)) && (← f.read b (sym+f.pick 14 6) 2) == 0 &&
+             [1,2].contains (info/16) && ([0,2].contains (info%16) || (sh && kind == 163 && info%16 == 1))) "unsupported secure relocation operand"
+-          let slotOff ← words dest w
+-          if sh && symbol != 0 then occupied := (← linkageCode symbol) :: occupied
+-          if sh then
+-            require (!(Area.mk (← v.value 3) (3*w)).overlaps ⟨dest,w⟩ &&
+-              ((kind == 164) == (va == (← v.value 23)))) "unexpected SH linkage slot"
+-          if alpha || (sh && kind == 164) then
+-            if alpha then require (dest%8 == 0 && kind == 26 && !(Area.mk (← v.value 3) 16).overlaps ⟨dest,8⟩) "unexpected Alpha jump slot"
+-            let initial ← f.read b slotOff w
+-            occupied := (← linkageCode initial) :: occupied
+-          if let some a := sparcTable then
+-            let rel := va+i*step
+-            let jmp : Area := ⟨← v.value 23,← v.value 2⟩
+-            require (if kind == 21 then jmp.covers ⟨rel,step⟩ && dest == a.pos+48+(rel-jmp.pos)
+-              else !jmp.overlaps ⟨rel,step⟩ && !a.overlaps ⟨dest,w⟩) "unexpected SPARC linkage slot"
+-          if machine == 20 && kind == 21 then require (v.has 23 && (Area.mk (← v.value 3) (4*((← v.value 2)/12))).covers ⟨dest,w⟩) "secure jump target outside linkage words"
+         if !f.wide && (relative || (machine == 3 && kind == 7) || machine == 40 || (machine == 22 && kind == 11)) then
+           -- Lazy JMP_SLOT holds a resolver address, independently of its zero REL
+           -- addend. ARM GLOB_DAT can use the word as an implicit address addend.
+@@ -442,29 +373,7 @@
+         occupied := slot :: ref :: ⟨target,1⟩ :: occupied
+         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+     return MemorySupport.mk occupied destinations
+-  let mut all : MemorySupport := ⟨sparcTable.toList,sparcTable.toList⟩
+-  if observe && (alpha || sh) then
+-    let got ← v.value 3
+-    let hooks := if sh then got+w else got
+-    if alpha then require (got%8 == 0) "unaligned Alpha resolver pair"
+-    let off ← words got (hooks-got+2*w)
+-    if sh then require ((← f.read b (off+w) w) == 0) "prelinked SH resolver"
+-    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
+-    all := ⟨⟨got,hooks-got+2*w⟩ :: debug,[⟨hooks,2*w⟩]⟩
+-  if observe && machine == 20 && v.has 23 then
+-    require (secure && (← v.value 20) == 7) "requires a secure PowerPC executable"
+-    let got := ← v.value 0x70000000
+-    let plt := ← v.value 3
+-    let bytes := ← v.value 2
+-    let n := bytes/12
+-    require (bytes%12 == 0) "invalid secure linkage array"
+-    let g ← words got 12
+-    let slots ← if n == 0 then pure 0 else words plt (4*n)
+-    let glink ← f.read b (g+4) 4
+-    all := ⟨[⟨got,12⟩,⟨plt,4*n⟩],[⟨got+4,8⟩,⟨plt,4*n⟩]⟩
+-    for i in [:n] do
+-      let stub ← if glink == 0 then f.read b (slots+4*i) 4 else pure (glink+4*i)
+-      all := { all with ranges := (← linkageCode stub) :: all.ranges }
++  let mut all := linkage
+   for (ptr,sz,ent,n,rela) in [(7,8,9,0x6ffffff9,true),(17,18,19,0x6ffffffa,false)] do
+     if v.has ptr || v.has sz || v.has n then
+       let size ← v.value sz
+@@ -708,15 +617,13 @@
+     require (!uninspectedRelocSection machine s.kind) "uninspected packed relocation section"
+   let hashes ← v.hashExtent src sym (sym.file.len/stride) (effectiveRead v.ps worlds)
+   let rel ← v.relocations src (sym.file.len/stride) true worlds (v.relativeReferent worlds)
+-  let cpu ← if machine == 8 && v.active.any (fun r => r.tag == 3 || (0x70000000 ≤ r.tag && r.tag < 0x7fffffff))
+-    then v.mipsGOT src sym worlds else pure (default : MemorySupport)
+-  let writes := packed.destinations ++ rel.destinations ++ cpu.destinations
++  let writes := packed.destinations ++ rel.destinations
+   if [8,18,20,42,0x9026].contains machine && !writes.isEmpty then
+     let inputs := tables.map Prod.snd ++ hashes ++ (v.ss.toList.filter fun s =>
+       s.kind != 1 && s.kind != 8).map fun s => Area.mk s.va s.file.len
+     require (packed.destinations.isEmpty && writes.all (fun d => inputs.all (!d.overlaps ·)))
+       "startup writes can redirect relocation or symbol inputs"
+-  return ⟨packed.ranges ++ (if keepHashes then hashes else []) ++ rel.ranges ++ cpu.ranges, writes⟩
++  return ⟨packed.ranges ++ (if keepHashes then hashes else []) ++ rel.ranges, writes⟩
+ 
+ /-- All declared object and supported relocation intervals. No DYNAMIC model is
+     needed if every elected table lacks relocation tags and no relocation section exists. -/

@@ -1,0 +1,12 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -374,6 +374,9 @@
+         if machine == 40 then occupied := ⟨target/2*2,1⟩ :: occupied
+     return MemorySupport.mk occupied destinations
+   let mut all := linkage
++  if observe && (alpha || sh) then
++    let debug := v.active.filterMap fun r => if r.tag == 21 then some (Area.mk (v.dynamic.va+r.operand-v.dynamic.file.pos) w) else none
++    all := { all with ranges := debug ++ all.ranges }
+   for (ptr,sz,ent,n,rela) in [(7,8,9,0x6ffffff9,true),(17,18,19,0x6ffffffa,false)] do
+     if v.has ptr || v.has sz || v.has n then
+       let size ← v.value sz
