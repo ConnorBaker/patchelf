@@ -44,3 +44,6 @@ VARYING_ROOT="$D/changing" lake -d proofs env lean --load-dynlib="$R/editor/.lak
 ```
 
 With the installed-package inventory available, also export `NIX_FIXUP_CASES` to its two-column tab-separated file of source and expected output paths. Domain uses that list to check all its changed role, window and object readings. The package replay checks all 17 original decisions and emitted files.
+
+
+The selected release `c653274db` repeated this experiment on Ubuntu 24.04 AArch64 using its own `5d9fc6f4` native and shared library. Its nine opens produced false then true at the repeated pathname. The stateful constructor predicted the published file byte for byte and bzip2 recovered all 2,800 bytes. The selected 17-case hook replay also matched every returned assignment against the file the ordinary command actually produced. Nine unmodified Nix files issued no writes. Changed patchelf and zlib copies each used one assignment and retained their version outputs. In read-only copies those attempted writes failed and the hook still returned zero. [Search experiment](vary.py) · [Public file comparison](../../multiple/Varying.lean) · [Hook and byte comparisons](../../multiple/Packages.lean) · [Selected executable and source hashes](../../../../resolution-note/repeat/direct-shared-package.json).

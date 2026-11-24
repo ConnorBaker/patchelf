@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T14:15:00Z",
+  "updated_utc": "2026-11-24T14:29:38Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74",
-    "binary": "c69216893cdc72af3cf86014f34c5cd26dc5eddf28e62c55b876773b246298dc",
+    "source": "c653274db5ad91c123de0bff535945066ad2c82b",
+    "binary": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/release-matrix/c692.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,32 +30,32 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 4004,
-      "lean_with_registered_proofs": 7373,
-      "registered_names": 32,
-      "distinct_statements": 31,
+      "ordinary_lean": 4011,
+      "lean_with_registered_proofs": 7210,
+      "registered_names": 33,
+      "distinct_statements": 32,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4393,
+      "maintained_python_test_lines": 4423,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7611,
+      "total_editor_and_direct_proof_package": 7448,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7737,
+      "total_with_direct_release_authentication": 7574,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-path-publication.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-shared-package.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74",
-    "suite_receipt_sha256": "89ba53a049e051ecee5ac9c4fc30bf68abe24069179b1742aa5af6709afbcb84"
+    "proof_distribution": "c653274db5ad91c123de0bff535945066ad2c82b",
+    "suite_receipt_sha256": "690892e961d959c0ca097e225b852d4fa4f8ce47dd9ad27e8c95bce82ddab9a0"
   },
   "current_gate": {
-    "status": "The selected product, costs and suite are bound in production_current. Existing flagged ADD and explicit file publication have reached the ordinary command. The compound wheel and one-dependency Nix file laws are registered. Broader original-source guarantees for growing versioned dependencies and arbitrary Nix dependency rosters are under comparison.",
-    "next_action": "Select the smaller multi-dependency shrink proof only after challenging previous successful source cases, actual public file observations and proof-only diagnostics. Integrate the GNU-property cache placement when its source inclusion, package controls and exact joined release checks hold. Evaluate whether the shared fresh-placement computation can derive a sufficient condition for changed first BUILD from the original package. The completed original-tail wheel implication and full x86-64 suite are recorded below.",
+    "status": "At c653274db ordinary SHRINK and its source constructor share the same effectful search. The fitting proof used by SET, SHRINK and the wheel path stage replaces three modules. First BUILD now accepts a complete GNU-property-only NOTE on the tested AArch64 package. This release has 163 fewer proof-inclusive Lean lines and seven more ordinary lines than 1707. Whole-goal coverage and compactness remain open.",
+    "next_action": "Compare the source obligations shared by the first cache and growing search paths against the actual fresh allocator. Test the flagged first FLAGS_1 on a package that uses default library search. Evaluate whether the original named RUNPATH reader or standard relational traversal can retire maintained code at the same command behavior. Use concrete source domains, costs and public counterexamples to choose among them.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -372,9 +372,14 @@
         "scope": "One NEEDED and one RUNPATH, changed path in its original fitting slot, with branch-dependent provider reads and file effects. The public witness exposes the original path and dependency. Nine installed files in seven Nix outputs lie outside this domain. Copies of the actual patchelf and zlib with a dead component take one fitting assignment but also fall outside it.",
         "broader_comparison": {
           "source": "compact-editor/raw-provider/nix-fixup/recorded/advancing/README.md",
-          "whole_graph": "compact-editor/raw-provider/nix-fixup/multiple/retired.json",
-          "finding": "The broader constructor reaches real installed unchanged and changed package files, including successive provider outcomes for one pathname. The additive candidate costs 7,638 Lean lines on 8dd. The first cold replacement costs 7,223 with 33 roots before the property-only cache change. Old-positive inclusion and attribution of proof diagnostics are under review."
-        }
+          "whole_graph": "compact-editor/raw-provider/nix-fixup/multiple/shared.json",
+          "finding": "The selected advancing constructor covers nine installed Nix files unchanged and changed patchelf and zlib copies. It supports successive different outcomes at the same provider pathname. With the identical 8dd command and 33 roots the additive graph costs 7,638 Lean lines, the shared one 7,207. Adding the property carrier brings the selected total to 7,210. The alternative diagnostic classifier cost 16 lines and still changed some historical refusal strings."
+        },
+        "current_release": "compact-editor/resolution-note/repeat/direct-shared-package.json",
+        "fitting_inclusion": "compact-editor/raw-provider/nix-fixup/multiple/inclusion/PublicPrior.lean",
+        "independent_review": "compact-editor/raw-provider/nix-fixup/multiple/independent-retirement/README.md",
+        "selected_file_replay": "Seventeen sources ran against the ordinary c653274db executable and its proof package. Nine installed originals succeeded without publication. Two modified Nix artifacts (patchelf and zlib) each required one assignment. At successive opens of one regular-file pathname the selected bzip2 run gave false then true, nine opens, the exact predicted output bytes, and a 2,800-byte compression/decompression round trip.",
+        "migration_scope": "All prior successful singleton Fit.qualify and NixFixup.fromOriginal results on every input are identical, including published bytes. Some proof-only refusal diagnostics change. The separately maintained migration check is outside the 33 shipped roots."
       },
       "existing_append_and_file_publication": {
         "revision": "1707d35e2c99a62d6bb8ca019fb0d80d106abc74",
@@ -388,7 +393,8 @@
       "first_cache_property": {
         "evidence": "compact-editor/resolution-note/first-build/property-carrier/README.md",
         "ordinary_delta": 3,
-        "scope": "An original GNU property note can retain its full runtime meaning while a distinct PT_NOTE carries the first cache. Previous successful publications return identical bytes. A low-byte header-count object refuses; a high-byte observer allows the package change. General original-source first BUILD construction remains open."
+        "scope": "An original GNU property note can retain its full runtime meaning while a distinct PT_NOTE carries the first cache. Previous successful publications return identical bytes. A low-byte header-count object refuses; a high-byte observer allows the package change. General original-source first BUILD construction remains open.",
+        "selected": "c653274db5ad91c123de0bff535945066ad2c82b"
       }
     }
   },

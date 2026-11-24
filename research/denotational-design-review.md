@@ -1,5 +1,11 @@
 # Reviewing an ELF transformation
 
+## Can each reached provider call have its own answer?
+
+A provider pathname can resolve to a different regular file by the next open. On the bzip2 example, constant answers for one repeated lookup kept either the first directory or the second. The ordinary edit with a change between opens kept both. The same `shrinkDirs` computes the path for IO, a stationary oracle and an advancing oracle. Lean core’s lawful lift supplies the pure and bind equations. The public file law additionally relates each reached call to a successive IO world. Compare full result bytes, the ordered calls and whether the writer runs. [Actual search](../editor/Editor/SearchPath.lean) · [Trace and file laws](../editor/proofs/Recorded.lean) · [Regular-file experiment](compact-editor/raw-provider/nix-fixup/recorded/advancing/README.md).
+
+The singleton fitting API promises exact output bytes and a command law. It accepts a larger source domain when shared with the wheel constructor. One versioned dependency shared a suffix of the old path and remained callable after shortening it. Compare the literal old admissions as well as public theorem types and a suite. Report proof-only failure text changes and the cost of the migration proof separately. [Published comparison](compact-editor/raw-provider/nix-fixup/multiple/independent-retirement/README.md).
+
 ## When a file with the same contents must be written
 
 A request can leave the file alone or write its original contents. The latter can advance the mtime, trigger GNU make through an alias, or fail on a read-only library. At `1707d35e2` the per-file action returns `IO (Option ByteArray)`. A successful `none` skips the in-place writer. A successful `some bytes` runs it, including when `bytes = src`. An explicit output destination receives the bytes in either case. The writer runs in the world left by argument reads, prints, provider probes and earlier successful file actions. [Ordinary file loop](../editor/Main.lean) · [Two running libraries](compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/first-add/publication/inventory/README.md).
