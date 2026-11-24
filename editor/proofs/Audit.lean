@@ -31,7 +31,7 @@ run_meta do
     ``CommandLaw.clear_fixed_mode,
     ``CommandLaw.build_no_search,
     ``OSAbi.changed]
-  for root in roots ++ [``mainBytes_text] do
+  for root in roots ++ [``mainBytes_text, ``CommandLaw.bytes_ofBytes, ``CommandLaw.argument_literal] do
     unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
       throwError "registered axioms changed for {root}"
   let mut types := ""
@@ -43,3 +43,10 @@ run_meta do
     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
 
 example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+
+open private Word.bytes Word.ofBytes argument from Main
+
+example (b : ByteArray) : (Word.ofBytes b).bytes = b := CommandLaw.bytes_ofBytes b
+
+example (b : ByteArray) (h : b[0]? ≠ some 64) : argument (Word.ofBytes b) = pure b :=
+  CommandLaw.argument_literal b h

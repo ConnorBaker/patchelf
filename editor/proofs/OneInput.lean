@@ -2,7 +2,7 @@ import Main
 import Batteries.Lean.LawfulMonad
 import Batteries.Tactic.OpenPrivate
 open Editor
-open private CLIError CLI processWords Word.message runWords Word Word.text Word.bytes Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
+open private CLIError CLI processWords Word.message runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write Word.startsDash NameSet Command Command.mk Command.inputs Command.output debugLine options change readInput from Main
 
 abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
 
@@ -121,3 +121,23 @@ abbrev singleMode (args : List String) (nonempty : args.isEmpty = false) (file :
     (build flag : Bool) (pg : Option Nat) (versions : NameSet) :=
   singleCommand args nonempty file build flag pg versions false none none
 end CommandLaw
+
+/-- The CLI word representation preserves all byte arrays, including ill-formed UTF-8. -/
+theorem CommandLaw.bytes_ofBytes (b : ByteArray) : (Word.ofBytes b).bytes = b := by
+  unfold Word.ofBytes String.fromUTF8?
+  split <;> rfl
+
+private theorem first_at (s : String) (yes : s.startsWith "@") : s.toUTF8[0]? = some 64 := by
+  obtain ⟨t,ht⟩ := String.startsWith_string_iff.mp yes
+  have eq : "@" ++ String.ofList t = s := String.toList_inj.mp (by simpa using ht)
+  subst s
+  change ("@".toByteArray ++ (String.ofList t).toByteArray).data[0]? = some 64
+  rw [ByteArray.data_append, Array.getElem?_append_left (by decide)]; rfl
+
+theorem CommandLaw.argument_literal (b : ByteArray) (literal : b[0]? ≠ some 64) :
+    argument (Word.ofBytes b) = pure b := by
+  unfold Word.ofBytes String.fromUTF8?
+  split
+  · rename_i valid
+    exact ite_eq_right (fun h => literal (first_at (String.fromUTF8 b valid) h))
+  · simp [argument, literal]
