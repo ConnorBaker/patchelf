@@ -30,7 +30,7 @@ private def fittingAction (rev : Bool) (src : ByteArray) (text : String) :
   let [(_,provider),(_,old)] := (if rev then ns.reverse else ns) | none
   let ⟨shape,diff,literal,cache⟩ ← verified (ns = ordered rev provider old ∧ old ≠ target ∧
     text.startsWith "@" = false ∧ cacheMarker src = false)
-  let ⟨ws,changed,⟨linked,named,printed⟩,done,objects⟩ ← FitPath.fitting src target ns
+  let ⟨ws,changed,⟨linked,named,printed⟩,done,store,objects⟩ ← FitPath.fitting src target ns
   return ⟨emit src ws,by
     have roles : FitPath.namesAfter ns target = ordered rev provider target := by rw [shape];cases rev <;> rfl
     rw [shape] at source
@@ -39,9 +39,8 @@ private def fittingAction (rev : Bool) (src : ByteArray) (text : String) :
       intro x hx
       cases rev <;> simp [ordered,List.lookup] at hx <;> simpa only [← hx] using printed)).2
     let edited := done none
-    obtain ⟨observed,store⟩ := edit_reads edited
     exact ⟨⟨head,cache,edited,changed,old,provider,source,diff⟩,
-      observed,store,⟨old,provider,source,linked,p,printed⟩,objects,fun file _ _ _ plain quiet read =>
+      (edit_reads edited).1,store,⟨old,provider,source,linked,p,printed⟩,objects,fun file _ _ _ plain quiet read =>
         Fit.publish false file text plain literal head source diff cache (by simp) printed edited changed quiet read⟩⟩
 
 def qualifiedAction (reversed : Bool) (src : ByteArray) (text : String) :

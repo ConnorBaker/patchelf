@@ -54,7 +54,7 @@ def ticket (src old new : ByteArray) : Option {p : Bool × Writes //
   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
       edit src req page = .ok (emit src ws) := by
     exact Fit.fileRealization hv hr program orig retire picked absent permit placement
-      (by simp [ws]) geom keeps reread wanted rfl
+      (by simp [ws]) geom keeps reread wanted rfl (by simp)
   return ⟨(pool.size == (Image.pool v).size,ws),by
     constructor
     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,

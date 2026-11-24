@@ -14,13 +14,14 @@ theorem fileRealization {src req page v rs support clean pool indices moves fres
     (ordered : indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves = ws)
     (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects v fresh src (emit src ws) = .ok ())
     (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings rs).map req)
-    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true) :
+    (store : (windows v fresh (emit src ws) clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+    (fixed : (!clean.isEmpty && !moves.isEmpty) = false) :
     edit src req page = .ok (emit src ws) := by
   have yes (msg : String) : require true msg = .ok () := rfl
   set_option linter.unusedSimpArgs false in
     simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
       witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
-      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true]
+      ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true,fixed]
   let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
   have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom
   have rf : Image.references fresh (emit src rest) = .ok again := (show rest = ws from ordered).symm ▸ reference

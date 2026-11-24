@@ -18,7 +18,7 @@ def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
   (image src).bind (Image.dynamicObjects · src) = .ok obs ∧ (image out).bind (Image.dynamicObjects · out) = .ok obs
 
 private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes) :
-    Option (PLift ((∀ page, edit src req page = .ok (emit src s.writes)) ∧ KeptObjects src (emit src s.writes))) := do
+    Option (PLift ((∀ page, edit src req page = .ok (emit src s.writes)) ∧ StoredPaths src (emit src s.writes) req ∧ KeptObjects src (emit src s.writes))) := do
   let ws := s.writes
   have prior : g.before = s.v := Except.ok.inj (g.original.symm.trans s.input)
   have geom : image (emit src ws) = .ok g.after := g.updated
@@ -57,10 +57,13 @@ private def finish (s : Stage src req) (g : ForcedGeometry.Changed src s.writes)
     have read := (Fit.window src ws _ (storage x hx).1).trans (storage x hx).2
     simp only [g.strtab,prior]
     exact decide_eq_true ⟨read,read⟩
+  have store : StoredPaths src (emit src ws) req := ⟨_,by
+    simp only [pathWindows,s.input,s.references,s.reads,geom,s.retired,bind,Except.bind,pure,Except.pure],
+    fun w hw => of_decide_eq_true ((List.all_eq_true.mp windowsOk) w hw)⟩
   have placeFits (page) : place s.v src (emit (Image.pool s.v) s.clean) page (some s.support) false = .ok [] := by
     simp only [place,s.size,beq_self_eq_true,ite_true]; rfl
   return ⟨(fun page => Fit.fileRealization s.input s.references s.program s.reads s.retired s.indexes s.uncached
-    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk),obj,by rw [s.input];exact old,by rw [geom];exact new⟩
+    s.permitted (placeFits page) (List.append_nil _) geom objects refs wanted windowsOk (by simp)),store,obj,by rw [s.input];exact old,by rw [geom];exact new⟩
 def certify (src : ByteArray) (req : Request) (tag : Nat) :
     Option {ws : Writes // ∀ page, edit src req page = .ok (emit src ws)} := do
   let s ← select src req
@@ -74,7 +77,7 @@ def certify (src : ByteArray) (req : Request) (tag : Nat) :
 /-- A fitting same-tag edit changes only string bytes at the original file offset. -/
 def fitting (src path : ByteArray) (ns : Names) :
     Option {ws : Writes // emit src ws ≠ src ∧ FreshNames (emit src ws) (namesAfter ns path) path ∧
-      (∀ page, edit src (setSearchPath false path) page = .ok (emit src ws)) ∧ KeptObjects src (emit src ws)} := do
+      (∀ page, edit src (setSearchPath false path) page = .ok (emit src ws)) ∧ StoredPaths src (emit src ws) (setSearchPath false path) ∧ KeptObjects src (emit src ws)} := do
   let s ← select src (setSearchPath false path)
   let [(i,raw)] := s.writes | none
   let ⟨one⟩ ← verified (s.writes = [(i,raw)])

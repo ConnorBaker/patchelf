@@ -7,7 +7,8 @@ inductive Assignment (src old target : ByteArray) (names : Dynamic.Names) where
   | keep (same : old = target) (original : FitPath.FreshNames src names old)
   | change (writes : Writes) (different : old ≠ target) (uncached : cacheMarker src = false)
       (named : FitPath.FreshNames (emit src writes) (FitPath.namesAfter names target) target)
-      (altered : emit src writes ≠ src) (objects : FitPath.KeptObjects src (emit src writes))
+      (altered : emit src writes ≠ src) (store : StoredPaths src (emit src writes) (setSearchPath false target))
+      (objects : FitPath.KeptObjects src (emit src writes))
       (edit : Dynamic.edit src (setSearchPath false target) = .ok (emit src writes))
 
 def Assignment.bytes (a : Assignment src old target names) :=  match a with
@@ -37,8 +38,8 @@ def planM (src : ByteArray) (eligible : ByteArray → m Bool) (state : σ) : Opt
     return ⟨ns,old,head,found,single,noLegacy,.keep same ⟨FileReading.okOfSome linked,found,FileReading.okOfSome named⟩⟩
   else
     let ⟨cache⟩ ← FileReading.verified (cacheMarker src = false)
-    let ⟨ws,changed,named,success,objects⟩ ← FitPath.fitting src path ns
-    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed objects (success none)⟩
+    let ⟨ws,changed,named,success,store,objects⟩ ← FitPath.fitting src path ns
+    return ⟨ns,old,head,found,single,noLegacy,.change ws same cache named changed store objects (success none)⟩
 
 /-- Every unchanged input preserves every file reading by identity. A changed assignment
     publishes the mapped roles and the exact original/final stored comparison windows. -/
@@ -50,7 +51,7 @@ def Assignment.Facts (a : Assignment src old target names) : Prop :=
 theorem Assignment.observations (a : Assignment src old target names) : a.Facts := by
   cases a with
   | keep same seen => exact .inl ⟨rfl,same ▸ seen⟩
-  | change ws _ _ seen _ objects edit => exact .inr ⟨seen,(edit_reads edit).1,(edit_reads edit).2,objects⟩
+  | change ws _ _ seen _ store objects edit => exact .inr ⟨seen,(edit_reads edit).1,store,objects⟩
 
 def PlanM.Published {eligible : ByteArray → m Bool} {state : σ} (p : PlanM src eligible state) : Prop := ∀ (file : String) w env wr next,
   file.startsWith "-" = false → (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env →
@@ -64,7 +65,7 @@ theorem PlanM.file {eligible : ByteArray → m Bool} {state : σ} (p : PlanM src
     (Recorded.selectedM src p.old eligible state (Wheel.selected p.names 1) [] opens)
   cases p.assignment with
   | keep same _ => exact .inl ⟨same,rfl⟩
-  | change ws diff cache _ changed _ edit => exact .inr ⟨diff,cache,edit,changed⟩
+  | change ws diff cache _ changed _ _ edit => exact .inr ⟨diff,cache,edit,changed⟩
 /-- Return the original elected rows and the forecast file, with both consumer and file effects. -/
 def construct (src : ByteArray) (eligible : ByteArray → m Bool) (state : σ) :
     Option {p : PlanM src eligible state // p.assignment.Facts ∧ p.Published} := do
