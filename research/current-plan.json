@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T07:33:15Z",
+  "updated_utc": "2026-11-24T08:12:05Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -570,6 +570,23 @@
       "ordinary_candidate": "Share the checked insertion of a missing singleton name across first SONAME, RPATH and RUNPATH. Preserve head priority and refusals when both placements conflict. Compare public reads, the source theorem, proof list and full cost.",
       "flag_candidate": "Compare moving the writable DYNAMIC backing with changing the old terminator. The former must preserve retained file-origin bytes and actual virtual reads and startup writes, including RELRO. An unflagged singleton improvement cannot establish the full switch.",
       "evidence": "compact-editor/shared-path-inventory/no-clobber/trial/README.md"
+    },
+    "integration": {
+      "source": "934a2474ae45b8ead35bec66cdc7a4ca5c4986ca",
+      "status": "Combined source is being tested. The published release and its receipt remain identified under production_current.",
+      "new_evidence": [
+        "Read both ELFv2 byte orders on inputs with no dynamic linkage work and GNU32 secure linkage on its original source profile. Core StateT interprets assignment for existing and inserted names. Core half-open range intersection serves six original consumers.",
+        "A GNU section can contain the active program table. Growing a fitting string pool within an existing LOAD lets the actual package retain all four headers and the relation between the table and its adjacent buffer. Changing an enrolled zero byte selects another placement. A mere overlap exception lost the old buffer.",
+        "For the outstanding no-clobber option, weigh the original interpreter read and ordinary SET on existing private and shared paths against the substantially larger first-path allocator. Test dormant dynamic name tags, real store scans, the active STT_SECTION value, partial multi-file publication and actual Nix and Conda entry points."
+      ],
+      "sources": [
+        "compact-editor/powerpc-linkage/README.md",
+        "compact-editor/named-dynamic/name-assignment/README.md",
+        "compact-editor/program-header-owners/README.md",
+        "compact-editor/shared-path-inventory/no-clobber/intersections/README.md",
+        "compact-editor/shared-path-inventory/no-clobber/next-rela/README.md",
+        "compact-editor/resolution-note/first-build/README.md"
+      ]
     }
   },
   "continuation": {
