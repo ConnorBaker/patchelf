@@ -1,0 +1,145 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -323,15 +323,16 @@
+     edited := cleared
+   if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld c.pageSize)
+   let versionOutput := edited
+-  if c.addDebug then edited ← IO.ofExcept (Dynamic.addDebug edited)
+-  let changedDebug := c.keepOld && c.addDebug && versionOutput != edited
++  if c.addDebug then
++    edited ← IO.ofExcept (Dynamic.addDebug edited c.keepOld c.pageSize)
++    if c.keepOld && edited != versionOutput then retired := (← IO.ofExcept (Dynamic.originalSections versionOutput)) ++ retired
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+   let cacheOutput := edited
+   if let some names := c.renames then
+     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
+     publish := publish || matched
+     edited := out
+-  if c.keepOld && versionOutput != edited && (changedDebug || cacheOutput != edited) then
++  if c.keepOld && versionOutput != edited && cacheOutput != edited then
+     throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
+   finishName edited
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1658,47 +1658,11 @@
+   if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
+   else throw "emitted DYNAMIC words differ"
+ 
+-def checkedDebug (src : ByteArray) := checkedWords src debugWords fun b ps ss dyn old =>
+-  if old.any (fun r => r.1 == 21) then pure b else insertPrefix b ps ss dyn old [(21,0)]
+-
+-def addDebug (src : ByteArray) : E ByteArray := Subtype.val <$> checkedDebug src
+-
+-theorem debug_present {src old} (input : prefixWords src = .ok old)
+-    (present : old.any (fun r => r.1 == 21) = true) : addDebug src = .ok src := by
+-  cases h : prefixSite src with
+-  | error e => simp [prefixWords,h,bind,Except.bind] at input
+-  | ok st =>
+-    simp [prefixWords,h,bind,Except.bind] at input
+-    have site : prefixWords src = .ok old := by simp [prefixWords,h,input,bind,Except.bind]
+-    simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
+-      debugWords,bind,Except.bind,pure,Except.pure]
+-    rfl
+-
+-theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
+-    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
+-  checkedProperty (checkedDebug src) success
+-
+-def flags1 := 0x6ffffffb
+-def nodeflib := 2048
+-
+-def flagWords (old : List WordRow) : List WordRow :=
+-  match old.findIdx? (·.1 == flags1) with
+-  | none => (flags1,nodeflib) :: old
+-  | some i => old.modify i fun r => (r.1,r.2 ||| nodeflib)
+-
+-def flagWrite (f : Header.Format) (dyn : Entry) (i value : Nat) : Nat × ByteArray :=
+-  (dyn.file.pos+(2*i+1)*f.width,f.encode value f.width)
+-
+-def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : List WordRow) (i value : Nat) : E Unit := do
+-  let w := flagWrite (Header.format src) dyn i value
+-  require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
+-  rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
+-
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) : E ByteArray := do
++private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do
+   let f := Header.format src
+   let d := v.dynamic
+-  if hasProgram v.ps && v.has 21 then
++  if hasProgram v.ps && (addsDebug || v.has 21) then
+     require ((← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3)))
+       "main program debugger slot needs its startup mapping"
+   let body := d.file.bytes src
+@@ -1726,11 +1690,52 @@
+     "new DYNAMIC fields change a retained reading"
+   return emit staged ws
+ 
++/-- Insert the first numeric row. A full table or a retained original chooses fresh backing. -/
++def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
++  let f := Header.format src
++  if keep || (old.length+1)*(2*f.width) > dyn.file.len then
++    moveTable (← image src) src page (prefixBytes f [row]) (row.1 == 21)
++  else insertPrefix src ps ss dyn old [row]
++
++def checkedDebug (src : ByteArray) (keep := false) (page : Option Nat := none) := checkedWords src debugWords fun b ps ss dyn old =>
++  if old.any (fun r => r.1 == 21) then pure b else firstNumeric (21,0) keep page b ps ss dyn old
++
++def addDebug (src : ByteArray) (keep := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedDebug src keep page
++
++theorem debug_present {src old} (input : prefixWords src = .ok old)
++    (present : old.any (fun r => r.1 == 21) = true) : addDebug src = .ok src := by
++  cases h : prefixSite src with
++  | error e => simp [prefixWords,h,bind,Except.bind] at input
++  | ok st =>
++    simp [prefixWords,h,bind,Except.bind] at input
++    have site : prefixWords src = .ok old := by simp [prefixWords,h,input,bind,Except.bind]
++    simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
++      debugWords,bind,Except.bind,pure,Except.pure]
++    rfl
++
++theorem addDebug_reads {src out} (success : addDebug src = .ok out) :
++    ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (debugWords old) :=
++  checkedProperty (checkedDebug src) success
++
++def flags1 := 0x6ffffffb
++def nodeflib := 2048
++
++def flagWords (old : List WordRow) : List WordRow :=
++  match old.findIdx? (·.1 == flags1) with
++  | none => (flags1,nodeflib) :: old
++  | some i => old.modify i fun r => (r.1,r.2 ||| nodeflib)
++
++def flagWrite (f : Header.Format) (dyn : Entry) (i value : Nat) : Nat × ByteArray :=
++  (dyn.file.pos+(2*i+1)*f.width,f.encode value f.width)
++
++def flagPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry) (old : List WordRow) (i value : Nat) : E Unit := do
++  let w := flagWrite (Header.format src) dyn i value
++  require (Header.directoryFree src w.1 w.2.size) "flag overlaps ELF directory"
++  rowPermission src ps ss dyn old (flagWords old) [w] none "flag changes a retained reader"
++
+ def updateFlags (existing : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+   let some i := old.findIdx? (·.1 == flags1) |
+-    if existing || (old.length+1)*(2*(Header.format src).width) > dyn.file.len then
+-      moveTable (← image src) src page (prefixBytes (Header.format src) [(flags1,nodeflib)])
+-    else insertPrefix src ps ss dyn old [(flags1,nodeflib)]
++    firstNumeric (flags1,nodeflib) existing page src ps ss dyn old
+   require (((flagWords old).findRev? (·.1 == flags1)).any (fun r => r.2 &&& nodeflib != 0))
+     "first FLAGS_1 update does not enable the effective last FLAGS_1"
+   let value := old[i]!.2 ||| nodeflib
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -229,9 +229,11 @@
+     simp only [bind,Except.bind,pure,Except.pure,payload,area,Nat.zero_mul,Nat.add_zero,write,raw]
+   have input : wordsIn (format src) (s.entry.file.bytes src) = .ok old := by
+     simpa [prefixWords,site,bind,Except.bind] using original
++  have room : (old.length+1)*(2*(format src).width) ≤ s.entry.file.len := by
++    simp only [area,ByteArray.size_append,vacancy,size,Nat.succ_mul]; omega
+   refine ⟨original,?_,fresh⟩
+   simp only [addDebug,checkedDebug,checkedWords,witness_ok site,bind,Except.bind,witness_ok input,absent,
+-    Bool.false_eq_true,↓reduceDIte,insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]
++    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),insert,witness_ok fresh,debugWords,↓reduceIte,pure,Except.pure]
+   rfl
+ 
+ /-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/

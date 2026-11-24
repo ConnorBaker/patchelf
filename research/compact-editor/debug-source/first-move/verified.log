@@ -1,0 +1,119 @@
+distribution f7763fd31721a74a294615d9f3f6bb98454c3d1c
+native 1cf8e4d176e38dfec5c6418275611ca11e3f43abab9e2102e627e03dfea35a60
+'FirstNumeric.prependedBody' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FirstNumeric.appendedWindow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FirstNumeric.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FirstNumeric.prior' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Audit 33 type digests a72121a1bc7671c138407a4a40d5d18fb71f3b3b32a02e13bc8f1b0600edf7e7
+LegacyAudit 33 type digests af2cf00d776f02c716ca64ec4b1e9796c33abd159afccb65840133b313c63215
+reachable maintained Lean 7071
+('biased.so', 'original', 6, 6, '73 -1 1')
+('biased.so', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', '73 0 2')
+('biased.so', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 0')
+('biased.so', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('biased.so', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('biased.so', 'new', False, 'refused', 'patchelf: retained reader observes changed startup value')
+('biased.so', 'new', True, 'refused', 'patchelf: retained reader observes changed startup value')
+('default-readonly.so', 'original', 4, 6, '73 -1 -1')
+('default-readonly.so', 'c++', False, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', False, 'outcome', '73 0 -1')
+('default-readonly.so', 'c++', True, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', True, 'outcome', '73 0 -1')
+('default-readonly.so', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('default-readonly.so', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('default-readonly.so', 'new', False, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 4, 'stored', True, 'outcome', '73 0 -1')
+('default-readonly.so', 'new', True, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 4, 'stored', True, 'outcome', '73 0 -1')
+('default.so', 'original', 6, 6, '73 -1 -1')
+('default.so', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', '73 0 -1')
+('default.so', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 -1')
+('default.so', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('default.so', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('default.so', 'new', False, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('default.so', 'new', True, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('plain.so', 'original', 6, 6, '73 -1 -1')
+('plain.so', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', '73 0 -1')
+('plain.so', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 -1')
+('plain.so', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('plain.so', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('plain.so', 'new', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 -1')
+('plain.so', 'new', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 -1')
+('probe', 'original', 6, 6, 40)
+('probe', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', 42)
+('probe', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', 42)
+('probe', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe', 'new', False, 'refused', 'patchelf: no unowned affine program table on the header LOAD page')
+('probe', 'new', True, 'refused', 'patchelf: no unowned affine program table on the header LOAD page')
+('probe-readonly', 'original', 4, 6, 40)
+('probe-readonly', 'c++', False, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', False, 'outcome', 42)
+('probe-readonly', 'c++', True, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', True, 'outcome', 42)
+('probe-readonly', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-readonly', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-readonly', 'new', False, 'refused', 'patchelf: no unowned affine program table on the header LOAD page')
+('probe-readonly', 'new', True, 'refused', 'patchelf: no unowned affine program table on the header LOAD page')
+('probe-relro', 'original', 6, 6, 40)
+('probe-relro', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', 42)
+('probe-relro', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', 42)
+('probe-relro', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-relro', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-relro', 'new', False, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('probe-relro', 'new', True, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('probe-relro-readonly', 'original', 4, 6, 40)
+('probe-relro-readonly', 'c++', False, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', False, 'outcome', 42)
+('probe-relro-readonly', 'c++', True, 'accepted', 'PT_DYNAMIC', 4, 'LOAD', 6, 'stored', True, 'outcome', 42)
+('probe-relro-readonly', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-relro-readonly', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('probe-relro-readonly', 'new', False, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('probe-relro-readonly', 'new', True, 'refused', 'patchelf: changed post-startup DYNAMIC permissions')
+('raw.so', 'original', 6, 6, '73 -1 0')
+('raw.so', 'c++', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', False, 'outcome', '73 0 2')
+('raw.so', 'c++', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 0')
+('raw.so', 'old', False, 'refused', 'patchelf: no spare DYNAMIC entries')
+('raw.so', 'old', True, 'refused', 'patchelf: no spare DYNAMIC entries')
+('raw.so', 'new', False, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 0')
+('raw.so', 'new', True, 'accepted', 'PT_DYNAMIC', 6, 'LOAD', 6, 'stored', True, 'outcome', '73 0 0')
+('withdrawn', 5, 'fresh processes lost the original provider')
+relro separate-code original -1 0 0
+relro separate-code c++ False 1 1 0
+relro separate-code c++ True 1 1 0
+relro separate-code before False patchelf: no spare DYNAMIC entries
+relro separate-code before True patchelf: no spare DYNAMIC entries
+relro separate-code candidate False patchelf: changed post-startup DYNAMIC permissions
+relro separate-code candidate True patchelf: changed post-startup DYNAMIC permissions
+relro noseparate-code original -1 0 0
+relro noseparate-code c++ False 1 1 0
+relro noseparate-code c++ True 1 1 0
+relro noseparate-code before False patchelf: no spare DYNAMIC entries
+relro noseparate-code before True patchelf: no spare DYNAMIC entries
+relro noseparate-code candidate False patchelf: changed post-startup DYNAMIC permissions
+relro noseparate-code candidate True patchelf: changed post-startup DYNAMIC permissions
+norelro separate-code original -1 1 0
+norelro separate-code c++ False 1 1 0
+norelro separate-code c++ True 1 1 0
+norelro separate-code before False patchelf: no spare DYNAMIC entries
+norelro separate-code before True patchelf: no spare DYNAMIC entries
+norelro separate-code candidate False 1 1 0
+norelro separate-code candidate True 1 1 0
+norelro noseparate-code original -1 1 0
+norelro noseparate-code c++ False 1 1 0
+norelro noseparate-code c++ True 1 1 0
+norelro noseparate-code before False patchelf: no spare DYNAMIC entries
+norelro noseparate-code before True patchelf: no spare DYNAMIC entries
+norelro noseparate-code candidate False 1 1 0
+norelro noseparate-code candidate True 1 1 0
+upstream keep False active STRTAB biased
+upstream keep False five command and print pairs; repeat checked on each success
+upstream keep True active STRTAB biased
+upstream keep True five command and print pairs; repeat checked on each success
+previous keep False five command and print pairs; repeat checked on each success
+previous keep True five command and print pairs; repeat checked on each success
+candidate keep False active STRTAB biased
+candidate keep False five command and print pairs; repeat checked on each success
+candidate keep True active STRTAB biased
+candidate keep True five command and print pairs; repeat checked on each success
+plain.so 196608+240: 14→15; complete file equals source construction
+raw.so 196608+240: 14→15; complete file equals source construction
+default-readonly.so 131520+240: 14→15; complete file equals source construction
+full-main 196608+464: 28→29; complete file equals source construction
+debug_permissions with new held, populated, declared-pointer and RW/RELRO observations passed
+startup words passed
+NODEFLIB format checks passed

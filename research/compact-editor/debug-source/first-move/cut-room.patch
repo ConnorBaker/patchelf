@@ -1,0 +1,15 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -237,9 +237,11 @@
+   have write := put none permitted
+   simp only [head,List.length_nil,List.nil_append] at write
+   rw [head,List.nil_append] at original changed absent read
++  have room : (q.ys.length+1)*(2*(format src).width) ≤ q.site.entry.file.len := by
++    rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa [head] using q.room)
+   refine ⟨?_,changed⟩
+   simp only [addDebug,checkedDebug,checkedWords,witness_ok q.mapped,bind,Except.bind,witness_ok read,
+-    Bool.false_eq_true,↓reduceDIte,write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
++    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
+   rfl
+ 
+ /-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/
