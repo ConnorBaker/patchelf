@@ -1374,16 +1374,35 @@ def PathEffect (src out : ByteArray) (request : Request) (keep : Bool) : Prop :=
     pathRetirement v src rs.2 refs request keep = .ok clean ∧ image out = .ok fresh ∧
     (expected v fresh src out refs request rs.2 clean).any (fun (a,b) => held out (a++b)))
 
-def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
-    E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
+/-- Original ELF resources and preferred name assignments, before field-specific repair. -/
+structure NameAssignment (src : ByteArray) (request : Request) (keepPool : Bool) where
+  v : Image
+  rs : List Reference
+  support : MemorySupport × List Area
+  clean : Writes
+  pool : ByteArray
+  tags : Writes
+  input : image src = .ok v
+  references : v.references src = .ok rs
+  reads : v.editReads src rs request = .ok support
+  retired : pathRetirement v src support.2 rs request keepPool = .ok clean
+  assigned : assign (Header.format src) (emit v.pool clean) rs request keepPool = .ok (pool,tags)
+
+def nameAssignment (src : ByteArray) (request : Request) (keepPool : Bool) : E (NameAssignment src request keepPool) := do
   let ⟨v,hv⟩ ← witness (image src)
   let ⟨refs,hr⟩ ← witness (v.references src)
   let old := readings refs
   require (hasProgram v.ps || old.all (fun r => request r == r || (r.1.isPath && (request r).1.isPath))) "requires one PT_DYNAMIC"
-  let wanted := old.map request
   let ⟨rs,hRs⟩ ← witness (v.editReads src refs request)
   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
-  let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
+  let ⟨(pool,indices),picked⟩ ← witness (assign (Header.format src) (emit v.pool clean) refs request keepPool)
+  return ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,picked⟩
+
+def realize (src : ByteArray) (request : Request) (pageSize : Option Nat := none) (keepPool : Bool := false) :
+    E { out // Realizes src out request ∧ PathEffect src out request keepPool } := do
+  let ⟨v,refs,rs,clean,pool,indices,hv,hr,hRs,hClean,_⟩ ← nameAssignment src request keepPool
+  let old := readings refs
+  let wanted := old.map request
   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
   let indices ← retainIndices src pool rs.2 refs request keepPool indices
   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)

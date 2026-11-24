@@ -21,15 +21,10 @@ def withNames (src : ByteArray) (req : Request)
     (finish : ∀ (resident : Bool) (ws : Writes) (fresh : Image), image (emit src ws) = .ok fresh →
       (Delivered src (emit src ws) req ∧ (resident = true → ∀ page, edit src req page = .ok (emit src ws))) →
       Option α) : Option α := do
-  let ⟨v,hv⟩ ← acquire (image src)
-  let ⟨rs,hr⟩ ← acquire (Image.references v src)
+  let ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ ← (nameAssignment src req false).toOption
   let ⟨program⟩ ← verified (hasProgram (Image.ps v) = true)
   let some _ := rs.find? (fun r => (req (role r,spelling r)).2 != spelling r) | none
-  let ⟨support,orig⟩ ← acquire (Image.editReads v src rs req)
-  let ⟨retired,ret⟩ ← acquire (pathRetirement v src support.2 rs req false)
   let ⟨empty⟩ ← verified (retired = [])
-  have retire := ret.trans (congrArg Except.ok empty)
-  let ⟨(pool,original),picked⟩ ← acquire (assign (format src) (Image.pool v) rs req false)
   let ⟨absent⟩ ← verified (cacheMarker src = false)
   let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
@@ -54,8 +49,10 @@ def withNames (src : ByteArray) (req : Request)
     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
       edit src req page = .ok (emit src ws) := by
-    exact Fit.licensedRealization hv hr program orig retire picked absent permit placement
-      (by simp [ws]) geom keeps reread wanted rfl (by simp)
+    apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement ?_ geom keeps reread wanted ?_ ?_
+    · simp [empty,ws]
+    · simp [empty,windows]
+    · simp [empty]
   finish (pool.size == (Image.pool v).size) ws fresh geom (by
     constructor
     · refine ⟨execute none placed,⟨readings rs,observedAt hv hr,(observedAt geom reread).trans (congrArg Except.ok wanted)⟩,
