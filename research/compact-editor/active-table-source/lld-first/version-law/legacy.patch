@@ -1,0 +1,70 @@
+--- a/editor/Editor/Versions.lean
++++ b/editor/Editor/Versions.lean
+@@ -6,10 +6,9 @@
+ private abbrev E := Except String
+ abbrev Named (α : Type) := Bool × Nat × α
+
+-/-- Each GNU version record ends in a 32-bit offset to its successor. Bound its
+-    payload by that successor so two headers cannot claim the same operand. -/
++/-- Follow the successor offsets in one counted version-record chain. -/
+ def chain {α : Type} (f : Header.Format) (start stop count width : Nat)
+-    (visit : Nat → Nat → Reading (List α)) : Reading (List α) := do
++    (visit : Nat → Nat → Reading (List α)) (maxResults : Option Nat := none) : Reading (List α) := do
+   if count == 0 || start + count * width > stop then throw "invalid version record count"
+   let mut pos := start
+   let mut refs := #[]
+@@ -20,8 +19,21 @@
+     unless (delta == 0) == (i + 1 == count) && pos + width ≤ limit && limit ≤ stop do
+       throw "invalid version record link"
+     refs := refs ++ (← visit pos limit).toArray
++    if maxResults.any (refs.size > ·) then throw "overlapping version records"
+     pos := limit
+   return refs.toList
++
++private def scan {α : Type} (f : Header.Format) (pos size count : Nat) (definition : Bool)
++    (maxResults : Option Nat) (bound : Nat → Nat) (auxAt : Nat → Reading (List α)) (headAt : Nat → List α → Reading (List α)) :=
++  let read := field f
++  let head := if definition then 20 else 16
++  chain f pos (pos + size) count head (fun base limit => do
++    unless (← read base 2) == 1 do throw "unsupported version record revision"
++    let n ← read (base + (if definition then 6 else 2)) 2
++    let aux ← read (base + head - 8) 4
++    if aux < head then throw "version auxiliary overlaps header"
++    let names ← chain f (base + aux) (bound limit) n (if definition then 8 else 16) fun a _ => auxAt a
++    headAt base names) maxResults
+
+ /-- Decode one SHT_GNU_verneed or SHT_GNU_verdef section with
+     its declared record count. Each result is (is vn_file, file offset, string index).
+@@ -29,18 +41,21 @@
+ def layout {α : Type} (nameAt : Nat → Reading α) (f : Header.Format) (fileSize : Nat) (pos size count : Nat) (definition : Bool) :
+     Reading (List (Named α)) := do
+   if pos + size > fileSize then throw "version section exceeds file"
+-  let read := field f
+-  let head := if definition then 20 else 16
+-  chain f pos (pos + size) count head fun base limit => do
+-    unless (← read base 2) == 1 do throw "unsupported version record revision"
+-    let n ← read (base + (if definition then 6 else 2)) 2
+-    let aux ← read (base + head - 8) 4
+-    if aux < head then throw "version auxiliary overlaps header"
+-    let names ← chain f (base + aux) limit n (if definition then 8 else 16) fun a _ => do
+-      let name := if definition then a else a + 8
+-      return [(false, name, ← nameAt name)]
++  let atName := fun a => if definition then a else a + 8
++  let original := scan f pos size count definition none id (fun a => do
++      let name := atName a
++      return [(false,name,← nameAt name)]) fun base names => do
+     if definition then return names
+-    return (true, base + 4, ← nameAt (base + 4)) :: names
++    return (true,base + 4,← nameAt (base + 4)) :: names
++  MonadExcept.orelse' original do
++    let rows ← scan f pos size count definition (some (size/8)) (fun _ => pos + size) (fun a => do
++        let name := atName a
++        return [(Header.Area.mk a (if definition then 8 else 16),some (false,name,← nameAt name))]) fun base names => do
++      let file ← if definition then pure none else pure (some (true,base + 4,← nameAt (base + 4)))
++      return (Header.Area.mk base (if definition then 20 else 16),file) :: names
++    let areas := (rows.map Prod.fst).mergeSort (fun a b => a.pos ≤ b.pos)
++    unless (areas.zip areas.tail).all (fun (a,b) => a.stop ≤ b.pos) do throw "overlapping version records"
++    return rows.filterMap Prod.snd
+
+ def sites (f : Header.Format) (fileSize pos size count : Nat) (definition : Bool) :=
+   layout (fun _ => pure ()) f fileSize pos size count definition
