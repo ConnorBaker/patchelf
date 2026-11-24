@@ -1,0 +1,17 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -708,12 +708,9 @@
+       if s.va != 0 then ranges := ⟨s.va,s.extent⟩ :: ranges
+     return Header.unionAreas ranges
+   let start := if pageSize.isSome then base+src.size else max (base+src.size) endVA
+-  -- At an aligned LOAD start, only the low observed bits of e_phoff constrain
+-  -- the PHT's offset within that allocation. Unobserved bits can stay zero.
++  -- Translate the table by a multiple of the selected allocation alignment.
+   let field := f.pick 28 32
+-  let original := f.encode pht.pos f.width
+-  let kept := original.data.mapIdx fun j b => if spans.any (·.covers ⟨field+j,1⟩) then b else 0
+-  let pad := (← f.read ⟨kept⟩ 0 f.width)%align
++  let pad := pht.pos % align
+   let poolStart := up (pad+size) strAlign
+   let jointOff := Header.firstFree occupied start align (poolStart+payload.size)-base
+   let together := jointOff+pad-src.size ≤ 4*1024*1024
