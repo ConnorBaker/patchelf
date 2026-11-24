@@ -1,0 +1,97 @@
+--- a/editor/Editor/StringPool.lean
++++ b/editor/Editor/StringPool.lean
+@@ -1,51 +1,49 @@
+ import Init.Data.ByteArray.Lemmas
+-import Init.Data.Array.Find
++import Init.Data.List.Find
+ 
+ namespace Editor.StringPool
+ 
+-/-- Read from an arbitrary offset through the first NUL, including suffix and empty names. -/
++/-- Read from an arbitrary offset through its first NUL. -/
+ def lookup (pool : ByteArray) (i : Nat) : Except String ByteArray :=
+-  let suffix := pool.data.extract i pool.size
+-  match suffix.findIdx? (· == 0) with
+-  | some k => .ok ⟨suffix.extract 0 k⟩
++  match pool.findIdx? (· == 0) i with
++  | some stop => .ok (pool.extract i stop)
+   | none => .error "invalid string-table reference"
+ 
+-private theorem extractTail (a b : Array α) (i : Nat) (bound : i ≤ a.size) :
+-    (a ++ b).extract i (a ++ b).size = a.extract i a.size ++ b := by
+-  rw [Array.extract_append]
+-  simp only [Array.size_append,Nat.sub_eq_zero_of_le bound,Nat.add_sub_cancel_left,
+-    Array.extract_size]
+-  congr 1
+-  rw [Array.extract_eq_extract_right]; omega
++private theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
++    a.findIdx? p i = ((a.data.toList.drop i).findIdx? p).map (i + ·) := by
++  change ByteArray.findIdx?.loop a p i = _
++  fun_induction ByteArray.findIdx?.loop with
++  | case1 j hj h => simp [List.drop_eq_getElem_cons (by simpa using hj : j < a.data.toList.length),
++      List.findIdx?_cons,← ByteArray.getElem_eq_getElem_data,h]
++  | case2 j hj h ih =>
++    rw [List.drop_eq_getElem_cons (by simpa using hj : j < a.data.toList.length),List.findIdx?_cons]
++    simp [← ByteArray.getElem_eq_getElem_data,h,ih,Option.map_map,Function.comp_def,
++      Nat.add_comm,Nat.add_left_comm]
++  | case3 j hj =>
++    simp [List.drop_eq_nil_of_le (by simpa using Nat.le_of_not_gt hj : a.data.toList.length ≤ j)]
+ 
+ theorem retained (pool tail : ByteArray) {i name} (old : lookup pool i = .ok name) :
+     lookup (pool ++ tail) i = .ok name := by
+-  dsimp only [lookup] at *
+-  cases hk : (pool.data.extract i pool.size).findIdx? (· == 0) with
+-  | none => rw [hk] at old; contradiction
++  simp only [lookup,scan] at *
++  cases h : (pool.data.toList.drop i).findIdx? (· == 0) with
++  | none => simp [h] at old
+   | some k =>
+-    rw [hk] at old
+-    have lt := (Array.findIdx?_eq_some_iff_findIdx_eq.mp hk).1
+-    have hi : i ≤ pool.data.size := by simp only [Array.size_extract,ByteArray.size] at lt; omega
+-    rw [ByteArray.data_append,show (pool ++ tail).size = (pool.data ++ tail.data).size by simp,
+-      extractTail _ _ _ hi, Array.findIdx?_append]
+-    rw [show pool.data.size = pool.size by rfl, hk]
+-    simp only [Option.some_or]
+-    rw [Array.extract_append]
+-    simp only [Nat.sub_eq_zero_of_le (Nat.le_of_lt lt),Nat.zero_sub,Array.extract_zero,Array.append_empty]
+-    exact old
++    have lt := (List.findIdx?_eq_some_iff_getElem.mp h).1
++    simp only [List.length_drop,Array.length_toList,ByteArray.size_data] at lt
++    have start : i ≤ pool.size := by omega
++    rw [ByteArray.data_append,Array.toList_append,List.drop_append_of_le_length (by simpa using start),
++      List.findIdx?_append,h]
++    simpa [ByteArray.extract_append,Nat.sub_eq_zero_of_le start,
++      Nat.sub_eq_zero_of_le (by omega : i+k ≤ pool.size),h] using old
+ 
+ theorem allocated (pool name : ByteArray) (clean : 0 ∉ name.data) :
+     lookup (pool ++ name.push 0) pool.size = .ok name := by
+-  have absent : name.data.findIdx? (· == 0) = none := Array.findIdx?_eq_none_iff.mpr (by
+-    intro x hx; simpa using fun e : x = 0 => clean (e ▸ hx))
+-  dsimp only [lookup]
+-  rw [ByteArray.data_append,show (pool ++ name.push 0).size = (pool.data ++ (name.push 0).data).size by simp,
+-    extractTail _ _ pool.size (Nat.le_refl _)]
+-  simp only [ByteArray.size, Array.extract_size_left, Array.empty_append, ByteArray.push,
+-    Array.findIdx?_push, absent, beq_self_eq_true, if_true, Option.none_or]
+-  congr 2
+-  rw [Array.extract_push_of_le (Nat.le_refl _), Array.extract_size]
++  have absent : name.data.toList.findIdx? (· == 0) = none :=
++    List.idxOf?_eq_none_iff.mpr (by simpa using clean)
++  simp [lookup,scan,ByteArray.data_push,← ByteArray.size_data,absent]
++  change (pool ++ name.push 0).extract (pool.size + 0) (pool.size + name.size) = name
++  rw [ByteArray.extract_append_size_add]
++  ext1; simp [ByteArray.data_push]
+ 
+ /-- A chosen index reads the requested string; all previously assigned indices remain valid. -/
+ structure Choice (base name : ByteArray) where
+@@ -136,7 +134,9 @@
+ 
+ theorem lookup_shift (pre rest : ByteArray) (i : Nat) :
+     lookup (pre ++ rest) (pre.size+i) = lookup rest i := by
+-  simp only [lookup,← ByteArray.data_extract,ByteArray.size_append,ByteArray.extract_append_size_add]
++  simp only [lookup,scan,ByteArray.data_append,Array.toList_append]
++  rw [show pre.size = pre.data.toList.length by rfl, List.drop_length_add_append]
++  cases (rest.data.toList.drop i).findIdx? (· == 0) <;> simp [Nat.add_assoc,ByteArray.extract_append_size_add]
+ 
+ private theorem suffix_at (pre old post : ByteArray) (free k : Nat) :
+     let n := min free old.size
