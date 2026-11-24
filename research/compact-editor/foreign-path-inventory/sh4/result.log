@@ -1,0 +1,15 @@
+baseline 1003e2c8e33eec8597e09658ca26dc097b3283d629b5b223c14125d6c7fefba4
+candidate df0b7bed5b1fe6bb76481f983da11a6d0001eac7319f463a066346abc6910602
+qemu a6cfec6cf3a617e2ad1a051e754f86d64dd56b2417b997c1d374abea30b2195c
+ld-linux.so.2 df5c2912b6590a4c3007c3bd0779845e027cbec45e3babb36ad42ab28862af3c
+libc.so.6 83040cf0cfd4bb9aa48ed9e0896d45bfe5c9f8ff8ce1461219fb960d871131c9
+official 2 7223 f71f93b093777454e61f10c9d09a201288cb44ca69a1c2084281f7ab210ab470 131494 110ed4e47363d1186287ca7243b0e80770850c1bb553b7d9a2d28244087f52d6 phdrs 8 9
+official lazy hooks=11 puts=1 debug=1 / Hello world
+official now hooks=00 puts=0 debug=1 / Hello world
+independent 2 68324 8a20a3cd8396e1260157620587a1f2e5dd9b643469c941380017ab6d362cc712 68324 958f545b2ace5bb5f6941914149ececf3beaedbb5b0d352103b2885edac5e1fc phdrs 8 8
+independent lazy both=28 second=46 neither=127 original-without-path=127
+independent now both=28 second=46 neither=127 original-without-path=127
+tagged 9 68324 3b6cb01f60ecfbc8a185bed4720c4a4c878785522d08f21d34c7b475f7a5bd00 68324 c627bedcb832d828e0003c64edc54f76d80facdee426b53c51392e3523f2d3f6 phdrs 8 8
+tagged lazy both=28 second=46 neither=127 original-without-path=127
+tagged now both=28 second=46 neither=127 original-without-path=127
+glibc DSO patchelf: unsupported ELF relocation ABI
