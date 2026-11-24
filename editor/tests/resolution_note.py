@@ -1,4 +1,5 @@
 """Compare the on-disk resolution descriptor with the process's own PT_NOTE."""
+import os
 import platform
 import re
 import shutil
@@ -152,6 +153,14 @@ int main(int argc,char **argv) {
         run([tool,'--build-resolution-cache',file])
         assert file.read_bytes()==raw
         shutil.copy2(d/'waiting',b/lib)
+        flagged=d/'flagged-cache'
+        reply=run([tool,'--no-clobber-old-sections','--print-rpath','--set-rpath',str(b),
+                   '--build-resolution-cache','--output',flagged,main])
+        assert reply.stdout==f'{a}:{b}\n'
+        observe(flagged,descriptor(b),79)
+        os.utime(flagged,ns=(1000000000,1000000000))
+        run([tool,'--no-clobber-old-sections','--build-resolution-cache',flagged])
+        assert flagged.stat().st_mtime_ns==1000000000
         stale=run([tool,'--build-resolution-cache',file],ok=False)
         assert stale.returncode and stale.stderr and not stale.stdout
         assert file.read_bytes()==raw
