@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T14:49:21Z",
+  "updated_utc": "2026-11-24T14:54:56Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "b8363ae331deb357d7966ed3257e9f2b284ce0a6",
-    "binary": "5d9fc6f49bd842b539f0569b330b86af32806cca57ff6b5d76a4f60e1424f523",
+    "source": "6658adc34985872dab13803bcabe5ce8b6845590",
+    "binary": "a26e7d0975e9d561345ae8e84afcd0cadf383669d7f55641f888a0fd65e2809e",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/5d9fc6f4-package-argv.json.gz",
+    "suite_receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -30,32 +30,32 @@
       ]
     },
     "cost": {
-      "ordinary_lean": 4011,
-      "lean_with_registered_proofs": 7206,
+      "ordinary_lean": 3993,
+      "lean_with_registered_proofs": 7153,
       "registered_names": 33,
       "distinct_statements": 32,
       "native_c": 101,
       "lake": 18,
       "python_test_files": 24,
-      "maintained_python_test_lines": 4423,
+      "maintained_python_test_lines": 4492,
       "direct_proof_package_support": 119,
-      "total_editor_and_direct_proof_package": 7444,
+      "total_editor_and_direct_proof_package": 7391,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7570,
+      "total_with_direct_release_authentication": 7517,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-package-argv.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-mapped-package.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "2d92394358b74d9a283dea726c49413d6d17e7d1",
-    "suite_receipt_sha256": "999abd1beebaadf70e3ee8a998a80799ac0949a7ae09971e51b9ccfad00a11b6"
+    "proof_distribution": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
+    "suite_receipt_sha256": "6ea6f29aa11e44192bf9ec21542cd2c9575b8f3f0b224f7ba57a9f7444385092"
   },
   "current_gate": {
-    "status": "The b8363ae33 build preserves raw POSIX argv in both target orders. The native bytes and all suite verdicts match the tested c653274db release. The proof distribution uses core lawful lift at the call sites, reducing the complete Lean graph to 7,206. The source guarantees and open packaging gaps of the shared fitting release apply.",
-    "next_action": "Run the same installed Ubuntu amd64 zlib through SET, first BUILD and the file and process readers with the effective header-origin test on every admitted page size. Compare the FLAGS_1 first insertion and deletion interpretation at the public entry, then verify one joint command. Compare source-admission and cost of a shared named RUNPATH reader. Prove the later section directory writes and both fresh cache readings from original resources, including the e_shnum subscriber. Keep research candidates distinct from production_current until the joint comparison passes.",
+    "status": "6658adc34 is the selected ordinary command, with the 73d4b4ee6 named-reader proof distribution and 4df62eed7 maintained tests. It adds first FLAGS_1 on previously unsupported GNU libraries and accepts the Ubuntu amd64 zlib SET and cache sequence. The shared mapping predicate checks effective readable file origins in every admitted world. The complete Lean graph is 7,153 lines, down 53 from 7,206. Stock verdicts remain unchanged.",
+    "next_action": "Derive the first cache section-directory updates and final named and mapped readings from original resources. On a GNU package that has no spare DYNAMIC entries, evaluate first path insertion and the default-search flag under single and serial commands. For flagged removal followed by NODEFLIB distinguish the active in-place row edit from bytes at a subsequently retired table. For the remaining shared-rpath script compare feasible realizations under its raw strings and symbol/path observations. Price changes at matched whole-editor behavior.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -318,6 +318,21 @@
           "source": "c653274db5ad91c123de0bff535945066ad2c82b",
           "evidence": "compact-editor/raw-argv/x86-host/upstream-scripts/selected-c653/property/README.md",
           "scope": "A property-only requester names the distribution zlib after first BUILD. The distributed library has both a GNU property and a build ID. Stock first BUILD warns and skips when RUNPATH is absent. Upstream can install a RUNPATH and issue a cache. The ordinary selected editor refuses even SET alone on this library. Four LOADs share the original file-to-address offset, including at larger aligned page sizes. Compare demanded bytes at the header and program table with the effective LOAD owner before changing which page sizes are admitted."
+        },
+        "x86_c653": {
+          "source": "c653274db5ad91c123de0bff535945066ad2c82b",
+          "evidence": "compact-editor/raw-argv/x86-host/upstream-scripts/selected-c653/README.md",
+          "lean": [
+            66,
+            4,
+            5
+          ],
+          "cpp": [
+            70,
+            0,
+            5
+          ],
+          "scope": "Full x86-64 Linux-kernel Automake and Ubuntu package. All script verdicts match 1707. The selected a26e follow-on was checked separately on these Ubuntu files with Linux user-mode emulation and a live x86 reader."
         }
       },
       "packed_string_lookup": {
@@ -385,7 +400,7 @@
           "whole_graph": "compact-editor/raw-provider/nix-fixup/multiple/shared.json",
           "finding": "The selected advancing constructor covers nine installed Nix files unchanged and changed patchelf and zlib copies. It supports successive different outcomes at the same provider pathname. With the identical 8dd command and 33 roots the additive graph costs 7,638 Lean lines, the shared one 7,207. Adding the property carrier brings the selected total to 7,210. The alternative diagnostic classifier cost 16 lines and still changed some historical refusal strings."
         },
-        "current_release": "compact-editor/resolution-note/repeat/direct-package-argv.json",
+        "current_release": "compact-editor/resolution-note/repeat/direct-mapped-package.json",
         "fitting_inclusion": "compact-editor/raw-provider/nix-fixup/multiple/inclusion/PublicPrior.lean",
         "independent_review": "compact-editor/raw-provider/nix-fixup/multiple/independent-retirement/README.md",
         "selected_file_replay": "Seventeen sources ran against the ordinary c653274db executable and its proof package. Nine installed originals succeeded without publication. Two modified Nix artifacts (patchelf and zlib) each required one assignment. At successive opens of one regular-file pathname the selected bzip2 run gave false then true, nine opens, the exact predicted output bytes, and a 2,800-byte compression/decompression round trip.",
@@ -415,8 +430,12 @@
         "header_control": "../editor/tests/program_headers.py",
         "deletion": "compact-editor/filtered-rows/survivors/README.md",
         "flags": "compact-editor/shared-path-inventory/no-clobber/qualified/shared/nodeflib/first/writer.patch",
-        "status": "Research candidate. The effective readable byte origin of the header and PHT suffices even when multiple LOADs intersect a rounded page. Ubuntu amd64 zlib gained SET and first BUILD, keeping the property and build ID. The first FLAGS_1 can be encoded in the reallocated DYNAMIC on an ordinary GNU library when the old-section modifier is present. Deletion consumes one filtered list. Standalone deletion equivalence covers every success and error. Combined stock AArch64 verdicts are unchanged. Audit the incoming ordinary/typed proof/maintained suite as a single release before selection.",
-        "limits": "A packed library without a path still refuses some combined first-path/first-flag requests. The fresh allocation/header premise does not imply success of later section-directory writes. Check a separately subscribed section-count byte."
+        "status": "Selected. The all-input deletion comparison covers errors and successful bytes. Prior successful fresh placements on an original parsed PHT carry over with the same ordered writes. The first FLAG prefix lemma establishes stopped DYNAMIC rows from the original body. The general first-FLAG file theorem remains open. A GNU package distinguished default and explicit library lookup.",
+        "limits": "A packed library without a path still refuses some combined first-path/first-flag requests. The fresh allocation/header premise does not imply success of later section-directory writes. Check a separately subscribed section-count byte.",
+        "named_read": "compact-editor/needed-listing/named-path/original-windows/shared.patch",
+        "installed_cost": "compact-editor/needed-listing/named-path/original-windows/installed-timings.json",
+        "distribution": "73d4b4ee6e78c020fb00b45cc14eada2b42e5111",
+        "suite": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/a26e7d09.json.gz"
       }
     }
   },
