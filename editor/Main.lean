@@ -160,7 +160,7 @@ private def options (c : Command) : List Word → CLI (Option Command)
       throwThe IO.Error (IO.userError "--set-rpath option not allowed with --add-rpath")
     return some c
   | .text "--help" :: _ | .text "-h" :: _ => do usage; return none
-  | .text "--version" :: _ => do IO.println "patchelf (Lean ELF editor) 0.1.0"; return none
+  | .text "--version" :: _ => do IO.println "patchelf 0.19.3 interface target (Lean ELF editor 0.1.0)"; return none
   | [.text "--replace-needed"] | [.text "--replace-needed", _] => throwThe IO.Error (IO.userError "missing argument(s)")
   | [.text "--page-size"] | [.text "--rename-dynamic-symbols"] | [.text "--output"] | [.text "--clear-symbol-version"] => throwThe IO.Error (IO.userError "missing argument")
   | .text "--page-size" :: value :: xs => do options {c with pageSize := some (← liftM (IO.ofExcept (pageSize (String.fromUTF8Lossy value.bytes)) : IO Nat))} xs
