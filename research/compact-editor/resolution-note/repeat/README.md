@@ -22,3 +22,9 @@ Use Lean 4.29.1 on PATH and the original `e8465c6c1` editor library compiled for
 python3 replay.py /path/to/editor/.lake/build/lib/lean /path/to/batteries --kernel
 python3 consumer.py /path/to/patchelf /path/to/configured/tests/main /path/to/configured/tests/libfoo.so
 ```
+
+## The multi-file command
+
+At `4ceb693f7` the same single-file BUILD theorem holds through the ordinary multi-file argv parser and final rename phase. The successor uses the existing snapshot proof and a two-line net extension to the public proof. Core's array-to-list iteration law reduces the actual one-file loop. The proof still assumes the original `IO.FS.readBinFile` result and obtains the same no-write return. Its 161 project lines bring the 3,061-line command and 164-line DEBUG proof to 3,386 physical Lean lines. The hash manifest authenticates all sixteen command interfaces. Add `--successor --kernel` to the replay command above. [Proof adaptation](multi-input.patch) · [Interface hashes](multi-input.json)
+
+On the successor native `56b7d066`, the configured executable ran with exit 46 and its hidden-provider control exited 127. Repeated BUILD preserved all 133,960 bytes and the mtime for each. The original had SHA-256 `d8027359f784f2cbf1e5edfb2ec724b7edad4722b3bd7f6f06613d6299f36c1c`; both cached files had SHA-256 `f3c647594977ca2a38cf49bfa2ff5a6caec21c52c58c9079e7ada1dad871c921`. [Package control](consumer.py)

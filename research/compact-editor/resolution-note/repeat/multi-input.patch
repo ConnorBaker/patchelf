@@ -1,0 +1,26 @@
+--- Published.lean
++++ Published.lean
+@@ -5,3 +5,3 @@
+ open Editor Editor.ResolutionSearch
+-open private Command Command.mk options change from Main
++open private Command Command.mk options change readInput from Main
+ 
+@@ -20,3 +20,3 @@
+ private def cacheCmd (file : Option String) (build : Bool) (page : Option Nat) : Command :=
+-  Command.mk file none page false .empty false none false none false none false false false build
++  Command.mk file.toArray none none page false .empty false none false none false none false false false build
+     [] [] {} false false false none none []
+@@ -28,3 +28,5 @@
+   have pb {α β : Type} (a : α) (f : α → IO β) : (pure a >>= f) = f a := rfl
+-  simp [change,cacheCmd,head,word,IO.ofExcept,pb,ByteArray.isEmpty]
++  have bp {α : Type} (x : IO α) : (x >>= pure) = x := by
++    funext w; change EST.bind x pure w = _; unfold EST.bind; cases x w <;> rfl
++  simp [change,cacheCmd,head,word,IO.ofExcept,pb,bp,ByteArray.isEmpty]
+ private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
+@@ -68,4 +70,4 @@
+   have action := CommandLaw.cacheOn src file none head word
+-  unfold cacheCmd at opts action
+-  simp only [main,opts,bindIO,catchIO,pureIO,read,action,he,same]
++  simp only [cacheCmd,Option.toArray] at opts action
++  simp only [main,opts,← Array.forIn_toList,List.forIn_cons,List.forIn_nil,readInput,bindIO,catchIO,pureIO,read,action,he,same]
+   rfl
