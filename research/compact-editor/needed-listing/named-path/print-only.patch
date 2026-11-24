@@ -1,0 +1,103 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -45,31 +45,56 @@
+   scanWords f bytes (bytes.size/stride) 0 []
+ 
+ /-- The query elects each section by name, independently of the section link and loader. -/
+-def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
++private def withNamedInput (src : ByteArray) (noBits : Option α)
++    (read : Header.Format → ByteArray → ByteArray → E α) : E α := do
+   let (_,ss) ← Section.rows src false
+   let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
+   let named (s : String) := do
+     let some e ← Section.findNamed? s.toUTF8 ss names
+       | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+-    return e.file
+-  let dyn ← named ".dynamic"
+-  let strings ← named ".dynstr"
++    return e
++  let entry ← named ".dynamic"
++  if entry.kind == 8 then
++    if let some result := noBits then return result
++  let dyn := entry.file
++  let strings := (← named ".dynstr").file
+   require (strings.stop ≤ src.size) "data offset extends past file end"
+   let pool := strings.bytes src
+   require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"
+   let f := Header.format src
+   require (dyn.stop ≤ src.size) "data offset extends past file end"
+   require (dyn.pos % f.width == 0) "section content is not naturally aligned"
+-  return (f, dyn.bytes src, pool)
++  read f (dyn.bytes src) pool
++
++def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) :=
++  withNamedInput src none fun f dyn pool => pure (f,dyn,pool)
++
++abbrev queryWords (f : Header.Format) (dyn : ByteArray) :=
++  scanWords f dyn (dyn.size / (2*f.width)) 0 [] false
++
++private def queryName (pool : ByteArray) (i : Nat) :=
++  (StringPool.lookup pool i).mapError fun _ => "string table index out of bounds"
+ 
+ /-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
+ def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
+   words.filterMap fun (tag,i) => if tag == 1 then
+-    some ((StringPool.lookup pool i).mapError fun _ => "string table index out of bounds") else none
++    some (queryName pool i) else none
+ 
+ def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
+   let (f,dyn,pool) ← neededInput src
+-  return neededNames pool (← scanWords f dyn (dyn.size / (2*f.width)) 0 [] false)
++  return neededNames pool (← queryWords f dyn)
++
++/-- The named path printer validates each NEEDED and every path elected at that row. -/
++def printPath? (src : ByteArray) : E (Option ByteArray) :=
++  withNamedInput src (some none) fun f dyn pool => do
++    let mut runpath := false
++    let mut path := ByteArray.empty
++    for (tag,i) in ← queryWords f dyn do
++      if tag == 1 then discard <| queryName pool i
++      else if tag == 29 || (tag == 15 && !runpath) then
++        path ← queryName pool i
++        runpath := tag == 29
++    return some path
+ 
+ private def rows (b : ByteArray) (area : Area) : E (List Row) := do
+   let f := Header.format b
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -244,19 +244,19 @@
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+-  let pathNames := fun bytes => do
+-    let ns ← IO.ofExcept (Dynamic.pathNames? bytes)
++  let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
++    let ns ← IO.ofExcept reading
+     if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
+     return ns
+   if c.printPath then
+-    if let some ns ← pathNames b then line ((current ns).getD .empty)
++    if let some path ← logNoDynamic (Dynamic.printPath? b) then line path
+   if c.printStack then
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut edited := b
+-  let paths ← if changePath then pathNames b else pure none
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b) else pure none
+   let names := paths.getD []
+   let legacy := selected names 15
+   if paths.isSome && c.removePath && !c.shrink then
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -80,7 +80,7 @@
+     (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
+     (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
+     neededLines src = .ok (neededNames pool xs) := by
+-  simp only [neededLines,input,bind,Except.bind,extent]
++  simp only [neededLines,queryWords,input,bind,Except.bind,extent]
+   rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
+   simp only [Nat.zero_add,List.append_nil]
+   cases n with

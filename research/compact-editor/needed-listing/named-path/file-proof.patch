@@ -1,0 +1,107 @@
+--- a/proofs/Slot.lean
++++ b/proofs/Slot.lean
+@@ -1,3 +1,4 @@
++import Named
+ import Complete
+ import GeneralNumeric
+ import Retirement
+@@ -5,15 +6,15 @@
+ set_option linter.unusedSimpArgs false
+ open private Image Image.mk Image.ss Image.ps Image.dynamic Image.strtab Image.pool Image.active Image.operands Image.references Image.editReads Image.dynamicObjects Image.names geometryQuery Image.objectValues
+   Operand Operand.role Operand.index Operand.width Reference Reference.toOperand Reference.name Row Row.tag Row.value
+-  pathRetirement image hasProgram unique programFor stringTag Role.isPath from Editor.Dynamic
+-deriving instance DecidableEq for Area, Operand, Reference
++  pathRetirement withPath require image hasProgram unique programFor stringTag Role.isPath from Editor.Dynamic
++deriving instance DecidableEq for Area, Entry, Operand, Reference
+ namespace Fit
+ /-- The public edit and its retained observations on the bytes passed to the actual writer. -/
+ def Published (src out : ByteArray) (text : String) : Prop := Realizes src out (setSearchPath false text.toUTF8) ∧
+     StoredPaths src out (setSearchPath false text.toUTF8) false ∧
+     (∃ old provider, pathNames? src = .ok (some [(1,provider),(29,old)]) ∧
+       Dynamic.read out = .ok [(1,provider),(29,text.toUTF8)] ∧
+-      pathNames? out = .ok (some [(1,provider),(29,text.toUTF8)])) ∧
++      pathNames? out = .ok (some [(1,provider),(29,text.toUTF8)]) ∧ printPath? out = .ok (some text.toUTF8)) ∧
+     (∃ objects, ((image src).bind (Image.dynamicObjects · src)) = .ok objects ∧
+       ((image out).bind (Image.dynamicObjects · out)) = .ok objects) ∧
+     ∀ (file : String) w env wr, file.startsWith "-" = false →
+@@ -73,6 +74,51 @@
+     (Area.mk lead.size part.size).bytes (lead++part++tail) = part := by
+   simp only [Area.bytes,Area.stop,←ByteArray.size_append,ByteArray.extract_append_size_left]
+   exact ByteArray.extract_append_eq_right rfl (by simp)
++
++private def qualifyNamed (src : ByteArray) (g : Image) (pos : Nat)
++    (pre old path post provider : ByteArray) (capacity : Nat)
++    (fits : path.size < min capacity old.size ∨ old.size ≤ capacity ∧ path.size = old.size)
++    (requestClean : 0 ∉ path.data) (room : pos+(StringPool.fillPath old path capacity).size ≤ src.size)
++    (free : directoryFree src pos (StringPool.fillPath old path capacity).size = true) :
++    Except String (PLift (let raw := StringPool.fillPath old path capacity; let out := emit src [(pos,raw)]
++      (Image.strtab g).file.bytes out = pre++raw++post → image out = .ok (inFile g out) →
++      Dynamic.read out = .ok [(1,provider),(29,path)] →
++      pathNames? out = .ok (some [(1,provider),(29,path)]) ∧ printPath? out = .ok (some path))) := do
++  let raw := StringPool.fillPath old path capacity
++  let ws : Writes := [(pos,raw)]
++  let st := Image.strtab g
++  let dyn := Image.dynamic g
++  let ⟨tab,tabEq⟩ ← witness (Section.rows src false)
++  let ⟨shstr,namesEq⟩ ← witness (Section.stringTable (src.extract 0 64) tab.2)
++  let scope := (tab.2,shstr.file.bytes src)
++  let ⟨namedDyn⟩ ← checked (namedIn scope ".dynamic") dyn
++  let ⟨namedStr⟩ ← checked (namedIn scope ".dynstr") st
++  let ⟨backed,aligned,strRoom,dynRoom,shstrRoom⟩ ← need "named input outside original file"
++    (dyn.kind ≠ 8 ∧ dyn.file.pos % (format src).width = 0 ∧ st.file.stop ≤ src.size ∧
++      dyn.file.stop ≤ src.size ∧ shstr.file.stop ≤ src.size)
++  let ⟨keep⟩ ← need "section names or named DYNAMIC bytes change"
++    (preserves src [shstr.file,dyn.file] ws = true)
++  let ⟨words,wordRead⟩ ← witness (queryWords (format src) (dyn.file.bytes src))
++  let ⟨(_,dep),_⟩ ← present (pathRows words).head?
++  let ⟨roster,depName,last⟩ ← need "requires named NEEDED then RUNPATH in fitting string pool"
++    (pathRows words = [(1,dep),(29,pre.size)] ∧ (StringPool.lookup pre dep).toOption = some provider ∧
++      (pre++raw++post)[(pre++raw++post).size-1]? = some 0)
++  return ⟨by
++    intro _ out bytes geom named
++    have preserve (a) (h : a ∈ [shstr.file,dyn.file]) (b : a.stop ≤ src.size) :=
++      OldStorage.emit_keeps src ws [shstr.file,dyn.file] a keep h b
++    have ⟨scopeEq,fmt,length⟩ := Named.frames src raw pos tab shstr room free tabEq namesEq
++      (preserve _ (by simp) shstrRoom)
++    have wire : queryWords (format out) (dyn.file.bytes out) = .ok words := by
++      rw [fmt,preserve _ (by simp) dynRoom]; exact wordRead
++    apply Named.both out (inFile g out) path _ geom named
++    intro α use
++    exact Named.fromRows (dyn := dyn) (str := st) scopeEq namedDyn backed namedStr
++      (by rw [length]; exact strRoom) (by rw [bytes]; exact last) (by rw [length]; exact dynRoom)
++      (by rw [fmt]; exact aligned) wire roster (provider := provider)
++      (by rw [bytes]; exact StringPool.retained _ post (StringPool.retained _ raw (optionEq depName)))
++      (by rw [bytes]; exact StringPool.fillPath_reads pre old path post capacity fits requestClean) use
++  ⟩
+ 
+ /-- Source admission computes the proposed write and inspects the original ELF. -/
+ def qualify (src : ByteArray) (text : String) : Except String { out // Published src out text } := do
+@@ -129,6 +175,7 @@
+   let ⟨order⟩ ← need "requires NEEDED then RUNPATH" (mappedNames rows wanted = [(1,provider),(29,path)])
+   let ⟨originalRows⟩ ← need "different named dependency/path roster" (∀ q ∈ rows,
+     if Row.tag q = 29 then Row.value q = pre.size else (StringPool.lookup pre (Row.value q)).toOption = some provider)
++  let ⟨namedFile⟩ ← qualifyNamed src g pos pre old path post provider capacity fits requestClean room free
+   return ⟨emit src ws,by
+     let out := emit src ws
+     let fresh := inFile g out
+@@ -165,7 +212,8 @@
+       program cache operands references sourceReads cover width retired (Nat.le_trans (Nat.le_add_right pos raw.size) room) geom rfl pool
+       ((numeric pos num).trans operands) ⟨obs,objectSrc,objectOut⟩
+     obtain ⟨roles,store⟩ := edit_reads edited
+-    exact ⟨roles,store,⟨old,provider,pathNames,named,by change pathNames? out = _; simp only [pathNames?,named]; rfl⟩,
++    have final := namedFile pool geom named
++    exact ⟨roles,store,⟨old,provider,pathNames,named,final⟩,
+       ⟨obs,by rw [imageSrc]; exact objectSrc,by rw [geom]; exact objectOut⟩,fun file w env wr plain quiet read =>
+       action rfl changed oldClean file text provider w env wr plain literal rfl head pathNames quiet read⟩⟩
+ end Fit
+--- a/proofs/Origin.lean
++++ b/proofs/Origin.lean
+@@ -24,7 +24,7 @@
+     let observed := Except.ok (ε := String) (if available file then some file else none)
+     (Editor.Dynamic.read out).bind (select origin available) = observed ∧
+       ((Editor.Dynamic.pathNames? out).bind fun rs => rs.elim (.error "missing path") (select origin available)) = observed := by
+-  obtain ⟨_,_,original,rows,query⟩ := built.2.2.1
++  obtain ⟨_,_,original,rows,query,_⟩ := built.2.2.1
+   rw [source] at original
+   simp at original
+   obtain ⟨rfl,rfl⟩ := original

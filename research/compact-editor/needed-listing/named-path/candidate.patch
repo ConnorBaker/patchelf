@@ -1,0 +1,263 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -44,32 +44,70 @@
+   require (bytes.size % stride == 0) "invalid DYNAMIC extent"
+   scanWords f bytes (bytes.size/stride) 0 []
+ 
+-/-- The query elects each section by name, independently of the section link and loader. -/
+-def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) := do
++/-- First named owners share a section directory and its section-name table. -/
++def namedScope (src : ByteArray) : E (Array Entry × ByteArray) := do
+   let (_,ss) ← Section.rows src false
+-  let names := (← Section.stringTable (src.extract 0 64) ss).file.bytes src
+-  let named (s : String) := do
+-    let some e ← Section.findNamed? s.toUTF8 ss names
+-      | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
+-    return e.file
+-  let dyn ← named ".dynamic"
+-  let strings ← named ".dynstr"
++  return (ss,(← Section.stringTable (src.extract 0 64) ss).file.bytes src)
++
++def namedIn (scope : Array Entry × ByteArray) (s : String) : E Entry := do
++  let some e ← Section.findNamed? s.toUTF8 scope.1 scope.2
++    | throw s!"cannot find section '{s}'. The input file is most likely statically linked"
++  return e
++
++private def withNamedInput (src : ByteArray) (noBits : Option α)
++    (read : Entry → Entry → ByteArray → E α) : E α := do
++  let scope ← namedScope src
++  let entry ← namedIn scope ".dynamic"
++  if entry.kind == 8 then
++    if let some result := noBits then return result
++  let dyn := entry.file
++  let str ← namedIn scope ".dynstr"
++  let strings := str.file
+   require (strings.stop ≤ src.size) "data offset extends past file end"
+   let pool := strings.bytes src
+   require (pool[pool.size-1]? == some 0) "string table is not NUL-terminated"
+   let f := Header.format src
+   require (dyn.stop ≤ src.size) "data offset extends past file end"
+   require (dyn.pos % f.width == 0) "section content is not naturally aligned"
+-  return (f, dyn.bytes src, pool)
++  read entry str pool
++
++def neededInput (src : ByteArray) : E (Header.Format × ByteArray × ByteArray) :=
++  withNamedInput src none fun dyn _ pool => pure (Header.format src,dyn.file.bytes src,pool)
++
++abbrev queryWords (f : Header.Format) (dyn : ByteArray) :=
++  scanWords f dyn (dyn.size / (2*f.width)) 0 [] false
++
++private def queryName (pool : ByteArray) (i : Nat) :=
++  (StringPool.lookup pool i).mapError fun _ => "string table index out of bounds"
+ 
+ /-- Each NEEDED line has its own lookup. Earlier lines survive a later invalid offset. -/
+ def neededNames (pool : ByteArray) (words : List WordRow) : List (E ByteArray) :=
+   words.filterMap fun (tag,i) => if tag == 1 then
+-    some ((StringPool.lookup pool i).mapError fun _ => "string table index out of bounds") else none
++    some (queryName pool i) else none
+ 
+ def neededLines (src : ByteArray) : E (List (E ByteArray)) := do
+   let (f,dyn,pool) ← neededInput src
+-  return neededNames pool (← scanWords f dyn (dyn.size / (2*f.width)) 0 [] false)
++  return neededNames pool (← queryWords f dyn)
++
++/-- RPATH entries elect a name until the first RUNPATH. Every NEEDED must resolve. -/
++def pathRows (words : List WordRow) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
++
++private def readPath (pool : ByteArray) (words : List WordRow) : E ByteArray := do
++  let mut runpath := false
++  let mut path := ByteArray.empty
++  for (tag,i) in pathRows words do
++    if tag == 1 then discard <| queryName pool i
++    else if tag == 29 || !runpath then
++      path ← queryName pool i
++      runpath := tag == 29
++  return path
++
++private def withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
++  withNamedInput src (some none) fun dyn str pool => do
++    let path ← readPath pool (← queryWords (Header.format src) (dyn.file.bytes src))
++    return some (← use dyn str path)
++
++def printPath? (src : ByteArray) := withPath src fun _ _ path => pure path
+ 
+ private def rows (b : ByteArray) (area : Area) : E (List Row) := do
+   let f := Header.format b
+@@ -155,19 +193,12 @@
+ 
+ def read (b : ByteArray) : E Names := do (← image b).names
+ 
+-/-- A split-debug companion has a named memory-only DYNAMIC and no active
+-    section or program DYNAMIC payload. A path query then emits no line. -/
+-def pathNames? (b : ByteArray) : E (Option Names) := do
+-  match read b with
+-  | .ok ns => return some ns
+-  | .error why =>
+-    let silent : Option Unit := do
+-      let s ← (Section.site b ".dynamic".toUTF8).toOption
+-      guard (s.entry.kind == 8 && !s.table.2.any (·.kind == 6))
+-      let (f,ps) ← (Header.programRows (b.extract 0 64) b.size).toOption
+-      guard ((Header.withProgramTag b f ps 2).all fun p =>
+-        (f.read b (p+f.rowSize true) f.width).toOption == some 0)
+-    if silent.isSome then return none else throw why
++/-- An edit must cover the same physical section entries the named operation selects. -/
++def pathNames? (b : ByteArray) : E (Option Names) :=
++  withPath b fun dyn str _ => do
++    let v ← image b
++    require (dyn.base == v.dynamic.base && str.base == v.strtab.base) "named path owners differ"
++    v.names
+ 
+ /-- The named inputs to cache resolution must agree with their runtime owners. -/
+ def namedNames? (b : ByteArray) : E (Option Names) := do
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -80,7 +80,7 @@
+     (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
+     (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
+     neededLines src = .ok (neededNames pool xs) := by
+-  simp only [neededLines,input,bind,Except.bind,extent]
++  simp only [neededLines,queryWords,input,bind,Except.bind,extent]
+   rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
+   simp only [Nat.zero_add,List.append_nil]
+   cases n with
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -244,19 +244,19 @@
+   let changePath := c.shrink || c.removePath || c.setPath.isSome || c.addPath.isSome
+   let selected (names : Dynamic.Names) tag := names.filterMap fun (t,s) => if t == tag then some s else none
+   let current (names : Dynamic.Names) := (selected names 29).getLast? <|> (selected names 15).getLast?
+-  let pathNames := fun bytes => do
+-    let ns ← IO.ofExcept (Dynamic.pathNames? bytes)
++  let logNoDynamic {α : Type} (reading : Except String (Option α)) : IO (Option α) := do
++    let ns ← IO.ofExcept reading
+     if c.debug && ns.isNone then debugLine "no dynamic section".toUTF8
+     return ns
+   if c.printPath then
+-    if let some ns ← pathNames b then line ((current ns).getD .empty)
++    if let some path ← logNoDynamic (Dynamic.printPath? b) then line path
+   if c.printStack then
+     let value ← IO.ofExcept (Stack.read b)
+     IO.println ("execstack: " ++ (value.map (fun yes => if yes then "X" else "-")).getD "?")
+   else if let some executable := c.stack then
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut edited := b
+-  let paths ← if changePath then pathNames b else pure none
++  let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b) else pure none
+   let names := paths.getD []
+   let legacy := selected names 15
+   if paths.isSome && c.removePath && !c.shrink then
+--- a/editor/tests/comparison.py
++++ b/editor/tests/comparison.py
+@@ -305,23 +305,94 @@
+     return snapshots
+ 
+ 
++def earlier_section(path, source, header, raw):
++    """Keep the linked and loaded inputs while placing an independently named header first."""
++    data = bytearray(source)
++    shoff, stride, rows = sections(data)
++    row = list(header)
++    data.extend(bytes(-len(data) % 8))
++    row[4:6] = len(data), len(raw)
++    data.extend(raw)
++    data.extend(bytes(-len(data) % 8))
++    table = bytearray(data[shoff:shoff+stride*len(rows)])
++    table.extend(table[stride:2*stride])
++    struct.pack_into('<IIQQQQIIQQ', table, stride, *row)
++    struct.pack_into('<Q', data, 40, len(data))
++    struct.pack_into('<H', data, 60, len(rows)+1)
++    path.write_bytes(data+table)
++    return path
++
++
++def path_listing(reference, compact, work):
++    data = (work/'original').read_bytes()
++    pool, words, _ = dynamic(data)
++    _, _, rows = sections(data)
++    dyn, = [s for s in rows if s[1] == 6]
++    strings = rows[dyn[6]]
++    names = rows[struct.unpack_from('<H',data,62)[0]]
++    dep, path = [struct.unpack_from('<Q',data,words[k][0])[0] for k in (1,29)]
++    old = pool[path:].split(b'\0',1)[0]
++    second = work/'path-provider'
++    second.mkdir()
++    library(second/OLD,'int package_value(void){return 77;}', '-Wl,-soname,'+OLD)
++    def renamed(row):
++        changed = bytearray(data)
++        changed[names[4]+row[0]+1] = ord('x')
++        return changed
++    def table(name, pairs, kind=1, source=data):
++        header = list(dyn)
++        header[1] = kind
++        return earlier_section(work/name,source,header,b''.join(struct.pack('<QQ',*r) for r in pairs))
++    mixed = table('mixed-paths',[(15,path),(29,path),(15,len(pool)),(14,len(pool)),(29,dep),(1,dep)])
++    bad = table('invalid-before-runpath',[(15,len(pool)),(29,path)])
++    silent = table('memory-without-pool',[(1,dep)],8,renamed(strings))
++    for name,raw in [('same',pool),('other',pool.replace(old,b'Q'*len(old)))]:
++        copy = earlier_section(work/('path-pool-'+name),data,strings,raw)
++        assert run([work/'load',copy]).stdout == '17\n'
++        expected = os.fsdecode(raw[path:].split(b'\0',1)[0])+'\n'
++        for tool in (reference,compact):
++            assert run([tool,'--print-rpath',copy]).stdout == expected
++            out = work/'path-owner-output'
++            for flags in ([],['--print-rpath']):
++                out.write_bytes(b'prior')
++                p = run([tool,*flags,'--set-rpath',second,'--output',out,copy],ok=False)
++                assert p.stdout == (expected if flags else '')
++                if tool == reference:
++                    assert not p.returncode and run([tool,'--print-rpath',out]).stdout == str(second)+'\n'
++                    assert run([work/'load',out]).stdout == '17\n'
++                else:
++                    assert p.returncode and out.read_bytes() == b'prior'
++    for tool in (reference,compact):
++        out = work/'named-path-output'
++        assert run([tool,'--print-rpath',mixed]).stdout == OLD+'\n'
++        failure = run([tool,'--print-os-abi','--print-rpath',bad],ok=False)
++        assert failure.returncode and failure.stdout == 'System V\n' and 'index out of bounds' in failure.stderr
++        for flags in ([],['--print-rpath'],['--print-rpath','--print-needed']):
++            for row in (dyn,strings):
++                missing = work/'unnamed-path-input'
++                missing.write_bytes(renamed(row))
++                out.write_bytes(b'prior')
++                p = run([tool,*flags,'--set-rpath',second,'--output',out,missing],ok=False)
++                assert p.returncode and not p.stdout and 'cannot find section' in p.stderr and out.read_bytes()==b'prior'
++        for flags in ([],['--print-rpath']):
++            assert run([tool,*flags,'--set-rpath',second,'--output',out,silent]).stdout == ''
++            assert out.read_bytes() == silent.read_bytes()
++            p = run([tool,*flags,'--set-rpath',second,'--output',out,work/'original'])
++            assert p.stdout == (os.fsdecode(old)+'\n' if flags else '')
++            assert run([work/'load',out]).stdout == '77\n'
++            if flags: assert out.read_bytes() == bare
++            else: bare = out.read_bytes()
++
++
+ def needed_listing(reference, compact, work):
+     original = (work / 'stored').read_bytes()
+     pool, words, _ = dynamic(original)
+     first, keep = [struct.unpack_from('<Q', original, off)[0] for off in words[1]]
+-    shoff, stride, rows = sections(original)
++    _, _, rows = sections(original)
+     table, = [s for s in rows if s[1] == 6]
+ 
+     def shadow(name, header, raw):
+-        # An earlier section with the same name wins the public query. SH_LINK and PT_DYNAMIC
+-        # still designate the original buffers, and the unmodified loader can call observe().
+-        image = bytearray(original)
+-        pos = (len(image)+7) & ~7
+-        row = list(header)
+-        row[4:6] = pos, len(raw)
+-        struct.pack_into('<IIQQQQIIQQ', image, shoff+stride, *row)
+-        path = work / name
+-        path.write_bytes(image + bytes(pos-len(image)) + raw)
++        path = earlier_section(work/name,original,header,raw)
+         assert run([work / 'load', path]).stdout == '22\n'
+         return path
+ 
+@@ -597,6 +668,7 @@
+         debug_permissions.check(reference, args.editor.resolve(), work, run)
+         startup_words.check(args.editor.resolve(), work, run, sections)
+         installed_foreign(reference, args.editor.resolve(), work)
++        path_listing(reference, args.editor.resolve(), work)
+         needed_listing(reference, args.editor.resolve(), work)
+         split_owners(reference, args.editor.resolve(), work)
+         versioned_replacement(reference, args.editor.resolve(), work)
