@@ -5,7 +5,7 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "3f1dd966b1fab47342e6317eb58b70530bdc34180a6775c72c11088e2e601032",
-      "editor/Editor/Dynamic.lean": "3ca6e5a5e31c86956794a9e77b493e48a511a4669e5c515fc17aaeaa453ba005",
+      "editor/Editor/Dynamic.lean": "07250d60b57311083ec4427b94814941a6040018a398d2690cc1846d3c46095e",
       "editor/Editor/DynamicPrefixProof.lean": "775ffc2c1ef03be064e851647bed51c3959171997afe9dbcc2c93d777ee28410",
       "editor/Editor/DynamicWire.lean": "73879a8ed1a2b9c2a0f54ca8f59b74eb03e9fea2bd0e8efc89e319a31712567c",
       "editor/Editor/Header.lean": "cc4512258bafbb626203131303ad7df9e96a1c380b2d27c744b1919e8b49dd15",
@@ -27,13 +27,13 @@
       "editor/Editor/TerminalRow.lean": "4750515ce6ea95a5fbfa887f5886086400e6166c6f0e39ea20231c8a69a894ec",
       "editor/Editor/Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b",
       "editor/Editor/output.cpp": "7c005e6ac35356491ec8f756bc13d66537bd75d0249d8dd136e8617bfabe2668",
-      "editor/Main.lean": "45dce2954cb40a783411a68c1c2ad9c8c2d5d3fea1d0eed1b73b4f457a9911c8",
+      "editor/Main.lean": "75b84e5ba3971b9187d7fd1fd3c179c9289e155b53ebdebbecb5d3f7bcee97cb",
       "editor/lake-manifest.json": "749730ce722bae2d7ffabea11152889cd5c4a0c475ed4a77d25d67fca1ef10b9",
       "editor/lakefile.lean": "ae555720000cc6298e91be8116ff1732ec99f15186003aeb32c3c516bf476efc",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Cold pristine and independently reconstructed scanner candidates agree byte for byte. The fixed PATH suite ran in one restored fixture kit with the previous release; maintained, zsh, paired generated operations, files, and package clients are separately recorded on the same binary.",
-    "compact_source_commit": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf"
+    "compact_identity": "The independently cold-built archive-plus-patch native and tested 7994ad98 release match. Source, matching post-regression maintained test, C++ identities, official profiles, guests, wheel and conda builds are bound in the release receipt.",
+    "compact_source_commit": "7994ad98fd65876f45d3f6593ebc7677bd12273b"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -68,16 +68,16 @@
       "For each subject restore fixtures, remove previous logs and .trs files, install the binary as src/patchelf, verify its digest and run SEED=2085591 make -j1 check. Recheck its digest after completion."
     ],
     "notes": "Fixed /usr/bin:/bin with SEED=2085591 and LC_ALL=C, using a fresh copy of the same pristine generated fixtures for every subject. A separate run also supplied zsh 5.9. The enriched results are in the linked release receipt.",
-    "observed_work": "/tmp/patchelf-scanner-validation.fi0smkJC/stock"
+    "observed_work": "/tmp/patchelf-retained-release.giyvipW6/up"
   },
   "executables": {
     "cpp": {
-      "sha256": "58708856002c926e7dcc81f077ebe31a9084aaf367919473f14b72b7ed24cba9",
+      "sha256": "45a522d8915ad68082bc86219e8e45076c0be2ddef93787a7ac14bb4773dd14d",
       "bytes": 4244440
     },
     "compact": {
-      "sha256": "ddd039ee7e7d5392d17ccb4fa2fcc2573dd02cec08b435437fbe7c2f4e837f7a",
-      "bytes": 8802960
+      "sha256": "307b8da50f108dfc35d3feff9c33c046ecf9ef9cdc9d39dec04df3cfe51c22dc",
+      "bytes": 8823816
     }
   },
   "totals": {
@@ -131,7 +131,7 @@
       "bfd",
       "gold"
     ],
-    "comparison": "All three runs used the same seed and pristine fixtures. Generated cases may consume random input differently after a refusal."
+    "comparison": "Both runs used the same seed and restored pristine generated input kit. Each recorded 25 passes from 33 attempts."
   },
   "cases_columns": [
     "test",
@@ -144,13 +144,13 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "15 generated no-rpath shell aliases and a sixteenth prebuilt input with its own no-rpath-pie-powerpc.sh script. The dedicated compound PowerPC PIE test uses the default page size.",
-    "pristine_generated_tests_tar_sha256": "f4febcf3d76989f549543d40028575c80f53f82d69949a6faffe17e67294fef3"
+    "pristine_generated_tests_tar_sha256": "9fb3daae2b0670ab8e4840b2fb6b3a7ca7dd2d725691bfe98bfe7dff6dbc8b7c"
   },
   "baseline": {
-    "git_object": "86f93cb95fb95c7d0854877d84b95be0a2c20e66:editor/tests/upstream-suite.json",
-    "sha256": "8fb283ccd944f8d672938d94b34682db49fa7dc9e28f28f8e305ba5ad9f89ac8",
-    "native_sha256": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
-    "scope": "Previous release also reran in the same configured stock fixture kit as the selected native."
+    "git_object": "5b2e27291310efb027893c0b4dec763ef1249a90:editor/tests/upstream-suite.json",
+    "sha256": "18ef3316913861af905759e95052acafd311d3a44072721c7789968e4fd2c9bf",
+    "native_sha256": "ddd039ee7e7d5392d17ccb4fa2fcc2573dd02cec08b435437fbe7c2f4e837f7a",
+    "scope": "The previous release ran on a distinct independently configured archive of the same upstream commit and stock test membership; all fixed-profile per-script verdicts agree."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
@@ -1415,10 +1415,10 @@
     ]
   ],
   "supplementary_evidence": {
-    "current_command": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
-    "current_receipt": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
+    "current_command": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
+    "current_receipt": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The focused release receipt contains the fixed and enriched suites, fresh proof checks, exact paired file actions and both external package clients on the integrated native. Earlier interpreter and debug records retain their individual source identities.",
+    "scope": "The selected receipt includes both fixed and zsh-enriched profiles, all maintained guest and Nix-reader checks, genuine auditwheel and conda-build calls. The original-section contract and its fresh source/build observations remain independently bound. Earlier targeted interpreter/debug measurements retain their recorded source identities.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1447,7 +1447,9 @@
     "previous_two_reader_soname_release": "../../research/compact-editor/needed-listing/named-soname/two-readers/release.json",
     "previous_two_reader_soname_package_clients": "../../research/compact-editor/needed-listing/named-soname/two-readers/package-clients.json",
     "previous_prefix_reader_release": "../../research/compact-editor/raw-argv/response-size/release-suite.json.gz",
-    "current_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz",
-    "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz"
+    "current_package_clients": "../../research/compact-editor/shared-path-inventory/no-clobber/owner-move/ordinary-command/release-suite.json.gz",
+    "previous_factored_resident_release": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
+    "previous_core_offset_scanner": "../../research/compact-editor/string-pool-lookup/validation/release-suite.json.gz",
+    "previous_factored_resident_package_clients": "../../research/compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/package-clients.json.gz"
   }
 }
