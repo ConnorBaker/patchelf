@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-24T12:32:12Z",
+  "updated_utc": "2026-11-24T12:39:42Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "2c2fb476806eb75ed7d226639c5e13d650968090",
-    "binary": "ac41ee1e54923b4dd23e1195b546c05592b40045d24bb8d56bf9d3d95d00ed5b",
+    "source": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf",
+    "binary": "ddd039ee7e7d5392d17ccb4fa2fcc2573dd02cec08b435437fbe7c2f4e837f7a",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/shared-path-inventory/fitting-private/acquisition/publication/source-case/two-requests/resident/operand-source/direct-product/validation/release-suite.json.gz",
+    "suite_receipt": "compact-editor/string-pool-lookup/validation/release-suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -45,16 +45,16 @@
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-resident-writes.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-string-lookup.json",
     "remaining_official_failures": [
       "invalid-elf.sh",
       "shared-rpath.sh"
     ],
-    "proof_distribution": "2c2fb476806eb75ed7d226639c5e13d650968090"
+    "proof_distribution": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf"
   },
   "current_gate": {
-    "status": "2c2fb4768 ships the original-file constructor for a stored, versioned dependency replacement and the 25 prior roots. The ordinary program costs 3,931 Lean lines, the registered proofs bring this to 6,736, and the authenticated inputs cost 7,089. At the same returned-writes guarantee this saves 591 lines. Relative to the narrower 25-root release the Lean total rose by 842. The same native exercised the 63/2/10 stock suite, 676 maintained calls, 98 guests, 10 Nix scans, auditwheel and conda-build.",
-    "next_action": "Use actual auditwheel argv to drive the next original-file guarantee. Its forced path change precedes replacement with a fresh hashed provider on a requester that can also depend on libc. Compose through the intermediate file and account for names borrowed from the old path. Measure actual package requests newly admitted and the complete 26-root product. Compare core indexed byte search against the current ELF string reader on real libraries.",
+    "status": "178cc6de9 reads each packed string from the incoming offset to its NUL with Lean core. Its equality to the previous lookup holds on all offsets and inputs. On Ubuntu arm64 libstdc++ the median RUNPATH edit was 0.093 seconds versus 6.396, and version clearing 0.059 versus 6.093; query-only times stayed near 25 ms. The ordinary program and 26-root total stay at 3,931 and 6,736 Lean lines (7,089 authenticated). Compared with the earlier equivalent returned-writes result this is 591 fewer Lean lines, and 842 more than the narrower 25-root release. The same native exercised the 63/2/10 stock suite, all maintained and relocated-package checks.",
+    "next_action": "Use actual auditwheel argv to drive the next original-file guarantee. Its forced path change precedes replacement with a fresh hashed provider on a requester that can also depend on libc. Compose through the intermediate file and account for names borrowed from the old path. Measure actual package requests newly admitted and the complete 26-root product.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "experiments": {
@@ -271,7 +271,29 @@
         "source": "a7b8573cc",
         "zsh": "compact-editor/argv-filenames/zsh-completion.json.gz",
         "x86": "compact-editor/raw-argv/x86-host/upstream-scripts/README.md",
-        "result": "With zsh, A7 64/2/9 and C++ 66/0/9. On x86 kernel scripts A7 2/2/1 and C++ 4/0/1. Both A7 layout failures still executed. Given the upstream stripped layout A7 succeeded on subsequent growth at both sizes."
+        "result": "With zsh, A7 64/2/9 and C++ 66/0/9. On x86 kernel scripts A7 2/2/1 and C++ 4/0/1. Both A7 layout failures still executed. Given the upstream stripped layout A7 succeeded on subsequent growth at both sizes.",
+        "zsh_current": {
+          "source": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf",
+          "evidence": "compact-editor/string-pool-lookup/validation/release-suite.json.gz",
+          "lean": [
+            64,
+            2,
+            9
+          ],
+          "cpp": [
+            66,
+            0,
+            9
+          ]
+        }
+      },
+      "packed_string_lookup": {
+        "source": "178cc6de9feb65a7af9bfe6efcabdf2c479ab1cf",
+        "denotation": "compact-editor/string-pool-lookup/Agreement.lean",
+        "whole_caller": "compact-editor/string-pool-lookup/public",
+        "performance": "compact-editor/string-pool-lookup/README.md",
+        "native_suite": "compact-editor/string-pool-lookup/validation/release-suite.json.gz",
+        "result": "Ordinary reader, both file certificates and shifted/allocated/retained strings use the same executable core search. Named queries, edit timings and complete file outputs measured separately; the fast path changes no registered result or source line count."
       }
     }
   },
