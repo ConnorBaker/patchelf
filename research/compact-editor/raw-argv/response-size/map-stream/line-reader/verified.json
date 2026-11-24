@@ -1,0 +1,82 @@
+{
+  "commit": "78b0b97facd9d0bc983b895e70ba3f2650751417",
+  "sdk": "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a",
+  "upstream_commit": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_native": "e8978f5b6a0ac333c04b5e4c7a0d06ed6c5cb98438014ae63195ecd950f26168",
+  "proofs": "cold source release, lake -d proofs env leanchecker --fresh Audit, and identical elaborated root type fingerprints",
+  "root_type_sha256": "bc4f46e58aa8664d257a2a781ef0803d6a6cfd9f7b0a142ab3ce295af5a224be",
+  "root_types": {
+    "CommandLaw.build_same": "989375b509c6f3e95d0f66f52d849f010dcc3febb0b9dcfd129dde1a5aab62be",
+    "CommandLaw.build_deferred": "065e76bb2f27f39bd54a8f7fb7c4f787fc44703d71f39e59984dd3d8082df4cf",
+    "CommandLaw.noDefaultLib_existing": "0223b20dc80799a74b5cf5072b1b5ede89bae911d38664cf7f5597b7b99fdad3",
+    "CommandLaw.printBefore": "cee6877a2519f189ade696cf046aff1b829734962867f322ddbe47f0424cd9b7",
+    "selected_word": "8de129113b147db632cd1a532a61436bbd3f4b6c119e5c177f23228e959c74fd",
+    "FirstProvider.first_shrink": "43fd320d4b5361ba38c2245875534749821e70c0084f5db1e5c1a123559cc1e0",
+    "Editor.Dynamic.insertPath_reads": "82a72d8418934da90351e808f5ccc32ec5e55b23b13751a5a94b441759054242",
+    "Editor.Dynamic.SourceCut.insert": "c853f291573b1503e1048072519d7d36c37b7287776d2897a8b404fdc01daf83",
+    "TerminalRow.atStop": "46d214e2a11a1cee43459123f1b4aeda80444e9d9749bc6d6f0ed63f18d9183f",
+    "CommandLaw.noSort": "ecb2bfa0f41664ef5f4c9c99207e508794d87eb607a15439b6b06a1a2df09122",
+    "CommandLaw.clear_fixed": "6606422cf25e7b0052366eea57b305bc01fbf6127b208b06dfa8adfc902ce0fc",
+    "Editor.Dynamic.insertName_reads": "f62d8f095da9787e8dc1db021d0e6bfb1ffd75d9cea86b6c2de3153a180eb8dd",
+    "TerminalRow.write_away": "b1139ff855c206828c3002e6d9e13864bdb6392b685660a0f0f2a0e81988141e",
+    "CommandLaw.build_mode": "301d65329cc6e793195ee238874f90510344edd1f19c3b773c3a3ac6221463f6",
+    "CommandLaw.build_deferred_mode": "f886fe430f47db9f085bc8f07108bca6449f4e637f8afde0297f2d119c0a31cd",
+    "CommandLaw.noDefaultLib_mode": "f700b7616a824b006f268334a266337570bc3ddedc6c46473195b27262e1c8db",
+    "CommandLaw.clear_fixed_mode": "c62538cbfb63e62345c5010c9c0dc3853895ab83bddb8752f5ce3fed18ca8419",
+    "CommandLaw.build_no_search": "4f7380d4a2fa95a0b098009e70a9d29801bbd08733a0a06c66b16c92514d7b13",
+    "OSAbi.changed": "0c7288f20efc752177153b1b5ace0a633905d3b55f2441917f11542959fe1531",
+    "mainBytes_text": "07411f57ea9673d374b77e7b801918b512ebf1b93651b8c6123048b4d9c5af1e",
+    "CommandLaw.bytes_ofBytes": "c3b4c1f8112580ca43c15842494fb240ddf4ff671f159cf66f74a715f97221e0",
+    "CommandLaw.argument_literal": "11eb98dba07dfe99eaffebdd5b2152b59be17ff7cd3142e456ac5f1a514e086b",
+    "CommandLaw.literal_joined": "5cc6ba5a9c23a9fa21097c2a10077994bcfd38a5daccb3b24417b04278c53e78",
+    "Editor.Dynamic.neededLines_source": "6c97c478373bb24233c65426c6a1bc6ad099112323b0af68f9a5a3b6c4148a7a",
+    "Editor.Dynamic.insertKept_reads": "cb27d49b991b1fc6269e54b5160c4b3420aeb780d489270fee4a08137f737790",
+    "firstPathCommand": "f730cf38fe73cd626ff5a2d45fd427d24e9c8d5784455265c9f563ae5aa23cc1",
+    "firstEmptyFile": "33a3586ae36000aba9bd6ae498b40521582f0aaf3039e42a282cb816b8a44f77",
+    "appendPathCommand": "d58af70d17b38ad18a93ec128bd1823248d79c141f73910c1732a91b3fda7e2a",
+    "NixFixup.construct": "b482e958e129c61ef9ce6fb89be2ef0aa8317e978954e6d5e9412e1bf8fae8bd",
+    "NixFixup.fromOriginal": "99fbb989bf267668c3e38c5ce4236b0be9606f90363db56a2266d02daad139dd",
+    "Fit.qualify": "7dcd006426bc50c87ff1c36ce6ec0c105939ac7d8c2f15f4c637d42485e12f0e",
+    "Resident.sourceFile": "f4aa7fa898f9dff4cda5aa2979c951e0e587880d9207f3f46aeb8503ae621cb2",
+    "Wheel.construct": "cadcfdf916b19900ecf63f9655204656d0aa9d711fc01491d426d9f02df8a107"
+  },
+  "alternatives": {
+    "previous": {
+      "binary": "c0cd89c792a3bcf487f6bdab3e6fd0c58be0b665003da4a8d60d67095d7d604a",
+      "ordinary_lean": 4121,
+      "additional_product_proofs": 646,
+      "direct_clients": 2340,
+      "cpp": 110,
+      "ordinary_lake": 18,
+      "direct_package_source": 7354
+    },
+    "getline": {
+      "binary": "ab289ac0db87d325c4758ab9754951a3d9b894d3c43beb688e8e5fe4fdcd5220",
+      "ordinary_lean": 4113,
+      "additional_product_proofs": 646,
+      "direct_clients": 2340,
+      "cpp": 120,
+      "ordinary_lake": 18,
+      "direct_package_source": 7356
+    },
+    "ifstream": {
+      "binary": "c3b969a48655184c71b58ea768010af0bac5f9d12e11f64aba2e86118ad364b6",
+      "ordinary_lean": 4116,
+      "additional_product_proofs": 646,
+      "direct_clients": 2340,
+      "cpp": 132,
+      "ordinary_lake": 21,
+      "direct_package_source": 7374
+    },
+    "byte": {
+      "binary": "114741a188e370adf9ddabafcac70e057e1110a217d13e38ce0b135f1be8cacf",
+      "ordinary_lean": 4117,
+      "additional_product_proofs": 646,
+      "direct_clients": 2340,
+      "cpp": 106,
+      "ordinary_lake": 18,
+      "direct_package_source": 7346
+    }
+  },
+  "independent_package_support_lines": 119
+}

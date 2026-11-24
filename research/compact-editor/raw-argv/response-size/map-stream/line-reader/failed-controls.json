@@ -1,0 +1,35 @@
+{
+  "bad_libc_binding": {
+    "lean": "private opaque readMapLine (input : @& IO.FS.Handle) : BaseIO ByteArray",
+    "invalid_cpp": "return lean_io_result_mk_ok(bytes);",
+    "correct_cpp": "return bytes;",
+    "generated_consumer": "editor_read_map_line(input) is passed directly to l_ByteArray_toList",
+    "effect": "Growing resident memory during native map tests. The owner killed the invalid commands; their binary and timings are excluded.",
+    "run_artefact": "No hash was taken before the failed binary was replaced."
+  },
+  "bad_host_link": {
+    "default": [
+      "ld.lld: error: undefined symbol: std::basic_ifstream<char, std::char_traits<char>>::basic_ifstream(char const*, std::_Ios_Openmode)",
+      "ld.lld: error: undefined symbol: std::basic_ios<char, std::char_traits<char>>::operator!() const",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string()",
+      "ld.lld: error: undefined symbol: std::basic_istream<char, std::char_traits<char>>& std::getline<char, std::char_traits<char>, std::allocator<char>>(std::basic_istream<char, std::char_traits<char>>&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&)",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::clear()",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::size() const",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::data()",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::~basic_string()"
+    ],
+    "bare_-lstdc++": [
+      "ld.lld: error: undefined symbol: std::basic_ifstream<char, std::char_traits<char>>::basic_ifstream(char const*, std::_Ios_Openmode)",
+      "ld.lld: error: undefined symbol: std::basic_ios<char, std::char_traits<char>>::operator!() const",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::basic_string()",
+      "ld.lld: error: undefined symbol: std::basic_istream<char, std::char_traits<char>>& std::getline<char, std::char_traits<char>, std::allocator<char>>(std::basic_istream<char, std::char_traits<char>>&, std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>&)",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::clear()",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::size() const",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::data()",
+      "ld.lld: error: undefined symbol: std::__cxx11::basic_string<char, std::char_traits<char>, std::allocator<char>>::~basic_string()"
+    ],
+    "successful_host_library": "/usr/lib/gcc/aarch64-linux-gnu/13/libstdc++.so",
+    "runtime_library": "/usr/lib/aarch64-linux-gnu/libstdc++.so.6.0.33",
+    "compiler": "GCC (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  }
+}

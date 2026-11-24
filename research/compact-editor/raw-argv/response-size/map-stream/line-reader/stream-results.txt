@@ -1,0 +1,122 @@
+CORE BYTE STREAM
+upstream ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+upstream raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+
+LIBC GETLINE
+upstream ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+upstream raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+
+HOST ISTREAM
+upstream ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate ascii 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+upstream raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+previous raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+candidate raw 6 streams (3 errors), 4 EOF/raw-path cases, directory and null
+
+REPEATED MAP ON ONE PREFILLED PIPE
+4095 upstream (0, b'', [73, None]) 0 unread
+4095 previous (0, b'', [73, None]) 0 unread
+4095 byte (0, b'', [73, None]) 0 unread
+4095 getline (0, b'', [73, None]) 0 unread
+4095 ifstream (0, b'', [73, None]) 0 unread
+4096 upstream (0, b'', [73, None]) 0 unread
+4096 previous (0, b'', [73, None]) 0 unread
+4096 byte (0, b'', [None, 73]) 0 unread
+4096 getline (0, b'', [None, 73]) 0 unread
+4096 ifstream (0, b'', [73, None]) 0 unread
+8191 upstream (0, b'', [None, 73]) 0 unread
+8191 previous (0, b'', [73, None]) 0 unread
+8191 byte (0, b'', [None, 73]) 0 unread
+8191 getline (0, b'', [None, 73]) 0 unread
+8191 ifstream (0, b'', [None, 73]) 0 unread
+
+OPEN FAILURES, DIRECTORY AND READ ERROR
+upstream missing 1 b'patchelf: Cannot open map file WORK/raw-\xff: No such file or directory\n'
+upstream denied 1 b'patchelf: Cannot open map file WORK/raw-\xff: Permission denied\n'
+upstream directory 0 b''
+upstream read-error 0 b''
+previous missing 1 b'patchelf: Cannot open map file WORK/raw-\xff: No such file or directory\n'
+previous denied 1 b'patchelf: Cannot open map file WORK/raw-\xff: Permission denied\n'
+previous directory 0 b''
+previous read-error 1 b'patchelf: hardware fault (error code: 5)\n'
+byte missing 1 b'patchelf: Cannot open map file WORK/raw-\xff: No such file or directory\n'
+byte denied 1 b'patchelf: Cannot open map file WORK/raw-\xff: Permission denied\n'
+byte directory 0 b''
+byte read-error 0 b''
+getline missing 1 b'patchelf: Cannot open map file WORK/raw-\xff: No such file or directory\n'
+getline denied 1 b'patchelf: Cannot open map file WORK/raw-\xff: Permission denied\n'
+getline directory 0 b''
+getline read-error 0 b''
+ifstream missing 1 b'patchelf: Cannot open map file WORK/raw-\xff: No such file or directory\n'
+ifstream denied 1 b'patchelf: Cannot open map file WORK/raw-\xff: Permission denied\n'
+ifstream directory 0 b''
+ifstream read-error 0 b''
+
+RAW READ REQUESTS AND RETURNS
+upstream
+read(3<pipe:[1208091726]>, "\n                 "..., 8191) = 4113
+read(3<pipe:[1208091726]>, "", 8191)    = 0
+previous
+[pid 2391524] read(11<pipe:[1208066415]>, "\n                 "..., 4096) = 4096
+[pid 2391524] read(11<pipe:[1208066415]>, "old_api new_api\n\n", 4096) = 17
+[pid 2391524] read(11<pipe:[1208066415]>, "", 4096) = 0
+[pid 2391524] read(11<pipe:[1208066415]>, "", 4096) = 0
+byte
+[pid 2391531] read(11<pipe:[1208060590]>, "\n                 "..., 4096) = 4096
+[pid 2391531] read(11<pipe:[1208060590]>, "old_api new_api\n\n", 4096) = 17
+getline
+[pid 2391538] read(11<pipe:[1208092905]>, "\n                 "..., 4096) = 4096
+[pid 2391538] read(11<pipe:[1208092905]>, "old_api new_api\n\n", 4096) = 17
+ifstream
+[pid 2391545] read(11<pipe:[1208069865]>, "\n                 "..., 8191) = 4113
+[pid 2391545] read(11<pipe:[1208069865]>, "", 8191) = 0
+
+HELD-OPEN AND @ COMPOSITIONS, LIBC
+upstream [] path-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream [] map-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] path-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] map-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream finished with writer open
+previous [] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous ['--no-clobber-old-sections'] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous ['--no-clobber-old-sections'] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous needed EOF
+joined [] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined finished with writer open
+
+HELD-OPEN AND @ COMPOSITIONS, HOST ISTREAM
+upstream [] path-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream [] map-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] path-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] map-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream finished with writer open
+previous [] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous ['--no-clobber-old-sections'] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous ['--no-clobber-old-sections'] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous needed EOF
+joined [] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined finished with writer open
+
+GATED SECOND DELIVERY
+upstream reached gate with writer open True lookup [None, 73]
+previous reached gate with writer open False lookup [73, None]
+byte reached gate with writer open True lookup [None, 73]
+getline reached gate with writer open True lookup [None, 73]
+ifstream reached gate with writer open True lookup [None, 73]

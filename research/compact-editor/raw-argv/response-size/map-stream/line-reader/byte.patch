@@ -1,0 +1,85 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -22,17 +22,9 @@
+ 
+ @[extern "editor_write_raw"]
+ private opaque writeRaw (terminated : @& ByteArray) (data : @& ByteArray) : IO Unit
+-@[extern "editor_is_dir_raw"]
+-private opaque isDirRaw (terminated : @& ByteArray) : BaseIO Bool
+-private def Word.read : Word → IO ByteArray
+-  | .text s => IO.FS.readBinFile s
+-  | .raw b => do (← SearchPath.openBytes b).readBinToEnd
+ private def Word.write (p : Word) (data : ByteArray) : IO Unit := match p with
+   | .text s => Editor.writeOutput s data
+   | .raw b => writeRaw (b.push 0) data
+-private def Word.isDir : Word → IO Bool
+-  | .text s => (System.FilePath.mk s).isDir
+-  | .raw b => isDirRaw (b.push 0)
+ 
+ private structure Command where
+   keepOld : Bool := false
+@@ -84,19 +76,22 @@
+ 
+ /-- The map is byte-oriented. A blank line ends this file, and only the first two words matter. -/
+ private def readMap (path : Word) (prior : SymbolRename.NameMap) : CLI SymbolRename.NameMap := do
+-  let bytes ← match ← path.read.toBaseIO with
+-    | .ok b => pure b
++  let input ← match ← (SearchPath.openBytes path.bytes).toBaseIO with
++    | .ok h => pure h
+     | .error (.noFileOrDirectory ..) => path.fail "Cannot open map file " ": No such file or directory"
+     | .error (.permissionDenied ..) => path.fail "Cannot open map file " ": Permission denied"
+-    | .error e => if ← path.isDir then pure .empty else throwThe IO.Error e
++    | .error e => throwThe IO.Error e
+   let space (b : UInt8) := b == 32 || (9 ≤ b && b ≤ 13)
+   let mut pairs := prior
+-  let mut start := 0
++  let mut line : Array UInt8 := #[]
+   let mut number := 1
+-  for stop in [:bytes.size+1] do
+-    if stop < bytes.size && bytes[stop]! != 10 then continue
+-    let chars := (bytes.extract start stop).toList
+-    let (source,rest) := (chars.dropWhile space).span (!space ·)
++  repeat
++    let .ok byte ← (input.read 1).toBaseIO | break
++    if let some c := byte[0]? then
++      if c != 10 then
++        line := line.push c
++        continue
++    let (source,rest) := (line.toList.dropWhile space).span (!space ·)
+     if source.isEmpty then break
+     let from_ := ByteArray.mk source.toArray
+     let to := ByteArray.mk (((rest.dropWhile space).takeWhile (!space ·)).toArray)
+@@ -107,7 +102,8 @@
+     if from_.data.contains 64 || to.data.contains 64 then fail ("Name pair contains version tag: ".toUTF8 ++ from_ ++ " ".toUTF8 ++ to)
+     pairs := next
+     number := number + 1
+-    start := stop + 1
++    if byte.isEmpty then break
++    line := #[]
+   return pairs
+ 
+ /-- Match the LP64 upstream CLI's decimal strtol prefix followed by a signed-int cast. -/
+--- a/editor/Editor/output.cpp
++++ b/editor/Editor/output.cpp
+@@ -59,10 +59,6 @@
+ LEAN_EXPORT lean_obj_res editor_write_raw(b_lean_obj_arg path, b_lean_obj_arg bytes) {
+     return write_name((const char *)lean_sarray_cptr(path), lean_sarray_size(path)-1, NULL, bytes);
+ }
+-LEAN_EXPORT uint8_t editor_is_dir_raw(b_lean_obj_arg path) {
+-    struct stat st;
+-    return stat((const char *)lean_sarray_cptr(path), &st) == 0 && S_ISDIR(st.st_mode);
+-}
+ 
+ LEAN_EXPORT lean_obj_res editor_file_size(b_lean_obj_arg path) {
+     const char *name = (const char *)lean_sarray_cptr(path);
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
++open private CLI processWords Word.fail runWords Word Word.text Word.bytes Word.ofBytes argument Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
