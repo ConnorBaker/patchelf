@@ -1,0 +1,145 @@
+{
+  "base": "30327376fe9e0b6a1747dc46091a00b7f33ec884",
+  "native": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+  "patch": "2052e44c9ce71404ce90afa9d8de538228664ec938017d47ac487d9df0ec5203",
+  "roots": 37,
+  "types": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+  "ordinary": 4142,
+  "matchedLean": [
+    7389,
+    7378
+  ],
+  "matchedDirect": [
+    7650,
+    7639
+  ],
+  "patchDiff": {
+    "insertions": 34,
+    "deletions": 45
+  },
+  "comparisons": {
+    "Include": 58,
+    "Previous": 32,
+    "Admission": 69,
+    "ProviderAdmission": 55,
+    "Check": 31
+  },
+  "prior": [
+    "1740: linked-choice true, standalone true, composite true",
+    "1800: linked-choice true, standalone false, composite false",
+    "growing-runpath: linked-choice true, standalone false, composite false",
+    "equal-at-target: linked-choice true, standalone true, composite false",
+    "different-at-target: linked-choice true, standalone false, composite false"
+  ],
+  "trial": [
+    "1740: linked-choice true, standalone true, composite true",
+    "1800: linked-choice true, standalone true, composite true",
+    "growing-runpath: linked-choice true, standalone true, composite true",
+    "equal-at-target: linked-choice true, standalone true, composite false",
+    "different-at-target: linked-choice true, standalone false, composite false"
+  ],
+  "packages": {
+    "1740": {
+      "original": "0146a2f54dc872b6f06e3acf06a0e874e354fd4bf052dddc8177fb4901b1e34a",
+      "published": "612352978baac944b3cb3ef673fb24696cc633a844e9d6a98e8d78972b07ee3e",
+      "compound": "612352978baac944b3cb3ef673fb24696cc633a844e9d6a98e8d78972b07ee3e",
+      "before": [
+        7848,
+        64,
+        6
+      ],
+      "after": [
+        7848,
+        64,
+        6
+      ],
+      "loaderBefore": [
+        73,
+        "missing requested SONAME"
+      ],
+      "loaderAfter": [
+        73,
+        73
+      ],
+      "requestedBytes": 184
+    },
+    "1800": {
+      "original": "ea9906640a72c7d1d5cdeff9f9e448ddea7cd25f3bf012f9baa28e6270d9d5c1",
+      "published": "7d8a4c77e6d44e31f07475c3fc05bd74d8cf0814c87c38746b75ae51061e98e5",
+      "compound": "7d8a4c77e6d44e31f07475c3fc05bd74d8cf0814c87c38746b75ae51061e98e5",
+      "before": [
+        7848,
+        64,
+        6
+      ],
+      "after": [
+        13001,
+        12312,
+        7
+      ],
+      "loaderBefore": [
+        73,
+        "missing requested SONAME"
+      ],
+      "loaderAfter": [
+        73,
+        73
+      ],
+      "requestedBytes": 184
+    },
+    "growing-runpath": {
+      "original": "33a8aca6fc249ce69fc27e32837397438d7b1e2ec8b83f8b6a4314955c3ff4b1",
+      "published": "e241e965be550875baa37cd90235af7d51c56ac3eb6aa80b574c005e660f5ad3",
+      "compound": "fe80c50153f98633b391af7c0bb377a901c082b818ac0709f87f610896814618",
+      "before": [
+        7848,
+        64,
+        6
+      ],
+      "after": [
+        13013,
+        12312,
+        7
+      ],
+      "loaderBefore": [
+        73,
+        "missing requested SONAME"
+      ],
+      "loaderAfter": [
+        73,
+        73
+      ],
+      "requestedBytes": 184
+    },
+    "equal-at-target": {
+      "original": "33c8e375660923701502fb9a5038f139e10c0e998f880780ba67623234a55cef",
+      "published": "ee6a10edeace45f4994954ef2db77752febd02a4e8e8420fd228f0bf75d3aae2",
+      "loader": [
+        17,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oldNamed": "shared.so",
+      "oldLinked": "client.so",
+      "emittedNamedAndLinked": "libanswer.so",
+      "runpath": "$ORIGIN:long-original-directory"
+    },
+    "different-at-target": {
+      "original": "d795de2f1b64b72439f5ac52c1d868e12050fa8b4aa0dc66253ddc54c60c2f34",
+      "published": null,
+      "loader": [
+        17,
+        1,
+        1,
+        1,
+        1
+      ],
+      "oldNamed": "shared.so",
+      "oldLinked": "client.so",
+      "emittedNamedAndLinked": null,
+      "runpath": "$ORIGIN:long-original-directory"
+    }
+  }
+}
