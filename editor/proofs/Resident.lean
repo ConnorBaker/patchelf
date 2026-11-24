@@ -3,17 +3,17 @@ import Batteries.Tactic.OpenPrivate
 set_option linter.unusedSimpArgs false
 open Editor Editor.Dynamic
 open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
-open private atIndex stored from Editor.StringPool
+open private atIndex from Editor.StringPool
 namespace Resident
 
 def firstStored (pool : ByteArray) (i : Nat) (name : ByteArray) : Option Nat :=
-  ((atIndex pool name i) <|> stored pool name).map Subtype.val
+  ((atIndex pool name i) <|> StringPool.stored pool name).map Subtype.val
 
 private theorem chosen {pool name : ByteArray} {i k : Nat} (clean : 0 ∉ name.data)
     (h : firstStored pool i name = some k) :
     (nameIndex i name).run pool = .ok (k,pool) := by
   unfold firstStored at h
-  cases hit : atIndex pool name i <|> stored pool name with
+  cases hit : atIndex pool name i <|> StringPool.stored pool name with
   | none => simp [hit] at h
   | some x =>
     obtain rfl : x.val = k := by simpa [hit] using h

@@ -57,7 +57,7 @@ private def atIndex (pool name : ByteArray) (i : Nat) : Option { k // lookup poo
   | .ok actual => if eq : actual = name then some ⟨i,h.trans (congrArg Except.ok eq)⟩ else none
   | .error _ => none
 
-private def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
+def stored (pool name : ByteArray) (added : Option Nat := none) : Option { i // lookup pool i = .ok name } := Id.run do
   let first := name[0]?.getD 0
   for i in [added.getD 0:pool.size-name.size] do
     if added.all (fun start => i == start || pool[i-1]? == some 0) && pool[i]? == some first && pool[i+name.size]? == some 0 &&
