@@ -1,0 +1,40 @@
+private def refines (x y : E α) := ∀ a, x = .ok a → y = .ok a
+
+private theorem sameBind (m : E α) (f g : α → E β) (h : ∀ x, refines (f x) (g x)) :
+    refines (m >>= f) (m >>= g) := by
+  cases m with
+  | error _ => exact fun _ h => by cases h
+  | ok a => exact h a
+
+set_option maxHeartbeats 1500000 in
+theorem oldRealize_admitted (src req page keep) :
+    refines (previousRealize src req page keep) (realize src req page keep) := by
+  have writer : previousAssign = assign := by
+    funext f pool refs request k; exact NameFold.all f pool refs request k
+  unfold previousRealize realize
+  simp only [writer]
+  apply sameBind; rintro ⟨v,hv⟩
+  apply sameBind; rintro ⟨refs,hr⟩
+  apply sameBind; intro _
+  apply sameBind; rintro ⟨rs,hrs⟩
+  apply sameBind; rintro ⟨clean,hclean⟩
+  apply sameBind; rintro ⟨pool,ix⟩
+  apply sameBind; intro _
+  cases h : Header.preserves src rs.2 ix
+  · intro x hx; simp [require,bind,Except.bind] at hx
+  · have keepIx : retainIndices src pool rs.2 refs req keep ix = .ok ix := by simp [retainIndices,h]; rfl
+    rw [keepIx,show require true "name assignment changes observed storage" = .ok () from rfl]
+    simp only [bind,Except.bind]
+    exact fun _ ok => ok
+
+theorem oldEdit_admitted {src req page keep out}
+    (ok : (Subtype.val <$> previousRealize src req page keep) = .ok out) :
+    edit src req page keep = .ok out := by
+  cases he : previousRealize src req page keep with
+  | error _ => rw [he] at ok; cases ok
+  | ok q =>
+    rw [he] at ok
+    rw [edit, oldRealize_admitted src req page keep q he]
+    exact ok
+#print axioms oldEdit_admitted
+end Editor.Dynamic
