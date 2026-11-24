@@ -1,0 +1,360 @@
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -726,8 +726,11 @@
+ private theorem Image.operands_pool (v : Image) (pool b : ByteArray) :
+     ({v with pool := pool} : Image).operands b = v.operands b := by cases v; rfl
+ 
++private def namesAt (pool : ByteArray) (ops : List Operand) : E (List Reference) :=
++  ops.mapM fun op => return ⟨op,← StringPool.lookup pool op.index⟩
++
+ private def Image.references (v : Image) (b : ByteArray) : E (List Reference) := do
+-  (← v.operands b).mapM fun op => return ⟨op,← StringPool.lookup v.pool op.index⟩
++  namesAt v.pool (← v.operands b)
+ 
+ private def readings (rs : List Reference) : Observations := rs.map fun r => (r.role,r.name)
+ 
+diff --git a/editor/proofs/PathConstruction.lean b/editor/proofs/PathConstruction.lean
+--- a/editor/proofs/PathConstruction.lean
++++ b/editor/proofs/PathConstruction.lean
+@@ -10,8 +10,6 @@
+   Reference.name Operand Operand.mk Operand.role Operand.index Operand.width Operand.offset readings image
+   geometryQuery windows keepDynamicObjects require place from Editor.Dynamic
+ open private equalSize from WheelDirectory
+-open private refsIn graph from Roster
+-open private role idx spelling from Resident
+ 
+ namespace FitPath
+ def KeptObjects (src out : ByteArray) : Prop := ∃ obs,
+@@ -32,10 +30,7 @@
+   let ⟨held⟩ ← verified (Fit.Local.permits q src ws = true)
+   have numeric : Image.operands g.after (emit src ws) = .ok nums := by
+     unfold Image.operands; rw [equalSize src ws room];exact (Fit.Local.same q src ws held).trans hn
+-  let ⟨rs,reading,wanted⟩ ← Fit.localRoster localPool nums ((readings s.rs).map req)
+-  have refs : Image.references g.after (emit src ws) = .ok rs := by
+-    change (do refsIn (Image.pool g.after) (← Image.operands g.after _)) = _
+-    simpa only [numeric,sourcePool,bind,Except.bind] using reading
++  let ⟨rs,refs,wanted⟩ ← Fit.referencesAt localPool nums ((readings s.rs).map req) numeric sourcePool
+   let ⟨obj,old⟩ ← (witness (Image.dynamicObjects s.v src)).toOption
+   let ⟨free⟩ ← verified (Fit.Local.permits (Image.objectValues s.v).run src ws = true)
+   have objectsSame : Image.objectValues g.after = Image.objectValues s.v := by
+diff --git a/editor/proofs/RemoveSource.lean b/editor/proofs/RemoveSource.lean
+--- a/editor/proofs/RemoveSource.lean
++++ b/editor/proofs/RemoveSource.lean
+@@ -4,7 +4,6 @@
+ open private Image Image.ps Image.ss Image.dynamic Image.load Image.strtab Image.pool Image.active Image.values Image.names
+   Image.references Image.operandQuery Image.dynamicObjects Image.objectValues Image.operands Row.tag Row.value Row
+   image readings compactFiltered keepDynamicObjects rowPermission sourcePages hasProgram readPath require from Editor.Dynamic
+-open private refsIn from Roster
+ open private equalSize from WheelDirectory
+ set_option maxHeartbeats 700000
+ set_option linter.unusedSimpArgs false
+@@ -59,10 +58,7 @@
+   let ⟨safe⟩ ← verified (Fit.Local.permits q src ws = true)
+   have operands : Image.operands fresh out = .ok ops := by
+     unfold Image.operands; rw [equalSize src ws bounds]; exact (Fit.Local.same q src ws safe).trans nums
+-  let ⟨rs,names,wanted⟩ ← Fit.localRoster (Image.pool fresh) ops ((readings refs).filter (keepName true []))
+-  have references : Image.references fresh out = .ok rs := by
+-    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
+-    simpa only [operands,bind,Except.bind] using names
++  let ⟨rs,references,wanted⟩ ← Fit.referencesAt (Image.pool fresh) ops ((readings refs).filter (keepName true [])) operands rfl
+   have compact : compactFiltered v src es.length filtered = .ok ⟨out,fresh,geom⟩ := by
+     simp only [compactFiltered,flags,Bool.not_false,require,ite_true,pure,Except.pure,bind,Except.bind]
+     dsimp only [f,a] at stop
+diff --git a/editor/proofs/Resident.lean b/editor/proofs/Resident.lean
+--- a/editor/proofs/Resident.lean
++++ b/editor/proofs/Resident.lean
+@@ -1,23 +1,12 @@
+ import Editor.Dynamic
+ import Batteries.Tactic.OpenPrivate
+-set_option linter.unusedSimpArgs false
+ open Editor Editor.Dynamic
+-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width assign nameIndex require from Editor.Dynamic
++open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.offset Operand.width from Editor.Dynamic
+ open private atIndex from Editor.StringPool
+ namespace Resident
+ 
+ def firstStored (pool : ByteArray) (i : Nat) (name : ByteArray) : Option Nat :=
+   ((atIndex pool name i) <|> StringPool.stored pool name).map Subtype.val
+-
+-private theorem chosen {pool name : ByteArray} {i k : Nat} (clean : 0 ∉ name.data)
+-    (h : firstStored pool i name = some k) :
+-    (nameIndex i name).run pool = .ok (k,pool) := by
+-  unfold firstStored at h
+-  cases hit : atIndex pool name i <|> StringPool.stored pool name with
+-  | none => simp [hit] at h
+-  | some x =>
+-    obtain rfl : x.val = k := by simpa [hit] using h
+-    simp [nameIndex,StateT.run,clean,StringPool.internAt,hit]
+ 
+ private def role (r : Reference) := Operand.role (Reference.toOperand r)
+ private def idx (r : Reference) := Operand.index (Reference.toOperand r)
+@@ -28,66 +17,4 @@
+   if (request (role r,spelling r)).2 == spelling r || winner r == idx r then ws else
+     (Operand.offset (Reference.toOperand r), f.encode (winner r) (Operand.width (Reference.toOperand r))) :: ws
+ 
+-private theorem fixedFold {σ α β ε : Type} (s : σ) (xs : List α)
+-    (step : β → α → StateT σ (Except ε) β) (update : β → α → β)
+-    (same : ∀ x ∈ xs, ∀ acc, (step acc x).run s = .ok (update acc x,s)) (acc : β) :
+-    (xs.foldlM step acc).run s = .ok (xs.foldl update acc,s) := by
+-  induction xs generalizing acc with
+-  | nil => rfl
+-  | cons x xs ih =>
+-    rw [List.foldlM_cons,List.foldl_cons]
+-    show (do let (acc,s') ← (step acc x).run s; (xs.foldlM step acc).run s') = _
+-    rw [same x List.mem_cons_self]
+-    exact ih (fun a ha => same a (List.mem_cons_of_mem _ ha)) _
+-
+-/-- Resident requests keep this pool and produce only the elected encoded-word assignments. -/
+-theorem assignResident {f : Header.Format} {pool : ByteArray} {rs : List Reference} {request : Request}
+-    (winner : Reference → Nat) (keep : Bool)
+-    (plain : ∀ r ∈ rs, (request (role r,spelling r)).2 ≠ spelling r → keep = false ∨ role r = .dynamic 29)
+-    (roles : ∀ r ∈ rs, (request (role r,spelling r)).1 = role r)
+-    (changed : ∀ r ∈ rs, let n := (request (role r,spelling r)).2
+-      n ≠ spelling r → 0 ∉ n.data ∧ firstStored pool (idx r) n = some (winner r) ∧
+-        winner r < 256^(Operand.width (Reference.toOperand r))) :
+-    assign f pool rs request keep = .ok (pool, rs.foldl (writes f request winner) []) := by
+-  unfold assign
+-  generalize h : StateT.run (m := Except String) (σ := ByteArray) (α := Header.Writes) (List.foldlM _ _ rs) pool = result
+-  have loop : result = .ok (rs.foldl (writes f request winner) [],pool) := by
+-    rw [←h]
+-    apply fixedFold
+-    intro r hr acc
+-    have hr' := roles r hr
+-    have hc := changed r hr
+-    have reflRole : (role r != role r) = false := by
+-      cases role r <;> first | rfl | change (!( _ == (_ : Nat))) = false; simp
+-    by_cases hs : (request (role r,spelling r)).2 = spelling r
+-    · simp only [role,idx,spelling] at *
+-      simp [writes,role,idx,spelling,hr',reflRole,hs,StateT.run,StateT.pure]
+-      rfl
+-    · obtain ⟨clean,hit,bound⟩ := hc hs
+-      obtain ⟨dep,son⟩ : (keep && (role r == .dynamic 1 || role r == .versionFile)) = false ∧
+-          (keep && role r == .dynamic 14) = false := by
+-        rcases plain r hr hs with h|h
+-        · simp [h]
+-        · rw [h]; cases keep <;> decide
+-      have choice := chosen clean hit
+-      have hn := beq_eq_false_iff_ne.mpr hs
+-      simp only [role,idx,spelling] at *
+-      simp only [writes,role,idx,spelling,hr',reflRole,hn,Bool.false_eq_true,ite_false,Bool.false_and,
+-        Bool.not_false,Bool.true_eq,Bool.false_or,dep,son,ite_true]
+-      change (do let (k,st) ← (nameIndex _ _).run pool
+-                 let (_,st') ← (liftM (require (k < 256^_) _) : StateT ByteArray (Except String) Unit).run st
+-                 return ((if k == _ then acc else _),st')) = _
+-      rw [choice]
+-      simp [bind,Except.bind,StateT.run,require,bound]
+-      rfl
+-  rw [loop]
+-  rfl
+-
+-
+-theorem firstStored_of_read {pool : ByteArray} {i : Nat} {name : ByteArray}
+-    (h : StringPool.lookup pool i = .ok name) : firstStored pool i name = some i := by
+-  unfold firstStored atIndex
+-  split <;> rename_i eq <;> rw [h] at eq
+-  · cases eq; simp
+-  · contradiction
+ end Resident
+diff --git a/editor/proofs/Roster.lean b/editor/proofs/Roster.lean
+--- a/editor/proofs/Roster.lean
++++ b/editor/proofs/Roster.lean
+@@ -1,37 +1,9 @@
+-import Winner
++import Resident
+ open Editor Editor.Dynamic
+-open private Operand Operand.mk Operand.role Operand.width Operand.index Reference Reference.mk Reference.toOperand Reference.name
+-  Image Image.pool Image.operands Image.references Role.isPath readings from Editor.Dynamic
+-set_option linter.unusedSimpArgs false
++open private Operand Reference Image Image.pool Image.operands Image.references namesAt readings from Editor.Dynamic
+ namespace Fit
+ 
+-private def refsIn (pool : ByteArray) (ops : List Operand) :=
+-  ops.mapM (m := Except String) fun op => return Reference.mk op (← StringPool.lookup pool (Operand.index op))
+-
+-private def rewritten (path : ByteArray) (r : Reference) :=
+-  Reference.mk (Reference.toOperand r) ((setSearchPath false path) ((Operand.role (Reference.toOperand r)),Reference.name r)).2
+-
+-/-- Name evidence is requested at the linked numeric operand's actual index. Reads after
+-    the first protected suffix may start anywhere, including on its old NUL. -/
+-def Covered (pre : ByteArray) (free : Nat) (op : Operand) : Prop :=
+-  if Role.isPath (Operand.role op) then
+-    Operand.role op = .dynamic 29 ∧ Operand.index op = pre.size
+-  else (∃ name, StringPool.lookup pre (Operand.index op) = .ok name) ∨ pre.size + free ≤ Operand.index op
+-
+-/-- Successful ordered lookup is its original operand projection plus one name fact per occurrence. -/
+-private theorem graph (pool : ByteArray) (ops : List Operand) (rs : List Reference) :
+-    refsIn pool ops = .ok rs ↔ ops = rs.map Reference.toOperand ∧
+-      ∀ r ∈ rs, StringPool.lookup pool (Operand.index (Reference.toOperand r)) = .ok (Reference.name r) := by
+-  induction ops generalizing rs with
+-  | nil => cases rs <;> simp [refsIn,pure,Except.pure]
+-  | cons o os ih =>
+-    simp only [refsIn,List.mapM_cons,bind_assoc,pure_bind]
+-    change (do let n ← StringPool.lookup pool (Operand.index o); let t ← refsIn pool os
+-               pure (Reference.mk o n :: t)) = _ ↔ _
+-    cases head : StringPool.lookup pool (Operand.index o) <;> cases tail : refsIn pool os <;>
+-      cases rs with
+-      | nil => simp [bind,Except.bind,pure,Except.pure]
+-      | cons r rs => cases r; simp_all [bind,Except.bind,pure,Except.pure,List.mem_cons] <;> grind
++private abbrev refsIn := namesAt
+ 
+ /-- Interpret the original-derived numeric operands using the pool proposed for this phase. -/
+ def localRoster (pool : ByteArray) (ops : List Operand) (want : Observations) :
+@@ -39,65 +11,11 @@
+   let ⟨rs,found⟩ ← (witness (refsIn pool ops)).toOption
+   if h : readings rs = want then some ⟨rs,found,h⟩ else none
+ 
+-/-- Transport the complete role-indexed reference roster from an original terminated pool.
+-    Every hypothesis is about the original operands and strings or the requested edit. -/
+-theorem fittingRoster {ops : List Operand} {rs : List Reference}
+-    (pre old path post : ByteArray) (free : Nat)
+-    (fits : path.size < min free old.size ∨ old.size ≤ free ∧ path.size = old.size) (clean : 0 ∉ path.data)
+-    (covered : ∀ op ∈ ops, Covered pre (min free old.size) op)
+-    (original : refsIn (pre ++ old.push 0 ++ post) ops = .ok rs) :
+-    refsIn (pre ++ StringPool.fillPath old path free ++ post) ops = .ok (rs.map (rewritten path)) ∧
+-    readings (rs.map (rewritten path)) = (readings rs).map (setSearchPath false path) := by
+-  have ff := StringPool.fitting pre old path post free fits clean
+-  dsimp only at ff
+-  rw [StringPool.fillPath_copy] at ff
+-  obtain ⟨rfl,look⟩ := (graph ..).mp original
+-  constructor
+-  · apply (graph ..).mpr
+-    refine ⟨by simp [List.map_map,Function.comp_def,rewritten],?_⟩
+-    intro q hq
+-    obtain ⟨r,hr,rfl⟩ := List.mem_map.mp hq
+-    let op := Reference.toOperand r
+-    have atOld := look r hr
+-    have cov := covered op (List.mem_map_of_mem hr)
+-    change StringPool.lookup _ (Operand.index op) = .ok ((setSearchPath false path) (Operand.role op,Reference.name r)).2
+-    unfold Covered at cov
+-    by_cases hp : Role.isPath (Operand.role op)
+-    · simp only [hp,ite_true] at cov
+-      simp only [setSearchPath,hp,ite_true,cov.2]
+-      exact StringPool.fillPath_reads _ _ _ _ _ fits clean
+-    · simp only [hp,Bool.false_eq_true,ite_false] at cov ⊢
+-      simp only [setSearchPath,hp,Bool.false_eq_true,ite_false]
+-      rcases cov with ⟨s,earlier⟩ | h
+-      · have eq := StringPool.retained _ post (StringPool.retained pre (old.push 0) earlier)
+-        exact (ff.2.1 _ _ earlier).trans (eq.symm.trans atOld)
+-      · obtain ⟨k,hk⟩ := Nat.exists_eq_add_of_le h
+-        rw [hk] at atOld ⊢
+-        exact (ff.2.2 k).trans atOld
+-  · simp only [readings,List.map_map]
+-    apply List.map_congr_left
+-    intro r hr
+-    -- Every reference inherits its role from the operand list. In particular, RPATH
+-    -- cannot be present when the original source profile elects only RUNPATH.
+-    have cov := covered _ (List.mem_map_of_mem hr)
+-    unfold Covered at cov
+-    by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-    · simp only [yes,ite_true] at cov
+-      simp [Function.comp_def,rewritten,setSearchPath,yes,cov.1]
+-      rfl
+-    · simp [Function.comp_def,rewritten,setSearchPath,yes]
+-theorem roster {v fresh : Image} {src out : ByteArray} {ops : List Operand} {rs : List Reference}
+-    (pre old path post : ByteArray) (free : Nat)
+-    (fits : path.size < min free old.size ∨ old.size ≤ free ∧ path.size = old.size) (clean : 0 ∉ path.data)
+-    (prior : Image.pool v = pre ++ old.push 0 ++ post)
+-    (pool : Image.pool fresh = pre ++ StringPool.fillPath old path free ++ post)
+-    (operands : Image.operands v src = .ok ops) (same : Image.operands fresh out = .ok ops)
+-    (covered : ∀ op ∈ ops, Covered pre (min free old.size) op)
+-    (original : Image.references v src = .ok rs) :
+-    Image.references fresh out = .ok (rs.map (rewritten path)) ∧
+-    readings (rs.map (rewritten path)) = (readings rs).map (setSearchPath false path) := by
+-  change (do refsIn (Image.pool v) (← Image.operands v src)) = _ at original
+-  change (do refsIn (Image.pool fresh) (← Image.operands fresh out)) = _ ∧ _
+-  simp only [operands,same,bind,Except.bind,prior,pool] at original ⊢
+-  exact fittingRoster pre old path post free fits clean covered original
++/-- An elected pool and its ordered operand sites determine the linked ELF name observations. -/
++def referencesAt (pool : ByteArray) (ops : List Operand) (want : Observations)
++    (elected : Image.operands v b = .ok ops) (storage : Image.pool v = pool) :
++    Option {rs : List Reference // Image.references v b = .ok rs ∧ readings rs = want} := do
++  let ⟨rs,found,h⟩ ← localRoster pool ops want
++  return ⟨rs,by simpa only [Image.references,elected,storage,bind,Except.bind] using found,h⟩
++
+ end Fit
+diff --git a/editor/proofs/SourceFile.lean b/editor/proofs/SourceFile.lean
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -31,7 +31,6 @@
+ 
+ deriving instance DecidableEq for Header.Area, Header.Entry
+ 
+-open private idx role spelling from Resident
+ def winner (pool : ByteArray) (req : Request) (r : Reference) : Nat :=
+   let i := Operand.index (Reference.toOperand r)
+   (firstStored pool i (req (Operand.role (Reference.toOperand r),Reference.name r)).2).getD i
+diff --git a/editor/proofs/WheelStage.lean b/editor/proofs/WheelStage.lean
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -6,7 +6,6 @@
+   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
+   Operand.width image readings pathRetirement assign hasProgram place keepDynamicObjects windows
+   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+-open private refsIn graph from Roster
+ open private role idx spelling from Resident
+ open private held from WheelOperands
+ namespace Wheel
+@@ -38,10 +37,7 @@
+   let ⟨fresh,geom⟩ ← predicted src ws
+   let ⟨stored⟩ ← verified (Image.pool fresh = pool)
+   let ⟨ops,ho⟩ ← operands src ws fresh
+-  let ⟨selected,reading,wanted⟩ ← Fit.localRoster pool ops ((readings rs).map req)
+-  have reread : Image.references fresh (emit src ws) = .ok selected := by
+-    change (do refsIn (Image.pool fresh) (← Image.operands fresh _)) = _
+-    simpa only [ho,stored,bind,Except.bind] using reading
++  let ⟨selected,reread,wanted⟩ ← Fit.referencesAt pool ops ((readings rs).map req) ho stored
+   let ⟨os,oldObj⟩ ← acquire (Image.dynamicObjects v src)
+   let ⟨after,_,freshObj⟩ ← held src ws (Image.objectValues fresh)
+   let ⟨same⟩ ← verified (after = os)
+diff --git a/editor/proofs/Winner.lean b/editor/proofs/Winner.lean
+deleted file mode 100644
+--- a/editor/proofs/Winner.lean
++++ /dev/null
+@@ -1,35 +0,0 @@
+-import Resident
+-open Editor Editor.Dynamic
+-open private Reference Reference.name Reference.toOperand Operand Operand.role Operand.index Operand.width Role.isPath assign from Editor.Dynamic
+-open private spelling role idx from Resident
+-namespace Fit
+-/-- A fitting edit with unchanged first-choice indices traverses the real assignment fold without writing a word. -/
+-theorem assignSame (pool : ByteArray) (f : Header.Format) (refs : List Reference) (path : ByteArray) (keep : Bool)
+-    (clean : 0 ∉ path.data)
+-    (rows : ∀ r ∈ refs, Role.isPath (Operand.role (Reference.toOperand r)) = true → Operand.role (Reference.toOperand r) = .dynamic 29 ∧
+-      StringPool.lookup pool (Operand.index (Reference.toOperand r)) = .ok path ∧ (Operand.index (Reference.toOperand r)) < 256^(Operand.width (Reference.toOperand r))) :
+-    assign f pool refs (setSearchPath false path) keep = .ok (pool,[]) := by
+-  let i := fun r : Reference => Operand.index (Reference.toOperand r)
+-  have result := Resident.assignResident (rs := refs) (request := setSearchPath false path)
+-    (pool := pool) (f := f) i keep (by
+-      intro r hr different
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · exact Or.inr (rows r hr yes).1
+-      · simp [setSearchPath,role,spelling,yes] at different) (by
+-      intro r hr
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · simp only [setSearchPath,role,spelling,yes,ite_true]; exact (rows r hr yes).1.symm
+-      · simp [setSearchPath,role,spelling,yes]) (by
+-      intro r hr
+-      by_cases yes : Role.isPath (Operand.role (Reference.toOperand r))
+-      · obtain ⟨rr,rd,lt⟩ := rows r hr yes
+-        simp only [setSearchPath,role,idx,spelling,yes,ite_true]
+-        exact fun _ => ⟨clean,Resident.firstStored_of_read rd,lt⟩
+-      · simp [setSearchPath,role,spelling,yes])
+-  have stay (acc : Header.Writes) : refs.foldl (Resident.writes f (setSearchPath false path) i) acc = acc := by
+-    clear result rows
+-    induction refs generalizing acc with
+-    | nil => rfl
+-    | cons _ _ ih => simp [List.foldl_cons,ih,Resident.writes,i,idx]
+-  exact (stay [] ▸ result)
+-end Fit
+diff --git a/editor/proofs/lakefile.toml b/editor/proofs/lakefile.toml
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -16,6 +16,6 @@
+ 
+ [[lean_lib]]
+ name = "Audit"
+-roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
++roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+   "Compound", "WheelDirectory", "WheelOperands", "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile"]
