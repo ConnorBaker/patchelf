@@ -1,0 +1,129 @@
+{
+  "alpha": "extended LOAD could overlap a later LOAD page",
+  "ia64": [
+    10745,
+    10845,
+    "73df7627a774da01a3cbc0f055f4a221aba3e26075dc8180bcd967f79cdfb144"
+  ],
+  "mips": [
+    8198,
+    8385,
+    "2682963468c752eb0ad09dc67319d4c2efda40b53fdb7c90045f7197dfb9c0a3"
+  ],
+  "mipsel": [
+    8202,
+    8389,
+    "55c2305fd498ce8645041dc18e7f0d30eaf8ce3e40cc7126b78f8ef7dd2ce991"
+  ],
+  "pie-powerpc": "extended LOAD could overlap a later LOAD page",
+  "powerpc": [
+    7746,
+    7874,
+    "a437c893f8f49adfb2678eee3e4e80f82283b2d50ac60a555aeb0ecae9b31e8c"
+  ],
+  "sh4": [
+    7223,
+    7357,
+    "0af0adeea68216227ac5ea6c828da7fc9c1a22df1ebd75c6572e64fd217c927b"
+  ],
+  "sparc": [
+    7197,
+    7325,
+    "5c29f352b80e90b58989359ec49a7fb4cb1ceb84f9529a16eed8cef2ff4ecc1b"
+  ],
+  "public_set": "patchelf: uninspected interpreter memory readers",
+  "guests": {
+    "official": {
+      "original": {
+        "sha256": "c4ae586ca7affad8a6d665c6d9f12964f0e72276955ba76759193e3a8531d5a2",
+        "stdout_hex": [
+          "48656c6c6f20776f726c640a",
+          "48656c6c6f20776f726c640a"
+        ]
+      },
+      "prefix": {
+        "sha256": "ccbae2d0c835ce74904d8d05f96ca4377fd385509c73e3465d3be32a74468e10",
+        "stdout_hex": [
+          "48656c6c6f20776f726c640a",
+          "48656c6c6f20776f726c640a"
+        ]
+      },
+      "eof": {
+        "sha256": "a437c893f8f49adfb2678eee3e4e80f82283b2d50ac60a555aeb0ecae9b31e8c",
+        "stdout_hex": [
+          "48656c6c6f20776f726c640a",
+          "48656c6c6f20776f726c640a"
+        ]
+      }
+    },
+    "phdr-debug": {
+      "original": {
+        "sha256": "79565858d50bf8e6ccf58413474d0135d199b9d635f5da4da65f6edbcdc44ada",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      },
+      "prefix": {
+        "sha256": "fd398f3ffe3a05c4d7e15222f1ce9c335a6e93737b79d639d4d2731e0a92b15b",
+        "stdout_hex": [
+          "0140",
+          "0140"
+        ]
+      },
+      "eof": {
+        "sha256": "b39491ad31b609621a5c526ea3a2eebc110e4c5dfa8b06a9a079cecf36893faa",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      }
+    },
+    "load-size-debug": {
+      "original": {
+        "sha256": "6aa0af145c944ce45295b65937f3f283648baa1dd89539a3efdb985bb14ed5fa",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      },
+      "prefix": {
+        "sha256": "f00a2f738c6d0583e9a54b488be0061341fefef4b08782848ff2bbf180196c1b",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      },
+      "eof": {
+        "sha256": "2d65ca9abb0aff0acc8490c839ee47f6b3e6c31bf3fcd8c1c2cc3cc9c2968838",
+        "stdout_hex": [
+          "c240",
+          "c240"
+        ]
+      }
+    },
+    "load-size-neighbor-debug": {
+      "original": {
+        "sha256": "883f972bef4d4b49b656819460aae16314d50aa45b732e75f5821fb6e0369506",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      },
+      "prefix": {
+        "sha256": "795f90f6da6b489e60093b1a159b6d476fb5ce9da010a2a10fc2b099d779e1d9",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      },
+      "eof": {
+        "sha256": "456e5953b54d4feedf72727c7a991b87dc34e443b76177efa688745fd3d29909",
+        "stdout_hex": [
+          "0040",
+          "0040"
+        ]
+      }
+    }
+  }
+}
