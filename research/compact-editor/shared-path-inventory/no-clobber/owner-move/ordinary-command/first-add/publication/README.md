@@ -37,4 +37,6 @@ The competing implementation scans the original path table in `processWords` whe
 | Return the path-phase file action | 3,998 | 6,878 | 29 | 4,369 |
 | Reread the original at publication | 3,996 | 6,885 | 29 | 4,369 |
 
+The project's release measurement traversal reproduced these source totals and bound the two built natives to their distinct product and proof interfaces. [Cost and digest records](measured.json)
+
 Apply either patch directly to `17a7758c6246e5c957ad0e0f6ba84891bc253aef`. From its `editor` directory run `lake build patchelf` and `./proofs/check`. With the phase-based version, run `lake -d proofs env lean -DwarningAsError=true /absolute/path/to/FullAction.lean`. Reproduce the cases with `python3 compare.py UPSTREAM CANDIDATE /lib/aarch64-linux-gnu/libsqlite3.so.0 OUTPUT.json.gz` as an ordinary unprivileged user. [Selected baseline and prior costs](../README.md)
