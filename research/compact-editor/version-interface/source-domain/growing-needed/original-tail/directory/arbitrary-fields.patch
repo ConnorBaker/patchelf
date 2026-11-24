@@ -1,0 +1,48 @@
+--- a/TableTransport.lean
++++ b/TableTransport.lean
+@@ -1 +1 @@
+-import GrowthShape
++import GrowthFields
+@@ -26,0 +27,9 @@
++private def bytesFor (src : ByteArray) (ws : Writes) (a : Area) :
++    Option {raw // a.bytes (emit src ws) = raw} := do
++  if h : a.stop ≤ src.size ∧ preserves src [a] ws = true then
++    return ⟨a.bytes src,OldStorage.emit_keeps src ws [a] a h.2 (by simp) h.1⟩
++  let (_,raw) ← ws.find? fun (p,b) => p == a.pos && b.size == a.len
++  let ⟨width⟩ ← verified (raw.size = a.len)
++  let ⟨written⟩ ← TailGrowth.fieldAt src ws a.pos raw
++  return ⟨raw,by simpa [width] using written⟩
++
+@@ -31,4 +40,3 @@
+-  let codec : Format := ⟨w == 8,f.big⟩
+-  let ⟨width,fits⟩ ← verified (codec.width = w ∧ n < 256^codec.width)
+-  let ⟨exactBytes⟩ ← TailGrowth.keptOrAssigned src ws a.pos (codec.encode n codec.width)
+-  have decoded := TailGrowth.wordValue codec n fits
++  let ⟨raw,exactBytes⟩ ← bytesFor src ws a
++  let ⟨v,decoded⟩ ← (witness (f.read raw 0 w)).toOption
++  let ⟨agrees⟩ ← verified (v = n)
+@@ -37,2 +44,0 @@
+-    rw [encode_size,width] at exactBytes
+-    rw [width] at decoded
+@@ -42 +48 @@
+-    simpa [a,Area.bytes,Area.stop,Nat.add_assoc,←exactBytes,codec] using decoded⟩
++    simpa [a,Area.bytes,Area.stop,Nat.add_assoc,←exactBytes,agrees] using decoded⟩
+--- a/TableTraverse.lean
++++ b/TableTraverse.lean
+@@ -2 +1,0 @@
+-import TypedRows
+@@ -38,2 +37,2 @@
+-    if e.base == load.base then TypedRows.enlarge e (p+n) else e
+-  else if e.base == strtab.base then TypedRows.relocate e p p n else e
++    if e.base == load.base then {e with file := ⟨e.file.pos,p+n⟩, extent := p+n} else e
++  else if e.base == strtab.base then {e with file := ⟨p,n⟩, va := p, extent := n} else e
+--- a/TailBacking.lean
++++ b/TailBacking.lean
+@@ -1,0 +2 @@
++import TypedRows
+@@ -27 +28 @@
+-      simp [overlap,new,grow,TypedRows.enlarge,kind,va,p,Area.overlaps,Area.stop,nonempty]; omega
++      simp [overlap,new,grow,kind,va,p,Area.overlaps,Area.stop,nonempty]; omega
+@@ -33 +34 @@
+-    simp [Array.toList_map,List.filter_map,chosen,new,grow,p]
++    simp [Array.toList_map,List.filter_map,chosen,new,grow,p,TypedRows.enlarge]
