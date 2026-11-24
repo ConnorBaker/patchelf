@@ -1,0 +1,55 @@
+{
+  "ordinary": "dcf73c108dd5898487b04e2fc040123352aae904",
+  "distribution": "9db3d4adf8b6cc0d8835c6ed9384263aa50218ea",
+  "native_sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+  "patch_sha256": "89459f77ccf3e56e8616b4d5db315035c42f08744f2d778d06a558e12983dfdf",
+  "proof_build_inputs_verified": 71,
+  "kernel": {
+    "Audit": 0,
+    "WheelAdmission": 0
+  },
+  "registered": {
+    "count": 37,
+    "type_sha256": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+    "reach_withWrites": [
+      "NixFixup.construct",
+      "NixFixup.fromOriginal",
+      "Fit.qualify",
+      "Resident.sourceFile",
+      "Wheel.construct",
+      "OrderedNames.file",
+      "OrderedNames.sonameFile",
+      "WheelProvider.construct"
+    ]
+  },
+  "migration": [
+    "'Migration.names' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Migration.forced' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Migration.fitted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'Migration.wheel' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "bundle_cost": {
+    "main_closure": 4179,
+    "product_proof_modules": 646,
+    "clients": 2454,
+    "C": 120,
+    "Lake": 18,
+    "proof_package": 125,
+    "product_pins": 6,
+    "verifier": 94,
+    "receipt": 26
+  },
+  "research_only_lines": {
+    "Admission.lean": 235,
+    "WheelAdmission.lean": 33,
+    "check.py": 98,
+    "fitting.py": 23
+  },
+  "package_log": [
+    "provider ['--set-soname', 'librelocanswer-b9b03f23.so.1', '--remove-rpath'] b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8 ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+    "importer ['--replace-needed', 'librelocanswer.so.1', 'librelocanswer-b9b03f23.so.1', '--force-rpath', '--set-rpath', '$ORIGIN/../relocprobe.libs'] d66d797ab7f9378567a25246ee46357198424c9e626c8792bb218c9d325b3152 d93868bab1a340d1f792a8b34688fdbbfe6370a4e23580bc70ce6d1ec3a6c3a0",
+    "provider 10+0; importer 2+11",
+    "573 581 604 bytearray(b'$ORIGIN/original-long-provider\\x00') b'$ORIGIN\\x00original-long-provider\\x00' (17, 36) (29, 36)",
+    "retired 898 983 final active 2054 2139 old/new VA 0x382 0x806 role word 65024 index 146 old bytes 84 new bytes 26 X fill 57"
+  ]
+}
