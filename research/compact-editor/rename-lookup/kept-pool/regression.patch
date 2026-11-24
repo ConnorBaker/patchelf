@@ -1,0 +1,23 @@
+--- a/editor/tests/rename.py
++++ b/editor/tests/rename.py
+@@ -70,6 +70,20 @@
+                     expected = result
+                 else:
+                     assert result[:4] == expected[:4] and result[4] == target, (style, target, result, expected)
++            if target == 'fresh_package_name':
++                source = original.read_bytes()
++                _, _, rows = sections(source)
++                dynamic, = (s for s in rows if s[1] == 6)
++                for tool in (reference, compact):
++                    query = ['--print-rpath', '--print-needed']
++                    expected = run([tool, *query, original]).stdout
++                    result = run([tool, '--no-clobber-old-sections', '--add-debug-tag', *query,
++                                  '--rename-dynamic-symbols', mapping, '--output', output, original])
++                    assert result.stdout == expected and call(output, target, 'vapi')[:4] == baseline[:4]
++                    emitted = output.read_bytes()
++                    for owner in (dynamic, rows[dynamic[6]]):
++                        off, size = owner[4:6]
++                        assert emitted[off:off+size] == source[off:off+size], (tool, style, off)
+         cleared_versions(reference, compact, original, probe, style, index, run)
+     empty_buckets(compact, d, probe, library, sections, run)
+     watched_hash_bytes(compact, d, library, sections, run)

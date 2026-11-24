@@ -1,0 +1,17 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -327,13 +327,11 @@
+     edited ← IO.ofExcept (Dynamic.addDebug edited c.keepOld c.pageSize)
+     if c.keepOld && edited != versionOutput then retired := (← IO.ofExcept (Dynamic.originalSections versionOutput)) ++ retired
+   if c.buildCache then edited ← ResolutionCache.build edited c.pageSize trace
+-  let cacheOutput := edited
+   if let some names := c.renames then
+     let (out,matched) ← IO.ofExcept (SymbolRename.publication edited names c.pageSize)
++    if c.keepOld && out != edited then retired := (← remember edited edited) :: retired
+     publish := publish || matched
+     edited := out
+-  if c.keepOld && versionOutput != edited && cacheOutput != edited then
+-    throw (IO.userError "unsupported changed operation with --no-clobber-old-sections")
+   unless retired.all (fun (pool,expected) => pool.bytes edited == expected) do throw (IO.userError "changed former string table")
+   finishName edited
+   if c.keepOld && !c.interpreter.isEmpty then
