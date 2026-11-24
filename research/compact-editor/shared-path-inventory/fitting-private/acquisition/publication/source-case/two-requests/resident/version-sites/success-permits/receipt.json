@@ -1,0 +1,36 @@
+{
+  "product_release": "4d139b33c6c0ae8bd543bc525159c6a215110969",
+  "operand_source": "708b8351c3b135230ad7ca2a85a4326bbe421a23",
+  "staged_sources": {
+    "Dynamic.lean": "815e6062ac4a4ea2deba3f5c2f7602f39b9e6785ed16b4223ea004cbc0b27482",
+    "Versions.lean": "171a86222a4abc1555689627fb817252eed01dcda92873bdb2ff1f9884a3a96b"
+  },
+  "proof_and_comparison": "133980cbd",
+  "verification": "replay.py --basis on the prior by-value GNU libraries and proof package",
+  "fresh_kernel": "leanchecker --fresh Comparison, exit 0 in the corrected projection and independently in the packaged single-directory replay",
+  "cost": {
+    "ordinary": 3915,
+    "product_all_lean": 4583,
+    "general_with_25_roots": 6820,
+    "with_finite": 6831,
+    "with_finite_and_historical_comparison": 7483
+  },
+  "package_bytes": {
+    "bfd": {
+      "original": "280cf65a4e4e9bc8bd58ed941867341df1ce507b42faaac00c69baeb0d012431",
+      "ordinary_output": "fd5c21179e33aad80f1a9360eda1337b90dc974df53a3ffcbb6d7a7e505b4cd5"
+    },
+    "bfd-stripped": {
+      "original": "33ce0560b5d947e3f547aae29d6de171bbc5dc8f1f0469f02107e6f71e252f4e",
+      "ordinary_output": "91d50815af26ae00e6b31414f072bc439bbcdc848490fbf9ac661d3ecfe4dc78"
+    },
+    "gold": {
+      "original": "2b4594c7896591728a33eb47818254f49b4b48458ec2bb15f7d8fc72e8b187d7",
+      "ordinary_output": "bbbd635449d72625509ffc4f80b210d012d0c6b7cec03753a242113e1aa1bed4"
+    },
+    "gold-stripped": {
+      "original": "a2a4ed2dbe3fff3f68cd371b1f9cf98a351f2e0af63091d596ba34989a5f7599",
+      "ordinary_output": "d5a4136c4c2dffbc11e0ea989412d4b83d05a15bd53805d22a393679f9307225"
+    }
+  }
+}
