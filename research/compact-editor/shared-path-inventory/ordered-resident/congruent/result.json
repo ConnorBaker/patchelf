@@ -1,0 +1,473 @@
+{
+  "native": {
+    "upstream": "682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a",
+    "resident": "7913bdc46824e32b41fb4b2d06155e751d4d3b0c41ba1b9c0347f9f46525520b",
+    "growth": "57b5f92a4d8abffd373c260ff233d9af66e6dee18f124406d04eb1e7ccf430da",
+    "compact": "4cc9244060b9edf0dd0628cbaffcacb0292a6c8a321766c83bd98383bf9d793c"
+  },
+  "source": "3d65159c2750b129f16c238985307f6c7dca9d2e04532e8aa8987e59973ff3ce",
+  "original": {
+    "pool": [
+      808,
+      435
+    ],
+    "indices": [
+      377,
+      387,
+      377,
+      403,
+      397
+    ],
+    "names": [
+      "libold.so",
+      "client.so",
+      "libold.so",
+      "$ORIGIN:long-original-directory",
+      "API_1"
+    ],
+    "size": 68360
+  },
+  "guest": [
+    17,
+    377,
+    387,
+    377,
+    403
+  ],
+  "actions": {
+    "upstream": {
+      "replace": {
+        "ordinary": {
+          "pool": [
+            132464,
+            448
+          ],
+          "indices": [
+            435,
+            387,
+            435,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "client.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 132913,
+          "guest": [
+            53,
+            435,
+            387,
+            435,
+            403
+          ],
+          "sha256": "d3656914ac71fc7a805c29f19282308a53dd9144b2d35d5758af4add8872ceeb"
+        },
+        "kept": {
+          "pool": [
+            132464,
+            448
+          ],
+          "indices": [
+            435,
+            387,
+            435,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "client.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 132913,
+          "guest": [
+            53,
+            435,
+            387,
+            435,
+            403
+          ],
+          "sha256": "fbd3467e877352a4c6ba266e7187ae59e99462c3daa0d360e1f227118ac2f43c"
+        }
+      },
+      "soname": {
+        "ordinary": {
+          "pool": [
+            132464,
+            448
+          ],
+          "indices": [
+            377,
+            435,
+            377,
+            403,
+            397
+          ],
+          "names": [
+            "libold.so",
+            "libanswer.so",
+            "libold.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 132913,
+          "guest": [
+            17,
+            377,
+            435,
+            377,
+            403
+          ],
+          "sha256": "ad82753dbb429898fd4de8bf70c9701a7b122073c9ae1fefa656b457fc68135e"
+        },
+        "kept": {
+          "pool": [
+            132464,
+            448
+          ],
+          "indices": [
+            377,
+            435,
+            377,
+            403,
+            397
+          ],
+          "names": [
+            "libold.so",
+            "libanswer.so",
+            "libold.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 132913,
+          "guest": [
+            17,
+            377,
+            435,
+            377,
+            403
+          ],
+          "sha256": "6174c486e5fadcc59b086b91df8b5e47273b7ac70a28647507a5fabf0d8ccd79"
+        }
+      },
+      "both": {
+        "ordinary": {
+          "pool": [
+            198128,
+            461
+          ],
+          "indices": [
+            448,
+            435,
+            448,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "newclient.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 198593,
+          "guest": [
+            53,
+            448,
+            435,
+            448,
+            403
+          ],
+          "sha256": "b3bf7c6f7797b77c9b2b5ab80a3c63c29477bbfd458d163a1381e2b144bc4132"
+        },
+        "kept": {
+          "pool": [
+            198128,
+            461
+          ],
+          "indices": [
+            448,
+            435,
+            448,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "newclient.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 198593,
+          "guest": [
+            53,
+            448,
+            435,
+            448,
+            403
+          ],
+          "sha256": "aa7eb1d6a6074a0b0df5b4446ae742834be6442c67088b0c33e429426e0daa99"
+        }
+      }
+    },
+    "resident": {
+      "replace": {
+        "ordinary": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "soname": {
+        "ordinary": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "both": {
+        "ordinary": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      }
+    },
+    "growth": {
+      "replace": {
+        "ordinary": {
+          "pool": [
+            197056,
+            65926
+          ],
+          "indices": [
+            65913,
+            387,
+            65913,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "client.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 262982,
+          "guest": [
+            53,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "b9819c9496f008e926d7d19af8ed38ecf2a52db32b7d7c978e5b80802b5e29b8"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "soname": {
+        "ordinary": {
+          "pool": [
+            197056,
+            65936
+          ],
+          "indices": [
+            377,
+            65923,
+            377,
+            403,
+            397
+          ],
+          "names": [
+            "libold.so",
+            "libanswer.so",
+            "libold.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 262992,
+          "guest": [
+            17,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "8db8c388ea4ca52c79df498ade954e45ee019658e8460a638eca22eaaafcd179"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "both": {
+        "ordinary": {
+          "pool": [
+            329032,
+            131462
+          ],
+          "indices": [
+            131449,
+            65923,
+            131449,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "newclient.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 460494,
+          "guest": [
+            53,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "bf5441c09589331dac35a87fb4832ab002c562233445f8657c6085889a9aba6f"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      }
+    },
+    "compact": {
+      "replace": {
+        "ordinary": {
+          "pool": [
+            197056,
+            65926
+          ],
+          "indices": [
+            65913,
+            387,
+            65913,
+            403,
+            397
+          ],
+          "names": [
+            "libanswer.so",
+            "client.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 262982,
+          "guest": [
+            53,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "b9819c9496f008e926d7d19af8ed38ecf2a52db32b7d7c978e5b80802b5e29b8"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "soname": {
+        "ordinary": {
+          "pool": [
+            1468,
+            441
+          ],
+          "indices": [
+            377,
+            387,
+            377,
+            403,
+            435
+          ],
+          "names": [
+            "libold.so",
+            "libanswer.so",
+            "libold.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 68360,
+          "guest": [
+            17,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "8bf2f5ff2157b295772895aeea3b6a278ff939c5d1a86bae61ced271d9b895cd"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      },
+      "both": {
+        "ordinary": {
+          "pool": [
+            197056,
+            65926
+          ],
+          "indices": [
+            65913,
+            387,
+            65913,
+            403,
+            448
+          ],
+          "names": [
+            "libanswer.so",
+            "newclient.so",
+            "libanswer.so",
+            "$ORIGIN:long-original-directory",
+            "API_1"
+          ],
+          "size": 262982,
+          "guest": [
+            53,
+            377,
+            387,
+            377,
+            403
+          ],
+          "sha256": "bfa98d8605c16eabae6d33047decdb7bc4a764b9d43bdf6ce4ece7f4a680ffa2"
+        },
+        "kept": {
+          "error": "patchelf: name assignment changes observed storage",
+          "mode": 416
+        }
+      }
+    }
+  },
+  "move": [
+    "53",
+    "missing provider",
+    "missing API_1",
+    "53"
+  ]
+}

@@ -1,0 +1,30 @@
+private def refines (a b : E α) := ∀ x, a = .ok x → b = .ok x
+private theorem sameBind (m : E α) (f g : α → E β) (k : ∀ x, refines (f x) (g x)) :
+    refines (m >>= f) (m >>= g) := by
+  cases m with
+  | error _ => exact fun _ h => by cases h
+  | ok a => exact k a
+
+set_option maxHeartbeats 1500000 in
+theorem residentRealize_included (src req page keep) :
+    refines (residentRealize src req page keep) (realize src req page keep) := by
+  unfold residentRealize realize
+  apply sameBind; rintro ⟨v,hv⟩
+  apply sameBind; rintro ⟨refs,hr⟩
+  apply sameBind; intro _
+  apply sameBind; rintro ⟨rs,hrs⟩
+  apply sameBind; rintro ⟨clean,hcl⟩
+  apply sameBind; rintro ⟨pool,ix⟩
+  apply sameBind; intro _
+  cases h : retainIndices src pool rs.2 refs req keep ix with
+  | error e => intro x ok; cases ok
+  | ok chosen => exact fun _ ok => ok
+
+theorem residentEdit_included {src req page keep out}
+    (ok : (Subtype.val <$> residentRealize src req page keep) = .ok out) :
+    edit src req page keep = .ok out := by
+  cases h : residentRealize src req page keep with
+  | error _ => rw [h] at ok; cases ok
+  | ok q => rw [h] at ok; rw [edit,residentRealize_included src req page keep q h]; exact ok
+#print axioms residentEdit_included
+end Editor.Dynamic

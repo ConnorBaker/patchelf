@@ -1,0 +1,20 @@
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,7 +1,7 @@
+ import FileReading
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+-  image keepDynamicObjects windows require hasProgram assign retainIndices pathRetirement place from Editor.Dynamic
++  image keepDynamicObjects windows require hasProgram assign extendIndices retainIndices pathRetirement place from Editor.Dynamic
+ namespace Fit
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+@@ -20,7 +20,7 @@
+   have yes (msg : String) : require true msg = .ok () := rfl
+   set_option linter.unusedSimpArgs false in
+     simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+-      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
++      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,extendIndices,permitted,pure,Except.pure,Bool.false_and,placed,
+       ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true,fixed]
+   let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
+   have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom

@@ -1,0 +1,87 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -813,6 +813,54 @@
+     let some i := licensedWord src pool (request (r.role,r.name)).2 spans w.1 r.width | throw err
+     return (w.1,(Header.format src).encode i r.width)
+ 
++/-- Try an extension only when no already present assignment satisfies every word.
++    The bounded trial offers at most one original file's worth of additional pool. -/
++private def extendIndices (src original : ByteArray) (spans : List Area) (refs : List Reference)
++    (request : Request) (keep : Bool) (ws : Writes) : E (ByteArray × Writes) := do
++  match retainIndices src original spans refs request keep ws with
++  | .ok chosen => return (original,chosen)
++  | .error err =>
++    require (!keep) err
++    let f := Header.format src
++    let pool ← ws.foldlM (init := original) fun pool w => do
++      if Header.preserves src spans [w] then return pool
++      let some r := refs.find? (fun r => r.offset == w.1 && r.width == w.2.size &&
++        (request (r.role,r.name)).2 != r.name) | throw err
++      let name := (request (r.role,r.name)).2
++      if (licensedWord src pool name spans r.offset r.width).isSome then return pool
++      for bytes in [:r.width+1] do
++        let period := 256^bytes
++        let start := pool.size + ((r.index % period + period - pool.size % period) % period)
++        if start+name.size+1 ≤ original.size+src.size && start < 256^r.width &&
++            Header.preserves src spans [(r.offset,f.encode start r.width)] then
++          return pool ++ ⟨Array.replicate (start-pool.size) 0⟩ ++ name.push 0
++      throw err
++    return (pool,← retainIndices src pool spans refs request keep ws)
++
++/-- At a fixed numeric operand, try the new spelling at its original index in a
++    separate pool. Reassign each displaced elected name before publishing. -/
++private def anchoredPool (src original : ByteArray) (spans : List Area) (refs : List Reference)
++    (request : Request) (ws : Writes) : E (ByteArray × Writes) := do
++  let err := "no compact spelling assignment"
++  let f := Header.format src
++  let some w := ws.find? (fun w => !Header.preserves src spans [w]) | throw err
++  let some anchor := refs.find? (fun r => r.offset == w.1 && r.width == w.2.size) | throw err
++  let name := (request (anchor.role,anchor.name)).2
++  let raw := name.push 0
++  require (name != anchor.name && anchor.index+raw.size ≤ original.size) err
++  let draft := raw.copySlice 0 original anchor.index raw.size
++  let tags := ws.filter fun w => !refs.any (fun r => r.offset == w.1 && r.width == w.2.size)
++  let (pool,words) ← refs.foldlM (init := (draft,tags)) fun (pool,words) r => do
++    let spelling := (request (r.role,r.name)).2
++    if (StringPool.lookup pool r.index).toOption == some spelling then return (pool,words)
++    let stored := licensedWord src pool spelling spans r.offset r.width
++    let i := stored.getD pool.size
++    let word := (r.offset,f.encode i r.width)
++    require (i < 256^r.width && Header.preserves src spans [word]) err
++    return (if stored.isSome then pool else pool ++ spelling.push 0,word::words)
++  require (original.size < pool.size && Header.preserves src spans words) err
++  return (pool,words)
++
+ /-- Defined object bytes within a proposed file-backed window. The DYNAMIC root
+     can subscribe to its parsed table instead of all its representation bytes. -/
+ private def dynamicName (area : Area) (i : Nat) : Acquisition.Reading Bool := do
+@@ -1385,8 +1433,16 @@
+   let ⟨clean,hClean⟩ ← witness (pathRetirement v src rs.2 refs request keepPool)
+   let (pool,indices) ← assign (Header.format src) (emit v.pool clean) refs request keepPool
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+-  let indices ← retainIndices src pool rs.2 refs request keepPool indices
+-  let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
++  let (pool,indices,moved) ← match retainIndices src pool rs.2 refs request keepPool indices with
++    | .ok chosen => pure (pool,chosen,false)
++    | .error err => do
++      require (!keepPool) err
++      if let .ok (short,words) := anchoredPool src pool rs.2 refs request indices then
++        pure (short,words,true)
++      else
++        let (long,words) ← extendIndices src pool rs.2 refs request keepPool indices
++        pure (long,words,false)
++  let placements ← place v src pool pageSize (some rs) (moved || keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+   let atSource := v.atPool clean
+   let out := emit src (indices ++ atSource ++ placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -20,7 +20,7 @@
+   have yes (msg : String) : require true msg = .ok () := rfl
+   set_option linter.unusedSimpArgs false in
+     simp only [edit,realize,witness_ok input,bind,Except.bind,witness_ok refs,program,Bool.true_or,yes,
+-      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,Bool.false_and,placed,
++      witness_ok reads,witness_ok retire,chosen,unmarked,Bool.not_false,Bool.or_true,permitted,pure,Except.pure,Bool.false_and,Bool.false_or,placed,
+       ordered,witness_ok geom,Bool.false_eq_true,ite_false,objects,witness_ok reference,names,eq_self,store,and_self,dite_true,fixed]
+   let rest := indices ++ clean.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ moves
+   have ge : image (emit src rest) = .ok fresh := (show rest = ws from ordered).symm ▸ geom
