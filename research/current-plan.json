@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-24T01:59:36Z",
+  "updated_utc": "2026-11-24T02:08:15Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "research_plan": {
@@ -8,8 +8,8 @@
     "evidence": "denotational-design-review.md"
   },
   "current_gate": {
-    "status": "Selected fb71b88e9 passes 52 of 75 official entries, with 13 failures and 10 skips (C++ 65/0/10). It recognizes 31 of the 34 pinned upstream spellings. The ordinary executable has 3231 physical Lean lines; the matched union with selected command, field and source proofs has 3806. Full parity, a small complete editor, and general source-to-file guarantees remain open.",
-    "next_action": "Decide which transformation of the ordered library search path preserves a real package across caller working directories. Test stable first-provider equality, empty components, literal dot, rendering a single empty survivor, explicit prefix filtering, and filesystem errors on the ordinary SHRINK. Compare the complete command, original proofs, existing exact path observations and official scripts before replacing the selected implementation.",
+    "status": "Selected 7dbec484b passes 52 of 75 official entries, with 13 failures and 10 skips (C++ 65/0/10). It recognizes 31 of the 34 upstream option spellings. The ordinary closure is 3234 physical Lean lines; adding the registered field and public source proofs gives 3809. Full parity, a small complete editor and general source-to-file guarantees remain open.",
+    "next_action": "Prove the stable first-provider law for the selected path transformation on original basename requests, an ordered search scope, and total provider evidence. Carry the same phase and source conditions through the actual file setter on a qualified fitting original. Test one source where restrictions intentionally change the winner and one where default search or a loader error makes the pure relation insufficient. Compare the full caller and its proof with the current residual-list implementation, and charge a saving only at the same behavior. The eight pending foreign compound requests require a separate admissible backing construction.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison.",
     "work_selection": "Start with an unsupported public family or common obligation in the complete upstream inventory. Write the consumer equation and identify which existing standard or project definitions can realize it. Choose one public discriminator and a counterexample that could defeat the design. Drive them through the ordinary entry. At the decision, report newly working behavior, lost behavior, useful original-source guarantees and complete maintained size separately. A local proof, green suite or shorter helper by itself earns no progress on the other measures. Resume a deferred layout only for a named outstanding public obligation.",
     "baseline_evidence": "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/shared-occurrences/README.md",
@@ -43,7 +43,7 @@
         "Editor/ResolutionNote.lean": 135,
         "Editor/ResolutionSearch.lean": 44,
         "Editor/ResolutionView.lean": 70,
-        "Editor/SearchPath.lean": 53,
+        "Editor/SearchPath.lean": 56,
         "Editor/Section.lean": 88,
         "Editor/Stack.lean": 84,
         "Editor/StringPool.lean": 178,
@@ -68,7 +68,7 @@
         "nodeflib_formats.py": 44,
         "package_options.py": 156,
         "page_size.py": 84,
-        "path_consumers.py": 55,
+        "path_consumers.py": 84,
         "path_formats.py": 245,
         "prepend.py": 119,
         "program_headers.py": 91,
@@ -110,16 +110,16 @@
         "startup_words": "A GNU AArch64 PIE enrolls the upper four bytes of DT_STRTAB or DT_SYMTAB as a fixed object. Both disk values are zero. On the current 972 binary removing a preceding RUNPATH can change 61 to 60 or 60 to 61. Keeping that row stationary, moving a disjoint word or making PT_DYNAMIC read-only eliminates that difference. The selected DEBUG correction does not establish general startup retention. Source 9287511d5 models the computed startup operand at each original address. The 34 native PIE controls distinguish selected, duplicate, equal-expression, nonzero and read-only cases. This repair is included in 10298194e.",
         "relocation_into_active_pht": "a70b1b2cb gained five official passes using one shared readable allocator (+12), after a 35-line symbolic startup correction. The unchanged foreign_readers.py regression fails. A relocation writes into the original active PT_INTERP.p_filesz, which a GNU i386 program rereads through its ELF header. Moving the active table left the file bytes unchanged at the old address but changed guest 51 to 73 at startup. This cut is rejected pending protection of active relocation destinations. The official 43/22/10 receipt measures a different contract. The accepted 10298194e derives the actual destination VAs while decoding REL/RELA/JMPREL and address/bitmap RELR. Both intersecting i386 writes now refuse. A read through a pointer into the old table and a write exactly at its end still return 19 before and after. The full maintained suite passed."
       },
-      "runtime_and_proof_physical_lean": 3583,
+      "runtime_and_proof_physical_lean": 3586,
       "previous_product": {
-        "commit": "e9b1ef4869f5b51cb1dd9d8e89725c28ed498fa6",
-        "plan": "647fdbe04:research/current-plan.json",
-        "ordinary_physical_lean": 3215,
-        "with_registered_proofs": 3790,
-        "full_upstream_suite": "51 passed, 14 failed, 10 skipped",
-        "receipt_source": "132340e6c:editor/tests/upstream-suite.json"
+        "commit": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
+        "plan": "c8c666894:research/current-plan.json",
+        "ordinary_physical_lean": 3231,
+        "with_registered_proofs": 3806,
+        "full_upstream_suite": "52 passed, 13 failed, 10 skipped",
+        "receipt_source": "126ab1d78:editor/tests/upstream-suite.json"
       },
-      "source": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
+      "source": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
       "upstream_suite": {
         "path": "../editor/tests/upstream-suite.json",
         "compact": {
@@ -141,13 +141,13 @@
           "failed": 13,
           "skipped": 10
         },
-        "receipt_sha256": "9f8113eeb9fe1458346bd750fba961745d4a2b9133945897fa9f04a509aaa780",
-        "compact_native_sha256": "6d8d73729763153142eecfdce8bf79660107d287c7e08e0ba8ea99df614cd1f7",
-        "source": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
-        "package_receipt_sha256": "dc5f0b917b04cad29b620bdb267c185bb6bb7d18eda964089a1769bfb5f2f37e",
-        "suite_source": "126ab1d788a7bb4e085a2dce552b94d529f49f1a"
+        "receipt_sha256": "de910eb75426c0a235673840a77da7f815edf5e88136e4acefa90ca3fe886cfa",
+        "compact_native_sha256": "68f31e0690665445e89d584c5a2c3c79913b6cfbac7e2c6643e07f2372a04e74",
+        "source": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
+        "package_receipt_sha256": "17c3521f67b3dfd930a1becc0e62004d6562a6ee84f4ab31e810275f44f84faa",
+        "suite_source": "56e1770216163a1ca9db1e10acbf304ce0f5e59c"
       },
-      "verification": "Fresh exact-source build reproduced 6d8d7372. The suite uses the same native for 52/13/10 and 25 passing property cases. The re-run covers 568 compact and 327 C++ invocations, 98 guests and 10 NAR scans. Source and test hashes match the selected and suite commits. The 352-line DYNAMIC module and five proof statements have independent kernel checking. Separate cache-aware loader evidence is bound to e8465c6c1.",
+      "verification": "Root cold build reproduced SHA 68f31e06 and fresh kernel checked Main plus the 352-line proof module. Portable replay checks five registered statements on this command. The final normal suite exercised 578 compact and 342 C++ invocations, 98 QEMU guests, and ten Nix NAR scans. Official 52/13/10; 25 runnable property cases passed, eight skipped before edit. Root separately reproduced the GNU eight-path/three-cwd comparison, six raw-provider inputs on the predecessor, and verified all 22 product source and final maintained source hashes. Cache-aware loader runs remain pinned to e8465c6c1.",
       "strict_shorter_comparator": {
         "path": "compact-editor/strict-shorter/README.md",
         "receipt": "4a8a082e9",
@@ -229,17 +229,17 @@
       },
       "separate_source_proof": {
         "path": "../editor/Editor/DynamicPrefixProof.lean",
-        "product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
+        "product": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
         "physical_lean": 352,
-        "combined_physical_lean": 3583,
+        "combined_physical_lean": 3586,
         "evidence": "compact-editor/debug-source/README.md",
         "scope": "Absent DEBUG and at least one spare record, with enrolled raw and startup readers and source table/section agreement. An active DEBUG is an identity independently of insertion capacity. Existing FLAGS_1 with a changing operand, effective last row, disjoint directories, original subscriber permission and local encoded-cell condition yields a specific different file and its complete fresh prefix.",
         "part_of_maintained_total": true,
         "proof_commit": "b3f84950ab5f9c909f84acd6a64df2c8cbf2cff2",
         "flags_evidence": "compact-editor/package-options/flags-proof.md"
       },
-      "ordinary_main_imports_physical_lean": 3231,
-      "test_python_source": "126ab1d788a7bb4e085a2dce552b94d529f49f1a",
+      "ordinary_main_imports_physical_lean": 3234,
+      "test_python_source": "56e1770216163a1ca9db1e10acbf304ce0f5e59c",
       "armhf_compound_proofs": {
         "path": "compact-editor/armhf-interpreter-prefix/README.md",
         "product": "da16ea577",
@@ -349,7 +349,7 @@
         "interfaces": "compact-editor/resolution-note/repeat/clear-nodeflib.json",
         "scope": "Original cache readings and resolver observations qualify an identical single-file BUILD through main. Deferred needs preserve the post-read IO state.",
         "cost_scope": "Repeat in isolation on e9b1ef486 plus the earlier 164-line DEBUG proof. For the selected command pair use maintained_union.",
-        "latest_paired_interfaces": "compact-editor/resolution-note/repeat/package-paths.json"
+        "latest_paired_interfaces": "compact-editor/resolution-note/repeat/empty-elements.json"
       },
       "version_and_default_lookup": {
         "suite_source": "132340e6c1202fc2f3427c39679244fd0a14046b",
@@ -371,20 +371,20 @@
         "existing_flags_source": "ExistingFlag implies the ordinary setter returns a specific changed file with the requested full fresh prefix. Literal main under positional argv and successful read/write returns 0 and supplies a prefix whose last FLAGS_1 has bit 0x800. Four GNU format pairs, two admitted byte neighbors and one refused changed-byte observer. Installed /usr/bin/true qualifies at ordinal 22; actual edit changes byte 64969 and disables default libc search."
       },
       "maintained_union": {
-        "ordinary_product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
+        "ordinary_product": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
         "original_file_proof_commit": "b3f84950ab5f9c909f84acd6a64df2c8cbf2cff2",
-        "paired_file_proof_commit": "603c8cba77bedd3a17952d6fe72f21db5ebc6763",
-        "ordinary_lean": 3231,
+        "paired_file_proof_commit": "feacb925e4af0d5478e33ad4396045d74c6d803b",
+        "ordinary_lean": 3234,
         "debug_and_existing_flags_lean": 352,
         "paired_public_lean": 202,
         "clear_encoded_halfword_lean": 21,
-        "total_lean": 3806,
+        "total_lean": 3809,
         "native_c": 43,
         "lake_lean": 16,
         "generic_pair_at_same_public_statements": 209,
         "public_file_proofs": "compact-editor/resolution-note/repeat/file-clients.json",
         "scope": "Physical project source for the selected ordinary executable and proof set. Inline theorems included once. Publication requires success of actual IO primitives. Comparators, test harnesses and external libraries tracked separately.",
-        "paired_replay": "compact-editor/resolution-note/repeat/package-paths.json"
+        "paired_replay": "compact-editor/resolution-note/repeat/empty-elements.json"
       },
       "package_path_review": {
         "product": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
@@ -396,6 +396,16 @@
         "proof_scope": "Ordinary class check and split-debug phase ordering have native and file controls; their own complete input-to-package correctness laws remain open.",
         "receipt": "compact-editor/path-consumers/README.md",
         "suite_source": "126ab1d788a7bb4e085a2dce552b94d529f49f1a"
+      },
+      "cwd_paths": {
+        "product": "7dbec484bdc6dd670318a3cdd3f093822ccd4549",
+        "native_sha256": "68f31e0690665445e89d584c5a2c3c79913b6cfbac7e2c6643e07f2372a04e74",
+        "consumer": "compact-editor/raw-provider/README.md",
+        "negative_source_law": "compact-editor/raw-provider/FirstProvider.lean",
+        "old_source": "fb71b88e9139cfbdce29c1d4425fcf2fb81d31d4",
+        "scope": "Unrestricted SHRINK retains unknown working-directory positions and chooses a colon for a sole empty survivor. On three cwd values the selected provider returns 17/41/29; old command and pinned C++ yielded 29/29/29. Nonempty normalized prefix filters retain original behavior. A subsequent cache build may contain two deferred entries from the colon. No general source-qualified first-provider/file publication theorem yet.",
+        "receipt": "compact-editor/raw-provider/component-suite/README.md",
+        "suite_source": "56e1770216163a1ca9db1e10acbf304ce0f5e59c"
       }
     },
     "rename_comparison": {

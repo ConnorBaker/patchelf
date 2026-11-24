@@ -17,7 +17,9 @@ A GNU split-debug companion and the original shared library can both lack RUNPAT
 
 For `--shrink-rpath`, a candidate of the wrong ELF class can be readable and carry the requester's machine number while the loader continues to a later library. The selected predicate compares the requester's class as well as the raw machine field. On a real GNU-linked AArch64 package, the old editor and pinned C++ kept only the wrong-class provider and the edited process failed. The selected editor retained the fallback and the process returned 31. Filtering on the file's declared byte order as well changed a different original loader error into success. The cache records readable candidates at its own phase. [Native package, raw paths and four GNU layouts](../research/compact-editor/raw-provider/README.md)
 
-The selected `fb71b88e9` command costs **3,231 ordinary Lean lines and 3,806 including its registered proof set**, plus 43 C lines and 16 Lake configuration lines. [Source and suite accounting](../research/current-plan.json)
+With no prefix restriction, SHRINK preserves a process-dependent empty search component. Three invocations of one executable in different working directories originally called providers returning 17, 41 and 29. An earlier shrink discarded the leading empty component and returned 29 in every directory. The selected editor keeps all three results. When only the working-directory component survives, it writes a colon. On the tested glibc an empty string disabled the search. An explicit nonempty prefix restriction retains its separate pruning behavior, including the distinction between the empty spelling and a literal dot. BUILD subsequently computes the resolution note from the emitted path. [Pure counterexample and native replay](../research/compact-editor/raw-provider/README.md#which-provider-survives-a-change-of-working-directory)
+
+The selected `7dbec484b` command costs **3,234 ordinary Lean lines and 3,809 including its registered proof set**, plus 43 C lines and 16 Lake configuration lines. [Source and suite accounting](../research/current-plan.json)
 
 ## Version clearing and default library search
 
