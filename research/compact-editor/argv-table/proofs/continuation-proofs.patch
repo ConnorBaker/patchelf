@@ -1,0 +1,43 @@
+--- a/editor/proofs/NoSort.lean
++++ b/editor/proofs/NoSort.lean
+@@ -1,4 +1,6 @@
+-import Main
++import OneInput
++open private processWords runWords options from Main
+ 
+ theorem CommandLaw.noSort (first : String) (args : List String) :
+-    main ("--no-sort" :: first :: args) = main (first :: args) := rfl
++    main ("--no-sort" :: first :: args) = main (first :: args) := by
++  simp (disch := decide +kernel) [main,runWords,processWords,options,CommandLaw.dashOption]
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -2,7 +2,7 @@
+ import Batteries.Lean.LawfulMonad
+ import Batteries.Tactic.OpenPrivate
+ open Editor
+-open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options fileEdit readInput from Main
++open private CLI processWords Word.fail textInput runWords Word Word.text Word.bytes Word.ofBytes argument Word.read Word.write NameSet Command Command.mk Command.inputs Command.output debugLine options options.eq_def fileEdit readInput from Main
+ 
+ abbrev CommandLaw.textOptions (c : Command) (args : List String) := options c (args.map Word.text)
+ 
+@@ -22,15 +22,17 @@
+       printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
+       replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes
+ 
++theorem CommandLaw.dashOption (s : String) (h : s.startsWith "-" = true) : (!s.startsWith "-") = false := by simp [h]
++
+ theorem CommandLaw.plainInput (c : Command) (file : String) (plain : file.startsWith "-" = false) (rest : List Word) :
+     options c (Word.text file :: rest) = options (appendInput (Word.text file) c) rest := by
+   cases c
+-  rw [options]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  rw [options.eq_def]
++  simp only [plain, Bool.not_false, ite_true]
+ 
+ open Lean.Parser.Tactic in
+ macro "parseFileOptions " plain:ident " [" extra:simpLemma,* "]" : tactic => `(tactic|
+-  simp [CommandLaw.textOptions,CommandLaw.start,CommandLaw.fileCommand,options,
++  simp (disch := decide +kernel) [CommandLaw.dashOption,CommandLaw.textOptions,CommandLaw.start,CommandLaw.fileCommand,options,
+     CommandLaw.plainInput _ _ $plain,CommandLaw.appendInput,argument,Word.bytes,Option.toArray,$extra,*])
+ 
+ /-- The ordinary parser's final plain filename, independently of the chosen editing family. -/

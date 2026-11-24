@@ -1,0 +1,79 @@
+{
+  "baseline": "6e2c9c9f83f2262b1441191a0618f1922251935f",
+  "lean": "v4.36.0-rc2, b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, aarch64-linux",
+  "unchanged_release": {
+    "ordinary": 3994,
+    "product_proofs": 680,
+    "clients": 2480,
+    "total": 7154
+  },
+  "graphs": {
+    "selected_with_shared_proofs": {
+      "main_sha256": "ea763fbe1088cdc9c5f1f6fb79c147fe8d83627f1184f767e8bd97341228620d",
+      "matched_lines": {
+        "ordinary": 3994,
+        "product_proofs": 680,
+        "clients": 2455,
+        "total": 7129
+      },
+      "lake_jobs": 128,
+      "fresh_audit_exit": 0,
+      "public_axiom_sets": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "all_33": "33 public roots, 844561 type bytes, a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+      "audit_19": "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4"
+    },
+    "direct_continuation": {
+      "main_sha256": "c3be08b78f6145f0ad75f296c50d722aa0442010ad63ee7a1ddaff19684b815d",
+      "matched_lines": {
+        "ordinary": 3994,
+        "product_proofs": 680,
+        "clients": 2459,
+        "total": 7133
+      },
+      "lake_jobs": 128,
+      "fresh_audit_exit": 0,
+      "public_axiom_sets": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "all_33": "33 public roots, 844561 type bytes, a3da111f91917bb48c88522b2bad85a9752cb384e879fa9a1146528bfcfd35ef  -",
+      "audit_19": "ec2cec72caa9421b44b242f5164c9d2af6fb40ecb17ddd9b9fe62f305d4dd1e4"
+    },
+    "late_grouped": {
+      "main_sha256": "2ee1f5e5147e24fd084a7cbe3f2da3ca1dd74c84b86856dc40141d2c484a35ee",
+      "matched_lines": {
+        "ordinary": 3985,
+        "product_proofs": 680,
+        "clients": 2459,
+        "total": 7124
+      },
+      "lake_jobs": 128,
+      "fresh_audit_exit": 0,
+      "public_axiom_sets": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "all_33": "33 public roots, 838681 type bytes, bf582fcfcc7d4c745ab3ff38f9e4377df4730e63ffd67b0a25abc3b14ee1a0b7  -",
+      "audit_19": "21c5f984f5eef30e2bc57807ad41109e9c778beafc6c9a9e3348843e9a9dbdde"
+    }
+  },
+  "late_original_audit": "Failed registered 19-root repr, 702208 type bytes. All 33 historical theorem axiom tests precede the digest check and passed.",
+  "changed_types": {
+    "CommandLaw.printBefore": {
+      "selected": {
+        "bytes": 30434,
+        "sha256": "cee6877a2519f189ade696cf046aff1b829734962867f322ddbe47f0424cd9b7"
+      },
+      "late": {
+        "bytes": 24554,
+        "sha256": "96b0c9f4cd64b32f5292379daa16f5cf0e6f919208c13d78c5a3c93fabd1aa8a"
+      }
+    }
+  }
+}

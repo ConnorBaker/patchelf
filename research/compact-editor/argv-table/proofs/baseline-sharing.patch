@@ -1,0 +1,186 @@
+--- a/editor/proofs/AbiFile.lean
++++ b/editor/proofs/AbiFile.lean
+@@ -10,15 +10,9 @@
+     (literal : name.startsWith "@" = false) :
+     CommandLaw.textOptions start (args keep name file) =
+       pure (some (fileCommand (some file) false none false {} false keep (some name))) := by
+-  suffices core : CommandLaw.textOptions (fileCommand none false none false {} false keep) ["--set-os-abi",name,file] =
+-      pure (some (fileCommand (some file) false none false {} false keep (some name))) by
+-    cases keep <;> exact core
+-  have utf : String.fromUTF8? name.toUTF8 = some name := by
+-    simp [String.fromUTF8?,String.toUTF8,name.isValidUTF8,String.fromUTF8]
+-  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
+-  rw [options]
+-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind,utf,Option.getD_some]
+-  exact lastFile file plain false false {} keep (some name)
++  have utf : String.fromUTF8? name.toByteArray = some name := by
++    simp [String.fromUTF8?,name.isValidUTF8,String.fromUTF8]
++  cases keep <;> parseFileOptions plain [args,literal,utf]
+ 
+ /-- For a changed original ABI the file action uses the actual post-read world and writer,
+     including its failure diagnostic. Both spellings of the modifier have the same action. -/
+--- a/editor/proofs/ClearFile.lean
++++ b/editor/proofs/ClearFile.lean
+@@ -6,11 +6,7 @@
+ namespace CommandLaw
+ 
+ private theorem clearArgs (file name : String) (plain : file.startsWith "-" = false) (literal : name.startsWith "@" = false) : CommandLaw.textOptions start ["--clear-symbol-version",name,file] = pure (some (fileCommand (some file) false none false (({} : NameSet).insert name.toUTF8))) := by
+-  unfold start
+-  simp only [CommandLaw.textOptions,List.map_cons,List.map_nil]
+-  rw [options]
+-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
+-  exact lastFile file plain false false _ false none
++  parseFileOptions plain [literal]
+ 
+ /-- From every successful invocation read, the fixed clearing request writes the original
+     bytes. Includes the environment lookup, both diagnostics, and the actual error continuation. -/
+--- a/editor/proofs/Compound.lean
++++ b/editor/proofs/Compound.lean
+@@ -10,13 +10,7 @@
+ 
+ theorem parsed (file old new path : String) (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false) :
+     textOptions start (args file old new path) = pure (some (config file old.toUTF8 new.toUTF8 path.toUTF8)) := by
+-  simp only [textOptions,args,List.map_cons,List.map_nil]
+-  unfold start config fileCommand
+-  rw [options,options,options]
+-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
+-  rw [options]
+-  · simp [options,Option.toArray,Word.bytes]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  parseFileOptions plain [args,config,literal]
+ 
+ def selected (ns : Dynamic.Names) (tag : Nat) := ns.filterMap fun (t,s) => if t == tag then some s else none
+ theorem selected_runpath (runpath : selected ns 29 = [original]) : ns.lookup 29 = some original := by
+--- a/editor/proofs/FirstPath.lean
++++ b/editor/proofs/FirstPath.lean
+@@ -68,16 +68,7 @@
+ 
+ private theorem emptyParsed (file : String) (keep add : Bool) (plain : file.startsWith "-" = false) :
+     textOptions start (emptyArgs file keep add) = pure (some (emptyCommand file keep add)) := by
+-  suffices h : textOptions (fileCommand none false none (keepOld := keep))
+-      [if add then "--add-rpath" else "--set-rpath","",file] = pure (some (emptyCommand file keep add)) by cases keep <;> exact h
+-  cases add <;> simp only [Bool.false_eq_true,ite_false,ite_true,textOptions,List.map_cons,List.map_nil]
+-  all_goals
+-    unfold emptyCommand fileCommand
+-    rw [options]
+-    simp only [argument,show "".startsWith "@" = false from rfl,Bool.false_eq_true,ite_false,pure_bind,ite_true]
+-    rw [options]
+-    · simp [options,Option.toArray]
+-    all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  cases keep <;> cases add <;> parseFileOptions plain [emptyArgs,emptyCommand,show "".startsWith "@" = false from rfl]
+ 
+ /-- An absent path and first empty request publish the original bytes, including write failures. -/
+ theorem firstEmptyFile (file : String) (keep add : Bool) (plain : file.startsWith "-" = false)
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -9,7 +9,7 @@
+ 
+ private theorem parsedFlag (keep : Bool) (file : String) (plain : file.startsWith "-" = false) :
+     CommandLaw.textOptions start (flagArgs file keep) = pure (some (fileCommand (some file) false none true {} false keep)) := by
+-  cases keep <;> exact lastFile file plain false true {} _ none
++  cases keep <;> parseFileOptions plain [flagArgs]
+ 
+ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+--- a/editor/proofs/NixFixup.lean
++++ b/editor/proofs/NixFixup.lean
+@@ -11,11 +11,7 @@
+ 
+ private theorem parsed (file : String) (plain : file.startsWith "-" = false) :
+     textOptions start ["--shrink-rpath",file] = pure (some (cmd (some file))) := by
+-  unfold textOptions start cmd fileCommand
+-  simp only [List.map_cons,List.map_nil]
+-  rw [options]; simp only; rw [options]
+-  · simp [options,Option.toArray]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  parseFileOptions plain [cmd]
+ 
+ def probe (src old dep : ByteArray) :=
+   SearchPath.shrink (fun p => SearchPath.provider src p none) old [dep] [] none
+--- a/editor/proofs/OneInput.lean
++++ b/editor/proofs/OneInput.lean
+@@ -14,16 +14,33 @@
+ 
+ abbrev CommandLaw.start := CommandLaw.fileCommand none false none
+ 
++abbrev CommandLaw.appendInput (w : Word) : Command → Command
++  | Command.mk keepOld inputs renames output pageSize debug printInterpreter interpreter printAbi abi
++      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
++      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes =>
++    Command.mk keepOld (inputs.push w) renames output pageSize debug printInterpreter interpreter printAbi abi
++      printSoname soname printStack stack printPath printNeeded clearVersions noDefaultLib addDebug buildCache
++      replacements removeNeeded addNeeded shrink removePath forceRpath setPath addPath prefixes
++
++theorem CommandLaw.plainInput (c : Command) (file : String) (plain : file.startsWith "-" = false) (rest : List Word) :
++    options c (Word.text file :: rest) = options (appendInput (Word.text file) c) rest := by
++  cases c
++  rw [options]
++  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++
++open Lean.Parser.Tactic in
++macro "parseFileOptions " plain:ident " [" extra:simpLemma,* "]" : tactic => `(tactic|
++  simp [CommandLaw.textOptions,CommandLaw.start,CommandLaw.fileCommand,options,
++    CommandLaw.plainInput _ _ $plain,CommandLaw.appendInput,argument,Word.bytes,Option.toArray,$extra,*])
++
+ /-- The ordinary parser's final plain filename, independently of the chosen editing family. -/
+ theorem CommandLaw.lastFile (file : String) (plain : file.startsWith "-" = false)
+     (build flag : Bool) (versions : NameSet) (keep : Bool) (abi : Option String) :
+     CommandLaw.textOptions (fileCommand none build none flag versions false keep abi) [file] =
+       pure (some (fileCommand (some file) build none flag versions false keep abi)) := by
+-  unfold fileCommand
+-  simp only [textOptions,List.map_cons,List.map_nil]
+-  rw [options]
+-  · simp [options,Option.toArray]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  unfold textOptions
++  rw [List.map_cons,plainInput _ file plain]
++  simp [options,fileCommand,appendInput,Option.toArray]
+ 
+ theorem CommandLaw.pureIO {α : Type} (a : α) (w) : (pure a : IO α) w = .ok a w := rfl
+ 
+--- a/editor/proofs/Public.lean
++++ b/editor/proofs/Public.lean
+@@ -14,16 +14,7 @@
+     (literal : path.startsWith "@" = false) :
+     textOptions start (argv keep file path) =
+       pure (some (fileCommand (some file) false none false {} false keep none (some path.toByteArray))) := by
+-  suffices textOptions (fileCommand none false none false {} false keep) ["--set-rpath",path,file] =
+-      pure (some (fileCommand (some file) false none false {} false keep none (some path.toByteArray))) by
+-    cases keep <;> exact this
+-  simp only [textOptions,List.map_cons,List.map_nil]
+-  unfold fileCommand
+-  rw [options]
+-  simp only [argument,literal,Bool.false_eq_true,ite_false,pure_bind]
+-  rw [options]
+-  · simp [options,Option.toArray]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  cases keep <;> parseFileOptions plain [argv,literal]
+ 
+ theorem publish {reversed : Bool} (keep : Bool) (file path : String) (plain : file.startsWith "-" = false)
+     (literal : path.startsWith "@" = false) (head : Header.check src = .ok ())
+--- a/editor/proofs/Published.lean
++++ b/editor/proofs/Published.lean
+@@ -20,7 +20,7 @@
+ 
+ private theorem optsCache (file : String) (plain : file.startsWith "-" = false) :
+     CommandLaw.textOptions (CommandLaw.fileCommand none false none) ["--build-resolution-cache",file] = pure (some (CommandLaw.fileCommand (some file) true none)) := by
+-  exact CommandLaw.lastFile file plain true false {} false none
++  parseFileOptions plain []
+ theorem CommandLaw.build_mode
+     (sn : Snapshot P ns hint readable) (hn : Dynamic.namedNames? src = .ok (some ns))
+     (hr : resolve (m := Id) hint readable ns = .ok desc)
+--- a/editor/proofs/SourceFile.lean
++++ b/editor/proofs/SourceFile.lean
+@@ -16,11 +16,7 @@
+ theorem parsed (file old new : String) (plain : file.startsWith "-" = false) :
+     textOptions start (args file old new) =
+       pure (some (fileCommand (some file) false none false {} false false none none [(old.toByteArray,new.toByteArray)])) := by
+-  simp only [args,textOptions,List.map_cons,List.map_nil]
+-  unfold start fileCommand
+-  rw [options,options]
+-  · simp [options,Option.toArray,Word.bytes]
+-  all_goals intros; cases (by assumption : Word.text file = _); revert plain; decide +kernel
++  parseFileOptions plain [args]
+ 
+ theorem file {src out : ByteArray} (file old new : String) (plain : file.startsWith "-" = false)
+     (header : Header.check src = .ok ()) (cache : Dynamic.cacheMarker src = false) (changed : out ≠ src)
