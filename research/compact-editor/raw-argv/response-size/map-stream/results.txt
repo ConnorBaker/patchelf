@@ -1,0 +1,15 @@
+upstream [] path-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream [] map-first (0, 'c9bd4a2480179bdcc08752e97aab47d891b620f8ee1c21f73d39dc999d545900', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] path-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream ['--no-clobber-old-sections'] map-first (0, '77a11003c2fd76ada4e3cae808b1a1e2f0678a3a971f76b5056a012b54896918', (b'\n', b'[None, 73]'))
+upstream finished with writer open
+previous [] path-first (0, '0f21af9b186d34ca885e50c0c59e7d866ee9ca1cd8f300ee766ad7a258fa52c5', (b'old_api new_api\n\n', b'[73, None]'))
+previous [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+previous ['--no-clobber-old-sections'] path-first (0, '0f21af9b186d34ca885e50c0c59e7d866ee9ca1cd8f300ee766ad7a258fa52c5', (b'old_api new_api\n\n', b'[73, None]'))
+previous ['--no-clobber-old-sections'] map-first (1, 'e8b22d83b417e85ba4f24101a49a49cc3246a5e5e4ce6574623063e4e32801e0', None)
+previous blocked on drained pipe
+joined [] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined [] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] path-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined ['--no-clobber-old-sections'] map-first (0, 'd984afd17204d5559a4409d30720a88ade13908f9681b252a34078ea77bea831', (b'\n', b'[None, 73]'))
+joined blocked on drained pipe
