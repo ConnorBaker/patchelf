@@ -27,6 +27,19 @@ def verdict(trs):
 def summary(cases, status):
     return {k: list(cases.values()).count(k) for k in VERDICTS} | {"total":len(cases), "make_exit":status}
 
+def read_run(run, text, native, length):
+    require(run["native"] == native, "run native differs")
+    raw = lambda key: base64.b64decode(text[key], validate=True)
+    require(hashlib.sha256(raw("make.check.stdout")).hexdigest() == run["automake_stdout_sha256"], "Automake output digest differs")
+    cases = {key[:-4]:verdict(raw(key).decode()) for key in text if key.endswith(".trs")}
+    ordered = run["ordered_verdicts"]
+    require(len(ordered) == len(cases) and {name:result for result,name in ordered} == cases == run["tests"], "script verdict differs from TRS")
+    for name, result in cases.items():
+        require(any(line.startswith(f"{result} {name} (") for line in raw(name+".log").decode(errors="replace").splitlines()), "script log and TRS disagree")
+    counts = summary(cases, run["make_exit"])
+    require(all(counts[k] == run["totals"][k] for k in VERDICTS) and counts["total"] == run["totals"]["TOTAL"] and counts["total"] == length, "run totals differ")
+    return cases, counts
+
 def reports(receipt, research):
     fixed, groups = {}, {}
     tested = {}
@@ -55,23 +68,14 @@ def reports(receipt, research):
             for role in ("candidate", "reference"):
                 run = report["reports"][profile][role] if family == "ordinary" else report["fixed_runs"][role]
                 text = logs[profile][role] if family == "ordinary" else logs[role]
-                require(run["native"] == report["native"][role], "run native differs")
-                raw = lambda key: base64.b64decode(text[key], validate=True)
-                require(hashlib.sha256(raw("make.check.stdout")).hexdigest() == run["automake_stdout_sha256"], "Automake output digest differs")
-                cases = {key[:-4]:verdict(raw(key).decode()) for key in text if key.endswith(".trs")}
-                ordered = run["ordered_verdicts"]
-                require(len(ordered) == len(cases) and {name:result for result,name in ordered} == cases == run["tests"], "script verdict differs from TRS")
-                for name, result in cases.items():
-                    require(any(line.startswith(f"{result} {name} (") for line in raw(name+".log").decode(errors="replace").splitlines()), "script log and TRS disagree")
-                counts = summary(cases, run["make_exit"])
-                require(all(counts[k] == run["totals"][k] for k in VERDICTS) and counts["total"] == run["totals"]["TOTAL"] and counts["total"] == (48 if family=="ordinary" else 15), "run totals differ")
+                cases, counts = read_run(run, text, report["native"][role], 48 if family=="ordinary" else 15)
                 groups[group][role] = counts
                 if profile == "fixed":
                     combined = fixed.setdefault(role,{})
                     require(not combined.keys() & cases.keys(), "overlapping fixed profiles")
                     combined.update(cases)
                 if family == "extra":
-                    require(b"done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)" in raw("property-rewrite.sh.log"), "property seed/results differ")
+                    require(b"done: 25 passed, 0 failed, 8 skipped, 33 attempts (seed=2085591)" in base64.b64decode(text["property-rewrite.sh.log"], validate=True), "property seed/results differ")
         if family == "extra":
             require(report["fixed_environment"] == {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"}, "fixed environment differs")
             groups["version_definition_lld"] = {}
@@ -86,7 +90,6 @@ def reports(receipt, research):
 
 def verify(receipt, suite, selected, research):
     fixed, groups, lld = reports(receipt, research)
-    require(groups == suite["totals"]["actual_automake_runs"], "measured profile counts differ from ledger")
     bind = selected["upstream_tests"]["version_definitions"]
     require(bind["receipt"] == receipt["extra"]["path"] and bind["sha256"] == receipt["extra"]["sha256"]
             and bind["cpp_native"] == receipt["extra"]["reference"], "version receipt differs")
@@ -116,11 +119,36 @@ def verify(receipt, suite, selected, research):
     variables = dict(line.split(" = ",1) for line in makefile.splitlines() if " = " in line)
     require(variables["TESTS"] == "$(src_TESTS) $(build_TESTS)" and variables["build_TESTS"].strip() == "$(no_rpath_arch_TESTS)", "upstream test membership changed")
     entries = variables["src_TESTS"].split() + variables["no_rpath_arch_TESTS"].split()
+    bind = receipt["full_fixed"]
+    report = archive(research/bind["path"], bind["sha256"])
+    cpp = suite["executables"]["full_fixed_cpp"]
+    require(report["upstream"] == cpp["source"] == receipt["upstream"] and report["source"] == revision
+            and report["selected"] == receipt["binary"] and report["reference"] == cpp["sha256"],
+            "full fixed source or native differs")
+    driver = research/"compact-editor/raw-provider/nix-fixup/multiple/release-matrix/extent-fd0e939c8/ordinary.py"
+    require(report["tree"] == git("rev-parse",receipt["upstream"]+":tests").decode().strip()
+            and report["driver"] == hashlib.sha256(driver.read_bytes()).hexdigest()
+            and report["environment"] == {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"},
+            "full fixed source tree, driver or environment differs")
+    members = git("ls-tree","-r","--name-only",receipt["upstream"],"tests").decode().splitlines()
+    require(len(members) == 105 and len(report["fixtures"]) == 191, "full fixed fixture inventory differs")
+    for filename in members:
+        digest = hashlib.sha256(git("show",receipt["upstream"]+":"+filename)).hexdigest()
+        require(report["fixtures"][filename]["sha256"] == digest, "full fixed fixture source differs: "+filename)
+    groups["full_fixed"] = {}
+    for role, native in (("candidate",report["selected"]),("reference",report["reference"])):
+        result = report["roles"][role]
+        cases, counts = read_run(result["run"], result["logs"], native, len(set(entries)))
+        require(result["run"]["restored_source_blobs"] == len(members) and set(cases) == set(entries)
+                and counts["make_exit"] == (2 if counts["FAIL"] else 0), "incomplete full fixed run")
+        require(all(cases[k] == v for k,v in fixed[role].items()), "full and historical fixed profiles differ")
+        groups["full_fixed"][role], fixed[role] = counts, cases
+    require(groups == suite["totals"]["actual_automake_runs"], "measured profile counts differ from ledger")
     for role, column, name in (("candidate",2,"compact"),("reference",1,"cpp")):
         expected = fixed[role]
         rows = [(r[0],r[column]) for r in suite["cases"]]
         require(all(v == expected.get(k,"UNVERIFIED") for k,v in rows), "fixed verdict differs from TRS")
-        require(set(expected) <= dict(rows).keys() and len(expected)==63 and set(dict(rows))==set(entries) and len(rows)==len(set(entries))==74 and len(entries)==75, "script inventory differs")
+        require(set(expected) <= dict(rows).keys() and len(expected)==len(set(entries)) and set(dict(rows))==set(entries) and len(rows)==len(set(entries))==74 and len(entries)==75, "script inventory differs")
         for key, sequence in (("distinct_scripts",dict(rows).values()),("combined_fixed_automake_entries",[dict(rows)[k] for k in entries])):
             counts = Counter(sequence)
             require(suite["totals"][key][name] == {k:counts[k] for k in (*VERDICTS,"UNVERIFIED")} | {"total":len(sequence)}, "ledger totals differ")

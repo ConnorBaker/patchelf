@@ -9,7 +9,7 @@
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/receipt.json.gz",
+    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/complete-receipt.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -20,20 +20,20 @@
         "unverified"
       ],
       "lean": [
-        60,
-        0,
-        4,
-        11
+        64,
+        1,
+        10,
+        0
       ],
       "cpp": [
-        60,
+        65,
         0,
-        4,
-        11
+        10,
+        0
       ],
       "distinct_script_names": 74,
-      "distinct_tested": 63,
-      "scope": "Two disjoint fixed-PATH sets contain 48 and 15 distinct scripts. The selected editor and pinned upstream source each gave 59 PASS and four SKIP. The 75-entry inventory counts empty-note.sh twice. With LLD available, the first-RUNPATH version-definition case passes upstream and fails on the selected editor.",
+      "distinct_tested": 74,
+      "scope": "Full fixed-PATH run of every distinct script on the selected Lean and pinned C++ binaries. The 75-entry tally counts empty-note.sh twice. The earlier disjoint 48- and 15-script runs, zsh subset, and forced-LLD run retain their own profiles.",
       "version_definitions": {
         "receipt": "compact-editor/active-table-source/lld-first/occurrence-suite-extra/receipt.json.gz",
         "sha256": "8115a86aa4c644083360d1e1d74cc4beac311684a96c6e83173529a2fb19a573",
@@ -69,9 +69,11 @@
       }
     },
     "proof_release": "compact-editor/resolution-note/repeat/direct-version-occurrences.json",
-    "remaining_official_failures": [],
+    "remaining_official_failures": [
+      "invalid-elf.sh"
+    ],
     "proof_distribution": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "suite_receipt_sha256": "86eed274131fef2067da97ff447018aab5d4f5b2909f7fd1b81cc3fd37f3939d",
+    "suite_receipt_sha256": "e6f19f8a4545141208ead34a2071905b8b2453d063ba022e4706a7406de04444",
     "maintained_tests_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
     "maintained_run_scope": "All 238 child-process records matched on the preceding package driver. Four packaging groups on the current source ran 251 subprocesses using the selected native.",
     "conda_package": {
@@ -116,7 +118,7 @@
       "receipt": "compact-editor/active-table-source/lld-first/source-package/receipt.jsonl",
       "proof": "Wheel.construct returned the exact intermediate and final writes for two original executables, each with two path and ten dependency assignments. Moved programs returned 42 79. Withdrawing the new provider gave exit 127."
     },
-    "remaining_official_failures_scope": "Fixed-PATH executed cases. The separate LLD first-RUNPATH case fails on Lean and passes upstream."
+    "remaining_official_failures_scope": "Complete fixed-PATH run. With LLD available, verdef-relocate.sh also fails on the selected Lean and passes upstream."
   },
   "current_gate": {
     "status": "A corrected ordinary research command performs first RUNPATH with NODEFLIB on both two-absent LLD originals in either argv order and either sequence. The intermediate backing and page-indexed permissions jointly explain success. Enrolling the old debugger word blocks joint publication. The ELF package reader predicts versioned binding demands at startup and first call. The selected distribution remains 4533b4dbc, 7,571 lines. Demand with corrected permissions costs 7,689, retires zero writers and has no original-source public theorem for these new cases. A normally linked zlib checks the original debugger word. The clean permission mover and upstream make it exit 71; an alternative using both callback arrays runs that same client.",

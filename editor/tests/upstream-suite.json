@@ -32,7 +32,7 @@
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Cold source and selected native bind the ordered VERSYM occurrence reader to both Automake inputs.",
+    "compact_identity": "Selected native and checked upstream sources bind the complete fixed-PATH suite, the zsh subset, and the LLD version-definition case.",
     "compact_source_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
     "compact_proof_distribution_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
     "compact_maintained_tests_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
@@ -58,16 +58,17 @@
     },
     "PATH": "/usr/bin:/bin",
     "LC_ALL": "C",
-    "compiler_flags": "The fixed 48 and zsh profiles use the ordinary runner’s configured C++ build. The 15 fixed scripts and LLD use a separate C++ build with normalized debug paths.",
+    "compiler_flags": "The fixed 48 and zsh profiles use the ordinary runner\u2019s configured C++ build. The 15 fixed scripts and LLD use a separate C++ build with normalized debug paths.",
     "automake_environment": "PATCHELF_DEBUG=1; configured strip/nm/objdump/readelf/objcopy/strings"
   },
   "replay": {
     "commands": [
+      "python3 -B research/compact-editor/active-table-source/lld-first/release-ledger/full-fixed.py editor/.lake/build/bin/patchelf /path/to/full-fixed.json.gz",
       "Replay the 48-script ordinary profiles with the occurrence-review/ordinary.py recipe.",
       "Replay the 15 supplemental fixed-PATH scripts and separate LLD version case with occurrence-suite-extra/replay.py.",
       "Run python3 -B research/compact-editor/resolution-note/repeat/replay.py --status to authenticate the selected reports and release."
     ],
-    "notes": "Each native and its fixture set are recorded in the corresponding runner and receipt. The fixed and zsh 48-script C++ executable and the separately configured supplementary C++ build share the upstream source revision."
+    "notes": "The full fixed run restores and checks all 105 tracked test files. Separate receipts identify the historical 48- and 15-script fixtures and C++ binaries."
   },
   "executables": {
     "cpp": {
@@ -83,6 +84,11 @@
       "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
       "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
       "scope": "15-script fixed and one-script LLD runs"
+    },
+    "full_fixed_cpp": {
+      "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "scope": "Complete fixed-PATH run of all 74 distinct Automake scripts"
     }
   },
   "totals": {
@@ -94,37 +100,37 @@
     ],
     "combined_fixed_automake_entries": {
       "cpp": {
-        "PASS": 60,
+        "PASS": 65,
         "FAIL": 0,
-        "SKIP": 4,
-        "UNVERIFIED": 11,
+        "SKIP": 10,
+        "UNVERIFIED": 0,
         "total": 75
       },
       "compact": {
-        "PASS": 60,
-        "FAIL": 0,
-        "SKIP": 4,
-        "UNVERIFIED": 11,
+        "PASS": 64,
+        "FAIL": 1,
+        "SKIP": 10,
+        "UNVERIFIED": 0,
         "total": 75
       }
     },
     "distinct_scripts": {
       "cpp": {
-        "PASS": 59,
+        "PASS": 64,
         "FAIL": 0,
-        "SKIP": 4,
-        "UNVERIFIED": 11,
+        "SKIP": 10,
+        "UNVERIFIED": 0,
         "total": 74
       },
       "compact": {
-        "PASS": 59,
-        "FAIL": 0,
-        "SKIP": 4,
-        "UNVERIFIED": 11,
+        "PASS": 63,
+        "FAIL": 1,
+        "SKIP": 10,
+        "UNVERIFIED": 0,
         "total": 74
       }
     },
-    "scope": "Two disjoint fixed-PATH groups contain 48 and 15 scripts. The duplicate empty-note.sh entry accounts for a 60th PASS among 75 Automake entries. The 48-script zsh and one-script LLD runs have separate results.",
+    "scope": "Full fixed-PATH run of every distinct script on the selected Lean and pinned C++ binaries. The 75-entry tally counts empty-note.sh twice. The earlier disjoint 48- and 15-script runs, zsh subset, and forced-LLD run retain their own profiles.",
     "actual_automake_runs": {
       "packaging_fixed": {
         "candidate": {
@@ -189,6 +195,22 @@
           "total": 1,
           "make_exit": 0
         }
+      },
+      "full_fixed": {
+        "candidate": {
+          "PASS": 63,
+          "FAIL": 1,
+          "SKIP": 10,
+          "total": 74,
+          "make_exit": 2
+        },
+        "reference": {
+          "PASS": 64,
+          "FAIL": 0,
+          "SKIP": 10,
+          "total": 74,
+          "make_exit": 0
+        }
       }
     }
   },
@@ -226,7 +248,7 @@
     "tree_oid": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
     "checked_in_file_count_verified": 105,
     "arch_case_aliases": "The 48 packaging scripts include the 15 generated no-rpath architecture scripts. The 15 supplemental scripts include the compound PowerPC PIE case.",
-    "generated_fixtures": "Separate archived inventories of 191 fixture members bind the 48-script and 15-script runs."
+    "generated_fixtures": "The full fixed and two older fixed runs each record all 191 fixture members."
   },
   "baseline": {
     "git_object": "ad54bbbe1c35be9867a3e589302e2c02afc3aff7:editor/tests/upstream-suite.json",
@@ -236,7 +258,7 @@
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "Both releases give identical named results on the 63 observed fixed-PATH scripts, the 48 zsh scripts and the LLD version-definition script. The new fixed profile uses two disjoint Automake runs. The C++ executable differs between those runs."
+    "scope": "The existing 63 fixed-PATH, 48 zsh and separate LLD verdicts retain their earlier outcomes. The complete fixed-PATH run supplies outcomes for another 11 names."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -1151,9 +1173,9 @@
     ],
     [
       "executable-header-rewrite.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. See the recorded Automake log."
     ],
     [
       "executable-page-growth.sh",
@@ -1175,21 +1197,21 @@
     ],
     [
       "header-load-pht-growth.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. See the recorded Automake log."
     ],
     [
       "invalid-elf.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "PASS",
+      "FAIL",
+      "The selected executable accepted the input that the official diagnostic check expected it to reject."
     ],
     [
       "large-page-dynamic.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. SKIP: not a 32-bit binary"
     ],
     [
       "modify-execstack.sh",
@@ -1319,21 +1341,21 @@
     ],
     [
       "overlapping-segments-after-rounding.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "PASS",
+      "PASS",
+      "Passed in the complete fixed-PATH run."
     ],
     [
       "phdr-corruption.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "PASS",
+      "PASS",
+      "Passed in the complete fixed-PATH run."
     ],
     [
       "pht-collision.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "PASS",
+      "PASS",
+      "Passed in the complete fixed-PATH run."
     ],
     [
       "plain-fail.sh",
@@ -1373,9 +1395,9 @@
     ],
     [
       "remove-rld-map-rel.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. No MIPS_RLD_MAP_REL dynamic section entry, skipping"
     ],
     [
       "rename-dynamic-symbols.sh",
@@ -1433,9 +1455,9 @@
     ],
     [
       "set-rpath-rel-map.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. No MIPS_RLD_MAP_REL dynamic section entry, skipping"
     ],
     [
       "set-rpath.sh",
@@ -1451,9 +1473,9 @@
     ],
     [
       "short-first-segment.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "SKIP",
+      "SKIP",
+      "Fixed-PATH run skipped this script. skipping test: amd64 Linux required"
     ],
     [
       "shrink-rpath-with-allowed-prefixes.sh",
@@ -1481,9 +1503,9 @@
     ],
     [
       "too-many-strtab.sh",
-      "UNVERIFIED",
-      "UNVERIFIED",
-      "Outside the measured fixed-PATH profiles."
+      "PASS",
+      "PASS",
+      "Passed in the complete fixed-PATH run."
     ],
     [
       "verdef-relocate.sh",
@@ -1500,7 +1522,7 @@
   ],
   "supplementary_evidence": {
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The two linked Automake receipts cover 63 fixed scripts plus the overlapping zsh and LLD profiles. The current maintained four-group run records 251 subprocesses. Prior 238-call comparisons and historical Nix and Conda results retain their own source and binary identities.",
+    "scope": "The complete fixed run covers all 74 distinct upstream scripts. The ordinary zsh and forced-LLD runs have their own verdicts. The maintained current-source package run records 251 subprocesses. Historical test and package evidence retains its original binary identities.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1556,7 +1578,7 @@
     "previous_ordered_windows_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
     "previous_assignment_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
     "current_command": "../../research/compact-editor/active-table-source/lld-first/occurrence-review/ordinary/ordinary.json.gz",
-    "current_receipt": "../../research/compact-editor/active-table-source/lld-first/release-ledger/receipt.json.gz",
+    "current_receipt": "../../research/compact-editor/active-table-source/lld-first/release-ledger/complete-receipt.json.gz",
     "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-version-occurrences.json",
     "version_definitions": "../../research/compact-editor/active-table-source/lld-first/occurrence-suite-extra/receipt.json.gz",
     "previous_selected_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
@@ -1601,5 +1623,57 @@
       }
     },
     "scope": "Complete prior fixed profile for the fd0e939c8 and fa88d69b executables. The ledger object retains each historical row and its evidence."
+  },
+  "previous_partial_fixed": {
+    "ledger": "b61730774b9b9005131e295a0f918ff0b41bfca0:editor/tests/upstream-suite.json",
+    "receipt": "compact-editor/active-table-source/lld-first/release-ledger/receipt.json.gz",
+    "sha256": "86eed274131fef2067da97ff447018aab5d4f5b2909f7fd1b81cc3fd37f3939d",
+    "distinct_observed": 63,
+    "additional_distinct_in_full_run": {
+      "executable-header-rewrite.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "header-load-pht-growth.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "invalid-elf.sh": [
+        "PASS",
+        "FAIL"
+      ],
+      "large-page-dynamic.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "overlapping-segments-after-rounding.sh": [
+        "PASS",
+        "PASS"
+      ],
+      "phdr-corruption.sh": [
+        "PASS",
+        "PASS"
+      ],
+      "pht-collision.sh": [
+        "PASS",
+        "PASS"
+      ],
+      "remove-rld-map-rel.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "set-rpath-rel-map.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "short-first-segment.sh": [
+        "SKIP",
+        "SKIP"
+      ],
+      "too-many-strtab.sh": [
+        "PASS",
+        "PASS"
+      ]
+    }
   }
 }
