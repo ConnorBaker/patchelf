@@ -13,29 +13,30 @@ def components (path : ByteArray) (keepTrailingEmpty := false) : List ByteArray 
 def append (path component : ByteArray) : ByteArray :=
   if path.isEmpty then component else path.push 58 ++ component
 
-/-- Given the original C-string contents, probe outstanding NEEDED occurrences in source order.
-    Without a prefix restriction, empty components depend on process cwd. -/
+abbrev Selection := List ByteArray × Array ByteArray
+
+/-- Interpret one search directory for the imports that earlier directories did not supply. -/
+def visit [Monad m] (probe : ByteArray → m Bool) (prefixes : List ByteArray)
+    (trace : Option (ByteArray → m Unit)) (s : Selection) (dir : ByteArray) : m Selection := do
+  if (prefixes.isEmpty || !dir.isEmpty) && dir[0]? != some 47 then return (s.1,s.2.push dir)
+  unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
+    if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
+    return s
+  let rest ← s.1.filterM fun name => return !(← probe (dir.push 47 ++ name))
+  if rest.length == s.1.length then
+    if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
+    return s
+  return (rest,s.2.push dir)
+
+/-- For unrestricted lookup a singleton empty component denotes the process working directory. -/
+def render (ds : Array ByteArray) : ByteArray :=
+  let path := (ds.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+  if path.isEmpty && !ds.isEmpty then ":".toUTF8 else path
+
 def shrinkDirs [Monad m] (probe : ByteArray → m Bool) (dirs : List ByteArray)
     (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray := do
-  let mut pending := needed
-  let mut result := #[]
-  let unrestricted := prefixes.isEmpty
-  for dir in dirs do
-    let relative := (unrestricted || !dir.isEmpty) && dir[0]? != some 47
-    if !relative then
-      unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
-        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
-        continue
-      let base := dir.push 47
-      let rest ← pending.filterM fun name => return !(← probe (base ++ name))
-      if rest.length == pending.length then
-        if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
-        continue
-      pending := rest
-    result := result.push dir
-  if !unrestricted then return result.foldl append ByteArray.empty
-  if result.size == 1 && result[0]! == ByteArray.empty then return ":".toUTF8
-  return (result.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+  let (_,result) ← dirs.foldlM (visit probe prefixes trace) (needed,#[])
+  return if prefixes.isEmpty then render result else result.foldl append ByteArray.empty
 
 def shrink [Monad m] (probe : ByteArray → m Bool) (path : ByteArray)
     (needed prefixes : List ByteArray) (trace : Option (ByteArray → m Unit) := none) : m ByteArray :=

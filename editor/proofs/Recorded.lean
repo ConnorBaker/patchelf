@@ -52,20 +52,20 @@ private theorem filt {f : α → M σ Bool} {g : α → IO Bool} {j : α → m B
     | cons a xs ih => exact seq (h a) fun b => ih _
   exact seq (aux []) fun _ => ret _
 
-private theorem loop {f : α → β → M σ (ForInStep β)} {g : α → β → IO (ForInStep β)} {j : α → β → m (ForInStep β)} (h : ∀ a s, R src (f a s) (g a s) (j a s)) (xs : List α) (s : β) :
-    R src (forIn xs s f) (forIn xs s g) (forIn xs s j) := by
+private theorem fold {f : β → α → M σ β} {g : β → α → IO β} {j : β → α → m β}
+    (h : ∀ s a, R src (f s a) (g s a) (j s a)) (xs : List α) (s : β) :
+    R src (xs.foldlM f s) (xs.foldlM g s) (xs.foldlM j s) := by
   induction xs generalizing s with
   | nil => exact ret _
-  | cons a xs ih =>
-    simp only [List.forIn_cons]
-    exact seq (h a s) fun | .done _ => ret _ | .yield _ => ih _
+  | cons a xs ih => exact seq (h s a) ih
 
 private theorem shrinkR (src : ByteArray) (dirs : List ByteArray) (eligible : ByteArray → m Bool) (ns prefixes : List ByteArray) :
     R src (shrinkDirs (askM eligible : _ → M σ Bool) dirs ns prefixes) (shrinkDirs (fun p => provider src p none) dirs ns prefixes)
       (shrinkDirs eligible dirs ns prefixes) := by
   unfold shrinkDirs
-  refine seq (loop ?_ _ _) ?_
-  · intro d s
+  refine seq (fold ?_ _ _) ?_
+  · intro s d
+    unfold visit
     dsimp only
     repeat' first | split | apply ret | apply seq (filt ?_ _) | apply seq (get _ _) | intro
   · intro a; dsimp only; repeat' first | split | apply ret

@@ -6,13 +6,7 @@ abbrev State := (List ByteArray) × (Array ByteArray)
 private def yes (probe : ByteArray → Bool) (dir name : ByteArray) := probe (dir.push 47 ++ name)
 private def filtered (probe : ByteArray → Bool) (d : ByteArray) (ns : List ByteArray) :=
   ns.filter fun n => !(yes probe d n)
-private def step (probe : ByteArray → Bool) (s : State) (d : ByteArray) : State :=
-  if d[0]? != some 47 then ⟨s.1,s.2.push d⟩ else
-    let rest := filtered probe d s.1
-    if rest.length == s.1.length then s else ⟨rest,s.2.push d⟩
-def render (ds : Array ByteArray) : ByteArray :=
-  if ds.size == 1 && ds[0]! == ByteArray.empty then ":".toUTF8
-  else (ds.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+private abbrev step (probe : ByteArray → Bool) := visit (m := Id) probe [] none
 
 private theorem aux (f : α → Bool) (xs acc : List α) :
     List.filterAuxM (m := Id) f xs acc = (xs.filter f).reverse ++ acc := by
@@ -20,24 +14,20 @@ private theorem aux (f : α → Bool) (xs acc : List α) :
   | nil => rfl
   | cons a xs ih => cases h : f a <;> simp [List.filterAuxM,List.filter,h,ih] <;> rfl
 
+private theorem step_eq (p : ByteArray → Bool) (s : State) (d : ByteArray) :
+    step p s d = if d[0]? != some 47 then (s.1,s.2.push d) else
+      let rest := filtered p d s.1
+      if rest.length == s.1.length then s else (rest,s.2.push d) := by
+  have hf : (s.1.filterM (m := Id) fun n => return !(← p (d.push 47 ++ n))) = filtered p d s.1 := by
+    change (List.filterAuxM (m := Id) _ s.1 []).reverse = _
+    rw [aux,List.append_nil,List.reverse_reverse]; rfl
+  simp only [step,visit,List.isEmpty_nil,Bool.true_or,Bool.true_and,ite_true,hf]
+  split <;> rfl
+
 theorem calculation (p : ByteArray → Bool) (path : ByteArray) (ns : List ByteArray) :
     shrink (m := Id) p path ns [] =
       render (((components path true).foldl (step p) ⟨ns,#[]⟩).2) := by
-  simp only [shrink,shrinkDirs,List.isEmpty_nil,Bool.true_or,Bool.not_true,Bool.false_eq_true,ite_false,
-    Bool.true_and,ite_true]
-  generalize components path true = ds
-  generalize (⟨ns,#[]⟩ : State) = s
-  induction ds generalizing s with
-  | nil => rfl
-  | cons d ds ih =>
-    rw [List.forIn_cons,List.foldl_cons]
-    have hf : ∀ ns : List ByteArray, (ns.filterM (m := Id) (fun n => return !(← p (d.push 47 ++ n)))) = filtered p d ns := by
-      intro ns
-      change (List.filterAuxM (m := Id) (fun n => !p (d.push 47 ++ n)) ns []).reverse = _
-      rw [aux,List.append_nil,List.reverse_reverse]; rfl
-    simp only [hf, step]
-    by_cases here : d[0]? = some 47 <;> by_cases same : (filtered p d s.1).length = s.1.length <;>
-      simp [here,same,Bind.bind,Pure.pure] at * <;> apply ih
+  rw [List.foldl_eq_foldlM]; rfl
 
 private theorem selected (p : ByteArray → Bool) (hit : ByteArray → Bool) (name : ByteArray)
     (dirs : List ByteArray) (absolute : ∀ d ∈ dirs, d[0]? = some 47 → hit d = yes p d name)
@@ -57,7 +47,7 @@ private theorem selected (p : ByteArray → Bool) (hit : ByteArray → Bool) (na
       rcases s with ⟨ns,kept⟩
       by_cases hd : d[0]? = some 47 <;> by_cases same : (filtered p d ns).length = ns.length <;>
         cases hh : hit d <;> cases found : kept.toList.find? hit <;>
-        simp only [step,hd,bne_iff_ne,beq_iff_eq,same,
+        simp only [step_eq,hd,bne_iff_ne,beq_iff_eq,same,
           ↓reduceIte,List.find?_append,List.find?_cons,hh,List.find?_nil,
           Bool.false_eq_true,found,Option.or_some,Option.none_or,Option.some_or,
           Option.isSome_some,Option.isSome_none,or_true,or_false] at live ⊢ <;>
@@ -81,7 +71,7 @@ theorem closed (ok : ByteArray → Prop) (p : ByteArray → Bool) (ds : List Byt
     apply ih _ (fun x hx => good x (by simp [hx]))
     rcases s with ⟨pending,kept⟩
     have here := good d (by simp)
-    simp only [step]; split <;> first | split | skip
+    simp only [step_eq]; split <;> first | split | skip
     all_goals simp_all <;> grind
 
 end FirstProvider

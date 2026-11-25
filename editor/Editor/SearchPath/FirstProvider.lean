@@ -1,37 +1,24 @@
 import Editor.SearchPath.Selection
 import Init.Data.List.SplitOn.Lemmas
 namespace FirstProvider
+open Editor.SearchPath
 
-private def bytes (b : ByteArray) := b.data.toList
+private abbrev bytes (b : ByteArray) := b.data.toList
 private def arr (xs : List UInt8) : ByteArray := ⟨xs.toArray⟩
 /-- Empty RUNPATH supplies no directory; otherwise every colon delimits a search position. -/
 def directories (b : ByteArray) : List ByteArray :=
   if b.isEmpty then [] else ((bytes b).splitOn 58).map arr
 
-private theorem concat (xs : List ByteArray) (pre : ByteArray) :
-    bytes (xs.foldl (·++·) pre) = bytes pre ++ (xs.map bytes).flatten := by
-  induction xs generalizing pre with
-  | nil => simp
-  | cons d ds ih => rw [List.foldl_cons,ih]; simp [bytes,ByteArray.data_append]
-
-private theorem inter (ds : List ByteArray) :
-    bytes ((ds.intersperse ":".toUTF8).foldl (·++·) .empty) = [58].intercalate (ds.map bytes) := by
-  rw [concat]
-  change [] ++ _ = _
-  rw [List.nil_append]
-  unfold List.intercalate
+private theorem spelling (ds : List ByteArray) :
+    bytes ((ds.intersperse ":".toUTF8).foldl (· ++ ·) .empty) = [58].intercalate (ds.map bytes) := by
+  rw [←List.foldl_map_hom (g := bytes) (f' := List.append) (by simp [bytes, ByteArray.data_append])]
+  change _ = ((ds.map bytes).intersperse [58]).flatten
+  change ((ds.intersperse ":".toUTF8).map bytes).foldl (fun x y => x ++ id y) [] = _
+  rw [List.foldl_append_eq_append]; simp only [List.map_id_fun,List.nil_append]
   congr 1
   induction ds with
   | nil => rfl
-  | cons a rest ih => cases rest <;> simp_all; decide
-
-private theorem regular (ds : Array ByteArray) (nonempty : ds.toList ≠ [])
-    (clean : ∀ d ∈ ds.toList, (58 : UInt8) ∉ bytes d) :
-    let b := (ds.toList.intersperse ":".toUTF8).foldl (·++·) ByteArray.empty
-    ((bytes b).splitOn 58).map arr = ds.toList := by
-  dsimp only
-  rw [inter,List.splitOn_intercalate _ (by simpa using clean) (by simpa using nonempty)]
-  simp [List.map_map,Function.comp_def,arr,bytes]
+  | cons d ds ih => cases ds <;> simp_all; decide
 
 theorem rendered (ds : Array ByteArray) (hit : ByteArray → Bool)
     (clean : ∀ d ∈ ds.toList, (58 : UInt8) ∉ bytes d) :
@@ -40,30 +27,21 @@ theorem rendered (ds : Array ByteArray) (hit : ByteArray → Bool)
   cases ds with
   | nil => rfl
   | cons d rest =>
-    have decoded := regular ⟨d::rest⟩ (by simp) clean
-    dsimp only at decoded
-    unfold render directories
-    split
-    · rename_i singleton
-      have len : rest.length = 0 := by simpa using (Bool.and_eq_true_iff.mp singleton).1
-      have last : d = .empty := by
-        have e := (Bool.and_eq_true_iff.mp singleton).2
-        change (d.data == ByteArray.empty.data) = true at e
-        exact ByteArray.ext (beq_iff_eq.mp e)
-      subst d; obtain rfl := List.length_eq_zero_iff.mp len
-      change (([ByteArray.empty,ByteArray.empty] : List ByteArray).find? hit) = [ByteArray.empty].find? hit
+    let b := ((d::rest).intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+    have inv : ((bytes b).splitOn 58).map arr = d :: rest := by
+      rw [show bytes b = _ from spelling (d::rest),
+        List.splitOn_intercalate _ (by simpa using clean) (by simp)]
+      simp [List.map_map,Function.comp_def,arr,bytes]
+    by_cases h : b.isEmpty
+    · have hb : b = ByteArray.empty := by simpa [ByteArray.isEmpty] using h
+      have empty : bytes b = [] := hb ▸ rfl
+      rw [empty] at inv
+      change [ByteArray.empty] = d :: rest at inv
+      cases inv
+      change ([ByteArray.empty,ByteArray.empty].find? hit) = [ByteArray.empty].find? hit
       cases h : hit ByteArray.empty <;> simp [h]
-    · rename_i other
-      split
-      · rename_i empty
-        have emptyBytes (b : ByteArray) (hh : b.isEmpty = true) : bytes b = [] := by
-          rcases b with ⟨⟨xs⟩⟩; cases xs <;> first | rfl | contradiction
-        have bzero : (bytes ((⟨d::rest⟩ : Array ByteArray).toList.intersperse ":".toUTF8 |>.foldl (·++·) .empty)) = [] := by
-          exact emptyBytes _ empty
-        rw [bzero] at decoded
-        change [ByteArray.empty] = d::rest at decoded
-        cases decoded; exact (other (by decide)).elim
-      · rw [decoded]
+    · change (directories (if b.isEmpty && _ then _ else b)).find? hit = _
+      simpa [h,directories] using congrArg (List.find? hit) inv
 
 private theorem split_clean (xs acc : List UInt8) (free : (58 : UInt8) ∉ acc) :
     ∀ d ∈ List.splitOnPPrepend (· == 58) xs acc, (58 : UInt8) ∉ d := by
