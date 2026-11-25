@@ -1,0 +1,163 @@
+diff --git a/editor/Editor/Dynamic.lean b/editor/Editor/Dynamic.lean
+index d5747f2bf..2fcb21d8e 100644
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1,6 +1,6 @@
+ import Std.Data.Iterators.Producers.Range
+ import Editor.AreaQuery
+-import Editor.Header
++import Editor.DynamicRead
+ import Editor.StringPool
+ import Editor.Section
+ import Editor.Versions
+@@ -18,8 +18,7 @@ private abbrev E := Except String
+ private def require (ok : Bool) (why : String) : E Unit :=
+   if ok then pure () else throw why
+
+-private def unique (xs : List α) (why : String) : E α :=
+-  match xs with | [x] => .ok x | _ => .error why
++private abbrev unique {α : Type} := @single α
+
+ open Header (Area Entry)
+
+@@ -28,25 +27,6 @@ private structure Row where
+   value : Nat
+   operand : Nat
+
+-abbrev WordRow := Nat × Nat
+-
+-def cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow := do
+-  let s := 2*f.width
+-  let cell := bytes.extract (i*s) ((i+1)*s)
+-  return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
+-
+-def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → (requireNull : Bool := true) → E (List WordRow)
+-  | 0, _, acc, strict => if strict then .error "unterminated DYNAMIC" else .ok acc.reverse
+-  | n+1, i, acc, strict => do
+-    let r ← cellAt f bytes i
+-    if r.1 == 0 then return (r::acc).reverse
+-    scanWords f bytes n (i+1) (r::acc) strict
+-
+-def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
+-  let stride := 2*f.width
+-  require (bytes.size % stride == 0) "invalid DYNAMIC extent"
+-  scanWords f bytes (bytes.size/stride) 0 []
+-
+ abbrev namedScope := Section.scope
+ private abbrev namedIn? (scope : Section.Scope) (s : String) := scope.lookup? s.toUTF8
+ def namedIn (scope : Section.Scope) (s : String) :=
+@@ -131,11 +111,7 @@ private structure Image where
+   active : List Row
+   pool : ByteArray
+
+-private def mapped (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
+-  let p ← unique (ps.toList.filter fun p => p.kind == 1 &&
+-    target.overlaps ⟨p.va,p.extent⟩) "missing or ambiguous runtime LOAD"
+-  require ((Area.mk p.va p.file.len).covers target && p.file.len ≤ p.extent) "unbacked runtime table"
+-  return (p,p.file.pos + (target.pos-p.va))
++private abbrev mapped := mappedFile
+
+ /-- A declared file origin supplies this runtime read in every compatible page
+     world. The effective last LOAD can override the declared owner's page. -/
+diff --git a/editor/Editor/DynamicRead.lean b/editor/Editor/DynamicRead.lean
+new file mode 100644
+index 000000000..aebd0b885
+--- /dev/null
++++ b/editor/Editor/DynamicRead.lean
+@@ -0,0 +1,38 @@
++import Editor.Header
++
++namespace Editor.Dynamic
++open Header (Area Entry)
++private abbrev E := Except String
++
++private def require (ok : Bool) (why : String) : E Unit :=
++  if ok then pure () else throw why
++
++def single (xs : List α) (why : String) : E α :=
++  match xs with | [x] => .ok x | _ => .error why
++
++abbrev WordRow := Nat × Nat
++
++def cellAt (f : Header.Format) (bytes : ByteArray) (i : Nat) : E WordRow := do
++  let s := 2*f.width
++  let cell := bytes.extract (i*s) ((i+1)*s)
++  return (← f.read cell 0 f.width, ← f.read cell f.width f.width)
++
++def scanWords (f : Header.Format) (bytes : ByteArray) : Nat → Nat → List WordRow → (requireNull : Bool := true) → E (List WordRow)
++  | 0, _, acc, strict => if strict then .error "unterminated DYNAMIC" else .ok acc.reverse
++  | n+1, i, acc, strict => do
++    let r ← cellAt f bytes i
++    if r.1 == 0 then return (r::acc).reverse
++    scanWords f bytes n (i+1) (r::acc) strict
++
++def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
++  let stride := 2*f.width
++  require (bytes.size % stride == 0) "invalid DYNAMIC extent"
++  scanWords f bytes (bytes.size/stride) 0 []
++
++def mappedFile (ps : Array Entry) (target : Area) : E (Entry × Nat) := do
++  let p ← single (ps.toList.filter fun p => p.kind == 1 &&
++    target.overlaps ⟨p.va,p.extent⟩) "missing or ambiguous runtime LOAD"
++  require ((Area.mk p.va p.file.len).covers target && p.file.len ≤ p.extent) "unbacked runtime table"
++  return (p,p.file.pos + (target.pos-p.va))
++
++end Editor.Dynamic
+--- a/research/denotation/package-binding/ElfInput.lean
++++ b/research/denotation/package-binding/ElfInput.lean
+@@ -1,8 +1,9 @@
+ import PackageBinding
+-import Editor.Dynamic
++import Editor.DynamicRead
++import Editor.Section
++import Editor.Versions
+ import Editor.SearchPath
+ import Editor.SymbolHash
+-import Batteries.Tactic.OpenPrivate
+
+ /-! A direct AArch64 package view on 4 KiB pages. RUNPATH expansion and provider scope
+ come from the supplied world. Call-site enrollment supplies the destination of a working
+@@ -12,12 +13,12 @@
+ [AArch64 eager PLT relocation](https://github.com/bminor/glibc/blob/glibc-2.39/sysdeps/aarch64/dl-machine.h#L178-L183) -/
+ namespace PackageBinding.ElfInput
+ open Editor Header
+-open private mapped unique from Editor.Dynamic
++open Editor.Dynamic (mappedFile single)
+ private abbrev E := Except String
+
+ /-- Read a complete file-backed virtual interval in the 4 KiB runtime mapping. -/
+ private def region (ps : Array Entry) (va size : Nat) : E Area := do
+-  let (_,off) ← mapped ps ⟨va,size⟩
++  let (_,off) ← mappedFile ps ⟨va,size⟩
+   unless filePagesWith ps 4096 (fun flags => flags &&& 4 != 0) off va size do throw "unreadable mapped interval"
+   return ⟨off,size⟩
+
+@@ -47,12 +48,12 @@
+   let f := format b
+   let (_,ps) ← Section.rows b true
+   unless f.wide && !f.big && (← f.read b 18 2) == 183 && compatible ps 4096 do throw "outside AArch64 ELF64 profile"
+-  let dyn ← unique (ps.toList.filter (·.kind == 2)) "ambiguous PT_DYNAMIC"
++  let dyn ← single (ps.toList.filter (·.kind == 2)) "ambiguous PT_DYNAMIC"
+   let table ← region ps dyn.va dyn.file.len
+   unless table == dyn.file do throw "PT_DYNAMIC file and runtime views differ"
+   let rows ← Dynamic.wordsIn f (table.bytes b)
+   let values := fun (tag : Nat) => rows.filterMap fun (k,x) => if k == tag then some x else none
+-  let one := fun t => unique (values t) "missing or duplicate dynamic tag"
++  let one := fun t => single (values t) "missing or duplicate dynamic tag"
+   let pool := (← region ps (← one 5) (← one 10)).bytes b
+   let needed ← (values 1).mapM (StringPool.lookup pool)
+   unless needed.all (fun n => !n.isEmpty && !n.data.contains 47) &&
+@@ -76,11 +77,11 @@
+       unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
+       unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
+       let slot ← f.read b (← region ps (vers+2*ordinal) 2).pos 2
+-      let (_,flags,owner,name) ← unique (versions.filter (·.1 == slot)) "unresolved version slot"
++      let (_,flags,owner,name) ← single (versions.filter (·.1 == slot)) "unresolved version slot"
+       unless slot > 1 && flags == 0 && !name.isEmpty do throw "unsupported import version"
+       imports := imports.push (query, Import.mk owner symbol name)
+   let observed ← watched.mapM fun n => do
+-    return (← unique (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
++    return (← single (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
+   return ⟨paths.flatMap (SearchPath.components · true),observed,needed,
+     versions.filterMap fun (_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
+ /-- Read a direct RUNPATH package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
