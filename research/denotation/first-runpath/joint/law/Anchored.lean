@@ -1,3 +1,4 @@
+import Batteries.Data.List.Perm
 import Editor.DynamicPrefixProof
 
 namespace Anchored
@@ -36,6 +37,30 @@ theorem stopAt {f : Format} {b : ByteArray} {n k : Nat} {rows : List WordRow}
   obtain ⟨live,value,rfl,_,stop⟩ := decoded _ _ _ _ _ _ read
   have eq : live.length = k := by simpa using len
   exact ⟨value,by simpa [eq] using stop⟩
+
+/-- A stopped table whose reader admits only the enrolled tags must end before a
+    cell carrying a foreign tag. This bounds all supersets of the required tag
+    multiset, irrespective of row order, extra permitted rows and operands. -/
+theorem capacity {f : Format} {b : ByteArray} {n k : Nat} {rows : List WordRow}
+    {required allowed : List Nat}
+    (size : b.size = n*(2*f.width)) (read : wordsIn f b = .ok rows)
+    (barrier : ∀ r, cellAt f b k = .ok r → r.1 ∉ allowed)
+    (admitted : ∀ r ∈ rows, r.1 ∈ allowed)
+    (retain : List.Subperm required (rows.map Prod.fst)) : required.length ≤ k := by
+  have enough := retain.length_le
+  rw [List.length_map] at enough
+  rw [words_of_scan _ _ _ size] at read
+  obtain ⟨live,last,h,cells,stop⟩ := decoded _ _ _ _ _ _ read
+  simp only [List.reverse_nil, List.nil_append, Nat.zero_add] at h cells stop
+  subst rows
+  by_cases fits : required.length ≤ k
+  · exact fits
+  have bound : k ≤ live.length := by simp at enough; omega
+  exfalso
+  by_cases inside : k < live.length
+  · exact barrier _ (cells k inside) (admitted _ (List.mem_append_left _ (List.getElem_mem ..)))
+  · have eq := Nat.le_antisymm bound (Nat.le_of_not_gt inside)
+    exact barrier _ (by simpa [eq] using stop) (admitted _ (by simp))
 
 /-- A DEBUG operand anchored at its old address fixes the cell alignment. Every earlier
     active base then overlays the two array words just below the compiled root. -/
