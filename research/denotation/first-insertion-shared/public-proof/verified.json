@@ -1,0 +1,52 @@
+{
+  "release": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+  "sdk": "4.36.0-rc2",
+  "batteries": "4af7237d146261353907b06a01b6f3fc06cfa067",
+  "modules": {
+    "PublicDebug": "4ab051cd6772b0aebf39151e52cb088f2bfba3ae4a272a8aedbfdd767be3b634",
+    "ResidentName": "acf01f5f92840eb44de6fe442485b8d3356c8b33902020ba1eecc119c011be64"
+  },
+  "kernel_checked": [
+    "CommandLaw.debug_fromSource",
+    "residentRunpath"
+  ],
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "versions": {
+    "release": {
+      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff"
+    },
+    "splice": {
+      "native": "81ef4e0b917d3eae66e8ec0edced93ab0932a58ae248ae72b9e45a51147e6b62",
+      "patch": "d1455fb2231041cdf052f951a6c780c692e568129e8706131b9cda87618c67da"
+    },
+    "table-first": {
+      "native": "0bfe62d7f81fc6f7bf63d1bde297cffb9f3e276b9b092e6a72e1ac13d8e29e84",
+      "patch": "122c551037fa151b3e34e6bc3c551ae3671eadab7d51165266bf64819653ffc0"
+    }
+  },
+  "same_replay_on_all_three": [
+    "named e7916b097dc2422dc3963e6125432617073bc85a66fed91691d76af763e2f463",
+    "head cut; 25 stopped rows; absent DEBUG; permitted",
+    "resident lib at 175; elected original and predicted names",
+    "in-place --add-debug-tag 0 a19552088a756e60bbb577ec5e9791b5e53b9232ec9d43cee10a158726fb5299",
+    "in-place --set-rpath lib 0 45fcdf43640304bbdba29b981364ef8d7240bf4b869244646876fff3d99a5df1",
+    "renamed 41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18",
+    "head cut; 25 stopped rows; absent DEBUG; permitted",
+    "no named .dynstr owner",
+    "in-place --add-debug-tag 0 fc0d1151400ca8685ebe132ed441913f246c7a70b15aebb130dd656cf7548e8e",
+    "in-place --set-rpath lib 1 41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18"
+  ],
+  "demand_existing_cold_build": {
+    "Main.lean": "47cb376a2f3bbe9779c7a37628c4c3f76e32a286af6111c81322f4405e24285d",
+    "Editor/FirstRunpath.lean": "7b512b2e159cb62e7abd9e3e5379c525362072719705556961f1b3efe52f4521",
+    ".lake/build/bin/patchelf": "7c600f642d5bda533ad0b0848f068608ee09f0faeff2e6ebad68e474484348f7",
+    "proof_adjustment": "Add FirstRunpath.insert to the simp arguments in the fileEdit proof of CommandLaw.debug_fromSource.",
+    "PublicDebug": "781145ac809333c2ac33d9bea458b34130305ca4a4862d61c6e1a5879f4e82d9",
+    "ResidentName": "acf01f5f92840eb44de6fe442485b8d3356c8b33902020ba1eecc119c011be64",
+    "kernel": "both modules passed; native fixture not replayed for this build"
+  }
+}
