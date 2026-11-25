@@ -22,7 +22,8 @@ def visit [Monad m] (probe : ByteArray → m Bool) (prefixes : List ByteArray)
   unless prefixes.isEmpty || prefixes.any (fun p => dir.extract 0 p.size == p) do
     if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH because of non-allowed prefix".toUTF8)
     return s
-  let rest ← s.1.filterM fun name => return !(← probe (dir.push 47 ++ name))
+  let base := dir.push 47
+  let rest ← s.1.filterM fun name => return !(← probe (base ++ name))
   if rest.length == s.1.length then
     if let some log := trace then log ("removing directory '".toUTF8 ++ dir ++ "' from RPATH".toUTF8)
     return s
