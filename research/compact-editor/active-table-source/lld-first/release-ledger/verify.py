@@ -88,17 +88,48 @@ def reports(receipt, research):
                 groups["version_definition_lld"][role] = summary({"verdef-relocate.sh":result}, run["make_status"])
     return fixed, groups, tested
 
+def release_profiles(receipt, research):
+    bind = receipt["profiles"]
+    report = archive(research/bind["path"], bind["sha256"])
+    require(report["source"] == receipt["source"] and report["upstream"] == receipt["upstream"],
+            "profile source differs")
+    require(report["fixed_environment"] == {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"},
+            "profile environment differs")
+    groups = {"packaging_zsh":{}, "version_definition_lld":{}}
+    lld = {}
+    for role, native in (("candidate", receipt["binary"]), ("reference", bind["reference"])):
+        run = report["zsh"][role]
+        _, counts = read_run(run["run"], run["logs"], native, 48)
+        names = research/"compact-editor/raw-provider/nix-fixup/multiple/release-matrix/extent-fd0e939c8/ordinary-scripts.txt"
+        require(set(run["run"]["tests"]) == set(names.read_text().splitlines()), "zsh test membership differs")
+        groups["packaging_zsh"][role] = counts
+        case = report["lld"][role]
+        result = verdict(case["trs"])
+        require(report["natives"][role] == native and case["make_status"] == (2 if result == "FAIL" else 0)
+                and any(s.startswith(result+" verdef-relocate.sh (") for s in case["script_observations"]),
+                "LLD run differs from native or script log")
+        groups["version_definition_lld"][role] = summary({"verdef-relocate.sh":result}, case["make_status"])
+        lld[role] = result
+    return {"candidate":{}, "reference":{}}, groups, lld
+
 def verify(receipt, suite, selected, research):
-    fixed, groups, lld = reports(receipt, research)
+    if "profiles" in receipt:
+        fixed, groups, lld = release_profiles(receipt, research)
+        extra = receipt["profiles"]
+        cpp = extra["reference"]
+    else:
+        fixed, groups, lld = reports(receipt, research)
+        extra = receipt["extra"]
+        cpp = receipt["ordinary"]["reference"]
     bind = selected["upstream_tests"]["version_definitions"]
-    require(bind["receipt"] == receipt["extra"]["path"] and bind["sha256"] == receipt["extra"]["sha256"]
-            and bind["cpp_native"] == receipt["extra"]["reference"], "version receipt differs")
+    require(bind["receipt"] == extra["path"] and bind["sha256"] == extra["sha256"]
+            and bind["cpp_native"] == extra["reference"], "version receipt differs")
     require(Path(suite["supplementary_evidence"]["version_definitions"]).name == Path(bind["receipt"]).name and
             (research.parent / "editor/tests" / suite["supplementary_evidence"]["version_definitions"]).resolve() ==
             (research / bind["receipt"]).resolve(), "ledger version receipt differs")
     require({"lean":lld["candidate"], "cpp":lld["reference"]} == bind["lld"], "LLD verdict differs from selected plan")
-    require(suite["executables"]["cpp"]["sha256"] == receipt["ordinary"]["reference"] and
-            suite["executables"]["version_definition_cpp"]["sha256"] == receipt["extra"]["reference"], "reference native differs from suite")
+    require(suite["executables"]["cpp"]["sha256"] == cpp and
+            suite["executables"]["version_definition_cpp"]["sha256"] == extra["reference"], "reference native differs from suite")
     source = suite["source"]
     revision = receipt["source"]
     git = lambda *args: subprocess.check_output(["git","-C",research.parent,*args])
@@ -106,7 +137,15 @@ def verify(receipt, suite, selected, research):
     maintained_path = research.parent / "editor/tests" / evidence["current_maintained"]
     maintained = archive(maintained_path, evidence["current_maintained_sha256"])
     actual = maintained["profiles"]["current"]
-    calls = archive(maintained_path.with_name("maintained-calls.json.gz"), maintained["calls_sha256"])["current"]
+    traces = archive(maintained_path.with_name(maintained.get("calls_file","maintained-calls.json.gz")), maintained["calls_sha256"])
+    calls = traces["current"]
+    if "cross_comparison" in maintained:
+        guest = maintained["cross_comparison"]["runs"]
+        require(calls == traces["previous"] and len(calls) == maintained["same_records"], "maintained call traces differ")
+        require(guest["candidate"]["native"] == receipt["binary"] and guest["previous"]["native"] == maintained["same_previous_native"]
+                and all(g["code"] == 0 for g in guest.values())
+                and all(guest["previous"][k] == guest["candidate"][k] for k in ("stdout","stderr"))
+                and "skip" not in guest["candidate"]["stdout"].lower(), "guest comparison differs")
     require(actual["source"] == revision and actual["tool"] == receipt["binary"] and actual["status"] == 0
             and actual["test_source"] == source["compact_maintained_tests_commit"]
             and actual["test_tree"] == source["compact_maintained_tests_tree"] == git("rev-parse",actual["test_source"]+":editor/tests").decode().strip()
@@ -130,6 +169,12 @@ def verify(receipt, suite, selected, research):
             and report["driver"] == hashlib.sha256(driver.read_bytes()).hexdigest()
             and report["environment"] == {"LC_ALL":"C","PATH":"/usr/bin:/bin","ITERS":"25","SEED":"2085591"},
             "full fixed source tree, driver or environment differs")
+    if "candidate_only_driver" in report:
+        all_roles = b'for name in ("reference","previous","candidate"):'
+        original = driver.read_bytes()
+        restricted = original.replace(all_roles, b'for name in ("candidate",):')
+        require(original.count(all_roles) == 1 and report["candidate_only_driver"] == hashlib.sha256(restricted).hexdigest(),
+                "candidate runner differs beyond role selection")
     members = git("ls-tree","-r","--name-only",receipt["upstream"],"tests").decode().splitlines()
     require(len(members) == 105 and len(report["fixtures"]) == 191, "full fixed fixture inventory differs")
     for filename in members:
@@ -143,6 +188,12 @@ def verify(receipt, suite, selected, research):
                 and counts["make_exit"] == (2 if counts["FAIL"] else 0), "incomplete full fixed run")
         require(all(cases[k] == v for k,v in fixed[role].items()), "full and historical fixed profiles differ")
         groups["full_fixed"][role], fixed[role] = counts, cases
+    if "previous" in report["roles"]:
+        previous = report["roles"]["previous"]
+        cases, _ = read_run(previous["run"], previous["logs"], report["previous"], len(set(entries)))
+        require(previous["run"]["restored_source_blobs"] == len(members)
+                and report["previous"] == suite["baseline"]["native_sha256"] and cases == fixed["candidate"],
+                "complete predecessor comparison differs")
     require(groups == suite["totals"]["actual_automake_runs"], "measured profile counts differ from ledger")
     for role, column, name in (("candidate",2,"compact"),("reference",1,"cpp")):
         expected = fixed[role]
