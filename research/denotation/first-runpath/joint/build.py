@@ -2,12 +2,38 @@
 import json
 from pathlib import Path
 import runpy
+import struct
 import subprocess
 import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
 reference = runpy.run_path(str(HERE.parent/"construction/replay.py"))
+
+
+def alignment_controls(work, native, original, reason):
+    h, run = reference["h"], reference["run"]
+    source = original.read_bytes()
+    _, shoff, _, ss = h["directory"](source)
+    arr, = [i for i,s in ss if s[1] == 15]
+    pool, = [s[6] for _,s in ss if s[1] == 6]
+    changed, out = work/"alignment-input", work/"alignment-output"
+    results = []
+    for index, alignment, accepted in [(arr,0,True), (pool,32,False)]:
+        assert ss[index][1][3] % max(1,alignment) == 0
+        data = bytearray(source)
+        struct.pack_into("<Q",data,shoff+index*64+48,alignment)
+        changed.write_bytes(data)
+        out.write_bytes(b"sentinel")
+        result = run(native,"--set-rpath",reference["path"],"--output",out,changed,check=False)
+        if accepted:
+            assert result.returncode == 0
+            section = h["directory"](out.read_bytes())[3][index][1]
+            assert section[8] == 0 and section[3] % 8 == 0
+        else:
+            assert result.returncode == 1 and result.stderr == reason and out.read_bytes() == b"sentinel"
+        results.append([index,alignment,result.returncode,reference["digest"](out)])
+    return results
 
 
 def check(work, native):
@@ -38,7 +64,8 @@ def check(work, native):
         "selected":reference["native_cost"](selected),"candidate":reference["native_cost"](native),
         "original":reference["digest"](original),"emitted":reference["digest"](output),"bytes":output.stat().st_size,
         "verdef":[h["versions"](x) for x in [original, output]],"script":case.stdout.decode().splitlines(),
-        "page_bytes_file_offset_va_value_protected":mapped.splitlines(),"both_refuse":reason.decode().strip()}
+        "page_bytes_file_offset_va_value_protected":mapped.splitlines(),"both_refuse":reason.decode().strip(),
+        "declared_alignments_section_alignment_exit_output":alignment_controls(work,native,original,reason)}
 
 
 if __name__ == "__main__":

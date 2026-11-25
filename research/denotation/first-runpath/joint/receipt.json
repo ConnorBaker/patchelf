@@ -2,9 +2,9 @@
   "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
   "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "source_hashes": {
-    "FirstRunpath.lean": "09ced741e0d108255387740b344b5a74a93159c3241a9fafb213d7a30cec0812",
+    "FirstRunpath.lean": "958969dbebf1fcd5821d190145b1abae2437980c895afddccf003a321b5caaa0",
     "entry.patch": "623ee6142fff9bea594a5a7737a5beb063fc0fb4f841079a34f9cd42ff83c82a",
-    "Mapping.lean": "84c4c7be579bb968fb8a7136ff5c1382d936d00e9cca6bcf3041b7f0c7fc24b6"
+    "Mapping.lean": "7f022ad4458661a96a25bb9e47ca4cde1ee40b10b20a2e0a09d50dc20810c73e"
   },
   "selected": {
     "bytes": 8918568,
@@ -33,8 +33,8 @@
     "native_adapter": 120
   },
   "candidate": {
-    "bytes": 8993536,
-    "sha256": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+    "bytes": 8996976,
+    "sha256": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
     "project_sources": [
       "Main.lean",
       "Editor/Header.lean",
@@ -56,7 +56,7 @@
       "Editor/Stack.lean",
       "Editor/Output.lean"
     ],
-    "project_lean_lines": 4284,
+    "project_lean_lines": 4289,
     "native_adapter": 120
   },
   "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
@@ -79,5 +79,19 @@
     "32768 67880 2230568 2164912 false",
     "65536 67880 2230568 2164912 false"
   ],
-  "both_refuse": "patchelf: no suitable startup DYNAMIC mapping"
+  "both_refuse": "patchelf: no suitable startup DYNAMIC mapping",
+  "declared_alignments_section_alignment_exit_output": [
+    [
+      19,
+      0,
+      0,
+      "1e717d8c244f1b4ba2f2598e6e87da90fd07eb800675f8eec0e6ef241fb66436"
+    ],
+    [
+      9,
+      32,
+      1,
+      "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+    ]
+  ]
 }

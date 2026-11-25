@@ -81,7 +81,12 @@ def realize (src path : ByteArray) : Except String ByteArray := do
     let moved := if s.base == arr.base then some (arr.va-8,delta+arr.file.pos-8,arr.file.len+8)
       else if s.base == str.base then some (va+defs.size,pos+defs.size,pool.size)
       else if s.base == ver.base then some (va,pos,defs.size) else none
-    if let some (a,o,n) := moved then ws := ws ++ [put s.base 16 a,put s.base 24 o,put s.base 32 n]
+    if let some (a,o,n) := moved then
+      let alignment := if s.base == arr.base && s.alignment != 0 then s.alignment.gcd a else s.alignment
+      unless s.alignment &&& (s.alignment-1) == 0 && s.va%(max 1 s.alignment) == 0 &&
+        a%(max 1 alignment) == 0 && (s.base != arr.base || a%f.width == 0) do throw "unaligned section"
+      ws := ws ++ [put s.base (f.rowAddress false) a,put s.base (f.rowOffset false) o,
+        put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
   let out := emit (src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
   let old ← observe src

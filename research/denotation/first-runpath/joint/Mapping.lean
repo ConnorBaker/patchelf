@@ -17,6 +17,9 @@ def main (args : List String) : IO Unit := do
   let (old,ro,ps,_) ← IO.ofExcept (cells a)
   let (arr,fresh,qs,target) ← IO.ofExcept (cells b)
   let rows ← IO.ofExcept (prefixWords a)
+  let aligned := if old.alignment == 0 then 0 else old.alignment.gcd arr.va
+  unless arr.alignment == aligned && arr.va % (max 1 aligned) == 0 && arr.va % 8 == 0 do
+    throw (IO.userError "section alignment differs from the anchored array placement")
   unless rows.filter (·.1 == 13) == [(13,target)] && arr.va+8 == old.va &&
     arr.file.len == old.file.len+8 && b.extract (arr.file.pos+8) arr.file.stop == old.file.bytes a do
     throw (IO.userError "prepended function or retained cells differ")
