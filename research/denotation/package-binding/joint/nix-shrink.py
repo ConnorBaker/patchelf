@@ -6,6 +6,7 @@ import os
 import runpy
 import shutil
 import subprocess as sp
+import sys
 import tarfile
 import tempfile
 
@@ -231,8 +232,28 @@ def observed(work, file, provider):
         result["inflate_and_zlibVersion_provider"] = "$PREFIX/lib/" + provider.name
     return result
 
+def trace(work, native):
+    """See which pure computation the unchanged command actually enters."""
+    script = work / "branch.gdb"
+    commands = ["set pagination off", "set disable-randomization off"]
+    for fn, mark in [("JointSpelling_realize","REALIZE"), ("FixedSpelling_install","INSTALL")]:
+        commands.extend(["break lp_elf__editor_" + fn, "commands", "silent", "echo " + mark + "\\n", "continue", "end"])
+    script.write_text("\n".join([*commands, "run", ""]))
+    outcomes = {}
+    for label, source, wanted in [("unchanged", P["SOURCE"], set()), ("changed", work/"private.so", {"REALIZE","INSTALL"}),
+                                   ("fallback", work/"legacy-source.so", {"REALIZE"})]:
+        output = work / "trace-input.so"
+        shutil.copyfile(source, output)
+        p = cmd("gdb", "-nx", "-q", "--batch", "-x", script, "--args", native, "--shrink-rpath", output)
+        marks = [s for s in p.stdout.splitlines() if s in {"REALIZE","INSTALL"}]
+        assert "exited normally" in p.stdout and set(marks) == wanted
+        outcomes[label] = marks
+    return outcomes
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="patchelf-nix-hook-") as tmp:
         w = Path(tmp)
         native = build(w)
-        print(json.dumps({"support":costs(native,w), "cases":benchmark(w,native)}, indent=2))
+        results = {"support":costs(native,w), "cases":benchmark(w,native)}
+        print(json.dumps(trace(w,native) if sys.argv[1:] == ["--trace"] else results, indent=2))
