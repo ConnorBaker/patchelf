@@ -1,0 +1,53 @@
+{
+  "native_sha256": "81ef4e0b917d3eae66e8ec0edced93ab0932a58ae248ae72b9e45a51147e6b62",
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "machine": "aarch64",
+  "str_index": 175,
+  "dynamic_offset": 65008,
+  "live_count": 24,
+  "original_debug_ordinal": 13,
+  "results": [
+    {
+      "dynstr_named": true,
+      "request": "DEBUG",
+      "original_sha256": "e7916b097dc2422dc3963e6125432617073bc85a66fed91691d76af763e2f463",
+      "original_guest": "1 -1 73",
+      "exit": 0,
+      "output_sha256": "a19552088a756e60bbb577ec5e9791b5e53b9232ec9d43cee10a158726fb5299",
+      "guest": "21 1 73"
+    },
+    {
+      "dynstr_named": true,
+      "request": "SET",
+      "original_sha256": "e7916b097dc2422dc3963e6125432617073bc85a66fed91691d76af763e2f463",
+      "original_guest": "1 -1 73",
+      "exit": 0,
+      "output_sha256": "45fcdf43640304bbdba29b981364ef8d7240bf4b869244646876fff3d99a5df1",
+      "guest": "29 -1 73"
+    },
+    {
+      "dynstr_named": false,
+      "request": "DEBUG",
+      "original_sha256": "41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18",
+      "original_guest": "1 -1 73",
+      "exit": 0,
+      "output_sha256": "fc0d1151400ca8685ebe132ed441913f246c7a70b15aebb130dd656cf7548e8e",
+      "guest": "21 1 73"
+    },
+    {
+      "dynstr_named": false,
+      "request": "SET",
+      "original_sha256": "41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18",
+      "original_guest": "1 -1 73",
+      "exit": 1,
+      "stderr": "patchelf: cannot find section '.dynstr'. The input file is most likely statically linked"
+    }
+  ],
+  "no_interpreter": {
+    "original_sha256": "b3a2fc731eeb3613d7ca57e8ec519db2b3935f81607b477231e62279b9fd8479",
+    "debug_sha256": "2a451016a285aae98592062cabdc1b28299408e504909ce9ff36e74f6dcefd7b",
+    "original_guest": 40,
+    "debug_guest": 41,
+    "set_stderr": "patchelf: requires one DT_STRSZ"
+  }
+}
