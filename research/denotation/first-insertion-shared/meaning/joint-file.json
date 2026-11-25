@@ -1,0 +1,99 @@
+{
+  "command": {
+    "sha256": "081165bfeab00d3821cc4e701eb54d6aa116a609e363f2edb078ffdb36f9959f",
+    "lines": {
+      "ordinary": 4334,
+      "product_proofs": 646,
+      "proof_clients": 2477,
+      "cpp": 120,
+      "lake": 18,
+      "proof_support": 125,
+      "total": 7720
+    },
+    "source_bytes": {
+      "ordinary": 240812,
+      "product_proofs": 37587,
+      "proof_clients": 151360,
+      "cpp": 4966,
+      "lake": 522,
+      "proof_support": 4556,
+      "total": 439803
+    }
+  },
+  "proof_bindings": {
+    "JointWords": {
+      "source": "546cffba0f29107e23bf9332b8f99c2312bddea3a21be1325ff004ac46156b4e",
+      "olean": "429eda5c3964ab8feb76efc04c4325b7928be64319ae2bf9d16dca45f41418b6"
+    },
+    "JointFile": {
+      "source": "2d313740358f2741a0d52dd34436f917be5d3187944d8b9b592d0eba1f9ddc66",
+      "olean": "a2300120c1d87d7d012452513636908bd18990962ddefe5c127c8e069136ffd9"
+    }
+  },
+  "proof_lines": {
+    "JointWords": 38,
+    "JointFile": 143
+  },
+  "cases": {
+    "vexe": {
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "intermediate": "4b571bc77f34b4a0263df3fc953771f9ccabc4489e979d1986850ddb5d39ecce",
+      "output": "eaca783ae6d293f571146e9c54a84b29b228adfbbce9a7ea02d35efd5fe81293",
+      "predicted": [
+        26,
+        23,
+        14,
+        15,
+        2230616
+      ]
+    },
+    "zlib-first": {
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "intermediate": "b9bcb0cbc81d1efcc7cbb3792196f4254e15f548e7029ebcbd80880c35ee4013",
+      "output": "bb863fa5f3fac70dde8ac7fc0be0ae61942baf0735c172d78183e6a3a0251d3e",
+      "predicted": [
+        27,
+        24,
+        26,
+        27,
+        2231432
+      ]
+    },
+    "zlib-debug": {
+      "source": "fe30e8b415d3d8880cbfce212956c20db54487f64c633027967344999d4f74c6",
+      "intermediate": "440448362030867a9871eaa6063b19f4814191509d349c1a1b46c67b01a0efaf",
+      "output": "ef69b118f9351ac21547288a89cb6d78753bb52eefef28254b08ebb0de7d5f3b",
+      "predicted": [
+        27,
+        24,
+        26,
+        27,
+        2234440
+      ]
+    }
+  },
+  "physical": {
+    "consumed": [
+      312,
+      16
+    ],
+    "trials": {
+      "0": [
+        "64c35269f0bc6fc925fa650c00ede87a1d2e0749d86783f375e1271851db7d62",
+        1,
+        1
+      ],
+      "327": [
+        "01d6b8ed30d1b2d072e518001130eee069b81121f89e3283546dc0468ee718f2",
+        0,
+        1
+      ],
+      "328": [
+        "57c14466885948a74353d243a02fb8042788b5e69edee2108384cdcb529c176e",
+        0,
+        0
+      ]
+    }
+  },
+  "relocated_cell": "1013c1aca8b4dbfcfd4fcdf6525d82844d09d8d18ac6e27adbf2473ca9fed7dc"
+}

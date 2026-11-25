@@ -1,0 +1,31 @@
+--- a/Editor/FirstRunpath.lean
++++ b/Editor/FirstRunpath.lean
+@@ -15,5 +15,5 @@
+ /-- Prepend the legacy target to the stored callback array. The loader traverses
+     initializers forwards and finalizers backwards. Prefer retaining the original first initializer. -/
+-def realize (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray) : Except String ByteArray := do
++def layout (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray) : Except String (ByteArray × Writes × WordRow) := do
+   let f := format src
+   let named := operand.isRight
+@@ -120,5 +120,12 @@
+         put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
+     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
+-  let out := emit (if !adjacent then src else src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
++  return ((if !adjacent then src else src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop),ws,row)
++
++def validate (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray)
++    (plan : ByteArray × Writes × WordRow) : Except String ByteArray := do
++  let (base,ws,row) := plan
++  let out := emit base ws
++  let named := operand.isRight
++  let path := operand.elim (fun _ => ByteArray.empty) id
+   let old ← observe src
+   let fresh ← observe out
+@@ -128,4 +135,7 @@
+   return out
+ 
++def realize (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray) : Except String ByteArray :=
++  layout src tag operand >>= validate src tag operand
++
+ def insert (previous : Except String ByteArray) (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray)
+     (keep : Bool) (page : Option Nat) : Except String ByteArray := do
