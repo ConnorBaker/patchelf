@@ -10,7 +10,7 @@ Run `python3 -B research/compact-editor/resolution-note/repeat/replay.py --statu
 
 The ordinary editor at `4533b4dbc` follows version headers and their auxiliary lists separately. It preserves repeated logical references to a shared parent. The existing file constructor predicts every byte of two relocated LLD packages, including the intermediate RPATH edit. Its complete direct package is 7,571 lines, six more than the preceding release. First RUNPATH on the upstream LLD executable remains open. [Source and package theorem](compact-editor/active-table-source/lld-first/source-package/README.md) · [Running compiled-table reader](compact-editor/active-table-source/lld-first/root-suffix/README.md)
 
-The current design comparison starts from what a dependency rename means to the relocated package and asks which ordinary assignment and proof code can be replaced by computing that meaning. [Consumer equations, evidence and scope](denotational-design-review.md#what-does-a-dependency-rename-mean-to-a-relocated-package)
+The active design question is how to express the effect of package relocation on versioned bindings and compose search-path and dependency edits on that meaning. The per-field offset experiment remains a representation study. [Live plan](current-plan.json) · [Field experiment](denotational-design-review.md#what-does-a-dependency-rename-mean-to-a-relocated-package)
 
 ### Earlier release measurements
 
