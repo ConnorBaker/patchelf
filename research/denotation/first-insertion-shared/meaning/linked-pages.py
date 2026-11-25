@@ -26,6 +26,44 @@ def subject(work, name, where):
     return src, backing[2]-(executable[2]+executable[5]), owner[5]
 
 
+def compiled_debug_source(work):
+    client = work / "compress-client.c"
+    original = client.read_text()
+    assert original.count("int main(void)") == original.count("unsigned char out[128];") == 1
+    client.write_text("""#include <elf.h>
+extern Elf64_Dyn _DYNAMIC[];
+static int debugger_published(void) {
+    for (const Elf64_Dyn *p = _DYNAMIC; p->d_tag != DT_NULL; ++p)
+        if (p->d_tag == DT_DEBUG) return p->d_un.d_ptr != 0;
+    return 0;
+}
+""" + original.replace("int main(void)", "int main(int argc, char **argv)").replace(
+        "unsigned char out[128];", "if (argc == 1 && !debugger_published()) return 71;\nunsigned char out[128];"))
+    return subject(work, "zlib-debug", 0x221800)
+
+
+def compiled_debug_client(work, fixtures, release):
+    src, gap, size = compiled_debug_source(work)
+    out = work / "prefix/bin/debug-app"
+    args = ["--set-rpath", moved.REQUESTED, "--no-default-lib"]
+    result = {}
+    for label, exe in [("original", None), ("selected", helpers["selected"]), ("corrected", release),
+                       ("upstream", fixtures/"upstream")]:
+        if exe and not prior["invoke"](exe, src, out, args):
+            assert label == "selected"
+            result[label] = "refused"
+            continue
+        program = out if exe else src
+        private = str(work/"prefix/lib") + ":"
+        env = moved.FIXED | {"LD_LIBRARY_PATH": ("" if exe else private) + helpers["libdir"]}
+        watched, control = (moved.run(program, *option, env=env, check=False) for option in ([], ["skip-check"]))
+        assert (control.returncode, control.stdout) == (0, b"42 1.3.2 relocated package\n")
+        assert (watched.returncode, watched.stdout) == ((71, b"") if exe else (0, control.stdout))
+        result[label] = {"file": moved.sha(program), "watched": watched.returncode, "control": control.returncode}
+    assert result["selected"] == "refused"
+    return {"file_prefix_bytes": gap, "original_table_size": size, "runs": result}
+
+
 def run(work, fixtures, release):
     install = work/"prefix"
     shutil.copytree(fixtures/"installed",install,ignore=shutil.ignore_patterns("bin"))
@@ -91,6 +129,7 @@ def run(work, fixtures, release):
                 status["section_reader"]=retained(work,fixtures,release,src,prior,helpers)
             targets[hex(where)]=status
         result["subjects"][name]=targets
+    result["compiled_debug_client"] = compiled_debug_client(work, fixtures, release)
     return result
 
 

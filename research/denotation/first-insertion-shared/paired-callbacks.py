@@ -127,8 +127,8 @@ def calls(file, addresses, env, readings, script):
         assert fields[field] == readings[field]
 
 
-def trial(work, fixtures, native, name, same_first):
-    source = fixtures / name
+def trial(work, fixtures, native, source, same_first):
+    name = source.name
     tags, _, _, _, _, read = helpers["s"]["h"]["image"](source.read_bytes())
     (old_first,) = word.unpack(read(tags[25], 8))
     (old_fini,) = word.unpack(read(tags[26], 8))
@@ -219,13 +219,30 @@ def check(work):
         check=True,
     )
     subprocess.run(["leanchecker", "--fresh", "Finalizers"], cwd=work, env=env, check=True)
-    return {
+    result = {
         name: {
-            label: trial(work, fixtures, native, name, equal)
+            label: trial(work, fixtures, native, fixtures / name, equal)
             for label, equal in [("original", False), ("coincident", True)]
         }
         for name in ["vexe", "zlib-first"]
     }
+    install = work / "relocated"
+    (work / "prefix").symlink_to(install)
+    for filename in ("compress-client.c", "vexe.map"):
+        shutil.copyfile(fixtures / filename, work / filename)
+    source, _, _ = runpy.run_path(str(HERE / "meaning/linked-pages.py"))["compiled_debug_source"](work)
+    baseline = json.loads((HERE / "meaning/linked-pages.json").read_text())["compiled_debug_client"]["runs"]
+    assert moved.sha(source) == baseline["original"]["file"]
+    observed = trial(work, fixtures, native, source, False)
+    watched = {}
+    for key, file in [("original", source), ("first", install / "bin/first"), ("combined", install / "bin/result")]:
+        dirs = (str(install / "lib") + ":" if key == "original" else "") + helpers["libdir"]
+        env = moved.FIXED | {"LD_LIBRARY_PATH": dirs}
+        runs = [moved.run(file, *args, env=env, check=False) for args in ([], ["skip-check"])]
+        assert all((proc.returncode, proc.stdout) == (0, b"42 1.3.2 relocated package\n") for proc in runs)
+        watched[key] = {"file": moved.sha(file), "watched": runs[0].returncode, "control": runs[1].returncode}
+    result["compiled_debug_client"] = {"observations": observed, "runs": watched}
+    return result
 
 
 if __name__ == "__main__":
