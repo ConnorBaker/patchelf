@@ -2,6 +2,20 @@
 
 What must a package do after a first RUNPATH and a change to default library search? In the tested installation its versioned call must resolve through the requested directory, the default system directories must be ineligible, and an explicitly supplied libc must let the program decompress its payload. A debugger can separately subscribe to the pointer at its original address. That last reading distinguishes two editors whose packages otherwise give the same answers. [Four original files and executed comparisons](interaction.json) · [Process readers](../first-runpath/joint/package/check.py)
 
+The ordinary research command now performs both first edits on the two originals missing both tags. The table mover compares post-startup permissions within each page size, and the ordinary second operation uses the backing produced by the first. Both argv orders emit identical files. Both separate schedules run with explicitly supplied libc. In each schedule the original compiled table keeps the first edit, while the elected table has both and a live debugger pointer. Enrolling the original debugger operand causes refusal. The complete candidate costs 7,689 lines, 118 above the selected 7,571. [Permission equation, source proof scope and package observations](meaning/README.md#what-the-second-command-can-use-from-the-first-output)
+
+| Representation tried on the two full originals | Observation that distinguishes it |
+| --- | --- |
+| Move the active DYNAMIC table after the first edit | The loader and ordinary GDB use the new table. An original-address reader observes only the first edit and a zero debugger word. [Process reads](meaning/page-access.json) |
+| Use the legacy initializer and finalizer rows for the requested tags | Callback order and the original debugger word survive. The first members of the active arrays change. Making the legacy initializer equal the original first member gives a positive control. [Proof and repeated-target trace](../first-runpath/finalizers/README.md) |
+| Coalesce contiguous ordinary and PLT relocations | Fixed callback and debugger reads survive, and both unmodified programs run. An uncalled missing strong function then prevents startup. The original and upstream-edited package still decompress. Changing just its binding to weak restores startup. [Direct replay](eager.py) · [Phase-sensitive Lean reader and provider selections](../first-runpath/joint/role-meaning/README.md#when-does-an-enrolled-function-need-a-definition) |
+
+The complete compiled tag inventory at a fixed address imposes a further condition. Following an arbitrary permutation with the required multiplicities reaches a live GOT word outside the admitted tag vocabulary on the profiled originals. A tolerant scanner could step over that word. The lower bound depends on the vocabulary and the independent read. [Kernel proofs and four running controls](../first-runpath/joint/law/README.md)
+
+## Earlier command comparison
+
+These measurements use the executables preceding the per-page permission correction. [Exact inputs and binary digests](interaction.json)
+
 | Original file | Selected Lean, both edits | Research Lean, both edits | Pinned upstream, both edits |
 | --- | --- | --- | --- |
 | Upstream LLD executable, neither tag present | Refuses | Refuses | Prints 42 with explicit libc |
