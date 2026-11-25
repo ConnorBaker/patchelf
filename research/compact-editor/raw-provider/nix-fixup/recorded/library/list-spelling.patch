@@ -1,0 +1,56 @@
+--- a/Editor/SearchPath.lean
++++ b/Editor/SearchPath.lean
+@@ -33,2 +33,7 @@
+-  let path := (ds.toList.intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+-  if path.isEmpty && !ds.isEmpty then ":".toUTF8 else path
++  match ds.toList with
++  | [] => .empty
++  | dirs@(_ :: _) =>
++    match [58].intercalate (dirs.map (·.data.toList)) with
++    | [] => ":".toUTF8
++    | h :: t => ⟨(h::t).toArray⟩
++
+--- a/Editor/SearchPath/FirstProvider.lean
++++ b/Editor/SearchPath/FirstProvider.lean
+@@ -12,11 +11,0 @@
+-private theorem spelling (ds : List ByteArray) :
+-    bytes ((ds.intersperse ":".toUTF8).foldl (· ++ ·) .empty) = [58].intercalate (ds.map bytes) := by
+-  rw [←List.foldl_map_hom (g := bytes) (f' := List.append) (by simp [bytes, ByteArray.data_append])]
+-  change _ = ((ds.map bytes).intersperse [58]).flatten
+-  change ((ds.intersperse ":".toUTF8).map bytes).foldl (fun x y => x ++ id y) [] = _
+-  rw [List.foldl_append_eq_append]; simp only [List.map_id_fun,List.nil_append]
+-  congr 1
+-  induction ds with
+-  | nil => rfl
+-  | cons d ds ih => cases ds <;> simp_all; decide
+-
+@@ -30,11 +19,12 @@
+-    let b := ((d::rest).intersperse ":".toUTF8).foldl (· ++ ·) ByteArray.empty
+-    have inv : ((bytes b).splitOn 58).map arr = d :: rest := by
+-      rw [show bytes b = _ from spelling (d::rest),
+-        List.splitOn_intercalate _ (by simpa using clean) (by simp)]
+-      simp [List.map_map,Function.comp_def,arr,bytes]
+-    by_cases h : b.isEmpty
+-    · have hb : b = ByteArray.empty := by simpa [ByteArray.isEmpty] using h
+-      have empty : bytes b = [] := hb ▸ rfl
+-      rw [empty] at inv
+-      change [ByteArray.empty] = d :: rest at inv
+-      cases inv
++    have inv := List.splitOn_intercalate 58 (ls := (d::rest).map bytes)
++      (by simpa using clean) (by simp)
++    unfold bytes at inv
++    have values : (([58].intercalate ((d::rest).map (·.data.toList))).splitOn 58).map arr = d::rest := by
++      simpa [List.map_map,Function.comp_def,arr,bytes] using congrArg (List.map arr) inv
++    unfold render
++    dsimp only
++    split
++    · rename_i h
++      rw [h] at values
++      change [ByteArray.empty] = _ at values
++      cases values
+@@ -43,2 +33,3 @@
+-    · change (directories (if b.isEmpty && _ then _ else b)).find? hit = _
+-      simpa [h,directories] using congrArg (List.find? hit) inv
++    · rename_i h t eq
++      rw [eq] at values
++      exact congrArg (List.find? hit) values
