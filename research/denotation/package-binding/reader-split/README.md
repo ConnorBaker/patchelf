@@ -1,8 +1,8 @@
 # Compiling package observations without the editor
 
-An isolated source split lets the package interpreter compile without importing the DYNAMIC editor. At the same eleven measured package cases it removes 2,039 lines from the interpreter’s project-owned source dependencies. The whole ordinary editor grows by fourteen lines. The selected CLI remains at `4533b4db`, and the [published byte-reader comparison](../agreement.json) uses its original sources.
+An isolated source split lets the package interpreter compile without importing the DYNAMIC editor. At the same eleven measured package cases it removes 2,039 lines from the interpreter’s project-owned source dependencies. The whole ordinary editor grows by fourteen lines. The selected CLI remains at `4533b4db`, and the archived comparison at `76d18805b:research/denotation/package-binding/agreement.json` uses the original 92-line reader. The [successor comparison](../fixed/follows.md) adds acquisition through the emitted SONAME to that reader.
 
-| Project-owned physical source lines | Published | Isolated split |
+| Project-owned physical source lines | Frozen reader at `cea61fd95` | Isolated split |
 | --- | ---: | ---: |
 | Editor modules imported by the byte reader | 3,062 | 1,022 |
 | PackageBinding and FiniteNeed | 397 | 397 |

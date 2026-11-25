@@ -43,7 +43,10 @@ private def demands (b pool : ByteArray) (ps : Array Entry) (va count : Nat) := 
       result := result.push ((← get (word-2) 2) &&& 0x7fff, flags, owner, name)
   return result.toList
 
-private def readBy {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) : E Package := do
+private abbrev Tags := Nat → List Nat
+private abbrev FromStrings (α : Type) := Format → Array Entry → Tags → (Nat → E Nat) → ByteArray → E α
+
+private def withStrings (b : ByteArray) (use : FromStrings α) : E α := do
   let f := format b
   let (_,ps) ← Section.rows b true
   unless f.wide && !f.big && (← f.read b 18 2) == 183 && compatible ps 4096 do throw "outside AArch64 ELF64 profile"
@@ -54,10 +57,29 @@ private def readBy {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArr
   let values := fun (tag : Nat) => rows.filterMap fun (k,x) => if k == tag then some x else none
   let one := fun t => unique (values t) "missing or duplicate dynamic tag"
   let pool := (← region ps (← one 5) (← one 10)).bytes b
+  use f ps values one pool
+
+private def withSearch (values : Tags) (pool : ByteArray) (use : List Name → List Name → E α) := do
   let needed ← (values 1).mapM (StringPool.lookup pool)
   unless needed.all (fun n => !n.isEmpty && !n.data.contains 47) &&
     (values 15).isEmpty && (values 29).length ≤ 1 do throw "outside direct RUNPATH profile"
   let paths ← (values 29).mapM (StringPool.lookup pool)
+  use needed (paths.flatMap (SearchPath.components · true))
+
+/-- Ordered direct dependencies and RUNPATH directories, also for an unversioned requester. -/
+def dependencies (b : ByteArray) := withStrings b fun _ _ values _ pool =>
+  withSearch values pool fun needed dirs => pure (needed,dirs)
+
+private def offer (values : Tags) (pool : ByteArray) : E (Option Name) :=
+  (values 14).getLast?.mapM (StringPool.lookup pool)
+
+/-- glibc records the last active DT_SONAME and reads its operand in DT_STRTAB.
+[get-dynamic-info.h](https://github.com/bminor/glibc/blob/glibc-2.39/elf/get-dynamic-info.h#L41-L63)
+[dl-load.c](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L1824-L1848) -/
+def soname (b : ByteArray) := withStrings b fun _ _ values _ pool => offer values pool
+
+private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) :
+    FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
   let versions ← demands b pool ps (← one 0x6ffffffe) (← one 0x6fffffff)
   unless (← one 11) == 24 && (← one 20) == 7 do throw "unsupported symbol or PLT relocation stride"
   let syms ← one 6
@@ -81,12 +103,16 @@ private def readBy {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArr
       imports := imports.push (query, Import.mk owner symbol name)
   let observed ← watched.mapM fun n => do
     return (← unique (imports.toList.filter (·.1 == n)) "missing or duplicate watched JUMP_SLOT").2
-  return ⟨paths.flatMap (SearchPath.components · true),observed,needed,
+  return ⟨dirs,observed,needed,
     versions.filterMap fun (_,flags,owner,name) => if flags == 0 then some (owner,name) else none⟩
 /-- Read a direct RUNPATH package, electing one JUMP_SLOT per watched symbol spelling in observation order. -/
-def read := readBy (fun _ symbol => symbol)
+def read (b : ByteArray) (watched : List Name) := withStrings b (imports (fun _ symbol => symbol) b watched)
 
 /-- Read the imports writing the enrolled GOT virtual addresses, including a change to the selected symbol. -/
-def readSlots := readBy (fun address _ => address)
+def readSlots (b : ByteArray) (watched : List Nat) := withStrings b (imports (fun address _ => address) b watched)
+
+/-- Read a DSO's offer and watched demands from a single mapped DYNAMIC table and pool. -/
+def offeringSlots (b : ByteArray) (watched : List Nat) := withStrings b fun f ps values one pool => do
+  return (← offer values pool, ← imports (fun address _ => address) b watched f ps values one pool)
 
 end PackageBinding.ElfInput
