@@ -1,5 +1,6 @@
 """Interpret the same pair of freshly edited clients under fixed competing provider contexts."""
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -72,6 +73,16 @@ def check(work, native):
     for module in ["ElfInput", "Direct"]:
         subprocess.run(["lean", "-DwarningAsError=true", "-o", module + ".olean", module + ".lean"],
                        cwd=work, env=env, check=True, stdout=sys.stderr)
+    if mathlib_root := os.environ.get("PATCHELF_MATHLIB"):
+        mathlib = Path(mathlib_root).resolve()
+        assert subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=mathlib, text=True).strip() == (
+            "25af27fb7047bced697eba2c9c7932584be12c21")
+        libraries = [mathlib / ".lake/build/lib/lean", *sorted((mathlib / ".lake/packages").glob("*/.lake/build/lib/lean"))]
+        math_env = env | {"LEAN_PATH": os.pathsep.join([*map(str, libraries), str(work)])}
+        shutil.copyfile(HERE / "Factor.lean", work / "Factor.lean")
+        subprocess.run(["lean", "-DwarningAsError=true", "-o", "Factor.olean", "Factor.lean"],
+                       cwd=work, env=math_env, check=True)
+        subprocess.run(["leanchecker", "--fresh", "Factor"], cwd=work, env=math_env, check=True)
     script = ["import Direct", "open PackageBinding", *compare.facts(objects), compare.WORLD,
               "def files := " + compare.lean_list(items),
               "def main (args : List String) : IO Unit := do",
