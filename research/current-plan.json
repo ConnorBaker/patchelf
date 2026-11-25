@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T21:49:48Z",
+  "updated_utc": "2026-11-25T22:10:11Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,8 +131,8 @@
     }
   },
   "current_gate": {
-    "status": "Tag lean-patchelf-lld-preview (22c738323) satisfies the public LLD source proof and passes its stock multi-linker script. Its 8,320 maintained lines exceed the 7,535-line selected editor. See /shared_first_insertion/joint_original_publication/lld_public_release.",
-    "next_action": "Try one interpretation of proposed name assignments for ordinary SONAME and REPLACE-NEEDED and the WheelStage source proof, reading either the proposed assignment or the emitted file through View.schedule_eq. Identify which repeated checks in Dynamic.realize and WheelStage.withWrites actually retire. Preserve exact original domains, error order, cleanup choice, all published laws and the full file action. Use the split named/linked SONAME, versioned import and old-address cleanup consumers to reject shortcuts. Compare the complete candidate with the 8,320-line preview. Separately measure what an explicit page size requires on the real LLD and relocated package.",
+    "status": "Current runnable preview lean-patchelf-page-preview at 84afd1654, native b929868c, builds the file law for first RUNPATH/RPATH and supported explicit placement quanta. It passes the LLD test and the Nix/Conda/guest qualifications. Costs 4,321 ordinary and 8,361 total lines. Stable 5d147ccf3 remains 7,535 total. Sharing ordered name assignments saved only two lines. See /shared_first_insertion/joint_original_publication/lld_public_release/page_release.",
+    "next_action": "Compare the two actual allocation meanings in the 8,361-line preview. Interpreter, resolution-note, string-pool and DYNAMIC movement already call Dynamic.freshPlace. It assigns a new readable payload and may move the program headers. The separate CallbackSource.acquire copies an existing mapped suffix and must keep the earlier finalizer cells at their original virtual addresses. Ask whether the existing placement calculation can express both from bytes, requested address residues and retained addresses and permissions, retiring the extra constructor without losing the original-source law. Use the LLD finalizer and debugger, GNU first-tag reader, resident BSS byte, interpreter with an affine program-header reader, and relocated package as distinguishing consumers. Compare the complete reachable commands and proofs. If either placement requires extra structure, record the smallest real source that shows it before adding another family-specific proof.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -1485,6 +1485,25 @@
         "quantum": {
           "evidence": "denotation/first-insertion-shared/retirement/version-meaning/replacement/roles/README.md#what-does-an-explicit-page-size-require-of-the-file",
           "scope": "Four originals, 32 real invocations. The 65536 allocation quantum is divisible by 4096 and 16384. Original mapping compatibility is a separate premise. Upstream explicitly accepted 16384 on a 4096-compatible original with a LOAD incongruent modulo 16384."
+        },
+        "page_release": {
+          "source_tag": "lean-patchelf-page-preview",
+          "commit": "84afd16543d37709cacffd22b4c649c59af77f24",
+          "base": "22c7383239b521b2f0cdf249ddb52704761bcda5",
+          "native": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+          "registered_lines": 8361,
+          "registered_bytes": 474618,
+          "native_lean_lines": 4321,
+          "proof_only_lean_lines": 3851,
+          "build_adapter_lines": 189,
+          "release": "denotation/first-insertion-shared/retirement/version-meaning/publication/page-domain/README.md",
+          "qualification": "denotation/first-insertion-shared/retirement/version-meaning/publication/page-domain/qualification/README.md",
+          "subject": "denotation/first-insertion-shared/retirement/version-meaning/publication/page-domain/subject.json",
+          "rule": "A supported explicit request must divide the alignment of the original-file construction. The output law independently elects the old and new PT_LOAD owning PT_DYNAMIC and proves the corresponding file and virtual displacement keeps the requested residue. Original validity at a particular page size is a separate premise. Omitted requests retain their original behavior. Earlier successful writers keep priority.",
+          "direct_check": "On the stock LLD first SET, forced RPATH and RUNPATH at 4096, 16384 and 65536 each produced a 68,344-byte file for $ORIGIN/../private. readelf reported the chosen tag and each file printed 42. With p_align=69632 the runnable 7296-byte input was preserved on explicit 65536 refusal.",
+          "rejected": "Nat.lcm solves simultaneous divisibility, and can construct some unusual working layouts, but expanded a 7,296-byte input into a measured 1,073,761,016-byte file on an explicit 16 KiB request. The LCM alternative also passed the stock suite and package tests.",
+          "decision": "Prefer 84afd1654 for the LLD preview. The selected reference remains 5d147ccf3. The new preview has evidence for added package behavior at an increased whole cost of 826 lines over that reference.",
+          "source_controls": "108 argv/source cases: 70 successful candidate calls versus 20 on d814, 42 exact positive and 34 negative certifications. A runnable original with congruent 69632-byte alignment was qualified for explicit 65536 by d814 despite its 69632-byte displacement. The guarded successor preserves the input and refuses that request. The LCM alternative succeeded at 1,116,920 file bytes on that original. Private zlib exercised the CLI outside the enrolled export theorem."
         }
       }
     }

@@ -1,0 +1,81 @@
+{
+  "base": "22c7383239b521b2f0cdf249ddb52704761bcda5",
+  "products": {
+    "tag": {
+      "lines": 8320,
+      "bytes": 471825,
+      "files": 78
+    },
+    "guarded": {
+      "lines": 8361,
+      "bytes": 474618,
+      "files": 78,
+      "patch": "73510da167b86951014f5466ef0e487696be3f2baaf3a17363f8b138e0024d58",
+      "native": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+      "sources": {
+        "Editor/FirstRunpath.lean": "e139316a3f6ac6e72bb8870ac2b698ada9191c2eed54d666963650a4e12058a7",
+        "Main.lean": "b36707a40472ba8c15980890740fe90d77367f206132555723908bbc64a6c86b",
+        "proofs/CallbackSource.lean": "01d5eecdcb02f7d67e852b34ec125f5829e4828bbe8776f881624f168ed9ba87",
+        "proofs/CallbackPublic.lean": "4201dde46bc05923cedd1dc5ed4b8ff3c118611174e9323c5527b5e6986bd760",
+        "proofs/Audit.lean": "a9daf2bad4206990e11a9a2c325d8672b608daf2ba89c563989a677f52e15c2b"
+      }
+    },
+    "lcm": {
+      "lines": 8351,
+      "bytes": 474223,
+      "files": 78,
+      "patch": "b4100587a36c5d3e3c149f2cd0d7fd067c1f623872778dc0559448b5c1683dc4",
+      "native": "16beb0d6701ddc89fa4f20f5e22c0765dd73a727140a8c1ac4a4c5831d9cb5e1",
+      "sources": {
+        "Editor/FirstRunpath.lean": "90ba09b4c559d0af9a59330b726e8b38dbd4426d0e9011402cc6cff84112c832",
+        "Main.lean": "b36707a40472ba8c15980890740fe90d77367f206132555723908bbc64a6c86b",
+        "proofs/CallbackSource.lean": "39f7806e3bc61a2f3cd074325dd1f9280d9b7742a102aeb8d51026cef93bc215",
+        "proofs/CallbackPublic.lean": "6f796d876fc9997f268a3a4caa0bb40bf8288f5547c6b839b3116e5752286908",
+        "proofs/Audit.lean": "76589125f940586fb0c7bba99375227a1cc82dfc0234f8bbb7e5acb7fb38f738"
+      }
+    }
+  },
+  "guarded_commit": "84afd16543d37709cacffd22b4c649c59af77f24",
+  "guarded_registry": {
+    "old_roots": 37,
+    "old_type_digest": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+    "new_roots": [
+      "CallbackPublic.qualify",
+      "CallbackPublic.readFailure",
+      "CallbackPublic.refusal"
+    ],
+    "new_pinned_types": "cc595bb9df250608e65719ae7249742dc6560c22b1109b54c1dae53eb867524b",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "proof_jobs": 154,
+    "fresh_Audit": 0,
+    "fresh_load_owner_extra": {
+      "lines": 13,
+      "bytes": 918
+    }
+  },
+  "evidence": {
+    "guarded.json.gz": "35d0767921d1a4bb1c38e231e354287b74acfb44177d74bf308031abe5ae37bf",
+    "precedence.json.gz": "c9f4f9be6a195a27a914face28df5f2e20e91e75e262e53a0ad7eca35caf6dca",
+    "unusual.json.gz": "c08dacfd33e0d5a1816ef0da70a377e538d98248afd876ecf7ef380ec31a643a"
+  },
+  "size_adverse": {
+    "original_bytes": 7296,
+    "load_align": 65537,
+    "explicit": 16384,
+    "observed_file_bytes": 1073761016,
+    "computed_lcm": 1073758208,
+    "next_larger_explicit": 65536,
+    "next_computed_lcm": 4295032832,
+    "next_larger_materialization_run": false
+  },
+  "comparison": {
+    "source": "Legacy.lean",
+    "frozen": "22c7383239b521b2f0cdf249ddb52704761bcda5:editor/Editor/FirstRunpath.lean",
+    "fresh_Legacy": 0,
+    "source_sha256": "34d3446868bca4e5f787b0e82993216acd048237cd27994ac1a89abed0cf4e4e"
+  }
+}

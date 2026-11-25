@@ -1,0 +1,307 @@
+diff --git a/editor/Editor/FirstRunpath.lean b/editor/Editor/FirstRunpath.lean
+index ece693f91..345f99e23 100644
+--- a/editor/Editor/FirstRunpath.lean
++++ b/editor/Editor/FirstRunpath.lean
+@@ -16,7 +16,7 @@ end FirstRunpath
+ open Editor Header Dynamic FirstRunpath
+ namespace CallbackSource
+ 
+-structure Resource where
++structure Resource (request : Option Nat) where
+   page : Nat
+   stop : Nat
+   next : Nat
+@@ -25,11 +25,13 @@ structure Resource where
+   va : Nat
+   legacy : Nat
+   writes : Writes
++  aligned : request.getD 1 ∣ next - page
+ 
+-def Resource.base (r : Resource) (src : ByteArray) :=
++def Resource.base (r : Resource request) (src : ByteArray) :=
+   src ++ ⟨Array.replicate (r.next-src.size) 0⟩ ++ src.extract r.page r.stop
+ 
+-def acquire (src path : ByteArray) (pathTag : Nat) : Except String Resource := do
++def acquire (src path : ByteArray) (pathTag : Nat) (request : Option Nat := none) : Except String (Resource request) := do
++  unless request.all pageSizes.contains do throw "unsupported allocation quantum"
+   let f := format src
+   unless (pathTag == 15 || pathTag == 29) && editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
+     !path.isEmpty && !path.data.contains 0 && !cacheMarker src do throw "outside fixed AArch64 search-path profile"
+@@ -58,7 +60,7 @@ def acquire (src path : ByteArray) (pathTag : Nat) : Except String Resource := d
+   let pool := str.file.bytes src ++ path.push 0
+   let gap := (defs.size+pool.size+15)/8*8
+   let worlds := pageSizes.filter (compatible ps)
+-  let align := max 65536 l.alignment
++  let align := (max 65536 l.alignment).lcm (request.getD 1)
+   let page := l.file.pos/align*align
+   let start := l.file.pos-gap
+   let va := l.va-gap
+@@ -104,9 +106,11 @@ def acquire (src path : ByteArray) (pathTag : Nat) : Except String Resource := d
+       ws := ws ++ [put s.base (f.rowAddress false) a,put s.base (f.rowOffset false) o,
+         put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
+     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
+-  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,ws⟩
++  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,ws,by
++    have d := Nat.dvd_lcm_right (max 65536 l.alignment) (request.getD 1)
++    exact Nat.dvd_sub (Nat.dvd_trans d (Nat.dvd_mul_left _ _)) (Nat.dvd_trans d (Nat.dvd_mul_left _ _))⟩
+ 
+-def Resource.finish (r : Resource) (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
++def Resource.finish (r : Resource request) (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
+   let out := emit (r.base src) r.writes
+   let old ← observe src
+   let fresh ← observe out
+@@ -117,6 +121,6 @@ def Resource.finish (r : Resource) (src path : ByteArray) (pathTag : Nat) : Exce
+ end CallbackSource
+ 
+ namespace FirstRunpath
+-def realize (src path : ByteArray) (pathTag := 29) : Except String ByteArray :=
+-  CallbackSource.acquire src path pathTag >>= fun r => r.finish src path pathTag
++def realize (src path : ByteArray) (pathTag := 29) (request : Option Nat := none) : Except String ByteArray :=
++  CallbackSource.acquire src path pathTag request >>= fun r => r.finish src path pathTag
+ end FirstRunpath
+diff --git a/editor/Main.lean b/editor/Main.lean
+index 68225759b..f7cecd400 100644
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -276,9 +276,9 @@ private def debugLine (msg : ByteArray) : BaseIO Unit :=
+         else do
+           let tag := if c.forceRpath then 15 else 29
+           let previous := (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input tag path c.pageSize
+-          if !c.keepOld && c.pageSize.getD 65536 == 65536 then
++          if !c.keepOld then
+             if let .error reason := previous then
+-              return ← FirstRunpath.realize input path tag <|> .error reason
++              return ← FirstRunpath.realize input path tag c.pageSize <|> .error reason
+           previous
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+diff --git a/editor/proofs/Audit.lean b/editor/proofs/Audit.lean
+index 4a8b52d84..2611e311a 100644
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -66,7 +66,7 @@ run_meta do
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "03571ed79bdb63dcc54276035544c995271f6f5178b4332b6a459f368032f343 " do throwError "callback publication types: {digest}"
++  unless digest.startsWith "72d12ffa0d5e9ce0f398f893af1fe68d30a4488981a07b1df92ff1d52974a612 " do throwError "callback publication types: {digest}"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+ 
+diff --git a/editor/proofs/CallbackPublic.lean b/editor/proofs/CallbackPublic.lean
+index 22a570e39..c9eecb5b1 100644
+--- a/editor/proofs/CallbackPublic.lean
++++ b/editor/proofs/CallbackPublic.lean
+@@ -13,25 +13,31 @@ open private pageSize in options.eq_7
+ namespace CallbackPublic
+ 
+ private def tag (force : Bool) := if force then 15 else 29
+-private def page (explicit : Bool) : Option Nat := if explicit then some 65536 else none
++inductive Page where
++  | omitted
++  | given (spelling : String) (bytes : Nat) (parsed : pageSize spelling = .ok bytes)
+ 
+-def args (file path : String) (force explicit : Bool) (print after : Bool := false) :=
++def Page.ofString? (s : String) : Option Page :=
++  match h : pageSize s with | .ok n => some (.given s n h) | .error _ => none
++
++private def page : Page → Option Nat | .omitted => none | .given _ n _ => some n
++private def pageArgs : Page → List String | .omitted => [] | .given s _ _ => ["--page-size",s]
++
++def args (file path : String) (force : Bool) (explicit : Page) (print after : Bool := false) :=
+   let report := if print then ["--print-rpath"] else []
+-  let edit := (if force then ["--force-rpath"] else []) ++ (if explicit then ["--page-size","65536"] else []) ++ ["--set-rpath",path]
++  let edit := (if force then ["--force-rpath"] else []) ++ pageArgs explicit ++ ["--set-rpath",path]
+   (if after then edit ++ report else report ++ edit) ++ [file]
+ 
+-private def command (file : String) (path : ByteArray) (force explicit print : Bool) :=
++private def command (file : String) (path : ByteArray) (force : Bool) (explicit : Page) (print : Bool) :=
+   fileCommand (some file) false (page explicit) (force := force) (path := some path) (print := print)
+ 
+-private theorem pageLiteral : pageSize "65536" = Except.ok 65536 := by unfold pageSize; cbv
+-
+-private theorem parsed (file path : String) (force explicit print after : Bool)
++private theorem parsed (file path : String) (force : Bool) (explicit : Page) (print after : Bool)
+     (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false) :
+     textOptions start (args file path force explicit print after) = pure (some (command file path.toUTF8 force explicit print)) := by
+-  cases force <;> cases explicit <;> cases print <;> cases after <;> parseFileOptions plain [args,command,page,literal,pageLiteral,IO.ofExcept]
++  cases force <;> cases explicit <;> cases print <;> cases after <;> parseFileOptions plain [args,command,page,pageArgs,literal,IO.ofExcept] <;> simp_all
+ 
+ /-- A failed read is diagnosed in its subsequent IO world before any report or write. -/
+-theorem readFailure (file path : String) (force explicit print after : Bool) (plain : file.startsWith "-" = false)
++theorem readFailure (file path : String) (force : Bool) (explicit : Page) (print after : Bool) (plain : file.startsWith "-" = false)
+     (literal : path.startsWith "@" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+     (failed : SearchPath.readFile file env = .error e wr) :
+     mainBytes ((args file path force explicit print after).map String.toUTF8) w = fileErrors (throw e) wr := by
+@@ -66,10 +72,10 @@ private def finish (src path : ByteArray) (result : Except String ByteArray) : I
+   unless (← IO.ofExcept (printPath? out)) == some path do throw (IO.userError "emitted named path differs")
+   return if out != src then some out else none
+ 
+-private theorem action (src path : ByteArray) (file : String) (force explicit print : Bool) (start : Input src path)
++private theorem action (src path : ByteArray) (file : String) (force : Bool) (explicit : Page) (print : Bool) (start : Input src path)
+     (prior : insertName src (tag force) path (page explicit) = .error why) :
+     fileEdit src (command file path force explicit print) =
+-      (do report print; finish src path (FirstRunpath.realize src path (tag force) <|> .error why)) := by
++      (do report print; finish src path (FirstRunpath.realize src path (tag force) (page explicit) <|> .error why)) := by
+   obtain ⟨ns,head,cache,nonempty,roots,legacy,modern,blank⟩ := start
+   have absent15 := lookupAbsent ns 15 legacy
+   have absent29 := lookupAbsent ns 29 modern
+@@ -79,27 +85,27 @@ private theorem action (src path : ByteArray) (file : String) (force explicit pr
+     absent15,absent29,legacy,modern,ResolutionCache.edit,IO.ofExcept,prior,blank,report,finish,
+     show ByteArray.empty.isEmpty = true from rfl]
+ 
+-private abbrev Delivers (src : ByteArray) (file path : String) (force explicit : Bool) (step : Bool → IO (Option ByteArray)) :=
++private abbrev Delivers (src : ByteArray) (file path : String) (force : Bool) (explicit : Page) (step : Bool → IO (Option ByteArray)) :=
+   ∀ print after w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
+     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → SearchPath.readFile file env = .ok src wr →
+     mainBytes ((args file path force explicit print after).map String.toUTF8) w = publication file (step print) wr
+ 
+-private theorem selected (file path : String) (force explicit : Bool) (start : Input src path.toUTF8)
++private theorem selected (file path : String) (force : Bool) (explicit : Page) (start : Input src path.toUTF8)
+     (prior : insertName src (tag force) path.toUTF8 (page explicit) = .error why) :
+-    Delivers src file path force explicit (fun print => do report print; finish src path.toUTF8 (FirstRunpath.realize src path.toUTF8 (tag force) <|> .error why)) := by
++    Delivers src file path force explicit (fun print => do report print; finish src path.toUTF8 (FirstRunpath.realize src path.toUTF8 (tag force) (page explicit) <|> .error why)) := by
+   intro print after w env wr plain literal quiet read
+   rw [singleQuiet _ (by cases force <;> cases explicit <;> cases print <;> cases after <;> rfl) file _ (parsed file path force explicit print after plain literal) rfl rfl rfl quiet read,
+     action src path.toUTF8 file force explicit print start prior]
+ 
+-structure Publication (src : ByteArray) (file path : String) (force explicit : Bool) (symbol : ByteArray) where
+-  offer : CallbackSource.Offer src path.toUTF8 (tag force) symbol
++structure Publication (src : ByteArray) (file path : String) (force : Bool) (explicit : Page) (symbol : ByteArray) where
++  offer : CallbackSource.Offer src path.toUTF8 (tag force) symbol (page explicit)
+   fileLaw : Delivers src file path force explicit (fun print => (fun _ => some offer.out) <$> report print)
+ 
+ /-- Realize the fallback from the source offer and elect the public SET branch on the same file. -/
+-def qualify (src : ByteArray) (file path : String) (force explicit : Bool) (symbol := "exported_api".toUTF8) :
++def qualify (src : ByteArray) (file path : String) (force : Bool) (explicit : Page) (symbol := "exported_api".toUTF8) :
+     Option (Publication src file path force explicit symbol) := do
+   let name := path.toUTF8
+-  let offer ← CallbackSource.fromOriginal src name (tag force) symbol
++  let offer ← CallbackSource.fromOriginal src name (tag force) symbol (page explicit)
+   let start ← initial src name
+   have diff : offer.out ≠ src := by
+     intro same
+@@ -111,7 +117,7 @@ def qualify (src : ByteArray) (file path : String) (force explicit : Bool) (symb
+   let ⟨earlier⟩ ← Prior.fromOriginal src name (tag force) (page explicit)
+   return ⟨offer,by
+     obtain ⟨why,prior⟩ := earlier
+-    have chosen : (FirstRunpath.realize src name (tag force) <|> Except.error why) = .ok offer.out := by rw [offer.inner]; rfl
++    have chosen : (FirstRunpath.realize src name (tag force) (page explicit) <|> Except.error why) = .ok offer.out := by rw [offer.inner]; rfl
+     intro print after w env wr plain literal quiet read
+     rw [selected file path force explicit start prior print after w env wr plain literal quiet read,chosen]
+     congr 1
+@@ -119,17 +125,17 @@ def qualify (src : ByteArray) (file path : String) (force explicit : Bool) (symb
+     simp⟩
+ 
+ /-- If the original geometry rejects the callback too, Main reports the preceding writer's error. -/
+-def refusal (src : ByteArray) (file path : String) (force explicit : Bool) : Option (PLift (∃ why,
++def refusal (src : ByteArray) (file path : String) (force : Bool) (explicit : Page) : Option (PLift (∃ why,
+     insertName src (tag force) path.toUTF8 (page explicit) = .error why ∧
+     Delivers src file path force explicit (fun print => do report print; throw (IO.userError why)))) := do
+   let start ← initial src path.toUTF8
+   let ⟨earlier⟩ ← Prior.fromOriginal src path.toUTF8 (tag force) (page explicit)
+-  match failed : CallbackSource.acquire src path.toUTF8 (tag force) with
++  match failed : CallbackSource.acquire src path.toUTF8 (tag force) (page explicit) with
+   | .ok _ => none
+   | .error _ => return ⟨by
+       obtain ⟨why,prior⟩ := earlier
+       refine ⟨why,prior,?_⟩
+-      have selectedError : (FirstRunpath.realize src path.toUTF8 (tag force) <|> Except.error why) = .error why := by
++      have selectedError : (FirstRunpath.realize src path.toUTF8 (tag force) (page explicit) <|> Except.error why) = .error why := by
+         rw [FirstRunpath.realize,failed]; rfl
+       intro print after w env wr plain literal quiet read
+       rw [selected file path force explicit start prior print after w env wr plain literal quiet read,selectedError]
+diff --git a/editor/proofs/CallbackSource.lean b/editor/proofs/CallbackSource.lean
+index 510e34d8a..c2cb83226 100644
+--- a/editor/proofs/CallbackSource.lean
++++ b/editor/proofs/CallbackSource.lean
+@@ -49,13 +49,13 @@ def loaderArray (v : View) : Except String (List Nat × Nat × Nat × Nat) := do
+   unless (v.area region).size == size do throw "incomplete finalizer array"
+   return (values 13,region.pos,va,size)
+ 
+-def Slots (src out : ByteArray) (r : Resource) :=
++def Slots (src out : ByteArray) (r : Resource request) :=
+   let p := r.next-r.page+r.arr
+   word (out.extract (p-8) p) 0 8 = .ok r.legacy ∧
+   out.extract p (p+r.len) = src.extract r.arr (r.arr+r.len) ∧
+   ∀ i, r.va-8+8*(i+1) = r.va+8*i
+ 
+-private def slotSource (src : ByteArray) (r : Resource) :
++private def slotSource (src : ByteArray) (r : Resource request) :
+     Option (PLift (Slots src (emit (r.base src) r.writes) r)) := do
+   let p := r.next-r.page+r.arr
+   let w := (⟨true,false⟩ : Format).putWord (p-8) 0 r.legacy
+@@ -78,18 +78,35 @@ private def slotSource (src : ByteArray) (r : Resource) :
+     exact store⟩
+ 
+ /-- Elect the finalizer and the array from the original file and the new section table independently. -/
+-def ElectedSlots (src out : ByteArray) (r : Resource) : Prop :=
++def ElectedSlots (src out : ByteArray) (r : Resource request) : Prop :=
+   ∃ a b xs, arrayAt (.source src) = .ok a ∧ arrayAt (.source out) = .ok b ∧ prefixWords src = .ok xs ∧
+     xs.filter (·.1 == 13) = [(13,r.legacy)] ∧
+     (a.file.pos,a.file.len,a.va) = (r.arr,r.len,r.va) ∧
+     (b.file.pos,b.file.len,b.va) = (r.next-r.page+r.arr-8,r.len+8,r.va-8) ∧
+     a.va % max 1 a.alignment = 0 ∧ b.va % max 1 b.alignment = 0
+ 
+-structure Offer (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) where
+-  layout : Resource
++/-- Every copied offset keeps its original residue under the requested allocation quantum. -/
++private theorem placement (r : Resource request) (q : Nat) (h : request = some q) :
++    ∀ offset, (offset + (r.next-r.page)) % q = offset % q := by
++  subst request
++  intro offset
++  simp [Nat.add_mod,Nat.mod_eq_zero_of_dvd (show q ∣ r.next-r.page from r.aligned)]
++
++/-- The unique file-backed LOAD containing the active DYNAMIC program segment. -/
++def dynamicOwner (v : View) : Except String Entry := do
++  let (_,ps) ← Section.rows v true
++  let d ← unique (ps.toList.filter (·.kind == 2)) "ambiguous DYNAMIC"
++  unique (ps.toList.filter fun p => p.kind == 1 && p.file.covers d.file) "ambiguous DYNAMIC LOAD"
++
++structure Offer (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) (request : Option Nat := none) where
++  layout : Resource request
+   out : ByteArray
+   bytes : out = emit (layout.base src) layout.writes
+-  inner : FirstRunpath.realize src path pathTag = .ok out
++  placed : ∀ q, request = some q → ∀ offset, (offset + (layout.next-layout.page)) % q = offset % q
++  owners : ∃ a b, dynamicOwner (.source src) = .ok a ∧ dynamicOwner (.source out) = .ok b ∧
++    b.file.pos+a.va = a.file.pos+b.va+(layout.next-layout.page) ∧
++    ∀ q, request = some q → (b.file.pos+a.va)%q = (a.file.pos+b.va)%q
++  inner : FirstRunpath.realize src path pathTag request = .ok out
+   pathRead : printPath? out = .ok (some path)
+   slots : Slots src out layout
+   elected : ElectedSlots src out layout
+@@ -101,13 +118,16 @@ structure Offer (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "e
+   exportRead : ∃ value, VersionObservation.observe src symbol = .ok value ∧ VersionObservation.observe out symbol = .ok value
+   debugger : ∃ va, debuggerSlot (.source src) = some va ∧ debuggerSlot (.source out) = some va
+ 
+-def fromOriginal (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) :
+-    Option (Offer src path pathTag symbol) := do
+-  let ⟨r,hr⟩ ← Wheel.acquire (acquire src path pathTag)
++def fromOriginal (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) (request : Option Nat := none) :
++    Option (Offer src path pathTag symbol request) := do
++  let ⟨r,hr⟩ ← Wheel.acquire (acquire src path pathTag request)
+   let ⟨storage⟩ ← slotSource src r
+   let base := r.base src
+   let view := View.schedule base r.writes
+   let out := emit base r.writes
++  let ⟨a,oa⟩ ← Wheel.acquire (dynamicOwner (.source src))
++  let ⟨b,ob⟩ ← Wheel.acquire (dynamicOwner view)
++  let ⟨shift⟩ ← verified (b.file.pos+a.va = a.file.pos+b.va+(r.next-r.page))
+   let ⟨original,ho⟩ ← Wheel.acquire (observe src)
+   let ⟨fresh,hf⟩ ← Wheel.acquire (namesAt view)
+   have newNames : observe out = .ok fresh := by simpa only [view,View.schedule_eq,names_source] using hf
+@@ -127,10 +147,11 @@ def fromOriginal (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "
+   let ⟨vread⟩ ← VersionObservation.preserved src base r.writes symbol
+   let ⟨va,hd⟩ ← (debuggerSlot (.source src)).attach
+   let ⟨debug⟩ ← verified (debuggerSlot view = some va)
+-  have inner : FirstRunpath.realize src path pathTag = .ok out := by
++  have inner : FirstRunpath.realize src path pathTag request = .ok out := by
+     rw [FirstRunpath.realize,hr]
+     dsimp only [base,out] at newNames printed ⊢
+     simp only [bind,Except.bind,Resource.finish,ho,newNames,printed,ret.1,ret.2,beq_self_eq_true,Bool.and_self,ite_true,pure,Except.pure]
+-  return ⟨r,out,rfl,inner,printed,storage,⟨a,b,words,ha,by simpa only [view,View.schedule_eq] using hb,hw,members⟩,
++  return ⟨r,out,rfl,placement r,⟨_,_,oa,by simpa only [view,View.schedule_eq] using ob,shift,fun q h => by
++    rw [shift]; exact placement r q h _⟩,inner,printed,storage,⟨a,b,words,ha,by simpa only [view,View.schedule_eq] using hb,hw,members⟩,
+     okOfSome before,by simpa only [view,View.schedule_eq] using okOfSome after,⟨_,_,ho,newNames,ret⟩,root,vread,⟨va,hd,by simpa only [view,View.schedule_eq] using debug⟩⟩
+ end CallbackSource
