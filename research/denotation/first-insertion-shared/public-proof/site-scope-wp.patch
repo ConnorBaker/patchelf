@@ -1,0 +1,52 @@
+--- a/NamedFile.lean
++++ b/NamedFile.lean
+@@ -1,3 +1,4 @@
++import Std.WP
+ import FirstPath
+ import FileReading
+ import Editor.DynamicPrefixProof
+@@ -45,26 +46,27 @@
+   simp only [wordsIn,require,bind,Except.bind] at read
+   split at read <;> first | exact read | contradiction
+ 
++open Std.WP Lean.Order
++set_option experimental.vcgen true
++
++private theorem observed (x : Except String α) : ⦃True⦄ x ⦃fun v => x = .ok v; fun _ => True⦄ := by
++  cases x <;> exact .intro (fun _ => by trivial)
++
+ private theorem siteScope {b s} (key : String) (selected : Section.site b key.toUTF8 = .ok s) :
+     Section.scope b = .ok (s.table.2,s.names.bytes b) ∧
+     namedIn (s.table.2,s.names.bytes b) key = .ok s.entry := by
+-  simp only [Section.site,bind,Except.bind,pure,Except.pure] at selected
+-  cases dir : Section.rows b false <;> simp only [dir] at selected
+-  · contradiction
+-  rename_i t
+-  cases hdr : Section.stringTable (b.extract 0 64) t.2 <;> simp only [hdr] at selected
+-  · contradiction
+-  rename_i names
+-  cases found : Section.Scope.lookup? (t.2,names.file.bytes b) key.toUTF8 <;>
+-    simp only [Section.Scope.lookup,found,bind,Except.bind] at selected
+-  · contradiction
+-  rename_i opt
+-  cases opt <;> simp only [pure,Except.pure] at selected
+-  · contradiction
+-  cases selected
+-  constructor
+-  · simp only [Section.scope,Section.inSections,dir,View.read_source,hdr,bind,Except.bind,pure,Except.pure]; rfl
+-  · simp only [namedIn,Section.Scope.lookup,found,bind,Except.bind,pure,Except.pure]
++  have directory := observed (Section.rows b false)
++  have names ss := observed (Section.stringTable (b.extract 0 64) ss)
++  have elected (scope : Section.Scope) := observed (scope.lookup? key.toUTF8)
++  have wp : ⦃True⦄ Section.site b key.toUTF8 ⦃fun s =>
++      Section.scope b = .ok (s.table.2,s.names.bytes b) ∧
++      namedIn (s.table.2,s.names.bytes b) key = .ok s.entry; fun _ => True⦄ := by
++    unfold Section.site Section.Scope.lookup
++    vcgen [directory,names,elected]
++    all_goals simp_all [Section.scope,Section.inSections,View.read_source,namedIn,Section.Scope.lookup,bind,Except.bind,pure,Except.pure] <;> rfl
++  have claim := wp.1 True.intro
++  rw [selected] at claim
++  exact claim
+ 
+ /-- The original section directory, terminated pool, and requested row sequence determine
+     the result of the public printer, including its reads of every NEEDED. -/
