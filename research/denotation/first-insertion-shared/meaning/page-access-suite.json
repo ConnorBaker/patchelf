@@ -1,0 +1,159 @@
+{
+  "selected_source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+  "patch": "page-access.patch",
+  "patch_sha256": "686b6952f8f1afac245b0d3b5bbda4e08136ade67acf8d92b7c593607ec070a8",
+  "changed_files": [
+    "editor/Editor/Dynamic.lean"
+  ],
+  "patched_dynamic_sha256": "81e359052f4bdd61a873937c2a545c400c04319397b649f857f296df564450bc",
+  "lean_sha256": {
+    "selected": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "cold_and_independent_candidate": "f817d4941500193769fcdde0884b9ff32f03800f7f63f35acb03145adfc36e24"
+  },
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "configured_cpp_sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+  "maintained": {
+    "entry": "editor/tests/comparison.py --nix-scanner",
+    "tests_tree": "f29e1026cf4c6e958f38d3a6371e272dd9e9ecfe",
+    "host_status_both": 0,
+    "host_skips": [
+      "Big-endian guest execution skipped: set QEMU_AARCH64_BE to enable",
+      "Foreign object/relocation tests skipped: require Clang and LLD",
+      "ARMhf private-provider fixture skipped: install GNU ARMhf assembler and linker",
+      "Skipping i386 glibc guest. Set I386_SYSROOT and QEMU_I386 to run it.",
+      "Skipping armhf glibc guest. Set ARMHF_SYSROOT and QEMU_ARM to run it."
+    ],
+    "cross_status_both": 0,
+    "cross_console_sha256_both": "7286dfef0fd7d806a22db2d76a1a4f9493ae50c3c1a082f5663ada86bc4264b9",
+    "cross_reported_skips": [],
+    "scope": "AArch64 Linux, repeated with i386/armhf sysroots, GNU armhf binutils and QEMU user-mode i386, arm, armeb and aarch64_be. Both profiles included the Nix store scanner.",
+    "guest_debs_sha256": {
+      "qemu-user-static": "0565144632acc09b92da93e5ef9a2f44fa092797c5b0949744351b184ad948a8",
+      "binutils-arm-linux-gnueabihf": "9e2bc44d39632a146aeb29d0755de20c2863dc46b2d9e076dabf125c724e3253",
+      "libc6-i386-cross": "15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984",
+      "libc6-armhf-cross": "4c61c413e2cc45ce2c5703a1564d1886f45c98ddbbd33d9f8b05736dee045ce1"
+    },
+    "clang": "/nix/store/7hgmf9803x12fpiv66bsb9zxky23c00y-clang-22.1.8/bin/clang",
+    "lld": "/nix/store/6i3iq0f0rmqjv0pav50hb17y2k4bjbsc-lld-22.1.8/bin/ld.lld",
+    "replay_notes": "The Lean SDK clang lacked ARMv7 code generation. The run used the listed cross-capable Clang. The extracted armhf tools required their packaged shared libraries on the host loader search path.",
+    "four_group_driver": "research/compact-editor/active-table-source/lld-first/occurrence-suite-extra/maintained.py, exercise(current)",
+    "counts": {
+      "other": 91,
+      "readelf": 55,
+      "editor": 52,
+      "cpp": 47,
+      "scanner": 6
+    },
+    "same_trace_records": 251,
+    "comparison_cpp_sha256": "579f6c8d9a1a7e975eed4497c1c9e275489a3f30b38f563146e62c3fe5465038",
+    "scanner_sha256": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1"
+  },
+  "automake": {
+    "fixed": {
+      "scripts": 74,
+      "counts_by_role": {
+        "candidate": {
+          "PASS": 63,
+          "FAIL": 1,
+          "SKIP": 10
+        },
+        "previous": {
+          "PASS": 63,
+          "FAIL": 1,
+          "SKIP": 10
+        },
+        "reference": {
+          "PASS": 64,
+          "FAIL": 0,
+          "SKIP": 10
+        }
+      },
+      "make_exit": {
+        "candidate": 2,
+        "previous": 2,
+        "reference": 0
+      },
+      "lean_failed": [
+        "invalid-elf.sh"
+      ],
+      "lean_skipped": [
+        "executable-header-rewrite.sh",
+        "executable-page-growth.sh",
+        "header-load-pht-growth.sh",
+        "large-page-dynamic.sh",
+        "remove-rld-map-rel.sh",
+        "set-rpath-rel-map.sh",
+        "short-first-segment.sh",
+        "strip-gap-rewrite.sh",
+        "verdef-relocate.sh",
+        "zsh-completion.sh"
+      ],
+      "unlisted_verdict": "PASS",
+      "lean_results_identical_by_name": true
+    },
+    "zsh": {
+      "scripts": 48,
+      "counts_by_role": {
+        "candidate": {
+          "PASS": 48,
+          "FAIL": 0,
+          "SKIP": 0
+        },
+        "previous": {
+          "PASS": 48,
+          "FAIL": 0,
+          "SKIP": 0
+        },
+        "reference": {
+          "PASS": 48,
+          "FAIL": 0,
+          "SKIP": 0
+        }
+      },
+      "make_exit": {
+        "candidate": 0,
+        "previous": 0,
+        "reference": 0
+      },
+      "lean_failed": [],
+      "lean_skipped": [],
+      "unlisted_verdict": "PASS",
+      "lean_results_identical_by_name": true
+    },
+    "separate_lld_verdef": {
+      "reference": "PASS",
+      "previous": "FAIL",
+      "candidate": "FAIL"
+    },
+    "lld_lean_observations": [
+      "linker 'default': .gnu.version_d not relocated, nothing to check",
+      "patchelf: no suitable startup DYNAMIC mapping",
+      "FAIL verdef-relocate.sh (exit status: 1)"
+    ],
+    "scope": "75 Automake entries, 74 distinct scripts. The inventory lists empty-note.sh twice. The fixed-PATH profile ran every distinct script once for each binary. The zsh 5.9 profile reran the ordinary 48, and LLD 22 reran verdef-relocate.sh. Fixed property seed 2085591 gave 25 passes and eight skips before edit in 33 attempts for each tool.",
+    "sources": {
+      "tree": "57dee4ee4e52fd1b6d4febdc936aa254c7d758e3",
+      "driver": "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/extent-fd0e939c8/ordinary.py",
+      "fixed_list": "unique names in the configured upstream tests/Makefile TESTS, preserving first occurrence",
+      "zsh_list": "ordinary-scripts.txt next to driver",
+      "zsh_source_sha256": "9b8d1ecedd5b5e81fbf1918e876752a7dd948e05c1a0dba10ab863842d45acd5",
+      "ncurses_deb_sha256": "78fe7b94467346e13a24101e10289be6e4f93664f45be6321ae78d0f75fa566e",
+      "lld_reader": "research/compact-editor/active-table-source/version-package/replay.py, report"
+    }
+  },
+  "proof": {
+    "entry": "editor/proofs/check",
+    "status": 0,
+    "sdk": "4.36.0-rc2",
+    "proof_tree": "7d19e362df03b033f0e34f7292fc18ab072e6565",
+    "registered_roots": 37,
+    "registered_type_digest": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kernel": "lake -d proofs env leanchecker --fresh Audit",
+    "scope": "Existing distribution theorems against corrected Main. A source-sufficiency theorem for all newly admitted placements remains open."
+  }
+}
