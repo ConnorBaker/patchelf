@@ -12,6 +12,8 @@ The ordinary research command now performs both first edits on the two originals
 
 The complete compiled tag inventory at a fixed address imposes a further condition. Following an arbitrary permutation with the required multiplicities reaches a live GOT word outside the admitted tag vocabulary on the profiled originals. A tolerant scanner could step over that word. The lower bound depends on the vocabulary and the independent read. [Kernel proofs and four running controls](../first-runpath/joint/law/README.md)
 
+The clean permission correction alone admits both edits on an independently linked zlib client with a 944-byte prefix. At 936 bytes it refuses. Electing a section in the same 944 bytes also makes it refuse. On a second client that actually consults the debugger word, both the corrected editor and upstream return success and the published program exits 71. Reusing the callback rows gives a file that passes this application's lookup and calls the private provider. The initializer step in that comparison is experimental. [Boundary, client, stronger callback subscribers and source conditions](meaning/README.md#can-an-application-rely-on-its-original-debugger-word) · [Exact first-flag contract](anchored-flags.py)
+
 ## Earlier command comparison
 
 These measurements use the executables preceding the per-page permission correction. [Exact inputs and binary digests](interaction.json)
