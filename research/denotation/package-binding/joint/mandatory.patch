@@ -1,0 +1,22 @@
+--- JointSpelling.lean
++++ JointSpelling.lean
+@@ -39,7 +39,7 @@
+     · contradiction
+ 
+ /-- Each physical index and its spelling may change together. No extra pool space is assumed. -/
+-def derive (src old newName path : ByteArray) (mandatoryRetirement := false) : Except String ByteArray := do
++def derive (src old newName path : ByteArray) : Except String ByteArray := do
+   let v ← image src
+   let refs ← Image.references v src
+   let f := format src
+@@ -86,8 +86,8 @@
+       return cells (enc i) ++ cells (spelling i)
+   let (forced,branches) := choices.partitionMap fun offers =>
+     match offers with | [only] => .inl only | more => .inr more
+-  let fixed := forced.flatten ++ (if mandatoryRetirement then seed else [])
++  let fixed := forced.flatten ++ seed
+   unless Compatible src fixed do throw "incompatible forced fields or retirement"
+   let some assigned := select src branches fixed | throw "no compatible incumbent or resident spelling"
+-  return install (install src seed) assigned
++  return install src assigned
+ end JointSpelling
