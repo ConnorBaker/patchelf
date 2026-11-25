@@ -1,0 +1,60 @@
+{
+  "native": "5ea41e50c21cb525decee883b03b87c7f9656c246790e5e327f75dfc534a8a3d",
+  "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+  "slot": 2297456,
+  "project_lean_with_imports": 3604,
+  "direct_lean": 21,
+  "outputs": {
+    "runpath": "f7270f2baf3244f8ab7230453db6c7fea3d1988042573638e9bdc1e3a1d67f1c",
+    "rpath": "fee1ad9a6c82b54f85175159407b1570d7ab45447a581eee470b9533e3850195"
+  },
+  "providers": {
+    "old": "9dcd4f52f4cbf9360a5b266a6409871797243468003e952b8a01991a5a9d7a35",
+    "lib": "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be"
+  },
+  "reader": "a69fb4a5ea45808b85710fea0be3ef48482324185263814542ae8f83e6dc2304",
+  "cases": [
+    {
+      "context": "clean",
+      "tag": "runpath",
+      "provider": "lib",
+      "versioned_value": 74892,
+      "process": "42 1.3.2 relocated package"
+    },
+    {
+      "context": "clean",
+      "tag": "rpath",
+      "provider": "lib",
+      "versioned_value": 74892,
+      "process": "42 1.3.2 relocated package"
+    },
+    {
+      "context": "competing",
+      "tag": "runpath",
+      "provider": "old",
+      "versioned_value": 65168,
+      "process": "42 1.3 relocated package"
+    },
+    {
+      "context": "competing",
+      "tag": "rpath",
+      "provider": "lib",
+      "versioned_value": 74892,
+      "process": "42 1.3.2 relocated package"
+    },
+    {
+      "context": "already_loaded",
+      "tag": "runpath",
+      "provider": "old",
+      "versioned_value": 65168,
+      "process": "42 1.3 relocated package"
+    },
+    {
+      "context": "already_loaded",
+      "tag": "rpath",
+      "provider": "old",
+      "versioned_value": 65168,
+      "process": "42 1.3 relocated package"
+    }
+  ]
+}
