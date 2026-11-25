@@ -23,6 +23,8 @@ Product research revision `4ec9d783c` validates the computed retirement, then us
 
 The optional proof module adds 106 lines and no editor code. It imports the existing 93-line joint experiment, 72-line fixed assignment and seven project-owned editor modules totaling 2,842 lines, for a 3,113-line project source cone at `4ec9d783c`. Of the 106 lines, 47 establish the resource and the recursive search laws, 45 cover singleton partitioning and the combined result, and 14 complete the retirement law and module. The singleton cost includes the invariant for Lean's accumulator-based `List.partitionMap`. The research proof imports no additional package. [Full fixed source cone](../fixed/README.md) · [Proof source](Choice.lean)
 
+A second fresh kernel check used the same 106-line proof and the generalized request realizer at `64889c82a` (JointSpelling blob `25c2a3144e60221d48e9b0ca3e7b58d81cd3b941`). Its joint module has 97 lines, bringing that source cone to 3,117. Both totals use the frozen Git sources. The earlier count of 3,117 for `4ec9d783c` mixed the two revisions. The same replay below checks the generalized source by substituting `64889c82a` for `4ec9d783c`.
+
 To check against the measured selector from the research checkout root, with the existing selected editor and Batteries build available:
 
 ```bash
