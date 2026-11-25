@@ -1,0 +1,443 @@
+{
+  "editor": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "platform": "aarch64",
+  "libc": "glibc 2.39",
+  "sources": {
+    "PackageBinding.lean": "74797dc723bd1d202a176233ae06dc551bfafcc47afd8383fb0e4e9abd8847f1",
+    "native.py": "85aabddb85eca60e7a8f9169213ed1cf3d9cf4a2671066c2f5abb432300489a3",
+    "metadata.py": "7ddf64f0439dc121711e37c6475b1fd10190b8dc6082e5d0199dcdb2f8643a6b",
+    "compare.py": "c801ff1e8e3323382d512e2aabff5a96d26870adfb9f4b175a770ae5a14a8160",
+    "packages.py": "60cf323862baea0e9becff9bfe896749105dca7522761eeb8f7be3523f3266e9"
+  },
+  "file_sha256": {
+    "original": "58e3aa9efe29185b17b5dbb02ee6af424bf8e093e00a71839192c5c894f93765",
+    "edited": "79442e1ebf6479ffd58351e94d5ae8faa877fb6c7288f0ce6ba0c1e5e94bb8ce",
+    "old": "df6311f2b290ffcbe5848eb79609b3eb4ae5ec327157973bdf25aaccc588a3b2",
+    "origin": "57ab452fa6a0dd86578142c1b2bf9eb833dc03dc770d5f583ff19b8f0a8b42c0",
+    "missing": "79442e1ebf6479ffd58351e94d5ae8faa877fb6c7288f0ce6ba0c1e5e94bb8ce",
+    "composed": "540de6f5c4d9d71160eff8643238b0bdd46928d1a2f1dbabd87f7b38500daca8",
+    "composed_origin": "57ab452fa6a0dd86578142c1b2bf9eb833dc03dc770d5f583ff19b8f0a8b42c0",
+    "same": "5afcba6b189b7a5d6a5f40cf405c12195a8fb9cf829382fd9e86ba9082bcf1ac",
+    "bad": "4a5e361b1141701444a5bd2ab91e3b92b515db19511727ee78749ad9c8a2eafb",
+    "other": "b82ff84be568d42e1c021fec8b19a5b16e6cda2f7609a0f219ae1115ed0a7828",
+    "wrong_symbol": "8bf996560335b6d1a8cf669a7532209d36ea804259e133128a77f32fa1c76031"
+  },
+  "clients": {
+    "composed": {
+      "needed": "libanswer.so",
+      "owner": "libanswer.so",
+      "symbol": "answer",
+      "version": "API_1",
+      "other": [],
+      "runpath": [
+        "$ORIGIN/lib"
+      ],
+      "needed_order": [
+        "libanswer.so"
+      ],
+      "strong": [
+        [
+          "libanswer.so",
+          "API_1"
+        ]
+      ]
+    },
+    "edited": {
+      "needed": "libanswer.so",
+      "owner": "libanswer.so",
+      "symbol": "answer",
+      "version": "API_1",
+      "other": [],
+      "runpath": [
+        "$ORIGIN",
+        "long-original-directory"
+      ],
+      "needed_order": [
+        "libanswer.so"
+      ],
+      "strong": [
+        [
+          "libanswer.so",
+          "API_1"
+        ]
+      ]
+    },
+    "missing": {
+      "needed": "libanswer.so",
+      "owner": "libanswer.so",
+      "symbol": "answer",
+      "version": "API_1",
+      "other": [],
+      "runpath": [
+        "$ORIGIN",
+        "long-original-directory"
+      ],
+      "needed_order": [
+        "libanswer.so"
+      ],
+      "strong": [
+        [
+          "libanswer.so",
+          "API_1"
+        ]
+      ]
+    },
+    "original": {
+      "needed": "libold.so",
+      "owner": "libold.so",
+      "symbol": "answer",
+      "version": "API_1",
+      "other": [],
+      "runpath": [
+        "$ORIGIN",
+        "long-original-directory"
+      ],
+      "needed_order": [
+        "libold.so"
+      ],
+      "strong": [
+        [
+          "libold.so",
+          "API_1"
+        ]
+      ]
+    }
+  },
+  "providers": {
+    "old": {
+      "soname": "libold.so",
+      "versions": [
+        "libold.so",
+        "API_1"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_1",
+          696
+        ]
+      ]
+    },
+    "origin": {
+      "soname": "libanswer.so",
+      "versions": [
+        "libanswer.so",
+        "API_1"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_1",
+          704
+        ]
+      ]
+    },
+    "composed_origin": {
+      "soname": "libanswer.so",
+      "versions": [
+        "libanswer.so",
+        "API_1"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_1",
+          704
+        ]
+      ]
+    },
+    "same": {
+      "soname": "libanswer.so",
+      "versions": [
+        "libanswer.so",
+        "API_1"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_1",
+          704
+        ]
+      ]
+    },
+    "bad": {
+      "soname": "libanswer.so",
+      "versions": [
+        "libanswer.so",
+        "API_2"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_2",
+          704
+        ]
+      ]
+    },
+    "other": {
+      "soname": "libanother.so",
+      "versions": [
+        "libanother.so",
+        "API_1"
+      ],
+      "definitions": [
+        [
+          "answer",
+          "API_1",
+          704
+        ]
+      ]
+    },
+    "wrong_symbol": {
+      "soname": "libanswer.so",
+      "versions": [
+        "libanswer.so",
+        "API_1",
+        "API_2"
+      ],
+      "definitions": [
+        [
+          "marker",
+          "API_1",
+          828
+        ],
+        [
+          "answer",
+          "API_2",
+          820
+        ]
+      ]
+    }
+  },
+  "elaborated_client_sha256": "a043308f94cf72fa4ceae07fa4767daeeaebe7d0583843cf39408a95ee274288",
+  "cases": [
+    {
+      "case": "original",
+      "client": "original",
+      "resident": null,
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libold.so",
+          "old"
+        ]
+      ],
+      "prediction": "success old old 696",
+      "traced_version_owner": "old",
+      "call": 17,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "original other SONAME global",
+      "client": "original",
+      "resident": "other",
+      "global": [
+        "other"
+      ],
+      "files": [
+        [
+          "$ORIGIN",
+          "libold.so",
+          "old"
+        ]
+      ],
+      "prediction": "success old other 704",
+      "traced_version_owner": "old",
+      "call": 79,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "moved",
+      "client": "edited",
+      "resident": null,
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "success origin origin 704",
+      "traced_version_owner": "origin",
+      "call": 53,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "renamed and repathed",
+      "client": "composed",
+      "resident": null,
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN/lib",
+          "libanswer.so",
+          "composed_origin"
+        ]
+      ],
+      "prediction": "success composed_origin composed_origin 704",
+      "traced_version_owner": "composed_origin",
+      "call": 53,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "provider absent",
+      "client": "missing",
+      "resident": null,
+      "global": [],
+      "files": [],
+      "prediction": "object",
+      "traced_version_owner": null,
+      "call": null,
+      "retained": null
+    },
+    {
+      "case": "matching SONAME local",
+      "client": "edited",
+      "resident": "same",
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "success same same 704",
+      "traced_version_owner": "same",
+      "call": 79,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "wrong version local",
+      "client": "edited",
+      "resident": "bad",
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "version",
+      "traced_version_owner": "bad",
+      "call": null,
+      "retained": null
+    },
+    {
+      "case": "version exists on different symbol",
+      "client": "edited",
+      "resident": "wrong_symbol",
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "symbol",
+      "traced_version_owner": "wrong_symbol",
+      "call": null,
+      "retained": null
+    },
+    {
+      "case": "other SONAME local",
+      "client": "edited",
+      "resident": "other",
+      "global": [],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "success origin origin 704",
+      "traced_version_owner": "origin",
+      "call": 53,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "other SONAME global",
+      "client": "edited",
+      "resident": "other",
+      "global": [
+        "other"
+      ],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "success origin other 704",
+      "traced_version_owner": "origin",
+      "call": 79,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "case": "other SONAME LD_PRELOAD",
+      "client": "edited",
+      "resident": "other",
+      "global": [
+        "other"
+      ],
+      "files": [
+        [
+          "$ORIGIN",
+          "libanswer.so",
+          "origin"
+        ]
+      ],
+      "prediction": "success origin other 704",
+      "traced_version_owner": "origin",
+      "call": 79,
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}
