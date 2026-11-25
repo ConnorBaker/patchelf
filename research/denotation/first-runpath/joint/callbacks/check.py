@@ -97,4 +97,11 @@ def check(work, tool):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="patchelf-callback-trace-") as directory:
-        print(json.dumps(check(Path(directory), Path(sys.argv[1]).resolve()), indent=2))
+        work = Path(directory)
+        if sys.argv[1:] == ["--upstream"]:
+            moved = runpy.run_path(str(prior["PRIOR"] / "package/moved.py"))
+            moved["build"](work)
+            result = upstream(work, work / "upstream")
+        else:
+            result = check(work, Path(sys.argv[1]).resolve(strict=True))
+        print(json.dumps(result, indent=2))
