@@ -1,0 +1,20 @@
+--- Main.lean
++++ Main.lean
+@@ -1,3 +1,4 @@
++import JointSpelling
+ import Editor.ResolutionCache
+ import Editor.SymbolVersion
+ import Editor.SymbolRename
+@@ -265,7 +266,11 @@
+       let new := requested.getD old
+       if old != new || c.forceRpath != !legacy.isEmpty then
+         edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure (old != new))
+-          (Dynamic.edit · (Dynamic.setSearchPath c.forceRpath new) c.pageSize c.keepOld)
++          fun input => do
++            let req := Dynamic.setSearchPath c.forceRpath new
++            if c.shrink && !c.keepOld && c.pageSize.isNone then
++              if let .ok output := JointSpelling.realize input req then return output
++            Dynamic.edit input req c.pageSize c.keepOld
+     else
+       if c.debug && c.shrink then debugLine ("no RPATH to shrink").toUTF8
+       let path := requested.getD .empty
