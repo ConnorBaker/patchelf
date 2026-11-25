@@ -1,8 +1,10 @@
 # Executable ELF semantics and patchelf implementation
 
-Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced. [Current plan](current-plan.json) · [Architecture and review procedure](denotational-design-review.md).
+Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.
 
 ## Current state
+
+The [general ELF theory](../theory/README.md) now governs implementation work. The editor measurements below identify the behavioral reference and its remaining divergences.
 
 The current local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
 

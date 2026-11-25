@@ -1,0 +1,10 @@
+name = "elf_theory"
+version = "0.1.0"
+defaultTargets = ["ElfTheory"]
+
+[[require]]
+name = "elf_editor"
+path = "../editor"
+
+[[lean_lib]]
+name = "ElfTheory"

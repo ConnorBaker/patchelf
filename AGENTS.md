@@ -2,11 +2,13 @@
 
 ## Goal
 
-Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.
+Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage. [Theory and current boundaries](theory/README.md)
 
 The [live plan](research/current-plan.json) names the selected product, current proof obligations and measured costs. The [transformation-family table](research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md) identifies the actual public entry and proof scope for each upstream operation. The [failure-pattern register](#historical-failures-and-recurring-patterns--all-remain-open) and [review procedure](research/denotational-design-review.md) apply throughout.
 
 ## Current review correction
+
+I repeatedly selected a failing patchelf invocation, designed a layout, and proved that the resulting code passed chosen rereads. This improved a preview while displacing the requested general theory. Begin from the meaning and solve for the operation on representations. Where changing a field selects a new reader, compose the readers on the same file before taking a finite projection. Check that the derived operation works on two representations of the same meaning, and that an independently retained observation can rule an operation out. [Derivation and counterexample](theory/README.md)
 
 Check the same declared virtual address on each file, including an alias, a partial read-only file page, and a zero-initialized writable tail. Exercise a subscriber omitted by the symbol reader too. In the first-path preview an untyped symbol can still name a byte read by a running program. Report actual enrolled readers and their loading phase with the guarantee. [Initial-value controls](research/denotation/first-insertion-shared/retirement/placement-meaning/observed-writes/README.md) · [Full release qualification](research/denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
 

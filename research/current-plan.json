@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-11-25T23:27:00Z",
-  "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
+  "updated_utc": "2026-11-25T23:42:00Z",
+  "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
@@ -131,10 +131,10 @@
     }
   },
   "current_gate": {
-    "status": "The qualified local placement preview is dae6aaf26, native ed7b3c07, at 8,455 maintained lines. All 56 ordinary commands agreed with the 28 source predictions. Independent package qualification retained all elected readings on 28 publications and four clean refusals across 32 requests. The fixed suite remains 63 pass, one fail and ten skip; supplied LLD, Nix and Conda passed.",
-    "next_action": "Compare the first-path virtual-address reader with the reader in a second ordinary name-edit operation. Identify the code one shared executable interpretation could retire, test both callers on the same mapped aliases and startup-written cells, and measure the full editor at matched behavior and guarantees. Keep invalid-elf.sh visible as the outstanding fixed-suite difference.",
-    "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
-    "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
+    "status": "The previous placement preview is a behavioral reference. The governing artifact is the general interpretation and inverse-construction work in ../theory. It does not yet implement a full ELF or dynamic-linker theory.",
+    "next_action": "Compose the interpretation of a dynamic string reference through the actual ELF roots which elect its table and pool. Derive the inverse for an operation on the resulting ordered names, carrying simultaneous independent reads and allowing a changed reference and pool to co-vary. Test equivalent encodings and the bootstrap continuation which distinguishes publicly equal files.",
+    "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators.",
+    "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
       "qualified_old_sections": {
         "revision": "54af80cb008dadea9e2b17fc88c7e63c80b13f9b",
@@ -1033,10 +1033,24 @@
       "complete_bytes": 480319,
       "supplemental_choice_proof_lines": 364,
       "scope": "Initial values for the declared subscribers in the first-path fallback. A compiled access through an untyped symbol can escape enrollment."
+    },
+    "derived_theory": {
+      "source": "../theory/README.md",
+      "meaning": "../theory/ElfTheory/Meaning.lean",
+      "dependent_inverse": "../theory/ElfTheory/Dependent.lean",
+      "wire_replays": [
+        "../theory/tests/reference_wire.py",
+        "../theory/tests/interpreter.py"
+      ],
+      "new_lean_including_proofs": 572,
+      "reused_project_lean": 575,
+      "replay_lines": 272,
+      "lake_and_toolchain_lines": 25,
+      "scope": "Numerical ELF identification, string indices in given pools, and kernel pathname in a source-framed PT_INTERP. Wire extraction and insertion of DT_NEEDED remain test-adapter operations."
     }
   },
   "research_plan": {
-    "architecture": "Use executable ELF observations for both the original and emitted file. Derive feasible construction from requested and retained meanings; make placement and support restrictions explicit.",
+    "architecture": "Start at ../theory/README.md for the interpretation, inverse equations, evidence and open semantic domains.",
     "consumer_and_library_design": "denotational-design-review.md",
     "language_and_library_sources": [
       "13-lean-language-assessment.md",
@@ -1044,7 +1058,7 @@
       "prior-art-and-library-reuse.md"
     ],
     "upstream_feature_inventory": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-    "architecture_in_the_product": "../editor/README.md",
+    "architecture_in_the_product": "../theory/README.md",
     "failure_history": "../AGENTS.md",
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
