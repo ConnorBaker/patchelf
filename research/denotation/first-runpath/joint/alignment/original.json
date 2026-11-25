@@ -1,0 +1,54 @@
+{
+  "native": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+  "cases": [
+    {
+      "requested_alignment": 8,
+      "source": "47573398c14c1bfb5f4c93aa852af8d95084be8972c6ea23824ae274ac0a2e23",
+      "output": "7d4240c39687e0331958f3ab16a3b380f76f1ad97c8e6f4bc2dc554096c028fb",
+      "before": [
+        2230576,
+        8
+      ],
+      "after": [
+        2230568,
+        8
+      ],
+      "misaligned_allocated_sections": [],
+      "process_stdout": "42"
+    },
+    {
+      "requested_alignment": 16,
+      "source": "d0000882abc85a5b5dc92a0cf488cc1891e0ff1f36e024d09656d45e269fde38",
+      "output": "aca7416a080173e26cdde5999b91bd66f06316a2621299ef23f06ab4bfd5aeae",
+      "before": [
+        2230576,
+        16
+      ],
+      "after": [
+        2230568,
+        16
+      ],
+      "misaligned_allocated_sections": [
+        19
+      ],
+      "process_stdout": "42"
+    },
+    {
+      "requested_alignment": 32,
+      "source": "d73a9ebd1674481423f8fac480e5acfdae2a87cccc60f4060911e03b56b16040",
+      "output": "41eeefd4d5992a06fb23f7b72f7f1bcb8bfcb5354f3f2210522b9e5376ad035e",
+      "before": [
+        2230592,
+        32
+      ],
+      "after": [
+        2230584,
+        32
+      ],
+      "misaligned_allocated_sections": [
+        19
+      ],
+      "process_stdout": "42"
+    }
+  ]
+}
