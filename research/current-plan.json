@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T18:27:44Z",
+  "updated_utc": "2026-11-25T18:33:48Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -79,10 +79,9 @@
     "maintained_run_scope": "On the source-matched released test tree, all 251 records matched the preceding binary, including 52 editor and six Nix scanner calls. The complete host and guest-enabled comparisons passed on both.",
     "conda_package": {
       "source": "compact-editor/active-table-source/lld-first/conda-release/README.md",
-      "receipt": "compact-editor/active-table-source/lld-first/conda-release/result.json.gz",
-      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
-      "scope": "Same inputs and prefix for each of three tools. The four default Conda fixup invocations produced byte-identical installed executable and library. Move, provider withdrawal, restore and reinstall yielded 73, 127, 73 and 73.",
-      "native_scope": "Historical package run on the exact native named in this record."
+      "receipt": "compact-editor/active-table-source/lld-first/conda-release/shrink.json.gz",
+      "native": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+      "scope": "Actual conda-build Linux fixup for a linked executable and DSO with versioned private dependency. Three editors built the same installed members; each was installed, moved, run without its provider and reinstalled."
     },
     "targeted_test": {
       "packet": "compact-editor/active-table-source/lld-first/release-ledger/shrink-maintained.json.gz",
@@ -1126,7 +1125,7 @@
   "first_runpath_design": {
     "design": "denotational-design-review.md#what-does-a-full-dynamic-table-have-to-represent",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "status": "Two first path roles realized by one assignment. Corrected path priority has native package evidence. Selected release remains 4533b4dbc.",
+    "status": "The research command covers both first path roles. The production SHRINK release is 10bfd8e4e. The paired-array research command also retains the compiled debugger lookup on the joint request.",
     "source_law_conflict": "denotation/first-runpath/contract/Retained.lean",
     "discriminators": [
       "denotation/first-runpath/observations.md",

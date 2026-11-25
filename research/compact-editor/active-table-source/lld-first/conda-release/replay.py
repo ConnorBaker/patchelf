@@ -19,8 +19,7 @@ REPO = next(p for p in HERE.parents if (p / "editor/Main.lean").is_file())
 MATRIX = REPO / "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix"
 PRIOR = MATRIX / "view-dcf73c108/conda"
 RECIPE = MATRIX / "resolver-5738d9a6/conda"
-CANDIDATE = "4533b4dbccd45caad9a0160486193bf38e8fc1ff"
-SHA256 = "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff"
+HISTORICAL_RELEASE = REPO / "research/compact-editor/resolution-note/repeat/direct-version-occurrences.json"
 
 
 def digest(file):
@@ -95,7 +94,7 @@ def bootstrap(args):
         env.pop("CONDARC", None)  # micromamba --no-rc rejects an explicit rc filename.
         subprocess.run([python, "-m", "pip", "install", "--quiet", "--no-index", "--no-deps", *packages], env=env, check=True)
         subprocess.run([python, "-B", __file__, "--installed", "--candidate", args.candidate, "--prior", args.prior,
-                        "--output", args.output], env=env, check=True)
+                        "--release", args.release, "--output", args.output], env=env, check=True)
 
 
 def compare(args):
@@ -109,7 +108,8 @@ def compare(args):
     source = Path(inspect.getfile(api)).parent.parent
     modules = {name: digest(source / name) for name in receipt["conda_build_source"]}
     assert versions == receipt["versions"] and modules == receipt["conda_build_source"]
-    assert digest(args.candidate) == SHA256 and digest(args.prior) == receipt["subjects"]["candidate"]["editor_sha256"]
+    release = json.loads(args.release.read_text())
+    assert digest(args.candidate) == release["editor_sha256"] and digest(args.prior) == receipt["subjects"]["candidate"]["editor_sha256"]
     installer = Path(shutil.which("micromamba")).resolve()
     assert digest(installer) == receipt["micromamba"]["sha256"]
     reference = receipt["subjects"]["reference"]
@@ -132,8 +132,8 @@ def compare(args):
             first = profiles["candidate"]
             assert sorted(first["calls"]) == sorted(p["calls"])
             assert all(first[k] == p[k] for k in ("build_prefix", "file_sha256", "public", "processes", "paths"))
-    inputs = [RECIPE / "replay.py", RECIPE / "build.sh", driver["BUILDER"], PRIOR / "result.json.gz", Path(__file__)]
-    subjects = {"candidate": {"commit": CANDIDATE, "editor_sha256": SHA256},
+    inputs = [RECIPE / "replay.py", RECIPE / "build.sh", driver["BUILDER"], PRIOR / "result.json.gz", args.release.resolve(), Path(__file__)]
+    subjects = {"candidate": {"commit": release["commit"], "editor_sha256": release["editor_sha256"]},
                 "prior": receipt["subjects"]["candidate"], "reference": reference}
     result = {"subjects": subjects, "versions": versions, "python": sys.version, "conda_build_source": modules,
               "micromamba": receipt["micromamba"], "profiles": profiles,
@@ -146,6 +146,7 @@ def compare(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cache", type=Path, default=Path.home() / ".cache/pip")
+    parser.add_argument("--release", type=Path, default=HISTORICAL_RELEASE, help="direct-release manifest for the candidate")
     parser.add_argument("--candidate", type=Path, default=REPO / "editor/.lake/build/bin/patchelf")
     parser.add_argument("--prior", type=Path, default=REPO / "editor/.lake/build/bin/patchelf-dcf73c108")
     parser.add_argument("--output", type=Path, default=HERE / "result.json.gz")
