@@ -1,0 +1,222 @@
+{
+  "native": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+  "selected": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "sources": {
+    "old": {
+      "file": "/usr/lib/aarch64-linux-gnu/libz.so.1.3",
+      "original_sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3",
+      "installed_sha256": "9dcd4f52f4cbf9360a5b266a6409871797243468003e952b8a01991a5a9d7a35"
+    },
+    "lib": {
+      "file": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1.3.2",
+      "original_sha256": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+      "installed_sha256": "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be"
+    }
+  },
+  "cases": {
+    "first": {
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "edit": {
+        "status": 0,
+        "diagnostic": "",
+        "file": "f7270f2baf3244f8ab7230453db6c7fea3d1988042573638e9bdc1e3a1d67f1c",
+        "source_bindings": {
+          "provider_dir": "old",
+          "stdout": "42 1.3 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        }
+      },
+      "moved_stdout": "42 1.3.2 relocated package\n",
+      "withdrawn_status": 127,
+      "source_slot_for_setRunpath_equation": 2297456,
+      "original_observations": {
+        "file": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "stdout": "42 1.3 relocated package\n",
+        "file_fini_dispatch": [
+          2165280,
+          2165640
+        ],
+        "active_init": 2165344,
+        "active_fini": 2165280,
+        "fixed_init": 2165344,
+        "fixed_fini": 2165280,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2231432,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "moved_observations": {
+        "file": "f7270f2baf3244f8ab7230453db6c7fea3d1988042573638e9bdc1e3a1d67f1c",
+        "stdout": "42 1.3.2 relocated package\n",
+        "file_fini_dispatch": [
+          2165280,
+          2165640
+        ],
+        "active_init": 2165344,
+        "active_fini": 2165640,
+        "fixed_init": 2165344,
+        "fixed_fini": 2165280,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2231432,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "moved_bindings": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      }
+    },
+    "existing": {
+      "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+      "edit": {
+        "status": 0,
+        "diagnostic": "",
+        "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+        "source_bindings": {
+          "provider_dir": "old",
+          "stdout": "42 1.3 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        }
+      },
+      "moved_stdout": "42 1.3.2 relocated package\n",
+      "withdrawn_status": 127,
+      "source_slot_for_setRunpath_equation": 2297472,
+      "original_observations": {
+        "file": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+        "stdout": "42 1.3 relocated package\n",
+        "file_fini_dispatch": [
+          2165280,
+          2165640
+        ],
+        "active_init": 2165344,
+        "active_fini": 2165280,
+        "fixed_init": 2165344,
+        "fixed_fini": 2165280,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2231448,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "moved_observations": {
+        "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+        "stdout": "42 1.3.2 relocated package\n",
+        "file_fini_dispatch": [
+          2165280,
+          2165640
+        ],
+        "active_init": 2165344,
+        "active_fini": 2165280,
+        "fixed_init": 2165344,
+        "fixed_fini": 2165280,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2231448,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "moved_bindings": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      }
+    },
+    "official": {
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "edit": {
+        "status": 0,
+        "diagnostic": "",
+        "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+      },
+      "original_observations": {
+        "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "stdout": "42",
+        "file_fini_dispatch": [
+          2164768,
+          2164912
+        ],
+        "active_init": 2164832,
+        "active_fini": 2164768,
+        "fixed_init": 2164832,
+        "fixed_fini": 2164768,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2230616,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "edited_observations": {
+        "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+        "stdout": "42",
+        "file_fini_dispatch": [
+          2164768,
+          2164912
+        ],
+        "active_init": 2164832,
+        "active_fini": 2164912,
+        "fixed_init": 2164832,
+        "fixed_fini": 2164768,
+        "page": 4096,
+        "phdr": 2097216,
+        "rows": 11,
+        "debug": 2230616,
+        "live": 1,
+        "old_live": 1,
+        "same_debug": 1,
+        "writable": 0,
+        "old_writable": 0,
+        "same_init": 1,
+        "value": 42
+      },
+      "definition_addresses": [
+        2098136,
+        2230112
+      ]
+    }
+  }
+}
