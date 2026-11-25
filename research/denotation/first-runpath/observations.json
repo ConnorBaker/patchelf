@@ -1,0 +1,75 @@
+{
+  "selected": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "official": {
+    "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+    "init": 2164832,
+    "fini": 2164768,
+    "original_root": 2230592,
+    "cases": {
+      "ordinary-pool": {
+        "bytes": 266019,
+        "sha256": "ac2ce8411d935322db178f9d94c3ad5e8978aa50d7efbe92e60c94ef9585067b",
+        "compiled": {
+          "requested": true,
+          "bounded": true,
+          "needed": [
+            "libc.so.6"
+          ]
+        },
+        "fixed_initializer": 2,
+        "fixed_finalizer": 1879048189,
+        "bytes_changed_from_prefixed_result": 10
+      },
+      "initializer-locked-pool": {
+        "bytes": 2430456,
+        "sha256": "e8a8a682278460d82cfde2a5c9486f8b9319d25c93d3812cc1af4ca6cd92d127",
+        "compiled": {
+          "requested": true,
+          "bounded": false,
+          "needed": [
+            "libc.so.6"
+          ]
+        },
+        "fixed_initializer": 2164832,
+        "fixed_finalizer": 10,
+        "bytes_changed_from_prefixed_result": 6
+      }
+    }
+  },
+  "compiled": {
+    "original": "8cae073e7b2ea5886557a2c06fd8a20c67784f0b4b0c525a145b26c06cd5b18f",
+    "init": 2165024,
+    "fini": 2164960,
+    "original_root": 2231280,
+    "cases": {
+      "ordinary-pool": {
+        "bytes": 266698,
+        "sha256": "097c9537b1d2d98f6e3b0400cc851306413bec581de2fd6790ab7168b054c88b",
+        "compiled": {
+          "requested": true,
+          "bounded": true,
+          "needed": [
+            "libc.so.6"
+          ]
+        },
+        "fixed_initializer": 2,
+        "fixed_finalizer": 1879048189,
+        "bytes_changed_from_prefixed_result": 10
+      },
+      "initializer-locked-pool": {
+        "bytes": 2431336,
+        "sha256": "48983549c144cb695d40d25671404980fc02b9d533c7e54f55bfc02abfd841b0",
+        "compiled": {
+          "requested": true,
+          "bounded": false,
+          "needed": [
+            "libc.so.6"
+          ]
+        },
+        "fixed_initializer": 2165024,
+        "fixed_finalizer": 10,
+        "bytes_changed_from_prefixed_result": 6
+      }
+    }
+  }
+}
