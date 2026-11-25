@@ -1,0 +1,89 @@
+{
+  "complete": {
+    "physical_bytes": 434997,
+    "physical_files": 70,
+    "physical_lines": 7639
+  },
+  "evidence_sha256": {
+    "conda.json.gz": "2d5cf4fc40266ca8e13fa562c21a88b85cbfe2194e0651de5b5429cf23850783",
+    "controls.json": "f1c4dfc4691459a19c9b3a6b496dd5d05e34fff50f6437e8ad1472e74ce7a121",
+    "fixed.json.gz": "ca3617a2133e1e41841975cbd374afcd0906ea77253dbe89c1905d9abd9cf744",
+    "lld.json.gz": "dc8b0addddd09cc94c3cf67f0d85923c8c2c99cd77e332fd60ed64d1a277ba8e",
+    "nix.json": "060faa87cfd7aab7e9e8c2dd13408561c73b0cd966674d597fbb47dd0e9d2e31",
+    "public-cost.json": "a552723c11c90396fefb54139941b10a0a01ca899accca593dcdb65a18547a0a",
+    "subject.json": "c9098fcdd13d79c7362b55b247fca88ccec6ce50be6a689567cdc9e97d10db94"
+  },
+  "measurement": {
+    "bindings": {
+      "product": "c2d8f197d92b591fd32a93f9d74baae309c93d718fc277ffe85c910297256094",
+      "product_interfaces": "35918e485adeff12ccb1010a4e15b886f2137653417984722936dfcccd5bb11c",
+      "proof_interfaces": "cff7e66eb5c8527e6cdb9c4babf7f02243cba509bb4815c5427e850697b59b82",
+      "proofs": "c08221e677aafdcfeada512e6f259b112ed25195b1d80c1ca388bea997b049c2",
+      "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+    },
+    "cost": {
+      "C": 120,
+      "Lake": 18,
+      "clients": 2477,
+      "main_closure": 4288,
+      "product_proof_modules": 611
+    },
+    "editor_sha256": "a4e6e50c20cf81e92aaa88f82e66fd6ed9f4215e07a55f542fcbfcaa9ed42735",
+    "release_support": {
+      "product_pins": 6,
+      "proof_package": 125,
+      "verifier": 94
+    }
+  },
+  "registry": {
+    "audit_source_sha256": "e9b8546effb88f410a1ffe98415a9a819e6fb3dee1bafb7c1192b453f3b5859a",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "fresh_kernel_exit": 0,
+    "package_build_jobs": 138,
+    "roots": [
+      "CommandLaw.build_same",
+      "CommandLaw.build_deferred",
+      "CommandLaw.noDefaultLib_existing",
+      "CommandLaw.printBefore",
+      "selected_word",
+      "FirstProvider.first_shrink",
+      "Editor.Dynamic.insertPath_reads",
+      "Editor.Dynamic.SourceCut.insert",
+      "TerminalRow.atStop",
+      "CommandLaw.noSort",
+      "CommandLaw.clear_fixed",
+      "Editor.Dynamic.insertName_reads",
+      "TerminalRow.write_away",
+      "CommandLaw.build_mode",
+      "CommandLaw.build_deferred_mode",
+      "CommandLaw.noDefaultLib_mode",
+      "CommandLaw.clear_fixed_mode",
+      "CommandLaw.build_no_search",
+      "OSAbi.changed",
+      "mainBytes_text",
+      "CommandLaw.bytes_ofBytes",
+      "CommandLaw.argument_literal",
+      "CommandLaw.literal_joined",
+      "Editor.Dynamic.neededLines_source",
+      "Editor.Dynamic.insertKept_reads",
+      "firstPathCommand",
+      "firstEmptyFile",
+      "appendPathCommand",
+      "NixFixup.construct",
+      "NixFixup.fromOriginal",
+      "Fit.qualify",
+      "Resident.sourceFile",
+      "Wheel.construct",
+      "PathRemoval.fromOriginal",
+      "OrderedNames.file",
+      "OrderedNames.sonameFile",
+      "WheelProvider.construct"
+    ],
+    "type_digest": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf"
+  },
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)"
+}

@@ -1,0 +1,62 @@
+{
+  "callback_native": "94b03edb1ee59225bbf207f808a6a987a5bff1f5880518c64af242ebf326260e",
+  "modules": [
+    "FiniteNeed",
+    "PackageBinding",
+    "ElfInput",
+    "Definition",
+    "Export",
+    "Equivalence",
+    "Field",
+    "ExportView",
+    "RootPath",
+    "Correspondence",
+    "Checks",
+    "RootChecks",
+    "PlanChecks"
+  ],
+  "native": {
+    "with-nul": {
+      "bound": 395,
+      "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "stdout": "42"
+    },
+    "without-nul": {
+      "bound": 394,
+      "path": "<missing bound>",
+      "stdout": "42"
+    }
+  },
+  "output": {
+    "Checks": [
+      "vexe-lld exported_api MYAPP_1.0 106328768 2164840",
+      "version-one exported_api MYAPP_1.0 106328768 2164840",
+      "version-two exported_api MYAPP_2.0 106330048 2164840",
+      "renamed-original portable_package_api MYAPP_1.0 106328768 2164840",
+      "renamed-callback portable_package_api MYAPP_1.0 106328768 2164840",
+      "callback-before-rename portable_package_api MYAPP_1.0 106328768 2164840",
+      "'VersionObservation.observe_historical' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ],
+    "FiniteNeed": [
+      "'ElfDenotation.FiniteNeed.run_transport' depends on axioms: [propext, Quot.sound]"
+    ],
+    "PlanChecks": [
+      "vexe-lld exported_api writes=31 output=68344",
+      "renamed-original portable_package_api writes=31 output=330488"
+    ],
+    "RootChecks": [
+      "vexe-lld 2230592 bounded=false",
+      "callback-edited 2230592 bounded=true",
+      "upstream-edited 2230592 bounded=false"
+    ]
+  },
+  "sources": {
+    "Checks.lean": "c514381622585af838424ed7a4ea2f91005c629b552e0bb6fed268125e8771bf",
+    "Correspondence.lean": "a0bcacc253250478c0f07a91366ff026da55d5835b4d05f661a078f56ff85fb0",
+    "ExportView.lean": "c278ae74c16d9ed15fe6989f340810b1e2c894e3cdb90a2703fc9d34087ed197",
+    "Field.lean": "866effa6a9899cf81455906c74ae78f3ed09a7b85cbfbfebef63f088b5a03be8",
+    "PlanChecks.lean": "15c1023ff35a3cb1b299be8205ec05eb9e309b83817180625765a1a3238fa4e7",
+    "RootChecks.lean": "30c923de3ce363b2d010ba822e3975c4a87feef18d61ef74ceec8800e5fe9b5d",
+    "RootPath.lean": "a541cd3e56817014d2093538ef697f6c5ea410b506723c76dda5be98e62637fb"
+  }
+}

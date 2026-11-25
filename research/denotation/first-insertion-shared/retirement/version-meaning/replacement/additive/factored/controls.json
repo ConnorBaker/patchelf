@@ -1,0 +1,354 @@
+{
+  "fixtures": {
+    "vexe": {
+      "cases": {
+        "explicit_default": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "force": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "keep": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "official": {
+          "candidate": {
+            "exit": 0,
+            "file": "1c3bc0d5014f756af144ad9bfb6765d9930574101ca6a42974cf0d3cb7ad3040",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "over_capacity": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "print": {
+          "candidate": {
+            "exit": 0,
+            "file": "1c3bc0d5014f756af144ad9bfb6765d9930574101ca6a42974cf0d3cb7ad3040",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": "\n"
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": "\n"
+          }
+        }
+      },
+      "source": "fe6d137fe2fd0610c3f2a41b5640d980c65cc21a1765ba65ed4cb6c38c2b1ae1"
+    },
+    "vexe-bfd": {
+      "cases": {
+        "explicit_default": {
+          "candidate": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          }
+        },
+        "force": {
+          "candidate": {
+            "exit": 0,
+            "file": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 0,
+            "file": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          }
+        },
+        "keep": {
+          "candidate": {
+            "exit": 0,
+            "file": "0b07217be344a2825e7ecd432a205072dc7c53edb6e07eb7faed11f416d2362f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 0,
+            "file": "0b07217be344a2825e7ecd432a205072dc7c53edb6e07eb7faed11f416d2362f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          }
+        },
+        "official": {
+          "candidate": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          }
+        },
+        "over_capacity": {
+          "candidate": {
+            "exit": 0,
+            "file": "ef5e2e1250b1a5dbbb200e3dae2e8fa9ce279ad66738aa7804fd4c5412bd1adc",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 0,
+            "file": "ef5e2e1250b1a5dbbb200e3dae2e8fa9ce279ad66738aa7804fd4c5412bd1adc",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          }
+        },
+        "print": {
+          "candidate": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": "\n"
+          },
+          "selected": {
+            "exit": 0,
+            "file": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": "\n"
+          }
+        }
+      },
+      "source": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998"
+    },
+    "vexe-lld": {
+      "cases": {
+        "explicit_default": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "force": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "keep": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "official": {
+          "candidate": {
+            "exit": 0,
+            "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "over_capacity": {
+          "candidate": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": ""
+          }
+        },
+        "print": {
+          "candidate": {
+            "exit": 0,
+            "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+            "guest_exit": 0,
+            "guest_stderr": "",
+            "guest_stdout": "42",
+            "stderr": "",
+            "stdout": "\n"
+          },
+          "selected": {
+            "exit": 1,
+            "file": "93c430752335ee789505d62bc6d455e15571558bb167e17157c85d721d81367f",
+            "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+            "stdout": "\n"
+          }
+        }
+      },
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
+    }
+  },
+  "natives": {
+    "candidate": "814bd8f8806a8f78a758756afaa3bd4afbddc1449f575250a6b85ce5d626d889",
+    "selected": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933"
+  },
+  "requests": {
+    "explicit_default": [
+      "--page-size",
+      "65536",
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "force": [
+      "--force-rpath",
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "keep": [
+      "--no-clobber-old-sections",
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "official": [
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "over_capacity": [
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ],
+    "print": [
+      "--print-rpath",
+      "--set-rpath",
+      "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+    ]
+  }
+}

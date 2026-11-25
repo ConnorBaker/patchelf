@@ -1,0 +1,848 @@
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -1,3 +1,4 @@
++import Editor.FirstRunpath
+ import Editor.ResolutionCache
+ import Editor.SymbolVersion
+ import Editor.SymbolRename
+@@ -272,7 +273,13 @@
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+-        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
++        else do
++          let tag := if c.forceRpath then 15 else 29
++          let previous := (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input tag path c.pageSize
++          if !c.keepOld && c.pageSize.getD 65536 == 65536 then
++            if let .error reason := previous then
++              return ← FirstRunpath.realize input path tag <|> .error reason
++          previous
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired
+--- /dev/null
++++ b/editor/Editor/FirstRunpath.lean
+@@ -0,0 +1,122 @@
++import Editor.Dynamic
++
++namespace FirstRunpath
++open Editor Header Dynamic
++
++def only (xs : List α) : Except String α :=
++  match xs with | [x] => pure x | _ => throw "missing or ambiguous ELF role"
++
++def assignment (strSize arrayVA arrayLen poolVA poolSize verVA tag : Nat) (pathTag := 29) : Option WordRow :=
++  match tag with
++  | 13 => some (pathTag,strSize) | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
++  | 5 => some (5,poolVA) | 10 => some (10,poolSize) | 0x6ffffffc => some (tag,verVA) | _ => none
++
++end FirstRunpath
++
++open Editor Header Dynamic FirstRunpath
++namespace CallbackSource
++
++structure Resource where
++  page : Nat
++  stop : Nat
++  next : Nat
++  arr : Nat
++  len : Nat
++  va : Nat
++  legacy : Nat
++  writes : Writes
++
++def Resource.base (r : Resource) (src : ByteArray) :=
++  src ++ ⟨Array.replicate (r.next-src.size) 0⟩ ++ src.extract r.page r.stop
++
++def acquire (src path : ByteArray) (pathTag : Nat) : Except String Resource := do
++  let f := format src
++  unless (pathTag == 15 || pathTag == 29) && editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
++    !path.isEmpty && !path.data.contains 0 && !cacheMarker src do throw "outside fixed AArch64 search-path profile"
++  let (_,ps) ← Section.rows src true
++  let (_,ss) ← Section.rows src false
++  let scope ← Section.inSections src ss
++  let getSection := fun (s : String) => scope.lookup s.toUTF8
++  let dyn ← getSection ".dynamic"
++  let str ← getSection ".dynstr"
++  let ver ← getSection ".gnu.version_d"
++  let arr ← getSection ".fini_array"
++  let pd ← only (ps.toList.filter (·.kind == 2))
++  let l ← only (ps.toList.filter fun p => p.kind == 1 && p.file.covers dyn.file)
++  let relro ← only (ps.toList.filter (·.kind == 0x6474e552))
++  let rows ← wordsIn f (dyn.file.bytes src)
++  let value := fun t => only (rows.filterMap fun (tag,v) => if tag == t then some v else none)
++  unless dyn.kind == 6 && pd.file == dyn.file && pd.va == dyn.va && pd.extent == pd.file.len &&
++    l.info == 6 && pd.info == 6 && l.va+dyn.file.pos == dyn.va+l.file.pos && l.file.stop ≤ src.size &&
++    relro.file == l.file && relro.va == l.va && relro.extent == l.extent && arr.kind == 15 &&
++    arr.va == l.va && arr.file.pos == l.file.pos && arr.file.len%8 == 0 && l.file.covers arr.file &&
++    (← value 26) == arr.va && (← value 28) == arr.file.len && (← value 5) == str.va &&
++    (← value 10) == str.file.len && (← value 0x6ffffffc) == ver.va && ver.kind == 0x6ffffffd &&
++    rows.length*16 == dyn.file.len && !rows.any (fun r => r.1 == 15 || r.1 == 29) do throw "unsupported table geometry"
++  let fini ← value 13
++  let defs := ver.file.bytes src
++  let pool := str.file.bytes src ++ path.push 0
++  let gap := (defs.size+pool.size+15)/8*8
++  let worlds := pageSizes.filter (compatible ps)
++  let align := max 65536 l.alignment
++  let page := l.file.pos/align*align
++  let start := l.file.pos-gap
++  let va := l.va-gap
++  let next := (src.size+align-1)/align*align
++  let delta := next-page
++  unless start ≥ page && gap ≤ l.file.pos && gap ≤ l.va && worlds.contains 4096 &&
++    worlds.all (fun q => va/q == l.va/q && start/q == l.file.pos/q) &&
++    ps.all (fun p => p.kind != 1 || p.base == l.base || !(Area.mk p.va p.extent).overlaps ⟨va,gap⟩) do
++    throw "no same-page space before the finalization array"
++  let some support := memorySupport src ps ss (some dyn) none (some worlds) | throw "unresolved data readers"
++  unless support.ranges.all (fun a => !(a.overlaps ⟨va,gap⟩)) do throw "registered reader in prefix"
++  unless [dyn,str,ver,arr].all (fun s => s.file.stop ≤ src.size && worlds.all fun q =>
++    filePagesWith ps q (fun flags => flags &&& 4 != 0) s.file.pos s.va s.file.len) do throw "source mapping disagrees"
++  for s in ss.filter (fun s => s.kind == 2 || s.kind == 11) do
++    unless (← f.read src (s.base+56) 8) == 24 && s.file.len%24 == 0 do throw "unsupported symbol stride"
++    for i in [:s.file.len/24] do
++      let base := s.file.pos+i*24
++      if let some sec := ss[(← f.read src (base+6) 2)]? then
++        unless sec.base != str.base && sec.base != ver.base &&
++          (sec.base != arr.base || (← f.read src (base+4) 1)%16 != 3) do throw "symbol anchored to moved metadata"
++  let pos := start+delta
++  let put := f.putWord
++  let phys ← f.read src (l.base+24) 8
++  unless gap ≤ phys do throw "unrepresentable load base"
++  let mut ws : Writes := [(pos,defs ++ pool), put (delta+l.file.pos-8) 0 fini,
++    put l.base 8 pos,put l.base 16 va,put l.base 24 (phys-gap),put l.base 32 (l.file.len+gap),
++    put l.base 40 (l.extent+gap),put relro.base 8 (delta+relro.file.pos),put pd.base 8 (delta+pd.file.pos)]
++  for ((tag,_),i) in rows.zipIdx do
++    let pair := assignment str.file.len arr.va arr.file.len (va+defs.size) pool.size va tag pathTag
++    if let some r := pair then
++      let raw := prefixBytes f [r] .empty
++      unless preserves src (fileReaders ps support.ranges) [(dyn.file.pos+i*16,raw)] &&
++        support.destinations.all (fun a => !(a.overlaps ⟨dyn.va+i*16,16⟩)) do throw "observed dynamic operand"
++      ws := (delta+dyn.file.pos+i*16,raw)::ws
++  for s in ss do
++    let moved := if s.base == arr.base then some (arr.va-8,delta+arr.file.pos-8,arr.file.len+8)
++      else if s.base == str.base then some (va+defs.size,pos+defs.size,pool.size)
++      else if s.base == ver.base then some (va,pos,defs.size) else none
++    if let some (a,o,n) := moved then
++      let alignment := if s.base == arr.base && s.alignment != 0 then s.alignment.gcd a else s.alignment
++      unless s.alignment &&& (s.alignment-1) == 0 && s.va%(max 1 s.alignment) == 0 &&
++        a%(max 1 alignment) == 0 && (s.base != arr.base || a%f.width == 0) do throw "unaligned section"
++      ws := ws ++ [put s.base (f.rowAddress false) a,put s.base (f.rowOffset false) o,
++        put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
++    else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
++  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,ws⟩
++
++def Resource.finish (r : Resource) (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
++  let out := emit (r.base src) r.writes
++  let old ← observe src
++  let fresh ← observe out
++  unless fresh.filter (·.1 != .dynamic pathTag) == old && fresh.filter (·.1 == .dynamic pathTag) == [(.dynamic pathTag,path)] &&
++    (← printPath? out) == some path do throw "published path or retained names differ"
++  return out
++
++end CallbackSource
++
++namespace FirstRunpath
++def realize (src path : ByteArray) (pathTag := 29) : Except String ByteArray :=
++  CallbackSource.acquire src path pathTag >>= fun r => r.finish src path pathTag
++end FirstRunpath
+--- a/editor/proofs/Audit.lean
++++ b/editor/proofs/Audit.lean
+@@ -1,3 +1,4 @@
++import CallbackPublic
+ import ForcedGeometry
+ import ForceStage
+ import VersionFields
+@@ -54,6 +55,19 @@
+   unless digest.startsWith "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf " do
+     throwError "registered types changed: {digest} ({types.utf8ByteSize} bytes)"
+ 
++open Lean in
++run_meta do
++  let roots := [``CallbackPublic.qualify, ``CallbackPublic.readFailure, ``CallbackPublic.refusal]
++  let mut types := ""
++  for root in roots do
++    unless (← collectAxioms root) == #[``propext, ``Classical.choice, ``Quot.sound] do
++      throwError "registered axioms changed for {root}"
++  for root in roots ++ [``CallbackPublic.Publication.fileLaw, ``CallbackPublic.Publication.mk, ``CallbackSource.Offer.mk] do
++    let info ← getConstInfo root
++    types := types ++ s!"{root}: {repr info.type}\n"
++  let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
++  unless digest.startsWith "03571ed79bdb63dcc54276035544c995271f6f5178b4332b6a459f368032f343 " do throwError "callback publication types: {digest}"
++
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+ 
+ open private Word.bytes Word.ofBytes argument from Main
+--- a/editor/proofs/lakefile.toml
++++ b/editor/proofs/lakefile.toml
+@@ -18,4 +18,5 @@
+ name = "Audit"
+ roots = ["Audit", "AbiFile", "Warning", "ClearFile", "NoSort", "ClearedWord", "FlagFile", "Published", "OneInput", "Snapshot", "Frame", "Winner", "Public", "Roster", "Local", "Slot", "Named",
+   "Resident", "FileReading", "NeededGeometry", "Window", "VersionFields", "SourceFile", "FirstPath", "FileRealization", "ForceStage", "ForcedGeometry", "PathConstruction",
+-  "Compound", "WheelDirectory",  "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile", "Provider"]
++  "Compound", "WheelDirectory",  "WheelStage", "ProjectedPath", "WheelFile", "NixFixup", "Recorded", "FittingNames", "NixPackage", "RemoveSource", "RemoveFile", "SonameFile", "Provider",
++  "Storage", "JointWords", "RootPath", "Field", "ExportView", "CallbackSource", "CallbackPublic", "Prior"]
+--- /dev/null
++++ b/editor/proofs/Storage.lean
+@@ -0,0 +1,97 @@
++import VersionFields
++import Editor.DynamicWire
++
++open Editor Header
++
++namespace FinalizerStorage
++
++/-- Write extents alone can establish retention, including on a copied LOAD. -/
++private theorem frame (src : ByteArray) (ws : Writes) (a : Area) (room : a.stop ≤ src.size)
++    (apart : ∀ w ∈ ws, w.1+w.2.size ≤ a.pos ∨ a.stop ≤ w.1) :
++    a.bytes (emit src ws) = a.bytes src := by
++  apply OldStorage.emit_keeps src ws [a] a _ (by simp) room
++  simp only [preserves,List.all_eq_true,List.mem_singleton,forall_eq]
++  intro ⟨p,b⟩ h
++  simp only [Bool.or_eq_true,decide_eq_true_eq]
++  left
++  change min (p+b.size) a.stop ≤ max p a.pos
++  rcases apart (p,b) h with left | right <;> dsimp at * <;> omega
++
++private theorem decode (x : Nat) (fits : x < 256^8) :
++    word ((⟨true,false⟩ : Format).encode x 8) 0 8 = .ok x := by
++  simp [word,Dynamic.encode_size,Std.Legacy.Range.forIn_eq_forIn_range',List.range'_succ,pure,Except.pure]
++  simp (disch := simp [Dynamic.encode_size]) only [ByteArray.getElem_eq_getElem_data]
++  simp [Format.encode,le,Nat.shiftRight_eq_div_pow,Nat.toUInt8,UInt8.toNat_ofNat']
++  omega
++
++/-- The backing store and write order used by FirstRunpath.realize. -/
++def backing (src : ByteArray) (page stop next : Nat) :=
++  src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page stop
++
++/-- The old file range is copied after EOF. One inserted word is assigned before
++    that range. All other writes are checked only against the positions they touch. -/
++theorem storage (src : ByteArray) (page stop next arr len va legacy : Nat) (before after : Writes)
++    (nextFree : src.size ≤ next) (source : stop ≤ src.size) (prefixRoom : page+8 ≤ arr)
++    (inside : arr+len ≤ stop) (addressRoom : 8 ≤ va) (wordFits : legacy < 256^8)
++    (early : ∀ w ∈ before, w.1+w.2.size ≤ next-page+arr ∨ next-page+arr+len ≤ w.1)
++    (late : ∀ w ∈ after, w.1+w.2.size ≤ next-page+arr-8 ∨ next-page+arr+len ≤ w.1) :
++    let p := next-page+arr
++    let f : Format := ⟨true,false⟩
++    let out := emit (backing src page stop next) (before ++ f.putWord (p-8) 0 legacy :: after)
++    word (out.extract (p-8) p) 0 8 = .ok legacy ∧
++    out.extract p (p+len) = src.extract arr (arr+len) ∧
++    ∀ i, va-8+8*(i+1) = va+8*i := by
++  dsimp only
++  let base := backing src page stop next
++  let p := next-page+arr
++  let b := emit base before
++  let f : Format := ⟨true,false⟩
++  let raw := f.encode legacy 8
++  have width : raw.size = 8 := Dynamic.encode_size _ _ _
++  have hpad : (src ++ (⟨Array.replicate (next-src.size) 0⟩ : ByteArray)).size = next := by
++    rw [ByteArray.size_append]
++    change src.size + (Array.replicate (next-src.size) (0 : UInt8)).size = next
++    rw [Array.size_replicate]; omega
++  have available : p+len ≤ base.size := by
++    simp only [base,backing,ByteArray.size_append,hpad,ByteArray.size_extract] at *
++    dsimp [p]; omega
++  have original : base.extract p (p+len) = src.extract arr (arr+len) := by
++    change (_ ++ src.extract page stop).extract _ _ = _
++    rw [show p = next+(arr-page) by dsimp [p]; omega,
++      show next+(arr-page)+len = next+(arr+len-page) by omega,
++      ByteArray.extract_append_size_add' hpad.symm,ByteArray.extract_extract]
++    congr 1 <;> omega
++  have enough := Fit.emit_grows base before
++  have fits : p-8+raw.size ≤ b.size := by dsimp [b]; omega
++  obtain ⟨pre,old,post,hpre,hold,_,hnew⟩ := splitWrite b raw (p-8) fits
++  let one := raw.copySlice 0 b (p-8) raw.size
++  have oneEq : emit base (before ++ [f.putWord (p-8) 0 legacy]) = one := by
++    simp [emit,List.foldl_append,Format.putWord,one,raw,b,f,Format.width,Format.pick]
++  have oneSize := Fit.emit_grows base (before ++ [f.putWord (p-8) 0 legacy])
++  rw [oneEq] at oneSize
++  have head := frame one after ⟨p-8,8⟩ (by dsimp [Area.stop]; omega)
++    (fun w hw => (late w hw).imp_right (by dsimp [Area.stop]; omega))
++  have tail := frame base (before ++ [f.putWord (p-8) 0 legacy] ++ after) ⟨p,len⟩ available (by
++    intro w hw
++    simp only [List.mem_append,List.mem_singleton] at hw
++    rcases hw with (h|rfl)|h
++    · exact early _ h
++    · left; change p-8+0+(f.encode legacy 8).size ≤ p; change p-8+0+raw.size ≤ p; omega
++    · exact (late w h).imp_left (by dsimp [p]; omega))
++  have assembled : emit base (before ++ [f.putWord (p-8) 0 legacy] ++ after) = emit one after := by
++    rw [←oneEq]; simp [emit,List.foldl_append]
++  have hstop : p-8+8 = p := by dsimp [p]; omega
++  have result : emit base (before ++ f.putWord (p-8) 0 legacy :: after) =
++      emit base (before ++ [f.putWord (p-8) 0 legacy] ++ after) := by simp
++  change word ((emit base _).extract (p-8) p) 0 8 = .ok legacy ∧ (emit base _).extract p (p+len) = _ ∧ _
++  rw [result]
++  refine ⟨?_,tail.trans original,fun i => by omega⟩
++  rw [assembled]
++  change (emit one after).extract (p-8) (p-8+8) = one.extract (p-8) (p-8+8) at head
++  rw [hstop] at head
++  rw [head,show one = pre ++ raw ++ post from hnew.symm,←hpre]
++  rw [show p = (pre++raw).size by simp [hpre,width,hstop],
++    ByteArray.extract_append_size_left,ByteArray.extract_append_eq_right rfl (by simp)]
++  exact decode legacy wordFits
++
++end FinalizerStorage
+--- /dev/null
++++ b/editor/proofs/JointWords.lean
+@@ -0,0 +1,38 @@
++import Named
++open Editor Header Dynamic
++open private programFor require backing effectiveRead sourcePages from Editor.Dynamic
++open private format_head from Named
++
++namespace JointFile
++/-- The independently elected DYNAMIC site must have readable, file-backed active rows. -/
++def wordsAt (v : View) : Except String (List WordRow) := do
++  let st ← Section.rows v false
++  let ns := (← Section.stringTable (v.read 0 64) st.2).file
++  let d ← Section.Scope.lookup (st.2,v.area ns) ".dynamic".toUTF8
++  let (_,ps) ← Section.rows v true
++  let p ← programFor ps d
++  require (false || p.isSome) "requires one PT_DYNAMIC"
++  require (d.kind == 6 && p.all fun owner => owner.file.len ≤ owner.extent) "named and runtime DYNAMIC differ"
++  let _ ← backing ps d
++  require (effectiveRead ps (sourcePages ps none) d.file.pos d.va d.file.len) "unmapped DYNAMIC prefix"
++  wordsIn (format (v.read 0 64)) (v.area d.file)
++
++/-- ELF64 little-endian main programs with a writable PT_DYNAMIC. Read the address of the
++    last debugger operand using the elected table and writable backing in every admitted page world. -/
++def debuggerSlot (v : View) : Option Nat := do
++  let f := format (v.read 0 64)
++  guard (f.wide && !f.big && (f.read (v.read 0 64) 16 2).toOption == some 2 &&
++    (f.read (v.read 0 64) 18 2).toOption == some 183)
++  let (_,ps) ← (Section.rows v true).toOption
++  let [pd] := ps.toList.filter (·.kind == 2) | none
++  let words ← (wordsAt v).toOption
++  let (_,i) ← words.zipIdx.findRev? (fun (r,_) => r.1 == 21)
++  let offset := 16*i+8
++  let worlds := pageSizes.filter (compatible ps)
++  guard (pd.info &&& 2 != 0 && worlds.contains 4096 && worlds.all fun q =>
++    filePagesWith ps q (fun flags => flags &&& 6 == 6) (pd.file.pos+offset) (pd.va+offset) 8)
++  return pd.va+offset
++
++theorem words_source (b : ByteArray) : wordsAt (.source b) = prefixWords b := by
++  simp [wordsAt,prefixWords,prefixSite,Section.site,View.source,View.area,Area.bytes,format_head b,bind_assoc]
++end JointFile
+--- /dev/null
++++ b/editor/proofs/Field.lean
+@@ -0,0 +1,27 @@
++import Editor.Header
++import Init.Data.Range.Lemmas
++open Editor.Header
++
++def View.field (v : View) (f : Format) (p n : Nat) :=
++  if p + n > v.size then Except.error "truncated ELF field"
++  else f.read (v.read p (p+n)) 0 n
++
++theorem View.field_source (b : ByteArray) (f : Format) (p n : Nat) :
++    View.field (.source b) f p n = f.read b p n := by
++  unfold View.field Format.read word
++  simp only [View.source,Nat.zero_add]
++  split
++  · rfl
++  · rename_i room
++    have size : (b.extract p (p+n)).size = n := by simp [ByteArray.size_extract,Nat.min_eq_left (Nat.le_of_not_gt room)]
++    simp only [size,Nat.lt_irrefl,ite_false,Std.Legacy.Range.forIn_eq_forIn_range']
++    congr 1
++    apply List.forIn'_congr rfl rfl
++    intro i hi acc
++    have h : i < n := by simpa using hi
++    let j := if f.big then i else n-1-i
++    have bound : j < n := by dsimp [j]; split <;> omega
++    have he : j < (b.extract p (p+n)).size := by omega
++    have hb : p+j < b.size := by omega
++    simp only [←show j = (if f.big then i else n-1-i) from rfl,
++      getElem!_pos (b.extract p (p+n)) j he, ByteArray.getElem_extract, getElem!_pos b (p+j) hb]
+--- /dev/null
++++ b/editor/proofs/ExportView.lean
+@@ -0,0 +1,75 @@
++import Window
++import Field
++import Editor.Dynamic
++import Editor.SymbolHash
++import Batteries.Tactic.OpenPrivate
++
++namespace VersionObservation
++open Editor Header Acquisition
++open private mapped unique from Editor.Dynamic
++private abbrev E := Except String
++
++private def region (ps : Array Entry) (va size : Nat) : E Area := do
++  let (_,off) ← mapped ps ⟨va,size⟩
++  unless filePagesWith ps 4096 (fun flags => flags &&& 4 != 0) off va size do throw "unreadable mapped interval"
++  return ⟨off,size⟩
++
++/-- Interpret each field demanded by the existing version-chain query at its runtime address. -/
++private def fetchMapped (v : View) (ps : Array Entry) : Acquisition.Query α → E α
++  | .done x => pure x
++  | .bytes a k => do fetchMapped v ps (k (v.area (← region ps a.pos a.len)))
++
++/-- The visible, defined versioned function indexed by a singleton AArch64 GNU hash suffix. -/
++def observeAt (v : View) (symbol : ByteArray) : E (ByteArray × ByteArray × Nat × Nat) := do
++  let f := format (v.read 0 64)
++  let (_,ps) ← Section.rows v true
++  unless f.wide && !f.big && (← View.field v f 18 2) == 183 && compatible ps 4096 do throw "outside AArch64 ELF64 profile"
++  let dyn ← unique (ps.toList.filter (·.kind == 2)) "ambiguous PT_DYNAMIC"
++  let table ← region ps dyn.va dyn.file.len
++  unless table == dyn.file do throw "PT_DYNAMIC file and runtime views differ"
++  let rows ← Dynamic.wordsIn f (v.area table)
++  let values := fun (tag : Nat) => rows.filterMap fun (k,x) => if k == tag then some x else none
++  let one := fun t => unique (values t) "missing or duplicate dynamic tag"
++  let pool := v.area (← region ps (← one 5) (← one 10))
++  let get := fun addr width => do View.field v f (← region ps addr width).pos width
++  unless (← View.field v f 16 2) == 2 && (← one 11) == 24 do throw "expected ELF64 executable"
++  let g ← one 0x6ffffef5
++  let ordinal ← get (g+4) 4
++  let size := 16 + 8*(← get (g+8) 4) + 4*((← get g 4)+1)
++  unless ordinal < v.size/24 do throw "invalid hash suffix"
++  let table := v.area (← region ps g size)
++  let names := (Array.replicate ordinal ByteArray.empty).push symbol
++  unless (← SymbolHash.observe f true table names) == .gnu (some ordinal) do
++    throw "expected one name indexed by GNU hash"
++  let s := (← one 6) + 24*ordinal
++  let name ← StringPool.lookup pool (← get s 4)
++  let shndx ← get (s+6) 2
++  unless name == symbol && (← get (s+4) 2) == 0x12 && 0 < shndx && shndx < 0xff00 do
++    throw "expected global default defined function"
++  let index ← get ((← one 0x6ffffff0) + 2*ordinal) 2
++  unless 1 < index && index < 0x8000 do throw "expected visible version"
++  let start ← one 0x6ffffffc
++  let walk := Versions.chain f start (2^64) (← one 0x6ffffffd) 20 fun p _ => do
++    unless (← field f p 2) == 1 do throw "unexpected VERDEF revision"
++    if (← field f (p+4) 2) != index then return []
++    let aux ← field f (p+12) 4
++    unless aux ≥ 20 && aux % 4 == 0 && (← field f (p+2) 2) == 0 do throw "unsupported VERDEF"
++    return [(← field f (p+8) 4, ← field f (p+aux) 4)]
++  let [(hash, offset)] ← (← fetchMapped v ps walk.run) | throw "missing or duplicate version index"
++  let version ← StringPool.lookup pool offset
++  unless !version.isEmpty && SymbolHash.sysvHash version == hash do throw "invalid version hash"
++  return (name, version, hash, ← get (s+8) 8)
++
++
++def observe (src symbol : ByteArray) := observeAt (View.source src) symbol
++
++theorem observe_schedule (b : ByteArray) (ws : Writes) (symbol : ByteArray) :
++    observeAt (View.schedule b ws) symbol = observe (emit b ws) symbol := by rw [View.schedule_eq]; rfl
++
++def preserved (src base : ByteArray) (ws : Writes) (symbol : ByteArray) :
++    Option (PLift (∃ value, observe src symbol = .ok value ∧ observe (emit base ws) symbol = .ok value)) := do
++  let ⟨old,read⟩ ← (Dynamic.witness (observe src symbol)).toOption
++  let ⟨now,sched⟩ ← (Dynamic.witness (observeAt (View.schedule base ws) symbol)).toOption
++  let ⟨same⟩ ← FileReading.verified (now = old)
++  return ⟨old,read,by simpa only [observe_schedule,same] using sched⟩
++end VersionObservation
+--- /dev/null
++++ b/editor/proofs/RootPath.lean
+@@ -0,0 +1,53 @@
++import ExportView
++open Editor Header Dynamic
++open private VersionObservation.region from ExportView
++namespace BoundedRoot
++
++/-- Relate a supplied compiled table address to the original ELF's unique PT_DYNAMIC. -/
++def original (src : ByteArray) : Except String Nat := do
++  let [p] := (← Section.rows src true).2.toList.filter (·.kind == 2) | throw "ambiguous original DYNAMIC"
++  return p.va
++
++inductive Reading where
++  | absent | missingBound | name (bytes : ByteArray)
++  deriving BEq, DecidableEq
++
++/-- Fixed-address glibc ET_EXEC client in a compatible 4 KiB world. Each read is
++    backed by the file. The first DT_NULL may lie past the original DYNAMIC extent. -/
++def read (v : View) (root tag : Nat) : Except String Reading := do
++  let f := format (v.read 0 64)
++  let (_,ps) ← Section.rows v true
++  unless f.wide && !f.big && (← View.field v f 16 2) == 2 && (← View.field v f 18 2) == 183 &&
++    compatible ps 4096 do throw "expected AArch64 fixed-address program"
++  let fieldAt := fun va => do View.field v f (← VersionObservation.region ps va 8).pos 8
++  let mut pointer := none
++  let mut size := none
++  let mut path := none
++  for i in [:v.size/8+1] do
++    let atVA := root+16*i
++    match ← fieldAt atVA with
++    | 5 => pointer := some (← fieldAt (atVA+8))
++    | 10 => size := some (← fieldAt (atVA+8))
++    | 0 =>
++      let some offset := path | return .absent
++      let some addr := pointer | return .missingBound
++      let some bound := size | return .missingBound
++      if addr == 0 || offset ≥ bound then return .missingBound
++      let n := bound-offset
++      let bytes := v.area (← VersionObservation.region ps (addr+offset) n)
++      unless bytes.size == n do throw "partial RUNPATH bound"
++      return ((StringPool.lookup bytes 0).toOption.map Reading.name).getD .missingBound
++    | n => if n == tag then path := some (← fieldAt (atVA+8))
++  throw "original root has no mapped terminator"
++
++def Changed (src out requested : ByteArray) (tag : Nat) : Prop := ∃ root,
++  original src = .ok root ∧ read (.source src) root tag = .ok .absent ∧
++  read (.source out) root tag = .ok (.name requested)
++
++def changed (src base : ByteArray) (ws : Writes) (requested : ByteArray) (tag : Nat) :
++    Option (PLift (Changed src (emit base ws) requested tag)) := do
++  let ⟨root,elected⟩ ← (witness (original src)).toOption
++  let ⟨was⟩ ← FileReading.verified ((read (.source src) root tag).toOption = some .absent)
++  let ⟨now⟩ ← FileReading.verified ((read (View.schedule base ws) root tag).toOption = some (.name requested))
++  return ⟨root,elected,FileReading.okOfSome was,by simpa only [View.schedule_eq] using FileReading.okOfSome now⟩
++end BoundedRoot
+--- /dev/null
++++ b/editor/proofs/Prior.lean
+@@ -0,0 +1,77 @@
++import Editor.Dynamic
++import Batteries.Tactic.OpenPrivate
++open Editor Header Dynamic
++open private Image image Image.has Image.active Image.dynamic Image.ps Image.pool
++  sourcePages finalWriteAccess hasProgram require moveTable prependBody nameIndex from Editor.Dynamic
++
++namespace Prior
++def Refuses (op : Except String α) := ∃ e, op = .error e
++
++private theorem bindRefuses {op : Except String α} {k : α → Except String β}
++    (next : ∀ a, Refuses (k a)) : Refuses (op >>= k) := by
++  cases op with
++  | error e => exact ⟨e,rfl⟩
++  | ok v => exact next v
++
++private def access (v : Image) (write : Bool) :=
++  let d := Image.dynamic v
++  finalWriteAccess (Image.ps v) (sourcePages (Image.ps v) none) d.file.pos ⟨d.va,d.file.len⟩ write
++
++private theorem noMove (v : Image) (b : ByteArray) (payload : ByteArray → ByteArray) (page : Option Nat)
++    (kind : (format b).read b 16 2 = .ok 2) (protectedAccess : access v true = false)
++    (mixed : access v false = false) (debug : Image.has v 21 = true) (program : hasProgram (Image.ps v) = true) :
++    Refuses (moveTable v b page payload false) := by
++  unfold access at protectedAccess mixed
++  unfold moveTable
++  apply bindRefuses; intro runtime
++  rw [kind]
++  simp [bind,Except.bind,protectedAccess,mixed,debug,program,require]
++  repeat first | exact ⟨_,rfl⟩ | split
++private def missing (v : Image) (b : ByteArray) :=
++  ((Image.active v).length+2)*(2*(format b).width)-(Image.dynamic v).file.len
++
++private theorem noBody (v : Image) (src path : ByteArray) (tag : Nat) (page : Option Nat) (t : Bool)
++    (full : missing v src ≠ 0) (reject : ∀ payload : ByteArray → ByteArray, Refuses (moveTable v src page payload false)) :
++    Refuses (prependBody v src tag [path] page t false) := by
++  unfold prependBody
++  apply bindRefuses; intro
++  apply bindRefuses; intro
++  simp only [List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte]
++  apply bindRefuses; intro
++  simp only [Bool.false_and]
++  have one : (([path].mapM (fun name => do return (tag, ← nameIndex 0 name false))).run (Image.pool v)) =
++      ((nameIndex 0 path false).run (Image.pool v) >>= fun (i,p) => .ok ([(tag,i)],p)) := by
++    simp only [List.mapM_cons,List.mapM_nil,StateT.run_bind,StateT.run_pure]
++    cases h : (nameIndex 0 path).run (Image.pool v) <;> rfl
++  rw [one]
++  cases named : (nameIndex 0 path false).run (Image.pool v) with
++  | error e =>
++    simp [bind,Except.bind]
++    exact ⟨_,rfl⟩
++  | ok a =>
++    unfold missing at full
++    obtain ⟨why,stops⟩ := reject (fun x => x ++ ⟨Array.replicate (((Image.active v).length+2)*(2*(format src).width)-(Image.dynamic v).file.len) 0⟩)
++    simp [bind,Except.bind,full,stops]
++    exact ⟨_,rfl⟩
++private theorem earlier (src path : ByteArray) (tag : Nat) (page : Option Nat) {v : Image} (read : image src = .ok v)
++    (failed : ∀ t, Refuses (prependBody v src tag [path] page t false)) : Refuses (insertName src tag path page) := by
++  have bad (t : Bool) : Refuses (prependChecked src tag [path] page t false) := by
++    obtain ⟨why,h⟩ := failed t
++    simp only [prependChecked,witness_ok read,bind,Except.bind,h]
++    split <;> exact ⟨_,rfl⟩
++  obtain ⟨a,ha⟩ := bad false
++  obtain ⟨b,hb⟩ := bad true
++  simp [insertName,insertNameChecked,ha,hb]
++  exact ⟨_,rfl⟩
++
++/-- Full table on a main executable with a debug slot, whose possible mappings
++    do not give the prior mover any uniform protection. -/
++def fromOriginal (src path : ByteArray) (tag : Nat) (page : Option Nat) : Option (PLift (Refuses (insertName src tag path page))) := do
++  let ⟨v,hv⟩ ← (witness (image src)).toOption
++  let ⟨2,hk⟩ ← (witness ((format src).read src 16 2)).toOption | none
++  if h : missing v src ≠ 0 ∧ access v true = false ∧ access v false = false ∧
++        Image.has v 21 = true ∧ hasProgram (Image.ps v) = true then
++      return ⟨earlier src path tag page hv fun t => noBody v src path tag page t h.1 fun payload =>
++        noMove v src payload page hk h.2.1 h.2.2.1 h.2.2.2.1 h.2.2.2.2⟩
++  none
++end Prior
+--- /dev/null
++++ b/editor/proofs/CallbackSource.lean
+@@ -0,0 +1,136 @@
++import Editor.FirstRunpath
++import Storage
++import JointWords
++import RootPath
++open Editor Header Dynamic FileReading JointFile
++open private Image imageAt image Image.operandQuery Image.references Image.operands Image.pool
++  Reference Reference.mk Operand.index readings readPath from Editor.Dynamic
++open private VersionObservation.region from ExportView
++open private unique from Editor.Dynamic
++namespace CallbackSource
++local instance : LawfulBEq Role where
++  eq_of_beq := by intro a b h; cases a <;> cases b <;> simp_all [BEq.beq,instBEqRole.beq]
++  rfl := by intro a; cases a <;> simp [BEq.beq,instBEqRole.beq]
++/-- Read dynamic, symbol and version names through original byte windows and the proposed writes. -/
++private def namesAt (v : View) : Except String Observations := do
++  let g ← imageAt v
++  let ops ← (Image.operandQuery g v.size).run.run v
++  return readings (← ops.mapM fun op => do
++    let n ← StringPool.lookup (Image.pool g) (Operand.index op)
++    pure (Reference.mk op n))
++
++private theorem names_source (b : ByteArray) : namesAt (.source b) = observe b := by
++  simp [namesAt,observe,Image.references,Image.operands,View.source_size]
++
++private def namedPath (b : ByteArray) (ws : Writes) (requested : ByteArray) :
++    Option (PLift (printPath? (emit b ws) = .ok (some requested))) := do
++  let q ← Fit.Named.project b ws
++  let ⟨h⟩ ← verified ((readPath q.pool q.words).toOption = some requested)
++  return ⟨q.read requested (okOfSome h) (fun _ _ p => pure p)⟩
++
++
++def arrayAt (v : View) : Except String Entry := do
++  let (_,ss) ← Section.rows v false
++  let scope ← Section.inSections v ss
++  scope.lookup ".fini_array".toUTF8
++
++/-- Follow PT_DYNAMIC through readable 4 KiB mappings, including the complete elected finalizer array. -/
++def loaderArray (v : View) : Except String (List Nat × Nat × Nat × Nat) := do
++  let f := format (v.read 0 64)
++  let (_,ps) ← Section.rows v true
++  unless f.wide && !f.big && compatible ps 4096 do throw "unsupported loader mapping"
++  let d ← unique (ps.toList.filter (·.kind == 2)) "ambiguous PT_DYNAMIC"
++  let table ← VersionObservation.region ps d.va d.file.len
++  let rows ← wordsIn f (v.area table)
++  let values := fun (tag : Nat) => rows.filterMap fun (k,x) => if k == tag then some x else none
++  let va ← unique (values 26) "ambiguous DT_FINI_ARRAY"
++  let size ← unique (values 28) "ambiguous DT_FINI_ARRAYSZ"
++  let region ← VersionObservation.region ps va size
++  unless (v.area region).size == size do throw "incomplete finalizer array"
++  return (values 13,region.pos,va,size)
++
++def Slots (src out : ByteArray) (r : Resource) :=
++  let p := r.next-r.page+r.arr
++  word (out.extract (p-8) p) 0 8 = .ok r.legacy ∧
++  out.extract p (p+r.len) = src.extract r.arr (r.arr+r.len) ∧
++  ∀ i, r.va-8+8*(i+1) = r.va+8*i
++
++private def slotSource (src : ByteArray) (r : Resource) :
++    Option (PLift (Slots src (emit (r.base src) r.writes) r)) := do
++  let p := r.next-r.page+r.arr
++  let w := (⟨true,false⟩ : Format).putWord (p-8) 0 r.legacy
++  let i := r.writes.idxOf w
++  let before := r.writes.take i
++  let after := r.writes.drop (i+1)
++  let ⟨bounds⟩ ← verified (src.size ≤ r.next ∧ r.stop ≤ src.size ∧ r.page+8 ≤ r.arr ∧
++    r.arr+r.len ≤ r.stop ∧ 8 ≤ r.va ∧ r.legacy < 256^8)
++  let ⟨schedule⟩ ← verified (r.writes = before ++ w :: after)
++  let apart := fun (lo : Nat) (x : Nat × ByteArray) => x.1+x.2.size ≤ lo || p+r.len ≤ x.1
++  let ⟨early⟩ ← verified (before.all (apart p) = true)
++  let ⟨late⟩ ← verified (after.all (apart (p-8)) = true)
++  return ⟨by
++    simp only [List.all_eq_true,apart,Bool.or_eq_true,decide_eq_true_eq] at early late
++    obtain ⟨h0,h1,h2,h3,h4,h5⟩ := bounds
++    have store :=  FinalizerStorage.storage src r.page r.stop r.next r.arr r.len r.va r.legacy before after
++      h0 h1 h2 h3 h4 h5 early late
++    unfold Slots
++    rw [schedule]
++    exact store⟩
++
++/-- Elect the finalizer and the array from the original file and the new section table independently. -/
++def ElectedSlots (src out : ByteArray) (r : Resource) : Prop :=
++  ∃ a b xs, arrayAt (.source src) = .ok a ∧ arrayAt (.source out) = .ok b ∧ prefixWords src = .ok xs ∧
++    xs.filter (·.1 == 13) = [(13,r.legacy)] ∧
++    (a.file.pos,a.file.len,a.va) = (r.arr,r.len,r.va) ∧
++    (b.file.pos,b.file.len,b.va) = (r.next-r.page+r.arr-8,r.len+8,r.va-8) ∧
++    a.va % max 1 a.alignment = 0 ∧ b.va % max 1 b.alignment = 0
++
++structure Offer (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) where
++  layout : Resource
++  out : ByteArray
++  bytes : out = emit (layout.base src) layout.writes
++  inner : FirstRunpath.realize src path pathTag = .ok out
++  pathRead : printPath? out = .ok (some path)
++  slots : Slots src out layout
++  elected : ElectedSlots src out layout
++  loaderBefore : loaderArray (.source src) = .ok ([layout.legacy],layout.arr,layout.va,layout.len)
++  loaderAfter : loaderArray (.source out) = .ok ([],layout.next-layout.page+layout.arr-8,layout.va-8,layout.len+8)
++  names : ∃ old new, observe src = .ok old ∧ observe out = .ok new ∧
++    new.filter (·.1 != .dynamic pathTag) = old ∧ new.filter (·.1 == .dynamic pathTag) = [(.dynamic pathTag,path)]
++  compiledRoot : BoundedRoot.Changed src out path pathTag
++  exportRead : ∃ value, VersionObservation.observe src symbol = .ok value ∧ VersionObservation.observe out symbol = .ok value
++  debugger : ∃ va, debuggerSlot (.source src) = some va ∧ debuggerSlot (.source out) = some va
++
++def fromOriginal (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) :
++    Option (Offer src path pathTag symbol) := do
++  let ⟨r,hr⟩ ← Wheel.acquire (acquire src path pathTag)
++  let ⟨storage⟩ ← slotSource src r
++  let base := r.base src
++  let view := View.schedule base r.writes
++  let out := emit base r.writes
++  let ⟨original,ho⟩ ← Wheel.acquire (observe src)
++  let ⟨fresh,hf⟩ ← Wheel.acquire (namesAt view)
++  have newNames : observe out = .ok fresh := by simpa only [view,View.schedule_eq,names_source] using hf
++  let ⟨printed⟩ ← namedPath base r.writes path
++  let ⟨ret⟩ ← verified (fresh.filter (·.1 != .dynamic pathTag) = original ∧
++    fresh.filter (·.1 == .dynamic pathTag) = [(.dynamic pathTag,path)])
++  let ⟨before⟩ ← verified ((loaderArray (.source src)).toOption = some ([r.legacy],r.arr,r.va,r.len))
++  let ⟨after⟩ ← verified ((loaderArray view).toOption = some ([],r.next-r.page+r.arr-8,r.va-8,r.len+8))
++  let ⟨a,ha⟩ ← Wheel.acquire (arrayAt (.source src))
++  let ⟨b,hb⟩ ← Wheel.acquire (arrayAt view)
++  let ⟨words,hw⟩ ← Wheel.acquire (prefixWords src)
++  let ⟨members⟩ ← verified (words.filter (·.1 == 13) = [(13,r.legacy)] ∧
++    (a.file.pos,a.file.len,a.va) = (r.arr,r.len,r.va) ∧
++    (b.file.pos,b.file.len,b.va) = (r.next-r.page+r.arr-8,r.len+8,r.va-8) ∧
++    a.va % max 1 a.alignment = 0 ∧ b.va % max 1 b.alignment = 0)
++  let ⟨root⟩ ← BoundedRoot.changed src base r.writes path pathTag
++  let ⟨vread⟩ ← VersionObservation.preserved src base r.writes symbol
++  let ⟨va,hd⟩ ← (debuggerSlot (.source src)).attach
++  let ⟨debug⟩ ← verified (debuggerSlot view = some va)
++  have inner : FirstRunpath.realize src path pathTag = .ok out := by
++    rw [FirstRunpath.realize,hr]
++    dsimp only [base,out] at newNames printed ⊢
++    simp only [bind,Except.bind,Resource.finish,ho,newNames,printed,ret.1,ret.2,beq_self_eq_true,Bool.and_self,ite_true,pure,Except.pure]
++  return ⟨r,out,rfl,inner,printed,storage,⟨a,b,words,ha,by simpa only [view,View.schedule_eq] using hb,hw,members⟩,
++    okOfSome before,by simpa only [view,View.schedule_eq] using okOfSome after,⟨_,_,ho,newNames,ret⟩,root,vread,⟨va,hd,by simpa only [view,View.schedule_eq] using debug⟩⟩
++end CallbackSource
+--- /dev/null
++++ b/editor/proofs/CallbackPublic.lean
+@@ -0,0 +1,138 @@
++import FirstPath
++import FileReading
++import Prior
++import CallbackSource
++
++open Editor Dynamic CommandLaw FileReading
++open private lookupAbsent from FirstPath
++open private Command Word Word.text Word.bytes options fileEdit withHeader argument afterInterpreterPrint line from Main
++open private one oneAction readMode from OneInput
++open private options.eq_7 from Main
++open private pageSize in options.eq_7
++
++namespace CallbackPublic
++
++private def tag (force : Bool) := if force then 15 else 29
++private def page (explicit : Bool) : Option Nat := if explicit then some 65536 else none
++
++def args (file path : String) (force explicit : Bool) (print after : Bool := false) :=
++  let report := if print then ["--print-rpath"] else []
++  let edit := (if force then ["--force-rpath"] else []) ++ (if explicit then ["--page-size","65536"] else []) ++ ["--set-rpath",path]
++  (if after then edit ++ report else report ++ edit) ++ [file]
++
++private def command (file : String) (path : ByteArray) (force explicit print : Bool) :=
++  fileCommand (some file) false (page explicit) (force := force) (path := some path) (print := print)
++
++private theorem pageLiteral : pageSize "65536" = Except.ok 65536 := by unfold pageSize; cbv
++
++private theorem parsed (file path : String) (force explicit print after : Bool)
++    (plain : file.startsWith "-" = false) (literal : path.startsWith "@" = false) :
++    textOptions start (args file path force explicit print after) = pure (some (command file path.toUTF8 force explicit print)) := by
++  cases force <;> cases explicit <;> cases print <;> cases after <;> parseFileOptions plain [args,command,page,literal,pageLiteral,IO.ofExcept]
++
++/-- A failed read is diagnosed in its subsequent IO world before any report or write. -/
++theorem readFailure (file path : String) (force explicit print after : Bool) (plain : file.startsWith "-" = false)
++    (literal : path.startsWith "@" = false) (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
++    (failed : SearchPath.readFile file env = .error e wr) :
++    mainBytes ((args file path force explicit print after).map String.toUTF8) w = fileErrors (throw e) wr := by
++  rw [mainBytes_text,one _ (by cases force <;> cases explicit <;> cases print <;> cases after <;> rfl) file _ (parsed file path force explicit print after plain literal) rfl rfl rfl]
++  simp [-bind_pure_comp,oneAction,readMode,fileErrors,catchIO,bindIO,quiet,failed,pureIO]
++  rfl
++
++def report (print : Bool) : IO Unit := if print then line .empty else pure ()
++
++private def paths (ns : Names) (tag : Nat) :=
++  ns.filterMap fun row => if row.1 == tag then some row.2 else none
++
++private structure Input (src path : ByteArray) where
++  ns : Names
++  head : Header.check src = .ok ()
++  cache : cacheMarker src = false
++  nonempty : path.isEmpty = false
++  roots : pathNames? src true = .ok (some ns)
++  legacy : paths ns 15 = []
++  modern : paths ns 29 = []
++  blank : printPath? src = .ok (some .empty)
++
++private def initial (src path : ByteArray) : Option (Input src path) := do
++  let ⟨head,cache,nonempty,blank⟩ ← verified ((Header.check src).toOption = some () ∧
++    cacheMarker src = false ∧ path.isEmpty = false ∧ (printPath? src).toOption = some (some .empty))
++  let ⟨some ns,roots⟩ ← (witness (pathNames? src true)).toOption | none
++  let ⟨legacy,modern⟩ ← verified (paths ns 15 = [] ∧ paths ns 29 = [])
++  return ⟨ns,okOfSome head,cache,nonempty,roots,legacy,modern,okOfSome blank⟩
++
++private def finish (src path : ByteArray) (result : Except String ByteArray) : IO (Option ByteArray) := do
++  let out ← IO.ofExcept result
++  unless (← IO.ofExcept (printPath? out)) == some path do throw (IO.userError "emitted named path differs")
++  return if out != src then some out else none
++
++private theorem action (src path : ByteArray) (file : String) (force explicit print : Bool) (start : Input src path)
++    (prior : insertName src (tag force) path (page explicit) = .error why) :
++    fileEdit src (command file path force explicit print) =
++      (do report print; finish src path (FirstRunpath.realize src path (tag force) <|> .error why)) := by
++  obtain ⟨ns,head,cache,nonempty,roots,legacy,modern,blank⟩ := start
++  have absent15 := lookupAbsent ns 15 legacy
++  have absent29 := lookupAbsent ns 29 modern
++  dsimp only [paths] at legacy modern
++  simp only [beq_iff_eq] at legacy modern
++  cases force <;> cases explicit <;> simp [tag,page] at prior <;> cases print <;> simp [tag,page,fileEdit,withHeader,afterInterpreterPrint,command,fileCommand,head,cache,nonempty,roots,
++    absent15,absent29,legacy,modern,ResolutionCache.edit,IO.ofExcept,prior,blank,report,finish,
++    show ByteArray.empty.isEmpty = true from rfl]
++
++private abbrev Delivers (src : ByteArray) (file path : String) (force explicit : Bool) (step : Bool → IO (Option ByteArray)) :=
++  ∀ print after w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
++    (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → SearchPath.readFile file env = .ok src wr →
++    mainBytes ((args file path force explicit print after).map String.toUTF8) w = publication file (step print) wr
++
++private theorem selected (file path : String) (force explicit : Bool) (start : Input src path.toUTF8)
++    (prior : insertName src (tag force) path.toUTF8 (page explicit) = .error why) :
++    Delivers src file path force explicit (fun print => do report print; finish src path.toUTF8 (FirstRunpath.realize src path.toUTF8 (tag force) <|> .error why)) := by
++  intro print after w env wr plain literal quiet read
++  rw [singleQuiet _ (by cases force <;> cases explicit <;> cases print <;> cases after <;> rfl) file _ (parsed file path force explicit print after plain literal) rfl rfl rfl quiet read,
++    action src path.toUTF8 file force explicit print start prior]
++
++structure Publication (src : ByteArray) (file path : String) (force explicit : Bool) (symbol : ByteArray) where
++  offer : CallbackSource.Offer src path.toUTF8 (tag force) symbol
++  fileLaw : Delivers src file path force explicit (fun print => (fun _ => some offer.out) <$> report print)
++
++/-- Realize the fallback from the source offer and elect the public SET branch on the same file. -/
++def qualify (src : ByteArray) (file path : String) (force explicit : Bool) (symbol := "exported_api".toUTF8) :
++    Option (Publication src file path force explicit symbol) := do
++  let name := path.toUTF8
++  let offer ← CallbackSource.fromOriginal src name (tag force) symbol
++  let start ← initial src name
++  have diff : offer.out ≠ src := by
++    intro same
++    have eq := start.blank.symm.trans (same ▸ offer.pathRead)
++    have n : name = .empty := (Option.some.inj (Except.ok.inj eq)).symm
++    have nonempty := start.nonempty
++    rw [n] at nonempty
++    contradiction
++  let ⟨earlier⟩ ← Prior.fromOriginal src name (tag force) (page explicit)
++  return ⟨offer,by
++    obtain ⟨why,prior⟩ := earlier
++    have chosen : (FirstRunpath.realize src name (tag force) <|> Except.error why) = .ok offer.out := by rw [offer.inner]; rfl
++    intro print after w env wr plain literal quiet read
++    rw [selected file path force explicit start prior print after w env wr plain literal quiet read,chosen]
++    congr 1
++    rw [show finish src name (.ok offer.out) = pure (some offer.out) from by simp [finish,IO.ofExcept,offer.pathRead,diff]]
++    simp⟩
++
++/-- If the original geometry rejects the callback too, Main reports the preceding writer's error. -/
++def refusal (src : ByteArray) (file path : String) (force explicit : Bool) : Option (PLift (∃ why,
++    insertName src (tag force) path.toUTF8 (page explicit) = .error why ∧
++    Delivers src file path force explicit (fun print => do report print; throw (IO.userError why)))) := do
++  let start ← initial src path.toUTF8
++  let ⟨earlier⟩ ← Prior.fromOriginal src path.toUTF8 (tag force) (page explicit)
++  match failed : CallbackSource.acquire src path.toUTF8 (tag force) with
++  | .ok _ => none
++  | .error _ => return ⟨by
++      obtain ⟨why,prior⟩ := earlier
++      refine ⟨why,prior,?_⟩
++      have selectedError : (FirstRunpath.realize src path.toUTF8 (tag force) <|> Except.error why) = .error why := by
++        rw [FirstRunpath.realize,failed]; rfl
++      intro print after w env wr plain literal quiet read
++      rw [selected file path force explicit start prior print after w env wr plain literal quiet read,selectedError]
++      rfl⟩
++
++end CallbackPublic

@@ -1,0 +1,135 @@
+{
+  "cases": [
+    {
+      "case": "success",
+      "exit": 0,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print": "off",
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "case": "read-error",
+      "exit": 1,
+      "file": null,
+      "print": "off",
+      "stderr": "patchelf: getting info about 'package': No such file or directory\n",
+      "stdout": ""
+    },
+    {
+      "case": "write-error",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "off",
+      "stderr": "patchelf: permission denied (error code: 13)\n  file: package\n",
+      "stdout": ""
+    },
+    {
+      "case": "oversize",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "off",
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "stdout": ""
+    },
+    {
+      "case": "success",
+      "exit": 0,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print": "before",
+      "stderr": "",
+      "stdout": "\n"
+    },
+    {
+      "case": "read-error",
+      "exit": 1,
+      "file": null,
+      "print": "before",
+      "stderr": "patchelf: getting info about 'package': No such file or directory\n",
+      "stdout": ""
+    },
+    {
+      "case": "write-error",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "before",
+      "stderr": "patchelf: permission denied (error code: 13)\n  file: package\n",
+      "stdout": "\n"
+    },
+    {
+      "case": "stdout-error",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "before",
+      "stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n",
+      "stdout": null
+    },
+    {
+      "case": "buffered-full",
+      "exit": 0,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print": "before",
+      "stderr": "",
+      "stdout": null
+    },
+    {
+      "case": "oversize",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "before",
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "stdout": "\n"
+    },
+    {
+      "case": "success",
+      "exit": 0,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print": "after",
+      "stderr": "",
+      "stdout": "\n"
+    },
+    {
+      "case": "read-error",
+      "exit": 1,
+      "file": null,
+      "print": "after",
+      "stderr": "patchelf: getting info about 'package': No such file or directory\n",
+      "stdout": ""
+    },
+    {
+      "case": "write-error",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "after",
+      "stderr": "patchelf: permission denied (error code: 13)\n  file: package\n",
+      "stdout": "\n"
+    },
+    {
+      "case": "stdout-error",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "after",
+      "stderr": "patchelf: resource exhausted (error code: 28, no space left on device)\n",
+      "stdout": null
+    },
+    {
+      "case": "buffered-full",
+      "exit": 0,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print": "after",
+      "stderr": "",
+      "stdout": null
+    },
+    {
+      "case": "oversize",
+      "exit": 1,
+      "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "print": "after",
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "stdout": "\n"
+    }
+  ],
+  "native": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
+  "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+  "request": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+}

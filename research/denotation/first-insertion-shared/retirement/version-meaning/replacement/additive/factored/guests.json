@@ -1,0 +1,23 @@
+{
+  "comparison": "b95c0ea494f5602df6499d301a60bce9bb219a86ef4611e253faf6029743a7f8",
+  "editor": "814bd8f8806a8f78a758756afaa3bd4afbddc1449f575250a6b85ce5d626d889",
+  "guest_archives": {
+    "binutils-arm-linux-gnueabihf": "9e2bc44d39632a146aeb29d0755de20c2863dc46b2d9e076dabf125c724e3253",
+    "libc6-armhf-cross": "4c61c413e2cc45ce2c5703a1564d1886f45c98ddbbd33d9f8b05736dee045ce1",
+    "libc6-i386-cross": "15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984",
+    "qemu-user-static": "0565144632acc09b92da93e5ef9a2f44fa092797c5b0949744351b184ad948a8"
+  },
+  "scanner": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1",
+  "selected_replay_sha256": "88bed867867fb3cb6b18442979d0dc3d676e77d08589e4594ac47c21d5c1bca7",
+  "status": 0,
+  "stderr": "",
+  "stdout": "Obsolete complete path copies after shrinking: upstream 0, compact 0\nInterpreter split remains outside compact admission: patchelf: inconsistent interpreter section, program, or LOAD mapping\nUpstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,\nbyte-valued SET, ordered ADD, provider-sensitive SHRINK, command order, live aliases, duplicate RUNPATHs and native loads.\nVersioned replacement updates both filenames and loads provider 29. Compact retains a live CHECK_1 suffix that upstream overwrites.\nSplit-owner boundary: upstream rewrites the linked name and loads the new provider; compact preserves the refused destination.\n",
+  "tool_sha256": {
+    "CLANG": "9e784a8b75470a810c3c0600b48928017f41d5809ea9d9312e9910209f8f6d1c",
+    "LD_LLD": "de6369126fd5ab5535de695dff2a36ee5be4d267110fd63a55fbb6d7bad0be56",
+    "QEMU_AARCH64_BE": "88b5bbc4142c6651fbfbe148bd30ff745c00a9a65617ddb3ae76a752716e22c5",
+    "QEMU_ARM": "3997fb761bf0144da85837af5f2d590adc4140cf09eab8f97cd6f06f7b2294da",
+    "QEMU_ARMEB": "3bd5d16d3addef8b9c2af2a0ed23e4a8be8ad0691213b4ae36902c59c725899e",
+    "QEMU_I386": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483"
+  }
+}

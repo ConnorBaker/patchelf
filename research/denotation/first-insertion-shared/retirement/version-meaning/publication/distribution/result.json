@@ -1,0 +1,459 @@
+{
+  "base": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+  "files": {
+    "build": {
+      "Editor/output.cpp": [
+        120,
+        4966
+      ],
+      "lakefile.lean": [
+        18,
+        522
+      ],
+      "proofs/check": [
+        5,
+        108
+      ],
+      "proofs/lake-manifest.json": [
+        24,
+        689
+      ],
+      "proofs/lakefile.toml": [
+        22,
+        984
+      ]
+    },
+    "native": {
+      "Editor/AreaQuery.lean": [
+        43,
+        1296
+      ],
+      "Editor/Dynamic.lean": [
+        2005,
+        115974
+      ],
+      "Editor/FirstRunpath.lean": [
+        122,
+        6708
+      ],
+      "Editor/Header.lean": [
+        395,
+        20588
+      ],
+      "Editor/Interpreter.lean": [
+        255,
+        14636
+      ],
+      "Editor/Output.lean": [
+        7,
+        235
+      ],
+      "Editor/ResolutionCache.lean": [
+        37,
+        1640
+      ],
+      "Editor/ResolutionNote.lean": [
+        153,
+        9263
+      ],
+      "Editor/ResolutionSearch.lean": [
+        45,
+        2398
+      ],
+      "Editor/ResolutionView.lean": [
+        70,
+        3213
+      ],
+      "Editor/SearchPath.lean": [
+        95,
+        5155
+      ],
+      "Editor/Section.lean": [
+        85,
+        3805
+      ],
+      "Editor/Stack.lean": [
+        86,
+        4481
+      ],
+      "Editor/StringPool.lean": [
+        180,
+        9847
+      ],
+      "Editor/SymbolHash.lean": [
+        127,
+        5637
+      ],
+      "Editor/SymbolRename.lean": [
+        86,
+        4440
+      ],
+      "Editor/SymbolVersion.lean": [
+        69,
+        3195
+      ],
+      "Editor/Versions.lean": [
+        61,
+        3317
+      ],
+      "Main.lean": [
+        392,
+        22377
+      ]
+    },
+    "proof": {
+      "Editor/DynamicPrefixProof.lean": [
+        407,
+        25175
+      ],
+      "Editor/DynamicWire.lean": [
+        19,
+        1114
+      ],
+      "Editor/SearchPath/FirstProvider.lean": [
+        73,
+        3646
+      ],
+      "Editor/SearchPath/Selection.lean": [
+        77,
+        4171
+      ],
+      "Editor/TerminalRow.lean": [
+        35,
+        2001
+      ],
+      "proofs/AbiFile.lean": [
+        38,
+        2355
+      ],
+      "proofs/Audit.lean": [
+        89,
+        3647
+      ],
+      "proofs/CallbackPublic.lean": [
+        138,
+        8392
+      ],
+      "proofs/CallbackSource.lean": [
+        136,
+        7841
+      ],
+      "proofs/ClearFile.lean": [
+        40,
+        2760
+      ],
+      "proofs/ClearedWord.lean": [
+        21,
+        1247
+      ],
+      "proofs/Compound.lean": [
+        61,
+        4417
+      ],
+      "proofs/ExportView.lean": [
+        75,
+        4142
+      ],
+      "proofs/Field.lean": [
+        27,
+        1121
+      ],
+      "proofs/FileReading.lean": [
+        30,
+        1036
+      ],
+      "proofs/FileRealization.lean": [
+        37,
+        2444
+      ],
+      "proofs/FirstPath.lean": [
+        100,
+        7268
+      ],
+      "proofs/FittingNames.lean": [
+        25,
+        1509
+      ],
+      "proofs/FlagFile.lean": [
+        40,
+        2653
+      ],
+      "proofs/ForceStage.lean": [
+        27,
+        1465
+      ],
+      "proofs/ForcedGeometry.lean": [
+        86,
+        5444
+      ],
+      "proofs/Frame.lean": [
+        65,
+        3737
+      ],
+      "proofs/JointWords.lean": [
+        38,
+        1988
+      ],
+      "proofs/Local.lean": [
+        41,
+        2523
+      ],
+      "proofs/Named.lean": [
+        62,
+        3618
+      ],
+      "proofs/NeededGeometry.lean": [
+        47,
+        2817
+      ],
+      "proofs/NixFixup.lean": [
+        108,
+        7030
+      ],
+      "proofs/NixPackage.lean": [
+        80,
+        5234
+      ],
+      "proofs/NoSort.lean": [
+        4,
+        149
+      ],
+      "proofs/OneInput.lean": [
+        216,
+        12468
+      ],
+      "proofs/PathConstruction.lean": [
+        39,
+        2279
+      ],
+      "proofs/Prior.lean": [
+        77,
+        4017
+      ],
+      "proofs/ProjectedPath.lean": [
+        58,
+        3530
+      ],
+      "proofs/Provider.lean": [
+        46,
+        2996
+      ],
+      "proofs/Public.lean": [
+        47,
+        3237
+      ],
+      "proofs/Published.lean": [
+        81,
+        4965
+      ],
+      "proofs/Recorded.lean": [
+        108,
+        5966
+      ],
+      "proofs/RemoveFile.lean": [
+        35,
+        2113
+      ],
+      "proofs/RemoveSource.lean": [
+        91,
+        6027
+      ],
+      "proofs/Resident.lean": [
+        79,
+        4007
+      ],
+      "proofs/RootPath.lean": [
+        53,
+        2692
+      ],
+      "proofs/Roster.lean": [
+        109,
+        6737
+      ],
+      "proofs/Slot.lean": [
+        53,
+        3420
+      ],
+      "proofs/Snapshot.lean": [
+        74,
+        3476
+      ],
+      "proofs/SonameFile.lean": [
+        105,
+        7030
+      ],
+      "proofs/SourceFile.lean": [
+        97,
+        6492
+      ],
+      "proofs/Storage.lean": [
+        97,
+        5151
+      ],
+      "proofs/VersionFields.lean": [
+        58,
+        3075
+      ],
+      "proofs/Warning.lean": [
+        31,
+        2189
+      ],
+      "proofs/WheelDirectory.lean": [
+        25,
+        1068
+      ],
+      "proofs/WheelFile.lean": [
+        43,
+        2513
+      ],
+      "proofs/WheelStage.lean": [
+        82,
+        5520
+      ],
+      "proofs/Window.lean": [
+        58,
+        2640
+      ],
+      "proofs/Winner.lean": [
+        30,
+        1799
+      ]
+    }
+  },
+  "native": "d814a85538017647e37451cacb8589df45725baa8f814d1d05ec93db1c6650b3",
+  "patch": "b0c01abbea8374133a42163e0874da8c8f5000b7fcaf411dca8767476c0ee412",
+  "publications": {
+    "capacity-0-0": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "refusal": true,
+      "roots": null
+    },
+    "capacity-0-1": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "refusal": true,
+      "roots": null
+    },
+    "capacity-1-0": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "refusal": true,
+      "roots": null
+    },
+    "capacity-1-1": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "refusal": true,
+      "roots": null
+    },
+    "version-one-0-0": {
+      "input": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "offer": "b174c22221b935d511a651ece8bc586ead0aca6e36448d9c4e3ff9c375fa02ee",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "version-one-0-1": {
+      "input": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "offer": "b174c22221b935d511a651ece8bc586ead0aca6e36448d9c4e3ff9c375fa02ee",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "version-one-1-0": {
+      "input": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "offer": "6986368ae7f7e417427da54f176f0eb7f26970db9fb7b68b8b4a8de526db65a9",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    },
+    "version-one-1-1": {
+      "input": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "offer": "6986368ae7f7e417427da54f176f0eb7f26970db9fb7b68b8b4a8de526db65a9",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    },
+    "version-two-0-0": {
+      "input": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "offer": "b3d26445563a43a18544d3925d4868dfe55bc81d53d3057e16b643b3f620eeb2",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "version-two-0-1": {
+      "input": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "offer": "b3d26445563a43a18544d3925d4868dfe55bc81d53d3057e16b643b3f620eeb2",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "version-two-1-0": {
+      "input": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "offer": "f3957f44db0697a77c6b55113a05ef5a9a0c7acb32de068bf7564cf33fbb5db6",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    },
+    "version-two-1-1": {
+      "input": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "offer": "f3957f44db0697a77c6b55113a05ef5a9a0c7acb32de068bf7564cf33fbb5db6",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    },
+    "vexe-lld-0-0": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "vexe-lld-0-1": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "refusal": false,
+      "roots": [
+        "<absent>",
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      ]
+    },
+    "vexe-lld-1-0": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    },
+    "vexe-lld-1-1": {
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+      "refusal": false,
+      "roots": [
+        "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "<absent>"
+      ]
+    }
+  }
+}

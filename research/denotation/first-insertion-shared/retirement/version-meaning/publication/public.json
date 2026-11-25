@@ -1,0 +1,227 @@
+{
+  "axioms": [
+    "'CallbackPublic.qualify' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CallbackPublic.readFailure' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CallbackPublic.refusal' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "bytes": 7129,
+  "cases": {
+    "alternate": {
+      "emitted": "557b63e24a1afd0183222e6a0555653d894ca0959e890fe0d30814ebcec801f8",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164840",
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "557b63e24a1afd0183222e6a0555653d894ca0959e890fe0d30814ebcec801f8",
+      "operand": "dd4ba34b0a03e1a78e32701c79091a2d42261020fceed51030f3975236534f08",
+      "operand_bytes": 15,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "edge-2098": {
+      "emitted": "53f0432822e93c91e9370f43811de5fec5896205290da0b496385e31b17d0d26",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164840",
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "53f0432822e93c91e9370f43811de5fec5896205290da0b496385e31b17d0d26",
+      "operand": "5e2ce6bbf4623cbae2a2b75ce7a214dc83bd65779edeea67cf0b7c69245825c6",
+      "operand_bytes": 2098,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "edge-2099": {
+      "emitted": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "exit": 1,
+      "export": null,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "operand": "cf30b0c482d2eb5c43cd008bafaf05ca44d88036563e148e40772b2b91d1e4c1",
+      "operand_bytes": 2099,
+      "refusal": true,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "symbol": "exported_api"
+    },
+    "empty": {
+      "emitted": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "exit": 0,
+      "export": null,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "operand": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "operand_bytes": 0,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "long": {
+      "emitted": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "exit": 1,
+      "export": null,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "operand": "7aa26f4f173e2f353f377dd2f6ba51333fef1977ef6c6e60e6e302761ca14088",
+      "operand_bytes": 3005,
+      "refusal": true,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "symbol": "exported_api"
+    },
+    "missing_symbol": {
+      "emitted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "exit": 0,
+      "export": null,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "does_not_exist"
+    },
+    "official": {
+      "emitted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164840",
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "other_output_path": {
+      "emitted": "1c3bc0d5014f756af144ad9bfb6765d9930574101ca6a42974cf0d3cb7ad3040",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164776",
+      "input": "fe6d137fe2fd0610c3f2a41b5640d980c65cc21a1765ba65ed4cb6c38c2b1ae1",
+      "offer": "1c3bc0d5014f756af144ad9bfb6765d9930574101ca6a42974cf0d3cb7ad3040",
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "repeated": {
+      "emitted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "exit": 0,
+      "export": null,
+      "input": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "offer": null,
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "utf8-2098": {
+      "emitted": "1a97732cfe49f8a7f5c35e653d2e8923befcc0f68e5aa5932f5c051808136b85",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164840",
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": "1a97732cfe49f8a7f5c35e653d2e8923befcc0f68e5aa5932f5c051808136b85",
+      "operand": "cd142ad89db03ed4c142a0b2c417bd32938bc72e682fd1f715a5b41020e411e6",
+      "operand_bytes": 2098,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "utf8-2099": {
+      "emitted": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "exit": 1,
+      "export": null,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "offer": null,
+      "operand": "e45122b62ec55f698f9fff859de307d503be638c4bae37f93a6c42af8040109a",
+      "operand_bytes": 2099,
+      "refusal": true,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "symbol": "exported_api"
+    },
+    "version-one": {
+      "emitted": "b174c22221b935d511a651ece8bc586ead0aca6e36448d9c4e3ff9c375fa02ee",
+      "exit": 0,
+      "export": "exported_api MYAPP_1.0 106328768 2164840",
+      "input": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "offer": "b174c22221b935d511a651ece8bc586ead0aca6e36448d9c4e3ff9c375fa02ee",
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "version-two": {
+      "emitted": "b3d26445563a43a18544d3925d4868dfe55bc81d53d3057e16b643b3f620eeb2",
+      "exit": 0,
+      "export": "exported_api MYAPP_2.0 106330048 2164840",
+      "input": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "offer": "b3d26445563a43a18544d3925d4868dfe55bc81d53d3057e16b643b3f620eeb2",
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    },
+    "vexe-bfd": {
+      "emitted": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+      "exit": 0,
+      "export": null,
+      "input": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998",
+      "offer": null,
+      "operand": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "operand_bytes": 205,
+      "refusal": false,
+      "stderr": "",
+      "symbol": "exported_api"
+    }
+  },
+  "inner": {
+    "CallbackPlan": {
+      "bytes": 7116,
+      "facet": "36272c8d648a2fc11f40d3d10ed48dab361bce28a14b0210cd997e0421fee993",
+      "lines": 127,
+      "source": "f3626125f5fb7476b3b68e2bb6dce9dbaa8e02b15b04bfb49179510fad5d9192"
+    },
+    "CallbackSource": {
+      "bytes": 7710,
+      "facet": "4843c761d4ba4ee6d61c6d85141245cc1ee0768613b36d5239b897b1f990f6d9",
+      "lines": 136,
+      "source": "4463052458f50447b8450e0ae34d435eb704a1be302afe29dd8586e578171150"
+    },
+    "ExportView": {
+      "bytes": 4142,
+      "facet": "61e787048ff93ca38d21d47834022cb7398c54106447ac4f7933df2bcc1a5dcd",
+      "lines": 75,
+      "source": "c278ae74c16d9ed15fe6989f340810b1e2c894e3cdb90a2703fc9d34087ed197"
+    },
+    "Field": {
+      "bytes": 1121,
+      "facet": "65ac2b31baa12f53487566ad3e5647b64c37b4e62abf455a5ed4c6897e79a6d6",
+      "lines": 27,
+      "source": "866effa6a9899cf81455906c74ae78f3ed09a7b85cbfbfebef63f088b5a03be8"
+    },
+    "JointWords": {
+      "bytes": 1988,
+      "facet": "429eda5c3964ab8feb76efc04c4325b7928be64319ae2bf9d16dca45f41418b6",
+      "lines": 38,
+      "source": "546cffba0f29107e23bf9332b8f99c2312bddea3a21be1325ff004ac46156b4e"
+    },
+    "RootPath": {
+      "bytes": 2647,
+      "facet": "fe70e76fa0bf8b977085ab24f5f07e94a150cd339c970dd35a43e367dae2a412",
+      "lines": 54,
+      "source": "a541cd3e56817014d2093538ef697f6c5ea410b506723c76dda5be98e62637fb"
+    },
+    "Storage": {
+      "bytes": 5151,
+      "facet": "d44702b29549765134fcd801de7ae0d74b011deca12ca9422bbe68d62ace90a3",
+      "lines": 97,
+      "source": "33394b12f04776a61de18cc736f3db6fea1499773f9b5aa097efee556949e0c9"
+    }
+  },
+  "lines": 131,
+  "module": "c8a409ba1861b6bd41dde0af1ba6d9c180d9f07d02953e4bd0dc26f77e2a8a5d",
+  "native": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
+  "predictor": "4f76eb7c10a6c6cf403f047a31b67ed54a0db17378fc9af14bc0de129ea0e5c8",
+  "prior": "539832c47fd0c5739435e1be719fbdc7a7c55fe9c411fda378a5b94bfb2cf471"
+}

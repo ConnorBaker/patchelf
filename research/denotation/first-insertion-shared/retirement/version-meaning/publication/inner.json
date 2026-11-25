@@ -1,0 +1,167 @@
+{
+  "arrays": {
+    "callback": {
+      "legacy": [],
+      "loader": [
+        67880,
+        2230568,
+        16
+      ],
+      "named": [
+        67880,
+        2230568,
+        16
+      ],
+      "sha256": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+    },
+    "dynamic-size": {
+      "legacy": [],
+      "loader": [
+        67880,
+        2230568,
+        8
+      ],
+      "named": [
+        67880,
+        2230568,
+        16
+      ],
+      "sha256": "344cbe8fd9c9aaebdbb20fc8f70e61baa3c29c247bd689cf30d7b13ddcc7b460"
+    },
+    "section-size": {
+      "legacy": [],
+      "loader": [
+        67880,
+        2230568,
+        16
+      ],
+      "named": [
+        67880,
+        2230568,
+        8
+      ],
+      "sha256": "3f044cd731d523ea09297a398c0477825af2daf0d47fa64952fb14eb52ffa538"
+    },
+    "vexe-lld": {
+      "legacy": [
+        2164912
+      ],
+      "loader": [
+        2352,
+        2230576,
+        8
+      ],
+      "named": [
+        2352,
+        2230576,
+        8
+      ],
+      "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
+    }
+  },
+  "cases": {
+    "2098": {
+      "geometry": "0 2808 65536 2352 8 2230576 2164912",
+      "native": {
+        "factored": {
+          "exit": 0,
+          "file": "51ebacceb57354dfce698dba797fe22f03ecd1a976194af752daaf10479ea9cc",
+          "stderr": ""
+        },
+        "historical": {
+          "exit": 0,
+          "file": "51ebacceb57354dfce698dba797fe22f03ecd1a976194af752daaf10479ea9cc",
+          "stderr": ""
+        }
+      },
+      "path_bytes": 2098,
+      "path_sha256": "2daf20ed07c452e37d4594a1f0bd08279037d5e95be3389497a66da37220029f",
+      "predicted": "51ebacceb57354dfce698dba797fe22f03ecd1a976194af752daaf10479ea9cc"
+    },
+    "2099": {
+      "geometry": "unavailable",
+      "native": {
+        "factored": {
+          "exit": 1,
+          "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n"
+        },
+        "historical": {
+          "exit": 1,
+          "file": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n"
+        }
+      },
+      "path_bytes": 2099,
+      "path_sha256": "8fdbaf08ab97a10972f8e608c58172e2d760ff2612e017614fb5ecff617d7329",
+      "predicted": null
+    },
+    "official": {
+      "geometry": "0 2808 65536 2352 8 2230576 2164912",
+      "native": {
+        "factored": {
+          "exit": 0,
+          "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+          "stderr": ""
+        },
+        "historical": {
+          "exit": 0,
+          "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+          "stderr": ""
+        }
+      },
+      "path_bytes": 205,
+      "path_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "predicted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+    }
+  },
+  "extra_inner": {
+    "CallbackPlan.lean": [
+      5,
+      204
+    ],
+    "CallbackSource.lean": [
+      136,
+      7710
+    ],
+    "ExportView.lean": [
+      75,
+      4142
+    ],
+    "Field.lean": [
+      27,
+      1121
+    ],
+    "JointWords.lean": [
+      38,
+      1988
+    ],
+    "RootPath.lean": [
+      54,
+      2647
+    ],
+    "Storage.lean": [
+      97,
+      5151
+    ]
+  },
+  "historical_plan": [
+    127,
+    7116
+  ],
+  "native": {
+    "factored": "94b03edb1ee59225bbf207f808a6a987a5bff1f5880518c64af242ebf326260e",
+    "historical": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa"
+  },
+  "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+  "released": {
+    "factored": [
+      7700,
+      437012
+    ],
+    "historical": [
+      7675,
+      436551
+    ]
+  }
+}

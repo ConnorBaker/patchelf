@@ -1,0 +1,91 @@
+{
+  "complete": {
+    "physical_bytes": 435458,
+    "physical_files": 70,
+    "physical_lines": 7664
+  },
+  "evidence_sha256": {
+    "conda.json.gz": "1cd8c1550e6dac764f75bb80bb753db82e4f45abd0d87ff3923b9b78d71d6ffe",
+    "controls.json": "b4121d08643660804b236af88aea031c44e3c60005ba1afdf8c89e2948a41c3f",
+    "fixed.json.gz": "34b3488a74f3e69e315aea934100e5cfed129e8af4947147ab54c427797a8a5b",
+    "guests.json": "ee2ccd4783a94fb0e7d4a86edffde63d1c61e027f94b01a7c9112c83600943c6",
+    "lld.json.gz": "dc8b0addddd09cc94c3cf67f0d85923c8c2c99cd77e332fd60ed64d1a277ba8e",
+    "maintained.json.gz": "33a9c9810bdaf7f9010ee808f7abc8888c2cf1eb2f8b10b8c2568be8c620736f",
+    "nix.json": "14a2539e782a4ad84965e2c05be823f44240c36e4632630f93e8f1799f146b18",
+    "public-cost.json": "5decda494981502190126b8add74ad6ea8fe95cb0899aa121c6607507232802d",
+    "subject.json": "3f3a27552bf7cd27b62d56d81df4f7a0c2bcac8a7ab9d7645843dfe3fa49c52b"
+  },
+  "measurement": {
+    "bindings": {
+      "product": "2e16ab87337466da80291d1ab87075c0cd5e4c918f8f7762bb7ef149c0165b26",
+      "product_interfaces": "482f910bdc7911210aedef16b61f2eb9629f1cbcae67abc08e0f673ff465953e",
+      "proof_interfaces": "cff7e66eb5c8527e6cdb9c4babf7f02243cba509bb4815c5427e850697b59b82",
+      "proofs": "c08221e677aafdcfeada512e6f259b112ed25195b1d80c1ca388bea997b049c2",
+      "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+    },
+    "cost": {
+      "C": 120,
+      "Lake": 18,
+      "clients": 2477,
+      "main_closure": 4313,
+      "product_proof_modules": 611
+    },
+    "editor_sha256": "814bd8f8806a8f78a758756afaa3bd4afbddc1449f575250a6b85ce5d626d889",
+    "release_support": {
+      "product_pins": 6,
+      "proof_package": 125,
+      "verifier": 94
+    }
+  },
+  "registry": {
+    "audit_source_sha256": "e9b8546effb88f410a1ffe98415a9a819e6fb3dee1bafb7c1192b453f3b5859a",
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "fresh_kernel_exit": 0,
+    "package_build_jobs": 138,
+    "roots": [
+      "CommandLaw.build_same",
+      "CommandLaw.build_deferred",
+      "CommandLaw.noDefaultLib_existing",
+      "CommandLaw.printBefore",
+      "selected_word",
+      "FirstProvider.first_shrink",
+      "Editor.Dynamic.insertPath_reads",
+      "Editor.Dynamic.SourceCut.insert",
+      "TerminalRow.atStop",
+      "CommandLaw.noSort",
+      "CommandLaw.clear_fixed",
+      "Editor.Dynamic.insertName_reads",
+      "TerminalRow.write_away",
+      "CommandLaw.build_mode",
+      "CommandLaw.build_deferred_mode",
+      "CommandLaw.noDefaultLib_mode",
+      "CommandLaw.clear_fixed_mode",
+      "CommandLaw.build_no_search",
+      "OSAbi.changed",
+      "mainBytes_text",
+      "CommandLaw.bytes_ofBytes",
+      "CommandLaw.argument_literal",
+      "CommandLaw.literal_joined",
+      "Editor.Dynamic.neededLines_source",
+      "Editor.Dynamic.insertKept_reads",
+      "firstPathCommand",
+      "firstEmptyFile",
+      "appendPathCommand",
+      "NixFixup.construct",
+      "NixFixup.fromOriginal",
+      "Fit.qualify",
+      "Resident.sourceFile",
+      "Wheel.construct",
+      "PathRemoval.fromOriginal",
+      "OrderedNames.file",
+      "OrderedNames.sonameFile",
+      "WheelProvider.construct"
+    ],
+    "type_digest": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf"
+  },
+  "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)"
+}

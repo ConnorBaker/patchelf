@@ -1,0 +1,52 @@
+--- a/FirstRunpath.lean
++++ b/FirstRunpath.lean
+@@ -11,9 +11,25 @@
+   | 13 => some (29,strSize) | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
+   | 5 => some (5,poolVA) | 10 => some (10,poolSize) | 0x6ffffffc => some (tag,verVA) | _ => none
+ 
+-/-- Put the legacy last callback immediately before the original reverse-order array.
+-    All original callback cells and DYNAMIC rows retain their virtual addresses. -/
+-def realize (src path : ByteArray) : Except String ByteArray := do
++end FirstRunpath
++
++open Editor Header Dynamic FirstRunpath
++namespace CallbackSource
++
++structure Resource where
++  page : Nat
++  stop : Nat
++  next : Nat
++  arr : Nat
++  len : Nat
++  va : Nat
++  legacy : Nat
++  writes : Writes
++
++def Resource.base (r : Resource) (src : ByteArray) :=
++  src ++ ⟨Array.replicate (r.next-src.size) 0⟩ ++ src.extract r.page r.stop
++
++def acquire (src path : ByteArray) : Except String Resource := do
+   let f := format src
+   unless editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
+     !path.isEmpty && !path.data.contains 0 && !cacheMarker src do throw "outside fixed AArch64 RUNPATH profile"
+@@ -88,10 +104,19 @@
+       ws := ws ++ [put s.base (f.rowAddress false) a,put s.base (f.rowOffset false) o,
+         put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
+     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
+-  let out := emit (src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
++  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,ws⟩
++
++def Resource.finish (r : Resource) (src path : ByteArray) : Except String ByteArray := do
++  let out := emit (r.base src) r.writes
+   let old ← observe src
+   let fresh ← observe out
+   unless fresh.filter (·.1 != .dynamic 29) == old && fresh.filter (·.1 == .dynamic 29) == [(.dynamic 29,path)] &&
+     (← printPath? out) == some path do throw "published path or retained names differ"
+   return out
++
++end CallbackSource
++
++namespace FirstRunpath
++def realize (src path : ByteArray) : Except String ByteArray :=
++  CallbackSource.acquire src path >>= fun r => r.finish src path
+ end FirstRunpath

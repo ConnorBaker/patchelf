@@ -1,0 +1,485 @@
+{
+  "callback": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
+  "cost": {
+    "both_reader_adapter": [
+      14,
+      615
+    ],
+    "candidate": {
+      "modules": {
+        "Editor.AreaQuery": [
+          43,
+          1296
+        ],
+        "Editor.Dynamic": [
+          2005,
+          115974
+        ],
+        "Editor.Header": [
+          395,
+          20588
+        ],
+        "Editor.ResolutionView": [
+          70,
+          3213
+        ],
+        "Editor.Section": [
+          85,
+          3805
+        ],
+        "Editor.StringPool": [
+          180,
+          9847
+        ],
+        "Editor.SymbolHash": [
+          127,
+          5637
+        ],
+        "Editor.Versions": [
+          61,
+          3317
+        ],
+        "Export": [
+          65,
+          3577
+        ]
+      },
+      "outside_selected": [
+        65,
+        3577
+      ],
+      "project_total": [
+        3031,
+        167254
+      ]
+    },
+    "cli_probe": [
+      10,
+      466
+    ],
+    "comparison_proof": [
+      31,
+      1534
+    ],
+    "historical": {
+      "modules": {
+        "Definition": [
+          58,
+          3335
+        ],
+        "Editor.AreaQuery": [
+          43,
+          1296
+        ],
+        "Editor.Dynamic": [
+          2005,
+          115974
+        ],
+        "Editor.Header": [
+          395,
+          20588
+        ],
+        "Editor.ResolutionView": [
+          70,
+          3213
+        ],
+        "Editor.SearchPath": [
+          95,
+          5155
+        ],
+        "Editor.Section": [
+          85,
+          3805
+        ],
+        "Editor.StringPool": [
+          180,
+          9847
+        ],
+        "Editor.SymbolHash": [
+          127,
+          5637
+        ],
+        "Editor.Versions": [
+          61,
+          3317
+        ],
+        "ElfInput": [
+          118,
+          6956
+        ],
+        "FiniteNeed": [
+          217,
+          9767
+        ],
+        "PackageBinding": [
+          180,
+          9339
+        ]
+      },
+      "outside_selected": [
+        573,
+        29397
+      ],
+      "project_total": [
+        3634,
+        198229
+      ]
+    },
+    "matched_query_with_identical_probe": {
+      "new": [
+        75,
+        4043
+      ],
+      "old": [
+        566,
+        28841
+      ]
+    },
+    "original_driver_and_name": {
+      "baseline": [
+        573,
+        29397
+      ],
+      "candidate": [
+        86,
+        4677
+      ]
+    },
+    "remaining_package_clients_and_driver": {
+      "baseline": [
+        573,
+        29397
+      ],
+      "candidate": [
+        601,
+        30739
+      ]
+    }
+  },
+  "historical_reader_sha256": "604305ffc45220a41ad595343377b6eef49130d11800f4b9ca246deea12b21af",
+  "package": {
+    "calling_convention": {
+      "ordinal": 7,
+      "original_other": 0,
+      "st_value": 2164840,
+      "variant_other": 128
+    },
+    "files": {
+      "callback-before-rename": "ca764a697f89108f2165a5c44d4c10a97f0b5407d6f8a027d3c757cc333545b4",
+      "callback-edited": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "collision": "e5c638e1b9439b6b7b9acd37199d30bd4309759233d4e93080d413038f4cedbf",
+      "duplicate-definition": "91fce7eb21136e5d87d8a1fba16ccb13fb502f09b3975d8f20b11b068db8133d",
+      "duplicate-dynamic": "2f41a5a3ef7c2ee015c3022026441a6239f374c238a34d40a802b38f4ad8196e",
+      "duplicate-versym": "bf0b698ac266d449bf3f7fc0b5160b19c75353b98a7015e814fc1d4e4a449f80",
+      "missing-dynamic": "127ae4de0ef64ce29c53e8f6d546719c560f1f0aa61cc8b012c5bebbd8ae0883",
+      "missing-verdef": "892755efdc64d8fd9cfe7f5d4d8ad056233cc24a958f4aedbd0bc8cb473226b2",
+      "no-sections": "d6f93c20ded9c1b7476a68a046e717cf0a009a0229dacb9a2b294ba663c5a2d4",
+      "renamed-callback": "b36bc75d1ff5520e3a747237becf8d01c88aba1e2883bcf0bc98307abee010dc",
+      "renamed-original": "e997741131bd4619f0464cb022238f36ce0bf59d9d9e2ed9808dd7d9743172ce",
+      "two-exports": "212c035b0f8b54501d01ba0cb43d85c833ad2ca374b708660bbe99d9e5bd0f5b",
+      "upstream-edited": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "variant-pcs": "24065ef8f2635d59aafcd7202f5d560c26d34fd7ac034ac2503416da42d8dc4f",
+      "version-one": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "version-two": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "vexe-lld": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
+    },
+    "glibc": {
+      "callback-before-rename": [
+        "exported_api@MYAPP_1.0=-1",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=42",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "callback-edited": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "no-sections": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "renamed-callback": [
+        "exported_api@MYAPP_1.0=-1",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=42",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "renamed-original": [
+        "exported_api@MYAPP_1.0=-1",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=42",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "two-exports": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "upstream-edited": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "variant-pcs": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "version-one": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "version-two": [
+        "exported_api@MYAPP_1.0=-1",
+        "exported_api@MYAPP_2.0=42",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ],
+      "vexe-lld": [
+        "exported_api@MYAPP_1.0=42",
+        "exported_api@MYAPP_2.0=-1",
+        "portable_package_api@MYAPP_1.0=-1",
+        "portable_package_api@MYAPP_2.0=-1",
+        "42"
+      ]
+    },
+    "lean": {
+      "exported_api": {
+        "callback-before-rename": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "callback-edited": [
+          "ok",
+          "exported_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "collision": [
+          "ok",
+          "exported_api",
+          "MYC0P_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "duplicate-definition": [
+          "error",
+          "missing or duplicate version index"
+        ],
+        "duplicate-dynamic": [
+          "error",
+          "ambiguous PT_DYNAMIC"
+        ],
+        "duplicate-versym": [
+          "error",
+          "missing or duplicate dynamic tag"
+        ],
+        "missing-dynamic": [
+          "error",
+          "ambiguous PT_DYNAMIC"
+        ],
+        "missing-verdef": [
+          "error",
+          "missing or duplicate dynamic tag"
+        ],
+        "no-sections": [
+          "ok",
+          "exported_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "renamed-callback": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "renamed-original": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "two-exports": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "upstream-edited": [
+          "ok",
+          "exported_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "variant-pcs": [
+          "error",
+          "expected global default defined function"
+        ],
+        "version-one": [
+          "ok",
+          "exported_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "version-two": [
+          "ok",
+          "exported_api",
+          "MYAPP_2.0",
+          "106330048",
+          "2164840"
+        ],
+        "vexe-lld": [
+          "ok",
+          "exported_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ]
+      },
+      "portable_package_api": {
+        "callback-before-rename": [
+          "ok",
+          "portable_package_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "callback-edited": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "collision": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "duplicate-definition": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "duplicate-dynamic": [
+          "error",
+          "ambiguous PT_DYNAMIC"
+        ],
+        "duplicate-versym": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "missing-dynamic": [
+          "error",
+          "ambiguous PT_DYNAMIC"
+        ],
+        "missing-verdef": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "no-sections": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "renamed-callback": [
+          "ok",
+          "portable_package_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "renamed-original": [
+          "ok",
+          "portable_package_api",
+          "MYAPP_1.0",
+          "106328768",
+          "2164840"
+        ],
+        "two-exports": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "upstream-edited": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "variant-pcs": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "version-one": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "version-two": [
+          "error",
+          "GNU hash does not index these symbols"
+        ],
+        "vexe-lld": [
+          "error",
+          "GNU hash does not index these symbols"
+        ]
+      }
+    },
+    "shared_clients": {
+      "broader": [
+        577,
+        29400
+      ],
+      "original_driver": [
+        "exported_api MYAPP_1.0 106328768 2164840",
+        "exported_api MYAPP_1.0 106328768 2164840",
+        "exported_api MYC0P_1.0 106328768 2164840"
+      ],
+      "requesters": {
+        "callback-edited": {
+          "package": "([\"libc.so.6\"],\n [\"/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\"],\n [(\"libc.so.6\", \"printf\", \"GLIBC_2.17\")],\n [(\"libc.so.6\", \"GLIBC_2.17\"), (\"libc.so.6\", \"GLIBC_2.34\")],\n none)",
+          "slot": 2296632
+        },
+        "upstream-edited": {
+          "package": "([\"libc.so.6\"],\n [\"/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\"],\n [(\"libc.so.6\", \"printf\", \"GLIBC_2.17\")],\n [(\"libc.so.6\", \"GLIBC_2.17\"), (\"libc.so.6\", \"GLIBC_2.34\")],\n none)",
+          "slot": 2296632
+        },
+        "vexe-lld": {
+          "package": "([\"libc.so.6\"],\n [],\n [(\"libc.so.6\", \"printf\", \"GLIBC_2.17\")],\n [(\"libc.so.6\", \"GLIBC_2.17\"), (\"libc.so.6\", \"GLIBC_2.34\")],\n none)",
+          "slot": 2296632
+        }
+      },
+      "sources": {
+        "Definition": [
+          21,
+          1102
+        ],
+        "ElfInput": [
+          94,
+          5583
+        ],
+        "Export": [
+          65,
+          3609
+        ]
+      },
+      "standalone_driver": [
+        86,
+        4677
+      ]
+    },
+    "upstream_native": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c"
+  },
+  "reader_sha256": "e558c1c798c09e622aa2e191dc8bb4b3cb2fdeb9202b145edc6c90ca0e1e2d14",
+  "selected": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}

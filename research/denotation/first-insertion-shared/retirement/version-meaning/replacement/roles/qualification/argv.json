@@ -1,0 +1,201 @@
+{
+  "fixtures": {
+    "vexe-bfd": {
+      "requests": {
+        "rpath explicit candidate": {
+          "exit": 0,
+          "out": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath explicit reference": {
+          "exit": 0,
+          "out": "c20311e12d3e62a46c2ba7e1ec8819c2ddf25a1f708f4dfa857a2dc320e4da34",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath explicit selected": {
+          "exit": 0,
+          "out": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath omitted candidate": {
+          "exit": 0,
+          "out": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath omitted reference": {
+          "exit": 0,
+          "out": "c20311e12d3e62a46c2ba7e1ec8819c2ddf25a1f708f4dfa857a2dc320e4da34",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath omitted selected": {
+          "exit": 0,
+          "out": "094f1f2893a96d81ad9dc22e00832b21f01d73d9dd0d741b7df15eae7737f132",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath explicit candidate": {
+          "exit": 0,
+          "out": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath explicit reference": {
+          "exit": 0,
+          "out": "1488fc92e78c906dff5b56b5a85b2b759c99bd1d606c39a1ff6446288636938f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath explicit selected": {
+          "exit": 0,
+          "out": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath omitted candidate": {
+          "exit": 0,
+          "out": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath omitted reference": {
+          "exit": 0,
+          "out": "1488fc92e78c906dff5b56b5a85b2b759c99bd1d606c39a1ff6446288636938f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath omitted selected": {
+          "exit": 0,
+          "out": "5fe651d6b873818b0224a08537f236d74e39b91c1ea3cbdb387d1e54f5261a1f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        }
+      },
+      "source": "ab10c2ad494709f24088ee31cc0708c3ec911d9d3187dea1ff8bdf1a1b58e998"
+    },
+    "vexe-lld": {
+      "requests": {
+        "rpath explicit candidate": {
+          "exit": 0,
+          "out": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath explicit reference": {
+          "exit": 0,
+          "out": "d866f93b574d723bc0427966ff231aed9a7146e672ec47ac3bf1c244d1a8432a",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath explicit selected": {
+          "exit": 1,
+          "out": "7c10874aa4c12209d94c1322fad3efc03f7a928d737f84b111ff4f5fced4ed6c",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+          "stdout": ""
+        },
+        "rpath omitted candidate": {
+          "exit": 0,
+          "out": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath omitted reference": {
+          "exit": 0,
+          "out": "d866f93b574d723bc0427966ff231aed9a7146e672ec47ac3bf1c244d1a8432a",
+          "path_tag": "RPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "rpath omitted selected": {
+          "exit": 1,
+          "out": "7c10874aa4c12209d94c1322fad3efc03f7a928d737f84b111ff4f5fced4ed6c",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+          "stdout": ""
+        },
+        "runpath explicit candidate": {
+          "exit": 0,
+          "out": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath explicit reference": {
+          "exit": 0,
+          "out": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath explicit selected": {
+          "exit": 1,
+          "out": "7c10874aa4c12209d94c1322fad3efc03f7a928d737f84b111ff4f5fced4ed6c",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+          "stdout": ""
+        },
+        "runpath omitted candidate": {
+          "exit": 0,
+          "out": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath omitted reference": {
+          "exit": 0,
+          "out": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+          "path_tag": "RUNPATH",
+          "process": "42",
+          "stderr": "",
+          "stdout": ""
+        },
+        "runpath omitted selected": {
+          "exit": 1,
+          "out": "7c10874aa4c12209d94c1322fad3efc03f7a928d737f84b111ff4f5fced4ed6c",
+          "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+          "stdout": ""
+        }
+      },
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed"
+    }
+  },
+  "native": "d814a85538017647e37451cacb8589df45725baa8f814d1d05ec93db1c6650b3",
+  "oracle": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+  "requested": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+}

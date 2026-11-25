@@ -1,0 +1,38 @@
+--- a/FirstRunpath.lean
++++ b/FirstRunpath.lean
+@@ -1,14 +1,14 @@
+ namespace FirstRunpath
+ open Editor Header Dynamic
+ 
+-def assignment (strSize arrayVA arrayLen poolVA poolSize verVA tag : Nat) : Option WordRow :=
++def assignment (strSize arrayVA arrayLen poolVA poolSize verVA tag pathTag : Nat) : Option WordRow :=
+   match tag with
+-  | 13 => some (29,strSize) | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
++  | 13 => some (pathTag,strSize) | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
+   | 5 => some (5,poolVA) | 10 => some (10,poolSize) | 0x6ffffffc => some (tag,verVA) | _ => none
+ 
+ /-- Put the legacy last callback immediately before the original reverse-order array.
+     All original callback cells and DYNAMIC rows retain their virtual addresses. -/
+-def realize (src path : ByteArray) : Except String ByteArray := do
++def realize (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
+   let f := format src
+   unless editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
+     !path.isEmpty && !path.data.contains 0 && !cacheMarker src do throw "outside fixed AArch64 RUNPATH profile"
+@@ -65,7 +65,7 @@
+     put l.base 40 (l.extent+gap),put relro.base 8 (delta+relro.file.pos),put pd.base 8 (delta+pd.file.pos)]
+   let wanted := assignment str.file.len arr.va arr.file.len (va+defs.size) pool.size va
+   for row in v.active do
+-    if let some r := wanted row.tag then
++    if let some r := wanted row.tag pathTag then
+       let off := row.operand-8
+       let raw := prefixBytes f [r] .empty
+       unless preserves src (fileReaders ps support.ranges) [(off,raw)] &&
+@@ -85,7 +85,7 @@
+   let out := emit (src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
+   let old := readings (← v.references src)
+   let fresh ← observe out
+-  unless fresh.filter (·.1 != .dynamic 29) == old && fresh.filter (·.1 == .dynamic 29) == [(.dynamic 29,path)] &&
++  unless fresh.filter (·.1 != .dynamic pathTag) == old && fresh.filter (·.1 == .dynamic pathTag) == [(.dynamic pathTag,path)] &&
+     (← printPath? out) == some path do throw "published path or retained names differ"
+   return out
+ end FirstRunpath

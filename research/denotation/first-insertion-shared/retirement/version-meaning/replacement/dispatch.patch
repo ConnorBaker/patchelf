@@ -1,0 +1,12 @@
+--- a/Main.lean
++++ b/Main.lean
+@@ -272,7 +272,8 @@
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+-        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
++        else if c.pageSize.getD 65536 == 65536 then FirstRunpath.realize input path (if c.forceRpath then 15 else 29)
++        else throw "unsupported callback page size"
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired
