@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T01:39:48Z",
+  "updated_utc": "2026-11-25T01:57:08Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -120,7 +120,7 @@
   },
   "current_gate": {
     "status": "One Lean construction now solves the requested index and spelling together on GNU and LLD. It edited installed Nix libpng in 292576 bytes, and the moved requester bound inflate to the copied zlib 1.3.1 and decoded the expected pixel. Mandatory retirement of a source pathname excluded a valid assignment; letting bytes needed by the final package override cleanup recovers it. File, package, and downstream DSO observations have independent checks. An integrated native exercised the ordinary SHRINK entry on changed, unchanged and cache-bearing packages. All six upstream scripts that call SHRINK passed on upstream, the selected release and this integration. It adds 174 project Lean lines and retains the existing writer for fallback. The selected release remains 4533b4dbc.",
-    "next_action": "Use the ordinary upstream requests to decide which additional ELF representations the observed meanings require. Existing fixed or resident spellings cover the tested joint edit. The first RUNPATH on the official full-table LLD file requires a new DYNAMIC operand and more string storage. Relate both the active and compiled DYNAMIC readers to that new operand, then compare the complete public command, source proof and retained observations with the existing writer. Use the checked changed Nix shrink invocation as a retaining control. Count all required editor modules and proofs.",
+    "next_action": "Use the ordinary upstream requests to decide which additional ELF representations the observed meanings require. Existing fixed or resident spellings cover the tested joint edit. On the exact LLD input the 205-byte spelling exceeds the 189-byte original string pool. Adding RUNPATH while retaining all 26 original tags including the stop requires 27 cells. The official script checks DT_VERDEF if its section moves. The program that follows a compiled _DYNAMIC reference is a separate subscriber. Compare constructions against each original and its actual consumers, then price the complete public command and source proof. Use the checked changed Nix shrink invocation as a retaining control. Count all required editor modules and proofs.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -1109,5 +1109,34 @@
       "receipt": "compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
       "retrieve": "git show 617fead6c:research/current-plan.json"
     }
+  },
+  "first_runpath_design": {
+    "design": "denotational-design-review.md#what-must-survive-when-the-version-definitions-move",
+    "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+    "status": "Research comparison. The released editor still refuses the exact LLD first insertion.",
+    "ordinary_command": "denotation/first-runpath/construction/README.md",
+    "source_and_receipt": "denotation/first-runpath/construction/receipt.json",
+    "package": "denotation/first-runpath/package/README.md",
+    "source_law_conflict": "denotation/first-runpath/contract/Retained.lean",
+    "native": "e58ce66a82e41e0e0be51be327c6cc993112120e2ef2201435c8193e93600660",
+    "scope": "On the exact 7296-byte upstream original, 25 distinct live tags and DT_NULL fill the declared DYNAMIC. The request needs 206 bytes including NUL, larger than the 189-byte string pool. The official script observes DT_VERDEF equality with the section address if it moves. The compiled-root path reader is a separate executable. The 26-cell lower bound changes if the required observations change.",
+    "decision": "Upstream script exit 0 on the candidate and 1 on selected. Version lookup returned 42, moved private zlib 1.3.2 serviced the versioned call, withdrawing it caused loader exit 127. Insertion lost the pointer at the original debugger word, the compiled-root string bound and one original refusal diagnostic. On this original the released editor refused without publishing. Its prior source theorems have their own domains.",
+    "cost": {
+      "released_ordinary_lean": 4185,
+      "research_ordinary_lean": 4284,
+      "research_additional_lean": 99,
+      "adapter": 120,
+      "retired_ordinary_lean": 0,
+      "candidate_native_bytes": 8969816,
+      "previous_proof_package": 7571
+    },
+    "proof_boundary": "Prepended implies original retained numeric pairs form a subsequence of the full emitted projection. They include DT_VERDEF. A uniquely moved DT_VERDEF therefore cannot satisfy the old contract. The new candidate has package-level byte equations on the measured files and no replacement source-to-publication theorem.",
+    "discriminators": [
+      "denotation/first-runpath/observations.md",
+      "denotation/first-runpath/capacity/README.md",
+      "denotation/first-runpath/stop/README.md",
+      "denotation/first-runpath/finalizers/README.md"
+    ],
+    "next": "Specify first RUNPATH by the elected version definitions and bindings on a relocated installation, with literal addresses only for subscribers that read them. Preserve earlier successful file results and their stronger numeric law. Exercise that meaning on the official LLD input, the existing private zlib client and the original debugger address together. Evaluate whether a single construction can replace the existing whole-table writer on its original domain. The 99-line fallback fails the debugger control and cannot be selected. The callback-sequence law offers an independently tested representation choice whose ELF encoder and source conditions remain open."
   }
 }
