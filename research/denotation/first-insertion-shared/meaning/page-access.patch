@@ -1,0 +1,56 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1748,14 +1748,14 @@
+   if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
+   else throw "emitted DYNAMIC words differ"
+
+-/-- Uniform write access after the loader protects complete GNU_RELRO pages. -/
+-private def finalWriteAccess (ps : Array Entry) (worlds : List Nat) (pos : Nat) (table : Area) (writable : Bool) :=
++/-- Access to the entire file-backed table after this loader protects GNU_RELRO. -/
++private def finalWriteAccess (ps : Array Entry) (q : Nat) (pos : Nat) (table : Area) (writable : Bool) :=
+   let protections := ps.filter (·.kind == 0x6474e552)
+-  protections.size ≤ 1 && worlds.contains 4096 && worlds.all fun q =>
+-    let range := fun (p : Entry) => let lo := p.va/q*q; Area.mk lo ((p.va+p.extent)/q*q-lo)
+-    let mapped := fun (accept : Nat → Bool) => Header.filePagesWith ps q accept pos table.pos table.len
+-    if writable then mapped (fun flags => flags &&& 6 == 6) && protections.all (fun p => !(range p).overlaps table)
+-    else mapped (fun flags => flags &&& 2 == 0) || protections.any (fun p => (range p).covers table)
++  let range := fun (p : Entry) => let lo := p.va/q*q; Area.mk lo ((p.va+p.extent)/q*q-lo)
++  let mapped := fun (accept : Nat → Bool) => Header.filePagesWith ps q accept pos table.pos table.len
++  protections.size ≤ 1 && mapped (fun flags => flags &&& 4 != 0) &&
++    (if writable then mapped (fun flags => flags &&& 6 == 6) && protections.all (fun p => !(range p).overlaps table)
++    else mapped (fun flags => flags &&& 2 == 0) || protections.any (fun p => (range p).covers table))
+
+ /-- Back a replacement table by bytes on the same already mapped page, directly
+     below its declared LOAD. Both rounded endpoints and the original affine map stay fixed. -/
+@@ -1791,10 +1791,10 @@
+   let worlds := sourcePages v.ps none
+   let runtime ← programFor v.ps d
+   let table := Area.mk d.va d.file.len
+-  let writable := finalWriteAccess v.ps worlds d.file.pos table true
++  let oldAccess := fun q w => finalWriteAccess v.ps q d.file.pos table w
++  let writable := worlds.all (oldAccess · true)
+   let passive := (← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3))
+   let startup := runtime.any (fun p => p.info &&& 2 != 0 || (!passive && (addsDebug || v.has 21)))
+-  let readonly := finalWriteAccess v.ps worlds d.file.pos table false
+   let body := d.file.bytes src
+   let old ← wordsIn f body
+   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+@@ -1808,7 +1808,8 @@
+     let staged := emit src plan
+     let (_,ps) ← Section.rows staged true
+     if strong then
+-      require (finalWriteAccess ps worlds pos ⟨va,payload.size⟩ writable && (!startup || visibleWith 6 ps worlds pos va payload.size))
++      let compatible := fun q => [true,false].any fun w => oldAccess q w && finalWriteAccess ps q pos ⟨va,payload.size⟩ w
++      require (worlds.all compatible && (!startup || visibleWith 6 ps worlds pos va payload.size))
+         "changed DYNAMIC startup/post-startup permissions"
+     let sec := f.putWord d.base
+     let flags ← f.read src (d.base+8) f.width
+@@ -1824,7 +1825,7 @@
+     require (Header.preserves staged (Header.fileReaders ps support.ranges ++ spans) ws)
+       "new DYNAMIC fields change a retained reading"
+     return emit staged ws
+-  if runtime.isSome && (writable || readonly) then
++  if runtime.isSome && worlds.contains 4096 then
+     if let some location := beforeLoad v src payload spans worlds then
+       if let .ok out := finish true location then return out
+     if writable || !startup then
