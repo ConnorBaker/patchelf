@@ -1,0 +1,278 @@
+{
+  "natives": {
+    "release": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "upstream": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c",
+    "candidate": "0bfe62d7f81fc6f7bf63d1bde297cffb9f3e276b9b092e6a72e1ac13d8e29e84"
+  },
+  "sources": {
+    "1": "3e01e2b85ffaf43b7e91e564874edeb475c3656ad66bd888ef1b68f3dab10b0b",
+    "4": "9296459609d74fbb0c7bf9063251bbc0566245b41668e91d527abe9519d7597e"
+  },
+  "gnu_receipts": {
+    "1": {
+      "release": "b59e7ddfa7e6d91b51159b352134cdf8ce101a69e8d2dcddb93d3aa2daa029e2",
+      "upstream": "7acb49d8f2de0c599119917281a4e65dd4f39e687235872f3863fdf1064abe91",
+      "candidate": "b59e7ddfa7e6d91b51159b352134cdf8ce101a69e8d2dcddb93d3aa2daa029e2"
+    },
+    "4": {
+      "release": "c07c9ec6413830dc1ab93497a9ce24d8884c747241721d36bfc92629fad82bec",
+      "upstream": "4ae1393f8775f2a16af8cc0bd4647cd4c5dbb7d6b5786b32530b8c15e36df0cb",
+      "candidate": "1d1a62db38434bebc00f070f76ca8530cf1222f49c490b71bae86def09846de6"
+    }
+  },
+  "lld_receipts": {
+    "release": "87acf45958dee29c082830ca56c9349be2b550a457feba5b975da67a0106b40d",
+    "upstream": "cf117c8666d2ae8fcc89f8d4ce166d30ef721d50566789c80b30d3481370355a",
+    "candidate": "87acf45958dee29c082830ca56c9349be2b550a457feba5b975da67a0106b40d"
+  },
+  "changed_earlier_results": {
+    "1": [],
+    "4": [
+      "keep-named"
+    ]
+  },
+  "named_byte_delta": {
+    "lengths": [
+      201800,
+      201800
+    ],
+    "changed_in_common_extent": 0,
+    "first_16_offsets": []
+  },
+  "full_table": {
+    "release": {
+      "named": {
+        "file": "46d1e5d7103632c270762bb3f8f17364ec31eb8f6c395d89a771b1cfed27b973",
+        "dynamic": [
+          195496,
+          261032
+        ],
+        "remaining": 0,
+        "live_main": "-1 0 1",
+        "debug_ordinal": null,
+        "debug_operand": null,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "original_operand_addresses": [
+          261664,
+          261696
+        ],
+        "original_operand_read": [
+          1264,
+          281
+        ]
+      },
+      "keep-named": {
+        "file": "58cd7a342d90dd3ebb0ff599ce0fd15e4135e92588a966328874b425742d03ce",
+        "dynamic": [
+          195496,
+          261032
+        ],
+        "remaining": 0,
+        "live_main": "-1 0 1",
+        "debug_ordinal": null,
+        "debug_operand": null,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "original_operand_addresses": [
+          261664,
+          261696
+        ],
+        "original_operand_read": [
+          1264,
+          281
+        ],
+        "selected_table_va": 261032,
+        "selected_and_active_row": [
+          1,
+          147,
+          1,
+          147
+        ]
+      },
+      "numeric-then-named": {
+        "file": "f4e6da29eb7066f1a2f48b68773b552ce663750a0a8f7c145c92c746fbc5388f",
+        "dynamic": [
+          195016,
+          260552
+        ],
+        "remaining": 0,
+        "live_main": "1 0 1",
+        "debug_ordinal": 1,
+        "debug_operand": 260576,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "fixed_slots": [
+          260560,
+          260576
+        ],
+        "fixed_live_debug": [
+          false,
+          true
+        ]
+      },
+      "named-then-numeric": {
+        "file": "7e756624eacbaf1891e41324389e20e1853ba3f69c97bf7b0e067e0247c0d066",
+        "dynamic": [
+          195016,
+          260552
+        ],
+        "remaining": 0,
+        "live_main": "1 0 1",
+        "debug_ordinal": 0,
+        "debug_operand": 260560,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "fixed_slots": [
+          260560,
+          260576
+        ],
+        "fixed_live_debug": [
+          true,
+          false
+        ]
+      }
+    },
+    "candidate": {
+      "named": {
+        "file": "46d1e5d7103632c270762bb3f8f17364ec31eb8f6c395d89a771b1cfed27b973",
+        "dynamic": [
+          195496,
+          261032
+        ],
+        "remaining": 0,
+        "live_main": "-1 0 1",
+        "debug_ordinal": null,
+        "debug_operand": null,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "original_operand_addresses": [
+          261664,
+          261696
+        ],
+        "original_operand_read": [
+          1264,
+          281
+        ]
+      },
+      "keep-named": {
+        "file": "58cd7a342d90dd3ebb0ff599ce0fd15e4135e92588a966328874b425742d03ce",
+        "dynamic": [
+          195496,
+          261032
+        ],
+        "remaining": 0,
+        "live_main": "-1 0 1",
+        "debug_ordinal": null,
+        "debug_operand": null,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "original_operand_addresses": [
+          261664,
+          261696
+        ],
+        "original_operand_read": [
+          1264,
+          281
+        ],
+        "selected_table_va": 261032,
+        "selected_and_active_row": [
+          1,
+          147,
+          1,
+          147
+        ]
+      },
+      "numeric-then-named": {
+        "file": "f4e6da29eb7066f1a2f48b68773b552ce663750a0a8f7c145c92c746fbc5388f",
+        "dynamic": [
+          195016,
+          260552
+        ],
+        "remaining": 0,
+        "live_main": "1 0 1",
+        "debug_ordinal": 1,
+        "debug_operand": 260576,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "fixed_slots": [
+          260560,
+          260576
+        ],
+        "fixed_live_debug": [
+          false,
+          true
+        ]
+      },
+      "named-then-numeric": {
+        "file": "7e756624eacbaf1891e41324389e20e1853ba3f69c97bf7b0e067e0247c0d066",
+        "dynamic": [
+          195016,
+          260552
+        ],
+        "remaining": 0,
+        "live_main": "1 0 1",
+        "debug_ordinal": 0,
+        "debug_operand": 260560,
+        "path": "$ORIGIN/lib",
+        "private_call_exit": 0,
+        "fixed_slots": [
+          260560,
+          260576
+        ],
+        "fixed_live_debug": [
+          true,
+          false
+        ]
+      }
+    }
+  },
+  "spare_keep": {
+    "release": {
+      "file": "46a08d4e8b605fc6d3f6c309d060db5101afe75cedbbd668b94d8953b151c1ff",
+      "dynamic": [
+        195416,
+        260952
+      ],
+      "remaining": 2,
+      "live_main": "-1 0 1",
+      "debug_ordinal": null,
+      "debug_operand": null,
+      "path": "$ORIGIN/lib",
+      "private_call_exit": 0,
+      "selected_table_va": 260952,
+      "selected_and_active_row": [
+        1,
+        147,
+        1,
+        147
+      ]
+    },
+    "candidate": {
+      "file": "5d3419975a8cef2b89a1b6cff3b21d387010fcf8efd386eae131c3ca8b68605e",
+      "dynamic": [
+        195400,
+        260936
+      ],
+      "remaining": 3,
+      "live_main": "-1 0 1",
+      "debug_ordinal": null,
+      "debug_operand": null,
+      "path": "$ORIGIN/lib",
+      "private_call_exit": 0,
+      "selected_table_va": 260952,
+      "selected_and_active_row": [
+        1,
+        157,
+        1,
+        147
+      ]
+    }
+  },
+  "new_outputs": {
+    "official-runpath": "patchelf: no suitable startup DYNAMIC mapping",
+    "official-rpath": "patchelf: no suitable startup DYNAMIC mapping",
+    "zlib-runpath": "patchelf: no suitable startup DYNAMIC mapping",
+    "zlib-rpath": "patchelf: no suitable startup DYNAMIC mapping"
+  }
+}
