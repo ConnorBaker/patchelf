@@ -50,6 +50,7 @@ def check(w, exe):
         role = "rpath" if force else "runpath"
         original = w/"vexe"
         official = insert(exe, original, output, source["path"], force)
+        shutil.copyfile(output, w/("official-"+role))
         before, after = (joint["observations"](w,original,f,moved.FIXED) for f in [original,output])
         joint["retained"](before, after, True)
         assert after["stdout"] == "42"
@@ -71,6 +72,18 @@ def check(w, exe):
         record["controls"][role+"-existing"] = prior
         for label, editor in [("upstream", w/"upstream"), ("candidate", exe)]:
             record["package"][label+"-"+role] = package_case(w,editor,label+"-"+role,force,label=="candidate")
+    record["role_byte"] = {}
+    for label, modern, legacy in [
+        ("official", w/"official-runpath", w/"official-rpath"),
+        ("zlib", w/"candidate-runpath-moved/bin/app", w/"candidate-rpath-moved/bin/app")]:
+        a, b = modern.read_bytes(), legacy.read_bytes()
+        assert len(a) == len(b)
+        index, = [i for i,(x,y) in enumerate(zip(a,b)) if x != y]
+        _,_,ps,_ = source["h"]["directory"](a)
+        owner, = [p for _,p in ps if p[0] == 2]
+        assert owner[2] <= index < owner[2]+owner[5] and (index-owner[2]) % 16 == 0
+        assert a[index] == 29 and b[index] == 15
+        record["role_byte"][label] = index
     record["providers"] = {d:moved.sha(w/"installed"/d/installed.SONAME) for d in ("old","lib")}
     return record
 
