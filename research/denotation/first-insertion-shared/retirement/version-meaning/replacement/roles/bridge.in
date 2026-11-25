@@ -1,0 +1,23 @@
+private theorem step (x : Except String α) (f : α → Except String γ) (g : α → Except String β)
+    (k : β → Except String γ) (h : ∀ v, f v = g v >>= k) : (x >>= f) = (x >>= g) >>= k := by
+  rw [bind_assoc,funext h]
+private theorem choice (c : Prop) [Decidable c] (p q : Except String γ) (a b : Except String β)
+    (k : β → Except String γ) (h : p = a >>= k) (g : q = b >>= k) :
+    (if c then p else q) = (if c then a else b) >>= k := by split <;> assumption
+set_option maxHeartbeats 1200000 in
+theorem factor (src path : ByteArray) (tag : Nat) :
+    PreviousRole.realize src path tag = FirstRunpath.realize src path tag := by
+  unfold PreviousRole.realize FirstRunpath.realize acquire
+  dsimp only
+  repeat' first
+    | rfl
+    | (apply step; intro v; try dsimp only)
+    | apply choice
+  rename_i type machine ps ss sc dyn str ver arr pd l relro rows ptr size strva strsize verdef
+  generalize memorySupport src ps.snd ss.snd (some dyn) none (some (List.filter (compatible ps.snd) pageSizes)) = op
+  cases op <;> try dsimp only
+  all_goals repeat' first
+    | rfl
+    | (apply step; intro v; try dsimp only)
+    | apply choice
+end CallbackSource

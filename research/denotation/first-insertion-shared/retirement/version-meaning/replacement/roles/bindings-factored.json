@@ -1,0 +1,191 @@
+{
+  "native": {
+    "bytes": 8998976,
+    "sha256": "d814a85538017647e37451cacb8589df45725baa8f814d1d05ec93db1c6650b3",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/FirstRunpath.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4313,
+    "native_adapter": 120
+  },
+  "upstream": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c",
+  "selected": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
+  "official": {
+    "runpath": {
+      "tag": 29,
+      "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "debug": 2230616,
+      "verdef": [
+        2098136,
+        2230112
+      ]
+    },
+    "rpath": {
+      "tag": 15,
+      "file": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+      "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "debug": 2230616,
+      "verdef": [
+        2098136,
+        2230112
+      ]
+    }
+  },
+  "package": {
+    "upstream-runpath": {
+      "tag": 29,
+      "file": "3894b15056b791b4282936c3310eff924aaeb790b82a6fcdb8b998a3fa04cd70",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "uncontested": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "both": {
+        "provider_dir": "old",
+        "stdout": "42 1.3 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "fixed_debug": 2231432,
+      "active_debug": 2033464,
+      "same_live_debug": false,
+      "withdrawn_no_alternative": 127
+    },
+    "candidate-runpath": {
+      "tag": 29,
+      "file": "f7270f2baf3244f8ab7230453db6c7fea3d1988042573638e9bdc1e3a1d67f1c",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "uncontested": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "both": {
+        "provider_dir": "old",
+        "stdout": "42 1.3 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "fixed_debug": 2231432,
+      "active_debug": 2231432,
+      "same_live_debug": true,
+      "withdrawn_no_alternative": 127
+    },
+    "upstream-rpath": {
+      "tag": 15,
+      "file": "047d807a0b7dd36b662fbb04a2f38a57f03bf724a5917deb00004f4dfa14799c",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "uncontested": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "both": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "fixed_debug": 2231432,
+      "active_debug": 2033464,
+      "same_live_debug": false,
+      "withdrawn_no_alternative": 127
+    },
+    "candidate-rpath": {
+      "tag": 15,
+      "file": "fee1ad9a6c82b54f85175159407b1570d7ab45447a581eee470b9533e3850195",
+      "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+      "uncontested": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "both": {
+        "provider_dir": "lib",
+        "stdout": "42 1.3.2 relocated package\n",
+        "symbols": [
+          "uncompress2@ZLIB_1.2.9",
+          "zlibVersion"
+        ]
+      },
+      "fixed_debug": 2231432,
+      "active_debug": 2231432,
+      "same_live_debug": true,
+      "withdrawn_no_alternative": 127
+    }
+  },
+  "controls": {
+    "runpath-page-4096": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "runpath-keep": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "runpath-overlong": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "runpath-existing": {
+      "tag": 29,
+      "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20"
+    },
+    "rpath-page-4096": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "rpath-keep": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "rpath-overlong": {
+      "error": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "rpath-existing": {
+      "tag": 15,
+      "file": "801feea2d52a54be52de73eecb76a28580c5d78b658b1261e1a12d9bd35a3ef3"
+    }
+  },
+  "role_byte": {
+    "official": 68208,
+    "zlib": 69024
+  },
+  "providers": {
+    "old": "9dcd4f52f4cbf9360a5b266a6409871797243468003e952b8a01991a5a9d7a35",
+    "lib": "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be"
+  }
+}

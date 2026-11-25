@@ -1,0 +1,41 @@
+--- a/FirstRunpath.lean
++++ b/FirstRunpath.lean
+@@ -6 +6 @@
+-private def only (xs : List α) : Except String α :=
++def only (xs : List α) : Except String α :=
+@@ -14,3 +14,19 @@
+-/-- Put the legacy last callback immediately before the original reverse-order array.
+-    All original callback cells and DYNAMIC rows retain their virtual addresses. -/
+-def realize (src path : ByteArray) (pathTag := 29) : Except String ByteArray := do
++end FirstRunpath
++
++open Editor Header Dynamic FirstRunpath
++namespace CallbackSource
++
++structure Resource where
++  page : Nat
++  stop : Nat
++  next : Nat
++  arr : Nat
++  len : Nat
++  va : Nat
++  legacy : Nat
++  writes : Writes
++
++def Resource.base (r : Resource) (src : ByteArray) :=
++  src ++ ⟨Array.replicate (r.next-src.size) 0⟩ ++ src.extract r.page r.stop
++
++def acquire (src path : ByteArray) (pathTag : Nat) : Except String Resource := do
+@@ -91 +107,4 @@
+-  let out := emit (src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
++  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,ws⟩
++
++def Resource.finish (r : Resource) (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
++  let out := emit (r.base src) r.writes
+@@ -96,0 +116,6 @@
++
++end CallbackSource
++
++namespace FirstRunpath
++def realize (src path : ByteArray) (pathTag := 29) : Except String ByteArray :=
++  CallbackSource.acquire src path pathTag >>= fun r => r.finish src path pathTag
