@@ -1,0 +1,301 @@
+{
+  "source": "0959139da18e53740bc3cd436aaadfc2c04912947d1c218f9da3e0a2dd89adf1",
+  "selected": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "runner": "652469773ff3d6b6bfbc6a9113ce509e31088badd2c95bff550f2e48d75fca91",
+  "platform": "aarch64",
+  "libc": "glibc 2.39",
+  "slot": 198352,
+  "cases": {
+    "independent": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "432e13e5cc696962119b51abdb8a653b03d6348b6c1c45da4d1fe96d79b6d127"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "bbc99e22f7712587a0f500c6614c20d292c3cb1142741bff5bf2bd163847f5cd"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "2577b9c90d291267d37d48217b2bfbc41ad3d8c769b1755d7b78fa0298afc56b"
+      },
+      "derive_error": "",
+      "derive": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "bbc99e22f7712587a0f500c6614c20d292c3cb1142741bff5bf2bd163847f5cd"
+      }
+    },
+    "soname interior": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "versions.so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "069bf9874543ec7897f85dfe74cf373a190fa0e5983c8c78e66c86be5ac19a8d"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          false
+        ],
+        "soname": "revision.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "c9347fa0bc893fdd3f476891c3aa67bc858714c5509c15d6bca3bc90ab87c3d9"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "versions.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "941a01bc2bebe3dcbadffad415238c1b81aa88d9e4262b3f536fb14c29df516e"
+      },
+      "derive_error": "incompatible incumbent string bytes"
+    },
+    "soname unchanged suffix": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": ".so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "68284b342eaaaa26e713e74bd4b13613d39e62b51f10ccf3dc3c95a74ad3e40f"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": ".so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "4a4f21d93d9adb23acafc73aa54e950229e5eb0055d169f6a8c2bedb3c6eff4a"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": ".so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "280ed551e1357d597c25b41b1bb942ceb5deb2840e82bf50350b8d49fbf522e4"
+      },
+      "derive_error": "",
+      "derive": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": ".so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "4a4f21d93d9adb23acafc73aa54e950229e5eb0055d169f6a8c2bedb3c6eff4a"
+      }
+    },
+    "relative pointer interior": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "376a9aebe36b58914fd3c841a2f3719e64ddc2ff505b66ebdde3e143cafc219e"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          "revision.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "31fbb66aeecf88839d3cf3945daecf57050a22a72bc1856df7ff01780280c739"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          "versions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "4f47e31d2fe8ec8de8387c52467d452110e5806b54e55d073faa91740d32b915"
+      },
+      "derive_error": "changed byte retained by another reader"
+    },
+    "relative pointer retained first byte": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          "ersions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "3d4b0c9c976f5573d3dc3e0130c161d0266ac64beadd33d1c00fdeec84d999e1"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          "evision.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "96d2faafa7232798ccba5b085e3a40a1c3bd022779c746b361c6251025ae0916"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          "ersions.so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "d9c3032783a97b5bd7a00cf924710da10eca127197f09df16e0658c8c259375d"
+      },
+      "derive_error": "changed byte retained by another reader"
+    },
+    "relative pointer unchanged suffix": {
+      "original": {
+        "consumer": [
+          35,
+          3,
+          ".so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "old/libversions.so",
+        "needed": "libversions.so",
+        "runpath": "$ORIGIN/old",
+        "sha256": "1ed8868227f2ba33747d7d00882286525092554047aa46216b1797d80247fa2f"
+      },
+      "raw": {
+        "consumer": [
+          35,
+          3,
+          ".so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "d39ce6f0cc0416942fa8b6c12f02f87abf684b6a45923239011778c616fcff75"
+      },
+      "selected": {
+        "consumer": [
+          35,
+          3,
+          ".so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "aa96060c0b20b42f40398d7cc9035d728c5ae4b7bd31179d2601b3f4dc42493b"
+      },
+      "derive_error": "",
+      "derive": {
+        "consumer": [
+          35,
+          3,
+          ".so",
+          true
+        ],
+        "soname": "client.so",
+        "provider": "new/librevision.so",
+        "needed": "librevision.so",
+        "runpath": "$ORIGIN/new",
+        "sha256": "d39ce6f0cc0416942fa8b6c12f02f87abf684b6a45923239011778c616fcff75"
+      }
+    }
+  }
+}
