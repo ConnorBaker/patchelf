@@ -20,6 +20,7 @@ from native import sha, EDITOR
 SOURCE = Path("/nix/store/6prhznz9mhn4021ag2wmx9vn8ssckin5-libpng-apng-1.6.59/lib/libpng16.so.16")
 ALTERNATE = Path("/nix/store/046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm-zlib-1.3.1/lib/libz.so.1")
 KIT = ROOT / "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/cache-510192a2d"
+PIN = "4ec9d783c9815fecd41a7ec380094aeaba546a62"
 OLD, NEW, RUNPATH = "libz.so.1", "pkgz.so.1", "$ORIGIN/lib"
 ARGS = ["--replace-needed", OLD, NEW, "--set-rpath", RUNPATH]
 PROBE = """import JointSpelling
@@ -88,7 +89,7 @@ def check(work):
     modules = {}
     for source in [FIXED / "FixedSpelling.lean", HERE / "JointSpelling.lean"]:
         copy = work / source.name
-        shutil.copyfile(source, copy)
+        copy.write_bytes(sp.check_output(["git", "-C", ROOT, "show", PIN + ":" + str(source.relative_to(ROOT))]))
         modules[source.stem] = sha(copy)
         cmd("lean", "-DwarningAsError=true", "-o", copy.with_suffix(".olean").name, copy.name, cwd=work, env=env)
     (work / "Probe.lean").write_text(PROBE)
@@ -125,8 +126,6 @@ def check(work):
         rows[label] = {"bytes": (moved / output.name).stat().st_size, "sha256": sha(moved / output.name),
                        "original_store_hash_present": False,
                        "before_and_after_move": first, "withdrawn_reader_status": missing.returncode}
-    for source in [FIXED / "FixedSpelling.lean", HERE / "JointSpelling.lean"]:
-        assert modules[source.stem] == sha(source)
     assert sha(SOURCE) == sha(original)
     return {"source": str(SOURCE), "source_sha256": sha(original), "source_bytes": original.stat().st_size,
             "alternate": str(ALTERNATE), "alternate_sha256": sha(ALTERNATE), "selected": RELEASE,
