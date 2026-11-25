@@ -25,10 +25,10 @@ def client(file, watched=None):
     needed, = dyn["NEEDED"]
     assert len(dyn["RUNPATH"]) <= 1
     paths = dyn["RUNPATH"][0].split(":") if dyn["RUNPATH"] else []
-    relocation = re.findall(r"^\s*[0-9a-f]+\s+([0-9a-f]+)\s+R_\w+_JUMP_SLOT\s+\S+\s+(\S+)", read(file, "-r"), re.M)
+    relocation = re.findall(r"^\s*([0-9a-f]+)\s+([0-9a-f]+)\s+R_\w+_JUMP_SLOT\s+\S+\s+(\S+)", read(file, "-r"), re.M)
     if watched is not None:
-        relocation = [r for r in relocation if r[1].split("@")[0] == watched]
-    (info, display), = relocation
+        relocation = [r for r in relocation if r[2].split("@")[0] == watched]
+    (slot, info, display), = relocation
     _, section, demand, index = functions(file)[int(info, 16) >> 32]
     assert section == "UND" and demand == display and index is not None
     symbol, version = demand.split("@")
@@ -46,7 +46,7 @@ def client(file, watched=None):
     decoded, = {(obj, name, flag) for i, obj, name, flag in requirements if i == index}
     owner, required, flags = decoded
     assert required == version and flags == "none"
-    return {"needed": needed, "owner": owner, "symbol": symbol, "version": version,
+    return {"slot": int(slot, 16), "needed": needed, "owner": owner, "symbol": symbol, "version": version,
             "other": [name for i, obj, name, flag in requirements if obj == owner and i != index and flag == "none"],
             "runpath": paths, "needed_order": dyn["NEEDED"],
             "strong": [[obj, name] for _, obj, name, flag in requirements if flag == "none"]}

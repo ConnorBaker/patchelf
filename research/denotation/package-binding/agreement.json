@@ -1,13 +1,33 @@
 {
+  "compiled_sources": {
+    "FiniteNeed": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+    "PackageBinding": "ff6e8567ed8a7658a6043b1c178c1d38f8f150117ed671cc8217296c9bb4ceb4",
+    "Editor.Header": "55048068547978d4b7524c629060687ccad1c7f97265476093290735bebb97e6",
+    "Editor.AreaQuery": "013b11cff892bc6eb07ee5c5da294bb6db8e29a1084784a6bcf8d874b5e052f4",
+    "Editor.StringPool": "1bf01a4954872233644ed2677906dcf51ca884b4ea9dde2e18e503d24a0ae37d",
+    "Editor.Section": "acc2ad170cf5a5c6bb1a4526d8ba40686d6cbf88399e6819df5e4ed3a9136840",
+    "Editor.Versions": "f6b54c60a21e35314cbc53a4d25bd9411718d9718cb5346098ccd7689ebcea6f",
+    "Editor.ResolutionView": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
+    "Editor.Dynamic": "5fbe10beb21d3ec5be1e7bd10447d35e2facb59f46c99e90f5975f33f87187dd",
+    "Editor.SearchPath": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
+    "Editor.SymbolHash": "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
+    "Batteries.Tactic.OpenPrivate": "567d88539b56dfea7b345829c50ee18d138d623770669565eafddd5fea8349e9",
+    "ElfInput": "1ead8f749a9ee71218a44eacf25029ad30d3ca11a4172191184bb639b36ec67e"
+  },
+  "editor_revision": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+  "batteries_revision": "4af7237d146261353907b06a01b6f3fc06cfa067",
   "editor": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
   "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
   "platform": "aarch64",
   "libc": "glibc 2.39",
   "sources": {
-    "PackageBinding.lean": "74797dc723bd1d202a176233ae06dc551bfafcc47afd8383fb0e4e9abd8847f1",
+    "PackageBinding.lean": "ff6e8567ed8a7658a6043b1c178c1d38f8f150117ed671cc8217296c9bb4ceb4",
+    "FiniteNeed.lean": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+    "ElfInput.lean": "1ead8f749a9ee71218a44eacf25029ad30d3ca11a4172191184bb639b36ec67e",
+    "controls.lean.inc": "1c08206408985a6d03842b5c325f48b870f281bf158eb8c0f922b80b2cc69fd3",
     "native.py": "85aabddb85eca60e7a8f9169213ed1cf3d9cf4a2671066c2f5abb432300489a3",
-    "metadata.py": "7ddf64f0439dc121711e37c6475b1fd10190b8dc6082e5d0199dcdb2f8643a6b",
-    "compare.py": "c801ff1e8e3323382d512e2aabff5a96d26870adfb9f4b175a770ae5a14a8160",
+    "metadata.py": "6726108bf0bd9b23fe009d947b0de6d3c357cd3ecd07c17fdacc9a555d8ffb33",
+    "compare.py": "97c09a7eceee346fd5b67d8712525a96c12925b78fe0afc8a77d2d524004e56c",
     "packages.py": "60cf323862baea0e9becff9bfe896749105dca7522761eeb8f7be3523f3266e9"
   },
   "file_sha256": {
@@ -25,6 +45,7 @@
   },
   "clients": {
     "composed": {
+      "slot": 131072,
       "needed": "libanswer.so",
       "owner": "libanswer.so",
       "symbol": "answer",
@@ -44,6 +65,7 @@
       ]
     },
     "edited": {
+      "slot": 131072,
       "needed": "libanswer.so",
       "owner": "libanswer.so",
       "symbol": "answer",
@@ -64,6 +86,7 @@
       ]
     },
     "missing": {
+      "slot": 131072,
       "needed": "libanswer.so",
       "owner": "libanswer.so",
       "symbol": "answer",
@@ -84,6 +107,7 @@
       ]
     },
     "original": {
+      "slot": 131072,
       "needed": "libold.so",
       "owner": "libold.so",
       "symbol": "answer",
@@ -210,7 +234,7 @@
       ]
     }
   },
-  "elaborated_client_sha256": "a043308f94cf72fa4ceae07fa4767daeeaebe7d0583843cf39408a95ee274288",
+  "elaborated_client_sha256": "7272d31ecdaea21fe9b0a846afba1f4c5be87a0765634c0bbb532e207b205f1c",
   "cases": [
     {
       "case": "original",
