@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T03:38:58Z",
+  "updated_utc": "2026-11-25T03:53:37Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -119,7 +119,7 @@
     "remaining_official_failures_scope": "Fixed-PATH executed cases. The separate LLD first-RUNPATH case fails on Lean and passes upstream."
   },
   "current_gate": {
-    "status": "The corrected joint command retains the original debugger and bounded path at the compiled table on the upstream LLD image, and resolves the moved private zlib version. The earlier SHRINK and separate-root alternatives remain recorded. Production is 4533b4dbc. Joint costs 104 additional linked Lean lines and passes the previous proof registry. Its new public admission theorem and a smaller complete editor are open.",
+    "status": "A single tag-parametric assignment handles first RUNPATH and forced first RPATH on the AArch64 LLD and relocated zlib originals. Both keep the original debugger slot. The two files select different providers in the same installation and environment. Explicit architecture-default page size also works. The research command costs 104 physical Lean lines over selected and passes all 37 registered proofs. The useful-source publication proof and a smaller complete editor remain open.",
     "next_action": "Design ordinary DYNAMIC insertion from the requested and retained consumer readings for numeric rows and named rows together. Use the same interpretation for an existing successful DEBUG insertion and an existing successful name insertion as well as the LLD and moved zlib first-RUNPATH cases. Distinguish the required virtual address and invocation-time value from a choice of file backing. Compare against the complete callers of Dynamic.moveTable (firstNumeric and name insertion), including their registered source domains. Removing only the 75-line placement block cannot pay for this 104-line extension. Require a sufficient condition on original inputs and available capacity for a genuinely changed public file. Measure the complete editor, registered proofs and adapters before adopting the replacement.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
@@ -1089,7 +1089,7 @@
       "evidence": "compact-editor/resolution-note/first-build/kept/wp/README.md",
       "result": "The same two optional original-window theorems take 62 lines using Std.WP and vcgen, versus 106 by direct bind and guard inversion. Dropping either physical write guard independently removes the needed premise. The short wheel client costs 14 more lines with WP. Shipping proof costs are separate."
     },
-    "upstream_refs_verified": "2026-11-24: master 2b4b49d36, staging 519766900 contained in master, no refs/heads/unstable."
+    "upstream_refs_verified": "2026-11-25 UTC via git ls-remote --heads upstream: master 2b4b49d36b62690860414dd127f567be4f1f3208, staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c (ancestor verified with git merge-base --is-ancestor), no refs/heads/unstable."
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "continuation": {
@@ -1113,7 +1113,7 @@
   "first_runpath_design": {
     "design": "denotational-design-review.md#what-does-a-full-dynamic-table-have-to-represent",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "status": "Corrected joint first RUNPATH works on the new public domain under test. Selected release 4533b4dbc still refuses the exact LLD first insertion.",
+    "status": "Two first path roles realized by one assignment. Corrected path priority has native package evidence. Selected release remains 4533b4dbc.",
     "source_law_conflict": "denotation/first-runpath/contract/Retained.lean",
     "discriminators": [
       "denotation/first-runpath/observations.md",
@@ -1170,20 +1170,20 @@
       },
       "proof_boundary": "Prepended implies original retained numeric pairs form a subsequence of the full emitted projection. They include DT_VERDEF. A uniquely moved DT_VERDEF therefore cannot satisfy the old contract. The new candidate has package-level byte equations on the measured files and no replacement source-to-publication theorem."
     },
-    "ordinary_command": "denotation/first-runpath/joint/README.md",
-    "source_and_receipt": "denotation/first-runpath/joint/receipt.json",
-    "package": "denotation/first-runpath/joint/package/README.md",
-    "native": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
-    "source": "095114b55914252b94e67d0315699121fea144cd",
-    "scope": "Default first RUNPATH on qualifying fixed-address ELF64 AArch64 with a legacy finalizer, reverse-order callback array, supported table geometry and same-page prefix. Prior writer runs first. Preserves measured bounded compiled-root path, active root, original debugger slot, original callback cells and callback effects. Direct consumers of DT_FINI, active array element zero, array size or declared section alignment can distinguish the new representation. Only the 4 KiB process executed.",
-    "decision": "Verified as a research alternative. The selected product remains 4533b4dbc. Corrected command passes LLD and moved private zlib and preserves the original debugger in the same running process. It still requires the entire previous writer. An independent source-level alignment ablation disproved the first candidate despite identical ordinary suite and LLD results.",
+    "ordinary_command": "denotation/first-runpath/joint/roles/README.md",
+    "source_and_receipt": "denotation/first-runpath/joint/roles/result.json",
+    "package": "denotation/first-runpath/joint/roles/README.md",
+    "native": "5ea41e50c21cb525decee883b03b87c7f9656c246790e5e327f75dfc534a8a3d",
+    "source": "8c1ce8d61b0b200473bfc5ac552bec1579756a2b",
+    "scope": "First SET or ADD on the qualifying fixed-base AArch64 main executable. The same assignment handles RPATH and RUNPATH, with bare/printed commands, default or explicit 65536-byte pages. It preserves the previous writer as first choice. Explicit 4096 and no-clobber still refuse on the LLD original. Source-domain exclusions and the mutable callback read qualification of the single-role writer apply.",
+    "decision": "Selecting the tag from the request and observing that tag on the published file gains forced RPATH and explicit architecture-default page size on LLD without additional linked source lines over 095114b55. The two edited zlib executables differ in precisely one byte. The preferred versioned provider changes with both candidates present. This research alternate still adds 104 linked project Lean lines over selected and has no source-to-publication theorem for the additional cases.",
     "cost": {
       "released_ordinary_lean": 4185,
       "research_ordinary_lean": 4289,
       "research_additional_lean": 104,
       "adapter": 120,
       "retired_ordinary_lean": 0,
-      "candidate_native_bytes": 8996976,
+      "candidate_native_bytes": 8995208,
       "selected_direct_proof_package": 7571,
       "corrected_with_prior_direct_proof_package": 7675,
       "direct_proof_package_scope": "Existing 37 registered declarations. Additional measurements below separate research proof and readback sources.",
@@ -1193,14 +1193,25 @@
         "debug/Debug.lean": 41,
         "law/Anchored.lean": 69,
         "alignment/Alignment.lean": 10,
-        "Mapping.lean": 33
+        "Mapping.lean": 33,
+        "roles/DebugTag.lean": 19
       },
       "alternative_ordinary_lean": {
         "existing_reader": 4283,
         "reader_and_header_coordinates": 4287
+      },
+      "linked_lean_source_bytes": {
+        "selected": 231194,
+        "joint_runpath": 237580,
+        "two_roles": 237691
+      },
+      "linked_nonblank_lean_lines": {
+        "selected": 3712,
+        "joint_runpath": 3812,
+        "two_roles": 3812
       }
     },
-    "proof_boundary": "Old registered types and axioms check on corrected Main. Old insertName success and keepOld premises exclude the new cases. List traversal proves ordered read-and-call equivalence given equal callback actions. The emission schedule proves the new word and retained byte suffix from original storage conditions. DEBUG assignments preserve all publication slot addresses at a fixed base. Section alignment follows from Nat.gcd. Re-election, invocation-time memory facts and successful full publication from original resources are not proved together.",
+    "proof_boundary": "The kernel checks all 37 earlier registered declarations on the two-role command. Old insertName success and keepOld premises exclude the new cases. The callback traversal law requires equal actions at invocation time. The storage theorem covers the word and retained suffix; the checked assignment law preserves DEBUG slot addresses for every supplied tag other than 21. The new public file-success theorem from original resources is open.",
     "evidence": {
       "process_roots": "denotation/first-runpath/joint/roots/README.md",
       "callbacks": "denotation/first-runpath/joint/callbacks/README.md",
@@ -1210,7 +1221,61 @@
       "physical": "denotation/first-runpath/joint/storage/README.md",
       "suite": "denotation/first-runpath/joint/suite/README.md",
       "reader_reuse": "denotation/first-runpath/joint/concision/README.md",
-      "old_proofs": "denotation/first-runpath/joint/compatibility/README.md"
+      "old_proofs": "denotation/first-runpath/joint/compatibility/README.md",
+      "public_roles": "denotation/first-runpath/joint/roles/README.md",
+      "argv": "denotation/first-runpath/joint/argv/README.md",
+      "previously_checked_observations": "denotation/first-runpath/joint/roles/retained.json",
+      "role_debug_assignment": "denotation/first-runpath/joint/roles/DebugTag.lean",
+      "role_proof_registry": "denotation/first-runpath/joint/compatibility/roles.json",
+      "package_interpretation": "denotation/first-runpath/joint/role-meaning/README.md",
+      "mathlib_factorization": "denotation/first-runpath/joint/role-meaning/Factor.lean"
+    },
+    "joint_runpath_candidate": {
+      "source": "095114b55914252b94e67d0315699121fea144cd",
+      "native": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
+      "ordinary_command": "denotation/first-runpath/joint/README.md",
+      "source_and_receipt": "denotation/first-runpath/joint/receipt.json",
+      "package": "denotation/first-runpath/joint/package/README.md"
+    },
+    "two_role_witness": {
+      "source": "denotation/first-runpath/joint/roles/build.py",
+      "assignment": "denotation/first-runpath/joint/roles/roles.patch",
+      "sole_byte_differences": {
+        "upstream_lld_executable_file_offset": 68208,
+        "zlib_client_file_offset": 69024
+      },
+      "byte_values": {
+        "RPATH": 15,
+        "RUNPATH": 29
+      },
+      "environment": "In the relocated main program with an environment directory containing Ubuntu zlib 1.3 and the requested private directory containing Nix zlib 1.3.2, RUNPATH selects Ubuntu and RPATH selects Nix. Both calls use uncompress2@ZLIB_1.2.9 and yield the expected payload. With only one provider the surviving candidate supplies the result.",
+      "same_file_interpretation": {
+        "meaning": "denotation/first-runpath/joint/role-meaning/Direct.lean",
+        "source_and_six_cases": "denotation/first-runpath/joint/role-meaning/result.json",
+        "profile": "A direct watched versioned main-program import in a specified glibc installation. Read the actual tag and the entire package from each file. Before/after groups and the resident namespace are held fixed per environment. Earlier acquisition of the same SONAME can eliminate the search-order difference.",
+        "previous_project_lean_with_imports": 3577,
+        "project_lean_with_imports": 3604,
+        "new_direct_lean": 21,
+        "increment_including_reader": 27,
+        "optional_mathlib_client": 14,
+        "mathlib_revision": "25af27fb7047bced697eba2c9c7932584be12c21",
+        "mathlib_predicate": "Function.FactorsThrough"
+      }
+    },
+    "joint_research_evidence_at_revision": {
+      "base": "ebc99cf3d",
+      "tip": "1e924d84a7ecdd85dc697cae4771eb81beb03bc8",
+      "path": "research/denotation/first-runpath/joint",
+      "files": 71,
+      "net_lines_by_extension": {
+        ".json": 2206,
+        ".lean": 425,
+        ".md": 217,
+        ".patch": 255,
+        ".py": 1489
+      },
+      "lines": 4592,
+      "scope": "Research implementations, alternative patches, executable checks, proofs, result data and documentation in this directory at the named revision. These lines are separate from the linked command and direct registered proof package."
     }
   }
 }
