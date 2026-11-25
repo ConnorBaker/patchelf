@@ -14,6 +14,10 @@
     "byte": [
       4186,
       7540
+    ],
+    "final": [
+      4187,
+      7541
     ]
   },
   "edited_sources": {
@@ -32,6 +36,11 @@
         "sha256": "c0b7035ef93663da08f1449f2c2d61248e8f5ef4bde5edde711bb26b38056d4c",
         "lines": 94,
         "bytes": 5136
+      },
+      "final": {
+        "sha256": "8b091aae7a3bcc7cfd5e21db08288b218ba78b2f5ef94cfb434b9235083ee2e5",
+        "lines": 95,
+        "bytes": 5155
       }
     },
     "Editor/SearchPath/FirstProvider.lean": {
@@ -46,6 +55,11 @@
         "bytes": 2945
       },
       "byte": {
+        "sha256": "718976e0be7c4a6eb5fd5f251205f49655fbba4c26f310662332c2b459bc2604",
+        "lines": 73,
+        "bytes": 3646
+      },
+      "final": {
         "sha256": "718976e0be7c4a6eb5fd5f251205f49655fbba4c26f310662332c2b459bc2604",
         "lines": 73,
         "bytes": 3646
@@ -66,6 +80,11 @@
         "sha256": "094fbccbc6052e60001dcdd76c6774ff2ff3d7ebcf8c4eb13140359ccc3deb28",
         "lines": 77,
         "bytes": 4171
+      },
+      "final": {
+        "sha256": "094fbccbc6052e60001dcdd76c6774ff2ff3d7ebcf8c4eb13140359ccc3deb28",
+        "lines": 77,
+        "bytes": 4171
       }
     },
     "proofs/Recorded.lean": {
@@ -80,6 +99,11 @@
         "bytes": 5966
       },
       "byte": {
+        "sha256": "d2e2c61b94b7036381b416efbd1a21ea0fc8b2d47604b8bf7ebf2b7a67373fc9",
+        "lines": 108,
+        "bytes": 5966
+      },
+      "final": {
         "sha256": "d2e2c61b94b7036381b416efbd1a21ea0fc8b2d47604b8bf7ebf2b7a67373fc9",
         "lines": 108,
         "bytes": 5966
@@ -156,5 +180,73 @@
     "byte": 0.13
   },
   "source": "9e9071f641ccb0b438842dfeb63bb626fe69de11",
-  "suite_logs_sha256": "8057302f048eaad1f2078bca16719cb229260295c173d3e65706f268df1bf873"
+  "suite_logs_sha256": "8057302f048eaad1f2078bca16719cb229260295c173d3e65706f268df1bf873",
+  "final_source": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+  "final_native": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+  "fold_probe": {
+    "profiles": {
+      "32": {
+        "names": 12000,
+        "iterations": 20,
+        "median_seconds": {
+          "selected": 0.015769,
+          "visit": 0.017118,
+          "hoisted": 0.015711
+        }
+      },
+      "2048": {
+        "names": 12000,
+        "iterations": 20,
+        "median_seconds": {
+          "selected": 0.022305,
+          "visit": 0.025184,
+          "hoisted": 0.022089
+        }
+      },
+      "4000": {
+        "names": 12000,
+        "iterations": 20,
+        "median_seconds": {
+          "selected": 0.02758,
+          "visit": 0.03007,
+          "hoisted": 0.027614
+        }
+      },
+      "65536": {
+        "names": 12000,
+        "iterations": 2,
+        "median_seconds": {
+          "selected": 0.026067,
+          "visit": 0.025353,
+          "hoisted": 0.025661
+        }
+      }
+    },
+    "meaning": "Generated linked Lean executable. Non-inlined IO probe sums each full filename length and returns whether its first byte is zero. All supplied absolute directories begin with slash. Seven shuffled repetitions, seed 4186, pinned to one CPU."
+  },
+  "final_public_long_inputs": {
+    "baseline": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "candidate": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+    "process_runs_per_case": 5,
+    "components_32768": {
+      "seconds": [
+        0.01,
+        0.01
+      ],
+      "peak_kib": [
+        24352,
+        22256
+      ]
+    },
+    "one_2mib_component": {
+      "seconds": [
+        0.13,
+        0.13
+      ],
+      "peak_kib": [
+        124724,
+        124684
+      ]
+    }
+  }
 }
