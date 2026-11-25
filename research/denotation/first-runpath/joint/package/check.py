@@ -1,11 +1,11 @@
 """Read the debugger and both original array slots while the relocated package runs."""
+import argparse
 import json
 from pathlib import Path
 import re
 import runpy
 import shutil
 import struct
-import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
@@ -44,7 +44,6 @@ def retained(before, after, first):
 
 
 def check(work, exe):
-    assert moved.sha(exe) == "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb"
     baseline = package["check"](work, exe)
     moved.run("cc", "-shared", "-fPIC", "-Wall", "-Werror", source["PRIOR"] / "readers/arrays.c",
               "-o", work / "arrays.so")
@@ -80,10 +79,33 @@ def check(work, exe):
             "sources": baseline["providers"], "cases": result}
 
 
+def build_pinned(work, revision):
+    frozen = work / "sources"
+    frozen.mkdir()
+    for name in ("FirstRunpath.lean", "entry.patch"):
+        path = (HERE.parent / name).relative_to(source["ROOT"])
+        contents = moved.run("git", "show", f"{revision}:{path}", cwd=source["ROOT"]).stdout
+        (frozen / name).write_bytes(contents)
+    return source["build"](work, frozen)
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("native", type=Path, nargs="?")
+    parser.add_argument("--historical", action="store_true", help="Reproduce the original joint candidate.")
+    args = parser.parse_args()
+    expected = json.loads((HERE / "results.json").read_text())
+    revision = "6c769c6aae85af11fa7c8f8c44c5a4ed00831344"
+    historical = args.historical or (args.native and moved.sha(args.native) == expected["native"])
+    if not historical:
+        aligned = json.loads((HERE / "aligned.json").read_text())
+        assert moved.sha(HERE / "results.json") == aligned["matched_records_sha256"]
+        revision = aligned["source"]
+        expected["native"] = aligned["native"]
     with tempfile.TemporaryDirectory(prefix="patchelf-debug-package-") as tmp:
         work = Path(tmp)
-        native = Path(sys.argv[1]).resolve(strict=True) if len(sys.argv) > 1 else source["build"](work, HERE.parent)
+        native = args.native.resolve(strict=True) if args.native else build_pinned(work, revision)
+        assert moved.sha(native) == expected["native"]
         actual = check(work, native)
-        assert actual == json.loads((HERE / "results.json").read_text())
+        assert actual == expected
         print(f"Reproduced all three package records on {actual['native']}.")
