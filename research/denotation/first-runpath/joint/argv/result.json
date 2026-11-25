@@ -1,0 +1,98 @@
+{
+  "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+  "natives": {
+    "upstream": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c",
+    "release": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "candidate": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa"
+  },
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "target": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "outputs": {
+    "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7": {
+      "path_tag": "RUNPATH",
+      "bytes": 72832,
+      "load_alignments": [
+        65536,
+        65536,
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "49c9060be13259bf5c2a0afcfd00b6590c8ee2f7f339396ed1b24b6b872165e4": {
+      "path_tag": "RUNPATH",
+      "bytes": 11392,
+      "load_alignments": [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ]
+    },
+    "d866f93b574d723bc0427966ff231aed9a7146e672ec47ac3bf1c244d1a8432a": {
+      "path_tag": "RPATH",
+      "bytes": 72832,
+      "load_alignments": [
+        65536,
+        65536,
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "2950b51f528feaf535864e63944845a2e451b3123b8e0b679b1bf2533ee1e7d0": {
+      "path_tag": "RUNPATH",
+      "bytes": 72832,
+      "load_alignments": [
+        65536,
+        65536,
+        65536,
+        65536,
+        65536
+      ]
+    },
+    "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f": {
+      "path_tag": "RUNPATH",
+      "bytes": 68344,
+      "load_alignments": [
+        65536,
+        65536,
+        65536,
+        65536
+      ]
+    }
+  },
+  "results": {
+    "upstream": {
+      "set": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "print-set": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "add": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "print-add": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "page-4096": "49c9060be13259bf5c2a0afcfd00b6590c8ee2f7f339396ed1b24b6b872165e4",
+      "page-65536": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "force": "d866f93b574d723bc0427966ff231aed9a7146e672ec47ac3bf1c244d1a8432a",
+      "keep": "2950b51f528feaf535864e63944845a2e451b3123b8e0b679b1bf2533ee1e7d0"
+    },
+    "release": {
+      "set": "patchelf: no suitable startup DYNAMIC mapping",
+      "print-set": "patchelf: no suitable startup DYNAMIC mapping",
+      "add": "patchelf: no suitable startup DYNAMIC mapping",
+      "print-add": "patchelf: no suitable startup DYNAMIC mapping",
+      "page-4096": "patchelf: no suitable startup DYNAMIC mapping",
+      "page-65536": "patchelf: no suitable startup DYNAMIC mapping",
+      "force": "patchelf: no suitable startup DYNAMIC mapping",
+      "keep": "patchelf: no suitable startup DYNAMIC mapping"
+    },
+    "candidate": {
+      "set": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print-set": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "add": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "print-add": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "page-4096": "patchelf: no suitable startup DYNAMIC mapping",
+      "page-65536": "patchelf: no suitable startup DYNAMIC mapping",
+      "force": "patchelf: no suitable startup DYNAMIC mapping",
+      "keep": "patchelf: no suitable startup DYNAMIC mapping"
+    }
+  }
+}
