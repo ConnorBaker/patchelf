@@ -200,7 +200,8 @@ def check(work, native, fixtures=None):
     subprocess.run(["leanchecker","--fresh","Witness"],cwd=work,env=witness_env,check=True)
     modules = [name for name in closure if not name.startswith("Batteries.")]+["Direct"]
     own = [work/(name.replace(".","/")+".lean") for name in modules]
-    return {"native":moved.sha(native),"sources":sources,"slots":dict(zip(subjects,slots)),
+    phase = runpy.run_path(str(HERE / "phase.py"))["phases"](work, fixtures, env, files, compare)
+    return {"phase":phase,"native":moved.sha(native),"sources":sources,"slots":dict(zip(subjects,slots)),
             "project_lean_with_imports":sum(len(p.read_bytes().splitlines()) for p in own),
             "project_bytes_with_imports":sum(p.stat().st_size for p in own),"direct_lines":len((HERE/"Direct.lean").read_bytes().splitlines()),
             "providers":{k:moved.sha(v) for k,v in files.items()},"outputs":{k:moved.sha(v) for k,v in subjects.items()},

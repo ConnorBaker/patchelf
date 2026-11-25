@@ -9,17 +9,79 @@
 -  let paths ← (values 29).mapM (StringPool.lookup pool)
 +    (values other).isEmpty && (values tag).length ≤ 1 do throw "outside direct RUNPATH profile"
 +  let paths ← (values tag).mapM (StringPool.lookup pool)
-@@ -81,2 +82,2 @@
+@@ -81,2 +82,17 @@
 -private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) :
 -    FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
-+private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) (legacy := false) :
-+    FromStrings Package := fun f ps values one pool => withSearch values pool (legacy := legacy) fun needed dirs => do
-@@ -116 +117,7 @@
--  return (← offer values pool, ← imports (fun address _ => address) b watched f ps values one pool)
-+  return (← offer values pool, ← imports (fun address _ => address) b watched false f ps values one pool)
++/-- Each mapped RELA row carries the table through which the loader reaches it. -/
++private def relocations (ps : Array Entry) (values : Tags) (one : Nat → E Nat) (both : Bool) := do
++  let mut tables : Array (Bool × Area) := #[]
++  for (plt, addr, size, stride, expected) in [(false,7,8,9,24),(true,23,2,20,7)] do
++    if !plt && !both then continue
++    if both && [addr,size,stride].all (fun t => (values t).isEmpty) then continue
++    unless (← one stride) == expected do throw "unsupported relocation encoding"
++    let rows ← region ps (← one addr) (← one size)
++    unless rows.len % 24 == 0 do throw "truncated RELA"
++    if tables.any (fun (_,a) => a.pos < rows.pos + rows.len && rows.pos < a.pos + a.len) then
++      throw "overlapping relocation tables"
++    tables := tables.push (plt,rows)
++  return tables
 +
-+/-- Direct main-program requests with no path, one RPATH, or one RUNPATH. -/
-+def directSlots (b : ByteArray) (watched : List Nat) := withStrings b fun f ps values one pool => do
++private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) (legacy := false)
++    (phase : Option (List Nat × Bool) := none) : FromStrings Package := fun f ps values one pool =>
++    withSearch values pool (legacy := legacy) fun needed dirs => do
+@@ -84 +100 @@
+-  unless (← one 11) == 24 && (← one 20) == 7 do throw "unsupported symbol or PLT relocation stride"
++  unless (← one 11) == 24 do throw "unsupported symbol stride"
+@@ -87,2 +102,0 @@
+-  let plt ← region ps (← one 23) (← one 2)
+-  unless plt.len % 24 == 0 do throw "truncated PLT RELA"
+@@ -90,10 +104,21 @@
+-  for i in [:plt.len/24] do
+-    let info ← f.read b (plt.pos+24*i+8) 8
+-    unless info % 2^32 == 1026 do throw "unsupported PLT relocation"
+-    let ordinal := info / 2^32
+-    let sym ← region ps (syms + ordinal*24) 24
+-    let symbol ← StringPool.lookup pool (← f.read b sym.pos 4)
+-    let query := key (← f.read b (plt.pos+24*i) 8) symbol
+-    if watched.contains query then
+-      unless (← f.read b (plt.pos+24*i+16) 8) == 0 do throw "unsupported nonzero PLT addend"
+-      unless (← f.read b (sym.pos+4) 4) == 0x12 do throw "expected undefined default global function"
++  for (plt,rows) in ← relocations ps values one phase.isSome do
++    for i in [:rows.len/24] do
++      let off := rows.pos+24*i
++      let info ← f.read b (off+8) 8
++      if info % 2^32 != 1026 then
++        if plt then throw "unsupported PLT relocation" else continue
++      let ordinal := info / 2^32
++      let sym ← region ps (syms + ordinal*24) 24
++      let symbol ← StringPool.lookup pool (← f.read b sym.pos 4)
++      let addr ← f.read b off 8
++      let query := key addr symbol
++      if !watched.contains query then continue
++      unless (← f.read b (off+16) 8) == 0 do throw "unsupported nonzero PLT addend"
++      let attr ← f.read b (sym.pos+4) 4
++      if let some (calls, immediate) := phase then
++        let weak := attr == 0x20 || attr == 0x22
++        if weak && calls.contains addr then throw "weak call target outside versioned binding profile"
++        if weak || (plt && !immediate && !calls.contains addr) then
++          imports := imports.push (query,none)
++          continue
++      unless attr == 0x12 do throw "expected undefined default global function"
+@@ -103 +128 @@
+-      imports := imports.push (query, Import.mk owner symbol name)
++      imports := imports.push (query,some (Import.mk owner symbol name))
+@@ -106 +131 @@
+-  return ⟨dirs,observed,needed,
++  return ⟨dirs,observed.reduceOption,needed,
+@@ -116 +141,10 @@
+-  return (← offer values pool, ← imports (fun address _ => address) b watched f ps values one pool)
++  return (← offer values pool, ← imports (fun address _ => address) b watched false none f ps values one pool)
++
++/-- With `called`, interpret strong versioned demands among the enrolled addresses reached by
++startup or by these calls. Undefined weak symbols may resolve to zero. -/
++def directSlots (b : ByteArray) (watched : List Nat) (called : Option (List Nat) := none) (bindNow := false) := withStrings b fun f ps values one pool => do
 +  let legacy := !(values 15).isEmpty
 +  let noDefault := ((values Dynamic.flags1).getLast?.getD 0) &&& Dynamic.nodeflib != 0
-+  return (noDefault, legacy, ← imports (fun address _ => address) b watched legacy f ps values one pool)
++  let immediate := bindNow || !(values 24).isEmpty || ((values 30).getLast?.getD 0) &&& 8 != 0 ||
++    ((values Dynamic.flags1).getLast?.getD 0) &&& 1 != 0
++  return (noDefault, legacy, ← imports (fun address _ => address) b watched legacy (called.map (·,immediate)) f ps values one pool)

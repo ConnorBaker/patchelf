@@ -1,4 +1,66 @@
 {
+  "phase": {
+    "addresses": [
+      2297432,
+      2297456,
+      2297448
+    ],
+    "providers": {
+      "lib": "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be",
+      "system": "0f1905dc27dbc6715875c70527bc8da846a10084c9c483e9d8ff76dce8d69d0e",
+      "interpreter": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505"
+    },
+    "subjects": {
+      "original": {
+        "sha256": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "startup": "ok",
+        "after_call": "ok lib/74892",
+        "immediate": "ok system/163084,lib/74892"
+      },
+      "absent": {
+        "sha256": "7e01be412da689ed267fbe7e820c809d982c66cd516182c0c6d66e83b14146b3",
+        "startup": "ok",
+        "after_call": "ok lib/74892",
+        "immediate": "missing"
+      },
+      "weak": {
+        "sha256": "61fe686bdafd9dc412156e83dd8f819cb7d520c27eda6f36a629a2812637411b",
+        "startup": "ok",
+        "after_call": "ok lib/74892",
+        "immediate": "ok lib/74892"
+      },
+      "original-rela": {
+        "sha256": "3709d55e572ff213590e7279cc2789fd99b4493c20cb897b951e6fc0a03074db",
+        "startup": "ok system/163084,lib/74892",
+        "after_call": "ok system/163084,lib/74892",
+        "immediate": "ok system/163084,lib/74892"
+      },
+      "absent-rela": {
+        "sha256": "3c24ecb73a2a3b7af946d344dc570052d8426eca3fd2a94dfb1bd7826e96629e",
+        "startup": "missing",
+        "after_call": "missing",
+        "immediate": "missing"
+      },
+      "weak-rela": {
+        "sha256": "a87029feae111e853cff19d8950bfe01a14c441ffdb87cb476da24e7a72aa500",
+        "startup": "ok lib/74892",
+        "after_call": "ok lib/74892",
+        "immediate": "ok lib/74892"
+      },
+      "upstream": {
+        "sha256": "cb945c082c1c22d80dba4303c39554489a01b8ebdab46498a6555c4d70476234",
+        "startup": "ok",
+        "after_call": "ok lib/74892",
+        "immediate": "missing"
+      },
+      "file-now": {
+        "sha256": "139a6ba8520e6174417b446f31b8bf45e4ec429f9cbf5cf9bbf12773c6def2f8",
+        "startup": "missing",
+        "after_call": "missing",
+        "immediate": "missing"
+      }
+    }
+  },
   "native": "7c600f642d5bda533ad0b0848f068608ee09f0faeff2e6ebad68e474484348f7",
   "sources": {
     "first-runpath": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
@@ -17,8 +79,8 @@
     "existing-rpath": 2297472,
     "nodeflib-rpath": 2297472
   },
-  "project_lean_with_imports": 3609,
-  "project_bytes_with_imports": 196826,
+  "project_lean_with_imports": 3636,
+  "project_bytes_with_imports": 198403,
   "direct_lines": 25,
   "providers": {
     "old": "9dcd4f52f4cbf9360a5b266a6409871797243468003e952b8a01991a5a9d7a35",
@@ -35,7 +97,7 @@
     "existing-rpath": "801feea2d52a54be52de73eecb76a28580c5d78b658b1261e1a12d9bd35a3ef3",
     "nodeflib-rpath": "1bf1405b1657f64e0f58208aa9d1f66d531f78452103181bab1b930f24a93263"
   },
-  "reader": "32d9d6248be801b3c88ce0301558084bcc18be0ad40e63fb53967228ee08b5bf",
+  "reader": "f80cda6ee82e698614e9e0c948e7f0c778007bc6a3f8473aec939a34ecc21d16",
   "default_dirs": [
     "/lib/aarch64-linux-gnu",
     "/usr/lib/aarch64-linux-gnu",
