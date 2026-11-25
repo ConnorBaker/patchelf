@@ -1,0 +1,14 @@
+# The edited requester as the next client's provider
+
+A versioned LLD DSO can retain all its incoming calls while changing the result of a later load. The comparison opens the edited DSO by pathname with `RTLD_LOCAL`, then opens a second DSO with `DT_NEEDED=versions.so` and `DT_RUNPATH=$ORIGIN`. A distinct file named `versions.so` is present in that search directory in both processes. [Source fixture](retained.py) · [Second client and process observations](follows.py)
+
+| First DSO's SONAME | First DSO's versioned import | First DSO's calls | Object satisfying the later NEEDED | Second call |
+| --- | --- | --- | --- | --- |
+| `versions.so` after ordinary dependency replacement and SET | `api@V1`, provider-relative offset 66660 | 35 and 3 | Already loaded DSO | 35 |
+| `revision.so` after a subsequent `--set-soname` | Same | 35 and 3 | Distinct disk file `versions.so` | 91 |
+
+Lean reads the first DSO's demanded package from the original GOT destination 198352 and its offered SONAME from the final active tag 14 via `Dynamic.soname file true`. The offer overrides the adapter's placeholder alias. `FiniteNeed.register` adds that name to the opened object. `PackageBinding.interpret` evaluates its versioned import. The existing `FiniteNeed.run` supplies the resident namespace after loading that importer's dependencies. A second run uses that namespace and the next DSO's actual NEEDED/RUNPATH rows to elect its dependency. The observation for the second client is object identity; its unversioned definition and call are observed with `dladdr`, `dlsym` and execution. [Composition](Consumer.lean) · [Ordered acquisition](../../../dynamic-path-window/insertion/placement/comparison/runtime-newtext/primary/sources/FiniteNeed.lean) · [Package interpretation](../../PackageBinding.lean)
+
+On each admitted first file, the selected SONAME reader checks the active row and terminating string against the program mappings. Its geometry also needs a section directory. After GNU `objcopy --strip-section-headers` on the first output, the same mapped demand reader returns exactly the prior package and glibc again selects the resident DSO, with results 35, 3 and 35. The selected SONAME reader returns `unsupported ELF table`. A projection for the sectionless case would need to elect tag 14 from the mapped runtime table and pool. [Selected SONAME and geometry](../../../../editor/Editor/Dynamic.lean) · [Mapped package reader](../ElfInput.lean)
+
+Run `python3 -B research/denotation/package-binding/fixed/follows.py` from the research checkout on the package host. It uses the selected ordinary editor at `4533b4dbc`, the pinned AArch64 linker and the existing cold package reader build. The selected library still reports its `StringPool.lean` deprecation warning during that cold build. The additional Lean module compiles with warnings as errors.
