@@ -1,0 +1,461 @@
+{
+  "cases": {
+    "joint": {
+      "both": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32",
+          "geometry": {
+            "gap": 208,
+            "length": 448,
+            "offset": 65760,
+            "spare_rows": 0,
+            "va": 4260064
+          },
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "process": "debug=1/1 same_slot=1 path=0/1 flags=0/2048 prefix=251/29",
+          "readings": {
+            "first_tags": [
+              [
+                29,
+                244
+              ],
+              [
+                1879048187,
+                2048
+              ]
+            ],
+            "flags": [
+              2048
+            ],
+            "path": "$ORIGIN/private",
+            "program": [
+              65760,
+              4260064,
+              448
+            ],
+            "section": [
+              65760,
+              4260064,
+              448,
+              32
+            ]
+          },
+          "stdout": "",
+          "unsupplied_libc": {
+            "exit": 127,
+            "missing": "libc.so.6"
+          },
+          "withdrawn": {
+            "exit": 127,
+            "missing": "libPz.so"
+          }
+        }
+      ],
+      "flag": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "flag_then_set": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "keep": [
+        {
+          "argv": [
+            "--no-clobber-old-sections",
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "error": "patchelf: a preceding row requires head insertion",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "printed": [
+        {
+          "argv": [
+            "--print-rpath",
+            "--print-needed",
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32",
+          "geometry": {
+            "gap": 208,
+            "length": 448,
+            "offset": 65760,
+            "spare_rows": 0,
+            "va": 4260064
+          },
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "process": "debug=1/1 same_slot=1 path=0/1 flags=0/2048 prefix=251/29",
+          "readings": {
+            "first_tags": [
+              [
+                29,
+                244
+              ],
+              [
+                1879048187,
+                2048
+              ]
+            ],
+            "flags": [
+              2048
+            ],
+            "path": "$ORIGIN/private",
+            "program": [
+              65760,
+              4260064,
+              448
+            ],
+            "section": [
+              65760,
+              4260064,
+              448,
+              32
+            ]
+          },
+          "stdout": "\nlibPz.so\nlibc.so.6\nld-linux-aarch64.so.1\n",
+          "unsupplied_libc": {
+            "exit": 127,
+            "missing": "libc.so.6"
+          },
+          "withdrawn": {
+            "exit": 127,
+            "missing": "libPz.so"
+          }
+        }
+      ],
+      "reverse": [
+        {
+          "argv": [
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32",
+          "geometry": {
+            "gap": 208,
+            "length": 448,
+            "offset": 65760,
+            "spare_rows": 0,
+            "va": 4260064
+          },
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "process": "debug=1/1 same_slot=1 path=0/1 flags=0/2048 prefix=251/29",
+          "readings": {
+            "first_tags": [
+              [
+                29,
+                244
+              ],
+              [
+                1879048187,
+                2048
+              ]
+            ],
+            "flags": [
+              2048
+            ],
+            "path": "$ORIGIN/private",
+            "program": [
+              65760,
+              4260064,
+              448
+            ],
+            "section": [
+              65760,
+              4260064,
+              448,
+              32
+            ]
+          },
+          "stdout": "",
+          "unsupplied_libc": {
+            "exit": 127,
+            "missing": "libc.so.6"
+          },
+          "withdrawn": {
+            "exit": 127,
+            "missing": "libPz.so"
+          }
+        }
+      ],
+      "set": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "set_then_flag": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ]
+    },
+    "selected": {
+      "both": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "flag": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "flag_then_set": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "keep": [
+        {
+          "argv": [
+            "--no-clobber-old-sections",
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "printed": [
+        {
+          "argv": [
+            "--print-rpath",
+            "--print-needed",
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": "\n"
+        }
+      ],
+      "reverse": [
+        {
+          "argv": [
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "set": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "set_then_flag": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ]
+    },
+    "single": {
+      "both": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "flag": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "flag_then_set": [
+        {
+          "argv": [
+            "--no-default-lib"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "keep": [
+        {
+          "argv": [
+            "--no-clobber-old-sections",
+            "--set-rpath",
+            "$ORIGIN/private",
+            "--no-default-lib"
+          ],
+          "error": "patchelf: a preceding row requires head insertion",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "printed": [
+        {
+          "argv": [
+            "--print-rpath",
+            "--print-needed",
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": "\n"
+        }
+      ],
+      "reverse": [
+        {
+          "argv": [
+            "--no-default-lib",
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "set": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ],
+      "set_then_flag": [
+        {
+          "argv": [
+            "--set-rpath",
+            "$ORIGIN/private"
+          ],
+          "error": "patchelf: unrepresentable DYNAMIC prefix",
+          "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+          "stdout": ""
+        }
+      ]
+    }
+  },
+  "natives": {
+    "joint": "9c24dad4460bc84b9ec8cdb5c360b4f519ab03622c6ebbd5460c42baca8f02fe",
+    "selected": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+    "single": "62736895717db4165670723ef1642b2f50f8dba8e1a7c3d04be398895ef70298"
+  },
+  "provider": [
+    "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5",
+    "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be"
+  ],
+  "source": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+  "source_layout": {
+    "gap": 240,
+    "length": 416,
+    "offset": 65792,
+    "spare_rows": 0,
+    "va": 4260096
+  },
+  "source_process": "debug=1/1 same_slot=1 path=0/0 flags=0/0 prefix=0/0",
+  "source_readings": {
+    "first_tags": [
+      [
+        1,
+        170
+      ],
+      [
+        1,
+        179
+      ]
+    ],
+    "flags": [],
+    "path": "",
+    "program": [
+      65792,
+      4260096,
+      416
+    ],
+    "section": [
+      65792,
+      4260096,
+      416,
+      32
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "selected": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+  "selected_native": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+  "candidate_native": "323ef799b867bd04d1be7374918c51b29c1f93984fdf5df3a065f0b031948ea1",
+  "failed_optional_site_native": "d0789ed9ecf0faf072fb606fa44af49373566cdb4ea0bd724bda00d17b805c4c",
+  "optional_site_registered_type_digest": "c557b3e62ec45c5e714b1196c26c8b7cf5f058f11f774cbad636996c0baa89eb",
+  "kernel": "leanchecker --fresh Equivalence",
+  "comparison_axioms": [
+    "'CheckedSelection.flags' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedSelection.debug' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedSelection.addNames' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedSelection.firstName' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'CheckedSelection.keptName' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "source_deltas": {
+    "combined": {
+      "Dynamic.lean": [
+        1,
+        -214
+      ],
+      "DynamicPrefixProof.lean": [
+        0,
+        157
+      ],
+      "DynamicWire.lean": [
+        -3,
+        -137
+      ]
+    },
+    "fold_only": {
+      "Dynamic.lean": [
+        -3,
+        -192
+      ],
+      "DynamicWire.lean": [
+        -3,
+        -137
+      ]
+    }
+  }
+}

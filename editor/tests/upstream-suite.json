@@ -5,9 +5,9 @@
     "compact_toolchain": "leanprover/lean4:v4.36.0-rc2",
     "compact_source_files_sha256": {
       "editor/Editor/AreaQuery.lean": "013b11cff892bc6eb07ee5c5da294bb6db8e29a1084784a6bcf8d874b5e052f4",
-      "editor/Editor/Dynamic.lean": "5fbe10beb21d3ec5be1e7bd10447d35e2facb59f46c99e90f5975f33f87187dd",
+      "editor/Editor/Dynamic.lean": "7bb6661e0e4923cf3e5995c8fd7a8c011a2745a56171abbcbb6321490de272b4",
       "editor/Editor/DynamicPrefixProof.lean": "ba15e8b9d08d6adab9c6b92cb343c49ecf6467a2e6f634bea82965e474d35727",
-      "editor/Editor/DynamicWire.lean": "0f043859ff3b27ea6aa2847c69777f0204cf167941b8493a53dcfeea142a1b33",
+      "editor/Editor/DynamicWire.lean": "0b8d98036e021a2b4809f5efca19f451ce3737a1487e71e039891a3be9a760b0",
       "editor/Editor/Header.lean": "55048068547978d4b7524c629060687ccad1c7f97265476093290735bebb97e6",
       "editor/Editor/Interpreter.lean": "7bf59db7c151dd47dae543249a834a8bb72e4452121b8fb830d3e702d46e3fd7",
       "editor/Editor/Output.lean": "4e62c68ece249837d3af2dbccd5da37245413bec5347b1ee4e1a2c1fd834a6ba",
@@ -32,11 +32,11 @@
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Selected SHRINK fold checked against the full fixed, zsh and LLD profiles on the same configured upstream tools as its predecessor.",
-    "compact_source_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-    "compact_proof_distribution_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-    "compact_maintained_tests_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-    "compact_maintained_tests_tree": "bb379c2b424a66405c4f1f37a9e13c813de6f849"
+    "compact_identity": "The encoded row width follows from Lean core fold laws. Both releases ran the same package and upstream comparisons.",
+    "compact_source_commit": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+    "compact_proof_distribution_commit": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+    "compact_maintained_tests_commit": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+    "compact_maintained_tests_tree": "4c149905d78c27f36a9b5ac070f161a564d190bd"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -58,13 +58,13 @@
     },
     "PATH": "/usr/bin:/bin",
     "LC_ALL": "C",
-    "compiler_flags": "The fixed 48 and zsh profiles use the ordinary runner\u2019s configured C++ build. The 15 fixed scripts and LLD use a separate C++ build with normalized debug paths.",
+    "compiler_flags": "Full fixed, zsh and version-definition runs share the same configured C++ binary compiled with normalized source paths.",
     "automake_environment": "PATCHELF_DEBUG=1; configured strip/nm/objdump/readelf/objcopy/strings"
   },
   "replay": {
     "commands": [
-      "Run release-ledger/full-fixed.py BASELINE_NATIVE /path/to/full-fixed.json.gz --candidate CANDIDATE_NATIVE --candidate-source 10bfd8e4e809cff2f68263ddd231ad6f2e920dca using the 4533b4dbc predecessor.",
-      "The zsh profile uses the published version-release/ordinary.py shell recipe and ordinary-scripts.txt. The LLD case uses version-package/replay.py report(). Supply these same three native executables.",
+      "Use research/denotation/first-insertion-shared/retirement/release/fixed.py PREVIOUS_NATIVE SELECTED_NATIVE OUTPUT with 10bfd8e4e and 5d147ccf3.",
+      "The ordinary runner uses ordinary-scripts.txt in the zsh profile. The LLD profile uses version-package/replay.py report(). Supplementary evidence binds all three subjects and the Ubuntu shell and module.",
       "Run python3 -B research/compact-editor/resolution-note/repeat/replay.py --status to authenticate the selected reports and release."
     ],
     "notes": "Rebuild from the pinned upstream source and test tree. The complete-run and supplementary receipts include the per-role logs and Automake records."
@@ -76,8 +76,8 @@
       "scope": "Full fixed, zsh and LLD runs"
     },
     "compact": {
-      "bytes": 8919264,
-      "sha256": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f"
+      "bytes": 8918880,
+      "sha256": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933"
     },
     "version_definition_cpp": {
       "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
@@ -202,7 +202,7 @@
       "bfd",
       "gold"
     ],
-    "comparison": "In the 15-script fixed profile the selected Lean and reference each completed 25 cases and skipped eight before edit, in 33 attempts with seed 2085591."
+    "comparison": "The full fixed run completed 25 cases and skipped eight before edit in 33 attempts at seed 2085591 on both the selected editor and C++."
   },
   "cases_columns": [
     "test",
@@ -218,9 +218,9 @@
     "generated_fixtures": "The full fixed and two older fixed runs each record all 191 fixture members."
   },
   "baseline": {
-    "git_object": "56eb25159:editor/tests/upstream-suite.json",
-    "sha256": "681ab7e47532f6258456051a1ce5c4e5cf60887ec410874aa7e94f2ee002af92",
-    "native_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "git_object": "4e1d6c532:editor/tests/upstream-suite.json",
+    "sha256": "d62f0acc33b18c230192dadeeca24a6e9a63725ebbccd916a6122cbd7df12f66",
+    "native_sha256": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
     "scope": "Source-bound complete ledger for the previous selected release."
   },
   "changes_from_baseline": {
@@ -1544,14 +1544,14 @@
     "previous_folded_resolver": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
     "previous_ordered_windows_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
     "previous_assignment_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
-    "current_command": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-fixed.json.gz",
-    "current_receipt": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-suite.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-shrink-fold.json",
-    "version_definitions": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-profiles.json.gz",
+    "current_command": "../../research/denotation/first-insertion-shared/retirement/release/fixed.json.gz",
+    "current_receipt": "../../research/denotation/first-insertion-shared/retirement/release/suite.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-wire-fold.json",
+    "version_definitions": "../../research/denotation/first-insertion-shared/retirement/release/profiles.json.gz",
     "previous_selected_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
     "previous_selected_proof": "../../research/compact-editor/resolution-note/repeat/direct-named-path.json",
-    "current_maintained": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-maintained.json.gz",
-    "current_maintained_sha256": "50d2edfe58b22885e13ead8a1a7bd4a6594154ab3d2fb89121cda3858bb2a3f8"
+    "current_maintained": "../../research/denotation/first-insertion-shared/retirement/release/maintained.json.gz",
+    "current_maintained_sha256": "88bed867867fb3cb6b18442979d0dc3d676e77d08589e4594ac47c21d5c1bca7"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",

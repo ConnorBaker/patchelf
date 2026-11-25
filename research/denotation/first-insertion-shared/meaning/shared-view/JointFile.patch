@@ -1,0 +1,33 @@
+--- a/JointFile.lean
++++ b/JointFile.lean
+@@ -1,2 +1,2 @@
+-import JointWords
++import Named
+ import OneInput
+@@ -10,2 +10,18 @@
+ namespace JointFile
++/-- ELF64 little-endian main programs with a writable PT_DYNAMIC. Read the address of the
++    last debugger operand using the elected table and writable backing in every admitted page world. -/
++def debuggerSlot (v : View) : Option Nat := do
++  let f := format (v.read 0 64)
++  guard (f.wide && !f.big && (f.read (v.read 0 64) 16 2).toOption == some 2 &&
++    (f.read (v.read 0 64) 18 2).toOption == some 183)
++  let (_,ps) ← (Section.rows v true).toOption
++  let [pd] := ps.toList.filter (·.kind == 2) | none
++  let words ← (prefixWordsAt v).toOption
++  let (_,i) ← words.zipIdx.findRev? (fun (r,_) => r.1 == 21)
++  let offset := 16*i+8
++  let worlds := pageSizes.filter (compatible ps)
++  guard (pd.info &&& 2 != 0 && worlds.contains 4096 && worlds.all fun q =>
++    filePagesWith ps q (fun flags => flags &&& 6 == 6) (pd.file.pos+offset) (pd.va+offset) 8)
++  return pd.va+offset
++
+ local instance : LawfulBEq Role where
+@@ -59,5 +75,5 @@
+   let ⟨after,hn⟩ ← Wheel.acquire (namesAt view)
+-  let ⟨rs,hw⟩ ← Wheel.acquire (wordsAt view)
++  let ⟨rs,hw⟩ ← Wheel.acquire (prefixWordsAt view)
+   have output : observe (emit base ws) = .ok after := by simpa only [view,View.schedule_eq,names_source] using hn
+-  have words : prefixWords (emit base ws) = .ok rs := by simpa only [view,View.schedule_eq,words_source] using hw
++  have words : prefixWords (emit base ws) = .ok rs := by simpa only [view,View.schedule_eq,prefixWords] using hw
+   let ⟨retains,active⟩ ← FileReading.verified (after.filter (·.1 != .dynamic tag) = before ∧ rs.filter (·.1 == tag) = [row])

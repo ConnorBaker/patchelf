@@ -1,0 +1,79 @@
+{
+  "project_reader_lines_including_adapter": 3637,
+  "project_reader_lines_beyond_linked_editor": 573,
+  "outside_linked_editor": [
+    "FiniteNeed.lean",
+    "PackageBinding.lean",
+    "ElfInput.lean",
+    "Definition.lean"
+  ],
+  "project_reader_bytes_including_adapter": 198421,
+  "project_reader_modules": 13,
+  "transitive_project_inputs": {
+    "FiniteNeed.lean": 217,
+    "PackageBinding.lean": 180,
+    "Editor/Header.lean": 395,
+    "Editor/AreaQuery.lean": 43,
+    "Editor/StringPool.lean": 180,
+    "Editor/Section.lean": 85,
+    "Editor/Versions.lean": 61,
+    "Editor/ResolutionView.lean": 70,
+    "Editor/Dynamic.lean": 2008,
+    "Editor/SearchPath.lean": 95,
+    "Editor/SymbolHash.lean": 127,
+    "ElfInput.lean": 118
+  },
+  "comparison_lean_lines": 26,
+  "release": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_native": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c",
+  "lookup_reader": "604305ffc45220a41ad595343377b6eef49130d11800f4b9ca246deea12b21af",
+  "closure": "cf0149b6f16d73a6b059ec520f76bb764a33b44d725b064ca3a406ba5b64bcee",
+  "physical_fields": {
+    "versym_byte": 982,
+    "versions": [
+      2,
+      3
+    ]
+  },
+  "cases": {
+    "vexe-lld": {
+      "sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "verdef_va": 2098136,
+      "lookup_exits": {
+        "MYAPP_1.0": 0,
+        "MYAPP_2.0": 2
+      }
+    },
+    "upstream-edited": {
+      "sha256": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+      "verdef_va": 2032720,
+      "lookup_exits": {
+        "MYAPP_1.0": 0,
+        "MYAPP_2.0": 2
+      }
+    },
+    "version-one": {
+      "sha256": "e6acc8022ed457e165f50b3b9ae6ca21209472a8a676923648188b186e752db8",
+      "verdef_va": 2098136,
+      "lookup_exits": {
+        "MYAPP_1.0": 0,
+        "MYAPP_2.0": 2
+      }
+    },
+    "version-two": {
+      "sha256": "5c8cda159e78b32ee5061d70d038d00c3171d44077cc41b1e26c2ac1101c8899",
+      "verdef_va": 2098136,
+      "lookup_exits": {
+        "MYAPP_1.0": 2,
+        "MYAPP_2.0": 0
+      }
+    }
+  },
+  "lean": [
+    "exported_api MYAPP_1.0 106328768 2164840",
+    "exported_api MYAPP_1.0 106328768 2164840",
+    "exported_api MYAPP_1.0 106328768 2164840",
+    "exported_api MYAPP_2.0 106330048 2164840"
+  ]
+}

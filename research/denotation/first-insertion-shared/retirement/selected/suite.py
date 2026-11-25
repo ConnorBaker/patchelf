@@ -13,12 +13,13 @@ sha = check["package"]["sha"]
 
 
 def suite(output):
-    prior = check["package"]["selected"]
-    assert sha(prior) == check["package"]["release"]
-    full["replay"].__globals__.update(SOURCE=check["SOURCE"], NATIVE=sha(prior))
     expected = json.loads((HERE/"result.json").read_text())["native"]["sha256"]
     with TemporaryDirectory(prefix="patchelf-prefix-stock-") as tmp:
         work = Path(tmp)
+        baseline = work/"baseline"
+        baseline.mkdir()
+        prior = check["package"]["reference"](baseline)
+        full["replay"].__globals__.update(SOURCE=check["SOURCE"], NATIVE=sha(prior))
         editor = check["extract"](work)
         patch = HERE/"direct.patch"
         check["call"](["patch","-s","-p1","-i",patch],editor)

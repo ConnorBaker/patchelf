@@ -1,0 +1,200 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1570,6 +1570,8 @@
+           (a.pos+off) (dyn.va+off) f.width)) "read-only startup slot"
+   require (Header.preserves src spans writes) reason
+ 
++abbrev insertRows (old added : List WordRow) (cut : Nat := 0) := old.take cut ++ added ++ old.drop cut
++
+ /-- Reuse capacity in the selected DYNAMIC table whenever all foreign readers of
+     the changed bytes agree. A new debugger slot can subsequently be written by ld.so. -/
+ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
+@@ -1583,25 +1585,22 @@
+     added.all (fun (t,v) => 0 < t && t < f.limit && v < f.limit)) "invalid DYNAMIC prefix extent or record"
+   require (cut < old.length && (old.take cut).getLast?.all (fun row => row.1 != 0x6ffffdfd))
+     "DYNAMIC insertion splits a positional flag"
+-  rowPermission src ps ss dyn old (old.take cut ++ added ++ old.drop cut) [(a.pos+cut*stride,raw)] worlds? "DYNAMIC prefix changes a retained reader"
++  rowPermission src ps ss dyn old (insertRows old added cut) [(a.pos+cut*stride,raw)] worlds? "DYNAMIC prefix changes a retained reader"
+ 
+ /-- Deletion retains the original terminal value and clears the vacated rows
+     up to the original NULL. The old terminal itself is outside the write. -/
+ def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
+   prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
+ 
++theorem encode_size (f : Header.Format) (x w : Nat) : (f.encode x w).size = w := by
++  simp [Header.Format.encode,Header.le]; split <;> simp [ByteArray.size]
++
+ private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
+     (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
+-  have enc (k) : (f.encode k f.width).size = f.width := by
+-    unfold Header.Format.encode Header.le
+-    split <;> simp [ByteArray.size]
+-  let put := fun (b : ByteArray) (r : WordRow) => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width
+-  have size (acc : ByteArray) : (xs.foldl put acc).size = acc.size+xs.length*(2*f.width) := by
+-    induction xs generalizing acc with
+-    | nil => simp
+-    | cons x xs ih => simp only [List.foldl_cons,ih,put,ByteArray.size_append,enc,List.length_cons,Nat.add_mul,Nat.one_mul]; omega
+-  change (xs.foldl put .empty ++ tail).size = _
+-  simp [size]
++  unfold prefixBytes
++  rw [ByteArray.size_append,← List.foldl_hom ByteArray.size (g₂ := fun n (_ : WordRow) => n+2*f.width)
++    (by intro b ⟨tag,value⟩; simp [encode_size]; omega),List.foldl_add_const]
++  simp [Nat.mul_comm]
+ 
+ theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List WordRow) (terminal : Nat)
+     (bound : base+count*(2*(Header.format src).width) ≤ src.size) (changed : kept.length < count)
+@@ -1719,12 +1718,14 @@
+   require (effectiveRead t.2 (worlds?.getD (sourcePages t.2 none)) q.file.pos q.va q.file.len) "unmapped DYNAMIC prefix"
+   return (s,t)
+ 
+-def prefixWords (src : ByteArray) : E (List WordRow) := do
+-  let (s,_) ← prefixSite src
++abbrev wordsFrom (src : ByteArray) (site : E (Section.Site × Section.Table)) : E (List WordRow) := do
++  let (s,_) ← site
+   wordsIn (Header.format src) (s.entry.file.bytes src)
+ 
++def prefixWords (src : ByteArray) := wordsFrom src (prefixSite src)
++
+ def debugWords (old : List WordRow) : List WordRow :=
+-  if old.any (fun r => r.1 == 21) then old else (21,0) :: old
++  if old.any (fun r => r.1 == 21) then old else insertRows old [(21,0)]
+ 
+ def prefixPayload (src : ByteArray) (dyn : Entry) (old added : List WordRow) (cut : Nat := 0) : ByteArray :=
+   let f := Header.format src
+@@ -1741,8 +1742,8 @@
+ def checkedWords (src : ByteArray) (wanted : List WordRow → List WordRow) (write : NumericWriter) :
+     E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (wanted old)} := do
+   let ⟨st,hs⟩ ← witness (prefixSite src)
+-  let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
+-  have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
++  let ⟨old,ho⟩ ← witness (wordsFrom src (.ok st))
++  have input : prefixWords src = .ok old := by rwa [prefixWords,hs]
+   let out ← write src st.2.2 st.1.table.2 st.1.entry old
+   let ⟨fresh,hf⟩ ← witness (prefixWords out)
+   if h : fresh = wanted old then return ⟨out,old,input,h ▸ hf⟩
+@@ -1847,11 +1848,10 @@
+ theorem debug_present {src old} (input : prefixWords src = .ok old)
+     (present : old.any (fun r => r.1 == 21) = true) : addDebug src = .ok src := by
+   cases h : prefixSite src with
+-  | error e => simp [prefixWords,h,bind,Except.bind] at input
++  | error e => simp [prefixWords,wordsFrom,h,bind,Except.bind] at input
+   | ok st =>
+-    simp [prefixWords,h,bind,Except.bind] at input
+-    have site : prefixWords src = .ok old := by simp [prefixWords,h,input,bind,Except.bind]
+-    simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
++    have read : wordsFrom src (.ok st) = .ok old := by rwa [prefixWords,h] at input
++    simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok read,present,witness_ok input,
+       debugWords,bind,Except.bind,pure,Except.pure]
+     rfl
+ 
+@@ -1864,7 +1864,7 @@
+ 
+ def flagWords (old : List WordRow) : List WordRow :=
+   match old.findIdx? (·.1 == flags1) with
+-  | none => (flags1,nodeflib) :: old
++  | none => insertRows old [(flags1,nodeflib)]
+   | some i => old.modify i fun r => (r.1,r.2 ||| nodeflib)
+ 
+ def flagWrite (f : Header.Format) (dyn : Entry) (i value : Nat) : Nat × ByteArray :=
+@@ -1894,9 +1894,10 @@
+ /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
+     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
+ private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal keep : Bool) : E ByteArray := do
++  let path := tag == 15 || tag == 29
+   require ((!terminal && tag == 1) || (names.length == 1 && ((tag == 14 && !v.has 14) ||
+-    ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
+-  require (terminal || (tag != 15 && tag != 29) || hasProgram v.ps)
++    (path && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
++  require (terminal || !path || hasProgram v.ps)
+     "section-only path insertion retains original ordinals"
+   if names.isEmpty then return src
+   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
+@@ -1910,14 +1911,14 @@
+       pure (emit base (← place active base pool pageSize (movePool := movePool)))
+   else pure (emit src (← place v src pool pageSize))
+   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
+-  let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
+-  let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
++  let elect := fun file => prefixSite file worlds path
++  let (s,t) ← elect staged
++  let old ← wordsFrom staged (.ok (s,t))
+   let cut := if terminal then old.length-1 else 0
+   let out ← insertPrefix staged t.2 s.table.2 s.entry old added worlds cut
+-  let (finalSite,_) ← prefixSite out worlds (tag == 15 || tag == 29)
+-  let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
++  let words ← wordsFrom out (elect out)
+   let originalStop ← cellAt (Header.format src) (v.dynamic.file.bytes src) v.active.length
+-  require (words == old.take cut ++ added ++ old.drop cut && words.getLast? == some originalStop)
++  require (words == insertRows old added cut && words.getLast? == some originalStop)
+     "emitted DYNAMIC prefix differs"
+   return out
+ 
+--- a/editor/Editor/DynamicWire.lean
++++ b/editor/Editor/DynamicWire.lean
+@@ -2,9 +2,6 @@
+ import Init.Data.Range.Lemmas
+ open Editor Header Dynamic
+ namespace Editor.Dynamic
+-theorem encode_size (f : Format) (x w : Nat) : (f.encode x w).size = w := by
+-  simp [Format.encode,le]; split <;> simp [ByteArray.size]
+-
+ /-- The ordinary dynamic-cell reader decodes both ordinary encodings, modulo the file width. -/
+ theorem wire_pair (f : Format) (a b : Nat) :
+     cellAt f (f.encode a f.width ++ f.encode b f.width) 0 =
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -212,8 +212,8 @@
+       (by simp; omega) live cells single
+   change prefixWords src = _ ∧ prefixWords ((pre++left)++(row++suffix)++(tail++post)) = _ ∧ _
+   refine ⟨?_,?_,?_⟩
+-  · simp only [prefixWords,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
+-  · simp only [prefixWords,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
++  · simp only [prefixWords,wordsFrom,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
++  · simp only [prefixWords,wordsFrom,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
+   · intro worlds permitted
+     rw [insertPrefix,permitted]
+     have pos : s.entry.file.pos+xs.length*(2*f.width) = (pre++left).size := by simp [area,start,f]
+@@ -232,8 +232,8 @@
+     addDebug src = .ok (q.output (21,0)) ∧ prefixWords (q.output (21,0)) = .ok ((21,0)::q.ys) := by
+   have bound := word_bound (format src)
+   obtain ⟨original,changed,put⟩ := q.insert (21,0) (by decide) (by omega) (by omega)
+-  have read : wordsIn (format src) (q.site.entry.file.bytes src) = .ok (q.xs++q.ys) := by
+-    simpa [prefixWords,q.mapped,bind,Except.bind] using original
++  have read : wordsFrom src (.ok (q.site,q.table)) = .ok (q.xs++q.ys) := by
++    simpa [prefixWords,wordsFrom,q.mapped,bind,Except.bind] using original
+   have write := put none permitted
+   simp only [head,List.length_nil,List.nil_append] at write
+   rw [head,List.nil_append] at original changed absent read
+@@ -241,7 +241,7 @@
+     rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa [head] using q.room)
+   refine ⟨?_,changed⟩
+   simp only [addDebug,checkedDebug,checkedWords,witness_ok q.mapped,bind,Except.bind,witness_ok read,
+-    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
++    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,insertRows,List.take_zero,List.drop_zero,List.nil_append,List.singleton_append,absent,↓reduceIte,pure,Except.pure]
+   rfl
+ 
+ /-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/
+@@ -368,7 +368,7 @@
+     simpa using scan_list f old xs terminal n 0 [] room active
+       (by intro j hj; simpa using cells j hj) (by simpa using stop)
+   have parsed : prefixWords out = .ok (flagWords (xs++[(0,terminal)])) := by
+-    simp only [prefixWords,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
++    simp only [prefixWords,wordsFrom,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
+       show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
+     exact changedValueTable f left tag was raw tail (· ||| nodeflib) xs terminal n i inside start tagSize wasSize rawSize whole room active cells stop wire
+   have pos : s.entry.file.pos + (2*i+1)*f.width = (head++(left++tag)).size := by
+@@ -388,12 +388,12 @@
+   · intro eq
+     rw [eq] at parsed
+     have input : prefixWords src = .ok (xs++[(0,terminal)]) := by
+-      simp only [prefixWords,site,bind,Except.bind,source]
++      simp only [prefixWords,wordsFrom,site,bind,Except.bind,source]
+     have rows := Except.ok.inj (input.symm.trans parsed)
+     have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
+     rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
+     exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
+-  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
++  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok (show wordsFrom src (.ok (s,t)) = _ from source),update,
+     witness_ok parsed,↓reduceDIte,pure,Except.pure]
+   rfl
+ 

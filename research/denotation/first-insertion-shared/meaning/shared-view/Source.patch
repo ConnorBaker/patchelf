@@ -1,0 +1,21 @@
+--- a/Source.lean
++++ b/Source.lean
+@@ -1,4 +1,4 @@
+-import JointWords
++import WheelDirectory
+ import FlagFile
+-open Editor Header Dynamic FileReading JointFile
++open Editor Header Dynamic FileReading
+ open private E Image Image.ps Image.ss Image.dynamic Image.placementReads image programFor require
+@@ -50,3 +50,3 @@
+   let ⟨absent⟩ ← verified ((!old.any (·.1 == flags1)) = true)
+-  let ⟨after,hf⟩ ← Wheel.acquire (wordsAt (View.schedule src ws))
++  let ⟨after,hf⟩ ← Wheel.acquire (prefixWordsAt (View.schedule src ws))
+   let ⟨requested⟩ ← verified (after = flagWords old)
+@@ -57,4 +57,4 @@
+       pure,Except.pure]
+-  have original : prefixWords src = .ok old := by simpa only [prefixWords,hs,bind,Except.bind] using ho
+-  have final : prefixWords (emit src ws) = .ok after := by simpa only [View.schedule_eq,words_source] using hf
++  have original : prefixWords src = .ok old := by simpa only [prefixWords_source,hs,bind,Except.bind] using ho
++  have final : prefixWords (emit src ws) = .ok after := by simpa only [View.schedule_eq,prefixWords] using hf
+   have diff : emit src ws ≠ src := by

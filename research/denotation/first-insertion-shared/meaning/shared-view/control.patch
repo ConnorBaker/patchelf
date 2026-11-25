@@ -1,0 +1,45 @@
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -164,2 +164,9 @@
+ def format (head : ByteArray) : Format := ⟨head[4]? == some 2, head[5]? == some 2⟩
++
++theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
++  have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
++    by_cases h : j < b.size
++    · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
++    · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
++  simp only [format,byte 4 (by decide),byte 5 (by decide)]
+ 
+--- a/Editor/Section.lean
++++ b/Editor/Section.lean
+@@ -54,3 +54,3 @@
+ 
+-private theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
++theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
+     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -129,10 +129,3 @@
+   · simpa only [prefixSite,named,ns,table] using site
+-  · have lower : 64 ≤ pre.size := of_decide_eq_true (Bool.and_eq_true_iff.mp free).1
+-    have byte (w i) (lo : i < pre.size) : ((pre++w++post).data)[i]? = pre.data[i]? := by
+-      simp [ByteArray.data_append,Array.getElem?_append_left,lo]
+-    have arr (b : ByteArray) (i : Nat) : b[i]? = b.data[i]? := by
+-      by_cases h : i < b.size
+-      · rw [getElem?_pos b i h,getElem?_pos b.data _ h]; rfl
+-      · rw [getElem?_neg b i h,getElem?_neg b.data _ h]
+-    simp only [format,arr,byte now 4 (by omega),byte was 4 (by omega),byte now 5 (by omega),byte was 5 (by omega)]
++  · rw [format_head (pre++now++post), Section.header_frame pre was now post width free, ←format_head]
+ 
+--- a/proofs/Named.lean
++++ b/proofs/Named.lean
+@@ -38,9 +38,2 @@
+ 
+-private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
+-  have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
+-    by_cases h : j < b.size
+-    · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
+-    · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
+-  simp only [format,byte 4 (by decide),byte 5 (by decide)]
+-
+ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do

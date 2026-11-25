@@ -1,0 +1,125 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1832,6 +1832,42 @@
+   require (!addsDebug && (!v.has 21 || !hasProgram v.ps || passive)) "no suitable startup DYNAMIC mapping"
+   fresh false >>= finish false
+ 
++private structure PrefixSpace where
++  writes : Writes
++  fits : Bool
++  retained : Bool
++
++/-- Read the proposed preceding extent, its availability and its subscribers on the original. -/
++private def prefixSpace (v : Image) (src : ByteArray) (row : WordRow) : E PrefixSpace := do
++  let f := Header.format src
++  let d := v.dynamic
++  let some p ← programFor v.ps d | throw "missing dynamic program"
++  let bytes := prefixBytes f [row] .empty
++  let n := bytes.size
++  let physical ← f.read src (p.base+f.physical) f.width
++  let size := d.file.len+n
++  let representable := p.extent == d.file.len && n ≤ d.file.pos && n ≤ d.va && n ≤ physical &&
++    size < f.limit && n % max 1 d.alignment == 0
++  let pos := d.file.pos-n
++  let va := d.va-n
++  let area := Area.mk pos n
++  let vacant := (backing v.ps {d with file := ⟨pos,size⟩, va := va}).isOk &&
++    effectiveRead v.ps (sourcePages v.ps none) pos va size && Header.directoryFree src pos n &&
++    v.ss.all (fun s => !s.file.overlaps area && !(Area.mk va n).overlaps ⟨s.va,s.extent⟩)
++  let (memory,observed) ← v.placementReads src
++  let fits := representable && vacant && memory.destinations.all (fun a => !a.overlaps ⟨va,n⟩)
++  let set := fun (program : Bool) (base : Nat) =>
++    [f.putWord base (f.rowOffset program) pos, f.putWord base (f.rowAddress program) va,
++     f.putWord base (f.rowSize program) size]
++  let writes := [(pos,bytes),f.putWord p.base f.physical (physical-n),f.putWord p.base f.memorySize size] ++
++    set true p.base ++ set false d.base
++  return ⟨writes, fits, Header.preserves src (observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)) writes⟩
++
++private def anchoredRow (v : Image) (src : ByteArray) (row : WordRow) : E ByteArray := do
++  let space ← prefixSpace v src row
++  require (space.fits && space.retained) "unavailable DYNAMIC prefix"
++  return emit src space.writes
++
+ /-- Insert the first numeric row. A full table or a retained original chooses fresh backing. -/
+ def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+   let f := Header.format src
+@@ -1885,15 +1921,24 @@
+   flagPermission src ps ss dyn old i value
+   return emit src [flagWrite (Header.format src) dyn i value]
+ 
+-def noDefaultLib (src : ByteArray) (existing := false) (page : Option Nat := none) : E ByteArray := Subtype.val <$> checkedWords src flagWords (updateFlags existing page)
++def checkedFlag (src : ByteArray) (existing : Bool) (page : Option Nat) :
++    E {out // ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old)} :=
++  match checkedWords src flagWords (updateFlags existing page) with
++  | .ok out => .ok out
++  | .error err => (checkedWords src flagWords fun b _ _ _ old => do
++      require (!old.any (·.1 == flags1)) "requires absent FLAGS_1"
++      anchoredRow (← image b) b (flags1,nodeflib)) <|> .error err
++
++def noDefaultLib (src : ByteArray) (existing := false) (page : Option Nat := none) : E ByteArray :=
++  Subtype.val <$> checkedFlag src existing page
+ 
+ theorem noDefaultLib_reads {src out existing page} (success : noDefaultLib src existing page = .ok out) :
+     ∃ old, prefixWords src = .ok old ∧ prefixWords out = .ok (flagWords old) :=
+-  checkedProperty (checkedWords src flagWords (updateFlags existing page)) success
++  checkedProperty (checkedFlag src existing page) success
+ 
+ /-- Prepend in the common declared DYNAMIC extent. Stage pool placement before
+     shifting the old records so DT_STRTAB and DT_STRSZ move with their updates. -/
+-private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal keep : Bool) : E ByteArray := do
++private def prependBody (v : Image) (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat) (terminal keep anchored : Bool) : E ByteArray := do
+   require ((!terminal && tag == 1) || (names.length == 1 && ((tag == 14 && !v.has 14) ||
+     ((tag == 15 || tag == 29) && !v.has 15 && !v.has 29)))) "prepend requires NEEDED names or one absent SONAME or search path"
+   require (terminal || (tag != 15 && tag != 29) || hasProgram v.ps)
+@@ -1902,6 +1947,11 @@
+   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let movePool := keep && tag == 1
+   let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name movePool)).run v.pool
++  if anchored then
++    let [row] := added | throw "requires one preceding row"
++    require (tag == 15 || tag == 29) "requires first path"
++    let staged := emit src (← place v src pool pageSize)
++    return ← anchoredRow (← image staged) staged row
+   let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
+   let staged ← if keep || more != 0 then do
+     let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
+@@ -1939,11 +1989,11 @@
+   ∃ old operands, observe src = .ok old ∧ observe out = .ok (insertedNames terminal tag names old) ∧
+     retainedOperands src = .ok operands ∧ retainedOperands out names.length terminal = .ok operands
+ 
+-def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal keep : Bool := false) :
++def prependChecked (src : ByteArray) (tag : Nat) (names : List ByteArray) (pageSize : Option Nat := none) (terminal keep anchored : Bool := false) :
+     E {out // Prepended src out tag names terminal} := do
+   let ⟨v,hv⟩ ← witness (image src)
+   let ⟨rs,hr⟩ ← witness (v.references src)
+-  let out ← prependBody v src tag names pageSize terminal keep
++  let out ← prependBody v src tag names pageSize terminal keep anchored
+   let ⟨fresh,hf⟩ ← witness (image out)
+   keepDynamicObjects v fresh src out
+   let ⟨again,ha⟩ ← witness (fresh.references out)
+@@ -1988,11 +2038,11 @@
+ /-- Insert one dynamic name, reusing the old terminator if the head placement fails. -/
+ def insertNameChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
+     E {out // ∃ terminal, Prepended src out tag [name] terminal} := do
+-  let choose := fun terminal => (prependChecked src tag [name] page terminal).map fun out =>
++  let choose := fun terminal anchored => (prependChecked src tag [name] page terminal false anchored).map fun out =>
+     (⟨out.val, terminal, out.property⟩ : {b // ∃ t, Prepended src b tag [name] t})
+-  match choose false with
++  match choose false false with
+   | .ok out => return out
+-  | .error err => choose true <|> .error err
++  | .error err => choose true false <|> choose false true <|> .error err
+ 
+ def insertName (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray :=
+   Subtype.val <$> insertNameChecked src tag name page
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -393,7 +393,7 @@
+     have item := congrArg (fun (rs : List WordRow) => rs[i]!) rows
+     rw [ix,flagWords,index,getElem!_pos _ _ (by simp; omega),List.getElem_modify] at item
+     exact changed (by simpa [List.getElem_append_left inside] using (congrArg Prod.snd item).symm)
+-  simp only [noDefaultLib,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
++  simp only [noDefaultLib,checkedFlag,checkedWords,witness_ok site,bind,Except.bind,witness_ok source,update,
+     witness_ok parsed,↓reduceDIte,pure,Except.pure]
+   rfl
+ 

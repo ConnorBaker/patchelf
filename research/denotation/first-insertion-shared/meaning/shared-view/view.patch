@@ -1,0 +1,117 @@
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -164,2 +164,9 @@
+ def format (head : ByteArray) : Format := ⟨head[4]? == some 2, head[5]? == some 2⟩
++
++theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
++  have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
++    by_cases h : j < b.size
++    · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
++    · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
++  simp only [format,byte 4 (by decide),byte 5 (by decide)]
+ 
+--- a/Editor/Section.lean
++++ b/Editor/Section.lean
+@@ -49,8 +49,8 @@
+ 
+-def site (src name : ByteArray) : E Site := do
++def site (src : Header.View) (name : ByteArray) : E Site := do
+   let t ← rows src false
+-  let ns := (← stringTable (src.extract 0 64) t.2).file
+-  return ⟨t,ns,← Scope.lookup (t.2,ns.bytes src) name⟩
++  let ns := (← stringTable (src.read 0 64) t.2).file
++  return ⟨t,ns,← Scope.lookup (t.2,src.area ns) name⟩
+ 
+-private theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
++theorem header_frame (pre old new post : ByteArray) (same : new.size = old.size)
+     (free : Header.directoryFree (pre ++ old ++ post) pre.size old.size = true) :
+@@ -73,3 +73,3 @@
+     site (pre ++ new ++ post) name = .ok s := by
+-  simp only [site,rows_frame pre old new post same free,header_frame pre old new post same free] at *
++  simp only [site,Header.View.read_source,Header.View.area_source,rows_frame pre old new post same free,header_frame pre old new post same free] at *
+   cases ht : rows (pre++old++post) false <;> simp [ht,bind,Except.bind] at selected ⊢
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1710,3 +1710,3 @@
+ /-- The named section and the mapped program identify the same ordered DYNAMIC table. -/
+-def prefixSite (src : ByteArray) (worlds? : Option (List Nat) := none) (namedPath : Bool := false) : E (Section.Site × Section.Table) := do
++def prefixSite (src : Header.View) (worlds? : Option (List Nat) := none) (namedPath : Bool := false) : E (Section.Site × Section.Table) := do
+   let s ← Section.site src ".dynamic".toUTF8
+@@ -1721,5 +1721,12 @@
+ 
+-def prefixWords (src : ByteArray) : E (List WordRow) := do
++def prefixWordsAt (src : Header.View) : E (List WordRow) := do
+   let (s,_) ← prefixSite src
+-  wordsIn (Header.format src) (s.entry.file.bytes src)
++  wordsIn (Header.format (src.read 0 64)) (src.area s.entry.file)
++
++def prefixWords (src : ByteArray) := prefixWordsAt src
++
++theorem prefixWords_source (src : ByteArray) : prefixWords src = (do
++    let (s,_) ← prefixSite src
++    wordsIn (Header.format src) (s.entry.file.bytes src)) := by
++  simp only [prefixWords,prefixWordsAt,Header.View.read_source,Header.View.area_source,Header.format_head src]
+ 
+@@ -1744,3 +1751,3 @@
+   let ⟨old,ho⟩ ← witness (wordsIn (Header.format src) (st.1.entry.file.bytes src))
+-  have input : prefixWords src = .ok old := by simp [prefixWords,hs,ho,bind,Except.bind]
++  have input : prefixWords src = .ok old := by simp [prefixWords_source,hs,ho,bind,Except.bind]
+   let out ← write src st.2.2 st.1.table.2 st.1.entry old
+@@ -1849,6 +1856,6 @@
+   cases h : prefixSite src with
+-  | error e => simp [prefixWords,h,bind,Except.bind] at input
++  | error e => simp [prefixWords_source,h,bind,Except.bind] at input
+   | ok st =>
+-    simp [prefixWords,h,bind,Except.bind] at input
+-    have site : prefixWords src = .ok old := by simp [prefixWords,h,input,bind,Except.bind]
++    simp [prefixWords_source,h,bind,Except.bind] at input
++    have site : prefixWords src = .ok old := by simp [prefixWords_source,h,input,bind,Except.bind]
+     simp [addDebug,checkedDebug,checkedWords,witness_ok h,witness_ok input,present,witness_ok site,
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -129,10 +129,3 @@
+   · simpa only [prefixSite,named,ns,table] using site
+-  · have lower : 64 ≤ pre.size := of_decide_eq_true (Bool.and_eq_true_iff.mp free).1
+-    have byte (w i) (lo : i < pre.size) : ((pre++w++post).data)[i]? = pre.data[i]? := by
+-      simp [ByteArray.data_append,Array.getElem?_append_left,lo]
+-    have arr (b : ByteArray) (i : Nat) : b[i]? = b.data[i]? := by
+-      by_cases h : i < b.size
+-      · rw [getElem?_pos b i h,getElem?_pos b.data _ h]; rfl
+-      · rw [getElem?_neg b i h,getElem?_neg b.data _ h]
+-    simp only [format,arr,byte now 4 (by omega),byte was 4 (by omega),byte now 5 (by omega),byte was 5 (by omega)]
++  · rw [format_head (pre++now++post), Section.header_frame pre was now post width free, ←format_head]
+ 
+@@ -214,4 +207,4 @@
+   refine ⟨?_,?_,?_⟩
+-  · simp only [prefixWords,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
+-  · simp only [prefixWords,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
++  · simp only [prefixWords_source,site,bind,Except.bind]; rw [file,slice _ _ rfl,←file]; exact old
++  · simp only [prefixWords_source,frame.1,bind,Except.bind,frame.2,←file,slice _ _ eqn]; exact new
+   · intro worlds permitted
+@@ -235,3 +228,3 @@
+   have read : wordsIn (format src) (q.site.entry.file.bytes src) = .ok (q.xs++q.ys) := by
+-    simpa [prefixWords,q.mapped,bind,Except.bind] using original
++    simpa [prefixWords_source,q.mapped,bind,Except.bind] using original
+   have write := put none permitted
+@@ -370,3 +363,3 @@
+   have parsed : prefixWords out = .ok (flagWords (xs++[(0,terminal)])) := by
+-    simp only [prefixWords,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
++    simp only [prefixWords_source,show prefixSite out = _ from frame.1,bind,Except.bind,afterBody,
+       show format out = _ from frame.2,fmt,flagWords,index,modify_prefix xs _ i inside]
+@@ -390,3 +383,3 @@
+     have input : prefixWords src = .ok (xs++[(0,terminal)]) := by
+-      simp only [prefixWords,site,bind,Except.bind,source]
++      simp only [prefixWords_source,site,bind,Except.bind,source]
+     have rows := Except.ok.inj (input.symm.trans parsed)
+--- a/proofs/Named.lean
++++ b/proofs/Named.lean
+@@ -38,9 +38,2 @@
+ 
+-private theorem format_head (b : ByteArray) : format b = format (b.extract 0 64) := by
+-  have byte (j : Nat) (small : j < 64) : (b.extract 0 64)[j]? = b[j]? := by
+-    by_cases h : j < b.size
+-    · simp [getElem?_def,ByteArray.size_extract,h,ByteArray.getElem_extract] <;> omega
+-    · simp [getElem?_def,ByteArray.size_extract,h] <;> omega
+-  simp only [format,byte 4 (by decide),byte 5 (by decide)]
+-
+ def project (src : ByteArray) (ws : Writes) : Option (PathInput src ws) := do

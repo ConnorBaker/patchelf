@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-25T20:01:18Z",
+  "updated_utc": "2026-11-25T20:37:14Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-    "binary": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+    "source": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+    "binary": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/shrink-suite.json.gz",
+    "suite_receipt": "denotation/first-insertion-shared/retirement/release/suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -35,8 +35,8 @@
       "distinct_tested": 74,
       "scope": "The full fixed-PATH profile ran all 74 distinct scripts, with empty-note.sh occurring twice in the 75-entry inventory. The zsh and LLD profiles ran separately on the same three executables.",
       "version_definitions": {
-        "receipt": "compact-editor/active-table-source/lld-first/release-ledger/shrink-profiles.json.gz",
-        "sha256": "d8835ae0feaf1938fd3a79b1f04167004a03c5f57c8deb2345d3513bcf86f655",
+        "receipt": "denotation/first-insertion-shared/retirement/release/profiles.json.gz",
+        "sha256": "b7771acaf6788c4de43362c495b74df1acfc10ea080940f00ce22b6ac4c576aa",
         "cpp_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
         "lld": {
           "lean": "FAIL",
@@ -45,8 +45,8 @@
       }
     },
     "cost": {
-      "ordinary_lean": 4187,
-      "lean_with_registered_proofs": 7278,
+      "ordinary_lean": 4184,
+      "lean_with_registered_proofs": 7272,
       "registered_names": 37,
       "distinct_statements": 36,
       "native_c": 120,
@@ -54,9 +54,9 @@
       "python_test_files": 25,
       "maintained_python_test_lines": 4789,
       "direct_proof_package_support": 125,
-      "total_editor_and_direct_proof_package": 7541,
+      "total_editor_and_direct_proof_package": 7535,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7667,
+      "total_with_direct_release_authentication": 7661,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35,
       "production_reader_migration": {
@@ -69,24 +69,24 @@
         "historical_source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff"
       }
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-shrink-fold.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-wire-fold.json",
     "remaining_official_failures": [
       "invalid-elf.sh"
     ],
-    "proof_distribution": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-    "suite_receipt_sha256": "4c955005394891915afe222b030aeef363ab509a3410615133bbf78ec4f93eb4",
-    "maintained_tests_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "proof_distribution": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+    "suite_receipt_sha256": "2649b58e06689e311861bbf4328eafd627f2ec671d50abea922c0a3c9e8d3448",
+    "maintained_tests_commit": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
     "maintained_run_scope": "On the source-matched released test tree, all 251 records matched the preceding binary, including 52 editor and six Nix scanner calls. The complete host and guest-enabled comparisons passed on both.",
     "conda_package": {
-      "source": "compact-editor/active-table-source/lld-first/conda-release/README.md",
-      "receipt": "compact-editor/active-table-source/lld-first/conda-release/shrink.json.gz",
-      "native": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+      "source": "denotation/first-insertion-shared/retirement/release/README.md",
+      "receipt": "denotation/first-insertion-shared/retirement/release/conda.json.gz",
+      "native": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
       "scope": "Actual conda-build Linux fixup for a linked executable and DSO with versioned private dependency. Three editors built the same installed members; each was installed, moved, run without its provider and reinstalled."
     },
     "targeted_test": {
-      "packet": "compact-editor/active-table-source/lld-first/release-ledger/shrink-maintained.json.gz",
-      "commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
-      "same_binary_sha256": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+      "packet": "denotation/first-insertion-shared/retirement/release/maintained.json.gz",
+      "commit": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+      "same_binary_sha256": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
       "file": "../editor/tests/relocated_package.py",
       "scope": "On the source-matched released test tree, all 251 records matched the preceding binary, including 52 editor and six Nix scanner calls. The complete host and guest-enabled comparisons passed on both."
     },
@@ -131,8 +131,8 @@
     }
   },
   "current_gate": {
-    "status": "Selected 10bfd8e4e remains 7,541 lines. On the separate paired-array command 081165bf, the original-source qualifier proves two-stage publication and retains the elected writable debugger operand address. The direct preceding-row trial c441ea7f gains a GNU/Nix joint edit while retaining previous endpoint successes, costs 7,789 with new proofs, and alters bytes the client can read. Solving the order of two rows retains two independently enrolled bytes on compatible sources. Replacing the old mover loses a working old-section and occupied-prefix case. Ubuntu and Nix interpreter startup distinguish two files with identical results for five public queries after REMOVE. No measured replacement has yet reduced the selected writer at matched observations and public guarantees.",
-    "next_action": "Replace the duplicated first-name and numeric construction with a single assignment of requested rows at an elected root. Compare the retained bootstrap root, original debugger word, both subscribed prefix bytes, unknown rows and old-section mode on the same original. Include the old-mover-only case with occupied preceding storage. Generalize the shared source/byte reader only where it removes code from that complete comparison. Require ordinary publication from original resources and charge all surviving writers and both proofs.",
+    "status": "Selected 5d147ccf3 costs 7,535 lines, including 4,184 linked Lean lines. Six lines retired through existing Lean fold and encoding-width laws. The separate row-reader factoring costs four more lines than this control and retires neither physical writer. On one linked zlib client a 32-byte section alignment makes both standalone requests refuse while a joint realization publishes both changes. The compiled and elected debugger addresses agree. Three feasible table positions on a different linked file satisfy the public head and flag equations while its compiled path or flag differs. The versioned LLD lookup also distinguishes two normal files with equal name and numeric readings. The original LLD upstream edit remains open.",
+    "next_action": "Derive the joint first-RUNPATH and NODEFLIB publication on the 32-aligned GNU package from its original two-row resource. Interpret the requests together before allocating storage, and retain any stdout due at an intermediate argument phase. Include the occupied-prefix and kept-section packages when comparing realization domains. For the outstanding LLD case, retain the enrolled version binding at its elected definition and separately preserve genuinely subscribed numeric addresses. Compare the complete ordinary editor, file proofs and surviving placement policies.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -1037,7 +1037,7 @@
     "branch_code_index": "README.md#which-branch-contains-which-implementation"
   },
   "open": [
-    "Complete public command, diagnostic, platform, cache and multi-file parity. On 10bfd8e4e the fixed-PATH AArch64 run covers 74 distinct scripts (63 pass, one failure, ten skips). Pinned upstream passes invalid-elf.sh, and passes verdef-relocate.sh with LLD where Lean refuses. The complete maintained foreign-guest and Nix comparisons passed. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, repeated opens of one pipe as two symbol maps, some old-section operations and diagnostics retain coverage gaps.",
+    "Complete public command, diagnostic, platform, cache and multi-file parity. On 5d147ccf3 the fixed-PATH AArch64 run covers 74 distinct scripts (63 pass, one failure, ten skips). Pinned upstream passes invalid-elf.sh, and passes verdef-relocate.sh with LLD where Lean refuses. The complete maintained foreign-guest and Nix comparisons passed. The preceding fd0e939c8 complete fixed run had one failure and ten skips. On the preceding 6e2c9c9f8, as on both earlier measured commands, the full x86-64 guest suite has four failures and five skips, including two additional layout assertions. On 17b7f02a6 the x86 Ubuntu package and flag comparison ran in user mode. GNU-hash ordinal observers, repeated opens of one pipe as two symbol maps, some old-section operations and diagnostics retain coverage gaps.",
     "Extend original-file construction to fresh placements shared by first BUILD and path growth, additional dependency/name assignments, and composed commands beyond the admitted wheel and Nix cases. Use the resources and names returned by the preceding actual operation.",
     "Preserve subscriptions to linked and named sections, mapped and original storage, startup-adjusted values, active table relationships and Nix references for the phases actually promised.",
     "Demonstrate a very small whole editor at matched behavior and guarantees. The live maintained counts are in production_current.cost. Compare complete executable and proof distributions. Identify expansions in source admission and changes to published file effects or diagnostics. Count historical inclusion proofs separately."
@@ -1125,7 +1125,7 @@
   "first_runpath_design": {
     "design": "denotational-design-review.md#what-does-a-full-dynamic-table-have-to-represent",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
-    "status": "The research command covers both first path roles. The production SHRINK release is 10bfd8e4e. The paired-array research command also retains the compiled debugger lookup on the joint request.",
+    "status": "The research command covers both first path roles. The SHRINK comparison was measured on 10bfd8e4e and the selected fold-proof revision is 5d147ccf3. The paired-array research command also retains the compiled debugger lookup on the joint request.",
     "source_law_conflict": "denotation/first-runpath/contract/Retained.lean",
     "discriminators": [
       "denotation/first-runpath/observations.md",
@@ -1378,6 +1378,17 @@
       },
       "upstream": "production-cli-parity/invalid-elf/selected-admission/README.md",
       "cleanup": "cleanup/20261125/captured-control-imports.json"
+    },
+    "combined_meanings": {
+      "release": "denotation/first-insertion-shared/retirement/release/README.md",
+      "source_ablation": "denotation/first-insertion-shared/retirement/row-interpretation/README.md",
+      "physical_and_scheduled_reader": "denotation/first-insertion-shared/meaning/shared-view/README.md",
+      "source_resource": "denotation/first-insertion-shared/retirement/selected/shared/README.md",
+      "aligned_joint": "denotation/first-insertion-shared/retirement/selected/shared/joint-alignment.json",
+      "occupied_and_capacity": "denotation/first-insertion-shared/retirement/occupied/README.md",
+      "version_bindings": "denotation/first-insertion-shared/retirement/version-meaning/README.md",
+      "upstream_script": "denotation/first-insertion-shared/retirement/lld/README.md",
+      "boundary": "The 32-alignment joint result belongs to the experimental 9c24dad4 binary. Its successful outcome includes both argv orders and two optional prints; both sequential attempts refuse. The 7,769-line shared resource and the 7,751-line shared byte view are different direct-candidate comparisons. The checked binding observation covers one enrolled export. The selected width proof requires no new runtime policy."
     }
   }
 }
