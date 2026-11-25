@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T01:16:05Z",
+  "updated_utc": "2026-11-25T01:35:23Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -119,8 +119,8 @@
     "remaining_official_failures_scope": "Fixed-PATH executed cases. The separate LLD first-RUNPATH case fails on Lean and passes upstream."
   },
   "current_gate": {
-    "status": "The byte-backed package interpretation distinguishes the named object checked at startup from the object defining each watched versioned call. Acquiring a dependency can register a SONAME used by a later dependency. The joint substitution and RUNPATH action agrees with readings of original and published GNU files. Eleven glibc processes agreed on the represented outcomes. Two LLD clients with twelve identical ordinary name readings required different definitions of api before and after relocation. Starting from the original bytes on all three packages, the two existing constructors predicted the exact ordinary unforced SET and joint SET/REPLACE files. The selected CLI remains 4533b4dbc. Its outstanding full-table first-RUNPATH parity case remains open. A fixed-coordinate inverse changed ten bytes on each LLD package at constant file size. Original consumers distinguish which inputs admit it. Nix reference scanning refuted its shortening rule. The GNU package requires a different assignment.",
-    "next_action": "Derive one realization of the composed package actions that admits both forms of available storage. On the GNU original one spelling must move because it shares bytes with the retained SONAME. On the LLD originals every fixed-position requirement agrees. Preserve the promised names, call targets, retained object reads and store references using the same interpretations on the emitted files. Establish sufficient source conditions for the complete public action, include first RUNPATH where no existing spelling is available, and compare the whole caller and fallback before selecting a product revision.",
+    "status": "One Lean construction now solves the requested index and spelling together on GNU and LLD. It edited installed Nix libpng in 292576 bytes, and the moved requester bound inflate to the copied zlib 1.3.1 and decoded the expected pixel. Mandatory retirement of a source pathname excluded a valid assignment; letting bytes needed by the final package override cleanup recovers it. File, package, and downstream DSO observations have independent checks. An integrated native exercised the ordinary SHRINK entry on changed, unchanged and cache-bearing packages. All six upstream scripts that call SHRINK passed on upstream, the selected release and this integration. It adds 174 project Lean lines and retains the existing writer for fallback. The selected release remains 4533b4dbc.",
+    "next_action": "Use the ordinary upstream requests to decide which additional ELF representations the observed meanings require. Existing fixed or resident spellings cover the tested joint edit. The first RUNPATH on the official full-table LLD file requires a new DYNAMIC operand and more string storage. Relate both the active and compiled DYNAMIC readers to that new operand, then compare the complete public command, source proof and retained observations with the existing writer. Use the checked changed Nix shrink invocation as a retaining control. Count all required editor modules and proofs.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -882,7 +882,7 @@
         "model": "denotation/PackageBinding.lean",
         "byte_reader": "denotation/package-binding/ElfInput.lean",
         "package_receipt": "denotation/package-binding/agreement.json",
-        "package_receipt_sha256": "a2a724bff8fac64ec10ecb8817c5d33952dadc783e38785a8016da4e9729bb02",
+        "package_receipt_sha256": "23f431711fa1cc81b395c22c324f12b6f129605598a3f1c703c47c46e12751c4",
         "discriminators": [
           "denotation/package-binding/versioned-call.py",
           "denotation/package-binding/resident-alias.sh"
@@ -892,9 +892,9 @@
         "cost": {
           "model_lean": 180,
           "existing_acquisition_lean": 217,
-          "elf_reader_lean": 92,
+          "elf_reader_lean": 118,
           "imported_existing_editor_lean": 3062,
-          "total_project_lean_for_byte_backed_model": 3551,
+          "total_project_lean_for_byte_backed_model": 3577,
           "ordinary_editor_lines_retired": 0
         },
         "remaining": "The semantic actions compute the requested new package declarations. General construction of emitted ELF bytes with those meanings from sufficient original resources remains open.",
@@ -915,7 +915,9 @@
             264480
           ],
           "source_conditions": "Equal-width NUL-free requested spellings, agreement at each shared address, existing RUNPATH, admitted original geometry, structural and retained storage reads. GNU requires redirecting to other spellings.",
-          "cost": "72 new Lean lines plus 2842 lines in seven imported editor modules. Zero ordinary lines retired."
+          "cost": "72 new Lean lines plus 2842 lines in seven imported editor modules. Zero ordinary lines retired.",
+          "readback": "denotation/package-binding/fixed/read-spelling.md",
+          "string_readback_proof_lean": 59
         },
         "reader_split": {
           "evidence": "denotation/package-binding/reader-split/README.md",
@@ -924,7 +926,36 @@
             1512
           ],
           "ordinary_lean_delta": 14,
-          "disposition": "Candidate only. All 11 observations reproduced. Moving a private Except abbreviation changed two occurrences in one of 37 frozen theorem representations."
+          "disposition": "Candidate only. All 11 observations reproduced. Moving a private Except abbreviation changed two occurrences in one of 37 frozen theorem representations.",
+          "published_reader_before_mapped_soname": "76d18805b"
+        },
+        "two_requesters": "The mapped table supplies the edited requester’s incoming bindings and offered SONAME in one reading. On eight real glibc cases the second requester called the already-resident DSO (35) or a distinct searched provider (91), including sectionless files, duplicate active tags in opposite orders and an absent SONAME.",
+        "joint_assignment": {
+          "design": "denotation/package-binding/joint/README.md",
+          "solver": "denotation/package-binding/joint/JointSpelling.lean",
+          "bounded_choice": "denotation/package-binding/joint/choice.md",
+          "package_comparison": "denotation/package-binding/joint/nix-libpng.md",
+          "source_condition": "One jointly satisfiable set of original field/terminated spelling offers together with bounds and enrolled structural reads. Known incumbent and resident spellings are eligible. Future mandatory observations take priority over default clearing.",
+          "counterexample": "Early clearing destroyed the sole available spelling at old-path suffix index 69. The corrected result is byte-identical to the independent 3920-byte witness and its three enrolled calls bind correctly.",
+          "real_package": "Installed Nix libpng 1.6.59 before and after a private move bound inflate to bundled Nix zlib 1.3.1 and decoded RGBA 112233ff. Removing the copy prevented loading. File sizes stayed 292576 for the research construction, versus 338225 upstream and 399952 selected. The actual Nixpkgs hook uses SHRINK.",
+          "cost": {
+            "inherited_editor_lean": 2842,
+            "fixed_module_lean": 72,
+            "joint_module_lean": 97,
+            "joint_and_imports_lean": 3011,
+            "optional_choice_proof_lean": 106,
+            "ordinary_editor_lines_retired": 0
+          },
+          "receipt": "denotation/package-binding/joint/comparison.json",
+          "source_revision": "64889c82a",
+          "outcome": "The general request function selects original field encodings and final spelling bytes simultaneously. For a finite admitted offer set, search succeeds exactly when a compatible joint assignment exists. The actual string reader has a separate readback law at supplied coordinates. Transport of all emitted ELF readers and normal file publication needs a full source theorem.",
+          "ordinary_shrink": {
+            "behavior": "denotation/package-binding/joint/nix-shrink.md",
+            "official_and_maintained": "denotation/package-binding/joint/public-shrink.json",
+            "native": "88dc7b1e1fb446728e4a5111ec83aa5696df9c40fef40a652cb297f11482efb5",
+            "result": "The ordinary CLI and provider probe reach the joint realization when eligible and use the incumbent on unsupported requests. All six upstream scripts containing SHRINK passed on each native. The maintained comparison passed in the local tool profile, with optional guest and foreign compiler cases skipped.",
+            "cost": "This integrated alternative requires 174 more project Lean lines (4359 ordinary) and the existing writer for fallback. The released proof-distribution cost is distinct."
+          }
         }
       }
     },

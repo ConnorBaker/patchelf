@@ -1,0 +1,185 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "selection": "git grep -l -- --shrink-rpath 2b4b49d36 -- tests",
+  "platform": "AArch64 Linux",
+  "path": "/usr/bin:/bin",
+  "seed": 2085591,
+  "iters": 25,
+  "test_runner": "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/extent-fd0e939c8/ordinary.py",
+  "test_runner_sha256": "9d657b21fc4a0e721cb595a57f30daa58e325845ecd42328d7180ddc427cc024",
+  "roles": {
+    "reference": "stock upstream C++",
+    "previous": "selected Lean",
+    "candidate": "native SHRINK integration including original fallback"
+  },
+  "upstream_comparisons": {
+    "reference": {
+      "automake_stdout_sha256": "cc99a8233dd6d7f9459cb1ade764481d59db50579ac1869439b19b2e8389443f",
+      "make_exit": 0,
+      "native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "ordered_verdicts": [
+        [
+          "PASS",
+          "build-resolution-cache-edits.sh"
+        ],
+        [
+          "PASS",
+          "endianness.sh"
+        ],
+        [
+          "PASS",
+          "property-rewrite.sh"
+        ],
+        [
+          "PASS",
+          "set-rpath-library.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath-with-allowed-prefixes.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath.sh"
+        ]
+      ],
+      "restored_source_blobs": 105,
+      "tests": {
+        "build-resolution-cache-edits.sh": "PASS",
+        "endianness.sh": "PASS",
+        "property-rewrite.sh": "PASS",
+        "set-rpath-library.sh": "PASS",
+        "shrink-rpath-with-allowed-prefixes.sh": "PASS",
+        "shrink-rpath.sh": "PASS"
+      },
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 6,
+        "SKIP": 0,
+        "TOTAL": 6,
+        "XFAIL": 0,
+        "XPASS": 0
+      }
+    },
+    "previous": {
+      "automake_stdout_sha256": "cc99a8233dd6d7f9459cb1ade764481d59db50579ac1869439b19b2e8389443f",
+      "make_exit": 0,
+      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "ordered_verdicts": [
+        [
+          "PASS",
+          "build-resolution-cache-edits.sh"
+        ],
+        [
+          "PASS",
+          "endianness.sh"
+        ],
+        [
+          "PASS",
+          "property-rewrite.sh"
+        ],
+        [
+          "PASS",
+          "set-rpath-library.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath-with-allowed-prefixes.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath.sh"
+        ]
+      ],
+      "restored_source_blobs": 105,
+      "tests": {
+        "build-resolution-cache-edits.sh": "PASS",
+        "endianness.sh": "PASS",
+        "property-rewrite.sh": "PASS",
+        "set-rpath-library.sh": "PASS",
+        "shrink-rpath-with-allowed-prefixes.sh": "PASS",
+        "shrink-rpath.sh": "PASS"
+      },
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 6,
+        "SKIP": 0,
+        "TOTAL": 6,
+        "XFAIL": 0,
+        "XPASS": 0
+      }
+    },
+    "candidate": {
+      "automake_stdout_sha256": "cc99a8233dd6d7f9459cb1ade764481d59db50579ac1869439b19b2e8389443f",
+      "make_exit": 0,
+      "native": "88dc7b1e1fb446728e4a5111ec83aa5696df9c40fef40a652cb297f11482efb5",
+      "ordered_verdicts": [
+        [
+          "PASS",
+          "build-resolution-cache-edits.sh"
+        ],
+        [
+          "PASS",
+          "endianness.sh"
+        ],
+        [
+          "PASS",
+          "property-rewrite.sh"
+        ],
+        [
+          "PASS",
+          "set-rpath-library.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath-with-allowed-prefixes.sh"
+        ],
+        [
+          "PASS",
+          "shrink-rpath.sh"
+        ]
+      ],
+      "restored_source_blobs": 105,
+      "tests": {
+        "build-resolution-cache-edits.sh": "PASS",
+        "endianness.sh": "PASS",
+        "property-rewrite.sh": "PASS",
+        "set-rpath-library.sh": "PASS",
+        "shrink-rpath-with-allowed-prefixes.sh": "PASS",
+        "shrink-rpath.sh": "PASS"
+      },
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 6,
+        "SKIP": 0,
+        "TOTAL": 6,
+        "XFAIL": 0,
+        "XPASS": 0
+      }
+    }
+  },
+  "maintained": {
+    "command": "python3 -B editor/tests/comparison.py CANDIDATE --nix-scanner SCANNER",
+    "native": "88dc7b1e1fb446728e4a5111ec83aa5696df9c40fef40a652cb297f11482efb5",
+    "returncode": 0,
+    "log_sha256": "11f3aa2ebb955ccfb0f2b26e4828655dd8c0136f5d015dd6ab807b5283f29d09",
+    "log": [
+      "Obsolete complete path copies after shrinking: upstream 0, compact 0",
+      "Interpreter split remains outside compact admission: patchelf: inconsistent interpreter section, program, or LOAD mapping",
+      "Big-endian guest execution skipped: set QEMU_AARCH64_BE to enable",
+      "Foreign object/relocation tests skipped: require Clang and LLD",
+      "ARMhf private-provider fixture skipped: install GNU ARMhf assembler and linker",
+      "Skipping i386 glibc guest. Set I386_SYSROOT and QEMU_I386 to run it.",
+      "Skipping armhf glibc guest. Set ARMHF_SYSROOT and QEMU_ARM to run it.",
+      "Upstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,",
+      "byte-valued SET, ordered ADD, provider-sensitive SHRINK, command order, live aliases, duplicate RUNPATHs and native loads.",
+      "Versioned replacement updates both filenames and loads provider 29. Compact retains a live CHECK_1 suffix that upstream overwrites.",
+      "Split-owner boundary: upstream rewrites the linked name and loads the new provider; compact preserves the refused destination."
+    ],
+    "scanner_sha256": "b43ca77ea18b6d8463cc69ac36718fdbb1122564b4cee846b666653c81f1c5f4",
+    "libnixstore_sha256": "713b5381157dd3c8015b418be35db525387c0f9a6edc2ffc418deacdc422398b"
+  }
+}
