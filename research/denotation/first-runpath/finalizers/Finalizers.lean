@@ -23,3 +23,20 @@ example : ((do
     run callNumber [pure initial, pure 0]) : StateM Nat PUnit).run 1 = (PUnit.unit, 11) := rfl
 
 end Finalizers
+
+namespace Initializers
+
+/-- The main executable's legacy initialization precedes its forward array. -/
+def targets (legacy : Option α) (array : List α) := legacy.toList ++ array
+
+/-- Read the target sequence and the first active array word independently. -/
+theorem arrayOnly (legacy : α) (old : List α) :
+    (∃ array, targets none array = targets (some legacy) old ∧ array.head? = old.head?) ↔
+    old.head? = some legacy := by
+  constructor
+  · rintro ⟨array, h, first⟩
+    simpa [targets] using first.symm.trans (congrArg List.head? h)
+  · intro first
+    exact ⟨legacy :: old, rfl, first.symm⟩
+
+end Initializers
