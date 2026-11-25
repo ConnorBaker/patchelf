@@ -1,0 +1,125 @@
+{
+  "source": "/nix/store/6prhznz9mhn4021ag2wmx9vn8ssckin5-libpng-apng-1.6.59/lib/libpng16.so.16",
+  "source_sha256": "50cbb5f61ae933e02f53fef3f5135171cda9b134c7074a6635acf537e94ffdbf",
+  "source_bytes": 292576,
+  "alternate": "/nix/store/046lzpf3pxmv5mmvmlkf9vpcpqp0kmnm-zlib-1.3.1/lib/libz.so.1",
+  "alternate_sha256": "35fdab7e22bb69b92d62f390a28b2c13c64b6500527a0eeba701a7e0c101e246",
+  "selected": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+  "selected_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "lean_sources": {
+    "FixedSpelling": "c49d369934bb1d85f7d75aa734e924a20ca8411385e2c30f16bd5d476a95eee9",
+    "JointSpelling": "8723efeb650d02c8fefb4f16f9e431fc983dc23a3a16113be14ed88a967bdb7c"
+  },
+  "original": {
+    "needed": [
+      "libz.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "runpath": [
+      "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib:/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    ],
+    "soname": [
+      "libpng16.so.16"
+    ],
+    "version_needs": [
+      "libz.so.1",
+      "ZLIB_1.2.3.4",
+      "libm.so.6",
+      "GLIBC_2.29",
+      "GLIBC_2.17",
+      "ld-linux-aarch64.so.1",
+      "GLIBC_2.17",
+      "libc.so.6",
+      "GLIBC_2.17"
+    ],
+    "cache_section": false
+  },
+  "original_process": {
+    "inflate_and_zlibVersion_provider": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1.3.2",
+    "zlib": "1.3.2",
+    "rgba": "112233ff",
+    "mapped_cache": false
+  },
+  "actual_hook_argv": [
+    "--shrink-rpath",
+    "$FILE"
+  ],
+  "actual_hook_output_sha256": {
+    "selected": "50cbb5f61ae933e02f53fef3f5135171cda9b134c7074a6635acf537e94ffdbf",
+    "upstream": "50cbb5f61ae933e02f53fef3f5135171cda9b134c7074a6635acf537e94ffdbf"
+  },
+  "private_deployment_argv": [
+    "--replace-needed",
+    "libz.so.1",
+    "pkgz.so.1",
+    "--set-rpath",
+    "$ORIGIN/lib"
+  ],
+  "deployed_observations": {
+    "needed": [
+      "pkgz.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-aarch64.so.1"
+    ],
+    "runpath": [
+      "$ORIGIN/lib"
+    ],
+    "soname": [
+      "libpng16.so.16"
+    ],
+    "version_needs": [
+      "pkgz.so.1",
+      "ZLIB_1.2.3.4",
+      "libm.so.6",
+      "GLIBC_2.29",
+      "GLIBC_2.17",
+      "ld-linux-aarch64.so.1",
+      "GLIBC_2.17",
+      "libc.so.6",
+      "GLIBC_2.17"
+    ],
+    "cache_section": false
+  },
+  "files": {
+    "joint": {
+      "bytes": 292576,
+      "sha256": "78443ae0647788bb2670014249977b064da9af555625f0757e5cb6c2af0cce70",
+      "original_store_hash_present": false,
+      "before_and_after_move": {
+        "inflate_and_zlibVersion_provider": "$PREFIX/lib/pkgz.so.1",
+        "zlib": "1.3.1",
+        "rgba": "112233ff",
+        "mapped_cache": false
+      },
+      "withdrawn_reader_status": 3
+    },
+    "selected": {
+      "bytes": 399952,
+      "sha256": "891c1c3d6355dec5d77d35d16255bd82bbfadbe5ddb3b90ce0b6dd8184ac722c",
+      "original_store_hash_present": false,
+      "before_and_after_move": {
+        "inflate_and_zlibVersion_provider": "$PREFIX/lib/pkgz.so.1",
+        "zlib": "1.3.1",
+        "rgba": "112233ff",
+        "mapped_cache": false
+      },
+      "withdrawn_reader_status": 3
+    },
+    "upstream": {
+      "bytes": 338225,
+      "sha256": "565931a11b7285489c106dcdc8755510d5a3fa4402c2d871aae49049f60249ab",
+      "original_store_hash_present": false,
+      "before_and_after_move": {
+        "inflate_and_zlibVersion_provider": "$PREFIX/lib/pkgz.so.1",
+        "zlib": "1.3.1",
+        "rgba": "112233ff",
+        "mapped_cache": false
+      },
+      "withdrawn_reader_status": 3
+    }
+  }
+}
