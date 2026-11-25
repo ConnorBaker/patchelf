@@ -1,0 +1,15 @@
+# Which version does the exported function define?
+
+For the official LLD executable, enroll the name `exported_api`. Look it up in the file's mapped GNU hash table, read its symbol entry and VERSYM index, and follow the corresponding VERDEF header to its first named auxiliary. The observation is the symbol name, version name, ELF version hash and `st_value` (the symbol value before adding any load bias). GNU libc uses both the hash and the spelling to select the requested symbol version. [Lean observation](Definition.lean) · [glibc version table](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c#L280-L357) · [glibc symbol/version match](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-lookup.c#L68-L112)
+
+| AArch64 executable | Version read at `exported_api` | Hash | Symbol value | Successful native call |
+| --- | --- | ---: | ---: | --- |
+| Original upstream LLD fixture | MYAPP_1.0 | 106328768 | 2164840 | `exported_api@MYAPP_1.0` returned 42 |
+| Ordinary first SET | MYAPP_1.0 | 106328768 | 2164840 | `exported_api@MYAPP_1.0` returned 42 |
+| Same C, separately linked with the changed version script | MYC0P_1.0 | 106328768 | 2164840 | `exported_api@MYC0P_1.0` returned 42 |
+
+The first SET changed the DT_VERDEF address from 2,098,136 to 2,230,120 while retaining the observed definition. Conversely, the two compiler outputs have exactly equal `Dynamic.retainedOperands` lists and different version definitions. Glibc accepted precisely one of the two names in each executable. The release's separate `Dynamic.observe` name projection also distinguishes the changed spelling. The collision refutes sufficiency of numeric operand equality alone. [Numeric projection theorem](README.md) · [Rebuild, compiler inputs and both lookup directions](definition.py) · [Exact files and results](definition.json)
+
+This reader admits a mapped, file-backed AArch64 ELF64 executable on 4 KiB pages with exactly one indexed symbol in the GNU hash suffix, a global default-visibility defined STT_FUNC, and an explicit, unhidden GNU version. It uses the existing hash-table fixed-point check, mapped field interpreter, counted version-chain traversal and string-pool lookup. It reports an object-local definition. The independent glibc processes resolve the name in their actual scope and call the function. The [earlier i386 reader](../../../production-cli-parity/mapped-version-bindings/definitions/README.md) captures every header and first auxiliary through its 32-bit address model. This research module adds 58 Lean lines including its executable checks, on top of the 3,577 project Lean lines in the [package reader](../../package-binding/ElfInput.lean). It changes zero ordinary editor lines.
+
+Run `python3 -B research/denotation/first-runpath/contract/definition.py` on the pinned package host to rebuild the ordinary candidate and all reader dependencies. Passing the candidate executable as the only argument reuses that exact checked native. The script compares original and output digests against the [first SET receipt](../construction/receipt.json) and checks the reader with `leanchecker --fresh`.
