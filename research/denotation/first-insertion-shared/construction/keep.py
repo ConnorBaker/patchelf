@@ -44,7 +44,7 @@ def check(selected, candidate):
         original = src.read_bytes()
         head = sections(original)[2]
         dyn, = [s for s in head if s[1] == 6]
-        windows = {'dynamic': dyn[4:6], 'linked_pool': head[dyn[6]][4:6]}
+        windows = {'dynamic': list(dyn[4:6]), 'linked_pool': list(head[dyn[6]][4:6])}
         probe = 'import ctypes,sys; print(ctypes.CDLL(sys.argv[1]).observe())'
         assert call([sys.executable, '-c', probe, src], env).returncode != 0
         assert call([sys.executable, '-c', probe, src],
