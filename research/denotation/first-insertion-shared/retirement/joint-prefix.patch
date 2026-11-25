@@ -1,0 +1,72 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1918,6 +1918,33 @@
+ def originalReads (src out : ByteArray) : Prop :=
+   ∃ areas, originalSections src = .ok areas ∧ areas.all (fun (a,bytes) => a.bytes out == bytes) = true
+ 
++/-- Commit both first rows in either stored order, preserving the original
++    subscribers in the same mapped interval in which the result reads them. -/
++def jointPrefix (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) : E ByteArray := do
++  let v ← image src
++  require ((tag == 15 || tag == 29) && !name.isEmpty && !name.data.contains 0 &&
++    !cacheMarker src && !v.has 15 && !v.has 29 && !v.has flags1) "requires two absent tags"
++  let old := readings (← v.references src)
++  let (idx,pool) ← (nameIndex 0 name false).run v.pool
++  let staged := emit src (← place v src pool page)
++  let active ← image staged
++  require (active.dynamic.file == v.dynamic.file && active.dynamic.va == v.dynamic.va) "changed original table"
++  let original ← prefixWords staged
++  let named := (tag,idx)
++  let flag := (flags1,nodeflib)
++  let attempt := fun (rows : List WordRow) => do
++    let out ← anchoredPrefix active staged rows
++    let fresh ← image out
++    let d := fresh.dynamic
++    let _ ← backing v.ps d
++    require (effectiveRead v.ps (sourcePages v.ps none) d.file.pos d.va d.file.len &&
++      (← ({v with dynamic := d} : Image).dynamicObjects src) == (← fresh.dynamicObjects out))
++      "changed original object inside the enlarged table"
++    require ((← prefixWords out) == rows ++ original && (← printPath? out) == some name &&
++      (← observe out) == insertedNames false tag [name] old) "joint readings differ"
++    return out
++  attempt [named,flag] <|> attempt [flag,named]
++
+ def insertKeptChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
+     E {out // Prepended src out tag [name] true ∧ originalReads src out} := do
+   let ⟨areas,h⟩ ← witness (originalSections src)
+--- a/Main.lean
++++ b/Main.lean
+@@ -245,6 +245,13 @@
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
++  let joint := fun (previous : Except String ByteArray) (input path : ByteArray) => do
++    if let .error reason := previous then
++      if c.noDefaultLib && c.setPath.isSome && !c.keepOld && !c.shrink && !c.removePath && c.addPath.isNone &&
++        c.clearVersions.isEmpty && c.replacements.isEmpty && c.removeNeeded.isEmpty && c.addNeeded.isEmpty &&
++        !c.printNeeded && !c.buildCache && !c.addDebug && c.renames.isNone then
++        return ← Dynamic.jointPrefix input (if c.forceRpath then 15 else 29) path c.pageSize <|> .error reason
++    previous
+   let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+   let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
+   let names := paths.getD []
+@@ -276,7 +283,7 @@
+         else do
+           let tag := if c.forceRpath then 15 else 29
+           let previous := (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input tag path c.pageSize
+-          FirstRunpath.insert previous input tag (.inr path) c.keepOld c.pageSize
++          joint (FirstRunpath.insert previous input tag (.inr path) c.keepOld c.pageSize) input path
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired
+@@ -310,7 +317,9 @@
+     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
+       unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
+     edited := cleared
+-  if c.noDefaultLib then edited ← IO.ofExcept (FirstRunpath.insert (Dynamic.noDefaultLib edited c.keepOld c.pageSize) edited 0x6ffffffb (.inl 2048) c.keepOld c.pageSize)
++  if c.noDefaultLib then
++    let ordinary := FirstRunpath.insert (Dynamic.noDefaultLib edited c.keepOld c.pageSize) edited 0x6ffffffb (.inl 2048) c.keepOld c.pageSize
++    edited ← IO.ofExcept (joint ordinary b (requested.getD .empty))
+   let versionOutput := edited
+   if c.addDebug then
+     edited ← IO.ofExcept (FirstRunpath.insert (Dynamic.addDebug edited c.keepOld c.pageSize) edited 21 (.inl 0) c.keepOld c.pageSize)
