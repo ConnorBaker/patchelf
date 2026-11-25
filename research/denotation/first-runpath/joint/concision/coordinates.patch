@@ -1,0 +1,39 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1757,6 +1757,13 @@
+     if writable then mapped (fun flags => flags &&& 6 == 6) && protections.all (fun p => !(range p).overlaps table)
+     else mapped (fun flags => flags &&& 2 == 0) || protections.any (fun p => (range p).covers table)
+ 
++/-- Back an earlier virtual LOAD start at the chosen file offset. The old addresses
++    keep their offsets from the original start of the resident contents. -/
++private def lowerLoad (f : Header.Format) (l : Entry) (pos va physical gap : Nat) : Header.Writes :=
++  let put := f.putWord l.base
++  [put (f.rowOffset true) pos,put (f.rowAddress true) va,put f.physical (physical-gap),
++   put (f.rowSize true) (l.file.len+gap),put f.memorySize (l.extent+gap)]
++
+ /-- Back a replacement table by bytes on the same already mapped page, directly
+     below its declared LOAD. Both rounded endpoints and the original affine map stay fixed. -/
+ private def beforeLoad (v : Image) (src payload : ByteArray) (spans : List Area)
+@@ -1780,9 +1787,7 @@
+       Header.filePagesWith v.ps q (fun flags => flags &&& 4 != 0) pos va payload.size))
+   guard (v.ps.all (fun p => p.kind != 1 || p.base == l.base ||
+       !(p.file.overlaps ⟨pos,gap⟩ || (Area.mk p.va p.extent).overlaps ⟨va,gap⟩)))
+-  let ph := f.putWord l.base
+-  return (pos,va,[(pos,payload),ph (f.rowOffset true) pos,ph (f.rowAddress true) va,
+-    ph f.physical (physical-gap),ph (f.rowSize true) (l.file.len+gap),ph f.memorySize (l.extent+gap)])
++  return (pos,va,(pos,payload) :: lowerLoad f l pos va physical gap)
+ 
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do
+@@ -2069,9 +2074,8 @@
+   let put := f.putWord
+   let phys ← f.read src (l.base+24) 8
+   unless gap ≤ phys do throw "unrepresentable load base"
+-  let mut ws : Writes := [(pos,defs ++ pool), put (delta+l.file.pos-8) 0 fini,
+-    put l.base 8 pos,put l.base 16 va,put l.base 24 (phys-gap),put l.base 32 (l.file.len+gap),
+-    put l.base 40 (l.extent+gap),put relro.base 8 (delta+relro.file.pos),put pd.base 8 (delta+pd.file.pos)]
++  let mut ws := [(pos,defs ++ pool), put (delta+l.file.pos-8) 0 fini] ++ lowerLoad f l pos va phys gap ++
++    [put relro.base 8 (delta+relro.file.pos),put pd.base 8 (delta+pd.file.pos)]
+   let wanted := assignment str.file.len arr.va arr.file.len (va+defs.size) pool.size va
+   for row in v.active do
+     if let some r := wanted row.tag then

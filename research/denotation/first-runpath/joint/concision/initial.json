@@ -1,0 +1,217 @@
+{
+  "sources": {
+    "FirstRunpath.lean": "09ced741e0d108255387740b344b5a74a93159c3241a9fafb213d7a30cec0812",
+    "entry.patch": "623ee6142fff9bea594a5a7737a5beb063fc0fb4f841079a34f9cd42ff83c82a"
+  },
+  "selected": {
+    "bytes": 8918568,
+    "sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4185,
+    "native_adapter": 120
+  },
+  "joint": {
+    "bytes": 8993536,
+    "sha256": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/FirstRunpath.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4284,
+    "native_adapter": 120
+  },
+  "candidate": {
+    "bytes": 8974048,
+    "sha256": "99772da5208c9d0bb137b286c9f35a9121bf729cc6ed16a0b8271b15c904b390",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4282,
+    "native_adapter": 120
+  },
+  "ordinary_cases": {
+    "joint": {
+      "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "argv_prefix": [],
+      "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "outcomes": {
+        "selected": [
+          1,
+          "",
+          "patchelf: no suitable startup DYNAMIC mapping\n",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ],
+        "joint": [
+          0,
+          "",
+          "",
+          "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+        ],
+        "shared": [
+          0,
+          "",
+          "",
+          "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+        ]
+      }
+    },
+    "joint-print": {
+      "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "argv_prefix": [
+        "--print-rpath"
+      ],
+      "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "outcomes": {
+        "selected": [
+          1,
+          "\n",
+          "patchelf: no suitable startup DYNAMIC mapping\n",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ],
+        "joint": [
+          0,
+          "\n",
+          "",
+          "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+        ],
+        "shared": [
+          0,
+          "\n",
+          "",
+          "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f"
+        ]
+      }
+    },
+    "both-refuse": {
+      "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "argv_prefix": [],
+      "path": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+      "outcomes": {
+        "selected": [
+          1,
+          "",
+          "patchelf: no suitable startup DYNAMIC mapping\n",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ],
+        "joint": [
+          1,
+          "",
+          "patchelf: no suitable startup DYNAMIC mapping\n",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ],
+        "shared": [
+          1,
+          "",
+          "patchelf: no suitable startup DYNAMIC mapping\n",
+          "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328"
+        ]
+      }
+    },
+    "earlier": {
+      "original": "e9555afeba1dc29814e390d5f637f50ef58c2f3c529fda09e65efd5857abe6cf",
+      "argv_prefix": [],
+      "path": "/lib/current",
+      "outcomes": {
+        "selected": [
+          0,
+          "",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ],
+        "joint": [
+          0,
+          "",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ],
+        "shared": [
+          0,
+          "",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ]
+      }
+    },
+    "earlier-print": {
+      "original": "e9555afeba1dc29814e390d5f637f50ef58c2f3c529fda09e65efd5857abe6cf",
+      "argv_prefix": [
+        "--print-rpath"
+      ],
+      "path": "/lib/current",
+      "outcomes": {
+        "selected": [
+          0,
+          "/old/provider/path\n",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ],
+        "joint": [
+          0,
+          "/old/provider/path\n",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ],
+        "shared": [
+          0,
+          "/old/provider/path\n",
+          "",
+          "448905d8fca327f1fe50da633a47d2b081008b05abf288e5f718519bef05d3fc"
+        ]
+      }
+    }
+  },
+  "beforeLoad": "(false, 464, 2230568)"
+}
