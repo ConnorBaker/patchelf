@@ -1,0 +1,94 @@
+{
+  "source": "84afd1654",
+  "native": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+  "request": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+  "worlds": [
+    4096,
+    8192,
+    16384,
+    32768,
+    65536
+  ],
+  "cases": {
+    "canonical": {
+      "va": "0x200128",
+      "source": "056f51bbf74fac2276c3d2d5ee064ec3240da14f45d715639f544f9da4cbe5bd",
+      "out": "29bc865d58c0ea56ad0431b1afbcf1e3883bc5a7f836ff033bc2c457afaf247f",
+      "offset_before": 296,
+      "offset_after": 296,
+      "process_before": [
+        42,
+        208
+      ],
+      "process_after": [
+        42,
+        0
+      ],
+      "exit_after": 1
+    },
+    "adjacent": {
+      "va": "0x200127",
+      "source": "0c61aac4e21a7129a456c3513e2679cb04cac8b6a14c234ca84e9181936d9c81",
+      "out": "cf32605cff1410bf6ed1b04b1a938f26de305751b1a142f9d679789ae3997dff",
+      "offset_before": 295,
+      "offset_after": 295,
+      "process_before": [
+        42,
+        0
+      ],
+      "process_after": [
+        42,
+        0
+      ],
+      "exit_after": 0
+    },
+    "neighbor": {
+      "va": "0x20012f",
+      "source": "271d14e9246a8793f315522ffddb3fb527fd776f8a485b35045640601370d7a9",
+      "out": "6c5bb35e9916ca9cb3a91bce88a792e56222100e1f6d679c4191dc3091250bb4",
+      "offset_before": 303,
+      "offset_after": 303,
+      "process_before": [
+        42,
+        0
+      ],
+      "process_after": [
+        42,
+        0
+      ],
+      "exit_after": 0
+    },
+    "filesz": {
+      "va": "0x200140",
+      "source": "18bd12f66f923f95a057460d41059c3c7940eb8952c37b3eaab0b90f2f9e83dd",
+      "out": "f412c4c3a6b44b66d60cef15b1a3b991cbdd1ca4b80166830ab128ce9a311640",
+      "offset_before": 320,
+      "offset_after": 320,
+      "process_before": [
+        42,
+        200
+      ],
+      "process_after": [
+        42,
+        152
+      ],
+      "exit_after": 1
+    },
+    "alias": {
+      "va": "0x220128",
+      "source": "954b783e62b7e70c12d19788c5693accb88f0162ba8f3fc709e900ab56e0714e",
+      "out": "75a285eeb14ee192181e47049c07a37ef69cde83ae54cba82e3fc8ff6531ea8f",
+      "offset_before": 296,
+      "offset_after": 65832,
+      "process_before": [
+        42,
+        208
+      ],
+      "process_after": [
+        42,
+        208
+      ],
+      "exit_after": 0
+    }
+  }
+}
