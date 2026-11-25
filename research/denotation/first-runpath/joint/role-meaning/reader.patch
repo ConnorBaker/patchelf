@@ -14,11 +14,12 @@
 -    FromStrings Package := fun f ps values one pool => withSearch values pool fun needed dirs => do
 +private def imports {α : Type} [BEq α] (key : Nat → Name → α) (b : ByteArray) (watched : List α) (legacy := false) :
 +    FromStrings Package := fun f ps values one pool => withSearch values pool (legacy := legacy) fun needed dirs => do
-@@ -116 +117,6 @@
+@@ -116 +117,7 @@
 -  return (← offer values pool, ← imports (fun address _ => address) b watched f ps values one pool)
 +  return (← offer values pool, ← imports (fun address _ => address) b watched false f ps values one pool)
 +
 +/-- Direct main-program requests with no path, one RPATH, or one RUNPATH. -/
 +def directSlots (b : ByteArray) (watched : List Nat) := withStrings b fun f ps values one pool => do
 +  let legacy := !(values 15).isEmpty
-+  return (legacy, ← imports (fun address _ => address) b watched legacy f ps values one pool)
++  let noDefault := ((values Dynamic.flags1).getLast?.getD 0) &&& Dynamic.nodeflib != 0
++  return (noDefault, legacy, ← imports (fun address _ => address) b watched legacy f ps values one pool)
