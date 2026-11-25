@@ -1,0 +1,194 @@
+{
+  "relocated": {
+    "old_withdrawn": 29,
+    "new_withdrawn": "missing libreplacement-long-name.so.19",
+    "outputs": 4
+  },
+  "editor": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+  "host": "7.0.0-1025-nvidia",
+  "machine": "aarch64",
+  "pagesize": 4096,
+  "libc": "glibc 2.39",
+  "old": "libfirst.so.1",
+  "new": "libreplacement-long-name.so.19",
+  "cases": {
+    "original": {
+      "pool_offset_va_len": [
+        1152,
+        1152,
+        4498
+      ],
+      "bytes": 70800,
+      "sha256": "b80ce6e352e4fc72f8c2bbc60819a85172f86f540f489353b00fcb2fe53e5be4",
+      "ret": 17,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 0,
+      "phnum": 9,
+      "phoff": 64,
+      "phdr_va": 64,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        760,
+        25344
+      ]
+    },
+    "public": {
+      "pool_offset_va_len": [
+        197184,
+        197184,
+        4529
+      ],
+      "bytes": 201713,
+      "sha256": "2bee8e6b524a4c889b2000b559285d7cca7fdbc83179a9034873b8ac04e648fd",
+      "ret": 29,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 0,
+      "phnum": 10,
+      "phoff": 196624,
+      "phdr_va": 196624,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        760,
+        25344
+      ]
+    },
+    "original-explicit-zeros": {
+      "pool_offset_va_len": [
+        1152,
+        1152,
+        4498
+      ],
+      "bytes": 95384,
+      "sha256": "187f6944ff2081d6a8329825bd0ea1987e7c5fd6b84cc1d17edbb4850116e4d6",
+      "ret": 17,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 24576,
+      "phnum": 9,
+      "phoff": 64,
+      "phdr_va": 64,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        25344,
+        25344
+      ]
+    },
+    "original-changed-byte": {
+      "pool_offset_va_len": [
+        1152,
+        1152,
+        4498
+      ],
+      "bytes": 95384,
+      "sha256": "596a32c52971d7b3b91c5dc935afd7adda886a956b1bfaa8db1812aa827e3261",
+      "ret": 102,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 24576,
+      "phnum": 9,
+      "phoff": 64,
+      "phdr_va": 64,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        25344,
+        25344
+      ]
+    },
+    "public-explicit-zeros": {
+      "pool_offset_va_len": [
+        197184,
+        197184,
+        4529
+      ],
+      "bytes": 206960,
+      "sha256": "352fc4a47cc32d6c9791369238a05937e409035034159cc15153f666458015be",
+      "ret": 29,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 24576,
+      "phnum": 10,
+      "phoff": 196624,
+      "phdr_va": 196624,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        25344,
+        25344
+      ]
+    },
+    "public-changed-byte": {
+      "pool_offset_va_len": [
+        197184,
+        197184,
+        4529
+      ],
+      "bytes": 206960,
+      "sha256": "2ce7bbb0cbd175dafac051687eb983852dcd379d1fee0a49c2ceb33597f735c9",
+      "ret": 102,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 24576,
+      "phnum": 10,
+      "phoff": 196624,
+      "phdr_va": 196624,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        25344,
+        25344
+      ]
+    },
+    "public-shifted-file-load": {
+      "pool_offset_va_len": [
+        262720,
+        197184,
+        4529
+      ],
+      "bytes": 267249,
+      "sha256": "1b9fbf58645849748c7e801d2113e63bc8e33e9db618a9a48414ff79e7c1abe0",
+      "ret": 29,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 0,
+      "phnum": 10,
+      "phoff": 262160,
+      "phdr_va": 196624,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        760,
+        25344
+      ]
+    },
+    "wrong-declared-phdr-size": {
+      "ret": 101,
+      "length": 559,
+      "actual": 560,
+      "needed": [
+        "libreplacement-long-name.so.19",
+        "libc.so.6",
+        "ld-linux-aarch64.so.1"
+      ]
+    },
+    "public-on-explicit-original": {
+      "pool_offset_va_len": [
+        197184,
+        197184,
+        4529
+      ],
+      "bytes": 201713,
+      "sha256": "2f0289bc229ea2b73a8292aa0712e2c74cd255a14d5e11fb03926ef244f7e231",
+      "ret": 29,
+      "zero_va": 131096,
+      "file_backed_zero_bytes": 24576,
+      "phnum": 10,
+      "phoff": 196624,
+      "phdr_va": 196624,
+      "load_offset_va_filesz_memsz": [
+        64792,
+        130328,
+        25344,
+        25344
+      ]
+    }
+  }
+}
