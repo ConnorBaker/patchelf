@@ -1,0 +1,5 @@
+--- a/entry.patch
++++ b/entry.patch
+@@ -16 +16 @@
+-+          if !c.keepOld && !c.forceRpath && c.pageSize.isNone then
+++          if !c.keepOld && !c.forceRpath && c.pageSize.getD 65536 == 65536 then
