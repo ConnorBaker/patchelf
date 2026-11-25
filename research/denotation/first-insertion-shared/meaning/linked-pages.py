@@ -47,7 +47,7 @@ def compiled_debug_client(work, fixtures, release):
     out = work / "prefix/bin/debug-app"
     args = ["--set-rpath", moved.REQUESTED, "--no-default-lib"]
     result = {}
-    for label, exe in [("original", None), ("selected", helpers["selected"]), ("corrected", release),
+    for label, exe in [("original", None), ("selected", helpers["baseline"]()), ("corrected", release),
                        ("upstream", fixtures/"upstream")]:
         if exe and not prior["invoke"](exe, src, out, args):
             assert label == "selected"
@@ -71,7 +71,7 @@ def run(work, fixtures, release):
     first,out = [install/"bin"/n for n in ("first","app")]
     for name in ("vexe.c","vexe.map","compress-client.c"):
         shutil.copyfile(fixtures/name,work/name)
-    result = {"selected":moved.sha(helpers["selected"]), "corrected":moved.sha(release), "subjects":{}}
+    result = {"selected":moved.sha(helpers["baseline"]()), "corrected":moved.sha(release), "subjects":{}}
     for name, request in [("vexe-placed",helpers["s"]["path"]), ("zlib-placed",moved.REQUESTED)]:
         _, gap, size = subject(work,name,0x220f80)
         threshold = 0x220f80-gap+(size+16)+(size+32)
@@ -82,7 +82,7 @@ def run(work, fixtures, release):
             status = {"source":moved.sha(src),"file_prefix_bytes":gap,"original_table_size":size}
             before = helpers["joint"]["observations"](fixtures,src,src,moved.FIXED | {"LD_LIBRARY_PATH":str(install/"old")})
             for args in [path,flag,path+flag]:
-                assert not prior["invoke"](helpers["selected"],src,out,args)
+                assert not prior["invoke"](helpers["baseline"](),src,out,args)
             for schedule,steps in [("path",[path]),("flag",[flag]),("combined",[path+flag]),
                                    ("argv_reverse",[flag+path]),("path_first",[path,flag]),("flag_first",[flag,path])]:
                 current = src

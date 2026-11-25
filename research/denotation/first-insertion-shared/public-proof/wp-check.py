@@ -1,5 +1,4 @@
 """Replay the same public theorem and GNU sources using the WP named-section proof."""
-import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -27,9 +26,7 @@ def main():
         new = source.read_bytes()
         assert (len(old.splitlines()), len(old), len(new.splitlines()), len(new)) == (165, 9437, 167, 9586)
         check.HERE = proofs
-        selected = check.ROOT / 'editor/.lake/build/bin/patchelf'
-        assert hashlib.sha256(selected.read_bytes()).hexdigest() == 'd160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff'
-        check.check(None, selected)
+        assert check.check(None, None) == 'd160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff'
 
 
 if __name__ == '__main__':

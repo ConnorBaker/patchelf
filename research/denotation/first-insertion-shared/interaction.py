@@ -18,7 +18,7 @@ def invoke(editor, original, output, argv):
     proc = moved.run(editor, *argv, "--output", output, original, check=False)
     assert digest == moved.sha(original)
     previous = (
-        moved.run(helpers["selected"], "--print-rpath", original).stdout
+        moved.run(helpers["baseline"](), "--print-rpath", original).stdout
         if "--print-rpath" in argv
         else b""
     )
@@ -39,8 +39,8 @@ def observe(fixtures, original, out, request, named, numeric):
     assert tags.get(helpers["FLAGS"], 0) == original_tags.get(helpers["FLAGS"], 0) | (
         helpers["NODEFLIB"] if numeric else 0
     )
-    previous_path = moved.run(helpers["selected"], "--print-rpath", original).stdout
-    assert moved.run(helpers["selected"], "--print-rpath", out).stdout == (
+    previous_path = moved.run(helpers["baseline"](), "--print-rpath", original).stdout
+    assert moved.run(helpers["baseline"](), "--print-rpath", out).stdout == (
         (request + "\n").encode() if named else previous_path
     )
     base = moved.FIXED.copy()
@@ -205,7 +205,7 @@ if __name__ == "__main__":
                 natives.append(helpers["build"](build_dir, demand))
         editors = {
             "upstream": fixtures / "upstream",
-            "selected": helpers["selected"],
+            "selected": helpers["baseline"](),
             "uniform": natives[0],
             "demand": natives[1],
         }

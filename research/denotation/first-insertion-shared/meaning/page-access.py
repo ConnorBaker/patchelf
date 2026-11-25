@@ -102,7 +102,7 @@ def gnu_controls(work, demand):
     moved.run("cc","-nostdlib","-shared","-fPIC","-Wl,-soname,"+so,"provider.c","-o",workspace/"lib"/so,cwd=workspace)
     records = {}
     for spare in [1,4]:
-        result = old["gnu"](workspace,{"release":helpers["selected"],"candidate":demand},spare)
+        result = old["gnu"](workspace,{"release":helpers["baseline"](),"candidate":demand},spare)
         assert result["release"] == result["candidate"]
         records[spare] = {"original":result["original"]["file"], "commands":sorted(result["release"]),
                           "readings":hashlib.sha256(json.dumps(result["release"],sort_keys=True).encode()).hexdigest()}

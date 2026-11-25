@@ -26,11 +26,11 @@ def callbacks(data):
 
 
 def check(fixtures, work):
-    moved, editor = h["moved"], h["selected"]
+    moved, editor = h["moved"], h["baseline"]()
     receipt = json.loads((here / "interaction.json").read_text())
     assert moved.sha(editor) == receipt["editors"]["selected"]
     (work / "Check.lean").write_text(lean)
-    lib = h["s"]["ROOT"] / "editor/.lake/build/lib/lean"
+    lib = editor.parents[1] / "lib/lean"
     for name in ["vexe", "zlib-first"]:
         src, out = fixtures / name, work / "out"
         assert moved.sha(src) == receipt["subjects"][name]["source"]

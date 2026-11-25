@@ -100,6 +100,7 @@ def check(candidate, native):
                 assert subprocess.check_output([native, "--print-rpath", grown], env=env) == b"uninstalled\n"
                 print("in-place --set-rpath uninstalled 0", hashlib.sha256(grown.read_bytes()).hexdigest(), flush=True)
         runpy.run_path(str(HERE.parent / "source/replay.py"))["run"](native, observe=observe)
+        return hashlib.sha256(native.read_bytes()).hexdigest()
 
 
 if __name__ == "__main__":

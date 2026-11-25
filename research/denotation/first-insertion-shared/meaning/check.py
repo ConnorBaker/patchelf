@@ -1,5 +1,9 @@
 """Compare a uniform placement and a placement determined by the requested observation."""
 import argparse
+import atexit
+from functools import cache
+import io
+import tarfile
 import json
 from pathlib import Path
 import os
@@ -15,7 +19,25 @@ build = runpy.run_path(str(HERE / "build.py"))["build"]
 roles = runpy.run_path(str(HERE.parents[1] / "first-runpath/joint/roles/check.py"))
 s, joint, moved, installed = [roles[k] for k in ("source","joint","moved","installed")]
 run, directory = moved.run, s["h"]["directory"]
-selected = s["ROOT"] / "editor/.lake/build/bin/patchelf"
+@cache
+def baseline():
+    """Use the exact release against which these experiments were recorded."""
+    expected = "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff"
+    native = Path("editor/.lake/build/bin/patchelf")
+    current = s["ROOT"] / native
+    if current.is_file() and moved.sha(current) == expected:
+        return current
+    scratch = tempfile.TemporaryDirectory(prefix="patchelf-first-insertion-reference-")
+    atexit.register(scratch.cleanup)
+    work = Path(scratch.name)
+    snapshot = subprocess.check_output(["git", "archive", s["release"], "editor"], cwd=s["ROOT"])
+    with tarfile.open(fileobj=io.BytesIO(snapshot)) as files:
+        files.extractall(work, filter="data")
+    env = os.environ | {"PATH": str(s["h"]["SDK"]) + ":" + os.environ["PATH"]}
+    subprocess.run(["lake", "build", "patchelf"], cwd=work/"editor", env=env, check=True, stdout=subprocess.DEVNULL)
+    assert moved.sha(work/native) == expected
+    return work/native
+
 FLAGS, NODEFLIB = 0x6ffffffb, 2048
 libdir = "/lib/aarch64-linux-gnu"
 
@@ -101,7 +123,7 @@ def check(w, exe, name):
         assert run(src,env=moved.FIXED).stdout == b"42"
         owner, old = table(src)
         assert tag not in dict(old) and 13 in dict(old)
-        refused = attempt(selected,src,out,[cmd])
+        refused = attempt(baseline(),src,out,[cmd])
         assert "error" in refused
         edit = attempt(exe,src,out,[cmd])
         elected, fresh = table(out)
@@ -143,7 +165,7 @@ def check(w, exe, name):
                               "ordinary_edit_with_enrollment":rejection}
     src = w/"existing-flags"
     assert dict(table(src)[1])[FLAGS] == 1 and run(src,env=moved.FIXED).stdout == b"42"
-    released = attempt(selected,src,w/"release-out",["--no-default-lib"])
+    released = attempt(baseline(),src,w/"release-out",["--no-default-lib"])
     prior = attempt(exe,src,out,["--no-default-lib"])
     assert "file" in prior and prior == released
     _, old = table(src)
@@ -178,7 +200,7 @@ def check(w, exe, name):
                     assert run(exe,"--print-rpath",out).stdout == (args[1]+"\n").encode()
                 got["pool"] = [dict(table(f)[1])[5] for f in (src,out)]
             got["direct_realization"] = inspect(exe,src,"flag" if label=="num" else "name","" if label=="num" else args[1])
-            got["released"] = attempt(selected,src,w/"release-out",args)
+            got["released"] = attempt(baseline(),src,w/"release-out",args)
             cases[label] = got
         result["alignment"][src.name] = {"source":moved.sha(src),"cases":cases}
     for force in (False,True):
