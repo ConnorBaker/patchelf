@@ -15,9 +15,9 @@
       "editor/Editor/ResolutionNote.lean": "a55f48b5f667128f4118d4dc4c69d8ea2f4f37f274da286b8084d75af1f29986",
       "editor/Editor/ResolutionSearch.lean": "bc7cea4dbca877bc72704e719aa50d3d04dd1536b73e83196ae2a5cc14f37032",
       "editor/Editor/ResolutionView.lean": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
-      "editor/Editor/SearchPath.lean": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
-      "editor/Editor/SearchPath/FirstProvider.lean": "66e9eb4ce8cbd02a7697a0ca53a9afb43452bb25e7aab1ab161a9f5fe1e1ac35",
-      "editor/Editor/SearchPath/Selection.lean": "ddf73a2d23958b0faa073e3eda4bc31ada201da8f17cf2a262c5e3dba1bef057",
+      "editor/Editor/SearchPath.lean": "8b091aae7a3bcc7cfd5e21db08288b218ba78b2f5ef94cfb434b9235083ee2e5",
+      "editor/Editor/SearchPath/FirstProvider.lean": "718976e0be7c4a6eb5fd5f251205f49655fbba4c26f310662332c2b459bc2604",
+      "editor/Editor/SearchPath/Selection.lean": "094fbccbc6052e60001dcdd76c6774ff2ff3d7ebcf8c4eb13140359ccc3deb28",
       "editor/Editor/Section.lean": "acc2ad170cf5a5c6bb1a4526d8ba40686d6cbf88399e6819df5e4ed3a9136840",
       "editor/Editor/Stack.lean": "2778e87410640d5aa7302e82eb7dffc038c01feac80692fa6fce0f8e5426010e",
       "editor/Editor/StringPool.lean": "1bf01a4954872233644ed2677906dcf51ca884b4ea9dde2e18e503d24a0ae37d",
@@ -32,11 +32,11 @@
       "editor/lakefile.lean": "60b6abe74c0a71e8bd13679ab5f9991de7d077686f55c92bba0863fadb8aa87b",
       "editor/lean-toolchain": "11c697aebe5b539d74f5069e497a588e7dfab1c4eeb74313f28357e351c55ca3"
     },
-    "compact_identity": "Selected native and checked upstream sources bind the complete fixed-PATH suite, the zsh subset, and the LLD version-definition case.",
-    "compact_source_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "compact_proof_distribution_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "compact_maintained_tests_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "compact_maintained_tests_tree": "f29e1026cf4c6e958f38d3a6371e272dd9e9ecfe"
+    "compact_identity": "Selected SHRINK fold checked against the full fixed, zsh and LLD profiles on the same configured upstream tools as its predecessor.",
+    "compact_source_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "compact_proof_distribution_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "compact_maintained_tests_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "compact_maintained_tests_tree": "bb379c2b424a66405c4f1f37a9e13c813de6f849"
   },
   "host": {
     "os": "Ubuntu 24.04.5 LTS",
@@ -63,27 +63,26 @@
   },
   "replay": {
     "commands": [
-      "python3 -B research/compact-editor/active-table-source/lld-first/release-ledger/full-fixed.py editor/.lake/build/bin/patchelf /path/to/full-fixed.json.gz",
-      "Replay the 48-script ordinary profiles with the occurrence-review/ordinary.py recipe.",
-      "Replay the 15 supplemental fixed-PATH scripts and separate LLD version case with occurrence-suite-extra/replay.py.",
+      "Run release-ledger/full-fixed.py BASELINE_NATIVE /path/to/full-fixed.json.gz --candidate CANDIDATE_NATIVE --candidate-source 10bfd8e4e809cff2f68263ddd231ad6f2e920dca using the 4533b4dbc predecessor.",
+      "The zsh profile uses the published version-release/ordinary.py shell recipe and ordinary-scripts.txt. The LLD case uses version-package/replay.py report(). Supply these same three native executables.",
       "Run python3 -B research/compact-editor/resolution-note/repeat/replay.py --status to authenticate the selected reports and release."
     ],
-    "notes": "The full fixed run restores and checks all 105 tracked test files. Separate receipts identify the historical 48- and 15-script fixtures and C++ binaries."
+    "notes": "Rebuild from the pinned upstream source and test tree. The complete-run and supplementary receipts include the per-role logs and Automake records."
   },
   "executables": {
     "cpp": {
-      "sha256": "8a15c531aab1b6de8b857b3cbdebe06a500113c2dca334fe5eab54ccfc2ee33f",
+      "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
       "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-      "scope": "48-script fixed and zsh runs"
+      "scope": "Full fixed, zsh and LLD runs"
     },
     "compact": {
-      "bytes": 8918568,
-      "sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff"
+      "bytes": 8919264,
+      "sha256": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f"
     },
     "version_definition_cpp": {
       "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
       "source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-      "scope": "15-script fixed and one-script LLD runs"
+      "scope": "Forced LLD profile"
     },
     "full_fixed_cpp": {
       "sha256": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
@@ -130,24 +129,8 @@
         "total": 74
       }
     },
-    "scope": "Full fixed-PATH run of every distinct script on the selected Lean and pinned C++ binaries. The 75-entry tally counts empty-note.sh twice. The earlier disjoint 48- and 15-script runs, zsh subset, and forced-LLD run retain their own profiles.",
+    "scope": "The full fixed-PATH profile ran all 74 distinct scripts, with empty-note.sh occurring twice in the 75-entry inventory. The zsh and LLD profiles ran separately on the same three executables.",
     "actual_automake_runs": {
-      "packaging_fixed": {
-        "candidate": {
-          "PASS": 47,
-          "FAIL": 0,
-          "SKIP": 1,
-          "total": 48,
-          "make_exit": 0
-        },
-        "reference": {
-          "PASS": 47,
-          "FAIL": 0,
-          "SKIP": 1,
-          "total": 48,
-          "make_exit": 0
-        }
-      },
       "packaging_zsh": {
         "candidate": {
           "PASS": 48,
@@ -161,22 +144,6 @@
           "FAIL": 0,
           "SKIP": 0,
           "total": 48,
-          "make_exit": 0
-        }
-      },
-      "additional_fixed": {
-        "candidate": {
-          "PASS": 12,
-          "FAIL": 0,
-          "SKIP": 3,
-          "total": 15,
-          "make_exit": 0
-        },
-        "reference": {
-          "PASS": 12,
-          "FAIL": 0,
-          "SKIP": 3,
-          "total": 15,
           "make_exit": 0
         }
       },
@@ -251,14 +218,14 @@
     "generated_fixtures": "The full fixed and two older fixed runs each record all 191 fixture members."
   },
   "baseline": {
-    "git_object": "ad54bbbe1c35be9867a3e589302e2c02afc3aff7:editor/tests/upstream-suite.json",
-    "sha256": "4c823079de913e593c94a641ee691ee09263e32fe55f89725d67546ee84c68b6",
-    "native_sha256": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
-    "scope": "The previous selected fixed, zsh and LLD verdicts remain in the source-bound ledger at this revision."
+    "git_object": "56eb25159:editor/tests/upstream-suite.json",
+    "sha256": "681ab7e47532f6258456051a1ce5c4e5cf60887ec410874aa7e94f2ee002af92",
+    "native_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "scope": "Source-bound complete ledger for the previous selected release."
   },
   "changes_from_baseline": {
     "named_verdicts": {},
-    "scope": "The existing 63 fixed-PATH, 48 zsh and separate LLD verdicts retain their earlier outcomes. The complete fixed-PATH run supplies outcomes for another 11 names."
+    "scope": "The previous and selected Lean executables agreed by script on all 74 fixed-PATH, 48 zsh and forced-LLD runs."
   },
   "official_prebuilt_sources": {
     "page_size": 4096,
@@ -792,7 +759,7 @@
       }
     ],
     "editor_source": "4d139b33c6c0ae8bd543bc525159c6a215110969",
-    "scope": "Historical observation on its recorded editor source and digest."
+    "scope": "Historical package observations on the identified earlier binary. Historical observation on its recorded editor source and digest."
   },
   "installed_debug": {
     "source": "/home/connorbaker/.mamba/envs/handheld/lib/libzstd.so.1.5.7",
@@ -1072,7 +1039,7 @@
     },
     "editor_sha256": "add0dd106e7f6b4a04ace92f11de15a97720896049c55f35376699424bc7ebd5",
     "editor_source": "e8465c6c1659137cc1720aa28d5beb486b870019",
-    "scope": "Historical observation on its recorded editor source and digest."
+    "scope": "Historical package observations on the identified earlier binary. Historical observation on its recorded editor source and digest."
   },
   "cases": [
     [
@@ -1522,7 +1489,7 @@
   ],
   "supplementary_evidence": {
     "previous_resolution_note_suite": "../../research/compact-editor/resolution-note/official-suite/README.md",
-    "scope": "The complete fixed run covers all 74 distinct upstream scripts. The ordinary zsh and forced-LLD runs have their own verdicts. The maintained current-source package run records 251 subprocesses. Historical test and package evidence retains its original binary identities.",
+    "scope": "The selected native and its predecessor each ran all fixed-PATH scripts, the ordinary zsh subset, the LLD case, and the maintained package comparison with i386, ARM, armeb and AArch64 big-endian guests. Earlier package-specific receipts retain their recorded native identities.",
     "previous_symbol_rename_suite": "../../research/compact-editor/rename-lookup/public-command/README.md",
     "previous_package_options_suite": "../../research/compact-editor/package-options/README.md",
     "previous_path_consumers_suite": "../../research/compact-editor/path-consumers/README.md",
@@ -1577,14 +1544,14 @@
     "previous_folded_resolver": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/56b4093d.json.gz",
     "previous_ordered_windows_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/7913bdc4.json.gz",
     "previous_assignment_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/37f2143c.json.gz",
-    "current_command": "../../research/compact-editor/active-table-source/lld-first/occurrence-review/ordinary/ordinary.json.gz",
-    "current_receipt": "../../research/compact-editor/active-table-source/lld-first/release-ledger/complete-receipt.json.gz",
-    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-version-occurrences.json",
-    "version_definitions": "../../research/compact-editor/active-table-source/lld-first/occurrence-suite-extra/receipt.json.gz",
+    "current_command": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-fixed.json.gz",
+    "current_receipt": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-suite.json.gz",
+    "current_proof_distribution": "../../research/compact-editor/resolution-note/repeat/direct-shrink-fold.json",
+    "version_definitions": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-profiles.json.gz",
     "previous_selected_receipt": "../../research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/291f10ad.json.gz",
     "previous_selected_proof": "../../research/compact-editor/resolution-note/repeat/direct-named-path.json",
-    "current_maintained": "../../research/compact-editor/active-table-source/lld-first/occurrence-suite-extra/maintained.json.gz",
-    "current_maintained_sha256": "a633dce598558e6a5e94cc4f6174939f2a814fe222945cef1fc5e4994c9406ea"
+    "current_maintained": "../../research/compact-editor/active-table-source/lld-first/release-ledger/shrink-maintained.json.gz",
+    "current_maintained_sha256": "50d2edfe58b22885e13ead8a1a7bd4a6594154ab3d2fb89121cda3858bb2a3f8"
   },
   "historical_complete_fixed": {
     "ledger": "e303534e837e057d9f5983e5a759ab773e980dc4:editor/tests/upstream-suite.json",

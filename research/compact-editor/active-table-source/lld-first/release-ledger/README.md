@@ -1,6 +1,20 @@
 # Selected upstream script results
 
-The selected executable comes from `4533b4dbccd45caad9a0160486193bf38e8fc1ff` and has SHA-256 `d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff`. The two upstream builds use master `2b4b49d36b62690860414dd127f567be4f1f3208`. The ordinary and supplemental reports identify their own reference executables and fixtures. [Combined receipt](receipt.json.gz) · [Ordinary source and replay](../occurrence-review/README.md) · [Supplemental source and replay](../occurrence-suite-extra/README.md)
+The complete fixed-PATH run compared the Lean SHRINK release `10bfd8e4e`, its predecessor `4533b4dbc` and C++ `2b4b49d36` on the same upstream fixtures. Lean SHA-256 `9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f` reproduced every predecessor verdict. The earlier technical profile with 63 observed names is preserved below. [Release packet](shrink-suite.json.gz) · [Previous complete fixed run](complete-receipt.json.gz)
+
+| Profile | Distinct scripts | Both Lean binaries | C++ |
+| --- | ---: | --- | --- |
+| Full fixed PATH | 74 | 63 pass, 1 fail, 10 skip | 64 pass, 10 skip |
+| Ordinary with zsh and zpty | 48 | 48 pass | 48 pass |
+| Version definitions with LLD 22 | 1 | 1 fail | 1 pass |
+
+`invalid-elf.sh` distinguishes Lean and C++ in the full fixed run. With LLD available the Lean releases both refuse the first RUNPATH edit in `verdef-relocate.sh`. Counting `empty-note.sh` twice, as the upstream list does, adds one pass to each 75-entry total. The host profile provides 25 successful property cases in 33 attempts at seed 2085591. The maintained harness also ran with four QEMU guest targets and the Nix scanner. The 251 recorded package-test subprocesses agree between the two Lean binaries. [Fixed Automake logs](shrink-fixed.json.gz) · [zsh and LLD results](shrink-profiles.json.gz) · [Maintained package and guest runs](shrink-maintained.json.gz)
+
+From the repository root, run `python3 -B research/compact-editor/resolution-note/repeat/replay.py --status` to check the current plan and receipts. The fixed-profile reproducer accepts the original selected native, an output filename, and a candidate source/native pair. The verifier checks each actual script outcome and test membership against the pinned upstream tree. [Fixed replay](full-fixed.py) · [Verifier](verify.py) · [Current ledger](../../../../../editor/tests/upstream-suite.json)
+
+## Historical partial profiles on the version-occurrence release
+
+The executable in these historical profiles comes from `4533b4dbccd45caad9a0160486193bf38e8fc1ff` and has SHA-256 `d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff`. The two upstream builds use master `2b4b49d36b62690860414dd127f567be4f1f3208`. The ordinary and supplemental reports identify their own reference executables and fixtures. [Combined receipt](receipt.json.gz) · [Ordinary source and replay](../occurrence-review/README.md) · [Supplemental source and replay](../occurrence-suite-extra/README.md)
 
 | Profile | Actual scripts | Selected Lean | Upstream |
 |---|---:|---|---|

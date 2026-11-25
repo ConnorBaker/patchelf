@@ -4,12 +4,12 @@
   "whole_goal_complete": false,
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
-    "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "binary": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "source": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "binary": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
     "entry": "../editor/Main.lean",
     "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
     "suite": "../editor/tests/upstream-suite.json",
-    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/complete-receipt.json.gz",
+    "suite_receipt": "compact-editor/active-table-source/lld-first/release-ledger/shrink-suite.json.gz",
     "spellings_recognized": 34,
     "upstream_spellings": 34,
     "upstream_tests": {
@@ -33,10 +33,10 @@
       ],
       "distinct_script_names": 74,
       "distinct_tested": 74,
-      "scope": "Full fixed-PATH run of every distinct script on the selected Lean and pinned C++ binaries. The 75-entry tally counts empty-note.sh twice. The earlier disjoint 48- and 15-script runs, zsh subset, and forced-LLD run retain their own profiles.",
+      "scope": "The full fixed-PATH profile ran all 74 distinct scripts, with empty-note.sh occurring twice in the 75-entry inventory. The zsh and LLD profiles ran separately on the same three executables.",
       "version_definitions": {
-        "receipt": "compact-editor/active-table-source/lld-first/occurrence-suite-extra/receipt.json.gz",
-        "sha256": "8115a86aa4c644083360d1e1d74cc4beac311684a96c6e83173529a2fb19a573",
+        "receipt": "compact-editor/active-table-source/lld-first/release-ledger/shrink-profiles.json.gz",
+        "sha256": "d8835ae0feaf1938fd3a79b1f04167004a03c5f57c8deb2345d3513bcf86f655",
         "cpp_native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
         "lld": {
           "lean": "FAIL",
@@ -45,8 +45,8 @@
       }
     },
     "cost": {
-      "ordinary_lean": 4185,
-      "lean_with_registered_proofs": 7308,
+      "ordinary_lean": 4187,
+      "lean_with_registered_proofs": 7278,
       "registered_names": 37,
       "distinct_statements": 36,
       "native_c": 120,
@@ -54,9 +54,9 @@
       "python_test_files": 25,
       "maintained_python_test_lines": 4789,
       "direct_proof_package_support": 125,
-      "total_editor_and_direct_proof_package": 7571,
+      "total_editor_and_direct_proof_package": 7541,
       "ordinary_toolchain_and_lock": 6,
-      "total_with_direct_release_authentication": 7697,
+      "total_with_direct_release_authentication": 7667,
       "native_language": "C++",
       "maintained_test_fixture_c_lines": 35,
       "production_reader_migration": {
@@ -65,17 +65,18 @@
         "direct_plus_this_proof": 7875,
         "direct_plus_this_proof_and_replay": 7921,
         "evidence": "compact-editor/active-table-source/lld-first/occurrence-inclusion/production.md",
-        "scope": "Adds the all-input migration guarantee from the previous production reader to the direct release. Uses the original source extracted from Git. The separate proof for an intermediate comparison reader and native package fixtures are excluded."
+        "scope": "Historical comparison cost recorded on the version-occurrence release. Adds the all-input migration guarantee from the previous production reader to the direct release. Uses the original source extracted from Git. The separate proof for an intermediate comparison reader and native package fixtures are excluded.",
+        "historical_source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff"
       }
     },
-    "proof_release": "compact-editor/resolution-note/repeat/direct-version-occurrences.json",
+    "proof_release": "compact-editor/resolution-note/repeat/direct-shrink-fold.json",
     "remaining_official_failures": [
       "invalid-elf.sh"
     ],
-    "proof_distribution": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "suite_receipt_sha256": "e6f19f8a4545141208ead34a2071905b8b2453d063ba022e4706a7406de04444",
-    "maintained_tests_commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-    "maintained_run_scope": "All 238 child-process records matched on the preceding package driver. Four packaging groups on the current source ran 251 subprocesses using the selected native.",
+    "proof_distribution": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "suite_receipt_sha256": "4c955005394891915afe222b030aeef363ab509a3410615133bbf78ec4f93eb4",
+    "maintained_tests_commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+    "maintained_run_scope": "On the source-matched released test tree, all 251 records matched the preceding binary, including 52 editor and six Nix scanner calls. The complete host and guest-enabled comparisons passed on both.",
     "conda_package": {
       "source": "compact-editor/active-table-source/lld-first/conda-release/README.md",
       "receipt": "compact-editor/active-table-source/lld-first/conda-release/result.json.gz",
@@ -83,11 +84,11 @@
       "scope": "Same inputs and prefix for each of three tools. The four default Conda fixup invocations produced byte-identical installed executable and library. Move, provider withdrawal, restore and reinstall yielded 73, 127, 73 and 73."
     },
     "targeted_test": {
-      "packet": "compact-editor/active-table-source/lld-first/occurrence-suite-extra/maintained.json.gz",
-      "commit": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
-      "same_binary_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "packet": "compact-editor/active-table-source/lld-first/release-ledger/shrink-maintained.json.gz",
+      "commit": "10bfd8e4e809cff2f68263ddd231ad6f2e920dca",
+      "same_binary_sha256": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
       "file": "../editor/tests/relocated_package.py",
-      "scope": "All 238 child-process records matched on the preceding package driver. Four packaging groups on the current source ran 251 subprocesses using the selected native."
+      "scope": "On the source-matched released test tree, all 251 records matched the preceding binary, including 52 editor and six Nix scanner calls. The complete host and guest-enabled comparisons passed on both."
     },
     "qualified_wheel": {
       "source": "compact-editor/shared-path-inventory/ordered-resident/shared-file/write-windows/shared-readers/README.md",
