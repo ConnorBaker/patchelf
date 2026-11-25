@@ -1,0 +1,45 @@
+{
+  "native": "321bfcbc49efb6731ba7a4b080e02c4bee8984581732316c6d9c98acfb498eaa",
+  "cases": {
+    "vexe-lld": {
+      "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "emitted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+      "root": 2230592,
+      "before": {
+        "bounded": "<absent>",
+        "debug": 2230616,
+        "same_live_pointer": true,
+        "versioned_value": 42
+      },
+      "after": {
+        "bounded": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "debug": 2230616,
+        "same_live_pointer": true,
+        "versioned_value": 42
+      }
+    },
+    "reader": {
+      "original": "8cae073e7b2ea5886557a2c06fd8a20c67784f0b4b0c525a145b26c06cd5b18f",
+      "emitted": "5345babd33d74e3c9fbd9fe71826a479c26f6acedb5a339005acf202588fd12c",
+      "root": 2231280,
+      "before": {
+        "bounded": "<absent>",
+        "debug": 2231304,
+        "same_live_pointer": true,
+        "versioned_value": 42,
+        "compiled": "0x220bf0",
+        "active": "0x220bf0",
+        "both_paths": ""
+      },
+      "after": {
+        "bounded": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+        "debug": 2231304,
+        "same_live_pointer": true,
+        "versioned_value": 42,
+        "compiled": "0x220bf0",
+        "active": "0x220bf0",
+        "both_paths": "/lib/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      }
+    }
+  }
+}
