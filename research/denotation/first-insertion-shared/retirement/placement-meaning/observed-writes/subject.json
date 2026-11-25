@@ -1,0 +1,66 @@
+{
+  "base": "84afd16543d37709cacffd22b4c649c59af77f24",
+  "subjects": {
+    "tag": {
+      "native": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+      "files": 78,
+      "lines": 8361,
+      "bytes": 474618,
+      "registered_changed_sources": {
+        "Editor/Header.lean": "55048068547978d4b7524c629060687ccad1c7f97265476093290735bebb97e6",
+        "Editor/FirstRunpath.lean": "e139316a3f6ac6e72bb8870ac2b698ada9191c2eed54d666963650a4e12058a7",
+        "proofs/Audit.lean": "a9daf2bad4206990e11a9a2c325d8672b608daf2ba89c563989a677f52e15c2b",
+        "proofs/CallbackSource.lean": "01d5eecdcb02f7d67e852b34ec125f5829e4828bbe8776f881624f168ed9ba87",
+        "proofs/CallbackPublic.lean": "4201dde46bc05923cedd1dc5ed4b8ff3c118611174e9323c5527b5e6986bd760"
+      }
+    },
+    "intermediate": {
+      "native": "552e6e713310ed3724e82832eea496132d533ad8c5994fb058aad8fe7726a677",
+      "files": 78,
+      "lines": 8417,
+      "bytes": 478115,
+      "registered_changed_sources": {
+        "Editor/Header.lean": "6170126d29213ec230974b485a9e60034e6951c5abb6d59f01e2b17fe9eef547",
+        "Editor/FirstRunpath.lean": "5172dd2026fafffa4e47ca6afbf2ed662277565effaf2a54a32250cce19bf284",
+        "proofs/Audit.lean": "a86af35e6ed1c0e37ec06628f212b908666336bbbd32e8e007e6a1365377bc02",
+        "proofs/CallbackSource.lean": "7a0cb27a7db0a9789f3c18702ad147a967c4a217fc5ca3aa46dafac49af207d3",
+        "proofs/CallbackPublic.lean": "ec0cc79cbb6d9ce19c2fd9269ca1490bf3f3e3ecf19e01f229aff04fb5c34340"
+      }
+    },
+    "candidate": {
+      "native": "dbe06faf9a1090045d0b702590e3ee0f88fcfef3bd6a988f9ad55ae4925ddd61",
+      "files": 78,
+      "lines": 8427,
+      "bytes": 478659,
+      "registered_changed_sources": {
+        "Editor/Header.lean": "aac0202f2cccb359f6c3e5a0bc2e61e08f9185057871ee68c507ce20167bf235",
+        "Editor/FirstRunpath.lean": "b855bcaafb2bb43fb1ae8c61f7325a2aad0178196d69992b9a2170bef6c21afd",
+        "proofs/Audit.lean": "a86af35e6ed1c0e37ec06628f212b908666336bbbd32e8e007e6a1365377bc02",
+        "proofs/CallbackSource.lean": "7a0cb27a7db0a9789f3c18702ad147a967c4a217fc5ca3aa46dafac49af207d3",
+        "proofs/CallbackPublic.lean": "ec0cc79cbb6d9ce19c2fd9269ca1490bf3f3e3ecf19e01f229aff04fb5c34340"
+      }
+    }
+  },
+  "patches": {
+    "candidate.patch": "28a281c486b4c4c085b2231c66b10ea069a78ad5c2ef14db8707b1163e9130b1",
+    "mapped-values.patch": "2737b444630b92e960d4b98a561de12922d0a17d04cee94c867ea3ea72b68316",
+    "retire-projections.patch": "affdae053e21cbd508e5a33333db08f1f57d5ab5a9aef24830695283eea60896",
+    "tails.patch": "eb53b3c1c709438b92610f1beba135910f24953e5e6ed295cbc45a5de19ac060"
+  },
+  "receipts": {
+    "ablation.json.gz": "f0e38748f07fd1a9f3e342548b7a9e0b157c9dc221875cef256dec35f627c5c9",
+    "results.json.gz": "a19ca140da5bbc5a3cd3e81dfc937ba3b0978903fae60f81ed7651f09ccfe8a7",
+    "linux-tails.json": "515022748baf698e767dcbc5cd786e04ad9340d5aaa58a65795370eedfdd970c"
+  },
+  "fresh_audit_exit": 0,
+  "lake_jobs": 154,
+  "tail_controls": [
+    "RX partial BSS identical backing: true",
+    "RX partial BSS changed backing: false",
+    "RW partial BSS changed backing: true",
+    "partial EOF equals explicit zero: true",
+    "partial EOF distinguishes explicit nonzero: false",
+    "whole page past EOF: false",
+    "anonymous BSS after last file page: true"
+  ]
+}

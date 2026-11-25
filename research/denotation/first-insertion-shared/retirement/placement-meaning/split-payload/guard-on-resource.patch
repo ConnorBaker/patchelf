@@ -1,0 +1,151 @@
+--- a/Editor/FirstRunpath.lean
++++ b/Editor/FirstRunpath.lean
+@@ -25,6 +25,7 @@
+   va : Nat
+   legacy : Nat
+   writes : Writes
++  ranges : List Area
+   alignment : Nat
+   pageAligned : alignment ∣ page
+   nextAligned : alignment ∣ next
+@@ -119,10 +120,17 @@
+       ws := ws ++ [put s.base (f.rowAddress false) a,put s.base (f.rowOffset false) o,
+         put s.base (f.rowSize false) n,put s.base (f.rowAlignment false) alignment]
+     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
+-  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,earlier ++ ws,align,Nat.dvd_mul_left _ _,Nat.dvd_mul_left _ _⟩
++  return ⟨page,l.file.stop,next,arr.file.pos,arr.file.len,arr.va,fini,earlier ++ ws,support.ranges,align,Nat.dvd_mul_left _ _,Nat.dvd_mul_left _ _⟩
++
++/-- Re-elect both sets of program headers before reading original address subscriptions. -/
++def keepsReaders (src : ByteArray) (out : View) (ranges : List Area) : Except String Bool := do
++  let (_,old) ← Section.rows src true
++  let (_,fresh) ← Section.rows out true
++  return (pageSizes.filter (compatible old)).all fun page => keepsInitial (.source src) out old fresh page ranges
+ 
+ def Resource.finish (r : Resource) (src path : ByteArray) (pathTag : Nat) : Except String ByteArray := do
+   let out := emit (r.base src) r.writes
++  unless ← keepsReaders src (.source out) r.ranges do throw "changed enrolled mapped bytes"
+   let old ← observe src
+   let fresh ← observe out
+   unless fresh.filter (·.1 != .dynamic pathTag) == old && fresh.filter (·.1 == .dynamic pathTag) == [(.dynamic pathTag,path)] &&
+--- a/Editor/Header.lean
++++ b/Editor/Header.lean
+@@ -152,6 +152,34 @@
+         let ⟨lo,hi⟩ := intersection (r.pos...r.stop) (a...endFile)
+         if lo < hi then spans := ⟨off+(lo-a),hi-lo⟩ :: spans
+   return unionAreas spans
++
++/-- These addresses partition each LOAD's mapping and its transition to zero fill. -/
++private def mappingCuts (ps : Array Entry) (page : Nat) : List Nat :=
++  ps.toList.flatMap fun p => if p.kind == 1 && p.extent > 0 then
++    [p.va/page*page,p.va+p.file.len,(p.va+p.extent+page-1)/page*page] else []
++
++/-- On one partition cell, an empty byte string represents implicit zero fill. -/
++private def initialCell (v : View) (ps : Array Entry) (page lo hi : Nat) : Option (Option ByteArray) := do
++  let some p := pageOwner ps page lo | return none
++  if p.info &&& 4 == 0 then return none
++  guard (p.file.len ≤ p.extent)
++  if p.file.len == 0 || (p.file.len < p.extent && p.va+p.file.len ≤ lo) then return some .empty
++  let off ← fileOrigin p page lo hi
++  guard (off+(hi-lo) ≤ v.size)
++  return some (v.read off (off+(hi-lo)))
++
++/-- Compare original subscriptions at the same virtual addresses in one page-size world. -/
++def keepsInitial (src out : View) (old fresh : Array Entry) (page : Nat) (spans : List Area) : Bool :=
++  let cuts := (mappingCuts old page ++ mappingCuts fresh page).mergeSort
++  compatible fresh page && spans.all fun a =>
++    let bounds := a.pos :: cuts.filter (fun x => a.pos < x && x < a.stop) ++ [a.stop]
++    (bounds.zip bounds.tail).all fun (lo,hi) => Id.run do
++      if lo == hi then return true
++      return match initialCell src old page lo hi, initialCell out fresh page lo hi with
++      | some none, some none => true
++      | some (some x), some (some y) => x == y || x.isEmpty && y.data.all (· == 0) || y.isEmpty && x.data.all (· == 0)
++      | _,_ => false
++
+ 
+ def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool :=
+   filePagesWith ps page (· == flags) pos va len
+--- a/proofs/Audit.lean
++++ b/proofs/Audit.lean
+@@ -66,7 +66,7 @@
+     let info ← getConstInfo root
+     types := types ++ s!"{root}: {repr info.type}\n"
+   let digest ← IO.Process.run { cmd := "sha256sum" } (some types)
+-  unless digest.startsWith "cc595bb9df250608e65719ae7249742dc6560c22b1109b54c1dae53eb867524b " do throwError "callback publication types: {digest}"
++  unless digest.startsWith "6582a74f5746d64bf2bc3d0cdaf42cb9fd2ec29f48d3f8c34f76855bf5e457e3 " do throwError "callback publication types: {digest}"
+ 
+ example (args : List String) : mainBytes (args.map String.toUTF8) = main args := mainBytes_text args
+ 
+--- a/proofs/CallbackPublic.lean
++++ b/proofs/CallbackPublic.lean
+@@ -133,7 +133,12 @@
+   have noLayout : Option (PLift (∃ e, FirstRunpath.realize src path.toUTF8 (tag force) (page explicit) = .error e)) :=
+     match h : CallbackSource.acquire src path.toUTF8 (tag force) with
+     | .error e => some ⟨⟨e,by rw [FirstRunpath.realize,h]; rfl⟩⟩
+-    | .ok r => if ok : r.accepts (page explicit) then none
++    | .ok r => if ok : r.accepts (page explicit) then do
++        let v := Header.View.schedule (r.base src) r.writes
++        let ⟨changed⟩ ← verified ((CallbackSource.keepsReaders src v r.ranges).toOption = some false)
++        have bad : CallbackSource.keepsReaders src (.source (Header.emit (r.base src) r.writes)) r.ranges = .ok false := by
++          simpa only [v,Header.View.schedule_eq] using okOfSome changed
++        return ⟨⟨_,by rw [FirstRunpath.realize,h]; simp [bind,Except.bind,ok,CallbackSource.Resource.finish,bad]; rfl⟩⟩
+       else some ⟨⟨_,by rw [FirstRunpath.realize,h]; simp [bind,Except.bind,ok]; rfl⟩⟩
+   let ⟨failed⟩ ← noLayout
+   return ⟨by
+--- a/proofs/CallbackSource.lean
++++ b/proofs/CallbackSource.lean
+@@ -2,6 +2,7 @@
+ import Storage
+ import JointWords
+ import RootPath
++import FittingNames
+ open Editor Header Dynamic FileReading JointFile
+ open private Image imageAt image Image.operandQuery Image.references Image.operands Image.pool
+   Reference Reference.mk Operand.index readings readPath from Editor.Dynamic
+@@ -100,6 +101,15 @@
+   let d ← unique (ps.toList.filter (·.kind == 2)) "ambiguous DYNAMIC"
+   unique (ps.toList.filter fun p => p.kind == 1 && p.file.covers d.file) "ambiguous DYNAMIC LOAD"
+ 
++/-- Obtain subscriber addresses from the original symbol and relocation authorities. -/
++def enrolled (src : ByteArray) : Except String (List Area) := do
++  let (_,ps) ← Section.rows src true
++  let (_,ss) ← Section.rows src false
++  let dyn ← (← Section.inSections src ss).lookup ".dynamic".toUTF8
++  let some rs := protectedMemory src ps ss (some dyn) none (some (pageSizes.filter (compatible ps)))
++    | throw "unresolved original subscribers"
++  return rs
++
+ structure Offer (src path : ByteArray) (pathTag : Nat) (symbol : ByteArray := "exported_api".toUTF8) (request : Option Nat := none) where
+   layout : Resource
+   out : ByteArray
+@@ -108,6 +118,7 @@
+   owners : ∃ a b, dynamicOwner (.source src) = .ok a ∧ dynamicOwner (.source out) = .ok b ∧
+     b.file.pos+a.va = a.file.pos+b.va+(layout.next-layout.page) ∧
+     ∀ q, request = some q → (b.file.pos+a.va)%q = (a.file.pos+b.va)%q
++  readers : enrolled src = .ok layout.ranges ∧ keepsReaders src (.source out) layout.ranges = .ok true
+   inner : FirstRunpath.realize src path pathTag request = .ok out
+   pathRead : printPath? out = .ok (some path)
+   slots : Slots src out layout
+@@ -131,6 +142,10 @@
+   let ⟨a,oa⟩ ← Wheel.acquire (dynamicOwner (.source src))
+   let ⟨b,ob⟩ ← Wheel.acquire (dynamicOwner view)
+   let ⟨shift⟩ ← verified (b.file.pos+a.va = a.file.pos+b.va+(r.next-r.page))
++  let ⟨enroll,retained⟩ ← verified ((enrolled src).toOption = some r.ranges ∧
++    (keepsReaders src view r.ranges).toOption = some true)
++  have kept : keepsReaders src (.source out) r.ranges = .ok true := by
++    simpa only [view,View.schedule_eq] using okOfSome retained
+   let ⟨original,ho⟩ ← Wheel.acquire (observe src)
+   let ⟨fresh,hf⟩ ← Wheel.acquire (namesAt view)
+   have newNames : observe out = .ok fresh := by simpa only [view,View.schedule_eq,names_source] using hf
+@@ -152,9 +167,9 @@
+   let ⟨debug⟩ ← verified (debuggerSlot view = some va)
+   have inner : FirstRunpath.realize src path pathTag request = .ok out := by
+     rw [FirstRunpath.realize,hr]
+-    dsimp only [base,out] at newNames printed ⊢
+-    simp only [bind,Except.bind,accepted,Resource.finish,ho,newNames,printed,ret.1,ret.2,beq_self_eq_true,Bool.and_self,ite_true,pure,Except.pure]
++    dsimp only [base,out] at newNames printed kept ⊢
++    simp only [bind,Except.bind,accepted,Resource.finish,kept,ho,newNames,printed,ret.1,ret.2,beq_self_eq_true,Bool.and_self,ite_true,pure,Except.pure]
+   return ⟨r,out,rfl,placement r accepted,⟨_,_,oa,by simpa only [view,View.schedule_eq] using ob,shift,fun q h => by
+-    rw [shift]; exact placement r accepted q h _⟩,inner,printed,storage,⟨a,b,words,ha,by simpa only [view,View.schedule_eq] using hb,hw,members⟩,
++    rw [shift]; exact placement r accepted q h _⟩,⟨okOfSome enroll,kept⟩,inner,printed,storage,⟨a,b,words,ha,by simpa only [view,View.schedule_eq] using hb,hw,members⟩,
+     okOfSome before,by simpa only [view,View.schedule_eq] using okOfSome after,⟨_,_,ho,newNames,ret⟩,root,vread,⟨va,hd,by simpa only [view,View.schedule_eq] using debug⟩⟩
+ end CallbackSource

@@ -1,0 +1,28 @@
+
+private theorem step (x : Except String α) (f : α → Except String γ) (g : α → Except String β)
+    (k : β → Except String γ) (h : ∀ v, f v = g v >>= k) : (x >>= f) = (x >>= g) >>= k := by
+  rw [bind_assoc,funext h]
+private theorem choice (c : Prop) [Decidable c] (p q : Except String γ) (a b : Except String β)
+    (k : β → Except String γ) (h : p = a >>= k) (g : q = b >>= k) :
+    (if c then p else q) = (if c then a else b) >>= k := by split <;> assumption
+
+private theorem retry (p p' q q' : Except String Resource) : p = p' → q = q' →
+    (match p with | .ok r => (pure r : Except String Resource) | _ => q) = (match p' with | .ok r => .ok r | .error _ => q') := by
+  rintro rfl rfl; cases p <;> rfl
+
+set_option maxHeartbeats 1600000 in
+theorem factor (src path : ByteArray) (tag : Nat) :
+    acquire src path tag = (prepare src path tag >>= Attempts.run) := by
+  unfold acquire prepare
+  dsimp only
+  repeat' first | rfl | (apply step; intro v; try dsimp only) | apply choice
+  rename_i type machine ps ss sc dyn str ver arr pd l relro rows ptr size strva strsize verdef
+  generalize memorySupport src ps.snd ss.snd (some dyn) none (some (List.filter (compatible ps.snd) pageSizes)) = op
+  cases op <;> try dsimp only
+  all_goals repeat' first | rfl | (apply step; intro v; try dsimp only) | apply choice
+
+  all_goals simp only [Attempts.run,bind_assoc,pure_bind,Domain.run]
+  all_goals apply retry
+  all_goals repeat' first | rfl | (apply step; intro v; try dsimp only) | apply choice
+
+end FirstChoice

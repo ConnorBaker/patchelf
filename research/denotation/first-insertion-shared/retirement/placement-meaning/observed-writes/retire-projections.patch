@@ -1,0 +1,21 @@
+--- a/editor/Editor/FirstRunpath.lean
++++ b/editor/Editor/FirstRunpath.lean
+@@ -76,7 +76,7 @@
+     ps.all (fun p => p.kind != 1 || p.base == l.base || !(Area.mk p.va p.extent).overlaps ⟨va,gap⟩) do
+     throw "no same-page space before the finalization array"
+   let some support := memorySupport src ps ss (some dyn) none (some worlds) | throw "unresolved data readers"
+-  unless support.ranges.all (fun a => !(a.overlaps ⟨va,gap⟩)) do throw "registered reader in prefix"
++  unless support.destinations.all (fun a => !(a.overlaps ⟨va,gap⟩)) do throw "startup write in prefix"
+   unless [dyn,str,ver,arr].all (fun s => s.file.stop ≤ src.size && worlds.all fun q =>
+     filePagesWith ps q (fun flags => flags &&& 4 != 0) s.file.pos s.va s.file.len) do throw "source mapping disagrees"
+   for s in ss.filter (fun s => s.kind == 2 || s.kind == 11) do
+@@ -97,8 +97,7 @@
+     let pair := assignment str.file.len arr.va arr.file.len (va+defs.size) pool.size va tag pathTag
+     if let some r := pair then
+       let raw := prefixBytes f [r] .empty
+-      unless preserves src (fileReaders ps support.ranges) [(dyn.file.pos+i*16,raw)] &&
+-        support.destinations.all (fun a => !(a.overlaps ⟨dyn.va+i*16,16⟩)) do throw "observed dynamic operand"
++      unless support.destinations.all (fun a => !(a.overlaps ⟨dyn.va+i*16,16⟩)) do throw "startup write in dynamic operand"
+       ws := (delta+dyn.file.pos+i*16,raw)::ws
+   for s in ss do
+     let moved := if s.base == arr.base then some (arr.va-8,delta+arr.file.pos-8,arr.file.len+8)

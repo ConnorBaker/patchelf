@@ -1,5 +1,7 @@
 # Small executable ELF editor
 
+The current local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](../research/denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](../research/denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
+
 The Lean command edits the interpreter, SONAME, search paths and dependencies of ELF executables and libraries. It also handles OS ABI, executable stack, dynamic symbols and versions, default library search, debugger entries and the NixOS dependency-resolution note. Requests can operate on multiple files in argument order. The operation inventory lists the supported inputs, the file observations each command promises, and the scope of its proof. [Upstream operation inventory](../research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md)
 
 The release record gives the measured size of the executable and its registered proofs, the exact upstream revision, and the per-script test coverage. Measurements further down describe the revisions named alongside them. [Current release and open obligations](../research/current-plan.json)

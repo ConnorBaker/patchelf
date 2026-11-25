@@ -1,0 +1,278 @@
+{
+  "axioms": [
+    "'FirstChoice.factor' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FirstChoice.acquired' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FirstChoice.publishes' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FirstChoice.pageRefusal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FirstChoice.atGap' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'FirstChoice.noGap' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "cases": {
+    "later": {
+      "actual_gap": 512,
+      "exit": 0,
+      "explicit_page": null,
+      "gap": 768,
+      "input": "ae1a8abc35714e4c652d569076ccf04538d1c141a24431ba3a87fdb74a32cb05",
+      "native_output": "ed73d9b1ea0cb8e9f3933c9a9e4c3a618fb0a1ae3ed00d3c439b93316d3539c7",
+      "observed": "42 80 0",
+      "page_refusal": false,
+      "published": null,
+      "refusal": false,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [
+            512,
+            768,
+            1024,
+            1280,
+            1536,
+            1792,
+            2048,
+            2304
+          ],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": false,
+      "stderr": "",
+      "unranked": "b38075b384b6ce18a42ec7b979cffadd23444382caa91a6c0f0c02e557aa8f92",
+      "unranked_program": "42 80 0"
+    },
+    "load": {
+      "actual_gap": 512,
+      "exit": 0,
+      "explicit_page": null,
+      "gap": 512,
+      "input": "ae1a8abc35714e4c652d569076ccf04538d1c141a24431ba3a87fdb74a32cb05",
+      "native_output": "ed73d9b1ea0cb8e9f3933c9a9e4c3a618fb0a1ae3ed00d3c439b93316d3539c7",
+      "observed": "42 80 0",
+      "page_refusal": false,
+      "published": "ed73d9b1ea0cb8e9f3933c9a9e4c3a618fb0a1ae3ed00d3c439b93316d3539c7",
+      "refusal": false,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [
+            512,
+            768,
+            1024,
+            1280,
+            1536,
+            1792,
+            2048,
+            2304
+          ],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": false,
+      "stderr": "",
+      "unranked": "ed73d9b1ea0cb8e9f3933c9a9e4c3a618fb0a1ae3ed00d3c439b93316d3539c7",
+      "unranked_program": "42 80 0"
+    },
+    "page": {
+      "actual_gap": 0,
+      "exit": 1,
+      "explicit_page": 131072,
+      "gap": 512,
+      "input": "ae1a8abc35714e4c652d569076ccf04538d1c141a24431ba3a87fdb74a32cb05",
+      "native_output": "ae1a8abc35714e4c652d569076ccf04538d1c141a24431ba3a87fdb74a32cb05",
+      "observed": "42 80 0",
+      "page_refusal": true,
+      "published": null,
+      "refusal": false,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [
+            512,
+            768,
+            1024,
+            1280,
+            1536,
+            1792,
+            2048,
+            2304
+          ],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": false,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "unranked": null,
+      "unranked_program": null
+    },
+    "separate": {
+      "actual_gap": 0,
+      "exit": 1,
+      "explicit_page": null,
+      "gap": 8,
+      "input": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "native_output": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+      "observed": "42",
+      "page_refusal": false,
+      "published": null,
+      "refusal": true,
+      "request_bytes": 8192,
+      "request_sha256": "184f7a2f2d401f73f0a62471b1e2d5dc57349b182e5e6f3c32d9c7c39e9bc86f",
+      "resources": [
+        {
+          "count": 0,
+          "eligible": [],
+          "start": 8448,
+          "stop": 2353
+        },
+        null
+      ],
+      "role": "RPATH",
+      "separate": true,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "unranked": null,
+      "unranked_program": null
+    },
+    "shadowed": {
+      "actual_gap": 512,
+      "exit": 0,
+      "explicit_page": null,
+      "gap": 8,
+      "input": "ae1a8abc35714e4c652d569076ccf04538d1c141a24431ba3a87fdb74a32cb05",
+      "native_output": "ed73d9b1ea0cb8e9f3933c9a9e4c3a618fb0a1ae3ed00d3c439b93316d3539c7",
+      "observed": "42 80 0",
+      "page_refusal": false,
+      "published": null,
+      "refusal": false,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [
+            512,
+            768,
+            1024,
+            1280,
+            1536,
+            1792,
+            2048,
+            2304
+          ],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": true,
+      "stderr": "",
+      "unranked": null,
+      "unranked_program": null
+    },
+    "together": {
+      "actual_gap": 0,
+      "exit": 1,
+      "explicit_page": null,
+      "gap": 512,
+      "input": "33c6da604479bed94d2fe5decd406239ccf7f627cf55bd93e7b0f67dde61ba02",
+      "native_output": "33c6da604479bed94d2fe5decd406239ccf7f627cf55bd93e7b0f67dde61ba02",
+      "observed": "42 80 216",
+      "page_refusal": false,
+      "published": null,
+      "refusal": true,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": false,
+      "stderr": "patchelf: no suitable startup DYNAMIC mapping\n",
+      "unranked": null,
+      "unranked_program": null
+    },
+    "vers": {
+      "actual_gap": 632,
+      "exit": 0,
+      "explicit_page": null,
+      "gap": 632,
+      "input": "41da34cd48bb7036d0383f240f94fa1968f7916b55d4b318c3ccaa68e7a79c42",
+      "native_output": "9d6d9839c6b0db22b83ebbcda00c33d32ef055167553e9f1a37eb57224f1be6a",
+      "observed": "42 0 216",
+      "page_refusal": false,
+      "published": "9d6d9839c6b0db22b83ebbcda00c33d32ef055167553e9f1a37eb57224f1be6a",
+      "refusal": false,
+      "request_bytes": 205,
+      "request_sha256": "9dcdd74694ec90b0be601de76320930f3ba22842b50aef3f8f126112e1ff96d3",
+      "resources": [
+        {
+          "count": 241,
+          "eligible": [
+            632,
+            888,
+            1144,
+            1400,
+            1656,
+            1912,
+            2168
+          ],
+          "start": 464,
+          "stop": 2385
+        },
+        null
+      ],
+      "role": "RUNPATH",
+      "separate": false,
+      "stderr": "",
+      "unranked": "9d6d9839c6b0db22b83ebbcda00c33d32ef055167553e9f1a37eb57224f1be6a",
+      "unranked_program": "42 0 216"
+    }
+  },
+  "native": "fa3251dfe37e043c824b2772552e9371ec28784602e2cbcace597c31015f6bc5",
+  "production_source": "838ba6a4bfc8815134e0738bb86e063c7e94ef081a6a6b3228d131e2f4098fb8",
+  "sources": {
+    "Choice": "2a822a30e0f6efae2eb04cfb7cf1997c974f8d8c88dcf067946aeb0a21fd4fea",
+    "Command": "4dd3b2a3c4732593c5eeb89726a6898075b371e0d409ca8343718904e44a8c2d",
+    "FromGap": "04e4b55c6e75b65fc09735fb7ac43082fed743c9e10e85476252442cedf2dbae",
+    "Source": "cf4b6d9a0aa348387f7c67fda28f2d593317b081d5cb8c4ea1fcf6353a9252b4"
+  },
+  "theory": {
+    "Choice": [
+      77,
+      2754
+    ],
+    "Command": [
+      56,
+      3076
+    ],
+    "FromGap": [
+      112,
+      5956
+    ],
+    "Source": [
+      111,
+      7184
+    ]
+  }
+}

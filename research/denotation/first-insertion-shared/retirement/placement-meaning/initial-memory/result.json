@@ -1,0 +1,106 @@
+{
+  "host": "7.0.0-1025-nvidia",
+  "ubuntu": "Ubuntu 7.0.0-1025.26~24.04.1-nvidia 7.0.14",
+  "page": 4096,
+  "GNU_ld": "GNU ld (GNU Binutils for Ubuntu) 2.42",
+  "Lean": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)",
+  "candidate_header": "7cb469f935a920a09b1df6f98b6042cb95441062",
+  "symbol": "7: 0000000000420800     1 OBJECT  GLOBAL DEFAULT    3 sampled",
+  "file_origin": 67584,
+  "cases": {
+    "ro53": {
+      "marker": 53,
+      "flags": 4,
+      "memsz": 2049,
+      "exit": 53,
+      "sha256": "20c453eb0cde4c1c23334d04f0c5acc8b586981cc197af5ca3225521feeb883c"
+    },
+    "ro79": {
+      "marker": 79,
+      "flags": 4,
+      "memsz": 2049,
+      "exit": 79,
+      "sha256": "ba92e79ec21dd0570b9c66dee7a95537ec5e625de17b4a17b329847e4322c1c6"
+    },
+    "rw53": {
+      "marker": 53,
+      "flags": 6,
+      "memsz": 2049,
+      "exit": 0,
+      "sha256": "ec5d7ffabed136b665c57918ae662bca3d1617529d4dbee4a0c5e50addc948d1"
+    },
+    "rw79": {
+      "marker": 79,
+      "flags": 6,
+      "memsz": 2049,
+      "exit": 0,
+      "sha256": "2de92b9ac50c3b752adbde2045e9baeb6260318844b9cace5f84922dec1dff3e"
+    },
+    "ro-bss-eof": {
+      "marker": null,
+      "flags": 4,
+      "memsz": 2049,
+      "exit": 0,
+      "sha256": "05fa32f9135a4f8b0227596b5c1f40629a0ea1c839d940664d4d3bd2ba930fc8"
+    },
+    "ro-backed-eof": {
+      "marker": null,
+      "flags": 4,
+      "memsz": 1,
+      "exit": 0,
+      "sha256": "eb3095baba5ca9404a6347e99310a3fcdd715da08ac23530423d30b581880276"
+    },
+    "ro-backed-zero": {
+      "marker": 0,
+      "flags": 4,
+      "memsz": 1,
+      "exit": 0,
+      "sha256": "29f2ab6e865f3ae526526ec73df25ead5944e56f985c692847184867b6a7cf51"
+    },
+    "ro-backed-53": {
+      "marker": 53,
+      "flags": 4,
+      "memsz": 1,
+      "exit": 53,
+      "sha256": "615e8909204e08bb349f224f9752d342d9116bdf82769515a27416d854f584ff"
+    }
+  },
+  "comparisons": [
+    {
+      "source": "ro53",
+      "compared": "ro79",
+      "keepsInitial": true,
+      "same_exit": false
+    },
+    {
+      "source": "rw53",
+      "compared": "rw79",
+      "keepsInitial": true,
+      "same_exit": true
+    },
+    {
+      "source": "ro53",
+      "compared": "rw53",
+      "keepsInitial": true,
+      "same_exit": false
+    },
+    {
+      "source": "ro53",
+      "compared": "ro-bss-eof",
+      "keepsInitial": true,
+      "same_exit": false
+    },
+    {
+      "source": "ro-backed-eof",
+      "compared": "ro-backed-zero",
+      "keepsInitial": false,
+      "same_exit": true
+    },
+    {
+      "source": "ro-backed-53",
+      "compared": "ro-backed-zero",
+      "keepsInitial": false,
+      "same_exit": false
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # First search-path insertion with retained virtual-address reads
 
+The verified sources are tagged locally as `lean-patchelf-placement-preview` at `dae6aaf2679999501cadb735e97a36715c9dc2a8`. All seven changed file hashes match the independently qualified build. [Executable](../../../../../../editor/.lake/build/bin/patchelf-ed7b3c07) · [Source hashes](qualification/subject.json)
+
 Applying the seven-file patch to `84afd16543d37709cacffd22b4c649c59af77f24` builds the ordinary AArch64 executable `ed7b3c07`. A first RUNPATH or forced RPATH can coexist with declared objects in the original ELF headers, including when the new path exceeds the available prefix beside the finalizer array. [Distribution patch](release.patch) · [Native and source digests](result.json)
 
 ## What constrains the placement?

@@ -1,5 +1,7 @@
 # Which addresses must an ELF placement preserve?
 
+The current local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](release/README.md) · [Package and upstream results](release/qualification/README.md)
+
 The preview at `84afd1654` can change a declared object's value. A fixed-base LLD program defines a one-byte object in the program header of the LOAD containing DYNAMIC. Its ordinary first search-path edit preserves the versioned function returning 42. A second value printed by the program changes.
 
 | Object address | Reading | Before | After |

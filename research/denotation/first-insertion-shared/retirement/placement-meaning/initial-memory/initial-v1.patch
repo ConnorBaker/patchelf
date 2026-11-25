@@ -1,0 +1,39 @@
+diff --git a/editor/Editor/Header.lean b/editor/Editor/Header.lean
+index 54cdbdaa4..7cb469f93 100644
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -153,6 +153,34 @@ def fileReaders (ps : Array Entry) (memory : List Area) : List Area := Id.run do
+         if lo < hi then spans := ⟨off+(lo-a),hi-lo⟩ :: spans
+   return unionAreas spans
+ 
++/-- These addresses partition each LOAD's mapping and its transition to zero fill. -/
++private def mappingCuts (ps : Array Entry) (page : Nat) : List Nat :=
++  ps.toList.flatMap fun p => if p.kind == 1 && p.extent > 0 then
++    [p.va/page*page,p.va+p.file.len,(p.va+p.extent+page-1)/page*page] else []
++
++/-- On one partition cell, an empty byte string represents implicit zero fill. -/
++private def initialCell (v : View) (ps : Array Entry) (page lo hi : Nat) : Option (Option ByteArray) := do
++  let some p := pageOwner ps page lo | return none
++  if p.info &&& 4 == 0 then return none
++  guard (p.file.len ≤ p.extent)
++  if p.file.len == 0 || (p.file.len < p.extent && p.va+p.file.len ≤ lo) then return some .empty
++  let off ← fileOrigin p page lo hi
++  guard (off+(hi-lo) ≤ v.size)
++  return some (v.read off (off+(hi-lo)))
++
++/-- Compare original subscriptions at the same virtual addresses in one page-size world. -/
++def keepsInitial (src out : View) (old fresh : Array Entry) (page : Nat) (spans : List Area) : Bool :=
++  let cuts := (mappingCuts old page ++ mappingCuts fresh page).mergeSort
++  compatible fresh page && spans.all fun a =>
++    let bounds := a.pos :: cuts.filter (fun x => a.pos < x && x < a.stop) ++ [a.stop]
++    (bounds.zip bounds.tail).all fun (lo,hi) => Id.run do
++      if lo == hi then return true
++      return match initialCell src old page lo hi, initialCell out fresh page lo hi with
++      | some none, some none => true
++      | some (some x), some (some y) => x == y || x.isEmpty && y.data.all (· == 0) || y.isEmpty && x.data.all (· == 0)
++      | _,_ => false
++
++
+ def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool :=
+   filePagesWith ps page (· == flags) pos va len
+ 

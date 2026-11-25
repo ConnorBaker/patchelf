@@ -1,0 +1,64 @@
+--- a/editor/Editor/Header.lean
++++ b/editor/Editor/Header.lean
+@@ -107,9 +107,11 @@
+   ps.findRev? fun p => p.kind == 1 && p.extent > 0 &&
+     p.va/page ≤ addr/page && addr/page ≤ (p.va+p.extent-1)/page
+ 
++private def pageOffset (p : Entry) (page addr : Nat) := p.file.pos/page*page + (addr-p.va/page*page)
++
+ private def fileOrigin (p : Entry) (page lo hi : Nat) : Option Nat := do
+   guard (p.file.len > 0 && p.file.len ≤ p.extent && (p.file.len == p.extent || hi ≤ p.va+p.file.len))
+-  return p.file.pos/page*page + (lo - p.va/page*page)
++  return pageOffset p page lo
+ 
+ /-- The last LOAD mapping a page supplies its file bytes and permissions.
+     A file-to-BSS transition can zero part of that final page. -/
+@@ -156,17 +158,25 @@
+ /-- These addresses partition each LOAD's mapping and its transition to zero fill. -/
+ private def mappingCuts (ps : Array Entry) (page : Nat) : List Nat :=
+   ps.toList.flatMap fun p => if p.kind == 1 && p.extent > 0 then
+-    [p.va/page*page,p.va+p.file.len,(p.va+p.extent+page-1)/page*page] else []
++    [p.va/page*page,p.va+p.file.len,(p.va+p.file.len+page-1)/page*page,(p.va+p.extent+page-1)/page*page] else []
+ 
+-/-- On one partition cell, an empty byte string represents implicit zero fill. -/
+-private def initialCell (v : View) (ps : Array Entry) (page lo hi : Nat) : Option (Option ByteArray) := do
++/-- Read the file-backed prefix of a cell, with implicit zeroes after its last byte.
++    Linux main execution can retain the last nonwritable file page when padzero fails. -/
++private def initialCell (v : View) (ps : Array Entry) (page lo hi : Nat) (keepTail : Bool) : Option (Option ByteArray) := do
+   let some p := pageOwner ps page lo | return none
+   if p.info &&& 4 == 0 then return none
+   guard (p.file.len ≤ p.extent)
+-  if p.file.len == 0 || (p.file.len < p.extent && p.va+p.file.len ≤ lo) then return some .empty
+-  let off ← fileOrigin p page lo hi
+-  guard (off+(hi-lo) ≤ v.size)
+-  return some (v.read off (off+(hi-lo)))
++  let endFile := p.va+p.file.len
++  let retained := keepTail && p.info &&& 2 == 0 && lo < (endFile+page-1)/page*page
++  if p.file.len == 0 || (p.file.len < p.extent && endFile ≤ lo && !retained) then return some .empty
++  let off := pageOffset p page lo
++  guard (off+(hi-lo) ≤ (v.size+page-1)/page*page)
++  return some (v.read off (min v.size (off+(hi-lo))))
++
++private def sameInitial (a b : ByteArray) : Bool :=
++  if a.size == b.size then a == b else
++    let n := min a.size b.size
++    a.extract 0 n == b.extract 0 n && (a.extract n a.size).data.all (· == 0) && (b.extract n b.size).data.all (· == 0)
+ 
+ /-- Compare original subscriptions at the same virtual addresses in one page-size world. -/
+ def keepsInitial (src out : View) (old fresh : Array Entry) (page : Nat) (spans : List Area) : Bool :=
+@@ -175,10 +185,11 @@
+     let bounds := a.pos :: cuts.filter (fun x => a.pos < x && x < a.stop) ++ [a.stop]
+     (bounds.zip bounds.tail).all fun (lo,hi) => Id.run do
+       if lo == hi then return true
+-      return match initialCell src old page lo hi, initialCell out fresh page lo hi with
+-      | some none, some none => true
+-      | some (some x), some (some y) => x == y || x.isEmpty && y.data.all (· == 0) || y.isEmpty && x.data.all (· == 0)
+-      | _,_ => false
++      return [false,true].all fun keepTail =>
++        match initialCell src old page lo hi keepTail, initialCell out fresh page lo hi keepTail with
++        | some none, some none => true
++        | some (some x), some (some y) => sameInitial x y
++        | _,_ => false
+ 
+ 
+ def filePages (ps : Array Entry) (page flags pos va len : Nat) : Bool :=
