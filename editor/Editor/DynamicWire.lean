@@ -2,9 +2,6 @@ import Editor.Dynamic
 import Init.Data.Range.Lemmas
 open Editor Header Dynamic
 namespace Editor.Dynamic
-theorem encode_size (f : Format) (x w : Nat) : (f.encode x w).size = w := by
-  simp [Format.encode,le]; split <;> simp [ByteArray.size]
-
 /-- The ordinary dynamic-cell reader decodes both ordinary encodings, modulo the file width. -/
 theorem wire_pair (f : Format) (a b : Nat) :
     cellAt f (f.encode a f.width ++ f.encode b f.width) 0 =

@@ -1590,18 +1590,15 @@ def prefixPermission (src : ByteArray) (ps ss : Array Entry) (dyn : Entry)
 def compactBytes (f : Header.Format) (kept : List WordRow) (terminal count : Nat) :=
   prefixBytes f (kept++[(0,terminal)]) ⟨Array.replicate ((count-kept.length-1)*(2*f.width)) 0⟩
 
+theorem encode_size (f : Header.Format) (x w : Nat) : (f.encode x w).size = w := by
+  simp [Header.Format.encode,Header.le]; split <;> simp [ByteArray.size]
+
 private theorem prefix_size (f : Header.Format) (xs : List WordRow) (tail : ByteArray) :
     (prefixBytes f xs tail).size = xs.length*(2*f.width)+tail.size := by
-  have enc (k) : (f.encode k f.width).size = f.width := by
-    unfold Header.Format.encode Header.le
-    split <;> simp [ByteArray.size]
-  let put := fun (b : ByteArray) (r : WordRow) => b ++ f.encode r.1 f.width ++ f.encode r.2 f.width
-  have size (acc : ByteArray) : (xs.foldl put acc).size = acc.size+xs.length*(2*f.width) := by
-    induction xs generalizing acc with
-    | nil => simp
-    | cons x xs ih => simp only [List.foldl_cons,ih,put,ByteArray.size_append,enc,List.length_cons,Nat.add_mul,Nat.one_mul]; omega
-  change (xs.foldl put .empty ++ tail).size = _
-  simp [size]
+  unfold prefixBytes
+  rw [ByteArray.size_append,← List.foldl_hom ByteArray.size (g₂ := fun n (_ : WordRow) => n+2*f.width)
+    (by intro b ⟨tag,value⟩; simp [encode_size]; omega),List.foldl_add_const]
+  simp [Nat.mul_comm]
 
 theorem compact_directory (src : ByteArray) (base count : Nat) (kept : List WordRow) (terminal : Nat)
     (bound : base+count*(2*(Header.format src).width) ≤ src.size) (changed : kept.length < count)
