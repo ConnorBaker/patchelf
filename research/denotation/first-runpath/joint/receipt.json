@@ -1,0 +1,83 @@
+{
+  "source": "4533b4dbccd45caad9a0160486193bf38e8fc1ff",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "source_hashes": {
+    "FirstRunpath.lean": "09ced741e0d108255387740b344b5a74a93159c3241a9fafb213d7a30cec0812",
+    "entry.patch": "623ee6142fff9bea594a5a7737a5beb063fc0fb4f841079a34f9cd42ff83c82a",
+    "Mapping.lean": "84c4c7be579bb968fb8a7136ff5c1382d936d00e9cca6bcf3041b7f0c7fc24b6"
+  },
+  "selected": {
+    "bytes": 8918568,
+    "sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4185,
+    "native_adapter": 120
+  },
+  "candidate": {
+    "bytes": 8993536,
+    "sha256": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+    "project_sources": [
+      "Main.lean",
+      "Editor/Header.lean",
+      "Editor/AreaQuery.lean",
+      "Editor/StringPool.lean",
+      "Editor/Section.lean",
+      "Editor/Versions.lean",
+      "Editor/ResolutionView.lean",
+      "Editor/Dynamic.lean",
+      "Editor/FirstRunpath.lean",
+      "Editor/ResolutionNote.lean",
+      "Editor/SearchPath.lean",
+      "Editor/ResolutionSearch.lean",
+      "Editor/ResolutionCache.lean",
+      "Editor/SymbolVersion.lean",
+      "Editor/SymbolHash.lean",
+      "Editor/SymbolRename.lean",
+      "Editor/Interpreter.lean",
+      "Editor/Stack.lean",
+      "Editor/Output.lean"
+    ],
+    "project_lean_lines": 4284,
+    "native_adapter": 120
+  },
+  "original": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+  "emitted": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+  "bytes": 68344,
+  "verdef": [
+    2098136,
+    2230112
+  ],
+  "script": [
+    "linker 'default': .gnu.version_d not relocated, nothing to check",
+    "linker 'lld': .gnu.version_d 0x00000000002003d8 -> 0x0000000000220760, DT_VERDEF 0x220760",
+    "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+    "linker 'gold': .gnu.version_d not relocated, nothing to check"
+  ],
+  "page_bytes_file_offset_va_value_protected": [
+    "4096 67880 2230568 2164912 true",
+    "8192 67880 2230568 2164912 false",
+    "16384 67880 2230568 2164912 false",
+    "32768 67880 2230568 2164912 false",
+    "65536 67880 2230568 2164912 false"
+  ],
+  "both_refuse": "patchelf: no suitable startup DYNAMIC mapping"
+}

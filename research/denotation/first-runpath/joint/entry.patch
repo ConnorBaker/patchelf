@@ -1,0 +1,22 @@
+--- a/Main.lean
++++ b/Main.lean
+@@ -1,3 +1,4 @@
++import Editor.FirstRunpath
+ import Editor.ResolutionCache
+ import Editor.SymbolVersion
+ import Editor.SymbolRename
+@@ -270,7 +271,13 @@
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+-        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
++        else do
++          let previous := (if c.keepOld then Dynamic.insertKept else Dynamic.insertName)
++            input (if c.forceRpath then 15 else 29) path c.pageSize
++          if !c.keepOld && !c.forceRpath && c.pageSize.isNone then
++            if let .error reason := previous then
++              return ← FirstRunpath.realize input path <|> .error reason
++          previous
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired

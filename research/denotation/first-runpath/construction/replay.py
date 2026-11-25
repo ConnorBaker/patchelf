@@ -23,12 +23,12 @@ def digest(file):
     return hashlib.sha256(file.read_bytes()).hexdigest()
 
 
-def build(w):
+def build(w, sources=HERE):
     with tarfile.open(fileobj=io.BytesIO(run("git", "archive", release, "editor", cwd=ROOT).stdout)) as tar:
         tar.extractall(w, filter="data")
     editor = w / "editor"
-    shutil.copyfile(HERE / "FirstRunpath.lean", editor / "Editor/FirstRunpath.lean")
-    subprocess.run(["patch", "-s", "-p1", "-i", HERE / "entry.patch"], cwd=editor, check=True)
+    shutil.copyfile(sources / "FirstRunpath.lean", editor / "Editor/FirstRunpath.lean")
+    subprocess.run(["patch", "-s", "-p1", "-i", sources / "entry.patch"], cwd=editor, check=True)
     env = os.environ | {"PATH": str(h["SDK"])+":"+os.environ["PATH"]}
     result = subprocess.run(["lake", "build", "patchelf"], cwd=editor, env=env, capture_output=True)
     log = (result.stdout+result.stderr).decode()
