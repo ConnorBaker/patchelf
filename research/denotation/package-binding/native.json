@@ -1,0 +1,203 @@
+{
+  "machine": "aarch64",
+  "libc": "glibc 2.39",
+  "cc": "13.3.0",
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "editor_sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+  "generator_sha256": "60cf323862baea0e9becff9bfe896749105dca7522761eeb8f7be3523f3266e9",
+  "sha256": {
+    "original": "58e3aa9efe29185b17b5dbb02ee6af424bf8e093e00a71839192c5c894f93765",
+    "edited": "79442e1ebf6479ffd58351e94d5ae8faa877fb6c7288f0ce6ba0c1e5e94bb8ce",
+    "old": "df6311f2b290ffcbe5848eb79609b3eb4ae5ec327157973bdf25aaccc588a3b2",
+    "origin": "57ab452fa6a0dd86578142c1b2bf9eb833dc03dc770d5f583ff19b8f0a8b42c0",
+    "missing": "79442e1ebf6479ffd58351e94d5ae8faa877fb6c7288f0ce6ba0c1e5e94bb8ce",
+    "composed": "540de6f5c4d9d71160eff8643238b0bdd46928d1a2f1dbabd87f7b38500daca8",
+    "composed_origin": "57ab452fa6a0dd86578142c1b2bf9eb833dc03dc770d5f583ff19b8f0a8b42c0",
+    "same": "5afcba6b189b7a5d6a5f40cf405c12195a8fb9cf829382fd9e86ba9082bcf1ac",
+    "bad": "4a5e361b1141701444a5bd2ab91e3b92b515db19511727ee78749ad9c8a2eafb",
+    "other": "b82ff84be568d42e1c021fec8b19a5b16e6cda2f7609a0f219ae1115ed0a7828",
+    "wrong_symbol": "8bf996560335b6d1a8cf669a7532209d36ea804259e133128a77f32fa1c76031"
+  },
+  "cases": {
+    "original": {
+      "status": 0,
+      "obligation": "old",
+      "binding": "old",
+      "trace": [
+        "checking for version `API_1' in file $WORK/version/libold.so [0] required by file $WORK/version/original.so [0]",
+        "binding file $WORK/version/original.so [0] to $WORK/version/libold.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 17,
+      "offset": 696,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "original other SONAME global": {
+      "status": 0,
+      "obligation": "old",
+      "binding": "other",
+      "trace": [
+        "checking for version `API_1' in file $WORK/version/libold.so [0] required by file $WORK/version/original.so [0]",
+        "binding file $WORK/version/original.so [0] to $WORK/different/prior.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 79,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "moved": {
+      "status": 0,
+      "obligation": "origin",
+      "binding": "origin",
+      "trace": [
+        "checking for version `API_1' in file $WORK/moved/libanswer.so [0] required by file $WORK/moved/client.so [0]",
+        "binding file $WORK/moved/client.so [0] to $WORK/moved/libanswer.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 53,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "renamed and repathed": {
+      "status": 0,
+      "obligation": "composed_origin",
+      "binding": "composed_origin",
+      "trace": [
+        "checking for version `API_1' in file $WORK/composed/lib/libanswer.so [0] required by file $WORK/composed/client.so [0]",
+        "binding file $WORK/composed/client.so [0] to $WORK/composed/lib/libanswer.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 53,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "provider absent": {
+      "status": 23,
+      "obligation": null,
+      "binding": null,
+      "trace": [],
+      "call": null,
+      "offset": null,
+      "phase": "object",
+      "error": "libanswer.so: cannot open shared object file: No such file or directory"
+    },
+    "matching SONAME local": {
+      "status": 0,
+      "obligation": "same",
+      "binding": "same",
+      "trace": [
+        "checking for version `API_1' in file $WORK/matching/prior.so [0] required by file $WORK/moved/client.so [0]",
+        "binding file $WORK/moved/client.so [0] to $WORK/matching/prior.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 79,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "wrong version local": {
+      "status": 23,
+      "obligation": "bad",
+      "binding": null,
+      "trace": [
+        "checking for version `API_1' in file $WORK/wrong-version/prior.so [0] required by file $WORK/moved/client.so [0]",
+        "$WORK/wrong-version/prior.so: error: version lookup error: version `API_1' not found (required by $WORK/moved/client.so) (fatal)"
+      ],
+      "call": null,
+      "offset": null,
+      "phase": "version",
+      "error": "$WORK/wrong-version/prior.so: version `API_1' not found (required by $WORK/moved/client.so)"
+    },
+    "version exists on different symbol": {
+      "status": 23,
+      "obligation": "wrong_symbol",
+      "binding": null,
+      "trace": [
+        "checking for version `API_1' in file $WORK/wrong-symbol/prior.so [0] required by file $WORK/moved/client.so [0]",
+        "$WORK/moved/client.so: error: symbol lookup error: undefined symbol: answer, version API_1 (fatal)"
+      ],
+      "call": null,
+      "offset": null,
+      "phase": "symbol",
+      "error": "$WORK/moved/client.so: undefined symbol: answer, version API_1"
+    },
+    "other SONAME local": {
+      "status": 0,
+      "obligation": "origin",
+      "binding": "origin",
+      "trace": [
+        "checking for version `API_1' in file $WORK/moved/libanswer.so [0] required by file $WORK/moved/client.so [0]",
+        "binding file $WORK/moved/client.so [0] to $WORK/moved/libanswer.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 53,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "other SONAME global": {
+      "status": 0,
+      "obligation": "origin",
+      "binding": "other",
+      "trace": [
+        "checking for version `API_1' in file $WORK/moved/libanswer.so [0] required by file $WORK/moved/client.so [0]",
+        "binding file $WORK/moved/client.so [0] to $WORK/different/prior.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 79,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "other SONAME LD_PRELOAD": {
+      "status": 0,
+      "obligation": "origin",
+      "binding": "other",
+      "trace": [
+        "checking for version `API_1' in file $WORK/moved/libanswer.so [0] required by file $WORK/moved/client.so [0]",
+        "binding file $WORK/moved/client.so [0] to $WORK/different/prior.so [0]: normal symbol `answer' [API_1]"
+      ],
+      "call": 79,
+      "offset": 704,
+      "phase": "success",
+      "retained": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  }
+}
