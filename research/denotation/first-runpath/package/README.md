@@ -1,0 +1,16 @@
+# First RUNPATH on an installed zlib consumer
+
+The ordinary Lean candidate set the first RUNPATH on an AArch64 LLD-linked client of a private zlib and printed the same original path when asked to print before SET. Both invocations emitted identical files. Before SET, the client needed the old provider on `LD_LIBRARY_PATH`. After SET and moving the complete installation, it found the new provider through `$ORIGIN/../lib` with no provider environment. The client decompressed the payload `relocated package\n`. The loader bound `uncompress2@ZLIB_1.2.9` and `zlibVersion` to the original Ubuntu 1.3 and moved Nix 1.3.2 private DSOs respectively. Withdrawing the Nix copy made the process exit 127. The client is built for the comparison. The two zlib libraries come from the installed distributions. [Fixture](../../../compact-editor/active-table-source/lld-first/package/installed_zlib.py) · [Binding checks and replay](check.py) · [Package and executable identities](results.json)
+
+| Ordinary command | No original RUNPATH | Existing `$ORIGIN/../old` |
+| --- | --- | --- |
+| Earlier Lean `291f10ad…` | Refused | Refused |
+| Selected Lean `d160ac2f…` | Refused | Moved package ran |
+| Candidate Lean `e58ce66a…` | Moved package ran | Moved package ran |
+| Upstream C++ `56edc06a…` | Moved package ran | Moved package ran |
+
+For every successful file, enroll the original GOT address of the versioned call and read the package through the same mapped Lean reader on the original and output. The resulting declaration equals `setRunpath [requested] original`, including the ordered dependencies, the strong GNU version requirements and the watched import. The fixed GOT address was 2,297,456 on first insertion and 2,297,472 on replacement. The native trace independently covers the unversioned call. The Lean equation is a checked computation on these bytes. [Lean comparison](Read.lean) · [Reader and domain](../../package-binding/ElfInput.lean)
+
+The fixed original debugger operand distinguishes the two edits. On first insertion, both candidate and upstream retained the original initializer value and provided a live debugger pointer at the active row. The original debugger operand read zero in the candidate. Its active debugger operand was read-only after startup, while upstream's was writable. The same-width edit emitted identical bytes on the selected Lean and new candidate, retaining both original slots. A working relocated zlib package therefore establishes a narrower property than retaining the value at every original startup address. [Original-address process reader](../../../compact-editor/active-table-source/lld-startup/live.c) · [Per-file results](results.json)
+
+Run `python3 -B research/denotation/first-runpath/package/check.py /absolute/path/to/candidate` from the repository root. The comparison uses the installed AArch64 toolchain, LLD 22.1.8, the Lean SDK pinned by the [reader builder](../../package-binding/compare.py), and upstream source `2b4b49d36`. An existing imported editor lemma reports an `if_true` deprecation warning on that SDK. The application reader builds with warnings as errors. Its temporary build, files and private package copies are removed together.

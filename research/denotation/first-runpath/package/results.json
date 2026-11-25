@@ -1,0 +1,322 @@
+{
+  "application_reader_sha256": "63a84a6c97b26a6288ebace87efdb107b9be6cad6ab55cceb3d744981e035f92",
+  "executables": {
+    "candidate": "e58ce66a82e41e0e0be51be327c6cc993112120e2ef2201435c8193e93600660",
+    "lean": "291f10ad59bb264f1547c0df057ac55dfcd760dfb35943791dd58d06286b24fa",
+    "selected": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "upstream": "56edc06a936c268c7b8c8415cb151334b657deefaa40dfc184e358a64d1f366c"
+  },
+  "existing_runpath": "$ORIGIN/../old",
+  "harness_sha256": {
+    "check.py": "ff4a5aa8408923a6904f422043d37044ba0a5138fae7670042f242ec43546067",
+    "installed_zlib.py": "a5994181ae57bb9ff01c9a9bd9f55b573b2fbc115a663d499cea6d2d8ad05a26",
+    "live.c": "cc502a9cb1cdd333aed984dc9b4e5c4fe18fd3331c5e7456d501a21d4fc11415",
+    "moved.py": "f981dd1b7275c2699daa66372007ddb041a40cf59e3dc5945642cb6c45f75bb8"
+  },
+  "providers": {
+    "lib": {
+      "file": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1.3.2",
+      "installed_sha256": "4988751a4959347bda6e8a48b100f8dd5a4fc9f328aed2e897eefa0f1bb982be",
+      "original_sha256": "1455e102720bad94e13e096bf62c2cfbe988dbeb77c9da89fb7d20c1693667d5"
+    },
+    "old": {
+      "file": "/usr/lib/aarch64-linux-gnu/libz.so.1.3",
+      "installed_sha256": "9dcd4f52f4cbf9360a5b266a6409871797243468003e952b8a01991a5a9d7a35",
+      "original_sha256": "52a1d5c0cbffb3596c7f0636cb1af8e131e00eb77ff92d1353057d5161d420d3"
+    }
+  },
+  "semantic_reader_source": {
+    "Batteries.Tactic.OpenPrivate": "567d88539b56dfea7b345829c50ee18d138d623770669565eafddd5fea8349e9",
+    "Editor.AreaQuery": "013b11cff892bc6eb07ee5c5da294bb6db8e29a1084784a6bcf8d874b5e052f4",
+    "Editor.Dynamic": "5fbe10beb21d3ec5be1e7bd10447d35e2facb59f46c99e90f5975f33f87187dd",
+    "Editor.Header": "55048068547978d4b7524c629060687ccad1c7f97265476093290735bebb97e6",
+    "Editor.ResolutionView": "01ed7f12e6b5d531344d438a51b15a935c8aa60c887b14b7786e4872d0c539e9",
+    "Editor.SearchPath": "a80b1684ee331cb35b21ab74f1ff19fec824f53dd9263e01dd520d16baca775f",
+    "Editor.Section": "acc2ad170cf5a5c6bb1a4526d8ba40686d6cbf88399e6819df5e4ed3a9136840",
+    "Editor.StringPool": "1bf01a4954872233644ed2677906dcf51ca884b4ea9dde2e18e503d24a0ae37d",
+    "Editor.SymbolHash": "a580dad97e33768e97c7d22d4073e609e854bee25c023a57f02fd9d92f9d8039",
+    "Editor.Versions": "f6b54c60a21e35314cbc53a4d25bd9411718d9718cb5346098ccd7689ebcea6f",
+    "ElfInput": "8456a20379e7e3ea19e9aec4b74f0cf51f017ef6bd19570f14c0ed411f3910b9",
+    "FiniteNeed": "96cd454f4a66a1cb47f543a59b3f1d1c7cf73c21124cf3a573497f30d2e83b35",
+    "PackageBinding": "ff6e8567ed8a7658a6043b1c178c1d38f8f150117ed671cc8217296c9bb4ceb4"
+  },
+  "set_runpath": "$ORIGIN/../lib",
+  "subjects": {
+    "candidate": {
+      "existing": {
+        "edit": {
+          "diagnostic": "",
+          "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 0
+        },
+        "initial_status": 0,
+        "initial_stdout": "42 1.3 relocated package\n",
+        "moved_stdout": "42 1.3.2 relocated package\n",
+        "process": {
+          "bindings": {
+            "provider_dir": "lib",
+            "stdout": "42 1.3.2 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "debug": 2231448,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "phdr": 2097216,
+          "rows": 11,
+          "same_debug": 1,
+          "same_init": 1,
+          "value": 42,
+          "writable": 0
+        },
+        "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+        "source_slot_for_setRunpath_equation": 2297472,
+        "verdef": 2098292,
+        "withdrawn_status": 127
+      },
+      "first": {
+        "edit": {
+          "diagnostic": "",
+          "file": "501ed984fa73dfbceb7512b3d99f5f8e6dfcb04128718ed68c36e2d7eacc14de",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 0
+        },
+        "initial_status": 127,
+        "initial_stdout": "",
+        "moved_stdout": "42 1.3.2 relocated package\n",
+        "process": {
+          "bindings": {
+            "provider_dir": "lib",
+            "stdout": "42 1.3.2 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "debug": 2230608,
+          "live": 1,
+          "old_live": 0,
+          "old_writable": 0,
+          "page": 4096,
+          "phdr": 2097216,
+          "rows": 11,
+          "same_debug": 0,
+          "same_init": 1,
+          "value": 42,
+          "writable": 0
+        },
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "source_slot_for_setRunpath_equation": 2297456,
+        "verdef": 2231000,
+        "withdrawn_status": 127
+      }
+    },
+    "lean": {
+      "existing": {
+        "edit": {
+          "diagnostic": "patchelf: invalid version record count",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 1
+        },
+        "initial_status": 0,
+        "initial_stdout": "42 1.3 relocated package\n",
+        "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8"
+      },
+      "first": {
+        "edit": {
+          "diagnostic": "patchelf: invalid version record count",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 1
+        },
+        "initial_status": 127,
+        "initial_stdout": "",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437"
+      }
+    },
+    "selected": {
+      "existing": {
+        "edit": {
+          "diagnostic": "",
+          "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 0
+        },
+        "initial_status": 0,
+        "initial_stdout": "42 1.3 relocated package\n",
+        "moved_stdout": "42 1.3.2 relocated package\n",
+        "process": {
+          "bindings": {
+            "provider_dir": "lib",
+            "stdout": "42 1.3.2 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "debug": 2231448,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "phdr": 2097216,
+          "rows": 11,
+          "same_debug": 1,
+          "same_init": 1,
+          "value": 42,
+          "writable": 0
+        },
+        "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+        "source_slot_for_setRunpath_equation": 2297472,
+        "verdef": 2098292,
+        "withdrawn_status": 127
+      },
+      "first": {
+        "edit": {
+          "diagnostic": "patchelf: no suitable startup DYNAMIC mapping",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 1
+        },
+        "initial_status": 127,
+        "initial_stdout": "",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437"
+      }
+    },
+    "upstream": {
+      "existing": {
+        "edit": {
+          "diagnostic": "",
+          "file": "7d969b3eb4c0834b975d0ea9493f8d9b221b1f337f359ba55ba4b70d663d3e20",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 0
+        },
+        "initial_status": 0,
+        "initial_stdout": "42 1.3 relocated package\n",
+        "moved_stdout": "42 1.3.2 relocated package\n",
+        "process": {
+          "bindings": {
+            "provider_dir": "lib",
+            "stdout": "42 1.3.2 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "debug": 2231448,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "phdr": 2097216,
+          "rows": 11,
+          "same_debug": 1,
+          "same_init": 1,
+          "value": 42,
+          "writable": 0
+        },
+        "source": "407c0ace3e6576b60dcafa58dffaee28743e965a1461d8600e8568cbcddaa2e8",
+        "source_slot_for_setRunpath_equation": 2297472,
+        "verdef": 2098292,
+        "withdrawn_status": 127
+      },
+      "first": {
+        "edit": {
+          "diagnostic": "",
+          "file": "3894b15056b791b4282936c3310eff924aaeb790b82a6fcdb8b998a3fa04cd70",
+          "source_bindings": {
+            "provider_dir": "old",
+            "stdout": "42 1.3 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "status": 0
+        },
+        "initial_status": 127,
+        "initial_stdout": "",
+        "moved_stdout": "42 1.3.2 relocated package\n",
+        "process": {
+          "bindings": {
+            "provider_dir": "lib",
+            "stdout": "42 1.3.2 relocated package\n",
+            "symbols": [
+              "uncompress2@ZLIB_1.2.9",
+              "zlibVersion"
+            ]
+          },
+          "debug": 2033464,
+          "live": 1,
+          "old_live": 1,
+          "old_writable": 0,
+          "page": 4096,
+          "phdr": 2031680,
+          "rows": 13,
+          "same_debug": 0,
+          "same_init": 1,
+          "value": 42,
+          "writable": 1
+        },
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "source_slot_for_setRunpath_equation": 2297456,
+        "verdef": 2032880,
+        "withdrawn_status": 127
+      }
+    }
+  },
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_test_sha256": "121db7bfc4e706e9cf22d09c7be19aa234bc0d2c9319b9013aafd78b4c87ee79"
+}
