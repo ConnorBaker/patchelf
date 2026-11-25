@@ -48,5 +48,113 @@
     "PublicDebug": "781145ac809333c2ac33d9bea458b34130305ca4a4862d61c6e1a5879f4e82d9",
     "ResidentName": "acf01f5f92840eb44de6fe442485b8d3356c8b33902020ba1eecc119c011be64",
     "kernel": "both modules passed; native fixture not replayed for this build"
+  },
+  "release_named_source": {
+    "theorem": "FirstName.certify",
+    "modules": {
+      "NamedBody": "7b94d66009e0fd55781fcef552620289aeafe0f22b64c63d74fdfc50761ff99e",
+      "NamedFile": "a83b13b9d2dbdbaf88391a592b67da4c315ea09523b46e4b774275cfa1be4f40",
+      "NamedGeometry": "b905affcd9b11c8634a483afad17cc9df4db2f4aff9d9637159d7a58587b08e3",
+      "NamedSource": "d748693a2437de61402b9b2ec701ad38e28f5029f148ee9622da4bac656a2987"
+    },
+    "leanchecker_modules": [
+      "NamedBody",
+      "NamedFile",
+      "NamedGeometry",
+      "NamedSource"
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+    "cost": {
+      "new_lean": {
+        "lines": 428,
+        "bytes": 25721
+      },
+      "existing_project_lean_imports": [
+        "Editor.AreaQuery",
+        "Editor.Dynamic",
+        "Editor.DynamicPrefixProof",
+        "Editor.DynamicWire",
+        "Editor.Header",
+        "Editor.Interpreter",
+        "Editor.Output",
+        "Editor.ResolutionCache",
+        "Editor.ResolutionNote",
+        "Editor.ResolutionSearch",
+        "Editor.ResolutionView",
+        "Editor.SearchPath",
+        "Editor.Section",
+        "Editor.Stack",
+        "Editor.StringPool",
+        "Editor.SymbolHash",
+        "Editor.SymbolRename",
+        "Editor.SymbolVersion",
+        "Editor.Versions",
+        "FileReading",
+        "FirstPath",
+        "ForcedGeometry",
+        "Frame",
+        "Local",
+        "Main",
+        "NeededGeometry",
+        "OneInput",
+        "Resident",
+        "Roster",
+        "WheelDirectory",
+        "Window",
+        "Winner"
+      ],
+      "existing_project_import_cost": {
+        "lines": 5500,
+        "bytes": 309164
+      },
+      "selected_complete": {
+        "lines": 7571,
+        "bytes": 430165
+      },
+      "selected_plus_named": {
+        "lines": 7999,
+        "bytes": 455886
+      },
+      "replay_only": {
+        "check.py": {
+          "lines": 110,
+          "bytes": 6792
+        },
+        "NamedFixture.lean": {
+          "lines": 31,
+          "bytes": 1814
+        },
+        "SourceFixture.lean": {
+          "lines": 43,
+          "bytes": 2587
+        }
+      }
+    },
+    "observed": [
+      "named e7916b097dc2422dc3963e6125432617073bc85a66fed91691d76af763e2f463",
+      "public SET source 175 lib: true",
+      "public SET source 176 lib: false",
+      "public SET source 176 ib: true",
+      "public SET source 175 ib: false",
+      "public SET source 175 uninstalled: false",
+      "source spelling retained; NEEDED 0 at 65016 now uses 241; public SET qualifier and printer refuse",
+      "in-place --add-debug-tag 0 a19552088a756e60bbb577ec5e9791b5e53b9232ec9d43cee10a158726fb5299",
+      "in-place --set-rpath lib 0 45fcdf43640304bbdba29b981364ef8d7240bf4b869244646876fff3d99a5df1",
+      "in-place --set-rpath ib 0 01014ab40fc28dbe29fc99c629eafeaf9c2fca8fc7605a61ab4c7aeecafcdc90",
+      "in-place --set-rpath uninstalled 0 3ec8b7873f31b7633091e8dac895ef1c7a2967e6714e337c5f58e9242463fedb",
+      "renamed 41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18",
+      "public SET source 175 lib: false",
+      "public SET source 176 lib: false",
+      "public SET source 176 ib: false",
+      "public SET source 175 ib: false",
+      "public SET source 175 uninstalled: false",
+      "in-place --add-debug-tag 0 fc0d1151400ca8685ebe132ed441913f246c7a70b15aebb130dd656cf7548e8e",
+      "in-place --set-rpath lib 1 41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18"
+    ]
   }
 }
