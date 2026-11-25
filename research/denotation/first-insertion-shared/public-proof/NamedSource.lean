@@ -35,11 +35,11 @@ def certify (q : SourceCut src) (index : Nat) (path : String) :
       Prepended src (q.output (29,index)) 29 [path.toUTF8] false)) := do
   let g ← NamedGeometry.certify q index
   let v := g.before
-  let ⟨hit,stored⟩ ← (MonadAttach.attach (m := Option) (StringPool.stored (Image.pool v) path.toUTF8))
+  let ⟨hit,stored⟩ ← (StringPool.stored (Image.pool v) path.toUTF8).attach
   let ⟨ix⟩ ← verified (hit.val = index)
   let ⟨(),hd⟩ ← acquire (Header.check src)
   let ⟨original,orig⟩ ← acquire (pathNames? src true)
-  let some ns := original | none
+  let ⟨ns,present⟩ ← original.attach
   let ⟨st,stop⟩ ← acquire (cellAt (format src) ((Image.dynamic v).file.bytes src) (Image.active v).length)
   let ⟨selected,sel⟩ ← acquire (prefixSite src (worlds v) true)
   let ⟨(),permission⟩ ← acquire (prefixPermission src q.table.2 q.site.table.2 q.site.entry (q.xs++q.ys) [(29,index)]
@@ -50,8 +50,8 @@ def certify (q : SourceCut src) (index : Nat) (path : String) :
     Image.has v 15 = false ∧ Image.has v 29 = false ∧ hasProgram (Image.ps v) = true ∧ cacheMarker src = false ∧
     0 ∉ path.toUTF8.data ∧ (StringPool.lookup (Image.pool v) 0).toOption = some .empty ∧
     path.toUTF8 ≠ .empty ∧ ((Image.active v).length+1+1)*(2*(format src).width) ≤ (Image.dynamic v).file.len)
-  let ⟨written,lit,present,l,m⟩ ← verified ((path.toUTF8.isEmpty = false) ∧
-      path.startsWith "@" = false ∧ original = some ns ∧
+  let ⟨written,lit,l,m⟩ ← verified ((path.toUTF8.isEmpty = false) ∧
+      path.startsWith "@" = false ∧
       ns.filterMap (fun x => if x.1 == 15 then some x.2 else none) = [] ∧
       ns.filterMap (fun x => if x.1 == 29 then some x.2 else none) = [])
   have selector : prefixSite src (worlds v) true = .ok (q.site,q.table) :=

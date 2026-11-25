@@ -55,7 +55,7 @@
       "NamedBody": "7b94d66009e0fd55781fcef552620289aeafe0f22b64c63d74fdfc50761ff99e",
       "NamedFile": "a83b13b9d2dbdbaf88391a592b67da4c315ea09523b46e4b774275cfa1be4f40",
       "NamedGeometry": "b905affcd9b11c8634a483afad17cc9df4db2f4aff9d9637159d7a58587b08e3",
-      "NamedSource": "d748693a2437de61402b9b2ec701ad38e28f5029f148ee9622da4bac656a2987"
+      "NamedSource": "d2c72a8cb607a95c897b03daadd2189e73b76ab36afd530446504053707c0b39"
     },
     "leanchecker_modules": [
       "NamedBody",
@@ -72,7 +72,7 @@
     "cost": {
       "new_lean": {
         "lines": 428,
-        "bytes": 25721
+        "bytes": 25672
       },
       "existing_project_lean_imports": [
         "Editor.AreaQuery",
@@ -118,7 +118,7 @@
       },
       "selected_plus_named": {
         "lines": 7999,
-        "bytes": 455886
+        "bytes": 455837
       },
       "replay_only": {
         "check.py": {
@@ -155,6 +155,23 @@
       "public SET source 175 uninstalled: false",
       "in-place --add-debug-tag 0 fc0d1151400ca8685ebe132ed441913f246c7a70b15aebb130dd656cf7548e8e",
       "in-place --set-rpath lib 1 41b0719289f27bfd76ae5adcdc64d6e47428191938c1eefdcdb0f00ffff74d18"
-    ]
+    ],
+    "attach_control": {
+      "before_revision": "0df82f6eb",
+      "previous_source_sha256": "d748693a2437de61402b9b2ec701ad38e28f5029f148ee9622da4bac656a2987",
+      "previous_four_module_bytes": 25721,
+      "difference_bytes": -49,
+      "difference_lines": 0,
+      "source_equation": "Option.attach returns the selected ns together with original = some ns; the second decidable equality of the entire list was always successful after some ns.",
+      "local_all_input_law": {
+        "source": "theorem attach_agrees (xs : Option \u03b1) [DecidableEq \u03b1] (step : \u03b1 \u2192 Option \u03b2) : (do let x \u2190 xs; if xs = some x then step x else none) = (do let \u27e8x,_\u27e9 \u2190 xs.attach; step x) := by cases xs <;> simp",
+        "kernel": "leanchecker 4.36.0-rc2",
+        "axioms": [
+          "propext",
+          "Quot.sound"
+        ],
+        "scope": "The replaced option/equality step for arbitrary downstream outcomes."
+      }
+    }
   }
 }
