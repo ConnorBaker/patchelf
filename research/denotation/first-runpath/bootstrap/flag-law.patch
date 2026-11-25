@@ -1,0 +1,45 @@
+--- a/editor/Editor/DynamicPrefixProof.lean
++++ b/editor/Editor/DynamicPrefixProof.lean
+@@ -344,5 +344,5 @@
+   ((q.xs[q.i]'q.inside).2 ||| nodeflib)]
+ 
+-theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) :
++theorem noDefaultLib_existing (q : ExistingFlag src) (existing := false) (page : Option Nat := none) (ordinary : existing = false) :
+     noDefaultLib src existing page = .ok q.output ∧ q.output ≠ src ∧
+     prefixWords q.output = .ok (flagWords (q.xs++[(0,q.terminal)])) := by
+@@ -381,5 +381,5 @@
+     rw [getElem!_pos _ _ (by simp; omega), List.getElem_append_left inside]
+   have update : updateFlags existing page src t.2 s.table.2 s.entry (xs++[(0,terminal)]) = .ok out := by
+-    simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,permission,fmt,wrote]
++    simp only [updateFlags,index,effective,ix,beq_iff_eq,changed,ite_false,ordinary,Bool.false_eq_true,permission,fmt,wrote]
+     rfl
+   rw [wrote]
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -14,10 +14,10 @@
+ theorem CommandLaw.noDefaultLib_mode (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+-    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src) (keep := false) :
++    (read : ∀ d b t, readFileMode file w = .ok (d,b) t → b = src) (keep := false) (ordinary : keep = false) :
+     main (flagArgs file keep) w = writeMode file q.output w ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+     (Dynamic.prefixWords q.output).map (fun rs => (rs.findRev? (·.1 == Dynamic.flags1)).any
+       (fun r => r.2 &&& Dynamic.nodeflib != 0)) = .ok true := by
+-  obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q keep
++  obtain ⟨flag,changed,words⟩ := Dynamic.noDefaultLib_existing q keep none ordinary
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+@@ -29,5 +29,5 @@
+ theorem CommandLaw.noDefaultLib_existing (file : String) (plain : file.startsWith "-" = false)
+     (q : Dynamic.ExistingFlag src) (head : Header.check src = .ok ())
+-    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) :
++    (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env) (read : Editor.SearchPath.readFile file env = .ok src wr) (saved : writeOutput file q.output wr = .ok () t) (keep := false) (ordinary : keep = false) :
+     main (flagArgs file keep) w = .ok 0 t ∧
+     Dynamic.prefixWords q.output = .ok (Dynamic.flagWords (q.xs++[(0,q.terminal)])) ∧
+@@ -36,5 +36,5 @@
+   have opened := readFileMode_quiet quiet read
+   obtain ⟨act,rest⟩ := noDefaultLib_mode file plain q head (w := w) (by
+-    intro d b t h; rw [opened] at h; cases h; rfl) keep
++    intro d b t h; rw [opened] at h; cases h; rfl) keep ordinary
+   refine ⟨act.trans ?_,rest⟩
+   simp [-bind_pure_comp,writeMode,fileErrors,catchIO,bindIO,opened,saved,pureIO]

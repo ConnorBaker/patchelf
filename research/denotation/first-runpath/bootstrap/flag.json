@@ -1,0 +1,54 @@
+{
+  "selected": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+  "original_certificate_prediction": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+  "candidate": "2d9a41cb69ac5a399d004cef0cdc8261e7bf511c797a5768de078cc49cfda540",
+  "patch": "3765d60163e8b0b663d2faf82bc714ddde92d4897503644b7ba8db0645c8155c",
+  "results": {
+    "plain": {
+      "sha256": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+      "live": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!"
+    },
+    "kept": {
+      "sha256": "66e397621565eccc88f0b550fe890c904263a9b1e765f0ef66300e74d8815b2e",
+      "live": [
+        "link_map 0x3fe08 0 0x1 (absent)",
+        "program_header 0x3e7e8 0 0x801 (absent)"
+      ]
+    },
+    "kept_joint": {
+      "sha256": "7843a9a06af4818b6d84d5deabd3b488446ca505a300685c3fc94d8c1103bad0",
+      "live": [
+        "link_map 0x3fe08 0 0x1 (absent)",
+        "program_header 0x3e648 29 0x801 $ORIGIN/lib"
+      ]
+    },
+    "glibc/plain": {
+      "original_table_bytes_retained": false,
+      "repeat_same_file": true,
+      "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!",
+      "sha256": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8"
+    },
+    "glibc/kept": {
+      "original_table_bytes_retained": true,
+      "repeat_same_file": true,
+      "consumer": [
+        "link_map 0x3fe08 0 0x1 (absent)",
+        "program_header 0x3e7e8 0 0x801 (absent)"
+      ],
+      "sha256": "66e397621565eccc88f0b550fe890c904263a9b1e765f0ef66300e74d8815b2e"
+    },
+    "freestanding/plain": {
+      "original_table_bytes_retained": false,
+      "repeat_same_file": true,
+      "consumer": 42,
+      "sha256": "efbf96399db1bd5c9ac1793278ae541135fc44324f84c030e7e6166883acee31"
+    },
+    "freestanding/kept": {
+      "original_table_bytes_retained": true,
+      "repeat_same_file": true,
+      "consumer": 40,
+      "sha256": "050f1d532deccb18dea22bab2b6ff20fc7b6d560259c50d508c892d64a05ba9b"
+    }
+  },
+  "restricted_law_patch": "799a3afd9d99ff291f248f987c18d789939384ee51c9456785e89a16af75642f"
+}

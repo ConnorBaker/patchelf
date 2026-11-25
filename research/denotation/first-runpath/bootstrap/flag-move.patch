@@ -1,0 +1,14 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1882,5 +1882,11 @@
+     "first FLAGS_1 update does not enable the effective last FLAGS_1"
+   let value := old[i]!.2 ||| nodeflib
+   if value == old[i]!.2 then return src
++  if existing then
++    if let .ok v := image src then
++      let f := Header.format src
++      let w := ((2*i+1)*f.width, f.encode value f.width)
++      if let .ok out := moveTable v src page (fun body => emit body [w]) then
++        return out
+   flagPermission src ps ss dyn old i value
+   return emit src [flagWrite (Header.format src) dyn i value]

@@ -1,0 +1,184 @@
+{
+  "loader": "390027e5f45f236bd1838bc54bf464c5ff01d260ab9f8b415ea8276641bce505",
+  "glibc": "2.39-0ubuntu8.9",
+  "same_soname": "68c5459e48c6141ddb885625c423493c66ab6508228dc2ad60ba088c94ed3501",
+  "reader": "bcf5d8b5abbb089e2f7289113c43f5ef4eecd04fa5f196b7e1e546226d4e4994",
+  "original": [
+    "link_map 0x3fe08 0 0x1 (absent)",
+    "program_header 0x3fe08 0 0x1 (absent)"
+  ],
+  "lean": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "cpp": "682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a",
+  "edits": {
+    "lean/runpath": {
+      "glibc": {
+        "sha": "38555b15f66619312f0b10cd7f1182cee1fbc357f22ddf2d31e09cbf1dd75a1a",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 133: elf_get_dynamic_info: Assertion `info[DT_RUNPATH] == NULL' failed!"
+      },
+      "freestanding": {
+        "sha": "b38e6af6e56756d3e4d5150b86ffd26236496588d5c58caf7194aa1bcc49ccd0",
+        "consumer": 41
+      }
+    },
+    "lean/runpath/keep": {
+      "glibc": {
+        "sha": "4ce08bbc5e14edc6c11fc12465bdfece78f9b2b7453fd6817cb2a8b639480bb1",
+        "consumer": [
+          "link_map 0x3fe08 0 0x1 (absent)",
+          "program_header 0x3e7e8 29 0x1 $ORIGIN/lib"
+        ]
+      },
+      "freestanding": {
+        "sha": "09d6ed9cf6eb1b3d13c583620f181397e2b27aa02ac682d9e9f0b3d683cca08b",
+        "consumer": 40
+      }
+    },
+    "lean/rpath": {
+      "glibc": {
+        "sha": "dc80d7d1be0f5906901944f8bce2a489447c5379885501e3a55099852b8e5bdf",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 134: elf_get_dynamic_info: Assertion `info[DT_RPATH] == NULL' failed!"
+      },
+      "freestanding": {
+        "sha": "5f68c4a09021c3072ea46d404345397135b22de06ff4c60c67ef8ca43026d8cf",
+        "consumer": 41
+      }
+    },
+    "lean/rpath/keep": {
+      "glibc": {
+        "sha": "d47c78f9c19e2865249433917748507f97dda4e88c0955e4c010656538cb00b7",
+        "consumer": [
+          "link_map 0x3fe08 0 0x1 (absent)",
+          "program_header 0x3e7e8 15 0x1 $ORIGIN/lib"
+        ]
+      },
+      "freestanding": {
+        "sha": "40395a3854f4e284ce7e0fc0b9aa12abf37907372573bbe89299959ebb9b757a",
+        "consumer": 40
+      }
+    },
+    "lean/flags": {
+      "glibc": {
+        "sha": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!"
+      },
+      "freestanding": {
+        "sha": "efbf96399db1bd5c9ac1793278ae541135fc44324f84c030e7e6166883acee31",
+        "consumer": 42
+      }
+    },
+    "lean/flags/keep": {
+      "glibc": {
+        "sha": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!"
+      },
+      "freestanding": {
+        "sha": "efbf96399db1bd5c9ac1793278ae541135fc44324f84c030e7e6166883acee31",
+        "consumer": 42
+      }
+    },
+    "lean/joint": {
+      "glibc": {
+        "sha": "ba673f4df4f91953c24d3f64d0ea0e5647afe503796f53332f23b66206a8b8ec",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 133: elf_get_dynamic_info: Assertion `info[DT_RUNPATH] == NULL' failed!"
+      },
+      "freestanding": {
+        "sha": "4a1aec732b73ec1f591c02ea46517503bf3a3a6c97bb1d4b79cefc227a22be35",
+        "consumer": 43
+      }
+    },
+    "lean/joint/keep": {
+      "glibc": {
+        "sha": "72adaeaa7cd81239348f8649cc9e054c9e5cf42d428d48b84d4f3660c4faddb9",
+        "consumer": [
+          "link_map 0x3fe08 0 0x1 (absent)",
+          "program_header 0x3e7e8 29 0x801 $ORIGIN/lib"
+        ]
+      },
+      "freestanding": {
+        "sha": "6024764ebb1e5eb8d018e8891bcf3f1bc1ef2926d5befcc984648bbc73f20e27",
+        "consumer": 40
+      }
+    },
+    "upstream/runpath": {
+      "glibc": {
+        "sha": "33c4870a78bf10b7bd6d1d1e8e5cb7077ecebce1675d8585a3be342ce332ab39",
+        "consumer": "SIGSEGV"
+      },
+      "freestanding": {
+        "sha": "a467e52b317b220bd78263abb30f0feae7acf1f576fc64d5340b5db54de7b59c",
+        "consumer": 40
+      }
+    },
+    "upstream/runpath/keep": {
+      "glibc": {
+        "sha": "771e068637d8119e8151431dbfa298edf3f4fd7e6997a246b5f6645287f584d3",
+        "consumer": "observer: symbol lookup error: /lib/aarch64-linux-gnu/libc.so.6: undefined symbol: _dl_argv, version GLIBC_PRIVATE"
+      },
+      "freestanding": {
+        "sha": "10af36e0f418691f12983624170e8965bbf895dc5b4d850b4e5120893dfa9ab6",
+        "consumer": 40
+      }
+    },
+    "upstream/rpath": {
+      "glibc": {
+        "sha": "a897fa2fdd84f45660f800e45291f13a601551fb27bc3f0f920dde09fc47d1ae",
+        "consumer": "SIGSEGV"
+      },
+      "freestanding": {
+        "sha": "339b0d2a9fcb80e1e275b767a0387a2e6f430328eb3cb0b145de6854dffa68df",
+        "consumer": 40
+      }
+    },
+    "upstream/rpath/keep": {
+      "glibc": {
+        "sha": "f397f0900f6a42fcf671789d4d19d323923e5de580a7e51a5e10198f5d08c7ae",
+        "consumer": "observer: symbol lookup error: /lib/aarch64-linux-gnu/libc.so.6: undefined symbol: _dl_argv, version GLIBC_PRIVATE"
+      },
+      "freestanding": {
+        "sha": "c151f4e6d0ea36b1124fee11bf2df78aba27beab5d71f20ea903fd68f306ea96",
+        "consumer": 40
+      }
+    },
+    "upstream/flags": {
+      "glibc": {
+        "sha": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!"
+      },
+      "freestanding": {
+        "sha": "efbf96399db1bd5c9ac1793278ae541135fc44324f84c030e7e6166883acee31",
+        "consumer": 42
+      }
+    },
+    "upstream/flags/keep": {
+      "glibc": {
+        "sha": "6e51f74c0b4d1524bac3ba2434f018f8bb2df7d61c99e0501721a0fb1d62d2c8",
+        "consumer": "Inconsistency detected by ld.so: ./get-dynamic-info.h: 139: elf_get_dynamic_info: Assertion `info[VERSYMIDX (DT_FLAGS_1)] == NULL || (info[VERSYMIDX (DT_FLAGS_1)]->d_un.d_val & ~DF_1_NOW) == 0' failed!"
+      },
+      "freestanding": {
+        "sha": "efbf96399db1bd5c9ac1793278ae541135fc44324f84c030e7e6166883acee31",
+        "consumer": 42
+      }
+    },
+    "upstream/joint": {
+      "glibc": {
+        "sha": "da62bd13443f3144dedaec878ad4c8c8195a55f653a8b48e8ac7a487f08d67a7",
+        "consumer": "SIGSEGV"
+      },
+      "freestanding": {
+        "sha": "d5ee2b5762f7925e9e54d3a54949e0676468352594c97302a13bed892ff00169",
+        "consumer": 40
+      }
+    },
+    "upstream/joint/keep": {
+      "glibc": {
+        "sha": "e3a4cd12d5dac5b3e19cbe9b9381ea5f32aff87f4228fdcc6f7730fe52553ede",
+        "consumer": "observer: symbol lookup error: /lib/aarch64-linux-gnu/libc.so.6: undefined symbol: _dl_argv, version GLIBC_PRIVATE"
+      },
+      "freestanding": {
+        "sha": "d7d92d11caf9234302d2b8264fa86b7ce726cec57339abaef64d30822b624511",
+        "consumer": 40
+      }
+    }
+  }
+}

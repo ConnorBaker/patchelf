@@ -1,0 +1,634 @@
+{
+  "split_debug": {
+    "cpp": {
+      "exit": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    },
+    "lean": {
+      "exit": 0,
+      "stdout": "System V\n",
+      "stderr": ""
+    }
+  },
+  "withdrawn_provider": 127,
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "cpp": "3c651955477ea63dd3bf9f00c5d3353feae9c06a520ed4ed4af31e6666a38808",
+  "selected": "9b821eb7745a95e4d90eab96832c42ed20ed2a608b0fd9dbe5dbd0c3266a880f",
+  "official_script": "edc92ec3740527786046cf774ed61e0b9cef8daa54508ed5c85c8f60744fe1e3",
+  "cases": {
+    "invalid-shrstrtab-idx": {
+      "original": "e52344f9a792bd16500555ad83e0ea1d853fd2884a3ef31568631bde735221da",
+      "args": [],
+      "pattern": "string table index out of bounds",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "e52344f9a792bd16500555ad83e0ea1d853fd2884a3ef31568631bde735221da"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table index out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-shrstrtab-size": {
+      "original": "c70bafcb2dcd9d903894e329a2759959b2d41396792fd84cb0e0ec036b7204ea",
+      "args": [],
+      "pattern": "data region extends past file end",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "c70bafcb2dcd9d903894e329a2759959b2d41396792fd84cb0e0ec036b7204ea"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: data region extends past file end",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-shrstrtab-zero": {
+      "original": "b2c6ebe3d67ba247b8e6748e3af1a3696e4c2f08445835b06f7a019fa248f339",
+      "args": [],
+      "pattern": "string table size is zero",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "b2c6ebe3d67ba247b8e6748e3af1a3696e4c2f08445835b06f7a019fa248f339"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table size is zero",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-shrstrtab-nonterm": {
+      "original": "aaf98e1c03378191d82f90b0fff55b962d00f7eaa570e08b3366304805851852",
+      "args": [],
+      "pattern": "string table is not zero terminated",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "aaf98e1c03378191d82f90b0fff55b962d00f7eaa570e08b3366304805851852"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table is not zero terminated",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-shdr-name": {
+      "original": "2b15be0d635e007d9a33f3f7940c35671b131b2669ec3a532034fa73c05b3310",
+      "args": [],
+      "pattern": "section name offset out of bounds",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "2b15be0d635e007d9a33f3f7940c35671b131b2669ec3a532034fa73c05b3310"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: section name offset out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-shentsize": {
+      "original": "dbc72f8170cde3c6fedf15f0ad214afe759d97d950b43d1bdfc69282c035ab5c",
+      "args": [],
+      "pattern": "section headers have wrong size",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "dbc72f8170cde3c6fedf15f0ad214afe759d97d950b43d1bdfc69282c035ab5c"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: section headers have wrong size",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-dynamic-offset": {
+      "original": "94797121fb17e818db9fd9ce92e1a4d3c88626d7c77950bd5950d2565a36ecc4",
+      "args": [
+        "--print-needed"
+      ],
+      "pattern": "data offset extends past file end",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: ELF extent exceeds file",
+        "passes": false,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: data offset extends past file end",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-dynamic-unaligned": {
+      "original": "0b779aacc9aa360040bf9d99617b6b32220ab8055b95f93fc02856f5b32bb64d",
+      "args": [
+        "--print-needed"
+      ],
+      "pattern": "section content is not naturally aligned",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: section content is not naturally aligned",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: section content is not naturally aligned",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-dynstr-idx": {
+      "original": "28b32e84d60d0f82a92a45163fe483796d2478810724d5335c73cbd7ed89781d",
+      "args": [
+        "--print-needed"
+      ],
+      "pattern": "string table index out of bounds",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table index out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table index out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-dynstr-noterm": {
+      "original": "b0c1361c807e936f921fc17a1364aeba861447c2209b9a6bcd073ec6814f8b76",
+      "args": [
+        "--print-needed"
+      ],
+      "pattern": "string table is not NUL-terminated",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table is not NUL-terminated",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table is not NUL-terminated",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-verneed-file": {
+      "original": "24985b2503c3d6f3a5149bbf17320e1f85db2813d1a69b20374d11148ab00b23",
+      "args": [
+        "--replace-needed",
+        "libc.so.6",
+        "libx.so"
+      ],
+      "pattern": "string table index out of bounds",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: invalid string-table reference",
+        "passes": false,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: string table index out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-dynamic-noterm": {
+      "original": "5f95d5dc8b74e82633896854f9317010bcbcb38248af6e93542d40d56735a9e6",
+      "args": [
+        "--add-debug-tag"
+      ],
+      "pattern": "setSubstr: write extends past end of section",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: unterminated DYNAMIC",
+        "passes": false,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: setSubstr: write extends past end of section",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-unnamed-section": {
+      "original": "cb65b898736cd8546f23ba5a582562168cf2df03b2c5a01453e7fdb1dfac9e22",
+      "args": [
+        "--set-rpath",
+        "/x"
+      ],
+      "pattern": "warning: .* refers to an unnamed section",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "7d86eeca6b54f06b771b11098a9e158f77076504612cf115c910115bc4541f0c"
+      },
+      "cpp": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "warning: symbol table entry refers to an unnamed section (index 1), skipping",
+        "passes": true,
+        "wrote": true,
+        "output": "2668fc822445421c19e8e191253a83fff7414ca8f3caae518a43cb5075f58086"
+      }
+    },
+    "invalid-gnuhash-buckets": {
+      "original": "5ad35c03c1069b9c3ced0cec649c372b7077c0d76643431e93abffb3834d39b8",
+      "args": [
+        "--rename-dynamic-symbols",
+        "scratch/invalid-elf/sym-map"
+      ],
+      "pattern": "hash table header out of range",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: invalid GNU hash dimensions",
+        "passes": false,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: .gnu.hash table header out of range",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-gnuhash-maskwords": {
+      "original": "ca4c703270dc41e5b82fc593d13765ec6d526f4ba373ba06f82cccd711b1540d",
+      "args": [
+        "--rename-dynamic-symbols",
+        "scratch/invalid-elf/sym-map"
+      ],
+      "pattern": "hash table header out of range",
+      "lean": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: invalid GNU hash dimensions",
+        "passes": false,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: .gnu.hash table header out of range",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-phdr-offset": {
+      "original": "ad6347d2d394716f5e104044000c3a1f094dbfaad25ffd9ab56436f95b25e91a",
+      "args": [],
+      "pattern": "program header table out of bounds",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "ad6347d2d394716f5e104044000c3a1f094dbfaad25ffd9ab56436f95b25e91a"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: program header table out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "invalid-phdr-issue-64": {
+      "original": "c218b96e39c511d1c171d8b015d3582609f17563e713d76fd4c6fe05abfaba0a",
+      "args": [],
+      "pattern": "program header table out of bounds",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": false,
+        "wrote": true,
+        "output": "c218b96e39c511d1c171d8b015d3582609f17563e713d76fd4c6fe05abfaba0a"
+      },
+      "cpp": {
+        "exit": 1,
+        "printed": "",
+        "stderr": "patchelf: program header table out of bounds",
+        "passes": true,
+        "wrote": false,
+        "output": "2b7847b7b705781d7cf21a05e9c1bb37cbf078aea103bc3edcc6aca52ab65453"
+      }
+    },
+    "valid-note-addralign-zero": {
+      "original": "0f354f88b79ea9ee2cb96c30113d79189b1f1bdfedd886e51512abe02c65ef9c",
+      "args": [
+        "--set-rpath",
+        "/x"
+      ],
+      "pattern": "",
+      "lean": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": true,
+        "wrote": true,
+        "output": "6ce724cf965a584e3faaed8da34d0316505a7f2acce43e8f0627c876caff4125"
+      },
+      "cpp": {
+        "exit": 0,
+        "printed": "",
+        "stderr": "",
+        "passes": true,
+        "wrote": true,
+        "output": "1c67411699ff7ae22817d809f51bc804a79334fb5bd6d88917b7cdf03a2705a8"
+      }
+    }
+  },
+  "controls": {
+    "original": {
+      "original": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+      "actions": {
+        "copy": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          }
+        },
+        "stack": {
+          "lean": {
+            "exit": 0,
+            "stdout": "execstack: -\n",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 0,
+            "stdout": "execstack: -\n",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          }
+        },
+        "abi then named path": {
+          "lean": {
+            "exit": 0,
+            "stdout": "System V\n$ORIGIN\n",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 0,
+            "stdout": "System V\n$ORIGIN\n",
+            "stderr": "",
+            "bytes": "6aa2681826c1f9f662f194ac507a27d71096d2bf9a882350d2e1cdccccd1a4bd",
+            "ran": 73
+          }
+        },
+        "set ABI in place": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "afadcd441c7014f7fe750c7ff31368120ae51d5addce09745b3e01ac4e940753",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "afadcd441c7014f7fe750c7ff31368120ae51d5addce09745b3e01ac4e940753",
+            "ran": 73
+          }
+        }
+      }
+    },
+    "absent sections": {
+      "original": "d680fbaa86f64a26457f46c3eec9871116fbc8dcfd63f7039d40ba86af36859e",
+      "actions": {
+        "copy": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "d680fbaa86f64a26457f46c3eec9871116fbc8dcfd63f7039d40ba86af36859e",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "stack": {
+          "lean": {
+            "exit": 0,
+            "stdout": "execstack: -\n",
+            "stderr": "",
+            "bytes": "d680fbaa86f64a26457f46c3eec9871116fbc8dcfd63f7039d40ba86af36859e",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "abi then named path": {
+          "lean": {
+            "exit": 1,
+            "stdout": "System V\n",
+            "stderr": "patchelf: unsupported ELF table",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "set ABI in place": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "7adce2bbae75f0e5d3497d6e682e4c8a68c152a02bfa81e90f7af48ce4ffbd4a",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: no section headers. The input file is probably a statically linked, self-decompressing binary",
+            "bytes": "d680fbaa86f64a26457f46c3eec9871116fbc8dcfd63f7039d40ba86af36859e",
+            "ran": null
+          }
+        }
+      }
+    },
+    "index outside": {
+      "original": "3cea0c2583e85d0cdf1a50ca867be8420b70cf4cc8648d657436005f056603ed",
+      "actions": {
+        "copy": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "3cea0c2583e85d0cdf1a50ca867be8420b70cf4cc8648d657436005f056603ed",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: string table index out of bounds",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "stack": {
+          "lean": {
+            "exit": 0,
+            "stdout": "execstack: -\n",
+            "stderr": "",
+            "bytes": "3cea0c2583e85d0cdf1a50ca867be8420b70cf4cc8648d657436005f056603ed",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: string table index out of bounds",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "abi then named path": {
+          "lean": {
+            "exit": 1,
+            "stdout": "System V\n",
+            "stderr": "patchelf: invalid section name table index",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: string table index out of bounds",
+            "bytes": "32dd0d20764bb03911b2a294ab3d5fded95e9164861e9e5491c2c7c215534ac3",
+            "ran": null
+          }
+        },
+        "set ABI in place": {
+          "lean": {
+            "exit": 0,
+            "stdout": "",
+            "stderr": "",
+            "bytes": "d8ab10357aa64df5ec4c10afdfc59c1b9e2d6220c27afade7371423af7590af6",
+            "ran": 73
+          },
+          "cpp": {
+            "exit": 1,
+            "stdout": "",
+            "stderr": "patchelf: string table index out of bounds",
+            "bytes": "3cea0c2583e85d0cdf1a50ca867be8420b70cf4cc8648d657436005f056603ed",
+            "ran": null
+          }
+        }
+      }
+    }
+  }
+}
