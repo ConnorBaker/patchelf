@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T23:42:00Z",
+  "updated_utc": "2026-11-25T23:56:00Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -133,6 +133,22 @@
   "current_gate": {
     "status": "The previous placement preview is a behavioral reference. The governing artifact is the general interpretation and inverse-construction work in ../theory. It does not yet implement a full ELF or dynamic-linker theory.",
     "next_action": "Compose the interpretation of a dynamic string reference through the actual ELF roots which elect its table and pool. Derive the inverse for an operation on the resulting ordered names, carrying simultaneous independent reads and allowing a changed reference and pool to co-vary. Test equivalent encodings and the bootstrap continuation which distinguishes publicly equal files.",
+    "active_derivation": {
+      "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",
+      "meaning": "For replace(old,new), reading the resulting dependency sequence equals mapping substitution over the original sequence, including repeated names. Name the consumer and its file-to-table selection. Enroll additional reads explicitly.",
+      "available": "Reference.inverse computes an index once its pool is supplied. The current replay reads PT_DYNAMIC, DT_STRTAB, DT_STRSZ and DT_NEEDED in Python and serializes the chosen word there. It demonstrates a change of provider. These wire steps are outside the Lean result.",
+      "deliverable": "A file interpretation and a derived operation with stated original-file and resource conditions. Show how the same interpretation on the emitted bytes gives the mapped dependency sequence and retained readings. Identify which decisions in the wire adapter the derivation now supplies.",
+      "discriminators": [
+        "Two source encodings with the same dependency declarations, differing in pool location and indices, must give the requested sequence in the admitted domain. A crossed pool/index provides a control for a stale reader.",
+        "A second consumer of the same index can rule out a particular representation. Distinguish an actual impossibility on the stated domain from failure of one candidate."
+      ],
+      "evidence": [
+        "../theory/ElfTheory/Reference.lean",
+        "../theory/tests/reference_wire.py",
+        "../theory/README.md"
+      ],
+      "status": "open"
+    },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {

@@ -6,6 +6,12 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 The [live plan](research/current-plan.json) names the selected product, current proof obligations and measured costs. The [transformation-family table](research/production-cli-parity/option-reachability-67896975/selected-source-contracts.md) identifies the actual public entry and proof scope for each upstream operation. The [failure-pattern register](#historical-failures-and-recurring-patterns--all-remain-open) and [review procedure](research/denotational-design-review.md) apply throughout.
 
+## Selecting and reviewing work
+
+At resumption and before delegating, read `current_gate.active_derivation` in the [live plan](research/current-plan.json). Assign a derivation from its equation or an independent attempt to refute its assumptions. When a result comes back, open the actual Lean entry and trace who selects its inputs and who emits its output. Compare the result to the open obligation. If the experiment only improves one layout, keep the evidence with its revision and return to the equation. If it refutes the meaning, revise the meaning and record the witness before choosing further implementation work.
+
+At each integration, record which assumption or caller-supplied choice the derivation eliminated, which existing Lean or Mathlib law it inherits, and what remains external. Update the active derivation and the theory description together when that boundary moves. Report the source and proof cost at the achieved scope. When the obligation is unchanged, report it as still open.
+
 ## Current review correction
 
 I repeatedly selected a failing patchelf invocation, designed a layout, and proved that the resulting code passed chosen rereads. This improved a preview while displacing the requested general theory. Begin from the meaning and solve for the operation on representations. Where changing a field selects a new reader, compose the readers on the same file before taking a finite projection. Check that the derived operation works on two representations of the same meaning, and that an independently retained observation can rule an operation out. [Derivation and counterexample](theory/README.md)
