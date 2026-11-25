@@ -36,6 +36,11 @@ def check(selected, candidate):
         src = app / 'source.so'
         library(src, 'extern int base_value(void); int observe(void) { return base_value(); }',
                 '-L' + str(lib), '-lbase', '-Wl,-soname,libguest.so', '-Wl,--spare-dynamic-tags=7')
+        requirement = call(['readelf', '-WV', src], env)
+        definition = call(['readelf', '-WV', lib / 'libbase.so'], env)
+        assert requirement.returncode == definition.returncode == 0
+        assert 'File: libbase.so' in requirement.stdout and 'Name: ADD_1' in requirement.stdout
+        assert 'Name: ADD_1' in definition.stdout
         original = src.read_bytes()
         head = sections(original)[2]
         dyn, = [s for s in head if s[1] == 6]
