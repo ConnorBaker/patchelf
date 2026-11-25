@@ -1,0 +1,90 @@
+{
+  "source": "1d0afbf518bbdfe89ebcf9754a60b0c7f3753d097fc71cfdccf3a4377228ccc7",
+  "windows": {
+    "dynamic": [
+      65152,
+      352
+    ],
+    "linked_pool": [
+      512,
+      49
+    ]
+  },
+  "commands": {
+    "selected": {
+      "sha256": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "bare $ORIGIN/../lib": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "3b8ad5fcfc1b6876d6841d662973c1059656267b273a5be92551b92d99cd7e97",
+        "dynamic_changed_bytes": 54,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      },
+      "kept $ORIGIN/../lib": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "c7ba30636cabf9252cf4e8647728d9b74566afd9221721cf9c455475d14ca321",
+        "dynamic_changed_bytes": 0,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      },
+      "bare libguest.so": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "929b058a939383631a92816a3ec2096ed6757d47a6c865012c32314e9fb539e9",
+        "dynamic_changed_bytes": 54,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      },
+      "kept libguest.so": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "c13030618dc128be138a6f88081a799f4d69e3b0ed6ad7b50c5c1c2c4633a1cc",
+        "dynamic_changed_bytes": 0,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      }
+    },
+    "candidate": {
+      "sha256": "81ef4e0b917d3eae66e8ec0edced93ab0932a58ae248ae72b9e45a51147e6b62",
+      "bare $ORIGIN/../lib": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "3b8ad5fcfc1b6876d6841d662973c1059656267b273a5be92551b92d99cd7e97",
+        "dynamic_changed_bytes": 54,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      },
+      "kept $ORIGIN/../lib": {
+        "exit": 1,
+        "stdout": "\n",
+        "stderr": "patchelf: changed original DYNAMIC or string table\n",
+        "destination": "unchanged sentinel"
+      },
+      "bare libguest.so": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "929b058a939383631a92816a3ec2096ed6757d47a6c865012c32314e9fb539e9",
+        "dynamic_changed_bytes": 54,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      },
+      "kept libguest.so": {
+        "exit": 0,
+        "stdout": "\n",
+        "stderr": "",
+        "output": "3b5bf80209f5149704f7642089a4dad811c9da4493acdec620672f33d98b634f",
+        "dynamic_changed_bytes": 0,
+        "linked_pool_changed_bytes": 0,
+        "provider": 77
+      }
+    }
+  }
+}

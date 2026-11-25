@@ -1,0 +1,85 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1784,15 +1784,21 @@
+   return (pos,va,[(pos,payload),ph (f.rowOffset true) pos,ph (f.rowAddress true) va,
+     ph f.physical (physical-gap),ph (f.rowSize true) (l.file.len+gap),ph f.memorySize (l.extent+gap)])
+ 
+-/-- Re-elect the active table while preserving the old section's fixed file window. -/
+-private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do
++/-- Splice the requested rows at their elected cut. Use the original table when it
++    has room; a relocated table receives the complete sequence in its first write. -/
++def insertRows (added : List WordRow) (keep : Bool) (page : Option Nat)
++    (cut : Nat := 0) (worlds? : Option (List Nat) := none) : NumericWriter := fun src ps ss dyn rows => do
+   let f := Header.format src
++  if !(keep || (rows.length+added.length)*(2*f.width) > dyn.file.len) then
++    return ← insertPrefix src ps ss dyn rows added worlds? cut
++  let v ← image src
+   let d := v.dynamic
+   let worlds := sourcePages v.ps none
+   let runtime ← programFor v.ps d
+   let table := Area.mk d.va d.file.len
+   let writable := finalWriteAccess v.ps worlds d.file.pos table true
+   let passive := (← f.read src 16 2) == 3 && (← f.read src 24 f.width) == 0 && !(v.ps.any (·.kind == 3))
++  let addsDebug := added.any (·.1 == 21)
+   let startup := runtime.any (fun p => p.info &&& 2 != 0 || (!passive && (addsDebug || v.has 21)))
+   let readonly := finalWriteAccess v.ps worlds d.file.pos table false
+   let body := d.file.bytes src
+@@ -1800,7 +1806,10 @@
+   rowPermission src v.ps v.ss d old [] [] none "retained reader observes retired startup value"
+   let (support,observed) ← v.placementReads src
+   let spans := observed ++ (v.ss.toList.filter (·.kind != 8)).map (·.file)
+-  let payload := contents body
++  require (cut < old.length && (old.take cut).getLast?.all (fun r => r.1 != 0x6ffffdfd))
++    "DYNAMIC insertion splits a positional flag"
++  let boundary := cut*(2*f.width)
++  let payload := body.extract 0 boundary ++ prefixBytes f added (body.extract boundary body.size)
+   let fresh := fun write => freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page none write
+   let finish := fun (strong : Bool) (location : Nat × Nat × Writes) => do
+     let (pos,va,plan) := location
+@@ -1832,12 +1841,8 @@
+   require (!addsDebug && (!v.has 21 || !hasProgram v.ps || passive)) "no suitable startup DYNAMIC mapping"
+   fresh false >>= finish false
+ 
+-/-- Insert the first numeric row. A full table or a retained original chooses fresh backing. -/
+-def firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter := fun src ps ss dyn old => do
+-  let f := Header.format src
+-  if keep || (old.length+1)*(2*f.width) > dyn.file.len then
+-    moveTable (← image src) src page (prefixBytes f [row]) (row.1 == 21)
+-  else insertPrefix src ps ss dyn old [row]
++abbrev firstNumeric (row : WordRow) (keep : Bool) (page : Option Nat) : NumericWriter :=
++  insertRows [row] keep page
+ 
+ def checkedDebug (src : ByteArray) (keep := false) (page : Option Nat := none) := checkedWords src debugWords fun b ps ss dyn old =>
+   if old.any (fun r => r.1 == 21) then pure b else firstNumeric (21,0) keep page b ps ss dyn old
+@@ -1902,18 +1907,12 @@
+   require (tag == 14 || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let movePool := keep && tag == 1
+   let (added,pool) ← (names.mapM fun name => do return (tag,← nameIndex 0 name movePool)).run v.pool
+-  let more := (v.active.length+1+added.length)*(2*(Header.format src).width)-v.dynamic.file.len
+-  let staged ← if keep || more != 0 then do
+-    let base ← moveTable v src pageSize (· ++ ⟨Array.replicate more 0⟩)
+-    if pool == v.pool then pure base else do
+-      let active ← image base
+-      pure (emit base (← place active base pool pageSize (movePool := movePool)))
+-  else pure (emit src (← place v src pool pageSize))
++  let staged := emit src (← place v src pool pageSize (movePool := movePool))
+   let worlds := some (sourcePages v.ps (some (v.strtab,v.load.info)))
+   let (s,t) ← prefixSite staged worlds (tag == 15 || tag == 29)
+   let old ← wordsIn (Header.format staged) (s.entry.file.bytes staged)
+   let cut := if terminal then old.length-1 else 0
+-  let out ← insertPrefix staged t.2 s.table.2 s.entry old added worlds cut
++  let out ← insertRows added keep pageSize cut worlds staged t.2 s.table.2 s.entry old
+   let (finalSite,_) ← prefixSite out worlds (tag == 15 || tag == 29)
+   let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
+   let originalStop ← cellAt (Header.format src) (v.dynamic.file.bytes src) v.active.length
+--- a/Editor/DynamicPrefixProof.lean
++++ b/Editor/DynamicPrefixProof.lean
+@@ -241,7 +241,7 @@
+     rw [q.area,q.whole]; exact Nat.mul_le_mul_right _ (by simpa [head] using q.room)
+   refine ⟨?_,changed⟩
+   simp only [addDebug,checkedDebug,checkedWords,witness_ok q.mapped,bind,Except.bind,witness_ok read,
+-    Bool.false_eq_true,↓reduceDIte,firstNumeric,Bool.false_or,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
++    Bool.false_eq_true,↓reduceDIte,firstNumeric,insertRows,List.length_singleton,Bool.false_or,Bool.not_false,decide_eq_false (Nat.not_lt_of_ge room),write,witness_ok changed,debugWords,absent,↓reduceIte,pure,Except.pure]
+   rfl
+ 
+ /-- Read a table made from a before of whole cells, one selected cell, and a suffix. -/

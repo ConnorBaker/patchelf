@@ -1,0 +1,31 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1787,7 +1787,7 @@
+ /-- Splice the requested rows at their elected cut. Use the original table when it
+     has room; a relocated table receives the complete sequence in its first write. -/
+ def insertRows (added : List WordRow) (keep : Bool) (page : Option Nat)
+-    (cut : Nat := 0) (worlds? : Option (List Nat) := none) : NumericWriter := fun src ps ss dyn rows => do
++    (cut : Nat := 0) (worlds? : Option (List Nat) := none) (fixedTail := false) : NumericWriter := fun src ps ss dyn rows => do
+   let f := Header.format src
+   if !(keep || (rows.length+added.length)*(2*f.width) > dyn.file.len) then
+     return ← insertPrefix src ps ss dyn rows added worlds? cut
+@@ -1809,7 +1809,9 @@
+   require (cut < old.length && (old.take cut).getLast?.all (fun r => r.1 != 0x6ffffdfd))
+     "DYNAMIC insertion splits a positional flag"
+   let boundary := cut*(2*f.width)
+-  let payload := body.extract 0 boundary ++ prefixBytes f added (body.extract boundary body.size)
++  let stop := if fixedTail then old.length*(2*f.width) else body.size
++  let payload := body.extract 0 boundary ++ prefixBytes f added (body.extract boundary stop) ++
++    body.extract (stop+added.length*(2*f.width)) body.size
+   let fresh := fun write => freshPlace src payload v.ps v.ss v.metadata support spans d.alignment page none write
+   let finish := fun (strong : Bool) (location : Nat × Nat × Writes) => do
+     let (pos,va,plan) := location
+@@ -1910,7 +1912,7 @@
+   let (s,t) ← prefixSite src worlds (tag == 15 || tag == 29)
+   let old ← wordsIn (Header.format src) (s.entry.file.bytes src)
+   let cut := if terminal then old.length-1 else 0
+-  let base ← insertRows added keep pageSize cut worlds src t.2 s.table.2 s.entry old
++  let base ← insertRows added keep pageSize cut worlds true src t.2 s.table.2 s.entry old
+   let out := emit base (← place (← image base) base pool pageSize (movePool := movePool))
+   let (finalSite,_) ← prefixSite out worlds (tag == 15 || tag == 29)
+   let words ← wordsIn (Header.format out) (finalSite.entry.file.bytes out)
