@@ -8,6 +8,8 @@ At `10bfd8e4e` SHRINK and its first-provider proof use the same directory visit.
 
 The ordinary reader follows each version header’s successor and its auxiliary list independently. This admits packed LLD version requirements and GNU definitions that share physical parent records. The command retains each logical occurrence in order. On two relocated executables the original-file constructor predicted the complete combined RPATH and dependency edit before the command ran. [Source and package theorem](../research/compact-editor/active-table-source/lld-first/source-package/README.md) · [Reader and package comparisons](../research/compact-editor/active-table-source/lld-first/README.md)
 
+On the selected binary, a bare first SET on the Ubuntu 2.39 or Nix 2.42 AArch64 glibc interpreter can print the requested path and leave the interpreter unable to start a program. Asking to keep the old sections gave the advertised path its own table and kept the glibc bootstrap table pathless. On the Ubuntu loader, standalone NODEFLIB still changes the compiled bootstrap word even with the keep option. The registered file theorem predicts those exact bytes. [Kernel launch, live tables and proof scope](../research/denotation/first-runpath/bootstrap/README.md)
+
 ## Build and run
 
 Build on Linux with a C++ compiler and the pinned Lean toolchain. The resulting executable is `.lake/build/bin/patchelf`. The tested AArch64 binary links against the system glibc libraries. A copy moved to a different directory set and printed a GNU library's RUNPATH with only `PATH` and `LC_ALL` in its environment. Tracing file opens during that invocation found no Lean toolchain or build-tree lookup.
