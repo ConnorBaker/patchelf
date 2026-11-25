@@ -1,0 +1,180 @@
+import FiniteNeed
+import Init.Data.List.Find
+
+/-! Direct slash-free NEEDED names in one namespace, with valid GNU version tables,
+strong requirements and eligible exact symbol definitions. Verneed owners are resolved by
+alias lookup in the reached namespace. The world supplies expanded directories,
+canonical object IDs, discoverable SONAMEs, and the requesting object's scope at the call.
+[Name election](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c)
+[Startup version requirements](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-version.c)
+[Symbol lookup](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-lookup.c) -/
+
+namespace PackageBinding
+open ElfDenotation.FiniteNeed
+abbrev Name := ByteArray
+structure Import where
+  owner : Name
+  symbol : Name
+  version : Name
+  deriving BEq
+
+structure Package where
+  runpath : List Name
+  imports : List Import
+  needed : List Name
+  strong : List (Name × Name)
+  deriving BEq
+
+structure World (obj val : Type) where
+  before : List Name
+  after : List Name
+  openAt : Name → Name → Option Nat
+  object : Nat → obj
+  advertises : obj → Name → Bool
+  scope : List (Name × obj) → List obj
+  definition : obj → Name → Name → Option val
+  resident : List (Resident Name) := []
+  sonames : Nat → List Name := fun _ => []
+
+structure Binding (obj val : Type) where
+  named : obj
+  defining : obj
+  value : val
+  deriving BEq, Repr
+
+inductive Failure where
+  | ownerMismatch | missingDependency | missingVersion | missingSymbol
+  deriving BEq, Repr
+
+private def search (w : World obj val) (dirs : List Name) : Env Name (Name × Name) Empty where
+  expand n := .ok n
+  prepare _ n := .ok ((w.before ++ dirs ++ w.after).map (fun d => (d,n)))
+  probe dn := ((w.openAt dn.1 dn.2).map Probe.hit).getD .continue
+  canonical := id
+  sonames := w.sonames
+
+private def checkVersion (w : World obj val) (rs : List (Resident Name)) (r : Name × Name) : Option Failure :=
+  match resident r.1 rs with
+  | none => some .ownerMismatch
+  | some obj => if w.advertises (w.object obj) r.2 then none else some .missingVersion
+
+private def binding (w : World obj val) (rs : List (Resident Name)) (loaded : List (Name × obj)) (i : Import) : Except Failure (Binding obj val) := do
+  let some named := resident i.owner rs | throw .ownerMismatch
+  let some result := (w.scope loaded).findSome? (fun p => (w.definition p i.symbol i.version).map (Binding.mk (w.object named) p))
+    | throw .missingSymbol
+  return result
+
+/-- Elect every direct dependency, validate all strong Verneed entries, then bind the watched imports. -/
+def interpret (w : World obj val) (p : Package) : Except Failure (List (Binding obj val)) := do
+  let front := run (search w p.runpath) ⟨p.needed,none⟩ w.resident
+  unless front.stop matches .done do throw .missingDependency
+  let loaded := p.needed.zip (front.selected.map w.object)
+  if let some e := p.strong.findSome? (checkVersion w front.residents) then throw e
+  p.imports.mapM (binding w front.residents loaded)
+
+def substitute (f : Name → Name) (p : Package) := {p with
+  needed := p.needed.map f, strong := p.strong.map (Prod.map f id),
+  imports := p.imports.map fun (i : Import) => {i with owner := f i.owner}}
+def rename (old fresh : Name) := substitute fun n => if n == old then fresh else n
+/-- Parsed map order, with the final command-line value first for duplicate keys. -/
+def replaceNeeded (pairs : List (Name × Name)) := substitute fun n => (pairs.lookup n).getD n
+def setRunpath (path : List Name) (p : Package) := {p with runpath := path}
+theorem substitute_setRunpath : substitute f (setRunpath ds p) = setRunpath ds (substitute f p) := rfl
+
+/-- The lookup succeeds at this occurrence and every earlier candidate misses. -/
+def First (xs : List α) (probe : α → Option β) (a : α) (b : β) :=
+  ∃ pre post, xs = pre ++ a :: post ∧ probe a = some b ∧ ∀ x ∈ pre, probe x = none
+
+/-- A disk hit introduces its SONAME into the namespace used by later names. -/
+inductive Files (w : World obj val) (path : List Name) (ids : Name → Nat) (final : List (Resident Name)) :
+    List (Resident Name) → List Name → Prop where
+  | nil : Files w path ids final final []
+  | reused (hit : resident n rs = some (ids n)) (tail : Files w path ids final rs ns) : Files w path ids final rs (n :: ns)
+  | opened (miss : resident n rs = none) (chosen : First (w.before ++ path ++ w.after) (w.openAt · n) dir (ids n))
+      (tail : Files w path ids final (addAlias w.sonames n (ids n) rs) ns) : Files w path ids final rs (n :: ns)
+
+/-- Independent file, version-table and symbol probes for an installation. -/
+structure Available (w : World obj val) (p : Package) (ids : Name → Nat) (final : List (Resident Name)) (calls : Import → Binding obj val) : Prop where
+  files : Files w p.runpath ids final w.resident p.needed
+  versions : ∀ r ∈ p.strong, resident r.1 final = some (ids r.1) ∧ w.advertises (w.object (ids r.1)) r.2
+  symbols : ∀ i ∈ p.imports, resident i.owner final = some (ids i.owner) ∧ (calls i).named = w.object (ids i.owner) ∧
+    First (w.scope (p.needed.map fun n => (n,w.object (ids n)))) (w.definition · i.symbol i.version)
+      (calls i).defining (calls i).value
+
+private theorem traverse (xs : List α) (f : α → Except ε β) (g : α → β) (h : ∀ x ∈ xs, f x = .ok (g x)) :
+    xs.mapM f = .ok (xs.map g) := by
+  induction xs <;> simp_all [bind,Except.bind,pure,Except.pure]
+
+private theorem walked {w : World obj val} (h : First dirs (w.openAt · n) dir found) :
+    walk (search w path).probe (dirs.map (fun d => (d,n))) = .chosen found := by
+  obtain ⟨pre,post,rfl,hit,miss⟩ := h
+  induction pre with
+  | nil => simp [walk,search,hit]
+  | cons hd tl ih =>
+    simpa [walk,search,miss hd (by simp)] using ih (fun d mem => miss d (by simp [mem]))
+
+private theorem elected {w : World obj val} (h : Files w path ids final rs names) (localView : Local Name) (i : Nat) :
+    runFrom (search w path) localView i rs names = ⟨names.map ids,.done,final⟩ := by
+  induction h generalizing i with
+  | nil => rfl
+  | @reused n rs ns hit _ ih =>
+    have tail := ih (i+1)
+    have head : step (search w path) localView rs n = (.chosen (ids n),rs) := by simp [step,search,hit]
+    simp only [runFrom,head,tail,List.map_cons]
+  | @opened n rs dir ns miss chosen _ ih =>
+    have tail := ih (i+1)
+    have picked := walked (path := path) chosen
+    have head : step (search w path) localView rs n = (.chosen (ids n),addAlias w.sonames n (ids n) rs) := by
+      unfold step
+      change (match resident n rs with
+        | some x => (Outcome.chosen x, rs)
+        | none => finish (search w path) n rs _) = _
+      rw [miss]
+      rw [picked]
+      rfl
+    simp only [runFrom,head,tail,List.map_cons]
+
+theorem interprets {w : World obj val} (h : Available w p ids final calls) : interpret w p = .ok (p.imports.map calls) := by
+  have done := elected h.files ⟨p.needed,none⟩ 0
+  let loaded := p.needed.map fun n => (n,w.object (ids n))
+  have roster : p.needed.zip ((p.needed.map ids).map w.object) = loaded := by
+    dsimp only [loaded]
+    generalize p.needed = ns
+    induction ns <;> simp_all
+  have versions : p.strong.findSome? (checkVersion w final) = none := by
+    apply List.findSome?_eq_none_iff.mpr
+    intro r mem
+    obtain ⟨owner,declared⟩ := h.versions r mem
+    simp [checkVersion,owner,declared]
+  simp only [interpret,run,done,roster,bind,Except.bind,versions]
+  apply traverse
+  intro i enrolled
+  obtain ⟨owner,named,pre,post,scope,hit,miss⟩ := h.symbols i enrolled
+  have chosen : (w.scope loaded).findSome? (fun d => (w.definition d i.symbol i.version).map (Binding.mk (w.object (ids i.owner)) d)) =
+      some (calls i) := by
+    exact List.findSome?_eq_some_iff.mpr ⟨pre,(calls i).defining,post,scope,by simp [hit,← named],fun d hd => by simp [miss d hd]⟩
+  simp only [binding,owner,chosen,pure,Except.pure]
+
+/-- Compare the same caller observations before and after moving a package. Named
+and defining objects may use different installation identities in the two worlds. -/
+theorem relocated {source : World a b} {dest : World c d} {p : Package}
+    (hs : Available source p ids rs calls)
+    (hd : Available dest (setRunpath path (substitute f p)) ids' rs' calls')
+    (before : Binding a b → obs) (after : Binding c d → obs)
+    (keep : ∀ i ∈ p.imports, before (calls i) = after (calls' {i with owner := f i.owner})) :
+    (interpret source p).map (List.map before) =
+      (interpret dest (setRunpath path (substitute f p))).map (List.map after) := by
+  rw [interprets hs,interprets hd]
+  simp only [Except.map,substitute,setRunpath,List.map_map,Except.ok.injEq]
+  exact List.map_congr_left keep
+
+/-- A preempting definition remains observable at its own call ordinal. -/
+theorem interposed {w : World a b} {p : Package} {k : Nat} (h : Available w p ids rs calls)
+    (atCall : p.imports[k]? = some i) (different : (calls i).defining ≠ (calls i).named) :
+    ∀ v : b, (interpret w p).map (fun (bs : List (Binding a b)) => bs[k]?) ≠ .ok (some (Binding.mk (calls i).named (calls i).named v)) := by
+  intro v eq
+  rw [interprets h] at eq
+  simp only [Except.map,List.getElem?_map,atCall,Option.map_some,Except.ok.injEq,Option.some.injEq] at eq
+  exact different (congrArg Binding.defining eq)
+
+end PackageBinding
