@@ -1,0 +1,551 @@
+{
+  "uniform": {
+    "native": {
+      "bytes": 9008080,
+      "sha256": "e3b8bb235c0ccae50fcd21cf6b56d4e52ec7b6ac99aa7ef778862a22d58b1fce",
+      "project_sources": [
+        "Main.lean",
+        "Editor/Header.lean",
+        "Editor/AreaQuery.lean",
+        "Editor/StringPool.lean",
+        "Editor/Section.lean",
+        "Editor/Versions.lean",
+        "Editor/ResolutionView.lean",
+        "Editor/Dynamic.lean",
+        "Editor/FirstRunpath.lean",
+        "Editor/ResolutionNote.lean",
+        "Editor/SearchPath.lean",
+        "Editor/ResolutionSearch.lean",
+        "Editor/ResolutionCache.lean",
+        "Editor/SymbolVersion.lean",
+        "Editor/SymbolHash.lean",
+        "Editor/SymbolRename.lean",
+        "Editor/Interpreter.lean",
+        "Editor/Stack.lean",
+        "Editor/Output.lean"
+      ],
+      "project_lean_lines": 4301,
+      "native_adapter": 120,
+      "lean_bytes": 238654
+    },
+    "numeric": {
+      "--no-default-lib": {
+        "file": "00cf282e52b9ffd6982ba25d63f1b86b086907137ba3eaeb7b58509cfd798f7a",
+        "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "released": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "rows": [
+          26,
+          26
+        ],
+        "source_tag": 21,
+        "debug_slot": 2230616,
+        "active_debug": 1,
+        "source_debug_slot_live": 1,
+        "verdef": [
+          2098136,
+          2230320
+        ],
+        "pool": [
+          2098272,
+          2230376
+        ],
+        "loader_status": 127,
+        "explicit_libc_stdout": "42",
+        "second_call_identical": true
+      },
+      "--add-debug-tag": {
+        "file": "46f651e93ee52b033a59119c01b0baa7f082d340a92a50478d4876e83831256e",
+        "source": "774402ae33b83cc7a49ec1e068bf87046ac9f666a196455647222af24d27ffcc",
+        "released": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "rows": [
+          26,
+          26
+        ],
+        "source_tag": 13,
+        "debug_slot": 2230904,
+        "active_debug": 1,
+        "source_debug_slot_live": 1,
+        "verdef": [
+          2098136,
+          2230320
+        ],
+        "pool": [
+          2098272,
+          2230376
+        ],
+        "loader_status": 0,
+        "explicit_libc_stdout": "42",
+        "second_call_identical": true
+      }
+    },
+    "alignment": {
+      "aligned-dynstr": {
+        "source": "3b3fb075aced276ca5d827a6e4c57ac4bf6840a7f19940a8d3046a3d6347d06c",
+        "cases": {
+          "num": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "unaligned section",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "resident": {
+            "file": "f4192f90ba7ed63c2b709c4092fb36e00c06c6ba1ffa9582ddc230d12d6ede64",
+            "pool": [
+              2098272,
+              2230368
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "new": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "unaligned section",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          }
+        }
+      },
+      "unversioned-exe": {
+        "source": "facaa69fe132448056f6a8b639556afccaea80f2db7a9c5aa3a4fb2a1cbfad99",
+        "cases": {
+          "num": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "cannot find section '.gnu.version_d'",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "resident": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "cannot find section '.gnu.version_d'",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "new": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "cannot find section '.gnu.version_d'",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          }
+        }
+      }
+    },
+    "package": {
+      "runpath": {
+        "tag": 29,
+        "file": "f7270f2baf3244f8ab7230453db6c7fea3d1988042573638e9bdc1e3a1d67f1c",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "uncontested": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "both": {
+          "provider_dir": "old",
+          "stdout": "42 1.3 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "fixed_debug": 2231432,
+        "active_debug": 2231432,
+        "same_live_debug": true,
+        "withdrawn_no_alternative": 127
+      },
+      "rpath": {
+        "tag": 15,
+        "file": "fee1ad9a6c82b54f85175159407b1570d7ab45447a581eee470b9533e3850195",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "uncontested": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "both": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "fixed_debug": 2231432,
+        "active_debug": 2231432,
+        "same_live_debug": true,
+        "withdrawn_no_alternative": 127
+      }
+    },
+    "official": {
+      "runpath": {
+        "tag": 29,
+        "file": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+        "stdout": "42",
+        "verdef": [
+          2098136,
+          2230112
+        ]
+      },
+      "rpath": {
+        "tag": 15,
+        "file": "b90f300995dd8cc96689bfd8935f7c4ca4eff64056b35c088327bb09f6bbc730",
+        "stdout": "42",
+        "verdef": [
+          2098136,
+          2230112
+        ]
+      }
+    },
+    "startup_byte": {
+      "source": "f4c63919b92dd27dd346ecae0e285583100c2c423389d5ddacba21ef1e761b7d",
+      "without_enrollment_when_edited": "d664d8db15e8034f018a8ef2ceff3519c1be80e65679ae8ea185da5c8ee72238",
+      "address": 2230909,
+      "file_values": [
+        0,
+        0
+      ],
+      "source_process_value": 0,
+      "constructed_process_byte_nonzero": true,
+      "ordinary_edit_with_enrollment": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping"
+      }
+    },
+    "existing_flags": {
+      "file": "b3f57b28e6020294c50b2dfb3a5f06af4d0737e792de931f2e1b0f0ef92ed9b4",
+      "source": "235bd4f48367ead15d62dd34496b3fe09438665554967d0a84c43030ff109991",
+      "flags1": [
+        1,
+        2049
+      ],
+      "identical_to_released": true
+    },
+    "numeric_shutdown": {
+      "BHML": {
+        "file": "f993ef4e1a28ef059dba602133e6138cbc8d0266dc3f1c76552999c6d65b3774",
+        "source": "7a31f5f139506c967b9006675358a1ba6f52123d3e7277f74af96e67fd1258f6",
+        "views": [
+          "1/3 BHML",
+          "0/4 BHML"
+        ]
+      },
+      "BMHL": {
+        "file": "7bcbfa93d40fadf48716e41c6c58871faf7f810a97b088537d4894b2a5cca317",
+        "source": "e8b689743860bf59cded58022aff0e2a332984fccb0e30f59f5ccefd5efd83ff",
+        "views": [
+          "1/3 BMHL",
+          "0/4 BMHL"
+        ]
+      }
+    },
+    "script": {
+      "status": 0,
+      "stdout": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'lld': .gnu.version_d 0x00000000002003d8 -> 0x0000000000220760, DT_VERDEF 0x220760",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check"
+      ],
+      "stderr": []
+    },
+    "row_length_lemmas": 2
+  },
+  "demand": {
+    "native": {
+      "bytes": 9004208,
+      "sha256": "7c600f642d5bda533ad0b0848f068608ee09f0faeff2e6ebad68e474484348f7",
+      "project_sources": [
+        "Main.lean",
+        "Editor/Header.lean",
+        "Editor/AreaQuery.lean",
+        "Editor/StringPool.lean",
+        "Editor/Section.lean",
+        "Editor/Versions.lean",
+        "Editor/ResolutionView.lean",
+        "Editor/Dynamic.lean",
+        "Editor/FirstRunpath.lean",
+        "Editor/ResolutionNote.lean",
+        "Editor/SearchPath.lean",
+        "Editor/ResolutionSearch.lean",
+        "Editor/ResolutionCache.lean",
+        "Editor/SymbolVersion.lean",
+        "Editor/SymbolHash.lean",
+        "Editor/SymbolRename.lean",
+        "Editor/Interpreter.lean",
+        "Editor/Stack.lean",
+        "Editor/Output.lean"
+      ],
+      "project_lean_lines": 4302,
+      "native_adapter": 120,
+      "lean_bytes": 238591
+    },
+    "numeric": {
+      "--no-default-lib": {
+        "file": "d8a40f6585bf6401b54ec1c813406defa432f861c87e205081b2ef957e14131b",
+        "source": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "released": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "rows": [
+          26,
+          26
+        ],
+        "source_tag": 21,
+        "debug_slot": 2230616,
+        "active_debug": 1,
+        "source_debug_slot_live": 1,
+        "verdef": [
+          2098136,
+          2098136
+        ],
+        "pool": [
+          2098272,
+          2098272
+        ],
+        "loader_status": 127,
+        "explicit_libc_stdout": "42",
+        "second_call_identical": true
+      },
+      "--add-debug-tag": {
+        "file": "cb36eb6d8494cc5a169384a67f469369ebc0fb8a4b1e1f9356f5f13b7d75dba2",
+        "source": "774402ae33b83cc7a49ec1e068bf87046ac9f666a196455647222af24d27ffcc",
+        "released": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping"
+        },
+        "rows": [
+          26,
+          26
+        ],
+        "source_tag": 13,
+        "debug_slot": 2230904,
+        "active_debug": 1,
+        "source_debug_slot_live": 1,
+        "verdef": [
+          2098136,
+          2098136
+        ],
+        "pool": [
+          2098272,
+          2098272
+        ],
+        "loader_status": 0,
+        "explicit_libc_stdout": "42",
+        "second_call_identical": true
+      }
+    },
+    "alignment": {
+      "aligned-dynstr": {
+        "source": "3b3fb075aced276ca5d827a6e4c57ac4bf6840a7f19940a8d3046a3d6347d06c",
+        "cases": {
+          "num": {
+            "file": "ed88f52246f9234aeee478b76ba9af88c4d3e79bcb9d90ed03bad6daf44fed07",
+            "pool": [
+              2098272,
+              2098272
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "resident": {
+            "file": "919277b63caf65594efcee7cfb9090d3cfafab1e852e3c9f367efc0dba4fd8d7",
+            "pool": [
+              2098272,
+              2098272
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "new": {
+            "error": "patchelf: no suitable startup DYNAMIC mapping",
+            "direct_realization": "unaligned section",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          }
+        }
+      },
+      "unversioned-exe": {
+        "source": "facaa69fe132448056f6a8b639556afccaea80f2db7a9c5aa3a4fb2a1cbfad99",
+        "cases": {
+          "num": {
+            "file": "12b484db2701ace943803fcedfe7008e21981c63b94992c728f23fd4c80c7ed8",
+            "pool": [
+              2098380,
+              2098380
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "resident": {
+            "file": "6b16e9778e3439100b77560e29420d618b12bf798677bc7cac0506dba0cad0e8",
+            "pool": [
+              2098380,
+              2098380
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          },
+          "new": {
+            "file": "309312bbf96eea181247995ded62a6fa06c575b89de674cb9302a48724b61bac",
+            "pool": [
+              2098380,
+              2230224
+            ],
+            "direct_realization": "realized",
+            "released": {
+              "error": "patchelf: no suitable startup DYNAMIC mapping"
+            }
+          }
+        }
+      }
+    },
+    "package": {
+      "runpath": {
+        "tag": 29,
+        "file": "b9bcb0cbc81d1efcc7cbb3792196f4254e15f548e7029ebcbd80880c35ee4013",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "uncontested": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "both": {
+          "provider_dir": "old",
+          "stdout": "42 1.3 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "fixed_debug": 2231432,
+        "active_debug": 2231432,
+        "same_live_debug": true,
+        "withdrawn_no_alternative": 127
+      },
+      "rpath": {
+        "tag": 15,
+        "file": "343eab9fab08da4f931c4211c145973b1ea67b1cf8a84f4b08f014e7c52b5bcb",
+        "source": "ecc9a8d197de7aa50a85952b01b4a1dc7e0dc80a9ce01abf6497cb33b055e437",
+        "uncontested": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "both": {
+          "provider_dir": "lib",
+          "stdout": "42 1.3.2 relocated package\n",
+          "symbols": [
+            "uncompress2@ZLIB_1.2.9",
+            "zlibVersion"
+          ]
+        },
+        "fixed_debug": 2231432,
+        "active_debug": 2231432,
+        "same_live_debug": true,
+        "withdrawn_no_alternative": 127
+      }
+    },
+    "official": {
+      "runpath": {
+        "tag": 29,
+        "file": "4b571bc77f34b4a0263df3fc953771f9ccabc4489e979d1986850ddb5d39ecce",
+        "stdout": "42",
+        "verdef": [
+          2098136,
+          2098136
+        ]
+      },
+      "rpath": {
+        "tag": 15,
+        "file": "951e6ee08b0839ee9c286b87c3f8b21efaefda2c5c9ebe0e3af6765244c4a00a",
+        "stdout": "42",
+        "verdef": [
+          2098136,
+          2098136
+        ]
+      }
+    },
+    "startup_byte": {
+      "source": "f4c63919b92dd27dd346ecae0e285583100c2c423389d5ddacba21ef1e761b7d",
+      "without_enrollment_when_edited": "12247babbe4de0a4d1dbaee0eaac4bd157fa45f8123b656345694e8ee707f98f",
+      "address": 2230909,
+      "file_values": [
+        0,
+        0
+      ],
+      "source_process_value": 0,
+      "constructed_process_byte_nonzero": true,
+      "ordinary_edit_with_enrollment": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping"
+      }
+    },
+    "existing_flags": {
+      "file": "b3f57b28e6020294c50b2dfb3a5f06af4d0737e792de931f2e1b0f0ef92ed9b4",
+      "source": "235bd4f48367ead15d62dd34496b3fe09438665554967d0a84c43030ff109991",
+      "flags1": [
+        1,
+        2049
+      ],
+      "identical_to_released": true
+    },
+    "numeric_shutdown": {
+      "BHML": {
+        "file": "b13f2c25ed20f157b3608732a04a771b1c0a4bee7d084dc1f5fb75cb153edfbe",
+        "source": "7a31f5f139506c967b9006675358a1ba6f52123d3e7277f74af96e67fd1258f6",
+        "views": [
+          "1/3 BHML",
+          "0/4 BHML"
+        ]
+      },
+      "BMHL": {
+        "file": "196338f229aee849090653fbd4f098840e85fcf3d434de74fd094a1914946097",
+        "source": "e8b689743860bf59cded58022aff0e2a332984fccb0e30f59f5ccefd5efd83ff",
+        "views": [
+          "1/3 BMHL",
+          "0/4 BMHL"
+        ]
+      }
+    },
+    "script": {
+      "status": 77,
+      "stdout": [
+        "linker 'default': .gnu.version_d not relocated, nothing to check",
+        "linker 'lld': .gnu.version_d not relocated, nothing to check",
+        "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+        "linker 'gold': .gnu.version_d not relocated, nothing to check",
+        "no available linker relocates .gnu.version_d here; skipping"
+      ],
+      "stderr": []
+    },
+    "row_length_lemmas": 2
+  }
+}

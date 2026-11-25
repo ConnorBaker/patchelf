@@ -1,0 +1,41 @@
+--- a/FirstRunpath.lean
++++ b/FirstRunpath.lean
+@@ -9 +9 @@
+-def assignment (row : WordRow) (arrayVA arrayLen poolVA poolSize verVA tag : Nat) : Option WordRow :=
++def assignment (row : WordRow) (arrayVA arrayLen tag : Nat) (pool : Option (Nat × Nat)) : Option WordRow :=
+@@ -12 +12 @@
+-  | 5 => some (5,poolVA) | 10 => some (10,poolSize) | 0x6ffffffc => some (tag,verVA) | _ => none
++  | 5 => pool.map fun s => (5,s.1) | 10 => pool.map fun s => (10,s.2) | _ => none
+@@ -29 +28,0 @@
+-  let ver ← getSection ".gnu.version_d"
+@@ -41 +40 @@
+-    (← value 10) == str.file.len && (← value 0x6ffffffc) == ver.va && ver.kind == 0x6ffffffd &&
++    (← value 10) == str.file.len &&
+@@ -44,4 +43,7 @@
+-  let defs := ver.file.bytes src
+-  let row := (tag,operand.elim id (fun _ => str.file.len))
+-  let pool := str.file.bytes src ++ operand.elim (fun _ => ByteArray.empty) (·.push 0)
+-  let gap := (defs.size+pool.size+15)/8*8
++  let original := str.file.bytes src
++  let (index,extra) := operand.elim (fun value => (value,ByteArray.empty)) fun name =>
++    match StringPool.stored original name with
++    | some i => (i.val,ByteArray.empty)
++    | none => (original.size,original ++ name.push 0)
++  let row := (tag,index)
++  let gap := (extra.size+15)/8*8
+@@ -61 +63 @@
+-  unless [dyn,str,ver,arr].all (fun s => s.file.stop ≤ src.size && worlds.all fun q =>
++  unless [dyn,str,arr].all (fun s => s.file.stop ≤ src.size && worlds.all fun q =>
+@@ -68 +70 @@
+-        unless sec.base != str.base && sec.base != ver.base &&
++        unless (extra.isEmpty || sec.base != str.base) &&
+@@ -74 +76 @@
+-  let mut ws : Writes := [(pos,defs ++ pool), put (delta+l.file.pos-8) 0 fini,
++  let mut ws : Writes := [(pos,extra), put (delta+l.file.pos-8) 0 fini,
+@@ -78 +80 @@
+-    let pair := assignment row arr.va arr.file.len (va+defs.size) pool.size va oldTag
++    let pair := assignment row arr.va arr.file.len oldTag (if extra.isEmpty then none else some (va,extra.size))
+@@ -90,2 +92 @@
+-      else if s.base == str.base then some (va+defs.size,pos+defs.size,pool.size)
+-      else if s.base == ver.base then some (va,pos,defs.size) else none
++      else if s.base == str.base && !extra.isEmpty then some (va,pos,extra.size) else none

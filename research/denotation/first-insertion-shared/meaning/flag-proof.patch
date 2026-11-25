@@ -1,0 +1,5 @@
+--- a/proofs/FlagFile.lean
++++ b/proofs/FlagFile.lean
+@@ -25 +25 @@
+-    cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]
++    cases d <;> cases keep <;> simp [fileEdit,fileCommand,FirstRunpath.insert,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]

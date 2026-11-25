@@ -1,0 +1,63 @@
+--- a/FirstRunpath.lean
++++ b/FirstRunpath.lean
+@@ -9 +9 @@
+-def assignment (strSize arrayVA arrayLen poolVA poolSize verVA tag : Nat) (pathTag := 29) : Option WordRow :=
++def assignment (row : WordRow) (arrayVA arrayLen poolVA poolSize verVA tag : Nat) : Option WordRow :=
+@@ -11 +11 @@
+-  | 13 => some (pathTag,strSize) | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
++  | 13 => some row | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
+@@ -16 +16 @@
+-def realize (src path : ByteArray) (pathTag := 29) : Except String ByteArray := do
++def realize (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray) : Except String ByteArray := do
+@@ -18,2 +18,5 @@
+-  unless (pathTag == 15 || pathTag == 29) && editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
+-    !path.isEmpty && !path.data.contains 0 && !cacheMarker src do throw "outside fixed AArch64 search-path profile"
++  let named := operand.isRight
++  let path := operand.elim (fun _ => ByteArray.empty) id
++  unless (if named then (tag == 15 || tag == 29) && !path.isEmpty && !path.data.contains 0
++    else tag == 21 || tag == 0x6ffffffb) && editFormat src && (← f.read src 16 2) == 2 && (← f.read src 18 2) == 183 &&
++    !cacheMarker src do throw "outside fixed AArch64 row profile"
+@@ -39 +42 @@
+-    rows.length*16 == dyn.file.len && !rows.any (fun r => r.1 == 15 || r.1 == 29) do throw "unsupported table geometry"
++    rows.length*16 == dyn.file.len && !rows.any (fun r => r.1 == tag || (named && (r.1 == 15 || r.1 == 29))) do throw "unsupported table geometry"
+@@ -42 +45,2 @@
+-  let pool := str.file.bytes src ++ path.push 0
++  let row := (tag,operand.elim id (fun _ => str.file.len))
++  let pool := str.file.bytes src ++ operand.elim (fun _ => ByteArray.empty) (·.push 0)
+@@ -73,2 +77,2 @@
+-  for ((tag,_),i) in rows.zipIdx do
+-    let pair := assignment str.file.len arr.va arr.file.len (va+defs.size) pool.size va tag pathTag
++  for ((oldTag,_),i) in rows.zipIdx do
++    let pair := assignment row arr.va arr.file.len (va+defs.size) pool.size va oldTag
+@@ -78,0 +83,4 @@
++      if oldTag == 13 && tag == 21 then
++        let slot := Area.mk (dyn.va+i*16+8) 8
++        unless support.ranges.all (fun a => !(a.overlaps slot)) && worlds.all (fun q =>
++          filePagesWith ps q (fun flags => flags &&& 6 == 6) (dyn.file.pos+i*16+8) slot.pos 8) do throw "observed DEBUG publication"
+@@ -94,2 +102,3 @@
+-  unless fresh.filter (·.1 != .dynamic pathTag) == old && fresh.filter (·.1 == .dynamic pathTag) == [(.dynamic pathTag,path)] &&
+-    (← printPath? out) == some path do throw "published path or retained names differ"
++  unless fresh.filter (·.1 != .dynamic tag) == old && (← prefixWords out).filter (·.1 == tag) == [row] do throw "published row differs"
++  if named then
++    unless fresh.filter (·.1 == .dynamic tag) == [(.dynamic tag,path)] && (← printPath? out) == some path do throw "published path differs"
+@@ -96,0 +106,6 @@
++
++def insert (previous : Except String ByteArray) (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray)
++    (keep : Bool) (page : Option Nat) : Except String ByteArray := do
++  if !keep && page.getD 65536 == 65536 then
++    if let .error reason := previous then return ← realize src tag operand <|> .error reason
++  previous
+--- a/Main.lean
++++ b/Main.lean
+@@ -279,4 +279 @@
+-          if !c.keepOld && c.pageSize.getD 65536 == 65536 then
+-            if let .error reason := previous then
+-              return ← FirstRunpath.realize input path tag <|> .error reason
+-          previous
++          FirstRunpath.insert previous input tag (.inr path) c.keepOld c.pageSize
+@@ -316 +313 @@
+-  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld c.pageSize)
++  if c.noDefaultLib then edited ← IO.ofExcept (FirstRunpath.insert (Dynamic.noDefaultLib edited c.keepOld c.pageSize) edited 0x6ffffffb (.inl 2048) c.keepOld c.pageSize)
+@@ -319 +316 @@
+-    edited ← IO.ofExcept (Dynamic.addDebug edited c.keepOld c.pageSize)
++    edited ← IO.ofExcept (FirstRunpath.insert (Dynamic.addDebug edited c.keepOld c.pageSize) edited 21 (.inl 0) c.keepOld c.pageSize)
