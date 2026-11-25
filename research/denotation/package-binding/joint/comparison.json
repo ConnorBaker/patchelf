@@ -1,0 +1,158 @@
+{
+  "source": "87b253b408efec90866ae3f9de1611822a4167b879589f3fd17cbb21086b5629",
+  "fixed": "c49d369934bb1d85f7d75aa734e924a20ca8411385e2c30f16bd5d476a95eee9",
+  "same_bytes_for_both_retirement_policies": {
+    "V1": {
+      "original": "4ceff593028fa8107ad6fb04dbc6d1af84291d2173089f6e7845cf383cbb3166",
+      "joint": "ae4ae5329937e0ced7878117adcde510819233d8239d8057cdb68feeec191061",
+      "bytes": 3544,
+      "slots": [
+        198216,
+        198224,
+        198232
+      ],
+      "effects": "66660 66676 66684 35 3"
+    },
+    "V2": {
+      "original": "04192120462e3fdea2a64a2320a1717aa0061244c27fdf8ba0fc4bd316993666",
+      "joint": "836078985c6645d722bf67b620d71fd42addf54671899e27df07c3f382023e81",
+      "bytes": 3544,
+      "slots": [
+        198216,
+        198224,
+        198232
+      ],
+      "effects": "66668 66676 66684 88 3"
+    },
+    "version": {
+      "original": "58e3aa9efe29185b17b5dbb02ee6af424bf8e093e00a71839192c5c894f93765",
+      "joint": "540de6f5c4d9d71160eff8643238b0bdd46928d1a2f1dbabd87f7b38500daca8",
+      "bytes": 68360,
+      "indices": {
+        "needed": 17,
+        "soname": 387,
+        "path": 403,
+        "version": 298
+      },
+      "effects": {
+        "call": 53,
+        "offset": 704,
+        "retained": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "selected_equal": true
+    },
+    "fixed": {
+      "original": "3d65159c2750b129f16c238985307f6c7dca9d2e04532e8aa8987e59973ff3ce",
+      "refusal": "uncaught exception: no compatible incumbent or resident spelling"
+    }
+  },
+  "hash_scans": {
+    "private RUNPATH": {
+      "eligible": [
+        [
+          "1111111111111111111111111111111a"
+        ],
+        [],
+        []
+      ],
+      "calls": [
+        "35 3",
+        "35 3",
+        "35 3"
+      ],
+      "sonames": [
+        [
+          "client.so"
+        ],
+        [
+          "client.so"
+        ],
+        [
+          "client.so"
+        ]
+      ]
+    },
+    "shared SONAME": {
+      "eligible": [
+        [
+          "1111111111111111111111111111111a"
+        ],
+        [
+          "1111111111111111111111111111111a"
+        ],
+        [
+          "1111111111111111111111111111111a"
+        ]
+      ],
+      "calls": [
+        "35 3",
+        "35 3",
+        "35 3"
+      ],
+      "sonames": [
+        [
+          "1111111111111111111111111111111a-retired"
+        ],
+        [
+          "1111111111111111111111111111111a-retired"
+        ],
+        [
+          "1111111111111111111111111111111a-retired"
+        ]
+      ]
+    }
+  },
+  "future": {
+    "index": 69,
+    "initial_path": "$ORIGIN/old:libfuture-spelling.so",
+    "slots": [
+      "198368",
+      "198376",
+      "198384"
+    ],
+    "got_and_calls": "66660 66676 66684 35 3",
+    "word": 1432,
+    "version_word": 852,
+    "reason": "uncaught exception: incompatible forced fields or retirement",
+    "original": "3bed272e40d5fdacf82f1ae64720407754342694052c40d7689d7fc5058861a4",
+    "reserved": {
+      "bytes": 3920,
+      "needed": "libfuture-spelling.so",
+      "versions": [
+        "V1",
+        "V1",
+        "V2"
+      ],
+      "path": "$ORIGIN/new",
+      "calls": "35 3"
+    },
+    "selected": {
+      "bytes": 264667,
+      "needed": "libfuture-spelling.so",
+      "versions": [
+        "V1",
+        "V1",
+        "V2"
+      ],
+      "path": "$ORIGIN/new",
+      "calls": "35 3"
+    },
+    "corrected": {
+      "bytes": 3920,
+      "needed": "libfuture-spelling.so",
+      "versions": [
+        "V1",
+        "V1",
+        "V2"
+      ],
+      "path": "$ORIGIN/new",
+      "calls": "35 3"
+    },
+    "corrected_sha256": "f96d0ccba07f65707f425fd1bb19624bade1162c08672220aec8de2ab5430750"
+  }
+}

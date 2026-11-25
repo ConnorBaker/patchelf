@@ -39,14 +39,13 @@ theorem select_spec {src groups seed out} (initial : Compatible src seed)
     · contradiction
 
 /-- Each physical index and its spelling may change together. No extra pool space is assumed. -/
-def derive (src old newName path : ByteArray) (mandatoryRetirement := false) : Except String ByteArray := do
+def realize (src : ByteArray) (req : Request) (mandatoryRetirement := false) : Except String ByteArray := do
   let v ← image src
   let refs ← Image.references v src
   let f := format src
   let pool := Image.pool v
   let base := (Image.strtab v).file.pos
   let dyn := (Image.dynamic v).file
-  let req := setSearchPath false path ∘ replaceNeeded [(old,newName)]
   unless !cacheMarker src && refs.any (fun r => Operand.role (Reference.toOperand r) == .dynamic 29) do
     throw "requires existing RUNPATH and no persistent loader cache"
   let (_,foreign) ← Image.placementReads v src
@@ -72,6 +71,8 @@ def derive (src old newName path : ByteArray) (mandatoryRetirement := false) : E
     let original := Reference.name r
     let (wanted,name) := req (role,original)
     unless wanted == role && !name.data.contains 0 do throw "changed role or embedded NUL"
+    unless name == original || [Role.dynamic 1,.dynamic 29,.versionFile].contains role do
+      throw "requested change outside NEEDED, RUNPATH and version-provider spellings"
     let enc := fun i => (word.pos, f.encode i word.len)
     let spelling := fun i => (base+i, name.push 0)
     if name == original then return [cells (enc index) ++ cells (spelling index)]
@@ -90,4 +91,7 @@ def derive (src old newName path : ByteArray) (mandatoryRetirement := false) : E
   unless Compatible src fixed do throw "incompatible forced fields or retirement"
   let some assigned := select src branches fixed | throw "no compatible incumbent or resident spelling"
   return install (install src seed) assigned
+/-- Compose the existing dependency and search-path meanings for the two-command comparison. -/
+def derive (src old newName path : ByteArray) (mandatoryRetirement := false) : Except String ByteArray :=
+  realize src (setSearchPath false path ∘ replaceNeeded [(old,newName)]) mandatoryRetirement
 end JointSpelling
