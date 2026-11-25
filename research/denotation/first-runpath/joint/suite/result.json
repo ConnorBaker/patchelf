@@ -1,0 +1,95 @@
+{
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "seed": 2085591,
+  "property_iterations": 25,
+  "ordinary_driver_sha256": "9d657b21fc4a0e721cb595a57f30daa58e325845ecd42328d7180ddc427cc024",
+  "ordinary_inventory_sha256": "00fbe24129006c30f5be4cd4e9326bde829f4246e663fe401c4e739423fcd858",
+  "restored_source_blobs_per_ordinary_run": 105,
+  "lld_script_sha256": "121db7bfc4e706e9cf22d09c7be19aa234bc0d2c9319b9013aafd78b4c87ee79",
+  "lld": "/nix/store/6i3iq0f0rmqjv0pav50hb17y2k4bjbsc-lld-22.1.8/bin",
+  "roles": {
+    "reference": {
+      "native": "4f3087ecf29ec684530d1f8a20f9393717c8123e36c362e839422dc794618023",
+      "make_exit": 0,
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 47,
+        "SKIP": 1,
+        "TOTAL": 48,
+        "XFAIL": 0,
+        "XPASS": 0
+      },
+      "other_verdicts": {
+        "zsh-completion.sh": "SKIP"
+      },
+      "lld": {
+        "script_status": 0,
+        "stdout_lines": [
+          "linker 'default': .gnu.version_d not relocated, nothing to check",
+          "linker 'lld': .gnu.version_d 0x00000000002003d8 -> 0x00000000001f0450, DT_VERDEF 0x1f0450",
+          "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+          "linker 'gold': .gnu.version_d not relocated, nothing to check"
+        ],
+        "error_lines": [],
+        "elf_sha256": "01ea1dea18ea222fad990136778d1a15d5ad5b3d655b6ca0bca73a4838303ac7",
+        "program_stdout": "42"
+      }
+    },
+    "previous": {
+      "native": "d160ac2ff808dd47273e18d65409895503c7b448de7ddc5756aa704ff937f3ff",
+      "make_exit": 0,
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 47,
+        "SKIP": 1,
+        "TOTAL": 48,
+        "XFAIL": 0,
+        "XPASS": 0
+      },
+      "other_verdicts": {
+        "zsh-completion.sh": "SKIP"
+      },
+      "lld": {
+        "script_status": 1,
+        "stdout_lines": [
+          "linker 'default': .gnu.version_d not relocated, nothing to check"
+        ],
+        "error_lines": [
+          "patchelf: no suitable startup DYNAMIC mapping"
+        ],
+        "elf_sha256": "a066a8b40f18081ac36273a673ec4ea623b3543f66ede30bc782af98215e71ed",
+        "program_stdout": "42"
+      }
+    },
+    "candidate": {
+      "native": "a8495af24de138da30a0cbfd564de784b79720f118934deee919a78ae4b76ceb",
+      "make_exit": 0,
+      "totals": {
+        "ERROR": 0,
+        "FAIL": 0,
+        "PASS": 47,
+        "SKIP": 1,
+        "TOTAL": 48,
+        "XFAIL": 0,
+        "XPASS": 0
+      },
+      "other_verdicts": {
+        "zsh-completion.sh": "SKIP"
+      },
+      "lld": {
+        "script_status": 0,
+        "stdout_lines": [
+          "linker 'default': .gnu.version_d not relocated, nothing to check",
+          "linker 'lld': .gnu.version_d 0x00000000002003d8 -> 0x0000000000220760, DT_VERDEF 0x220760",
+          "linker 'bfd': .gnu.version_d not relocated, nothing to check",
+          "linker 'gold': .gnu.version_d not relocated, nothing to check"
+        ],
+        "error_lines": [],
+        "elf_sha256": "6de1cee5fe7bb9f99157e7ccd95a4b2434c50f53f4f1c775924fbe7bbe86c88f",
+        "program_stdout": "42"
+      }
+    }
+  }
+}
