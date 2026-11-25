@@ -1,0 +1,144 @@
+--- a/JointPublic.lean
++++ b/DirectPublic.lean
+@@ -1,6 +1,6 @@
+ import OneInput
+ import FirstPath
+-import JointSource
++import Source
+ open Editor Header Dynamic CommandLaw FileReading
+ open private lookupAbsent from FirstPath
+ open private require from Editor.Dynamic
+@@ -8,7 +8,7 @@
+ open private one oneAction readMode from OneInput
+ set_option maxHeartbeats 1500000
+ 
+-namespace JointPublic
++namespace DirectJointPublic
+ 
+ def args (reverse : Bool) (file path : String) (force pp pn : Bool := false) :=
+   (if pp then ["--print-rpath"] else []) ++ (if pn then ["--print-needed"] else []) ++
+@@ -96,70 +96,67 @@
+     simp [listing,hr,bind,Except.bind] at h
+     rw [listedRows rows names h]
+ 
+-private abbrev first (src path : ByteArray) (tag : Nat) :=
+-  FirstRunpath.insert (insertName src tag path none) src tag (.inr path) false none
+-private abbrev second (mid : ByteArray) :=
+-  FirstRunpath.insert (noDefaultLib mid) mid 1879048187 (.inl 2048) false none
+-
+ private inductive Phases (src out path : ByteArray) (tag : Nat) (deps : List ByteArray)
+-  | atPath (why : String) (reject : first src path tag = .error why) (idemp : second out = .ok out)
+-  | atFlag (mid : ByteArray) (why : String) (fits : first src path tag = .ok mid)
+-      (reject : second mid = .error why) (printed : listing mid = .ok deps)
++  | atPath (why : String) (reject : insertName src tag path none = .error why) (idemp : noDefaultLib out = .ok out)
++  | atFlag (mid : ByteArray) (why : String) (fits : insertName src tag path none = .ok mid)
++      (reject : noDefaultLib mid = .error why) (printed : listing mid = .ok deps)
+ 
+ private def phases (src out path : ByteArray) (tag : Nat) (deps : List ByteArray) :
+     Option (Phases src out path tag deps) := do
+-  match hf : first src path tag with
++  match hf : insertName src tag path none with
+   | .error why =>
+     let ⟨enabledFlag⟩ ← enabled out
+-    return .atPath why hf (by simp [second,FirstRunpath.insert,enabledFlag])
++    return .atPath why hf enabledFlag
+   | .ok mid =>
+     let ⟨lines⟩ ← verified ((listing mid).toOption = some deps)
+-    match hs : second mid with
++    match hs : noDefaultLib mid with
+     | .ok _ => none
+     | .error why => return .atFlag mid why hf hs (okOfSome lines)
+ 
+-private theorem guard (offer : jointPrefix src tag name none = .ok out)
+-    (seen : listing mid = .ok deps) (fresh : listing out = .ok deps) :
+-    (do
+-      let out ← jointPrefix src tag name none
+-      let a ← neededLines mid
+-      let b ← List.mapM id a
+-      let c ← neededLines out
+-      let d ← List.mapM id c
+-      if b = d then pure out else throw "changed dependency listing") = .ok out := by
+-  apply Eq.trans (b := jointPrefix src tag name none >>= fun out => listing mid >>= fun b =>
+-    listing out >>= fun d => if b = d then pure out else throw "changed dependency listing")
+-  · simp only [listing,bind_assoc]
+-  simp only [offer,bind,Except.bind,seen,fresh,ite_true,pure,Except.pure]
++private theorem rescue (reject : prev = .error why)
++    (offer : jointPathFlags src tag name none = .ok out) (before : listing mid = .ok deps)
++    (after : listing out = .ok deps) : rescuePathFlags prev true src mid tag name none = .ok out := by
++  rw [reject]
++  change ((do
++    let out ← jointPathFlags src tag name none
++    let b ← listing mid
++    let a ← listing out
++    require (b == a) "changed dependency listing"
++    return out) <|> (Except.error why : Except String ByteArray)) = .ok out
++  simp only [offer,bind,Except.bind,before,after,beq_self_eq_true,require,ite_true,pure,Except.pure]
++  rfl
+ 
+ private theorem action (force pp pn : Bool) (src out path : ByteArray) (file : String) (ns : Names) (listed : List ByteArray)
+     (header : Header.check src = .ok ()) (cache : cacheMarker src = false) (nonempty : path.isEmpty = false)
+     (roots : pathNames? src true = .ok (some ns)) (noR : ns.lookup 15 = none) (noP : ns.lookup 29 = none)
+     (legacy : namesWith ns 15 = []) (modern : namesWith ns 29 = [])
+-    (offer : jointPrefix src (JointSource.pathTag force) path none = .ok out)
++    (offer : jointPathFlags src (DirectJointSource.pathTag force) path none = .ok out)
+     (before : listing src = .ok listed) (after : listing out = .ok listed)
+-    (q : Phases src out path (JointSource.pathTag force) listed)
++    (q : Phases src out path (DirectJointSource.pathTag force) listed)
+     (blank : printPath? src = .ok (some .empty))
+     (shown : printPath? out = .ok (some path)) (diff : out ≠ src) :
+     fileEdit src (command file path force pp pn) = (fun _ => some out) <$> reports pp pn listed := by
+-  have prefer (y : Except String ByteArray) : ((Except.ok out : Except String ByteArray) <|> y) = .ok out := rfl
+   dsimp only [namesWith] at legacy modern
+   simp only [beq_iff_eq] at legacy modern
+   cases q
+   case' atPath why hf hs =>
+     have reported := flatRows out listed after
+-    have realizes := guard offer before after
++    have h1 := rescue hf offer before after
++    have h2 : rescuePathFlags (noDefaultLib out) true src out (DirectJointSource.pathTag force) path none = .ok out := by
++      rw [hs]; rfl
+   case' atFlag mid why hf hs listedMid =>
+     have reported := flatRows mid listed listedMid
+-    have realizes := guard offer listedMid after
++    have h1 : rescuePathFlags (insertName src (DirectJointSource.pathTag force) path none) true
++        src src (DirectJointSource.pathTag force) path none = .ok mid := by rw [hf]; rfl
++    have h2 := rescue hs offer listedMid after
+   all_goals
+-    cases force <;> simp only [JointSource.pathTag,ite_true,ite_false,Bool.false_eq_true,first,second] at hf hs realizes <;>
++    cases force <;> simp only [DirectJointSource.pathTag,ite_true,ite_false,Bool.false_eq_true] at h1 h2 <;>
+       cases pp <;> cases pn <;> simp [fileEdit,withHeader,afterInterpreterPrint,command,fileCommand,header,roots,noR,noP,
+-        legacy,modern,cache,nonempty,ResolutionCache.edit,IO.ofExcept,hf,hs,realizes,prefer,blank,reports,shown,diff,
+-        bind_assoc,show ByteArray.empty.isEmpty = true from rfl] <;> simp [reported]
++        legacy,modern,cache,nonempty,ResolutionCache.edit,IO.ofExcept,h1,h2,blank,reports,shown,diff,
++        reported,show ByteArray.empty.isEmpty = true from rfl]
+ 
+ structure Publication (src : ByteArray) (file path : String) (force : Bool := false) where
+-  offer : JointSource.Offer src path.toUTF8 none force
++  offer : DirectJointSource.Offer src path.toUTF8 none force
+   dependencies : List ByteArray
+   before : listing src = .ok dependencies
+   after : listing offer.out = .ok dependencies
+@@ -171,7 +168,7 @@
+ /-- Compute the admitted file and its public IO action from the original file and request. -/
+ def qualify (src : ByteArray) (file path : String) (force : Bool := false) : Option (Publication src file path force) := do
+   let name := path.toUTF8
+-  let q ← JointSource.fromOriginal src name none force
++  let q ← DirectJointSource.fromOriginal src name none force
+   let ⟨head,cache,nonempty⟩ ← verified ((Header.check src).toOption = some () ∧ cacheMarker src = false ∧ name.isEmpty = false)
+   let ⟨some ns,roots⟩ ← (witness (pathNames? src true)).toOption | none
+   let ⟨legacy,modern⟩ ← verified (namesWith ns 15 = [] ∧ namesWith ns 29 = [])
+@@ -184,12 +181,12 @@
+     have n : name = .empty := (Option.some.inj (Except.ok.inj eq)).symm
+     rw [n] at nonempty
+     contradiction
+-  let stages ← phases src q.out name (JointSource.pathTag force) deps
++  let stages ← phases src q.out name (DirectJointSource.pathTag force) deps
+   return ⟨q,deps,before,okOfSome after,by
+     intro rev pp pn w env wr plain literal quiet read
+     rw [singleQuiet _ (by cases pp <;> cases pn <;> cases force <;> cases rev <;> rfl) file _ (parsed rev force pp pn file path plain literal) rfl rfl rfl quiet read]
+     rw [action force pp pn src q.out name file ns deps (okOfSome head) cache nonempty roots
+       (lookupAbsent ns 15 legacy) (lookupAbsent ns 29 modern) legacy modern q.inner before (okOfSome after) stages (okOfSome blank) q.path diff]⟩
+ 
+-end JointPublic
++end DirectJointPublic
+ 

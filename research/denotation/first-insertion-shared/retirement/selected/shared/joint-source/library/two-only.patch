@@ -1,0 +1,43 @@
+--- a/PrefixRead.lean
++++ b/PrefixRead.lean
+@@ -30,22 +30,11 @@
+   apply (by simpa using scan_frame f b (first++b) n n 0 1 [] [row] old read (by omega) : _)
+   intro k _
+   simpa using cell_right f first b 1 k size
+-/-- The original body can contain any number of unused rows following its first NULL. -/
+-theorem wordsIn_prefixBytes (f : Format) (rows : List WordRow) {b : ByteArray} {old : List WordRow}
+-    (fits : ∀ r ∈ rows, r.1 ≠ 0 ∧ r.1 < 256^f.width ∧ r.2 < 256^f.width)
+-    (read : wordsIn f b = .ok old) : wordsIn f (prefixBytes f rows b) = .ok (rows ++ old) := by
+-  induction rows with
+-  | nil => simpa [prefixBytes] using read
+-  | cons r rs ih =>
+-    let bytes := f.encode r.1 f.width ++ f.encode r.2 f.width
+-    let step := fun (acc : ByteArray) (w : WordRow) => acc ++ f.encode w.1 f.width ++ f.encode w.2 f.width
+-    have fold := List.foldl_hom (bytes ++ ·) (g₁ := step) (g₂ := step) (l := rs) (init := .empty)
+-      (by intro acc w; simp [step,ByteArray.append_assoc])
+-    obtain ⟨live,tag,val⟩ := fits r (by simp)
+-    have kept := one f r (prefixBytes f rs b) _ live tag val (ih fun e he => fits e (by simp [he]))
+-    simp only [ByteArray.append_empty] at fold
+-    change wordsIn f (bytes ++ (rs.foldl step .empty ++ b)) = _ at kept
+-    simpa only [prefixBytes,List.foldl_cons,ByteArray.empty_append,List.cons_append] using
+-      ((by simpa only [←ByteArray.append_assoc,←fold] using kept) :
+-        wordsIn f (rs.foldl step bytes ++ b) = .ok (r :: (rs ++ old)))
++/-- Deployable two-row variant with the same original-body semantics. -/
++theorem two (f : Format) (a c : WordRow) {b : ByteArray} {old : List WordRow}
++    (fits : ∀ r ∈ [a,c], r.1 ≠ 0 ∧ r.1 < 256^f.width ∧ r.2 < 256^f.width)
++    (read : wordsIn f b = .ok old) : wordsIn f (prefixBytes f [a,c] b) = .ok ([a,c] ++ old) := by
++  obtain ⟨ha,ta,va⟩ := fits a (by simp)
++  obtain ⟨hc,tc,vc⟩ := fits c (by simp)
++  simpa [prefixBytes,ByteArray.append_assoc] using one f a _ _ ha ta va (one f c _ _ hc tc vc read)
+ end PrefixRead
+--- a/ScheduledRows.lean
++++ b/ScheduledRows.lean
+@@ -27,7 +27,7 @@
+     intro r hr
+     simp [rows] at hr
+     rcases hr with rfl | rfl <;> cases force <;> simp [flags1,nodeflib] <;> omega
+-  have h := wordsIn_prefixBytes f rows wf original
++  have h := two f _ _ wf original
+   have same : dst.1.entry.file.bytes (emit staged ws) = prefixBytes f rows body := by
+     simpa only [view,View.schedule_eq,View.area_source] using assignment
+   return ⟨by simpa only [prefixWords,hd,bind,Except.bind,fmt,same] using h⟩

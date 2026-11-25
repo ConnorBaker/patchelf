@@ -1,0 +1,725 @@
+{
+  "cases": {
+    "align32-spare0/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+      },
+      "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+      "offer": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+    },
+    "align32-spare0/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+      },
+      "input": "78e66f17f7efcd85a8bfd7effc4977beaccae8f39e1a360df0062ef7daf43b98",
+      "offer": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+    },
+    "align32-spare1/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced"
+      },
+      "input": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced",
+      "offer": null
+    },
+    "align32-spare1/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced"
+      },
+      "input": "5d619105a4d3fc92693fad5e2a8f0cc2334fa1bbec1adcbfddd0916021116ced",
+      "offer": null
+    },
+    "align32-spare2/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "c0e4079bbbbcc9725ba2efbd11db68579702bb29073571d6bca9d073ad8aff3d"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "c0e4079bbbbcc9725ba2efbd11db68579702bb29073571d6bca9d073ad8aff3d"
+      },
+      "input": "42e9d1a69d02aeef394882ae31d3ffef1b101929dd1ddf0c820f8e0525e72daa",
+      "offer": null
+    },
+    "align32-spare2/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "b8e1c19c8d6273f2adf663e85473cfceb1dcbcf3fbed6a89e5c481b59afb2e4a"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "b8e1c19c8d6273f2adf663e85473cfceb1dcbcf3fbed6a89e5c481b59afb2e4a"
+      },
+      "input": "42e9d1a69d02aeef394882ae31d3ffef1b101929dd1ddf0c820f8e0525e72daa",
+      "offer": null
+    },
+    "align64-spare0/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c"
+      },
+      "input": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c",
+      "offer": null
+    },
+    "align64-spare0/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c"
+      },
+      "input": "1c82078e2c0287774e01fc7f556f82504ae4db31de6c97c8d31f6f8ca13f5e0c",
+      "offer": null
+    },
+    "declared-16/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "c6f147e1d0b178fbdc9dc637a8aaa38bf3ada03f8ca7d041ff3d156386c2dca8"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "c6f147e1d0b178fbdc9dc637a8aaa38bf3ada03f8ca7d041ff3d156386c2dca8"
+      },
+      "input": "b61f052c7cf024fa31591f2ebb4584cd2b2718d1326861e038840564bbde91e3",
+      "offer": "00ac9b665be2487e3065a6924b8be31eb7cee665bac88baf37a1e2d20fc68f40"
+    },
+    "declared-16/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "7ee148fe266ce8ea534997577ec0fffc28159498952b971d7437ce920d83073b"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "7ee148fe266ce8ea534997577ec0fffc28159498952b971d7437ce920d83073b"
+      },
+      "input": "b61f052c7cf024fa31591f2ebb4584cd2b2718d1326861e038840564bbde91e3",
+      "offer": "b1df76d8358c3abb98543a34cd2a759afc376beb785af6c9d7a6144af0c011f6"
+    },
+    "declared-64/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d"
+      },
+      "input": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d",
+      "offer": null
+    },
+    "declared-64/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d"
+      },
+      "input": "4d948a2160aad2f55ff5794f4e6a5f3fe57efb69f8dcebf5ac9cf13b55e13b1d",
+      "offer": null
+    },
+    "fixed-0/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "fdce2c2edd72307c34571853b56ff5c1d77a1b976442243cac22a71455c28302"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "fdce2c2edd72307c34571853b56ff5c1d77a1b976442243cac22a71455c28302"
+      },
+      "input": "ee52fd7a3b5cde6924de6e6b6e08e0aeb0462b3d667afa8865420423161ac8b5",
+      "offer": "fdce2c2edd72307c34571853b56ff5c1d77a1b976442243cac22a71455c28302"
+    },
+    "fixed-0/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "a73c50dba1de0b6997c5196eeb0dca652364c65cda97dc68ed377cc0fe3e7ed7"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "a73c50dba1de0b6997c5196eeb0dca652364c65cda97dc68ed377cc0fe3e7ed7"
+      },
+      "input": "ee52fd7a3b5cde6924de6e6b6e08e0aeb0462b3d667afa8865420423161ac8b5",
+      "offer": "a73c50dba1de0b6997c5196eeb0dca652364c65cda97dc68ed377cc0fe3e7ed7"
+    },
+    "fixed-1/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "4ad71678c10b8eda705eb968dd5b7c33db3219d23a15d55a7426e9fc8f4ef00d"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "4ad71678c10b8eda705eb968dd5b7c33db3219d23a15d55a7426e9fc8f4ef00d"
+      },
+      "input": "0392288f98fbb6e448a6761ee54bccd9e53aa1b962c0468e047c69d7f04a18a7",
+      "offer": "4ad71678c10b8eda705eb968dd5b7c33db3219d23a15d55a7426e9fc8f4ef00d"
+    },
+    "fixed-1/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "ba9a5df0825dc56b1a12bb96e18afa8e7a3be3f6f8397f1b5ae8a5ac241226b0"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "ba9a5df0825dc56b1a12bb96e18afa8e7a3be3f6f8397f1b5ae8a5ac241226b0"
+      },
+      "input": "0392288f98fbb6e448a6761ee54bccd9e53aa1b962c0468e047c69d7f04a18a7",
+      "offer": "ba9a5df0825dc56b1a12bb96e18afa8e7a3be3f6f8397f1b5ae8a5ac241226b0"
+    },
+    "fixed-2/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "5f21c28d15476379d7d88e42954fa5c02fa067819da68246b6337a6710726a52"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "5f21c28d15476379d7d88e42954fa5c02fa067819da68246b6337a6710726a52"
+      },
+      "input": "387e3d975b2eafb18258cc288f2fdae6dc2f9f8e015b0b43780744e47e6f6512",
+      "offer": "be5b90fe9abd28e5c0f8d688757d459312f34c28df6ece18c073eba28627cd00"
+    },
+    "fixed-2/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "39b64afec202ec0774f791d64fa856890b134c2dee3b6d3855d794b720a7ce9f"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "39b64afec202ec0774f791d64fa856890b134c2dee3b6d3855d794b720a7ce9f"
+      },
+      "input": "387e3d975b2eafb18258cc288f2fdae6dc2f9f8e015b0b43780744e47e6f6512",
+      "offer": "fec90f3b4bc6a04f8073422e0bfacd1b946d0217bf0e6905109a382bd7989eea"
+    },
+    "near-0/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71"
+      },
+      "input": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71",
+      "offer": null
+    },
+    "near-0/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71"
+      },
+      "input": "62084a43dbd723edac5c6ff8db56569f5caa85f0acc5b971b399fbde1ef6bc71",
+      "offer": null
+    },
+    "near-251/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "f6d132b372bafc73557831629cfb53693089478129e0ab2ddeba82b13d876636"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "f6d132b372bafc73557831629cfb53693089478129e0ab2ddeba82b13d876636"
+      },
+      "input": "7005c985431651c1b9b759bcddb6d3c09238d0cc5aea0142b6e9f0c2054b41b6",
+      "offer": "f6d132b372bafc73557831629cfb53693089478129e0ab2ddeba82b13d876636"
+    },
+    "near-251/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "185be3c051c4e455023ce0ecadeed3745a830176980d54d4fce168d4e07cb7bc"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "185be3c051c4e455023ce0ecadeed3745a830176980d54d4fce168d4e07cb7bc"
+      },
+      "input": "7005c985431651c1b9b759bcddb6d3c09238d0cc5aea0142b6e9f0c2054b41b6",
+      "offer": "185be3c051c4e455023ce0ecadeed3745a830176980d54d4fce168d4e07cb7bc"
+    },
+    "near-29/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "3af9f707e55754510521c335e049b31ee57bc4d99d5e200893d23a62dfd3eb2e"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "patchelf: unrepresentable DYNAMIC prefix",
+        "exit": 1,
+        "file": "3af9f707e55754510521c335e049b31ee57bc4d99d5e200893d23a62dfd3eb2e"
+      },
+      "input": "3af9f707e55754510521c335e049b31ee57bc4d99d5e200893d23a62dfd3eb2e",
+      "offer": null
+    },
+    "near-29/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "a35367f122fa01c81eaf3496929ff055bcae45d317b0a0b4d804752b79886558"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "a35367f122fa01c81eaf3496929ff055bcae45d317b0a0b4d804752b79886558"
+      },
+      "input": "3af9f707e55754510521c335e049b31ee57bc4d99d5e200893d23a62dfd3eb2e",
+      "offer": null
+    },
+    "unenrolled-29/rpath": {
+      "0": {
+        "argv": [
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+      },
+      "1": {
+        "argv": [
+          "--force-rpath",
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+      },
+      "input": "43a3f6fb0db461798333782ec0ddaacce13c1e943cd11f55f18ef6e84b0e8358",
+      "offer": "88fd3c18e0d7c9fff99549a681c3d5df128162ae3345c6fcf57781bb93305117"
+    },
+    "unenrolled-29/runpath": {
+      "0": {
+        "argv": [
+          "--set-rpath",
+          "$ORIGIN/private",
+          "--no-default-lib"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+      },
+      "1": {
+        "argv": [
+          "--no-default-lib",
+          "--set-rpath",
+          "$ORIGIN/private"
+        ],
+        "error": "",
+        "exit": 0,
+        "file": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+      },
+      "input": "43a3f6fb0db461798333782ec0ddaacce13c1e943cd11f55f18ef6e84b0e8358",
+      "offer": "331a5dca76706b90fd7b2a296b627142b9faa553bd705fbcf4a2aae3db0ced32"
+    }
+  },
+  "codec_cost": {
+    "bytes": 456056,
+    "lines": 7997,
+    "sources": [
+      {
+        "bytes": 1988,
+        "file": "JointWords.lean",
+        "lines": 38,
+        "sha256": "546cffba0f29107e23bf9332b8f99c2312bddea3a21be1325ff004ac46156b4e"
+      },
+      {
+        "bytes": 2944,
+        "file": "PrefixRead.lean",
+        "lines": 51,
+        "sha256": "557dbc3b694011dfabe2b0b91f3e60f2bba3444c7a97de4f0617a09886f67ea7"
+      },
+      {
+        "bytes": 1817,
+        "file": "ScheduledRows.lean",
+        "lines": 34,
+        "sha256": "3b262400acdb212a9864c5527d291c3620810e7181310191595b8dc2eea2712b"
+      },
+      {
+        "bytes": 10996,
+        "file": "JointSource.lean",
+        "lines": 176,
+        "sha256": "93c3d3724874244e0aab23ebcab1268426452b6b3bba12859f3d8a242a1382c1"
+      }
+    ]
+  },
+  "codec_patch": "7be12a7e025e1e0516f669f1aa6ec1ede730629611227885979c6b0aeceff79e",
+  "cost": {
+    "bytes": 451361,
+    "lines": 7912,
+    "sources": [
+      {
+        "bytes": 1988,
+        "file": "JointWords.lean",
+        "lines": 38,
+        "sha256": "546cffba0f29107e23bf9332b8f99c2312bddea3a21be1325ff004ac46156b4e"
+      },
+      {
+        "bytes": 11062,
+        "file": "JointSource.lean",
+        "lines": 176,
+        "sha256": "974965f2a8d56947e3325bef4fe1183e5ccb58b251b751da1565b5686b3f8464"
+      }
+    ]
+  },
+  "native": {
+    "lines": {
+      "cpp": 120,
+      "lake": 18,
+      "ordinary": 4312,
+      "product_proofs": 646,
+      "proof_clients": 2477,
+      "proof_support": 125,
+      "total": 7698
+    },
+    "sha256": "9c24dad4460bc84b9ec8cdb5c360b4f519ab03622c6ebbd5460c42baca8f02fe",
+    "source_bytes": {
+      "cpp": 4966,
+      "lake": 522,
+      "ordinary": 239320,
+      "product_proofs": 37587,
+      "proof_clients": 151360,
+      "proof_support": 4556,
+      "total": 438311
+    }
+  },
+  "predictor_sha256": "f2eb0615a36115c7e4f47dbd1ae4471623d1693e801c5ab983ae5752c3f7ff38"
+}

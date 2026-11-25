@@ -1,0 +1,2006 @@
+{
+  "cost": {
+    "candidate": {
+      "lines_bytes": {
+        "cpp": [
+          120,
+          4966
+        ],
+        "lake": [
+          18,
+          522
+        ],
+        "ordinary": [
+          4183,
+          231089
+        ],
+        "product_proofs": [
+          611,
+          36107
+        ],
+        "proof_clients": [
+          2477,
+          151253
+        ],
+        "proof_support": [
+          125,
+          4556
+        ]
+      },
+      "sha256": "0b402c5fbbdf0a0888553d9ee5d6ef91c4058a580ee19b54b1fd3b78b42d594e",
+      "total": [
+        7534,
+        428493
+      ]
+    },
+    "selected": {
+      "lines_bytes": {
+        "cpp": [
+          120,
+          4966
+        ],
+        "lake": [
+          18,
+          522
+        ],
+        "ordinary": [
+          4184,
+          231207
+        ],
+        "product_proofs": [
+          611,
+          36107
+        ],
+        "proof_clients": [
+          2477,
+          151253
+        ],
+        "proof_support": [
+          125,
+          4556
+        ]
+      },
+      "sha256": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
+      "total": [
+        7535,
+        428611
+      ]
+    }
+  },
+  "executables": {
+    "candidate": "0b402c5fbbdf0a0888553d9ee5d6ef91c4058a580ee19b54b1fd3b78b42d594e",
+    "selected": "6d44a4884820132daff20cdde1b2fe2c67951884a3ce9f557ade465aef28e933",
+    "upstream": "682e33583613a72c85cf86cc93085e74efaaead32d197d919364a08b5c7d917a"
+  },
+  "libraries": {
+    "norelro-affine": {
+      "candidate": {
+        "delta": true,
+        "file": "bbee347eafc82b7723640db16db5ae49e0290ebb27da2000c214f226ae640afa",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "c29110abbd1d1df173652c773d3588a637fa39f1ca4ddfa7f4e37bece1894263",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 196712,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "bbee347eafc82b7723640db16db5ae49e0290ebb27da2000c214f226ae640afa",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "5bbbeedbc4b8905a4fc427cd4ad93654d0fe586338a233d6c672c79f3787f4e4",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 263472,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 5,
+          "va": 196712
+        }
+      }
+    },
+    "norelro-zero": {
+      "candidate": {
+        "delta": true,
+        "file": "133f87e079c693e3a08b3be2411e6464b289953beb6dabda778614dcb64809d0",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "99606f688f41dad48935834e44e06451292aa6e55e1ef75800526f6ceb1b4987",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 196712,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "133f87e079c693e3a08b3be2411e6464b289953beb6dabda778614dcb64809d0",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "bfd3df2665d95f348d16f2ca516189ce0ee77d83974290d592810f090320f4e6",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 263472,
+          "file": 131176,
+          "load_vas_ascending": false,
+          "pa": 0,
+          "row": 1,
+          "va": 196712
+        }
+      }
+    },
+    "relro-affine": {
+      "candidate": {
+        "delta": false,
+        "file": "7f1bc5edf99933389424419fa450128a82d95c9554078c51b1bfe54db56e075c",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "535d3262d69ac6fb6f19d94313b701953cb8efa95b9c35c00f7cc90e73647dce",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261888,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "17a8026db2f2ad6b48291ad0c0570421fbf509cf649a10db913253af422d6e51",
+        "provider": 73,
+        "raw": false,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 261648,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "6cb0d1e45699c1225c33dde6114750317728b062f27dd362381baa7a2ce0639d",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 329008,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 5,
+          "va": 261888
+        }
+      }
+    },
+    "relro-zero": {
+      "candidate": {
+        "delta": false,
+        "file": "ae7079731d61e843e77ec02470e77f08f4f0e4c55b289eaa764386f3a26b7911",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "e7d068c65e47a4029c2815471d73666dc4b01db48348eed5cf8e23d7f2df79cf",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261888,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "ac102ed465103631b28ba8e636487c42ee59bf4db14e470798f3a07fd2d368ec",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 328240,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "9cd64db5e5d0b7e2f5278508c9e8029e7e91b8025cbe4e1e021f00831e683ca3",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 329008,
+          "file": 196352,
+          "load_vas_ascending": false,
+          "pa": 0,
+          "row": 1,
+          "va": 261888
+        }
+      }
+    }
+  },
+  "no_relro_executables": {
+    "affine": {
+      "candidate": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "exit": 1
+      },
+      "input": {
+        "dynamic": 4262632,
+        "file": 2776,
+        "load_vas_ascending": true,
+        "pa": 4262616,
+        "row": 3,
+        "va": 4262616
+      },
+      "original_process": {
+        "delta": 0,
+        "raw": 0
+      },
+      "selected": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "exit": 1
+      },
+      "source": "1082f957ac3138f1c491aa7d22e8c0044b3bb45d0bc624a54895d83b54c5ad0a"
+    },
+    "zero": {
+      "candidate": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "exit": 1
+      },
+      "input": {
+        "dynamic": 4262632,
+        "file": 2776,
+        "load_vas_ascending": true,
+        "pa": 0,
+        "row": 3,
+        "va": 4262616
+      },
+      "original_process": {
+        "delta": 0,
+        "raw": 0
+      },
+      "selected": {
+        "error": "patchelf: no suitable startup DYNAMIC mapping",
+        "exit": 1
+      },
+      "source": "620868a7e4e09cfb8b26ab393e458931e57d6096eb103a128084e538508657ed"
+    }
+  },
+  "no_sort_libraries": {
+    "norelro-affine": {
+      "candidate": {
+        "delta": true,
+        "file": "bbee347eafc82b7723640db16db5ae49e0290ebb27da2000c214f226ae640afa",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "c29110abbd1d1df173652c773d3588a637fa39f1ca4ddfa7f4e37bece1894263",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 196712,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "bbee347eafc82b7723640db16db5ae49e0290ebb27da2000c214f226ae640afa",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "5fc7c15c7c6617958ab36f4546138708a547adf678bb4cadfbe606d6ad64d029",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 263472,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 196712,
+          "row": 3,
+          "va": 196712
+        }
+      }
+    },
+    "norelro-zero": {
+      "candidate": {
+        "delta": true,
+        "file": "133f87e079c693e3a08b3be2411e6464b289953beb6dabda778614dcb64809d0",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "99606f688f41dad48935834e44e06451292aa6e55e1ef75800526f6ceb1b4987",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 196712,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "133f87e079c693e3a08b3be2411e6464b289953beb6dabda778614dcb64809d0",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 262144,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "0a1a2f1ecb765778f844bf670c52102bf8aa92853e8fcc0d9af12e938329b9c0",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 263472,
+          "file": 131176,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 196712
+        }
+      }
+    },
+    "relro-affine": {
+      "candidate": {
+        "delta": false,
+        "file": "7f1bc5edf99933389424419fa450128a82d95c9554078c51b1bfe54db56e075c",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "535d3262d69ac6fb6f19d94313b701953cb8efa95b9c35c00f7cc90e73647dce",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261888,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "17a8026db2f2ad6b48291ad0c0570421fbf509cf649a10db913253af422d6e51",
+        "provider": 73,
+        "raw": false,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 261648,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "cc34092bff47ae40afdded916ac899d1a83dabb64f9c09306fe58a0014cef58f",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 329008,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 261888,
+          "row": 3,
+          "va": 261888
+        }
+      }
+    },
+    "relro-zero": {
+      "candidate": {
+        "delta": false,
+        "file": "ae7079731d61e843e77ec02470e77f08f4f0e4c55b289eaa764386f3a26b7911",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261648,
+          "file": 196112,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261648
+        }
+      },
+      "original": {
+        "delta": true,
+        "file": "e7d068c65e47a4029c2815471d73666dc4b01db48348eed5cf8e23d7f2df79cf",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 261888,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "selected": {
+        "delta": true,
+        "file": "ac102ed465103631b28ba8e636487c42ee59bf4db14e470798f3a07fd2d368ec",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 328240,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261888
+        }
+      },
+      "upstream": {
+        "delta": true,
+        "file": "fbfc05a5365467dd09cec435b36fef19eba4b9708b93f1ed29bb7a1748e3fcf1",
+        "provider": 73,
+        "raw": true,
+        "reads": {
+          "dynamic": 329008,
+          "file": 196352,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 261888
+        }
+      }
+    }
+  },
+  "packages": {
+    "gnu-spare-0-no-sort-False": {
+      "above": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 417,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "efb21cfe2cebe3e6a64bc63c082c5deaa5788654895980111e86d52ebccf3351"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 417,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 1,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "bdcb8179cb15e670a1f9907cbc2bd26d28af93e3504403873711f1e24ff0b6e4"
+        },
+        "source": "de4d53d7a32cdeea26e958460bfc0f008ad8f21406abe669ce99104bbd2aa259",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 417,
+              "row": 8,
+              "va": 4324904
+            },
+            "sha256": "44d225ea914923d284db881222c7417f02553f4516c15105c93605f27610277d"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 417,
+            "row": 2,
+            "va": 4324904
+          },
+          "sha256": "1599859d0d9e4f3b9bf2962933d51172d4790f6c74c78fccd2895ff23f21a419"
+        }
+      },
+      "affine": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324904,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "2b0441cf482fe8d3fc6c474a94de1bfb06de8ff08aed03bdc523e55606a3898b"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 4324904,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324488,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "edad8381965d39c10419603492f58a6cf4b187eac1d8622de44584cef3545807"
+        },
+        "source": "d8ccd1ec9ca99782d69bb0261395b3819e75f9c161eeda90c562c0499b05cfaf",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": true,
+            "pa": 4324904,
+            "row": 9,
+            "va": 4324904
+          },
+          "sha256": "85bf10080717b221dc4b6140f9595966013ec1e486a7e2a0e6bd2603f7bccc5d"
+        }
+      },
+      "below": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 415,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "64e27bc4108d28bde5a684fa91b68cb03badb2a325a549eefd529b449ff75085"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 415,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "8545b2e4657ac0c3684adc86ac1822ece2781ba76db36f4efedb4b2077979181",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 415,
+              "row": 8,
+              "va": 4324904
+            },
+            "sha256": "fa92898536acc76fb65cac96842cc2a0d600c4f7081078e1fad945f066e3f0eb"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 415,
+            "row": 2,
+            "va": 4324904
+          },
+          "sha256": "0cb9a883f7965617cd7042565f2d530b949e1753cce118054c35048919ffb163"
+        }
+      },
+      "boundary": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 416,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "7a91488cd32d3f9812a156a2fb92299ebe658b16b5b18490c333fc5378bde90f"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 416,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "8146c55d58f04438289cd908968ac733bbeff2eb029e16ad511520adfa8a562b"
+        },
+        "source": "e0661b198fd0a2351e35169f85645cb7a15ee309aae120d3fbb0464065ec106d",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 416,
+              "row": 8,
+              "va": 4324904
+            },
+            "sha256": "6d523183767baafb77768dbd0d86d5869835dc0be74957b78cc88f0660b74e42"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 416,
+            "row": 2,
+            "va": 4324904
+          },
+          "sha256": "4ff8210ef9c2f2aca2741ee955dc9a2d9ffa91f4c9c5ce5157695e6468804bd5"
+        }
+      },
+      "nonaffine": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324911,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "5a943008fb6a25756713dc8b900cee5b5ccf12d1b26a1471f560c3ad44fa82ed"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 4324911,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324495,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "85cf6e05f04e33aff9dc481bf7860d59a02351dda357fc8343138922b7fcbfb4"
+        },
+        "source": "7d2084de551981909a903ee18b4ef298f66c0fdb3eda1c22c5f41eb48007c4fd",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": true,
+            "pa": 4324911,
+            "row": 10,
+            "va": 4324904
+          },
+          "sha256": "948e6e119975ce54e15608821888a559aca7beec71b58e3cdd4301af1c68710f"
+        }
+      },
+      "one": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 1,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "bdcb8179cb15e670a1f9907cbc2bd26d28af93e3504403873711f1e24ff0b6e4"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 1,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "57d2b008aa8f57797ace44e213a0587b8ac7885512a06f6b28828efc2f9843e5",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 1,
+              "row": 8,
+              "va": 4324904
+            },
+            "sha256": "f6c2c91820504eaf19557b4ad637495a75c5813c3872e4a605e14d87d9e146dd"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 1,
+            "row": 2,
+            "va": 4324904
+          },
+          "sha256": "a024c47c3952f0a11385c32d1a925a7c061c2e9275532cfd0668c7aa67f5de82"
+        }
+      },
+      "zero": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "8146c55d58f04438289cd908968ac733bbeff2eb029e16ad511520adfa8a562b"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "6ee24f626a8fa8142e21fbc0eba7b4490b3e3f92f9c92819143a39c802de594d",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 0,
+              "row": 8,
+              "va": 4324904
+            },
+            "sha256": "616a32df8be17a072dc8fefef448b1dcc7f6d9d1a0eba8ac4d0bc6d10f198048"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 0,
+            "row": 1,
+            "va": 4324904
+          },
+          "sha256": "fe4a69763d2eff5c43985ae7fcd33172909a788991d12c7e94774eeeee311bbe"
+        }
+      }
+    },
+    "gnu-spare-0-no-sort-True": {
+      "above": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 417,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "efb21cfe2cebe3e6a64bc63c082c5deaa5788654895980111e86d52ebccf3351"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 417,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 1,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "bdcb8179cb15e670a1f9907cbc2bd26d28af93e3504403873711f1e24ff0b6e4"
+        },
+        "source": "de4d53d7a32cdeea26e958460bfc0f008ad8f21406abe669ce99104bbd2aa259",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 417,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "bf386e4046b4b6c26593b7b20872cfd9da225c9f86eb1c84c045b49ea9c7bce2"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 417,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "1e4f0eb813ac97c8a7255bb0042c3266f6c0263c75d40a8fdd8ba42acb44d705"
+        }
+      },
+      "affine": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324904,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "2b0441cf482fe8d3fc6c474a94de1bfb06de8ff08aed03bdc523e55606a3898b"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 4324904,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324488,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "edad8381965d39c10419603492f58a6cf4b187eac1d8622de44584cef3545807"
+        },
+        "source": "d8ccd1ec9ca99782d69bb0261395b3819e75f9c161eeda90c562c0499b05cfaf",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 4324904,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "9d76f908407660cfc94f91c3128994f71f57a68e908f7f7c43227b0f92124485"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 4324904,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "b48db54d691e68b6f299b38f6e244472fdcbb5d2d7088bf4c887ce7e881ef465"
+        }
+      },
+      "below": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 415,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "64e27bc4108d28bde5a684fa91b68cb03badb2a325a549eefd529b449ff75085"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 415,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "8545b2e4657ac0c3684adc86ac1822ece2781ba76db36f4efedb4b2077979181",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 415,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "737b6f8dfe5e370d1156384f79033bbfd8b3281d78e1d28e6f92e79041022a84"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 415,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "38ed033d3f04f4aab0e2be54987e1c87ee030c499e21ed460f3f2f3d4ea333a3"
+        }
+      },
+      "boundary": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 416,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "7a91488cd32d3f9812a156a2fb92299ebe658b16b5b18490c333fc5378bde90f"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 416,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "8146c55d58f04438289cd908968ac733bbeff2eb029e16ad511520adfa8a562b"
+        },
+        "source": "e0661b198fd0a2351e35169f85645cb7a15ee309aae120d3fbb0464065ec106d",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 416,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "b5b93afd1448b24a318dd1aa312e9cb0f068d0e1a0c7d5ef4957d3188cb7b1ea"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 416,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "8bd80c64fb3bb06c2c8004f69963ad81d28f4ea77d63d4f04cd7fe3e75507c6c"
+        }
+      },
+      "nonaffine": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324911,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "5a943008fb6a25756713dc8b900cee5b5ccf12d1b26a1471f560c3ad44fa82ed"
+        },
+        "changed_word_bytes": [
+          0,
+          1
+        ],
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 4324911,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 1
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 4324495,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "85cf6e05f04e33aff9dc481bf7860d59a02351dda357fc8343138922b7fcbfb4"
+        },
+        "source": "7d2084de551981909a903ee18b4ef298f66c0fdb3eda1c22c5f41eb48007c4fd",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 4324911,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "154e0924289419b21f7e7a61406e1a1e9712ee9d23d4538833ed92b068130816"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 4324911,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "e15540ca711bdd5dde615aac7606a8e5dd7eb05f07d7f9638d51d937a7fc5575"
+        }
+      },
+      "one": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 1,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "bdcb8179cb15e670a1f9907cbc2bd26d28af93e3504403873711f1e24ff0b6e4"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 1,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "57d2b008aa8f57797ace44e213a0587b8ac7885512a06f6b28828efc2f9843e5",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 1,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "1ddaed441534a92dacf8c1332924f8f8c840ace39ab69fd250615a50bc0ed806"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 1,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "1e55959b3ad530250168d214cf4a31adf3ed8b991dfa16826d1fabf764052067"
+        }
+      },
+      "zero": {
+        "candidate": {
+          "guest": {
+            "delta": 1,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324488,
+            "file": 64648,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324488
+          },
+          "sha256": "8146c55d58f04438289cd908968ac733bbeff2eb029e16ad511520adfa8a562b"
+        },
+        "input": {
+          "dynamic": 4324920,
+          "file": 65064,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 4324904
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "error": "patchelf: no suitable startup DYNAMIC mapping",
+          "exit": 1
+        },
+        "source": "6ee24f626a8fa8142e21fbc0eba7b4490b3e3f92f9c92819143a39c802de594d",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130600,
+              "load_vas_ascending": true,
+              "pa": 0,
+              "row": 10,
+              "va": 4324904
+            },
+            "sha256": "b8eaa8573bb2752bd71797c7d9abc744b2ed94c6793ff7d001199ff97b0938b5"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130600,
+            "load_vas_ascending": false,
+            "pa": 0,
+            "row": 3,
+            "va": 4324904
+          },
+          "sha256": "7a03810e519d91d9f6ba29abee6cea2a461275d9a424fb21cbdd41d0199323e9"
+        }
+      }
+    },
+    "gnu-spare-1-no-sort-False": {
+      "affine": {
+        "candidate": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 4324888,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "2a49ec55d3d535e2af6608d449ee0d46a771ce592bc7a0c2a50fd154fe022a39"
+        },
+        "changed_word_bytes": [],
+        "input": {
+          "dynamic": 4324904,
+          "file": 65048,
+          "load_vas_ascending": true,
+          "pa": 4324888,
+          "row": 3,
+          "va": 4324888
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 4324888,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "2a49ec55d3d535e2af6608d449ee0d46a771ce592bc7a0c2a50fd154fe022a39"
+        },
+        "source": "7552af74fd398d1d31932716d702c4a93ab7b38c4097d6a26847e2d9c658ec95",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130584,
+            "load_vas_ascending": true,
+            "pa": 4324888,
+            "row": 9,
+            "va": 4324888
+          },
+          "sha256": "233684883a7f99cb5c0a67c9f1b7b3ae8c47f7409a1aa5694270b9558128e7b8"
+        }
+      },
+      "zero": {
+        "candidate": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "615682e170ebe41fc8d00de46949f7a2c51ab6cdce254079c64cd694bed39a3e"
+        },
+        "changed_word_bytes": [],
+        "input": {
+          "dynamic": 4324904,
+          "file": 65048,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 4324888
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "615682e170ebe41fc8d00de46949f7a2c51ab6cdce254079c64cd694bed39a3e"
+        },
+        "source": "2e5820a3c68757d101d0d4b2f0dda36331e8bb7858349fc1b811cc2c3ab334fb",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130584,
+              "load_vas_ascending": true,
+              "pa": 0,
+              "row": 8,
+              "va": 4324888
+            },
+            "sha256": "258b608c9073ffbf9a74967801f7c5389f8dcfcd0d02f6ce536ec2621545855b"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130584,
+            "load_vas_ascending": false,
+            "pa": 0,
+            "row": 1,
+            "va": 4324888
+          },
+          "sha256": "f73af5491bc4fe98f0a83ac51a36a4940c2222887de452d46d39b8afdcbe976e"
+        }
+      }
+    },
+    "gnu-spare-1-no-sort-True": {
+      "affine": {
+        "candidate": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 4324888,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "2a49ec55d3d535e2af6608d449ee0d46a771ce592bc7a0c2a50fd154fe022a39"
+        },
+        "changed_word_bytes": [],
+        "input": {
+          "dynamic": 4324904,
+          "file": 65048,
+          "load_vas_ascending": true,
+          "pa": 4324888,
+          "row": 3,
+          "va": 4324888
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 4324888,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "2a49ec55d3d535e2af6608d449ee0d46a771ce592bc7a0c2a50fd154fe022a39"
+        },
+        "source": "7552af74fd398d1d31932716d702c4a93ab7b38c4097d6a26847e2d9c658ec95",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130584,
+              "load_vas_ascending": true,
+              "pa": 4324888,
+              "row": 10,
+              "va": 4324888
+            },
+            "sha256": "d771b01ab89f6d833fcee5d77298fe21a27fafaf1541920fa7ecbddacb17af56"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130584,
+            "load_vas_ascending": false,
+            "pa": 4324888,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "2fec0f92d6c2fc5f4e69325c6137c8f6492a52b9f38ca0f36daa61a8be129c79"
+        }
+      },
+      "zero": {
+        "candidate": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "615682e170ebe41fc8d00de46949f7a2c51ab6cdce254079c64cd694bed39a3e"
+        },
+        "changed_word_bytes": [],
+        "input": {
+          "dynamic": 4324904,
+          "file": 65048,
+          "load_vas_ascending": true,
+          "pa": 0,
+          "row": 3,
+          "va": 4324888
+        },
+        "original_process": {
+          "delta": 0,
+          "raw": 0
+        },
+        "selected": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4324904,
+            "file": 65048,
+            "load_vas_ascending": true,
+            "pa": 0,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "615682e170ebe41fc8d00de46949f7a2c51ab6cdce254079c64cd694bed39a3e"
+        },
+        "source": "2e5820a3c68757d101d0d4b2f0dda36331e8bb7858349fc1b811cc2c3ab334fb",
+        "upstream": {
+          "guest": {
+            "delta": 0,
+            "raw": 0
+          },
+          "order_loads_by_va": {
+            "guest": {
+              "delta": 0,
+              "raw": 0
+            },
+            "reads": {
+              "dynamic": 4130048,
+              "file": 130584,
+              "load_vas_ascending": true,
+              "pa": 0,
+              "row": 10,
+              "va": 4324888
+            },
+            "sha256": "664f92bf068ba49d8bcf57a3b5cc5ef12f4c562e603a349f5e10f4998024057d"
+          },
+          "printed": "$ORIGIN/lib",
+          "provider_withdrawn": 127,
+          "reads": {
+            "dynamic": 4130048,
+            "file": 130584,
+            "load_vas_ascending": false,
+            "pa": 0,
+            "row": 3,
+            "va": 4324888
+          },
+          "sha256": "df40972cc07e24fc0eeaec28c9b79c6da16206bd371aea7e0c3eb1050a5cd5a7"
+        }
+      }
+    }
+  },
+  "patches": {
+    "preserve.patch": "8ea38ce92b1e7c289a1e35faeda006ad5878fd26e20716373da5b5a178984e5f",
+    "qualifier.patch": "b50b1a89b1b9196f6c9b3ebe7ee526142ee76d8b54a1dbeba212bc96703c3ca1"
+  },
+  "placement_proof": {
+    "candidate": [
+      118,
+      6026
+    ],
+    "prior": [
+      122,
+      6362
+    ]
+  },
+  "placement_resource_rows": {
+    "candidate": {
+      "affine": "(64648, 416, true, true, some 64648)",
+      "below": "(64648, 416, true, true, some 64648)",
+      "boundary": "(64648, 416, true, true, some 64648)",
+      "zero": "(64648, 416, true, true, some 64648)"
+    },
+    "selected": {
+      "affine": "(64648, 416, true, true, some 64648)",
+      "below": "(64648, 416, true, false, none)",
+      "boundary": "(64648, 416, true, true, some 64648)",
+      "zero": "(64648, 416, true, false, none)"
+    }
+  },
+  "reader_law": [
+    7,
+    310
+  ],
+  "release": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
+  "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208"
+}

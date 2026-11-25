@@ -1,0 +1,63 @@
+--- a/FreePrefix.lean
++++ b/FreePrefix.lean
+@@ -49,12 +49,12 @@
+ 
+ /-- Resources at the nearest aligned window in the original file and supported loader views. -/
+ abbrev Fits (ps : Array Entry) (occupied : List Area) (worlds : List Nat) (l : Entry)
+-    (alignment len physical limit : Nat) : Prop :=
++    (alignment len limit : Nat) : Prop :=
+   let a := max 1 alignment
+   let pos := (l.file.pos-len)/a*a
+   let gap := l.file.pos-pos
+   let va := l.va-gap
+-  len ≤ l.file.pos ∧ 4096 ∈ worlds ∧ gap ≤ min l.va physical ∧ gap+l.extent < limit ∧ va%a = 0 ∧
++  len ≤ l.file.pos ∧ 4096 ∈ worlds ∧ gap ≤ l.va ∧ gap+l.extent < limit ∧ va%a = 0 ∧
+     (∀ r ∈ occupied, r.overlaps ⟨pos,len⟩ = false) ∧
+     (∀ q ∈ worlds, va/q = l.va/q ∧ pos/q = l.file.pos/q ∧
+       filePagesWith ps q (fun flags => flags &&& 4 != 0) pos va len = true) ∧
+@@ -64,16 +64,15 @@
+ /-- The source resources construct a placement in the real table mover. -/
+ theorem beforeLoad_at {v : Image} {src payload : ByteArray} {spans : List Area} {worlds : List Nat}
+     (back : backing (Image.ps v) (Image.dynamic v) = .ok l)
+-    (physical : (format src).read src (l.base+(format src).physical) (format src).width = .ok pa)
+     (available : Fits (Image.ps v) (Image.metadata v ++ spans) worlds l
+-      (Image.dynamic v).alignment payload.size pa (format src).limit) :
++      (Image.dynamic v).alignment payload.size (format src).limit) :
+     let a := max 1 (Image.dynamic v).alignment
+     let pos := (l.file.pos-payload.size)/a*a
+     ∃ writes, beforeLoad v src payload spans worlds = some (pos,l.va-(l.file.pos-pos),writes) := by
+   intro a pos
+   let gap := l.file.pos-pos
+   let va := l.va-gap
+-  obtain ⟨room,host,bounds,limit,aligned,free,mapped,separate⟩ := available
++  obtain ⟨room,host,virtualRoom,limit,aligned,free,mapped,separate⟩ := available
+   change ∀ r ∈ (Image.metadata v ++ spans), r.overlaps ⟨pos,payload.size⟩ = false at free
+   have shift := clearPrefix _ _ _ a free
+   have size : payload.size ≤ gap := by
+@@ -91,12 +90,10 @@
+     dsimp only [va,gap,pos,a]
+     simp only [Bool.or_eq_true,Bool.not_eq_true',Bool.or_eq_false_iff,bne_iff_ne,beq_iff_eq]
+     grind
+-  have virtualRoom := Nat.le_trans bounds (Nat.min_le_left ..)
+-  have physicalRoom := Nat.le_trans bounds (Nat.min_le_right ..)
+-  dsimp only [va,gap,pos,a] at shift size virtualRoom physicalRoom limit aligned pages others
+-  simp only [beforeLoad,back,Except.toOption,pure,bind,Option.bind,shift,Nat.sub_zero,physical]
++  dsimp only [va,gap,pos,a] at shift size virtualRoom limit aligned pages others
++  simp only [beforeLoad,back,Except.toOption,pure,bind,Option.bind,shift,Nat.sub_zero]
+   rw [others]
+-  simp [guard,size,virtualRoom,physicalRoom,limit,aligned,host,pages,pos,a]
++  simp [guard,size,virtualRoom,limit,aligned,host,pages,pos,a]
+ 
+ /-- Original source spans and the proposed first-number or path table length on AArch64. -/
+ def inspect (src : ByteArray) : Except String (Nat × Nat × Bool × Bool × Option Nat) := do
+@@ -110,9 +107,8 @@
+   let pos := (l.file.pos-payload.size)/a*a
+   let clear := ((Image.metadata v) ++ spans).all fun s => !s.overlaps ⟨pos,payload.size⟩
+   let f := format src
+-  let pa ← f.read src (l.base+f.physical) f.width
+   let pages := sourcePages (Image.ps v) none
+-  let fits := decide (Fits (Image.ps v) (Image.metadata v ++ spans) pages l d.alignment payload.size pa f.limit)
++  let fits := decide (Fits (Image.ps v) (Image.metadata v ++ spans) pages l d.alignment payload.size f.limit)
+   let loc := beforeLoad v src payload spans pages
+   return (pos,payload.size,clear,fits,loc.map Prod.fst)
+ end PrefixSpace

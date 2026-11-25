@@ -1,0 +1,132 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1008,10 +1008,14 @@
+     (pool : Option (Entry × Nat) := none) (worlds? : Option (List Nat) := none) : Option (List Area) :=
+   MemorySupport.ranges <$> memorySupport src ps ss dynamicRoot pool worlds?
+ 
++private def tableExtent (f : Header.Format) (program : Bool) (base pos va size : Nat) : Writes :=
++  [f.putWord base (f.rowOffset program) pos,f.putWord base (f.rowAddress program) va,
++   f.putWord base (f.rowSize program) size]
++
+ private def poolFields (v : Image) (src : ByteArray) (pos va size : Nat) : E Writes := do
+   let f := Header.format src
+-  let mut fields := [f.putWord v.strtab.base (f.rowOffset false) pos, f.putWord v.strtab.base (f.rowAddress false) va,
+-    f.putWord v.strtab.base (f.rowSize false) size, f.putWord v.pointer.operand 0 va, f.putWord v.length.operand 0 size]
++  let mut fields := tableExtent f false v.strtab.base pos va size ++
++    [f.putWord v.pointer.operand 0 va,f.putWord v.length.operand 0 size]
+   if va == v.strtab.va then return fields
+   -- A section symbol denotes a position in its defining section. Preserve that
+   -- displacement. A link-editor relocation using it would also need transport.
+@@ -1968,6 +1972,78 @@
+ def originalReads (src out : ByteArray) : Prop :=
+   ∃ areas, originalSections src = .ok areas ∧ areas.all (fun (a,bytes) => a.bytes out == bytes) = true
+ 
++structure RowSpace where
++  dynamic : Entry
++  space : Area
++  fields : Writes
++  readers : List Area
++
++def RowSpace.assignment (r : RowSpace) (src bytes : ByteArray) : E Writes := do
++  let ws := (r.space.pos,bytes) :: r.fields
++  require (bytes.size == r.space.len && Header.preserves src r.readers ws) "preceding rows change a retained reading"
++  return ws
++
++private def precedingSpace (v w : Image) (staged : ByteArray) (n : Nat) : E RowSpace := do
++  let d := w.dynamic
++  let some p ← programFor w.ps d | throw "missing DYNAMIC program"
++  let f := Header.format staged
++  let physical ← f.read staged (p.base+f.physical) f.width
++  let pos := d.file.pos-n
++  let va := d.va-n
++  let size := d.file.len+n
++  let enlarged := {d with file := ⟨pos,size⟩,va := va}
++  require (d.file == v.dynamic.file && d.va == v.dynamic.va && p.extent == d.file.len &&
++    n ≤ d.file.pos && n ≤ d.va && n ≤ physical && size < f.limit && n % max 1 d.alignment == 0)
++    "unrepresentable preceding DYNAMIC rows"
++  let (memory,observed) ← w.placementReads staged
++  for owners in [v.ps,w.ps] do
++    let _ ← backing owners enlarged
++    require (effectiveRead owners (sourcePages owners none) pos va size) "unmapped preceding DYNAMIC rows"
++  require (Header.directoryFree staged pos n && w.ss.all (fun s =>
++    !s.file.overlaps ⟨pos,n⟩ && !(Area.mk va n).overlaps ⟨s.va,s.extent⟩) &&
++    memory.destinations.all (fun a => !a.overlaps ⟨va,n⟩)) "occupied preceding DYNAMIC rows"
++  let fields := [f.putWord p.base f.physical (physical-n),f.putWord p.base f.memorySize size] ++
++    tableExtent f true p.base pos va size ++ tableExtent f false d.base pos va size
++  return ⟨enlarged,⟨pos,n⟩,fields,observed ++ (w.ss.toList.filter (·.kind != 8)).map (·.file)⟩
++
++/-- Publish a first path and NODEFLIB together before the original table. Its
++    elected entries retain their addresses. Either new row can come first. -/
++def jointPathFlags (src : ByteArray) (tag : Nat) (path : ByteArray) (page : Option Nat) : E ByteArray := do
++  let v ← image src
++  require ((tag == 15 || tag == 29) && !path.isEmpty && !path.data.contains 0 && !cacheMarker src &&
++    !v.has 15 && !v.has 29 && !v.has flags1) "requires first path and flags"
++  let names := readings (← v.references src)
++  let (index,pool) ← (nameIndex 0 path false).run v.pool
++  let staged := emit src (← place v src pool page)
++  let w ← image staged
++  let rows : List WordRow := [(tag,index),(flags1,nodeflib)]
++  let f := Header.format staged
++  let space ← precedingSpace v w staged (rows.length*(2*f.width))
++  let old ← prefixWords staged
++  let attempt := fun (rows : List WordRow) => do
++    let out := emit staged (← space.assignment staged (prefixBytes f rows .empty))
++    let fresh ← image out
++    require (fresh.dynamic.file == space.dynamic.file && fresh.dynamic.va == space.dynamic.va) "elected DYNAMIC interval differs"
++    keepDynamicObjects {v with dynamic := fresh.dynamic} fresh src out
++    require ((← prefixWords out) == rows ++ old && (← printPath? out) == some path &&
++      (← observe out) == insertedNames false tag [path] names) "joint readings differ"
++    return out
++  attempt rows <|> attempt rows.reverse
++
++def rescuePathFlags (previous : E ByteArray) (eligible : Bool) (input listing : ByteArray)
++    (tag : Nat) (path : ByteArray) (page : Option Nat) : E ByteArray :=
++  match previous with
++  | .ok _ => previous
++  | .error reason => Id.run do
++    if !eligible then return previous
++    let attempt := do
++      let out ← jointPathFlags input tag path page
++      let before ← neededLines listing >>= List.mapM id
++      let after ← neededLines out >>= List.mapM id
++      require (before == after) "changed dependency listing"
++      return out
++    return attempt <|> .error reason
++
+ def insertKeptChecked (src : ByteArray) (tag : Nat) (name : ByteArray) (page : Option Nat) :
+     E {out // Prepended src out tag [name] true ∧ originalReads src out} := do
+   let ⟨areas,h⟩ ← witness (originalSections src)
+--- a/editor/Main.lean
++++ b/editor/Main.lean
+@@ -244,6 +244,11 @@
+     b ← IO.ofExcept (Stack.set b executable c.keepOld)
+   let mut publish := !c.clearVersions.isEmpty
+   let mut edited := b
++  let joint := c.noDefaultLib && c.setPath.isSome && !c.keepOld && !c.shrink && !c.removePath && c.addPath.isNone &&
++    c.clearVersions.isEmpty && c.replacements.isEmpty && c.removeNeeded.isEmpty && c.addNeeded.isEmpty &&
++    !c.buildCache && !c.addDebug && c.renames.isNone
++  let rescue := fun previous input listed path => Dynamic.rescuePathFlags previous joint input listed
++    (if c.forceRpath then 15 else 29) path c.pageSize
+   let check := !c.shrink && !c.removePath && (c.setPath.isSome || (c.keepOld && c.addPath.isSome))
+   let paths ← if changePath then logNoDynamic (Dynamic.pathNames? b check (append := c.keepOld && c.addPath.isSome && check)) else pure none
+   let names := paths.getD []
+@@ -272,7 +277,8 @@
+       if !c.shrink && path.isEmpty then publish := true
+       edited ← IO.ofExcept <| ResolutionCache.edit b (fun _ => pure true) fun input =>
+         if c.shrink || path.isEmpty then pure input
+-        else (if c.keepOld then Dynamic.insertKept else Dynamic.insertName) input (if c.forceRpath then 15 else 29) path c.pageSize
++        else rescue ((if c.keepOld then Dynamic.insertKept else Dynamic.insertName)
++          input (if c.forceRpath then 15 else 29) path c.pageSize) input input path
+   if c.keepOld && edited != b then
+     if check && oldPath.isNone then retired := (← IO.ofExcept (Dynamic.originalSections b)) ++ retired
+     else retired := (← remember b (if c.removePath && !c.shrink || oldPath.isNone then b else edited)) :: retired
+@@ -306,7 +312,8 @@
+     if c.keepOld && cleared != edited && (pathOutput != b || replaced != beforeReplace) then
+       unless retired.all (fun (pool,_) => pool.bytes cleared == pool.bytes edited) do throw (IO.userError "changed former string table")
+     edited := cleared
+-  if c.noDefaultLib then edited ← IO.ofExcept (Dynamic.noDefaultLib edited c.keepOld c.pageSize)
++  if c.noDefaultLib then
++    edited ← IO.ofExcept (rescue (Dynamic.noDefaultLib edited c.keepOld c.pageSize) b edited (requested.getD .empty))
+   let versionOutput := edited
+   if c.addDebug then
+     edited ← IO.ofExcept (Dynamic.addDebug edited c.keepOld c.pageSize)

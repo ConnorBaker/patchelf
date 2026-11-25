@@ -1,0 +1,142 @@
+--- a/JointPublic.lean
++++ b/QuietControl.lean
+@@ -10,19 +10,17 @@
+ 
+ namespace JointPublic
+ 
+-def args (reverse : Bool) (file path : String) (force pp pn : Bool := false) :=
+-  (if pp then ["--print-rpath"] else []) ++ (if pn then ["--print-needed"] else []) ++
++def args (reverse : Bool) (file path : String) (force : Bool := false) :=
+   (if force then ["--force-rpath"] else []) ++
+   (if reverse then ["--no-default-lib","--set-rpath",path] else ["--set-rpath",path,"--no-default-lib"]) ++ [file]
+ 
+-private def command (file : String) (path : ByteArray) (force pp pn : Bool) :=
+-  ({CommandView.mk (fileCommand (some file) false none true (path := some path) (force := force) (print := pp))
+-    with printNeeded := pn}).toCommand
++private def command (file : String) (path : ByteArray) (force : Bool) :=
++  fileCommand (some file) false none true (path := some path) (force := force)
+ 
+-private theorem parsed (reverse force pp pn : Bool) (file path : String) (plain : file.startsWith "-" = false)
++private theorem parsed (reverse force : Bool) (file path : String) (plain : file.startsWith "-" = false)
+     (literal : path.startsWith "@" = false) :
+-    textOptions start (args reverse file path force pp pn) = pure (some (command file path.toUTF8 force pp pn)) := by
+-  cases reverse <;> cases force <;> cases pp <;> cases pn <;> parseFileOptions plain [args,command,literal]
++    textOptions start (args reverse file path force) = pure (some (command file path.toUTF8 force)) := by
++  cases reverse <;> cases force <;> parseFileOptions plain [args,command,literal]
+ 
+ /-- Reapplying NODEFLIB is the identity when the first flag is already set and the last
+     effective flag agrees. The source may contain more than one FLAGS_1. -/
+@@ -58,13 +56,13 @@
+   return ⟨already out rs i words found effective fixed⟩
+ 
+ /-- Either spelling of the request has exactly the ordinary read error and its stderr continuation. -/
+-theorem readFailure (reverse force pp pn : Bool) (file path : String) (plain : file.startsWith "-" = false)
++theorem readFailure (reverse force : Bool) (file path : String) (plain : file.startsWith "-" = false)
+     (literal : path.startsWith "@" = false)
+     (quiet : (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env)
+     (failed : SearchPath.readFile file env = .error e wr) :
+-    mainBytes ((args reverse file path force pp pn).map String.toUTF8) w = fileErrors (throw e) wr := by
+-  rw [mainBytes_text,one _ (by cases pp <;> cases pn <;> cases force <;> cases reverse <;> rfl) file _
+-    (parsed reverse force pp pn file path plain literal) rfl rfl rfl]
++    mainBytes ((args reverse file path force).map String.toUTF8) w = fileErrors (throw e) wr := by
++  rw [mainBytes_text,one _ (by cases force <;> cases reverse <;> rfl) file _
++    (parsed reverse force file path plain literal) rfl rfl rfl]
+   simp [-bind_pure_comp,oneAction,readMode,fileErrors,catchIO,bindIO,quiet,failed,pureIO]
+   rfl
+ 
+@@ -73,29 +71,6 @@
+ private def namesWith (ns : Names) (tag : Nat) :=
+   ns.filterMap (fun r => if r.1 == tag then some r.2 else none)
+ 
+-/-- The ordinary stdout writes in their observable order, including failures. -/
+-def reports (pp pn : Bool) (deps : List ByteArray) : IO Unit := do
+-  if pp then line .empty
+-  if pn then for n in deps do line n
+-
+-private theorem listedRows (rows : List (Except String ByteArray)) (names : List ByteArray)
+-    (h : rows.mapM id = .ok names) : rows = names.map .ok := by
+-  induction rows generalizing names with
+-  | nil => cases h; rfl
+-  | cons head tail ih =>
+-    cases head <;> cases ht : tail.mapM id <;>
+-      simp [List.mapM_cons,ht,bind,Except.bind,pure,Except.pure] at h
+-    subst names
+-    simp [ih _ ht]
+-
+-private theorem flatRows (src : ByteArray) (names : List ByteArray) (h : listing src = .ok names) :
+-    neededLines src = .ok (names.map .ok) := by
+-  cases hr : neededLines src with
+-  | error e => simp [listing,hr,bind,Except.bind] at h
+-  | ok rows =>
+-    simp [listing,hr,bind,Except.bind] at h
+-    rw [listedRows rows names h]
+-
+ private abbrev first (src path : ByteArray) (tag : Nat) :=
+   FirstRunpath.insert (insertName src tag path none) src tag (.inr path) false none
+ private abbrev second (mid : ByteArray) :=
+@@ -132,41 +107,38 @@
+   · simp only [listing,bind_assoc]
+   simp only [offer,bind,Except.bind,seen,fresh,ite_true,pure,Except.pure]
+ 
+-private theorem action (force pp pn : Bool) (src out path : ByteArray) (file : String) (ns : Names) (listed : List ByteArray)
++private theorem action (force : Bool) (src out path : ByteArray) (file : String) (ns : Names) (listed : List ByteArray)
+     (header : Header.check src = .ok ()) (cache : cacheMarker src = false) (nonempty : path.isEmpty = false)
+     (roots : pathNames? src true = .ok (some ns)) (noR : ns.lookup 15 = none) (noP : ns.lookup 29 = none)
+     (legacy : namesWith ns 15 = []) (modern : namesWith ns 29 = [])
+     (offer : jointPrefix src (JointSource.pathTag force) path none = .ok out)
+     (before : listing src = .ok listed) (after : listing out = .ok listed)
+     (q : Phases src out path (JointSource.pathTag force) listed)
+-    (blank : printPath? src = .ok (some .empty))
+     (shown : printPath? out = .ok (some path)) (diff : out ≠ src) :
+-    fileEdit src (command file path force pp pn) = (fun _ => some out) <$> reports pp pn listed := by
++    fileEdit src (command file path force) = pure (some out) := by
+   have prefer (y : Except String ByteArray) : ((Except.ok out : Except String ByteArray) <|> y) = .ok out := rfl
+   dsimp only [namesWith] at legacy modern
+   simp only [beq_iff_eq] at legacy modern
+   cases q
+   case' atPath why hf hs =>
+-    have reported := flatRows out listed after
+     have realizes := guard offer before after
+   case' atFlag mid why hf hs listedMid =>
+-    have reported := flatRows mid listed listedMid
+     have realizes := guard offer listedMid after
+   all_goals
+     cases force <;> simp only [JointSource.pathTag,ite_true,ite_false,Bool.false_eq_true,first,second] at hf hs realizes <;>
+-      cases pp <;> cases pn <;> simp [fileEdit,withHeader,afterInterpreterPrint,command,fileCommand,header,roots,noR,noP,
+-        legacy,modern,cache,nonempty,ResolutionCache.edit,IO.ofExcept,hf,hs,realizes,prefer,blank,reports,shown,diff,
+-        bind_assoc,show ByteArray.empty.isEmpty = true from rfl] <;> simp [reported]
++      simp [fileEdit,withHeader,afterInterpreterPrint,command,fileCommand,header,roots,noR,noP,
++        legacy,modern,cache,nonempty,ResolutionCache.edit,IO.ofExcept,hf,hs,realizes,prefer,shown,diff,
++        bind_assoc,show ByteArray.empty.isEmpty = true from rfl]
+ 
+ structure Publication (src : ByteArray) (file path : String) (force : Bool := false) where
+   offer : JointSource.Offer src path.toUTF8 none force
+   dependencies : List ByteArray
+   before : listing src = .ok dependencies
+   after : listing offer.out = .ok dependencies
+-  publicFile : ∀ rev pp pn w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
++  publicFile : ∀ rev w env wr, file.startsWith "-" = false → path.startsWith "@" = false →
+     (IO.getEnv "PATCHELF_DEBUG" : IO _) w = .ok none env → SearchPath.readFile file env = .ok src wr →
+-    mainBytes ((args rev file path force pp pn).map String.toUTF8) w =
+-      publication file ((fun _ => some offer.out) <$> reports pp pn dependencies) wr
++    mainBytes ((args rev file path force).map String.toUTF8) w =
++      writeResult file offer.out wr
+ 
+ /-- Compute the admitted file and its public IO action from the original file and request. -/
+ def qualify (src : ByteArray) (file path : String) (force : Bool := false) : Option (Publication src file path force) := do
+@@ -186,10 +158,11 @@
+     contradiction
+   let stages ← phases src q.out name (JointSource.pathTag force) deps
+   return ⟨q,deps,before,okOfSome after,by
+-    intro rev pp pn w env wr plain literal quiet read
+-    rw [singleQuiet _ (by cases pp <;> cases pn <;> cases force <;> cases rev <;> rfl) file _ (parsed rev force pp pn file path plain literal) rfl rfl rfl quiet read]
+-    rw [action force pp pn src q.out name file ns deps (okOfSome head) cache nonempty roots
+-      (lookupAbsent ns 15 legacy) (lookupAbsent ns 29 modern) legacy modern q.inner before (okOfSome after) stages (okOfSome blank) q.path diff]⟩
++    intro rev w env wr plain literal quiet read
++    rw [singleQuiet _ (by cases force <;> cases rev <;> rfl) file _ (parsed rev force file path plain literal) rfl rfl rfl quiet read]
++    rw [action force src q.out name file ns deps (okOfSome head) cache nonempty roots
++      (lookupAbsent ns 15 legacy) (lookupAbsent ns 29 modern) legacy modern q.inner before (okOfSome after) stages q.path diff]
++    exact publishWrite _ rfl⟩
+ 
+ end JointPublic
+ 

@@ -1,0 +1,77 @@
+{
+  "expected_types": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
+  "registry_source": "e9b8546effb88f410a1ffe98415a9a819e6fb3dee1bafb7c1192b453f3b5859a",
+  "repaired_clients": {
+    "bytes": 433057,
+    "files": {
+      "editor/proofs/FlagFile.lean": "7798c184029d470745e69b0ced89ed7ace48aa333a469a6f2b8ffd23a788f183"
+    },
+    "fresh_kernel": {
+      "argv": [
+        "lake",
+        "-d",
+        "proofs",
+        "env",
+        "leanchecker",
+        "--fresh",
+        "Audit"
+      ],
+      "exit": 0
+    },
+    "lake_build": {
+      "exit": 0,
+      "jobs": 136
+    },
+    "lines": 7618,
+    "measurement": {
+      "bindings": {
+        "product": "911ad04ee81b18fd451bd57a6daf7b2fcb883d2567258f10476313a4804d00fa",
+        "product_interfaces": "4466c5e17614b21ec901a1f92ae86ae0f383b29de85c6fad570ecf0121a7205a",
+        "proof_interfaces": "d29a68271e28dddee799984ec63a682f7bea79113984a84730e7396ab90d0939",
+        "proofs": "3f852b026e2a9071138a8b71c2fe25ee6133b7e306cedf548576098f9d223d81",
+        "tools": "d0aac920e57a3ed332046fa4467eb5dc39af8f8c656deefd4f26fd163f62623c"
+      },
+      "cost": {
+        "C": 120,
+        "Lake": 18,
+        "clients": 2477,
+        "main_closure": 4267,
+        "product_proof_modules": 611
+      },
+      "editor_sha256": "16806d984f9efa94d8576056d8e0d4a2217e96a4c861713182c55891644505b8",
+      "release_support": {
+        "product_pins": 6,
+        "proof_package": 125,
+        "verifier": 94
+      }
+    },
+    "patch_sha256": "60bdd8e9dc023679cf36fce937c81dcc9e22747a2a71c6e08f4c0992b21a35f5",
+    "sdk": "Lean (version 4.36.0-rc2, aarch64-unknown-linux-gnu, commit b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a, Release)"
+  },
+  "required_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "root_count": 37,
+  "runtime_only": {
+    "candidate": {
+      "bytes": 433033,
+      "files": 69,
+      "lines": 7618
+    },
+    "selected": {
+      "bytes": 428611,
+      "files": 69,
+      "lines": 7535
+    }
+  },
+  "unmodified_clients": {
+    "build_exit": 1,
+    "diagnostic": "FlagFile.lean:24:114: unsolved goals",
+    "failed_modules": [
+      "FlagFile"
+    ],
+    "source": "00d521aa77f8661fd468c6ed3d5ce87c5d8b8a1f5c5bdaf35a6945523f4eeb5e"
+  }
+}

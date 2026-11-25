@@ -1,0 +1,11 @@
+--- a/editor/proofs/FlagFile.lean
++++ b/editor/proofs/FlagFile.lean
+@@ -22,7 +22,7 @@
+   refine ⟨?_,words,?lastFlag⟩
+   case lastFlag => rw [words]; exact congrArg Except.ok q.effective
+   have ac (d : Bool) : fileEdit src (fileCommand (some file) false none true {} d keep) = pure (some q.output) := by
+-    cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,changed,bne,IO.ofExcept,ByteArray.isEmpty]
++    cases d <;> cases keep <;> simp [fileEdit,fileCommand,head,flag,Dynamic.rescuePathFlags,changed,bne,IO.ofExcept,ByteArray.isEmpty]
+   rw [singleCommand _ (by cases keep <;> rfl) file false true none {} keep none none (parsedFlag keep file plain)]
+   exact withWrite file _ read ac
+ 

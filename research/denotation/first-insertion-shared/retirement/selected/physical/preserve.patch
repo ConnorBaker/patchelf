@@ -1,0 +1,20 @@
+--- a/Editor/Dynamic.lean
++++ b/Editor/Dynamic.lean
+@@ -1771,15 +1771,14 @@
+   let gap := l.file.pos-pos
+   guard (payload.size ≤ gap && gap ≤ l.va && (gap+l.extent < f.limit))
+   let va := l.va-gap
+-  let physical ← (f.read src (l.base+f.physical) f.width).toOption
+-  guard (gap ≤ physical && va%a == 0 && worlds.contains 4096 &&
++  guard (va%a == 0 && worlds.contains 4096 &&
+     worlds.all (fun q => va/q == l.va/q && pos/q == l.file.pos/q &&
+       Header.filePagesWith v.ps q (fun flags => flags &&& 4 != 0) pos va payload.size))
+   guard (v.ps.all (fun p => p.kind != 1 || p.base == l.base ||
+       !(p.file.overlaps ⟨pos,gap⟩ || (Area.mk p.va p.extent).overlaps ⟨va,gap⟩)))
+   let ph := f.putWord l.base
+   return (pos,va,[(pos,payload),ph (f.rowOffset true) pos,ph (f.rowAddress true) va,
+-    ph f.physical (physical-gap),ph (f.rowSize true) (l.file.len+gap),ph f.memorySize (l.extent+gap)])
++    ph (f.rowSize true) (l.file.len+gap),ph f.memorySize (l.extent+gap)])
+ 
+ /-- Re-elect the active table while preserving the old section's fixed file window. -/
+ private def moveTable (v : Image) (src : ByteArray) (page : Option Nat) (contents : ByteArray → ByteArray) (addsDebug := false) : E ByteArray := do

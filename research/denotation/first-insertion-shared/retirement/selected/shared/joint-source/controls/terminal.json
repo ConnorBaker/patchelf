@@ -1,0 +1,157 @@
+{
+  "cases": {
+    "fixed-1": {
+      "mid": "bfa049bf7172cd13c9fac672c44430935898c4e0c79ad10020bd57312d5f9868",
+      "mid_process": "debug=1/1 same_slot=1 path=1/1 flags=0/0 prefix=0/0",
+      "mid_readings": {
+        "alignment": 32,
+        "first_tags": [
+          1,
+          1
+        ],
+        "program": [
+          65792,
+          4260096,
+          432
+        ],
+        "section": [
+          65792,
+          4260096,
+          432
+        ],
+        "spare": 0
+      },
+      "original": "0392288f98fbb6e448a6761ee54bccd9e53aa1b962c0468e047c69d7f04a18a7",
+      "original_process": "debug=1/1 same_slot=1 path=0/0 flags=0/0 prefix=0/0",
+      "original_rows": 26,
+      "original_stop": [
+        0,
+        0
+      ],
+      "status": "flag refused: no spare DYNAMIC entries"
+    },
+    "fixed-2": {
+      "debugger": {
+        "elected_nonzero": 1,
+        "elected_operand": 4260328,
+        "original_nonzero": 1,
+        "original_operand": 4260328,
+        "original_row_now": [
+          21,
+          0
+        ],
+        "original_word_equals_file": 0,
+        "same_word": 1
+      },
+      "final_rows": 28,
+      "last_three": [
+        [
+          29,
+          244
+        ],
+        [
+          1879048187,
+          2048
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "mid": "004ef92518022b05c4c6ef005ee901c5939850aa28a6da640399fe6cc5abaa79",
+      "mid_process": "debug=1/1 same_slot=1 path=1/1 flags=0/0 prefix=0/0",
+      "mid_readings": {
+        "alignment": 32,
+        "first_tags": [
+          1,
+          1
+        ],
+        "program": [
+          65792,
+          4260096,
+          448
+        ],
+        "section": [
+          65792,
+          4260096,
+          448
+        ],
+        "spare": 1
+      },
+      "needed": "libPz.so\nlibc.so.6\nld-linux-aarch64.so.1\n",
+      "original": "387e3d975b2eafb18258cc288f2fdae6dc2f9f8e015b0b43780744e47e6f6512",
+      "original_process": "debug=1/1 same_slot=1 path=0/0 flags=0/0 prefix=0/0",
+      "original_rows": 26,
+      "original_stop": [
+        0,
+        0
+      ],
+      "output": "a799cf3a4d153ec3a9f0960f967f25c1c2cd784927d50af8c2dafc63e010cc00",
+      "process": "debug=1/1 same_slot=1 path=1/1 flags=2048/2048 prefix=0/0",
+      "repeat": "a799cf3a4d153ec3a9f0960f967f25c1c2cd784927d50af8c2dafc63e010cc00",
+      "status": "published; flagWords agrees: false"
+    },
+    "nonzero-null": {
+      "debugger": {
+        "elected_nonzero": 1,
+        "elected_operand": 4260328,
+        "original_nonzero": 1,
+        "original_operand": 4260328,
+        "original_row_now": [
+          21,
+          0
+        ],
+        "original_word_equals_file": 0,
+        "same_word": 1
+      },
+      "final_rows": 28,
+      "last_three": [
+        [
+          29,
+          244
+        ],
+        [
+          1879048187,
+          2048
+        ],
+        [
+          0,
+          1234605616436508552
+        ]
+      ],
+      "mid": "e6c683f1742361a2e84f3312913a844dec9977c20add49a4ae370449ad8ae565",
+      "mid_process": "debug=1/1 same_slot=1 path=1/1 flags=0/0 prefix=0/0",
+      "mid_readings": {
+        "alignment": 32,
+        "first_tags": [
+          1,
+          1
+        ],
+        "program": [
+          65792,
+          4260096,
+          448
+        ],
+        "section": [
+          65792,
+          4260096,
+          448
+        ],
+        "spare": 1
+      },
+      "needed": "libPz.so\nlibc.so.6\nld-linux-aarch64.so.1\n",
+      "original": "79147ac2b9d8c31a37862d83af183f680781a3370b7be90f23cdfe0920d91d7b",
+      "original_process": "debug=1/1 same_slot=1 path=0/0 flags=0/0 prefix=0/0",
+      "original_rows": 26,
+      "original_stop": [
+        0,
+        1234605616436508552
+      ],
+      "output": "288c5eea0dc4cbdc10cf87361bf0a5ed57fe51e2c145af690ede0c30845e5bf0",
+      "process": "debug=1/1 same_slot=1 path=1/1 flags=2048/2048 prefix=0/0",
+      "repeat": "288c5eea0dc4cbdc10cf87361bf0a5ed57fe51e2c145af690ede0c30845e5bf0",
+      "status": "published; flagWords agrees: false"
+    }
+  },
+  "native": "9c24dad4460bc84b9ec8cdb5c360b4f519ab03622c6ebbd5460c42baca8f02fe"
+}

@@ -1,0 +1,45 @@
+--- a/JointSource.lean
++++ b/JointSource.lean
+@@ -1,4 +1,4 @@
+-import JointWords
++import ScheduledRows
+ open Editor Header Dynamic FileReading JointFile
+ open private format_head from Named
+ open private E Image image imageAt Image.ps Image.ss Image.dynamic Image.has Image.pool Image.placementReads
+@@ -135,15 +135,14 @@
+     simpa only [view,View.schedule_eq,Image.dynamicObjects,out] using hafter
+   let ⟨unchanged⟩ ← verified ((effectiveRead (Image.ps v) (sourcePages (Image.ps v) none)
+     d.file.pos d.va d.file.len && before == after) = true)
+-  let ⟨words,hw⟩ ← Wheel.acquire (wordsAt view)
+-  have hw' : prefixWords out = .ok words := by simpa only [view,View.schedule_eq,words_source] using hw
++  let ⟨codec⟩ ← PrefixRead.proveWords staged ws i old hold force
++  have hw' : prefixWords out = .ok (rows ++ old) := codec
+   let ⟨hpath⟩ ← namedPath staged ws name
+   let ⟨names,hn⟩ ← Wheel.acquire (namesAt view)
+   have hnames : observe out = .ok names := by simpa only [view,View.schedule_eq,names_source] using hn
+-  let ⟨wordReq⟩ ← verified (words = rows ++ old)
+   let ⟨nameReq⟩ ← verified (names = insertedNames false (pathTag force) [name] (readings refs))
+-  have requested : (words == rows ++ old && (some name : Option ByteArray) == some name &&
+-      names == insertedNames false (pathTag force) [name] (readings refs)) = true := by simp [wordReq,nameReq]
++  have requested : (rows ++ old == rows ++ old && (some name : Option ByteArray) == some name &&
++      names == insertedNames false (pathTag force) [name] (readings refs)) = true := by simp [nameReq]
+   let w := (format src).width
+   let ⟨geom⟩ ← verified ((d.file.pos,d.va,d.file.len,d.alignment,(format (view.read 0 64)).width) =
+     (b.file.pos-4*w,b.va-4*w,b.file.len+4*w,b.alignment,w))
+@@ -161,6 +160,7 @@
+     dsimp only [d,orig,withExtent] at hback hbefore unchanged
+     dsimp only [staged,out] at hs hold hrows hf' hafter' hw' hpath hnames ⊢
+     dsimp only [rows] at requested
++    dsimp only [rows] at hw'
+     simp only [jointPrefix,hv,bind,Except.bind,require,absent,ite_true,hrefs,hi,hp,pure,Except.pure,
+       hs,same,hold,hrows,hf',hback,hbefore,hafter',unchanged,hw',hpath,hnames,requested]
+     rfl
+@@ -170,7 +170,7 @@
+   have finalRead : objectsAt out out = .ok after := by
+     have eta : withExtent fresh (Image.dynamic fresh) = fresh := rfl
+     simpa only [objectsAt,hf',bind,Except.bind,eta] using hafter'
+-  return ⟨out,actual,⟨i,source,old,hsource,wordReq ▸ hw',kept⟩,⟨_,observedAt hv hrefs,nameReq ▸ hnames⟩,hpath,⟨before,origRead,objects ▸ finalRead⟩,
++  return ⟨out,actual,⟨i,source,old,hsource,hw',kept⟩,⟨_,observedAt hv hrefs,nameReq ▸ hnames⟩,hpath,⟨before,origRead,objects ▸ finalRead⟩,
+     ⟨_,_,_,_,_,by simp only [coordinates,hv,bind,Except.bind,pure,Except.pure]; rfl,co,halign.1,aligned⟩,
+     ⟨addr,by simpa using dbg,by simpa only [view,View.schedule_eq] using hdbg⟩⟩
+ end JointSource
