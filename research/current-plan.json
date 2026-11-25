@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T01:35:23Z",
+  "updated_utc": "2026-11-25T01:39:48Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -954,8 +954,40 @@
             "official_and_maintained": "denotation/package-binding/joint/public-shrink.json",
             "native": "88dc7b1e1fb446728e4a5111ec83aa5696df9c40fef40a652cb297f11482efb5",
             "result": "The ordinary CLI and provider probe reach the joint realization when eligible and use the incumbent on unsupported requests. All six upstream scripts containing SHRINK passed on each native. The maintained comparison passed in the local tool profile, with optional guest and foreign compiler cases skipped.",
-            "cost": "This integrated alternative requires 174 more project Lean lines (4359 ordinary) and the existing writer for fallback. The released proof-distribution cost is distinct."
+            "cost": "This integrated alternative requires 174 more project Lean lines (4359 ordinary) and the existing writer for fallback. The released proof-distribution cost is distinct.",
+            "lexical_build": {
+              "evidence": "denotation/package-binding/joint/native-imports/README.md",
+              "receipt": "denotation/package-binding/joint/native-imports/receipt.json",
+              "native": "6587eda0b4f958ce1a7c22060cfc9ea1423d619ebc3ed9ffa43de5e8c04d2f55",
+              "ordinary_project_lean": 4349,
+              "linked_adapter_lines": 120,
+              "delta_project_lean": 164,
+              "native_bytes": 8967200,
+              "delta_native_bytes": 48632,
+              "verification": "Both changed Nix libpng files reached a successful return from the solver and matched the separate-module outputs after moving. The six-script and maintained comparison receipt applies to the separate-module binary."
+            }
           }
+        },
+        "experiment_source_inventory": {
+          "base": "d4c399066",
+          "end": "8f32db1b034620dcc42a0d0de6ce0033b8690158",
+          "paths": [
+            "research/denotation/PackageBinding.lean",
+            "research/denotation/package-binding"
+          ],
+          "files_changed": 51,
+          "lines_added": 5166,
+          "lines_removed": 0,
+          "added_by_extension": {
+            "json": 1959,
+            "lean": 708,
+            "lean.inc": 44,
+            "md": 325,
+            "patch": 205,
+            "py": 1886,
+            "sh": 39
+          },
+          "scope": "Net snapshot diff in the two package-binding paths, including alternatives, proofs, tests, imported replay glue and receipts. Excludes central notes and unrelated editor files. The linked native editor costs are measured separately."
         }
       }
     },
