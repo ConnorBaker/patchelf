@@ -1,0 +1,90 @@
+--- a/editor/Editor/Dynamic.lean
++++ b/editor/Editor/Dynamic.lean
+@@ -1281,10 +1281,9 @@
+ 
+ abbrev PathWindow := ByteArray × ByteArray × ByteArray
+ 
+-private def windows (old fresh : Image) (out : ByteArray) (ws : Writes) : List PathWindow :=
++private def windows (old fresh : Image) (out : Header.View) (ws : Writes) : List PathWindow :=
+   ws.map fun (i,expected) =>
+-    (expected,(Area.mk (old.strtab.file.pos+i) expected.size).bytes out,
+-              (Area.mk (fresh.strtab.file.pos+i) expected.size).bytes out)
++    (expected,out.area ⟨old.strtab.file.pos+i,expected.size⟩,out.area ⟨fresh.strtab.file.pos+i,expected.size⟩)
+ 
+ private def Image.editReads (v : Image) (src : ByteArray) (refs : List Reference) (request : Request) :=
+   if refs.any (fun r => request (r.role,r.name) != (r.role,r.name)) then v.placementReads src else pure (default,[])
+@@ -1355,6 +1354,9 @@
+ private abbrev Image.atPool (v : Image) (ws : Writes) : Writes :=
+   ws.map fun (i,b) => (v.strtab.file.pos+i,b)
+ 
++private abbrev assignmentWrites (v : Image) (indices retired placement : Writes) : Writes :=
++  indices ++ v.atPool retired ++ placement
++
+ private def held (b : ByteArray) (ws : Writes) :=
+   ws.all fun (i,raw) => (Area.mk i raw.size).bytes b == raw
+ 
+@@ -1409,8 +1411,7 @@
+   require (!old.any (invalidatesName request) || !cacheMarker src) "cache-bearing ELF requires invalidation"
+   let indices ← retainIndices src pool rs.2 refs request keepPool indices
+   let placements ← place v src pool pageSize (some rs) (keepPool && refs.any fun r => !r.role.isPath && (request (r.role,r.name)).2 != r.name)
+-  let atSource := v.atPool clean
+-  let out := emit src (indices ++ atSource ++ placements)
++  let out := emit src (assignmentWrites v indices clean placements)
+   let ⟨fresh,hf⟩ ← witness (image out)
+   if keepPool && wanted != old then
+     let (dynamic,strings) ← namedPair (← Section.inSections out fresh.ss)
+--- a/editor/proofs/FileRealization.lean
++++ b/editor/proofs/FileRealization.lean
+@@ -1,7 +1,7 @@
+ import FileReading
+ open Editor Header Dynamic
+ open private Image Image.ps Image.pool Image.strtab Image.references Image.editReads Reference readings
+-  image keepDynamicObjects windows require hasProgram assign retainIndices pathRetirement place expected held from Editor.Dynamic
++  image keepDynamicObjects windows require hasProgram assign retainIndices pathRetirement place expected held assignmentWrites from Editor.Dynamic
+ namespace Fit
+ /-- Interpret the source's ordered name assignments, retired string bytes and elected placement
+     as the ordinary edit. Reused with a private slot, a resident spelling and pool growth. -/
+@@ -9,7 +9,7 @@
+     (program : hasProgram (Image.ps a.v) = true)
+     (unmarked : cacheMarker src = false) (permitted : retainIndices src a.pool a.support.2 a.rs req false a.tags = .ok indices)
+     (placed : place a.v src a.pool page (some a.support) false = .ok moves)
+-    (ordered : indices ++ a.clean.map (fun (i,b) => ((Image.strtab a.v).file.pos+i,b)) ++ moves = ws)
++    (ordered : assignmentWrites a.v indices a.clean moves = ws)
+     (geom : image (emit src ws) = .ok fresh) (objects : keepDynamicObjects a.v fresh src (emit src ws) = .ok ())
+     (reference : Image.references fresh (emit src ws) = .ok again) (names : readings again = (readings a.rs).map req)
+     (store : (windows a.v fresh (emit src ws) a.clean).all (fun w => decide (w.2.1 = w.1 ∧ w.2.2 = w.1)) = true)
+--- a/editor/proofs/WheelStage.lean
++++ b/editor/proofs/WheelStage.lean
+@@ -4,7 +4,7 @@
+ open Editor Header Dynamic Acquisition FileReading
+ open private Image Reference Operand Image.ps Image.strtab Image.pool Image.operands Image.references
+   Image.dynamicObjects Image.objectValues Image.editReads Reference.name Reference.toOperand Operand.role Operand.index
+-  Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows expected held
++  Operand.width image readings pathRetirement assign retainIndices hasProgram place keepDynamicObjects windows expected held assignmentWrites
+   require Reference.mk Operand.mk Operand.offset observedAt from Editor.Dynamic
+ open private role idx spelling from Resident
+ open private Image.operandQuery from Editor.Dynamic
+@@ -26,7 +26,7 @@
+   let ⟨absent⟩ ← verified (cacheMarker src = false)
+   let ⟨ix,permit⟩ ← acquire (retainIndices src pool support.2 rs req false original)
+   let ⟨move,placed⟩ ← acquire (place v src pool none (some support) false)
+-  let ws := ix ++ retired.map (fun (i,b) => ((Image.strtab v).file.pos+i,b)) ++ move
++  let ws := assignmentWrites v ix retired move
+   let ⟨fresh,geom⟩ ← predicted src ws
+   let ⟨fixed⟩ ← verified ((!retired.isEmpty && !move.isEmpty) = false ∨
+     (expected v fresh src (emit src ws) rs req support.2 retired).all (fun pair => held (emit src ws) pair.1))
+@@ -46,12 +46,9 @@
+     split
+     · rfl
+     · simp only [oldObj,obj,bind,Except.bind,beq_self_eq_true]; rfl
+-  let win (im : Image) (i n : Nat) := Fit.projected src ws ⟨(Image.strtab im).file.pos+i,n⟩
+-  let ⟨stored⟩ ← verified (∀ x ∈ retired, win v x.1 x.2.size = x.2 ∧ win fresh x.1 x.2.size = x.2)
++  let ⟨stored⟩ ← verified (∀ w ∈ windows v fresh view retired, w.2.1 = w.1 ∧ w.2.2 = w.1)
+   have each : ∀ w ∈ windows v fresh (emit src ws) retired, w.2.1 = w.1 ∧ w.2.2 = w.1 := by
+-    intro w hw
+-    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp hw
+-    simpa only [win,Fit.projected,View.schedule_eq,View.source,Area.bytes] using stored x hx
++    simpa only [view,View.schedule_eq] using stored
+   have execute (page : Option Nat) (placement : place v src pool page (some support) false = .ok move) :
+       edit src req page = .ok (emit src ws) := by
+     apply Fit.fromAssignment ⟨v,rs,support,retired,pool,original,hv,hr,hs,hc,hq⟩ program absent permit placement rfl geom keeps reread wanted

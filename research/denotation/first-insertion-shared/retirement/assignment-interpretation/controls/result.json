@@ -1,0 +1,207 @@
+{
+  "driver_sha256": "2294d24f15502649f659a3b3c2e30e2232e9ed0848b1402f94273f9f1d6f60b0",
+  "input_helpers": {
+    "editor/tests/comparison.py": "b95c0ea494f5602df6499d301a60bce9bb219a86ef4611e253faf6029743a7f8",
+    "editor/tests/named_paths.py": "fa47c82864fc7b0c44adbc66ef424537d84fe5fd584a3b792796bf95dce31a7f",
+    "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/replay.py": "ce908ba163a5cb4c2fc147e3d810eaf4b56fce1b1175ae93c95e0166184a9de6",
+    "research/compact-editor/raw-provider/nix-fixup/multiple/release-matrix/name-ae6211e82/auditwheel/result.json.gz": "c778c38e3009f84bb19d62c24cc0323c80068703298071438935e1675ecc1f1f",
+    "research/compact-editor/version-interface/replay.py": "50d73e40d737aeec8bfd2eb3f8ed8420397d7e8c6909c43ecdfafa8e0f333765",
+    "research/compact-editor/version-interface/source-domain/wheels.py": "f80c0dbfb00b488736eea8c572af2a51f4d491325bd67a6480858bea45835739"
+  },
+  "native": {
+    "candidate": "d4446d8e4b8c1305bffb7b529ecc4a0a9c37133f1b71afcdaaae0330b5c4da6d",
+    "preview": "d814a85538017647e37451cacb8589df45725baa8f814d1d05ec93db1c6650b3"
+  },
+  "split_soname": {
+    "libfuture-owner.so": {
+      "old_consumer": [
+        [
+          "libguest.so"
+        ],
+        "17"
+      ],
+      "shared": [
+        {
+          "exit": 0,
+          "new_consumer": [
+            [
+              "libfuture-owner.so"
+            ],
+            "17"
+          ],
+          "published": "bc8dfa9cc9c35b6e9e7b59c9d063846314936f59c24ed7b147f36fa966650232",
+          "stderr": "",
+          "stdout": ""
+        },
+        {
+          "exit": 0,
+          "new_consumer": [
+            [
+              "libfuture-owner.so"
+            ],
+            "17"
+          ],
+          "published": "bc8dfa9cc9c35b6e9e7b59c9d063846314936f59c24ed7b147f36fa966650232",
+          "stderr": "",
+          "stdout": "libquery.so\n"
+        }
+      ],
+      "source": "0dec83e0988a94f21df0f6a9aea175ceebf071f578f4d1469912b78a4a6605cb"
+    },
+    "xibfuture-owner.so": {
+      "old_consumer": [
+        [
+          "libguest.so"
+        ],
+        "17"
+      ],
+      "shared": [
+        {
+          "exit": 1,
+          "published": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "stderr": "patchelf: emitted SONAME differs\n",
+          "stdout": ""
+        },
+        {
+          "exit": 1,
+          "published": "758417d9129a189ebfe53a8014e5c7140be464a2c63bfe7c72513e974f338328",
+          "stderr": "patchelf: emitted SONAME differs\n",
+          "stdout": "libquery.so\n"
+        }
+      ],
+      "source": "b12c3d54e459f4355c678e6fbace58ef1f07dd56358206585dfa75432975ae9f"
+    }
+  },
+  "tools": {
+    "auditwheel": "6.8.2",
+    "packaging": "26.4",
+    "pyelftools": "0.32"
+  },
+  "wheel": {
+    "original_provider": "b9b03f23fbde286118cb28b02ce3a1d72b11171a71fd75d0ea6d5c5358b65da8",
+    "shared": {
+      "argv": [
+        [
+          "--version"
+        ],
+        [
+          "--print-rpath",
+          "engine.so"
+        ],
+        [
+          "--set-soname",
+          "librelocanswer-b9b03f23.so.1",
+          "--remove-rpath",
+          "librelocanswer-b9b03f23.so.1"
+        ],
+        [
+          "--replace-needed",
+          "librelocanswer.so.1",
+          "librelocanswer-b9b03f23.so.1",
+          "--force-rpath",
+          "--set-rpath",
+          "$ORIGIN/../relocprobe.libs",
+          "engine.so"
+        ]
+      ],
+      "denied": 1,
+      "direct": 73,
+      "graft_version": [
+        [
+          1,
+          1,
+          [
+            "librelocanswer.so.1"
+          ]
+        ],
+        [
+          2,
+          0,
+          [
+            "RELOC_1"
+          ]
+        ]
+      ],
+      "loaded_from": "relocprobe.libs/librelocanswer-b9b03f23.so.1",
+      "missing": "librelocanswer-b9b03f23.so.1",
+      "needed": [
+        [
+          97,
+          "librelocanswer-b9b03f23.so.1",
+          [
+            "RELOC_1"
+          ]
+        ],
+        [
+          146,
+          "libc.so.6",
+          [
+            "GLIBC_2.17"
+          ]
+        ]
+      ],
+      "path_cleanup": {
+        "after_hex": [
+          "244f524947494e2f2e2e2f72656c6f6370726f62652e6c69627300585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585800",
+          "244f524947494e2f2e2e2f72656c6f6370726f62652e6c69627300585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585858585800"
+        ],
+        "original_and_emitted_pool_offsets": [
+          776,
+          776
+        ],
+        "read_length": 81,
+        "source_index": 175
+      },
+      "printed": {
+        "importer": [
+          {
+            "exit": 0,
+            "published": "19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95",
+            "stderr": "",
+            "stdout": ""
+          },
+          {
+            "exit": 0,
+            "published": "19349f15f4f1e7ccde7857791c21cee0fab2c67c4b18193654c8904619c4ee95",
+            "stderr": "",
+            "stdout": "/tmp/wheel-versioned-relocation-ickr9ajf/uninstalled-external-provider-directory\nlibrelocanswer.so.1\nlibc.so.6\n"
+          }
+        ],
+        "provider": [
+          {
+            "exit": 0,
+            "published": "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+            "stderr": "",
+            "stdout": ""
+          },
+          {
+            "exit": 0,
+            "published": "ac455ec769f59c49f33558a75a538414678ae8ad7f89b2239bb394ce61545aa5",
+            "stderr": "",
+            "stdout": "librelocanswer.so.1\n"
+          }
+        ]
+      },
+      "required": "RELOC_1",
+      "subscriber": 107,
+      "two_replacements": [
+        {
+          "exit": 0,
+          "multiple_guest": "73",
+          "published": "ddf50a2d96111bd1bbcdb031b73e19af07ce56e39f4cab49ec6a75063d011fa8",
+          "stderr": "",
+          "stdout": "librelocanswer.so.1\nlibc.so.6\n"
+        },
+        {
+          "exit": 0,
+          "multiple_guest": "73",
+          "published": "ddf50a2d96111bd1bbcdb031b73e19af07ce56e39f4cab49ec6a75063d011fa8",
+          "stderr": "",
+          "stdout": "librelocanswer.so.1\nlibc.so.6\n"
+        }
+      ],
+      "wrong_version_exit": 1
+    },
+    "source": "8f88479b2825fdb335246d5e9e88ca2e632eaef15622f5594dc3666646db2f45"
+  }
+}

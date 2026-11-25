@@ -1069,7 +1069,8 @@
         "in_local_clones": true,
         "comparison": "prior-art-and-library-reuse.md#which-equality-describes-an-exported-object"
       },
-      "pins_2026_11_24": "Live upstream tags matched all 138 recorded stable and RC commit IDs, through 4.37.0-rc1. Replayed the compressed content ledger integrity checks. Version reading and its registered file proof build on the existing 4.36.0-rc2 release SDK."
+      "pins_2026_11_24": "Live upstream tags matched all 138 recorded stable and RC commit IDs, through 4.37.0-rc1. Replayed the compressed content ledger integrity checks. Version reading and its registered file proof build on the existing 4.36.0-rc2 release SDK.",
+      "latest_ref_recheck": "Nov 25: all 138 ordinary stable/RC tag-to-commit bindings on the official Lean remote equal the ledger through 4.37.0-rc1. The earlier release-body and manual reviews have their own dates. The callback WP proof uses Std.WP.Triple.le_wp on StateM in 4.36.0-rc2. Its defining Std/WP/Triple/Basic.lean has the same Git blob 642a89c0b34ea5c055d981908bbe27ed6d3b782d on 4.37.0-rc1."
     },
     "whole_family_crosswalk": "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
     "upstream_ref_check": "November 24: git ls-remote --heads upstream master staging unstable returned master 2b4b49d36b62690860414dd127f567be4f1f3208 and staging 519766900c63f3cf227c9a38fc7aa8a53fc4f90c. No unstable head was advertised. Git confirms staging is an ancestor of master.",
@@ -1464,7 +1465,27 @@
           "compact-editor/shared-path-inventory/source-capacity/retired-extents/source-publication/README.md",
           "production-cli-parity/invalid-elf/selected-admission/README.md"
         ],
-        "remaining_fixed_failure": "First assertion invokes identity copy to /dev/null with an invalid section-name index. Both Lean editors copy and C++ refuses. Across 18 selected requests, eight copies, five diagnostic wordings and one warning differ. A previously tested global section-directory check also excludes a runnable package under the existing OS ABI law."
+        "remaining_fixed_failure": "First assertion invokes identity copy to /dev/null with an invalid section-name index. Both Lean editors copy and C++ refuses. Across 18 selected requests, eight copies, five diagnostic wordings and one warning differ. A previously tested global section-directory check also excludes a runnable package under the existing OS ABI law.",
+        "assignment_comparison": {
+          "release_base": "22c738323",
+          "native": "d4446d8e",
+          "ordinary_delta_lines": 1,
+          "whole_lines": 8318,
+          "whole_bytes": 471661,
+          "delta_lines": -2,
+          "delta_bytes": -164,
+          "evidence": "denotation/first-insertion-shared/retirement/assignment-interpretation/README.md",
+          "controls": "denotation/first-insertion-shared/retirement/assignment-interpretation/controls/README.md",
+          "decision": "Every edit result and every source qualifier agree with the tagged product. Naming the ordered writes adds two lines. Sharing the retained-window reader removes four. No writer retired. This is too small to change the architecture."
+        },
+        "first_add": {
+          "evidence": "denotation/first-insertion-shared/retirement/version-meaning/publication/distribution/add/results.json.gz",
+          "scope": "First SET has a public source theorem. On the official original and its versioned rename, first ADD and SET agree for both path roles in 48 cases. An absent path with distinct named/linked pool owners changes the diagnostic order. Existing ADD appends and SET replaces."
+        },
+        "quantum": {
+          "evidence": "denotation/first-insertion-shared/retirement/version-meaning/replacement/roles/README.md#what-does-an-explicit-page-size-require-of-the-file",
+          "scope": "Four originals, 32 real invocations. The 65536 allocation quantum is divisible by 4096 and 16384. Original mapping compatibility is a separate premise. Upstream explicitly accepted 16384 on a 4096-compatible original with a LOAD incongruent modulo 16384."
+        }
       }
     }
   }
