@@ -56,7 +56,7 @@ def enroll(src, dest, filename):
     return address
 
 
-def readers(work, out, original):
+def readers(work, out, original, search=None):
     bases = [helpers["table"](f)[0][3] for f in [original, out]]
     cmd = work / "read.gdb"
     cmd.write_text("""start
@@ -73,7 +73,7 @@ def rows(base):
     raise ValueError("unterminated table")
 """ + f'print("SUBSCRIBED", list(map(rows, {bases})))\nend\n')
     p = moved.run("gdb", "-nx", "-batch", "-iex", "set debuginfod enabled off", "-ex",
-                  "set disable-randomization off", "-ex", "set environment LD_LIBRARY_PATH " + helpers["libdir"],
+                  "set disable-randomization off", "-ex", "set environment LD_LIBRARY_PATH " + (search or helpers["libdir"]),
                   "-x", cmd, "--args", out, env=moved.FIXED)
     record, = [line.removeprefix("SUBSCRIBED ") for line in p.stdout.decode().splitlines() if line.startswith("SUBSCRIBED ")]
     return ast.literal_eval(record)
