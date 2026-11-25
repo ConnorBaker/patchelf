@@ -1,0 +1,24 @@
+{
+  "candidate": "ed7b3c073f47a1feb3093634c74ef72ee204d86632b1e7dec496472f36d058e5",
+  "guest_archives": {
+    "binutils-arm-linux-gnueabihf": "9e2bc44d39632a146aeb29d0755de20c2863dc46b2d9e076dabf125c724e3253",
+    "libc6-armhf-cross": "4c61c413e2cc45ce2c5703a1564d1886f45c98ddbbd33d9f8b05736dee045ce1",
+    "libc6-i386-cross": "15b0e86599a89f34627513d7e382ab407d148db3b9dc0e331616c380ec965984",
+    "qemu-user-static": "0565144632acc09b92da93e5ef9a2f44fa092797c5b0949744351b184ad948a8"
+  },
+  "preview_evidence_sha256": "0976b0d30060197f59d6245c50316cb4214f27ae6f13fb4ba7d8b0bfbaadb5cb",
+  "run": {
+    "code": 0,
+    "stderr": "",
+    "stdout": "Obsolete complete path copies after shrinking: upstream 0, compact 0\nInterpreter split remains outside compact admission: patchelf: inconsistent interpreter section, program, or LOAD mapping\nUpstream and compact editor agree on ABI, fresh and stored longer names, ordered dependencies,\nbyte-valued SET, ordered ADD, provider-sensitive SHRINK, command order, live aliases, duplicate RUNPATHs and native loads.\nVersioned replacement updates both filenames and loads provider 29. Compact retains a live CHECK_1 suffix that upstream overwrites.\nSplit-owner boundary: upstream rewrites the linked name and loads the new provider; compact preserves the refused destination.\n"
+  },
+  "scanner": "0f2d6bb31c9f5badffee5854ff60ab01dd60c22d222f62a105159c766a8f1ed1",
+  "tool_sha256": {
+    "CLANG": "9e784a8b75470a810c3c0600b48928017f41d5809ea9d9312e9910209f8f6d1c",
+    "LD_LLD": "de6369126fd5ab5535de695dff2a36ee5be4d267110fd63a55fbb6d7bad0be56",
+    "QEMU_AARCH64_BE": "88b5bbc4142c6651fbfbe148bd30ff745c00a9a65617ddb3ae76a752716e22c5",
+    "QEMU_ARM": "3997fb761bf0144da85837af5f2d590adc4140cf09eab8f97cd6f06f7b2294da",
+    "QEMU_ARMEB": "3bd5d16d3addef8b9c2af2a0ed23e4a8be8ad0691213b4ae36902c59c725899e",
+    "QEMU_I386": "ba5348ee1995a633cfbb00cfe26742cd86aa4facb1eedae2d89f6d93f736d483"
+  }
+}

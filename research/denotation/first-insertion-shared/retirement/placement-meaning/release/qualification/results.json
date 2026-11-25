@@ -1,0 +1,84 @@
+{
+  "candidate": "ed7b3c073f47a1feb3093634c74ef72ee204d86632b1e7dec496472f36d058e5",
+  "control_source": "f0f53dbcac64a73574e0b4782a01ed993a47da6574987242c0083fb45ab59a83",
+  "fixed": {
+    "candidate": {
+      "FAIL": 1,
+      "PASS": 63,
+      "SKIP": 10
+    },
+    "previous": {
+      "FAIL": 1,
+      "PASS": 63,
+      "SKIP": 10
+    },
+    "reference": {
+      "PASS": 64,
+      "SKIP": 10
+    }
+  },
+  "fixed_differences_from_preview": {},
+  "fixed_failures": [
+    "invalid-elf.sh"
+  ],
+  "focused_candidate": {
+    "accepted_header_requests": 28,
+    "accepted_package_requests": [
+      "rpath-205",
+      "rpath-2099",
+      "rpath-2788",
+      "rpath-2789",
+      "rpath-8192",
+      "runpath-205",
+      "runpath-2099",
+      "runpath-2788",
+      "runpath-2789",
+      "runpath-8192"
+    ],
+    "changes_to_original_header_reading": {},
+    "refused_header_requests": 4
+  },
+  "focused_preview": {
+    "accepted_header_requests": 16,
+    "accepted_package_requests": [
+      "rpath-205",
+      "rpath-2099",
+      "rpath-2788",
+      "runpath-205",
+      "runpath-2099",
+      "runpath-2788"
+    ],
+    "changes_to_original_header_reading": {
+      "old_load_filesz-rpath-205": [
+        200,
+        152
+      ],
+      "old_load_filesz-runpath-205": [
+        200,
+        152
+      ],
+      "old_load_offset-rpath-205": [
+        208,
+        0
+      ],
+      "old_load_offset-runpath-205": [
+        208,
+        0
+      ]
+    },
+    "refused_header_requests": 16
+  },
+  "maintained_match": 251,
+  "preview": "b929868c47d86d20dd1f38e62c26192eb387b12c944dfdf5c2015c8a5f816fe2",
+  "receipts": {
+    "conda.json.gz": "d69a1214a01a24083cf17eb1e97231f068fc6dee3f059b5e593cbcaf2add423d",
+    "fixed.json.gz": "d38bab290f7c43db55ed24a07f0dc076341b498f4cce1256c74c852d897c55fa",
+    "guests.json": "a49cb856aeeefb4b18d58a9191acabd6dde16464b4628cd4a801eb2bbe4d17a2",
+    "lld.json.gz": "8d159fecf434113af0e0ca690099040c531d56c02c02258b38bed4db62b0ed58",
+    "maintained.json.gz": "5084348e8ba44e422d3b5f1eb1dcef62e5be995187f2d037780e0d57fa8c21da",
+    "nix.json": "945bd1bd4730fd8ffbbb739ffe7e593879eb84aa0e4e24bcd6dad4f9970ff01c",
+    "package.json.gz": "b6fc42daa63a96cde83148aea974efa30aa969fbe7dea753e61bdbf8d9cb9d93",
+    "subject.json": "27d8e1cdaa47ab57bccebd9333c266c25641a49937dad82374ad9bbd91c993cd"
+  },
+  "supplied_lld_script_exit": 0
+}
