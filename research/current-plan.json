@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T22:10:11Z",
+  "updated_utc": "2026-11-25T22:42:22Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,8 +131,8 @@
     }
   },
   "current_gate": {
-    "status": "Current runnable preview lean-patchelf-page-preview at 84afd1654, native b929868c, builds the file law for first RUNPATH/RPATH and supported explicit placement quanta. It passes the LLD test and the Nix/Conda/guest qualifications. Costs 4,321 ordinary and 8,361 total lines. Stable 5d147ccf3 remains 7,535 total. Sharing ordered name assignments saved only two lines. See /shared_first_insertion/joint_original_publication/lld_public_release/page_release.",
-    "next_action": "Compare the two actual allocation meanings in the 8,361-line preview. Interpreter, resolution-note, string-pool and DYNAMIC movement already call Dynamic.freshPlace. It assigns a new readable payload and may move the program headers. The separate CallbackSource.acquire copies an existing mapped suffix and must keep the earlier finalizer cells at their original virtual addresses. Ask whether the existing placement calculation can express both from bytes, requested address residues and retained addresses and permissions, retiring the extra constructor without losing the original-source law. Use the LLD finalizer and debugger, GNU first-tag reader, resident BSS byte, interpreter with an affine program-header reader, and relocated package as distinguishing consumers. Compare the complete reachable commands and proofs. If either placement requires extra structure, record the smallest real source that shows it before adding another family-specific proof.",
+    "status": "Tagged 84afd1654 remains the measured first-path executable (8,361 maintained lines). Ordinary edits changed declared live LOAD-header bytes from 208 to 0 and 200 to 152 although the enrolled versioned function still returned 42. The same original raw offset read through a different mapped page kept 208. The existing file theorem has narrower enrolled readings. See denotation/first-insertion-shared/retirement/placement-meaning/README.md",
+    "next_action": "Qualify one normal public construction that preserves each original registered virtual byte in every source page world. The minimum prefix changes a concrete running reader. A larger 512-byte prefix preserves it. A separate free placement admits 8,192-byte private RUNPATH and RPATH but may change e_phnum. Evaluate both alternatives from the same original, retaining old callback cell identity, search binding, and actual program-header values. Price ordinary code plus registered file law and compare each independent candidate before selecting.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -1001,7 +1001,8 @@
           },
           "scope": "Net snapshot diff in the two package-binding paths, including alternatives, proofs, tests, imported replay glue and receipts. Excludes central notes and unrelated editor files. The linked native editor costs are measured separately."
         }
-      }
+      },
+      "placement_meaning": "denotation/first-insertion-shared/retirement/placement-meaning/README.md"
     },
     "review_at_pause": {
       "decision": "The completed shared constructor saves 48 directly maintained lines at preserved source guarantees. The 206-line draft lost the independent operand law. The ordinary editor is still 4,179 Lean lines, with name realization and original-source qualification on different domains. A new multi-file micro-optimization had no established whole-editor payoff; paused before any result.",
