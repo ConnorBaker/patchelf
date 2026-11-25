@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T00:23:00Z",
+  "updated_utc": "2026-11-25T01:16:05Z",
   "objective": "Deliver a very small, usable Lean patchelf for relocatable packages, covering upstream master/unstable commands and their observable interactions. Derive edits by composing executable meanings of ELF for its consumers. Use the same readers on original and emitted files. Reuse Lean and Mathlib wherever they eliminate project-owned machinery. Prove that independently useful conditions on the original file, request and available resources imply successful construction, validity, the requested change and retained observations. Demonstrate coverage against upstream and real package consumers, and measure the entire maintained editor, proofs and adapters at matched behavior and guarantees. Either existing implementation may be replaced.",
   "whole_goal_complete": false,
   "production_current": {
@@ -119,8 +119,8 @@
     "remaining_official_failures_scope": "Fixed-PATH executed cases. The separate LLD first-RUNPATH case fails on Lean and passes upstream."
   },
   "current_gate": {
-    "status": "The ordinary editor at 4533b4dbc admits packed LLD version requirements and exact shared GNU parent records by their declared occurrences. The 312-byte package, both 320/440-byte controls and all nine versioned calls pass. The existing public constructor predicts two LLD package edits byte for byte. First RUNPATH on the unprepared upstream LLD executable still refuses. GNU ld with one spare DYNAMIC entry admits a first path read at both actual roots. With zero spare entries the CLI publishes the requested active path and the compiled consumer still reads empty.",
-    "next_action": "Express the meaning of relocating a versioned application between two package environments. Use the existing moved-provider package as a witness. Specify which dependency a request designates, which provider and version the consumer should resolve after the move, and which other bindings the request preserves. Give this meaning an executable Lean interpretation and express dependency renaming and search-path changes as operations on it. Use a missing provider and a same-name provider with the wrong version to distinguish candidate meanings. Derive the obligations on a file representation from those operations. A physical field selector remains one possible realization.",
+    "status": "The byte-backed package interpretation distinguishes the named object checked at startup from the object defining each watched versioned call. Acquiring a dependency can register a SONAME used by a later dependency. The joint substitution and RUNPATH action agrees with readings of original and published GNU files. Eleven glibc processes agreed on the represented outcomes. Two LLD clients with twelve identical ordinary name readings required different definitions of api before and after relocation. Starting from the original bytes on all three packages, the two existing constructors predicted the exact ordinary unforced SET and joint SET/REPLACE files. The selected CLI remains 4533b4dbc. Its outstanding full-table first-RUNPATH parity case remains open. A fixed-coordinate inverse changed ten bytes on each LLD package at constant file size. Original consumers distinguish which inputs admit it. Nix reference scanning refuted its shortening rule. The GNU package requires a different assignment.",
+    "next_action": "Derive one realization of the composed package actions that admits both forms of available storage. On the GNU original one spelling must move because it shares bytes with the retained SONAME. On the LLD originals every fixed-position requirement agrees. Preserve the promised names, call targets, retained object reads and store references using the same interpretations on the emitted files. Establish sufficient source conditions for the complete public action, include first RUNPATH where no existing spelling is available, and compare the whole caller and fallback before selecting a product revision.",
     "work_selection": "Choose the next design question from what package users and the documented ELF consumers can observe. Consider the upstream command inventory when testing whether the meanings compose. Use Lean and Mathlib structures that already express those meanings. Bring in the current editors as behavior and cost comparisons once a design has been expressed independently of their data structures.",
     "acceptance": "Report which upstream behaviors actually work, what original inputs imply successful construction, how the emitted file establishes the effects, and how much maintained project code this design requires at that coverage. Charge the reachable old implementation, adapters and proofs it still needs, and report external library code separately. A smaller reference-free sketch without executable realization is an incomplete comparison. Use exact earlier theorem types as a comparison control. A different type can replace an old proof API when it delivers the same meaningful observations and admits the previously working source domain.",
     "experiments": {
@@ -876,6 +876,56 @@
         "selected_binary_check": "On a freshly linked GNU DSO the finite inverse chose NEEDED 17 and version filename 298, matching the ordinary file. Reversing the offers for the version field chose 317. Offering only 17 refused. Requiring the old and new spelling at one index in one pool refused. Provider call 17 to 53, four independent bytes retained at 1.",
         "counterexample": "compact-editor/shared-path-inventory/ordered-resident/field-proposals/future.py",
         "boundary": "The result computes a field. It does not yet derive a completed pool layout from the original, elect all consumers or prove publication. No release code retired."
+      },
+      "package_binding": {
+        "design": "denotational-design-review.md#what-must-a-moved-application-be-able-to-call",
+        "model": "denotation/PackageBinding.lean",
+        "byte_reader": "denotation/package-binding/ElfInput.lean",
+        "package_receipt": "denotation/package-binding/agreement.json",
+        "package_receipt_sha256": "a2a724bff8fac64ec10ecb8817c5d33952dadc783e38785a8016da4e9729bb02",
+        "discriminators": [
+          "denotation/package-binding/versioned-call.py",
+          "denotation/package-binding/resident-alias.sh"
+        ],
+        "domain": "Direct slash-free dependencies in one namespace, reached resident aliases, strong GNU version checks, and eligible exact definitions in requester scope. The byte reader covers file-backed AArch64 ELF64 little-endian 4 KiB mappings, RUNPATH and ordinary watched JUMP_SLOT relocations. External filesystem, loader scope and provider facts are inputs.",
+        "laws": "Independent file hits and misses, version and definition facts imply successful interpretation. Per-call projections specify which observations a move retains. Interposition permits a different defining object from the version owner.",
+        "cost": {
+          "model_lean": 180,
+          "existing_acquisition_lean": 217,
+          "elf_reader_lean": 92,
+          "imported_existing_editor_lean": 3062,
+          "total_project_lean_for_byte_backed_model": 3551,
+          "ordinary_editor_lines_retired": 0
+        },
+        "remaining": "The semantic actions compute the requested new package declarations. General construction of emitted ELF bytes with those meanings from sufficient original resources remains open.",
+        "staged_construction": "denotation/package-binding/stages.md",
+        "staged_scope": "On one GNU and two LLD clients FitPath.assignment and Wheel.second compute the exact unforced RUNPATH-only and combined published files. Fresh reads of the original one or three GOT slots match the joint action. The existing general combined file theorem assumes forced RPATH.",
+        "fixed_spelling": {
+          "design": "denotation/package-binding/fixed/README.md",
+          "receipts": [
+            "denotation/package-binding/fixed/comparison.json",
+            "denotation/package-binding/fixed/retained.json"
+          ],
+          "next_requester": "denotation/package-binding/fixed/follows.md",
+          "reference_scan": "denotation/package-binding/fixed/nix-retirement.py",
+          "changed_bytes_per_stock_lld": 10,
+          "sizes_fixed_upstream_selected": [
+            3544,
+            67153,
+            264480
+          ],
+          "source_conditions": "Equal-width NUL-free requested spellings, agreement at each shared address, existing RUNPATH, admitted original geometry, structural and retained storage reads. GNU requires redirecting to other spellings.",
+          "cost": "72 new Lean lines plus 2842 lines in seven imported editor modules. Zero ordinary lines retired."
+        },
+        "reader_split": {
+          "evidence": "denotation/package-binding/reader-split/README.md",
+          "interpretation_project_lean": [
+            3551,
+            1512
+          ],
+          "ordinary_lean_delta": 14,
+          "disposition": "Candidate only. All 11 observations reproduced. Moving a private Except abbreviation changed two occurrences in one of 37 frozen theorem representations."
+        }
       }
     },
     "review_at_pause": {
