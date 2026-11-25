@@ -73,6 +73,36 @@ def observe(fixtures, original, out, request, named, numeric):
     }
 
 
+def debugger_provider(program, provider):
+    commands = [
+        "set disable-randomization off",
+        "set environment LD_LIBRARY_PATH " + helpers["libdir"],
+        "start",
+        "break uncompress2",
+        "continue",
+        'python print("provider-at-breakpoint", gdb.solib_name(gdb.selected_frame().pc()))',
+    ]
+    args = [word for cmd in commands for word in ("-ex", cmd)]
+    probe = moved.run(
+        "gdb",
+        "-nx",
+        "-batch",
+        "-iex",
+        "set debuginfod enabled off",
+        *args,
+        "--args",
+        program,
+        env=moved.FIXED,
+    )
+    hits = [
+        line.removeprefix("provider-at-breakpoint ")
+        for line in probe.stdout.decode().splitlines()
+        if line.startswith("provider-at-breakpoint ")
+    ]
+    assert len(hits) == 1 and provider.samefile(hits[0])
+    return provider.name
+
+
 def check(fixtures, editors, work):
     install = work / "prefix"
     shutil.copytree(fixtures / "installed", install)
@@ -132,6 +162,10 @@ def check(fixtures, editors, work):
                 assert proc.returncode == (0 if ok else 1)
                 assert moved.sha(out) == (joint[-1][0] if ok else moved.sha(original))
             assert not joint or all(pair == joint[0] for pair in joint)
+            if joint and name.startswith("zlib-"):
+                joint[0][1]["gdb_breakpoint"] = debugger_provider(
+                    out, install / "lib" / helpers["installed"].SONAME
+                )
             sequential = []
             for a, b in [(named, numeric), (numeric, named)]:
                 ok = invoke(editor, original, first, a)
