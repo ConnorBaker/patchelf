@@ -1,5 +1,6 @@
 import Mathlib.Data.Set.Lattice.Indexed
-import Editor.Dynamic
+import Editor.Header
+import Editor.StringPool
 
 namespace NameAssignment
 /-- Each occurrence supplies its independently elected pool and its requested spelling. -/
@@ -30,14 +31,16 @@ theorem selected (h : select candidates uses license = some i) :
     simpa [accepts] using (List.find?_some h)
   exact ⟨List.mem_of_find?_eq_some h, ok.1, List.map_inj_left.mpr ok.2⟩
 
-/-- A shared word on the public symbol-owner profile. Elect the named and linked pools independently.
-    The caller supplies the elected field, available offsets, and original byte subscribers. -/
-def namedAndLinked (src namedTarget linkedTarget : ByteArray) (candidates : List Nat)
-    (word : Editor.Header.Area) (retained : List Editor.Header.Area) : Except String (Option Nat) := do
-  let (_,_,named) ← Editor.Dynamic.neededInput src
-  let (_,linked,_,_) ← Editor.Dynamic.symbolOwners src
-  let license (i : Nat) := i < 256^word.len && Editor.Header.preserves src retained
-    [(word.pos,(Editor.Header.format src).encode i word.len)]
-  return select candidates [(named,namedTarget), (linked.file.bytes src,linkedTarget)] license
+/-- Retain the subscribers of one elected word at its original encoded width and byte order. -/
+def wordLicense (src : ByteArray) (word : Editor.Header.Area) (retained : List Editor.Header.Area)
+    (i : Nat) : Bool := i < 256^word.len && Editor.Header.preserves src retained
+      [(word.pos,(Editor.Header.format src).encode i word.len)]
+
+def selectWord (src : ByteArray) (word : Editor.Header.Area) (retained : List Editor.Header.Area)
+    (candidates : List Nat) (uses : List Use) :=
+  select candidates uses (wordLicense src word retained)
+
+theorem selectWord_complete : (selectWord src word retained candidates uses).isSome ↔
+    ({i | i ∈ candidates} ∩ fiber uses (wordLicense src word retained)).Nonempty := complete
 
 end NameAssignment
