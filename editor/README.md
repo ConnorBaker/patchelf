@@ -4,6 +4,8 @@ The Lean command edits the interpreter, SONAME, search paths and dependencies of
 
 The release record gives the measured size of the executable and its registered proofs, the exact upstream revision, and the per-script test coverage. Measurements further down describe the revisions named alongside them. [Current release and open obligations](../research/current-plan.json)
 
+At `10bfd8e4e` SHRINK and its first-provider proof use the same directory visit. Lean's `List.foldlM` applies it in search order, carrying pending imports and selected directories. It computes the same effectful lookup and trace as the preceding release for every lawful monad, including IO. The complete editor and proof distribution is 7,541 lines. Two additional executable lines retired 32 proof lines. The cache builder needs information about later providers even when SHRINK elects the same first provider. [Executable selection](Editor/SearchPath.lean) · [Package comparison and costs](../research/compact-editor/raw-provider/nix-fixup/recorded/library/README.md#can-the-package-and-its-proof-use-one-directory-selection)
+
 The ordinary reader follows each version header’s successor and its auxiliary list independently. This admits packed LLD version requirements and GNU definitions that share physical parent records. The command retains each logical occurrence in order. On two relocated executables the original-file constructor predicted the complete combined RPATH and dependency edit before the command ran. [Source and package theorem](../research/compact-editor/active-table-source/lld-first/source-package/README.md) · [Reader and package comparisons](../research/compact-editor/active-table-source/lld-first/README.md)
 
 ## Build and run

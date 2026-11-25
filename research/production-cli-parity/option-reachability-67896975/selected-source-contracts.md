@@ -32,6 +32,8 @@ At proof release `23ac8a636`, the original-source SONAME construction and the co
 
 ## Current executable
 
+On release `10bfd8e4e`, SHRINK's command, first-provider theorem and stateful package proof interpret the same directory visit. An original `NEEDED` remains pending until a probe satisfies it. The proof includes trace callbacks and error order for lawful monads. The resolution cache also records later providers, which a running application can distinguish after SHRINK elected the same directories. [Command and measured public distinction](../../compact-editor/raw-provider/nix-fixup/recorded/library/README.md#can-the-package-and-its-proof-use-one-directory-selection)
+
 The command consumes operands and response files, then processes inputs in order. Interpreter printing and ABI changes precede SONAME and interpreter updates. It prints the original named path before stack and path edits. Dependency printing sees the path-stage result. Removal, replacement and addition precede version clearing, NODEFLIB, DEBUG, cache construction and symbol renaming. The writer sees the resulting file and the selected destination. Help and version return at their position during parsing. [Public command](../../../editor/Main.lean) · [Registered guarantees](../../../editor/proofs/Audit.lean)
 
 | Current family | Executable interpretation |
