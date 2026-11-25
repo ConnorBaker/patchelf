@@ -1,0 +1,101 @@
+--- a/Editor/FirstRunpath.lean
++++ b/Editor/FirstRunpath.lean
+@@ -8,9 +8,10 @@
+
+-def assignment (row : WordRow) (arrayVA arrayLen tag : Nat) (pool : Option (Nat × Nat)) : Option WordRow :=
+-  match tag with
+-  | 13 => some row | 26 => some (26,arrayVA-8) | 28 => some (28,arrayLen+8)
+-  | 5 => pool.map fun s => (5,s.1) | 10 => pool.map fun s => (10,s.2) | _ => none
++def assignment (row : WordRow) (legacy arrayTag sizeTag newVA newSize tag : Nat)
++    (pool : Option (Nat × Nat)) : Option WordRow :=
++  if tag == legacy then some row else if tag == arrayTag then some (tag,newVA)
++  else if tag == sizeTag then some (tag,newSize)
++  else if tag == 5 then pool.map fun s => (5,s.1) else if tag == 10 then pool.map fun s => (10,s.2) else none
+
+-/-- Put the legacy last callback immediately before the original reverse-order array.
+-    All original callback cells and DYNAMIC rows retain their virtual addresses. -/
++/-- Prepend the legacy target to the stored callback array. The loader traverses
++    initializers forwards and finalizers backwards. Prefer retaining the original first initializer. -/
+ def realize (src : ByteArray) (tag : Nat) (operand : Nat ⊕ ByteArray) : Except String ByteArray := do
+@@ -28,3 +29,2 @@
+   let str ← getSection ".dynstr"
+-  let arr ← getSection ".fini_array"
+   let pd ← only (ps.toList.filter (·.kind == 2))
+@@ -34,10 +34,16 @@
+   let value := fun t => only (rows.filterMap fun (tag,v) => if tag == t then some v else none)
++  let fini := rows.any (·.1 == 13)
++  let (legacy,arrayTag,sizeTag) := if fini then (13,26,28) else (12,25,27)
++  let arr ← getSection (if fini then ".fini_array" else ".init_array")
++  let adjacent := arr.va == l.va && arr.file.pos == l.file.pos
+   unless dyn.kind == 6 && pd.file == dyn.file && pd.va == dyn.va && pd.extent == pd.file.len &&
+     l.info == 6 && pd.info == 6 && l.va+dyn.file.pos == dyn.va+l.file.pos && l.file.stop ≤ src.size &&
+-    relro.file == l.file && relro.va == l.va && relro.extent == l.extent && arr.kind == 15 &&
+-    arr.va == l.va && arr.file.pos == l.file.pos && arr.file.len%8 == 0 && l.file.covers arr.file &&
+-    (← value 26) == arr.va && (← value 28) == arr.file.len && (← value 5) == str.va &&
++    l.file.covers relro.file && relro.va+l.file.pos == l.va+relro.file.pos &&
++    relro.va+relro.extent == l.va+l.extent && arr.kind == (if fini then 15 else 14) &&
++    arr.va+l.file.pos == l.va+arr.file.pos && arr.file.len%8 == 0 && l.file.covers arr.file &&
++    (← value arrayTag) == arr.va && (← value sizeTag) == arr.file.len && (← value 5) == str.va &&
+     (← value 10) == str.file.len &&
+     rows.length*16 == dyn.file.len && !rows.any (fun r => r.1 == tag || (named && (r.1 == 15 || r.1 == 29))) do throw "unsupported table geometry"
+-  let fini ← value 13
++  let cells := f.encode (← value legacy) 8 ++ (if adjacent then ByteArray.empty else arr.file.bytes src)
++  let arrayVA := l.va-cells.size
+   let original := str.file.bytes src
+@@ -48,3 +54,3 @@
+   let row := (tag,index)
+-  let gap := (extra.size+15)/8*8
++  let gap := (extra.size+cells.size+7)/8*8
+   let worlds := pageSizes.filter (compatible ps)
+@@ -55,3 +61,2 @@
+   let next := (src.size+align-1)/align*align
+-  let delta := next-page
+   unless start ≥ page && gap ≤ l.file.pos && gap ≤ l.va && worlds.contains 4096 &&
+@@ -64,2 +69,10 @@
+     filePagesWith ps q (fun flags => flags &&& 4 != 0) s.file.pos s.va s.file.len) do throw "source mapping disagrees"
++  unless adjacent || support.destinations.all (fun a => !(a.overlaps ⟨arr.va,arr.file.len⟩)) do
++    throw "initializer pointers need relocation"
++  let prefixArea := Area.mk start gap
++  unless adjacent || (directoryFree src start gap && ps.all (fun p => !p.file.overlaps prefixArea) &&
++    ss.all (fun s => s.kind == 8 || !s.file.overlaps prefixArea) &&
++    (fileReaders ps support.ranges).all (fun a => !a.overlaps prefixArea)) do throw "occupied file prefix"
++  let delta := if adjacent then next-page else 0
++  let mut symbols : Writes := []
+   for s in ss.filter (fun s => s.kind == 2 || s.kind == 11) do
+@@ -71,2 +84,11 @@
+           (sec.base != arr.base || (← f.read src (base+4) 1)%16 != 3) do throw "symbol anchored to moved metadata"
++        if !adjacent && sec.base == arr.base then
++          let addr ← f.read src (base+8) 8
++          unless s.kind == 2 && (← f.read src (base+4) 1)/16 == 0 && arr.va ≤ addr && addr < arr.va+arr.file.len do
++            throw "externally visible callback array symbol"
++          let w := f.putWord base 8 (arrayVA+8+(addr-arr.va))
++          unless directoryFree src w.1 w.2.size && preserves src (fileReaders ps support.ranges) [w] &&
++            ss.all (fun q => q.base == s.base || q.kind == 8 || !q.file.overlaps ⟨w.1,w.2.size⟩) do
++            throw "callback symbol has another file reader"
++          symbols := w :: symbols
+   let pos := start+delta
+@@ -75,3 +97,3 @@
+   unless gap ≤ phys do throw "unrepresentable load base"
+-  let mut ws : Writes := [(pos,extra), put (delta+l.file.pos-8) 0 fini,
++  let mut ws : Writes := symbols ++ [(pos,extra),(delta+l.file.pos-cells.size,cells),
+     put l.base 8 pos,put l.base 16 va,put l.base 24 (phys-gap),put l.base 32 (l.file.len+gap),
+@@ -79,3 +101,3 @@
+   for ((oldTag,_),i) in rows.zipIdx do
+-    let pair := assignment row arr.va arr.file.len oldTag (if extra.isEmpty then none else some (va,extra.size))
++    let pair := assignment row legacy arrayTag sizeTag arrayVA (arr.file.len+8) oldTag (if extra.isEmpty then none else some (va,extra.size))
+     if let some r := pair then
+@@ -84,3 +106,3 @@
+         support.destinations.all (fun a => !(a.overlaps ⟨dyn.va+i*16,16⟩)) do throw "observed dynamic operand"
+-      if oldTag == 13 && tag == 21 then
++      if oldTag == legacy && tag == 21 then
+         let slot := Area.mk (dyn.va+i*16+8) 8
+@@ -90,3 +112,3 @@
+   for s in ss do
+-    let moved := if s.base == arr.base then some (arr.va-8,delta+arr.file.pos-8,arr.file.len+8)
++    let moved := if s.base == arr.base then some (arrayVA,delta+l.file.pos-cells.size,arr.file.len+8)
+       else if s.base == str.base && !extra.isEmpty then some (va,pos,extra.size) else none
+@@ -99,3 +121,3 @@
+     else if s.va ≥ l.va && s.va < l.va+l.extent then ws := put s.base 24 (s.file.pos+delta) :: ws
+-  let out := emit (src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
++  let out := emit (if !adjacent then src else src ++ ⟨Array.replicate (next-src.size) 0⟩ ++ src.extract page l.file.stop) ws
+   let old ← observe src
