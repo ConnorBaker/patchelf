@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T00:20:13Z",
+  "updated_utc": "2026-11-26T00:32:31Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,21 +131,23 @@
     }
   },
   "current_gate": {
-    "status": "The whole-file declaration derivation covers a fixed-size, fixed-routing ELF64LE domain. The open semantic question is environment-dependent admission and binding. The older CLI remains a behavioral reference.",
-    "next_action": "Run the existing interpretation on the package variants, identify which parts of the loader observations it predicts, and derive admission and binding from the requester, providers and scope on a stated domain.",
+    "status": "The fixed-frame dependency derivation is complete on its stated domain. The next design decision is whether the public edit can derive simultaneous requested and retained ELF readings from the source.",
+    "next_action": "Exercise the derived file operation on a relocated package through a replacement request, with the file interpretation supplying the retained RUNPATH. Compare the same composition on the existing split-root owner fixture. Track all source/resource choices remaining with the caller, the former proof domain, and the full reachable source and adapter cost.",
     "active_derivation": {
-      "question": "What do GNU version admission and symbol binding mean for a requester in a given package environment and loader scope?",
-      "meaning": "Read the requester’s version requirements and the named providers’ advertised versions, then interpret symbol lookup in the chosen scope. The requester bytes alone do not determine the call.",
-      "available": "Whole-file editing already maps both ordered lists of provider names. The prior binding evaluator and an executable package with a preloaded provider and a wrong-version alternative provide competing readings.",
-      "deliverable": "Run the existing interpretation on the package variants, identify which parts of the loader observations it predicts, and derive admission and binding from the requester, providers and scope on a stated domain.",
+      "question": "Can the same file interpretation express changing selected dependency names while retaining the search path, including when independently selected string pools give a shared word different meanings?",
+      "meaning": "Fresh readings of the result must give substitution on the elected dependency and provider-name roles, and identity on the elected search-path role. Each consumer selects its own root and extent. Equal old spellings can have different requested outcomes. The intersection of their inverse images describes acceptable emitted files.",
+      "available": "NeededPool.options applies a single substitution through a common pool. Reference.shared already intersects two fixed-pool readers of one word; Spelling.inverseAt inverts one movable word/pool pair on the same file. The prior stored-string experiment supplies a runnable split-root input. PackageBinding.interpret and its agreement study already distinguish named and defining providers.",
+      "deliverable": "Exercise the derived file operation on a relocated package through a replacement request, with the file interpretation supplying the retained RUNPATH. Compare the same composition on the existing split-root owner fixture. Track all source/resource choices remaining with the caller, the former proof domain, and the full reachable source and adapter cost.",
       "discriminators": [
-        "Keep the edited requester unchanged and preload the old provider. Version admission still succeeds, but the observed call changes from 79 to 31.",
-        "Change only the new provider’s offered version. Admission fails before the call even with the old provider preloaded."
+        "On the occupied-window fixture keep the complete original RUNPATH meaning while changing NEEDED. With only conflicting storage refuse; with an alternative retain the path and load the new provider. Requiring callers to locate the path bytes restates the original gap.",
+        "On the split-root input a common vn_file can mean alpha.so and zebra.so. Reopen the runtime and section readings independently. Keep ordinary single-pool and stripped-section cases in their stated domains."
       ],
       "evidence": [
-        "../theory/ElfTheory/VersionEdit.lean",
-        "../theory/tests/needed_version.py",
-        "denotation/PackageBinding.lean"
+        "../theory/README.md#what-the-writable-interval-assumes",
+        "../theory/ElfTheory/NeededPool.lean",
+        "../theory/ElfTheory/Reference.lean",
+        "production-cli-parity/after-runpath-frontier/needed-substitution/README.md",
+        "denotation/package-binding/agreement.md"
       ],
       "status": "open"
     },
@@ -1064,7 +1066,12 @@
       "reused_project_lean": 679,
       "replay_lines": 553,
       "lake_and_toolchain_lines": 25,
-      "scope": "Identification, source-framed PT_INTERP, ordered DT_NEEDED declarations and GNU version-owner substitution. The same-file inverse can change both indices and pool bytes within a supplied interval and frame. Fixed-size ELF64LE declaration results cover neither general process behavior nor new layout allocation."
+      "scope": "Identification, source-framed PT_INTERP, ordered DT_NEEDED declarations and GNU version-owner substitution. The same-file inverse can change both indices and pool bytes within a supplied interval and frame. Fixed-size ELF64LE declaration results cover neither general process behavior nor new layout allocation.",
+      "dependency_entry_project_lean": {
+        "theory": 1018,
+        "existing_editor": 679,
+        "entry": "../theory/ElfTheory/VersionEdit.lean"
+      }
     },
     "completed_dependency_derivation": {
       "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",

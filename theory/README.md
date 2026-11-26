@@ -31,11 +31,24 @@ On two differently linked packages, the substitution replaced both appearances o
 
 A versioned DSO refuted the dependency list alone as a specification for changing its provider. Updating DT_NEEDED left the old GNU version-owner name and glibc failed before the call. Using the joint reading made Lean and pinned upstream return 79, or 31 with the old provider preloaded. Changing only the installed new library to one exporting the wrong version made loading fail on the identical edited file. [Versioned package and upstream comparison](tests/needed_version.py)
 
+### What the writable interval assumes
+
+The whole-file theorem lets the caller designate pool bytes available for writing. A package's search path may occupy those bytes. On the linked A fixture at revision `c271bc2bb`, I supplied `libx.so` as a copy of the new provider beside the requester and requested `libold.so → libx.so`. The original search path was `$ORIGIN`. The joint constructor produced the requested dependency names on each success. Its other effects depended on the supplied pool interval and retained file offsets. [Fixture](tests/needed_wire.py) · [Constructor](ElfTheory/VersionEdit.lean)
+
+| Eight writable pool bytes starting at | Original bytes retained explicitly | Fresh RUNPATH | Package result |
+| --- | --- | --- | --- |
+| 72, the start of the live search path | none | `libx.so` | load failed |
+| 72 | the initial dollar sign | `$libx.so` | load failed |
+| 72 | original path through its NUL | no output | refused |
+| 572, in unused space | none | `$ORIGIN` | returned 79 |
+
+For replay, use `fixture(work,"A")` from the linked fixture and the driver in [Needed.lean](tests/Needed.lean) with `VersionEdit.replace?` as the entry. Pass `libold.so libx.so`, the start and length, and the optional absolute file offsets. Read back the dynamic tags with `readelf -dW` and call the edited requester's `call()` in a fresh process. The eight-byte window grants permission to change bytes. Independently deriving which search-path meaning survives that permission remains an editor obligation.
+
 ## Scope
 
-Full-file validity, arbitrary process equivalence, file growth and derivation of all patchelf operations remain open. The next semantic question is how the named version requirement, the provider's advertised versions and lookup in a loader scope jointly determine admission and binding. The earlier binding evaluator is a candidate interpretation. The preload and wrong-version controls distinguish these meanings. [Binding evaluator](../research/denotation/PackageBinding.lean) · [Previous semantic synthesis](../research/denotation/denotational-redesign/SEMANTICS-SYNTHESIS.md) · [Live plan](../research/current-plan.json)
+Full-file validity, arbitrary process equivalence, file growth and derivation of all patchelf operations remain open. The prior [binding comparison](../research/denotation/package-binding/agreement.md) already distinguishes the named provider, version admission and actual symbol definition in a loader scope. The immediate design question is whether a replacement request and the file's own readers suffice to derive both the changed dependency names and retained search path. An existing [split-root fixture](../research/production-cli-parity/after-runpath-frontier/needed-substitution/README.md) tests the same construction where the loader and section reader give one physical index different meanings. [Live plan](../research/current-plan.json)
 
-The theory and proofs occupy 1,347 physical Lean lines, up from 572 before whole-file dependency replacement. They import 679 lines from four existing editor modules. The replays occupy 553 lines, and the Lake configuration, toolchain pin and manifest occupy 25. The 8,455-line historical CLI covers a wider set of operations.
+The theory and proofs occupy 1,347 physical Lean lines, up from 572 before whole-file dependency replacement. The versioned dependency entry reaches 1,018 of those theory lines. It imports another 679 lines from four existing editor modules. The replays occupy 553 lines, and the Lake configuration, toolchain pin and manifest occupy 25. The 8,455-line historical CLI covers a wider set of operations.
 
 ## Build and replay
 
