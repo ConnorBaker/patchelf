@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T04:41:06Z",
+  "updated_utc": "2026-11-26T05:49:11Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,24 +131,18 @@
     }
   },
   "current_gate": {
-    "status": "34073d182 solves ordinary name replacement with shared words and changeable table bounds/origins on a sectioned ELF64 domain. It passes the pinned replacement script at a larger whole cost. General row-count edits, comparable full-command concision and upstream parity remain open.",
-    "next_action": "Derive a shared interpretation of the ordered active row sequence for named listing and a count-changing command. Use the official ADD/REMOVE consumer and retained startup observations to decide what can replace the two row scans and existing specialized row mutation.",
+    "status": "438ccc0fe derives ordinary dependency filtering, ordered insertion and substitution. Three actual editing scripts pass. Complete theory cost grew by 1167 lines to 4762. The small editor and full parity goals remain open.",
+    "next_action": "Generalize occurrence substitution to selecting the final SONAME. Compare the full maintained cost, source capability and independently loaded aliases on the official combined request.",
     "active_derivation": {
-      "question": "What is the compositional meaning of changing the number of active ELF dynamic entries while preserving original subscribers, and can that interpretation retire both the role scanner and a command-specific mutation?",
-      "meaning": "An active ELF dynamic table denotes an ordered sequence of entries up to DT_NULL. Remove and add affect occurrences and order; the same final sequence may have several physical placements. Spell out when the named/linked/loader and startup readers observe it.",
-      "available": "The ordinary replacement command solves shared name and table-binding equations for a fixed roster. Named printing still traverses the rows separately; earlier insertion, cache and deletion studies already show why raw moves can affect debugger writes or subsequent command phases.",
-      "deliverable": "One shared interpretation and executable inversion of the active row sequence, exercised by a public count-changing request with source-qualified success; measure which existing reader, inverse and proof it replaces at equal guarantees.",
+      "question": "Can an ordered list of occurrences serve both NEEDED and SONAME using the same binding, substitution and file theorem?",
+      "meaning": "The tool validates matching named SONAME offsets before selecting the last name. glibc elects the last mapped occurrence before decoding it. Updating a present alias retains earlier entries. Creating an alias requires one additional occurrence.",
+      "deliverable": "Replace NEEDED-specific occupancy and projection with a common derivation. Exercise the ordinary print and set commands, preserve the source guarantees for NEEDED, and measure total cost.",
       "discriminators": [
-        "plain-needed.sh passes its initial print, then needs ADD followed by REMOVE. replace-add-needed.sh additionally needs SONAME and combined ADD/REPLACE.",
-        "A missing terminator after valid prefixes distinguishes print from strict edit. A preserved source DT_DEBUG or program-header subscriber distinguishes two otherwise equal row sequences after startup.",
-        "Record total reachable and maintained size at matched behavior; compare any new parser against the existing named/loaded consumers and quantify retired code."
+        "Load the library by a private filename, then resolve a client through its old or new alias. Include two unequal SONAMEs and an invalid earlier offset.",
+        "Vary which spelling the named, linked and mapped tables select. A named identity can still require a loader-visible change.",
+        "Run upstream soname.sh and replace-add-needed.sh. Supplying only pinned --set-soname for the previous binary made the remainder of replace-add-needed.sh pass."
       ],
-      "evidence": [
-        "../theory/tests/upstream-suite.json",
-        "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-        "compact-editor/filtered-rows/loader-choice.md"
-      ],
-      "status": "Open. The two current row readers share leaf selection and lookup; their correspondence is tested and has no general Lean theorem."
+      "status": "Isolated candidate under implementation; verified release remains the ordered dependency binary."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1378,6 +1372,58 @@
         "bytes_with_reuse_and_adapter": 180869
       },
       "reuse": "Reused section election, bounded string lookup, splitWrite, scheduled view homomorphism, finite List.findSome?, core lawful boolean equality, Option bind laws and grind. For Option, WP with a true success postcondition and false failure postcondition characterizes isSome. It cannot manufacture a consistent ELF byte assignment. Mathlib Option.map₂ still evaluates both queries. A single shared object scan would need a success-projection theorem because enrolling extra objects can make the augmented reader fail."
+    },
+    "completed_ordered_rows": {
+      "derivation": "What is the compositional meaning of changing the number of active ELF dynamic entries while preserving original subscribers, and can that interpretation retire both the role scanner and a command-specific mutation?",
+      "source": "438ccc0fe5619eee161982d468a30c92d8aa9271",
+      "native": "a453f40c51f1f0ef802e12a500815b3e47c69562dbdd2dcd1ceec039358f1460",
+      "upstream": "2b4b49d36b62690860414dd127f567be4f1f3208",
+      "receipt": "../theory/tests/upstream-suite.json",
+      "result": "Common stopped-row scan for named printing, selective routing and whole-row encoding. Two count operations share one encoder and fixed-table transport. Original unanimous selection implies each reader’s filtered names. Addition combines the original or moved pool and ordered slots under original subscriber constraints. It qualifies a projected intermediate binding.",
+      "limits": [
+        "Ordinary sectioned ELF64 little endian on modeled x86-64 and AArch64 startup profiles. RELR and changed cached input refuse.",
+        "Addition needs spare DYNAMIC rows. Relative addend enrolls one addressed byte; observing a longer dereference requires an additional reader.",
+        "File theorems concern admitted readings and retained windows. CLI effects, provider binding and installed package behavior have execution tests."
+      ],
+      "source_witnesses": [
+        "../theory/tests/RemovalSource.lean",
+        "../theory/tests/AdditionSource.lean"
+      ],
+      "cost": {
+        "baseline": "34073d182",
+        "reachable_local_lean": 2797,
+        "all_local_lean": 3207,
+        "reachable_project_lean": 1435,
+        "native_cpp": 120,
+        "reachable_total": 4352,
+        "complete_total": 4762,
+        "previous_reachable": 3186,
+        "previous_complete": 3595,
+        "complete_bytes": 242207,
+        "reachable_bytes": 221535,
+        "direct_tests": 1850,
+        "reused_test_helpers": 536,
+        "both_products_and_proofs": 10801,
+        "previous_both_products_and_proofs": 9864,
+        "scope": "Physical lines; test sources itemized separately. Frame moved from the broad proof library to a shared import."
+      },
+      "suite": {
+        "order": [
+          "pass",
+          "fail",
+          "skip"
+        ],
+        "theory": [
+          6,
+          60,
+          9
+        ],
+        "cpp": [
+          65,
+          0,
+          10
+        ]
+      }
     }
   },
   "research_plan": {

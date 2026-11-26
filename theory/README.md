@@ -2,15 +2,26 @@
 
 An ELF file can be a link-editing object, an input to a program loader, or storage for an executing process. The consumers ask different questions. Even the same loader asks different questions before and after relocation. Model a meaning as a family of answers indexed by the consumer, its environment and its phase. An answer may itself be partial or ordered. Dependency declarations have order and multiplicity. Binding an import also depends on a loader scope. [ELF object-file introduction](https://gabi.xinuos.com/elf/01-intro.html) · [Dynamic linking](https://gabi.xinuos.com/elf/08-dynamic.html) · [Prior work on binding in a shared scope](../research/denotation/PackageBinding.lean)
 
-## Run dependency replacement
+## Run dependency edits
 
-Build with the pinned Lean toolchain. The native command implements `--print-needed` and `--replace-needed`. Printing reads the original file, including when the same invocation also requests a replacement. Omitting `--output` publishes changes in place. Repeated replacement options apply a simultaneous substitution to original names. The last pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printer](../editor/Editor/NamedDynamic.lean) · [Command tests](tests/replacement_command.py)
+Build with the pinned Lean toolchain. The native command reads, removes, replaces and adds dependencies. It prints the original names first, then applies removal, simultaneous replacement and addition to the file returned by each preceding step. Option order has no effect on this sequence. Omitting `--output` publishes changes in place. Repeated replacement options apply a simultaneous substitution to original names. The last pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printer](../editor/Editor/NamedDynamic.lean) · [Command tests](tests/replacement_command.py)
 
 ```sh
 lake build
 .lake/build/bin/patchelf-theory --print-needed original.so
+.lake/build/bin/patchelf-theory --remove-needed libunused.so --add-needed libprovider.so --output edited.so original.so
 .lake/build/bin/patchelf-theory --print-needed --replace-needed libold.so libnew.so --output edited.so original.so
 ```
+
+### What an ordered dependency list determines
+
+Each consumer reads the entries before the first DT_NULL and decodes the NEEDED offsets in its own string table. Removal filters that ordered list. One physical occurrence can be kept or removed exactly when every enrolled spelling casts the same vote. Under an admitted file layout and agreement with the original subscribers, `Removal.realizes` derives each reader's filtered list, preserves file size, and returns the exact input for an absent request. The encoder keeps the value already at the new stop's operand address. A program which reads that value separately can distinguish 77 from both zero and the former terminator's 165. [Row codec](ElfTheory/DynamicRows.lean) · [Filtering law](ElfTheory/RemovalNames.lean) · [File theorem](ElfTheory/Removal.lean) · [Independent source witness](tests/RemovalSource.lean) · [Running consumer](tests/remove_needed.py)
+
+Addition prefixes the requested names in unsigned byte order, with repetitions in the request removed. An already declared name therefore occurs again. The relative order of NEEDED entries matters for binding imports. Their positions among ordinary unrelated tags allow several encodings. The constructor fills existing dependency slots in order and uses spare rows at the old end for the remaining names. The ordered-row codec also supplies the file bytes for removal. A declaration such as DT_POSFLAG_1, which gives the next row special meaning, requires a different admission decision. [ABI dependency order](https://gabi.xinuos.com/elf/08-dynamic.html#shared-object-dependencies) · [Pinned ADD](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2144-L2193) · [Constructor](ElfTheory/Addition.lean) · [Competing providers](tests/add_needed.py)
+
+The ADD source condition qualifies a proposed string-table binding and sufficient row capacity. It also requires agreement with the file bytes and startup effects read by the original subscribers. A changed pool binding must give the same file origins and permissions in each compatible page-size world. `Addition.from_source` follows the binding and the row assignment to the file that the command actually selects. Its source condition still examines a proposed intermediate layout. The startup rules cover a subset of ELF64 little-endian AArch64 and x86-64 relocations. They enroll a single referenced byte for a relative addend. Applications can read longer extents; those require their own observation. [Whole-file implication](ElfTheory/Addition.lean) · [Page-reading laws](ElfTheory/LoadMapping.lean) · [Relocation observations](ElfTheory/RelocationTargets.lean) · [Two-stage size-word control](tests/add_size_subscriber.py)
+
+### Changing a dependency name
 
 **One stored operand can have several meanings.** The loader follows PT_DYNAMIC, DT_STRTAB and DT_STRSZ. A link editor follows the dynamic section’s `sh_link`. Pinned upstream prints from sections named `.dynamic` and `.dynstr`. On the admitted sectioned ELF64 little-endian input these readers share the physical NEEDED word. Read its index through every enrolled table, apply the substitution to each original spelling, and require that one new index satisfies all resulting demands. If a named table has another file origin, it contributes its own constraint. If the origins coincide, both bounded reads succeed with the same spelling exactly when the read succeeds within the **smaller bound**. When preserving every originally valid index across an enlargement, the **larger original prefix** must survive. The two bounds arise from different obligations. [Runtime and linked election](ElfTheory/NeededRead.lean) · [Section names and links](ElfTheory/LinkedOwners.lean) · [Minimum-bound lemma](ElfTheory/Indirect.lean) · [Least retained prefix](ElfTheory/PoolExtension.lean) · [Upstream printer](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2196-L2211)
 
@@ -86,6 +97,8 @@ On the same compact library with its RUNPATH declaration removed, retaining only
 
 At commit `8ef37a422`, the earlier in-place extension increased the complete theory, reused Lean modules and C++ adapter from **2,946 to 3,343 physical lines**. Its command-reachable graph was 1,867 local Lean lines, 947 reused Lean lines and the 120-line adapter (2,934 total). The 3,343-line figure charges all 2,276 local theory lines. At `34073d182`, the native command reaches 1,969 local Lean lines, 1,097 shared project Lean lines and 120 native adapter lines (3,186 total). Counting the entire local theory gives **3,595 lines**, 649 more than the 2,946-line starting point. This measures a larger supported domain. The tests and their reused helpers occupy 1,416 and 536 additional lines, respectively. The original compact editor has broader command coverage. [Historical cost and command digest](../research/current-plan.json)
 
+The count-changing commands bring the comparison to **4,762** lines, including all theory modules, their reachable editor modules and the 120-line native adapter. The executable reaches **4,352** of those lines. Two more genuine upstream scripts pass. Across both local editors and all legacy proofs, deduplicating shared source, the count rose from 9,864 to 10,801. Moving a proof to a common module reduces duplication while increasing the amount of code linked or checked by the theory. The present construction improves functional coverage at a larger whole cost. It leaves the small-editor objective open. [Suite and package observations](tests/upstream-suite.json) · [Import-graph costs and comparable baseline](../research/current-plan.json)
+
 ## Build and replay
 
 From this directory with the pinned Lean SDK on PATH, run the following commands. The Python replays build native Linux fixtures in temporary directories using the system C compiler and GNU binutils. The version comparison also compiles the pinned upstream C++ revision from the Git repository.
@@ -105,6 +118,9 @@ python3 -B tests/replacement_command.py
 python3 -B tests/table_extent.py
 python3 -B tests/extent_object.py
 python3 -B tests/named_needed.py
+python3 -B tests/remove_needed.py
+python3 -B tests/add_needed.py
+python3 -B tests/add_size_subscriber.py
 python3 -B tests/interpreter.py
 ```
 

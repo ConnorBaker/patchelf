@@ -1,8 +1,8 @@
 {
-  "theory_source": "34073d182b2177fed3923cfba79bf7b6b89d6ec5",
-  "theory_native_sha256": "b09fefb86f19ddbf408db1cd9759b99b95345e4b556b2430b24a56f348a0144e",
+  "theory_source": "438ccc0fe5619eee161982d468a30c92d8aa9271",
+  "theory_native_sha256": "a453f40c51f1f0ef802e12a500815b3e47c69562dbdd2dcd1ceec039358f1460",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "d7b1bffb3303224efd4a4c0acf127d61237fb33133c0f123135c4df31f857ed7",
+  "upstream_native_sha256": "0282288c4ed55f03a5a0dd37e6ae1c1b087dc87d06939b7e2c214ed2e5e05c29",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -23,17 +23,17 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 4,
-    "FAIL": 62,
+    "PASS": 6,
+    "FAIL": 60,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 60,
+    "C++ PASS / Lean FAIL": 58,
     "C++ SKIP / Lean SKIP": 9,
-    "C++ PASS / Lean PASS": 4,
+    "C++ PASS / Lean PASS": 6,
     "C++ SKIP / Lean FAIL": 1
   },
   "scripts_by_result": {
@@ -79,8 +79,6 @@
       "no-rpath.sh",
       "output-flag.sh",
       "phdr-corruption.sh",
-      "pht-collision.sh",
-      "plain-needed.sh",
       "preserve-init.sh",
       "print-execstack.sh",
       "property-rewrite.sh",
@@ -112,7 +110,9 @@
     ],
     "C++ PASS / Lean PASS": [
       "overlapping-segments-after-rounding.sh",
+      "pht-collision.sh",
       "plain-fail.sh",
+      "plain-needed.sh",
       "plain-run.sh",
       "replace-needed.sh"
     ],
@@ -120,32 +120,33 @@
       "verdef-relocate.sh"
     ]
   },
-  "scope": "replace-needed.sh exercises the theory CLI. plain-run and plain-fail execute the input program directly. On this non-x86_64 host the overlapping-segments-after-rounding.sh test body did not run. The historical broad editor has its own release receipt.",
-  "relocated_execution": {
-    "original": "big-dynstr",
-    "original_and_outputs": {
-      "big-dynstr": {
-        "sha256": "267f4c630f578631d84745d9e6ef5fa5ce69e570b17333d3abe0539fb88796f1",
-        "size": 223912
-      },
-      "big-needed": {
-        "sha256": "3847492aa0d4064de9d6215b09b8a47f7da5bed50d4d744cc4f47e0d4d8c420f",
-        "size": 223912
-      },
-      "grow-needed": {
-        "sha256": "0acf6b4ea516e370af50928cb8a310d7b4f8f5eeee84de62351d8fde76458683",
-        "size": 223912
-      },
-      "suffix-needed": {
-        "sha256": "6765cf7156834353140c2fc6eaec4dc0d670e1cea723759aa9fc6f51d0e1a10a",
-        "size": 223912
-      }
-    },
-    "observation": "The original and three output files were copied to a separate directory with the renamed providers. Using LD_LIBRARY_PATH there and LD_BIND_NOW=1 gave identical stdout, stderr and exit 46. Withdrawing only lf.so made the double replacement exit 127.",
-    "first_outside_subset": {
-      "plain-needed.sh": "--add-needed bar.so",
-      "replace-add-needed.sh": "--set-soname libbar.so"
+  "scope": "Three editing scripts pass. plain-needed.sh prints, adds, removes and prints again. pht-collision.sh adds a dependency and checks the 16 adjacent data bytes. replace-needed.sh exercises replacement. Two plain scripts run the unedited program, and the overlapping-segments-after-rounding body is architecture-gated on this host.",
+  "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
+  "previous_receipt": "06da2eb380e28c84320bb2e6d942dd0df24c4e03:theory/tests/upstream-suite.json",
+  "next_script": "replace-add-needed.sh fails at --set-soname libbar.so ./libbar.so. Supplying only this operation with pinned C++ and all following operations with the ordinary theory allowed the unmodified script and its final program to succeed. Hybrid excluded from the six passes.",
+  "source_controls": {
+    "row_end": "Original terminator payload 165; subscribed word at new end originally 0 or 77. Both survived. Upstream cleared both. See remove_needed.py.",
+    "size_word_ablation": {
+      "change": "At this source change only return seen to return [] in Addition.Input.protection?. Rebuild, run tests/add_size_subscriber.py with the same two packages.",
+      "sha256": "8f4b4efd3bc673bccf08fcc6b0c82f45e2cbcd3ecbcd759e68027affc1f1dae9",
+      "selected": "low DT_STRSZ refused without publication; next byte 0 -> 0 with requested addition",
+      "ablated": "low byte 156 -> 163 in running process; next byte 0 -> 0. Both printed name lists correct."
     }
   },
-  "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch."
+  "nix_xz": {
+    "package": "/nix/store/j9a98d3bs0wjwg0v4hrz8kfsmrxgdg7c-xz-5.8.4-bin/bin/xz",
+    "library": "/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib/libpthread.so.0",
+    "original_sha256": "4d4c073c58a14b874a578fdd4729343669a00d9d3c7d2c76db58793f2c8dd89d",
+    "prepared_sha256": "997d81e52015f1a37a3a92e27736d00453c090b7d9fc05f67f580bcc57959405",
+    "output_sha256": "3179a33e05c9424aca45636ddfa5cc14da47246a3f29d1c6cd6f4df3fd71e4d1",
+    "bytes": 153632,
+    "recipe": "Copy xz and provider (named pth) to a private directory. LD_LIBRARY_PATH there, LC_ALL=C. --replace-needed libpthread.so.0 pth xz; --print-needed --remove-needed pth --output edited xz; compare readelf -VW, then withdraw pth. Compress ASCII \"relocatable Nix ELF version-owner witness\" plus LF repeated 257 times with Python lzma FORMAT_XZ, CHECK_CRC64, preset=6.",
+    "observation": "Prepared xz then exits 127; edited xz -dc exits 0 with all 10794 original bytes, SHA256 b7fb3b3908f56a663ee11555cd174057e0afeee70e6062e5d9d40c58b684b7fb."
+  },
+  "x86_64": {
+    "environment": "Nix GCC 16.2, binutils 2.46, glibc 2.44 under qemu-user 11.1.2",
+    "original_sha256": "5eb43330221fe9517e6f1f2d3e175b9e9117f5e0954b5366ccdb8ac58de6cc3d",
+    "output_sha256": "a89e43cb739293b334c73b0bced8c1355d4b9652d9a014705289ad85992862d6",
+    "result": "Retained provider call 42 under both lazy and immediate binding. Withdrawing unused provider caused original exit 127; withdrawing retained provider caused edited exit 127. A separate RELR input ran and accepted upstream removal; theory refused. Temporary x86 fixture removed."
+  }
 }

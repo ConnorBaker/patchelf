@@ -1,5 +1,13 @@
 # Reviewing an ELF transformation
 
+## What does the end of the dynamic table mean?
+
+A dependency consumer reads an ordered list of names before the first DT_NULL. Several file realizations can give the same list. On a linked AArch64 executable, an exported object read the word that would become the next terminator's operand. Preserving the old terminator's operand gave 165, zeroing gave 0, and retaining the bytes at the object's original address gave 77. Pinned upstream and the initial Lean constructor made different choices. The gABI imposes order on NEEDED entries and uses the NULL tag to stop. A separately elected storage reader supplies the additional constraint. [ABI, dynamic section and dependencies](https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section) · [Executable comparisons](../theory/tests/remove_needed.py)
+
+For removal, select each row once from the original. Compare each spelling independently against the requested names across the named, linked and mapped string tables. One decision per shared physical occurrence suffices. Filtering by that decision must commute with each consumer's decoding. For addition, ask whether the exact output of a pool-binding operation preserves the subscribers elected on the original before interpreting the added rows. Qualifying a second step on its own input leaves the first step's effects open. [Disagreeing pool roots](../theory/tests/named_needed.py) · [Active decision](current-plan.json)
+
+## Earlier replacement result
+
 At `34073d182` the same finite name inverse consumes a fixed, enlarged or moved table binding. The original-source hypothesis supplies compatible bytes before running the search. Compare the two 33/37-byte sources against an independently feasible 37-byte binding: the current constructor charged 41 bytes even when the longer original already held the requested spelling. The public file theorem follows the elected roles. Its separately implemented stdout row traversal remains a theorem obligation. Check both tool outputs on independent string-table roots. Whole maintained size grew from 2,946 to 3,595 lines; the upstream suite credits one transformation-bearing passing script. [Current decision, source and cost](current-plan.json) · [Source witness](../theory/tests/ExtentSource.lean) · [Native dual-reader test](../theory/tests/named_needed.py) · [Upstream receipt](../theory/tests/upstream-suite.json).
 
 ## What does an explicit page size require of the allocated file?
