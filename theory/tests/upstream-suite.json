@@ -1,8 +1,8 @@
 {
-  "theory_source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
-  "theory_native_sha256": "47214ce7866c7cf2b95689ab475de5727692a8a972981dfd80baf49ef9c805b7",
+  "theory_source": "8e3300bd3836f7b17dc79191e182ba75006b68ca",
+  "theory_native_sha256": "3aff5d75a1a71bcf680843dec093d88cb6cce6ef61d4ee223604edad13dd3e12",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "9bc4585c4b740a17c3ad7ca4edf3309e328dc68c5300383cc28e155f55604d3d",
+  "upstream_native_sha256": "528983f8dc16fa7513ac375c91a92bd20b0a26029731a9fb0f8110a7fccf6977",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -122,7 +122,7 @@
   },
   "scope": "Public first cache BUILD succeeds in all six upstream setups. The no-pie and search-hint scripts pass completely. Four scripts next need a changing path SET on a cached ELF.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "2966c5536:theory/tests/upstream-suite.json",
+  "previous_receipt": "62c785538:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -1794,6 +1794,61 @@
       "reachable_bytes": 288965,
       "both_editors_and_proofs_lines": 11831,
       "both_editors_and_proofs_bytes": 657087
+    }
+  },
+  "composed_section_reader": {
+    "prior_source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
+    "prior_native": "47214ce7866c7cf2b95689ab475de5727692a8a972981dfd80baf49ef9c805b7",
+    "source": "8e3300bd3836f7b17dc79191e182ba75006b68ca",
+    "native": "3aff5d75a1a71bcf680843dec093d88cb6cce6ef61d4ee223604edad13dd3e12",
+    "upstream_native": "528983f8dc16fa7513ac375c91a92bd20b0a26029731a9fb0f8110a7fccf6977",
+    "status_maps_sha256": {
+      "comparator": "8c99a1b0500d675276d6e21e8ff59319a7d96f9c53b7f98a51095edebdecfc82",
+      "both_lean": "5e7fb63fd8fcb2b6ca31bf9a14af766650a6b1d156b114bd94c149bc85c3468f"
+    },
+    "same_fixture_elf_outputs": {
+      "files_on_both_lean_runs": 127,
+      "names_and_bytes_identical": 127,
+      "map_sha256": "a508910b9af7e9718e53b07a3896ab548433743ed41a95b4a6d3a938e8cae758",
+      "scope": "Regular ELF files present after the entire suite. These include originals and files left by failed scripts."
+    },
+    "maintained_tests": "23 first_public_build replays plus cache_build.py passed. 18 tests invoked the clean native executable 270 times. Six interpreted their Lean probes. The descriptor-alias and note_operations controls produced equal stdout on both Lean binaries.",
+    "cost": {
+      "local": {
+        "files": 25,
+        "lines": 3701,
+        "bytes": 198532
+      },
+      "shared": {
+        "files": 16,
+        "lines": 1722,
+        "bytes": 86381
+      },
+      "all_local": {
+        "files": 31,
+        "lines": 4111,
+        "bytes": 219205
+      },
+      "reachable": {
+        "files": 42,
+        "lines": 5543,
+        "bytes": 289879
+      },
+      "maintained": {
+        "files": 48,
+        "lines": 5953,
+        "bytes": 310552
+      },
+      "replays": {
+        "files": 37,
+        "lines": 3435,
+        "bytes": 169906
+      },
+      "both_products_and_proofs": {
+        "files": 102,
+        "lines": 11846,
+        "bytes": 658001
+      }
     }
   }
 }
