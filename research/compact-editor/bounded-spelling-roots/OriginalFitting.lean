@@ -98,15 +98,14 @@ theorem ready {s : PathFitting.Slot src name} {o : Removal.Original src}
   · cases force <;> simpa [Addition.pathSelection,Addition.Selection.pathFrame,Addition.Selection.tag,
       son,out] using And.intro absent sonsKept
 
-/-- Sufficient original byte condition for retaining both named and runtime
-    cache readings. Aliasing the section-label table may make this stronger than
-    value preservation. -/
-theorem cache_of_frame {s : PathFitting.Slot src name} {o : Removal.Original src}
+/-- Original note-query bytes suffice for cache election and opaque payload retention.
+    A shared section-label table can make this stronger than value preservation. -/
+theorem notes_of_frame {s : PathFitting.Slot src name} {o : Removal.Original src}
     (shape : Geometry force o s spans va len sons)
-    (room : ∀ a ∈ (ResolutionNote.reading src.size).run.spans src, a.stop ≤ src.size)
-    (frame : preserves src ((ResolutionNote.reading src.size).run.spans src) s.writes) :
-    ResolutionNote.inspect (emit src s.writes) = ResolutionNote.inspect src := by
-  unfold ResolutionNote.inspect
+    (room : ∀ a ∈ (ResolutionNote.noteState src.size).spans src, a.stop ≤ src.size)
+    (frame : preserves src ((ResolutionNote.noteState src.size).spans src) s.writes) :
+    ResolutionNote.state (emit src s.writes) = ResolutionNote.state src := by
+  simp only [ResolutionNote.state,View.source_size]
   have size := (ready shape).2.2.1
   rw [show (emit src s.writes).size = src.size by simpa only [View.schedule_eq,View.source_size] using size]
   apply Query.locality
@@ -115,8 +114,8 @@ theorem cache_of_frame {s : PathFitting.Slot src name} {o : Removal.Original src
 /-- The original note query succeeds without a cache; its own source reads admit the proposed writes. -/
 abbrev NoteFrame (src : ByteArray) (ws : Writes) :=
   (ResolutionNote.inspect src).toOption = some (ResolutionNote.Views.mk none []) ∧
-  (∀ a ∈ (ResolutionNote.reading src.size).run.spans src, a.stop ≤ src.size) ∧
-  preserves src ((ResolutionNote.reading src.size).run.spans src) ws
+  (∀ a ∈ (ResolutionNote.noteState src.size).spans src, a.stop ≤ src.size) ∧
+  preserves src ((ResolutionNote.noteState src.size).spans src) ws
 
 theorem selected {s : PathFitting.Slot src name} {o : Removal.Original src}
     (changed : Addition.changesPath? src name force = some true)
@@ -125,9 +124,10 @@ theorem selected {s : PathFitting.Slot src name} {o : Removal.Original src}
     (h : Geometry force o s spans va len sons) :
     Addition.setPath? src name force = some (emit src s.writes) ∧ Addition.PathEffect src name force ∧
     Removal.observe (emit src s.writes) = Removal.observe src := by
-  have allowed : Addition.cacheViews src s.writes = some (ResolutionNote.Views.mk none []) := by
-    simp only [Addition.cacheViews,View.schedule_eq,View.source_size]
-    exact (congrArg Except.toOption (cache_of_frame h notes.2.1 notes.2.2)).trans notes.1
+  have allowed : ResolutionNote.state (View.schedule src s.writes) = (some ⟨none,[]⟩,(ResolutionNote.state src).2) := by
+    rw [View.schedule_eq]
+    rw [notes_of_frame h notes.2.1 notes.2.2]
+    exact Prod.ext (ResolutionNote.state_fst src |>.trans notes.1) rfl
   apply Addition.path_fitting_from_source changed
   exact ⟨o,spans,slot,by simpa [Addition.enrolled?,allowed,guard] using seen,ready h⟩
 

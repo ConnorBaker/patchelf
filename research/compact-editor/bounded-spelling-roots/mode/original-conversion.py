@@ -1,6 +1,7 @@
 """Check the original binding, the ordinary SET result and a subsequent SET."""
 import argparse
 import hashlib
+from itertools import product
 import os
 from pathlib import Path
 import runpy
@@ -40,7 +41,7 @@ def exercise(work, expect_created):
         assert result == ("true true input false false false" if label == "tag" else "true true input true true true")
     MODE["library"](work,probe=tag)
     assert inspect("Conda zstd",MODE["PREFIX"]/"bin/zstd","$ORIGIN/p") == "true true input true true true"
-    for folder, value in [("NopeX",31),("NixOS",79)]:
+    for folder, value in [("NopeX",31),("NixOS",79),("Other",79)]:
         dest = work/folder
         dest.mkdir()
         version = work/"dep.ver"
@@ -63,15 +64,16 @@ def exercise(work, expect_created):
         assert call(src) == 65
         if mode == "overlap":
             assert before == (FIXTURE["TYPE"],b"NopeX\0",b"aa\0\0")
-        for force in (False,True):
-            dest = work/f"{mode}-{force}.so"
+        for name,force in product(("NixOS","Other"),(False,True)):
+            dest = work/f"{mode}-{name}-{force}.so"
             opts = ["--force-rpath"] if force else []
-            run(EDITOR,*opts,"--set-rpath","NixOS","--output",dest,src)
-            assert call(dest) == 113 and MODE["paths"](dest) == [(b"RPATH" if force else b"RUNPATH",b"NixOS")]
+            run(EDITOR,*opts,"--set-rpath",name,"--output",dest,src)
+            assert call(dest) == 113 and MODE["paths"](dest) == [(b"RPATH" if force else b"RUNPATH",name.encode())]
             after = FIXTURE["read_note"](dest)
             created = after == (FIXTURE["TYPE"],b"NixOS\0",b"aa\0\0")
-            assert created == (expect_created and force and mode == "overlap")
-            assert created or after == before
+            changed_owner = expect_created and force and mode == "overlap"
+            assert created == (changed_owner and name == "NixOS")
+            assert after == ((before[0],name.encode()+b"\0",before[2]) if changed_owner else before)
             restored = work/"restored.so"
             restored.write_bytes(b"previous publication")
             again = subprocess.run([EDITOR,*opts,"--set-rpath","NopeX","--output",restored,dest],capture_output=True)
@@ -80,7 +82,7 @@ def exercise(work, expect_created):
                 assert restored.read_bytes() == b"previous publication"
             else:
                 assert call(restored) == 65
-            print(mode,"forced" if force else "default","calls 65 -> 113, second SET",again.returncode,"cache created",created)
+            print(mode,name,"forced" if force else "default","calls 65 -> 113, second SET",again.returncode,"cache created",created)
     print("editor",hashlib.sha256(EDITOR.read_bytes()).hexdigest())
 
 

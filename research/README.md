@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-The selected command at `816c2a5c4` reads and edits dependencies, SONAME and search paths. A fitting path retains its original index and all numeric dynamic rows. On the Nix fixtures the old provider leaves the registered closure when its complete hash ceases to be required. On installed Conda zstd, forced RPATH accepts a fresh origin-relative private directory together with a dependency rename. The default request also changes mode and still refuses. Results are 18 passes, 48 failures and 9 skips against upstream. The complete product is 5,474 lines with 5,064 reachable. [Theory and source conditions](../theory/README.md) · [Nix, Conda and suite receipts](../theory/tests/upstream-suite.json) · [Live plan](current-plan.json)
+The selected command at `f148ce904` reads and edits dependencies, SONAME and search paths. REMOVE filters all path tags and invalidates the cache even on an already pathless file. A fitting path can convert RPATH to RUNPATH on relocated Conda zstd. A dependency and a foreign ELF note can share a spelling. The selected file preserves the decoded note payload while switching the versioned provider. The complete product occupies 5,716 lines, 5,306 reachable. It passes 19 upstream entries, fails 47 and skips 9. Six resolution-cache scripts reach a missing first BUILD. [Theory and source conditions](../theory/README.md) · [Suite receipt](../theory/tests/upstream-suite.json) · [Running note comparison](compact-editor/bounded-spelling-roots/mode/note-operations.md) · [Live plan](current-plan.json)
 
 ### Previous replacement result
 
