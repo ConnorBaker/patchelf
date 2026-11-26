@@ -1,6 +1,4 @@
 import ElfTheory.CachedReplacement
-import Init.Data.Slice.Array.Lemmas
-import Lean
 
 /-! Original resources for the carrier-retaining fixed-pool fallback in CachedReplacement.
     Trace the maintained note query through its first three successful fetches (header,
