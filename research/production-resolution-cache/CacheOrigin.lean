@@ -1,3 +1,4 @@
+import OccurrenceErase
 import Editor.ResolutionErase
 open Editor.Header Editor.ResolutionNote
 
@@ -7,7 +8,7 @@ theorem incompatibleResiduals {a b ra rb : ByteArray} (same : state a = state b)
     ¬ ∃ erase : NoteState → Option NoteState, erase (state a) = some (state ra) ∧
       erase (state b) = some (state rb) := by
   rintro ⟨erase,ha,hb⟩
-  exact different (Option.some.inj (ha.symm.trans (same ▸ hb)))
+  exact different (Option.some.inj (ha.symm.trans ((congrArg erase same).trans hb)))
 
 def certificate (a b ra rb : ByteArray) :
     Option (PLift (¬ ∃ erase : NoteState → Option NoteState, erase (state a) = some (state ra) ∧
@@ -38,6 +39,31 @@ def check (dir : System.FilePath) : IO Unit := do
       state ra == residual [kept,v] && state rb == residual [u,kept] do
     throw (IO.userError "source states, selected records or residuals disagreed")
   IO.println s!"equal note states; ordered erased file lengths {[kept.1.size,v.1.size]} and {[u.1.size,kept.1.size]}"
+  let published ← file "edited"
+  unless OccurrenceErase.namedRoots published == some true do
+    throw (IO.userError "independent named roots")
+  let roles := OccurrenceErase.interpret published
+  unless roles == OccurrenceErase.interpret (← file "split") &&
+      roles == OccurrenceErase.interpret (← file "detached") &&
+      OccurrenceErase.interpret a != OccurrenceErase.interpret b do
+    throw (IO.userError "distinct elections and independent named storage")
+  for label in ["front","back","edited","split","detached","with-empty"] do
+    let input ← file label
+    let out ← file (label ++ "-erased")
+    let some residual := OccurrenceErase.remaining input | throw (IO.userError s!"no residual for {label}")
+    let some (_,segments) := residual.2 | throw (IO.userError s!"no carrier reading for {label}")
+    unless residual == state out do throw (IO.userError s!"computed residual differs on {label}")
+    if label == "with-empty" && !(segments.any (·.1.isEmpty)) then
+      throw (IO.userError "dropped an original empty carrier")
+    if label == "edited" then
+      let alt := state (← file "kept-slot-erased")
+      let some (_,allSlots) := alt.2 | throw (IO.userError "alternative carrier reading failed")
+      let some (_,before) := (state input).2 | throw (IO.userError "original carrier reading failed")
+      unless alt.1 == residual.1 && allSlots.length == before.length &&
+          ((alt == residual) == (segments.length == allSlots.length)) do
+        throw (IO.userError "keeping the original carrier should preserve its ordinal")
+      IO.println s!"retaining the elected slot gives {allSlots.map (ByteArray.size ·.1)}"
+    IO.println s!"{label}: computed foreign segment lengths {segments.map (ByteArray.size ·.1)}"
 
 #eval (do
   if let some dir ← IO.getEnv "ELF_CONTRIBUTION" then check dir : IO Unit)

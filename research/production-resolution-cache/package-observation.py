@@ -66,6 +66,13 @@ def observe(so, lib, provider):
     return named(so, CACHE), records.get((b"NixOS\0", 0x63a86cb6), []), ident
 
 
+def tail_carrier(raw, va, packet):
+    [(at,p)] = [(at,p) for at,p in rows(raw) if p[0] == 4 and p[3] <= va < p[3]+p[5]]
+    keep = va-p[3]
+    assert p[5] == p[6] == keep+len(packet) and raw[p[2]+keep:p[2]+p[5]] == packet
+    return at,keep
+
+
 def check(tool, src, lib, provider, ident, tail, contribution_env):
     before = src.read_bytes()
     out = src.parent / "edited.so"
@@ -93,6 +100,7 @@ def check(tool, src, lib, provider, ident, tail, contribution_env):
     assert observe(control, lib, provider) == (changed, live, ident)
 
     if contribution_env is not None:
+        assert s[2] & 2
         split = src.parent / "split.so"
         alternate = bytearray(raw)
         alternate.extend(bytes(-len(raw) % s[8]))
@@ -106,6 +114,28 @@ def check(tool, src, lib, provider, ident, tail, contribution_env):
         assert observe(detached, lib, provider) == (cache, live, ident)
         run(tool, "--build-resolution-cache", detached)
         assert detached.read_bytes() == alternate
+        # An independent, physically empty PT_NOTE participates in the opaque reading.
+        with_empty = src.parent / "with-empty.so"
+        extra = bytearray(raw)
+        spare = next(at for at,p in rows(raw) if p[0] == 0x6474e550)
+        struct.pack_into("<IIQQQQQQ", extra, spare, 4,4,0,0,0,0,0,4)
+        with_empty.write_bytes(extra)
+        assert observe(with_empty, lib, provider) == (cache,live,ident)
+        for built in (out, split, detached, with_empty):
+            data = bytearray(built.read_bytes())
+            # The live scanner supplied the virtual address of the active record.
+            at,keep = tail_carrier(data,va,packet)
+            struct.pack_into("<II", data, sh+i*stride, 0,0)
+            struct.pack_into("<QQ",data,at+32,keep,keep)
+            if built == out:
+                kept = src.parent / "kept-slot-erased.so"
+                kept.write_bytes(data)
+                assert observe(kept, lib, provider) == (None,[],ident)
+            if not keep:
+                struct.pack_into("<I",data,at,0)
+            erased = built.with_stem(built.stem+"-erased")
+            erased.write_bytes(data)
+            assert observe(erased, lib, provider) == (None,[],ident)
         directory = dict(fixture["sections"](raw))
         foreign = bytearray(raw)
         note = directory[BUILD_ID.encode()]
@@ -123,13 +153,13 @@ def check(tool, src, lib, provider, ident, tail, contribution_env):
         (src.parent / "requested.bin").write_bytes(expected)
         origin = runpy.run_path(str(Path(__file__).with_name("record-origin.py")))
         origin["exercise"](out, rows, sh+i*stride, cache, provider, contribution_env)
+        runpy.run_path(str(Path(__file__).with_name("dedicated-note.py")))["check"](out, rows(raw), s, contribution_env)
+        runpy.run_path(str(Path(__file__).with_name("width-control.py")))["exercise"](out, rows, va, packet, contribution_env)
         subprocess.run(["lean", "-DwarningAsError=true", Path(__file__).with_name("CacheContribution.lean").resolve()],
                        env=contribution_env, check=True)
 
     # Withdraw the last packet from its active PT_NOTE, keeping its section and GNU build ID.
-    [(at, p)] = [(at, p) for at, p in rows(raw) if p[0] == 4 and p[3] <= va < p[3]+p[5]]
-    keep = va - p[3]
-    assert keep+len(packet) == p[5]
+    at,keep = tail_carrier(raw,va,packet)
     alternate = bytearray(raw)
     struct.pack_into("<QQ", alternate, at+32, keep, keep)
     control.write_bytes(alternate)
@@ -147,7 +177,8 @@ def compare(d, upstream, theory, lib, contribution=False):
         project = here.parents[1] / "theory"
         libpath = subprocess.check_output(["lake","env","printenv","LEAN_PATH"],cwd=project,text=True).strip()
         env = dict(os.environ, LEAN_PATH=str(d)+os.pathsep+libpath, ELF_CONTRIBUTION=str(d))
-        subprocess.run(["lean","--root="+str(here),"-o",d/"CachedPath.olean",here/"CachedPath.lean"],env=env,check=True)
+        for module in ["CachedPath","NoteProjection","OccurrenceErase","CarrierWidth"]:
+            subprocess.run(["lean","--root="+str(here),"-o",d/(module+".olean"),here/(module+".lean")],env=env,check=True)
     for source, exe in [(ARCHIVE / "first-build/property-carrier/call.c", "call"),
                         (ARCHIVE / "section-owners/observe.c", "observe")]:
         run("cc", source, "-ldl", "-o", d / exe)
