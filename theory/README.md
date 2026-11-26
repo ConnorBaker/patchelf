@@ -42,6 +42,8 @@ The whole-file theorem lets the caller designate pool bytes available for writin
 | 72 | original path through its NUL | no output | refused |
 | 572, in unused space | none | `$ORIGIN` | returned 79 |
 
+Offering one interval `[72,580)` gives the same constructor both the live search path and the previously successful eight bytes at 572. With no retained offsets it emitted `libx.so` as RUNPATH and the load failed. The successful file from the narrower interval is also permitted by this larger interval. This isolates the missing retained reading from a shortage of writable storage.
+
 For replay, use `fixture(work,"A")` from the linked fixture and the driver in [Needed.lean](tests/Needed.lean) with `VersionEdit.replace?` as the entry. Pass `libold.so libx.so`, the start and length, and the optional absolute file offsets. Read back the dynamic tags with `readelf -dW` and call the edited requester's `call()` in a fresh process. The eight-byte window grants permission to change bytes. Independently deriving which search-path meaning survives that permission remains an editor obligation.
 
 ## Scope
