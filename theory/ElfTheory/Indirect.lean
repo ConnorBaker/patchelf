@@ -40,4 +40,49 @@ theorem namedSymbol_iff :
     (choose? pool name (· != 0)).isSome ↔ ∃ i < pool.size, symbolName pool i = some (some name) := by
   simp [choose?_isSome, OccursAt, symbolName_eq_named]
 
+private theorem first_byte (h : spelling p i = some name) :
+    p[i]? = some (name[0]?.getD 0) := by
+  simp only [spelling,Editor.StringPool.lookup,Editor.StringPool.scan] at h
+  cases c : (p.data.toList.drop i).findIdx? (· == 0) with
+  | none => simp [c,Except.toOption] at h
+  | some k =>
+    have ⟨lt,zero,_⟩ := List.findIdx?_eq_some_iff_getElem.mp c
+    simp only [List.length_drop,Array.length_toList,ByteArray.size_data] at lt
+    have stop : i+k < p.size := by omega
+    have start : i < p.size := by omega
+    simp [c,Except.toOption] at h
+    subst name
+    cases k with
+    | zero =>
+      simp [List.getElem_drop,← ByteArray.getElem_eq_getElem_data] at zero
+      simp [start,zero]
+    | succ k =>
+      have fits : 0 < (p.extract i (i+(k+1))).size := by
+        simp [ByteArray.size_extract,Nat.min_eq_left (Nat.le_of_lt stop)]
+      rw [getElem?_pos (p.extract i (i+(k+1))) 0 fits]
+      simp [start,ByteArray.getElem_extract]
+private theorem terminated_total (pre : ByteArray) {i : Nat} (hi : i < (pre.push 0).size) :
+    ∃ name, spelling (pre.push 0) i = some name := by
+  have bound : i ≤ pre.data.toList.length := by simpa using Nat.le_of_lt_succ (by simpa using hi : i < pre.size + 1)
+  simp only [spelling,Editor.StringPool.lookup,Editor.StringPool.scan,ByteArray.data_push,
+    Array.toList_push, List.drop_append_of_le_length bound, List.findIdx?_append]
+  cases (pre.data.toList.drop i).findIdx? (· == 0) <;> simp [Except.toOption]
+
+/-- Preserving every old valid index in a NUL-terminated source fixes every original byte.
+    A longer representation may supply new spellings after this prefix. -/
+theorem bytes_of_all_spellings (pre out : ByteArray)
+    (keep : ∀ i x, spelling (pre.push 0) i = some x → spelling out i = some x) :
+    ∀ i < (pre.push 0).size, out[i]? = (pre.push 0)[i]? := by
+  intro i hi
+  obtain ⟨x,h⟩ := terminated_total pre hi
+  exact (first_byte (keep i x h)).trans (first_byte h).symm
+
+theorem eq_of_all_spellings (pre out : ByteArray) (size : out.size = (pre.push 0).size)
+    (keep : ∀ i x, spelling (pre.push 0) i = some x → spelling out i = some x) :
+    out = pre.push 0 := by
+  apply ByteArray.ext_getElem size
+  intro i ho hp
+  have same := bytes_of_all_spellings pre out keep i hp
+  simpa only [getElem?_pos out i ho,getElem?_pos (pre.push 0) i hp, Option.some.injEq] using same
+
 end ElfTheory.Indirect

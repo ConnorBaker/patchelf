@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T00:59:42Z",
+  "updated_utc": "2026-11-26T01:35:30Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,45 +131,24 @@
     }
   },
   "current_gate": {
-    "status": "On the fixed-size ELF64LE domain the file transform now derives both requested and retained role readings, including moving a retained path and sharing a word across pools. Original-file election and the caller-supplied resource boundary still limit public use.",
-    "next_action": "For this same dependency replacement, compare the public new-name request without a caller selecting byte offsets against existing source-resource work. Use the exported-name and free-window control on the same file to decide if proposed admission is sufficient. Compare the entire maintained path and proof against the current constructor at equal retained readings and feasible domain.",
+    "status": "The native replacement entry derives a fixed-size edit from the request and original ELF. Its input-only feasibility and fresh-read laws cover declared name roles and the selected auxiliary observations. Full ELF and CLI coverage and a smaller complete program are open.",
+    "next_action": "Derive a source-to-final law for the same replacement equation when the fixed-size resources are insufficient. The archived construction already succeeds on the compact shared-suffix input. Establish what extension each independently bounded table needs, and measure the complete construction against that working comparison.",
     "active_derivation": {
-      "question": "Can the same file interpretation express changing selected dependency names while retaining the search path, including when independently selected string pools give a shared word different meanings?",
-      "meaning": "Fresh readings of the result must give substitution on the elected dependency and provider-name roles, and identity on the elected search-path role. Each consumer selects its own root and extent. Equal old spellings can have different requested outcomes. The intersection of their inverse images describes acceptable emitted files.",
-      "available": "NeededPool.options applies a single substitution through a common pool. Reference.shared already intersects two fixed-pool readers of one word; Spelling.inverseAt inverts one movable word/pool pair on the same file. The prior stored-string experiment supplies a runnable split-root input. PackageBinding.interpret and its agreement study already distinguish named and defining providers.",
-      "deliverable": "Exercise the derived file operation on a relocated package through a replacement request, with the file interpretation supplying the retained RUNPATH. Compare the same composition on the existing split-root owner fixture. Track all source/resource choices remaining with the caller, the former proof domain, and the full reachable source and adapter cost.",
+      "question": "When the fixed-size inverse has no solution, what original-file conditions suffice to extend the domain of the same role substitution while retaining each enrolled consumer through its elected extent?",
+      "meaning": "The old index-to-string function for each elected table restricts the result on its own domain. The requested roles select new spellings and the original retained consumers are reread on the final file. File and loader mappings can give equal starts with different extents.",
+      "available": "Indirect.eq_of_all_spellings and Editor.StringPool.retained give the equal-size converse and the append law. The archived RUNPATH growth implementation has a source theorem for its own reader. Its 22-line replacement composition still requires successful role assignment on an intermediate file.",
+      "deliverable": "A compositional construction and original-source implication on a useful growth-required package, with measured whole-command cost. Reject unneeded representation requirements and document an unsupported domain if a real reader distinguishes it.",
       "discriminators": [
-        "Give the same original file one interval [72,580) containing the occupied search path and the known feasible bytes at 572. Supply no RUNPATH coordinates. Derive the requested names and unchanged search path, and run the package. With [72,80) and no other representation, require refusal. An equal spelling available at a different location distinguishes retaining a reading from pinning its old bytes.",
-        "On the split-root input a common vn_file can mean alpha.so and zebra.so. Reopen the runtime and section readings independently. Keep ordinary single-pool and stripped-section cases in their stated domains."
+        "On the identical compact shared-suffix input fixed-size refuses, archived growth emits 69,667 bytes and upstream emits 132,281. Preserve this observation when deriving the composed source implication.",
+        "Let only the section size extend beyond DT_STRSZ. Check both index interpretations independently. Include a BSS byte whose initial value distinguishes two mappings."
       ],
       "evidence": [
-        "../theory/ElfTheory/VersionEdit.lean",
-        "../theory/ElfTheory/NeededPool.lean",
-        "../theory/ElfTheory/LinkedOwners.lean",
-        "../theory/tests/needed_pool_wire.py",
-        "../theory/tests/split_owners.py",
-        "../theory/README.md#scope"
+        "../theory/ElfTheory/Indirect.lean",
+        "../editor/Editor/StringPool.lean",
+        "denotation/tests/growth/needed-prefix.md",
+        "../theory/tests/replacement_command.py"
       ],
-      "status": "role-indexed whole-file construction implemented; package behaviors and source-domain comparison verified",
-      "observed": {
-        "source": "../theory/ElfTheory/VersionEdit.lean",
-        "retention": "Wide offer preserves both path roles on the respective relocated packages; narrow offer refuses until the original includes another spelling for the unchanged path. Same spelling can be retained as a path while changed as a dependency. No caller supplied a path coordinate.",
-        "split": "Section-only change on the divergent shared word distinguishes runtime-only replacement from the intersection of both selected views. Mutating just the section payload can change feasibility.",
-        "source_domain": "A stripped versioned requester is admitted. A versioned requester advertising an unreadable section directory is refused; its runtime-only predecessor could publish a working output.",
-        "evidence": [
-          "../theory/tests/needed_pool_wire.py",
-          "../theory/tests/split_owners.py"
-        ],
-        "second_operation": "The same transform_realizes covers setting an existing RUNPATH to $ORIGIN/private while retaining the ordered dependency names. Moving providers there distinguished the changed path in the live package.",
-        "boundary": "On the same linked requester and replacement libold.so to box, allowing the four bytes at 1 retained dependency/path readings and lost the exported call symbol. Four bytes at 572 preserved the export and the call returned 79.",
-        "comparison": "An all-input Lean comparison proved exact equality of the single-pool specialization for a given elected layout. The same-role mechanism now serves the reverse path edit too. The whole theory nevertheless grew by 128 lines."
-      },
-      "open": "The caller still supplies writable resources. This derived file operation has no claim about unregistered dynamic-string consumers. A safe ordinary new-name request and the very small whole-editor objective remain open.",
-      "prior_resource_evidence": [
-        "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/README.md",
-        "../theory/tests/SharedSuffix.lean"
-      ],
-      "prior_resource_check": "Inspected Git revision 2a29ff5c1. PrivateNeededSpelling.offers expects one changed operand, tests for the runtime spelling already present and licenses a write to the linked pool. Flags.flagFile dispatches through registeredReplacementFile when objects were enrolled. That construction cannot directly discharge a general runtime-pool new-name request without enrollment."
+      "status": "Open. The compact package demonstrates growth is useful. The section-only extra index falsifies a single-bound retention claim, and the source implication for the composed command remains open."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1081,15 +1060,16 @@
         "../theory/tests/needed_wire.py",
         "../theory/tests/needed_pool_wire.py",
         "../theory/tests/needed_version.py",
-        "../theory/tests/split_owners.py"
+        "../theory/tests/split_owners.py",
+        "../theory/tests/replacement_command.py"
       ],
-      "new_lean_including_proofs": 1475,
-      "reused_project_lean": 679,
-      "replay_lines": 769,
-      "lake_and_toolchain_lines": 25,
+      "new_lean_including_proofs": 1836,
+      "reused_project_lean": 806,
+      "replay_lines": 922,
+      "lake_and_toolchain_lines": 30,
       "scope": "ELF identification, framed PT_INTERP, and a whole-file transformation on existing NEEDED, runtime GNU owner, associated section-linked GNU owner, RPATH and RUNPATH declarations. The construction is complete on its bounded licensed same-size domain. It keeps routing fixed and does not establish general process equivalence.",
       "dependency_entry_project_lean": {
-        "theory": 1146,
+        "theory": 1204,
         "existing_editor": 679,
         "entry": "../theory/ElfTheory/VersionEdit.lean"
       },
@@ -1104,6 +1084,36 @@
           343
         ],
         "comparison_lines": 56
+      },
+      "native_replacement": {
+        "entry": "../theory/ReplacementCmd.lean",
+        "source_law": "../theory/ElfTheory/Replacement.lean",
+        "prior_local_lean": 1475,
+        "local_lean_including_command_and_proofs": 1836,
+        "umbrella_local_lean": 1789,
+        "umbrella_existing_editor_lean": 806,
+        "command_reachable_local_lean": 1507,
+        "command_reachable_existing_lean": 901,
+        "command_reachable_native_adapter": 120,
+        "command_total_reachable_project_lines": 2528,
+        "workspace_binary_sha256": "ba02fdfd6111276404d61c958314a3fc2c543945bc79304e220d880de1f5fb68",
+        "upstream_comparison": "2b4b49d36b62690860414dd127f567be4f1f3208",
+        "distribution_input": {
+          "path": "/usr/bin/ls",
+          "sha256": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+          "edit": "libselinux.so.1 to box.so; readelf confirms NEEDED and GNU version owner, relocated ls -Z agrees with original, withdrawing alias prevents startup (127)."
+        },
+        "command_scope": "Replacement on previously elected little-endian ELF64 tables; fixed file size. Other patchelf operations and general preservation of machine-code observations remain open.",
+        "matched_growth_input": {
+          "sha256": "32b31a2abd14ad75c7919f2c72c4dfbd47bd630530fd1353a948ac8d5d7df1d4",
+          "source_bytes": 67496,
+          "ordinary": "semantic refusal before publication",
+          "archived_composition_bytes": 69667,
+          "upstream_bytes": 132281,
+          "native_observations": "Both growth results call the new provider (79) and preserve the old.so export (46).",
+          "evidence": "denotation/tests/growth/needed-prefix.md"
+        },
+        "verification": "An empty Lake build reproduced the workspace native SHA-256. Fresh kernel checks of ElfTheory and the documented Lean and native theory replays passed. The earlier executable with no visible-address C-string reading failed the zero-size export control."
       }
     },
     "completed_dependency_derivation": {
@@ -1128,6 +1138,68 @@
         "observation": "Changing only DT_NEEDED from libold.so to libnew.so satisfied the ordered-name law and left the GNU version-need owner at libold.so. On the two-provider package glibc exited 127. Pinned upstream changed both names and returned 79. Preloading the old provider changed the upstream call to 31.",
         "consequence": "Retain the dependency-only operation as a law on file declarations. Derive the versioned package edit on the pair of ordered dependency names and GNU version-file owners, using one name operation on both reference widths. Actual binding remains a separate observation indexed by environment."
       }
+    },
+    "completed_role_derivation": {
+      "question": "Can the same file interpretation express changing selected dependency names while retaining the search path, including when independently selected string pools give a shared word different meanings?",
+      "meaning": "Fresh readings of the result must give substitution on the elected dependency and provider-name roles, and identity on the elected search-path role. Each consumer selects its own root and extent. Equal old spellings can have different requested outcomes. The intersection of their inverse images describes acceptable emitted files.",
+      "available": "NeededPool.options applies a single substitution through a common pool. Reference.shared already intersects two fixed-pool readers of one word; Spelling.inverseAt inverts one movable word/pool pair on the same file. The prior stored-string experiment supplies a runnable split-root input. PackageBinding.interpret and its agreement study already distinguish named and defining providers.",
+      "deliverable": "Exercise the derived file operation on a relocated package through a replacement request, with the file interpretation supplying the retained RUNPATH. Compare the same composition on the existing split-root owner fixture. Track all source/resource choices remaining with the caller, the former proof domain, and the full reachable source and adapter cost.",
+      "discriminators": [
+        "Give the same original file one interval [72,580) containing the occupied search path and the known feasible bytes at 572. Supply no RUNPATH coordinates. Derive the requested names and unchanged search path, and run the package. With [72,80) and no other representation, require refusal. An equal spelling available at a different location distinguishes retaining a reading from pinning its old bytes.",
+        "On the split-root input a common vn_file can mean alpha.so and zebra.so. Reopen the runtime and section readings independently. Keep ordinary single-pool and stripped-section cases in their stated domains."
+      ],
+      "evidence": [
+        "../theory/ElfTheory/VersionEdit.lean",
+        "../theory/ElfTheory/NeededPool.lean",
+        "../theory/ElfTheory/LinkedOwners.lean",
+        "../theory/tests/needed_pool_wire.py",
+        "../theory/tests/split_owners.py",
+        "../theory/README.md#scope"
+      ],
+      "status": "role-indexed whole-file construction implemented; package behaviors and source-domain comparison verified",
+      "observed": {
+        "source": "../theory/ElfTheory/VersionEdit.lean",
+        "retention": "Wide offer preserves both path roles on the respective relocated packages; narrow offer refuses until the original includes another spelling for the unchanged path. Same spelling can be retained as a path while changed as a dependency. No caller supplied a path coordinate.",
+        "split": "Section-only change on the divergent shared word distinguishes runtime-only replacement from the intersection of both selected views. Mutating just the section payload can change feasibility.",
+        "source_domain": "A stripped versioned requester is admitted. A versioned requester advertising an unreadable section directory is refused; its runtime-only predecessor could publish a working output.",
+        "evidence": [
+          "../theory/tests/needed_pool_wire.py",
+          "../theory/tests/split_owners.py"
+        ],
+        "second_operation": "The same transform_realizes covers setting an existing RUNPATH to $ORIGIN/private while retaining the ordered dependency names. Moving providers there distinguished the changed path in the live package.",
+        "boundary": "On the same linked requester and replacement libold.so to box, allowing the four bytes at 1 retained dependency/path readings and lost the exported call symbol. Four bytes at 572 preserved the export and the call returned 79.",
+        "comparison": "An all-input Lean comparison proved exact equality of the single-pool specialization for a given elected layout. The same-role mechanism now serves the reverse path edit too. The whole theory nevertheless grew by 128 lines."
+      },
+      "open": "The caller still supplies writable resources. This derived file operation has no claim about unregistered dynamic-string consumers. A safe ordinary new-name request and the very small whole-editor objective remain open.",
+      "prior_resource_evidence": [
+        "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/README.md",
+        "../theory/tests/SharedSuffix.lean"
+      ],
+      "prior_resource_check": "Inspected Git revision 2a29ff5c1. PrivateNeededSpelling.offers expects one changed operand, tests for the runtime spelling already present and licenses a write to the linked pool. Flags.flagFile dispatches through registeredReplacementFile when objects were enrolled. That construction cannot directly discharge a general runtime-pool new-name request without enrollment."
+    },
+    "completed_coordinate_free_replacement": {
+      "question": "Which new dependency replacements can the ordinary command derive solely from the original ELF and the requested names while retaining the other declared string consumers?",
+      "meaning": "Dependency and associated version-provider names undergo substitution. The original search paths and independently referenced ELF names retain their readings. Compare this contract with preserving the whole old index-to-spelling function.",
+      "available": "The file constructor and source theorem at a2174b585 accept a caller-specified window. Earlier registered private-pool work at 2a29ff5c1 expects one changed operand and an existing runtime spelling. Editor.StringPool.retained establishes the open-index append law.",
+      "deliverable": "An executable standard --replace-needed request without coordinates, source admission and construction law, native package/independent export checks, and whole-source accounting.",
+      "discriminators": [
+        "Replace libold.so with absent box. Reopen dependencies, resolve the original export and run after relocation. Compare with pinned upstream.",
+        "Retain exports at whole-name and interior suffix positions, including an unaffected suffix. Verify native lookup. Vary agreement between runtime and section symbol sources.",
+        "Compare immutable-prefix growth against fixed-size reconstruction on the same input. Measure source admission, size and numeric index observations."
+      ],
+      "evidence": [
+        "../theory/ElfTheory/VersionEdit.lean",
+        "../editor/Editor/StringPool.lean",
+        "../theory/README.md#scope",
+        "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/README.md",
+        "../theory/ElfTheory/Replacement.lean",
+        "../theory/ElfTheory/PoolUses.lean",
+        "../theory/tests/replacement_command.py",
+        "denotation/tests/growth/needed-prefix.md"
+      ],
+      "status": "Completed on the source-elected fixed-size domain. The native command, proof, positive and refusal controls, competing growth construction and measured costs are recorded.",
+      "source_domain": "Sectioned little-endian ELF64 with admitted program and section mappings, recognized consumers and compatible finite index/byte assignments. Auxiliary reads freeze their original trace. This is completeness for those permissions and fixed routing, not all ELF changes.",
+      "observed": "A moved package returns 79 in place of 31. On the exported-old.so fixture the command refuses while upstream grows the file and preserves the export. The zero-size symbol fixture preserves a NUL-terminated content observation independently of its name."
     }
   },
   "research_plan": {

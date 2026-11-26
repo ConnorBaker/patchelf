@@ -1,6 +1,6 @@
 name = "elf_theory"
 version = "0.1.0"
-defaultTargets = ["ElfTheory"]
+defaultTargets = ["ElfTheory", "patchelf-theory"]
 
 [[require]]
 name = "elf_editor"
@@ -8,3 +8,8 @@ path = "../editor"
 
 [[lean_lib]]
 name = "ElfTheory"
+
+[[lean_exe]]
+name = "patchelf-theory"
+root = "ReplacementCmd"
+moreLeancArgs = ["-Dlean_run_main=editor_run_bytes"]
