@@ -1,10 +1,10 @@
 import Editor.Dynamic
 import Editor.ResolutionErase
+import Editor.ResolutionRegister
 
 namespace Editor.ResolutionNote
 
 open Header (Area Entry Format Writes emit)
-private def zeros (n : Nat) : ByteArray := ⟨Array.replicate n 0⟩
 
 private def storage (src : ByteArray) (ps ss : Array Entry) : E (Dynamic.MemorySupport × List Area) := do
   let some m := Dynamic.memorySupport src ps ss | throw "uninspected resolution-note memory readers"
@@ -50,29 +50,13 @@ private def insert (src desc : ByteArray) (pageSize : Option Nat) : E ByteArray 
   let some ph := if separate then after.back?.filter (·.kind == 4) else
       after.find? (fun p => p.kind == 4 && note.all (fun n => p.file == n.file && p.va == n.va))
     | throw "lost original PT_NOTE"
-  let field := f.putWord ph.base
-  let pg := [field (f.rowOffset true) pos,field (f.rowAddress true) va,field f.physical va,
-    field (f.rowSize true) payload.size,field f.memorySize payload.size,field (f.rowAlignment true) 4]
-  let nameBytes := if reuse then ByteArray.empty else existing ++ sectionName.push 0
-  let tablePos := aligned (staged.size+nameBytes.size) f.width
-  let namesBase := names.base-st.pos
-  let table := if reuse then st.bytes src else emit (st.bytes src) [f.putWord namesBase (f.rowOffset false) staged.size,
-    f.putWord namesBase (f.rowSize false) nameBytes.size]
-  let row := emit (zeros (f.stride false)) [(0,f.encode (stored.map (·.val) |>.getD existing.size) 4),(4,f.encode 7 4),
-    f.putWord 0 8 2,f.putWord 0 (f.rowOffset false) (pos+prior.size),
-    f.putWord 0 (f.rowAddress false) (va+prior.size),f.putWord 0 (f.rowSize false) record.size,
-    f.putWord 0 (f.rowAlignment false) 4]
-  unless tablePos+table.size+row.size < f.limit do throw "cache directories exceed address width"
-  let ws := pg ++ [f.putWord 0 (f.pick 32 40) tablePos,(f.pick 48 60,f.encode (ss.size+1) 2),
-    (staged.size,nameBytes ++ zeros (tablePos-staged.size-nameBytes.size) ++ table ++ row)]
+  let ws ← registration src staged.size st ss.size names ph (stored.map (·.val)) pos va prior.size record.size
   unless Header.preserves staged (Header.fileReaders after support.ranges ++ spans) ws do throw "cache metadata has another reader"
   let out := emit staged ws
   let (_,finalPs) ← Section.rows out true
   let some published := finalPs.find? (·.base == ph.base) | throw "missing emitted PT_NOTE"
   unless (← mappedNotes out finalPs published).all (· == payload) do throw "emitted NOTE payload differs"
   return out
-
-def stale := "--build-resolution-cache: a resolution cache note is already present; rebuild from an unpatched binary"
 
 private def checked (src desc : ByteArray) (pageSize : Option Nat) :
     E {out // inspect out = .ok ⟨some (some desc),[desc]⟩} := do

@@ -9,7 +9,7 @@ theorem Editor.ResolutionCache.build_same
     (hi : ResolutionNote.inspect src = .ok ⟨some (some desc),[desc]⟩) (pg : Option Nat)
     (trace : Option (ByteArray → IO Unit) := none) (logs : ∀ l ∈ trace, ∀ b, Observes P (l b) () := by simp) :
     Observes P (build src pg trace) src := by
-  simp only [build, hn, IO.ofExcept,pure_bind]
+  simp only [build, buildWith, hn, IO.ofExcept,pure_bind]
   apply Observes.bind (g := fun _ => src) (hr ▸ sn.observed trace logs)
   cases trace with
   | none => simp only [ResolutionNote.publish_same pg hi,pure_bind]; exact .pure
