@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T06:32:31Z",
+  "updated_utc": "2026-11-26T06:44:24Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -132,16 +132,16 @@
   },
   "current_gate": {
     "status": "Selected source 4ba1facb5 safely replaces dependencies on the tested cache-bearing originals. 5196 physical product lines (4786 reachable); 9 upstream passes, 57 failures and 9 skips. The build-cache command and production path commands remain absent. The compactness goal has not been met.",
-    "next_action": "Compare one tagged occurrence sequence against the two independent reconstructions in the current constructor; measure at matched guarantees, then exercise actual first path insertion and mode change.",
+    "next_action": "Derive ordinary path operations from observations of ordered tags and names, verify combined stdout and the running package, and compare with the existing path-only research substitute. Count only actual public coverage.",
     "active_derivation": {
-      "question": "Can one ordered sequence of tagged occurrences give both the row payload and each writable operand address, with fewer maintained definitions at the same public guarantees, and express a first SET of RUNPATH or RPATH?",
+      "question": "What operation on ordered search-path tags and per-consumer spellings determines printing, first SET, and mode changes at the public file entry? Can the existing finite spelling inverse and stopped row writer realize it on original-file resources while preserving other consumers?",
       "motivation": "The selected writer reconstructs row payload in occupants and reconstructs operand sites in Selection.word. SET can create a previously absent occurrence. Changing the tag can change package lookup even when its spelled bytes are unchanged.",
       "real_controls": [
         "Pinned set-rpath.sh and set-rpath-library.sh first fail at --print-rpath. The subjects start without either tag. build-resolution-cache.sh first fails at its setup --set-rpath.",
         "Retagging an independently computed ADD on the original package gives a feasible same-size SET. RPATH on the executable runs its transitive call (46); RUNPATH on the executable alone fails (127); adding RUNPATH on the requesting library restores 46. Research controls do not establish support for any path flag.",
         "Hold static tag/word layout fixed across a read-only/mutable overlap; rerun both resident-index, cache, Nix and duplicate-root cases. A path-only research setter already exists and does not create a missing tag."
       ],
-      "acceptance": "Derive both physical projections from the same sequence; retire existing definitions and remeasure complete product with identical original-source and fresh-readback scope. Separately qualify any new path or BUILD flag at the actual public entry. SHRINK and BUILD also depend on the filesystem environment.",
+      "acceptance": "Exercise the real print, absent-tag, same-spelling conversion and transitive provider interactions. State the admitted original domain for each choice, check competitors on mixed tags, and measure the complete selected product. SHRINK and cache BUILD have additional filesystem meanings.",
       "sources": [
         "../theory/ElfTheory/Addition.lean",
         "../editor/Editor/ResolutionSearch.lean",
@@ -1631,6 +1631,12 @@
         "receipt": "../theory/tests/upstream-suite.json",
         "result": "The selected native reproduced the relocated Conda-forge zstd package under two private dependency names. Each round-tripped all 35256 bytes and failed at startup after provider withdrawal. Even a resident suffix SONAME on the provider is beyond the changed-file relocation profile: it has 51 ABS64 relocations."
       }
+    },
+    "completed_row_template_comparison": {
+      "question": "Can one ordered sequence of tagged occurrences give both the row payload and each writable operand address, with fewer maintained definitions at the same public guarantees, and express a first SET of RUNPATH or RPATH?",
+      "record": "denotation/ordered-row-template/README.md",
+      "candidate_cost": "+5 lines/+534 bytes in production; second formulation +3/+540",
+      "result": "The same sequence computed both projections, with the existing source and file guarantees. All 74 distinct script outcomes matched (75 entries). Neither alternative provided path operations. Selected product unchanged."
     }
   },
   "research_plan": {
