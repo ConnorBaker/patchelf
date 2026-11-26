@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T21:26:59Z",
+  "updated_utc": "2026-11-26T21:38:53Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -132,7 +132,7 @@
   },
   "current_gate": {
     "status": "At 6595dd8bf the ordinary editor selects resident indices directly from the actual bounded string reader. All 75 upstream classifications match the previous result (21 pass, 45 fail, 9 skip). Selected maintained size is 5,938 lines including proofs and native adapter, with 5,528 reachable. The whole-editor design and upstream parity remain open.",
-    "next_action": "Derive from the original file which selector words, pool bounds and note carrier the readers use. Test whether composing those bindings with the existing dependent inverse can eliminate a check after emission in the ordinary file operation.",
+    "next_action": "Use parsed record occurrences selected by each reader to specify erasure, preserving the required residual sequence. Test whether the enriched meaning suffices for original-domain construction across both cache placements. In the spelling prototype, expose original section election as a compositional reader and compare the full cost against the current proof that unfolds its implementation.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1890,7 +1890,8 @@
       "evidence": "At 6595dd8bf one reader equation drives both resident recognition and editable coordinate constraints. ResidentChoice.sameChoice proves equality of the exact optional index. At a fixed note header, pool and index, RecordAppend.named_spelling constructs the common backing iff overlap, clean name and terminator-bound conditions hold. A linked library distinguishes fixed-index feasibility from existence of a moved solution. A padding change preserves both parsed note results yet changes an opaque carrier. DescriptorChoice.sourceCheck now acquires the bindings from two actual source files. For the four-byte version, the constructed representatives for NopeY and Nop equal the entire ordinary replacement result. The source proof covers a proposed finite domain; the file equality is measured for these two edits.",
       "decision": "The generic dependent inverse already chooses independent NEEDED and version-owner indices when given their locations, candidate offsets and retained coordinates. Derive those bindings and capacity from the original readers. A pair of offsets can preserve the descriptor and still break the note owner. Compare with the complete carrier and the ordinary command before treating a refusal as a necessary file growth.",
       "evaluation": "Report the equation, the existing Lean or Mathlib law used, independently sufficient original conditions, the constructor they imply, and total maintained cost at matched behavior and guarantees. Record upstream reach in the suite receipt.",
-      "cache_result": "CacheContribution.published derives one relation on original/final readings for every successful first publication by the selected constructor. Both the upstream dedicated carrier and the selected append satisfy it, including when the named and mapped records use different physical copies. On that equal-note-state pair CachedPath.withoutCache returns different foreign carriers. An intact leading packet before a foreign note preserves the scanner answers while failing the append relation. Resolve occurrence selection using the actual readers and enroll address identity only when demanded."
+      "cache_result": "CacheContribution.published derives one relation on original/final readings for every successful first publication by the selected constructor. Both the upstream dedicated carrier and the selected append satisfy it, including when the named and mapped records use different physical copies. On that equal-note-state pair CachedPath.withoutCache returns different foreign carriers. An intact leading packet before a foreign note preserves the scanner answers while failing the append relation. Resolve occurrence selection using the actual readers and enroll address identity only when demanded.",
+      "source_success": "For an unmarked original, a successfully read directory, stable terminated section labels and remaining note observations, and one jointly compatible assignment respecting the original carrier, OriginalNoteFrame.from_original entails an output of CachedReplacement.edit?, exact original note state, the requested role change and retained subscribers. It includes shared fixtures excluded by the earlier whole-table qualifier and requires valid original labels even after a possible early hit."
     },
     "bounded_resident_selection": {
       "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
@@ -1905,9 +1906,11 @@
         "compact-editor/bounded-spelling-roots/mode/DescriptorChoice.lean",
         "compact-editor/bounded-spelling-roots/mode/note-operations.md",
         "../theory/tests/upstream-suite.json",
-        "production-resolution-cache/CacheContribution.lean"
+        "production-resolution-cache/CacheContribution.lean",
+        "compact-editor/bounded-spelling-roots/mode/OriginalNoteFrame.lean"
       ],
-      "file_construction": "On both linked originals VersionOwners.route supplied NEEDED, runtime and linked version-owner selectors; the note directory and modeled mappings supplied the retained carrier. Within the offered original suffix the combined inverse constructed two 70,412-byte files equal byte for byte to ordinary replacement. Offering the owner as storage allowed a running call while altering the note owner. In the long-descriptor case exhaustion of this suffix does not establish that the entire file has to grow."
+      "file_construction": "On both linked originals VersionOwners.route supplied NEEDED, runtime and linked version-owner selectors; the note directory and modeled mappings supplied the retained carrier. Within the offered original suffix the combined inverse constructed two 70,412-byte files equal byte for byte to ordinary replacement. Offering the owner as storage allowed a running call while altering the note owner. In the long-descriptor case exhaustion of this suffix does not establish that the entire file has to grow.",
+      "source_guarantee_cost": "The separately checked theorem for original shared-carrier resources adds 195 Lean lines and 10,886 bytes to the selected product at this stronger guarantee (6,133 lines). Its source witness and runner add 67 more (6,200). The 31-line earlier predicate and theorem remain included in the ordinary product; their entire domains have not been proved contained in the new one."
     }
   },
   "research_plan": {
