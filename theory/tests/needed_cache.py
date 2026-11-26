@@ -8,7 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from needed_version import upstream
-from needed_wire import ENV, MID, NEW, OLD, ORDER, THEORY, fixture, run, tags
+from needed_wire import ENV, MID, NEW, OLD, ORDER, THEORY, fixture, live, run, tags
 from replacement_command import COMMAND
 from table_extent import READERS
 
@@ -92,8 +92,17 @@ def check(work, reference, editor, require_success, check_source=False):
     cached = root / "cached.so"
     run(reference, "--build-resolution-cache", "--output", cached, src)
     if check_source:
-        subprocess.run(["lake", "env", "lean", "--run", "tests/CachedReplacementSource.lean",
-                        "--unmarked", src, OLD, NEW], cwd=THEORY, check=True)
+        with TemporaryDirectory(prefix="gnu-note-", dir=work) as directory:
+            tagged, original, *_ = fixture(Path(directory), "A", build_id="sha1")
+            output = tagged / "edited.so"
+            notes = run("readelf", "-nW", original).stdout
+            assert b".note.gnu.build-id" in notes and b"Build ID:" in notes
+            subprocess.run(["lake", "env", "lean", "--run", "tests/CachedReplacementSource.lean",
+                            "--unmarked", original, OLD, NEW], cwd=THEORY, check=True)
+            run(editor, "--replace-needed", OLD, NEW, "--output", output, original)
+            assert run("readelf", "-nW", output).stdout == notes
+            assert live(original) == (31, 42) and live(output) == (79, 42)
+            print("GNU build ID retained across original-certified provider switch 31 -> 79")
         for target in (NEW, b"old.so"):
             subprocess.run(["lake", "env", "lean", "--run", "tests/CachedReplacementSource.lean",
                             cached, OLD, target], cwd=THEORY, check=True)

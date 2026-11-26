@@ -65,11 +65,13 @@ def main : List String → IO UInt32
     let some ⟨capacity⟩ := fixedCapacity? PoolUses.query src sub false <|> fixedCapacity? PoolUses.query src sub true | return 1
     let some v := (inspect src).toOption | return 1
     let some ⟨l,route⟩ := (VersionOwners.route src).attach | return 1
-    if free : marked src = false then
-      if ready : (inspect src).toOption = some v ∧ frozen src sub l then
-        let _ := unmarked_from_source free ready.1 route ready.2 capacity
+    if stable : frozen src sub l then
+      if ready : marked src = false ∧ (inspect src).toOption = some v then
+        let _ := unmarked_from_source ready.1 ready.2 route stable capacity
         IO.println "unmarked original admits a compatible protected index assignment"
         return 0
+    else
+      IO.println "a NOTE reader can observe a writable original byte"
     return 1
   | [file,old,target] => do
     let raw ← IO.FS.readBinFile file
@@ -80,3 +82,5 @@ def main : List String → IO UInt32
   | _ => return 2
 
 #print axioms ElfTheory.CachedReplacement.from_source
+
+#print axioms ElfTheory.CachedReplacement.unmarked_from_source

@@ -56,7 +56,7 @@ def check():
         # rules coincide when those readers elect equal bounds on the original.
         policy = (THEORY / "ElfTheory/Replacement.lean").read_text().replace(
             "ElfTheory.Replacement", "ElfTheory.ComparedReplacement")
-        replay.write_text("import ElfTheory.TableReplacement\n" + ordinary + policy[policy.index("namespace "):] + """
+        replay.write_text("import ElfTheory.CachedReplacement\n" + ordinary + policy[policy.index("namespace "):] + """
 namespace ElfTheory
 example (src : ByteArray) (sub : ByteArray → ByteArray)
     (equal : ∀ l, VersionOwners.route src = some l → l.linkedNamesLen = l.pool.len) :
@@ -76,11 +76,15 @@ example (src : ByteArray) (sub : ByteArray → ByteArray)
 example (src : ByteArray) (sub : ByteArray → ByteArray) (out : ByteArray)
     (fixed : Replacement.edit? src sub = some out) : TableReplacement.edit? src sub = some out :=
   TableReplacement.fixed_success fixed
+
+example (free : Editor.ResolutionNote.marked src = false) (fixed : Replacement.edit? src sub = some out)
+    (retains : CachedReplacement.agrees (Editor.ResolutionNote.state src) out) :
+    CachedReplacement.edit? src sub = some out := CachedReplacement.uncached free (TableReplacement.fixed_success fixed) retains
 end ElfTheory
 """)
         subprocess.run(["lake", "env", "lean", "-DwarningAsError=true", replay], cwd=THEORY, check=True)
     print("Shared current readers at equal bounds: 7e3de91ee and current fixed policy give identical outputs.")
-    print("For every current fixed success, the public selector emits exactly those bytes.")
+    print("For an unmarked original, every fixed success retaining the note observations remains the public choice.")
     print(f"Single-pool equality at fixed layout: {BASELINE} and {hashlib.sha256(current.encode()).hexdigest()}")
 
 

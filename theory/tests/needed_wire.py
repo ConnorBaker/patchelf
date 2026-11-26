@@ -40,7 +40,7 @@ def watch_coordinate(file):
     raise AssertionError("unmapped application symbol")
 
 
-def fixture(work, variant, legacy_rpath=False):
+def fixture(work, variant, legacy_rpath=False, *, build_id="none"):
     root = work/variant
     root.mkdir()
     for name,symbol,answer in (("old","answer",31),("new","answer",79),("mid","middle",0),("dup","unused",0)):
@@ -57,7 +57,7 @@ int call(void) { return answer()+middle(); } int watched(void) { return watched_
         extra.append("-Wl,--disable-new-dtags")
     if variant=="B":
         code += b"int extra_export_that_changes_the_pool_and_its_location(void) { return 12; }"
-    run("cc","-shared","-fPIC","-nostdlib","-Wl,--build-id=none,--no-as-needed",
+    run("cc","-shared","-fPIC","-nostdlib",f"-Wl,--build-id={build_id},--no-as-needed",
         "-Wl,--defsym,watched_index=_DYNAMIC+8","-Wl,-rpath,$ORIGIN:"+reserve.decode(),
         *extra,"-x","c","-","-L"+str(root),"-lold","-lmid","-ldup","-o",src,input=code)
     assert tags(src)[0] == [OLD,MID,b"libdup.so"]
