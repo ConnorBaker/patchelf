@@ -48,6 +48,39 @@ def cached? (src : ByteArray) (sub : substitution) : Option ByteArray := do
 def edit? (src : ByteArray) (sub : substitution) :=
   if ResolutionNote.marked src then cached? src sub else TableReplacement.edit? src sub
 
+def cacheFrame (p : Removal.FilePlan mid) (held : List Area) :=
+  let areas := held ++ (ResolutionNote.reading mid.size).run.spans mid
+  areas.all (·.stop ≤ mid.size) && preserves mid areas [(p.input.root.named.file.pos,p.raw)]
+
+theorem cacheFrame_keeps (p : Removal.FilePlan mid) (frame : cacheFrame p held) :
+    ResolutionNote.inspect p.output = ResolutionNote.inspect mid ∧ ∀ a ∈ held, a.bytes p.output = a.bytes mid := by
+  obtain ⟨bounds,agree⟩ := Bool.and_eq_true_iff.mp frame
+  have read a (h : a ∈ held ++ (ResolutionNote.reading mid.size).run.spans mid) : a.bytes p.output = a.bytes mid :=
+    OldStorage.emit_keeps _ _ _ _ agree h (of_decide_eq_true (List.all_eq_true.mp bounds a h))
+  refine ⟨?_,fun a h => read a (List.mem_append_left _ h)⟩
+  unfold ResolutionNote.inspect
+  rw [p.capture.1]
+  exact (ResolutionNote.reading mid.size).run.locality mid p.output (fun a h => read a (List.mem_append_right _ h))
+
+/-- REMOVE invalidates the old cache even on an already pathless file. Its
+    original subscribers and fresh empty note reading constrain the row write. -/
+def removePaths? (src : ByteArray) : Option ByteArray := do
+  let cache ← (ResolutionNote.inspect src).toOption
+  if cache.named.isNone && cache.runtime.isEmpty then
+    return ← Removal.filter? src .paths <|> Removal.pathless? src
+  let original ← Removal.original? src
+  let names ← roles src
+  let aux ← subscribers src
+  let (cleared,held) ← (ResolutionNote.eraseWith (storage src) src).toOption
+  let p ← Removal.filterPlan? cleared .paths
+  guard (p.input.rows == original.rows && p.input.tables == original.tables &&
+    roles cleared == some names && subscribers cleared == some aux)
+  guard (cacheFrame p.toFilePlan held)
+  return p.output
+
+theorem removePaths_uncached (free : ResolutionNote.inspect src = .ok ⟨none,[]⟩) :
+    removePaths? src = (Removal.filter? src .paths <|> Removal.pathless? src) := by simp [removePaths?,free,Except.toOption]
+
 theorem uncached (free : ResolutionNote.marked src = false) :
     edit? src sub = TableReplacement.edit? src sub := by simp [edit?,free]
 

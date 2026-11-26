@@ -17,6 +17,7 @@ private def argument (name : Bytes) : IO Bytes :=
 private structure Request where
   printPath : Bool := false
   forcePath : Bool := false
+  removePath : Bool := false
   setPath : Option Bytes := none
   addPath : Option Bytes := none
   printNeeded : Bool := false
@@ -49,6 +50,8 @@ private def parse (req : Request) : List Bytes → IO Request
       let path ← argument name
       if word == "--add-rpath".toUTF8 then parse {req with addPath := some path} tail
       else parse {req with setPath := some path} tail
+    else if word == "--remove-rpath".toUTF8 then
+      parse {req with removePath := true} rest
     else if word == "--force-rpath".toUTF8 then
       parse {req with forcePath := true} rest
     else if word == "--print-rpath".toUTF8 then
@@ -65,11 +68,11 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
   try
     let req ← parse {} args
     let pathArg := req.setPath <|> req.addPath
-    let readsPath := req.printPath || pathArg.isSome
+    let readsPath := req.printPath || req.removePath || pathArg.isSome
     if req.setPath.isSome && req.addPath.isSome then
       throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
     unless (req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
+      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--remove-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
     for file in req.files.reverse do
       let src ← readFile file
       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
@@ -95,7 +98,9 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
       if readsPath then
         if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
           if req.printPath then (← IO.getStdout).write (old.push 10)
-          if let some arg := pathArg then
+          if req.removePath then
+            b ← step "search path removal" false ElfTheory.CachedReplacement.removePaths? b
+          else if let some arg := pathArg then
             let path ← if req.addPath.isSome then do
               unless ElfTheory.Addition.agreedPath? b == some old do
                 throw <| IO.userError "original search-path readers disagree"

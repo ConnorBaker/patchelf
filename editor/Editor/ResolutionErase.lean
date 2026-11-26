@@ -36,7 +36,6 @@ def erasure (storage : Array Entry → Array Entry → List Area → E (List Are
   let ((pt,ps),(st,ss)) ← Header.readDirectory src
   unless [Area.mk 0 f.headerSize,pt,st].all (!s.file.overlaps ·) &&
     (← unreferenced f src ss ((s.base-st.pos)/f.stride false)) do throw "cache section has another owner"
-  let obs ← storage ps ss [s.file,⟨0,f.headerSize⟩,pt,st]
   let mut ws : Writes := [(s.file.pos,zeros s.file.len),(s.base,zeros (f.stride false))]
   if s.base+f.stride false == st.stop then ws := (f.pick 48 60,f.encode (ss.size-1) 2) :: ws
   let foreign := (ss.toList.filter (fun t => t.kind != 8 && t.base != s.base)).map (·.file)
@@ -53,6 +52,7 @@ def erasure (storage : Array Entry → Array Entry → List Area → E (List Are
       throw "cache would truncate a foreign note"
     ws := (if n == 0 then [(p.base,zeros (f.stride true))] else
       [f.putWord p.base (f.rowSize true) n,f.putWord p.base f.memorySize n]) ++ ws
+  let obs ← storage ps ss (ws.map fun (pos,raw) => ⟨pos,raw.size⟩)
   unless Header.preserves src (obs++foreign) ws do throw "cache storage has another reader"
   return (ws,obs)
 

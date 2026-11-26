@@ -26,9 +26,10 @@ private def single : List α → Reading α
   | _ => throw "absent or ambiguous ELF root"
 
 /-- The two DYNAMIC electors and the section-relative name pools are original directory reads. -/
-def roots (size : Nat) : Reading Roots := do
+private def readRoots (size : Nat) (anyFormat : Bool) : Reading Roots := do
   let head ← fetch ⟨0,64⟩
-  unless editFormat head do throw "requires ELF64 little endian"
+  if anyFormat then liftExcept (check head)
+  else unless editFormat head do throw "requires ELF64 little endian"
   let f := format head
   let ps ← LinkedOwners.entriesAt head size true
   let ss ← LinkedOwners.entriesAt head size false
@@ -39,9 +40,19 @@ def roots (size : Nat) : Reading Roots := do
   let rt ← single (ps.toList.filter (·.kind == 2))
   let pages := pageSizes.filter (compatible ps)
   unless named.kind == 6 && strings.kind == 3 && linked.kind == 3 && named.file == rt.file &&
-      named.va == rt.va && rt.file.pos % 8 == 0 && rt.file.len % 16 == 0 && rt.file.len ≤ rt.extent &&
+      named.va == rt.va && rt.file.pos % f.width == 0 && rt.file.len % (2*f.width) == 0 && rt.file.len ≤ rt.extent &&
       (← NeededRead.mapped ps rt.va rt.file.len pages) == rt.file do throw "named and loaded DYNAMIC disagree"
   return ⟨f,← liftExcept (f.read head 18 2),ps,ss,rt,named,strings.file,linked.file,pages⟩
+
+abbrev roots (size : Nat) := readRoots size false
+
+/-- A representation-independent identity witness. An empty-valued PATH row
+    still counts as present, and both original DYNAMIC selectors must agree. -/
+def pathless? (src : ByteArray) : Option ByteArray := do
+  let g ← ((readRoots src.size true).run.run src).toOption
+  let rows ← (DynamicRows.scan g.f (g.named.file.bytes src)).toOption
+  guard (rows.all fun r => r.1 != 15 && r.1 != 29)
+  return src
 
 /-- Named, linked and loader string lookups retain their own bounds and origins. -/
 def pools (g : Roots) (metadata : List Row) : Reading (List ByteArray) := do
@@ -166,9 +177,54 @@ theorem FilePlan.realizes (p : FilePlan src) :
   obtain ⟨size,⟨fresh,_,hs,_,hn⟩,kept⟩ := p.capture
   exact ⟨size,p.input.observed,by simpa only [hs,hn] using fresh.observed,kept⟩
 
-structure Result (src : ByteArray) (unwanted : List ByteArray) extends FilePlan src where
-  filtered : after.dropLast = input.rows.dropLast.filter (fun r => keep input.tables unwanted r == some true)
-  wanted : lines = filteredLines input.lines unwanted
+inductive Filter where
+  | needed (unwanted : List ByteArray)
+  | paths
+
+def Filter.vote (rule : Filter) (tables : List ByteArray) (r : Row) : Option Bool :=
+  match rule with
+  | .needed ns => keep tables ns r
+  | .paths => some (!(r.1 == 15 || r.1 == 29))
+
+def Filter.lines (rule : Filter) (ns : List (List ByteArray)) :=
+  match rule with
+  | .needed us => filteredLines ns us
+  | .paths => ns
+
+private theorem Filter.names {f : Format} {old new : List Row} {b c : ByteArray} {ts ns : List _} (rule : Filter)
+    (start : DynamicRows.scan f b = .ok old) (finish : DynamicRows.scan f c = .ok new)
+    (names : Removal.names ts old = some ns) (votes : DynamicRows.accepts old (rule.vote ts))
+    (rows : new.dropLast = old.dropLast.filter (fun r => rule.vote ts r == some true)) :
+    key new = key old ∧ Removal.names ts new = some (rule.lines ns) := by
+  cases rule with
+  | needed us => exact selected_names start finish names votes rows
+  | paths =>
+    obtain ⟨xs,t,rfl,_⟩ := Dynamic.scanned start
+    obtain ⟨ys,u,rfl,_⟩ := Dynamic.scanned finish
+    simp only [List.dropLast_concat] at rows
+    subst ys
+    have kept : NeededRead.values (xs.filter (fun r => Filter.paths.vote ts r == some true)) 1 = NeededRead.values xs 1 := by
+      unfold NeededRead.values
+      rw [List.filterMap_filter]
+      congr 1
+      funext r
+      by_cases tag : r.1 = 1 <;> simp [vote,tag]
+    constructor
+    · simp only [key,List.filter_append,List.filter_filter]
+      congr 1
+      apply congrArg (List.filter · xs)
+      funext r
+      by_cases tag : r.1 = 5 ∨ r.1 = 10
+      · rcases tag with h | h <;> simp [h,Filter.vote]
+      · simp_all
+    · simp [NeededRead.values] at kept
+      simpa [Removal.names,roleNames,Filter.lines,NeededRead.values,kept] using names
+
+structure FilterResult (src : ByteArray) (rule : Filter) extends FilePlan src where
+  filtered : after.dropLast = input.rows.dropLast.filter (fun r => rule.vote input.tables r == some true)
+  wanted : lines = rule.lines input.lines
+
+abbrev Result (src : ByteArray) (unwanted : List ByteArray) := FilterResult src (.needed unwanted)
 
 /-- Qualify a proposed stable-size table encoding from its original consumers. -/
 def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
@@ -180,47 +236,53 @@ def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
     return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl,rfl⟩
   else none
 
-def qualify? (src : ByteArray) (unwanted : List ByteArray) : Option (Result src unwanted) := do
+def filterPlan? (src : ByteArray) (rule : Filter) : Option (FilterResult src rule) := do
   let o ← original? src
-  let ⟨p,built⟩ ← (DynamicRows.select? o.root.f (o.root.named.file.bytes src) (keep o.tables unwanted) o.rows).attach
+  let ⟨p,built⟩ ← (DynamicRows.select? o.root.f (o.root.named.file.bytes src) (rule.vote o.tables) o.rows).attach
   have ⟨encoded,_,filtered⟩ := DynamicRows.select_reads o.scan built
   have total := (DynamicRows.select_iff (f := o.root.f) (table := o.root.named.file.bytes src)
-    (keep := keep o.tables unwanted) (xs := o.rows)).mp (Option.isSome_of_eq_some built)
-  have facts := selected_names o.scan encoded o.nameRead total filtered
-  let ⟨file,input,after,lines,_⟩ ← o.place? p.after p.bytes encoded (filteredLines o.lines unwanted) facts.1 facts.2
+    (keep := rule.vote o.tables) (xs := o.rows)).mp (Option.isSome_of_eq_some built)
+  have facts := rule.names o.scan encoded o.nameRead total filtered
+  let ⟨file,input,after,lines,_⟩ ← o.place? p.after p.bytes encoded (rule.lines o.lines) facts.1 facts.2
   return ⟨file,by simpa only [input,after] using filtered,by simpa only [input] using lines⟩
 
-def Original.image (o : Original src) (unwanted : List ByteArray) :=
+def Original.filterImage (o : Original src) (rule : Filter) :=
   DynamicRows.image o.root.f (o.root.named.file.bytes src) o.rows
-    (o.rows.dropLast.filter fun r => keep o.tables unwanted r == some true)
+    (o.rows.dropLast.filter fun r => rule.vote o.tables r == some true)
 
 /-- The original names agree on each retain/remove decision, and the resulting
     row bytes agree with every protected original extent and startup effect. -/
-def Source (src : ByteArray) (unwanted : List ByteArray) := ∃ o, original? src = some o ∧
-  DynamicRows.accepts o.rows (keep o.tables unwanted) ∧ ∃ extra,
-    o.support? (o.image unwanted).after (o.image unwanted).bytes = some extra ∧ licensed o (o.image unwanted).bytes extra
+def FilterSource (src : ByteArray) (rule : Filter) := ∃ o, original? src = some o ∧
+  DynamicRows.accepts o.rows (rule.vote o.tables) ∧ ∃ extra,
+    o.support? (o.filterImage rule).after (o.filterImage rule).bytes = some extra ∧ licensed o (o.filterImage rule).bytes extra
 
-def edit? (src : ByteArray) (unwanted : List ByteArray) :=
-  (qualify? src unwanted).map fun p => if p.after == p.input.rows then src else p.output
+def filter? (src : ByteArray) (rule : Filter) :=
+  (filterPlan? src rule).map fun p => if p.after == p.input.rows then src else p.output
 
-private theorem qualifies (h : Source src unwanted) : (qualify? src unwanted).isSome := by
+private theorem qualifies (h : FilterSource src rule) : (filterPlan? src rule).isSome := by
   obtain ⟨o,input,votes,extra,support,bytes⟩ := h
-  have table : DynamicRows.select? _ (o.root.named.file.bytes src) _ _ = some (o.image unwanted) :=
+  have table : DynamicRows.select? _ (o.root.named.file.bytes src) _ _ = some (o.filterImage rule) :=
     DynamicRows.select_of_accepts votes
-  simp [qualify?,Original.place?,input,table,support,bytes,Option.attach]
+  simp [filterPlan?,Original.place?,input,table,support,bytes,Option.attach]
 
-theorem realizes (h : Source src unwanted) : ∃ (p : Result src unwanted) (out : ByteArray),
-    edit? src unwanted = some out ∧ out.size = src.size ∧
-    observe src = some (p.input.rows,p.input.lines) ∧ observe out = some (p.after, filteredLines p.input.lines unwanted) ∧
-    p.after.dropLast = p.input.rows.dropLast.filter (fun r => keep p.input.tables unwanted r == some true) ∧
+theorem FilterSource.realizes (h : FilterSource src rule) : ∃ (p : FilterResult src rule) (out : ByteArray),
+    filter? src rule = some out ∧ out.size = src.size ∧
+    observe src = some (p.input.rows,p.input.lines) ∧ observe out = some (p.after,rule.lines p.input.lines) ∧
+    p.after.dropLast = p.input.rows.dropLast.filter (fun r => rule.vote p.input.tables r == some true) ∧
     (p.after = p.input.rows → out = src) ∧ ∀ a ∈ p.input.routing ++ p.extra, a.bytes out = a.bytes src := by
   obtain ⟨p,selected⟩ := Option.isSome_iff_exists.mp (qualifies h)
   obtain ⟨size,old,new,frame⟩ := p.toFilePlan.realizes
   by_cases unchanged : p.after = p.input.rows
   · have lines := Option.some.inj (p.input.nameRead.symm.trans (unchanged ▸ p.namesAfter))
-    exact ⟨p,src,by simp [edit?,selected,unchanged],rfl,old,by simpa only [unchanged,← p.wanted,← lines] using old,
+    exact ⟨p,src,by simp [filter?,selected,unchanged],rfl,old,by simpa only [unchanged,← p.wanted,← lines] using old,
       p.filtered,fun _ => rfl,fun _ _ => rfl⟩
-  · exact ⟨p,p.output,by simp [edit?,selected,unchanged],size,old,by simpa only [← p.wanted] using new,
+  · exact ⟨p,p.output,by simp [filter?,selected,unchanged],size,old,by simpa only [← p.wanted] using new,
       p.filtered,fun h => (unchanged h).elim,frame⟩
+
+abbrev Original.image (o : Original src) (unwanted : List ByteArray) := o.filterImage (.needed unwanted)
+abbrev Source (src : ByteArray) (unwanted : List ByteArray) := FilterSource src (.needed unwanted)
+abbrev qualify? (src : ByteArray) (unwanted : List ByteArray) := filterPlan? src (.needed unwanted)
+abbrev edit? (src : ByteArray) (unwanted : List ByteArray) := filter? src (.needed unwanted)
+abbrev realizes (h : Source src unwanted) := FilterSource.realizes h
 
 end ElfTheory.Removal
