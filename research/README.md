@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-At `1e1c45d7f` the selected command reads and sets SONAME, reads and edits dependencies, and prints, sets and appends search paths in RPATH or RUNPATH mode. Eighteen of 75 upstream entries pass, 48 fail and nine skip. The full product costs 5,317 lines. A resident path and dependency substitution compose on an installed Conda client. A fresh private path still refuses, and Nix registers an obsolete dependency after an unshared path changes. [Theory and source conditions](../theory/README.md) · [Upstream and package receipts](../theory/tests/upstream-suite.json) · [Active design question](current-plan.json)
+The selected command at `816c2a5c4` reads and edits dependencies, SONAME and search paths. A fitting path retains its original index and all numeric dynamic rows. On the Nix fixtures the old provider leaves the registered closure when its complete hash ceases to be required. On installed Conda zstd, forced RPATH accepts a fresh origin-relative private directory together with a dependency rename. The default request also changes mode and still refuses. Results are 18 passes, 48 failures and 9 skips against upstream. The complete product is 5,474 lines with 5,064 reachable. [Theory and source conditions](../theory/README.md) · [Nix, Conda and suite receipts](../theory/tests/upstream-suite.json) · [Live plan](current-plan.json)
 
 ### Previous replacement result
 

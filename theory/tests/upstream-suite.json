@@ -1,8 +1,8 @@
 {
-  "theory_source": "1e1c45d7f86174917809950f018f321f09da1425",
-  "theory_native_sha256": "ed73e13af9cf0855df654595984168bc712bf181df99360bbc710802816f22bd",
+  "theory_source": "816c2a5c48f6a5db2cfbc369f8618485fffcb0a5",
+  "theory_native_sha256": "eb1cdf44005615de2a39983357e77b4baad186c2dee33a7da15154ed54c82142",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "0282288c4ed55f03a5a0dd37e6ae1c1b087dc87d06939b7e2c214ed2e5e05c29",
+  "upstream_native_sha256": "af4c44a4c944380998744fcf497a2c74989b77d92c443af9b36fa6092ab8a627",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -122,7 +122,7 @@
   },
   "scope": "Nine additional scripts pass. no-dynamic-section.sh prints only. set-empty-rpath.sh exercises the empty request.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "6a0729277:theory/tests/upstream-suite.json",
+  "previous_receipt": "47c555be3:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -400,6 +400,210 @@
       "suite": "64/1/10, invalid-elf.sh failed",
       "registered_type_sha256": "9822491d44a21b3960eec22e3b8c0a711a79afd454642c2d221b966d5b5b3aaf",
       "registered_type_bytes": 559855
+    }
+  },
+  "fitting_search_path": {
+    "source": "816c2a5c48f6a5db2cfbc369f8618485fffcb0a5",
+    "native": "eb1cdf44005615de2a39983357e77b4baad186c2dee33a7da15154ed54c82142",
+    "comparison": "Same directory and GNU suite, clean build of pinned upstream 65/0/10. All 74 distinct outcomes of the previous 18/48/9 editor preserved. empty-note.sh occurs twice.",
+    "replays": {
+      "add_needed": 0,
+      "add_size_subscriber": 0,
+      "conda_zstd": 0,
+      "extent_object": 0,
+      "interpreter": 0,
+      "named_needed": 0,
+      "needed_cache": 0,
+      "needed_pool_wire": 0,
+      "needed_version": 0,
+      "needed_wire": 0,
+      "nix_rpath_refs": 0,
+      "nix_soname": 0,
+      "path_policy": 0,
+      "print_rpath": 0,
+      "remove_needed": 0,
+      "replacement_command": 0,
+      "single_pool_comparison": 0,
+      "soname": 0,
+      "soname_choice": 0,
+      "soname_phase": 0,
+      "split_owners": 0,
+      "table_extent": 0
+    },
+    "strict": "nix_rpath_refs.py --require-retirement --suffix-boundary, conda_zstd.py --require-same-mode-fit, needed_cache.py --require-success --check-source, soname_choice.py --require-success --require-add, path_policy.py versus the broader editor.",
+    "nix_scanner": {
+      "nix": "nix-store (Nix) 2.37.0pre20261123_6bc0ca8",
+      "admitted_provider": "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider",
+      "cases": {
+        "unshared": {
+          "original": {
+            "sha256": "4f5ae734880d30590d7b4bb8ca6f03b02bfd5035f0ad075cec6faa8114410dfb",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "same_bytes_without_input": {
+            "sha256": "4f5ae734880d30590d7b4bb8ca6f03b02bfd5035f0ad075cec6faa8114410dfb",
+            "references": []
+          },
+          "upstream": {
+            "sha256": "e0c1267baf2a3b81a07973956d5741f6ca49110c1b46998565fdef8e14b2d78a",
+            "references": []
+          },
+          "theory": {
+            "sha256": "e0c1267baf2a3b81a07973956d5741f6ca49110c1b46998565fdef8e14b2d78a",
+            "references": []
+          }
+        },
+        "shared": {
+          "original": {
+            "sha256": "c9ce629b4be049404ead65b798043f3ae40c838dde8a31dfa0e2933bfea832aa",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "upstream": {
+            "sha256": "f97e9936632a2e8a8689d03aab0a0f3bc16bea173b93b8361dbfc41c8e77d0b0",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "theory": {
+            "sha256": "e9c279fb38f9fe106f2463bdbca379f4a4d528fc2ce79c279291115d3be41f54",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          }
+        },
+        "hash32_suffix": {
+          "original": {
+            "sha256": "632676cb72d0e81700bb3d33c740fc5bd3161753e03b98f708c35a90ae3e0da8",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "upstream": {
+            "sha256": "3b1964746680bb8caefaf7d35241baa5312d1bc19f1e2c5c128a2d364d368f80",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "theory": {
+            "sha256": "a12fcbb2069f59d3caa90bd37e135286ee4cb8c3546c08077e9026a37eab0955",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          }
+        },
+        "hash31_suffix": {
+          "original": {
+            "sha256": "a77c72310a344406da54eb2c17eb24a4f52e987608d2825265e3372e39b531cc",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "upstream": {
+            "sha256": "99be0271fa54aa060e8b263668d089368e43028f34293697cb718be0ed72fade",
+            "references": [
+              "gjm8n5x9shdq00pqcbim371lq5l1yl5v-provider"
+            ]
+          },
+          "one_byte_alternative": {
+            "sha256": "45c117a57a105db43b3edaad8e3dd1193bb13aa7b3c7a532e5fe86a60ba6e754",
+            "references": []
+          },
+          "theory": {
+            "sha256": "e5105216542db8e4769e70a83986aa1d1eb24c232ab421920d11ce9d5fff0163",
+            "references": []
+          }
+        }
+      }
+    },
+    "conda_zstd": {
+      "original_sha256": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+      "provider_sha256": "e7808cb1d5adf241cb251ac0cb0f3b4497f404880aca38338126d740e64d567f",
+      "payload_sha256": "16d7dcc05040db3eefb5f14d1cdc5207f574cc238c197fa6d61f1eb0fd3a8012",
+      "compressed_sha256": "2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87",
+      "cases": {
+        "upstream ../lib": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "0f2ac1135775c64fb65183b33553823a5c7fd74eb7bf12d705d8adca3fdfdf01",
+          "other_cwd_exit": 127,
+          "withdrawn_exit": 127
+        },
+        "upstream $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "5d6d7862b09d0adafd2a37779d3f7ea31f2e2117715c8a408301e57960a01c30",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        },
+        "upstream --force-rpath $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RPATH",
+          "edited_sha256": "c7924f80672886ca98d0c056bdff7c0e5817943b081235cb59b107645dc38002",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        },
+        "theory ../lib": {
+          "exit": 0,
+          "mode": "RUNPATH",
+          "edited_sha256": "9eebbac5af34869f7ed582c3893c49111b6f5ba5e1a67441565fd795f20d73a3",
+          "other_cwd_exit": 127,
+          "withdrawn_exit": 127
+        },
+        "theory $ORIGIN/p": {
+          "exit": 1,
+          "preserved_destination": true
+        },
+        "theory --force-rpath $ORIGIN/p": {
+          "exit": 0,
+          "mode": "RPATH",
+          "edited_sha256": "221e5e9d6a7280171cf4566c5b48393226ecf1a4bcf8c1b1d916c6d0ea20523c",
+          "other_cwd_exit": 0,
+          "withdrawn_exit": 127
+        }
+      }
+    },
+    "exported_string": "After SET, selected preserves both the declared 1- or 32-byte object and the whole C string beginning there. Broader editor preserved the fixed extents and changed both C strings.",
+    "original_witness": "Unshared and hash32/hash31 suffixes qualify with writable prefixes 61/11/12, retaining index 3. Full SONAME alias excludes fitting; the ordinary fallback retained SONAME and chose index 1. Conda forced RPATH qualifies at file offset 8284, original/writable width 14.",
+    "cost": {
+      "local": {
+        "files": 24,
+        "lines": 3389,
+        "bytes": 178940
+      },
+      "shared": {
+        "files": 14,
+        "lines": 1555,
+        "bytes": 77645
+      },
+      "all_local": {
+        "files": 30,
+        "lines": 3799,
+        "bytes": 199613
+      },
+      "reachable": {
+        "files": 39,
+        "lines": 5064,
+        "bytes": 261551
+      },
+      "maintained": {
+        "files": 45,
+        "lines": 5474,
+        "bytes": 282224
+      },
+      "replays": {
+        "files": 35,
+        "lines": 3201,
+        "bytes": 157881
+      },
+      "both_products_and_proofs": {
+        "files": 100,
+        "lines": 11441,
+        "bytes": 633820
+      }
     }
   }
 }

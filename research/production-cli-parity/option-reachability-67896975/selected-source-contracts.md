@@ -2,14 +2,14 @@
 
 ## Selected executable theory
 
-At `1e1c45d7f`, `theory/ReplacementCmd.lean` runs these families in the order below. The process-level replays exercise stdout and publication. The Lean source implications apply to the underlying file transformations on their respective admitted inputs. Eighteen pinned upstream entries pass, 48 fail and nine skip. [CLI](../../../theory/ReplacementCmd.lean) · [Complete script inventory](../../../theory/tests/upstream-suite.json)
+At `816c2a5c4`, `theory/ReplacementCmd.lean` runs these families in the order below. The process-level replays exercise stdout and publication. The Lean source implications apply to the underlying file transformations on their respective admitted inputs. Eighteen pinned upstream entries pass, 48 fail and nine skip. [CLI](../../../theory/ReplacementCmd.lean) · [Complete script inventory](../../../theory/tests/upstream-suite.json)
 
 | Operation | Interpretation on the ordinary path | Source or check |
 | --- | --- | --- |
 | Print SONAME | Validate named occurrences, then print the last selected name when nonempty | [Named reader](../../../editor/Editor/NamedDynamic.lean) |
 | Set SONAME | Keep earlier occurrences and give the last one the requested spelling in each enrolled pool, inserting the first if absent | [Source implication and identity](../../../theory/ElfTheory/Addition.lean) |
 | Print search path | Elect the last RUNPATH, otherwise the last RPATH, validating each reached named lookup | [Printer](../../../editor/Editor/NamedDynamic.lean) · [Stdout](../../../theory/tests/print_rpath.py) |
-| Set or append search path, including forced RPATH | Derive the requested occurrence sequence and mode. ADD appends to the agreed original effective path. The inverse assigns operands and preserves dependencies and SONAME in three views | [Source implication](../../../theory/ElfTheory/Addition.lean) · [Running package](../../../theory/tests/path_policy.py) |
+| Set or append search path, including forced RPATH | Derive the requested occurrence sequence and mode. ADD appends to the agreed original effective path. The inverse assigns operands and preserves dependencies and SONAME in three views. A fitting same-mode rewrite keeps every numeric row and releases unshared old storage | [Source implication](../../../theory/ElfTheory/Addition.lean) · [Running package](../../../theory/tests/path_policy.py) |
 | Print NEEDED | Print named dependency occurrences in order from the result of the path step | [Phase and failure replay](../../../theory/tests/soname_phase.py) |
 | Remove NEEDED | Filter the ordered occurrence list using the votes of its named, linked and mapped readers | [Source implication](../../../theory/ElfTheory/Removal.lean) |
 | Replace NEEDED | Apply simultaneous name substitution to each dependency and its enrolled version-owner references | [Uncached source law](../../../theory/ElfTheory/TableReplacement.lean) · [Cached source law and final note reader](../../../theory/ElfTheory/CachedReplacement.lean) |

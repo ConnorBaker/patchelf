@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T06:58:45Z",
+  "updated_utc": "2026-11-26T07:13:50Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,17 +131,17 @@
     }
   },
   "current_gate": {
-    "status": "Selected 1e1c45d7f supports ordinary path print, SET and ADD. 5317 maintained lines (4907 reachable), 18/48/9. Nix still retains an obsolete unshared dependency. Whole-product concision and parity remain open.",
-    "next_action": "Test a constructor that can release the unshared former spelling. Reuse bounded spelling requirements, account for independent words and suffixes, and carry the result through the public entry and real Nix scanner.",
+    "status": "Selected source 816c2a5c4, 5474 maintained and 5064 reachable lines. Ordinary dependencies, SONAME and path edits on their proved domains. 18/48/9 upstream. Actual Nix references match the claimed fitting cases. The full small implementation remains open.",
+    "next_action": "Compare a direct derivation on stable pool and word coordinates against the integrated row writer on the same package controls. Derive the original-to-fresh bounded reads and exact frame once across names. Count both complete alternatives at matched guarantees.",
     "active_derivation": {
-      "question": "Which original-file spelling and storage obligations let one assignment implement SET, rename and retirement while preserving the intended package-store references?",
-      "motivation": "The three ELF readers and a running guest can agree while the registered Nix closure differs. Keeping the entire original pool retains the obsolete hash. A surviving SONAME can require those same bytes.",
+      "question": "Can one original-coordinate interpretation of bounded spelling changes serve paths and dependency/version names, carrying fresh file readback directly and eliminating repeated row construction when the rows are unchanged?",
+      "motivation": "The fitting Plan proves its final row write is the identity, yet uses the whole row constructor to recover fresh bounded readings. Reusing the existing decoded source removed one traversal; the change still cost 157 lines.",
       "real_controls": [
-        "Use an isolated Nix store. Vary unshared path versus shared SONAME and provider admission while holding ELF bytes fixed.",
-        "The Conda client accepts resident ../lib; upstream admits the fresh private path too.",
-        "Vary independent suffix and object observations at and one byte inside the hash boundary."
+        "The same original Conda executable admits a fresh path in its original mode and refuses a simultaneous conversion with that same spelling.",
+        "Four Nix admission/sharing cases and the real exported one-byte object read as a full string.",
+        "Retained version owners and differing named versus mapped pools in earlier dependency replays."
       ],
-      "acceptance": "Derive permitted assignments from original readings and package-store references. Compare the complete shared constructor against existing replacement and retirement paths at matched guarantees. Measure the whole product and actual Nix registrations."
+      "acceptance": "Show how a checked selector for a bounded file word and its origin produces each fresh reading. Compare actual source domains, public outputs and total costs, including proofs and adapters. Retire named existing code or reject the proposed replacement. Broader SHRINK and BUILD remain separate filesystem-dependent families."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1705,6 +1705,54 @@
         "Nix registers the unshared former provider after SET. The identical ELF without that provider enrolled produces no registered dependency.",
         "SHRINK and BUILD are absent. The scoped upstream package now reaches SHRINK."
       ],
+      "receipt": "../theory/tests/upstream-suite.json"
+    },
+    "completed_fitting_search_path": {
+      "source": "816c2a5c48f6a5db2cfbc369f8618485fffcb0a5",
+      "native": "eb1cdf44005615de2a39983357e77b4baad186c2dee33a7da15154ed54c82142",
+      "question": "Which original-file spelling and storage obligations let one assignment implement SET, rename and retirement while preserving the intended package-store references?",
+      "semantics": "A singleton same-mode path can keep its operand. Its proposed original slot is writable only up to retained suffix and byte readers, including exported strings through their first NUL. The public fitting theorem identifies the actual output with the original file plus that single storage write. All numeric dynamic rows are unchanged.",
+      "source_limits": "Slot.meaning and Slot.keeps depend on original bounds, clean spelling, capacity and area permissions. The public FittingSource still contains a successful fittingInput?, source support and publication licenses. Equal, co-origin string pools and supported architectures are required.",
+      "nix": "Realized isolated Nix store: unshared removed; full SONAME and hash32 suffix retained; hash31 suffix released. With unchanged bytes and provider excluded from original input set no dependency is registered.",
+      "conda": "Installed zstd preserves RPATH with --force-rpath, adopts fresh $ORIGIN/p and renamed private provider; 35256-byte roundtrip and withdrawn exit 127. Default also requires mode change and refuses with prior output preserved.",
+      "measurements": {
+        "local": {
+          "files": 24,
+          "lines": 3389,
+          "bytes": 178940
+        },
+        "shared": {
+          "files": 14,
+          "lines": 1555,
+          "bytes": 77645
+        },
+        "all_local": {
+          "files": 30,
+          "lines": 3799,
+          "bytes": 199613
+        },
+        "reachable": {
+          "files": 39,
+          "lines": 5064,
+          "bytes": 261551
+        },
+        "maintained": {
+          "files": 45,
+          "lines": 5474,
+          "bytes": 282224
+        },
+        "replays": {
+          "files": 35,
+          "lines": 3201,
+          "bytes": 157881
+        },
+        "both_products_and_proofs": {
+          "files": 100,
+          "lines": 11441,
+          "bytes": 633820
+        }
+      },
+      "coverage": "22 Python replays passed and all 75 upstream outcomes preserved, 18 pass/48 fail/9 skip. 157 additional production/proof lines and no upstream score change.",
       "receipt": "../theory/tests/upstream-suite.json"
     }
   },
