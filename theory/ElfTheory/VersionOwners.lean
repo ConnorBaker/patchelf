@@ -1,8 +1,8 @@
 import ElfTheory.NeededRead
-import Editor.Versions
+import ElfTheory.LinkedOwners
 
 namespace ElfTheory.VersionOwners
-open Acquisition Editor.Header
+open Acquisition Editor.Header NeededRead
 
 abbrev Layout := NeededRead.Layout
 
@@ -25,33 +25,21 @@ private def reader : NeededRead.OwnerReader where
         else throw "truncated version-need owner"
     | _, _ => throw "missing or ambiguous version-need metadata"
 
-def route := NeededRead.routeWith reader
+/-- Runtime owner names alone remain available without a section directory. -/
+def names (src : ByteArray) : Option (List ByteArray × List ByteArray) := do
+  let l ← NeededRead.routeWith reader src
+  let os := l.extra.filter (fun r => r.role == .owner)
+  return (← NeededRead.namesAt src l, ← os.mapM (·.name src))
 
-def slots (l : Layout) : List (Nat × Nat) :=
-  l.slots.map (·,8) ++ l.owners.map (·,4)
+def route := NeededRead.routeWith { reader with linked := LinkedOwners.sites }
 
-def namesAt (src : ByteArray) (l : Layout) : Option (List ByteArray × List ByteArray) := do
-  let spell := Indirect.spelling (l.pool.bytes src)
-  let group := fun width (ps : List Nat) => ps.mapM fun p => (Word.readAt src p width).bind spell
-  return (← group 8 l.slots, ← group 4 l.owners)
+abbrev Observation := Role × ByteArray
 
-def names (src : ByteArray) := (route src).bind (namesAt src)
+def observeRef (src : ByteArray) (r : Ref) : Option Observation :=
+  (r.name src).map (r.role,·)
 
-theorem route_stable {src out : ByteArray} {l : Layout} (h : route src = some l)
-    (size : out.size = src.size) (keep : ∀ a ∈ l.frame, a.bytes out = a.bytes src) :
-    route out = some l := NeededRead.routeWith_stable h size keep
-
-theorem pool_in_bounds {src : ByteArray} {l : Layout} (h : route src = some l) :
-    l.pool.stop ≤ src.size := (NeededRead.routeWith_bounds h).1
-
-theorem slots_in_bounds {src : ByteArray} {l : Layout} (h : route src = some l) :
-    ∀ p ∈ slots l, p.1+p.2 ≤ src.size := by
-  obtain ⟨_,h8,h4⟩ := NeededRead.routeWith_bounds h
-  intro p hp
-  rcases List.mem_append.mp hp with hm | hm
-  · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hm
-    exact h8 i hi
-  · obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hm
-    exact h4 i hi
+/-- Role tags and multiplicity remain visible, including every RPATH and RUNPATH. -/
+def observe (src : ByteArray) : Option (List Observation) := do
+  (← route src).refs.mapM (observeRef src)
 
 end ElfTheory.VersionOwners

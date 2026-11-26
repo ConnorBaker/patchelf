@@ -5,12 +5,27 @@ import ElfTheory.Word
 namespace ElfTheory.NeededRead
 open Editor.Header Acquisition
 
+inductive Role where
+  | needed | owner | linkedOwner | runpath | rpath
+  deriving DecidableEq, Repr
+
+/-- A consumer of an index word interprets it in its own bounded string table. -/
+structure Ref where
+  role : Role
+  pool : Area
+  word : Area
+
+def Ref.InBounds (r : Ref) (size : Nat) := r.word.stop ≤ size ∧ r.pool.stop ≤ size
+
 /-- The nominal file-backed program-header view, before runtime relocation. -/
 structure Layout where
   pool : Area
   slots : List Nat
   frame : List Area
-  owners : List Nat := []
+  extra : List Ref := []
+
+def Layout.refs (l : Layout) : List Ref :=
+  l.extra ++ l.slots.map (fun pos => ⟨.needed,l.pool,⟨pos,8⟩⟩)
 
 abbrev Position (width size : Nat) := {pos : Nat // pos + width ≤ size}
 
@@ -18,8 +33,10 @@ abbrev Position (width size : Nat) := {pos : Nat // pos + width ≤ size}
 structure OwnerReader where
   wanted : Nat → Bool
   sites : (size : Nat) → Format → List Entry → List (Nat × Nat) → Reading (List (Position 4 size))
+  linked : (size : Nat) → ByteArray → List (Position 4 size) → Reading (List ({a : Area // a.stop ≤ size} × Position 4 size)) :=
+    fun _ _ _ => pure []
 
-private def dependencies : OwnerReader := ⟨fun _ => false,fun _ _ _ _ => pure []⟩
+private def dependencies : OwnerReader := { wanted := fun _ => false, sites := fun _ _ _ _ => pure [] }
 
 def values (tags : List (Nat × Nat)) (kind : Nat) : List Nat :=
   tags.filterMap fun (k,v) => if k == kind then some v else none
@@ -27,6 +44,7 @@ def values (tags : List (Nat × Nat)) (kind : Nat) : List Nat :=
 private structure Tags (size : Nat) where
   needed : List (Position 8 size) := []
   metadata : List (Nat × Nat) := []
+  paths : List (Role × Position 8 size) := []
 
 /-- Only active tags and elected routing operands enter the dynamic frame. -/
 private def tags (wanted : Nat → Bool) (f : Format) (size : Nat) :
@@ -37,6 +55,8 @@ private def tags (wanted : Nat → Bool) (f : Format) (size : Nat) :
     if k == 0 then return {}
     let rest ← tags wanted f size n (pos+16) (by omega)
     if k == 1 then return {rest with needed := ⟨pos+8,by omega⟩ :: rest.needed}
+    if k == 15 || k == 29 then
+      return {rest with paths := ((if k == 15 then .rpath else .runpath),⟨pos+8,by omega⟩) :: rest.paths}
     if k == 5 || k == 10 || wanted k then
       return {rest with metadata := (k,← field f (pos+8) 8) :: rest.metadata}
     return rest
@@ -54,8 +74,12 @@ def backing (ps : List Entry) (va len : Nat) : Reading Area := do
     throw "unreadable or unbacked dynamic interval"
   return ⟨owner.file.pos+(va-owner.va),len⟩
 
+private def bounded (kind : Role) (pool : {a : Area // a.stop ≤ size}) (word : Position width size) :
+    {r : Ref // r.InBounds size} :=
+  ⟨⟨kind,pool.val,⟨word.val,width⟩⟩,word.property,pool.property⟩
+
 private def routing (extra : OwnerReader) (size : Nat) :
-    Reading ({a : Area // a.stop ≤ size} × List (Position 8 size) × List (Position 4 size)) := do
+    Reading ({a : Area // a.stop ≤ size} × List (Position 8 size) × List {r : Ref // r.InBounds size}) := do
   let head ← fetch ⟨0,64⟩
   unless editFormat head do throw "requires ELF64 little endian"
   let (f,bases) ← liftExcept (programRows head size)
@@ -70,7 +94,12 @@ private def routing (extra : OwnerReader) (size : Nat) :
     let roots ← tags extra.wanted f size (d.file.len/16) d.file.pos bound
     let pool ← backing ps (← only (values roots.metadata 5)) (← only (values roots.metadata 10))
     if inside : pool.stop ≤ size then
-      return (⟨pool,inside⟩,roots.needed,← extra.sites size f ps roots.metadata)
+      let table := (⟨pool,inside⟩ : {a : Area // a.stop ≤ size})
+      let owners ← extra.sites size f ps roots.metadata
+      -- Another reader of a runtime vn_file can select a different string table.
+      let shared ← if owners.isEmpty then pure [] else extra.linked size head owners
+      return (table,roots.needed,roots.paths.map (fun (kind,i) => bounded kind table i) ++
+        owners.map (bounded .owner table) ++ shared.map (fun (p,i) => bounded .linkedOwner p i))
     else throw "truncated string pool"
   else throw "truncated PT_DYNAMIC"
 
@@ -81,10 +110,14 @@ private def routeAt (extra : OwnerReader) (size : Nat) (src : ByteArray) : Optio
 
 /-- Elect a nonempty pool and an ordered list of operand locations in an ELF64 LE
     ET_EXEC or ET_DYN file. The header and PHT must fit. Ambiguous origins, missing
-    metadata or a missing terminator give none. Section tables play no role. -/
+    metadata or a missing terminator give none. The dependency-only reader ignores
+    sections. A linked owner reader can acquire section metadata for a shared word. -/
 def routeWith (extra : OwnerReader) (src : ByteArray) := routeAt extra src.size src
 
 abbrev route := routeWith dependencies
+
+def Ref.name (r : Ref) (src : ByteArray) :=
+  (Word.readAt src r.word.pos r.word.len).bind (Indirect.spelling (r.pool.bytes src))
 
 def indices (src : ByteArray) (l : Layout) := l.slots.mapM (Word.read src)
 
@@ -120,17 +153,22 @@ theorem route_stable {src out : ByteArray} {l : Layout} (hs : route src = some l
     (size : out.size = src.size) (keep : ∀ a ∈ l.frame, a.bytes out = a.bytes src) :
     route out = some l := routeWith_stable hs size keep
 
-private theorem positions (xs : List (Position w n)) : ∀ p ∈ xs.map Subtype.val, p+w ≤ n := by
-  intro p hp
-  obtain ⟨s,_,rfl⟩ := List.mem_map.mp hp
-  exact s.property
-
 theorem routeWith_bounds {extra : OwnerReader} {src : ByteArray} {l : Layout} (h : routeWith extra src = some l) :
-    l.pool.stop ≤ src.size ∧ (∀ p ∈ l.slots, p+8 ≤ src.size) ∧ (∀ p ∈ l.owners, p+4 ≤ src.size) := by
+    l.pool.stop ≤ src.size ∧ (∀ p ∈ l.slots, p+8 ≤ src.size) ∧ (∀ r ∈ l.refs, r.InBounds src.size) := by
   obtain ⟨⟨pool,ss,os⟩,_,hl⟩ := Option.bind_eq_some_iff.mp h
   change some _ = some l at hl
   cases Option.some.inj hl
-  exact ⟨pool.property,positions ss,positions os⟩
+  have hb : ∀ p ∈ ss.map Subtype.val, p+8 ≤ src.size := by
+    intro p mem
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp mem
+    exact i.property
+  refine ⟨pool.property,hb,?_⟩
+  intro r mem
+  rcases List.mem_append.mp mem with other | needed
+  · obtain ⟨i,_,rfl⟩ := List.mem_map.mp other
+    exact i.property
+  · obtain ⟨p,hp,rfl⟩ := List.mem_map.mp needed
+    exact ⟨hb _ hp,pool.property⟩
 
 theorem slots_in_bounds {src : ByteArray} {l : Layout} (h : route src = some l) :
     ∀ pos ∈ l.slots, pos+8 ≤ src.size := (routeWith_bounds h).2.1

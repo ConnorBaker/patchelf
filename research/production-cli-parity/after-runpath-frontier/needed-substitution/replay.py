@@ -10,12 +10,12 @@ import tempfile
 
 p = argparse.ArgumentParser()
 for name in ["official", "lean", "sdk", "imports", "out"]:
-    p.add_argument("--" + name, type=Path, required=True)
+    p.add_argument("--" + name, type=Path)
+p.add_argument("--fixtures-only", action="store_true")
+p.add_argument("--inspect", type=Path, metavar="ELF")
 p.add_argument("--cc", default="cc")
 p.add_argument("--objcopy", default="objcopy")
 a = p.parse_args()
-a.out.mkdir(parents=True, exist_ok=True)
-work = Path(tempfile.mkdtemp(prefix="needed owner ", dir=a.out.resolve()))
 sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
 env = {k: v for k, v in os.environ.items() if k in ("HOME", "PATH", "TMPDIR", "LANG", "LC_ALL")}
 
@@ -75,6 +75,15 @@ def u16(b,p): return struct.unpack_from("<H",b,p)[0]
 def u64(b,p): return struct.unpack_from("<Q",b,p)[0]
 
 
+if a.inspect:
+    print(json.dumps(inspect(a.inspect.read_bytes())[0]))
+    raise SystemExit(0)
+if not a.out or not a.fixtures_only and not all([a.official, a.lean, a.sdk, a.imports]):
+    p.error("supply --out with --fixtures-only or all five paths for the historical comparison")
+a.out.mkdir(parents=True, exist_ok=True)
+work = Path(tempfile.mkdtemp(prefix="needed owner ", dir=a.out.resolve()))
+
+
 def provider(directory,symbol,filename):
     path=work/directory; path.mkdir(exist_ok=True)
     src=work/(symbol+".c"); src.write_text("int "+symbol+"(void){return "+str(37 if symbol=="alpha" else 5)+";}\n")
@@ -113,6 +122,9 @@ assert old_text.count(b"libalpha.so") == 1
 different[start:end]=old_text.replace(b"libalpha.so",b"libzebra.so")
 divergent.write_bytes(different); divergent.chmod(0o755)
 assert native(divergent,"original")["exit"]==0
+if a.fixtures_only:
+    print(work)
+    raise SystemExit(0)
 
 def mutate_debug(label, tag):
     out=work/label; raw=bytearray(original)

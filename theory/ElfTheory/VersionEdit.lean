@@ -2,43 +2,59 @@ import ElfTheory.NeededPool
 import ElfTheory.VersionOwners
 
 namespace ElfTheory.VersionEdit
-open Editor.Header VersionOwners
+open Editor.Header NeededRead VersionOwners
 
-/-- One substitution applies to both the dependency declarations and provider owners. -/
-def edit? (src : ByteArray) (sub : ByteArray → ByteArray) (writable : Area) (keep : List Nat := []) := do
-  let l ← route src
-  NeededPool.realize? src l (slots l) sub writable keep
+def demand (op : Role → ByteArray → ByteArray) (r : Ref) : NeededPool.Family.Demand :=
+  ⟨(r.word.pos,r.word.len),r.pool,op r.role⟩
+
+def transform? (src : ByteArray) (op : Role → ByteArray → ByteArray) (writable : Area) (keep : List Nat := []) := do
+  let l ← VersionOwners.route src
+  NeededPool.Family.realize? src l l.refs (demand op) writable keep
+
+theorem transform_iff : (transform? src op w keep).isSome ↔ ∃ l, VersionOwners.route src = some l ∧
+    NeededPool.Family.Source src l l.refs (demand op) w keep := by
+  cases h : VersionOwners.route src <;> simp [transform?,h,NeededPool.Family.realizes_iff]
+
+/-- Source feasibility suffices for the same role-indexed reader on both complete files.
+    An unchanged spelling may occupy different storage in the result. -/
+theorem transform_realizes (src : ByteArray) (elected : VersionOwners.route src = some l)
+    (source : NeededPool.Family.Source src l l.refs (demand op) w keep) :
+    ∃ out xs, transform? src op w keep = some out ∧ out.size = src.size ∧
+      (∀ i ∈ keep, out[i]? = src[i]?) ∧ observe src = some xs ∧
+      observe out = some (xs.map fun (role,x) => (role,op role x)) := by
+  obtain ⟨out,built,size,frame,retained,mapped⟩ :=
+    NeededPool.Family.from_layout src source (routeWith_bounds elected).2.2
+  obtain ⟨xs,before,after⟩ := NeededPool.mappedNames (ps := l.refs) (old := observeRef src) (new := observeRef out)
+      (sub := fun (role,x) => (role,op role x)) (by
+    intro r hr
+    obtain ⟨x,hx,hy⟩ := mapped r hr
+    change r.name src = some x at hx
+    change r.name out = some (op r.role x) at hy
+    exact ⟨(r.role,x),by simp [observeRef,hx],by simp [observeRef,hy]⟩)
+  have fresh : VersionOwners.route out = some l := routeWith_stable elected size frame
+  exact ⟨out,xs,by simpa [transform?,elected] using built,size,retained,
+    by simpa [observe,elected] using before,by simpa [observe,fresh] using after⟩
+
+/-- Substitution on declarations retains the original spelling of each search path. -/
+def change (sub : ByteArray → ByteArray) : Role → ByteArray → ByteArray
+  | .runpath | .rpath => id
+  | .needed | .owner | .linkedOwner => sub
+
+def edit? (src : ByteArray) (sub : ByteArray → ByteArray) (writable : Area) (keep : List Nat := []) :=
+  transform? src (change sub) writable keep
 
 def replace? (src old newName : ByteArray) (writable : Area) (keep : List Nat := []) :=
   edit? src (fun name => if name = old then newName else name) writable keep
 
-private theorem groups {src out : ByteArray} {l : Layout} {sub : ByteArray → ByteArray}
-    (h : ∀ p ∈ slots l, ∃ x, NeededPool.readName src l.pool p = some x ∧
-      NeededPool.readName out l.pool p = some (sub x)) :
-    ∃ ns vs, namesAt src l = some (ns,vs) ∧ namesAt out l = some (ns.map sub,vs.map sub) := by
-  let get := fun b w (i : Nat) => NeededPool.readName b l.pool (i,w)
-  have dep (i) (mem : i ∈ l.slots) := h (i,8) (by simp [slots,mem])
-  have ver (i) (mem : i ∈ l.owners) := h (i,4) (by simp [slots,mem])
-  obtain ⟨ns,a,b⟩ := NeededPool.mappedNames (old := get src 8) (new := get out 8) dep
-  obtain ⟨vs,c,d⟩ := NeededPool.mappedNames (old := get src 4) (new := get out 4) ver
-  refine ⟨ns,vs,?_,?_⟩
-  · change (do return (← l.slots.mapM (get src 8), ← l.owners.mapM (get src 4))) = _
-    simp [a,c]
-  · change (do return (← l.slots.mapM (get out 8), ← l.owners.mapM (get out 4))) = _
-    simp [b,d]
+theorem edit_iff : (edit? src sub w keep).isSome ↔ ∃ l, VersionOwners.route src = some l ∧
+    NeededPool.Family.Source src l l.refs (demand (change sub)) w keep :=
+  transform_iff
 
-/-- Fresh observations on the emitted file recover the substitution on both ordered
-    groups. The hypotheses concern only the original and its available resources. -/
-theorem realizes (src : ByteArray) (elected : route src = some l)
-    (source : NeededPool.Source src l (slots l) sub w keep) :
-    ∃ out ns vs, edit? src sub w keep = some out ∧ out.size = src.size ∧
-      (∀ i ∈ keep, out[i]? = src[i]?) ∧ names src = some (ns,vs) ∧
-      names out = some (ns.map sub,vs.map sub) := by
-  obtain ⟨out,built,size,frame,retained,mapped⟩ :=
-    NeededPool.from_layout src source (pool_in_bounds elected) (slots_in_bounds elected)
-  obtain ⟨ns,vs,before,after⟩ := groups mapped
-  exact ⟨out,ns,vs,by simpa [edit?,elected] using built,size,retained,
-    by simpa [names,elected] using before,
-    by simpa [names,route_stable elected size frame] using after⟩
+theorem realizes (src : ByteArray) (elected : VersionOwners.route src = some l)
+    (source : NeededPool.Family.Source src l l.refs (demand (change sub)) w keep) :
+    ∃ out xs, edit? src sub w keep = some out ∧ out.size = src.size ∧
+      (∀ i ∈ keep, out[i]? = src[i]?) ∧ observe src = some xs ∧
+      observe out = some (xs.map fun (role,x) => (role,change sub role x)) :=
+  transform_realizes src elected source
 
 end ElfTheory.VersionEdit

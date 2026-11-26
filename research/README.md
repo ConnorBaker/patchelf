@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-The [general ELF theory](../theory/README.md) now governs implementation work. Its [whole-file dependency derivation](../theory/README.md#whole-file-dependency-replacement) edits ordered dependencies and GNU version-provider names through a single inverse. A versioned package distinguishes those declarations from the symbol actually selected at runtime. The editor measurements below identify the behavioral reference and its remaining divergences.
+The [general ELF theory](../theory/README.md) governs implementation work. Its [whole-file role interpretation](../theory/README.md#whole-file-dependency-replacement) derives dependency substitution and changing an existing RUNPATH with the same file theorem. The two [path](../theory/tests/needed_pool_wire.py) and [split-owner](../theory/tests/split_owners.py) replays distinguish preserving a spelling from freezing its index. The caller still supplies the resource interval, and unregistered readers can distinguish accepted outputs. The historical editor measurements below describe a different product.
 
 The current local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
 

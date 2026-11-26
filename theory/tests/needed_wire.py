@@ -22,9 +22,9 @@ def tags(file):
             int(re.search(rb"\(STRTAB\)\s+(0x[0-9a-f]+)",text)[1],16))
 
 
-def live(file):
+def live(file, cwd=None):
     script = "import ctypes,sys; f=ctypes.CDLL(sys.argv[1]); print(f.call(),f.watched())"
-    return tuple(map(int,run(sys.executable,"-c",script,file).stdout.split()))
+    return tuple(map(int,run(sys.executable,"-c",script,file,cwd=cwd).stdout.split()))
 
 
 def watch_coordinate(file):
@@ -40,7 +40,7 @@ def watch_coordinate(file):
     raise AssertionError("unmapped application symbol")
 
 
-def fixture(work, variant):
+def fixture(work, variant, legacy_rpath=False):
     root = work/variant
     root.mkdir()
     for name,symbol,answer in (("old","answer",31),("new","answer",79),("mid","middle",0),("dup","unused",0)):
@@ -53,6 +53,8 @@ def fixture(work, variant):
 int call(void) { return answer()+middle(); } int watched(void) { return watched_index; }
 """
     extra = [] if variant=="A" else ["-Wl,--hash-style=both"]
+    if legacy_rpath:
+        extra.append("-Wl,--disable-new-dtags")
     if variant=="B":
         code += b"int extra_export_that_changes_the_pool_and_its_location(void) { return 12; }"
     run("cc","-shared","-fPIC","-nostdlib","-Wl,--build-id=none,--no-as-needed",
@@ -87,10 +89,10 @@ int call(void) { return answer()+middle(); } int watched(void) { return watched_
     return root, duplicate, unique, two, original, first, later
 
 
-def edit(exe_args, src, dest, name, keep, accepted):
+def edit(exe_args, src, dest, name, keep, accepted, window=(0,0)):
     orig = src.read_bytes()
     dest.write_bytes(b"previous publication")
-    p = subprocess.run([*exe_args,src,dest,OLD.decode(),name,"0","0",*map(str,keep)],
+    p = subprocess.run([*exe_args,src,dest,OLD.decode(),name,*map(str,window),*map(str,keep)],
                        cwd=THEORY,env=ENV,capture_output=True)
     assert p.returncode == int(not accepted) and not p.stdout and not p.stderr, (p.returncode,p.stdout,p.stderr)
     assert src.read_bytes()==orig

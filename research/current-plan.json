@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T00:37:45Z",
+  "updated_utc": "2026-11-26T00:56:34Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,8 +131,8 @@
     }
   },
   "current_gate": {
-    "status": "The fixed-frame dependency derivation is complete on its stated domain. The next design decision is whether the public edit can derive simultaneous requested and retained ELF readings from the source.",
-    "next_action": "Exercise the derived file operation on a relocated package through a replacement request, with the file interpretation supplying the retained RUNPATH. Compare the same composition on the existing split-root owner fixture. Track all source/resource choices remaining with the caller, the former proof domain, and the full reachable source and adapter cost.",
+    "status": "On the fixed-size ELF64LE domain the file transform now derives both requested and retained role readings, including moving a retained path and sharing a word across pools. Original-file election and the caller-supplied resource boundary still limit public use.",
+    "next_action": "For this same dependency replacement, compare the public new-name request without a caller selecting byte offsets against existing source-resource work. Use the exported-name and free-window control on the same file to decide if proposed admission is sufficient. Compare the entire maintained path and proof against the current constructor at equal retained readings and feasible domain.",
     "active_derivation": {
       "question": "Can the same file interpretation express changing selected dependency names while retaining the search path, including when independently selected string pools give a shared word different meanings?",
       "meaning": "Fresh readings of the result must give substitution on the elected dependency and provider-name roles, and identity on the elected search-path role. Each consumer selects its own root and extent. Equal old spellings can have different requested outcomes. The intersection of their inverse images describes acceptable emitted files.",
@@ -143,13 +143,31 @@
         "On the split-root input a common vn_file can mean alpha.so and zebra.so. Reopen the runtime and section readings independently. Keep ordinary single-pool and stripped-section cases in their stated domains."
       ],
       "evidence": [
-        "../theory/README.md#what-the-writable-interval-assumes",
+        "../theory/ElfTheory/VersionEdit.lean",
         "../theory/ElfTheory/NeededPool.lean",
-        "../theory/ElfTheory/Reference.lean",
-        "production-cli-parity/after-runpath-frontier/needed-substitution/README.md",
-        "denotation/package-binding/agreement.md"
+        "../theory/ElfTheory/LinkedOwners.lean",
+        "../theory/tests/needed_pool_wire.py",
+        "../theory/tests/split_owners.py",
+        "../theory/README.md#scope"
       ],
-      "status": "open"
+      "status": "role-indexed whole-file construction implemented; package behaviors and source-domain comparison verified",
+      "observed": {
+        "source": "../theory/ElfTheory/VersionEdit.lean",
+        "retention": "Wide offer preserves both path roles on the respective relocated packages; narrow offer refuses until the original includes another spelling for the unchanged path. Same spelling can be retained as a path while changed as a dependency. No caller supplied a path coordinate.",
+        "split": "Section-only change on the divergent shared word distinguishes runtime-only replacement from the intersection of both selected views. Mutating just the section payload can change feasibility.",
+        "source_domain": "A stripped versioned requester is admitted. A versioned requester advertising an unreadable section directory is refused; its runtime-only predecessor could publish a working output.",
+        "evidence": [
+          "../theory/tests/needed_pool_wire.py",
+          "../theory/tests/split_owners.py"
+        ],
+        "second_operation": "The same transform_realizes covers setting an existing RUNPATH to $ORIGIN/private while retaining the ordered dependency names. Moving providers there distinguished the changed path in the live package.",
+        "boundary": "On the same linked requester and replacement libold.so to box, allowing the four bytes at 1 retained dependency/path readings and lost the exported call symbol. Four bytes at 572 preserved the export and the call returned 79."
+      },
+      "open": "The caller still supplies writable resources. This derived file operation has no claim about unregistered dynamic-string consumers. A safe ordinary new-name request and the very small whole-editor objective remain open.",
+      "prior_resource_evidence": [
+        "denotation/shared-index-choice/cross-operation/file-action/cache-transport/package-editor/spelling/README.md",
+        "../theory/tests/SharedSuffix.lean"
+      ]
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1060,18 +1078,20 @@
         "../theory/tests/interpreter.py",
         "../theory/tests/needed_wire.py",
         "../theory/tests/needed_pool_wire.py",
-        "../theory/tests/needed_version.py"
+        "../theory/tests/needed_version.py",
+        "../theory/tests/split_owners.py"
       ],
-      "new_lean_including_proofs": 1347,
+      "new_lean_including_proofs": 1475,
       "reused_project_lean": 679,
-      "replay_lines": 553,
+      "replay_lines": 713,
       "lake_and_toolchain_lines": 25,
-      "scope": "Identification, source-framed PT_INTERP, ordered DT_NEEDED declarations and GNU version-owner substitution. The same-file inverse can change both indices and pool bytes within a supplied interval and frame. Fixed-size ELF64LE declaration results cover neither general process behavior nor new layout allocation.",
+      "scope": "ELF identification, framed PT_INTERP, and a whole-file transformation on existing NEEDED, runtime GNU owner, associated section-linked GNU owner, RPATH and RUNPATH declarations. The construction is complete on its bounded licensed same-size domain. It keeps routing fixed and does not establish general process equivalence.",
       "dependency_entry_project_lean": {
-        "theory": 1018,
+        "theory": 1146,
         "existing_editor": 679,
         "entry": "../theory/ElfTheory/VersionEdit.lean"
-      }
+      },
+      "reused_split_fixture_and_replay_lines": 198
     },
     "completed_dependency_derivation": {
       "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",
