@@ -48,38 +48,36 @@ structure Record where
   frame : Option Area := none
   deriving BEq
 
+/-- The same byte contents under one format, alignment and requested descriptor
+    have the same election regardless of their file or virtual address. -/
+def Record.read (f : Format) (alignment : Nat) (desc b : ByteArray) : Option Record :=
+  (frame? f b alignment desc).map (Record.mk b)
+
 abbrev Meaning := Carriers Record
 
 def Record.foreign (r : Record) : ByteArray := r.frame.elim r.bytes (subtractFrame r.bytes)
 
 def Record.consumed (r : Record) := r.frame.any fun a => a.pos == 0 && a.stop == r.bytes.size
 
+def omitCarrier (record : Record) (pages : List (Option Record)) :=
+  record.consumed && pages.all (·.all Record.consumed)
+
 /-- Retain the original order and originally empty carriers. Omit a touched
     carrier only if every enrolled component is consumed in full. -/
 def residual (m : Meaning) : NoteState :=
   let sections := m.1.filterMap fun r => if r.consumed then none else some r.foreign
   let segments := m.2.filterMap fun (r,worlds) =>
-    if r.consumed && worlds.all (·.all Record.consumed) then none
+    if omitCarrier r worlds then none
     else some (r.foreign,worlds.map (Option.map Record.foreign))
   (some ⟨none,[]⟩,some (sections,segments))
 
 private def segment (src : ByteArray) (ps : Array Entry) (p : Entry) (worlds : List (Option Area))
     (desc : ByteArray) : Option (Record × List (Option Record)) := do
-  let raw (a : Area) : Record := ⟨a.bytes src,none⟩
+  let read (a : Area) := Record.read (format src) p.alignment desc (a.bytes src)
+  let nominal ← read p.file
   if p.extent == 0 || !covered ps p || (p.alignment ≥ 4 && p.alignment &&& (p.alignment-1) != 0) then
-    return (raw p.file,worlds.map (Option.map raw))
-  let perPage ← worlds.mapM fun site => site.mapM fun a => do
-    let b := a.bytes src
-    return Record.mk b (← frame? (format src) b p.alignment desc)
-  let pairs := worlds.zip perPage
-  -- A different nominal area partly observing an elected frame needs a
-  -- separate overlap interpretation. Leave that original outside this domain.
-  for (site?,r?) in pairs do
-    let some site := site? | continue
-    let some frame := r?.bind Record.frame | continue
-    guard (site == p.file || !p.file.overlaps ⟨site.pos+frame.pos,frame.len⟩)
-  let shared := pairs.findSome? fun (a,r) => if a == some p.file then r else none
-  return (shared.getD (raw p.file),perPage)
+    return (nominal,worlds.map (Option.map fun a => ⟨a.bytes src,none⟩))
+  return (nominal,← worlds.mapM (·.mapM read))
 
 /-- Interpret original roots before dropping their absolute coordinates.
     A surviving named tail needs a fresh section identity without the cache name. -/
@@ -181,5 +179,18 @@ def programWidth (old : Nat) (record : Record) (pages : List (Option Record)) : 
 theorem programWidth_iff {old r pages} : (programWidth old r pages).isSome ↔
     ∃ n, (∀ page ∈ pages.reduceOption, page.foreign.size = n) ∧ r.foreign.size ≤ n := by
   simp [programWidth,width_iff]
+
+/-- A second, runtime-inactive PT_NOTE names a copy of the cache in the file.
+    The mapped descriptor is still provided by the original active PT_NOTE. -/
+def nominalOnly (src : ByteArray) : Option Bool := do
+  let ((_,ps),_) ← (readDirectory src).toOption
+  let p ← ps.find? fun p => p.kind == 4 && p.file.len == 0 && p.extent == 0
+  let s ← (Editor.Section.namedEntry src sectionName).toOption
+  let f := format src
+  let file := emit src [f.putWord p.base (f.rowOffset true) s.file.pos,
+    f.putWord p.base (f.rowSize true) s.file.len]
+  let m ← interpret file
+  let (_,r,worlds) ← ((ps.toList.filter (·.kind == 4)).zip m.2).find? (·.1.base == p.base)
+  return (inspect file).toOption == (inspect src).toOption && r.consumed && worlds.all Option.isNone
 
 end OccurrenceErase
