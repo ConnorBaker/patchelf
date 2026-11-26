@@ -1,7 +1,15 @@
 {
-  "updated_utc": "2026-11-26T22:01:01Z",
+  "updated_utc": "2026-11-26T22:18:14Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
+  "selected_product": {
+    "entry": "../theory/ReplacementCmd.lean",
+    "design": "../theory/README.md",
+    "suite": "../theory/tests/upstream-suite.json",
+    "active_work": "/current_gate/active_derivation",
+    "measurements": "/current_gate/section_reader_and_occurrence_erasure",
+    "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
+  },
   "production_current": {
     "branch": "audit/lean-rebased-upstream",
     "source": "5d147ccf3513c13fc20c78b6f4af2b4c7f166661",
@@ -132,7 +140,7 @@
   },
   "current_gate": {
     "status": "At 8e3300bd3 the composed section reader costs 5,953 maintained lines (5,543 reachable). The selected executable matches the preceding binary on all 75 upstream classifications and all 127 ELF files left by the suite. Lean passes 21, fails 45 and skips 9. The historical editor and its 64 passes are recorded separately. The richer note meaning and conditional file construction are research results.",
-    "next_action": "Derive sufficient original conditions for realizing compatible note readings without assuming that interpreting every proposed binding already returns the desired state. Begin with a declared and a mapped reader sharing a width, independent file origins, an unchanged foreign subscriber, and the actual package consumer. Compare a compositional parser that supplies both scan and edit to the whole existing proof graph. Price both at equal observable behavior before selecting either. Use the actual constructed file if composing path SET.",
+    "next_action": "Find a small source sufficiency theorem for the whole composed edit. Start with a fully framed cache-only carrier and an independent declared or mapped backing. Derive directory election, retained note readings and the package path roots on the exact intermediate from original field values, permitted bytes and available space. Discharge one present requirement to evaluate the full proposed binding against the requested state. Compare all code and proofs with the existing file-level caller, including its supported source domain. A further cache-only layout special case earns priority only if it removes a whole-caller assumption or code. Keep the historical editor and upstream parity as comparators.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1903,7 +1911,8 @@
         "production-resolution-cache/WidthCase.lean",
         "production-resolution-cache/record-erasure.md",
         "production-resolution-cache/residual-file.md"
-      ]
+      ],
+      "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately."
     },
     "bounded_resident_selection": {
       "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
@@ -1940,9 +1949,15 @@
         "production-resolution-cache/residual-file.md",
         "production-resolution-cache/nominal-copy.py",
         "production-resolution-cache/frame-stream.md",
-        "compact-editor/bounded-spelling-roots/mode/note-operations.md"
+        "compact-editor/bounded-spelling-roots/mode/note-operations.md",
+        "production-resolution-cache/residual-path.md",
+        "production-resolution-cache/EraseAgreement.lean"
       ],
-      "research_at_78ade5f94": "Relative to 62c785538, 14 research Lean files gained 1,366 lines net, including the alternate shared decoder and its differential tests. Six Python replay files gained 373 net lines. Those are additional to the selected product and include competing implementations; they cannot be counted as an editor reduction."
+      "research_at_78ade5f94": "Relative to 62c785538, 14 research Lean files gained 1,366 lines net, including the alternate shared decoder and its differential tests. Six Python replay files gained 373 net lines. Those are additional to the selected product and include competing implementations; they cannot be counted as an editor reduction.",
+      "path_composition": "ResidualPath.set? binds the exact file from erasure and applies Addition.setPath? to it. from_fitting derives stage-two success from the existing fitting resource on that file. On both stock cache producers the fit predicts the complete result. An original byte that survives erasure but changes in SET vetoes the compound edit; the original terminator admits the same file. Source theorem with no extra user interval; executable preserves explicitly supplied intervals on successful publication.",
+      "parser_implementation_comparison": "The framed sequence costs 223 research lines for its interpreter, eraser and laws. Its 154-line scanner and 116-line eraser compatibility proofs bring the comparison to 493 lines against the old 396-line carrier slice. The complete command with its scanner substituted built and audited, grew by 30 lines and 941 bytes, and matched the old binary on all six cache scripts, including 29 ELF outputs. The three measured native package timings did not distinguish the two. The selected binary keeps the existing scanner.",
+      "path_cost": "At the new compositional obligation, the path operation and its two source theorems occupy 42 lines. Including the four new research modules gives 491 lines. The complete imported Lean closure is 5,777 lines versus 5,402 for the earlier suffix-based operation. The earlier contract additionally checked original-to-final dynamic names and page mappings. The new contract handles independent framed readers and its ordinary path promise starts at the erased intermediate. These closure sizes have different guarantees.",
+      "research_at_fb9430e77": "Since 62c785538, 18 research Lean files gained 1,730 net physical lines and seven Python replay files gained 464. This includes competing designs, migration proofs and controls outside the selected 5,953-line product. All-input compatibility, whole-command substitution and composed path evidence are at a012d2cf7, 0df71a31d and fb9430e77 respectively."
     }
   },
   "research_plan": {
