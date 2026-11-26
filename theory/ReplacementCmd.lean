@@ -15,6 +15,10 @@ private def argument (name : Bytes) : IO Bytes :=
   if name[0]? == some 64 then readFile (name.extract 1 name.size) else pure name
 
 private structure Request where
+  printPath : Bool := false
+  forcePath : Bool := false
+  setPath : Option Bytes := none
+  addPath : Option Bytes := none
   printNeeded : Bool := false
   printSoname : Bool := false
   soname : Option Bytes := none
@@ -40,19 +44,32 @@ private def parse (req : Request) : List Bytes → IO Request
       parse {req with soname := some (← argument name)} tail
     else if word == "--print-soname".toUTF8 then
       parse {req with printSoname := true} rest
+    else if word == "--set-rpath".toUTF8 || word == "--add-rpath".toUTF8 then
+      let name :: tail := rest | throw <| IO.userError "missing search path"
+      let path ← argument name
+      if word == "--add-rpath".toUTF8 then parse {req with addPath := some path} tail
+      else parse {req with setPath := some path} tail
+    else if word == "--force-rpath".toUTF8 then
+      parse {req with forcePath := true} rest
+    else if word == "--print-rpath".toUTF8 then
+      parse {req with printPath := true} rest
     else if word == "--print-needed".toUTF8 then
       parse {req with printNeeded := true} rest
     else if word == "--output".toUTF8 then
       let name :: tail := rest | throw <| IO.userError "missing output file"
-      parse {req with output := some (← argument name)} tail
+      parse {req with output := (some (← argument name)).filter (!·.isEmpty)} tail
     else parse {req with files := word :: req.files} rest
 
 @[export editor_from_argv]
 def replacementMain (args : List Bytes) : IO UInt32 := do
   try
     let req ← parse {} args
-    unless (req.printSoname || req.soname.isSome || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
-      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
+    let pathArg := req.setPath <|> req.addPath
+    let readsPath := req.printPath || pathArg.isSome
+    if req.setPath.isSome && req.addPath.isSome then
+      throw <| IO.userError "--set-rpath option not allowed with --add-rpath"
+    unless (req.printSoname || req.soname.isSome || readsPath || req.forcePath || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-rpath] [--force-rpath] [--set-rpath PATH | --add-rpath PATH] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
     for file in req.files.reverse do
       let src ← readFile file
       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
@@ -61,19 +78,31 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
         return out
       let mut b := src
-      if req.printSoname || req.soname.isSome then
+      if req.printSoname || req.soname.isSome || readsPath || req.forcePath then
         IO.ofExcept (Editor.Header.check src)
         let f := Editor.Header.format src
         let ph ← IO.ofExcept (Editor.Header.tableSpec src true)
         unless ph.stride == f.stride true && ph.pos + ph.stride * ph.count ≤ src.size do
           throw <| IO.userError "invalid program header table"
-        if (← IO.ofExcept (f.read src 16 2)) == 3 then
+      if req.printSoname || req.soname.isSome then
+        if (← IO.ofExcept ((Editor.Header.format src).read src 16 2)) == 3 then
           let old ← IO.ofExcept (Editor.Dynamic.Named.soname src)
           if req.printSoname then
             if let some name := old.filter (!·.isEmpty) then (← IO.getStdout).write (name.push 10)
           if let some name := req.soname then
             b ← step "SONAME" false (ElfTheory.Addition.setSoname? · name) src
         else discard <| IO.ofExcept (Editor.Section.scope src)
+      if readsPath then
+        if let some old ← IO.ofExcept (Editor.Dynamic.Named.path? b) then
+          if req.printPath then (← IO.getStdout).write (old.push 10)
+          if let some arg := pathArg then
+            let path ← if req.addPath.isSome then do
+              unless ElfTheory.Addition.agreedPath? b == some old do
+                throw <| IO.userError "original search-path readers disagree"
+              pure (Editor.SearchPath.append old arg)
+            else pure arg
+            b ← step "search path" false (ElfTheory.Addition.setPath? · path req.forcePath) b
+      else if req.forcePath then discard <| IO.ofExcept (Editor.Section.scope src)
       if req.printNeeded then
         let stdout ← IO.getStdout
         for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines b) do
@@ -83,7 +112,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
         (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
       let out ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
       if req.output.isSome || out != src then
-        let dest := (req.output.filter (!·.isEmpty)).getD file
+        let dest := req.output.getD file
         publish (dest.push 0) out
     return 0
   catch e =>

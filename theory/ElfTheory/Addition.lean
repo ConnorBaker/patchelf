@@ -33,17 +33,36 @@ private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : O
   guard (p.fields.target.stop ≤ file.size && preserves file keep ws)
   return p.fields.schedule src ++ ws
 
-inductive Selection where | needed | soname
+inductive Selection where | needed | soname | rpath | runpath
   deriving DecidableEq
 
-def Selection.tag : Selection → Nat | .needed => 1 | .soname => 14
+def Selection.tag : Selection → Nat | .needed => 1 | .soname => 14 | .rpath => 15 | .runpath => 29
+
+/-- When a path changes mode its existing operand belongs to the requested sequence. -/
+private def retag (old new : Nat) (rows : List Removal.Row) :=
+  rows.map fun (k,i) => (if k == old then new else k,i)
+
+def Selection.rows (s : Selection) (rows : List Removal.Row) :=
+  match s with | .rpath => retag 29 15 rows | .runpath => retag 15 29 rows | _ => rows
+
+def Selection.read (s : Selection) (o : Removal.Original src) :=
+  Removal.roleNames s.tag o.tables (s.rows o.rows)
+
+private theorem retag_filter (a b : Nat) (rows : List Removal.Row) (p : Removal.Row → Bool)
+    (x : ∀ i, p (a,i) = false) (y : ∀ i, p (b,i) = false) :
+    (retag a b rows).filter p = rows.filter p := by
+  induction rows with
+  | nil => rfl
+  | cons r rs ih =>
+    rcases r with ⟨k,i⟩
+    by_cases h : k = a <;> simp_all [retag,List.filter_cons]
 
 /-- One occurrence equation interpreted either as byte names or as table indices. -/
 def Selection.replace (s : Selection) (new old : List α) :=
-  match s with | .needed => new ++ old | .soname => old.dropLast ++ new
+  match s with | .needed => new ++ old | _ => old.dropLast ++ new
 
 private def Selection.dependencies (s : Selection) (requests : List ByteArray) (old : List (List ByteArray)) :=
-  match s with | .needed => old.map (ordered requests ++ ·) | .soname => old
+  match s with | .needed => old.map (ordered requests ++ ·) | _ => old
 
 private theorem values_filter (tag : Nat) (rs : List Removal.Row) :
     NeededRead.values rs tag = (rs.filter (fun r => r.1 == tag)).map Prod.snd := by
@@ -63,26 +82,13 @@ private theorem projections (tag : Nat) (rs : List Removal.Row) (indices : List 
     (other : ∀ i, p (tag,i) = false) :
     NeededRead.values (occupants tag rs indices) tag = indices ∧
     (occupants tag rs indices).filter p = rs.filter p := by
-  have cons (r : Removal.Row) (rest : List Removal.Row) : NeededRead.values (r::rest) tag =
-      if r.1 = tag then r.2 :: NeededRead.values rest tag else NeededRead.values rest tag := by
-    rcases r with ⟨kind,v⟩; by_cases h : kind = tag <;> simp [NeededRead.values,h]
-  induction rs generalizing indices with
-  | nil => simp [occupants,NeededRead.values,List.filterMap_map,Function.comp_def,other]
-  | cons r rs ih =>
-    rcases r with ⟨kind,v⟩
-    by_cases dep : kind = tag
-    · subst kind
-      cases indices with
-      | nil => simpa [occupants,List.filter_cons,other] using ih []
-      | cons j js =>
-        obtain ⟨n,f⟩ := ih js
-        simp [occupants,cons,n,other,f]
-    · obtain ⟨n,f⟩ := ih indices
-      simp [occupants,dep,cons,n,List.filter_cons,f]
+  fun_induction occupants tag rs indices <;> (try cases ‹Removal.Row›) <;>
+    simp_all [NeededRead.values,List.filterMap_map,Function.comp_def,List.filter_cons]
+  exact ‹_ ∧ _›.1
 
 /-- Existing selected rows and then rows starting at the old stop hold the result. -/
 def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
-  let live := o.rows.dropLast
+  let live := (s.rows o.rows).dropLast
   let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
   fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
 
@@ -158,11 +164,18 @@ private theorem wanted_names (s : Selection) (t : ByteArray) (ns : List ByteArra
     exact Option.some.inj m
   cases s <;> simp [Selection.replace,meaning,List.map_map,Function.comp_def,List.map_dropLast,oldRead]
 
+/-- A path session retains each SONAME view and leaves only its requested mode active. -/
+def Selection.pathFrame (s : Selection) (orig : Removal.Original src) (ts : List ByteArray) (rs : List Removal.Row) : Bool :=
+  let check := fun other => (NeededRead.values rs other).isEmpty &&
+    (Removal.roleNames 14 orig.tables orig.rows).isSome &&
+    Removal.roleNames 14 ts rs == Removal.roleNames 14 orig.tables orig.rows
+  match s with | .rpath => check 29 | .runpath => check 15 | _ => true
+
 /-- Source reads, new spellings and the stopped row encoding, before publication. -/
 structure Input (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
   original : Removal.Original src
   before : List (List ByteArray)
-  readBefore : Removal.roleNames which.tag original.tables original.rows = some before
+  readBefore : which.read original = some before
   stage : Writes
   bound : Removal.Original (emit src stage)
   sized : (emit src stage).size = src.size
@@ -174,15 +187,16 @@ structure Input (src : ByteArray) (requests : List ByteArray) (which := Selectio
   samePools : Removal.key after = Removal.key bound.rows
   selected : Removal.roleNames which.tag bound.tables after = some (before.map (which.replace (ordered requests)))
   named : Removal.names bound.tables after = some (which.dependencies requests original.lines)
+  pathFrame : which.pathFrame original bound.tables after
 
 def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which := Selection.needed) :
     Option (Input src requests which) := do
   let orig ← Removal.original? src
   let tag := which.tag
-  let ⟨before,known⟩ ← (Removal.roleNames tag orig.tables orig.rows).attach
+  let ⟨before,known⟩ ← (which.read orig).attach
   let ns := ordered requests
   let held ← Removal.protected? src orig.root orig.rows orig.rows
-  let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values rows tag).map Sum.inl)
+  let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values (which.rows rows) tag).map Sum.inl)
   let solve := fun {file : ByteArray} (o : Removal.Original file) =>
     assign src held orig.root.f.width (which.word orig) o.tables 0 (goals o.rows)
   let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
@@ -193,8 +207,8 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
-    if prior : Removal.roleNames tag o.tables o.rows = some before then
-      let old := o.rows.dropLast
+    if prior : which.read o = some before then
+      let old := which.rows o.rows.dropLast
       let live := occupants tag old indices
       let f := o.root.f
       let table := o.root.named.file.bytes file
@@ -204,18 +218,21 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
           ∀ r ∈ after, r.1 < 256^f.width ∧ r.2 < 256^f.width then
         have encoded := (DynamicRows.write_reads f table live term room.1 room.2.1 room.2.2).2
         have declared (p : Removal.Row → Bool) (apart : ∀ i, p (tag,i) = false) (null : ∀ i, p (0,i) = false) :
-            after.filter p = o.rows.filter p := by
+            after.filter p = (which.rows o.rows).filter p := by
           obtain ⟨all,z,shape,_,_,_⟩ := scanned o.scan
           have kept := (projections tag old indices p apart).2
-          simpa [after,live,old,shape,null] using kept
+          cases which <;> simpa [after,live,old,shape,null,Selection.rows,retag] using kept
         have keys : Removal.key after = Removal.key o.rows :=
-          declared (fun r => r.1 == 5 || r.1 == 10) (by intro i; cases which <;> rfl) (by intro i; rfl)
+          by
+            have eq := declared (fun r => r.1 == 5 || r.1 == 10) (by intro i; cases which <;> rfl) (by intro i; rfl)
+            cases which <;> try exact eq
+            all_goals exact eq.trans (retag_filter _ _ _ _ (by simp) (by simp))
         have selected : Removal.roleNames tag o.tables after = some (before.map (which.replace (ordered requests))) := by
           have val := (projections tag old indices (fun _ => false) (by simp)).1
           have ix : NeededRead.values after tag = indices := by
             cases which <;> simpa [after,NeededRead.values,List.filterMap_append,live,tag,Selection.tag] using val
           unfold Removal.roleNames; rw [ix]
-          exact Removal.mapM_image prior fun t m os found =>
+          exact Removal.mapM_image (show Removal.roleNames tag o.tables (which.rows o.rows) = some before from prior) fun t m os found =>
             (answers t m).trans (congrArg some (wanted_names which t ns _ found))
         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
           cases which with
@@ -223,14 +240,18 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
             have eq := Option.some.inj (orig.nameRead.symm.trans known)
             rw [←eq] at selected
             exact selected
-          | soname =>
+          | soname | rpath | runpath =>
             have kept := declared (fun r => r.1 == 1) (by simp [tag,Selection.tag]) (by simp)
-            have vals : NeededRead.values after 1 = NeededRead.values o.rows 1 := by rw [values_filter,kept,←values_filter]
+            have vals : NeededRead.values after 1 = NeededRead.values o.rows 1 := by
+              rw [values_filter,kept,values_filter]
+              first | rfl | exact congrArg (List.map Prod.snd) (retag_filter _ _ _ _ (by simp) (by simp))
             change Removal.roleNames 1 o.tables after = some orig.lines
             unfold Removal.roleNames; rw [vals,←source.2.2.2.1]
             exact o.nameRead
-        return ⟨orig,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,
-          keys,selected,needed⟩
+        if frame : which.pathFrame orig o.tables after then
+          return ⟨orig,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,
+            keys,selected,needed,frame⟩
+        else none
       else none
     else none
   else none
@@ -255,22 +276,16 @@ structure Plan (src : ByteArray) (requests : List ByteArray) (which := Selection
   originalSpans : input.protection? = some spans
   frame : (∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans input.writes
 
-private theorem place_raw {o : Removal.Original src}
-    {after raw encoded desired keys reads p} (placed : o.place? after raw encoded desired keys reads = some p) :
-    p.val.raw = raw := by
-  cases h : o.support? after raw with
-  | none => simp [Removal.Original.place?,h,Option.attach] at placed
-  | some xs =>
-    by_cases room : Removal.licensed o raw xs
-    · simp [Removal.Original.place?,h,Option.attach,room] at placed
-      rw [←placed]
-    · simp [Removal.Original.place?,h,Option.attach,room] at placed
+private theorem Plan.keeps (p : Plan src ns which) (a : Area) (ha : a ∈ p.spans) :
+    a.bytes p.rows.output = a.bytes src := by
+  have equal := OldStorage.emit_keeps src p.input.writes p.spans a p.frame.2 ha (p.frame.1 a ha)
+  simpa only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded] using equal
 
 private def qualify? (i : Input src ns which) : Option (Plan src ns which) := do
   let ⟨spans,found⟩ ← i.protection?.attach
   if frame : (∀ a ∈ spans, a.stop ≤ src.size) ∧ preserves src spans i.writes then
-    let ⟨⟨p,ok⟩,built⟩ ← (i.bound.place? i.after i.raw i.encoded _ i.samePools i.named).attach
-    return ⟨i,p,ok.1,place_raw built,ok.2.1,ok.2.2,spans,found,frame⟩
+    let ⟨p,input,after,lines,raw⟩ ← i.bound.place? i.after i.raw i.encoded _ i.samePools i.named
+    return ⟨i,p,input,raw,after,lines,spans,found,frame⟩
   else none
 
 def prepare? (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) :=
@@ -308,9 +323,7 @@ theorem from_source (h : Source src requests) : ∃ (p : Plan src requests) (out
     have same := (Removal.roots (emit src p.input.stage).size).run.locality _ p.rows.output fun a m =>
       effect.2.2.2 a (List.mem_append_left _ (List.mem_append_left _ m))
     rw [same,p.rows.input.directory,p.located]
-  · intro a ha
-    have equal := OldStorage.emit_keeps src p.input.writes p.spans a p.frame.2 ha (p.frame.1 a ha)
-    simpa only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded] using equal
+  · exact p.keeps
 
 /-- All SONAME occurrences through the named, linked and mapped pool, in order. -/
 def soname (src : ByteArray) := do
@@ -340,13 +353,72 @@ theorem soname_from_source (changed : changesSoname? src name = some true) (capa
   obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
   obtain ⟨sz,⟨fresh,_,rows,tables,lines⟩,_⟩ := p.rows.capture
   refine ⟨p,_,hp,by simp [setSoname?,changed,hp],sz.trans p.input.sized,?_,?_,p.input.original.observed,?_,?_⟩
-  · simpa [soname,p.input.original.selected,Selection.tag] using p.input.readBefore
+  · simpa [soname,p.input.original.selected,Selection.read,Selection.rows,Selection.tag] using p.input.readBefore
   · have law := p.input.selected
     rw [show Selection.soname.replace (ordered [name]) = fun xs : List ByteArray => xs.dropLast ++ [name] from rfl] at law
     simpa [soname,fresh.selected,rows,tables,p.located,p.resultRows,Selection.tag] using law
   · simpa only [rows,lines,p.lines,Selection.dependencies] using fresh.observed
-  · intro a ha
-    have equal := OldStorage.emit_keeps src p.input.writes p.spans a p.frame.2 ha (p.frame.1 a ha)
-    simpa only [Input.writes,emit,List.foldl_append,Removal.FilePlan.output,p.located,p.encoded] using equal
+  · exact p.keeps
+
+def pathSelection : Bool → Selection | true => .rpath | false => .runpath
+
+/-- Source-side effective path for ADD. Each of the three original readers must agree. -/
+def agreedPath? (src : ByteArray) : Option ByteArray := do
+  let o ← Removal.original? src
+  let tag := if (NeededRead.values o.rows 29).isEmpty then 15 else 29
+  let paths ← Removal.roleNames tag o.tables o.rows
+  let names := paths.map (fun xs => xs.getLast?.getD .empty)
+  let name ← names.head?
+  guard (names.all (· == name))
+  return name
+
+/-- Conversion precedes spelling equality. Empty on an originally pathless file
+    preserves absence. Mixed modes and multiple opposite tags need a different election. -/
+def changesPath? (src name : ByteArray) (force : Bool) : Option Bool := do
+  let o ← Removal.original? src
+  let s := pathSelection force
+  let here := NeededRead.values o.rows s.tag
+  let other := NeededRead.values o.rows (pathSelection (!force)).tag
+  guard (other.isEmpty || (here.isEmpty && other.length == 1))
+  if other.isEmpty && !here.isEmpty then
+    if (← s.read o).all (fun xs => xs.getLast? == some name) then return false
+  let cache ← (ResolutionNote.inspect src).toOption
+  guard (cache.named.isNone && cache.runtime.isEmpty)
+  return !(here.isEmpty && other.isEmpty && name.isEmpty)
+
+def setPath? (src name : ByteArray) (force := false) : Option ByteArray := do
+  if ← changesPath? src name force then
+    return (← prepare? src [name] (pathSelection force)).rows.output
+  return src
+
+theorem path_unchanged (same : changesPath? src name force = some false) :
+    setPath? src name force = some src := by simp [setPath?,same]
+
+/-- Ordered occurrences through the named, section-linked, and loader tables. -/
+def pathNames (src : ByteArray) (force : Bool) := do
+  let o ← Removal.original? src
+  Removal.roleNames (pathSelection force).tag o.tables o.rows
+
+theorem path_from_source (changed : changesPath? src name force = some true)
+    (capacity : Source src [name] (pathSelection force)) :
+    ∃ (p : Plan src [name] (pathSelection force)) (out : ByteArray),
+      prepare? src [name] (pathSelection force) = some p ∧ setPath? src name force = some out ∧
+      out.size = src.size ∧ pathNames out force = some (p.input.before.map (fun xs => xs.dropLast ++ [name])) ∧
+      (∃ fresh : Removal.Original out, NeededRead.values fresh.rows (pathSelection (!force)).tag = [] ∧
+        Removal.roleNames 14 fresh.tables fresh.rows = soname src) ∧
+      Removal.observe src = some (p.input.original.rows,p.input.original.lines) ∧
+      Removal.observe out = some (p.rows.after,p.input.original.lines) ∧ ∀ a ∈ p.spans, a.bytes out = a.bytes src := by
+  obtain ⟨p,hp⟩ := Option.isSome_iff_exists.mp (feasible capacity)
+  obtain ⟨sz,⟨fresh,_,rows,tables,lines⟩,_⟩ := p.rows.capture
+  refine ⟨p,_,hp,by simp [setPath?,changed,hp],sz.trans p.input.sized,?_,?_,p.input.original.observed,?_,?_⟩
+  · have sel := p.input.selected
+    rw [show (pathSelection force).replace (ordered [name]) = fun xs : List ByteArray => xs.dropLast ++ [name] by cases force <;> rfl] at sel
+    simpa [pathNames,fresh.selected,rows,tables,p.located,p.resultRows] using sel
+  · refine ⟨fresh,?_⟩
+    have framed := p.input.pathFrame
+    cases force <;> simp [Selection.pathFrame,pathSelection,Bool.and_eq_true] at framed <;>
+      simpa [rows,tables,p.located,p.resultRows,soname,p.input.original.selected,pathSelection,Selection.tag] using And.intro framed.1.1 framed.2
+  · cases force <;> simpa only [rows,lines,p.lines,pathSelection,Selection.dependencies] using fresh.observed
+  · exact p.keeps
 
 end ElfTheory.Addition

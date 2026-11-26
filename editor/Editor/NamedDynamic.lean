@@ -172,4 +172,24 @@ abbrev Named.neededLines := Named.lines 1
 def Named.soname (src : ByteArray) : E (Option ByteArray) := do
   return (← (← Named.lines 14 src).mapM id).getLast?
 
+/-- RPATH entries elect a name until the first RUNPATH. Every NEEDED must resolve. -/
+def pathRows (words : List WordRow) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
+
+def Named.readPath (pool : ByteArray) (words : List WordRow) : E ByteArray := do
+  let mut runpath := false
+  let mut path := ByteArray.empty
+  for (tag,i) in pathRows words do
+    if tag == 1 then discard <| queryName pool i
+    else if tag == 29 || !runpath then
+      path ← queryName pool i
+      runpath := tag == 29
+  return path
+
+def Named.withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
+  withNamedInput src (some none) fun dyn str pool => do
+    let path ← Named.readPath pool (← queryWords (Header.format src) (dyn.file.bytes src))
+    return some (← use dyn str path)
+
+def Named.path? (src : ByteArray) := Named.withPath src fun _ _ path => pure path
+
 end Editor.Dynamic

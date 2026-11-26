@@ -32,7 +32,7 @@ structure PathInput (src : ByteArray) (ws : Writes) where
 theorem PathInput.read (n : PathInput src ws) (p : ByteArray) (seen : readPath n.pool n.words = .ok p)
     {α : Type} (use : Entry → Entry → ByteArray → Except String α) :
     withPath (emit src ws) use = (do return some (← use n.dyn n.str p)) := by
-  unfold withPath
+  unfold withPath Dynamic.Named.withPath
   rw [n.table (some none) (fun d s pool rows => do let path ← readPath pool rows; return some (← use d s path))]
   rw [seen]; rfl
 

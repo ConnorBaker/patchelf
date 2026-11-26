@@ -36,25 +36,9 @@ def wordsIn (f : Header.Format) (bytes : ByteArray) : E (List WordRow) := do
   scanWords f bytes (bytes.size/stride) 0 []
 
 private abbrev namedIn? (scope : Section.Scope) (s : String) := scope.lookup? s.toUTF8
-/-- RPATH entries elect a name until the first RUNPATH. Every NEEDED must resolve. -/
-def pathRows (words : List WordRow) := words.filter fun (tag,_) => tag == 1 || tag == 15 || tag == 29
-
-private def readPath (pool : ByteArray) (words : List WordRow) : E ByteArray := do
-  let mut runpath := false
-  let mut path := ByteArray.empty
-  for (tag,i) in pathRows words do
-    if tag == 1 then discard <| queryName pool i
-    else if tag == 29 || !runpath then
-      path ← queryName pool i
-      runpath := tag == 29
-  return path
-
-private def withPath (src : ByteArray) (use : Entry → Entry → ByteArray → E α) : E (Option α) :=
-  withNamedInput src (some none) fun dyn str pool => do
-    let path ← readPath pool (← queryWords (Header.format src) (dyn.file.bytes src))
-    return some (← use dyn str path)
-
-def printPath? (src : ByteArray) := withPath src fun _ _ path => pure path
+private abbrev readPath := Named.readPath
+private abbrev withPath {α : Type} := @Named.withPath α
+def printPath? (src : ByteArray) : E (Option ByteArray) := Named.path? src
 
 private def locatedRows (f : Header.Format) (area : Area) (ws : List WordRow) : List Row :=
   ws.zipIdx.map fun ((tag,value),i) => ⟨tag,value,area.pos+(2*i+1)*f.width⟩

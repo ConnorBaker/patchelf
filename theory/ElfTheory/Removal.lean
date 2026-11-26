@@ -175,10 +175,10 @@ structure Result (src : ByteArray) (unwanted : List ByteArray) extends FilePlan 
 def Original.place? (o : Original src) (after : List Row) (raw : ByteArray)
     (encoded : DynamicRows.scan o.root.f raw = .ok after) (desired : List (List ByteArray))
     (keys : key after = key o.rows) (reads : names o.tables after = some desired) :
-    Option {p : FilePlan src // p.input = o ∧ p.after = after ∧ p.lines = desired} := do
+    Option {p : FilePlan src // p.input = o ∧ p.after = after ∧ p.lines = desired ∧ p.raw = raw} := do
   let ⟨extra,allowed⟩ ← (o.support? after raw).attach
   if checked : licensed o raw extra then
-    return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl⟩
+    return ⟨⟨o,raw,after,encoded,keys,desired,reads,extra,allowed,checked⟩,rfl,rfl,rfl,rfl⟩
   else none
 
 def qualify? (src : ByteArray) (unwanted : List ByteArray) : Option (Result src unwanted) := do
@@ -188,7 +188,7 @@ def qualify? (src : ByteArray) (unwanted : List ByteArray) : Option (Result src 
   have total := (DynamicRows.select_iff (f := o.root.f) (table := o.root.named.file.bytes src)
     (keep := keep o.tables unwanted) (xs := o.rows)).mp (Option.isSome_of_eq_some built)
   have facts := selected_names o.scan encoded o.nameRead total filtered
-  let ⟨file,input,after,lines⟩ ← o.place? p.after p.bytes encoded (filteredLines o.lines unwanted) facts.1 facts.2
+  let ⟨file,input,after,lines,_⟩ ← o.place? p.after p.bytes encoded (filteredLines o.lines unwanted) facts.1 facts.2
   return ⟨file,by simpa only [input,after] using filtered,by simpa only [input] using lines⟩
 
 def Original.image (o : Original src) (unwanted : List ByteArray) :=

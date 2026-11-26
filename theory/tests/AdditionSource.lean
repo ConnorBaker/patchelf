@@ -18,8 +18,8 @@ def fromFile (src : ByteArray) (requests : List ByteArray) (which := Addition.Se
 def residentFile (src : ByteArray) (name : ByteArray) (s : Addition.Selection) : Option Unit := do
   let o ← Removal.original? src
   let held ← Removal.protected? src o.root o.rows o.rows
-  let gs : List Addition.Goal := s.replace [.inr name] ((NeededRead.values o.rows s.tag).map Sum.inl)
-  let _ ← Removal.roleNames s.tag o.tables o.rows
+  let gs : List Addition.Goal := s.replace [.inr name] ((NeededRead.values (s.rows o.rows) s.tag).map Sum.inl)
+  let _ ← s.read o
   let w := o.root.f.width
   if h : ∀ x ∈ gs.zipIdx, ∃ i ∈ List.range (o.tables.headD .empty).size,
       (∀ t ∈ o.tables, Indirect.spelling t i = some (Addition.meaning t x.1)) ∧
@@ -28,10 +28,24 @@ def residentFile (src : ByteArray) (name : ByteArray) (s : Addition.Selection) :
     return ()
   else none
 
+private def pathSource (src name : ByteArray) (force : Bool) : UInt32 :=
+  match gate : Addition.changesPath? src name force with
+  | some false => have _ := Addition.path_unchanged gate; 0
+  | some true =>
+    match fromFile src [name] (Addition.pathSelection force) with
+    | some w => have _ := Addition.path_from_source gate w.down; 0
+    | none => 1
+  | none => 1
+
 def main : List String → IO UInt32
   | [mode@"--resident-set", name, file] | [mode@"--resident-add", name, file] => do
     return if (residentFile (← IO.FS.readBinFile file) name.toUTF8
       (if mode == "--resident-set" then .soname else .needed)).isSome then 0 else 1
+  | [mode@"--resident-runpath",name,file] | [mode@"--resident-rpath",name,file] => do
+    return if (residentFile (← IO.FS.readBinFile file) name.toUTF8
+      (Addition.pathSelection (mode == "--resident-rpath"))).isSome then 0 else 1
+  | ["--set-rpath",name,file] => return pathSource (← IO.FS.readBinFile file) name.toUTF8 false
+  | ["--force-rpath","--set-rpath",name,file] => return pathSource (← IO.FS.readBinFile file) name.toUTF8 true
   | ["--set-soname", name, file] => do
     let src ← IO.FS.readBinFile file
     let value := name.toUTF8
