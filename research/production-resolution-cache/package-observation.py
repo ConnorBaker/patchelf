@@ -121,6 +121,8 @@ def check(tool, src, lib, provider, ident, tail, contribution_env):
         obj.write_bytes(altered)
         assert run(src.parent / "call", obj, "declared").strip() == b"43"
         (src.parent / "requested.bin").write_bytes(expected)
+        origin = runpy.run_path(str(Path(__file__).with_name("record-origin.py")))
+        origin["exercise"](out, rows, sh+i*stride, cache, provider, contribution_env)
         subprocess.run(["lean", "-DwarningAsError=true", Path(__file__).with_name("CacheContribution.lean").resolve()],
                        env=contribution_env, check=True)
 
