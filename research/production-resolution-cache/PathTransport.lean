@@ -74,6 +74,6 @@ def fitted? (o : Removal.Original src) (name : ByteArray) (force : Bool)
     (roots := receipt? o p room.1) (selectSlot := Addition.direct?) : Option {out // Result o out name force} := do
   have ⟨erased,notes,_⟩ := ResidualFile.from_source read bound room
   let result ← fittedAt? o (emit src p.writes) name force read notes roots selectSlot
-  return ⟨result.val,legacy_result erased result.property⟩
+  return ⟨result.val,legacy_result erased result.property.1⟩
 
 end PathTransport

@@ -98,7 +98,7 @@ theorem from_residual {mid : ByteArray} {o : Removal.Original src} (oldPath : Ad
 def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
     (read : OccurrenceErase.interpret src = some m) (notes : state mid = OccurrenceErase.residual m)
     (roots : Option (PLift (OriginalReads o mid))) (selectSlot := Addition.direct?) :
-    Option {out // Applied o mid out name force} := do
+    Option {out // Applied o mid out name force ∧ ∃ s : PathFitting.Slot mid name, out = emit mid s.writes} := do
   let ⟨old,original⟩ ← (Addition.agreedPath? src).attach
   let ⟨kept⟩ ← roots
   let [i] := NeededRead.values o.rows (Addition.pathSelection force).tag | none
@@ -107,7 +107,7 @@ def fittedAt? (o : Removal.Original src) (mid name : ByteArray) (force : Bool)
       NeededRead.values o.rows (Addition.pathSelection (!force)).tag = [] ∧
       (Addition.pathSelection force).read o = some [[old],[old],[old]] then
     return ⟨emit mid fit.val.writes,from_residual original h.1 read notes kept
-      h.2.1 h.2.2.1 h.2.2.2 fit.property⟩
+      h.2.1 h.2.2.1 h.2.2.2 fit.property,fit.val,rfl⟩
   else none
 
 end PathTransport
