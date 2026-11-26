@@ -1,4 +1,5 @@
 import ElfTheory.NeededRead
+import ElfTheory.Emit
 
 namespace ElfTheory.Needed
 open Coordinates Indirect NeededRead Editor.Header
@@ -31,14 +32,11 @@ def plan? (src : ByteArray) (l : Layout) (sub : Name → Name) (keep : List Nat)
 
 def demands (ps : List (Nat × Nat)) := ps.flatMap fun (p,v) => Word.request p v
 
-private def materialize (src : ByteArray) (q : Request Nat UInt8) :=
-  ByteArray.mk (Array.ofFn fun i : Fin src.size => update q (byte src) i.val)
-
 def edit? (src : ByteArray) (sub : Name → Name) (keep : List Nat := []) : Option ByteArray := do
   let l ← route src
   let ps ← plan? src l sub keep
   let q := demands ps
-  if Consistent q then return materialize src q else none
+  if Consistent q then return emit src q else none
 
 def replace? (src : ByteArray) (old newName : Name) (keep : List Nat := []) :=
   edit? src (fun x => if x = old then newName else x) keep
@@ -99,16 +97,6 @@ private theorem map_some {xs : List α} {f : α → Option β} (h : ∀ x ∈ xs
     obtain ⟨ys,hys⟩ := ih fun _ m => h _ (.tail _ m)
     exact ⟨y :: ys,by simp [List.mapM_cons,hy,hys]⟩
 
-private theorem serialized (src : ByteArray) (q : Request Nat UInt8) :
-    (materialize src q).size = src.size ∧
-    ∀ i < src.size, byte (materialize src q) i = update q (byte src) i := by
-  refine ⟨by exact Array.size_ofFn,?_⟩
-  intro i hi
-  have h : i < (materialize src q).size := (show (materialize src q).size = src.size from Array.size_ofFn) ▸ hi
-  simp only [byte,h,getElem?_pos,Option.getD_some]
-  change (Array.ofFn _)[i] = _
-  exact Array.getElem_ofFn (h := by simpa using hi)
-
 private theorem window {src out : ByteArray} (sz : out.size = src.size) (a : Area)
     (frame : ∀ i, a.pos ≤ i → i < a.stop → byte out i = byte src i) : a.bytes out = a.bytes src := by
   apply ByteArray.ext_getElem (by simp [Area.bytes,sz])
@@ -127,10 +115,9 @@ theorem realizes (src : ByteArray) (r : route src = some l) (plan : plan? src l 
     ∃ out xs, edit? src sub keep = some out ∧ out.size = src.size ∧
       names src = some xs ∧ names out = some (xs.map sub) ∧ ∀ i ∈ keep, out[i]? = src[i]? := by
   let q := demands ps
-  let out := materialize src q
-  obtain ⟨size,cell⟩ := serialized src q
-  change out.size = src.size at size
-  change ∀ i < src.size, byte out i = _ at cell
+  let out := emit src q
+  have size : out.size = src.size := size_emit src q
+  have cell (i) (h : i < src.size) : byte out i = update q (byte src) i := byte_emit src q i h
   have pos := members plan
   have data (pv) (mem : pv ∈ ps) := index_law (pos.2 pv mem).2
   have sat := (satisfies_update_iff (demands ps) (byte src)).mpr compatible
