@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T22:18:14Z",
+  "updated_utc": "2026-11-26T23:46:00Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "selected_product": {
@@ -7,7 +7,7 @@
     "design": "../theory/README.md",
     "suite": "../theory/tests/upstream-suite.json",
     "active_work": "/current_gate/active_derivation",
-    "measurements": "/current_gate/section_reader_and_occurrence_erasure",
+    "measurements": "/current_gate/dedicated_original_conditions",
     "comparison": "production_current describes the separately maintained historical editor and its higher upstream coverage."
   },
   "production_current": {
@@ -139,8 +139,8 @@
     }
   },
   "current_gate": {
-    "status": "At 8e3300bd3 the composed section reader costs 5,953 maintained lines (5,543 reachable). The selected executable matches the preceding binary on all 75 upstream classifications and all 127 ELF files left by the suite. Lean passes 21, fails 45 and skips 9. The historical editor and its 64 passes are recorded separately. The richer note meaning and conditional file construction are research results.",
-    "next_action": "Find a small source sufficiency theorem for the whole composed edit. Start with a fully framed cache-only carrier and an independent declared or mapped backing. Derive directory election, retained note readings and the package path roots on the exact intermediate from original field values, permitted bytes and available space. Discharge one present requirement to evaluate the full proposed binding against the requested state. Compare all code and proofs with the existing file-level caller, including its supported source domain. A further cache-only layout special case earns priority only if it removes a whole-caller assumption or code. Keep the historical editor and upstream parity as comparators.",
+    "status": "The selected public command remains at 5,953 maintained lines and 21 passes, 45 failures and 9 skips. The direct research composition computes dedicated-cache retirement and a fitting path change from original resources and proves observations through both stages. The full maintained product plus the research path and its source-success theorem is 8,228 lines counting shared files once. Direct public SET still refuses the six cached originals.",
+    "next_action": "Use the shared-carrier library which already relocates as the first counterexample to complete row retirement. Try deriving the directory and payload constraints from the same ordered record residual and shared-width law for both whole and partial carriers. Compare against and seek to retire the older binder and dedicated-only proof. Require a shared foreign record, a distinct nominal backing, an independently enrolled byte and a registered Nix reference in the comparison. Keep the whole editor and all source-success proofs in the cost.",
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
     "experiments": {
@@ -1896,7 +1896,7 @@
       "question": "Which distinctions between two ELF files must a consumer retain for an operation and its promised continuations? Can the inverse of the resulting shared readers compute the edits from original resources?",
       "first_comparison": "Use a dependency and version owner sharing a bounded spelling, and a named and mapped note sharing a descriptor. Write the requested and retained answers before assigning indices, locations or segment counts. Keep an explicit subscriber to a physical field when one exists.",
       "evidence": "At 6595dd8bf one reader equation drives both resident recognition and editable coordinate constraints. ResidentChoice.sameChoice proves equality of the exact optional index. At a fixed note header, pool and index, RecordAppend.named_spelling constructs the common backing iff overlap, clean name and terminator-bound conditions hold. A linked library distinguishes fixed-index feasibility from existence of a moved solution. A padding change preserves both parsed note results yet changes an opaque carrier. DescriptorChoice.sourceCheck now acquires the bindings from two actual source files. For the four-byte version, the constructed representatives for NopeY and Nop equal the entire ordinary replacement result. The source proof covers a proposed finite domain; the file equality is measured for these two edits.",
-      "decision": "Use the reader-selected aligned occurrence and each reader’s own bytes to decide what changes. A single program header binds one width across its present mappings. The scarce resources are the simultaneous byte and field readings, including those a real consumer needs after the edit. Select any replacement parser or writer by its whole achieved guarantee, including its source proof and its actual caller. The earlier dependency and version-owner problem still requires deriving their bindings from the original readers.",
+      "decision": "The meaning determines which note occurrences and path components change. It can leave multiple byte representatives, distinguishable by a Nix reference subscriber. Solve requested and retained readings together, naming the phase and source domain. Compare the complete inverse at matched guarantees before selecting an implementation.",
       "evaluation": "Report the equation, the existing Lean or Mathlib law used, independently sufficient original conditions, the constructor they imply, and total maintained cost at matched behavior and guarantees. Record upstream reach in the suite receipt.",
       "cache_result": "CacheContribution.published derives one relation on original/final readings for every successful first publication by the selected constructor. Both the upstream dedicated carrier and the selected append satisfy it, including when the named and mapped records use different physical copies. On that equal-note-state pair CachedPath.withoutCache returns different foreign carriers. An intact leading packet before a foreign note preserves the scanner answers while failing the append relation. Resolve occurrence selection using the actual readers and enroll address identity only when demanded.",
       "source_success": "For an unmarked original, a successfully read directory, stable terminated section labels and remaining note observations, and one jointly compatible assignment respecting the original carrier, OriginalNoteFrame.from_original entails an output of CachedReplacement.edit?, exact original note state, the requested role change and retained subscribers. It includes shared fixtures excluded by the earlier whole-table qualifier and requires valid original labels even after a possible early hit.",
@@ -1912,7 +1912,8 @@
         "production-resolution-cache/record-erasure.md",
         "production-resolution-cache/residual-file.md"
       ],
-      "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately."
+      "parser_design": "FrameStream treats the ordered records and unread tail as the executable interpretation. An original full cursor and a unique descriptor imply successful removal and complete fresh rescanning. FrameAgreement and EraseAgreement recover the earlier scanner projections, cursor, selected span and exact option-valued removal output on arbitrary bytes and either mode. The complete command with the new scanner is larger. Compatibility proof and full command costs are reported separately.",
+      "current_result": "/current_gate/dedicated_original_conditions"
     },
     "bounded_resident_selection": {
       "source": "6595dd8bfb95fb4bb0a32eba1dec0426a8b97190",
@@ -1958,6 +1959,130 @@
       "parser_implementation_comparison": "The framed sequence costs 223 research lines for its interpreter, eraser and laws. Its 154-line scanner and 116-line eraser compatibility proofs bring the comparison to 493 lines against the old 396-line carrier slice. The complete command with its scanner substituted built and audited, grew by 30 lines and 941 bytes, and matched the old binary on all six cache scripts, including 29 ELF outputs. The three measured native package timings did not distinguish the two. The selected binary keeps the existing scanner.",
       "path_cost": "At the new compositional obligation, the path operation and its two source theorems occupy 42 lines. Including the four new research modules gives 491 lines. The complete imported Lean closure is 5,777 lines versus 5,402 for the earlier suffix-based operation. The earlier contract additionally checked original-to-final dynamic names and page mappings. The new contract handles independent framed readers and its ordinary path promise starts at the erased intermediate. These closure sizes have different guarantees.",
       "research_at_fb9430e77": "Since 62c785538, 18 research Lean files gained 1,730 net physical lines and seven Python replay files gained 464. This includes competing designs, migration proofs and controls outside the selected 5,953-line product. All-input compatibility, whole-command substitution and composed path evidence are at a012d2cf7, 0df71a31d and fb9430e77 respectively."
+    },
+    "dedicated_original_conditions": {
+      "question": "Can the original ELF determine the erasure and the surviving package path readers, without interpreting the scheduled note state or scheduled path directories?",
+      "corrections": [
+        "Align any number of original and surviving sections and programs independently. Zero, one and two foreign notes occur on linked files. Two have reversed GNU/PKG orders between the directories.",
+        "Derive section selection through its original first match or error. On deliberately noncanonical string tables, zero spelling .dynamic allows the earlier elected section to win. A zero spelling of .dynstr shadows a later section. Write permissions and absent runtime cache alone do not ensure named absence.",
+        "Pinned C++ SET clears the named section on every tested file, but separately backed data can keep the prior runtime cache. The nominal-copy output retains a program note outside every declared LOAD. A provider call alone misses both."
+      ],
+      "observations": "Six relocated GNU AArch64 libraries load private zlib 1.3.2. Five qualify for the stronger certificate, including separate named and nominal backing. Each certified output equals independent SET on the exact erased file byte for byte. On the shared-tail library the broader eraser plus SET succeeds. No additional upstream passes.",
+      "upstream": "git ls-remote on 2026-11-26 reports master at 2b4b49d36b62690860414dd127f567be4f1f3208 and no refs/heads/unstable.",
+      "sources": [
+        "production-resolution-cache/DedicatedSource.lean",
+        "production-resolution-cache/DedicatedPathRoots.lean",
+        "production-resolution-cache/PathTransport.lean",
+        "production-resolution-cache/DedicatedPath.lean",
+        "production-resolution-cache/dedicated-package.md",
+        "production-resolution-cache/residual-path.md",
+        "production-resolution-cache/row-slice-directory.patch",
+        "../theory/tests/upstream-suite.json",
+        "production-resolution-cache/DedicatedRealization.lean",
+        "production-resolution-cache/DedicatedResources.lean",
+        "production-resolution-cache/PathPublication.lean",
+        "production-resolution-cache/PathZero.lean",
+        "compact-editor/bounded-spelling-roots/OriginalFittingSource.lean",
+        "production-resolution-cache/residual-nix.py",
+        "production-resolution-cache/dedicated-subscriber.py",
+        "production-resolution-cache/measure-construction.py",
+        "production-resolution-cache/DedicatedPathSuccess.lean",
+        "production-resolution-cache/DedicatedPathSuccessCheck.lean",
+        "production-resolution-cache/dedicated-realization.md",
+        "production-resolution-cache/directory-reader-comparison/README.md"
+      ],
+      "first_stage_result": "The dedicated constructor at dda564d8e derives both. It needs a successful original binding, a cache occupying a whole section and program row, independently readable and preservable surviving payloads, a changed singleton path in the existing mode and a fitting slot on the exact intermediate. The older generic eraser also realizes a shared-carrier file excluded by this sufficient domain.",
+      "direct_construction": "DedicatedRealization.derive? computes the program and section directory assignments from the two original elected rows. The retirement demand selects the named backing or every distinct original named, nominal and mapped backing. Original section-index, subscriber, byte-permission, geometry and record conditions license the writes. The new constructor can reuse the file-realization theorem for this plan without acquiring the old ResidualFile.bind? plan or evaluating the proposed note state.",
+      "second_stage_result": "OriginalFitting.source? derives the fitting slot from the exact erased file, its existing path, three co-origin bounded pools, original subscriber and note footprints. PathPublication.from_residual transports original requested and retained readings to the ordinary setter on that intermediate. Equality with earlier two-stage file bytes was measured for the named policy on five real originals. A fitting edit with a shared section-name pool can satisfy the broader setter while failing these sufficient frame conditions.",
+      "package_store": "Across ten final variants, all note readings and three RPATH and RUNPATH readings agree. With a Nix input admitted, named retirement registers its hash on independently named and nominal copies. All-elected retirement releases it on both. An independent extra copy outside every cache backing forces registration on both emitted files. Withholding the candidate prevents registration with identical bytes. A one-byte change in the leftover copy changes registration with equal ELF observations.",
+      "standard_library_reuse": "Batteries List.all₂ checks heterogeneous equal-length original rosters. Its Forall₂ induction preserves survivor order. Other proof reductions use Lean List.map_congr_left, Option.map_congr and Array/Subarray slice laws. The row-slice decoder saves 36 lines for the decoder plus its row-mutation guarantee, but keeping all-input legacy equality costs 45 additional lines.",
+      "measure_before_direct_construction": {
+        "basis": "Local transitive Lean source imports, counted once as modules, physical lines and bytes. The selected CLI has separate adapters and proofs.",
+        "previous_occurrence_composition": [
+          44,
+          5777,
+          302728
+        ],
+        "current_general_occurrence_composition": [
+          44,
+          5778,
+          302924
+        ],
+        "dedicated_original_note_certificate": [
+          51,
+          6713,
+          351382
+        ],
+        "dedicated_original_note_and_path_roots": [
+          55,
+          7203,
+          380214
+        ],
+        "same_shared_sources_using_projected_path_root_check": [
+          53,
+          6878,
+          360901
+        ]
+      },
+      "measured_final": {
+        "selected_maintained": {
+          "files": 48,
+          "lines": 5953,
+          "bytes": 310552
+        },
+        "ResidualPath": {
+          "construction": {
+            "files": 44,
+            "lines": 5546,
+            "bytes": 289168
+          },
+          "with_selected_maintained": {
+            "files": 53,
+            "lines": 6442,
+            "bytes": 335518
+          }
+        },
+        "DedicatedRealization": {
+          "construction": {
+            "files": 39,
+            "lines": 4747,
+            "bytes": 242856
+          },
+          "with_selected_maintained": {
+            "files": 59,
+            "lines": 7364,
+            "bytes": 383010
+          }
+        },
+        "DedicatedPath": {
+          "construction": {
+            "files": 57,
+            "lines": 7249,
+            "bytes": 383365
+          },
+          "with_selected_maintained": {
+            "files": 66,
+            "lines": 8145,
+            "bytes": 429715
+          }
+        },
+        "DedicatedPathSuccess": {
+          "construction": {
+            "files": 58,
+            "lines": 7332,
+            "bytes": 388997
+          },
+          "with_selected_maintained": {
+            "files": 67,
+            "lines": 8228,
+            "bytes": 435347
+          }
+        }
+      },
+      "cost_scope": "The full product union counts the selected command, core theory, shared editor imports and C++ output adapter, plus the direct research caller and independent source-success theorem. Each project-owned file counts once. External packages and replays are separate. A 46-line witness supplies the premises on five linked originals under both retirement requests.",
+      "final_source_law": "DedicatedPath.from_source predicts the ordinary entry's exact emitted bytes. Its hypotheses contain neither the older eraser's success nor equality of proposed final readings to the target. Resources include original row, label, mapping and subscriber acquisitions plus fitting geometry and original note-frame permissions on the computed intermediate.",
+      "final_raw_law": "Every area elected for retirement is zero in the final SET output. The old C string contains no interior zero and its terminator stays zero under fitting. A disjointness gate falsely refused 19 of 108 zero-window observations.",
+      "reuse_decision": "A linked regression pulled the replacement code into the note scanner. Moving it to its test module retired that standalone dependency. The full selected editor already owns those imports. The shared-decoder trial tied its proof-only counterpart in lines and cost 90 more bytes in the matched seven-file comparison. The research implementation adopts the proof-only change."
     }
   },
   "research_plan": {
@@ -2043,7 +2168,7 @@
   },
   "publication_rule": "One concise controlling status at README.md#current-state and this structured plan. Frozen older notices/receipts remain historical; claims require exact selected source, actual execution and original compilation-source bindings.",
   "continuation": {
-    "status": "The service still reports the previous goal as paused and rejects replacement because the thread has an unfinished goal. Work continues against the requested objective recorded here.",
+    "status": "The requested theory and product remain in progress.",
     "action_pointer": "/current_gate/next_action"
   },
   "history": {

@@ -96,7 +96,7 @@ def nominal_copy(directory,stock):
     return copied
 
 
-def exercise(d,pinned,selected,lib,env):
+def exercise(d,pinned,selected,lib,env,check_nix=False):
     receipt = PACKAGE["compare"](d,pinned,pinned,lib)
     sha = PACKAGE["sha"]
     print("linked",receipt["input_sha256"],"pinned",receipt["upstream"]["native_sha256"],
@@ -105,8 +105,13 @@ def exercise(d,pinned,selected,lib,env):
     subprocess.run(["lean","--run",HERE/"DedicatedViewsCheck.lean",*inputs],env=env,check=True)
     subprocess.run(["lean","--run",HERE/"DedicatedPathRootsCheck.lean",inputs[0]],env=env,check=True)
     runpy.run_path(str(HERE/"dedicated-labels.py"))["exercise"](d,inputs[0],env)
+    runpy.run_path(str(HERE/"dedicated-subscriber.py"))["exercise"](inputs[0],env)
     empty,multiple = foreign_rosters(d,inputs[1],foreign)
     nominal = nominal_copy(d,inputs[0])
+    subprocess.run(["lean","--run",HERE/"DedicatedPathSuccessCheck.lean",inputs[0],inputs[1],nominal,empty,multiple],
+                   env=env,check=True)
+    if check_nix:
+        runpy.run_path(str(HERE/"residual-nix.py"))["path_references"](d,[inputs[0],inputs[1],nominal],selected,lib,env)
     build_id = bytes.fromhex(receipt["build_id"])
     provider = receipt["version"].encode()
     ident = PACKAGE["named"](inputs[0],PACKAGE["BUILD_ID"])
@@ -134,6 +139,10 @@ def exercise(d,pinned,selected,lib,env):
         ticket = case/"certified-path.so"
         subprocess.run(["lean","--run",HERE/"DedicatedPackageCheck.lean",src,erased]+
                        (["shared"] if shared else ["certified",ticket]),env=env,check=True)
+        direct_erase = case/"derived.so"
+        subprocess.run(["lean","--run",HERE/"DedicatedRealizationCheck.lean",src,direct_erase,
+                        "shared" if shared else "dedicated"],env=env,check=True)
+        if not shared: assert direct_erase.read_bytes() == erased.read_bytes()
         want = preceding+([foreign] if shared else [])+gnu
         assert live(erased) == want
         assert section_notes(erased) == retained
@@ -168,17 +177,24 @@ if __name__ == "__main__":
     parser.add_argument("pinned",type=Path)
     parser.add_argument("selected",type=Path)
     parser.add_argument("--zlib",type=Path,default=PACKAGE["fixture"]["NIX"]/"libz.so.1")
+    parser.add_argument("--nix",action="store_true",help="register the final bytes with and without an eligible Nix reference")
     args = parser.parse_args()
     with TemporaryDirectory(prefix="elf-dedicated-source-") as temp:
         scratch = Path(temp)
         base = run("lake","--dir",PATH_REPLAY["ROOT"]/"theory","env","printenv","LEAN_PATH").decode().strip()
-        batteries = PATH_REPLAY["ROOT"]/"editor/proofs/.lake/packages/batteries/.lake/build/lib/lean"
+        proofs = PATH_REPLAY["ROOT"]/"editor/proofs"
+        batteries = proofs/".lake/packages/batteries/.lake/build/lib/lean"
+        if not (batteries/"Batteries/Data/List/Basic.olean").exists():
+            subprocess.run(["lake","--dir",proofs,"build","Batteries.Data.List.Basic"],check=True)
         env = dict(os.environ,LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
-        modules = ["NoteProjection","OccurrenceErase","ResidualFile","ResidualPath","DedicatedReads",
+        modules = ["NoteProjection","OccurrenceErase","ResidualPlan","ResidualFile","ResidualPath","DedicatedReads",
                    "LoadRoster","DedicatedDirectory","DedicatedLabels","DedicatedViews","DedicatedCarriers",
-                   "DedicatedSource","PathTransport","DedicatedPathRoots","DedicatedPath"]
+                   "DedicatedResources","DedicatedRealization","DedicatedSource","PathPublication","PathTransport","DedicatedPathRoots","PathZero","DedicatedPath","DedicatedPathSuccess"]
         labels = PATH_REPLAY["ROOT"]/"research/compact-editor/bounded-spelling-roots/LabelElection.lean"
-        for file in [labels]+[HERE/(module+".lean") for module in modules]:
+        stable = PATH_REPLAY["ROOT"]/"research/denotation/tests/StableRoles.lean"
+        fitting = labels.parent/"OriginalFittingSource.lean"
+        for file in [labels,stable,fitting]+[HERE/(module+".lean") for module in modules]:
             subprocess.run(["lean","-DwarningAsError=true","--root="+str(file.parent),"-o",scratch/(file.stem+".olean"),
                             file],env=env,check=True)
-        exercise(scratch,args.pinned.resolve(),args.selected.resolve(),args.zlib.absolute(),env)
+        exercise(scratch,args.pinned.resolve(),args.selected.resolve(),args.zlib.absolute(),env,args.nix)
+        print(runpy.run_path(str(HERE/"measure-construction.py"))["measure"](scratch,env))

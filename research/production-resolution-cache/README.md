@@ -1,5 +1,7 @@
 # Production resolution-cache parity checkpoint (2026-11-19)
 
+The November 26 [dedicated-cache derivation and relocated package replay](dedicated-package.md) records the newer research constructor, its proof domain, and its comparison with the selected executable.
+
 This track implements upstream's **persistent** `.note.nixos.ldcache` feature in
 production. C++ mutable implementation caches are not an architectural requirement.
 The reference is official patchelf master
