@@ -1,5 +1,5 @@
-import PathTransport
-import DedicatedSource
+import PathPublication
+import DedicatedResources
 import LabelElection
 
 namespace DedicatedPathRoots
@@ -48,7 +48,7 @@ private theorem root {b head : ByteArray} {ps ss : Array Entry} {labels named st
     ph,sh,dyn,dstr,linked,runtime,single,evLift,machine,mapping,checks,Bool.true_and,beq_self_eq_true]
 
 open DedicatedSource DedicatedDirectory
-open private fromE start span acquire has held_of_has from DedicatedSource
+open private fromE start span acquire has held_of_has from DedicatedResources
 
 def geometry (head : ByteArray) (size : Nat) (pg : Bool) (t : TableSpec) :=
   t.count > 0 && t.stride == (format head).stride pg && t.pos ≥ (format head).headerSize &&
@@ -83,9 +83,9 @@ private theorem installedEntries {src : ByteArray} {p : ResidualFile.Plan} (room
   have ⟨size,written,_⟩ := p.from_room room
   let raw := (span tab.spec).bytes src
   let bytes := amended raw tab.spec.stride tab.ordinal
-  obtain ⟨member,len⟩ := (sched : (tab.spec.pos,bytes) ∈ p.writes ∧ bytes.size = _)
+  have len : bytes.size = tab.spec.stride*tab.spec.count := tab.assignment_size
   have put : (span tab.spec).bytes (emit src p.writes) = bytes := by
-    have ph := written _ member
+    have ph := written _ (sched : (tab.spec.pos,bytes) ∈ p.writes)
     change (Area.mk tab.spec.pos bytes.size).bytes _ = bytes at ph
     rw [len] at ph
     exact ph
@@ -170,22 +170,22 @@ local instance (o : Removal.Original src) (s : OriginalTable src false) (t : Ori
 
 /-- Original source predicates and directory bindings derive the ordinary path roots.
     This branch performs no interpretation of proposed or emitted bytes. -/
-def receipt? (o : Removal.Original src) (c : Certificate src) :
-    Option (PLift (PathTransport.OriginalReads o c.out)) := do
-  let s ← acquire src c.meaning false
-  let t ← acquire src c.meaning true
+def receipt? (o : Removal.Original src) (m : OccurrenceErase.Meaning) (p : ResidualFile.Plan) (room : p.room src) :
+    Option (PLift (PathTransport.OriginalReads o (emit src p.writes))) := do
+  let s ← acquire src m false
+  let t ← acquire src m true
   let ⟨labels,ls⟩ ← fromE (Section.stringTable (start src) s.rows)
   let ⟨found,read⟩ ← fromE (Section.Scope.lookup? (s.rows,labels.file.bytes src) ".dynstr".toUTF8)
   let ⟨strings,hs⟩ ← found.attach
   let ⟨link,chosen⟩ ← s.rows[o.root.named.info]?.attach
-  if h : s.scheduled c.plan ∧ t.scheduled c.plan ∧ has c.plan ⟨0,64⟩ ∧ has c.plan labels.file ∧
+  if h : s.scheduled p ∧ t.scheduled p ∧ has p ⟨0,64⟩ ∧ has p labels.file ∧
       Facts o s t labels strings link ∧ (PathTransport.payloads o).all (fun a => a.stop ≤ src.size) ∧
-      preserves src (PathTransport.payloads o) c.plan.writes then
+      preserves src (PathTransport.payloads o) p.writes then
     have ⟨sw,tw,head,pool,orig,fit,kept⟩ := h
     have found := read.trans (congrArg Except.ok hs)
-    have ⟨roots,geometry⟩ := derived o c.plan c.sufficient.1 s t sw tw labels strings link ls found chosen
+    have ⟨roots,geometry⟩ := derived o p room s t sw tw labels strings link ls found chosen
       (held_of_has head) (held_of_has pool) orig
-    return ⟨PathTransport.from_directory c.plan roots geometry (by simpa only [List.all_eq_true,decide_eq_true_eq] using fit) kept⟩
+    return ⟨PathTransport.from_directory p roots geometry (by simpa only [List.all_eq_true,decide_eq_true_eq] using fit) kept⟩
   else none
 
 end DedicatedPathRoots

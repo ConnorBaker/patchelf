@@ -1,4 +1,5 @@
-import DedicatedPathRoots
+import DedicatedPath
+import PathTransport
 
 open ElfTheory Editor Editor.Header
 
@@ -11,13 +12,13 @@ def main (args : List String) : IO Unit := do
   let pool ← IO.ofExcept (Section.stringTable original sections)
   for (name,expected,kind) in [(".dynamic",true,6),(".dynstr",false,0)] do
     let src := emit original [(pool.file.pos,name.toUTF8.push 0)]
-    let some c := DedicatedSource.certify? src | throw (IO.userError "cache erasure failed")
+    let some c := DedicatedRealization.derive? src | throw (IO.userError "cache erasure failed")
     let some o := Removal.original? src | throw (IO.userError "original roots failed")
     let named ← IO.ofExcept (Section.namedEntry c.out name.toUTF8)
     let roots := (Removal.roots c.out.size).run.run c.out
     let earlier := PathTransport.receipt? o c.plan c.sufficient.1
-    let derived := DedicatedPathRoots.receipt? o c
-    let fitted := PathTransport.fitted? o "$ORIGIN/z".toUTF8 false c.read c.bound c.sufficient (roots := derived)
+    let derived := DedicatedPathRoots.receipt? o c.meaning c.plan c.sufficient.1
+    let fitted := DedicatedPath.set? src "$ORIGIN/z".toUTF8
     unless named.kind == kind && roots.isOk == expected && earlier.isSome == expected &&
         derived.isSome == expected && fitted.isSome == expected do
       throw (IO.userError s!"wrong path observation for string zero = {name}")
