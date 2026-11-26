@@ -155,6 +155,7 @@ def check(tool, src, lib, provider, ident, tail, contribution_env):
         origin["exercise"](out, rows, sh+i*stride, cache, provider, contribution_env)
         runpy.run_path(str(Path(__file__).with_name("dedicated-note.py")))["check"](out, rows(raw), s, contribution_env)
         runpy.run_path(str(Path(__file__).with_name("width-control.py")))["exercise"](out, rows, va, packet, contribution_env)
+        runpy.run_path(str(Path(__file__).with_name("nominal-copy.py")))["exercise"](out, rows, va, packet, contribution_env)
         subprocess.run(["lean", "-DwarningAsError=true", Path(__file__).with_name("CacheContribution.lean").resolve()],
                        env=contribution_env, check=True)
 

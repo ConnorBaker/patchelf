@@ -42,6 +42,8 @@ def check (dir : System.FilePath) : IO Unit := do
   let published ← file "edited"
   unless OccurrenceErase.namedRoots published == some true do
     throw (IO.userError "independent named roots")
+  unless OccurrenceErase.nominalOnly (← file "with-empty") == some true do
+    throw (IO.userError "file-only carrier needs a nominal election")
   let roles := OccurrenceErase.interpret published
   unless roles == OccurrenceErase.interpret (← file "split") &&
       roles == OccurrenceErase.interpret (← file "detached") &&
