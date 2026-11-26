@@ -75,6 +75,8 @@ def dependency(file):
 
 def compare(directory, tool, size, guest):
     src = FIXTURE["sources"](directory, dependency_owner=True, descriptor_size=size)["overlap"]
+    subprocess.run(["lake", "env", "lean", "--run", Path(__file__).with_name("DescriptorChoice.lean").resolve(),
+                    src], cwd=THEORY, check=True)
     before = src.read_bytes()
     pool, indices, original, sites = dependency(src)
     assert indices[0] == indices[1] and original == (b"NopeX", b"NopeX")

@@ -1,4 +1,6 @@
-import ElfTheory.Spelling
+import ElfTheory.NeededPool
+import ElfTheory.VersionOwners
+import Editor.ResolutionView
 
 /-! The companion `descriptor-alias.py` follows the linked package's roots. At those
 coordinates, this comparison asks for two new names and the original descriptor.
@@ -74,4 +76,58 @@ example : indices 6 [320] [316] "Nop" = some (320,316) := by decide +kernel
 example : (Dependent.solve? (both (pair 6 [320] [316] "Nop".toUTF8)
     (retain original 70396 6)) original).isNone = true := by decide +kernel
 
+open Editor Editor.Header NeededRead
+
+/-- Acquire the original selectors, pools and readable NOTE backings from the linked file.
+The offered suffix starts at the original requested name. A separate trial offers owner bytes. -/
+def sourceCheck (src : ByteArray) : Option (Nat × Nat × Nat × Nat) := do
+  let l ← VersionOwners.route src
+  let refs := l.refs.filter fun r => [.needed,.owner,.linkedOwner].contains r.role
+  let some dep := refs.find? (·.role == .needed) | none
+  let some ver := refs.find? (·.role == .owner) | none
+  guard (refs.all fun r => r.name src == some "NopeX".toUTF8)
+  let oldIndex ← Word.readAt src dep.word.pos dep.word.len
+  let ((_,ps),_) ← (readDirectory src).toOption
+  let [p] := ps.toList.filter (·.kind == 4) | none
+  let mapped ← (ResolutionNote.noteOrigins src.size ps p).toOption
+  guard (!mapped.isEmpty && mapped.all (· == p.file) && p.alignment == 4)
+  let f := format src
+  let ownerLen ← (f.read src p.file.pos 4).toOption
+  let descLen ← (f.read src (p.file.pos+4) 4).toOption
+  let owner : Area := ⟨p.file.pos+12,ownerLen⟩
+  let desc : Area := ⟨p.file.pos+ResolutionNote.aligned (12+ownerLen) p.alignment,descLen⟩
+  guard (p.file.covers desc && owner.bytes src == "Other".toUTF8.push 0 &&
+    refs.all fun r => (Word.readAt src r.word.pos r.word.len).map (r.pool.pos + ·) == some desc.pos)
+  let old := fun i => src[i]?.getD 0
+  let solve (name : String) (offer : Ref → List Nat) (held : List Area) := do
+    let gs := refs.map fun r =>
+      let candidates := (offer r).filterMap fun i => if h : i < 256^r.word.len then some ⟨i,h⟩ else none
+      among r.word.pos r.word.len r.pool.pos r.pool.len candidates name.toUTF8
+    let q ← NeededPool.select? gs (held.flatMap fun a => (retain old a.pos a.len).flatten)
+    return Coordinates.emit src q
+  let suffix := fun (r : Ref) => List.range' (desc.pos-r.pool.pos) (r.pool.stop-desc.pos)
+  let held := p.file :: mapped
+  let rereads (out : ByteArray) (name : String) := (VersionOwners.route out).any fun after =>
+    (after.refs.filter fun r => [.needed,.owner,.linkedOwner].contains r.role).map (·.name out) ==
+      refs.map (fun _ => some name.toUTF8)
+  let full (name : String) := solve name suffix held
+  if desc.len == 4 then
+    for (name,expected) in [("NopeY",oldIndex),("Nop",oldIndex+desc.len)] do
+      let out ← full name
+      guard (rereads out name && refs.all (fun r => Word.readAt out r.word.pos r.word.len == some expected) &&
+        held.all (fun a => a.bytes out == a.bytes src))
+  else
+    guard (desc.len == 6 && (full "NopeY").isNone && (full "Nop").isNone)
+  let splitSite := fun (r : Ref) => [owner.pos + (if r.role == .needed then "Nop".toUTF8.size+1 else 0) - r.pool.pos]
+  let changed ← solve "Nop" splitSite [desc]
+  guard (rereads changed "Nop" && desc.bytes changed == desc.bytes src && owner.bytes changed != owner.bytes src &&
+    (solve "Nop" splitSite held).isNone)
+  return (dep.word.pos,ver.word.pos,dep.pool.len,desc.len)
+
 end DescriptorChoice
+
+def main (files : List String) : IO Unit := do
+  for path in files do
+    let some (needed,version,poolSize,descriptorSize) := DescriptorChoice.sourceCheck (← IO.FS.readBinFile path)
+      | throw (IO.userError "original indexed names or NOTE observations disagreed")
+    IO.println s!"Original DT_NEEDED word {needed}, vn_file word {version}, pool {poolSize}, descriptor {descriptorSize}"
