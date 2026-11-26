@@ -1,15 +1,18 @@
 """Observe path mode on a real main → middle → leaf chain and through the public CLI."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import argparse
 import shutil
 import struct
 import subprocess
+import sys
 
 from needed_version import upstream
 from replacement_command import COMMAND
 from table_extent import ENV, READERS, run
 
 RPATH, RUNPATH = 15, 29
+STORE_PATH = b"/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
 
 
 def package(root):
@@ -59,7 +62,7 @@ def guest(file, search=None):
 
 
 def store_reference(tool, root):
-    old = b"/nix/store/nhphqkv18x8fpf3flz0bsm1h554pawn7-glibc-2.44-57/lib"
+    old = STORE_PATH
     store_hash = old.split(b"/")[3].split(b"-")[0]
     counts = []
     for shared in (False,True):
@@ -73,6 +76,51 @@ def store_reference(tool, root):
         assert run(tool,"--print-soname",out).stdout == (old+b"\n" if shared else b"")
         counts.append(out.read_bytes().count(store_hash))
     return counts
+
+
+def exported_string(tool, root):
+    """Read the same exported symbol for its declared size and through its first NUL."""
+    src, out = root/"exported.so", root/"edited.so"
+    run("cc","-shared","-nostdlib","-fPIC","-Wl,--build-id=none",b"-Wl,-rpath,"+STORE_PATH,
+        "-x","c","-","-o",src,input=b"unsigned char witness=1; int A(void){return 31;}")
+    data = bytearray(src.read_bytes())
+    _, ss = READERS["rows"](data)
+    pool_index = next(s[6] for _,s in ss if s[1] == 6)
+    pool = ss[pool_index][1]
+    tail = STORE_PATH.removeprefix(b"/nix/store/")
+    key = tail.split(b"-",1)[0]
+    assert data.count(key) == 1
+    va = pool[3] + data[pool[4]:pool[4]+pool[5]].index(tail+b"\0")
+    symbols = []
+    for _, s in ss:
+        if s[1] in (2,11):
+            names = ss[s[6]][1][4]
+            for at in range(s[4],s[4]+s[5],24):
+                i, = struct.unpack_from("<I",data,at)
+                if READERS["spelling"](data,names+i) == b"witness":
+                    symbols.append(at)
+    assert len(symbols) == 2
+    child = """import ctypes as c, sys
+p = c.CDLL(sys.argv[1])
+v = (c.c_ubyte*int(sys.argv[2])).in_dll(p,'witness')
+assert p.A() == 31
+print(bytes(v).hex(), c.string_at(c.addressof(v)).hex())
+"""
+    def read(file, size):
+        fields = run(sys.executable,"-c",child,file,str(size)).stdout.split()
+        return tuple(bytes.fromhex(f.decode()) for f in fields)
+    results = []
+    for size in (1,len(key)):
+        for at in symbols:
+            struct.pack_into("<HQQ",data,at+6,pool_index,va,size)
+        src.write_bytes(data)
+        assert read(src,size) == (tail[:size],tail)
+        run(tool,"--set-rpath","A","--output",out,src)
+        assert run(tool,"--print-rpath",out).stdout == b"A\n"
+        extent, terminated = read(out,size)
+        assert extent == tail[:size]
+        results.append((out.read_bytes().count(key), terminated == tail))
+    return results
 
 
 def exercise(tool, src, reference=False):
@@ -126,6 +174,9 @@ def exercise(tool, src, reference=False):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--broader-editor", type=Path)
+    args = parser.parse_args()
     with TemporaryDirectory(prefix="path-policy-") as temp:
         work = Path(temp)
         src = package(work)
@@ -136,3 +187,7 @@ if __name__ == "__main__":
         counts = store_reference(COMMAND,work)
         assert counts[1] == 1
         print("store hash occurrences after replacing unshared and SONAME-shared paths:",counts)
+        assert exported_string(COMMAND,work) == [(1,True),(1,True)]
+        if args.broader_editor:
+            print("broader editor (hash count, full exported string retained) for 1 and 32 bytes:",
+                  exported_string(args.broader_editor.resolve(),work))
