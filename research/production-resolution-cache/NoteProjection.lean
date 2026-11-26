@@ -1,4 +1,4 @@
-import ElfTheory.CachedReplacement
+import Editor.ResolutionErase
 
 namespace NoteProjection
 open Editor.Header Editor.ResolutionNote
@@ -66,18 +66,4 @@ example (f : Format) :
   obtain ⟨w,be⟩ := f
   cases w <;> cases be <;> decide +kernel
 
-/-- Same canonical named bytes, aligned differently for the segment's consumer. -/
-private def checkDedicated (dir : System.FilePath) : IO Unit := do
-  for alignment in [4,8] do
-    let src ← IO.FS.readBinFile (dir / s!"canonical-align-{alignment}.so")
-    let v ← IO.ofExcept (inspect src)
-    let some (some desc) := v.named | throw (IO.userError "missing named cache")
-    let expected := if alignment == 4 then [desc] else []
-    let (out,_) ← IO.ofExcept (eraseWith (ElfTheory.CachedReplacement.storage src) src)
-    unless v.runtime == expected && (← IO.ofExcept (inspect out)) == (⟨none,[]⟩ : Views) do
-      throw (IO.userError "unexpected source or erased note interpretation")
-
 end NoteProjection
-
-#eval (do
-  if let some dir ← IO.getEnv "ELF_DEDICATED_NOTES" then NoteProjection.checkDedicated dir : IO Unit)

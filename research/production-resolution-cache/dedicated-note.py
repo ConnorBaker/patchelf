@@ -18,5 +18,5 @@ def check(out, programs, section, env):
         file = out.parent / f"canonical-align-{alignment}.so"
         file.write_bytes(data)
         assert subprocess.check_output([call, file]) == expected
-    subprocess.run(["lean", Path(__file__).with_name("NoteProjection.lean").resolve()], check=True,
-                   env=dict(env, ELF_DEDICATED_NOTES=str(out.parent)))
+    subprocess.run(["lean", "--run", Path(__file__).with_name("DedicatedNoteCheck.lean").resolve(), out.parent],
+                   check=True, env=env)

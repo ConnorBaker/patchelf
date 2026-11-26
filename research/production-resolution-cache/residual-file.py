@@ -160,7 +160,7 @@ if __name__ == "__main__":
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([str(scratch),str(batteries),base]))
         for name in ["ELF_CONTRIBUTION","ELF_KEEP_NAMED_BYTES","ELF_HELD_BYTE","ELF_NOTE_MARKER"]:
             env.pop(name,None)
-        for mod in ["NoteProjection","OccurrenceErase","CarrierWidth","ResidualFile"]:
+        for mod in ["NoteProjection","OccurrenceErase","CarrierWidth","ResidualPlan","ResidualFile"]:
             subprocess.run(["lean","-DwarningAsError=true","--root="+str(HERE),"-o",scratch/(mod+".olean"),HERE/(mod+".lean")],env=env,check=True)
         subprocess.run(["leanchecker","--fresh","ResidualFile"],env=env,check=True)
         reference = runpy.run_path(str(HERE/"residual-nix.py"))["registrar"](scratch/"nix")
