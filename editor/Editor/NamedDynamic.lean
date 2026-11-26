@@ -162,8 +162,14 @@ def nameLines (wanted : Nat) (pool : ByteArray) (words : List WordRow) : List (E
 
 abbrev neededNames := nameLines 1
 
-def Named.neededLines (src : ByteArray) : E (List (E ByteArray)) := do
+def Named.lines (tag : Nat) (src : ByteArray) : E (List (E ByteArray)) := do
   let (f,dyn,pool) ← Named.neededInput src
-  return neededNames pool (← queryWords f dyn)
+  return nameLines tag pool (← queryWords f dyn)
+
+abbrev Named.neededLines := Named.lines 1
+
+/-- SONAME printing resolves every active match before electing the last. -/
+def Named.soname (src : ByteArray) : E (Option ByteArray) := do
+  return (← (← Named.lines 14 src).mapM id).getLast?
 
 end Editor.Dynamic

@@ -26,8 +26,10 @@ def namedAfter (src : ByteArray) (ws : Writes) (fresh : Image)
   let ⟨linked⟩ ← verified ((linkedName fresh named.fmt).toOption = some (some name))
   return ⟨by
     constructor
-    · unfold soname
-      exact (named.table none (fun _ _ pool rs => do return (← (nameLines 14 pool rs).mapM id).getLast?)).trans (by rw [hn]; exact congrArg Except.ok hl)
+    · have lines : Dynamic.Named.lines 14 (emit src ws) = .ok (nameLines 14 named.pool named.words) := by
+        simpa [Dynamic.Named.lines, Dynamic.Named.neededInput, withNamedInput, bind_assoc, pure, Except.pure] using
+          (named.table none (fun _ _ pool rs => pure (nameLines 14 pool rs)))
+      simp [soname, Dynamic.Named.soname, lines, hn, hl, bind, Except.bind, pure, Except.pure]
     · simpa only [soname,ite_true,geometry,bind,Except.bind,named.formatAt,linkedName] using (show linkedName fresh _ = _ from okOfSome linked)⟩
 
 private def args (file name : String) (print : Bool) (removing := false) :=

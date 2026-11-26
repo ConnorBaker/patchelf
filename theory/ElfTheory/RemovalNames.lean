@@ -6,8 +6,10 @@ open Editor.Dynamic
 
 def key (rs : List WordRow) := rs.filter fun r => r.1 == 5 || r.1 == 10
 
-def names (tables : List ByteArray) (rs : List WordRow) :=
-  tables.mapM fun t => (NeededRead.values rs 1).mapM (Indirect.spelling t)
+def roleNames (tag : Nat) (tables : List ByteArray) (rs : List WordRow) :=
+  tables.mapM fun t => (NeededRead.values rs tag).mapM (Indirect.spelling t)
+
+abbrev names := roleNames 1
 
 private def vote (unwanted : List ByteArray) (index : Nat) (table : ByteArray) : Option Bool := do
   return !unwanted.contains (← Indirect.spelling table index)
@@ -100,7 +102,7 @@ theorem selected_names {f : Editor.Header.Format} {before after : List WordRow} 
   simp only [List.dropLast_concat] at filtered
   subst ys
   simp only [DynamicRows.accepts,List.dropLast_concat,List.all_eq_true] at total
-  have meaning := filtered_names total (ns := ns) (by simpa [names,NeededRead.values] using old)
-  simpa [key,names,NeededRead.values] using meaning
+  have meaning := filtered_names total (ns := ns) (by simpa [names,roleNames,NeededRead.values] using old)
+  simpa [key,names,roleNames,NeededRead.values] using meaning
 
 end ElfTheory.Removal

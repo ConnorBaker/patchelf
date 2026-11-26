@@ -77,8 +77,11 @@ def original? (src : ByteArray) : Option (Original src) := do
 def observe (src : ByteArray) : Option Observation :=
   (original? src).map fun o => (o.rows,o.lines)
 
+theorem Original.selected (o : Original src) : original? src = some o := by
+  cases o with | mk root rows tables lines hr hs hp hn => simp [original?,Option.attach,hr,hs,hp,hn,Except.toOption]
+
 theorem Original.observed (o : Original src) : observe src = some (o.rows,o.lines) := by
-  simp [observe,original?,Option.attach,o.directory,o.scan,o.poolRead,o.nameRead,Except.toOption]
+  rw [observe,o.selected]; rfl
 
 def Original.routing (o : Original src) :=
   (roots src.size).run.spans src ++ (pools o.root (key o.rows)).run.spans src
@@ -135,9 +138,9 @@ def FilePlan.output (p : FilePlan src) := emit src (p.input.write p.raw)
 /-- Full-file transport of a source-derived row table. Both selectors reacquire
     their directories, the strict scan stops on the emitted NULL, and the string
     tables are independently fetched through the retained source coordinates. -/
-theorem FilePlan.realizes (p : FilePlan src) :
-    p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧
-    observe p.output = some (p.after,p.lines) ∧
+theorem FilePlan.capture (p : FilePlan src) :
+    p.output.size = src.size ∧ (∃ fresh : Original p.output, fresh.root = p.input.root ∧
+      fresh.rows = p.after ∧ fresh.tables = p.input.tables ∧ fresh.lines = p.lines) ∧
     ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
   obtain ⟨⟨⟨width,room⟩,bounds⟩,frame⟩ := (by simpa only [licensed,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] using p.frame :
       ((p.raw.size = p.input.root.named.file.len ∧ p.input.root.named.file.stop ≤ src.size) ∧
@@ -152,10 +155,17 @@ theorem FilePlan.realizes (p : FilePlan src) :
     rw [← written,Area.bytes]; simp [Area.stop,a,← start,← width,ByteArray.extract_append,ByteArray.extract_eq_empty_iff.mpr (Nat.min_le_right (pre.size+p.raw.size) pre.size)]
   have dirEq := (roots src.size).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_left _ m))
   have poolEq := (pools p.input.root (key p.input.rows)).run.locality src p.output fun a m => kept a (List.mem_append_left _ (List.mem_append_right _ m))
-  refine ⟨size,?_,?_,kept⟩
-  · exact p.input.observed
-  · simp [observe,original?,Option.attach,size,dirEq,p.input.directory,show p.input.root.named.file.bytes p.output = p.raw from payload,
-      p.encoded,p.samePools,poolEq,p.input.poolRead,p.namesAfter,Except.toOption]
+  refine ⟨size,⟨⟨p.input.root,p.after,p.input.tables,p.lines,?_,?_,?_,p.namesAfter⟩,rfl,rfl,rfl,rfl⟩,kept⟩
+  · rw [size,dirEq,p.input.directory]
+  · simpa only [show p.input.root.named.file.bytes p.output = p.raw from payload] using p.encoded
+  · rw [p.samePools,poolEq,p.input.poolRead]
+
+theorem FilePlan.realizes (p : FilePlan src) :
+    p.output.size = src.size ∧ observe src = some (p.input.rows,p.input.lines) ∧
+    observe p.output = some (p.after,p.lines) ∧
+    ∀ a ∈ p.input.routing ++ p.extra, a.bytes p.output = a.bytes src := by
+  obtain ⟨size,⟨fresh,_,hs,_,hn⟩,kept⟩ := p.capture
+  exact ⟨size,p.input.observed,by simpa only [hs,hn] using fresh.observed,kept⟩
 
 structure Result (src : ByteArray) (unwanted : List ByteArray) extends FilePlan src where
   filtered : after.dropLast = input.rows.dropLast.filter (fun r => keep input.tables unwanted r == some true)

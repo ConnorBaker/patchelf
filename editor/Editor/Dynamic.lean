@@ -198,9 +198,7 @@ def soname (b : ByteArray) (linked := false) : E (Option ByteArray) := do
       let name ← StringPool.lookup v.pool r.value
       require (visible v.strtab r.value (name.size+1)) "ambiguous runtime SONAME"
       return name
-  withNamedInput b none fun dyn _ pool => do
-    let names := nameLines 14 pool (← queryWords (Header.format b) (dyn.file.bytes b))
-    return (← names.mapM id).getLast?
+  Named.soname b
 
 def confirmSoname (b name : ByteArray) : E Unit := do
   let named ← soname b

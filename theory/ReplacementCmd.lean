@@ -15,6 +15,8 @@ private def argument (name : Bytes) : IO Bytes :=
 
 private structure Request where
   printNeeded : Bool := false
+  printSoname : Bool := false
+  soname : Option Bytes := none
   remove : List Bytes := []
   add : List Bytes := []
   pairs : List (Bytes × Bytes) := []
@@ -32,6 +34,11 @@ private def parse (req : Request) : List Bytes → IO Request
     else if word == "--replace-needed".toUTF8 then
       let old :: fresh :: tail := rest | throw <| IO.userError "missing replacement arguments"
       parse {req with pairs := (old,fresh) :: req.pairs} tail
+    else if word == "--set-soname".toUTF8 then
+      let name :: tail := rest | throw <| IO.userError "missing SONAME"
+      parse {req with soname := some (← argument name)} tail
+    else if word == "--print-soname".toUTF8 then
+      parse {req with printSoname := true} rest
     else if word == "--print-needed".toUTF8 then
       parse {req with printNeeded := true} rest
     else if word == "--output".toUTF8 then
@@ -43,20 +50,34 @@ private def parse (req : Request) : List Bytes → IO Request
 def replacementMain (args : List Bytes) : IO UInt32 := do
   try
     let req ← parse {} args
-    unless (req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
-      throw <| IO.userError "usage: patchelf-theory [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
+    unless (req.printSoname || req.soname.isSome || req.printNeeded || !req.remove.isEmpty || !req.pairs.isEmpty || !req.add.isEmpty) && !req.files.isEmpty && (req.output.isNone || req.files.length == 1) do
+      throw <| IO.userError "usage: patchelf-theory [--print-soname] [--set-soname NAME] [--print-needed] [--remove-needed NAME] [--replace-needed OLD NEW] [--add-needed NAME] [--output FILE] INPUT"
     for file in req.files.reverse do
       let src ← readFile file
-      if req.printNeeded then
-        let stdout ← IO.getStdout
-        for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines src) do
-          stdout.write ((← IO.ofExcept line).push 10)
       let step (name : String) (skip : Bool) (edit : Bytes → Option Bytes) (bytes : Bytes) : IO Bytes := do
         if skip then return bytes
         let some out := edit bytes
           | throw <| IO.userError (name ++ " has no representation in the supported ELF domain")
         return out
-      let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) src
+      let mut b := src
+      if req.printSoname || req.soname.isSome then
+        IO.ofExcept (Editor.Header.check src)
+        let f := Editor.Header.format src
+        let ph ← IO.ofExcept (Editor.Header.tableSpec src true)
+        unless ph.stride == f.stride true && ph.pos + ph.stride * ph.count ≤ src.size do
+          throw <| IO.userError "invalid program header table"
+        if (← IO.ofExcept (f.read src 16 2)) == 3 then
+          let old ← IO.ofExcept (Editor.Dynamic.Named.soname src)
+          if req.printSoname then
+            if let some name := old.filter (!·.isEmpty) then (← IO.getStdout).write (name.push 10)
+          if let some name := req.soname then
+            b ← step "SONAME" false (ElfTheory.Addition.setSoname? · name) src
+        else discard <| IO.ofExcept (Editor.Section.scope src)
+      if req.printNeeded then
+        let stdout ← IO.getStdout
+        for line in ← IO.ofExcept (Editor.Dynamic.Named.neededLines b) do
+          stdout.write ((← IO.ofExcept line).push 10)
+      let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
       let renamed ← step "replacement" req.pairs.isEmpty
         (ElfTheory.TableReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
       let out ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed

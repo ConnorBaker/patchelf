@@ -51,7 +51,7 @@ theorem neededLines_source (src dyn pool : ByteArray) (f : Format) (xs : List Wo
     (live : ∀ r ∈ xs, r.1 ≠ 0) (cells : ∀ j (h : j < xs.length), cellAt f dyn j = .ok xs[j])
     (stop : n = 0 ∨ ∃ value, cellAt f dyn xs.length = .ok (0,value)) :
     neededLines src = .ok (neededNames pool xs) := by
-  simp only [neededLines, Named.neededLines,queryWords,input,bind,Except.bind,extent]
+  simp only [neededLines, Named.neededLines,Named.lines,queryWords,input,bind,Except.bind,extent]
   rw [scan_skip _ _ _ _ 0 [] live (by simpa using cells) false]
   simp only [Nat.zero_add,List.append_nil]
   cases n with
