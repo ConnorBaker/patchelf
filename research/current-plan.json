@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T04:25:20Z",
+  "updated_utc": "2026-11-26T04:41:06Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,26 +131,24 @@
     }
   },
   "current_gate": {
-    "status": "Active. The native at 891e adds a source-qualified in-place construction. Its named-section counterexample and the one-byte-gap packages prevent selecting it for upstream parity.",
-    "next_action": "Derive the ordinary dependency operation from the combined named, linked, runtime and separately enrolled original observations. Exercise the compact file and the actual upstream big-dynstr replacement. Measure the reachable command and whole theory at their tested guarantees.",
+    "status": "34073d182 solves ordinary name replacement with shared words and changeable table bounds/origins on a sectioned ELF64 domain. It passes the pinned replacement script at a larger whole cost. General row-count edits, comparable full-command concision and upstream parity remain open.",
+    "next_action": "Derive a shared interpretation of the ordered active row sequence for named listing and a count-changing command. Use the official ADD/REMOVE consumer and retained startup observations to decide what can replace the two row scans and existing specialized row mutation.",
     "active_derivation": {
-      "question": "When an ELF table can change location or extent, how do its original consumers determine the required contents and references, and which original resources suffice to realize that edit?",
-      "meaning": "Change ordered dependency and provider names. Retain selected original paths, exported readers and separately promised storage. Identify the source-selected addresses before interpreting any alternative layout. Keep the stronger all-old-index mapping an explicit optional contract.",
-      "available": "The fixed-size inverse and source theorem accept a retention policy. A three-line research instance solves the pathless case if it may reuse old unreferenced bytes. Two equal-file-size layouts preserve every original index on the tagged compact case. The archived alternative transports the joined pool and needs an unrelated RUNPATH. The moved-RELA output satisfies all four ordinary output conditions on both tagged and pathless inputs, checked through the Lean readers.",
-      "deliverable": "An executable construction and source-success law using the same file readers before and after. Apply it through ordinary dependency replacement, retain the previous successful domain, and compare its scope and total cost with the existing fixed-routing inverse. Keep any storage promise separate from the package observation that justifies it.",
+      "question": "What is the compositional meaning of changing the number of active ELF dynamic entries while preserving original subscribers, and can that interpretation retire both the role scanner and a command-specific mutation?",
+      "meaning": "An active ELF dynamic table denotes an ordered sequence of entries up to DT_NULL. Remove and add affect occurrences and order; the same final sequence may have several physical placements. Spell out when the named/linked/loader and startup readers observe it.",
+      "available": "The ordinary replacement command solves shared name and table-binding equations for a fixed roster. Named printing still traverses the rows separately; earlier insertion, cache and deletion studies already show why raw moves can affect debugger writes or subsequent command phases.",
+      "deliverable": "One shared interpretation and executable inversion of the active row sequence, exercised by a public count-changing request with source-qualified success; measure which existing reader, inverse and proof it replaces at equal guarantees.",
       "discriminators": [
-        "Same compact source with and without tag 29. Original index 23 and original VA 599 may or may not be explicitly retained. The expected dependency and native provider call are the same.",
-        "Two admissible index-preserving layouts give different old-address observations at VA 817 and at the old relocation record. On a different package freshly reselecting the output roster erased its original observer at VA 692.",
-        "Whole-source cost versus the existing inverse, including the proof of publication on originally qualified inputs."
+        "plain-needed.sh passes its initial print, then needs ADD followed by REMOVE. replace-add-needed.sh additionally needs SONAME and combined ADD/REPLACE.",
+        "A missing terminator after valid prefixes distinguishes print from strict edit. A preserved source DT_DEBUG or program-header subscriber distinguishes two otherwise equal row sequences after startup.",
+        "Record total reachable and maintained size at matched behavior; compare any new parser against the existing named/loaded consumers and quantify retired code."
       ],
       "evidence": [
-        "../theory/ElfTheory/Replacement.lean",
-        "denotation/tests/growth/needed-prefix.md",
-        "denotation/tests/growth/RetainedAddress.lean",
+        "../theory/tests/upstream-suite.json",
         "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
-        "denotation/tests/growth/within-original-file.py"
+        "compact-editor/filtered-rows/loader-choice.md"
       ],
-      "status": "In-place bound changes reach argv on 891e. A fresh named-section observation refutes the public contract. Geometry with a new pool origin and an independent named reader are under implementation."
+      "status": "Open. The two current row readers share leaf selection and lookup; their correspondence is tested and has no general Lean theorem."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1283,7 +1281,103 @@
       },
       "observed": "Two stock GNU libraries admit libold.so → box with no file growth. Pools 33→37 and 27→31. Both return 79, 46, 7 after relocation. A second pair of requested names uses indices 48 and 51 for libfoo.so and foo.so, requiring ten bytes in a sixteen-byte gap. A mapped object reading the changed DT_STRSZ byte vetoes the edit and its neighboring byte allows it. RUNPATH uses the same role inverse in a test entry. Host ls output matches the predecessor byte for byte.",
       "official": "The 891e command fails replace-needed.sh at --print-needed and replace-add-needed.sh at --set-soname. In isolation it succeeds on the official suffix, refuses both absent-name edits on big-dynstr (one byte of slack).",
-      "refutation": "On an original with matching loader and upstream named readings, shadowing .dynstr yields a successful output where the loader reads box and pinned upstream prints red. Same original index, distinct tables."
+      "refutation": "On an original with matching loader and upstream named readings, shadowing .dynstr yields a successful output where the loader reads box and pinned upstream prints red. Same original index, distinct tables.",
+      "source": "8ef37a4225d72c59d8105e68899e95d2306e7fb5"
+    },
+    "completed_table_binding": {
+      "question": "When an ELF table can change location or extent, how do its original consumers determine the required contents and references, and which original resources suffice to realize that edit?",
+      "source": "34073d182b2177fed3923cfba79bf7b6b89d6ec5",
+      "native_sha256": "b09fefb86f19ddbf408db1cd9759b99b95345e4b556b2430b24a56f348a0144e",
+      "upstream": "../theory/tests/upstream-suite.json",
+      "equation": "For each elected consumer and original index word, read the requested role on the original. A shared operand must spell each role-specific requested value in the table that consumer elected. Equal starts permit the minimum bound for the common lookup. Retaining the index meaning of every old position requires the maximum original extent as a prefix at the chosen origin. Keep the enrolled auxiliary and original-location observations.",
+      "input": "For the supported sectioned ELF64 little-endian domain, elect original declarations plus readable placement. Hold their source readings on the proposed geometry, including objects touching changed scalar words. A finite assignment of word and terminated spelling bytes must be compatible before materializing the name edit. The fixed winner retains priority. The same inverse operates at either candidate origin.",
+      "file_theorem": "TableReplacement.edit_realizes proves existence of actual public file result, equal length, transformed freshly observed role sequence and unchanged ordinary auxiliary interpretation. grow_realizes also preserves the old physical and freshly copied prefix and targeted auxiliary readings. A numeric witness for original capacity avoids invoking the file solver. The output-byte operation is pure; IO publication and exact stdout are separate.",
+      "sources": [
+        "../theory/ElfTheory/TableReplacement.lean",
+        "../theory/ElfTheory/TableExtent.lean",
+        "../theory/ElfTheory/NeededRead.lean",
+        "../theory/ElfTheory/LinkedOwners.lean",
+        "../theory/ElfTheory/PoolUses.lean",
+        "../editor/Editor/NamedDynamic.lean"
+      ],
+      "adversarial": [
+        "Real loader and upstream named reader read the same old spelling and different new spellings under 8ef37a422. Final denies incompatible red/box, admits both-compatible box, and admits a deliberately independent red which must stay red. The third case advances the runtime dependency even where upstream performs a no-op. Independent named DYNAMIC word locations can cause refusal.",
+        "Moving the table on the 67496-byte compact program retained the old pool, changed provider 31→79 and retained old.so=46. A separate arbitrary read at VA 817 changed 0→99. Generic process equivalence is outside the file theorem.",
+        "On two inputs with 33 and 37 byte table bounds, the original longer table already contains box at 33. Ordinary growth succeeds with a 41-byte binding and a moved pool. Equalizing both to 37 plus choosing offset 33 is another working same-origin layout. The computed suffix budget is sufficient on the qualified domain and can overestimate.",
+        "An object at the low byte of DT_STRSZ vetoed a working provider change; the adjacent original zero byte permitted that change. A source with a one-byte gap still permits the compact and upstream edits by moving the binding.",
+        "Named printing and the role reader share section election and spelling. Their row traversals differ in representation and exhaustion behavior. The declared file theorem is not a proof about the upstream binary or the native stdout stream.",
+        "The fixed_success lemma preserves the exact winning current fixed-policy output. Historical comparisons use shared current readers and require equal original bounds. An earlier success can become a refusal when the missing named reading is enrolled."
+      ],
+      "verification": {
+        "sdk": "4.36.0-rc2",
+        "clean_build": "Final default 92-job SDK build from project sources and independent clean directory produced identical SHA256. All four Lean replays, ten Python suites and two fresh kernel checks passed. The broad editor retained its 37-statement audit and axiom sets.",
+        "host_ls": {
+          "source": "fd9344759be2490eb7f1053ac1bb52924bc54695c420a973b9875bb60863d427",
+          "output": "5ed83f8962b2a13fceeb5a5021aa3fee7da4bad1126d102df970a8d0751cd833",
+          "size": 199464,
+          "observed": "Both NEEDED and GNU verneed became box.so. Output bytes matched 308f. Moved ls -Z yielded ? payload, withdrawal exited 127."
+        },
+        "upstream": {
+          "cpp": [
+            65,
+            0,
+            10
+          ],
+          "theory": [
+            4,
+            62,
+            9
+          ],
+          "order": [
+            "pass",
+            "fail",
+            "skip"
+          ],
+          "strict_role": "Of the four green theory entries, only replace-needed.sh exercises the implemented transformation. See the receipt for the others."
+        },
+        "sdk_sources": [
+          "https://github.com/leanprover/lean4/blob/v4.36.0-rc2/src/Std/WP/Monad/Instances.lean",
+          "https://github.com/leanprover/lean4/blob/v4.36.0-rc2/src/Init/Core.lean"
+        ],
+        "nixpkgs": {
+          "package_bin": "/nix/store/j9a98d3bs0wjwg0v4hrz8kfsmrxgdg7c-xz-5.8.4-bin/bin/xz",
+          "private_provider": "/nix/store/linhs507yd8g96sxp5n0lg8x211xxn18-xz-5.8.4/lib/liblzma.so.5.8.4",
+          "source": "4d4c073c58a14b874a578fdd4729343669a00d9d3c7d2c76db58793f2c8dd89d",
+          "output": "adbe32e6ebcd86084ddb398cf8d44fa08805476f6c3c95437745ee1fef5d1b69",
+          "file_bytes": 153632,
+          "request": "--replace-needed liblzma.so.5 qxz",
+          "observation": "Writable copy of xz in a moved prefix, LD_LIBRARY_PATH at private lib. NEEDED and verneed elected qxz. Loader checked XZ_5.6.0, XZ_5.2, XZ_5.4, XZ_5.0 against it. Both xz -dc outputs matched on 10794 decompressed bytes (SHA b7fb3b3908f56a663ee11555cd174057e0afeee70e6062e5d9d40c58b684b7fb). Withdrawal exited 127. Four bytes changed in the original pool."
+        },
+        "conda": {
+          "package": "conda-forge/linux-aarch64 zstd-1.5.7-h85ac4a6_6",
+          "archive_sha256": "569990cf12e46f9df540275146da567d9c618c1e9c7a0bc9d9cfefadaed20b75",
+          "source": "6f68ff324437927f5451d5d1d905141c778051508e96439adbb54c5482c33a0a",
+          "output": "51d8b881efb318961276c8a7eac60e07f1ca5849b9762394b6c3a604bd3bb6be",
+          "file_bytes": 288848,
+          "request": "--replace-needed libzstd.so.1 qz.so",
+          "observation": "Copied binary and provider, retained $ORIGIN/../lib, moved the prefix, only PATH and LC_ALL=C. Print/readelf elected qz.so. Withdrawing it exited 127. DT_STRTAB and DT_STRSZ stayed fixed.",
+          "independent_runs": [
+            "30652 input bytes compressed to 339 identical bytes SHA f484830677fed3b860c39f9b2a2f9b28ec239ae82606e25b05d909c64e49ef30 and decompressed exactly",
+            "35256 bytes: ASCII line patchelf relocatable Conda package plus newline repeated 1000 times, then bytes 0 through 255. Both zstd -qc outputs had 314 bytes SHA 2fc3ee115efe3481fdb8d5a935e4b08aaf5f262c1853a96db1947a1f0f651d87. zstd -dqc recovered the input."
+          ]
+        }
+      },
+      "cost": {
+        "local_lean_all": 2378,
+        "reachable_local_lean": 1969,
+        "reachable_reused_project_lean": 1097,
+        "native_cpp": 120,
+        "reachable_total": 3186,
+        "complete_total": 3595,
+        "previous_complete_total": 2946,
+        "delta": 649,
+        "lake_and_pin": 30,
+        "python_and_lean_replay_lines": 1416,
+        "historical_test_helper_lines": 536,
+        "imports": "Lean Core/Std, nine existing or shared project modules. No Mathlib runtime import.",
+        "bytes_with_reuse_and_adapter": 180869
+      },
+      "reuse": "Reused section election, bounded string lookup, splitWrite, scheduled view homomorphism, finite List.findSome?, core lawful boolean equality, Option bind laws and grind. For Option, WP with a true success postcondition and false failure postcondition characterizes isSome. It cannot manufacture a consistent ELF byte assignment. Mathlib Option.map₂ still evaluates both queries. A single shared object scan would need a success-projection theorem because enrolling extra objects can make the augmented reader fail."
     }
   },
   "research_plan": {

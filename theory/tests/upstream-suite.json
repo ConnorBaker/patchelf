@@ -1,0 +1,151 @@
+{
+  "theory_source": "34073d182b2177fed3923cfba79bf7b6b89d6ec5",
+  "theory_native_sha256": "b09fefb86f19ddbf408db1cd9759b99b95345e4b556b2430b24a56f348a0144e",
+  "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
+  "upstream_native_sha256": "d7b1bffb3303224efd4a4c0acf127d61237fb33133c0f123135c4df31f857ed7",
+  "host": "aarch64 Linux",
+  "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "sdk": "Lean 4.36.0-rc2",
+  "build": [
+    "git archive the pinned upstream revision into a temporary directory",
+    "sh bootstrap.sh",
+    "./configure",
+    "make -C src -j4",
+    "make -C tests -j4 check",
+    "replace src/patchelf with the theory executable, remove prior .trs results and repeat make -C tests -j4 check"
+  ],
+  "upstream": {
+    "TOTAL": 75,
+    "PASS": 65,
+    "FAIL": 0,
+    "SKIP": 10,
+    "ERROR": 0
+  },
+  "theory": {
+    "TOTAL": 75,
+    "PASS": 4,
+    "FAIL": 62,
+    "SKIP": 9,
+    "ERROR": 0
+  },
+  "distinct_scripts": 74,
+  "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
+  "counts_by_pair": {
+    "C++ PASS / Lean FAIL": 60,
+    "C++ SKIP / Lean SKIP": 9,
+    "C++ PASS / Lean PASS": 4,
+    "C++ SKIP / Lean FAIL": 1
+  },
+  "scripts_by_result": {
+    "C++ PASS / Lean FAIL": [
+      "add-debug-tag.sh",
+      "add-rpath.sh",
+      "args-from-file.sh",
+      "basic-flags.sh",
+      "big-dynstr.sh",
+      "build-id.sh",
+      "build-resolution-cache-edits.sh",
+      "build-resolution-cache-no-pie.sh",
+      "build-resolution-cache-search-hint.sh",
+      "build-resolution-cache-stale.sh",
+      "build-resolution-cache-symtab.sh",
+      "build-resolution-cache.sh",
+      "change-abi.sh",
+      "contiguous-note-sections.sh",
+      "empty-note.sh",
+      "endianness.sh",
+      "force-rpath.sh",
+      "grow-file.sh",
+      "invalid-elf.sh",
+      "modify-execstack.sh",
+      "no-dynamic-section.sh",
+      "no-gnu-hash.sh",
+      "no-rpath-alpha.sh",
+      "no-rpath-amd64.sh",
+      "no-rpath-armel.sh",
+      "no-rpath-armhf.sh",
+      "no-rpath-hurd-i386.sh",
+      "no-rpath-i386.sh",
+      "no-rpath-ia64.sh",
+      "no-rpath-kfreebsd-amd64.sh",
+      "no-rpath-kfreebsd-i386.sh",
+      "no-rpath-mips.sh",
+      "no-rpath-mipsel.sh",
+      "no-rpath-pie-powerpc.sh",
+      "no-rpath-powerpc.sh",
+      "no-rpath-s390.sh",
+      "no-rpath-sh4.sh",
+      "no-rpath-sparc.sh",
+      "no-rpath.sh",
+      "output-flag.sh",
+      "phdr-corruption.sh",
+      "pht-collision.sh",
+      "plain-needed.sh",
+      "preserve-init.sh",
+      "print-execstack.sh",
+      "property-rewrite.sh",
+      "rename-dynamic-symbols.sh",
+      "repeated-updates.sh",
+      "replace-add-needed.sh",
+      "set-empty-rpath.sh",
+      "set-interpreter-long.sh",
+      "set-interpreter-same.sh",
+      "set-interpreter-short.sh",
+      "set-rpath-library.sh",
+      "set-rpath.sh",
+      "shared-rpath.sh",
+      "shrink-rpath-with-allowed-prefixes.sh",
+      "shrink-rpath.sh",
+      "soname.sh",
+      "too-many-strtab.sh"
+    ],
+    "C++ SKIP / Lean SKIP": [
+      "executable-header-rewrite.sh",
+      "executable-page-growth.sh",
+      "header-load-pht-growth.sh",
+      "large-page-dynamic.sh",
+      "remove-rld-map-rel.sh",
+      "set-rpath-rel-map.sh",
+      "short-first-segment.sh",
+      "strip-gap-rewrite.sh",
+      "zsh-completion.sh"
+    ],
+    "C++ PASS / Lean PASS": [
+      "overlapping-segments-after-rounding.sh",
+      "plain-fail.sh",
+      "plain-run.sh",
+      "replace-needed.sh"
+    ],
+    "C++ SKIP / Lean FAIL": [
+      "verdef-relocate.sh"
+    ]
+  },
+  "scope": "replace-needed.sh exercises the theory CLI. plain-run and plain-fail execute the input program directly. On this non-x86_64 host the overlapping-segments-after-rounding.sh test body did not run. The historical broad editor has its own release receipt.",
+  "relocated_execution": {
+    "original": "big-dynstr",
+    "original_and_outputs": {
+      "big-dynstr": {
+        "sha256": "267f4c630f578631d84745d9e6ef5fa5ce69e570b17333d3abe0539fb88796f1",
+        "size": 223912
+      },
+      "big-needed": {
+        "sha256": "3847492aa0d4064de9d6215b09b8a47f7da5bed50d4d744cc4f47e0d4d8c420f",
+        "size": 223912
+      },
+      "grow-needed": {
+        "sha256": "0acf6b4ea516e370af50928cb8a310d7b4f8f5eeee84de62351d8fde76458683",
+        "size": 223912
+      },
+      "suffix-needed": {
+        "sha256": "6765cf7156834353140c2fc6eaec4dc0d670e1cea723759aa9fc6f51d0e1a10a",
+        "size": 223912
+      }
+    },
+    "observation": "The original and three output files were copied to a separate directory with the renamed providers. Using LD_LIBRARY_PATH there and LD_BIND_NOW=1 gave identical stdout, stderr and exit 46. Withdrawing only lf.so made the double replacement exit 127.",
+    "first_outside_subset": {
+      "plain-needed.sh": "--add-needed bar.so",
+      "replace-add-needed.sh": "--set-soname libbar.so"
+    }
+  },
+  "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch."
+}
