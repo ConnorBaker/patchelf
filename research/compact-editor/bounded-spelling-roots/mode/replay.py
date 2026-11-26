@@ -72,6 +72,11 @@ print(read(tag),c.c_ubyte.in_dll(p,'marker').value,data.hex())'''
         assert status == stage2 == (1 if delta==0 else 0), (name,status,stage2)
         if not status:
             assert out.read_bytes() == seq.read_bytes() and live(out) == (29,0,new)
+            # Both original representations already admit this spelling.
+            assert public(src,seq,'--set-rpath','at') == joint(src,out,b'at') == 0
+            assert paths(out) == paths(seq) == [(b'RUNPATH',b'at')]
+            assert live(seq) == (29,0,old) and live(out) == (29,0,b'at')
+            print('resident spelling at: original VA still reads',old,'on selected and at on joint')
         print(name,'original VA',hex(tag+delta),'first stage 0, second',stage2,'joint',status,flush=True)
 
 
