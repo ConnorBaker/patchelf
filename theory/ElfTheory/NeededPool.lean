@@ -102,7 +102,7 @@ abbrev writable (l : Layout) (slots : List Slot) := writableBy l slots id
 def readName (src : ByteArray) (pool : Area) (s : Slot) :=
   (Word.readAt src s.1 s.2).bind (Indirect.spelling (pool.bytes src))
 
-private def license (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) : Probe Nat UInt8 × UInt8 → Bool
+def license (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) : Probe Nat UInt8 × UInt8 → Bool
   | (.inl i,b) => i < size && (write i || cell i == b)
   | (.inr k,b) => k == b
 

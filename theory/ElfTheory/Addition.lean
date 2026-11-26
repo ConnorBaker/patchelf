@@ -18,12 +18,12 @@ private def intern (name : ByteArray) : StateT ByteArray Option Nat := fun pool 
 
 /-- Project the requested spellings onto the existing table binding. The new tail
     may be written only where all originally enlisted object and name reads agree. -/
-private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : Option (Writes × List Nat) := do
+private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : Option Writes := do
   let ⟨l,el⟩ ← (VersionOwners.route src).attach
   let ⟨roles,er⟩ ← (VersionOwners.observe src).attach
   let base := TableExtent.original l
-  let (indices,packed) ← (names.mapM intern).run (base.bytes src)
-  if packed.size == base.len then return ([],indices)
+  let (_,packed) ← (names.mapM intern).run (base.bytes src)
+  if packed.size == base.len then return []
   let i : TableReplacement.Input src := ⟨l,el,roles,er,packed.size⟩
   let p ← i.prepare? moved
   let file := p.fields.materialize src i.length
@@ -31,7 +31,7 @@ private def stage? (src : ByteArray) (names : List ByteArray) (moved : Bool) : O
   let keep := p.layout.frame ++ ((PoolUses.queryWith p.sites file.size p.layout).spans file) ++
     ((PoolUses.query file.size p.layout).spans file) ++ [base,⟨p.fields.target.pos,base.len⟩]
   guard (p.fields.target.stop ≤ file.size && preserves file keep ws)
-  return (p.fields.schedule src ++ ws,indices)
+  return p.fields.schedule src ++ ws
 
 inductive Selection where | needed | soname
   deriving DecidableEq
@@ -45,31 +45,11 @@ def Selection.replace (s : Selection) (new old : List α) :=
 private def Selection.dependencies (s : Selection) (requests : List ByteArray) (old : List (List ByteArray)) :=
   match s with | .needed => old.map (ordered requests ++ ·) | .soname => old
 
-private theorem mapM_dropLast {f : α → Option β} {xs : List α} {ys : List β} (h : xs.mapM f = some ys) :
-    xs.dropLast.mapM f = some ys.dropLast := by
-  by_cases empty : xs = []
-  · subst xs; simp at h; subst ys; rfl
-  · have whole := List.dropLast_concat_getLast empty
-    rw [← whole] at h
-    cases a : xs.dropLast.mapM f <;> cases b : f (xs.getLast empty) <;>
-      simp [List.mapM_append,List.mapM_cons,a,b] at h
-    subst ys; simp
-
-private theorem Selection.spells (s : Selection) (new : xs.mapM f = some ns) (old : ys.mapM f = some os) :
-    (s.replace xs ys).mapM f = some (s.replace ns os) := by
-  cases s <;> simp [replace,List.mapM_append,new,old,mapM_dropLast old]
-
 private theorem values_filter (tag : Nat) (rs : List Removal.Row) :
     NeededRead.values rs tag = (rs.filter (fun r => r.1 == tag)).map Prod.snd := by
   induction rs with
   | nil => rfl
   | cons r rs ih => rcases r with ⟨k,v⟩; by_cases h : k = tag <;> simp_all [NeededRead.values]
-
-private def common (tables : List ByteArray) (name : ByteArray) (preferred : Nat) : Option Nat := do
-  if tables.all (fun t => Indirect.spelling t preferred == some name) then return preferred
-  let first :: rest := tables | none
-  guard (tables.all fun t => (StringPool.stored t name).isSome)
-  Indirect.choose? first name (fun i => rest.all fun t => Indirect.spelling t i == some name)
 
 private def occupants (tag : Nat) : List Removal.Row → List Nat → List Removal.Row
   | [], is => is.map (tag,·)
@@ -100,6 +80,84 @@ private theorem projections (tag : Nat) (rs : List Removal.Row) (indices : List 
     · obtain ⟨n,f⟩ := ih indices
       simp [occupants,dep,cons,n,List.filter_cons,f]
 
+/-- Existing selected rows and then rows starting at the old stop hold the result. -/
+def Selection.word (s : Selection) (o : Removal.Original src) : Nat → Nat :=
+  let live := o.rows.dropLast
+  let slots := (live.zipIdx.filter fun (r,_) => r.1 == s.tag).map Prod.snd
+  fun j => o.root.named.file.pos + (2*(slots[j]?.getD (live.length+(j-slots.length)))+1)*o.root.f.width
+
+private abbrev cell (b : ByteArray) (i : Nat) := b[i]?.getD 0
+
+private def hasSpelling (t name : ByteArray) (i : Nat) :=
+  (Spelling.requirements 0 t.size i name).any fun q => q.all fun (p,b) => p.read (cell t) == b
+
+private theorem matches_iff : hasSpelling t n i ↔ Indirect.spelling t i = some n := by
+  have same := Spelling.pool_file t 0 t.size (by omega)
+  simp at same
+  rw [← show Spelling.atIndex 0 t.size i (cell t) = Indirect.spelling t i by
+    rw [Spelling.atIndex]; exact congrArg (fun b => Indirect.spelling b i) same,Spelling.at_iff]
+  cases h : Spelling.requirements 0 t.size i n <;> simp [hasSpelling,h,Coordinates.Satisfies,Prod.forall]
+
+/-- Which representations of this resident operand respect its original subscribers? -/
+def wordFits (src : ByteArray) (held : List Area) (width pos i : Nat) :=
+  i < 256^width && (Word.requestAt pos i width).all (NeededPool.license src.size (cell src)
+    (fun j => !held.any (fun a => a.pos ≤ j && j < a.stop)))
+
+def resident? (src : ByteArray) (held : List Area) (width pos : Nat) (tables : List ByteArray) (want : ByteArray → ByteArray) :=
+  let limit := (tables.headD .empty).size
+  let views := tables.map fun t => (t,want t)
+  ((Word.readAt src pos width).toList ++ List.range limit).find? fun i =>
+    i < limit && views.all (fun (t,n) => hasSpelling t n i) && wordFits src held width pos i
+
+theorem resident_iff : (resident? src held width pos tables want).isSome ↔
+    ∃ i < (tables.headD .empty).size, (∀ t ∈ tables, Indirect.spelling t i = some (want t)) ∧ wordFits src held width pos i := by
+  simp only [resident?,List.find?_isSome,List.mem_append,List.mem_range,Bool.and_eq_true,
+    decide_eq_true_eq,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff]
+  grind
+
+/-- A retained source index or a requested literal. The file entry requires each
+    original selected index to decode in every participating bounded pool. -/
+abbrev Goal := Nat ⊕ ByteArray
+def meaning (t : ByteArray) (g : Goal) := g.elim (fun i => (Indirect.spelling t i).getD .empty) id
+abbrev Assignment (ts : List ByteArray) (gs : List Goal) :=
+  {is : List Nat // ∀ t ∈ ts, is.mapM (Indirect.spelling t) = some (gs.map (meaning t))}
+
+/-- Each original offset retains its meaning in each table; each literal changes it.
+    The chosen representation carries those readings through the entire sequence. -/
+def assign (src : ByteArray) (held : List Area) (w : Nat) (word : Nat → Nat) (ts : List ByteArray)
+    (j : Nat) : (gs : List Goal) → Option (Assignment ts gs)
+  | [] => some ⟨[], by simp⟩
+  | g :: gs => do
+    let ⟨i,hit⟩ ← (resident? src held w (word j) ts (meaning · g)).attach
+    let ⟨is,rest⟩ ← assign src held w word ts (j+1) gs
+    return ⟨i :: is,by
+      have ok := List.find?_some hit
+      simp only [Bool.and_eq_true,List.all_map,Function.comp_apply,List.all_eq_true,matches_iff] at ok
+      intro t m; simp [List.mapM_cons,ok.1.2 t m,rest t m]⟩
+
+/-- Source witnesses suffice to obtain indices with their per-table meanings.
+    The file entry supplies the row addresses and licenses their joint serialization. -/
+theorem assign_of_resident {word : Nat → Nat} {gs : List Goal} (h : ∀ x ∈ gs.zipIdx j, ∃ i < (ts.headD .empty).size,
+    (∀ t ∈ ts, Indirect.spelling t i = some (meaning t x.1)) ∧ wordFits src held width (word x.2) i) :
+    (assign src held width word ts j gs).isSome := by
+  induction gs generalizing j with
+  | nil => rfl
+  | cons g gs ih =>
+    obtain ⟨i,hit⟩ := Option.isSome_iff_exists.mp (resident_iff.mpr (h (g,j) (by simp)))
+    have tail := ih (j := j+1) fun x hx => h x (by simp [hx])
+    obtain ⟨as,rest⟩ := Option.isSome_iff_exists.mp tail
+    simp [assign,hit,rest,Option.attach]
+
+private theorem wanted_names (s : Selection) (t : ByteArray) (ns : List ByteArray) (old : List Nat)
+    (h : old.mapM (Indirect.spelling t) = some os) :
+    (s.replace (ns.map Sum.inr) (old.map Sum.inl)).map (meaning t) = s.replace ns os := by
+  have m := Removal.mapM_image (g := fun i => some ((Indirect.spelling t i).getD .empty)) (op := id) h
+    (fun i _ v eq => by simp [eq])
+  have oldRead : old.map (fun i => (Indirect.spelling t i).getD .empty) = os := by
+    simp only [←Option.pure_def,List.mapM_pure,List.map_id] at m
+    exact Option.some.inj m
+  cases s <;> simp [Selection.replace,meaning,List.map_map,Function.comp_def,List.map_dropLast,oldRead]
+
 /-- Source reads, new spellings and the stopped row encoding, before publication. -/
 structure Input (src : ByteArray) (requests : List ByteArray) (which := Selection.needed) where
   original : Removal.Original src
@@ -123,19 +181,21 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
   let tag := which.tag
   let ⟨before,known⟩ ← (Removal.roleNames tag orig.tables orig.rows).attach
   let ns := ordered requests
-  let resident := ns.mapM (fun n => common orig.tables n 0)
-  let (stage,preferred) ← resident.map ([],·) <|> stage? src ns moved
+  let held ← Removal.protected? src orig.root orig.rows orig.rows
+  let goals := fun rows => which.replace (ns.map Sum.inr) ((NeededRead.values rows tag).map Sum.inl)
+  let solve := fun {file : ByteArray} (o : Removal.Original file) =>
+    assign src held orig.root.f.width (which.word orig) o.tables 0 (goals o.rows)
+  let binding : Writes → Option ((ws : Writes) × (o : Removal.Original (emit src ws)) × Assignment o.tables (goals o.rows)) := fun ws => do
+    let o ← Removal.original? (emit src ws)
+    return ⟨ws,o,← solve o⟩
+  let ⟨stage,o,indices,answers⟩ ← (solve orig).map (fun is => ⟨[],orig,is⟩) <|> ((stage? src ns moved).bind binding)
   let file := emit src stage
-  let o ← Removal.original? file
-  let indices ← ns.zipWithM (common o.tables) preferred
   if source : file.size = src.size ∧ o.root.named.file = orig.root.named.file ∧
       o.root.runtime.va = orig.root.runtime.va ∧ o.lines = orig.lines ∧
-      (∀ t ∈ o.tables, indices.mapM (Indirect.spelling t) = some (ordered requests)) ∧
       LoadMapping.agrees orig.root.programs o.root.programs then
     if prior : Removal.roleNames tag o.tables o.rows = some before then
       let old := o.rows.dropLast
-      let desired := which.replace indices (NeededRead.values o.rows tag)
-      let live := occupants tag old desired
+      let live := occupants tag old indices
       let f := o.root.f
       let table := o.root.named.file.bytes file
       let (_,term) ← (Named.cellAt f table live.length).toOption
@@ -146,16 +206,17 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
         have declared (p : Removal.Row → Bool) (apart : ∀ i, p (tag,i) = false) (null : ∀ i, p (0,i) = false) :
             after.filter p = o.rows.filter p := by
           obtain ⟨all,z,shape,_,_,_⟩ := scanned o.scan
-          have kept := (projections tag old desired p apart).2
+          have kept := (projections tag old indices p apart).2
           simpa [after,live,old,shape,null] using kept
         have keys : Removal.key after = Removal.key o.rows :=
           declared (fun r => r.1 == 5 || r.1 == 10) (by intro i; cases which <;> rfl) (by intro i; rfl)
         have selected : Removal.roleNames tag o.tables after = some (before.map (which.replace (ordered requests))) := by
-          have val := (projections tag old desired (fun _ => false) (by simp)).1
-          have ix : NeededRead.values after tag = desired := by
+          have val := (projections tag old indices (fun _ => false) (by simp)).1
+          have ix : NeededRead.values after tag = indices := by
             cases which <;> simpa [after,NeededRead.values,List.filterMap_append,live,tag,Selection.tag] using val
           unfold Removal.roleNames; rw [ix]
-          exact Removal.mapM_image prior fun t m _ prev => which.spells (source.2.2.2.2.1 t m) prev
+          exact Removal.mapM_image prior fun t m os found =>
+            (answers t m).trans (congrArg some (wanted_names which t ns _ found))
         have needed : Removal.names o.tables after = some (which.dependencies requests orig.lines) := by
           cases which with
           | needed =>
@@ -168,7 +229,7 @@ def input? (src : ByteArray) (requests : List ByteArray) (moved : Bool) (which :
             change Removal.roleNames 1 o.tables after = some orig.lines
             unfold Removal.roleNames; rw [vals,←source.2.2.2.1]
             exact o.nameRead
-        return ⟨orig,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2.2,_,after,encoded,
+        return ⟨orig,before,known,stage,o,source.1,⟨source.2.1,source.2.2.1⟩,source.2.2.2.2,_,after,encoded,
           keys,selected,needed⟩
       else none
     else none
