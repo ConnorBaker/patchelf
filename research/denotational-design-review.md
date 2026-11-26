@@ -1,5 +1,11 @@
 # Reviewing an ELF transformation
 
+## Can a file edit choose the same index for every consumer?
+
+On a linked AArch64 package, index 23 supplies both an eight-byte NEEDED operand and a four-byte GNU version-owner operand. Replacing `libold.so` by `libnew.so` in the original pool and setting the two operands to an existing spelling both switch the owner and the dependency and call the new provider (79). Reading the original virtual address 0x28f in a fresh process returns `libnew.so` after the former and `libold.so` after the selected command at `816c2a5c4`. Pinned upstream returns a string of 28 `Z` bytes at that address. An operation can promise that original-address reading by enrolling it. The two declared name readings alone leave the choice open. [Versioned package replay](denotation/tests/growth/original-spelling.py) · [Meaning of string-table indices](https://gabi.xinuos.com/elf/04-strtab.html)
+
+On another DSO, a section label and a RUNPATH share index 244. The same-index change selects the new library, yet it renames section 14. Upstream reports success and its next `--print-rpath` fails to find `.dynamic`. The elected-label experiment keeps the section name and uses index 302 for the path. With the RUNPATH at index 87, the original slot can represent the request while preserving all 21 labels. Swapping these inputs refutes both wholesale protection of the table and unconditional reuse of the old slot. [Paired runs and independent reads](compact-editor/bounded-spelling-roots/README.md)
+
 ## When does removing a path release a package dependency?
 
 With the old provider admitted as a derivation input, Nix registered it after the editor at `1e1c45d7f` changed an unshared RUNPATH. Upstream released it. Holding the ELF bytes fixed and omitting the provider from the inputs gave zero references. Both editors retained the input when SONAME still used it. Keeping every suffix of the original string table mathematically fixes every original byte. A constructor that retires a spelling needs the particular live suffixes. [Actual Nix registration](../theory/tests/nix_rpath_refs.py) · [All-suffix theorem](../theory/ElfTheory/Indirect.lean) · [Fitting-string theorem](../editor/Editor/StringPool.lean)

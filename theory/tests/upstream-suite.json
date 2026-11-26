@@ -1,8 +1,8 @@
 {
-  "theory_source": "816c2a5c48f6a5db2cfbc369f8618485fffcb0a5",
-  "theory_native_sha256": "eb1cdf44005615de2a39983357e77b4baad186c2dee33a7da15154ed54c82142",
+  "theory_source": "88c50dad0cc833b50bf22f5b4fe61c942e52c19f",
+  "theory_native_sha256": "5c3fbedff6821a0ae3a65a066165acd1902668030eba26da431a01c657b87671",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "af4c44a4c944380998744fcf497a2c74989b77d92c443af9b36fa6092ab8a627",
+  "upstream_native_sha256": "af0b55a27609f661e17403baa2f3fda8da13488dc762c809a5fc0ab4dccea82f",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -122,7 +122,7 @@
   },
   "scope": "The fitting constructor preserves all 75 outcomes of the previous 18/48/9 path command. That command had gained nine entries over the 9/57/9 dependency and SONAME editor. no-dynamic-section.sh prints only; set-empty-rpath.sh exercises the empty request.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "47c555be3:theory/tests/upstream-suite.json",
+  "previous_receipt": "39781ddd6:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -605,5 +605,205 @@
         "bytes": 633820
       }
     }
+  },
+  "bounded_names": {
+    "source": "88c50dad0cc833b50bf22f5b4fe61c942e52c19f",
+    "native": "5c3fbedff6821a0ae3a65a066165acd1902668030eba26da431a01c657b87671",
+    "cost": {
+      "local": {
+        "files": 24,
+        "lines": 3395,
+        "bytes": 180456
+      },
+      "shared": {
+        "files": 14,
+        "lines": 1574,
+        "bytes": 78646
+      },
+      "all_local": {
+        "files": 30,
+        "lines": 3805,
+        "bytes": 201129
+      },
+      "reachable": {
+        "files": 39,
+        "lines": 5089,
+        "bytes": 264068
+      },
+      "maintained": {
+        "files": 45,
+        "lines": 5499,
+        "bytes": 284741
+      },
+      "replays": {
+        "files": 35,
+        "lines": 3200,
+        "bytes": 157911
+      },
+      "both_products_and_proofs": {
+        "files": 100,
+        "lines": 11466,
+        "bytes": 636337
+      }
+    },
+    "previous_maintained_lines": 5474,
+    "complete_with_original_geometry_proof_lines": 5739,
+    "original_geometry_research_lean_lines": 240,
+    "replays": {
+      "add_needed": 0,
+      "add_size_subscriber": 0,
+      "conda_zstd": 0,
+      "extent_object": 0,
+      "interpreter": 0,
+      "named_needed": 0,
+      "needed_cache": 0,
+      "needed_pool_wire": 0,
+      "needed_version": 0,
+      "needed_wire": 0,
+      "nix_rpath_refs": 0,
+      "nix_soname": 0,
+      "path_policy": 0,
+      "print_rpath": 0,
+      "remove_needed": 0,
+      "replacement_command": 0,
+      "single_pool_comparison": 0,
+      "soname": 0,
+      "soname_choice": 0,
+      "soname_phase": 0,
+      "split_owners": 0,
+      "table_extent": 0
+    },
+    "options": "nix_rpath_refs.py --require-retirement --suffix-boundary, conda_zstd.py --require-same-mode-fit, needed_cache.py --require-success --check-source, soname_choice.py --require-success --require-add, path_policy.py versus the broader editor.",
+    "comparison": "All 74 distinct per-script outcomes identical to 816c2a5c4 across 75 suite entries. Upstream and separate direct and label-reader trials ran in the same suite directory.",
+    "publications": [
+      {
+        "index": 87,
+        "old": "$ORIGIN/versions",
+        "new": "$ORIGIN/new",
+        "word": 65160,
+        "source_sha256": "8bd245f9a97429ed37b754ed019e5335369893df60b76612bf4ee5833b2a81f1",
+        "one_write_sha256": "09c89150a9ebc0f99991365569df9f12f23cee8dfa5943c5a6b19eabf81ea1e2",
+        "changed_sections": [],
+        "calls": [
+          65,
+          113
+        ],
+        "command_exit": 0,
+        "printed_before": "$ORIGIN/versions",
+        "publication": {
+          "index": 87,
+          "pool": 70080,
+          "dynamic_label": ".dynamic",
+          "next_print": 0,
+          "sha256": "09c89150a9ebc0f99991365569df9f12f23cee8dfa5943c5a6b19eabf81ea1e2"
+        },
+        "command_stderr": ""
+      },
+      {
+        "index": 244,
+        "old": ".dynamic",
+        "new": ".z",
+        "word": 65160,
+        "source_sha256": "2d8ed58e52953676eef3d5e823ff869c898a4ab220628cc6c0e8471d780c11e1",
+        "one_write_sha256": "2fdb81c17f01e5bb9fde730af62cfdfd074f37e35869b33e57d9c37261053c9d",
+        "changed_sections": [
+          [
+            14,
+            ".dynamic",
+            ".z"
+          ]
+        ],
+        "calls": [
+          65,
+          113
+        ],
+        "command_exit": 0,
+        "printed_before": ".dynamic",
+        "publication": {
+          "index": 302,
+          "pool": 1340,
+          "dynamic_label": ".dynamic",
+          "next_print": 0,
+          "sha256": "a586d5d3e1de46392fabb222082788c144452db6b18ecf26ec1c7ffd420d47d1"
+        },
+        "command_stderr": ""
+      }
+    ],
+    "upstream_publications": [
+      {
+        "index": 87,
+        "old": "$ORIGIN/versions",
+        "new": "$ORIGIN/new",
+        "word": 65160,
+        "source_sha256": "8bd245f9a97429ed37b754ed019e5335369893df60b76612bf4ee5833b2a81f1",
+        "one_write_sha256": "09c89150a9ebc0f99991365569df9f12f23cee8dfa5943c5a6b19eabf81ea1e2",
+        "changed_sections": [],
+        "calls": [
+          65,
+          113
+        ],
+        "command_exit": 0,
+        "printed_before": "$ORIGIN/versions",
+        "publication": {
+          "index": 87,
+          "pool": 70080,
+          "dynamic_label": ".dynamic",
+          "next_print": 0,
+          "sha256": "09c89150a9ebc0f99991365569df9f12f23cee8dfa5943c5a6b19eabf81ea1e2"
+        },
+        "command_stderr": ""
+      },
+      {
+        "index": 244,
+        "old": ".dynamic",
+        "new": ".z",
+        "word": 65160,
+        "source_sha256": "2d8ed58e52953676eef3d5e823ff869c898a4ab220628cc6c0e8471d780c11e1",
+        "one_write_sha256": "2fdb81c17f01e5bb9fde730af62cfdfd074f37e35869b33e57d9c37261053c9d",
+        "changed_sections": [
+          [
+            14,
+            ".dynamic",
+            ".z"
+          ]
+        ],
+        "calls": [
+          65,
+          113
+        ],
+        "command_exit": 0,
+        "printed_before": ".dynamic",
+        "publication": {
+          "index": 244,
+          "pool": 70080,
+          "dynamic_label": ".z",
+          "next_print": 1,
+          "sha256": "2fdb81c17f01e5bb9fde730af62cfdfd074f37e35869b33e57d9c37261053c9d"
+        },
+        "command_stderr": ""
+      }
+    ],
+    "original_geometry": {
+      "original": {
+        "needed": [
+          "libdep.so",
+          "libextra.so"
+        ],
+        "soname": "kept.so",
+        "runpath": "$ORIGIN/original",
+        "guest": 33
+      },
+      "derived": {
+        "needed": [
+          "libdep.so",
+          "libextra.so"
+        ],
+        "soname": "kept.so",
+        "runpath": "$ORIGIN/z",
+        "guest": 81
+      }
+    },
+    "broader_proof_jobs": 167,
+    "broader_native_sha256": "052d8aa8a63d64dd65d860098e67a44fde4677a648020e3aa7d5f31e3bee3d70"
   }
 }
