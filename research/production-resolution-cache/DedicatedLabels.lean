@@ -50,28 +50,42 @@ theorem unmatched_absent (h : unmatched ss base pool target) :
   intro r member different
   exact name_of_miss (by simpa [different] using other r member)
 
-/-- For every other label, a retired slot that missed before and misses at
-    index zero neither masks a later match nor changes a preceding failure. -/
-theorem lookup_preserved (ss : Array Entry) (base : Nat) (pool label : ByteArray)
-    (zero : misses pool label 0)
-    (retired : ∀ r ∈ ss.toList.drop 1, r.base = base → misses pool label r.nameIndex) :
+/-- Only names the original first-match search can reach constrain retirement. -/
+def safePrefix (rows : List Entry) (base : Nat) (pool label : ByteArray) : Bool :=
+  match rows with
+  | [] => true
+  | r :: rest =>
+    match StringPool.lookup pool r.nameIndex with
+    | .error _ => r.base != base
+    | .ok n =>
+      if r.base = base then
+        n != label && misses pool label 0 && safePrefix rest base pool label
+      else n == label || safePrefix rest base pool label
+
+theorem prefix_preserved (ss : Array Entry) (base : Nat) (pool label : ByteArray)
+    (h : safePrefix (ss.toList.drop 1) base pool label) :
     Section.Scope.lookup? (erasedRows base ss,pool) label = Section.Scope.lookup? (ss,pool) label := by
   have indices (xs : Array Entry) : (xs.toSubarray 1).toList = xs.toList.drop 1 := by
     change (xs[1...*]).toList = _
     exact Array.toList_mkSlice_rci
   simp only [Section.Scope.lookup?,Subarray.forIn_eq_forIn_toList,indices,erasedRows,Array.toList_map,← List.map_drop]
-  generalize ss.toList.drop 1 = rows at retired ⊢
+  generalize ss.toList.drop 1 = rows at h ⊢
   induction rows with
   | nil => rfl
   | cons r rows ih =>
-    have tail := ih fun s h => retired s (.tail _ h)
     by_cases atRow : r.base = base
-    · obtain ⟨old,rd,ne⟩ := name_of_miss (retired r (.head _) atRow)
-      obtain ⟨new,rd',ne'⟩ := name_of_miss zero
-      simpa [List.forIn_cons,atRow,blank,rd,rd',ne,ne',bind,pure,Except.bind,Except.pure] using tail
+    · cases rd : StringPool.lookup pool r.nameIndex with
+      | error e => simp [safePrefix,rd,atRow] at h
+      | ok n =>
+        simp only [safePrefix,rd,atRow,ite_true,Bool.and_eq_true,bne_iff_ne] at h
+        obtain ⟨new,newRead,miss⟩ := name_of_miss h.1.2
+        simpa [List.forIn_cons,atRow,blank,rd,newRead,h.1.1,miss,bind,pure,Except.bind,Except.pure] using ih h.2
     · simp only [List.map_cons,List.forIn_cons,atRow,ite_false]
-      cases StringPool.lookup pool r.nameIndex with
+      cases rd : StringPool.lookup pool r.nameIndex with
       | error => rfl
-      | ok n => by_cases k : n = label <;> simp_all [bind,pure,Except.bind,Except.pure]
+      | ok n =>
+        by_cases hit : n = label
+        · simp [hit,bind,pure,Except.bind,Except.pure]
+        · simpa [hit,bind,pure,Except.bind,Except.pure] using ih (by simpa [safePrefix,rd,atRow,hit] using h)
 
 end DedicatedLabels
