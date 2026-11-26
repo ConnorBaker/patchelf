@@ -44,3 +44,12 @@ python3 -B research/compact-editor/bounded-spelling-roots/mode/build_shared.py /
 ```
 
 The clean Lake build from the two archived Git revisions produced `bf6bba7dc84c162849c5072f8d9f00cfbd66ca183f3d44d9f04e4e300a239855`. Its full suite again gave 18/48/9 with identical per-script outcomes. Both builds produced the same Conda cases and shared-label files. Their private Nix stores assigned different provider hashes and agreed on registration in each case. The clean build also elaborated the migrated original-only fitting theorem. [Build from pinned sources](build_shared.py)
+
+
+## Which prior bindings still win?
+
+At `7670e2ba7` the ordinary row constructor takes a third source of table bytes. A fitting opposite-mode spelling uses the original path index. The existing assignment then solves the new tag, index and retained rows. `prior-bindings.py` extracts the two former alternatives verbatim from `88c50dad0` and proves equality of the entire optional row input for every source, request and role, with the same imported readers. The previous first *qualified* plan wins before the added alternative. A NEEDED or SONAME request cannot enter that alternative. Path qualification now also interprets both resolution-note views. A previous placement which created a cache can give way to one that preserves absence. [All-input comparison](prior-bindings.py) · [Ordinary binding and cache guarantee](../../../../theory/ElfTheory/Addition.lean) · [Mapped-note consumer](original-conversion.py)
+
+The opposite-mode source theorem constructs the fresh table election and spelling assignment from the original common table, path slot, unchanged original operands and retained name footprints. Public conversion still requires the other original subscribers, the staged startup permission and row publication in `Addition.Source`. The source geometry alone does not establish those last conditions. [Original binding implication](../ConversionBinding.lean) · [Individual qualification steps](ConversionGates.lean)
+
+Run the comparison with `python3 research/compact-editor/bounded-spelling-roots/mode/prior-bindings.py` after building the theory with its pinned SDK. The temporary comparison module is removed after kernel checking.

@@ -28,7 +28,7 @@ def public(src, out, *args):
     return subprocess.run([COMMAND, *args, '--output', out, src], capture_output=True).returncode
 
 
-def library(directory):
+def library(directory, probe=None):
     src, mid, out, seq = [directory/i for i in ('in.so','mid.so','out.so','seq.so')]
     old, new = b'$ORIGIN/old-directory', b'$ORIGIN/q'
     run('cc', '-shared', '-nostdlib', '-fPIC', '-Wl,--disable-new-dtags,--build-id=none', b'-Wl,-rpath,'+old,
@@ -65,6 +65,8 @@ print(read(tag),c.c_ubyte.in_dll(p,'marker').value,data.hex())'''
             struct.pack_into('<HQQ',original,p+6,dyn[0],tag+delta,1)
         src.write_bytes(original)
         assert live(src) == (15,15 if delta==0 else 0,old)
+        if probe is not None:
+            probe(name, src, new)
         assert public(src,mid,'--force-rpath','--set-rpath',new) == 0
         assert live(mid) == (15,15 if delta==0 else 0,new)
         stage2 = public(mid,seq,'--set-rpath',new)

@@ -98,14 +98,38 @@ theorem ready {s : PathFitting.Slot src name} {o : Removal.Original src}
   · cases force <;> simpa [Addition.pathSelection,Addition.Selection.pathFrame,Addition.Selection.tag,
       son,out] using And.intro absent sonsKept
 
+/-- Sufficient original byte condition for retaining both named and runtime
+    cache readings. Aliasing the section-label table may make this stronger than
+    value preservation. -/
+theorem cache_of_frame {s : PathFitting.Slot src name} {o : Removal.Original src}
+    (shape : Geometry force o s spans va len sons)
+    (room : ∀ a ∈ (ResolutionNote.reading src.size).run.spans src, a.stop ≤ src.size)
+    (frame : preserves src ((ResolutionNote.reading src.size).run.spans src) s.writes) :
+    ResolutionNote.inspect (emit src s.writes) = ResolutionNote.inspect src := by
+  unfold ResolutionNote.inspect
+  have size := (ready shape).2.2.1
+  rw [show (emit src s.writes).size = src.size by simpa only [View.schedule_eq,View.source_size] using size]
+  apply Query.locality
+  exact fun a m => OldStorage.emit_keeps src s.writes _ a frame m (room a m)
+
+/-- The original note query succeeds without a cache; its own source reads admit the proposed writes. -/
+abbrev NoteFrame (src : ByteArray) (ws : Writes) :=
+  (ResolutionNote.inspect src).toOption = some (ResolutionNote.Views.mk none []) ∧
+  (∀ a ∈ (ResolutionNote.reading src.size).run.spans src, a.stop ≤ src.size) ∧
+  preserves src ((ResolutionNote.reading src.size).run.spans src) ws
+
 theorem selected {s : PathFitting.Slot src name} {o : Removal.Original src}
     (changed : Addition.changesPath? src name force = some true)
     (slot : PathFitting.acquire? src o (Addition.pathSelection force).tag name = some s)
-    (seen : Addition.enrolled? o o.rows s.writes true = some spans)
+    (seen : Addition.enrolled? o o.rows s.writes true false = some spans) (notes : NoteFrame src s.writes)
     (h : Geometry force o s spans va len sons) :
     Addition.setPath? src name force = some (emit src s.writes) ∧ Addition.PathEffect src name force ∧
-    Removal.observe (emit src s.writes) = Removal.observe src :=
-  Addition.path_fitting_from_source changed ⟨o,spans,slot,seen,ready h⟩
+    Removal.observe (emit src s.writes) = Removal.observe src := by
+  have allowed : Addition.cacheViews src s.writes = some (ResolutionNote.Views.mk none []) := by
+    simp only [Addition.cacheViews,View.schedule_eq,View.source_size]
+    exact (congrArg Except.toOption (cache_of_frame h notes.2.1 notes.2.2)).trans notes.1
+  apply Addition.path_fitting_from_source changed
+  exact ⟨o,spans,slot,by simpa [Addition.enrolled?,allowed,guard] using seen,ready h⟩
 
 end ElfTheory.OriginalFitting
 
@@ -116,13 +140,13 @@ def certificate? (src name : ByteArray) (force : Bool) :
       Addition.PathEffect src name force ∧ Removal.observe bs = Removal.observe src} := do
   let o ← Removal.original? src
   let ⟨s,acquired⟩ ← (PathFitting.acquire? src o (Addition.pathSelection force).tag name).attach
-  let ⟨spans,seen⟩ ← (Addition.enrolled? o o.rows s.writes true).attach
+  let ⟨spans,seen⟩ ← (Addition.enrolled? o o.rows s.writes true false).attach
   let [va] := NeededRead.values (Removal.key o.rows) 5 | none
   let [len] := NeededRead.values (Removal.key o.rows) 10 | none
   let sons ← Removal.roleNames 14 o.tables o.rows
   if changed : Addition.changesPath? src name force = some true then
-    if paid : Geometry force o s spans va len sons then
-      return ⟨emit src s.writes,selected changed acquired seen paid⟩
+    if paid : Geometry force o s spans va len sons ∧ NoteFrame src s.writes then
+      return ⟨emit src s.writes,selected changed acquired seen paid.2 paid.1⟩
     else none
   else none
 
