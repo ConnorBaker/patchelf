@@ -10,6 +10,20 @@ The returned dependent pair proves the final reading on success. Once erasure gi
 
 Can the selected BUILD equation be used in reverse? All five cached path edits in the four scripts using the selected builder satisfy its exact converse. They retain one program-note carrier through the edit. All five using the C++ builder have three such carriers before and two afterward. The selected forward equation appends to an existing carrier and preserves their count. The foreign-note subtraction admits both groups and keeps the order and independent mapped contents of the other carriers. Replacing that function with the eight-line converse would lose the entire tested upstream-produced class. [Compared equations](CachedPath.lean#L28) · [Selected BUILD equation](../../theory/ElfTheory/CacheBuild.lean#L57)
 
+The restriction can also be checked without a fixture. Projecting the selected request onto the number of program-note carriers gives the original count for every valid index. Lean checks this with the actual producer definition and the library law for the length of `List.set`. The three-to-two package result above therefore challenges the chosen target itself.
+
+```lean
+open Editor.ResolutionNote ElfTheory.CacheBuild
+example (sections : List ByteArray) (programs : List (ByteArray × List (Option ByteArray)))
+    (i : Nat) (desc record : ByteArray) :
+    (requested (some ⟨none, []⟩, some (sections, programs)) desc record i).bind
+       (fun state => state.2.map fun carriers => carriers.2.length) =
+    (programs[i]?).map (fun _ => programs.length) := by
+  cases found : programs[i]? with
+  | none => simp [requested, found]
+  | some pair => obtain ⟨bytes, worlds⟩ := pair; simp [requested, found]
+```
+
 ## Replays
 
 The non-PIE executable loads its provider from an absolute old or new directory in a clean environment from `/`. Both forced RPATH and default RUNPATH changed its exit from 31 to 79. Withdrawing the new provider directory gave exit 127. The GNU build ID remained byte-identical. An exported symbol defined in the cache section originally read 6 and caused refusal with preservation of the destination. An exported symbol over the GNU build ID read 4 before and after. Two further sources register the same absolute one-byte object at neighboring addresses. Reading the first byte of the cache's owner-length field (6) vetoes erasure. Reading the next byte (0) permits it and the guest still reads 0. The selected REMOVE and dependency REPLACE on the original package each realized the same foreign-note equation, with guest exits 127 and 79 respectively. [Build, argv and file controls](cached-path.py)
