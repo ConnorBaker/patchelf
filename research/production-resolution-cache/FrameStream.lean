@@ -130,7 +130,7 @@ theorem erase_complete (s : decode f b a = original) (valid : ∀ r ∈ original
   have retained r (h : r ∈ original.rows.filter (fun x => !x.selected)) := valid r (List.mem_filter.mp h).1
   simp [erase,Stream.erase,s,hit,data,tail,c.2.2.2,guard,scan,decode_join _ retained power lo]
 
-private theorem aligned_ge (n a : Nat) (positive : 0 < a) : n ≤ aligned n a := by
+theorem aligned_ge (n a : Nat) (positive : 0 < a) : n ≤ aligned n a := by
   have h := Nat.div_add_mod (n+a-1) a
   have m := Nat.mod_lt (n+a-1) positive
   unfold aligned
