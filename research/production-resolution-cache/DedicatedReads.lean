@@ -42,4 +42,15 @@ theorem entries {c : Claims} {head raw : ByteArray} {size : Nat} {pg : Bool} {t 
   unfold noteEntries
   exact (Reads.lift c spec).bind (buf.bind ((Reads.lift c read).bind (Reads.pure c rows)))
 
+theorem mapM {c : Claims} {q : α → Reading β} {v : α → β} (xs : List α)
+    (each : ∀ x ∈ xs, Reads c (q x) (v x)) : Reads c (xs.mapM q) (xs.map v) := by
+  suffices ∀ acc, Reads c (List.mapM.loop q xs acc) (acc.reverse ++ xs.map v) by
+    simpa [List.mapM] using this []
+  induction xs with
+  | nil => intro acc; simpa [List.mapM.loop] using Reads.pure c acc.reverse
+  | cons x xs ih =>
+    intro acc
+    apply Reads.bind (each x (.head _))
+    simpa using ih (fun y m => each y (.tail _ m)) (v x :: acc)
+
 end DedicatedReads
