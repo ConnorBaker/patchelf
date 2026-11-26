@@ -87,34 +87,43 @@ private theorem second (x : Query (Except String α)) (y : Query (Except String 
 private theorem ok_of {x : Except String α} (h : x.toOption = some y) : x = .ok y := by
   cases x <;> simp_all [Except.toOption]
 
-/-- A present page payload in the actual note state has room for the nominal
-    payload from that same header. Other pages may be absent and the cache
-    descriptor reader itself may fail. -/
-theorem state_bounds {src : ByteArray} {ss ps nominal pages b}
-    (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) (hit : some b ∈ pages) :
-    nominal.size ≤ b.size := by
+/-- One program header supplies the width of every present page payload. The
+    nominal read can be shorter at EOF. Pages with no backing impose no equality. -/
+theorem state_width {src : ByteArray} {ss ps nominal pages}
+    (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) :
+    ∃ width, nominal.size ≤ width ∧ ∀ b, some b ∈ pages → b.size = width := by
   have h := ok_of ((second (reading src.size).run (carriers src.size fetch).run src).symm.trans observed)
   change eval src (carriers src.size fetch) = .ok _ at h
   simp only [carriers,eval_bind,bind_ok,eval_pure,eval_fetch,eval_mapM,Except.ok.injEq] at h
   obtain ⟨_,_,_,_,programs,_,_,_,segments,hm,e⟩ := h
   cases e
-  apply allM hm (fun z => ∀ y, some y ∈ z.2 → z.1.size ≤ y.size) ?_ _ carrier b hit
+  apply allM hm (fun z => ∃ width, z.1.size ≤ width ∧ ∀ y, some y ∈ z.2 → y.size = width) ?_ _ carrier
   rintro p ⟨n,w⟩ step
   simp only [bind_ok,Except.ok.injEq,Prod.mk.injEq] at step
   obtain ⟨ys,hys,_,rfl,rfl,rfl⟩ := step
+  refine ⟨p.file.len,by simp [Area.bytes,Area.stop,ByteArray.size_extract]; omega,?_⟩
   intro y hy
-  apply allM hys (fun item => ∀ z, item = some z → (p.file.bytes src).size ≤ z.size) ?_ _ hy y rfl
+  apply allM hys (fun item => ∀ z, item = some z → z.size = p.file.len) ?_ _ hy y rfl
   intro page item hp z he
   rw [eval_optional] at hp
   subst item
   obtain ⟨area,found,rfl⟩ := Option.map_eq_some_iff.mp (Except.ok.inj hp)
-  clear hp hy hys hm observed carrier hit
+  clear hp hy hys hm observed carrier
   conv at found => lhs; whnf
   split at found <;> simp_all [Option.bind_eq_some_iff]
   obtain ⟨off,find,rfl⟩ := found
   obtain ⟨l,_,selected⟩ := Array.exists_of_findSome?_eq_some find
   split at selected <;> simp_all
-  apply le_mapped
-  grind
+  simp [Area.bytes,Area.stop,ByteArray.size_extract]
+  omega
+
+theorem state_bounds {src : ByteArray} {ss ps nominal pages b}
+    (observed : (state src).2 = some (ss,ps)) (carrier : (nominal,pages) ∈ ps) (hit : some b ∈ pages) :
+    nominal.size ≤ b.size := by
+  obtain ⟨w,h,all⟩ := state_width observed carrier
+  exact all b hit ▸ h
+
+-- Widths 1 and 2 both accommodate the nominal byte. A single row cannot declare both.
+example : (∀ n ∈ [1,2], 1 ≤ n) ∧ ¬ ∃ w : Nat, 1 ≤ w ∧ ∀ n ∈ [1,2], n = w := by simp
 
 end CarrierWidth
