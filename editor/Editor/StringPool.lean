@@ -9,7 +9,7 @@ def lookup (pool : ByteArray) (i : Nat) : Except String ByteArray :=
   | some stop => .ok (pool.extract i stop)
   | none => .error "invalid string-table reference"
 
-private theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
+theorem scan (a : ByteArray) (p : UInt8 → Bool) (i : Nat) :
     a.findIdx? p i = ((a.data.toList.drop i).findIdx? p).map (i + ·) := by
   change ByteArray.findIdx?.loop a p i = _
   fun_induction ByteArray.findIdx?.loop with

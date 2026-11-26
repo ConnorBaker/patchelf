@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-25T23:56:00Z",
+  "updated_utc": "2026-11-26T00:20:13Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,21 +131,21 @@
     }
   },
   "current_gate": {
-    "status": "The previous placement preview is a behavioral reference. The governing artifact is the general interpretation and inverse-construction work in ../theory. It does not yet implement a full ELF or dynamic-linker theory.",
-    "next_action": "Compose the interpretation of a dynamic string reference through the actual ELF roots which elect its table and pool. Derive the inverse for an operation on the resulting ordered names, carrying simultaneous independent reads and allowing a changed reference and pool to co-vary. Test equivalent encodings and the bootstrap continuation which distinguishes publicly equal files.",
+    "status": "The whole-file declaration derivation covers a fixed-size, fixed-routing ELF64LE domain. The open semantic question is environment-dependent admission and binding. The older CLI remains a behavioral reference.",
+    "next_action": "Run the existing interpretation on the package variants, identify which parts of the loader observations it predicts, and derive admission and binding from the requester, providers and scope on a stated domain.",
     "active_derivation": {
-      "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",
-      "meaning": "For replace(old,new), reading the resulting dependency sequence equals mapping substitution over the original sequence, including repeated names. Name the consumer and its file-to-table selection. Enroll additional reads explicitly.",
-      "available": "Reference.inverse computes an index once its pool is supplied. The current replay reads PT_DYNAMIC, DT_STRTAB, DT_STRSZ and DT_NEEDED in Python and serializes the chosen word there. It demonstrates a change of provider. These wire steps are outside the Lean result.",
-      "deliverable": "A file interpretation and a derived operation with stated original-file and resource conditions. Show how the same interpretation on the emitted bytes gives the mapped dependency sequence and retained readings. Identify which decisions in the wire adapter the derivation now supplies.",
+      "question": "What do GNU version admission and symbol binding mean for a requester in a given package environment and loader scope?",
+      "meaning": "Read the requester’s version requirements and the named providers’ advertised versions, then interpret symbol lookup in the chosen scope. The requester bytes alone do not determine the call.",
+      "available": "Whole-file editing already maps both ordered lists of provider names. The prior binding evaluator and an executable package with a preloaded provider and a wrong-version alternative provide competing readings.",
+      "deliverable": "Run the existing interpretation on the package variants, identify which parts of the loader observations it predicts, and derive admission and binding from the requester, providers and scope on a stated domain.",
       "discriminators": [
-        "Two source encodings with the same dependency declarations, differing in pool location and indices, must give the requested sequence in the admitted domain. A crossed pool/index provides a control for a stale reader.",
-        "A second consumer of the same index can rule out a particular representation. Distinguish an actual impossibility on the stated domain from failure of one candidate."
+        "Keep the edited requester unchanged and preload the old provider. Version admission still succeeds, but the observed call changes from 79 to 31.",
+        "Change only the new provider’s offered version. Admission fails before the call even with the old provider preloaded."
       ],
       "evidence": [
-        "../theory/ElfTheory/Reference.lean",
-        "../theory/tests/reference_wire.py",
-        "../theory/README.md"
+        "../theory/ElfTheory/VersionEdit.lean",
+        "../theory/tests/needed_version.py",
+        "denotation/PackageBinding.lean"
       ],
       "status": "open"
     },
@@ -1055,14 +1055,39 @@
       "meaning": "../theory/ElfTheory/Meaning.lean",
       "dependent_inverse": "../theory/ElfTheory/Dependent.lean",
       "wire_replays": [
-        "../theory/tests/reference_wire.py",
-        "../theory/tests/interpreter.py"
+        "../theory/tests/interpreter.py",
+        "../theory/tests/needed_wire.py",
+        "../theory/tests/needed_pool_wire.py",
+        "../theory/tests/needed_version.py"
       ],
-      "new_lean_including_proofs": 572,
-      "reused_project_lean": 575,
-      "replay_lines": 272,
+      "new_lean_including_proofs": 1347,
+      "reused_project_lean": 679,
+      "replay_lines": 553,
       "lake_and_toolchain_lines": 25,
-      "scope": "Numerical ELF identification, string indices in given pools, and kernel pathname in a source-framed PT_INTERP. Wire extraction and insertion of DT_NEEDED remain test-adapter operations."
+      "scope": "Identification, source-framed PT_INTERP, ordered DT_NEEDED declarations and GNU version-owner substitution. The same-file inverse can change both indices and pool bytes within a supplied interval and frame. Fixed-size ELF64LE declaration results cover neither general process behavior nor new layout allocation."
+    },
+    "completed_dependency_derivation": {
+      "question": "Can replacement of a dependency spelling be computed from the meaning of the ordered dependency declarations in a whole ELF, when the file selects its own DYNAMIC table and string pool?",
+      "meaning": "For replace(old,new), reading the resulting dependency sequence equals mapping substitution over the original sequence, including repeated names. Name the consumer and its file-to-table selection. Enroll additional reads explicitly.",
+      "available": "Lean elects the input and output tables, reads both widths of name index, and derives compatible assignments to index and pool bytes. Source feasibility is equivalent to existence within the stated frame.",
+      "deliverable": "A file interpretation and a derived operation with stated original-file and resource conditions. Show how the same interpretation on the emitted bytes gives the mapped dependency sequence and retained readings. Identify which decisions in the wire adapter the derivation now supplies.",
+      "discriminators": [
+        "Two source encodings with the same dependency declarations, differing in pool location and indices, must give the requested sequence in the admitted domain. A crossed pool/index provides a control for a stale reader.",
+        "A second consumer of the same index can rule out a particular representation. Distinguish an actual impossibility on the stated domain from failure of one candidate."
+      ],
+      "evidence": [
+        "../theory/ElfTheory/NeededPool.lean",
+        "../theory/ElfTheory/VersionEdit.lean",
+        "../theory/tests/needed_wire.py",
+        "../theory/tests/needed_pool_wire.py",
+        "../theory/tests/needed_version.py"
+      ],
+      "status": "completed for fixed-size, fixed-routing little-endian ELF64 declaration edits",
+      "counterexample": {
+        "fixture": "../theory/tests/needed_version.py",
+        "observation": "Changing only DT_NEEDED from libold.so to libnew.so satisfied the ordered-name law and left the GNU version-need owner at libold.so. On the two-provider package glibc exited 127. Pinned upstream changed both names and returned 79. Preloading the old provider changed the upstream call to 31.",
+        "consequence": "Retain the dependency-only operation as a law on file declarations. Derive the versioned package edit on the pair of ordered dependency names and GNU version-file owners, using one name operation on both reference widths. Actual binding remains a separate observation indexed by environment."
+      }
     }
   },
   "research_plan": {

@@ -90,7 +90,7 @@ int call(void) { return answer()+middle(); } int watched(void) { return watched_
 def edit(exe_args, src, dest, name, keep, accepted):
     orig = src.read_bytes()
     dest.write_bytes(b"previous publication")
-    p = subprocess.run([*exe_args,src,dest,OLD.decode(),name,*map(str,keep)],
+    p = subprocess.run([*exe_args,src,dest,OLD.decode(),name,"0","0",*map(str,keep)],
                        cwd=THEORY,env=ENV,capture_output=True)
     assert p.returncode == int(not accepted) and not p.stdout and not p.stderr, (p.returncode,p.stdout,p.stderr)
     assert src.read_bytes()==orig
