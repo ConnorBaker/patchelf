@@ -28,3 +28,20 @@ From the repository root, run the following command with the pinned Lean SDK on 
 ```sh
 python3 -B research/production-resolution-cache/dedicated-package.py /path/to/pinned/patchelf theory/.lake/build/bin/patchelf-theory
 ```
+
+## Which removed cache bytes still register a Nix reference after SET?
+
+The earlier registration test stopped after erasure and included a foreign note that had to retain the marker. This replay reaches the final `$ORIGIN/z` SET. For each original representation it substitutes the 32-byte hash of an independent Nix input in every physical copy of the active cache packet. RUNPATH still names the original Nix zlib, and all four marked originals call it. Both policies compute the path edit from each source. One clears the named packet. The other clears every distinct backing elected by the named, nominal and mapped readers. [Earlier erasure experiment](residual-file.md) · [Computed path and retirement policy](DedicatedPath.lean) · [Matching originals and actual registrations](residual-nix.py)
+
+| Original | Packet starts | Marker offsets after clearing the named packet | Registered after named retirement | Registered after clearing all elected backings |
+| --- | --- | --- | --- | --- |
+| Stock | 131072 | none | no | no |
+| Separate named copy | 131072, 198444 | 131114 | yes | no |
+| Separate nominal copy | 131072, 198444 | 198486 | yes | no |
+| Separate nominal copy plus an independent marker at EOF | 131072, 198444 | 198486, 198548 | yes | yes |
+
+The separate named copy leaves the complete original mapped packet under named retirement. The separate nominal copy leaves the complete packet at the former nominal offset. Clearing all elected backings removes both packet copies while preserving the independent marker in the fourth file. Withholding the candidate input from the Nix derivation gives no reference on the same bytes in every case. Nix checks the actual realized file. These registrations concern the isolated marker input. [Isolated store and physical-byte checks](residual-nix.py)
+
+Changing just one surviving hash byte in either of the two detached files also eliminates its admitted reference. Lean compares the complete modeled note state across the eight computed publications and the two one-byte controls. All ten have empty RPATH readings and one `$ORIGIN/z` in each of the three RUNPATH readings. Fresh processes resolve the same relocated zlib 1.3.2 and retain the GNU build ID. This establishes that those observations permit the one-byte changes in these packages. A consumer explicitly reading the earlier packet bytes could distinguish them. [Complete reading comparison](DedicatedPackageCheck.lean) · [Relocation and withdrawal](residual-path.py)
+
+Add `--nix` to the replay command to run this comparison with a temporary local Nix store. [Optional replay](dedicated-package.py)

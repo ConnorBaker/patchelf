@@ -1,8 +1,21 @@
 import DedicatedPath
+import DedicatedSource
 
 open Editor.ResolutionNote
 
+private def observations (src : ByteArray) := do
+  let o ← ElfTheory.Removal.original? src
+  return (state src, ← ElfTheory.Removal.roleNames 15 o.tables o.rows,
+                     ← ElfTheory.Removal.roleNames 29 o.tables o.rows)
+
 def main (args : List String) : IO Unit := do
+  if let "compare" :: first :: rest := args then
+    let some target := observations (← IO.FS.readBinFile first) | throw (IO.userError "missing package readings")
+    unless target.2.1 == [[],[],[]] && target.2.2 == List.replicate 3 ["$ORIGIN/z".toUTF8] do
+      throw (IO.userError "unexpected RPATH or RUNPATH role")
+    for path in rest do
+      unless observations (← IO.FS.readBinFile path) == some target do throw (IO.userError "package readings differ")
+    return
   let [source,erased,mode] := args.take 3 | throw (IO.userError "expected input, output and certificate expectation")
   let src ← IO.FS.readBinFile source
   if mode == "refused" then
@@ -34,3 +47,6 @@ def main (args : List String) : IO Unit := do
     unless ResidualPath.set? src name == some ticket.val do
       throw (IO.userError "path certificate and ordinary composition disagree")
     IO.FS.writeBinFile path ticket.val
+    if let some allPath := (args[4]? : Option String) then
+      let some allSites := DedicatedPath.set? src name (policy := .elected) | throw (IO.userError "elected retirement refused")
+      IO.FS.writeBinFile allPath allSites.val
