@@ -1213,13 +1213,7 @@ private def place (v : Image) (src pool : ByteArray) (pageSize : Option Nat)
     return ws
   attempt true <|> attempt false
 
-/-- Only the ELF readers establish note presence. A literal match alone is inconclusive. -/
-def cacheMarker (b : ByteArray) : Bool := Id.run do
-  for i in [:b.size] do
-    if (b[i]! == 78 && b.extract i (i+6) == ResolutionNote.owner) ||
-       (b[i]! == 46 && b.extract i (i+ResolutionNote.sectionName.size+1) == ResolutionNote.sectionName.push 0) then
-      return (ResolutionNote.inspect b).toOption.all fun v => v.named.isSome || !v.runtime.isEmpty
-  return false
+def cacheMarker (b : ByteArray) : Bool := ResolutionNote.marked b
 
 abbrev witness (action : E α) : E { x // action = .ok x } :=
   MonadAttach.attach (m := ExceptT String Id) action

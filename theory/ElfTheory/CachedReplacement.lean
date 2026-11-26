@@ -1,0 +1,137 @@
+import Editor.ResolutionErase
+import ElfTheory.Removal
+import ElfTheory.LoadMapping
+import ElfTheory.TableReplacement
+
+namespace ElfTheory.CachedReplacement
+open Editor Editor.Header Editor.ResolutionNote Acquisition
+
+abbrev substitution := ByteArray → ByteArray
+abbrev roles := VersionOwners.observe
+abbrev subscribers := Replacement.observe PoolUses.query
+
+def storage (src : ByteArray) (_ _ : Array Entry) (targets : List Area) : E (List Area) := do
+  let some o := Removal.original? src | throw "unavailable cache owners"
+  let some spans := Removal.subscribers? src o.root o.rows targets | throw "uninspected cache storage"
+  return spans
+
+def retaining (as : List Area) (q : Acquisition.Query α) : Acquisition.Query α :=
+  as.foldr (fun a rest => .bytes a fun _ => rest) q
+
+def markedReader (held : List Area) (size : Nat) (l : NeededRead.Layout) :=
+  retaining held ((show Acquisition.Reading _ from do
+    let v ← ResolutionNote.reading size
+    let aux ← ExceptT.mk (PoolUses.query size l)
+    return (v,aux)).run)
+
+def cached? (src : ByteArray) (sub : substitution) : Option ByteArray := do
+  let _ ← (ResolutionNote.inspect src).toOption
+  let names ← roles src
+  let change := names.any fun (role,n) => VersionEdit.change sub role n != n
+  if !change then
+    let out ← TableReplacement.edit? src sub
+    guard (out == src)
+    return src
+  let aux ← subscribers src
+  let (cleared,held) ← (ResolutionNote.eraseWith (storage src) src).toOption
+  guard (roles cleared == some names && subscribers cleared == some aux)
+  let grow := fun _ : Unit => do
+    let out ← TableReplacement.grow? cleared (VersionEdit.change sub)
+    let (_,old) ← (Section.rows src true).toOption
+    let (_,new) ← (Section.rows out true).toOption
+    guard (LoadMapping.agrees old new)
+    return out
+  let out ← Replacement.apply? (markedReader held) cleared sub <|> grow ()
+  guard ((ResolutionNote.inspect out).toOption == some ⟨none,[]⟩ && held.all (fun a => a.bytes out == a.bytes src))
+  return out
+
+def edit? (src : ByteArray) (sub : substitution) :=
+  if ResolutionNote.marked src then cached? src sub else TableReplacement.edit? src sub
+
+theorem uncached (free : ResolutionNote.marked src = false) :
+    edit? src sub = TableReplacement.edit? src sub := by simp [edit?,free]
+
+private theorem runBind (q : Query α) (k : α → Query β) (v : View) :
+    (q.bind k).run v = (k (q.run v)).run v := by
+  induction q with
+  | done => rfl
+  | bytes a next ih => exact ih _
+
+private theorem runMarked (held : List Area) (z : Nat) (l : NeededRead.Layout) (b : ByteArray) :
+    (markedReader held z l).run b = (do
+      let n ← (ResolutionNote.reading z).run.run b
+      let a ← (PoolUses.query z l).run b
+      return (n,a)) := by
+  induction held with
+  | nil =>
+    simp only [markedReader,retaining,List.foldr,bind,ExceptT.bind,ExceptT.mk,ExceptT.run,pure,ExceptT.pure,runBind]
+    cases hn : Query.run (View.source b) (ResolutionNote.reading z) <;> cases ha : (PoolUses.query z l).run b <;>
+      simp [ha,ExceptT.bindCont,runBind,Except.bind,Except.pure] <;> rfl
+  | cons h rest ih => exact ih
+
+private theorem heldSpans (held : List Area) (q : Query α) (v : View) :
+    (retaining held q).spans v = held ++ q.spans v := by
+  induction held with
+  | nil => rfl
+  | cons a rest ih => exact congrArg (a :: ·) ih
+
+/-- Erasure is derived on the original file. Fixed-pool capacity on those
+    prospective bytes suffices before any dependency assignment is selected. -/
+structure Source (src : ByteArray) (sub : substitution) where
+  views : Views
+  marked : ResolutionNote.marked src = true
+  original : ResolutionNote.inspect src = .ok views
+  names : List (NeededRead.Role × ByteArray)
+  readNames : roles src = some names
+  changes : names.any (fun (r,n) => VersionEdit.change sub r n != n) = true
+  aux : PoolUses.Observation
+  readAux : subscribers src = some aux
+  writes : Writes
+  held : List Area
+  plan : ResolutionNote.erasure (storage src) src = .ok (writes,held)
+  absent : ResolutionNote.inspect (emit src writes) = .ok ⟨none,[]⟩
+  retained : roles (emit src writes) = some names ∧ subscribers (emit src writes) = some aux
+  onOriginal : ∀ a ∈ held, a.bytes (emit src writes) = a.bytes src
+  capacity : Replacement.Source (markedReader held) (emit src writes) sub
+
+theorem from_source (s : Source src sub) : ∃ out, edit? src sub = some out ∧
+    ResolutionNote.inspect out = .ok ⟨none,[]⟩ ∧ roles src = some s.names ∧
+    roles out = some (s.names.map fun (r,n) => (r,VersionEdit.change sub r n)) ∧
+    subscribers src = some s.aux ∧ subscribers out = some s.aux ∧
+    ∀ a ∈ s.held, a.bytes out = a.bytes src := by
+  let mid := emit src s.writes
+  obtain ⟨l,ns,hL,hR,possible⟩ := s.capacity
+  obtain ⟨out,applied,size,frame,_,_⟩ := NeededPool.Family.from_layout mid possible (NeededRead.routeWith_bounds hL).2.2
+  have fixed : Replacement.apply? (markedReader s.held) mid sub = some out := by
+    simpa [Replacement.apply?,Replacement.applyWith?,mid,hL,hR,Except.toOption] using applied
+  obtain ⟨_,xs,_,selected,_,before,after,_,_,_⟩ := Replacement.realizes s.capacity
+  cases Option.some.inj (selected.symm.trans fixed)
+  have kept a (h : a ∈ s.held) := (frame a (List.mem_append_left _ (by
+    change a ∈ (retaining s.held _).spans mid
+    rw [heldSpans]; exact List.mem_append_left _ h))).trans (s.onOriginal a h)
+  have loc := (markedReader s.held mid.size l).locality mid out (fun a h => frame a (List.mem_append_left _ h))
+  rw [runMarked,runMarked] at loc
+  have zero := s.absent
+  change (ResolutionNote.reading mid.size).run.run mid = .ok _ at zero
+  have original := s.retained.2
+  simp only [subscribers,Replacement.observe,hL,bind,Option.bind] at original
+  have base : (PoolUses.query mid.size l).run mid = .ok s.aux := by
+    cases k : (PoolUses.query mid.size l).run mid <;> simp_all [Except.toOption,mid]
+  rw [zero,base] at loc
+  have finalRoot : VersionOwners.route out = some l := by
+    apply NeededRead.routeWith_stable hL size
+    exact fun a m => frame a (List.mem_append_right _ m)
+  have split : ResolutionNote.inspect out = .ok ⟨none,[]⟩ ∧ subscribers out = some s.aux := by
+    simp only [ResolutionNote.inspect,subscribers,Replacement.observe,finalRoot,size,bind,Option.bind]
+    cases hn : (ResolutionNote.reading mid.size).run.run out <;> cases ha : (PoolUses.query mid.size l).run out <;>
+      simp_all [bind,Except.bind,pure,Except.pure,Except.toOption]
+  have drop : ResolutionNote.eraseWith (storage src) src = .ok (mid,s.held) := by
+    simp [ResolutionNote.eraseWith,s.plan,s.absent,mid,bind,Except.bind,pure,Except.pure]
+    rfl
+  rw [show xs = s.names from Option.some.inj (before.symm.trans s.retained.1)] at after
+  refine ⟨out,?_,split.1,s.readNames,after,s.readAux,split.2,kept⟩
+  simp [edit?,cached?,s.marked,s.original,s.readNames,s.changes,s.readAux,drop,mid,s.retained,
+    show Replacement.apply? _ (emit src s.writes) sub = some out from fixed,split.1,guard,List.all_eq_true,Except.toOption,bind,Option.bind,show
+      (some (⟨none,[]⟩ : Views) == some ⟨none,[]⟩) = true by decide]
+  rw [ite_eq_left kept]
+end ElfTheory.CachedReplacement

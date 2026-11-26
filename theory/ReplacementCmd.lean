@@ -1,4 +1,5 @@
 import ElfTheory.Addition
+import ElfTheory.CachedReplacement
 import Editor.SearchPath
 import Editor.NamedDynamic
 
@@ -79,7 +80,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
           stdout.write ((← IO.ofExcept line).push 10)
       let removed ← step "removal" req.remove.isEmpty (ElfTheory.Removal.edit? · req.remove) b
       let renamed ← step "replacement" req.pairs.isEmpty
-        (ElfTheory.TableReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
+        (ElfTheory.CachedReplacement.edit? · (fun n => (req.pairs.lookup n).getD n)) removed
       let out ← step "addition" req.add.isEmpty (ElfTheory.Addition.add? · req.add) renamed
       if req.output.isSome || out != src then
         let dest := (req.output.filter (!·.isEmpty)).getD file
