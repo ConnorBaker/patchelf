@@ -6,6 +6,21 @@ Look up a private library by filename, then ask a fresh client for the alias. Re
 
 Probe the claim that a fresh name needs a larger file. In installed liblzma, SONAME and the original version base share index 3048. The last 120 bytes of its 3336-byte table contain 119 X bytes and a terminator. A six-byte assignment at index 3216, followed by the ordinary setter, admitted a private provider named `qz.so`, preserved the version table readings and let xz decompress the expected bytes. A reader of the original index 3216 would see a change. The probe establishes a feasible result for the enrolled package. A second library requires zero pool changes and still refutes first-index choice. A low-byte subscriber of the old SONAME index 42 distinguishes the resident alternatives 91 and 298. [Package replay](../theory/tests/nix_soname.py) · [Source-derived pool capacity](../theory/tests/SonameCapacity.lean) · [Resident indices](../theory/tests/soname_choice.py) · [All-index preservation theorem](../theory/ElfTheory/Indirect.lean) · [Current comparison](current-plan.json)
 
+### What does the source assumption buy?
+
+At `1ba0df1e4` we kernel-checked `Addition.Source src ns which ↔ (Addition.prepare? src ns which).isSome`. The forward implication is `feasible`. For the converse, extract the selected policy with `List.findSome?_isSome_iff`, decompose the successful bind with `Option.bind_eq_some_iff`, and split the protection, preservation, support and licensing tests. Their successful branches are the witnesses for `Source`. Equivalence to success is desirable when the input condition is independently meaningful. Here the predicate asks for `input? = some i`, where `i` carries the proposed binding, encoded rows and evidence about the target names. The source probe repeats this construction. The fresh-file theorem still establishes facts about the actual output bytes. [Source and file theorem](../theory/ElfTheory/Addition.lean) · [Probe](../theory/tests/AdditionSource.lean)
+
+Lean’s strict weakest precondition for an optional computation states success and a postcondition together. We checked the statement below on the pinned SDK. Proving it from independent original ELF resources still requires the constructor to find an admitted solution. For the Nix input, a feasible same-size assignment and public refusal distinguish the claims. [WP interfaces](https://github.com/leanprover/lean4/blob/b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a/src/Std/Do/WP/Monad.lean) · [Source discriminator](../theory/tests/SonameCapacity.lean) · [Earlier matched WP comparisons](prior-art-and-library-reuse.md)
+
+```lean
+import Std.Do
+open Std.Do
+
+example (x : Option α) (P : α → Prop) :
+    (⊢ₛ (wp x).apply (PostCond.noThrow fun a => ⌜P a⌝)) ↔ ∃ a, x = some a ∧ P a := by
+  cases x <;> simp [wp, Option.instWP._aux_1, Id.run, OptionT.run, PostCond.noThrow]
+```
+
 ## What does the end of the dynamic table mean?
 
 A dependency consumer reads an ordered list of names before the first DT_NULL. Several file realizations can give the same list. On a linked AArch64 executable, an exported object read the word that would become the next terminator's operand. Preserving the old terminator's operand gave 165, zeroing gave 0, and retaining the bytes at the object's original address gave 77. Pinned upstream and the initial Lean constructor made different choices. The gABI imposes order on NEEDED entries and uses the NULL tag to stop. A separately elected storage reader supplies the additional constraint. [ABI, dynamic section and dependencies](https://gabi.xinuos.com/elf/08-dynamic.html#dynamic-section) · [Executable comparisons](../theory/tests/remove_needed.py)

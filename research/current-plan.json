@@ -1493,7 +1493,8 @@
         },
         "basis": "Physical source at 1ba0df1e4. Reachable = 2932 local Lean + 1441 reused Lean + 120 C++ adapter. Complete includes all 3342 local Lean. Replays count theory/tests at this commit; new research controls are separately priced.",
         "complete_delta": 141
-      }
+      },
+      "source_review": "Kernel checked Source ↔ prepare?.isSome and strict Option WP ↔ existential success with postcondition. Source assumes successful input? and the proposed encoding. The independent file-capacity theorem is open. See denotational-design-review.md#what-does-the-source-assumption-buy."
     }
   },
   "research_plan": {
