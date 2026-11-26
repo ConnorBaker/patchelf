@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T06:03:25Z",
+  "updated_utc": "2026-11-26T06:20:43Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,30 +131,24 @@
     }
   },
   "current_gate": {
-    "status": "Nine upstream entries pass; six exercise edits. The SONAME equation shares its implementation with NEEDED insertion. Complete maintained product grew 141 lines to 4903. Whole-editor concision and remaining command coverage are open.",
-    "next_action": "Derive and compare one source-constrained spelling choice for an existing operand and the first occurrence of a tag. Price against current candidate generation and identify the code it can retire. Use the resident-word and fresh-pool controls before expanding file layout.",
+    "status": "Public resident occurrence derivation covers both retained and new names at 4964 complete lines; nine official entries pass. A new test of the existing replacement command exposes stale loader-visible cache metadata.",
+    "next_action": "Integrate and test shared invalidation across original, intermediate and published files, including original section/segment consumers and exact no-op. Compare full cost and pinned package observations. Fresh spelling allocation remains open.",
     "active_derivation": {
-      "question": "Which (operand, spelling) assignments satisfy the requested occurrence and all retained readings together? Can existing inverse composition compute them for both present and newly created occurrences?",
-      "source_discriminators": [
-        "A one-byte subscriber of original index 42 permits resident index 298 and excludes 91. No new pool storage is required.",
-        "In Nix liblzma SONAME and the version base both name index 3048. A six-byte assignment at previously unreferenced index 3216 realizes qz.so on the same-size file. Enrolling the meaning at that original index excludes this choice. Holding all originally decodable pool indices forces the original prefix.",
-        "First insertion may use a spare row with an arbitrary original operand. A replacement inverse demanding a successful old spelling cannot model this case.",
-        "Subscribing a six-byte STT_OBJECT to the apparent space changes the first available site to 3222. A 120-byte object leaves no site in the source resource probe."
-      ],
+      "question": "Which cache observations must follow a change to the meaning of a dependency, and can the corresponding erasure be shared at the ordinary command without importing the older full editor?",
+      "meaning": "The note records candidates and deferred directories per dependency in a search environment. The named record, mapped PT_NOTE and the running provider selection are distinct observations. The published NEEDED change must leave an admissible cache state.",
       "evidence": [
-        "../theory/tests/soname_choice.py",
-        "../theory/tests/SonameCapacity.lean",
-        "../theory/tests/nix_soname.py",
-        "../theory/ElfTheory/Spelling.lean",
-        "../theory/ElfTheory/NeededPool.lean",
-        "../theory/ElfTheory/Addition.lean"
+        "../theory/tests/needed_cache.py",
+        "../editor/Editor/ResolutionSearch.lean",
+        "../editor/Editor/ResolutionNote.lean",
+        "compact-editor/raw-provider/nix-fixup/recorded/library/README.md"
       ],
-      "acceptance": "Derive eligibility from original consumers of index and spelling. Compare actual loader registration, named/linked/mapped readings, independently enrolled storage, original-source implication and whole-product costs. Searching more positions alone cannot select a different product.",
-      "additional_research_controls": {
-        "nix_soname.py": 94,
-        "soname_choice.py": 96,
-        "SonameCapacity.lean": 39
-      }
+      "controls": [
+        "Real replacement: selected changes call 31 to 79 and retains watched byte 42 but leaves stale named and mapped notes. Broad editor clears both at byte 42; pinned upstream clears both but changes that byte to 133.",
+        "Suffix-only NEEDED change: pinned upstream leaves the stale note. Selected must preserve the packaged observer and give a coherent note result; state intentional compatibility difference.",
+        "Absent and identical substitutions preserve the exact original bytes; a note subscriber, false marker string, stripped source and split string roots distinguish overbroad policies."
+      ],
+      "retirement": "Use shared parameterized erasure for both callers. Importing full prior cache module would bring 2142 more reachable project Lean lines.",
+      "status": "Implementation comparison underway. Selected executable still has stale success on this case."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1495,6 +1489,45 @@
         "complete_delta": 141
       },
       "source_review": "Kernel checked Source ↔ prepare?.isSome and strict Option WP ↔ existential success with postcondition. Source assumes successful input? and the proposed encoding. The independent file-capacity theorem is open. See denotational-design-review.md#what-does-the-source-assumption-buy."
+    },
+    "completed_resident_occurrences": {
+      "source": "191022e238263f8eeb11456b664b9ccf506b9a20",
+      "native": "2090f2bdc03b08df5436c234903fb244946f37766c658959b768e15b68bd9662",
+      "question": "Which (operand, spelling) assignments satisfy the requested occurrence and all retained readings together? Can existing inverse composition compute them for both present and newly created occurrences?",
+      "meaning": "Each output occurrence either requests a literal or retains the interpretation of an old index separately in each enrolled pool. Instantiate the same occurrence expression at indices and at names. Solve its word representation jointly with the original operand subscribers, including when an old name moves.",
+      "construction": "Spelling.requirements, Word.requestAt, NeededPool.license, core Sum and List build a certified assignment. resident_iff and assign_of_resident take independently stated original bounded-spelling and encoded-byte conditions. assign carries the readback proof. Whole-file construction still additionally requires an admitted binding, row capacity, stable routes, startup effects and qualification.",
+      "discriminators": [
+        "A one-byte subscriber of original index 42 permits resident index 298 and excludes 91. No new pool storage is required.",
+        "In Nix liblzma SONAME and the version base both name index 3048. A six-byte assignment at previously unreferenced index 3216 realizes qz.so on the same-size file. Enrolling the meaning at that original index excludes this choice. Holding all originally decodable pool indices forces the original prefix.",
+        "First insertion may use a spare row with an arbitrary original operand. A replacement inverse demanding a successful old spelling cannot model this case.",
+        "Subscribing a six-byte STT_OBJECT to the apparent space changes the first available site to 3222. A 120-byte object leaves no site in the source resource probe."
+      ],
+      "experiments": {
+        "requested_only": "Native 2b7cb6630b6afff86eeba58361d5166601c786564a7de8590b256970bee6ac76 chooses 298 for the new name yet refuses the shifted retained name at 500. Official results unchanged.",
+        "matrix": "Native 461a36a7f2b3edaa660c80e68f8161efea2af07ebf81e823124b90ff75d22d8a admits both cases but tests target-matrix equality at runtime. Official results unchanged.",
+        "selected": "Checked assignment removes that postcondition guard. All bounded representation choices in its original operand domain are eligible. Source-only probes accept both two-choice inputs and refuse the one-choice inputs independently of candidate construction. Fresh qz.so remains a feasible refusal."
+      },
+      "suite": "9 PASS, 57 FAIL, 9 SKIP; all per-script results match 1ba0df1e4. Nix SONAME replay matched all original digests and outcomes.",
+      "cost": {
+        "full": 4964,
+        "reachable": 4554,
+        "production_delta": 61,
+        "extra_production_bytes": 3978,
+        "both_products_and_proofs": {
+          "files": 97,
+          "lines": 11003,
+          "bytes": 610135
+        },
+        "regression": "soname_choice.py costs 166 lines after recording both ADD and SET."
+      },
+      "evidence": [
+        "../theory/tests/soname_choice.py",
+        "../theory/tests/SonameCapacity.lean",
+        "../theory/tests/nix_soname.py",
+        "../theory/ElfTheory/Spelling.lean",
+        "../theory/ElfTheory/NeededPool.lean",
+        "../theory/ElfTheory/Addition.lean"
+      ]
     }
   },
   "research_plan": {

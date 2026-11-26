@@ -1,6 +1,6 @@
 {
-  "theory_source": "1ba0df1e4b4ae1c4b95977efa5455d093fa321db",
-  "theory_native_sha256": "f6cd2bfd6aac3a40c7f141ba0114cb08e0d88bb4563ff6355aa647819be6c73f",
+  "theory_source": "191022e238263f8eeb11456b664b9ccf506b9a20",
+  "theory_native_sha256": "2090f2bdc03b08df5436c234903fb244946f37766c658959b768e15b68bd9662",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "0282288c4ed55f03a5a0dd37e6ae1c1b087dc87d06939b7e2c214ed2e5e05c29",
   "host": "aarch64 Linux",
@@ -122,7 +122,7 @@
   },
   "scope": "Six scripts exercised editing: replace-needed, plain-needed, pht-collision, soname, replace-add-needed and repeated-updates. The last script makes 100 pairs of updates and runs its program. The two plain execution scripts exercise originals; overlapping-segments-after-rounding gates its body by architecture on this host.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "65d32bccd3e39adf8d05d6014f742b8283a58b9a:theory/tests/upstream-suite.json",
+  "previous_receipt": "0d9d46af1:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -139,8 +139,19 @@
         91,
         298
       ],
-      "enrolled": "One-byte STT_OBJECT reads original low operand byte. Both alternatives expose the new alias. 91 changes the object while 298 preserves it. Moving only the subscription to the next byte admits the first candidate. Selected native refuses the low-byte case."
-    }
+      "enrolled": "One-byte STT_OBJECT reads original low operand byte. Both alternatives expose the new alias. 91 changes the object while 298 preserves it. Moving only the subscription to the next byte admits the first candidate. Selected native refuses the low-byte case.",
+      "native_at_refusal": "f6cd2bfd6aac3a40c7f141ba0114cb08e0d88bb4563ff6355aa647819be6c73f",
+      "current": "Current public SET chooses 298 and the one-byte original value 42 survives. Removing the later spelling rules out the resident source witness."
+    },
+    "shifted_add": {
+      "source": "soname_choice.py",
+      "ordinary": "After ADD the final original NEEDED name moves to the old terminator. Spelling it at 500 preserves the low operand byte 244 and the provider call returns 79. Reusing its original encoding 62 changes the registered byte. First-index binary refused both watched and neighboring cases.",
+      "package_runs": [
+        "--require-success",
+        "--require-add"
+      ]
+    },
+    "first_observed_revision": "1ba0df1e4b4ae1c4b95977efa5455d093fa321db"
   },
   "nix_soname": {
     "original_client": "/nix/store/j9a98d3bs0wjwg0v4hrz8kfsmrxgdg7c-xz-5.8.4-bin/bin/xz",
@@ -178,7 +189,8 @@
       "prepared_provider_size": 224360,
       "prepared_and_set_sha256": "936daabd422428dce0bccd21a5aeddc77cb06d1ef564af9c193433c930d419a6",
       "observed": "All projected source spellings survive staging. After setting the alias from the intermediate, readelf -VW and --dyn-syms -W outputs match the original; xz with the preloaded private provider decompresses the expected bytes.",
-      "object_control": "Set local STT_OBJECT crc32_func section, address, size to (4,6712+3216,6) on this source: witness selects 3222. Giving it extent 120 makes the witness refuse."
+      "object_control": "Set local STT_OBJECT crc32_func section, address, size to (4,6712+3216,6) on this source: witness selects 3222. Giving it extent 120 makes the witness refuse.",
+      "original_command_sha256": "f6cd2bfd6aac3a40c7f141ba0114cb08e0d88bb4563ff6355aa647819be6c73f"
     }
   }
 }
