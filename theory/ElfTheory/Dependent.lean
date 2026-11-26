@@ -8,6 +8,13 @@ abbrev Alternatives (C : Type u) (V : Type v) := List (Request C V)
 def Models (qs : Alternatives C V) (file : C → V) : Prop :=
   ∃ q ∈ qs, Satisfies q file
 
+theorem models_flatMap {xs : List A} {k : A → Alternatives C V} :
+    Models (xs.flatMap k) file ↔ ∃ a ∈ xs, Models (k a) file := by
+  simp only [Models,List.mem_flatMap]
+  constructor
+  · rintro ⟨q,⟨a,h,m⟩,s⟩; exact ⟨a,h,q,m,s⟩
+  · rintro ⟨a,h,q,m,s⟩; exact ⟨q,⟨a,h,m⟩,s⟩
+
 /-- An inverse image of each successful reading in finite coordinate constraints. -/
 structure Inverse (r : (C → V) → Option A) where
   compile : A → Alternatives C V
@@ -20,11 +27,10 @@ def both (xs ys : Alternatives C V) : Alternatives C V :=
 @[simp] theorem models_both : Models (both xs ys) file ↔ Models xs file ∧ Models ys file := by
   simp only [Models,both,List.mem_flatMap,List.mem_map]
   constructor
-  · rintro ⟨_,⟨x,hx,y,hy,rfl⟩,h⟩
-    exact ⟨⟨x,hx,fun d hd => h d (List.mem_append_left _ hd)⟩,
-           ⟨y,hy,fun d hd => h d (List.mem_append_right _ hd)⟩⟩
-  · rintro ⟨⟨x,hx,sx⟩,⟨y,hy,sy⟩⟩
-    exact ⟨_,⟨x,hx,y,hy,rfl⟩,fun d hd => (List.mem_append.mp hd).elim (sx d) (sy d)⟩
+  · rintro ⟨_,⟨x,hx,y,hy,rfl⟩,sat⟩
+    exact (List.forall_mem_append.mp sat).imp (⟨x,hx,·⟩) (⟨y,hy,·⟩)
+  · rintro ⟨⟨x,hx,sx⟩,y,hy,sy⟩
+    exact ⟨_,⟨x,hx,y,hy,rfl⟩,List.forall_mem_append.mpr ⟨sx,sy⟩⟩
 
 def Inverse.probe (p : Probe C V) : Inverse (fun file => some (p.read file)) where
   compile v := [[(p,v)]]
@@ -42,15 +48,8 @@ def Inverse.bind {r : (C → V) → Option A} {k : A → (C → V) → Option B}
     Inverse (fun file => (r file).bind fun a => k a file) where
   compile b := choices.flatMap fun a => both (ir.compile a) ((ik a).compile b)
   exact_iff file b := by
-    rw [Option.bind_eq_some_iff]
-    constructor
-    · rintro ⟨q,hq,sq⟩
-      obtain ⟨a,_,hq⟩ := List.mem_flatMap.mp hq
-      obtain ⟨ha,hb⟩ := models_both.mp ⟨q,hq,sq⟩
-      exact ⟨a,(ir.exact_iff ..).mp ha,((ik a).exact_iff ..).mp hb⟩
-    · rintro ⟨a,ha,hb⟩
-      obtain ⟨q,hq,sq⟩ := models_both.mpr ⟨(ir.exact_iff ..).mpr ha,((ik a).exact_iff ..).mpr hb⟩
-      exact ⟨q,List.mem_flatMap.mpr ⟨a,covers file a b ha hb,hq⟩,sq⟩
+    simp only [models_flatMap,models_both,ir.exact_iff,(ik _).exact_iff,Option.bind_eq_some_iff]
+    exact exists_congr fun a => ⟨And.right,fun h => ⟨covers file a b h.1 h.2,h⟩⟩
 
 def solve? [DecidableEq C] [DecidableEq V] (qs : Alternatives C V) (old : C → V) :=
   qs.findSome? (Coordinates.solve? · old)
@@ -62,13 +61,9 @@ theorem solve?_sound [DecidableEq C] [DecidableEq V] (qs : Alternatives C V) (ol
 
 theorem solve?_eq_none_iff [DecidableEq C] [DecidableEq V] (qs : Alternatives C V) (old : C → V) :
     solve? qs old = none ↔ ¬ ∃ file, Models qs file := by
-  rw [solve?,List.findSome?_eq_none_iff]
-  constructor
-  · rintro h ⟨file,q,mem,sat⟩
-    simpa [Coordinates.solve?,consistent_of_satisfies sat] using h q mem
-  · intro h q mem
-    have no : ¬ Consistent q := fun c => h ⟨_,q,mem,(satisfies_update_iff q old).mpr c⟩
-    simp [Coordinates.solve?,no]
+  simp only [solve?,List.findSome?_eq_none_iff,Coordinates.solve?,ite_eq_right_iff,
+    reduceCtorEq,imp_false,← realizable_iff _ old,Models]
+  exact ⟨fun no ⟨f,q,m,s⟩ => no q m ⟨f,s⟩, fun no q m ⟨f,s⟩ => no ⟨f,q,m,s⟩⟩
 
 theorem Inverse.unsolvable_iff [DecidableEq C] [DecidableEq V] {r : (C → V) → Option A}
     (ir : Inverse r) (old : C → V) (a : A) :

@@ -89,21 +89,15 @@ def solve? [DecidableEq C] [DecidableEq V] (ds : Request C V) (old : C → V) : 
 /-- The solver returns exactly the model satisfying the request and retaining every other coordinate. -/
 theorem solve?_eq_some_iff [DecidableEq C] [DecidableEq V] (ds : Request C V) (old file : C → V) :
     solve? ds old = some file ↔ Satisfies ds file ∧ ∀ c, (∀ v, (Sum.inl c,v) ∉ ds) → file c = old c := by
-  by_cases ok : Consistent ds
-  · simp only [solve?,ok,ite_true,Option.some.injEq]
-    constructor
-    · rintro rfl
-      exact ⟨(satisfies_update_iff ds old).2 ok,unchanged ds old⟩
-    · rintro ⟨sat,frame⟩
-      funext c
-      by_cases h : (Sum.inl c,file c) ∈ ds
-      · exact cell ds old ok h
-      · have away : ∀ v, (Sum.inl c,v) ∉ ds := by
-          intro v hv; apply h
-          rw [show file c = v from sat _ hv]; exact hv
-        exact (unchanged ds old c away).trans (frame c away).symm
-  · have bad : ¬ Satisfies ds file := fun h => ok (consistent_of_satisfies h)
-    simp [solve?,ok,bad]
+  simp only [solve?,Option.ite_none_right_eq_some,Option.some.injEq]
+  constructor
+  · rintro ⟨ok,rfl⟩; exact ⟨(satisfies_update_iff ds old).2 ok,unchanged ds old⟩
+  · rintro ⟨sat,frame⟩
+    refine ⟨consistent_of_satisfies sat,funext fun c => ?_⟩
+    by_cases h : (.inl c,file c) ∈ ds
+    · exact cell ds old (consistent_of_satisfies sat) h
+    · have away : ∀ v, (.inl c,v) ∉ ds := fun v m => h ((show file c = v from sat _ m) ▸ m)
+      exact (unchanged ds old c away).trans (frame c away).symm
 
 end Coordinates
 end ElfTheory
