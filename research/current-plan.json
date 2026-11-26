@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T06:20:43Z",
+  "updated_utc": "2026-11-26T06:32:31Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,24 +131,22 @@
     }
   },
   "current_gate": {
-    "status": "Public resident occurrence derivation covers both retained and new names at 4964 complete lines; nine official entries pass. A new test of the existing replacement command exposes stale loader-visible cache metadata.",
-    "next_action": "Integrate and test shared invalidation across original, intermediate and published files, including original section/segment consumers and exact no-op. Compare full cost and pinned package observations. Fresh spelling allocation remains open.",
+    "status": "Selected source 4ba1facb5 safely replaces dependencies on the tested cache-bearing originals. 5196 physical product lines (4786 reachable); 9 upstream passes, 57 failures and 9 skips. The build-cache command and production path commands remain absent. The compactness goal has not been met.",
+    "next_action": "Compare one tagged occurrence sequence against the two independent reconstructions in the current constructor; measure at matched guarantees, then exercise actual first path insertion and mode change.",
     "active_derivation": {
-      "question": "Which cache observations must follow a change to the meaning of a dependency, and can the corresponding erasure be shared at the ordinary command without importing the older full editor?",
-      "meaning": "The note records candidates and deferred directories per dependency in a search environment. The named record, mapped PT_NOTE and the running provider selection are distinct observations. The published NEEDED change must leave an admissible cache state.",
-      "evidence": [
-        "../theory/tests/needed_cache.py",
+      "question": "Can one ordered sequence of tagged occurrences give both the row payload and each writable operand address, with fewer maintained definitions at the same public guarantees, and express a first SET of RUNPATH or RPATH?",
+      "motivation": "The selected writer reconstructs row payload in occupants and reconstructs operand sites in Selection.word. SET can create a previously absent occurrence. Changing the tag can change package lookup even when its spelled bytes are unchanged.",
+      "real_controls": [
+        "Pinned set-rpath.sh and set-rpath-library.sh first fail at --print-rpath. The subjects start without either tag. build-resolution-cache.sh first fails at its setup --set-rpath.",
+        "Retagging an independently computed ADD on the original package gives a feasible same-size SET. RPATH on the executable runs its transitive call (46); RUNPATH on the executable alone fails (127); adding RUNPATH on the requesting library restores 46. Research controls do not establish support for any path flag.",
+        "Hold static tag/word layout fixed across a read-only/mutable overlap; rerun both resident-index, cache, Nix and duplicate-root cases. A path-only research setter already exists and does not create a missing tag."
+      ],
+      "acceptance": "Derive both physical projections from the same sequence; retire existing definitions and remeasure complete product with identical original-source and fresh-readback scope. Separately qualify any new path or BUILD flag at the actual public entry. SHRINK and BUILD also depend on the filesystem environment.",
+      "sources": [
+        "../theory/ElfTheory/Addition.lean",
         "../editor/Editor/ResolutionSearch.lean",
-        "../editor/Editor/ResolutionNote.lean",
-        "compact-editor/raw-provider/nix-fixup/recorded/library/README.md"
-      ],
-      "controls": [
-        "Real replacement: selected changes call 31 to 79 and retains watched byte 42 but leaves stale named and mapped notes. Broad editor clears both at byte 42; pinned upstream clears both but changes that byte to 133.",
-        "Suffix-only NEEDED change: pinned upstream leaves the stale note. Selected must preserve the packaged observer and give a coherent note result; state intentional compatibility difference.",
-        "Absent and identical substitutions preserve the exact original bytes; a note subscriber, false marker string, stripped source and split string roots distinguish overbroad policies."
-      ],
-      "retirement": "Use shared parameterized erasure for both callers. Importing full prior cache module would bring 2142 more reachable project Lean lines.",
-      "status": "Implementation comparison underway. Selected executable still has stale success on this case."
+        "https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/tests/set-rpath-library.sh"
+      ]
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1527,6 +1525,107 @@
         "../theory/ElfTheory/Spelling.lean",
         "../theory/ElfTheory/NeededPool.lean",
         "../theory/ElfTheory/Addition.lean"
+      ]
+    },
+    "completed_cache_invalidation": {
+      "source": "4ba1facb5b407c787fe69a763ec29dc3d6c16d6e",
+      "native": "c29882e266aaa157e374811955748cbe7682644997cc29319f9aa68d6fc81bdf",
+      "question": "Which cache observations must follow a change to the meaning of a dependency, and can the corresponding erasure be shared at the ordinary command without importing the older full editor?",
+      "meaning": "The note records candidates and deferred directories per dependency in a search environment. The named record, mapped PT_NOTE and the running provider selection are distinct observations. The published NEEDED change must leave an admissible cache state.",
+      "construction": "One Acquisition.Reading re-elects the named note and the notes mapped through each admitted LOAD world. Both callers project the same reader. Shared erasure computes an original write schedule and held areas; the fixed-pool spelling inverse receives both those areas and the emptied cache reading before selecting names. Query.locality carries them to the published file.",
+      "proof": "CachedReplacement.from_source assumes the original erasure schedule and projected source resources, including independently compatible fixed-pool offers. It proves ordinary success, absence in both final note views, requested role readings, original auxiliary readings and original selected area bytes. The certificate constructs compatible offers before running the edit. Growth checks final mapping, cache and held bytes; no corresponding growth source theorem.",
+      "coverage": "All 18 Python replays passed, including strict cache and Nix package controls. Product kernel checks on CachedReplacement, Addition and Removal; broad historical audit and native package controls. The selected result remains 9/57/9, of which 6 are editing scripts. The rebuilt broader editor remains 64/1/10. Independent probe data in suite receipt.",
+      "cases": {
+        "source": "4ba1facb5b407c787fe69a763ec29dc3d6c16d6e",
+        "native": "c29882e266aaa157e374811955748cbe7682644997cc29319f9aa68d6fc81bdf",
+        "test": "needed_cache.py --require-success --check-source",
+        "input": "GNU-linked AArch64 requester generated by needed_wire.fixture(A) then patched with pinned upstream --build-resolution-cache. Original NEEDED is old, mid, old.",
+        "old_provider_call": 31,
+        "new_provider_call": 79,
+        "ordinary": {
+          "absent_and_identity": "all input bytes retained",
+          "full_substitution": {
+            "watched": 42,
+            "named": [],
+            "mapped": []
+          },
+          "suffix_substitution": {
+            "watched": 42,
+            "named": [],
+            "mapped": []
+          }
+        },
+        "pinned_cpp": {
+          "full_substitution": "watched 133; no named or mapped cache",
+          "suffix_substitution": "watched 45; stale libold.so entry in named and mapped cache"
+        },
+        "capacity": "Both requests admit a source witness: 3 erasure writes, 5 enrolled original areas, 4 named role observations, consistent original operand/spelling assignment. Fixed-pool theorem; growth has endpoint checks.",
+        "relative_referents": [
+          {
+            "address": "0x4057d",
+            "retained": 111,
+            "new_indices": [
+              61,
+              80,
+              61
+            ]
+          },
+          {
+            "address": "0x4057c",
+            "retained": 98,
+            "new_indices": [
+              42,
+              52,
+              42
+            ]
+          }
+        ],
+        "prior_failure": "2090f2bd calls new provider but retains stale libold.so descriptor in both views."
+      },
+      "cost": {
+        "local": {
+          "files": 23,
+          "lines": 3131,
+          "bytes": 164152
+        },
+        "shared": {
+          "files": 14,
+          "lines": 1535,
+          "bytes": 76740
+        },
+        "all_local": {
+          "files": 29,
+          "lines": 3541,
+          "bytes": 184825
+        },
+        "reachable": {
+          "files": 38,
+          "lines": 4786,
+          "bytes": 245858
+        },
+        "maintained": {
+          "files": 44,
+          "lines": 5196,
+          "bytes": 266531
+        },
+        "replays": {
+          "files": 31,
+          "lines": 2641,
+          "bytes": 130244
+        },
+        "both_products_and_proofs": {
+          "files": 99,
+          "lines": 11179,
+          "bytes": 618758
+        }
+      },
+      "cost_change": "Selected full graph grows by 232 lines to 5196. Importing the prior entire cache module would have added 2142 reachable project lines to the earlier graph. This comparison does not credit the smaller implementation with all broad cache operations.",
+      "sources": [
+        "../theory/ElfTheory/CachedReplacement.lean",
+        "../editor/Editor/ResolutionView.lean",
+        "../editor/Editor/ResolutionErase.lean",
+        "../theory/tests/CachedReplacementSource.lean",
+        "../theory/tests/needed_cache.py"
       ]
     }
   },

@@ -2,7 +2,7 @@
 
 ## Selected executable theory
 
-At `1ba0df1e4`, `theory/ReplacementCmd.lean` runs these families in the order below. The process-level replays exercise stdout and publication. The Lean source implications apply to the underlying file transformations on their respective admitted inputs. Nine pinned upstream entries pass, six of them exercising edits. [CLI](../../../theory/ReplacementCmd.lean) · [Complete script inventory](../../../theory/tests/upstream-suite.json)
+At `4ba1facb5`, `theory/ReplacementCmd.lean` runs these families in the order below. The process-level replays exercise stdout and publication. The Lean source implications apply to the underlying file transformations on their respective admitted inputs. Nine pinned upstream entries pass, six of them exercising edits. [CLI](../../../theory/ReplacementCmd.lean) · [Complete script inventory](../../../theory/tests/upstream-suite.json)
 
 | Operation | Interpretation on the ordinary path | Source or check |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ At `1ba0df1e4`, `theory/ReplacementCmd.lean` runs these families in the order be
 | Set SONAME | Keep earlier occurrences and give the last one the requested spelling in each enrolled pool, inserting the first if absent | [Source implication and identity](../../../theory/ElfTheory/Addition.lean) |
 | Print NEEDED | Print named dependency occurrences in order from the result of the SONAME step | [Phase and failure replay](../../../theory/tests/soname_phase.py) |
 | Remove NEEDED | Filter the ordered occurrence list using the votes of its named, linked and mapped readers | [Source implication](../../../theory/ElfTheory/Removal.lean) |
-| Replace NEEDED | Apply simultaneous name substitution to each dependency and its enrolled version-owner references | [Source implication](../../../theory/ElfTheory/TableReplacement.lean) |
+| Replace NEEDED | Apply simultaneous name substitution to each dependency and its enrolled version-owner references | [Uncached source law](../../../theory/ElfTheory/TableReplacement.lean) · [Cached source law and final note reader](../../../theory/ElfTheory/CachedReplacement.lean) |
 | Add NEEDED | Prefix the existing sequence with the requested names in unsigned-byte order, removing repeats within the request | [Source implication](../../../theory/ElfTheory/Addition.lean) |
 
 Counts for the older editors below belong to their named revisions. RUNPATH changes in the selected theory are reachable through a research entry; the ordinary CLI currently exposes the six rows above. [Theory capabilities and costs](../../../theory/README.md)

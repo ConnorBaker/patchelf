@@ -35,6 +35,14 @@ A retained occurrence demands the meaning of its original index in each reader�
 
 `assign_of_resident` derives an assignment from the bounded original pool readings and eligible operand bytes alone. The assignment carries the proof that reading its indices gives the demanded names. Row capacity, table routing, startup effects and file publication require additional qualification. A requested spelling that occurs nowhere in the original pool still needs storage. At `191022e23` the complete product costs 4,964 lines (+61); 4,554 are reachable. The upstream script results remain 9/57/9. [Source and cost comparison](../research/current-plan.json) · [Official suite](tests/upstream-suite.json)
 
+### Dependency replacement on a cached file
+
+The NixOS resolution note records candidate paths or deferred directory hints for dependency names. A process can load successfully while this note names an old dependency. The previous command switched the provider call from 31 to 79 while the named section and the process’s mapped PT_NOTE still advertised `libold.so`. Pinned upstream erased the note for a full replacement and left it stale for a suffix-only replacement. The selected command clears both views in both cases. Absent and identity replacements preserve the original bytes. [Upstream replacement and cache trigger](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2016-L2140) · [Live process replay](tests/needed_cache.py)
+
+The shared reader traces the ELF bytes that select the named and mapped notes. Erasure computes its writes and the original areas they must respect. The fixed-pool name inverse takes those retained areas and the note reading as inputs. On one AArch64 program a relocated pointer read the 'o' of the original spelling. Replacing the name in place would turn 111 into 110. The constructor chose indices 61, 80 and 61. Moving the reader one byte earlier permitted indices 42, 52 and 42. Both programs called the replacement provider. [Shared reader](../editor/Editor/ResolutionView.lean) · [Erasure](../editor/Editor/ResolutionErase.lean) · [Original-address checks](tests/needed_cache.py)
+
+`CachedReplacement.from_source` derives fixed-pool publication, the requested names, retained auxiliary readings, original enrolled area values and absent final cache records. The source supplies an erasure schedule and compatible assignments on the projected original. The test constructs these resources for both name changes before running the public edits. The growth fallback checks the resulting LOAD mappings, final cache and retained bytes. This stage adds 232 maintained lines, bringing the complete product to **5,196** and the command-reachable count to **4,786**. The selected CLI still lacks `--build-resolution-cache`. [Source theorem](ElfTheory/CachedReplacement.lean) · [Original assignment probe](tests/CachedReplacementSource.lean) · [Suite and package results](tests/upstream-suite.json)
+
 ### Changing a dependency name
 
 **One stored operand can have several meanings.** The loader follows PT_DYNAMIC, DT_STRTAB and DT_STRSZ. A link editor follows the dynamic section’s `sh_link`. Pinned upstream prints from sections named `.dynamic` and `.dynstr`. On the admitted sectioned ELF64 little-endian input these readers share the physical NEEDED word. Read its index through every enrolled table, apply the substitution to each original spelling, and require that one new index satisfies all resulting demands. If a named table has another file origin, it contributes its own constraint. If the origins coincide, both bounded reads succeed with the same spelling exactly when the read succeeds within the **smaller bound**. When preserving every originally valid index across an enlargement, the **larger original prefix** must survive. The two bounds arise from different obligations. [Runtime and linked election](ElfTheory/NeededRead.lean) · [Section names and links](ElfTheory/LinkedOwners.lean) · [Minimum-bound lemma](ElfTheory/Indirect.lean) · [Least retained prefix](ElfTheory/PoolExtension.lean) · [Upstream printer](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2196-L2211)
@@ -137,6 +145,8 @@ python3 -B tests/named_needed.py
 python3 -B tests/remove_needed.py
 python3 -B tests/add_needed.py
 python3 -B tests/add_size_subscriber.py
+python3 -B tests/needed_cache.py --require-success --check-source
+python3 -B tests/soname_choice.py --require-add --require-success
 python3 -B tests/soname.py
 python3 -B tests/soname_phase.py
 python3 -B tests/interpreter.py
