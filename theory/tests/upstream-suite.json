@@ -1,8 +1,8 @@
 {
-  "theory_source": "88c50dad0cc833b50bf22f5b4fe61c942e52c19f",
-  "theory_native_sha256": "5c3fbedff6821a0ae3a65a066165acd1902668030eba26da431a01c657b87671",
+  "theory_source": "7670e2ba7190398a9ccb63949110facd53ca476d",
+  "theory_native_sha256": "d77635f8cca51aebbd6ce9e72aa1045c756883c67cacfa0b00d0de98731faebf",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
-  "upstream_native_sha256": "af0b55a27609f661e17403baa2f3fda8da13488dc762c809a5fc0ab4dccea82f",
+  "upstream_native_sha256": "c8a461c2547e3261230caeb83b5ae3eca152051b99b7f3933ed36f122383a779",
   "host": "aarch64 Linux",
   "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
   "sdk": "Lean 4.36.0-rc2",
@@ -23,16 +23,16 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 18,
-    "FAIL": 48,
+    "PASS": 19,
+    "FAIL": 47,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 46,
-    "C++ PASS / Lean PASS": 18,
+    "C++ PASS / Lean FAIL": 45,
+    "C++ PASS / Lean PASS": 19,
     "C++ SKIP / Lean SKIP": 9,
     "C++ SKIP / Lean FAIL": 1
   },
@@ -51,7 +51,6 @@
       "contiguous-note-sections.sh",
       "empty-note.sh",
       "endianness.sh",
-      "force-rpath.sh",
       "grow-file.sh",
       "invalid-elf.sh",
       "modify-execstack.sh",
@@ -89,6 +88,7 @@
       "add-rpath.sh",
       "big-dynstr.sh",
       "build-id.sh",
+      "force-rpath.sh",
       "no-dynamic-section.sh",
       "output-flag.sh",
       "overlapping-segments-after-rounding.sh",
@@ -120,9 +120,9 @@
       "verdef-relocate.sh"
     ]
   },
-  "scope": "The fitting constructor preserves all 75 outcomes of the previous 18/48/9 path command. That command had gained nine entries over the 9/57/9 dependency and SONAME editor. no-dynamic-section.sh prints only; set-empty-rpath.sh exercises the empty request.",
+  "scope": "force-rpath.sh is newly passing. Its eight command effects were checked independently using readelf. All six resolution-cache scripts successfully set the initial path and fail on the first BUILD.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "39781ddd6:theory/tests/upstream-suite.json",
+  "previous_receipt": "c9c0ee4ce:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -805,5 +805,151 @@
     },
     "broader_proof_jobs": 167,
     "broader_native_sha256": "052d8aa8a63d64dd65d860098e67a44fde4677a648020e3aa7d5f31e3bee3d70"
+  },
+  "path_removal_and_mode": {
+    "source": "7670e2ba7190398a9ccb63949110facd53ca476d",
+    "native": "d77635f8cca51aebbd6ce9e72aa1045c756883c67cacfa0b00d0de98731faebf",
+    "maintained_lines": 5619,
+    "reachable_lines": 5209,
+    "previous_maintained_lines": 5499,
+    "change_by_script": {
+      "force-rpath.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "conda": "Default SET with a fresh path plus dependency renaming round-trips 35,256 bytes on relocated zstd. Removing its private provider exits 127.",
+    "mixed_build_control": "Delegating only BUILD to C++ makes no-pie and search-hint pass. Each of the other four subsequently fails at a cached path SET. Cached REMOVE in stale succeeds.",
+    "broad_audit_jobs": 146,
+    "maintained_replays": {
+      "add_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "add_size_subscriber": {
+        "exit": 0,
+        "args": []
+      },
+      "conda_zstd": {
+        "exit": 0,
+        "args": [
+          "--require-fit",
+          "--require-same-mode-fit",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "extent_object": {
+        "exit": 0,
+        "args": []
+      },
+      "interpreter": {
+        "exit": 0,
+        "args": []
+      },
+      "named_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_cache": {
+        "exit": 0,
+        "args": [
+          "--require-success",
+          "--check-source",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "needed_pool_wire": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_version": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_wire": {
+        "exit": 0,
+        "args": []
+      },
+      "nix_rpath_refs": {
+        "exit": 0,
+        "args": [
+          "--require-retirement",
+          "--suffix-boundary",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "nix_soname": {
+        "exit": 0,
+        "args": [
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "path_policy": {
+        "exit": 0,
+        "args": []
+      },
+      "print_rpath": {
+        "exit": 0,
+        "args": [
+          "$SUITE/upstream",
+          "$SUITE/frozen-2f1pbvm5/theory/.lake/build/bin/patchelf-theory"
+        ]
+      },
+      "remove_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "remove_rpath": {
+        "exit": 0,
+        "args": [
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "replacement_command": {
+        "exit": 0,
+        "args": []
+      },
+      "single_pool_comparison": {
+        "exit": 0,
+        "args": []
+      },
+      "soname": {
+        "exit": 0,
+        "args": []
+      },
+      "soname_choice": {
+        "exit": 0,
+        "args": [
+          "--require-add",
+          "--require-success"
+        ]
+      },
+      "soname_phase": {
+        "exit": 0,
+        "args": [
+          "$SUITE/upstream",
+          "$SUITE/frozen-2f1pbvm5/theory/.lake/build/bin/patchelf-theory"
+        ]
+      },
+      "split_owners": {
+        "exit": 0,
+        "args": []
+      },
+      "table_extent": {
+        "exit": 0,
+        "args": []
+      }
+    },
+    "build": "Clean checkout of editor, theory and tests from Git reproduced the native SHA-256. Independent replays ran against the frozen command and Lean sources.",
+    "supplementary_source_cost": {
+      "same_mode_certificate_and_dependency": 264,
+      "opposite_mode_binding": 71,
+      "total_including_both_proofs": 5954
+    }
   }
 }

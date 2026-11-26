@@ -15,12 +15,15 @@ Build with the pinned Lean toolchain. The command prints and sets SONAME, prints
 ```sh
 lake build
 .lake/build/bin/patchelf-theory --print-rpath --set-rpath '$ORIGIN/../lib' --output relocated.so original.so
+.lake/build/bin/patchelf-theory --print-rpath --remove-rpath --print-needed --output pathless.so original.so
 .lake/build/bin/patchelf-theory --print-needed original.so
 .lake/build/bin/patchelf-theory --remove-needed libunused.so --add-needed libprovider.so --output edited.so original.so
 .lake/build/bin/patchelf-theory --print-needed --replace-needed libold.so libnew.so --output edited.so original.so
 ```
 
 ### What does changing a search path mean?
+
+For RPATH to RUNPATH conversion, the earlier path occurrence can disappear from the requested sequence. Requiring its intermediate spelling to stay equal excluded valid edits. The ordinary row constructor can now bind a fitting original slot and compare the occurrences that the edit promises. The two earlier placement choices keep their priority. Each changed path also requires the published file to read as cache-free through both the section directory and the loader's mapped notes. On the linked library, writing at index 316 created a note and caused the next SET to fail. The corrected command chooses index 328 when that note is mapped and 316 when it is absent. [Public path and cache law](ElfTheory/Addition.lean) · [Versioned package and competing placements](../research/compact-editor/bounded-spelling-roots/mode/README.md)
 
 A path occurrence has a mode, an owner and a spelling. On the three-library guest, changing only the main program's tag changes the result from 31 to 127 in a clean environment and from 31 to 80 with directory B in the environment. Two composed Lean searches on the same finite installation yield these results. Ancestors with distinct `$ORIGIN` directories lie outside this finite example. [Kernel-checked model](../research/denotation/denotational-redesign/dependency-search/FiniteNeedControls.lean) · [Running guest](tests/path_policy.py) · [glibc lookup](https://github.com/bminor/glibc/blob/glibc-2.39/elf/dl-load.c#L2029-L2105)
 
@@ -41,6 +44,10 @@ Section lookup illustrates how the size of a reading affects an edit. Given a ta
 The independent source theorem derives every projected check on a co-origin, bounded subset from original geometry, terminated NEEDED and SONAME readings, and permissions on the proposed writes. On a versioned library it predicts the exact public bytes, changes the running result from 33 to 81 and preserves both dependencies and SONAME. The editor costs 5,499 physical lines at this revision. Charging the external geometry proof and checker gives 5,739. [Source theorem and execution](../research/compact-editor/bounded-spelling-roots/README.md) · [Measurement](tests/upstream-suite.json)
 
 ### What an ordered dependency list determines
+
+Search-path removal and dependency removal share the same operation on a stopped DYNAMIC table. Filter its active rows in order and encode the survivors through the existing row constructor. For dependency removal, the named, linked and runtime string readers must agree on which dependency occurrences to remove. For path removal, the two path tags determine that choice directly. An original file whose encoded survivors fit and agree with its enrolled storage and startup observations supplies the source condition for this construction. [Shared source law](ElfTheory/Removal.lean)
+
+A cache-bearing file also needs cache erasure when the original row list has no path. The second edit retains the empty cache reading and the original extents enrolled during erasure. The public replay follows both the named section and a running program's program-header traversal. An uncached REMOVE can leave the old path string and its Nix store hash in the file while eliminating every path row and changing which provider the program can find. [Erasure and retention](ElfTheory/CachedReplacement.lean) · [Real package and raw-byte observations](tests/remove_rpath.py)
 
 Each consumer reads the entries before the first DT_NULL and decodes the NEEDED offsets in its own string table. Removal filters that ordered list. One physical occurrence can be kept or removed exactly when every enrolled spelling casts the same vote. Under an admitted file layout and agreement with the original subscribers, `Removal.realizes` derives each reader's filtered list, preserves file size, and returns the exact input for an absent request. The encoder keeps the value already at the new stop's operand address. A program which reads that value separately can distinguish 77 from both zero and the former terminator's 165. [Row codec](ElfTheory/DynamicRows.lean) · [Filtering law](ElfTheory/RemovalNames.lean) · [File theorem](ElfTheory/Removal.lean) · [Independent source witness](tests/RemovalSource.lean) · [Running consumer](tests/remove_needed.py)
 
