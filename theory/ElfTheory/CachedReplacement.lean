@@ -104,6 +104,12 @@ theorem uncached (free : ResolutionNote.marked src = false)
     (first : TableReplacement.edit? src sub = some out) (retains : agrees (state src) out) :
     edit? src sub = some out := by simp [edit?,free,unmarked?,first,publish,retains]
 
+theorem uncached_retained (free : ResolutionNote.marked src = false)
+    (first : TableReplacement.edit? src sub = some prior) (reject : ¬ agrees (state src) prior)
+    (second : Replacement.apply? (fun z l => retaining (((carrierAreas src.size).run.run src).toOption.getD [])
+      (PoolUses.query z l)) src sub = some out) (accept : agrees (state src) out) :
+    edit? src sub = some out := by simp [edit?,free,unmarked?,first,publish,reject,second,accept]
+
 theorem unmarked_agrees (free : ResolutionNote.marked src = false)
     (done : edit? src sub = some out) : agrees (state src) out := by
   simp only [edit?,free,Bool.false_eq_true,↓reduceIte] at done
@@ -141,23 +147,25 @@ theorem unmarked_from_source (free : ResolutionNote.marked src = false)
   have yes : agrees (state src) out := by simp [agrees,notes,original]
   exact ⟨out,names,aux,uncached free (TableReplacement.fixed_success fixed) yes,notes,old,new,read,read'⟩
 
+theorem retaining_run (held : List Area) (q : Query α) (v : View) : (retaining held q).run v = q.run v := by
+  induction held with
+  | nil => rfl
+  | cons a rest ih => exact ih
+
+theorem heldSpans (held : List Area) (q : Query α) (v : View) :
+    (retaining held q).spans v = held ++ q.spans v := by
+  induction held with
+  | nil => rfl
+  | cons a rest ih => exact congrArg (a :: ·) ih
+
 private theorem runMarked (held : List Area) (z : Nat) (l : NeededRead.Layout) (b : ByteArray) :
     (markedReader held z l).run b = (do
       let n ← (ResolutionNote.reading z).run.run b
       let a ← (PoolUses.query z l).run b
       return (n,a)) := by
-  induction held with
-  | nil =>
-    simp only [markedReader,retaining,List.foldr,bind,ExceptT.bind,ExceptT.mk,ExceptT.run,pure,ExceptT.pure,Query.run_bind]
-    cases hn : Query.run (View.source b) (ResolutionNote.reading z) <;> cases ha : (PoolUses.query z l).run b <;>
-      simp [ha,ExceptT.bindCont,Query.run_bind,Except.bind,Except.pure] <;> rfl
-  | cons h rest ih => exact ih
-
-private theorem heldSpans (held : List Area) (q : Query α) (v : View) :
-    (retaining held q).spans v = held ++ q.spans v := by
-  induction held with
-  | nil => rfl
-  | cons a rest ih => exact congrArg (a :: ·) ih
+  simp only [markedReader,retaining_run,bind,ExceptT.bind,ExceptT.mk,ExceptT.run,pure,ExceptT.pure,Query.run_bind]
+  cases hn : Query.run (View.source b) (ResolutionNote.reading z) <;> cases ha : (PoolUses.query z l).run b <;>
+    simp [ha,ExceptT.bindCont,Query.run_bind,Except.bind,Except.pure] <;> rfl
 
 /-- Erasure is derived on the original file. Fixed-pool capacity on those
     prospective bytes suffices before any dependency assignment is selected. -/

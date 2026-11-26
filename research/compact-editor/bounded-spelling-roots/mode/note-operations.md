@@ -56,7 +56,21 @@ On the four-byte original, `OriginalNoteFrame.from_original` proves that the pub
 
 Both the section-name and dynamic-name tables occupy [70080, 70412). Retaining the carriers still leaves eight writable bytes in this 332-byte table. Its whole-table read therefore fails the earlier locality test. The alternative election reader compares 20 bytes for each possible start of `.note.nixos.ldcache` including its NUL. Its windows for `.strtab` and `.shstrtab` include writable offsets 70382 and 70383. The actual original strings including their terminators occupy [70364, 70372) and [70372, 70382). There are 21 section rows. The public lookup skips row zero, and all 20 remaining original spellings through NUL lie outside the writable set. Their unchanged decoded values give the same optional section choice. The four-byte original certifies both `NopeY` and `Nop`. On the six-byte original the same section condition holds, but neither role can place either new spelling at or beyond its old index inside this pool while retaining the carrier. This checker only offers that suffix for changed roles. The earlier public replay obtains both changes at 332. [Source and independent byte reader](descriptor-alias.py) · [Fixed-width election](../LabelElection.lean) · [Bounded string equation](../../../../editor/Editor/StringPool.lean)
 
-The general research derivation occupies 193 lines and 10,838 bytes including its import and commentary. The original-file witness and its runner add 67 lines and 3,368 bytes. The earlier maintained `frozen` predicate and `unmarked_from_source` occupy 31 lines and 2,488 bytes including their comments. The research proof requires a readable original directory, every non-null row's label, and the maintained note query's first three fetches. An early successful public lookup may visit fewer labels. Factoring section election out of the maintained note reader would remove that positional dependency. These findings establish a sufficient source domain and leave completeness and the editor's source size open. [Research derivation](OriginalNoteFrame.lean) · [Maintained source law](../../../../theory/ElfTheory/CachedReplacement.lean) · [Actual query](../../../../editor/Editor/ResolutionView.lean)
+The section directory elects the ELF header, the section entries and the bounds of their label pool. Applying `Section.Scope.lookup?` to the pool gives either the first matching entry, absence, or a format error. `selectedViews` consumes that answer and the header. Consequently two files with the same original directory observations and decoded section labels use the same continuation. `Query.locality` applies to that continuation and independently to the opaque carriers. The source qualifier computes what must remain constant on the original file. It still requires every non-null row to have a readable name, including rows after an early match. [Section interpretation](../../../../editor/Editor/ResolutionView.lean) · [Lookup order](../../../../editor/Editor/Section.lean) · [Source proof](OriginalNoteFrame.lean)
+
+The reader before and after this factoring denotes the same `Reading Views` for every file size. Lean reduces both programs to the same monadic expression using `bind_assoc` and `pure_bind`. Equality of the entire query preserves errors and adaptive read spans, including cases outside the source qualifier. The `uncached_retained` equation names which carrier-retaining file the public command publishes when its earlier candidate is rejected. The earlier `frozen` source law still covers files whose entire note-query spans are stable. Its predicate, proof and comments occupy 31 lines and 2,488 bytes. [Query semantics](../../../../editor/Editor/AreaQuery.lean) · [Public selection](../../../../theory/ElfTheory/CachedReplacement.lean)
+
+The comparison below uses revision `62c785538` as its baseline. The general proof loses the evaluator-step, step-count, private-name macro and three-fetch lemmas. Source acquisition of the actual directory replaces four independently reimplemented header and table checks. The marked and unmarked proofs share the effect of `retaining` on both results and spans. The selected executable continues to read the bounded pool and use the original section lookup. [Original and factored proof](OriginalNoteFrame.lean) · [Maintained reader](../../../../editor/Editor/ResolutionView.lean)
+
+| Source at the same guarantees | Before, lines / bytes | After, lines / bytes |
+| --- | ---: | ---: |
+| Maintained `Editor.ResolutionView` | 133 / 5,986 | 140 / 6,345 |
+| Maintained `ElfTheory.CachedReplacement` | 221 / 12,817 | 229 / 13,372 |
+| General research theorem, including import and commentary | 193 / 10,838 | 146 / 8,390 |
+| Source witnesses and runner | 67 / 3,368 | 64 / 3,172 |
+| Four affected units together | 614 / 33,009 | 579 / 31,279 |
+
+Maintaining the two production modules costs 15 additional lines and 914 bytes. The full editor grows from 5,938 lines and 309,638 bytes to 5,953 lines and 310,552 bytes at this comparison, with 5,543 source lines reachable from the command. Including the matched research theorem and witness saves 35 lines and 1,730 bytes overall. The scope is the carrier-retaining fixed-pool source theorem. The six-byte file still distinguishes the source checker's admitted suffix from an ordinary public edit. The descriptor replay on the baseline and factored binaries printed byte-identical stdout, SHA-256 `4eb2d4d4177125fc70edf2ebb0dea12bb01bfa7f45e19e56e90c99680d0a836c`. The paired foreign-owner replay also gave identical output (SHA-256 `bd7907d7342ba53d18821f28c130321ace8612db1cc46270454bcbcfa88d7cfd`). The marked and unmarked public-source replays passed. Lean’s fresh kernel checker accepted both the original-source theorem and the all-input comparison using only `propext`, `Classical.choice` and `Quot.sound`. [Public byte and execution checks](descriptor-alias.py) · [Foreign owner](note_operations.py) · [Original-source replays](../../../../theory/tests/needed_cache.py) · [Whole-editor baseline](../../../current-plan.json)
 
 From the repository root, this original-only replay prints true for each four-byte request and false for each six-byte request.
 
@@ -77,4 +91,31 @@ with TemporaryDirectory() as work:
     subprocess.run(["lake", "env", "lean", "--run", mode / "OriginalNoteFrame.lean", *files],
                    cwd="theory", check=True)
 PY
+```
+
+
+To check the all-input query equality independently, extract the previous reader body from Git. The temporary module uses the same current section, segment and scan interpreters on each side. This isolates the section decomposition in this comparison. The standard lawful-monad instance for this query is already used by the section election proof. [Earlier election proof](../LabelElection.lean)
+
+```sh
+python3 -B - <<'PYPROOF'
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import subprocess
+
+reader = "editor/Editor/ResolutionView.lean"
+old = subprocess.check_output(["git", "show", "62c785538:" + reader], text=True)
+old = old[old.index("def reading (size"):old.index("def inspect (src")]
+old = old.replace("def reading (size", "def baselineReading (size", 1)
+laws = Path("research/compact-editor/bounded-spelling-roots/LabelElection.lean").read_text()
+laws = laws[laws.index("private instance : LawfulMonad"):laws.index("private abbrev eval")]
+proof = """theorem exactQuery (size : Nat) : reading size = baselineReading size := by
+  simp only [reading,sectionDirectory,selectedViews,baselineReading,bind_assoc,pure_bind]
+#print axioms exactQuery
+"""
+source = Path(reader).read_text().replace("end Editor.ResolutionNote", old + laws + proof + "end Editor.ResolutionNote")
+with TemporaryDirectory() as temp:
+    path = Path(temp) / "Exact.lean"
+    path.write_text(source)
+    subprocess.run(["lake", "env", "lean", path], cwd="theory", check=True)
+PYPROOF
 ```

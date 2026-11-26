@@ -85,15 +85,16 @@ def carrierAreas (size : Nat) : Reading (List Area) := do
   let (ss,ps) ← carriers size pure
   return ss ++ ps.flatMap fun (p,worlds) => p :: worlds.reduceOption
 
-/-- Trace the actual section, segment and page-selected NOTE observations. -/
-def reading (size : Nat) : Reading Views := do
+/-- The ELF directory selects which bounded pool interprets section names. -/
+def sectionDirectory (size : Nat) : Reading (ByteArray × Array Entry × Area) := do
   let head ← fetch ⟨0,64⟩
   liftExcept (check head)
-  let f := format head
   let ss ← noteEntries head size false
-  let labels ← liftExcept (Section.stringTable head ss)
-  let scope : Section.Scope := (ss,← fetch labels.file)
-  let named ← (← liftExcept (scope.lookup? sectionName)).mapM fun s => do
+  return (head,ss,(← liftExcept (Section.stringTable head ss)).file)
+
+def selectedViews (size : Nat) (head : ByteArray) (election : E (Option Entry)) : Reading Views := do
+  let f := format head
+  let named ← (← liftExcept election).mapM fun s => do
     return (scan f (← fetch s.file) 4 true).1.head?
   let ps ← noteEntries head size true
   let mut runtime := []
@@ -107,6 +108,12 @@ def reading (size : Nat) : Reading Views := do
     runtime := runtime ++ first
   if runtime.head?.any (!validDescriptor ·) then throw "a resolution cache note is already present with an invalid descriptor"
   return ⟨named,runtime⟩
+
+/-- Trace the actual section, segment and page-selected NOTE observations. -/
+def reading (size : Nat) : Reading Views := do
+  let (head,ss,labels) ← sectionDirectory size
+  let scope : Section.Scope := (ss,← fetch labels)
+  selectedViews size head (scope.lookup? sectionName)
 
 def inspect (src : ByteArray) : E Views := (reading src.size).run.run src
 

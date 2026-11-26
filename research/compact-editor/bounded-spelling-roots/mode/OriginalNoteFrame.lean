@@ -1,11 +1,8 @@
 import ElfTheory.CachedReplacement
 
-/-! Original resources for the carrier-retaining fixed-pool fallback in CachedReplacement.
-    Trace the maintained note query through its first three successful fetches (header,
-    section rows and section labels). Its remaining query depends on the labels through
-    the section election. The source certificate below enrolls each actual section label
-    through its original terminator. Changes outside them can preserve this election.
-    Run from theory via `lake env lean --run <this-file> <original> ...`. -/
+/-! Original resources for the carrier-retaining fixed-pool fallback. The file's
+    directory, each original section label and the continuation from their election
+    determine its note observations. Run from theory with `lake env lean --run`. -/
 
 namespace OriginalNoteFrame
 open ElfTheory Editor Editor.Header Editor.ResolutionNote Acquisition
@@ -39,82 +36,53 @@ theorem lookup {sections : Array Entry} {old new : ByteArray} (label : ByteArray
     | ok name =>
       by_cases test : name = label <;> simp_all [bind,pure,Except.bind,Except.pure]
 
-def step (q : Query α) (b : ByteArray) : Query α :=
-  match q with
-  | .done x => .done x
-  | .bytes a k => k (a.bytes b)
-
-def rest (q : Query α) (b : ByteArray) : Nat → Query α
-  | 0 => q
-  | n+1 => step (rest q b n) b
-
-theorem run_rest (q : Query α) (b : ByteArray) (n : Nat) : (rest q b n).run b = q.run b := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [rest]
-    cases h : rest q b n <;> simpa [step,h,Query.run] using ih
-
--- Resolve private names in the audited modules without copying their definitions.
-local macro "unfold_private " id:ident " from " mod:ident : tactic => do
-  let ref := Lean.mkIdent (Lean.Name.mkNum (`_private ++ mod.getId) 0 ++ id.getId)
-  `(tactic| unfold $ref)
-
-theorem afterNames (src out : ByteArray)
-    (head : src.extract 0 64 = out.extract 0 64)
-    (ok : check (src.extract 0 64) = .ok ())
-    (spec : tableSpec (src.extract 0 64) false = .ok t)
-    (tab : (Area.mk t.pos (t.stride*t.count)).bytes out = (Area.mk t.pos (t.stride*t.count)).bytes src)
-    (valid : table (⟨src.size,fun i j => ((Area.mk t.pos (t.stride*t.count)).bytes src).extract (i-t.pos) (j-t.pos)⟩ : View)
-               (src.extract 0 64) false = .ok (a,ss))
-    (names : Section.stringTable (src.extract 0 64) ss = .ok labelRow)
-    (selected : Section.Scope.lookup? (ss,labelRow.file.bytes out) sectionName =
-                Section.Scope.lookup? (ss,labelRow.file.bytes src) sectionName) :
-    rest (noteState src.size) out 3 = rest (noteState src.size) src 3 := by
-  simp only [Area.bytes,Area.stop] at *
-  simp only [rest,step,noteState,reading,bind,ExceptT.bind,fetch,ExceptT.run,ExceptT.mk,Query.bind,
-    ExceptT.bindCont,Area.bytes,Area.stop,Nat.zero_add,← head,ok,liftExcept,pure,ExceptT.pure]
-  unfold_private Editor.ResolutionNote.noteEntries from Editor.ResolutionView
-  simp only [spec, tab, valid, names, selected, bind, pure, ExceptT.bind, ExceptT.pure, ExceptT.mk, ExceptT.bindCont, liftExcept, Query.bind, fetch]
-
-def head (src : ByteArray) : ByteArray := src.extract 0 64
-def rows (t : TableSpec) : Area := ⟨t.pos,t.stride*t.count⟩
-def view (src : ByteArray) (t : TableSpec) : View :=
-  ⟨src.size,fun i j => ((rows t).bytes src).extract (i-t.pos) (j-t.pos)⟩
-
 structure Directory (src : ByteArray) where
-  spec : TableSpec
-  area : Area
+  header : ByteArray
   entries : Array Entry
-  labels : Entry
-  checked : check (head src) = .ok ()
-  descriptor : tableSpec (head src) false = .ok spec
-  tableRead : table (view src spec) (head src) false = .ok (area,entries)
-  labelRead : Section.stringTable (head src) entries = .ok labels
+  labels : Area
+  read : (sectionDirectory src.size).run.run src = .ok (header,entries,labels)
 
-def Directory.names (d : Directory src) := (d.entries.toSubarray 1).toList
+def Directory.remaining (d : Directory src) :=
+  selectedViews src.size d.header (Section.Scope.lookup? (d.entries,d.labels.bytes src) sectionName)
 
 def Directory.stable (d : Directory src) (safe : Area → Bool) :=
-  ([⟨0,64⟩,rows d.spec] ++ (rest (noteState src.size) src 3).spans src).all safe &&
-  d.names.all fun s => (StringPool.lookup (d.labels.file.bytes src) s.nameIndex).toOption.any fun n =>
-    safe ⟨d.labels.file.pos+s.nameIndex,n.size+1⟩
+  ((sectionDirectory src.size).run.spans src ++ d.remaining.run.spans src ++
+    (carriers src.size fetch).run.spans src).all safe &&
+  (d.entries.toSubarray 1).toList.all fun s => (StringPool.lookup (d.labels.bytes src) s.nameIndex).toOption.any fun n =>
+    safe ⟨d.labels.pos+s.nameIndex,n.size+1⟩
+
+private theorem elected (d : Directory src) (b : ByteArray)
+    (h : (sectionDirectory src.size).run.run b = .ok (d.header,d.entries,d.labels)) :
+    (reading src.size).run.run b =
+      (selectedViews src.size d.header (Section.Scope.lookup? (d.entries,d.labels.bytes b) sectionName)).run.run b := by
+  change ((sectionDirectory src.size).run.bind _).run b = _
+  rw [Query.run_bind,h]
+  rfl
 
 theorem state_agrees (d : Directory src) (same : d.stable safe)
     (sz : out.size = src.size) (keep : ∀ a, safe a → a.bytes out = a.bytes src) :
     state out = state src := by
   obtain ⟨areas,labels⟩ := Bool.and_eq_true_iff.mp same
-  have eq := lookup (sections := d.entries) (new := d.labels.file.bytes out) (old := d.labels.file.bytes src) sectionName fun s hs => by
+  have eq := lookup (sections := d.entries) (new := d.labels.bytes out) (old := d.labels.bytes src) sectionName fun s hs => by
     have atName := List.all_eq_true.mp labels s hs
-    cases h : StringPool.lookup (d.labels.file.bytes src) s.nameIndex with
+    cases h : StringPool.lookup (d.labels.bytes src) s.nameIndex with
     | error e => simp [h,Except.toOption] at atName
-    | ok name =>
-      exact decoded h (keep _ (by simpa [h,Except.toOption] using atName))
-  have hHead : head src = head out := (keep ⟨0,64⟩ (List.all_eq_true.mp areas _ (by simp))).symm
-  have tableEq := keep (rows d.spec) (List.all_eq_true.mp areas _ (by simp))
-  have tail := afterNames src out hHead d.checked d.descriptor tableEq d.tableRead d.labelRead eq
+    | ok name => exact decoded h (keep _ (by simpa [h,Except.toOption] using atName))
+  simp only [List.all_append,Bool.and_eq_true] at areas
+  have sameQuery {α} (q : Query α) (holds : (q.spans src).all safe) :=
+    q.locality src out fun a h => keep a (List.all_eq_true.mp holds a h)
+  obtain ⟨⟨dir,tail⟩,payload⟩ := areas
+  have fresh := (sameQuery _ dir).trans d.read
+  have rest := sameQuery _ tail
+  have carriersEq := sameQuery _ payload
+  have readings : (reading src.size).run.run out = (reading src.size).run.run src := by
+    rw [elected d out fresh,elected d src d.read,eq]
+    exact rest
+  have components (b : ByteArray) : (noteState src.size).run b =
+      (((reading src.size).run.run b).toOption, ((carriers src.size fetch).run.run b).toOption) := by
+    simp only [noteState,bind,Query.run_bind]; rfl
   change (noteState out.size).run out = (noteState src.size).run src
-  rw [sz,← run_rest _ out 3,tail,← run_rest _ src 3]
-  exact (rest (noteState src.size) src 3).locality src out fun a m => keep a (List.all_eq_true.mp areas a (by simp [m]))
+  rw [sz,components,components,readings,carriersEq]
 
 open CachedReplacement
 
@@ -128,29 +96,18 @@ def locked (src : ByteArray) (sub : substitution) (l : NeededRead.Layout) (a : A
     ⟨0,l.pool.len⟩ (Replacement.retained src l sub)
   (List.range' a.pos a.len).all fun i => !write i
 
-private theorem ignoring (held : List Area) (q : Query α) (v : View) : (retaining held q).run v = q.run v := by
-  induction held with
-  | nil => rfl
-  | cons a as ih => exact ih
-
 private theorem aux (src b : ByteArray) : Replacement.observe (guarded src) b = subscribers b := by
-  simp only [Replacement.observe,subscribers,guarded,ignoring]
-
-private theorem retainedSpans (areas : List Area) (q : Query α) (v : View) :
-    (retaining areas q).spans v = areas ++ q.spans v := by
-  induction areas with
-  | nil => rfl
-  | cons a as ih => exact congrArg (a :: ·) ih
+  simp only [Replacement.observe,subscribers,guarded,retaining_run]
 
 /-- A solution licensed with the added carriers is also licensed without them. -/
 private theorem ordinary_capacity (h : Replacement.Source (guarded src) src sub) :
     Replacement.Source PoolUses.query src sub := by
   obtain ⟨l,aux,route,seen,held⟩ := h
   have bounds := (NeededRead.routeWith_bounds route).2.2
-  refine ⟨l,aux,route,by simpa only [guarded,ignoring] using seen,?_⟩
+  refine ⟨l,aux,route,by simpa only [guarded,retaining_run] using seen,?_⟩
   obtain ⟨room,out,size,frame,roles⟩ := (NeededPool.Family.source_iff bounds).mp held
   refine (NeededPool.Family.source_iff bounds).mpr ⟨room,out,size,fun i off => frame i ?_,roles⟩
-  simp only [guarded,retainedSpans,List.append_assoc,NeededPool.writableBy,List.any_append] at *
+  simp only [guarded,heldSpans,List.append_assoc,NeededPool.writableBy,List.any_append] at *
   grind
 
 private theorem state_of_accept (original : (inspect src).toOption = some v) (yes : agrees (state src) out) : state out = state src := by
@@ -184,23 +141,16 @@ theorem from_original (d : Directory src) (free : marked src = false)
     have inside : i ∈ List.range' a.pos a.len := List.mem_range'.mpr ⟨i-a.pos,by dsimp [Area.stop] at hi; omega,by simp; omega⟩
     simpa using List.all_eq_true.mp h i inside
   have yes : agrees (state src) b := by simp [agrees,stateEq,original]
-  refine ⟨b,names,obs,?_,stateEq,old,new,(aux ..).symm.trans before,(aux ..).symm.trans after⟩
-  unfold CachedReplacement.edit?
-  unfold_private ElfTheory.CachedReplacement.unmarked? from ElfTheory.CachedReplacement
-  unfold_private ElfTheory.CachedReplacement.publish from ElfTheory.CachedReplacement
-  unfold guarded carriersOf at second
-  simp [free,selected,accepted,second,yes]
+  exact ⟨b,names,obs,uncached_retained free selected accepted same yes,stateEq,old,new,
+    (aux ..).symm.trans before,(aux ..).symm.trans after⟩
 
 open NeededPool Coordinates
 
 private theorem ok {x : Except String α} (h : x.toOption = some y) : x = .ok y := by cases x <;> simp_all [Except.toOption]
 
 private def directory? (src : ByteArray) : Option (Directory src) := do
-  let ⟨(),hc⟩ ← (check (head src)).toOption.attach
-  let ⟨t,ht⟩ ← (tableSpec (head src) false).toOption.attach
-  let ⟨(a,ss),hs⟩ ← (table (view src t) (head src) false).toOption.attach
-  let ⟨l,hl⟩ ← (Section.stringTable (head src) ss).toOption.attach
-  return ⟨t,a,ss,l,ok hc,ok ht,ok hs,ok hl⟩
+  let ⟨(head,ss,labels),h⟩ ← ((sectionDirectory src.size).run.run src).toOption.attach
+  return ⟨head,ss,labels,ok h⟩
 
 private def covers (groups : List Choices) (q : Bytes) :=
   decide (Consistent q) && groups.all fun g => g.any fun a => a.all fun v => q.contains v
