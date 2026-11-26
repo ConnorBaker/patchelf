@@ -8,7 +8,7 @@ open Editor.Header NeededRead Acquisition
     Other observations of that storage still participate independently. -/
 private def retired (src : ByteArray) (l : Layout) (sub : ByteArray → ByteArray) : List Area :=
   l.refs.filterMap fun r => do
-    guard (r.pool == l.pool)
+    guard (r.pool == l.pool || r.pool == l.dynamicPool)
     let i ← Word.readAt src r.word.pos r.word.len
     let x ← Indirect.spelling (r.pool.bytes src) i
     guard (VersionEdit.change sub r.role x != x)

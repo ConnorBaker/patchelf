@@ -85,4 +85,31 @@ theorem eq_of_all_spellings (pre out : ByteArray) (size : out.size = (pre.push 0
   have same := bytes_of_all_spellings pre out keep i hp
   simpa only [getElem?_pos out i ho,getElem?_pos (pre.push 0) i hp, Option.some.injEq] using same
 
+private theorem spelling_widen {src : ByteArray} {start a b i : Nat} {name : ByteArray}
+    (h : a ≤ b) (old : spelling (src.extract start (start+a)) i = some name) :
+    spelling (src.extract start (start+b)) i = some name := by
+  rw [ByteArray.extract_eq_extract_append_extract (start+a) (by omega) (by omega)]
+  cases read : Editor.StringPool.lookup (src.extract start (start+a)) i with
+  | error e => simp [spelling, read, Except.toOption] at old
+  | ok v => simpa only [spelling, Editor.StringPool.retained _ _ read, read, Except.toOption] using old
+
+/-- For two views of one origin, the shorter extent decides simultaneous successful spelling. -/
+theorem spelling_extract_min {src : ByteArray} {start a b i : Nat} {name : ByteArray} :
+    spelling (src.extract start (start + min a b)) i = some name ↔
+      spelling (src.extract start (start+a)) i = some name ∧
+      spelling (src.extract start (start+b)) i = some name := by
+  refine ⟨fun h => ⟨spelling_widen (Nat.min_le_left ..) h, spelling_widen (Nat.min_le_right ..) h⟩, ?_⟩
+  rintro ⟨left,right⟩
+  rcases Nat.le_total a b with h | h
+  · simpa [Nat.min_eq_left h] using left
+  · simpa [Nat.min_eq_right h] using right
+
+/-- Space to store the distinct requested byte spellings together, with a NUL per
+    maximal spelling. Each proper suffix shares its longer spelling's terminator. -/
+def suffixBytes (names : List ByteArray) : Nat :=
+  let distinct := names.eraseDups
+  let maximal := distinct.filter fun x => !distinct.any fun y =>
+    x.size < y.size && y.extract (y.size - x.size) y.size == x
+  (maximal.map (fun x => x.size+1)).sum
+
 end ElfTheory.Indirect

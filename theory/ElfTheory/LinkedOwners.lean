@@ -3,6 +3,25 @@ import Editor.Versions
 namespace ElfTheory.LinkedOwners
 open Editor.Header Acquisition
 
+def entriesAt (head : ByteArray) (size : Nat) (program : Bool) : Reading (Array Entry) := do
+  let f := format head
+  let t ← liftExcept (tableSpec head program)
+  unless t.count > 0 && t.stride == f.stride program && t.pos ≥ f.headerSize &&
+      t.pos + t.count*t.stride ≤ size do throw "unavailable ELF directory"
+  let rows ← fetch ⟨t.pos,t.count*t.stride⟩
+  return (← liftExcept (entries f size program t rows)).2
+
+/-- The linked SHT_DYNAMIC applies a second bound to the same name indices
+    when its string table and DT_STRTAB have a common file origin. -/
+def nameBound (size : Nat) (head : ByteArray) (dynamicFile runtime : Area) : Reading Nat := do
+  try
+    let ss ← entriesAt head size false
+    let [d] := ss.toList.filter (fun s => s.kind == 6 && s.file == dynamicFile) | return runtime.len
+    let some linked := ss[d.info]? | return runtime.len
+    if linked.kind == 3 && linked.file.pos == runtime.pos then return linked.file.len
+  catch _ => pure ()
+  return runtime.len
+
 abbrev Site (size : Nat) := {a : Area // a.stop ≤ size} × {p : Nat // p + 4 ≤ size}
 
 /-- A shared owner word uses the string table selected by its own SHT_GNU_verneed sh_link.

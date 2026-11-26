@@ -1,6 +1,12 @@
-import ElfTheory.VersionEdit
+import ElfTheory.TableReplacement
 
 def main (args : List String) : IO UInt32 := do
+  if let ["--grow-runpath", input, output, name] := args then
+    let src ← IO.FS.readBinFile input
+    let some out := ElfTheory.TableReplacement.grow? src
+        (fun role original => if role == .runpath then name.toUTF8 else original) | return 1
+    IO.FS.writeBinFile output out
+    return 0
   let some (input, output, old?, name, rest) := (match args with
     | "--set-runpath" :: i :: o :: n :: xs => some (i, o, none, n, xs)
     | i :: o :: old :: n :: xs => some (i, o, some old, n, xs)

@@ -31,7 +31,9 @@ def names (src : ByteArray) : Option (List ByteArray × List ByteArray) := do
   let os := l.extra.filter (fun r => r.role == .owner)
   return (← NeededRead.namesAt src l, ← os.mapM (·.name src))
 
-def route := NeededRead.routeWith { reader with linked := LinkedOwners.sites }
+def routeView := NeededRead.routeWithView { reader with linked := LinkedOwners.sites, nameBound := LinkedOwners.nameBound }
+
+abbrev route (src : ByteArray) := routeView src
 
 abbrev Observation := Role × ByteArray
 
@@ -41,5 +43,16 @@ def observeRef (src : ByteArray) (r : Ref) : Option Observation :=
 /-- Role tags and multiplicity remain visible, including every RPATH and RUNPATH. -/
 def observe (src : ByteArray) : Option (List Observation) := do
   (← route src).refs.mapM (observeRef src)
+
+def observeRefView (src : View) (r : Ref) : Option Observation :=
+  (r.nameView src).map (r.role,·)
+
+def observeView (src : View) : Option (List Observation) := do
+  (← routeView src).refs.mapM (observeRefView src)
+
+@[simp] theorem observeView_source (src : ByteArray) : observeView (View.source src) = observe src := by
+  have eq : observeRefView (View.source src) = observeRef src := by
+    funext r; simp [observeRefView,observeRef]
+  simp only [observeView,observe,route,eq]
 
 end ElfTheory.VersionOwners

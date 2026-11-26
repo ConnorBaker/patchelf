@@ -16,14 +16,6 @@ where
       if b == 0 then return name
       go n (p+1) (name.push b.toUInt8)
 
-private def entriesAt (head : ByteArray) (size : Nat) (program : Bool) : Reading (Array Entry) := do
-  let f := format head
-  let t ← liftExcept (tableSpec head program)
-  unless t.count > 0 && t.stride == f.stride program && t.pos ≥ f.headerSize &&
-      t.pos + t.count*t.stride ≤ size do throw "unavailable ELF directory"
-  let rows ← fetch ⟨t.pos,t.count*t.stride⟩
-  return (← liftExcept (entries f size program t rows)).2
-
 /-- The elected runtime bytes must agree with the file origin on every admitted
     page mapping. An overlapping rounded LOAD can shadow a disjoint nominal segment. -/
 private def mapped (ps : Array Entry) (va len : Nat) : Reading Area := do
@@ -97,44 +89,50 @@ private def objectAt (f : Format) (ps ss : Array Entry) (targets : List Area) (r
 
 /-- Compose a visible dynamic definition's address with the elected string-table
     reader. The terminator supplies the extent even for a zero-sized NOTYPE symbol. -/
-private def exportedSpelling (f : Format) (pool : Entry) (poolIndex row : Nat) : Reading (Option ByteArray) := do
+private def exportedSpelling (f : Format) (pool : Entry) (runtime : Area) (poolIndex row : Nat) : Reading (Option ByteArray) := do
   let info ← field f (row+4) 1
   let visibility := (← field f (row+5) 1) % 4
   unless [1,2,10].contains (info/16) && [0,1,2].contains (info%16) && [0,3].contains visibility do return none
   let idx ← field f (row+6) 2
   if idx == 0 then return none
   let va ← field f (row+8) 8
-  unless pool.va ≤ va && va < pool.va+pool.file.len do return none
-  unless idx == poolIndex && (← field f (pool.base+8) 8) &&& 2 != 0 do
+  unless pool.va ≤ va && va < pool.va+max pool.file.len runtime.len do return none
+  unless idx == poolIndex && va < pool.va+pool.file.len && (← field f (pool.base+8) 8) &&& 2 != 0 do
     throw "export address in string table has ambiguous defining section"
-  return some (← spelling f pool.file (va-pool.va))
+  let index := va-pool.va
+  return some (← spelling f (if index < runtime.len && runtime.len < pool.file.len then runtime else pool.file) index)
 
 abbrev Observation := List ByteArray × List (Area × List (Area × ByteArray))
 
 /-- Section-linked names of the elected dynamic pool. The declared DYNSYM and version
     tables must match the nominal mapped roots. Symbol names are read for every
     declared ordinal. Program-defined arbitrary memory reads are a separate meaning. -/
-private def reading (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
+private def reading (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) : Reading Observation := do
   let head ← fetch ⟨0,64⟩
   let f := format head
   unless editFormat head && ![8,10].contains (← liftExcept (f.read head 18 2)) do
     throw "requires standard little-endian ELF64 relocation encoding"
-  let ps ← entriesAt head size true
-  let ss ← entriesAt head size false
-  let pool ← unique (ss.toList.filter fun s => s.kind == 3 && s.file == l.pool)
-  let poolIndex := ss.findIdx (fun s => s.base == pool.base)
-  unless (← mapped ps pool.va pool.file.len) == l.pool &&
-      ss.all (fun s => s.base == pool.base || s.kind == 8 || !s.file.overlaps pool.file) do
-    throw "dynamic pool has ambiguous storage"
+  let ps ← LinkedOwners.entriesAt head size true
+  let ss ← LinkedOwners.entriesAt head size false
   let d ← unique (ps.toList.filter (·.kind == 2))
   let ds ← unique (ss.toList.filter (·.kind == 6))
-  unless ds.file == d.file && ds.va == d.va && ds.info == poolIndex && (← mapped ps d.va d.file.len) == d.file do throw "dynamic roots disagree"
-  let (names,roots) ← dynamic f d.file pool.file
+  unless ds.file == d.file && ds.va == d.va && (← mapped ps d.va d.file.len) == d.file do throw "dynamic roots disagree"
+  let poolIndex := ds.info
+  let some pool := ss[poolIndex]? | throw "invalid dynamic string table link"
+  let union : Area := ⟨l.pool.pos,max l.pool.len pool.file.len⟩
+  unless pool.kind == 3 && pool.file.pos == union.pos && pool.file.len == l.linkedNamesLen &&
+      (← mapped ps pool.va union.len) == union &&
+      ss.all (fun s => s.base == pool.base || s.kind == 8 || !s.file.overlaps union) do
+    throw "dynamic pool has ambiguous storage"
+  if pool.file.len != l.pool.len then
+    for table in [pool.file,l.pool] do
+      unless table.len > 0 && (← field f (table.stop-1) 1) == 0 do throw "unterminated string table"
+  let (names,roots) ← dynamic f d.file l.dynamicPool
   let vals := NeededRead.values roots
   unless vals 5 == [pool.va] do throw "string table roots disagree"
   let mut result := names.toArray
   let mut objects := #[]
-  let targets := l.pool :: l.refs.map (·.word)
+  let targets := l.pool :: l.refs.map (·.word) ++ additionalTargets
   if (← liftExcept (f.read head 62 2)) == poolIndex then
     for s in ss do result := result.push (← spelling f pool.file s.nameIndex)
   for (kind,ptr,num) in [(11,6,11),(0x6ffffffd,0x6ffffffc,0x6ffffffd),(0x6ffffffe,0x6ffffffe,0x6fffffff)] do
@@ -156,16 +154,18 @@ private def reading (size : Nat) (l : NeededRead.Layout) : Reading Observation :
       let rows := (Array.range (s.file.len/24)).map fun i => s.file.pos+24*i
       objects := objects ++ (← rows.filterMapM (objectAt f ps ss targets))
       if s.info == poolIndex then
-        let names ← rows.mapM fun p => do spelling f pool.file (← field f p 4)
+        let bound := if s.kind == 11 then l.dynamicPool else pool.file
+        let names ← rows.mapM fun p => do spelling f bound (← field f p 4)
         if s.kind == 11 then
           symbolDomain f ps ss s vals names
-          result := result ++ (← rows.filterMapM (exportedSpelling f pool poolIndex))
+          result := result ++ (← rows.filterMapM (exportedSpelling f pool l.pool poolIndex))
         result := result ++ names
     else if s.kind == 0x6ffffffd || s.kind == 0x6ffffffe then
       let some linked := ss[s.info]? | throw "invalid version string table"
       unless linked.kind == 3 do throw "version link is not a string table"
       let active := vals (if s.kind == 0x6ffffffd then 0x6ffffffc else 0x6ffffffe) == [s.va]
-      let pools := ((if active then [pool.file] else []) ++ [linked.file]).eraseDups
+      let pools := if !active then [linked.file] else if l.pool.pos == linked.file.pos then
+        [⟨l.pool.pos,min l.pool.len linked.file.len⟩] else [l.pool,linked.file]
       let n ← field f (s.base+44) 4
       for (owner,word,_) in ← Editor.Versions.sites f size s.file.pos s.file.len n (s.kind == 0x6ffffffd) do
         if owner && l.extra.any (fun r => r.role == .owner && r.word.pos == word) then continue
@@ -174,6 +174,9 @@ private def reading (size : Nat) (l : NeededRead.Layout) : Reading Observation :
     else if s.info == poolIndex && s.base != ds.base then throw "uninterpreted section linked to the dynamic pool"
   return (result.toList,objects.toList)
 
-def query (size : Nat) (l : NeededRead.Layout) := (reading size l).run
+def queryWith (additionalTargets : List Area) (size : Nat) (l : NeededRead.Layout) :=
+  (reading additionalTargets size l).run
+
+abbrev query := queryWith []
 
 end ElfTheory.PoolUses

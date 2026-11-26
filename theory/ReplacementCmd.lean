@@ -1,4 +1,4 @@
-import ElfTheory.Replacement
+import ElfTheory.TableReplacement
 import Editor.SearchPath
 
 private abbrev Bytes := ByteArray
@@ -34,7 +34,7 @@ def replacementMain (args : List Bytes) : IO UInt32 := do
       throw <| IO.userError "usage: patchelf-theory --replace-needed OLD NEW [--output FILE] INPUT"
     for file in req.files.reverse do
       let src ← readFile file
-      let some out := ElfTheory.Replacement.edit? src (fun n => (req.pairs.lookup n).getD n)
+      let some out := ElfTheory.TableReplacement.edit? src (fun n => (req.pairs.lookup n).getD n)
         | throw <| IO.userError "replacement has no representation in the supported ELF domain"
       if req.output.isSome || out != src then
         let dest := (req.output.filter (!·.isEmpty)).getD file

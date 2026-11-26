@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-26T04:04:46Z",
+  "updated_utc": "2026-11-26T04:25:20Z",
   "objective": "Develop a general theory of ELF in Lean. Give ELF structures and operations compositional meanings for their consumers. Derive executable operations on bytes by solving the interpretation equations, reusing Lean and Mathlib. Use relocatable-package patchelf, including upstream master/unstable interactions, to exercise the theory. Evaluate concision across the complete derived program at its actual coverage.",
   "whole_goal_complete": false,
   "production_current": {
@@ -131,8 +131,8 @@
     }
   },
   "current_gate": {
-    "status": "The derived replacement command handles its original fixed-size domain. A separate two-view construction now extends pool meanings under equal and unequal bounds. The whole-command source law and concise growth implementation remain open.",
-    "next_action": "Derive the edit of a referenced ELF table from the values its original consumers demand. Trace the result to ordinary --replace-needed and compare reuse for an existing search-path edit. Use the compact package to test the derivation. Measure which existing code it replaces and the full cost at matched guarantees.",
+    "status": "Active. The native at 891e adds a source-qualified in-place construction. Its named-section counterexample and the one-byte-gap packages prevent selecting it for upstream parity.",
+    "next_action": "Derive the ordinary dependency operation from the combined named, linked, runtime and separately enrolled original observations. Exercise the compact file and the actual upstream big-dynstr replacement. Measure the reachable command and whole theory at their tested guarantees.",
     "active_derivation": {
       "question": "When an ELF table can change location or extent, how do its original consumers determine the required contents and references, and which original resources suffice to realize that edit?",
       "meaning": "Change ordered dependency and provider names. Retain selected original paths, exported readers and separately promised storage. Identify the source-selected addresses before interpreting any alternative layout. Keep the stronger all-old-index mapping an explicit optional contract.",
@@ -150,7 +150,7 @@
         "production-cli-parity/option-reachability-67896975/selected-source-contracts.md",
         "denotation/tests/growth/within-original-file.py"
       ],
-      "status": "Open. At 5585bdbbe the ordinary file operation was definitionally equal to its predecessor. The table law advanced the theory, but fixture-specific moves and staging proofs did not supply this construction."
+      "status": "In-place bound changes reach argv on 891e. A fresh named-section observation refutes the public contract. Geometry with a new pool origin and an independent named reader are under implementation."
     },
     "work_selection": "Start with a semantic domain, a consumer interpretation and an operation on meanings. Solve the commuting equation; exhibit a useful input/resource domain and an executable witness. Demonstrate composition, or record the counterexample that requires a richer meaning. Use the historical editor and upstream as semantic discriminators. Before promoting a successor, identify the claim challenged and the decision that would differ between the possible results. Check earlier work on that decision. Evidence that only bounds the interpretation belongs with the existing result.",
     "acceptance": "State the semantic domain and the exact completeness domain of the inverse, where source qualifications end, and which external consumers or actual wire readers agree. Measure all new code and reachable reused source separately from the historical CLI.",
@@ -1261,6 +1261,29 @@
         "pathless_resource": "On the exact pathless compact file, three lines selecting only the enrolled reads and pool boundaries in the same fixed-size constructor suffice to replace the dependency. The file stays 67,496 bytes and the pool stays 31 bytes. Original index 23 and VA 599 change from $ORIGIN to box. Restoring RUNPATH makes that projection refuse. The ordinary policy refuses both. Both clients use one original-source theorem.",
         "conservative_output_witness": "The moved-RELA witness on both compact inputs, with and without RUNPATH, satisfies all four observable output conditions in Replacement.realizes (size, original retained bytes, fresh role transform and fresh full auxiliary query). Both ordinary invocations refuse. This is an empirical existence result; the checked finite inverse is complete only for fixed routing and permissions."
       }
+    },
+    "extent_checkpoint": {
+      "native": "891eebd84d0aebd741540b9b6a4cccaefcf51e1eb5a6b9c44bc5c4fbc167ea93",
+      "previous_native": "308f0f65497950dc47afe5fa06b38ebb17897455353a08a7f899fb2e572ba5a4",
+      "construction": "Compute required new spellings from original role answers. Suffix-maximal names can share a terminator. Elect writable original LOAD space and both size operands. Run the same readers on the proposed bounds and invert the word and spelling demands together. The public file theorem covers ordinary observations on either original-source resource.",
+      "source_and_proofs": [
+        "../theory/ElfTheory/TableReplacement.lean",
+        "../theory/ElfTheory/TableExtent.lean",
+        "../theory/ElfTheory/Indirect.lean",
+        "../theory/tests/ExtentSource.lean"
+      ],
+      "cost": {
+        "local_theory": 2276,
+        "reachable_local": 1867,
+        "reachable_reused": 947,
+        "native_adapter": 120,
+        "reachable_with_adapter": 2934,
+        "complete_with_reuse_and_adapter": 3343,
+        "previous_complete": 2946
+      },
+      "observed": "Two stock GNU libraries admit libold.so → box with no file growth. Pools 33→37 and 27→31. Both return 79, 46, 7 after relocation. A second pair of requested names uses indices 48 and 51 for libfoo.so and foo.so, requiring ten bytes in a sixteen-byte gap. A mapped object reading the changed DT_STRSZ byte vetoes the edit and its neighboring byte allows it. RUNPATH uses the same role inverse in a test entry. Host ls output matches the predecessor byte for byte.",
+      "official": "The 891e command fails replace-needed.sh at --print-needed and replace-add-needed.sh at --set-soname. In isolation it succeeds on the official suffix, refuses both absent-name edits on big-dynstr (one byte of slack).",
+      "refutation": "On an original with matching loader and upstream named readings, shadowing .dynstr yields a successful output where the loader reads box and pinned upstream prints red. Same original index, distinct tables."
     }
   },
   "research_plan": {

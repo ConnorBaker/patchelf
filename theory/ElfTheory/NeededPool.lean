@@ -102,16 +102,16 @@ abbrev writable (l : Layout) (slots : List Slot) := writableBy l slots id
 def readName (src : ByteArray) (pool : Area) (s : Slot) :=
   (Word.readAt src s.1 s.2).bind (Indirect.spelling (pool.bytes src))
 
-private def license (src : ByteArray) (write : Nat → Bool) : Probe Nat UInt8 × UInt8 → Bool
-  | (.inl i,b) => i < src.size && (write i || byte src i == b)
+private def license (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) : Probe Nat UInt8 × UInt8 → Bool
+  | (.inl i,b) => i < size && (write i || cell i == b)
   | (.inr k,b) => k == b
 
-private def ranked (src : ByteArray) (write : Nat → Bool) (gs : Choices) : Choices :=
-  let valid := gs.filter fun q => q.all (license src write)
-  let (old,others) := valid.partition fun q => q.all fun (p,v) => p.read (byte src) == v
+private def ranked (size : Nat) (cell : Nat → UInt8) (write : Nat → Bool) (gs : Choices) : Choices :=
+  let valid := gs.filter fun q => q.all (license size cell write)
+  let (old,others) := valid.partition fun q => q.all fun (p,v) => p.read cell == v
   old ++ others
 
-private theorem rank_mem : a ∈ ranked src write gs ↔ a ∈ gs ∧ a.all (license src write) := by
+private theorem rank_mem : a ∈ ranked size cell write gs ↔ a ∈ gs ∧ a.all (license size cell write) := by
   unfold ranked
   rw [List.mem_append,← List.mem_partition,List.mem_filter]
 
@@ -155,12 +155,15 @@ private abbrev Demand.inverse (d : Demand) :=
 
 /-- Alternatives are inverse images of each requested name: a word value and the
     bytes at the location it elects in the same candidate. -/
-def options (src : ByteArray) (l : Layout) (ds : List α) (demand : α → Demand) (w : Area)
-    (keep : List Nat) (d : α) : Choices :=
-  match readName src (demand d).pool (demand d).slot with
+def optionsBy (size : Nat) (cell : Nat → UInt8) (name : α → Option Name)
+    (l : Layout) (ds : List α) (demand : α → Demand) (w : Area) (keep : List Nat) (d : α) : Choices :=
+  match name d with
   | none => []
-  | some x => ranked src (writableBy l ds (Demand.slot ∘ demand) w keep)
+  | some x => ranked size cell (writableBy l ds (Demand.slot ∘ demand) w keep)
       ((demand d).inverse.compile ((demand d).change x))
+
+def options (src : ByteArray) (l : Layout) (ds : List α) (demand : α → Demand) :=
+  optionsBy src.size (byte src) (fun d => readName src (demand d).pool (demand d).slot) l ds demand
 
 def Source (src : ByteArray) (l : Layout) (ds : List α) (demand : α → Demand) (w : Area) (keep : List Nat) : Prop :=
   w.stop ≤ l.pool.len ∧ Compatible (ds.map (options src l ds demand w keep))
@@ -174,8 +177,8 @@ def realize? (src : ByteArray) (l : Layout) (ds : List α) (demand : α → Dema
 private theorem option_mem (h : a ∈ options src l ds demand w keep d) :
     ∃ x, readName src (demand d).pool (demand d).slot = some x ∧
       a ∈ (demand d).inverse.compile ((demand d).change x) ∧
-      a.all (license src (writableBy l ds (Demand.slot ∘ demand) w keep)) := by
-  unfold options at h
+      a.all (license src.size (byte src) (writableBy l ds (Demand.slot ∘ demand) w keep)) := by
+  unfold options optionsBy at h
   split at h <;> simp_all [rank_mem]
 
 /-- The finite demands are independent of the emitted file. Overlapping writes must
@@ -190,7 +193,7 @@ theorem from_resources (src : ByteArray) (h : Source src l ds demand w keep)
   obtain ⟨consistent,_,answers,origin⟩ := selected hq
   let out := Coordinates.emit src q
   have size : out.size = src.size := size_emit ..
-  have licensed (d) (m : d ∈ q) : license src (writableBy l ds (Demand.slot ∘ demand) w keep) d := by
+  have licensed (d) (m : d ∈ q) : license src.size (byte src) (writableBy l ds (Demand.slot ∘ demand) w keep) d := by
     obtain impossible | ⟨g,hg,a,ha,hd⟩ := origin d m
     · contradiction
     obtain ⟨p,_,rfl⟩ := List.mem_map.mp hg
@@ -262,7 +265,7 @@ theorem source_iff (bounds : ∀ d ∈ ds, (demand d).InBounds src.size) :
     have reading := (Spelling.readAt_file out d.slot.1 d.slot.2 d.pool.pos d.pool.len (sz ▸ word) (sz ▸ bound)).trans after
     obtain ⟨a,mem,sat⟩ := ((Spelling.inverseAt ..).exact_iff (byte out) ((demand p).change x)).mpr reading
     refine ⟨a,?_,sat⟩
-    rw [options,before]
+    rw [options,optionsBy,before]
     apply rank_mem.mpr
     refine ⟨mem,List.all_eq_true.mpr ?_⟩
     rintro ⟨i | k,b⟩ hd

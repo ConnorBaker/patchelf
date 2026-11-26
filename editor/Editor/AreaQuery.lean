@@ -10,9 +10,9 @@ def Query.run (file : View) : Query α → α
   | .done x => x
   | .bytes a k => (k (file.area a)).run file
 
-def Query.spans (file : ByteArray) : Query α → List Area
+def Query.spans (file : View) : Query α → List Area
   | .done _ => []
-  | .bytes a k => a :: (k (a.bytes file)).spans file
+  | .bytes a k => a :: (k (file.area a)).spans file
 
 theorem Query.locality (q : Query α) (before after : ByteArray)
     (agree : ∀ a ∈ q.spans before, a.bytes after = a.bytes before) :

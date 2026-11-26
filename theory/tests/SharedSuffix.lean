@@ -2,7 +2,7 @@ import ElfTheory.NeededPool
 open ElfTheory NeededPool
 
 private def original := ByteArray.mk (#[1] ++ Array.replicate 15 0) ++ "abc\x00bc\x00".toUTF8
-private def layout : Layout := ⟨⟨16,7⟩,[0,8],[],[]⟩
+private def layout : Layout := {pool := ⟨16,7⟩, slots := [0,8], frame := []}
 private def target (s : ByteArray) := if s == "abc".toUTF8 then "axc".toUTF8 else s
 private def edit (keep : List Nat) :=
   realize? original layout [(0,8),(8,8)] target ⟨0,4⟩ keep
