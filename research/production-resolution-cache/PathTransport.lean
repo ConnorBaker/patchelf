@@ -133,12 +133,12 @@ abbrev Result (o : Removal.Original src) (out name : ByteArray) (force : Bool) :
 def fitted? (o : Removal.Original src) (name : ByteArray) (force : Bool)
     (read : OccurrenceErase.interpret src = some m) (bound : ResidualFile.bind? src m = some p)
     (room : p.capacity src (OccurrenceErase.residual m))
-    (roots := receipt? o p room.1) : Option {out // Result o out name force} := do
+    (roots := receipt? o p room.1) (selectSlot := Addition.direct?) : Option {out // Result o out name force} := do
   let ⟨old,original⟩ ← (Addition.agreedPath? src).attach
   let ⟨kept⟩ ← roots
   let [i] := NeededRead.values o.rows (Addition.pathSelection force).tag | none
   let mid := emit src p.writes
-  let fit ← Addition.direct? mid name force
+  let fit ← selectSlot mid name force
   if h : old ≠ name ∧ NeededRead.values o.rows (Addition.pathSelection force).tag = [i] ∧
       NeededRead.values o.rows (Addition.pathSelection (!force)).tag = [] ∧
       (Addition.pathSelection force).read o = some [[old],[old],[old]] then

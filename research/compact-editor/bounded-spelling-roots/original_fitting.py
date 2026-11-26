@@ -21,6 +21,10 @@ def exercise(tmp):
     env = dict(os.environ)
     env["LEAN_PATH"] = str(tmp) + os.pathsep + run("lake", "env", "printenv", "LEAN_PATH", cwd=THEORY).strip()
     run("lean", "-o", tmp / "StableRoles.olean", LIB, env=env, cwd=ROOT)
+    run("lean", "-o", tmp / "OriginalFittingSource.olean", HERE / "OriginalFittingSource.lean", env=env, cwd=ROOT)
+    shared = (ROOT / "research/design-audit/architecture-reassessment/shared-format-construction/"
+              "actual-run-bridge/owner-view-fixtures/null-row-zero/source.so")
+    run("lean", "--run", HERE / "OriginalFittingControl.lean", shared, "$ORIGIN/new", env=env, cwd=ROOT)
     for folder, value in [("original", 31), ("z", 79)]:
         lib = tmp / folder
         lib.mkdir()

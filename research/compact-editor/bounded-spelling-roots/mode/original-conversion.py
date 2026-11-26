@@ -26,6 +26,7 @@ def exercise(work, expect_created):
     env = dict(os.environ, LEAN_PATH=f"{work}{os.pathsep}{libpath}")
     for module, source in [
         ("StableRoles",ROOT/"research/denotation/tests/StableRoles.lean"),
+        ("OriginalFittingSource",HERE.parent/"OriginalFittingSource.lean"),
         ("OriginalFitting",HERE.parent/"OriginalFitting.lean"),
         ("ConversionBinding",HERE.parent/"ConversionBinding.lean"),
     ]:

@@ -1,4 +1,5 @@
 import DedicatedPathRoots
+import OriginalFittingSource
 
 namespace DedicatedPath
 open ElfTheory
@@ -10,7 +11,7 @@ def set? (src name : ByteArray) (force := false) :
   let c ← DedicatedSource.certify? src
   let o ← Removal.original? src
   let ⟨out,result⟩ ← PathTransport.fitted? o name force c.read c.bound c.sufficient
-    (roots := DedicatedPathRoots.receipt? o c)
+    (roots := DedicatedPathRoots.receipt? o c) (selectSlot := OriginalFitting.source?)
   return ⟨out,o,result⟩
 
 end DedicatedPath
