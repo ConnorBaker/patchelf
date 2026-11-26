@@ -29,8 +29,10 @@ def compile_candidate(tmp):
     run("leanc", "-O2", "-c", tmp/"TailBuild.c", "-o", tmp/"TailBuild.o")
     args = SELECTED.with_suffix(".rsp").read_text().splitlines()
     assert "ReplacementCmd.c.o.export" in args[0]
-    deps = ['"'+str(tmp/"TailBuild.o")+'"',
-            '"'+str(ROOT/"editor/.lake/build/ir/Editor/ResolutionSearch.c.o.export")+'"', *args[1:]]
+    deps = ['"'+str(tmp/"TailBuild.o")+'"', *args[1:]]
+    resolver = '"'+str(ROOT/"editor/.lake/build/ir/Editor/ResolutionSearch.c.o.export")+'"'
+    if resolver not in deps:
+        deps.insert(1, resolver)
     include = Path(run("lean","--print-prefix",capture_output=True,text=True).stdout.strip())/"include"
     run("c++","-ffunction-sections","-fdata-sections","-fPIC","-O2","-I",include,"-c",ROOT/"editor/Editor/output.cpp","-o",tmp/"output.o")
     deps = ['"'+str(tmp/"output.o")+'"' if item.endswith('/c/output.o"') else item for item in deps]

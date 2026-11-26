@@ -10,7 +10,7 @@ There is also a test for the meaning itself. A concrete operation descends to ob
 
 ## Run dependency and search-path edits
 
-Build with the pinned Lean toolchain. The command prints and sets SONAME, prints the search path before the path edit, edits that path, prints NEEDED, then removes, replaces and adds dependencies in that order. Omitting `--output` edits the input in place. The last replacement pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printers](../editor/Editor/NamedDynamic.lean) · [Combined flags and publication](tests/soname_phase.py)
+Build with the pinned Lean toolchain. The command prints and sets SONAME, prints the search path before the path edit, edits that path, prints NEEDED, then removes, replaces and adds dependencies in that order. BUILD resolves the resulting names and search path in the installation. Omitting `--output` edits the input in place. The last replacement pair for a repeated old name takes precedence. Names and paths can contain non-UTF-8 bytes. [Command entry](ReplacementCmd.lean) · [Named printers](../editor/Editor/NamedDynamic.lean) · [Combined flags and publication](tests/soname_phase.py)
 
 ```sh
 lake build
@@ -20,6 +20,14 @@ lake build
 .lake/build/bin/patchelf-theory --remove-needed libunused.so --add-needed libprovider.so --output edited.so original.so
 .lake/build/bin/patchelf-theory --print-needed --replace-needed libold.so libnew.so --output edited.so original.so
 ```
+
+### What does building a resolution cache mean?
+
+`--build-resolution-cache` records what the installation can resolve after the requested ELF edits. For each NEEDED name, each search directory can contribute an exact provider path or a deferred hint. The existing monad-polymorphic resolver and Lean’s `Std.TreeMap` implement that meaning. The public command can reuse a matching descriptor, warn when there is nothing to resolve, or publish a new note. [Resolver](../editor/Editor/ResolutionSearch.lean) · [Warning and repeat behavior](../editor/Editor/ResolutionRegister.lean) · [Upstream implementation](https://github.com/NixOS/patchelf/blob/2b4b49d36b62690860414dd127f567be4f1f3208/src/patchelf.cc#L2373-L2487)
+
+For first publication, the named cache must yield that descriptor. An elected program-note segment must expose its old bytes followed by the encoded record through each original mapped view. Other note payloads survive. The constructor looks for sufficient space in an existing readable LOAD and uses the shared ELF directory writer. On a Nix zlib package the selected file kept seven program headers and upstream used ten. Both exposed the same 104-byte packet to a named reader and a live process. [Requested observation and construction](ElfTheory/CacheBuild.lean) · [Independent package replay](../research/production-resolution-cache/package-observation.py)
+
+`from_room` proves that original space and permitted writes suffice for installing the packet and retaining the enrolled bytes. `publish_first` proves the note readings of a successful first publication. A sufficient original condition for that entire first publication remains open. The command resolves names from the named sections and separately checks three name interpretations on the fresh-write branch. The all-input correspondence between those two acquisitions remains open. A matching repeat has an original-only identity theorem. [Proofs](ElfTheory/CacheBuild.lean) · [Single and multiple original carriers, combined edits and stale detection](../research/production-resolution-cache/public-phases.py)
 
 ### What does changing a search path mean?
 

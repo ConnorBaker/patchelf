@@ -1,6 +1,6 @@
 {
-  "theory_source": "f148ce90438a0fa9be73827d8674e6d23f0566e5",
-  "theory_native_sha256": "14d4fbb1f3380b3a3b994d4c830a737448995de99feef7a48dfa31fb4e91965e",
+  "theory_source": "0024dfa8af4a985d3117a7f60df6eb1daefcf0a0",
+  "theory_native_sha256": "518e369e02390525f9ccbf3eaa0965b7dc50651e6c644a1df3159d39e7bc9dba",
   "upstream_source": "2b4b49d36b62690860414dd127f567be4f1f3208",
   "upstream_native_sha256": "c8a461c2547e3261230caeb83b5ae3eca152051b99b7f3933ed36f122383a779",
   "host": "aarch64 Linux",
@@ -23,16 +23,16 @@
   },
   "theory": {
     "TOTAL": 75,
-    "PASS": 19,
-    "FAIL": 47,
+    "PASS": 21,
+    "FAIL": 45,
     "SKIP": 9,
     "ERROR": 0
   },
   "distinct_scripts": 74,
   "multiplicity": "empty-note.sh occurs twice in the 75-entry inventory. Results below are per distinct script.",
   "counts_by_pair": {
-    "C++ PASS / Lean FAIL": 45,
-    "C++ PASS / Lean PASS": 19,
+    "C++ PASS / Lean FAIL": 43,
+    "C++ PASS / Lean PASS": 21,
     "C++ SKIP / Lean SKIP": 9,
     "C++ SKIP / Lean FAIL": 1
   },
@@ -42,8 +42,6 @@
       "args-from-file.sh",
       "basic-flags.sh",
       "build-resolution-cache-edits.sh",
-      "build-resolution-cache-no-pie.sh",
-      "build-resolution-cache-search-hint.sh",
       "build-resolution-cache-stale.sh",
       "build-resolution-cache-symtab.sh",
       "build-resolution-cache.sh",
@@ -88,6 +86,8 @@
       "add-rpath.sh",
       "big-dynstr.sh",
       "build-id.sh",
+      "build-resolution-cache-no-pie.sh",
+      "build-resolution-cache-search-hint.sh",
       "force-rpath.sh",
       "no-dynamic-section.sh",
       "output-flag.sh",
@@ -120,9 +120,9 @@
       "verdef-relocate.sh"
     ]
   },
-  "scope": "The note-preserving editor keeps all prior 75 upstream outcomes. force-rpath.sh is the one gain over the earlier baseline. Six cache builds reach the unsupported BUILD on the selected CLI.",
+  "scope": "Public first cache BUILD succeeds in all six upstream setups. The no-pie and search-hint scripts pass completely. Four scripts next need a changing path SET on a cached ELF.",
   "upstream_head_check": "2026-11-26: git ls-remote https://github.com/NixOS/patchelf.git refs/heads/master refs/heads/unstable returned this master revision and no separate unstable branch.",
-  "previous_receipt": "cab03bb72:theory/tests/upstream-suite.json",
+  "previous_receipt": "2966c5536:theory/tests/upstream-suite.json",
   "soname": {
     "independent_replays": [
       "soname.py",
@@ -1217,5 +1217,553 @@
     },
     "source_scope": "Protected original unmarked fixed capacity implies public success with desired ordered roles, retained note state and auxiliary subscribers. A linked SHA1 build-ID example qualifies. The shared-owner input succeeds through a fallback outside that sufficient domain.",
     "cost_scope": "Includes the selected command, imported shared source, adapter and all local theory modules. Adding 335 lines of supplementary original path proofs gives 6,051. Test sources and the separate broader editor are outside this count."
+  },
+  "first_public_build": {
+    "source": "0024dfa8af4a985d3117a7f60df6eb1daefcf0a0",
+    "native": "518e369e02390525f9ccbf3eaa0965b7dc50651e6c644a1df3159d39e7bc9dba",
+    "clean_build_jobs": 140,
+    "broader_proof_audit_jobs": 148,
+    "measure": {
+      "local": {
+        "files": 25,
+        "lines": 3704,
+        "bytes": 198727
+      },
+      "shared": {
+        "files": 16,
+        "lines": 1718,
+        "bytes": 85945
+      },
+      "all_local": {
+        "files": 31,
+        "lines": 4114,
+        "bytes": 219400
+      },
+      "reachable": {
+        "files": 42,
+        "lines": 5542,
+        "bytes": 289638
+      },
+      "maintained": {
+        "files": 48,
+        "lines": 5952,
+        "bytes": 310311
+      },
+      "replays": {
+        "files": 37,
+        "lines": 3435,
+        "bytes": 169906
+      },
+      "both_products_and_proofs": {
+        "files": 102,
+        "lines": 11845,
+        "bytes": 657760
+      }
+    },
+    "preceding_maintained_lines": 5716,
+    "supplementary_path_proof_lines": 335,
+    "including_supplementary_path_proofs": 6287,
+    "changes": {
+      "build-resolution-cache-no-pie.sh": [
+        "FAIL",
+        "PASS"
+      ],
+      "build-resolution-cache-search-hint.sh": [
+        "FAIL",
+        "PASS"
+      ]
+    },
+    "cache_scripts": {
+      "build-resolution-cache-edits.sh": {
+        "script_status": 1,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-edits/libsA",
+              "scratch/build-resolution-cache-edits/main-set"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-edits/main-set"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-edits/libsC",
+              "scratch/build-resolution-cache-edits/main-set"
+            ],
+            "status": 1
+          }
+        ]
+      },
+      "build-resolution-cache-no-pie.sh": {
+        "script_status": 0,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-no-pie/libs",
+              "scratch/build-resolution-cache-no-pie/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-no-pie/main"
+            ],
+            "status": 0
+          }
+        ]
+      },
+      "build-resolution-cache-search-hint.sh": {
+        "script_status": 0,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$ORIGIN/libs",
+              "scratch/build-resolution-cache-search-hint/main-origin"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-origin"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-search-hint/hw",
+              "scratch/build-resolution-cache-search-hint/main-hwcaps"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-hwcaps"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              ":$SUITE/tests/scratch/build-resolution-cache-search-hint/libs",
+              "scratch/build-resolution-cache-search-hint/main-cwd"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-cwd"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "relative/dir:$SUITE/tests/scratch/build-resolution-cache-search-hint/libs",
+              "scratch/build-resolution-cache-search-hint/main-rel"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-rel"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-search-hint/does-not-exist:$SUITE/tests/scratch/build-resolution-cache-search-hint/libs",
+              "scratch/build-resolution-cache-search-hint/main-missing"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-missing"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-search-hint/libs:",
+              "scratch/build-resolution-cache-search-hint/main-cwd-trailing"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-cwd-trailing"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-search-hint/not-a-dir:$SUITE/tests/scratch/build-resolution-cache-search-hint/libs",
+              "scratch/build-resolution-cache-search-hint/main-notdir"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-notdir"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-search-hint/no-access:$SUITE/tests/scratch/build-resolution-cache-search-hint/libs",
+              "scratch/build-resolution-cache-search-hint/main-noaccess"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-search-hint/main-noaccess"
+            ],
+            "status": 0
+          }
+        ]
+      },
+      "build-resolution-cache-stale.sh": {
+        "script_status": 1,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-stale/libsA",
+              "scratch/build-resolution-cache-stale/main-no-rpath"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-stale/main-no-rpath"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--remove-rpath",
+              "scratch/build-resolution-cache-stale/main-no-rpath"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-stale/main-no-rpath"
+            ],
+            "status": 1
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-stale/libsA",
+              "scratch/build-resolution-cache-stale/main-unresolved"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-stale/main-unresolved"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-stale/empty",
+              "scratch/build-resolution-cache-stale/main-unresolved"
+            ],
+            "status": 1
+          }
+        ]
+      },
+      "build-resolution-cache-symtab.sh": {
+        "script_status": 1,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-symtab/libs",
+              "scratch/build-resolution-cache-symtab/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache-symtab/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache-symtab/libs:$SUITE/tests/scratch/build-resolution-cache-symtab/libs-padding-to-grow-dynstr-xxxxxxxxxxxxxxxxxxxx",
+              "scratch/build-resolution-cache-symtab/main"
+            ],
+            "status": 1
+          }
+        ]
+      },
+      "build-resolution-cache.sh": {
+        "script_status": 1,
+        "calls": [
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache/libsA:$SUITE/tests/scratch/build-resolution-cache/libsB",
+              "scratch/build-resolution-cache/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache/main"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--force-rpath",
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache/libsA",
+              "scratch/build-resolution-cache/main-rpath"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache/main-rpath"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache/libsA",
+              "scratch/build-resolution-cache/main-stale"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--build-resolution-cache",
+              "scratch/build-resolution-cache/main-stale"
+            ],
+            "status": 0
+          },
+          {
+            "args": [
+              "--set-rpath",
+              "$SUITE/tests/scratch/build-resolution-cache/libsC",
+              "scratch/build-resolution-cache/main-stale"
+            ],
+            "status": 1
+          }
+        ]
+      }
+    },
+    "maintained_replays": {
+      "add_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "add_size_subscriber": {
+        "exit": 0,
+        "args": []
+      },
+      "conda_zstd": {
+        "exit": 0,
+        "args": [
+          "--require-fit",
+          "--require-same-mode-fit",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "extent_object": {
+        "exit": 0,
+        "args": []
+      },
+      "interpreter": {
+        "exit": 0,
+        "args": []
+      },
+      "named_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_cache": {
+        "exit": 0,
+        "args": [
+          "--require-success",
+          "--check-source",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "needed_pool_wire": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_version": {
+        "exit": 0,
+        "args": []
+      },
+      "needed_wire": {
+        "exit": 0,
+        "args": []
+      },
+      "nix_rpath_refs": {
+        "exit": 0,
+        "args": [
+          "--require-retirement",
+          "--suffix-boundary",
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "nix_soname": {
+        "exit": 0,
+        "args": [
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "path_policy": {
+        "exit": 0,
+        "args": []
+      },
+      "print_rpath": {
+        "exit": 0,
+        "args": [
+          "$SUITE/upstream",
+          "$THEORY/.lake/build/bin/patchelf-theory"
+        ]
+      },
+      "remove_needed": {
+        "exit": 0,
+        "args": []
+      },
+      "remove_rpath": {
+        "exit": 0,
+        "args": [
+          "--upstream",
+          "$SUITE/upstream"
+        ]
+      },
+      "replacement_command": {
+        "exit": 0,
+        "args": []
+      },
+      "single_pool_comparison": {
+        "exit": 0,
+        "args": []
+      },
+      "soname": {
+        "exit": 0,
+        "args": []
+      },
+      "soname_choice": {
+        "exit": 0,
+        "args": [
+          "--require-add",
+          "--require-success"
+        ]
+      },
+      "soname_phase": {
+        "exit": 0,
+        "args": [
+          "$SUITE/upstream",
+          "$THEORY/.lake/build/bin/patchelf-theory"
+        ]
+      },
+      "split_owners": {
+        "exit": 0,
+        "args": []
+      },
+      "table_extent": {
+        "exit": 0,
+        "args": []
+      }
+    },
+    "additional_argv": {
+      "source": "6c1986c81",
+      "file": "cache_build.py",
+      "args": [
+        "$SUITE/tests",
+        "$SUITE/upstream"
+      ],
+      "exit": 0
+    },
+    "package": {
+      "input_sha256": "ba7c5e3c199782bd61deb7c7626473efe2177ae300b9e08cfef662d42ac4eb78",
+      "original_headers": 7,
+      "provider": "/nix/store/nw9zbfc171gdsali7fcgl6rayfy5ykkx-zlib-1.3.2/lib/libz.so.1",
+      "version": "1.3.2",
+      "build_id": "1395c3affd1196fc0c47955c1021dab3e2c87eca",
+      "tail": 1068,
+      "upstream": {
+        "native_sha256": "c8a461c2547e3261230caeb83b5ae3eca152051b99b7f3933ed36f122383a779",
+        "output_sha256": "31468c71ad5283ed976040b18ced3d4e832bc0348e87dea30fb0d5182d681262",
+        "headers": 10,
+        "named_offset": 131072,
+        "runtime_va": 196608,
+        "descriptor_bytes": 81,
+        "packet_bytes": 104,
+        "packet_sha256": "95db128605b57e0fd95f622d9a7871b4e04ee4ea8dd1feb1e9b7a856f73ef667"
+      },
+      "theory": {
+        "native_sha256": "518e369e02390525f9ccbf3eaa0965b7dc50651e6c644a1df3159d39e7bc9dba",
+        "output_sha256": "9eb37c32b72b79ec1e2fbcff4f7a54ca803329ca524ec5c9c6fb3bbbf4d0216b",
+        "headers": 7,
+        "named_offset": 1104,
+        "runtime_va": 1104,
+        "descriptor_bytes": 81,
+        "packet_bytes": 104,
+        "packet_sha256": "95db128605b57e0fd95f622d9a7871b4e04ee4ea8dd1feb1e9b7a856f73ef667"
+      }
+    },
+    "package_controls": "GNU objcopy named section vs dl_iterate_phdr actual packet; independently alter named copy and PT_NOTE size, keeping real zlib calls and GNU build ID.",
+    "package_replay": "research/production-resolution-cache/package-observation.py",
+    "combined_flags": "Both one-carrier and two-carrier preparations select the final renamed provider in the descriptor, print the original path and dependencies, preserve identical bytes with and without printing, repeat byte-identically, and refuse stale publication. Withdrawing the provider changes 46 to 127, restoring it gives 46.",
+    "combined_replay": "research/production-resolution-cache/public-phases.py",
+    "proof_scope": "publish_same derives identity on an original matching descriptor. publish_first gives named cache and per-carrier mapped payloads on success. from_room proves installed packet and retained bytes from original physical resources. Original-only success for fresh registration and a proof connecting the two acquisitions of resolver names remain open."
   }
 }

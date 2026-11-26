@@ -4,7 +4,7 @@ Develop a general theory of ELF in Lean. Give ELF structures and operations comp
 
 ## Current state
 
-The selected command at `f148ce904` reads and edits dependencies, SONAME and search paths. REMOVE filters all path tags and invalidates the cache even on an already pathless file. A fitting path can convert RPATH to RUNPATH on relocated Conda zstd. A dependency and a foreign ELF note can share a spelling. The selected file preserves the decoded note payload while switching the versioned provider. The complete product occupies 5,716 lines, 5,306 reachable. It passes 19 upstream entries, fails 47 and skips 9. Six resolution-cache scripts reach a missing first BUILD. [Theory and source conditions](../theory/README.md) · [Suite receipt](../theory/tests/upstream-suite.json) · [Running note comparison](compact-editor/bounded-spelling-roots/mode/note-operations.md) · [Live plan](current-plan.json)
+The selected command at `0024dfa8a` reads and edits dependencies, SONAME and search paths, removes paths and builds a resolution cache after the edits. On a package linked against Nix zlib it exposed the same packet as upstream to both the named section reader and a running process. On a moved Conda zstd installation a combined path change and dependency rename selected the private provider. The maintained product occupies 5,952 lines, 5,542 reachable. It passes 21 upstream entries, fails 45 and skips 9. All six cache scripts complete their first BUILD. Four next need a changed path on a cached ELF. [Public semantics and source conditions](../theory/README.md) · [Suite and packages](../theory/tests/upstream-suite.json) · [Live plan](current-plan.json)
 
 ### Previous replacement result
 
