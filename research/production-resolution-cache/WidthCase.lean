@@ -18,12 +18,21 @@ def certificate (s : NoteState) : Option (PLift (∀ out : ByteArray, state out 
   if h : tooWide s then some ⟨no_file h⟩ else none
 
 def main (args : List String) : IO Unit := do
-  let [file,raw,remaining] := args | throw (IO.userError "expected ELF and two sizes")
+  let [file,built,raw,remaining] := args | throw (IO.userError "expected two ELFs and two sizes")
   let src ← IO.FS.readBinFile file
-  let some expected := OccurrenceErase.remaining src | throw (IO.userError "missing residual")
+  let some acquired := OccurrenceErase.interpret src | throw (IO.userError "missing roots")
+  let expected := OccurrenceErase.residual acquired
   let some (_,ps) := expected.2 | throw (IO.userError "missing carrier readings")
   let matched := ps.any fun (nominal,worlds) =>
     nominal.size == raw.toNat! && !worlds.reduceOption.isEmpty &&
     worlds.reduceOption.all (fun b => b.size == remaining.toNat! && b.size < nominal.size)
-  unless matched && (certificate expected).isSome do throw (IO.userError "expected nominal bytes longer than mapped residual")
+  let independent := acquired.2.any fun (r,pages) =>
+    let retained := pages.map (Option.map fun p => {p with frame := none})
+    r.bytes.size == raw.toNat! && pages.reduceOption.any (·.bytes != r.bytes) &&
+      OccurrenceErase.programWidth raw.toNat! {r with frame := none} retained == some raw.toNat! &&
+      (OccurrenceErase.programWidth raw.toNat! r pages).isNone
+  let some original := OccurrenceErase.interpret (← IO.FS.readBinFile built) | throw (IO.userError "missing BUILD roots")
+  let compatible := original.2.any fun (r,pages) => r.frame.isSome && r.bytes.size == raw.toNat! &&
+    OccurrenceErase.programWidth raw.toNat! r pages == some remaining.toNat!
+  unless matched && independent && compatible && (certificate expected).isSome do throw (IO.userError "expected nominal bytes longer than mapped residual")
   IO.println s!"nominal width {raw}, mapped residual width {remaining}"

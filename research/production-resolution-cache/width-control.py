@@ -27,4 +27,4 @@ def exercise(out, rows, cache_va, packet, env):
     assert [bytes.fromhex(x.decode()) for x in selected] == [mapped]
     assert bytes(foreign) != mapped and split[nominal_offset:nominal_offset+ph[5]] == foreign
     subprocess.run(["lean", "--run", Path(__file__).with_name("WidthCase.lean").resolve(),
-                    src, str(len(foreign)), str(len(mapped)-len(packet))], env=env, check=True)
+                    src, out, str(len(foreign)), str(len(mapped)-len(packet))], env=env, check=True)

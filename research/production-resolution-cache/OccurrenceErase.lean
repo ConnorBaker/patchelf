@@ -148,4 +148,38 @@ def namedRoots (src : ByteArray) : Option Bool := do
     (inspect tailOnly).toOption == (inspect src).toOption &&
     (← (inspect detached).toOption).named.isNone && (remaining twice).isNone
 
+/-- Byte count of the two retained slices without copying their contents. -/
+def Record.width (r : Record) := r.frame.elim r.bytes.size fun a =>
+  min a.pos r.bytes.size + (r.bytes.size-a.stop)
+
+@[simp] theorem Record.size_foreign (r : Record) : r.foreign.size = r.width := by
+  obtain ⟨b, _ | a⟩ := r <;> simp [Record.foreign,Record.width,subtractFrame,ByteArray.size_extract] <;> omega
+
+/-- Every present mapped reading has exactly the header width. The nominal
+    file slice can be clipped at EOF and supplies a lower bound. -/
+def width? (old lower : Nat) (pages : List Nat) : Option Nat :=
+  let w := pages.head?.getD (max old lower)
+  if (∀ k ∈ pages, k = w) ∧ lower ≤ w then some w else none
+
+theorem width_iff {old lower : Nat} {pages : List Nat} :
+    (width? old lower pages).isSome ↔ ∃ n, (∀ k ∈ pages, k = n) ∧ lower ≤ n := by
+  cases pages with
+  | nil => simp [width?,Nat.le_max_right]; exact ⟨lower,Nat.le_refl lower⟩
+  | cons w ws => simp [width?,and_assoc]
+
+theorem width_picked {old lower n : Nat} {pages : List Nat} (ok : width? old lower pages = some n) :
+    lower ≤ n ∧ ∀ k ∈ pages, k = n := by
+  simp only [width?] at ok
+  split at ok <;> grind
+
+@[simp] theorem width_unmapped (old lower : Nat) : width? old lower [] = some (max old lower) := by
+  simp [width?,Nat.le_max_right]
+
+def programWidth (old : Nat) (record : Record) (pages : List (Option Record)) : Option Nat :=
+  width? old record.width (pages.reduceOption.map Record.width)
+
+theorem programWidth_iff {old r pages} : (programWidth old r pages).isSome ↔
+    ∃ n, (∀ page ∈ pages.reduceOption, page.foreign.size = n) ∧ r.foreign.size ≤ n := by
+  simp [programWidth,width_iff]
+
 end OccurrenceErase
