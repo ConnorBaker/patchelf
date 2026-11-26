@@ -180,17 +180,13 @@ theorem table_blank (raw head : ByteArray) (size : Nat) (pg : Bool) (t : TableSp
     (spec : tableSpec head pg = .ok t) (len : raw.size = t.stride*t.count) (ki : k < t.count)
     (old : table (view size t raw) head pg = .ok (area,rs)) :
     table (view size t (amended raw t.stride k)) head pg = .ok (area,erasedRows (t.pos+k*t.stride) rs) := by
-  let good := t.stride == (format head).stride pg && t.count > 0 && t.pos+t.stride*t.count ≤ size
-  have parse (b : ByteArray) (width : b.size = t.stride*t.count) :
-      table (view size t b) head pg = if good then entries (format head) size pg t b else .error "unsupported ELF table" := by
-    have cut : b.extract (t.pos-t.pos) (t.pos+t.stride*t.count-t.pos) = b := by simp [← width]
-    simp only [table,spec,view,bind,Except.bind,cut]
-    change (if good then _ else _) = _
-    split <;> rfl
-  rw [parse _ len] at old
   have bound : k*t.stride+t.stride ≤ raw.size := by
     simpa [len,Nat.succ_mul,Nat.mul_comm t.stride] using Nat.mul_le_mul_right t.stride (Nat.succ_le_of_lt ki)
-  rw [parse _ ((windows raw t.stride k bound).1.trans len)]
+  have width := ((windows raw t.stride k bound).1.trans len)
+  have cut (b : ByteArray) (h : b.size = t.stride*t.count) : b.extract 0 (t.stride*t.count) = b := by simp [← h]
+  simp only [table,view,spec,bind,Except.bind,Nat.sub_self,Nat.add_sub_cancel_left,cut _ len,cut _ width] at old ⊢
+  let good := t.stride == (format head).stride pg && t.count > 0 && t.pos+t.stride*t.count ≤ size
+  change (if good then _ else _) = _ at old ⊢
   split at old
   · rename_i h
     rw [ite_eq_left h]

@@ -59,20 +59,19 @@ private theorem locatedEntries {b head : ByteArray} {pg : Bool} {t : TableSpec} 
     (len : ((span t).bytes b).size = t.stride*t.count)
     (tables : table (DedicatedDirectory.view b.size t ((span t).bytes b)) head pg = .ok (area,rs)) :
     eval b (LinkedOwners.entriesAt head b.size pg) = .ok rs := by
-  let raw := (span t).bytes b
-  have cut : raw.extract (t.pos-t.pos) (t.pos+t.stride*t.count-t.pos) = raw := by simp [← len,raw]
   have flags : t.stride == (format head).stride pg && t.count > 0 && t.pos+t.stride*t.count ≤ b.size := by
     simp only [geometry,Bool.and_eq_true,beq_iff_eq,decide_eq_true_eq] at good ⊢
     exact ⟨⟨good.1.1.2,good.1.1.1⟩,by simpa [Nat.mul_comm] using good.2⟩
-  change table (DedicatedDirectory.view b.size t raw) head pg = _ at tables
-  simp only [table,DedicatedDirectory.view,spec,bind,Except.bind,cut] at tables
+  have cut : ((span t).bytes b).extract 0 (t.stride*t.count) = (span t).bytes b := by simp [← len]
+  simp only [table,DedicatedDirectory.view,spec,bind,Except.bind,Nat.sub_self,
+    Nat.add_sub_cancel_left,cut] at tables
   split at tables <;> rename_i h
   case isFalse => exact (h flags).elim
   unfold LinkedOwners.entriesAt
   unfold geometry at good
   simp only [evBind,evLift,evFetch,evPure,spec,okBind,good,ite_true]
   rw [Nat.mul_comm t.count t.stride]
-  change (entries (format head) b.size pg t raw >>= fun v => Except.ok v.2) = _
+  change (entries (format head) b.size pg t ((span t).bytes b) >>= fun v => Except.ok v.2) = _
   rw [tables]; rfl
 
 private theorem installedEntries {src : ByteArray} {p : ResidualFile.Plan} (room : p.room src)
