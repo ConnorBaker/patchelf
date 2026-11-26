@@ -1,6 +1,23 @@
 # Ordinary ELF transformations and their executable proof revisions
 
-The current local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](../../denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](../../denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
+## Selected executable theory
+
+At `1ba0df1e4`, `theory/ReplacementCmd.lean` runs these families in the order below. The process-level replays exercise stdout and publication. The Lean source implications apply to the underlying file transformations on their respective admitted inputs. Nine pinned upstream entries pass, six of them exercising edits. [CLI](../../../theory/ReplacementCmd.lean) · [Complete script inventory](../../../theory/tests/upstream-suite.json)
+
+| Operation | Interpretation on the ordinary path | Source or check |
+| --- | --- | --- |
+| Print SONAME | Validate named occurrences, then print the last selected name when nonempty | [Named reader](../../../editor/Editor/NamedDynamic.lean) |
+| Set SONAME | Keep earlier occurrences and give the last one the requested spelling in each enrolled pool, inserting the first if absent | [Source implication and identity](../../../theory/ElfTheory/Addition.lean) |
+| Print NEEDED | Print named dependency occurrences in order from the result of the SONAME step | [Phase and failure replay](../../../theory/tests/soname_phase.py) |
+| Remove NEEDED | Filter the ordered occurrence list using the votes of its named, linked and mapped readers | [Source implication](../../../theory/ElfTheory/Removal.lean) |
+| Replace NEEDED | Apply simultaneous name substitution to each dependency and its enrolled version-owner references | [Source implication](../../../theory/ElfTheory/TableReplacement.lean) |
+| Add NEEDED | Prefix the existing sequence with the requested names in unsigned-byte order, removing repeats within the request | [Source implication](../../../theory/ElfTheory/Addition.lean) |
+
+Counts for the older editors below belong to their named revisions. RUNPATH changes in the selected theory are reachable through a research entry; the ordinary CLI currently exposes the six rows above. [Theory capabilities and costs](../../../theory/README.md)
+
+## Broader editor preview
+
+The broader local preview is `lean-patchelf-placement-preview` at `dae6aaf26`, native `ed7b3c07`. Its first RUNPATH and forced RPATH constructor preserves original declared virtual-address readings while placing movable names and version records independently of anchored finalizer cells. The complete editor, registered proofs and adapters total 8,455 lines. [Release and public source law](../../denotation/first-insertion-shared/retirement/placement-meaning/release/README.md) · [Package and upstream results](../../denotation/first-insertion-shared/retirement/placement-meaning/release/qualification/README.md)
 
 ## First SET in the page-size preview
 
